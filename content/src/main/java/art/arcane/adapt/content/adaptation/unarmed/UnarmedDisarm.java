@@ -131,7 +131,7 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
       return;
     }
 
-    if (ThreadLocalRandom.current().nextDouble() > getChance(attack.level())) {
+    if (!fullCombo(p) && ThreadLocalRandom.current().nextDouble() > getChance(attack.level())) {
       return;
     }
 
@@ -179,6 +179,15 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
       xp(p, getConfig().xpPerDisarm, "disarm");
     }
     addStat(p, "unarmed.disarm.disarms", 1);
+  }
+
+  /** A masterworked player whose Combo Chain sits at full stacks: the disarm skips its chance roll. */
+  private boolean fullCombo(PlayerRef p) {
+    if (!masterworked(p)) {
+      return false;
+    }
+    UnarmedComboChain chain = UnarmedComboChain.learned(p);
+    return chain != null && chain.full(p);
   }
 
   /**

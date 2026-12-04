@@ -39,6 +39,7 @@ public final class DeadZoneGuard extends PairAbility<DeadZoneGuard.Config> {
 
   public DeadZoneGuard(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_fence"));
+    requires(KineticsDeadZone.ID);
   }
 
   @Override

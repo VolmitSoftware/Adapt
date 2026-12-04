@@ -82,7 +82,7 @@ class PerchedEyeTest {
   }
 
   private void latch() {
-    Skyrunner skyrunner = (Skyrunner) bench.registry.getAdaptation(Skyrunner.ID);
+    Skyrunner skyrunner = bench.upgrade("agility", Skyrunner.class, 1);
     skyrunner.latch.hold(bench.player, bench.world.blockAt(1, SignatureBench.Y, 0));
     bench.advance(1);
   }

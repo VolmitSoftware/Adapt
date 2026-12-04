@@ -42,13 +42,17 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.fx.NatureLooks;
+import art.arcane.adapt.content.mutation.pairs.BeeFlight;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.content.fx.AuraBeam;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -77,6 +81,8 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
   public static final PlayerPreference<CommonPreferences.Toggle> FOOD_RESERVE = CommonPreferences.toggle("food-reserve", Text.key("adapt.herbalism.preferences.herbalismbeeshepherd.food-reserve"), CommonPreferences.Toggle.OFF);
 
   private static final Id BEE = Id.minecraft("bee");
+  private static final Id BLINDNESS = Id.minecraft("blindness");
+  private static final int SWARM_TICKS = 40;
   private static final Set<Id> FLOWERS = Set.of(Id.minecraft("dandelion"), Id.minecraft("poppy"),
       Id.minecraft("blue_orchid"), Id.minecraft("allium"), Id.minecraft("azure_bluet"), Id.minecraft("oxeye_daisy"),
       Id.minecraft("cornflower"), Id.minecraft("lily_of_the_valley"), Id.minecraft("wither_rose"),
@@ -140,6 +146,7 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     statLore(v, getGrowthAttempts(level), 2);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getPulseMillis(level), 1), 3);
     statLore(v, Format.pc(getConfig().growthBonusPerBee, 0), 4);
+    statLore(v, TextFormat.YELLOW, "* ", getFoodCost(level), 5);
   }
 
   @Override
@@ -181,6 +188,41 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     if (queuedPlayers.remove(id)) {
       playerQueue.remove(id);
     }
+  }
+
+  /** Masterworked: while you hold a flower, the bees you herd swarm a mob that targets you and blind it. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityTargetEvent e) {
+    if (!(e.target() instanceof PlayerRef p) || !(e.entity() instanceof MobRef mob) || isBee(mob)
+        || !masterworked(p) || !isHoldingFlower(p)) {
+      return;
+    }
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+    double radius = getRadius(level);
+    if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().ownsArea(p.location(), radius, radius)) {
+      return;
+    }
+    int sent = 0;
+    for (EntityRef entity : p.nearbyEntities(radius, radius, radius)) {
+      if (sent >= getConfig().masterworkSwarmBees) {
+        break;
+      }
+      if (entity instanceof MobRef bee && isBee(bee) && bee.isValid() && !bee.isDead()) {
+        BeeFlight.fly(bee, mob::location, 1.4D, 1D, SWARM_TICKS);
+        sent++;
+      }
+    }
+    if (sent <= 0) {
+      return;
+    }
+    mob.addEffect(EffectInstance.of(BLINDNESS, getConfig().masterworkBlindTicks, 0));
+    e.setCancelled(true);
+    mob.setTarget(null);
+    HerbalismFidelity.cue(this, mob.location().add(0D, mob.height(), 0D), "swarm_veil", FxArgs.EMPTY,
+        FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 6, 0.4D));
   }
 
   private void refreshRoster(long now) {
@@ -723,6 +765,10 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     double beePullStrengthFactor = 0.14;
     @ConfigDoc(value = "Controls Xp Per Growth for the Herbalism Bee Shepherd adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerGrowth = 0.9;
+    @ConfigDoc(value = "Most herded bees sent at a mob that targets a masterworked shepherd holding a flower.", impact = "Higher values send a thicker swarm.")
+    int masterworkSwarmBees = 3;
+    @ConfigDoc(value = "Ticks a mob swarmed by a masterworked shepherd's bees stays blind.", impact = "Higher values keep the mob lost longer.")
+    int masterworkBlindTicks = 60;
 
     public Config() {
       baseCost = 2;

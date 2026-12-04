@@ -117,11 +117,11 @@ public final class PackScreens {
     }
     CatalogIndex catalog = views.catalog(viewer);
     PlayerView player = views.player(viewer);
-    AdaptationView adaptation = catalog == null ? null : catalog.adaptation(adaptationId);
-    if (adaptation == null || player == null || !player.access().shows(adaptation.skillId(), adaptationId)) {
+    AdaptationView adaptation = catalog == null || player == null ? null : catalog.adaptation(catalog.page(player, adaptationId));
+    if (adaptation == null || !catalog.shows(player, adaptation)) {
       return false;
     }
-    return go(viewer, PackViewer.Screen.ADAPTATION, adaptation.skillId(), adaptationId);
+    return go(viewer, PackViewer.Screen.ADAPTATION, adaptation.skillId(), adaptation.id());
   }
 
   /**
@@ -242,6 +242,21 @@ public final class PackScreens {
       state.tab = Math.max(0, tab);
       state.page = 0;
       state.pickedLevel = -1;
+      state.member = "";
+      state.notice = "";
+      show(viewer, state);
+    }
+  }
+
+  /** Opens the settings of masterwork group member {@code memberId} on the group's page; empty goes back to the members. */
+  void member(PlayerRef viewer, String memberId) {
+    PackViewer state = viewers.get(viewer.uuid());
+    if (state != null) {
+      sound(viewer, memberId.isEmpty() ? MenuSounds.Action.BACK : MenuSounds.Action.OPEN);
+      state.member = memberId;
+      state.page = 0;
+      state.armedUntil = 0L;
+      state.armedControl = "";
       state.notice = "";
       show(viewer, state);
     }
@@ -314,6 +329,25 @@ public final class PackScreens {
     }
   }
 
+  /** Masterwork, armed with {@code notice} shown, then masterworked on the second click. */
+  void masterwork(PlayerRef viewer, String skillId, PackSlot slot, String notice) {
+    armed(viewer, PackSkillScreen.MASTERWORK, slot, notice, () -> masterworkNow(viewer, skillId));
+  }
+
+  private void masterworkNow(PlayerRef viewer, String skillId) {
+    PackActions.Masterwork masterwork = actions.masterwork(viewer, skillId);
+    if (masterwork == null) {
+      refuse(viewer, AdaptLanguage.text(GuiMessages.CLIENT_UNAVAILABLE));
+      return;
+    }
+    if (masterwork.masterworked()) {
+      quiet(viewer);
+      notice(viewer, masterwork.text());
+      return;
+    }
+    refuse(viewer, masterwork.text());
+  }
+
   /** Shows the partner candidates in place of the spread, where the window has no room for both. */
   void partners(PlayerRef viewer, boolean shown) {
     PackViewer state = viewers.get(viewer.uuid());
@@ -350,6 +384,11 @@ public final class PackScreens {
    * instead. {@code slot}, when not null, plays the armed wash.
    */
   void armed(PlayerRef viewer, String control, PackSlot slot, TextKey label, Runnable confirmed) {
+    armed(viewer, control, slot, AdaptLanguage.text(label), confirmed);
+  }
+
+  /** {@link #armed(PlayerRef, String, PackSlot, TextKey, Runnable)} showing {@code notice} while armed. */
+  void armed(PlayerRef viewer, String control, PackSlot slot, String notice, Runnable confirmed) {
     PackViewer state = viewers.get(viewer.uuid());
     if (state == null) {
       return;
@@ -363,7 +402,7 @@ public final class PackScreens {
     sound(viewer, MenuSounds.Action.ARM);
     state.armedUntil = clock.now() + SEAL_WINDOW_MS;
     state.armedControl = control;
-    state.notice = AdaptLanguage.text(label);
+    state.notice = notice;
     long armed = state.armedUntil;
     show(viewer, state);
     if (slot != null && state.session != null && state.session.isOpen()) {

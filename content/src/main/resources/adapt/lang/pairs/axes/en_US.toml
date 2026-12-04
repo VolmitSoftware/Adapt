@@ -36,7 +36,7 @@ lore1 = "Extra damage on trailed targets"
 
 [mutated.signature.axes.seaborne.first]
 name = "Tidebound Axe"
-description = "A Throwing Axe flies back to your hand after it hits, as a Loyalty trident does, and faster while you are wet. From level 2, in rain, Storm Strike calls lightning where it lands."
+description = "A Throwing Axe flies back to your hand after it hits, as a Loyalty trident does, and faster while you are wet. From level 2, in rain, Maelstrom's Storm Strike calls lightning where it lands."
 lore1 = "Return speed while wet"
 lore2 = "Lightning where it lands in rain"
 
@@ -141,7 +141,7 @@ lore1 = "Most Protection levels ignored"
 
 [mutated.signature.axes.enchanting.third]
 name = "Linked Throw"
-description = "Mark your axe with Soul Link and a thrown axe that misses flies back to your hand after a moment instead of lying where it fell."
+description = "Soul Link an enchanted axe with Soulforged, and a thrown axe that misses flies back to your hand after a moment instead of lying where it fell."
 lore1 = "Return time"
 
 [mutated.signature.axes.nether.first]
@@ -267,7 +267,7 @@ lore3 = "Share of your smash"
 
 [mutated.signature.axes.golemancy.second]
 name = "Overflow Cart"
-description = "Logs and leaves that do not fit in your inventory go to your nearest Gatherer golem instead of the ground, and it carries them home."
+description = "Logs and leaves that do not fit in your inventory go to your nearest golem bound with a Gatherer Core instead of the ground, and it carries them home."
 lore1 = "Gatherer range in blocks"
 
 [mutated.signature.axes.golemancy.third]

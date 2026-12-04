@@ -104,7 +104,7 @@ public class NetherMagmaSkin extends SimpleAdaptation<NetherMagmaSkin.Config> {
     }
 
     withAdaptedPlayer(p, e, () -> {
-      if (p.fireTicks() <= 0 || !preferenceEnabled(p, RETALIATION)) {
+      if ((p.fireTicks() <= 0 && !masterworked(p)) || !preferenceEnabled(p, RETALIATION)) {
         return;
       }
       int level = getActiveLevel(p);
@@ -156,7 +156,7 @@ public class NetherMagmaSkin extends SimpleAdaptation<NetherMagmaSkin.Config> {
     });
   }
 
-  private int getReflectFireTicks(int level) {
+  int getReflectFireTicks(int level) {
     return reflectFireTicks(getLevelPercent(level), getConfig().reflectFireTicksBase, getConfig().reflectFireTicksFactor);
   }
 

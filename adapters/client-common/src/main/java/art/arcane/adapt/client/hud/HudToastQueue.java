@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.hud;
 
+import art.arcane.adapt.client.protocol.ToastKind;
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -11,7 +13,8 @@ import java.util.List;
  * wait, as does a card that would make the stack taller than {@code room} units. A card is on screen for
  * {@code durationMillis} in all, its slide out included, whatever its length. While more toasts wait than there are
  * free places (a backlog), it stays {@code durationMillis / (1 + }{@link #BACKLOG_SHARE}{@code  x backlog)}, never under
- * {@link #MIN_STAY_MILLIS}, and a card already up shortens when a backlog builds. Only once a card has slid out does its place free up, the cards behind
+ * {@link #MIN_STAY_MILLIS}, and a card already up shortens when a backlog builds. A masterwork card stays at least
+ * {@link #MASTERWORK_MILLIS}, backlog or not. Only once a card has slid out does its place free up, the cards behind
  * it ease forward and the next queued toast slides in behind the last card once that has settled. When the cap drops (a
  * smaller screen, the editor's sample), the newest cards over it go back to the front of the queue.
  * <p>
@@ -27,6 +30,8 @@ public final class HudToastQueue {
     public static final long PAUSE_MILLIS = 1000L;
     public static final long STALE_MILLIS = 3000L;
     public static final long MIN_STAY_MILLIS = 1000L;
+    /** How long a masterwork card is on screen at least, its slide out included. */
+    public static final long MASTERWORK_MILLIS = 6000L;
     public static final double BACKLOG_SHARE = 1.0;
     /** Units between stacked cards. */
     public static final int GAP = 4;
@@ -51,12 +56,18 @@ public final class HudToastQueue {
 
     /** How long {@code toast} stays before sliding out: as decided when it came on screen, or shortened since. */
     public long duration(HudToast toast) {
-        return toast.stay > 0L ? toast.stay : stay(backlog());
+        return toast.stay > 0L ? toast.stay : stay(toast, backlog());
     }
 
     /** Toasts waiting beyond the places free on screen. */
     private int backlog() {
         return Math.max(0, queued.size() - Math.max(0, maxVisible - shown.size()));
+    }
+
+    /** How long {@code toast} stays before sliding out while {@code backlog} toasts wait. */
+    private long stay(HudToast toast, int backlog) {
+        long stay = stay(backlog);
+        return toast.kind == ToastKind.MASTERWORK ? Math.max(stay, MASTERWORK_MILLIS - EXIT_MILLIS) : stay;
     }
 
     /** How long a card stays before sliding out while {@code backlog} toasts wait. */
@@ -91,7 +102,7 @@ public final class HudToastQueue {
             if (toast.supersedes(card) && !leaving(card, now)) {
                 toast.offset = card.offset;
                 toast.shownAt = now - ENTER_MILLIS;
-                toast.stay = stay(backlog()) + ENTER_MILLIS;
+                toast.stay = stay(toast, backlog()) + ENTER_MILLIS;
                 shown.set(index, toast);
                 return;
             }
@@ -130,9 +141,10 @@ public final class HudToastQueue {
                 queued.addFirst(toast);
             }
         }
-        long rushed = stay(backlog());
+        int backlog = backlog();
         for (int index = 0; index < shown.size(); index++) {
             HudToast toast = shown.get(index);
+            long rushed = stay(toast, backlog);
             if (rushed < toast.stay && !leaving(toast, now)) {
                 toast.stay = Math.max(rushed, now - toast.shownAt);
             }
@@ -160,7 +172,7 @@ public final class HudToastQueue {
                 next.offset = Math.max(target, last.offset + last.height + GAP);
             }
             shown.add(next);
-            next.stay = stay(backlog());
+            next.stay = stay(next, backlog());
             lastTarget = target;
             target += next.height + GAP;
         }

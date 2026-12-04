@@ -19,7 +19,9 @@
 package art.arcane.adapt.content.adaptation.sword;
 
 import art.arcane.adapt.content.fx.GearRigs;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -45,6 +47,7 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.xp.CombatXp;
+import art.arcane.adapt.content.mutation.pairs.swords.SwordsKit;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -110,6 +113,9 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
     double multiplier = 1D + getBonusDamage(combat.level());
     e.setDamage(e.damage() * multiplier);
     boolean lethal = e.finalDamage() >= target.health();
+    if (lethal && masterworked(p)) {
+      AdaptApi.scheduler().runEntity(p, () -> armRiposte(p), 1L);
+    }
     Loc center = target.location().add(0, 1, 0);
     cue(center, executeCue(lethal, null, p.location().direction()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter burst) -> {
       burst.particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
@@ -151,6 +157,25 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
               .burst(Particles.TOTEM, 10, 0.4D)
               .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
               .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1F));
+    }
+  }
+
+  /**
+   * Masterwork: a killing execution arms the player's Riposte Window for its full window. Runs a tick after the kill so
+   * Riposte Window, which handles the same hit, cannot spend it on the killing blow.
+   */
+  private static void armRiposte(PlayerRef p) {
+    SwordsRiposteWindow riposte = SwordsKit.riposteWindow();
+    if (riposte == null) {
+      return;
+    }
+    int level = riposte.getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+    long millis = riposte.getWindowMillis(level);
+    if (SwordsKit.armRiposte(p, millis)) {
+      HudStatus.duration(p.uuid(), riposte, System.currentTimeMillis(), millis);
     }
   }
 

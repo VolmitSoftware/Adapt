@@ -303,7 +303,7 @@ public class AgilityLadderSlide extends SimpleAdaptation<AgilityLadderSlide.Conf
 
     UUID playerId = p.uuid();
     ControlSession session = controlSessions.get(playerId);
-    if (isInColumnEndBuffer(climbable)) {
+    if (!masterworked(p) && isInColumnEndBuffer(climbable)) {
       if (session != null) {
         finishControlInEndBuffer(session, context, climbable, location);
       }
@@ -368,7 +368,7 @@ public class AgilityLadderSlide extends SimpleAdaptation<AgilityLadderSlide.Conf
       return;
     }
 
-    if (isInColumnEndBuffer(climbable)) {
+    if (!masterworked(p) && isInColumnEndBuffer(climbable)) {
       finishControlInEndBuffer(session, context, climbable, current);
       return;
     }

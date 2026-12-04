@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
 import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
@@ -30,6 +31,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class BlindsideNotes extends PairAbility<BlindsideNotes.Config> {
   public BlindsideNotes(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("writable_book"));
+    requires(DiscoveryFieldNotes.ID);
   }
 
   @Override

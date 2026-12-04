@@ -184,6 +184,14 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
 
     cooldowns.mark(id, cooldown);
     AbilityDamage.fix(e, computeStrike(weaponDamage(attacker), getMultiplier(combat.level()), getConfig().maxDamage));
+    if (e.finalDamage() >= target.health() && masterworked(attacker)) {
+      long left = Math.max(0L, getConfig().masterworkKillCooldownMillis);
+      if (left == 0L) {
+        cooldowns.clear(id);
+      } else if (left < cooldown) {
+        cooldowns.shorten(id, cooldown, cooldown - left);
+      }
+    }
     xp(attacker, getConfig().xpOnExecution);
     addStat(attacker, "stealth.assassinate.executions", 1);
 
@@ -239,6 +247,8 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
     double cooldownFactor = 20000;
     @ConfigDoc(value = "Experience granted for a successful execution.", impact = "Higher values level the adaptation faster.")
     double xpOnExecution = 45;
+    @ConfigDoc(value = "Masterworked: cooldown left after a strike that kills, in milliseconds; 0 resets it fully.", impact = "Higher values slow down chained executions.")
+    long masterworkKillCooldownMillis = 0;
 
     public Config() {
       baseCost = 7;

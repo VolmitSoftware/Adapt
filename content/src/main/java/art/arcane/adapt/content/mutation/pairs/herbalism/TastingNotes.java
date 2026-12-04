@@ -36,6 +36,7 @@ public final class TastingNotes extends PairAbility<TastingNotes.Config> {
 
   public TastingNotes(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cookie"));
+    requires(HerbalismHungryHippo.ID);
   }
 
   @Override

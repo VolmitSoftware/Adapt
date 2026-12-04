@@ -103,6 +103,7 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     statLore(v, Format.pc(getFormSize(level), 0), 5);
     statLore(v, "+" + Format.f(getTitanRadius(level), 1), 6);
     statLore(v, Format.pc(getPocketLandingCut(level), 0), 7);
+    statLore(v, Format.f(getConfig().minFallDistance, 1), 8);
   }
 
   @Override

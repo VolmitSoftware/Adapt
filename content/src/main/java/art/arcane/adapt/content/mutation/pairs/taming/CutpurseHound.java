@@ -47,6 +47,7 @@ public final class CutpurseHound extends PairAbility<CutpurseHound.Config> {
 
   public CutpurseHound(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gold_nugget"));
+    requires(DeathMark.ID);
   }
 
   @Override

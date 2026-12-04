@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.unarmed;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -29,6 +30,7 @@ import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.hold.HoldImpact;
 import art.arcane.adapt.api.hold.HoldPort;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -58,16 +60,14 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
+import java.util.Set;
 
 public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
   public static final Id ID = Id.adapt("unarmed/grapple");
+  private final UnarmedShockwave landing = new UnarmedShockwave(this, (PlayerRef player, List<LivingRef> hits) -> {
+  });
   private final UnarmedGrab grab = new UnarmedGrab(this, playerState(), playerState(), cooldowns(),
-      () -> getConfig().grabTimeoutMillis, this::getThrow, (PlayerRef player, LivingRef target) -> {
-        if (UnarmedXp.pays(this, player, target)) {
-          xp(player, getConfig().xpPerHurl, "grapple");
-        }
-        addStat(player, "unarmed.grapple.hurled-mobs", 1);
-      });
+      () -> getConfig().grabTimeoutMillis, this::getThrow, this::hurled, this::impacted);
 
   public UnarmedGrapple() {
     super(ID);
@@ -137,6 +137,33 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
   public void unregister() {
     grab.close();
     super.unregister();
+  }
+
+  private void hurled(PlayerRef player, LivingRef target) {
+    if (UnarmedXp.pays(this, player, target)) {
+      xp(player, getConfig().xpPerHurl, "grapple");
+    }
+    addStat(player, "unarmed.grapple.hurled-mobs", 1);
+    if (masterworked(player) && !HoldPort.current().available()) {
+      UnarmedGrab.followLanding(target, getConfig().masterworkMaxFlightTicks, () -> land(player, target));
+    }
+  }
+
+  /** The real landing of a held and thrown creature. */
+  private void impacted(HoldImpact impact) {
+    if (impact.hold().holder() instanceof PlayerRef player && impact.thrown() instanceof LivingRef target
+        && masterworked(player)) {
+      AdaptApi.scheduler().runEntity(target, () -> land(player, target));
+    }
+  }
+
+  /** The masterwork landing: a small shockwave around the thrown creature that pushes enemies away. */
+  private void land(PlayerRef player, LivingRef target) {
+    int candidateLimit = UnarmedShockwave.candidateLimit(getConfig().masterworkLandingMaxTargets);
+    landing.release(new UnarmedShockwave.Wave(player, target.location(), Vec3.ZERO, getConfig().masterworkLandingRange,
+        getConfig().masterworkLandingForce, getConfig().masterworkLandingUpwardForce, 0D, UnarmedShockwave.FULL_CIRCLE,
+        candidateLimit, UnarmedShockwave.affectedLimit(candidateLimit, candidateLimit),
+        UnarmedShockwave.targetFxLimit(candidateLimit), Set.of(player.uuid(), target.uuid())));
   }
 
   static void grabFx(Adaptation<?> owner, PlayerRef p, LivingRef victim) {
@@ -224,6 +251,16 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
     double maxHoldMassBase = 40;
     @ConfigDoc(value = "Extra holdable mass granted at max level, where holds exist.", impact = "Higher values let high levels hold bigger creatures.")
     double maxHoldMassFactor = 80;
+    @ConfigDoc(value = "Radius in blocks of the masterwork shockwave where a hurled creature lands.", impact = "Higher values push enemies further from the landing.")
+    double masterworkLandingRange = 2.5;
+    @ConfigDoc(value = "Knockback of the masterwork landing shockwave.", impact = "Higher values push enemies further.")
+    double masterworkLandingForce = 0.7;
+    @ConfigDoc(value = "Upward part of the masterwork landing shockwave knockback.", impact = "Higher values pop enemies into the air.")
+    double masterworkLandingUpwardForce = 0.3;
+    @ConfigDoc(value = "Most enemies one masterwork landing shockwave pushes.", impact = "Lower values cap the shockwave in crowds; clamped to 16.")
+    int masterworkLandingMaxTargets = 8;
+    @ConfigDoc(value = "Longest a masterwork hurl is followed for its landing, in ticks.", impact = "Higher values catch landings after longer flights.")
+    int masterworkMaxFlightTicks = 60;
 
     public Config() {
       baseCost = 3;

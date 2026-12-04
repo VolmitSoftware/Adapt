@@ -10,12 +10,14 @@ import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.PlayerAdaptation;
+import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.localization.catalog.SeatMessages;
 import art.arcane.adapt.localization.catalog.SnippetsMessages;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.inventorygui.GuiConfig;
 import art.arcane.adapt.util.common.inventorygui.GuiElement;
@@ -28,7 +30,7 @@ import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 
 /**
  * The item a skill shows wherever a chest menu lists it: its own icon, its name, then its state (level, XP to the next
- * level, knowledge, power used), its description and how it earns XP. A skill the player has progress in glints.
+ * level, knowledge, power used, masterwork), its description and how it earns XP. A masterworked skill glints.
  */
 public final class SkillCards {
   private SkillCards() {
@@ -45,14 +47,18 @@ public final class SkillCards {
     return new GuiElement(id).setMaterial(model.material()).setModel(model).setName(skill.getDisplayName());
   }
 
-  /** The full card; {@code line} null or {@code started} false shows the skill as not started. */
-  public static GuiElement card(String id, Skill<?> skill, PlayerSkillLine line, boolean started, SkillRegistry registry) {
+  /**
+   * The full card; {@code line} null or {@code started} false shows the skill as not started. A masterworked skill
+   * glints under its masterwork name; a started skill shows where it stands on the way to its masterwork.
+   */
+  public static GuiElement card(String id, Skill<?> skill, PlayerSkillLine line, boolean started, SkillRegistry registry,
+                                PlayerRef player, PlayerData data) {
     GuiElement element = icon(id, skill);
     if (line == null || !started) {
       element.setName(TextFormat.DARK_GRAY + TextFormat.strip(skill.getDisplayName()))
           .addLore(TextFormat.GRAY + AdaptLanguage.text(SeatMessages.NOT_STARTED));
     } else {
-      element.setEnchanted(true).addLore(state(line));
+      masterworkLook(element, skill, data).addLore(state(line)).addLore(MasterworkGui.cardLore(skill, player, data));
     }
     element.addLore(" ").addLore(TextFormat.GRAY + description(skill));
     addGuide(element, skill, registry);
@@ -60,7 +66,8 @@ public final class SkillCards {
   }
 
   /** The card of a skill's own menu header: its state with how many of {@code shown} adaptations are learned. */
-  public static GuiElement header(Skill<?> skill, PlayerSkillLine line, List<Adaptation<?>> shown, SkillRegistry registry) {
+  public static GuiElement header(Skill<?> skill, PlayerSkillLine line, List<Adaptation<?>> shown, SkillRegistry registry,
+                                  PlayerRef player, PlayerData data) {
     int learned = 0;
     for (Adaptation<?> adaptation : shown) {
       PlayerAdaptation held = line.getAdaptation(adaptation.getId().toString());
@@ -68,14 +75,24 @@ public final class SkillCards {
         learned++;
       }
     }
-    GuiElement element = icon("skill-header", skill).setEnchanted(skill instanceof MutatedSkill).addLore(state(line));
+    GuiElement element = masterworkLook(icon("skill-header", skill).setEnchanted(skill instanceof MutatedSkill), skill, data)
+        .addLore(state(line));
     if (!shown.isEmpty()) {
       element.addLore(TextFormat.GRAY + AdaptLanguage.text(GuiMessages.PACK_LEARNED_COUNT, trusted("learned", learned),
           trusted("total", shown.size())));
     }
+    element.addLore(MasterworkGui.cardLore(skill, player, data));
     element.addLore(" ").addLore(TextFormat.GRAY + description(skill));
     addGuide(element, skill, registry);
     return element;
+  }
+
+  /** A masterworked skill's glint and masterwork name; any other skill's element unchanged. */
+  private static GuiElement masterworkLook(GuiElement element, Skill<?> skill, PlayerData data) {
+    if (!data.isMasterworked(skill.getId())) {
+      return element;
+    }
+    return element.setEnchanted(true).setName(SkillHost.of(skill).masterworkDisplayName(0));
   }
 
   /** Level, XP to the next level, knowledge and power used, the order the skill pages show them. */

@@ -69,6 +69,11 @@ public final class BrewingDoses {
     return dose(offHand, player.inventory()::setOffHand);
   }
 
+  /** Whether {@code item} is a bottle a dose was already drawn from. */
+  public static boolean opened(ItemRef item) {
+    return item != null && !item.isEmpty() && item.data().has(OPENED);
+  }
+
   /** Whether a dose could be drawn from {@code item}. */
   public static boolean dosable(ItemRef item) {
     return dose(item, (ItemRef after) -> {

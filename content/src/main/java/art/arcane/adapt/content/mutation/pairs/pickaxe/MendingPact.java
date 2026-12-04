@@ -31,6 +31,7 @@ public final class MendingPact extends PairAbility<MendingPact.Config> {
 
   public MendingPact(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
+    requires(PickaxeSignals.UNBREAKABLE_PACT);
   }
 
   @Override

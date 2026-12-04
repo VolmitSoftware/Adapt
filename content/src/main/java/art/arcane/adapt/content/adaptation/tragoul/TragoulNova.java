@@ -27,7 +27,8 @@ import java.util.function.BiConsumer;
 /**
  * The blood nova a corpse releases: hostile mobs around it take flat damage plus a share of the corpse's maximum
  * health. Novas are queued and drained a few per tick, targets are snapshotted on their own threads and authorized on
- * the owner's, and a mob hit by a nova cannot detonate another one for a while.
+ * the owner's, and a mob hit by a nova cannot detonate another one for a while unless the settings allow the chain
+ * to reach that generation.
  */
 public final class TragoulNova {
   public static final double MAX_RADIUS = 16D;
@@ -36,6 +37,8 @@ public final class TragoulNova {
   private static final int MAX_NOVAS_PER_TICK = 8;
   private static final int MAX_PENDING_NOVAS = 256;
   public static final DataKey<Long> NOVA_KEY = DataKey.adapt("tragoul_nova_stamp", DataCodecs.LONG);
+  /** Chain generation of the nova that stamped {@link #NOVA_KEY}; absent for a first-generation nova. */
+  private static final DataKey<Integer> NOVA_DEPTH_KEY = DataKey.adapt("tragoul_nova_depth", DataCodecs.INT);
 
   private final Adaptation<?> adaptation;
   private final Settings settings;
@@ -55,6 +58,11 @@ public final class TragoulNova {
     double radius(int level);
 
     double damage(int level, double victimMaxHealth);
+
+    /** Nova generations a nova-stamped corpse of {@code owner}'s may still chain through; 0 keeps every stamped corpse suppressed. */
+    default int chainDepth(PlayerRef owner) {
+      return 0;
+    }
   }
 
   /** {@code onDetonated} runs on the owner's thread with the mobs a nova damaged. */
@@ -69,24 +77,34 @@ public final class TragoulNova {
     if (owner == null || victim == null || adaptation.ownerLevel(owner.uuid()) <= 0) {
       return;
     }
-    NovaSourceSnapshot source = captureSourceOwned(victim);
+    NovaSourceSnapshot source = captureSourceOwned(owner, victim);
     if (source != null) {
       AdaptApi.scheduler().runEntity(owner, () -> prepareNovaOwnerOwned(owner, source, servant));
     }
   }
 
-  private NovaSourceSnapshot captureSourceOwned(LivingRef victim) {
+  private NovaSourceSnapshot captureSourceOwned(PlayerRef owner, LivingRef victim) {
     long now = System.currentTimeMillis();
     Long novaStamp = victim.data().get(NOVA_KEY);
+    int depth = 0;
     if (isSuppressed(novaStamp, now, settings.chainSuppressionMillis())) {
-      return null;
+      Integer stampedDepth = victim.data().get(NOVA_DEPTH_KEY);
+      depth = stampedDepth == null ? 1 : stampedDepth;
+      if (!chains(depth, settings.chainDepth(owner))) {
+        return null;
+      }
     }
 
     double attributeMaxHealth = victim.attributeValue(Attributes.MAX_HEALTH);
     double maxHealth = Double.isNaN(attributeMaxHealth) ? 20D : attributeMaxHealth;
     ProtectionSnapshot protection = captureProtectionOwned(victim);
     return new NovaSourceSnapshot(victim.location(), maxHealth,
-        victim instanceof PlayerRef, protection.protectedFriendly(), protection.tameOwnerId());
+        victim instanceof PlayerRef, protection.protectedFriendly(), protection.tameOwnerId(), depth);
+  }
+
+  /** Whether a suppressed corpse stamped by a generation {@code depth} nova may detonate under a cap of {@code maxDepth}. */
+  static boolean chains(int depth, int maxDepth) {
+    return depth <= maxDepth;
   }
 
   static boolean isSuppressed(Long novaStamp, long now, long suppressionMillis) {
@@ -111,7 +129,8 @@ public final class TragoulNova {
     double damage = settings.damage(level, source.maxHealth());
     int maxTargets = Math.min(HARD_MAX_NOVA_TARGETS, Math.max(1, settings.maxTargets()));
     int candidateLimit = Math.min(HARD_MAX_NOVA_CANDIDATES, maxTargets * 2);
-    NovaPlan plan = new NovaPlan(owner, source.location(), radius, damage, maxTargets, candidateLimit, servant);
+    NovaPlan plan = new NovaPlan(owner, source.location(), radius, damage, maxTargets, candidateLimit, servant,
+        source.depth() + 1);
     enqueueNova(plan);
   }
 
@@ -240,9 +259,11 @@ public final class TragoulNova {
     }
 
     Long previousStamp = enemy.data().get(NOVA_KEY);
+    Integer previousDepth = enemy.data().get(NOVA_DEPTH_KEY);
     int previousNoDamageTicks = enemy.noDamageTicks();
     double healthBefore = enemy.health() + enemy.absorption();
     enemy.data().set(NOVA_KEY, now);
+    stampDepth(enemy, application.plan().generation() > 1 ? application.plan().generation() : null);
     enemy.setNoDamageTicks(0);
     AbilityDamage.deal(enemy, application.plan().damage(), application.plan().owner());
     double healthAfter = enemy.isDead() ? 0D : enemy.health() + enemy.absorption();
@@ -254,6 +275,7 @@ public final class TragoulNova {
       } else {
         enemy.data().set(NOVA_KEY, previousStamp);
       }
+      stampDepth(enemy, previousDepth);
       application.complete();
       return;
     }
@@ -272,6 +294,14 @@ public final class TragoulNova {
     onDetonated.accept(owner, hits);
   }
 
+  private static void stampDepth(LivingRef enemy, Integer depth) {
+    if (depth != null) {
+      enemy.data().set(NOVA_DEPTH_KEY, depth);
+    } else if (enemy.data().has(NOVA_DEPTH_KEY)) {
+      enemy.data().remove(NOVA_DEPTH_KEY);
+    }
+  }
+
   private boolean canDamageSnapshotOwned(PlayerRef owner, boolean player, boolean protectedFriendly,
                                          UUID tameOwnerId, Loc target) {
     if (protectedFriendly || owner.uuid().equals(tameOwnerId)) {
@@ -284,7 +314,7 @@ public final class TragoulNova {
   }
 
   private record NovaSourceSnapshot(Loc location, double maxHealth, boolean player,
-                                    boolean protectedFriendly, UUID tameOwnerId) {
+                                    boolean protectedFriendly, UUID tameOwnerId, int depth) {
   }
 
   private record NovaTargetSnapshot(LivingRef entity, Loc location, boolean protectedFriendly,
@@ -292,7 +322,7 @@ public final class TragoulNova {
   }
 
   private record NovaPlan(PlayerRef owner, Loc source, double radius, double damage,
-                          int maxTargets, int candidateLimit, boolean servant) {
+                          int maxTargets, int candidateLimit, boolean servant, int generation) {
   }
 
   private final class NovaBatch {

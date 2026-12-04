@@ -18,6 +18,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeBarkHide;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.HunterRegen;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,6 +33,7 @@ public final class BarkMend extends PairAbility<BarkMend.Config> {
   public BarkMend(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_log"));
     needs(PlatformNeed.attribute(Attributes.MAX_ABSORPTION));
+    requires(BloodFrenzy.ID);
   }
 
   @Override

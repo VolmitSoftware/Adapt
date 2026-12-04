@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
@@ -41,6 +42,7 @@ import java.util.UUID;
 public final class JetWake extends PairAbility<JetWake.Config> {
   public JetWake(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("splash_potion"));
+    requires(SeaborneHydroJet.ID);
     SeaborneKit.onJet(this, this::jet);
   }
 

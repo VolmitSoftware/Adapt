@@ -102,6 +102,11 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.pc(getBonusRollChance(level), 0), 1);
     statLore(v, Format.pc(getRareRewardChance(level), 0), 2);

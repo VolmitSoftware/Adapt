@@ -13,9 +13,10 @@ import java.util.Map;
 /**
  * The working runes of one golem, stacked by aspect. Each aspect's runes count strongest first: the strongest in full,
  * each further one at {@code falloff} times the one before it. Additive numbers sum the weighted copies, chances and
- * cuts combine as independent rolls so they never pass 100%, and wards hold while any copy grants them.
+ * cuts combine as independent rolls so they never pass 100%, and wards hold while any copy grants them. With
+ * {@code fullStacks} every copy of an aspect but Entropy counts in full.
  */
-record ActiveRunes(Map<GolemRuneType, List<Integer>> stacks, boolean tierUp, double tierThreeBoost, double falloff) {
+record ActiveRunes(Map<GolemRuneType, List<Integer>> stacks, boolean tierUp, double tierThreeBoost, double falloff, boolean fullStacks) {
   static final ActiveRunes NONE = new ActiveRunes(List.of(), false, 0D, 0D);
 
   ActiveRunes {
@@ -32,7 +33,11 @@ record ActiveRunes(Map<GolemRuneType, List<Integer>> stacks, boolean tierUp, dou
   }
 
   ActiveRunes(List<GolemRune> active, boolean tierUp, double tierThreeBoost, double falloff) {
-    this(group(active), tierUp, tierThreeBoost, falloff);
+    this(active, tierUp, tierThreeBoost, falloff, false);
+  }
+
+  ActiveRunes(List<GolemRune> active, boolean tierUp, double tierThreeBoost, double falloff, boolean fullStacks) {
+    this(group(active), tierUp, tierThreeBoost, falloff, fullStacks);
   }
 
   boolean isEmpty() {
@@ -60,20 +65,24 @@ record ActiveRunes(Map<GolemRuneType, List<Integer>> stacks, boolean tierUp, dou
     return rank <= 0 ? 1D : Math.pow(falloff, rank);
   }
 
+  double weight(GolemRuneType aspect, int rank) {
+    return fullStacks && aspect != GolemRuneType.ENTROPY ? 1D : weight(rank);
+  }
+
   ActiveRunes with(GolemRune rune) {
     Map<GolemRuneType, List<Integer>> next = new EnumMap<>(GolemRuneType.class);
     next.putAll(stacks);
     List<Integer> tiers = new ArrayList<>(tiers(rune.aspect()));
     tiers.add(rune.tier());
     next.put(rune.aspect(), tiers);
-    return new ActiveRunes(next, tierUp, tierThreeBoost, falloff);
+    return new ActiveRunes(next, tierUp, tierThreeBoost, falloff, fullStacks);
   }
 
   double value(List<? extends Number> valuesByTier, GolemRuneType aspect) {
     List<Integer> tiers = tiers(aspect);
     double total = 0D;
     for (int rank = 0; rank < tiers.size(); rank++) {
-      total += weight(rank) * scaled(valuesByTier, tiers.get(rank));
+      total += weight(aspect, rank) * scaled(valuesByTier, tiers.get(rank));
     }
     return total;
   }
@@ -91,7 +100,7 @@ record ActiveRunes(Map<GolemRuneType, List<Integer>> stacks, boolean tierUp, dou
     List<Integer> tiers = tiers(aspect);
     double chance = 0D;
     for (int rank = 0; rank < tiers.size(); rank++) {
-      double roll = weight(rank) * scaled(valuesByTier, tiers.get(rank));
+      double roll = weight(aspect, rank) * scaled(valuesByTier, tiers.get(rank));
       chance += (Double.isFinite(roll) ? Math.clamp(roll, 0D, 1D) : 0D) * (1D - chance);
     }
     return chance;

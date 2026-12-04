@@ -4,16 +4,19 @@ import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.mutation.SkillPair;
+import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.client.view.MutationEntry;
 import art.arcane.adapt.client.view.MutationSpreadView;
 import art.arcane.adapt.client.view.MutationSpreadViews;
 import art.arcane.adapt.content.BuiltinAddon;
+import art.arcane.adapt.engine.mutation.upgrade.Lending;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
@@ -57,6 +60,7 @@ class MutationSummaryTest {
 
       int pairs = 0;
       int capped = 0;
+      int replacing = 0;
       for (Skill<?> lead : roster) {
         for (Skill<?> partner : roster) {
           if (lead == partner) {
@@ -86,13 +90,18 @@ class MutationSummaryTest {
           assertThat(gains.getFirst().entries()).hasSize(registry.getMutatedSkill(new SkillPair(lead.getId(), partner.getId()))
               .getMutationAdaptations().size());
           assertThat(gains).extracting(MutationSummary.Section::kind).isSorted();
+          for (MutationEntry upgrade : spread.leadSide().upgrades()) {
+            if (upgrade.detail().contains("Replaces ")) {
+              replacing++;
+            }
+          }
 
           for (List<MutationSummary.Section> sections : List.of(losses, gains)) {
             List<String> lore = new ArrayList<>();
             for (String line : MutationSummary.lore(sections, registry)) {
               lore.add(C.stripColor(line));
             }
-            assertThat(lore).isEqualTo(expectedLore(sections));
+            assertThat(lore).isEqualTo(expectedLore(sections, registry));
             for (MutationSummary.Section section : sections) {
               if (section.entries().size() > LoreLists.CAP) {
                 capped++;
@@ -103,6 +112,7 @@ class MutationSummaryTest {
         }
       }
       assertThat(pairs).isEqualTo(552);
+      assertThat(replacing).isPositive();
       assertThat(capped).isPositive();
     }
   }
@@ -119,7 +129,7 @@ class MutationSummaryTest {
     assertThat(LoreLists.lines("", names)).extracting(C::stripColor).hasSize(9).endsWith("and 3 more");
   }
 
-  private static List<String> expectedLore(List<MutationSummary.Section> sections) {
+  private static List<String> expectedLore(List<MutationSummary.Section> sections, SkillRegistry registry) {
     List<String> lines = new ArrayList<>();
     for (MutationSummary.Section section : sections) {
       if (!lines.isEmpty()) {
@@ -129,7 +139,17 @@ class MutationSummaryTest {
       if (!section.detail().isEmpty()) {
         lines.add(section.detail());
       }
-      List<MutationEntry> entries = section.entries();
+      List<MutationEntry> entries = new ArrayList<>();
+      for (MutationEntry entry : section.entries()) {
+        Id id = Id.tryParse(entry.id());
+        List<String> replaced = id != null && registry.getAdaptation(id) instanceof SkillUpgrade<?> upgrade
+            ? Lending.replacedNames(upgrade) : List.of();
+        if (replaced.isEmpty()) {
+          entries.add(entry);
+        } else {
+          lines.add(entry.name() + " replaces " + String.join(", ", replaced));
+        }
+      }
       if (!entries.isEmpty()) {
         List<String> shown = new ArrayList<>();
         for (MutationEntry entry : entries.subList(0, Math.min(LoreLists.CAP, entries.size()))) {

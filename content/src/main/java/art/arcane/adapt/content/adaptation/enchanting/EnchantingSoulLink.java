@@ -125,6 +125,11 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, TextFormat.YELLOW, "* ", getSaveCost(level), 1);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getRemarkCooldownMs(level), 1), 2);
@@ -159,7 +164,7 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
     }
 
     BlockRef block = e.clickedBlock();
-    if (block == null || !block.type().equals(EnchantingSoulVault.ANVIL)) {
+    if (block == null || !EnchantingTomeRebinding.isAnvilTarget(block.type())) {
       return;
     }
 
@@ -200,7 +205,7 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
       return;
     }
 
-    vault.capture(e, p, getSaveCost(level), preference(p, XP_RESERVE).amount());
+    vault.capture(e, p, masterworked(p) ? 0 : getSaveCost(level), preference(p, XP_RESERVE).amount());
   }
 
   @Handle(priority = EventPriority.MONITOR)

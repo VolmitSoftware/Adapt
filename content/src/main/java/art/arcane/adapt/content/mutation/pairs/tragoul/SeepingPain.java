@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulDrain;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulHealing;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -41,6 +42,7 @@ public final class SeepingPain extends PairAbility<SeepingPain.Config> {
 
   public SeepingPain(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cracked_stone_bricks"));
+    requires(TragoulHealing.ID);
   }
 
   @Override

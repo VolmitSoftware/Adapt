@@ -77,6 +77,11 @@ public class BlockingShieldbearersResolve extends SimpleAdaptation<BlockingShiel
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.pc(getRecoverySpeed(level), 0), 1);
     statLore(v, Format.f(getResistanceAmplifier(level) + 1, 0), 2);
@@ -120,7 +125,7 @@ public class BlockingShieldbearersResolve extends SimpleAdaptation<BlockingShiel
     setStorage(p, "resolveGuardUntil", now + getConfig().reprocessGuardMillis);
 
     int reduced = (int) Math.round(cooldown * (1.0D - getRecoverySpeed(level)));
-    reduced = Math.max(getConfig().minCooldownTicks, reduced);
+    reduced = masterworked(p) ? 0 : Math.max(getConfig().minCooldownTicks, reduced);
     if (reduced < cooldown && preferenceEnabled(p, BlockingPreferences.RECOVERY)) {
       p.setCooldown(BlockingShields.SHIELD, reduced);
     }

@@ -125,7 +125,7 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
   private boolean predict(PlayerRef p) {
     int level = preferenceEnabled(p, RangedPreferences.SNEAK) ? 0 : getActiveLevel(p);
     return RangedFidelity.syncKernel(p, RangedFidelity.KERNEL_LUNGE_SHOT, level,
-        Map.of("speed", getSpeed(getLevelPercent(p))));
+        Map.of("speed", getSpeed(getLevelPercent(getActiveLevel(p)))));
   }
 
   @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
@@ -143,7 +143,7 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
           if (predict(p)) {
             addStat(p, "ranged.lunge-shot.lunges", 1);
           } else {
-            Vec3 velocity = p.location().direction().normalize().multiply(getSpeed(getLevelPercent(p)));
+            Vec3 velocity = p.location().direction().normalize().multiply(getSpeed(getLevelPercent(getActiveLevel(p))));
             p.setVelocity(p.velocity().subtract(velocity));
             addStat(p, "ranged.lunge-shot.lunges", 1);
             Loc launch = p.location().add(0, 1, 0);
@@ -153,6 +153,9 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
             fx(launch, FxPriority.TRAIL, FxKind.AESTHETIC, p)
                 .chord(Sounds.ITEM_ARMOR_EQUIP_TURTLE, 1F, 0.75F, Sounds.ITEM_CROSSBOW_SHOOT, 1F, 1.95F)
                 .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 0.9F);
+          }
+          if (masterworked(p)) {
+            p.setFallDistance(0F);
           }
         }
       }

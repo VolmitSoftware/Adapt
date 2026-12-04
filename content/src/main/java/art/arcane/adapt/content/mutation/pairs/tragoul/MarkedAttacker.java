@@ -36,6 +36,7 @@ public final class MarkedAttacker extends PairAbility<MarkedAttacker.Config> {
 
   public MarkedAttacker(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+    requires(TragoulCurseOfFrailty.ID, HunterBloodTrail.ID);
     setInterval(250);
   }
 

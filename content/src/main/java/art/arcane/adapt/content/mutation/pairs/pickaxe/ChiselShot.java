@@ -45,6 +45,7 @@ public final class ChiselShot extends PairAbility<ChiselShot.Config> {
 
   public ChiselShot(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_shard"));
+    requires(PickaxeSignals.ORE_CHISEL);
   }
 
   @Override

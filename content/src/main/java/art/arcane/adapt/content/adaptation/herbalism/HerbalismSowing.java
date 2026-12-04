@@ -17,6 +17,7 @@ import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Seed Sower's planting: fills empty farmland (soul sand for nether wart) in a square around an origin block with seeds
@@ -24,6 +25,7 @@ import java.util.List;
  */
 public final class HerbalismSowing {
   private static final long SEED_FLIGHT_TICKS = 8L;
+  private static final Set<Id> TILLABLE = Set.of(Id.minecraft("dirt"), Id.minecraft("grass_block"));
   private final Adaptation<?> owner;
 
   /** The stack seeds come from. */
@@ -33,9 +35,9 @@ public final class HerbalismSowing {
     void write(ItemRef item);
   }
 
-  /** One planting run: {@code reserve} seeds stay in the stack. */
+  /** One planting run: {@code reserve} seeds stay in the stack; {@code tills} turns bare dirt and grass to farmland. */
   public record Request(PlayerRef player, BlockRef origin, SeedStack seeds, Id seedType, Id cropType, int radius,
-                        int maxCrops, int reserve) {
+                        int maxCrops, int reserve, boolean tills) {
   }
 
   public HerbalismSowing(Adaptation<?> owner) {
@@ -91,7 +93,7 @@ public final class HerbalismSowing {
         ? request.maxCrops()
         : Math.max(0, request.seeds().read().amount() - request.reserve());
     List<BlockRef> targets = findPlantingTargets(p, request.origin(), request.seedType(), request.radius(),
-        Math.min(request.maxCrops(), available));
+        Math.min(request.maxCrops(), available), request.tills());
     if (targets.isEmpty()) {
       return Sown.NONE;
     }
@@ -103,7 +105,7 @@ public final class HerbalismSowing {
     }
 
     if (p.gameMode() == GameMode.CREATIVE) {
-      int planted = plantTargets(p, targets, request.cropType());
+      int planted = plantTargets(p, targets, request.cropType(), request.tills());
       List<BlockRef> sown = targets.subList(0, planted);
       recordPlacements(sown);
       emitPlantingFx(p, sown);
@@ -122,7 +124,7 @@ public final class HerbalismSowing {
       return Sown.NONE;
     }
 
-    int planted = plantTargets(p, targets, request.cropType());
+    int planted = plantTargets(p, targets, request.cropType(), request.tills());
     if (planted != requested) {
       rollbackPlanting(targets, planted, request.cropType());
       owner.refundCost(charge.activationId(), AbilityRefundReason.ACTIVATION_FAILED);
@@ -194,7 +196,8 @@ public final class HerbalismSowing {
     }
   }
 
-  private List<BlockRef> findPlantingTargets(PlayerRef p, BlockRef origin, Id seedType, int radius, int limit) {
+  private List<BlockRef> findPlantingTargets(PlayerRef p, BlockRef origin, Id seedType, int radius, int limit,
+                                             boolean tills) {
     List<BlockRef> targets = new ArrayList<>(Math.max(0, limit));
     WorldRef world = origin.world();
     int y = origin.y();
@@ -209,7 +212,11 @@ public final class HerbalismSowing {
         }
 
         BlockRef base = world.blockAt(blockX, y, blockZ);
-        if (!isValidBase(seedType, base.type())) {
+        if (!isValidBase(seedType, base.type(), tills)) {
+          continue;
+        }
+        if (!isValidBase(seedType, base.type(), false)
+            && (!owner.canBlockPlace(p, baseLocation) || !ProtectionProbes.attemptBlockPlaceProbe(p, base))) {
           continue;
         }
 
@@ -226,7 +233,7 @@ public final class HerbalismSowing {
         }
         if (!ownsPlantingTarget(p, cropLocation)
             || !crop.isAir()
-            || !isValidBase(seedType, base.type())) {
+            || !isValidBase(seedType, base.type(), tills)) {
           continue;
         }
 
@@ -237,11 +244,15 @@ public final class HerbalismSowing {
     return targets;
   }
 
-  private int plantTargets(PlayerRef player, List<BlockRef> targets, Id cropType) {
+  private int plantTargets(PlayerRef player, List<BlockRef> targets, Id cropType, boolean tills) {
     int planted = 0;
     for (BlockRef crop : targets) {
       if (!ownsPlantingTarget(player, crop.location()) || !crop.isAir()) {
         break;
+      }
+      BlockRef base = crop.relative(0, -1, 0);
+      if (tills && TILLABLE.contains(base.type())) {
+        base.setType(HerbalismSeedSower.FARMLAND, true);
       }
       crop.setType(cropType, true);
       planted++;
@@ -287,11 +298,11 @@ public final class HerbalismSowing {
     }
   }
 
-  private static boolean isValidBase(Id seedType, Id base) {
+  static boolean isValidBase(Id seedType, Id base, boolean tills) {
     if (seedType.equals(HerbalismSeedSower.NETHER_WART)) {
       return base.equals(HerbalismSeedSower.SOUL_SAND);
     }
 
-    return base.equals(HerbalismSeedSower.FARMLAND);
+    return base.equals(HerbalismSeedSower.FARMLAND) || (tills && TILLABLE.contains(base));
   }
 }

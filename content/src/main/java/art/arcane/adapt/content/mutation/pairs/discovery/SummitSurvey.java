@@ -39,6 +39,7 @@ public final class SummitSurvey extends PairAbility<SummitSurvey.Config> {
 
   public SummitSurvey(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
+    requires(KineticsMoonJump.ID);
     setInterval(100);
   }
 

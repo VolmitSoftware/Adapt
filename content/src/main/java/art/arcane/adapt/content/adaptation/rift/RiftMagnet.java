@@ -63,7 +63,7 @@ public final class RiftMagnet {
     /** The level that pulls now, 0 to stop. */
     int level(PlayerRef player);
 
-    double radius(int level);
+    double radius(PlayerRef player, int level);
 
     int maxItems(int level);
 
@@ -143,7 +143,7 @@ public final class RiftMagnet {
         return;
       }
 
-      double radius = settings.radius(level);
+      double radius = settings.radius(player, level);
       Loc center = player.location();
       if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().ownsArea(center, radius, radius)) {
         keepSession = true;

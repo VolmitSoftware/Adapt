@@ -4,10 +4,13 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+
+import java.util.Map;
 
 /**
  * Puts the clocks on cooldown, shown as the vanilla sweep. A clock already cooling down, from this or from Instant
@@ -34,6 +37,11 @@ public class ChronosFuel extends FuelBlock<ChronosFuel.Config> {
   public boolean pay(FuelUse use) {
     clock.mark(use.player(), getConfig().cooldownMillis);
     return true;
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("seconds", Format.f(getConfig().cooldownMillis / 1000D, 1));
   }
 
   @ConfigDescription("A 20 s cooldown on your clock.")

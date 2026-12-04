@@ -33,6 +33,7 @@ public final class StoneSteady extends PairAbility<StoneSteady.Config> {
 
   public StoneSteady(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("polished_deepslate"));
+    requires(PickaxeSignals.STONE_SKIN);
   }
 
   @Override

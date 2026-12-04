@@ -148,7 +148,11 @@ public class SeaborneOxygen extends SimpleAdaptation<SeaborneOxygen.Config> {
         boolean was = submerged.getOrDefault(id, false);
         if (!inWater) {
           ScreenPort.current().clearHud(player, HudWidgets.AIR_ROW);
-          sight.clear(player);
+          if (sight.holds(id) && masterworked(player)) {
+            sight.linger(player, getConfig().masterworkNightVisionLingerTicks);
+          } else {
+            sight.clear(player);
+          }
           lastUnderwaterSample.remove(id);
           if (was) {
             submerged.put(id, false);
@@ -236,6 +240,8 @@ public class SeaborneOxygen extends SimpleAdaptation<SeaborneOxygen.Config> {
     int airPerLevelTics = 19;
     @ConfigDoc(value = "First level that also gives Night Vision while your head is underwater.", impact = "Higher values make the sight a later reward; 0 gives it at every level.")
     int nightVisionFromLevel = 2;
+    @ConfigDoc(value = "With Seaborne masterworked, ticks Night Vision stays after you surface; 20 ticks are one second.", impact = "Higher values keep shorelines and sea caves lit longer.")
+    int masterworkNightVisionLingerTicks = 600;
 
     public Config() {
       baseCost = 2;

@@ -2,7 +2,7 @@
 
 [mutated.signature.ranged.blocking.first]
 name = "Pavise Archer"
-description = "Bastion Stance keeps covering you while you draw. Arrows from the stance gain part of Heavy Draw's damage bonus without its speed loss."
+description = "Bastion Stance keeps covering you while you draw. Arrows from the stance gain part of Stormshot's damage bonus without its speed loss."
 usage = "Sneak still with a shield in your off hand"
 lore1 = "Share of Stormshot's damage bonus"
 
@@ -37,7 +37,7 @@ lore2 = "Damage of each extra arrow"
 
 [mutated.signature.ranged.pickaxe.first]
 name = "Mining Arrow"
-description = "An arrow that hits stone, deepslate or ore breaks that block with the best pickaxe in your hotbar, its enchantments and Autosmelt included, once per arrow. At the top level Ricochet Bolt bounces carry it to the next block."
+description = "An arrow that hits stone, deepslate or ore breaks that block with the best pickaxe in your hotbar, its enchantments and Autosmelt included, once per arrow. At the top level it also breaks the stony block behind."
 lore1 = "Block behind breaks from level"
 
 [mutated.signature.ranged.pickaxe.second]
@@ -65,7 +65,7 @@ lore1 = "Extra damage at full speed"
 
 [mutated.signature.ranged.taming.third]
 name = "Spotter Parrot"
-description = "With your parrot close by, hostiles you cannot see are outlined while you draw your bow."
+description = "With your parrot off your shoulder and close by, hostiles you cannot see are outlined while you draw your bow."
 lore1 = "Outline reach"
 
 [mutated.signature.ranged.architect.first]
@@ -76,7 +76,7 @@ lore2 = "Damage per bounce"
 
 [mutated.signature.ranged.architect.second]
 name = "Nailed Down"
-description = "A Pinning Shot hit on a creature standing against a block you placed nails it to the wall. It cannot move at all for a moment."
+description = "An arrow hit on a creature your Snare Arrow pinned, standing against a block you placed, nails it to the wall. It cannot move at all for a moment."
 lore1 = "Nailed for"
 lore2 = "Same target again after"
 
@@ -100,7 +100,7 @@ lore1 = "Splash radius multiplier"
 
 [mutated.signature.ranged.brewing.third]
 name = "Lofted Dose"
-description = "A Floaters lift on a creature under a harmful potion stretches that potion's remaining time."
+description = "A Snare Arrow lift on a creature under a harmful potion stretches that potion's remaining time."
 lore1 = "Remaining time multiplier"
 
 [mutated.signature.ranged.chronos.second]
@@ -110,7 +110,7 @@ lore1 = "Share of recent arrows returned"
 
 [mutated.signature.ranged.chronos.third]
 name = "Slowing Pin"
-description = "Pinning Shot hits add Aberrant Touch stacks, so a creature you keep pinning is rooted in place."
+description = "Arrow hits on a creature your Snare Arrow pinned add Aberrant Touch stacks, so a creature you keep pinning is rooted in place."
 lore1 = "Stacks per pinning hit"
 lore2 = "Rooted for"
 
@@ -144,7 +144,7 @@ lore1 = "Blocks of lift"
 
 [mutated.signature.ranged.kinetics.third]
 name = "Dropped Weight"
-description = "A creature your arrow lifts with Floaters lands hard: its fall damage grows and its armor cracks as Breachwright cracks it."
+description = "A creature your Snare Arrow lifts lands hard: its fall damage grows and its armor cracks as Breachwright cracks it."
 lore1 = "Fall damage multiplier"
 lore2 = "Armor points removed"
 
@@ -166,7 +166,7 @@ lore1 = "Weakness duration"
 
 [mutated.signature.ranged.rift.first]
 name = "Arrow Pearl"
-description = "The pearl rides the arrow: you teleport to where it lands and the pearl is spent. Force Shot carries you farther than a throw."
+description = "The pearl rides the arrow: you teleport to where it lands and the pearl is spent, even when the landing is out of range or blocked. Force Shot carries you farther than a throw."
 usage = "Shoot a bow with an ender pearl in your off hand"
 lore1 = "Farthest teleport"
 
@@ -188,12 +188,12 @@ lore2 = "Time to land the punch"
 
 [mutated.signature.ranged.unarmed.second]
 name = "Disarming Shot"
-description = "A Pinning Shot hit can knock the weapon out of a mob's hand, as Disarm does with a punch."
+description = "An arrow hit on a creature your Snare Arrow pinned can knock the weapon out of a mob's hand, as Disarm does with a punch."
 lore1 = "Disarm chance"
 
 [mutated.signature.ranged.unarmed.third]
 name = "Bare Draw"
-description = "With no armor on, as Glass Cannon fights, Heavy Draw's damage bonus grows."
+description = "With no armor on, as Glass Cannon fights, Stormshot's damage bonus grows."
 lore1 = "Extra share of Stormshot's bonus"
 
 [mutated.signature.ranged.agility.second]
@@ -220,7 +220,7 @@ lore1 = "Farthest arrow returned"
 
 [mutated.signature.ranged.excavation.third]
 name = "Spray Ricochet"
-description = "An arrow that strikes soft ground, every Ricochet Bolt bounce included, throws up a Clod Hurler clod at the nearest hostile mob."
+description = "An arrow that strikes soft ground throws up a Clod Hurler clod at the nearest hostile mob."
 lore1 = "Clods per strike"
 lore2 = "Clod damage share"
 
@@ -244,7 +244,7 @@ lore2 = "Most stacks from arrows"
 
 [mutated.signature.ranged.seaborne.first]
 name = "Wet Fletching"
-description = "Arrows you loose while wet keep more of their speed underwater. From level 2, every one that hits counts toward Storm Strike's lightning."
+description = "Arrows you loose while wet keep more of their speed underwater. From level 2, every few wet arrow hits on the same creature call down lightning."
 lore1 = "Water drag cut"
 lore2 = "Lightning from level"
 
@@ -308,7 +308,7 @@ lore2 = "Extra damage per bounce"
 
 [mutated.signature.ranged.golemancy.third]
 name = "Avenging Shot"
-description = "When a mob hits one of your golems, your next arrow into that mob strikes with doubled Force Shot."
+description = "When a mob hits one of your golems, your next arrow into that mob strikes harder."
 lore1 = "Time to answer"
 lore2 = "Extra damage"
 
@@ -374,5 +374,5 @@ lore1 = "Slowed for"
 
 [mutated.signature.ranged.swords.third]
 name = "Juggling Shot"
-description = "A target your arrow lifts with Floaters is open to your falling swing: critical sword hits on it, the strike behind Crimson Cyclone, deal extra damage."
+description = "A target your Snare Arrow lifts is open to your falling swing: critical sword hits on it, the strike behind Crimson Cyclone, deal extra damage."
 lore1 = "Extra damage"

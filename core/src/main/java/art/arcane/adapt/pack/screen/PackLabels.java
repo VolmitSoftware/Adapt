@@ -54,13 +54,20 @@ final class PackLabels {
     return lines;
   }
 
-  /** The refund line of an allowed unlearn, or the refusal line of a refused one. */
+  /**
+   * The refund line of an allowed unlearn, with the power it frees when it unlearns the adaptation entirely, or the
+   * refusal line of a refused one.
+   */
   static List<String> unlearn(AdaptationView adaptation, LearnRules.UnlearnCheck check) {
     List<String> lines = new ArrayList<>();
     if (!check.allowed()) {
       lines.add(RED + refusal(adaptation, check));
     } else if (check.refunded()) {
       lines.add(BLUE_TEXT + AdaptLanguage.text(GuiMessages.PACK_REFUND, trusted("refund", check.refund())));
+      int freed = check.to() == 0 ? LearnRules.powerCost(adaptation, 0, check.from()) : 0;
+      if (freed > 0) {
+        lines.add(GREEN + AdaptLanguage.text(GuiMessages.POWER_FREED, trusted("power", freed)));
+      }
     }
     return lines;
   }
@@ -160,8 +167,10 @@ final class PackLabels {
     if (text.isEmpty()) {
       return lines;
     }
-    for (String line : PackFontMetrics.vanilla().wrapWords(AdaptationUsage.BULLET + text, TOOLTIP_WIDTH)) {
-      lines.add(GREY + line);
+    for (String usage : text.split("\n")) {
+      for (String line : PackFontMetrics.vanilla().wrapWords(AdaptationUsage.BULLET + usage, TOOLTIP_WIDTH)) {
+        lines.add(GREY + line);
+      }
     }
     return lines;
   }

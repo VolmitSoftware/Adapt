@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.adaptation.sword.KernelGrants;
 import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -29,6 +30,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class TrailCloser extends PairAbility<TrailCloser.Config> {
   public TrailCloser(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("golden_sword"));
+    requires(SwordsLungeStrike.ID, StalkersTrail.ID);
   }
 
   @Override

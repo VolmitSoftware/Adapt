@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.golemancy.GolemMending;
 import art.arcane.adapt.content.adaptation.taming.PetFx;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
@@ -40,6 +41,7 @@ import java.util.Optional;
 public final class LastBreathHome extends PairAbility<LastBreathHome.Config> {
   public LastBreathHome(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("red_bed"));
+    requires(BloodBond.ID, GolemMending.ID);
   }
 
   @Override

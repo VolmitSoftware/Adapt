@@ -30,7 +30,7 @@ class GolemStairwellTest {
   }
 
   @Test
-  void elevatorsYouDidNotPlaceAreNeverRidden() {
+  void aPlainNoteBlockIsNeverRidden() {
     GolemStairwell stairwell = rig.learn(AbilitySlot.SECOND, 3, GolemStairwell.class);
     rig.place(0, SignatureBench.Y - 1, 4, "note_block");
 

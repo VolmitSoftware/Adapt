@@ -25,6 +25,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -179,6 +180,9 @@ public class SwordsPoisonedBlade extends SimpleAdaptation<SwordsPoisonedBlade.Co
       });
     }
     Loc died = e.entity().location();
+    if (source != null && source.isOnline() && masterworked(source)) {
+      spreadPoison(source, e.entity(), died);
+    }
     cue(died.add(0, 0.8D, 0), FxCue.of(SwordsDeclarations.CUE_POISON_OUT), FxPriority.TRANSITION, FxKind.AESTHETIC, source, (FxEmitter emitter) -> {
       Loc pool = GearRigs.floor(died);
       if (pool != null) {
@@ -189,12 +193,30 @@ public class SwordsPoisonedBlade extends SimpleAdaptation<SwordsPoisonedBlade.Co
     });
   }
 
+  /** Masterwork: passes the dead target's poison to every hostile near the body. */
+  private void spreadPoison(PlayerRef source, LivingRef dead, Loc died) {
+    EffectInstance carried = dead.effect(POISON);
+    int ticks = carried != null && carried.durationTicks() > 0 ? carried.durationTicks() : poisonTicks(getActiveLevel(source));
+    int amplifier = carried != null ? carried.amplifier() : 2;
+    double radius = getConfig().masterworkSpreadRadius;
+    long expiresAt = System.currentTimeMillis() + (ticks * 50L) + KILL_CREDIT_GRACE_MS;
+    for (EntityRef entity : died.world().nearbyEntities(died.position(), radius, radius, radius)) {
+      if (!(entity instanceof LivingRef target) || target instanceof PlayerRef || target.uuid().equals(dead.uuid())
+          || target.isDead() || !AdaptationDamageTargets.allows(target, true) || isPoisonImmune(target)
+          || isProtectedFriendly(source, target) || !canPVE(source, target)) {
+        continue;
+      }
+      target.addEffect(EffectInstance.of(POISON, ticks, amplifier));
+      poisonSource.put(target.uuid(), new PoisonMark(source.uuid(), expiresAt));
+    }
+  }
+
   private void startBleedVisual(EntityRef victim, PlayerRef source) {
     DamagingBleedEffect.startVisual(this, source, victim, BLEED_MATERIAL, bleedIterations(source), 5);
   }
 
   private int bleedIterations(PlayerRef source) {
-    return Math.toIntExact(2 * (3 + (getDurationOfEffect(getLevel(source)) / 1000)));
+    return Math.toIntExact(2 * (3 + (getDurationOfEffect(getActiveLevel(source)) / 1000)));
   }
 
   static boolean isPoisonImmune(LivingRef living) {
@@ -219,6 +241,8 @@ public class SwordsPoisonedBlade extends SimpleAdaptation<SwordsPoisonedBlade.Co
     public long cooldown = 5000;
     @ConfigDoc(value = "Controls Effect Duration for the Swords Poisoned Blade adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     public long effectDuration = 1000;
+    @ConfigDoc(value = "Masterwork: blocks around a poisoned target's body that its poison passes to when it dies.", impact = "Higher values spread the poison to hostiles farther from the body.")
+    public double masterworkSpreadRadius = 3D;
 
     public Config() {
       baseCost = 3;

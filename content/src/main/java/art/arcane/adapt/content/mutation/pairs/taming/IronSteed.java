@@ -43,6 +43,7 @@ public final class IronSteed extends PairAbility<IronSteed.Config> {
 
   public IronSteed(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("saddle"));
+    requires(GolemIronFrame.ID);
     setInterval(250);
   }
 

@@ -1,0 +1,43 @@
+# Masterwork text of agility: [skill.agility] masterwork_perk, and [agility.<adaptation>] masterwork
+
+[skill.agility]
+masterwork_perk = "Press jump again in mid-air for one double jump (not while Rift Blink's trigger is Double-jump), and every Wall Jump kick gives it back."
+
+[agility.armor_up]
+masterwork = "Plating stops draining while you are in the air."
+
+[agility.ladder_slide]
+masterwork = "Fast climbing and sliding run the whole column, with no slow first and last two blocks."
+
+[agility.super_jump]
+masterwork = "Landing from your own Super Jump takes no fall damage."
+
+[agility.wall_jump]
+masterwork = "Each wall kick gives back one Air Dash charge."
+
+[agility.wind_up]
+masterwork = "Built-up speed survives a sneak tap."
+
+[agility.roll_landing]
+masterwork = "The roll absorbs its share of the fall without costing any food."
+
+[agility.slipstream_slide]
+masterwork = "Slides cost no hunger, and a successful Roll Landing resets the slide cooldown."
+
+[agility.air_dash]
+masterwork = "Dashing costs no hunger and arms from any jump, not only a sprint-jump."
+
+[agility.cat_reflexes]
+masterwork = "Projectiles can also be dodged while airborne, not only while sprinting."
+
+[agility.featherfoot]
+masterwork = "Surfaces are protected at any pace, not only while sprinting."
+
+[agility.vault]
+masterwork = "Vault also clears walls and fence gates."
+
+[agility.marathoner]
+masterwork = "Sprinting and sprint-jumping cost no saturation at all."
+
+[agility.kip_up]
+masterwork = "A shot Cat Reflexes dodged also opens the recovery window."

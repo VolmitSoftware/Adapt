@@ -42,6 +42,7 @@ public final class BrambleShove extends PairAbility<BrambleShove.Config> {
 
   public BrambleShove(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sweet_berries"));
+    requires(KineticsDeadZone.ID);
   }
 
   @Override

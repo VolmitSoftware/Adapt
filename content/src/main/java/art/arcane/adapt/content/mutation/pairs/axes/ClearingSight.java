@@ -31,6 +31,7 @@ import java.util.List;
 public final class ClearingSight extends PairAbility<ClearingSight.Config> {
   public ClearingSight(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("map"));
+    requires(Timberfall.ID);
   }
 
   @Override

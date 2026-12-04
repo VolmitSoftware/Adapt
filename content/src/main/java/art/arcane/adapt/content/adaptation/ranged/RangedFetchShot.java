@@ -40,10 +40,12 @@ import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.LastDamage;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -129,6 +131,27 @@ public class RangedFetchShot extends SimpleAdaptation<RangedFetchShot.Config> {
     Byte sneak = projectile.data().get(LAUNCH_SNEAK_KEY);
     boolean sneakingAtLaunch = sneak != null && sneak == 1;
     AdaptApi.scheduler().runEntity(p, () -> startFetchOwned(p, impact, sneakingAtLaunch));
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(EntityDeathEvent e) {
+    LastDamage lastDamage = e.entity().lastDamage();
+    if (e.platformCancelled()
+        || lastDamage == null
+        || !(lastDamage.damager() instanceof ProjectileRef projectile)
+        || RangedHeartseeker.isSeekingProjectile(projectile)
+        || projectile.type().equals(FISHING_BOBBER)
+        || !ShotFilter.projectile(getConfig().projectiles, projectile)
+        || !(projectile.shooter() instanceof PlayerRef p)
+        || !masterworked(p)) {
+      return;
+    }
+
+    Loc corpse = e.entity().location();
+    Byte sneak = projectile.data().get(LAUNCH_SNEAK_KEY);
+    boolean sneakingAtLaunch = sneak != null && sneak == 1;
+    // The drops spawn after the death event, so the pull waits a tick for them.
+    AdaptApi.scheduler().runEntity(p, () -> startFetchOwned(p, corpse, sneakingAtLaunch), 1L);
   }
 
   private void startFetchOwned(PlayerRef player, Loc impact, boolean sneakingAtLaunch) {

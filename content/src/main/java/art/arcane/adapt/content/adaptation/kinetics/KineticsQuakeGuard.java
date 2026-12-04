@@ -24,11 +24,16 @@ import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
+import java.util.UUID;
+
 public class KineticsQuakeGuard extends SimpleAdaptation<KineticsQuakeGuard.Config> {
   public static final Id ID = Id.adapt("kinetics/quake_guard");
   private static final String SLOT_KB = "quake-kb";
   private static final String SLOT_TOUGH = "quake-tough";
   private static final String SLOT_FALL = "quake-fall";
+
+  private final Map<UUID, Long> braceUntil = playerState();
 
   public KineticsQuakeGuard() {
     super(ID);
@@ -66,6 +71,12 @@ public class KineticsQuakeGuard extends SimpleAdaptation<KineticsQuakeGuard.Conf
     }
 
     long braceTicks = getBraceTicks(level);
+    if (masterworked(p)) {
+      long now = System.currentTimeMillis();
+      Long until = braceUntil.get(p.uuid());
+      braceTicks = chainedBraceTicks(until == null ? 0L : Math.max(0L, (until - now) / 50L), braceTicks);
+      braceUntil.put(p.uuid(), now + (braceTicks * 50L));
+    }
     cue(p, FxCue.of(KineticsMotionIds.CUE_BRACE), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
     });
     AdaptAttributeService attributes = AdaptAttributeService.get();
@@ -80,6 +91,16 @@ public class KineticsQuakeGuard extends SimpleAdaptation<KineticsQuakeGuard.Conf
     }
   }
 
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    braceUntil.remove(player.uuid());
+  }
+
+  /** Masterwork: a smash during the brace adds a full brace to what is left, never past twice one brace. */
+  static long chainedBraceTicks(long remainingTicks, long braceTicks) {
+    return Math.min(Math.max(0L, remainingTicks) + braceTicks, braceTicks * 2L);
+  }
+
   static boolean smashLands(boolean originalResult, UseResult result) {
     return switch (result) {
       case ALLOW -> true;
@@ -89,7 +110,7 @@ public class KineticsQuakeGuard extends SimpleAdaptation<KineticsQuakeGuard.Conf
   }
 
   public double getKbResist(int level) {
-    return getConfig().kbResistBase + (getLevelPercent(level) * getConfig().kbResistFactor);
+    return Math.min(1D, getConfig().kbResistBase + (getLevelPercent(level) * getConfig().kbResistFactor));
   }
 
   public double getToughness(int level) {

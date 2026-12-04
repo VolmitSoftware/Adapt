@@ -39,6 +39,7 @@ public final class RootingHamstring extends PairAbility<RootingHamstring.Config>
 
   public RootingHamstring(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobweb"));
+    requires(SwordsHamstring.ID);
   }
 
   @Override

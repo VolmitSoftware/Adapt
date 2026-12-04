@@ -33,6 +33,7 @@ import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 public final class WindCutter extends PairAbility<WindCutter.Config> {
   public WindCutter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("feather"));
+    requires(KineticsMoonJump.ID);
   }
 
   @Override

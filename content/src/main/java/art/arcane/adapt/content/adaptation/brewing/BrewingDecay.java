@@ -21,6 +21,7 @@ package art.arcane.adapt.content.adaptation.brewing;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -39,10 +40,16 @@ import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
@@ -50,8 +57,14 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class BrewingDecay extends SimpleAdaptation<BrewingDecay.Config> {
   public static final Id ID = Id.adapt("brewing/decay");
+  private static final Id WITHER = Id.minecraft("wither");
+  private final Map<UUID, Withered> withered = new ConcurrentHashMap<>();
   public BrewingDecay() {
     super(ID);
     registerConfiguration(Config.class);
@@ -109,8 +122,73 @@ public class BrewingDecay extends SimpleAdaptation<BrewingDecay.Config> {
         });
   }
 
+  /** Masterwork: remembers the mobs your own Decay splash withers. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PotionSplashEvent e) {
+    PlayerRef thrower = BrewingBrews.ownSplash(e, WITHER);
+    if (thrower == null || !masterworked(thrower) || getActiveLevel(thrower) <= 0) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    withered.values().removeIf((Withered mark) -> mark.until() < now);
+    int ticks = 0;
+    for (EffectInstance effect : e.effects()) {
+      if (effect.type().equals(WITHER)) {
+        ticks = Math.max(ticks, effect.durationTicks());
+      }
+    }
+    long until = now + ticks * 50L;
+    for (LivingRef living : e.affected().keySet()) {
+      if (living instanceof MobRef && canDamageTarget(thrower, living)) {
+        withered.put(living.uuid(), new Withered(thrower.uuid(), until));
+      }
+    }
+  }
+
+  /** Masterwork: a mob your Decay splash withered passes its remaining wither to the nearest mob. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDeathEvent e) {
+    LivingRef dead = e.entity();
+    Withered mark = withered.remove(dead.uuid());
+    if (mark == null || mark.until() < System.currentTimeMillis()) {
+      return;
+    }
+    EffectInstance wither = dead.effect(WITHER);
+    PlayerRef thrower = AdaptApi.platform().host().player(mark.thrower());
+    if (wither == null || wither.isInfinite() || thrower == null || !masterworked(thrower)) {
+      return;
+    }
+    double radius = getConfig().masterworkPassRadius;
+    MobRef nearest = null;
+    double best = Double.MAX_VALUE;
+    for (EntityRef near : dead.nearbyEntities(radius, radius, radius)) {
+      if (!(near instanceof MobRef mob) || mob.uuid().equals(dead.uuid()) || mob.isDead()
+          || !canDamageTarget(thrower, mob)) {
+        continue;
+      }
+      double distance = mob.location().distanceSquared(dead.location());
+      if (distance < best) {
+        best = distance;
+        nearest = mob;
+      }
+    }
+    if (nearest == null) {
+      return;
+    }
+    MobRef target = nearest;
+    withered.put(target.uuid(), new Withered(mark.thrower(), System.currentTimeMillis() + wither.durationTicks() * 50L));
+    AdaptApi.scheduler().runEntity(target, () -> target.addEffect(EffectInstance.of(WITHER, wither.durationTicks(), wither.amplifier())));
+  }
+
+  /** Who withered a mob with a Decay splash, and when that wither runs out. */
+  private record Withered(UUID thrower, long until) {
+  }
+
   @ConfigDescription("Brew a Potion of Wither from Weakness Potion and Poisonous Potato.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = "Masterwork: how far a dying mob your Decay splash withered passes its wither, in blocks.", impact = "Higher values reach mobs farther away.")
+    double masterworkPassRadius = 4D;
+
     public Config() {
       initialCost = 1;
       permanent = true;

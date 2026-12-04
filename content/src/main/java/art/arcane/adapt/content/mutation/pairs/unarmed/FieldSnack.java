@@ -34,6 +34,7 @@ public final class FieldSnack extends PairAbility<FieldSnack.Config> {
 
   public FieldSnack(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("carrot"));
+    requires(UnarmedSecondWind.ID);
   }
 
   @Override

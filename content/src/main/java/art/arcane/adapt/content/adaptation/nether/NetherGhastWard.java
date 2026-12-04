@@ -85,7 +85,7 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
     withAdaptedPlayer(p, e, () -> {
       int level = getActiveLevel(p);
       EntityRef damager = e.damager();
-      if (NetherBlastWard.isGhastFireball(damager)) {
+      if (NetherBlastWard.isGhastFireball(damager) || (NetherBlastWard.isBlazeFireball(damager) && masterworked(p))) {
         double removed = NetherBlastWard.absorbFireball(this, p, e, getGhastProjectileReduction(level), getMaxFireTicks(level));
         xp(p, removed * getConfig().xpPerMitigatedDamage);
         int reduced = (int) Math.round(removed);
@@ -129,7 +129,7 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
         return;
       }
 
-      double removed = NetherBlastWard.absorbBlast(this, p, e, getExplosionReduction(getLevel(p)));
+      double removed = NetherBlastWard.absorbBlast(this, p, e, getExplosionReduction(getActiveLevel(p)));
       xp(p, removed * getConfig().xpPerMitigatedDamage);
       int reduced = (int) Math.round(removed);
       if (reduced > 0) {

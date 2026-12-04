@@ -162,7 +162,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
       triggers.add(env.equals(none) ? trigger : Text.key("adapt.seaborn.tidecaller.trigger_context").withMarkup("trigger", trigger).withMarkup("environment", env).resolve());
     }
 
-    if (getConfig().enableAttackTrigger) {
+    if (getConfig().enableAttackTrigger && !PredictedMotion.available()) {
       String combo = getConfig().attackTriggerRequiresSneak
           ? Text.key("adapt.seaborn.tidecaller.trigger_sneak_attack").resolve()
           : Text.key("adapt.seaborn.tidecaller.trigger_attack").resolve();
@@ -207,7 +207,8 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
       return;
     }
     boolean water = getConfig().allowWaterTrigger && preferenceEnabled(p, WATER);
-    boolean rain = getConfig().allowRainTrigger && preferenceEnabled(p, RAIN) && SeaborneWet.isRainingOn(p);
+    boolean rain = getConfig().allowRainTrigger && preferenceEnabled(p, RAIN)
+        && (SeaborneWet.isRainingOn(p) || SeaborneWet.lingers(p));
     PredictedMotion.sync(p, SeaborneDeclarations.Kernels.TIDE_DASH, new MotionTuning(level, Map.of(
         "distance", getDashDistance(level), "ticks", (double) getConfig().dashTicks,
         "cooldown", (double) getCooldownTicks(level), "water", water ? 1D : 0D, "rain", rain ? 1D : 0D,
@@ -452,6 +453,9 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
         FxPresets.readyPing(this, p);
       }
     }, cooldownTicks);
+    if (masterworked(p)) {
+      SeaborneSwim.grantGrace(p, getConfig().masterworkGraceTicks);
+    }
     xp(p, getConfig().xpPerBurst);
     addStat(p, "seaborne.tidecaller.dashes", 1);
   }
@@ -519,7 +523,8 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
       return true;
     }
 
-    return getConfig().allowRainTrigger && preferenceEnabled(p, RAIN) && SeaborneWet.isRainingOn(p);
+    return getConfig().allowRainTrigger && preferenceEnabled(p, RAIN)
+        && (SeaborneWet.isRainingOn(p) || SeaborneWet.lingers(p));
   }
 
   private Loc findSafeDashTarget(PlayerRef p, double maxDistance) {
@@ -617,6 +622,8 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
     boolean replaceVerticalMomentum = false;
     @ConfigDoc(value = "Re-applies swimming pose after dash when the player started swimming and remains in water.", impact = "Prevents dash teleports from popping swimmers out of swim posture.")
     boolean preserveSwimmingAfterDash = true;
+    @ConfigDoc(value = "With Seaborne masterworked, ticks of Dolphin's Grace each surge gives you; 20 ticks are one second.", impact = "Higher values carry the surge's speed longer.")
+    int masterworkGraceTicks = 60;
 
     public Config() {
       baseCost = 3;

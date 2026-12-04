@@ -32,6 +32,7 @@ public final class TrophyNotch extends PairAbility<TrophyNotch.Config> {
 
   public TrophyNotch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("zombie_head"));
+    requires(PickaxeSignals.TROPHY_POLISH);
   }
 
   @Override

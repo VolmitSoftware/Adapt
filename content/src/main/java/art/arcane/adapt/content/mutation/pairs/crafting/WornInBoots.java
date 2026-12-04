@@ -31,6 +31,7 @@ public final class WornInBoots extends PairAbility<WornInBoots.Config> {
 
   public WornInBoots(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_boots"));
+    requires(AgilityWindUp.ID);
   }
 
   @Override

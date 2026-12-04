@@ -12,6 +12,9 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.fx.AuraBeam;
+import art.arcane.adapt.platform.entity.AnimalOps;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -74,6 +77,16 @@ public final class ChronosAura {
 
     void accelerated(PlayerRef player, int count);
 
+    /** Ticks each pulse ages the baby animals round the player by; 0 leaves them be. */
+    default int babyAgeTicks(PlayerRef player) {
+      return 0;
+    }
+
+    /** Most baby animals one pulse ages. */
+    default int maxBabiesPerPulse() {
+      return 0;
+    }
+
     /** The tick factor a sped-up block runs at for one pulse, where blocks tick for real. */
     default double realFactor(int level) {
       return 2D + 0.5D * Math.max(0, level - 1);
@@ -129,6 +142,7 @@ public final class ChronosAura {
     if (pulse.count() <= 0) {
       return;
     }
+    ageBabies(player, level, pulse.count());
 
     int requested = Math.max(1, tuning.samples(level)) * pulse.count();
     int granted = claimSamples(sampleBudget, requested);
@@ -153,6 +167,36 @@ public final class ChronosAura {
       if (!AdaptApi.scheduler().runAt(target, () -> acceleration.complete(accelerateBlock(player, target, level)))) {
         acceleration.complete(false);
       }
+    }
+  }
+
+  /** Ages the baby animals round {@code player} toward adulthood, as a bottle does, for {@code pulses} pulses. */
+  private void ageBabies(PlayerRef player, int level, int pulses) {
+    int ticks = tuning.babyAgeTicks(player) * pulses;
+    int left = tuning.maxBabiesPerPulse();
+    if (ticks <= 0 || left <= 0) {
+      return;
+    }
+    Loc center = player.location();
+    double radius = tuning.radius(level) * tuning.radiusScale(player);
+    AnimalOps animals = AdaptApi.platform().host().animals();
+    for (EntityRef entity : center.world().nearbyEntities(center.position(), radius, 2D, radius)) {
+      if (left <= 0) {
+        break;
+      }
+      if (!entity.has(EntityTrait.ANIMAL) || owner.getActiveInteractLevel(player, entity.location()) <= 0) {
+        continue;
+      }
+      left--;
+      AdaptApi.scheduler().runEntity(entity, () -> {
+        int age = animals.age(entity);
+        if (!entity.isValid() || age >= 0) {
+          return;
+        }
+        animals.setAge(entity, Math.min(0, age + ticks));
+        Loc at = entity.location();
+        ChronosAccelerate.cropFx(owner, at.world(), at.blockX(), at.blockY(), at.blockZ(), player);
+      });
     }
   }
 

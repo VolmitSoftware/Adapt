@@ -16,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.rift.RiftGate;
 import art.arcane.adapt.content.adaptation.taming.PetFx;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.item.BoundEyeOfEnder;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
@@ -43,6 +44,7 @@ public final class GateHome extends PairAbility<GateHome.Config> {
 
   public GateHome(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("obsidian"));
+    requires(BloodBond.ID, RiftGate.ID);
   }
 
   @Override

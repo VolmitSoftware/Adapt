@@ -58,8 +58,32 @@ class PocketStasisTest extends GolemAbilityTest {
     assertThat(bench.player.enderChest().contents().stream().noneMatch((ItemRef item) -> item != null && !item.isEmpty())).isTrue();
   }
 
+  @Test
+  void aGolemPackedAgainAfterWakingGoesBackIntoYourEnderChest() {
+    learn(1);
+    PocketStasis pocket = handler(PocketStasis.class);
+    UUID golem = UUID.randomUUID();
+    bench.player.inventory().addItem(dormant(bench.player.uuid(), golem));
+    pocket.pulse(bench.player);
+    bench.advance(2);
+    InventoryRef ender = bench.player.enderChest();
+    for (int slot = 0; slot < ender.contents().size(); slot++) {
+      ender.clear(slot);
+    }
+
+    bench.player.inventory().addItem(dormant(bench.player.uuid(), golem));
+    pocket.pulse(bench.player);
+    bench.advance(2);
+
+    assertThat(ender.contents().stream().anyMatch((ItemRef item) -> item != null && !item.isEmpty())).isTrue();
+  }
+
   private static ItemRef dormant(UUID owner) {
-    return GolemItems.dormantGolem(new DormantGolem(new PackedGolem(UUID.randomUUID(), owner, "{}"), Id.minecraft("iron_block"),
+    return dormant(owner, UUID.randomUUID());
+  }
+
+  private static ItemRef dormant(UUID owner, UUID golem) {
+    return GolemItems.dormantGolem(new DormantGolem(new PackedGolem(golem, owner, "{}"), Id.minecraft("iron_block"),
         List.of(GolemCoreType.GUARDIAN), List.of(), 100D, 100D));
   }
 }

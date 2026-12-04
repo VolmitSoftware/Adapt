@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.kinetics.KineticsMassShift;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.motion.MotionLedger;
@@ -43,6 +44,7 @@ public final class PocketRider extends PairAbility<PocketRider.Config> {
 
   public PocketRider(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("saddle"));
+    requires(KineticsMassShift.ID);
   }
 
   @Override

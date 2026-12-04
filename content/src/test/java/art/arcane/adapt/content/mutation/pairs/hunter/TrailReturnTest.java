@@ -50,6 +50,15 @@ class TrailReturnTest {
   }
 
   @Test
+  void aShotMirrorGuardParriedAndCancelledStillFliesAtTheTrailedMob() {
+    hunter.learn(AbilitySlot.THIRD, 1);
+
+    FakeProjectile arrow = shotWithPreyAt(6.5D, true);
+
+    assertThat(arrow.velocity().x()).isGreaterThan(0.5D);
+  }
+
+  @Test
   void theTopLevelSeeksFartherPrey() {
     hunter.learn(AbilitySlot.THIRD, 3);
 
@@ -89,6 +98,10 @@ class TrailReturnTest {
   }
 
   private FakeProjectile shotWithPreyAt(double x) {
+    return shotWithPreyAt(x, false);
+  }
+
+  private FakeProjectile shotWithPreyAt(double x, boolean parried) {
     hunter.bench.upgrade("blocking", MirrorGuard.class, 1);
     StalkersTrail trail = hunter.bench.upgrade("hunter", StalkersTrail.class, 1);
     HunterMob prey = hunter.zombie(x, 0.5D);
@@ -99,8 +112,10 @@ class TrailReturnTest {
     arrow.setShooter(skeleton);
     arrow.setVelocity(new Vec3(0D, 0D, -1.5D));
     hunter.bench.platform.host().track(arrow);
-    hunter.bench.adapt.post(new EntityDamageByEntityEvent(hunter.bench.player, arrow, skeleton, DamageCause.PROJECTILE,
-        Id.minecraft("arrow"), 4D, false, FinalDamage.IDENTITY));
+    EntityDamageByEntityEvent hit = new EntityDamageByEntityEvent(hunter.bench.player, arrow, skeleton,
+        DamageCause.PROJECTILE, Id.minecraft("arrow"), 4D, false, FinalDamage.IDENTITY);
+    hit.setCancelled(parried);
+    hunter.bench.adapt.post(hit);
     hunter.bench.advance(3);
     return arrow;
   }

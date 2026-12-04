@@ -53,7 +53,19 @@ public final class PlayerViewDiff {
     List<PreferenceKey> cleared = new ArrayList<>(previousValues.keySet());
     cleared.sort(null);
 
+    Map<String, List<Integer>> refunds = new TreeMap<>();
+    for (Map.Entry<String, List<Integer>> entry : after.groupRefunds().entrySet()) {
+      if (!entry.getValue().equals(before.groupRefunds().get(entry.getKey()))) {
+        refunds.put(entry.getKey(), entry.getValue());
+      }
+    }
+    for (String gone : before.groupRefunds().keySet()) {
+      if (!after.groupRefunds().containsKey(gone)) {
+        refunds.put(gone, List.of());
+      }
+    }
+
     PlayerAccess access = before.access().equals(after.access()) ? null : after.access();
-    return new PlayerDelta(header, skills, levels, preferences, cleared, access);
+    return new PlayerDelta(header, skills, levels, preferences, cleared, access, refunds);
   }
 }

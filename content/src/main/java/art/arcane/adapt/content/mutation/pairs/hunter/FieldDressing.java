@@ -41,6 +41,7 @@ import java.util.ListIterator;
 public final class FieldDressing extends PairAbility<FieldDressing.Config> {
   public FieldDressing(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("loom"));
+    requires(HunterDropToInventory.ID, CraftingBulkArtisan.ID);
   }
 
   @Override

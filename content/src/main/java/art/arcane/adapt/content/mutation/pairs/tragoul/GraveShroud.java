@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCorpseExplosion;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -40,6 +41,7 @@ public final class GraveShroud extends PairAbility<GraveShroud.Config> {
 
   public GraveShroud(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gunpowder"));
+    requires(TragoulCorpseExplosion.ID);
   }
 
   @Override

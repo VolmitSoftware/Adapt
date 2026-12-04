@@ -36,6 +36,7 @@ public final class OvertimeInstinct extends PairAbility<OvertimeInstinct.Config>
 
   public OvertimeInstinct(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_foot"));
+    requires(ChronosOvertime.ID);
   }
 
   @Override

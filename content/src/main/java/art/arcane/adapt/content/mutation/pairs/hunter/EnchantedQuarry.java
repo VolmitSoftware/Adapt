@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingArcaneSiphon;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -37,6 +38,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class EnchantedQuarry extends PairAbility<EnchantedQuarry.Config> {
   public EnchantedQuarry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_block"));
+    requires(EnchantingArcaneSiphon.ID, StalkersTrail.ID);
   }
 
   @Override

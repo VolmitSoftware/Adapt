@@ -42,6 +42,7 @@ import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -90,6 +91,9 @@ public class BrewingAbsorption extends SimpleAdaptation<BrewingAbsorption.Config
     Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
     Rgb gold = new Rgb(0xF7, 0xD5, 0x1D);
     PlayerRef brewer = AdaptApi.platform().host().player(e.brewerId());
+    if (brewer != null && masterworked(brewer)) {
+      strengthen(e);
+    }
     cue(loc, FxCue.of(BrewingDeclarations.Cues.ABSORPTION_RING), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer, (FxEmitter fallback) -> {
       if (!Declarations.registered()) {
         GearRigs.halo(this, loc, Vec3.UP, 0.9D, 0.4D, GearRigs.glass(gold), 10, FxKind.AESTHETIC, brewer, GearRigs.FALLBACK);
@@ -106,6 +110,18 @@ public class BrewingAbsorption extends SimpleAdaptation<BrewingAbsorption.Config
           .start();
       }
     });
+  }
+
+  /** Masterwork: the brew comes out one level stronger at the same length. */
+  private void strengthen(AdaptBrewCompleteEvent e) {
+    Id recipe = Id.parseAdapt(e.recipeId());
+    for (BrewingRecipe brewed : getBrewingRecipes()) {
+      EffectInstance effect = brewed.id().equals(recipe) ? BrewingBrews.resultEffect(brewed) : null;
+      if (effect != null) {
+        BrewingBrews.rewriteBottles(e, effect, EffectInstance.of(effect.type(), effect.durationTicks(), effect.amplifier() + 1)
+            .withAmbient(effect.ambient()).withParticles(effect.particles()).withIcon(effect.icon()));
+      }
+    }
   }
 
   @ConfigDescription("Brew a Potion of Absorption from Instant Heal and Quartz.")

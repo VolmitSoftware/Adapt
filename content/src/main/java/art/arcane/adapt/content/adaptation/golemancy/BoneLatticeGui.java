@@ -61,7 +61,7 @@ final class BoneLatticeGui {
     }
     Text.renderFor(player.uuid(), () -> {
       GolemRoster roster = adaptPlayer.section(GolemRoster.section());
-      View view = new View(frame, player, rosterPage, roster, new BoneLatticeEditor(adaptPlayer, frame.latticeSlots(level), frame.aspects()),
+      View view = new View(frame, player, rosterPage, roster, new BoneLatticeEditor(adaptPlayer, frame.latticeSlots(level), frame.aspects(player)),
           frame.latticeSlots(level), maxTier(frame, player));
       GolemWindow window = new GolemWindow(player);
       GolemTheme.apply(window, "golemancy-roster");
@@ -114,11 +114,11 @@ final class BoneLatticeGui {
     if (index < view.slots()) {
       return GolemTheme.element("bone-lattice-" + index, Id.minecraft("magenta_stained_glass_pane"), "gui", "golemancy", "slots", "rune_empty")
           .setName(TextFormat.LIGHT_PURPLE + Text.key("adapt.golemancy.bone_frame.slot_empty").resolve())
-          .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.bone_frame.slot_empty_lore").withMarkup("aspects", aspectNames(view.frame().aspects())).resolve())
+          .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.bone_frame.slot_empty_lore").withMarkup("aspects", aspectNames(view.frame().aspects(view.player()))).resolve())
             .setCell(new MenuSkin.Cell(MenuSkin.Role.SOCKET, MenuSkin.Tone.PLAIN, "rune"))
             .onLeftClick(clicked -> insert(view))
             .setRole(MenuRole.ACTION)
-            .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.bone_frame.slot_empty_lore").withMarkup("aspects", aspectNames(view.frame().aspects())).resolve());
+            .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.bone_frame.slot_empty_lore").withMarkup("aspects", aspectNames(view.frame().aspects(view.player()))).resolve());
     }
     return GolemTheme.element("bone-lattice-" + index, Id.minecraft("black_stained_glass_pane"), "gui", "golemancy", "slots", "rune_locked")
         .setName(TextFormat.RED + Text.key("adapt.golemancy.bone_frame.slot_locked").resolve())

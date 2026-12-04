@@ -19,6 +19,7 @@ public record MutationCandidate(String skillId, int level, State state, String r
     ELIGIBLE,
     LEVEL_TOO_LOW,
     ALREADY_MUTATED,
+    MASTERWORKED,
     LIMIT_REACHED,
     INCOMPATIBLE,
     DENIED

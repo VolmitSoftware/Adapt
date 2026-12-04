@@ -46,6 +46,7 @@ public final class BrawlingPack extends PairAbility<BrawlingPack.Config> {
 
   public BrawlingPack(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather"));
+    requires(UnarmedDisarm.ID);
   }
 
   @Override

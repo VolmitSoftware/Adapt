@@ -137,7 +137,7 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
 
     double before = ward.points;
     double cap = getCap(level);
-    if (wet && now - ward.hitAt >= getPauseMillis(level)) {
+    if (wet && (masterworked(player) || now - ward.hitAt >= getPauseMillis(level))) {
       ward.points = Math.min(cap, ward.points + getGainPerSecond(level) * seconds);
     } else if (!wet && now - ward.wetAt >= getLingerMillis(level)) {
       ward.points = Math.max(0D, ward.points - Math.max(0D, getConfig().drainPerSecond) * seconds);

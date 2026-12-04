@@ -1,0 +1,46 @@
+# Masterwork text of seaborne: [skill.seaborne] masterwork_perk, and [seaborne.<adaptation>] masterwork
+
+[skill.seaborne]
+masterwork_perk = "For 8 seconds after you leave water or rain you still count as wet."
+
+[seaborn.oxygen]
+masterwork = "Night Vision stays for 30 seconds after you surface."
+
+[seaborn.haste]
+masterwork = "Mining Fatigue is removed while you are underwater."
+
+[seaborn.dolphin_grace]
+masterwork = "Works while you wear Depth Strider boots and stacks with them."
+
+[seaborn.tidecaller]
+masterwork = "Each surge also gives you Dolphin's Grace for a few seconds."
+
+[seaborn.tidal_ward]
+masterwork = "Taking a hit no longer pauses the ward."
+
+[seaborn.coral_gardener]
+masterwork = "Coral you place or grow never fades out of water."
+
+[seaborn.deep_salvager]
+masterwork = "Container outlines reach the full range up and down."
+
+[seaborn.ink_veil]
+masterwork = "Every monster the ink blinds cannot target you while the concealment lasts."
+
+[seaborn.trident_mastery]
+masterwork = "A thrown trident hit resets Tidecaller's cooldown."
+
+[seaborn.fish_whisperer]
+masterwork = "Dolphins and axolotls also join when your thrown trident hits and when a mob hurts you."
+
+[seaborn.hydro_jet]
+masterwork = "Jets cost no hunger."
+
+[seaborn.brine_skin]
+masterwork = "While wet, Poison washes off you."
+
+[seaborn.storm_strike]
+masterwork = "Each strike arcs a second bolt to the nearest other hostile within 4 blocks."
+
+[seaborn.rain_fed]
+masterwork = "While wet, natural regeneration and the Hunger effect cost no hunger."

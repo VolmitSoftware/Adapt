@@ -341,11 +341,14 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     }
   }
 
-  /** A mob turning on the player because it, or one beside it, was hurt; Silent Step never calls that off. */
+  /**
+   * A mob turning on the player because it, or one beside it, was hurt; Silent Step never calls that off. Masterworked,
+   * only the victim itself turns.
+   */
   private boolean retaliates(EntityTargetEvent e, PlayerRef player) {
     EntityTargetEvent.Reason reason = e.reason();
     return reason == EntityTargetEvent.Reason.TARGET_ATTACKED_ENTITY
-        || reason == EntityTargetEvent.Reason.TARGET_ATTACKED_NEARBY_ENTITY
+        || (reason == EntityTargetEvent.Reason.TARGET_ATTACKED_NEARBY_ENTITY && !masterworked(player))
         || provokedBy(e.entity().uuid(), player.uuid());
   }
 

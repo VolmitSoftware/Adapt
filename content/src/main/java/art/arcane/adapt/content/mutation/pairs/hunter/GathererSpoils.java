@@ -34,6 +34,7 @@ import java.util.ListIterator;
 public final class GathererSpoils extends PairAbility<GathererSpoils.Config> {
   public GathererSpoils(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chest_minecart"));
+    requires(HunterDropToInventory.ID, GolemGathererCore.ID);
   }
 
   @Override

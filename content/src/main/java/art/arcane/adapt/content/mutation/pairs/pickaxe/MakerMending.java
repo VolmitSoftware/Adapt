@@ -33,6 +33,7 @@ public final class MakerMending extends PairAbility<MakerMending.Config> {
 
   public MakerMending(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chipped_anvil"));
+    requires(PickaxeSignals.REPAIR_RHYTHM);
   }
 
   @Override

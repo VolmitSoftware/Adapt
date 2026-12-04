@@ -32,6 +32,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class GraveRobber extends PairAbility<GraveRobber.Config> {
   public GraveRobber(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_meal"));
+    requires(PickaxeSignals.TROPHY_POLISH, TragoulBoneHarvest.ID);
   }
 
   @Override

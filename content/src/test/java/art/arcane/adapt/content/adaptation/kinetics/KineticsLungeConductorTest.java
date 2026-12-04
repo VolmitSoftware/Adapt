@@ -86,7 +86,7 @@ class KineticsLungeConductorTest {
   void assistVelocityAddsScaledDirection() {
     Vec3 current = new Vec3(0.2D, 0D, 0D);
     Vec3 direction = new Vec3(1D, 0D, 0D);
-    Vec3 result = KineticsLungeConductor.assistVelocity(current, direction, 0.3D);
+    Vec3 result = KineticsLungeConductor.assistVelocity(current, direction, 0.3D, 0D);
     assertThat(result.x()).isCloseTo(0.5D, offset(1e-9));
     assertThat(result.y()).isCloseTo(0D, offset(1e-9));
     assertThat(result.z()).isCloseTo(0D, offset(1e-9));
@@ -96,7 +96,7 @@ class KineticsLungeConductorTest {
   void assistVelocityPreservesVerticalComponent() {
     Vec3 current = new Vec3(0.1D, 0.5D, 0.1D);
     Vec3 direction = new Vec3(0D, 1D, 0D);
-    Vec3 result = KineticsLungeConductor.assistVelocity(current, direction, 0.5D);
+    Vec3 result = KineticsLungeConductor.assistVelocity(current, direction, 0.5D, 0D);
     assertThat(result.y()).isCloseTo(0.5D, offset(1e-9));
   }
 
@@ -104,7 +104,7 @@ class KineticsLungeConductorTest {
   void assistVelocityPreservesDownwardMotion() {
     Vec3 current = new Vec3(0D, -0.3D, 0D);
     Vec3 direction = new Vec3(0.5D, 0.1D, 0.5D);
-    Vec3 result = KineticsLungeConductor.assistVelocity(current, direction, 0.2D);
+    Vec3 result = KineticsLungeConductor.assistVelocity(current, direction, 0.2D, 0D);
     assertThat(result.y()).isCloseTo(-0.3D, offset(1e-9));
   }
 
@@ -112,16 +112,25 @@ class KineticsLungeConductorTest {
   void assistVelocityRejectsInvalidOrNegativeBoosts() {
     Vec3 current = new Vec3(0.2D, 0.1D, 0.3D);
     Vec3 direction = new Vec3(1D, 0D, 0D);
-    assertThat(KineticsLungeConductor.assistVelocity(current, direction, Double.NaN)).isEqualTo(current);
-    assertThat(KineticsLungeConductor.assistVelocity(current, direction, -1D)).isEqualTo(current);
-    assertThat(KineticsLungeConductor.assistVelocity(current, null, 0.4D)).isEqualTo(current);
+    assertThat(KineticsLungeConductor.assistVelocity(current, direction, Double.NaN, 0D)).isEqualTo(current);
+    assertThat(KineticsLungeConductor.assistVelocity(current, direction, -1D, 0D)).isEqualTo(current);
+    assertThat(KineticsLungeConductor.assistVelocity(current, null, 0.4D, 0D)).isEqualTo(current);
+  }
+
+  @Test
+  void masterworkLiftRaisesTheLungeFromAtLeastLevel() {
+    Vec3 direction = new Vec3(1D, 0D, 0D);
+    assertThat(KineticsLungeConductor.assistVelocity(new Vec3(0D, -0.3D, 0D), direction, 0.2D, 0.35D).y())
+        .isCloseTo(0.35D, offset(1e-9));
+    assertThat(KineticsLungeConductor.assistVelocity(new Vec3(0D, 0.1D, 0D), direction, 0.2D, 0.35D).y())
+        .isCloseTo(0.45D, offset(1e-9));
   }
 
   @Test
   void assistVelocityDoesNotMutateInputs() {
     Vec3 current = new Vec3(0.2D, 0.1D, 0.3D);
     Vec3 direction = new Vec3(1D, 0D, 0D);
-    KineticsLungeConductor.assistVelocity(current, direction, 0.4D);
+    KineticsLungeConductor.assistVelocity(current, direction, 0.4D, 0D);
     assertThat(current.x()).isCloseTo(0.2D, offset(1e-9));
     assertThat(current.y()).isCloseTo(0.1D, offset(1e-9));
     assertThat(current.z()).isCloseTo(0.3D, offset(1e-9));

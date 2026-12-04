@@ -32,6 +32,7 @@ import art.arcane.adapt.platform.value.Vec3;
 public final class PactUnderShield extends PairAbility<PactUnderShield.Config> {
   public PactUnderShield(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
+    requires(TragoulBloodPact.ID);
   }
 
   @Override

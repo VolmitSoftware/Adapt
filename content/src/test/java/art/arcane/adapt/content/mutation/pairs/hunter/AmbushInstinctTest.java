@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
+import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.internal.DeclaredContent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -42,6 +44,29 @@ class AmbushInstinctTest {
 
     assertThat(hunter.bench.player.hasEffect(HunterKit.INVISIBILITY)).isTrue();
     assertThat(zombie.target()).isNull();
+  }
+
+  @Test
+  void onTheRegisteredPathTheVeilMakesHuntersDropYou() {
+    AdaptPorts.install(DeclaredContent.class, new DeclaredContent() {
+      @Override
+      public boolean registered() {
+        return true;
+      }
+    });
+    try {
+      hunter.learn(AbilitySlot.FIRST, 1);
+      HunterMob zombie = hunter.zombie(0.5D, 4.5D);
+      zombie.setTarget(hunter.bench.player);
+
+      hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
+      hunter.bench.advance(1);
+
+      assertThat(hunter.bench.player.hasEffect(HunterKit.INVISIBILITY)).isFalse();
+      assertThat(zombie.target()).isNull();
+    } finally {
+      AdaptPorts.uninstall(DeclaredContent.class);
+    }
   }
 
   @Test

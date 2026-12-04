@@ -5,6 +5,7 @@ import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.item.GiveItem;
 import art.arcane.adapt.engine.item.GiveCatalog;
 import art.arcane.adapt.engine.skill.SkillRegistry;
+import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.ClientProtocolException;
 import art.arcane.adapt.client.protocol.FrameCodec;
 import art.arcane.adapt.client.protocol.FrameLimits;
@@ -159,12 +160,12 @@ public final class CustomItemCatalog {
 
   /** Bytes one item adds to a frame, plus two for a longer count prefix. */
   private static int encodedSize(ItemDescriptor item) throws ClientProtocolException {
-    return FrameCodec.encodeServer(new ServerFrame.CustomItems(List.of(item))).length - emptySize() + 2;
+    return FrameCodec.encodeServer(new ServerFrame.CustomItems(List.of(item)), ClientProtocol.VERSION).length - emptySize() + 2;
   }
 
   private static int emptySize() {
     try {
-      return FrameCodec.encodeServer(new ServerFrame.CustomItems(List.of())).length;
+      return FrameCodec.encodeServer(new ServerFrame.CustomItems(List.of()), ClientProtocol.VERSION).length;
     } catch (ClientProtocolException impossible) {
       throw new IllegalStateException(impossible);
     }

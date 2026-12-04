@@ -35,6 +35,7 @@ public final class WildPantry extends PairAbility<WildPantry.Config> {
 
   public WildPantry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glistering_melon_slice"));
+    requires(HerbalismLuck.ID);
   }
 
   @Override

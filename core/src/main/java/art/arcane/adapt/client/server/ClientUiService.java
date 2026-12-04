@@ -377,6 +377,7 @@ public final class ClientUiService implements ClientFrameHandler {
       case ClientFrame.Mutate mutate -> mutate(player, mutate.skillId());
       case ClientFrame.MutationRequest request -> mutation(player, viewer, request);
       case ClientFrame.Unmutate unmutate -> unmutate(player, viewer, unmutate.skillId());
+      case ClientFrame.Masterwork masterwork -> masterwork(player, viewer, masterwork.skillId());
       case ClientFrame.AssetRequest request -> assetRequest(player.uuid(), viewer, request);
       default -> {
       }
@@ -730,6 +731,23 @@ public final class ClientUiService implements ClientFrameHandler {
     }
     sync(player, viewer);
     feedback(player, FeedbackKind.SUCCESS, text);
+  }
+
+  /**
+   * Masterworks the skill a client's Masterwork names through the chest menu's checks, then sends the new state and
+   * the result as feedback. Refused from a session older than {@link ClientProtocol#MASTERWORK_VERSION}.
+   */
+  private void masterwork(PlayerRef player, Viewer viewer, String skillId) {
+    boolean speaks = sessions.capability(player.uuid())
+        .map((ClientCapability capability) -> capability.version() >= ClientProtocol.MASTERWORK_VERSION).orElse(false);
+    ScreenActions.MasterworkOutcome outcome = speaks
+        ? ScreenActions.masterwork(registry(), player, adaptPlayer(player), skillId) : null;
+    if (outcome == null) {
+      feedback(player, FeedbackKind.FAILURE, AdaptLanguage.text(GuiMessages.CLIENT_UNAVAILABLE));
+      return;
+    }
+    sync(player, viewer);
+    feedback(player, outcome.masterworked() ? FeedbackKind.SUCCESS : FeedbackKind.FAILURE, outcome.text());
   }
 
   /** Sends the recipe viewer items when the client negotiated ITEMS and the list changed since its last copy. */

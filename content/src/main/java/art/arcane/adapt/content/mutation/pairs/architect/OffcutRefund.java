@@ -31,6 +31,7 @@ public final class OffcutRefund extends PairAbility<OffcutRefund.Config> {
 
   public OffcutRefund(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_brick_stairs"));
+    requires(ArchitectDemolition.ID);
   }
 
   @Override

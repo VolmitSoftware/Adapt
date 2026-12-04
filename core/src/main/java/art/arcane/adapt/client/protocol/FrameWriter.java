@@ -9,9 +9,16 @@ import java.util.function.BiConsumer;
 final class FrameWriter {
   private byte[] buffer;
   private int size;
+  private final int version;
 
-  FrameWriter(int capacity) {
+  FrameWriter(int capacity, int version) {
     buffer = new byte[Math.max(16, capacity)];
+    this.version = version;
+  }
+
+  /** The wire version this frame is written for. */
+  int version() {
+    return version;
   }
 
   void u8(int value) {

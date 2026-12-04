@@ -94,6 +94,23 @@ class EarthenRampartTest {
     assertThat(shield.bench.world.blockAt(0, SignatureBench.Y, 2).isAir()).isTrue();
   }
 
+  @Test
+  void snowLayersUnderfootHeapAWallOfSnowBlocks() {
+    shield.ability(AbilitySlot.FIRST, 1, EarthenRampart.class);
+    ground("snow");
+    shield.shield();
+
+    shield.raise();
+
+    int snowBlocks = 0;
+    for (int x = -1; x <= 1; x++) {
+      Id type = shield.bench.world.blockAt(x, SignatureBench.Y, 2).type();
+      assertThat(type).isNotEqualTo(Id.minecraft("snow"));
+      snowBlocks += type.equals(Id.minecraft("snow_block")) ? 1 : 0;
+    }
+    assertThat(snowBlocks).isEqualTo(2);
+  }
+
   private void ground(String block) {
     shield.bench.world.set(new BlockPos(0, SignatureBench.Y - 1, 0), FakeBlockState.of(block));
   }

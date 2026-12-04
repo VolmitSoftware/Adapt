@@ -28,6 +28,7 @@ public final class ReboundSlam extends PairAbility<ReboundSlam.Config> {
 
   public ReboundSlam(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_foot"));
+    requires(HunterJumpBoost.ID);
   }
 
   @Override

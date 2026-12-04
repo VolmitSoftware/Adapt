@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillSeaborne;
@@ -59,6 +60,17 @@ class JetCleaveTest {
     jet();
     axes.bench.kit.hit(axes.bench.player, front, 4D, false);
     jet();
+
+    axes.bench.kit.hit(axes.bench.player, front, 4D, false);
+
+    assertThat(behind.damageTaken()).isEqualTo(2D);
+  }
+
+  @Test
+  void aJetTheClientPredictedArmsTheRing() {
+    axes.bench.ability("axes", "seaborne", AbilitySlot.SECOND, 1);
+    axes.bench.upgrade("seaborne", Maelstrom.class, 1);
+    SeaborneHydroJet.jetted(axes.bench.player, new Vec3(0D, 0D, 1D));
 
     axes.bench.kit.hit(axes.bench.player, front, 4D, false);
 

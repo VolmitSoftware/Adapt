@@ -126,6 +126,33 @@ class TaglockSwapTest {
   }
 
   @Test
+  void aTaggedPearlTurnsBackIntoAPlainPearlOnceTheAbilityIsGone() {
+    bench.ability("rift", "golemancy", AbilitySlot.SECOND, 1);
+    tag(golem(bench.player.uuid(), 3.5D));
+    bench.kit.learn("rift", "golemancy", AbilitySlot.SECOND, 0);
+
+    toss();
+
+    assertThat(RiftTaglockMarks.isPlainPearl(bench.player.inventory().mainHand())).isTrue();
+    assertThat(bench.count(PEARL)).isEqualTo(1);
+  }
+
+  @Test
+  void aPearlWhoseGolemIsNotLoadedTurnsBackIntoAPlainPearl() {
+    bench.ability("rift", "golemancy", AbilitySlot.SECOND, 3);
+    FakeLiving golem = bench.world.add(new FakeLiving(Id.minecraft("iron_golem"), new Loc(bench.world, 0.5D, SignatureBench.Y, 3.5D)));
+    GolemHandle handle = mock(GolemHandle.class);
+    when(handle.owner()).thenReturn(bench.player.uuid());
+    runtime.when(() -> GolemancyRuntime.handle(golem)).thenReturn(Optional.of(handle));
+    tag(golem);
+
+    toss();
+
+    assertThat(RiftTaglockMarks.isPlainPearl(bench.player.inventory().mainHand())).isTrue();
+    assertThat(bench.player.heardSounds()).isNotEmpty();
+  }
+
+  @Test
   void aMarkedPearlCanBeMarkedForAnotherGolem() {
     bench.ability("rift", "golemancy", AbilitySlot.SECOND, 3);
     tag(golem(bench.player.uuid(), 3.5D));

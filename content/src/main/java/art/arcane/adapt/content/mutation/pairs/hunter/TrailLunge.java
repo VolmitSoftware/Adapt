@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsLungeConductor;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -31,6 +32,7 @@ import java.util.Map;
 public final class TrailLunge extends PairAbility<TrailLunge.Config> {
   public TrailLunge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("end_rod"));
+    requires(KineticsLungeConductor.ID, StalkersTrail.ID);
   }
 
   @Override

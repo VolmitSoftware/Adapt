@@ -98,7 +98,7 @@ public class HunterDropToInventory extends SimpleAdaptation<HunterDropToInventor
       return;
     }
 
-    if (ItemKinds.isSword(p.inventory().mainHand())) {
+    if (catchesBlockDrops(p)) {
       List<ItemEntityRef> items = new ArrayList<>(e.items());
       int caught = 0;
       for (ItemEntityRef i : items) {
@@ -153,6 +153,16 @@ public class HunterDropToInventory extends SimpleAdaptation<HunterDropToInventor
         emitCatch(p, k.location(), itemCount);
       }
     }
+  }
+
+  /** A sword catches block drops; masterworked, any weapon does. */
+  private boolean catchesBlockDrops(PlayerRef p) {
+    ItemRef hand = p.inventory().mainHand();
+    if (ItemKinds.isSword(hand)) {
+      return true;
+    }
+    return masterworked(p) && (ItemKinds.isAxe(hand) || ItemKinds.isTrident(hand) || ItemKinds.isSpear(hand)
+        || ItemKinds.isMace(hand) || ItemKinds.isRanged(hand));
   }
 
   private static void dropLeftovers(PlayerRef p, List<ItemRef> leftovers) {

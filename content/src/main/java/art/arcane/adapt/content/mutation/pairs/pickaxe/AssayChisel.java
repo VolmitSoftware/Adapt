@@ -39,6 +39,7 @@ import java.util.Set;
 public final class AssayChisel extends PairAbility<AssayChisel.Config> {
   public AssayChisel(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("brush"));
+    requires(PickaxeSignals.ORE_CHISEL);
   }
 
   @Override

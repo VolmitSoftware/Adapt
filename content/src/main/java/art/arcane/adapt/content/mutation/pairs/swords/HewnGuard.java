@@ -30,6 +30,7 @@ public final class HewnGuard extends PairAbility<HewnGuard.Config> {
 
   public HewnGuard(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_log"));
+    requires(AxeBarkHide.ID);
   }
 
   @Override

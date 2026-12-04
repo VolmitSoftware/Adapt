@@ -248,10 +248,12 @@ public class GolemOverseer extends SimpleAdaptation<GolemOverseer.Config> {
       return;
     }
     DyeColor channel = OverseerRules.crookChannel(level, config.channelFilterLevel, GolemItems.crookChannel(player.inventory().mainHand()));
-    long rallyCooldownMillis = config.rallyCooldownSeconds * MILLIS_PER_SECOND;
+    boolean masterwork = masterworked(player);
+    long rallyCooldownMillis = masterwork ? 0L : config.rallyCooldownSeconds * MILLIS_PER_SECOND;
+    Runnable rallied = masterwork ? () -> {
+    } : () -> HudStatus.cooldown(owner, this, now, rallyCooldownMillis);
     OverseerSignal.Rally rally = signal == GolemSignal.FOLLOW && GolemancyRules.unlocked(level, config.rallyLevel) && player.isOnGround()
-        ? new OverseerRally(rallyCooldowns, owner, now, rallyCooldownMillis,
-            () -> HudStatus.cooldown(owner, this, now, rallyCooldownMillis))
+        ? new OverseerRally(rallyCooldowns, owner, now, rallyCooldownMillis, rallied)
         : null;
     boolean chime = chimes(player);
     Overseer.dispatch(new OverseerSignal(owner, signal, player.location(), OverseerRules.radius(config.radiusByLevel, level) * Mutations.strength(this, player), channel,

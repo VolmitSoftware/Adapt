@@ -1120,7 +1120,7 @@ class NodeServiceTest extends AdaptTestBase {
     }
 
     @Override
-    public int nodeCap(int level) {
+    public int nodeCap(PlayerRef player, int level) {
       return nodeCap;
     }
 

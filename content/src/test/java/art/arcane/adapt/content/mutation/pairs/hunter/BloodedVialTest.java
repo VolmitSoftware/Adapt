@@ -48,6 +48,16 @@ class BloodedVialTest {
   }
 
   @Test
+  void aVialSaysWhatItGivesInItsLore() {
+    hunter.relearn(AbilitySlot.THIRD, 3);
+
+    ItemRef vial = vialFrom(true);
+
+    assertThat(vial).isNotNull();
+    assertThat(String.join("\n", vial.lore())).contains("Strength lasts").contains("1 minutes");
+  }
+
+  @Test
   void theFirstLevelLeavesVialsToo() {
     hunter.relearn(AbilitySlot.THIRD, 1);
 

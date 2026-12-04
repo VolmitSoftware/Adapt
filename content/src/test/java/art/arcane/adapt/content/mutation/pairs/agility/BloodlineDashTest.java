@@ -50,6 +50,20 @@ class BloodlineDashTest {
   }
 
   @Test
+  void aLevelOneDashThatDrainsItsWholeCapGivesTheChargeBack() {
+    learn(1);
+    AgilityMob.at(bench, "zombie", 0.5D, 1.5D);
+    AgilityMob.at(bench, "zombie", 1.5D, 0.5D);
+    AgilityMob.at(bench, "zombie", 1.5D, 1.5D);
+    AgilityParents.sprintJump(bench);
+    int charges = AgilityMoves.airCharges(bench.player);
+
+    AgilityParents.leftClickAir(bench);
+
+    assertThat(AgilityMoves.airCharges(bench.player)).isEqualTo(charges);
+  }
+
+  @Test
   void aDashThroughNothingDrainsNothing() {
     learn(3);
     bench.player.setAttributeBase(Attributes.MAX_HEALTH, 20D);

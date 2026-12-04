@@ -1,0 +1,46 @@
+# Masterwork text of swords: [skill.swords] masterwork_perk, and [swords.<adaptation>] masterwork
+
+[skill.swords]
+masterwork_perk = "A sword kill winds your next swing up at once, so the follow-up lands fully charged."
+
+[sword.machete]
+masterwork = "Machete no longer wears down the sword and cuts every allowed plant in its reach."
+
+[sword.bloody_blade]
+masterwork = "The bleed cooldown counts per target, but a target already bleeding from you is not bled again."
+
+[sword.poisoned_blade]
+masterwork = "When a poisoned target dies, its poison passes to every hostile within 3 blocks of the body."
+
+[sword.dual_wield]
+masterwork = "An Heirloom Edge sword in the off hand adds its banked damage to your hits."
+
+[sword.executioners_edge]
+masterwork = "A killing execution arms your Riposte Window for the next sword hit."
+
+[sword.riposte_window]
+masterwork = "The riposte hit throws the attacker back and slows it."
+
+[sword.crimson_cyclone]
+masterwork = "The cyclone no longer costs hunger or sword durability."
+
+[sword.lunge_strike]
+masterwork = "A sprinting swing at a creature a few blocks past your reach lunges you to it."
+
+[sword.blade_flow]
+masterwork = "Taking damage drops half your stacks instead of all of them."
+
+[sword.duelists_focus]
+masterwork = "Only monsters targeting you count against the duel."
+
+[sword.whetstone_ritual]
+masterwork = "The ritual no longer costs experience levels or sword durability."
+
+[sword.crescent_guard]
+masterwork = "Each sword kill while the guard is up raises the absorption one tier, up to two tiers above normal."
+
+[sword.hamstring]
+masterwork = "Repeated hamstrings on one target stack, and the third roots it in place for a second."
+
+[sword.heirloom_edge]
+masterwork = "The first kill of each new species banks a full step of damage at once."

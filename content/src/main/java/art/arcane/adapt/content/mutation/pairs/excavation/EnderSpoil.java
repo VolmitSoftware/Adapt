@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationMotion;
+import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -53,6 +54,7 @@ public final class EnderSpoil extends PairAbility<EnderSpoil.Config> {
 
   public EnderSpoil(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("hopper"));
+    requires(Landshaper.ID);
   }
 
   @Override

@@ -7,6 +7,7 @@ import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import java.util.Map;
 import java.util.UUID;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -29,6 +30,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -48,6 +50,7 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
 
   private final KineticsJumpBoost boost = new KineticsJumpBoost(this, cooldowns());
   private final MotionGrant kernel = MotionGrant.of(KineticsMotionIds.KERNEL_MOON_HOP);
+  private final Map<UUID, Long> heldFloatFrom = playerState();
 
   public KineticsMoonJump() {
     super(ID);
@@ -69,6 +72,7 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
         "hop", getJumpBonus(level),
         "gravity", 1.0D - getGravityReduction(level),
         "floatTicks", (double) getFloatWindowTicks(level),
+        "holdTicks", masterworked(p) ? (double) getHeldFloatTicks(level) : 0.0D,
         "sneakOnly", hop == Hop.SNEAK ? 1.0D : 0.0D)));
   }
 
@@ -112,14 +116,53 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
         return;
       }
 
+      long floatTicks = getFloatWindowTicks(level);
+      boolean held = masterworked(p);
       KineticsJumpBoost.Hop hop = new KineticsJumpBoost.Hop(getJumpBonus(level), getGravityReduction(level),
-          getFloatWindowTicks(level));
+          held ? getHeldFloatTicks(level) : floatTicks);
       double baseHeight = standingJumpHeight(p, level);
       boost.cushionHop(p, hopFlight(baseHeight, hop), baseHeight);
       if (!MotionGrant.live()) {
         boost.hop(p, hop);
+        if (held) {
+          holdFloat(p, floatTicks);
+        }
       }
     });
+  }
+
+  /**
+   * Masterwork: the float runs past its normal window only while sneak stays held. Letting go after the normal window
+   * ends it at once; not holding sneak when it runs out ends it there.
+   */
+  private void holdFloat(PlayerRef p, long floatTicks) {
+    long from = System.currentTimeMillis() + (floatTicks * 50L);
+    heldFloatFrom.put(p.uuid(), from);
+    AdaptApi.scheduler().runEntity(p, () -> {
+      Long current = heldFloatFrom.get(p.uuid());
+      if (current != null && current == from && !p.isSneaking()) {
+        heldFloatFrom.remove(p.uuid());
+        boost.endFloat(p);
+      }
+    }, floatTicks);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerToggleSneakEvent e) {
+    if (e.isSneaking() || heldFloatFrom.isEmpty()) {
+      return;
+    }
+    PlayerRef p = e.player();
+    Long from = heldFloatFrom.get(p.uuid());
+    if (from != null && System.currentTimeMillis() >= from) {
+      heldFloatFrom.remove(p.uuid());
+      boost.endFloat(p);
+    }
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    heldFloatFrom.remove(player.uuid());
   }
 
   public static double jumpBonus(double base, double factor, double levelPercent) {
@@ -199,6 +242,11 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
     return floatWindowTicks(getConfig().floatWindowTicksBase, getConfig().floatWindowTicksFactor, getLevelPercent(level));
   }
 
+  private long getHeldFloatTicks(int level) {
+    return Math.max(getFloatWindowTicks(level),
+        Math.round(getFloatWindowTicks(level) * getConfig().masterworkHeldFloatMultiplier));
+  }
+
   public static void hopFx(Adaptation<?> owner, PlayerRef p, Loc at) {
     Fx.cue(owner, at, FxCue.of(KineticsMotionIds.CUE_MOON_HOP), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
         (FxEmitter fx) -> {
@@ -221,6 +269,8 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
     double floatWindowTicksBase = 20;
     @ConfigDoc(value = "Additional float window ticks granted at max level.", impact = "Higher values extend the float window when leveled.")
     double floatWindowTicksFactor = 20;
+    @ConfigDoc(value = "Masterwork: the float window, as a multiple of the normal one, that holding sneak can stretch the hop to.", impact = "Higher values let a held sneak keep the low-gravity float going longer.")
+    double masterworkHeldFloatMultiplier = 2;
 
     public Config() {
       baseCost = 3;

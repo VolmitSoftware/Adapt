@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.Fx;
@@ -9,6 +10,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.world.FlyInPort;
@@ -62,13 +64,18 @@ final class NetherKit {
   /** Magma Skin's bonus melee damage at the player's level of it, or at its first level when not learned. */
   static double magmaBonus(PlayerRef player) {
     NetherMagmaSkin magma = magmaSkin();
-    return magma == null ? 0D : magma.getBonusDamage(Math.max(1, magma.getActiveLevel(player)));
+    return magma == null ? 0D : magma.getBonusDamage(Math.max(1, heldLevel(magma, player)));
   }
 
   /** How long Magma Skin sets a struck target burning at the player's level of it, at least its first level's. */
   static int magmaFireTicks(PlayerRef player) {
     NetherMagmaSkin magma = magmaSkin();
-    return magma == null ? 60 : magma.getBonusFireTicks(Math.max(1, magma.getActiveLevel(player)));
+    return magma == null ? 60 : magma.getBonusFireTicks(Math.max(1, heldLevel(magma, player)));
+  }
+
+  /** The player's level of {@code original}, or the level an upgrade that replaced it lends it. */
+  static int heldLevel(Adaptation<?> original, PlayerRef player) {
+    return Mutations.level(original, (Adaptation<?> held) -> held.getActiveLevel(player));
   }
 
   private static @Nullable NetherMagmaSkin magmaSkin() {
@@ -83,13 +90,13 @@ final class NetherKit {
   /** Ghast Ward's cut of explosion damage at the player's level of it, or at its first level when not learned. */
   static double wardExplosion(PlayerRef player) {
     NetherGhastWard ward = ghastWard();
-    return ward == null ? 0D : ward.getExplosionReduction(Math.max(1, ward.getActiveLevel(player)));
+    return ward == null ? 0D : ward.getExplosionReduction(Math.max(1, heldLevel(ward, player)));
   }
 
   /** Ghast Ward's cut of ghast fireball damage at the player's level of it, at least its first level's. */
   static double wardFireball(PlayerRef player) {
     NetherGhastWard ward = ghastWard();
-    return ward == null ? 0D : ward.getGhastProjectileReduction(Math.max(1, ward.getActiveLevel(player)));
+    return ward == null ? 0D : ward.getGhastProjectileReduction(Math.max(1, heldLevel(ward, player)));
   }
 
   private static @Nullable NetherGhastWard ghastWard() {

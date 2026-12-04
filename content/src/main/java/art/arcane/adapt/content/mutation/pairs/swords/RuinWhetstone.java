@@ -32,6 +32,7 @@ import art.arcane.adapt.platform.world.GeneratedStructure;
 public final class RuinWhetstone extends PairAbility<RuinWhetstone.Config> {
   public RuinWhetstone(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("grindstone"));
+    requires(SwordsWhetstoneRitual.ID);
   }
 
   @Override

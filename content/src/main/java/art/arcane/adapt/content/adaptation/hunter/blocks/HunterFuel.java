@@ -8,6 +8,8 @@ import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
+
 /** Hunger points from the food bar. */
 public class HunterFuel extends FuelBlock<HunterFuel.Config> {
   public HunterFuel() {
@@ -29,6 +31,11 @@ public class HunterFuel extends FuelBlock<HunterFuel.Config> {
       player.setFoodLevel(Math.max(0, player.foodLevel() - hunger));
       return true;
     });
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("hunger", String.valueOf(getConfig().hunger));
   }
 
   @ConfigDescription("2 points of hunger.")

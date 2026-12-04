@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.screen;
 
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
@@ -77,17 +79,17 @@ public final class PreviewSamples {
                 List.of()));
         skills.add(skill("taming", "Taming", "Befriend and strengthen animals.", "minecraft:lead", 0xFFFF55, false, List.of(), true,
                 List.of()));
-        return new CatalogView(REVISION, "en_us", skills, List.of(toggle("aesthetic-effects", "Aesthetic effects", "ON", true)));
+        return new CatalogView(REVISION, "en_us", skills, List.of(toggle("aesthetic-effects", "Aesthetic effects", "ON", true)), MasterworkView.NONE);
     }
 
     public static PlayerView player() {
         List<SkillLineView> lines = List.of(
-                new SkillLineView("agility", 5400.0D, 14, 0.42D, 860.0D, 30L),
-                new SkillLineView("rift", 2100.0D, 9, 0.75D, 300.0D, 22L),
-                new SkillLineView("stealth", 900.0D, 5, 0.1D, 640.0D, 50L),
-                new SkillLineView("hunter", 12.0D, 0, 0.05D, 188.0D, 0L),
-                new SkillLineView("herbalism", 0.0D, 0, 0.0D, 200.0D, 0L),
-                new SkillLineView("taming", 300.0D, 2, 0.5D, 100.0D, 4L));
+                new SkillLineView("agility", 5400.0D, 14, 0.42D, 860.0D, 30L, MasterworkState.HIDDEN),
+                new SkillLineView("rift", 2100.0D, 9, 0.75D, 300.0D, 22L, MasterworkState.HIDDEN),
+                new SkillLineView("stealth", 900.0D, 5, 0.1D, 640.0D, 50L, MasterworkState.HIDDEN),
+                new SkillLineView("hunter", 12.0D, 0, 0.05D, 188.0D, 0L, MasterworkState.HIDDEN),
+                new SkillLineView("herbalism", 0.0D, 0, 0.0D, 200.0D, 0L, MasterworkState.HIDDEN),
+                new SkillLineView("taming", 300.0D, 2, 0.5D, 100.0D, 4L, MasterworkState.HIDDEN));
         Map<String, Integer> levels = Map.of("agility-wall-jump", 2, "agility-ladder-slide", 1, "rift-gate", 1);
         List<PreferenceValue> preferences = new ArrayList<>();
         for (SkillLineView line : lines) {

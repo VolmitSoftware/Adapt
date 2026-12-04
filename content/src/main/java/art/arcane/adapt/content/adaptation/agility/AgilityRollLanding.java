@@ -172,7 +172,9 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
         return;
       }
 
-      RollAbsorption absorption = computeRollAbsorption(e.damage(), getFallReduction(level), getHungerPerDamage(level), Math.max(0, p.foodLevel() - preference(p, FOOD_RESERVE).ordinal() * 4));
+      boolean masterworked = masterworked(p);
+      RollAbsorption absorption = masterworked ? new RollAbsorption(0, e.damage() * getFallReduction(level))
+          : computeRollAbsorption(e.damage(), getFallReduction(level), getHungerPerDamage(level), Math.max(0, p.foodLevel() - preference(p, FOOD_RESERVE).ordinal() * 4));
       double absorbed = absorption.absorbed();
       if (absorbed <= 0) {
         return;
@@ -187,6 +189,10 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
       int cooldownTicks = getCooldownTicks(level);
       p.setCooldown(HAY_BLOCK, cooldownTicks);
       HudStatus.cooldown(p, this, cooldownTicks * 50L);
+      if (masterworked) {
+        AdaptApi.content().adaptation(AgilitySlipstreamSlide.ID).filter(AgilitySlipstreamSlide.class::isInstance)
+            .map(AgilitySlipstreamSlide.class::cast).ifPresent((AgilitySlipstreamSlide slide) -> slide.resetCooldown(p));
+      }
       if (!MotionGrant.live()) {
         roll.roll(p, getProneTicks(level), absorbed);
       }

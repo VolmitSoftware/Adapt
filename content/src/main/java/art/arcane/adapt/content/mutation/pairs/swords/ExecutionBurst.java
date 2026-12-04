@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.sword.SwordDuels;
+import art.arcane.adapt.content.adaptation.sword.SwordsExecutionersEdge;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCorpseExplosion;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -34,6 +35,7 @@ public final class ExecutionBurst extends PairAbility<ExecutionBurst.Config> {
 
   public ExecutionBurst(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("soul_lantern"));
+    requires(SwordsExecutionersEdge.ID, TragoulCorpseExplosion.ID);
   }
 
   @Override

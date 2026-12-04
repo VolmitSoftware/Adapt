@@ -22,6 +22,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
@@ -57,6 +58,7 @@ import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
@@ -104,6 +106,8 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
   public static final double LARGE_WIDTH = 1.3;
   public static final double LARGE_HEIGHT = 2.35;
   private static final double PEARL_TELEPORT_DAMAGE = 5.0;
+  private static final Id SLOWNESS = Id.minecraft("slowness");
+  private static final Id WEAKNESS = Id.minecraft("weakness");
   private static final int MAX_PENDING_TELEPORTS = 2048;
   private static final int MAX_TARGET_SNAPSHOT_ATTEMPTS = 2;
   private static final long OPERATION_TIMEOUT_MILLIS = 60_000L;
@@ -198,9 +202,15 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
       return;
     }
 
+    if (!isTaggable(target, level)) {
+      int needed = neededLevel(target, level);
+      if (needed > 0) {
+        HudStatus.show(p, this, Text.key("adapt.rift.ender_taglock.needs_level").with("level", needed));
+      }
+      return;
+    }
     Targets targets = preference(p, TARGETS);
-    if (!isTaggable(target, level)
-        || (targets == Targets.HOSTILES && !target.has(EntityTrait.MONSTER))
+    if ((targets == Targets.HOSTILES && !target.has(EntityTrait.MONSTER))
         || (targets == Targets.ANIMALS && !target.has(EntityTrait.ANIMAL))
         || (targets == Targets.PLAYERS && !(target instanceof PlayerRef))) {
       return;
@@ -646,6 +656,11 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
         target.damage(PEARL_TELEPORT_DAMAGE, (EntityRef) null);
       }
     }
+    if (masterworked(operation.thrower()) && target.isValid() && !target.isDead()) {
+      int dazeTicks = Math.max(1, getConfig().masterworkDazeTicks);
+      target.addEffect(EffectInstance.of(SLOWNESS, dazeTicks, 1));
+      target.addEffect(EffectInstance.of(WEAKNESS, dazeTicks, 0));
+    }
 
     double shockRadius = getShockRadius(operation.level());
     cue(origin, FxCue.of(RiftCues.VOID_ESCAPE), FxPriority.COMBAT, FxKind.AESTHETIC, operation.thrower(),
@@ -823,6 +838,15 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     return taggable(target, level, getConfig().largeWidthThreshold, getConfig().largeHeightThreshold);
   }
 
+  private int neededLevel(LivingRef target, int level) {
+    for (int next = level + 1; next <= getMaxLevel(); next++) {
+      if (isTaggable(target, next)) {
+        return next;
+      }
+    }
+    return 0;
+  }
+
   /**
    * Whether a taglock of {@code level} can tag {@code target}: small mobs at 1, villagers and large mobs from 2,
    * anything including players at 3. A mob is large from {@code largeWidth} wide or {@code largeHeight} tall.
@@ -906,6 +930,8 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     boolean damageSender = true;
     @ConfigDoc(value = "Controls XP On Teleport for the Rift Ender Taglock adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpOnTeleport = 14;
+    @ConfigDoc(value = "Ticks of Slowness and Weakness a taglocked target lands with when the thrower masterworked Rift.", impact = "Higher values keep a sent target dazed for longer.")
+    int masterworkDazeTicks = 40;
 
     public Config() {
       baseCost = 5;

@@ -32,6 +32,7 @@ public final class DesperateZone extends PairAbility<DesperateZone.Config> {
 
   public DesperateZone(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fermented_spider_eye"));
+    requires(KineticsDeadZone.ID);
   }
 
   @Override

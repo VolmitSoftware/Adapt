@@ -135,13 +135,14 @@ public class TamingFetch extends SimpleAdaptation<TamingFetch.Config> {
       if (owner == null) {
         continue;
       }
-      AdaptApi.scheduler().runEntity(owner, () -> fetcher.fetch(owner, this::tuning));
+      AdaptApi.scheduler().runEntity(owner, () -> fetcher.fetch(owner, (int level) -> tuning(level, masterworked(owner))));
     }
   }
 
-  private TameFetcher.Tuning tuning(int level) {
-    return new TameFetcher.Tuning(getFetchRange(level), getCarryRate(level), getConfig().wolfSearchRadius,
-        getConfig().maxWolves, getConfig().maxCarryPerTick, getConfig().pathfindRadius, getConfig().fetchWalkSpeed,
+  private TameFetcher.Tuning tuning(int level, boolean masterwork) {
+    return new TameFetcher.Tuning(getFetchRange(level), masterwork ? 1D : getCarryRate(level), getConfig().wolfSearchRadius,
+        getConfig().maxWolves, getConfig().maxCarryPerTick, getConfig().pathfindRadius,
+        masterwork ? getConfig().masterworkFetchWalkSpeed : getConfig().fetchWalkSpeed,
         getConfig().fetchDeadlineMillis, getConfig().maintenanceIntervalTicks);
   }
 
@@ -192,6 +193,8 @@ public class TamingFetch extends SimpleAdaptation<TamingFetch.Config> {
     long fetchDeadlineMillis = 9000;
     @ConfigDoc(value = "Ticks between re-issuing a walking wolf its path, clamped to 1 - 20.", impact = "Lower values hold the route tighter against vanilla goals but schedule more often.")
     int maintenanceIntervalTicks = 5;
+    @ConfigDoc(value = "Masterwork: movement speed multiplier while a wolf walks a fetch, clamped to 0.1 - 4.0; every eligible drop is fetched.", impact = "Higher values make masterworked fetch trips finish sooner.")
+    double masterworkFetchWalkSpeed = 1.5;
 
     public Config() {
       baseCost = 1;

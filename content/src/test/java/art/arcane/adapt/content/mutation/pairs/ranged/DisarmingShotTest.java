@@ -4,6 +4,7 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.ranged.RangedPinningShot;
+import art.arcane.adapt.content.adaptation.ranged.upgraded.HuntersWeb;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.content.skill.SkillUnarmed;
@@ -97,6 +98,7 @@ class DisarmingShotTest {
   }
 
   private void pin() {
+    bench.upgrade("ranged", HuntersWeb.class, 1);
     AdaptAttributeService.get().applyTimed(zombie, RangedPinningShot.ID.toString(), "pin", Attributes.MOVEMENT_SPEED,
         -0.3D, AttributeOperation.ADD_MULTIPLIED_TOTAL, 60L);
   }

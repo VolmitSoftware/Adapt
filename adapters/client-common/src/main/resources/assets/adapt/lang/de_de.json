@@ -4,5 +4,11 @@
   "adapt.screen.switch_on": "An",
   "adapt.screen.switch_off": "Aus",
   "adapt.screen.recipes": "Rezepte",
-  "adapt.screen.any_potion": "Beliebiger Trank"
+  "adapt.screen.any_potion": "Beliebiger Trank",
+  "adapt.screen.masterwork": "Meisterwerk",
+  "adapt.screen.masterwork_confirm": "Bestätigen",
+  "adapt.screen.masterwork_bonus": "Anpassungen +%s",
+  "adapt.screen.masterwork_grouped": "Gruppiert: %s",
+  "adapt.screen.masterwork_mutated": "Mutiert",
+  "adapt.screen.masterworked": "Meisterwerk vollendet"
 }

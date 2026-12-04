@@ -179,7 +179,7 @@ public class AxeIrisFeller extends SimpleAdaptation<AxeIrisFeller.Config> {
       return;
     }
 
-    int hungerCost = getHungerCost();
+    int hungerCost = masterworked(player) ? 0 : getHungerCost();
     if (!preference(player, AxePreferences.RESERVE).permits(player.foodLevel() - hungerCost)) {
       return;
     }

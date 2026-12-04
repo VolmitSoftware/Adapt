@@ -60,6 +60,7 @@ public abstract class ComponentHost extends TickedObject implements ComponentRun
   private final AdaptCore core;
   private final String configFolder;
   private volatile Object config;
+  private volatile Object normalizing;
   private volatile boolean fixedConfig;
 
   protected ComponentHost(SimpleComponent<?> component, ComponentHooks hooks, String owner, AdaptCore core,
@@ -179,13 +180,17 @@ public abstract class ComponentHost extends TickedObject implements ComponentRun
     return type == null ? null : loadedConfig();
   }
 
-  /** The loaded config, read from disk on first use. */
+  /** The loaded config, read from disk on first use; to the thread validating a config, the config it validates. */
   public Object loadedConfig() {
     Object local = config;
-    if (local != null) {
+    if (local != null && normalizing == null) {
       return local;
     }
     synchronized (this) {
+      Object pending = normalizing;
+      if (pending != null) {
+        return pending;
+      }
       local = config;
       if (local != null) {
         return local;
@@ -342,8 +347,14 @@ public abstract class ComponentHost extends TickedObject implements ComponentRun
   }
 
   private void normalizeConfiguration(Object loaded) {
-    hooks.normalizeConfig(loaded);
-    validateConfig(loaded);
+    Object outer = normalizing;
+    normalizing = loaded;
+    try {
+      hooks.normalizeConfig(loaded);
+      validateConfig(loaded);
+    } finally {
+      normalizing = outer;
+    }
   }
 
   @Override

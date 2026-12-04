@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulLastRites;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -18,6 +19,7 @@ abstract class RitesSaveAbility<C extends PairAbility.Config> extends PairAbilit
 
   protected RitesSaveAbility(MutationSlot slot, Class<C> config, Id icon) {
     super(slot, config, icon);
+    requires(TragoulLastRites.ID);
   }
 
   @Handle(priority = EventPriority.LOWEST)

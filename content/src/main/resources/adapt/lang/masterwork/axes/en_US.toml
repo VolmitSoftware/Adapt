@@ -1,0 +1,34 @@
+# Masterwork text of axes: [skill.axes] masterwork_perk, and [axes.<adaptation>] masterwork
+
+[skill.axes]
+masterwork_perk = "Killing a creature with an axe, thrown or swung, clears Throwing Axe's cooldown."
+
+[axe.chop]
+masterwork = "Chop has no cooldown and costs only the normal wear of each log."
+
+[axe.ground_smash]
+masterwork = "Every creature the smash hits also takes a Sunder stack."
+
+[axe.leaf_miner]
+masterwork = "Clears twice the radius and twice the leaves."
+
+[axe.wood_miner]
+masterwork = "Takes down a full large tree in one break."
+
+[axe.iris_feller]
+masterwork = "Felling costs no hunger."
+
+[axe.throwing_axe]
+masterwork = "The returning axe hits every creature on its way back."
+
+[axe.sunder]
+masterwork = "A critical hit applies every Sunder stack at once."
+
+[axe.cleave]
+masterwork = "Every creature in the cleave arc also takes a Sunder stack."
+
+[axe.bark_hide]
+masterwork = "Axe hits on creatures also add Bark Hide stacks."
+
+[axe.shield_splitter]
+masterwork = "Thrown axes split shields too."

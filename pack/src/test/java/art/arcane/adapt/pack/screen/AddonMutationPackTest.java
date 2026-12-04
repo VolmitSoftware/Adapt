@@ -44,6 +44,7 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.MutationKit;
 import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.TestKits;
 import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -274,6 +275,7 @@ class AddonMutationPackTest {
       registerConfiguration(SkillConfig.class);
       setColor(Rgb.of(COMET_RGB));
       registerAdaptation(DASH, Dash::new);
+      registerMutationKit(TestKits.open(COMET));
     }
 
     @Override

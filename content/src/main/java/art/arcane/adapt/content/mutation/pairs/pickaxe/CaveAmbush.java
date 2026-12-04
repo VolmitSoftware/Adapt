@@ -32,6 +32,7 @@ public final class CaveAmbush extends PairAbility<CaveAmbush.Config> {
 
   public CaveAmbush(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_pickaxe"));
+    requires(ASSASSINATE);
   }
 
   @Override

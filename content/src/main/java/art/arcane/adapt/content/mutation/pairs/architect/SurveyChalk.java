@@ -45,6 +45,7 @@ public final class SurveyChalk extends PairAbility<SurveyChalk.Config> {
 
   public SurveyChalk(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("diamond_ore"));
+    requires(ArchitectChalkLine.ID);
   }
 
   @Override

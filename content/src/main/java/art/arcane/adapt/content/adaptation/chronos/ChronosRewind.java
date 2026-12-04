@@ -119,6 +119,16 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   }
 
   @Override
+  public String getDescription() {
+    return KernelGrants.available() ? Text.key("adapt.chronos.rewind.description_trace").resolve() : super.getDescription();
+  }
+
+  @Override
+  public String getUsage() {
+    return KernelGrants.available() ? Text.key("adapt.chronos.rewind.usage_trace").resolve() : super.getUsage();
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.duration(getConfig().snapshotWindowMillis, 1), 1);
     statLore(v, TextFormat.RED, "* ", Format.duration(getCooldownMillis(level), 1), 2);
@@ -277,7 +287,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
 
   private void performRewind(PlayerRef p, RewindSnapshot snapshot) {
     UUID id = p.uuid();
-    int hungerCost = Math.max(0, getConfig().hungerCost);
+    int hungerCost = hungerCost(p);
     if (hungerCost > 0 && p.foodLevel() < hungerCost) {
       reject(p);
       return;
@@ -404,6 +414,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     if (hungerCost > 0) {
       p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
     }
+    clearBorrowedDebt(p);
 
     arriveFx(this, p);
 
@@ -422,7 +433,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   private void traceBack(PlayerRef p, int level) {
     UUID id = p.uuid();
     long now = System.currentTimeMillis();
-    int hungerCost = Math.max(0, getConfig().hungerCost);
+    int hungerCost = hungerCost(p);
     ChronosRewindTrail trail = trails.get(id);
     ChronosRewindTrail.Sample oldest = trail == null ? null : trail.oldest();
     if (cooldowns.getOrDefault(id, 0L) > now || tracing.containsKey(id) || oldest == null
@@ -466,12 +477,29 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     if (hungerCost > 0) {
       p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
     }
+    clearBorrowedDebt(p);
     arriveFx(this, p);
     if (getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS)) {
       ChronosSoundFX.playRewindFinish(this, p);
     }
     addStat(p, "chronos.rewind.rewinds", 1);
     xp(p, destination, getConfig().xpOnRewind + (level * getConfig().xpPerLevel));
+  }
+
+  /** Food a rewind takes; none for a masterworked player. */
+  private int hungerCost(PlayerRef p) {
+    return masterworked(p) ? 0 : Math.max(0, getConfig().hungerCost);
+  }
+
+  /** Masterworked: landing back on the mark also wipes the Borrowed Time damage still owed. */
+  private void clearBorrowedDebt(PlayerRef p) {
+    if (!masterworked(p)) {
+      return;
+    }
+    ChronosBorrowedTime borrowed = ChronosBorrowedTime.of(getSkill());
+    if (borrowed != null) {
+      borrowed.cancelDebt(p);
+    }
   }
 
   private void sample(PlayerRef p, long now) {

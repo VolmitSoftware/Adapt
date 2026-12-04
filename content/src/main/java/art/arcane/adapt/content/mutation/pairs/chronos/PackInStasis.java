@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -35,6 +36,7 @@ public final class PackInStasis extends PairAbility<PackInStasis.Config> {
 
   public PackInStasis(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cookie"));
+    requires(ChronosStasisField.ID);
   }
 
   @Override

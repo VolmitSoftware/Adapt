@@ -19,6 +19,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -60,6 +61,7 @@ public final class BaitedSnare extends PairAbility<BaitedSnare.Config> {
   public BaitedSnare(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wheat"));
     setInterval(1000);
+    requires(StalkersTrail.ID);
   }
 
   @Override

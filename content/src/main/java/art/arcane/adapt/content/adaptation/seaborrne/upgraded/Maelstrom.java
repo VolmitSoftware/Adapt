@@ -114,7 +114,7 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
     }
     int level = getActiveLevel(player);
     PredictedMotion.sync(player, SeaborneDeclarations.Kernels.HYDRO_JET,
-        new MotionTuning(level, Map.of("speed", getJetForce(level))));
+        new MotionTuning(level, Map.of("speed", getJetForce(level), "lava", SeaborneHydroJet.lavaShare(player))));
     boolean fed = SeaborneJet.respectsFoodReserve(player.foodLevel(), player.saturation(), player.exhaustion(),
         getConfig().hungerCost, 0);
     PredictedMotion.charges(player, SeaborneDeclarations.Kernels.HYDRO_JET,

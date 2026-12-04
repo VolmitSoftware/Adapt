@@ -118,7 +118,7 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
 
     UUID playerId = p.uuid();
     int allowed = getRefillsPerMinute(getLevelPercent(context.level()));
-    if (!hasRefillCapacity(playerId, allowed)) {
+    if (!hasRefillCapacity(playerId, allowed) && !masterworked(p)) {
       playRefillFailure(p);
       return;
     }
@@ -152,7 +152,8 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
     }
 
     UUID playerId = p.uuid();
-    if (!hasRefillCapacity(playerId, allowed)) {
+    boolean counted = hasRefillCapacity(playerId, allowed);
+    if (!counted && !masterworked(p)) {
       playRefillFailure(p);
       return;
     }
@@ -167,7 +168,9 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
     } else {
       p.inventory().setMainHand(pulled);
     }
-    windows.compute(playerId, (id, window) -> nextSuccessfulWindow(window, System.currentTimeMillis()));
+    if (counted) {
+      windows.compute(playerId, (id, window) -> nextSuccessfulWindow(window, System.currentTimeMillis()));
+    }
     ArchitectFlyIns.toPlayer(pulled, p.location().add(0, 0.9D, 0), p);
 
     cue(p.location().add(0, 1, 0), FxCue.of(ArchitectDeclarations.Cues.SUPPLY_FLICK), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
@@ -175,6 +178,9 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
         .column(Particles.END_ROD, 4, 0.8D)
         .chord(Sounds.BLOCK_COMPOSTER_FILL, 0.6f, 1.3f, Sounds.ITEM_BUNDLE_REMOVE_ONE, 0.4f, 1.4f));
 
+    if (!counted) {
+      return;
+    }
     addStat(p, "architect.supply-line.refills", 1);
     Mutations.landed(this, p);
     xp(p, getConfig().xpPerRefill);

@@ -8,13 +8,13 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** The last Burrow shaft each player dug, for as long as it counts as theirs. One instance per ability. */
-final class ShaftLog {
+public final class ShaftLog {
   private final Map<UUID, Entry> shafts = new ConcurrentHashMap<>();
 
   private record Entry(Burrows.Shaft shaft, long until) {
   }
 
-  void put(PlayerRef player, Burrows.Shaft shaft, long millis) {
+  public void put(PlayerRef player, Burrows.Shaft shaft, long millis) {
     shafts.put(player.uuid(), new Entry(shaft, System.currentTimeMillis() + millis));
   }
 
@@ -32,12 +32,12 @@ final class ShaftLog {
   }
 
   /** The player's own shaft while it lasts and they stand in it. */
-  @Nullable Burrows.Shaft inside(PlayerRef player) {
+  public @Nullable Burrows.Shaft inside(PlayerRef player) {
     Burrows.Shaft shaft = of(player);
     return shaft != null && shaft.holds(player.location()) ? shaft : null;
   }
 
-  void forget(UUID player) {
+  public void forget(UUID player) {
     shafts.remove(player);
   }
 }

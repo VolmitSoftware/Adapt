@@ -331,7 +331,8 @@ public final class RosterGui {
     element.onLeftClick(clicked -> locate(player, window, entry, handle))
         .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.roster.locate").resolve());
     boolean loaded = handle != null && !handle.isRetired();
-    if (context.recalls() && GolemGuiActions.recallable(entry.status(), loaded, loaded && player.world().equals(handle.entity().world()))) {
+    if (context.recalls() && GolemGuiActions.recallable(entry.status(), loaded,
+        loaded && (player.world().equals(handle.entity().world()) || GolemPacking.recallsAcrossWorlds(player)))) {
       element.addLore(TextFormat.AQUA + Text.key("adapt.golemancy.roster.recall").resolve());
       element.onRightClick(clicked -> recall(player, window, handle))
           .setActionLabel(ClickKind.RIGHT, Text.key("adapt.golemancy.roster.recall").resolve());

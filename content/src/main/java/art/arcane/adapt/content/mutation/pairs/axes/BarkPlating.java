@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.adaptation.axe.AxeBarkHide;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -33,6 +34,7 @@ public final class BarkPlating extends PairAbility<BarkPlating.Config> {
 
   public BarkPlating(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("copper_block"));
+    requires(AxeBarkHide.ID);
     needs(PlatformNeed.attribute(Attributes.MAX_ABSORPTION));
   }
 
@@ -74,7 +76,7 @@ public final class BarkPlating extends PairAbility<BarkPlating.Config> {
         AttributeOperation.ADD_VALUE, getConfig().holdTicks);
     golem.setAbsorption(next);
     AxeFidelity.layer(golem, AxesDeclarations.LAYER_BARK, (int) Math.ceil(next / 4D), (int) getConfig().holdTicks);
-    return Outcome.MISSED;
+    return Outcome.INSTANT;
   }
 
   @ConfigDescription("Logs chopped with Bark Hide up also plate your nearest golem with absorption.")

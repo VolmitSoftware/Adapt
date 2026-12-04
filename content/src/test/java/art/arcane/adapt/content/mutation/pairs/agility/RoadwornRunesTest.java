@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.agility;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
@@ -56,6 +57,22 @@ class RoadwornRunesTest {
     boots();
 
     sprint(1000);
+
+    assertThat(bench.player.inventory().armor(EquipmentSlot.FEET).enchantmentLevel(FEATHER_FALLING)).isEqualTo(4);
+  }
+
+  @Test
+  void bootsWithNothingItCanRaiseStoreNoCharge() {
+    learn(1);
+    FakeItem boots = FakeItem.of("diamond_boots");
+    boots.setEnchantment(Id.minecraft("unbreaking"), 3);
+    bench.player.inventory().setArmor(EquipmentSlot.FEET, boots);
+    sprint(4000);
+    ItemRef worn = bench.player.inventory().armor(EquipmentSlot.FEET);
+    worn.setEnchantment(FEATHER_FALLING, 4);
+    bench.player.inventory().setArmor(EquipmentSlot.FEET, worn);
+
+    sprint(200);
 
     assertThat(bench.player.inventory().armor(EquipmentSlot.FEET).enchantmentLevel(FEATHER_FALLING)).isEqualTo(4);
   }

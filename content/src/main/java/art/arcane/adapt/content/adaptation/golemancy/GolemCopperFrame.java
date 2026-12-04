@@ -241,9 +241,11 @@ public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> 
     if (!GolemancyRules.unlocked(ownerLevel(handle), config.overdriveLevel) || !allowsOverdrive(handle.owner())) {
       return;
     }
+    boolean masterwork = GolemancySupport.ownerMasterworked(this, handle.owner());
+    int cooldownSeconds = masterwork ? 0 : config.overdriveCooldownSeconds;
     AtomicReference<CopperFrameRules.Overdrive> claimed = new AtomicReference<>();
     overdrives.compute(handle.id(), (id, current) -> {
-      CopperFrameRules.Overdrive next = CopperFrameRules.overdrive(current, now, config.overdriveSeconds, config.overdriveCooldownSeconds);
+      CopperFrameRules.Overdrive next = CopperFrameRules.overdrive(current, now, config.overdriveSeconds, cooldownSeconds);
       claimed.set(next);
       return next == null ? current : next;
     });
@@ -251,7 +253,9 @@ public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> 
     if (started != null) {
       boost(golem, overdriveSeconds(config) * TICKS_PER_SECOND);
       GolemLoans.landed(this, handle.owner());
-      HudStatus.cooldown(handle.owner(), this, now, started.readyAt() - now);
+      if (!masterwork) {
+        HudStatus.cooldown(handle.owner(), this, now, started.readyAt() - now);
+      }
     }
   }
 

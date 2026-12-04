@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
+import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -49,6 +50,7 @@ public final class MoundDecoy extends PairAbility<MoundDecoy.Config> {
 
   public MoundDecoy(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("coarse_dirt"));
+    requires(PhantomDecoy.ID);
   }
 
   @Override

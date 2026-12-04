@@ -9,6 +9,7 @@ import art.arcane.adapt.content.golem.node.NodeRecord;
 import art.arcane.adapt.content.golem.node.NodeService;
 import art.arcane.adapt.content.adaptation.architect.ArchitectPattern;
 import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
+import art.arcane.adapt.content.adaptation.golemancy.upgraded.Forgemaster;
 import art.arcane.adapt.content.item.MasonsTemplate;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillGolemancy;
@@ -97,6 +98,7 @@ class BuilderGolemTest {
   void theGolemBuildsThePreviewedStampFromItsDepositNode() {
     bench.signature("golemancy", "architect", 1);
     bench.upgrade("architect", Skyhook.class, 1);
+    bench.upgrade("golemancy", Forgemaster.class, 1);
 
     order();
     bench.advance(200);
@@ -111,6 +113,7 @@ class BuilderGolemTest {
   void eitherSkillMayLead() {
     bench.signature("golemancy", "architect", 1);
     bench.upgrade("architect", Skyhook.class, 1);
+    bench.upgrade("golemancy", Forgemaster.class, 1);
 
     order();
     bench.advance(200);
@@ -121,6 +124,18 @@ class BuilderGolemTest {
   @Test
   void nothingIsBuiltWithoutTheLearnedSignature() {
     bench.kit.mutate("golemancy", "architect");
+    bench.upgrade("architect", Skyhook.class, 1);
+    bench.upgrade("golemancy", Forgemaster.class, 1);
+
+    order();
+    bench.advance(200);
+
+    assertThat(bench.placed(STONE, row())).isZero();
+  }
+
+  @Test
+  void nothingIsBuiltWithoutNodeWeaving() {
+    bench.signature("golemancy", "architect", 1);
     bench.upgrade("architect", Skyhook.class, 1);
 
     order();
@@ -133,6 +148,7 @@ class BuilderGolemTest {
   void theGolemStopsAtTheLevelsBlocksOrWhenYouLeaveAndTheCooldownHolds() {
     bench.signature("golemancy", "architect", 1);
     bench.upgrade("architect", Skyhook.class, 1);
+    bench.upgrade("golemancy", Forgemaster.class, 1);
     BuilderGolem builder = bench.handler("golemancy", "architect", BuilderGolem.class);
     builder.getConfig().blocksAtFirstLevel = 2;
 
@@ -156,6 +172,7 @@ class BuilderGolemTest {
   void leavingStopsTheJob() {
     bench.signature("golemancy", "architect", 3);
     bench.upgrade("architect", Skyhook.class, 1);
+    bench.upgrade("golemancy", Forgemaster.class, 1);
 
     order();
     bench.advance(6);
@@ -169,6 +186,7 @@ class BuilderGolemTest {
   void aGolemWithAnEmptyNodeNeverPaysFromYourInventory() {
     bench.signature("golemancy", "architect", 3);
     bench.upgrade("architect", Skyhook.class, 1);
+    bench.upgrade("golemancy", Forgemaster.class, 1);
     for (int slot = 0; slot < node.size(); slot++) {
       node.clear(slot);
     }
@@ -184,6 +202,7 @@ class BuilderGolemTest {
   void aNodeBrokenMidJobPaysForNothingMore() {
     bench.signature("golemancy", "architect", 1);
     bench.upgrade("architect", Skyhook.class, 1);
+    bench.upgrade("golemancy", Forgemaster.class, 1);
 
     order();
     bench.advance(25);
@@ -200,6 +219,7 @@ class BuilderGolemTest {
   void someoneElsesGolemTakesNoOrder() {
     bench.signature("golemancy", "architect", 3);
     bench.upgrade("architect", Skyhook.class, 1);
+    bench.upgrade("golemancy", Forgemaster.class, 1);
     when(golem.owner()).thenReturn(UUID.randomUUID());
 
     order();

@@ -34,6 +34,7 @@ public final class PocketBrushing extends PairAbility<PocketBrushing.Config> {
 
   public PocketBrushing(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("decorated_pot"));
+    requires(DiscoveryArchaeologist.ID);
   }
 
   @Override

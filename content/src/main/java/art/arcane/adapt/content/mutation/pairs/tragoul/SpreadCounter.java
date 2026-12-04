@@ -40,6 +40,7 @@ public final class SpreadCounter extends PairAbility<SpreadCounter.Config> {
 
   public SpreadCounter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("crimson_roots"));
+    requires(MirrorGuard.ID, TragoulGlobe.ID);
   }
 
   @Override

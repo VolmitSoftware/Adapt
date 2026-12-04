@@ -49,6 +49,7 @@ public final class BalingComposter extends PairAbility<BalingComposter.Config> {
 
   public BalingComposter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("hay_block"));
+    requires(HerbalismCompostCascade.ID);
   }
 
   @Override

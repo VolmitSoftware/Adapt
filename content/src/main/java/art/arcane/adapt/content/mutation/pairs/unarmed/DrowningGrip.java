@@ -33,6 +33,7 @@ public final class DrowningGrip extends PairAbility<DrowningGrip.Config> {
 
   public DrowningGrip(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("kelp"));
+    requires(art.arcane.adapt.content.adaptation.unarmed.upgraded.SeismicThrow.ID);
   }
 
   @Override

@@ -74,18 +74,23 @@ public class KineticsSoftCatch extends SimpleAdaptation<KineticsSoftCatch.Config
 
     boolean softLanding = KineticsMotion.isSoftLanding(landingSurface(p));
     boolean graced = withinGrace(System.currentTimeMillis(), lastBounceAtMs.getOrDefault(p.uuid(), Long.MIN_VALUE / 2L), getConfig().postBounceGraceTicks);
-    if (!softLanding && !graced) {
+    boolean sneakCatch = !softLanding && !graced && p.isSneaking();
+    if (!softLanding && !graced && !sneakCatch) {
       return;
     }
 
     withAdaptedPlayer(p, e, () -> {
       int level = getActiveLevel(p);
-      if (level <= 0) {
+      if (level <= 0 || (sneakCatch && !masterworked(p))) {
         return;
       }
 
-      cushion.soften(p, e, new KineticsCushion.Softening(getReduction(level),
-          getConfig().xpPerDamagePrevented, getConfig().xpPerEventCap));
+      // A masterwork sneak catch on a plain block softens the fall but pays no XP: the XP stays with soft blocks.
+      double reduction = getReduction(level);
+      double xpPerDamage = xpPerDamage(getConfig().xpPerDamagePrevented,
+          getReduction(Math.min(level, getLevel(p))), reduction);
+      cushion.soften(p, e, new KineticsCushion.Softening(reduction,
+          sneakCatch ? 0D : xpPerDamage, getConfig().xpPerEventCap));
     });
   }
 
@@ -112,6 +117,11 @@ public class KineticsSoftCatch extends SimpleAdaptation<KineticsSoftCatch.Config
 
     double clamped = Double.isFinite(reduction) ? Math.min(1D, Math.max(0D, reduction)) : 0D;
     return Math.max(0D, damage * (1D - clamped));
+  }
+
+  /** XP per point of damage prevented at {@code reduction} that pays as if only {@code paidReduction} applied. */
+  public static double xpPerDamage(double xpPerDamage, double paidReduction, double reduction) {
+    return reduction > 0D ? xpPerDamage * Math.min(paidReduction, reduction) / reduction : 0D;
   }
 
   public static double rewardXp(double preventedDamage, double xpPerDamage, double cap) {

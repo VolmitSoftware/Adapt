@@ -74,6 +74,7 @@ public class KineticsWindburst extends SimpleAdaptation<KineticsWindburst.Config
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getRadius(level), 1), 1);
     statLore(v, Format.f(getForce(level), 2), 2);
+    statLore(v, Format.f(getMinFallDistance(level), 1), 3);
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
@@ -104,7 +105,8 @@ public class KineticsWindburst extends SimpleAdaptation<KineticsWindburst.Config
     double radius = getRadius(level);
     double force = getForce(level);
     Loc origin = p.location();
-    shockwave.release(new KineticsShockwave.Wave(p, origin, radius, force, 0D, preferenceEnabled(p, HOSTILES),
+    double damage = masterworked(p) ? getMasterworkDamage(level) : 0D;
+    shockwave.release(new KineticsShockwave.Wave(p, origin, radius, force, damage, preferenceEnabled(p, HOSTILES),
         (LivingRef target) -> { }));
 
     if (p.hasAttribute(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE)) {
@@ -139,8 +141,13 @@ public class KineticsWindburst extends SimpleAdaptation<KineticsWindburst.Config
     return getConfig().forceBase + (getLevelPercent(level) * getConfig().forceFactor);
   }
 
+  private double getMasterworkDamage(int level) {
+    return getConfig().masterworkDamageBase + (getLevelPercent(level) * getConfig().masterworkDamageFactor);
+  }
+
   private double getMinFallDistance(int level) {
-    return minFallDistance(getConfig().minFallDistanceBase, getConfig().minFallDistanceFactor, getLevelPercent(level));
+    return minFallDistance(getConfig().minFallDistanceBase, getConfig().minFallDistanceFactor,
+        Math.min(1D, getLevelPercent(level)));
   }
 
   public static void impactFx(Adaptation<?> owner, PlayerRef p, Loc at) {
@@ -178,6 +185,10 @@ public class KineticsWindburst extends SimpleAdaptation<KineticsWindburst.Config
     long cooldownMs = 4000;
     @ConfigDoc(value = "XP granted per triggered burst.", impact = "Higher values speed up kinetics skill progression from bursts.")
     double xpPerBurst = 8;
+    @ConfigDoc(value = "Masterwork: damage the shockwave deals to each mob it throws at level 1.", impact = "Higher values make bursts hurt more.")
+    double masterworkDamageBase = 2;
+    @ConfigDoc(value = "Masterwork: additional shockwave damage at max level.", impact = "Higher values make max-level bursts hurt more.")
+    double masterworkDamageFactor = 4;
 
     public Config() {
       baseCost = 3;

@@ -20,6 +20,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -38,6 +39,7 @@ public final class BigGameSunder extends PairAbility<BigGameSunder.Config> {
 
   public BigGameSunder(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_axe"));
+    requires(ApexPredator.ID, SunderingCleave.ID);
   }
 
   @Override

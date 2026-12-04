@@ -15,6 +15,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.rift.RiftEnderTaglock;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulDrain;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulHealing;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -48,6 +49,7 @@ public final class RiftDrained extends PairAbility<RiftDrained.Config> {
 
   public RiftDrained(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("popped_chorus_fruit"));
+    requires(TragoulHealing.ID);
   }
 
   @Override

@@ -111,7 +111,7 @@ class CommandConfigTest extends AdaptTestBase {
     assertThat(lure.getConfig().retainedValue).isEqualTo(3);
 
     assertThat(messages()).anySatisfy(message -> assertThat(message).contains("Archived 6 config files"));
-    assertThat(messages()).anySatisfy(message -> assertThat(message).contains("Reset 8 configs"));
+    assertThat(messages()).anySatisfy(message -> assertThat(message).contains("Reset 6 configs"));
     assertThat(messages()).noneSatisfy(message -> assertThat(message).contains("Failed"));
   }
 
@@ -136,7 +136,7 @@ class CommandConfigTest extends AdaptTestBase {
     assertThat(AdaptConfig.get().isWelcomeMessage()).isTrue();
 
     assertThat(messages()).anySatisfy(message -> assertThat(message).contains("Archived 7 config files"));
-    assertThat(messages()).anySatisfy(message -> assertThat(message).contains("Reset 8 configs"));
+    assertThat(messages()).anySatisfy(message -> assertThat(message).contains("Reset 6 configs"));
     assertThat(messages()).filteredOn(message -> message.contains("Failed"))
         .singleElement()
         .satisfies(message -> assertThat(message).contains("mining-broken"));

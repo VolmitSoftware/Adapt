@@ -5,6 +5,11 @@ import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.content.skill.SkillSeaborne;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -74,6 +79,21 @@ class FishFertilizerTest {
     BlockRef composter = compost();
 
     assertThat(composter.state().property("level")).isEqualTo("0");
+  }
+
+  @Test
+  void aSneakingPunchOnTheComposterKeepsTheFish() {
+    bench.ability("herbalism", "seaborne", AbilitySlot.SECOND, 1);
+    bench.upgrade("herbalism", HarvestMoon.class, 1);
+    bench.player.inventory().addItem(new FakeItem(COD, 2));
+    bench.world.set(new BlockPos(1, 61, 1), FakeBlockState.of("composter").with("level", "0"));
+    BlockRef composter = bench.world.blockAt(1, 61, 1);
+
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_BLOCK, Hand.MAIN_HAND,
+        bench.player.inventory().mainHand(), composter, BlockFace.UP, composter.center().position(), UseResult.DEFAULT,
+        UseResult.DEFAULT));
+
+    assertThat(bench.player.inventory().contains(COD, 2)).isTrue();
   }
 
   private BlockRef compost() {

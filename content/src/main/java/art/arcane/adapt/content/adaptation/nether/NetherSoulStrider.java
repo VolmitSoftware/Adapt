@@ -98,7 +98,7 @@ public class NetherSoulStrider extends SimpleAdaptation<NetherSoulStrider.Config
   @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getStrideSpeed(level), 2), 1);
-    statLore(v, Format.duration(getConfig().burstTicks * 50D, 1), 2);
+    statLore(v, level >= getMaxLevel() ? Format.duration(getConfig().burstTicks * 50D, 1) : "-", 2);
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
@@ -116,7 +116,9 @@ public class NetherSoulStrider extends SimpleAdaptation<NetherSoulStrider.Config
       }
 
       if (!NetherSoulStride.onSoul(to)) {
-        NetherSoulStride.release(this, p);
+        if (NetherSoulStride.release(this, p) && masterworked(p)) {
+          burst(p, getActiveLevel(p), System.currentTimeMillis());
+        }
         return;
       }
 
@@ -133,11 +135,8 @@ public class NetherSoulStrider extends SimpleAdaptation<NetherSoulStrider.Config
 
       long lastOn = getStorageLong(p, "soulStriderLastOn", 0L);
       setStorage(p, "soulStriderLastOn", now);
-      if (preferenceEnabled(p, BURST) && level >= getMaxLevel() && now - lastOn > getConfig().burstGapMillis
-          && getStorageLong(p, "soulStriderBurstNext", 0L) <= now) {
-        setStorage(p, "soulStriderBurstNext", now + getConfig().burstCooldownMillis);
-        HudStatus.cooldown(p.uuid(), this, now, getConfig().burstCooldownMillis);
-        applyBurst(p);
+      if (now - lastOn > getConfig().burstGapMillis) {
+        burst(p, level, now);
       }
 
       addStat(p, "nether.soul-strider.blocks-walked", moveLen);
@@ -150,6 +149,15 @@ public class NetherSoulStrider extends SimpleAdaptation<NetherSoulStrider.Config
             .particle(Particles.SMOKE, 1, 0D, 0.05D, 0D, 0.1D, 0.0D));
       }
     });
+  }
+
+  /** The mastery burst, when the player wants it and its cooldown has run out. */
+  private void burst(PlayerRef p, int level, long now) {
+    if (preferenceEnabled(p, BURST) && level >= getMaxLevel() && getStorageLong(p, "soulStriderBurstNext", 0L) <= now) {
+      setStorage(p, "soulStriderBurstNext", now + getConfig().burstCooldownMillis);
+      HudStatus.cooldown(p.uuid(), this, now, getConfig().burstCooldownMillis);
+      applyBurst(p);
+    }
   }
 
   private void applyBurst(PlayerRef p) {

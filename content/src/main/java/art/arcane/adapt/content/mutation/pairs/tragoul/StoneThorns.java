@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeStoneSkin;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -32,6 +33,7 @@ public final class StoneThorns extends PairAbility<StoneThorns.Config> {
 
   public StoneThorns(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("pointed_dripstone"));
+    requires(PickaxeStoneSkin.ID, CrimsonTide.ID);
   }
 
   @Override

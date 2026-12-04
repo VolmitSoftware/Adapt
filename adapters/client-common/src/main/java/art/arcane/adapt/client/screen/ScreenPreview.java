@@ -18,6 +18,7 @@ import art.arcane.adapt.client.theme.PageThemes;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.ui.UiHost;
 import art.arcane.adapt.client.ui.kit.UiMotion;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.LearnRules;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.AdaptationView;
@@ -215,7 +216,7 @@ public final class ScreenPreview implements ClientFrameSender {
         List<SkillLineView> lines = new ArrayList<>();
         for (SkillLineView line : player.skills()) {
             lines.add(line.skillId().equals(adaptation.skillId())
-                    ? new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(), line.xpToNext(), line.knowledge() + knowledge)
+                    ? new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(), line.xpToNext(), line.knowledge() + knowledge, MasterworkState.HIDDEN)
                     : line);
         }
         Map<String, Integer> levels = new HashMap<>(player.adaptationLevels());

@@ -45,6 +45,7 @@ public final class FittedTack extends PairAbility<FittedTack.Config> {
 
   public FittedTack(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("saddle"));
+    requires(TamingHealthRegeneration.ID);
   }
 
   @Override

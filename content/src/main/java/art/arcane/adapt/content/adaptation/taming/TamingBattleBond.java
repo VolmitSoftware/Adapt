@@ -120,10 +120,21 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
   public void on(EntityDeathEvent e) {
     LivingRef dead = e.entity();
     EntityRef pet = resolveKillingPet(dead.lastDamage());
-    if (pet == null) {
+    if (pet != null) {
+      AdaptApi.scheduler().runEntity(pet, () -> beginBondFromPet(pet, dead));
       return;
     }
-    AdaptApi.scheduler().runEntity(pet, () -> beginBondFromPet(pet, dead));
+    PlayerRef killer = e.killer();
+    if (killer != null && !killer.uuid().equals(dead.tameOwner()) && masterworked(killer)) {
+      AdaptApi.scheduler().runEntity(killer, () -> beginBondFromOwnKill(killer));
+    }
+  }
+
+  /** The owner's own kill sets off the bond, paying no extra XP, when one of their pets is close. */
+  private void beginBondFromOwnKill(PlayerRef owner) {
+    if (!TamePets.near(owner, Math.max(1.0, getConfig().packRadius)).isEmpty()) {
+      beginBondFromOwner(owner, false);
+    }
   }
 
   private void beginBondFromPet(EntityRef pet, LivingRef dead) {

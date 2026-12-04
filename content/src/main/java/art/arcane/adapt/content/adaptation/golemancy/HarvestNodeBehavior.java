@@ -115,7 +115,7 @@ final class HarvestNodeBehavior implements NodeBehavior {
       return GolemActResult.WORKING;
     }
     actions.reap(golem, block, plan);
-    int limit = HarvesterRules.cropsPerAction(core.config().cropsPerActionByLevel, level) - 1;
+    int limit = core.masterworked(golem.owner()) ? Integer.MAX_VALUE : HarvesterRules.cropsPerAction(core.config().cropsPerActionByLevel, level) - 1;
     int harvested = 1 + reapNearby(golem, task, record, plan, owned, limit);
     golem.workXp(core.config().workXpPerCrop * harvested);
     return GolemActResult.DONE;

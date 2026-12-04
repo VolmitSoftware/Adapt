@@ -31,11 +31,7 @@ final class LanceShots {
 
   /** The working level of an original adaptation {@code id} for the player, lent by an upgrade when one stands in. */
   static int level(PlayerRef player, Id id) {
-    Adaptation<?> adaptation = PairAbility.owned(id, Adaptation.class);
-    if (adaptation == null || !adaptation.isEnabled()) {
-      return 0;
-    }
-    return Mutations.level(adaptation, (Adaptation<?> held) -> held.getActiveLevel(player));
+    return Mutations.workingLevel(PairAbility.owned(id, Adaptation.class), player);
   }
 
   static int lanceLevel(PlayerRef player) {

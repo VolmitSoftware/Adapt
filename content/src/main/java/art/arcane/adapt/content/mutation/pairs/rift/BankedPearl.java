@@ -30,6 +30,7 @@ public final class BankedPearl extends PairAbility<BankedPearl.Config> {
 
   public BankedPearl(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("slime_ball"));
+    requires(RangedRicochetBolt.ID);
     RiftPearlBounce.contributeBounces(getId(), (PlayerRef player) -> {
       int level = getActiveLevel(player);
       return level > 0 && ricochetLearned(player) ? extra(level) : 0;

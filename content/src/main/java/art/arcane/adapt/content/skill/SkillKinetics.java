@@ -313,6 +313,34 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
       return;
     }
     shouldReturnForPlayer(p, e, () -> handleMeleeHit(p, e));
+    if (e.cause() == DamageCause.ENTITY_ATTACK && masterworked(p)) {
+      shouldReturnForPlayer(p, e, () -> keepRun(p));
+    }
+  }
+
+  /**
+   * The masterwork perk: a mace or spear hit no longer costs the swing's run. The step taken before the hit is put
+   * back a tick later, once the attack has cut the player's speed, and a sprint the hit ended starts again.
+   */
+  private void keepRun(PlayerRef p) {
+    ItemRef hand = p.inventory().mainHand();
+    if (!ItemKinds.isMace(hand) && !ItemKinds.isSpear(hand)) {
+      return;
+    }
+    Vec3 step = p.movement();
+    if ((step.x() * step.x()) + (step.z() * step.z()) < getConfig().masterworkKeepRunMinSpeed * getConfig().masterworkKeepRunMinSpeed) {
+      return;
+    }
+    boolean sprinting = p.isSprinting();
+    AdaptApi.scheduler().runEntity(p, () -> {
+      if (!p.isOnline() || !p.isValid() || p.isDead()) {
+        return;
+      }
+      p.setVelocity(new Vec3(step.x(), p.velocity().y(), step.z()));
+      if (sprinting && !p.isSprinting()) {
+        p.setSprinting(true);
+      }
+    }, 1L);
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
@@ -973,6 +1001,8 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
     double anvilUseXpPerLevel = 15;
     @ConfigDoc(value = "XP per enchantment level a grindstone removes, curses excluded.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double grindstoneXpPerEnchantLevel = 10;
+    @ConfigDoc(value = "Masterwork perk: slowest horizontal speed in blocks per tick a mace or spear hit puts back after the swing.", impact = "Higher values only keep the run of faster players; lower values also restore slow walks.")
+    double masterworkKeepRunMinSpeed = 0.1;
 
     public Config() {
     }

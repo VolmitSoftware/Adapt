@@ -29,6 +29,7 @@ public final class QuakeShelter extends PairAbility<QuakeShelter.Config> {
 
   public QuakeShelter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tnt"));
+    requires(NetherGhastWard.ID);
   }
 
   @Override

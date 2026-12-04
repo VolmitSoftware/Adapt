@@ -54,7 +54,9 @@ public final class ChoppingBlock extends PairAbility<ChoppingBlock.Config> {
         || !EnchantingBooks.isMultiEnchantBook(player.inventory().offHand())) {
       return;
     }
-    fire(player, null, block.center(), false, e);
+    if (fire(player, null, block.center(), false, e)) {
+      e.setCancelled(true);
+    }
   }
 
   @Override

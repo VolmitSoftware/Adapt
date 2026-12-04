@@ -45,6 +45,7 @@ import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -61,6 +62,9 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
   private static final Id BONE_BLOCK = Id.minecraft("bone_block");
   private final Cooldowns cooldowns = cooldowns();
   private final TragoulMarrow marrow = new TragoulMarrow(this, cooldowns());
+  private final TragoulReflection thorns = new TragoulReflection(this,
+      (PlayerRef owner, double dealt, boolean killed) -> {
+      });
 
   public TragoulMarrowArmor() {
     super(ID);
@@ -105,6 +109,7 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
       return;
     }
 
+    LivingRef attacker = TragoulReactiveDamage.isActive() ? null : TragoulDrain.resolveAttacker(e);
     withAdaptedPlayer(p, e, () -> {
       int level = getActiveLevel(p);
       if (level <= 0) {
@@ -120,6 +125,9 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
       if (marrow.absorb(p, e, getAbsorbPercent(level), (double absorbed) -> {
         addStat(p, "tragoul.marrow-armor.damage-absorbed", absorbed);
         xp(p, getConfig().xpPerAbsorb);
+        if (attacker != null && masterworked(p)) {
+          thorns.reflect(p, attacker, absorbed, false);
+        }
       })) {
         cooldowns.mark(id, cooldownMillis);
       }

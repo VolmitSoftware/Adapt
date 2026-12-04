@@ -29,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 public final class HandToHilt extends PairAbility<HandToHilt.Config> {
   public HandToHilt(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("golden_sword"));
+    requires(UnbrokenCombo.ID, TempestFlow.ID);
   }
 
   @Override

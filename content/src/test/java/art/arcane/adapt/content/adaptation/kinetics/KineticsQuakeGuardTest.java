@@ -100,6 +100,13 @@ class KineticsQuakeGuardTest {
     assertThat(KineticsQuakeGuard.smashLands(false, UseResult.DEFAULT)).isFalse();
   }
 
+  @Test
+  void masterworkChainedBraceAddsToTheRemainderUpToDouble() {
+    assertThat(KineticsQuakeGuard.chainedBraceTicks(0L, 40L)).isEqualTo(40L);
+    assertThat(KineticsQuakeGuard.chainedBraceTicks(15L, 40L)).isEqualTo(55L);
+    assertThat(KineticsQuakeGuard.chainedBraceTicks(70L, 40L)).isEqualTo(80L);
+  }
+
   private static double levelPercent(int level, int maxLevel) {
     return Math.min(Math.max(0D, (double) level / maxLevel), 1D);
   }

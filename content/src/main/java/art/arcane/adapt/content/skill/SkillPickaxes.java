@@ -20,6 +20,7 @@ package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
@@ -30,7 +31,9 @@ import art.arcane.adapt.api.item.Tools;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
@@ -53,11 +56,21 @@ import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.Motherlode;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.AttributeMod;
+import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerInventorySlotChangeEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.event.server.ResourcesReloadedEvent;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -77,8 +90,11 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
   private final XpSource combat = xpSource("combat", Text.key("adapt.xp_guide.pickaxe.combat"));
   private final XpSource mine = xpSource("mine", Text.key("adapt.xp_guide.pickaxe.mine"));
   private static final Id SILK_TOUCH = Id.minecraft("silk_touch");
+  private static final Id MASTERWORK_REACH = Id.adapt("pickaxe_masterwork_reach");
+  private static final String REACH_CRACK = "pickaxe-masterwork-reach";
   private final Cooldowns cooldowns = cooldowns();
   private final ToolSkillRules toolRules = new ToolSkillRules(ToolKind.PICKAXE, ID);
+  private final ReachMining reachMining = new ReachMining();
 
   public SkillPickaxes() {
     super(ID);
@@ -238,6 +254,101 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
     });
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemHeldEvent e) {
+    reach(e.player(), e.player().inventory().item(e.newSlot()));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerSwapHandItemsEvent e) {
+    reach(e.player(), e.mainHand());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInventorySlotChangeEvent e) {
+    if (e.slot() == e.player().inventory().heldSlot()) {
+      reach(e.player(), e.newItem());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerInteractEvent e) {
+    reach(e.player(), e.player().inventory().mainHand());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerJoinEvent e) {
+    reach(e.player(), e.player().inventory().mainHand());
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerQuitEvent e) {
+    e.player().removeModifier(Attributes.BLOCK_INTERACTION_RANGE, MASTERWORK_REACH);
+    reachMining.forget(e.player().uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerDeathEvent e) {
+    e.player().removeModifier(Attributes.BLOCK_INTERACTION_RANGE, MASTERWORK_REACH);
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    reach(player, player.inventory().mainHand());
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("reach", Format.f(getConfig().masterworkReach, 2));
+  }
+
+  /**
+   * Masterwork perk on versions without block reach: a swing with a pickaxe at a block past vanilla reach mines it at
+   * vanilla speed, and the player breaks it as their own.
+   */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerAnimationEvent e) {
+    PlayerRef p = e.player();
+    ItemRef held = p.inventory().mainHand();
+    if (e.animation() != PlayerAnimationEvent.Animation.ARM_SWING || !ItemKinds.isPickaxe(held)
+        || p.hasAttribute(Attributes.BLOCK_INTERACTION_RANGE) || !masterworked(p)) {
+      return;
+    }
+    ReachMining.Swing swing = reachMining.swing(p, held, getConfig().masterworkReach, AdaptApi.platform().host().currentTick());
+    if (swing == null) {
+      return;
+    }
+    if (swing.broken()) {
+      MarkPort.current().clearViewerKey(REACH_CRACK, REACH_CRACK, p.uuid());
+      AdaptApi.platform().protection().attemptBreak(p, swing.block());
+    } else {
+      MarkPort.current().crack(REACH_CRACK, REACH_CRACK, p, swing.block().location(), swing.crackStage(),
+          ReachMining.RESET_TICKS);
+    }
+  }
+
+  /**
+   * Masterwork perk: a pickaxe in hand reaches farther; anything else, or no masterwork, takes the reach away. Versions
+   * without block reach mine past it through the swing handler instead.
+   */
+  private void reach(PlayerRef player, ItemRef held) {
+    if (!player.hasAttribute(Attributes.BLOCK_INTERACTION_RANGE)) {
+      return;
+    }
+    if (!masterworked(player) || !ItemKinds.isPickaxe(held)) {
+      if (player.modifier(Attributes.BLOCK_INTERACTION_RANGE, MASTERWORK_REACH) != null) {
+        player.removeModifier(Attributes.BLOCK_INTERACTION_RANGE, MASTERWORK_REACH);
+      }
+      return;
+    }
+    AttributeMod current = player.modifier(Attributes.BLOCK_INTERACTION_RANGE, MASTERWORK_REACH);
+    double amount = getConfig().masterworkReach;
+    if (current == null || current.amount() != amount) {
+      player.setTransientModifier(Attributes.BLOCK_INTERACTION_RANGE,
+          new AttributeMod(MASTERWORK_REACH, amount, AttributeOperation.ADD_VALUE));
+    }
+  }
+
   @Override
   protected void onRuntimeActivated() {
     applyToolRules(getConfig());
@@ -347,6 +458,8 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
     public boolean toolCapabilityRule = true;
     @ConfigDoc(value = "Counts items that are the correct tool for stone as a pickaxe, and pays Pickaxes XP for a mineable/pickaxe, ore or stone block broken with its correct tool.", impact = "Set to false to recognise tools only by lists, tags and loader actions.")
     public boolean toolBehaviourRule = true;
+    @ConfigDoc(value = "Blocks of extra reach a masterworked player gets while holding a pickaxe.", impact = "Higher values let masterworked miners break and place blocks from farther away.")
+    double masterworkReach = 1.5D;
 
     public Config() {
     }

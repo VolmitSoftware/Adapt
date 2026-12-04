@@ -68,6 +68,8 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
   private static final Id BLOOD_STAIN = Id.minecraft("red_concrete");
   private static final long KILL_CREDIT_GRACE_MS = 4000L;
   private final Cooldowns cooldowns = cooldowns();
+  /** Masterwork cooldowns, one per attacker and target pair. */
+  private final Cooldowns targetCooldowns = cooldowns();
   private final Map<UUID, BleedMark> bleedSource = playerState();
   private final SwordBleed bleed = new SwordBleed(this,
       (PlayerRef source, double dealt) -> addStat(source, "swords.bloody-blade.bleed-damage", dealt));
@@ -123,20 +125,33 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
 
     PlayerRef player = combat.attacker();
     UUID playerId = player.uuid();
+    LivingRef target = combat.target();
     long durationMillis = getDurationOfEffect(combat.level());
     long cooldownMillis = getCooldown(combat.level());
-    if (!cooldowns.isReady(playerId, cooldownMillis)) {
+    long now = System.currentTimeMillis();
+    boolean masterworked = masterworked(player);
+    UUID pairKey = masterworked ? pairKey(playerId, target.uuid()) : null;
+    if (masterworked) {
+      BleedMark live = bleedSource.get(target.uuid());
+      if (!targetCooldowns.isReady(pairKey, cooldownMillis)
+          || (live != null && live.source().equals(playerId) && live.expiresAt() - KILL_CREDIT_GRACE_MS > now)) {
+        return;
+      }
+    } else if (!cooldowns.isReady(playerId, cooldownMillis)) {
       return;
     }
 
-    LivingRef target = combat.target();
     if (!bleed.start(target, player, Math.max(0.01D, getConfig().damagePerBleedProc),
         SwordBleed.procCount(durationMillis))) {
       return;
     }
 
-    cooldowns.mark(playerId, cooldownMillis);
-    long now = System.currentTimeMillis();
+    if (masterworked) {
+      targetCooldowns.clearExpired(cooldownMillis);
+      targetCooldowns.mark(pairKey);
+    } else {
+      cooldowns.mark(playerId, cooldownMillis);
+    }
     pruneExpired(now);
     bleedSource.put(target.uuid(), new BleedMark(playerId, now + durationMillis + KILL_CREDIT_GRACE_MS));
     applyBleed(target, (int) (durationMillis / 50L), 0);
@@ -198,6 +213,11 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
     }
     target.addEffect(EffectInstance.of(AdaptIds.Effects.BLEED, ticks, amplifier));
     return true;
+  }
+
+  private static UUID pairKey(UUID player, UUID target) {
+    return new UUID(player.getMostSignificantBits() ^ Long.rotateLeft(target.getMostSignificantBits(), 1),
+        player.getLeastSignificantBits() ^ Long.rotateLeft(target.getLeastSignificantBits(), 1));
   }
 
   private void pruneExpired(long now) {

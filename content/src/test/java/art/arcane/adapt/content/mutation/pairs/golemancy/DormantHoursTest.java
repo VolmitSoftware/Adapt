@@ -4,6 +4,7 @@ import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.chronos.upgraded.TimeLord;
 import art.arcane.adapt.content.adaptation.golemancy.upgraded.GrandOverseer;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
@@ -44,6 +45,7 @@ class DormantHoursTest extends GolemAbilityTest {
   @Test
   void aCarriedDormantGolemFillsYourBottle() {
     learn(1);
+    rig.learn("chronos", TimeLord.class, 1);
     DormantHours hours = handler(DormantHours.class);
     ItemRef bottle = ChronoTimeBottle.withStoredSeconds(0D);
     bench.player.inventory().addItem(bottle);
@@ -54,6 +56,20 @@ class DormantHoursTest extends GolemAbilityTest {
     ItemRef held = bench.player.inventory().contents().stream().filter((ItemRef item) -> item != null && ChronoTimeBottle.isBindableItem(item))
         .findFirst().orElseThrow();
     assertThat(ChronoTimeBottle.getStoredSeconds(held)).isCloseTo(10D / 60D, within(1.0E-6D));
+  }
+
+  @Test
+  void withoutTimeLordAMutatedChronosBanksNothing() {
+    learn(3);
+    DormantHours hours = handler(DormantHours.class);
+    bench.player.inventory().addItem(ChronoTimeBottle.withStoredSeconds(0D));
+    bench.player.inventory().addItem(dormant(bench.player.uuid()));
+
+    hours.pulse(bench.player);
+
+    ItemRef held = bench.player.inventory().contents().stream().filter((ItemRef item) -> item != null && ChronoTimeBottle.isBindableItem(item))
+        .findFirst().orElseThrow();
+    assertThat(ChronoTimeBottle.getStoredSeconds(held)).isZero();
   }
 
   @Test

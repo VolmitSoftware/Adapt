@@ -31,6 +31,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class AxeRiposte extends PairAbility<AxeRiposte.Config> {
   public AxeRiposte(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
+    requires(SwordsRiposteWindow.ID);
   }
 
   @Override

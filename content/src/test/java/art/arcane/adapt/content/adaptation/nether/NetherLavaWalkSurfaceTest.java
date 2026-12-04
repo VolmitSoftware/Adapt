@@ -17,6 +17,9 @@ import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
@@ -62,6 +65,18 @@ class NetherLavaWalkSurfaceTest {
   void stop() {
     adapt.close();
     AdaptPorts.uninstall(SurfacePort.class);
+  }
+
+  @Test
+  void hellwalkerSaysSoWhenLavaHurtsForWantOfFood() {
+    learnHellwalker();
+    player.setFoodLevel(0);
+
+    EntityDamageEvent burn = adapt.post(new EntityDamageEvent(player, DamageCause.LAVA, Id.minecraft("lava"), 4D,
+        FinalDamage.IDENTITY));
+
+    assertThat(burn.isCancelled()).isFalse();
+    assertThat(player.actionBars()).hasSize(1);
   }
 
   @Test

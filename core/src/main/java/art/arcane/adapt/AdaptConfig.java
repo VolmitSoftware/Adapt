@@ -155,6 +155,7 @@ public class AdaptConfig {
   private XpIntegrity xpIntegrity = new XpIntegrity();
   private XpEarningLimits xpEarningLimits = new XpEarningLimits();
   private Mutations mutations = new Mutations();
+  private Masterwork masterwork = new Masterwork();
   private RedisConfig redis = new RedisConfig();
   private SqlSettings sql = new SqlSettings();
   private Protector protectorSupport = new Protector();
@@ -398,6 +399,8 @@ public class AdaptConfig {
     xpEarningLimits.normalize();
     mutations = mutations == null ? new Mutations() : mutations;
     mutations.normalize();
+    masterwork = masterwork == null ? new Masterwork() : masterwork;
+    masterwork.normalize();
     pack = ClientUiService.modded() ? null : pack == null ? new Pack() : pack;
     if (pack != null) {
       pack.normalize();
@@ -542,6 +545,28 @@ public class AdaptConfig {
             + " joined by +: " + String.join(", ", invalid));
       }
       return List.copyOf(kept);
+    }
+  }
+
+  @Getter
+  public static class Masterwork {
+    @ConfigDoc(value = "Levels every learned adaptation of a masterworked skill acts above its learned level, at no knowledge or power cost; 0 turns the bonus off. Skills with masterwork groups, such as Golemancy, get no bonus levels.", impact = "Adaptations that would make more items, XP or durability stop at their max level; the others act past it. Skills reach masterwork at mutations.requiredSkillLevel.")
+    private int bonusLevels = 1;
+    @ConfigDoc(value = "Who is told in chat when a player masterworks a skill: OFF, NEARBY (players within announceRadius blocks) or SERVER (everyone online).", impact = "The player who masterworked always sees the title and the ceremony; this only adds the chat line for others. /adapt masterwork preview never announces.")
+    private Announce announce = Announce.NEARBY;
+    @ConfigDoc(value = "Blocks from the player within which NEARBY announces a masterwork.", impact = "Clamped to 8 through 256. Players in other worlds are never told under NEARBY.")
+    private int announceRadius = 48;
+
+    private void normalize() {
+      bonusLevels = Math.max(0, Math.min(10, bonusLevels));
+      announce = announce == null ? Announce.NEARBY : announce;
+      announceRadius = Math.max(8, Math.min(256, announceRadius));
+    }
+
+    public enum Announce {
+      OFF,
+      NEARBY,
+      SERVER
     }
   }
 

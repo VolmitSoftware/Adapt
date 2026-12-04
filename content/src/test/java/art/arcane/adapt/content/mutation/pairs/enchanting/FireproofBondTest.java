@@ -54,6 +54,14 @@ class FireproofBondTest {
   }
 
   @Test
+  void aLinkedDropFromYourOwnDeathCannotBurn() {
+    bench.ability("enchanting", "nether", AbilitySlot.SECOND, 1);
+    bench.player.setDead(true);
+
+    assertThat(drop(true).isInvulnerable()).isTrue();
+  }
+
+  @Test
   void anUnlinkedDropBurnsAsUsual() {
     bench.ability("enchanting", "nether", AbilitySlot.SECOND, 3);
 

@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.screen;
 
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
@@ -50,7 +52,7 @@ public final class RecipeSamples {
         skills.add(skill("architect", "Architect", 0xC4A000, adaptation(ELEVATOR, "architect", "Elevator", "minecraft:heavy_weighted_pressure_plate")));
         skills.add(skill("crafting", "Crafting", 0xAA5500, adaptation(REFORGE, "crafting", "Etched Reforge", "minecraft:bookshelf")));
         skills.add(skill("blocking", "Blocking", 0x5555FF, adaptation(PATCH, "blocking", "Shield Patch", "minecraft:shield")));
-        return new CatalogView(base.revision(), base.locale(), skills, base.preferences());
+        return new CatalogView(base.revision(), base.locale(), skills, base.preferences(), MasterworkView.NONE);
     }
 
     /** {@link GuideSamples}' player with level I of every sample page. */
@@ -62,7 +64,7 @@ public final class RecipeSamples {
         List<String> shown = new ArrayList<>(access.skills());
         Map<String, List<List<String>>> rows = new HashMap<>(access.adaptationRows());
         for (String[] page : new String[][] {{"architect", ELEVATOR}, {"crafting", REFORGE}, {"blocking", PATCH}}) {
-            lines.add(new SkillLineView(page[0], 800.0D, 4, 0.3D, 400.0D, 6L));
+            lines.add(new SkillLineView(page[0], 800.0D, 4, 0.3D, 400.0D, 6L, MasterworkState.HIDDEN));
             levels.put(page[1], 1);
             shown.add(page[0]);
             rows.put(page[0], List.of(List.of(page[1])));

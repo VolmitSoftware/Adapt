@@ -33,6 +33,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBurrow;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationClodHurler;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationDropToInventory;
@@ -50,8 +51,10 @@ import art.arcane.adapt.content.adaptation.excavation.blocks.ExcavationFuel;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.DeepSight;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.Gravekeeper;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
+import art.arcane.adapt.content.mutation.pairs.excavation.DiggingStride;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -75,6 +78,7 @@ public class SkillExcavation extends SimpleSkill<SkillExcavation.Config> {
   public static final Id ID = Id.adapt("excavation");
   private final XpSource combat = xpSource("combat", Text.key("adapt.xp_guide.excavation.combat"));
   private final XpSource dig = xpSource("dig", Text.key("adapt.xp_guide.excavation.dig"));
+  private static final Id SPEED = Id.minecraft("speed");
   private static final Set<String> LOOSE_GROUND = Set.of("gravel", "sand", "red_sand", "clay", "soul_sand", "soul_soil");
   private final Cooldowns cooldowns = cooldowns();
   private final ToolSkillRules toolRules = new ToolSkillRules(ToolKind.SHOVEL, ID);
@@ -205,11 +209,23 @@ public class SkillExcavation extends SimpleSkill<SkillExcavation.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef p = e.player();
+    sprintDig(p, e);
     if (!Tools.serves(p.inventory().mainHand(), e.block().state(), ToolKind.SHOVEL)) {
       return;
     }
     shouldReturnForPlayer(p, e, () -> handleBlockBreakWithShovel(p, e));
 
+  }
+
+  /** The masterwork perk: a sprinting shovel dig of soft ground in front of the player keeps the run and its speed. */
+  private void sprintDig(PlayerRef p, BlockBreakEvent e) {
+    if (e.protectionProbe() || !p.isSprinting() || !ItemKinds.isShovel(p.inventory().mainHand())
+        || !ExcavationBlocks.isShovelable(e.block().type()) || !masterworked(p)
+        || !DiggingStride.ahead(p, e.block().center().position())) {
+      return;
+    }
+    p.setSprinting(true);
+    p.addEffect(EffectInstance.of(SPEED, Math.max(1, getConfig().masterworkSprintSpeedTicks), 0).withParticles(false));
   }
 
   private void handleBlockBreakWithShovel(PlayerRef p, BlockBreakEvent e) {
@@ -274,6 +290,8 @@ public class SkillExcavation extends SimpleSkill<SkillExcavation.Config> {
     long cooldownDelay = 1250;
     @ConfigDoc(value = "Controls Axe Damage XPMultiplier for the Excavation skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double axeDamageXPMultiplier = 4.0;
+    @ConfigDoc(value = "Ticks of Speed a masterworked sprinting shovel dig in front of you gives to keep the run going.", impact = "Higher values keep the speed longer after each dig.")
+    int masterworkSprintSpeedTicks = 30;
 
     @ConfigDoc(value = "Item ids or #tags that also count as a shovel for this skill and all its adaptations, such as mekanismtools:osmium_paxel or #forge:tools/hammers.", impact = "Listed tools earn Excavation XP and trigger its adaptations; a tag covers every item in it.")
     public List<String> extraTools = new ArrayList<>();

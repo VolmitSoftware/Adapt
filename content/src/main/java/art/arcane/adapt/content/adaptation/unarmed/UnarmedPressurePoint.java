@@ -18,11 +18,13 @@
 
 package art.arcane.adapt.content.adaptation.unarmed;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
@@ -40,14 +42,19 @@ import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LastDamage;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
 public class UnarmedPressurePoint extends SimpleAdaptation<UnarmedPressurePoint.Config> {
   public static final Id ID = Id.adapt("unarmed/pressure_point");
@@ -117,6 +124,60 @@ public class UnarmedPressurePoint extends SimpleAdaptation<UnarmedPressurePoint.
     addStat(p, "unarmed.pressure-point.pressure-strikes", 1);
   }
 
+  /** The masterwork hand-off: a pressured victim's slowness and weakness move to the nearest enemy around the body. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDeathEvent e) {
+    LivingRef victim = e.entity();
+    LastDamage last = victim.lastDamage();
+    if (last == null || !(last.damager() instanceof PlayerRef p) || !masterworked(p) || !hasActiveAdaptation(p)) {
+      return;
+    }
+
+    EffectInstance slowness = victim.effect(UnarmedPressure.SLOWNESS);
+    EffectInstance weakness = victim.effect(UnarmedPressure.WEAKNESS);
+    if (slowness == null && weakness == null) {
+      return;
+    }
+
+    LivingRef next = nearestEnemy(p, victim, getConfig().masterworkSpreadRadius);
+    if (next == null) {
+      return;
+    }
+
+    AdaptApi.scheduler().runEntity(next, () -> {
+      if (!next.isValid() || next.isDead()) {
+        return;
+      }
+      if (slowness != null) {
+        next.addEffect(slowness);
+      }
+      if (weakness != null) {
+        next.addEffect(weakness);
+      }
+      strikeFx(this, p, next, slowness == null ? 0 : slowness.amplifier(), weakness != null);
+    });
+  }
+
+  private @Nullable LivingRef nearestEnemy(PlayerRef p, LivingRef victim, double radius) {
+    Loc center = victim.location();
+    LivingRef nearest = null;
+    double nearestSquared = radius * radius;
+    for (EntityRef entity : center.world().nearbyEntities(center.position(), radius, radius, radius)) {
+      if (!(entity instanceof LivingRef living) || living.uuid().equals(victim.uuid()) || living.uuid().equals(p.uuid())
+          || !living.isValid() || living.isDead()
+          || !(living instanceof PlayerRef || AdaptationDamageTargets.allows(living, true))
+          || !canDamageTarget(p, living)) {
+        continue;
+      }
+      double distanceSquared = living.location().distanceSquared(center);
+      if (distanceSquared <= nearestSquared) {
+        nearest = living;
+        nearestSquared = distanceSquared;
+      }
+    }
+    return nearest;
+  }
+
   public static void strikeFx(Adaptation<?> owner, PlayerRef cause, LivingRef victim, int slowAmplifier, boolean weakened) {
     Loc hit = victim.location().add(0, 1.2D, 0);
     int points = Math.max(1, slowAmplifier + 1) + (weakened ? CHEST_RING : 0);
@@ -164,6 +225,8 @@ public class UnarmedPressurePoint extends SimpleAdaptation<UnarmedPressurePoint.
     int weaknessDurationTicks = 50;
     @ConfigDoc(value = "XP granted per pressure strike.", impact = "Higher values speed up unarmed skill progression from strikes.")
     double xpPerStrike = 3.1;
+    @ConfigDoc(value = "Radius in blocks a masterworked pressured victim's effects jump to the nearest enemy.", impact = "Higher values find an enemy further from the body.")
+    double masterworkSpreadRadius = 4;
 
     public Config() {
       baseCost = 2;

@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.item.Tools;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.player.SkillProgress;
@@ -155,7 +156,9 @@ public class PickaxeGlowMiner extends SimpleAdaptation<PickaxeGlowMiner.Config> 
   }
 
   private boolean active(PlayerRef player) {
-    return player.isOnline() && wearsGoldenHelmet(player) && isPlayerEnabled(player) && getActiveLevel(player) > 0;
+    return player.isOnline()
+        && (wearsGoldenHelmet(player) || (masterworked(player) && ItemKinds.isPickaxe(player.inventory().mainHand())))
+        && isPlayerEnabled(player) && getActiveLevel(player) > 0;
   }
 
   void pulse(PlayerRef player) {

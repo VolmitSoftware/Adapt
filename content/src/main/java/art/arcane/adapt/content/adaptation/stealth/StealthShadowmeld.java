@@ -44,6 +44,7 @@ import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -196,6 +197,10 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
   @Handle(priority = EventPriority.MONITOR)
   public void onAct(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player)) {
+      return;
+    }
+    if (e.entity() instanceof LivingRef victim && e.finalDamage() >= victim.health()
+        && masterworked(player)) {
       return;
     }
     resetSession(player, true);

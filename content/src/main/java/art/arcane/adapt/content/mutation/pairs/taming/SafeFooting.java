@@ -53,6 +53,7 @@ public final class SafeFooting extends PairAbility<SafeFooting.Config> {
 
   public SafeFooting(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tinted_glass"));
+    requires(ArchitectFoundation.ID);
     setInterval(250);
   }
 

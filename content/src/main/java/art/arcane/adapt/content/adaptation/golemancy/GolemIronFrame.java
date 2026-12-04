@@ -181,7 +181,7 @@ public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
     if (bound.isEmpty()) {
       return;
     }
-    double bonus = IronFrameRules.ingotHealBonus(getConfig().ingotHealBonusByLevel, ownerLevel(bound.get()));
+    double bonus = IronFrameRules.ingotHealBonus(getConfig().ingotHealBonusByLevel, ownerLevel(bound.get().owner()));
     if (bonus <= 0D) {
       return;
     }
@@ -225,7 +225,12 @@ public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
     if (owner == null || !sweeps(handle.owner())) {
       return;
     }
-    List<LivingRef> victims = sweepVictims(golem, victim, owner, cap, config.sweepRadius);
+    double radius = config.sweepRadius;
+    if (handle.state().colossus() && masterworked(owner)) {
+      cap += Math.max(0, config.masterworkColossusExtraSweepTargets);
+      radius = IronFrameRules.sweepRadius(radius * config.masterworkColossusSweepRadiusMultiplier);
+    }
+    List<LivingRef> victims = sweepVictims(golem, victim, owner, cap, radius);
     if (victims.isEmpty()) {
       return;
     }
@@ -480,6 +485,10 @@ public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
     double sweepDamageFraction = 0.5;
     @ConfigDoc(value = "Blocks around the punched mob within which Sweeping Fists finds extra hostile mobs, from 0 to 8.", impact = "Higher values let Sweeping Fists reach mobs farther from the punched one.")
     double sweepRadius = 2.0;
+    @ConfigDoc(value = "Multiplier on sweepRadius for a bound iron golem in Colossus Form while you have Golemancy masterworked. The result loads capped at 8.", impact = "Higher values let Colossus sweeps reach farther.")
+    double masterworkColossusSweepRadiusMultiplier = 2.0;
+    @ConfigDoc(value = "Extra hostile mobs each Sweeping Fists punch hits for a bound iron golem in Colossus Form while you have Golemancy masterworked. Values below 0 load as 0.", impact = "Higher values let Colossus sweeps hit more mobs.")
+    int masterworkColossusExtraSweepTargets = 2;
     @ConfigDoc(value = "Iron Frame level at which the Golem menu offers Colossus Form for your bound iron golems. Golems in Colossus Form shrink back when you drop below it.", impact = "Lower values unlock Colossus Form sooner.")
     int colossusLevel = 5;
     @ConfigDoc(value = "Scale a bound iron golem grows to in Colossus Form, from 0.36 to 1.5. 1.0 is the vanilla iron golem size.", impact = "Higher values make golems in Colossus Form larger and need more room to grow.")

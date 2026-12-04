@@ -67,6 +67,7 @@ public final class AnchorRift extends PairAbility<AnchorRift.Config> {
   public AnchorRift(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
     needs(PlatformNeed.item("mace"), PlatformNeed.nativeAttribute(Attributes.GRAVITY));
+    requires(RiftDescent.ID);
   }
 
   @Override

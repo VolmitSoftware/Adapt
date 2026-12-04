@@ -18,13 +18,16 @@
 
 package art.arcane.adapt.content.adaptation.chronos;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.DamageDeferral;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -38,15 +41,18 @@ import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Deque;
 import java.util.Map;
@@ -126,6 +132,16 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
     return level <= 0 ? 0D : getDeferFraction(level);
   }
 
+  /** The Borrowed Time registered under {@code skill}, or null. */
+  public static @Nullable ChronosBorrowedTime of(Skill<?> skill) {
+    for (Adaptation<?> adaptation : skill.getAdaptations()) {
+      if (adaptation instanceof ChronosBorrowedTime borrowed) {
+        return borrowed;
+      }
+    }
+    return null;
+  }
+
   /** Clears everything the player owes. */
   public void cancelDebt(PlayerRef player) {
     debt.cancel(player);
@@ -192,6 +208,32 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
   @Handle(priority = EventPriority.MONITOR)
   public void finishDamage(EntityDamageEvent e) {
     debt.finish(e);
+  }
+
+  /** Masterworked: a melee hit on a slowed or rooted creature forgives one pulse of what the attacker owes. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    if (e.isCancelled() || !(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof LivingRef target)
+        || !masterworked(p) || !debt.deferred.containsKey(p.uuid()) || target.effect(ChronosTime.slowEffect()) == null
+        || getActiveLevel(p) <= 0) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(p, () -> forgivePulse(p));
+  }
+
+  private void forgivePulse(PlayerRef p) {
+    Deque<ChronosDebt.DeferredDamage> queue = debt.deferred.get(p.uuid());
+    if (queue == null || !p.isOnline()) {
+      return;
+    }
+    double forgiven = ChronosDebt.pendingPulseAmount(queue);
+    ChronosDebt.commitDebtPulse(queue);
+    boolean cleared = queue.isEmpty();
+    if (cleared) {
+      debt.cancel(p);
+    }
+    emitPaybackFeedback(p, forgiven, cleared);
+    showDebt(p);
   }
 
   void emitDeferralFeedback(PlayerRef p) {

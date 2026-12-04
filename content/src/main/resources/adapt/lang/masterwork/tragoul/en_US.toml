@@ -1,0 +1,46 @@
+# Masterwork text of tragoul: [skill.tragoul] masterwork_perk, and [tragoul.<adaptation>] masterwork
+
+[skill.tragoul]
+masterwork_perk = "Surviving a hit at 4 hearts or less gives you a few seconds of Regeneration I, at most once every 30 seconds."
+
+[tragoul.thorns]
+masterwork = "The wait between reflections is tracked per attacker, so every mob hitting you gets hit back."
+
+[tragoul.globe]
+masterwork = "Your arrow and trident hits are split across nearby enemies too."
+
+[tragoul.healing]
+masterwork = "An attacker under Curse of Frailty is drained for double."
+
+[tragoul.lance]
+masterwork = "Lances no longer cost you any health."
+
+[tragoul.blood_pact]
+masterwork = "Every hit that costs at least 2 hearts triggers Blood Pact once its cooldown is ready."
+
+[tragoul.bone_harvest]
+masterwork = "Globes drop at your feet instead of at the corpse."
+
+[tragoul.corpse_explosion]
+masterwork = "Mobs killed by a nova burst in their own nova, up to 2 more times in a row."
+
+[tragoul.soul_siphon]
+masterwork = "Healing past full health becomes absorption, up to 2 hearts."
+
+[tragoul.skeletal_servant]
+masterwork = "Living servants no longer lower your max health."
+
+[tragoul.marrow_armor]
+masterwork = "The damage a bone absorbs is thrown back at the attacker as Thorns damage."
+
+[tragoul.curse_of_frailty]
+masterwork = "The curse also lands on hostile mobs within 3 blocks of the attacker."
+
+[tragoul.death_sense]
+masterwork = "Invisible mobs are sensed and outlined too."
+
+[tragoul.plague_bearer]
+masterwork = "Every mob the plague jumps to is also cursed with Curse of Frailty's weakness."
+
+[tragoul.last_rites]
+masterwork = "A save also raises one skeletal servant beside you, if you have Skeletal Servant."

@@ -60,7 +60,7 @@ public final class DiggingStride extends PairAbility<DiggingStride.Config> {
   }
 
   /** Whether {@code block} lies in front of the player, inside a narrow cone along the look. */
-  private static boolean ahead(PlayerRef player, Vec3 block) {
+  public static boolean ahead(PlayerRef player, Vec3 block) {
     Vec3 look = Vec3.fromRotation(player.location().yaw(), 0F);
     Vec3 to = block.subtract(player.location().position()).withY(0D);
     return to.lengthSquared() > 0.01D && look.withY(0D).normalize().dot(to.normalize()) > 0.5D;

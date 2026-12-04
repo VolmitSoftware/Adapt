@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneInkVeil;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -37,6 +38,7 @@ public final class InkShroud extends PairAbility<InkShroud.Config> {
 
   public InkShroud(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ink_sac"));
+    requires(SeaborneInkVeil.ID);
   }
 
   @Override

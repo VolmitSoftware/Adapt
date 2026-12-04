@@ -3,7 +3,6 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -41,6 +40,7 @@ public final class LapisRift extends PairAbility<LapisRift.Config> {
 
   public LapisRift(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
+    requires(RiftInflatedPocketDimension.ID);
   }
 
   @Override
@@ -55,8 +55,7 @@ public final class LapisRift extends PairAbility<LapisRift.Config> {
       return;
     }
     RiftInflatedPocketDimension pocket = owned(RiftInflatedPocketDimension.ID, RiftInflatedPocketDimension.class);
-    if (pocket == null || !pocket.isEnabled()
-        || Mutations.level(pocket, (Adaptation<?> adaptation) -> adaptation.getActiveLevel(player)) <= 0) {
+    if (Mutations.workingLevel(pocket, player) <= 0) {
       return;
     }
     AdaptApi.scheduler().runEntity(player, () -> fire(player, null, e.table().center(), false), 1L);

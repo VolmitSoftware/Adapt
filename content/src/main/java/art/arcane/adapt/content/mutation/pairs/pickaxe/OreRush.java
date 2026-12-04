@@ -48,6 +48,7 @@ public final class OreRush extends PairAbility<OreRush.Config> {
 
   public OreRush(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sugar"));
+    requires(WIND_UP);
   }
 
   @Override

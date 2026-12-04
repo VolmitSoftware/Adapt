@@ -38,6 +38,7 @@ public final class FlintKnuckles extends PairAbility<FlintKnuckles.Config> {
 
   public FlintKnuckles(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("flint_and_steel"));
+    requires(art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo.ID);
   }
 
   @Override

@@ -47,6 +47,7 @@ public final class WallShove extends PairAbility<WallShove.Config> {
 
   public WallShove(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("mud_bricks"));
+    requires(KineticsDeadZone.ID);
   }
 
   @Override

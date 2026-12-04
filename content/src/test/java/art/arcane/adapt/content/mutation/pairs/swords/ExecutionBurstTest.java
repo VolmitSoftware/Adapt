@@ -1,10 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
-import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.adaptation.tragoul.TragoulCorpseExplosion;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.content.skill.SkillTragOul;
@@ -61,13 +58,15 @@ class ExecutionBurstTest {
     assertThat(burst(1D)).isZero();
   }
 
-  /** Gives the player Plague Nova and spends its first-kill extras on an execution before the ability is learned. */
+  /**
+   * Gives the player Plague Nova, which lends Corpse Explosion, when {@code corpseExplosion}, and spends the first-kill
+   * extras on an execution before the ability is learned.
+   */
   private void warmUp(boolean corpseExplosion) {
     bench.kit.mutate("swords", "tragoul");
     Kills.verdict(bench);
-    bench.upgrade("tragoul", PlagueNova.class, 1);
-    if (!corpseExplosion) {
-      ((AdaptationConfig) PairAbility.owned(TragoulCorpseExplosion.ID, TragoulCorpseExplosion.class).getConfig()).enabled = false;
+    if (corpseExplosion) {
+      bench.upgrade("tragoul", PlagueNova.class, 1);
     }
     burst(-1D);
   }

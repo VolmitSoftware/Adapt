@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
@@ -37,7 +38,9 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LastDamage;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.ProjectileSnapshot;
@@ -194,11 +197,18 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
       return;
     }
 
-    Vec3 ricochetVelocity = transition.direction().multiply(transition.speed());
+    Vec3 ricochetDirection = transition.direction();
+    if (masterworked(p)) {
+      Vec3 bent = bendTowardHostile(p, projectile.location(), faceDirection.normalize());
+      if (bent != null) {
+        ricochetDirection = bent;
+      }
+    }
+    Vec3 ricochetVelocity = ricochetDirection.multiply(transition.speed());
 
     Loc bounceLocation = projectile.location()
         .add(faceDirection.normalize().multiply(getConfig().spawnOffsetFromSurface))
-        .add(transition.direction().multiply(getConfig().spawnOffsetAlongDirection));
+        .add(ricochetDirection.multiply(getConfig().spawnOffsetAlongDirection));
     WorldRef bounceWorld = bounceLocation.world();
     int bounceChunkX = bounceLocation.blockX() >> 4;
     int bounceChunkZ = bounceLocation.blockZ() >> 4;
@@ -316,6 +326,32 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
         deathLocation,
         RICOCHET_COUNT.getOrDefault(projectile, 0)
     );
+  }
+
+  /** The direction from {@code from} to the nearest hostile on the open side of the struck face, or null. */
+  private Vec3 bendTowardHostile(PlayerRef shooter, Loc from, Vec3 faceNormal) {
+    double radius = getConfig().masterworkSeekRadius;
+    WorldRef world = from.world();
+    if (radius <= 0D || world == null || !AdaptApi.scheduler().ownsArea(from, radius, radius)) {
+      return null;
+    }
+    Vec3 best = null;
+    double bestDistance = Double.MAX_VALUE;
+    for (EntityRef entity : world.entitiesIn(Box.around(from.position(), radius, radius, radius),
+        (EntityRef candidate) -> candidate instanceof LivingRef)) {
+      if (!(entity instanceof LivingRef living) || living instanceof PlayerRef || living.isDead()
+          || !AdaptationDamageTargets.allows(living, true) || isProtectedFriendly(shooter, living)) {
+        continue;
+      }
+      Vec3 toTarget = living.location().add(0D, living.height() * 0.6D, 0D).position().subtract(from.position());
+      double distance = toTarget.lengthSquared();
+      if (distance <= 0.000001D || distance >= bestDistance || toTarget.dot(faceNormal) <= 0D) {
+        continue;
+      }
+      bestDistance = distance;
+      best = toTarget.normalize();
+    }
+    return best;
   }
 
   public void rewardManualRicochetKill(
@@ -685,6 +721,8 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
     double spawnOffsetFromSurface = 0.22;
     @ConfigDoc(value = "Controls Spawn Offset Along Direction for the Ranged Ricochet Bolt adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double spawnOffsetAlongDirection = 0.14;
+    @ConfigDoc(value = "Radius around a bounce searched for a hostile to bend the arrow toward while the skill is masterworked.", impact = "Higher values let bounced arrows find hostiles further from the wall; 0 turns the bend off.")
+    double masterworkSeekRadius = 6;
     @ConfigDoc(value = "Controls Spark Particle Count for the Ranged Ricochet Bolt adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int sparkParticleCount = 18;
     @ConfigDoc(value = "Controls Spark Spread for the Ranged Ricochet Bolt adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

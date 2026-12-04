@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
+import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulDrain;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
@@ -35,6 +36,7 @@ public final class FrozenTithe extends PairAbility<FrozenTithe.Config> {
 
   public FrozenTithe(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+    requires(ChronosStasisField.ID);
   }
 
   @Override

@@ -3,7 +3,6 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -172,8 +171,7 @@ public final class BoneHounds extends PairAbility<BoneHounds.Config> {
 
   private static @Nullable HunterWounds trailWounds(PlayerRef player) {
     HunterBloodTrail trail = PairAbility.owned(HunterBloodTrail.ID, HunterBloodTrail.class);
-    return trail == null || !trail.isEnabled()
-        || Mutations.level(trail, (Adaptation<?> held) -> held.getActiveLevel(player)) <= 0 ? null : trail.wounds;
+    return Mutations.workingLevel(trail, player) <= 0 ? null : trail.wounds;
   }
 
   private record Pack(List<MobRef> hounds, LivingRef quarry) {

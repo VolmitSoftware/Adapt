@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
-import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -20,14 +19,9 @@ final class Digging {
   private Digging() {
   }
 
-  /**
-   * The level of the registered adaptation {@code id}: its own, or the level an upgrade that fuses it lends inside a
-   * mutation; 0 when it is missing, disabled or unlearned.
-   */
+  /** {@link Mutations#workingLevel} of the registered adaptation {@code id}; 0 when it or the player is missing. */
   static <A extends SimpleAdaptation<?>> int level(Id id, Class<A> type, @Nullable PlayerRef player) {
-    A adaptation = PairAbility.owned(id, type);
-    return adaptation == null || !adaptation.isEnabled() ? 0
-        : Mutations.level(adaptation, (Adaptation<?> held) -> held.getActiveLevel(player));
+    return player == null ? 0 : Mutations.workingLevel(PairAbility.owned(id, type), player);
   }
 
   /** A player's own shovel break of soft ground: no protection probe and no bonus break from a multi-block dig. */

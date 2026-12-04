@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsMoonJump;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsTerminalToggle;
+import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,6 +33,7 @@ public final class PlungingCut extends PairAbility<PlungingCut.Config> {
 
   public PlungingCut(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("pointed_dripstone"));
+    requires(TempestFlow.ID);
   }
 
   @Override

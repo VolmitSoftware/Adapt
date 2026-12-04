@@ -48,6 +48,7 @@ public final class CharnelCompactor extends PairAbility<CharnelCompactor.Config>
 
   public CharnelCompactor(MutationSlot slot) {
     super(slot, Config.class, BONE_BLOCK);
+    requires(CraftingCompactor.ID);
     registerPairItem("kept_globe", () -> Globes.create(false));
   }
 

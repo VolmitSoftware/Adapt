@@ -46,6 +46,8 @@ public final class RuneShield extends PairAbility<RuneShield.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, byLevel(getConfig().levelCapByLevel, level), 1);
+    statLore(v, getConfig().thornsLevel, 2);
+    statLore(v, getConfig().sharpnessLevel, 3);
   }
 
   @Handle(priority = EventPriority.HIGH)

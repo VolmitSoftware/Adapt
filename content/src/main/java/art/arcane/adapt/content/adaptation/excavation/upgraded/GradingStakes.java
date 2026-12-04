@@ -87,6 +87,9 @@ public final class GradingStakes extends MutationTool<GradingStakes.Data> {
     if (data.world != null) {
       lines.add(TextFormat.GRAY + Text.key("adapt.tool.excavation.grading_stakes.stake").withMarkup("x", String.valueOf(data.x)).withMarkup("y", String.valueOf(data.y)).withMarkup("z", String.valueOf(data.z)).resolve());
     }
+    for (String usage : List.of("usage_level", "usage_pull", "usage_needs")) {
+      lines.add(TextFormat.DARK_GRAY + Text.key("adapt.tool.excavation.grading_stakes." + usage).resolve());
+    }
   }
 
   @Override

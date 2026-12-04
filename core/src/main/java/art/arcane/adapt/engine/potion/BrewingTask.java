@@ -108,26 +108,27 @@ public final class BrewingTask implements Runnable {
   }
 
   public static boolean isValid(BrewingRecipe recipe, Bottles bottles, BlockRef block) {
+    return hasInputs(recipe, bottles, block) && hasFuel(recipe, block.brewingStand().orElseThrow());
+  }
+
+  /** Whether the stand holds the recipe's ingredient and at least one bottle it takes, fuel aside. */
+  public static boolean hasInputs(BrewingRecipe recipe, Bottles bottles, BlockRef block) {
     if (recipe == null || block == null || !block.type().equals(BREWING_STAND)) {
       return false;
     }
-
     Optional<BrewingStandRef> found = block.brewingStand();
-    if (found.isEmpty()) {
-      return false;
-    }
-    BrewingStandRef stand = found.get();
-    if (!hasRecipeInputs(recipe, bottles, stand)) {
-      return false;
-    }
+    return found.isPresent() && hasRecipeInputs(recipe, bottles, found.get());
+  }
 
+  private static boolean hasFuel(BrewingRecipe recipe, BrewingStandRef stand) {
     ItemRef fuel = stand.fuel();
     int totalFuel = (!fuel.isEmpty() ? fuel.amount() * 20 : 0) + stand.fuelLevel();
-    if (totalFuel < recipe.fuelCost()) {
-      return false;
-    }
-
     return totalFuel >= Math.max(0, recipe.fuelCost());
+  }
+
+  /** The blaze powder a brew of {@code fuelCost} fuel units takes, rounded up. */
+  public static int blazePowder(int fuelCost) {
+    return (Math.max(0, fuelCost) + 19) / 20;
   }
 
   @Override
@@ -251,7 +252,7 @@ public final class BrewingTask implements Runnable {
   public record Bottles(Predicate<ItemRef> takes, UnaryOperator<ItemRef> brew) {
     /** A recipe's bottles: its base potion, each becoming a copy of its result. */
     public static Bottles of(BrewingRecipe recipe) {
-      return new Bottles(recipe.basePotion()::isSimilar, (ItemRef bottle) -> recipe.result().copy());
+      return new Bottles(recipe::takes, (ItemRef bottle) -> recipe.result().copy());
     }
   }
 

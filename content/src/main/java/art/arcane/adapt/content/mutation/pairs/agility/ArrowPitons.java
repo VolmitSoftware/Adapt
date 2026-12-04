@@ -24,6 +24,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AgilityDeclarations;
 import art.arcane.adapt.platform.entity.ArrowPickup;
@@ -66,11 +67,17 @@ public final class ArrowPitons extends PairAbility<ArrowPitons.Config> {
   protected void onRuntimeActivated() {
     latchKey = BindingRoute.hold(this, AgilityDeclarations.WALL_JUMP, (PlayerRef player) -> latch(player, true),
         (PlayerRef player) -> latch(player, false));
+    Skyrunner.yieldLatch(getId(), (PlayerRef player) -> {
+      int level = getActiveLevel(player);
+      return level > 0 && used.getOrDefault(player.uuid(), 0) < byLevel(getConfig().pitonsByLevel, level)
+          && piton(player) != null;
+    });
   }
 
   @Override
   public void unregister() {
     latchKey.cancel();
+    Skyrunner.yieldLatch(getId(), null);
     super.unregister();
   }
 

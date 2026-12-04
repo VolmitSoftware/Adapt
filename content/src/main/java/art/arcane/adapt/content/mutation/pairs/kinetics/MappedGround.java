@@ -42,6 +42,7 @@ public final class MappedGround extends PairAbility<MappedGround.Config> {
 
   public MappedGround(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cartography_table"));
+    requires(DiscoveryTrailblazer.ID);
   }
 
   @Override

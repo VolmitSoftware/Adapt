@@ -51,6 +51,7 @@ public final class AirCatch extends PairAbility<AirCatch.Config> {
 
   public AirCatch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fishing_rod"));
+    requires(KineticsWindburst.ID, UnarmedGrapple.ID);
   }
 
   @Override

@@ -19,6 +19,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -43,6 +44,7 @@ public final class SilentHatchet extends PairAbility<SilentHatchet.Config> {
 
   public SilentHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ink_sac"));
+    requires(Worldsplitter.ID);
     AxesKit.onImpact(Id.adapt("axes/pair/silent_hatchet"), this::impact);
     AxeThrow.onModdedThrow(Id.adapt("axes/pair/silent_hatchet"), (PlayerRef thrower, AxeThrow.ThrowShape shape) ->
         getActiveLevel(thrower) > 0 ? new AxeThrow.ThrowShape(shape.speedScale(), shape.gravity(), false) : shape);

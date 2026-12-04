@@ -18,6 +18,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmokePellet;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
@@ -38,6 +39,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class CoveringSmoke extends PairAbility<CoveringSmoke.Config> {
   public CoveringSmoke(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gunpowder"));
+    requires(BloodBond.ID, StealthSmokePellet.ID);
   }
 
   private static final Id INVISIBILITY = Id.minecraft("invisibility");

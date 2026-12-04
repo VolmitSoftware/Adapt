@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.signature;
 
 import art.arcane.adapt.engine.mutation.tool.MutationTools;
 import art.arcane.adapt.engine.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.architect.ArchitectChalkLine;
 import art.arcane.adapt.content.adaptation.architect.upgraded.MasterBuilder;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.content.item.ChalkWandItem;
@@ -143,6 +144,36 @@ class FoundationPourTest {
     assertThat(bench.placed(DIRT, row(60))).isEqualTo(8);
     assertThat(bench.count(COBBLE)).isEqualTo(64);
     assertThat(bench.count(DIRT)).isZero();
+  }
+
+  @Test
+  void theAbilityNamesLandshaperAndChalkLineAsWhatItNeeds() {
+    bench.signature("excavation", "architect", 1);
+
+    assertThat(bench.handler("excavation", "architect", FoundationPour.class).getRequired())
+        .containsExactly(Landshaper.ID, ArchitectChalkLine.ID);
+  }
+
+  @Test
+  void aPourWithoutAnOffHandBlockSaysSo() {
+    bench.signature("excavation", "architect", 1);
+    tools();
+    bench.player.inventory().setOffHand(FakeItem.empty());
+
+    pour();
+
+    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Hold the block to pour in your off hand"));
+  }
+
+  @Test
+  void aPourWithoutAChalkGuideSaysSo() {
+    bench.signature("excavation", "architect", 1);
+    tools();
+    bench.player.inventory().setItem(2, FakeItem.empty());
+
+    pour();
+
+    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Draw a chalk guide first"));
   }
 
   private void tools() {

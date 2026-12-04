@@ -10,6 +10,8 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.ApiStatus;
 
+import java.util.Map;
+
 /**
  * What a skill pays with when an upgrade of its mutation partner overcharges. Registered through the skill's
  * {@link MutationKit}; it loads config like an adaptation, but no player learns it.
@@ -57,6 +59,11 @@ public abstract class FuelBlock<C extends FuelBlock.Config> extends SimpleAdapta
 
   @Override
   public final void addStats(int level, StatLines lines) {
+  }
+
+  /** The configured amounts its phrase names by placeholder, such as {@code amount} for {@code {amount}}. */
+  public Map<String, String> phraseValues() {
+    return Map.of();
   }
 
   /** A Fuel never pays skill XP, not even through an original's code it reuses. */

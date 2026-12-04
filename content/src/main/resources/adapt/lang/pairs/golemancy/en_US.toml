@@ -41,7 +41,7 @@ lore2 = "Wait per golem"
 name = "Golem Cleave"
 description = "Iron golem punches leave Sunder on what they hit and, with your Cleave, sweep through a share of your Cleave cone."
 lore1 = "Most shred stacks per target"
-lore2 = "Share of your Sundering Cleave arc"
+lore2 = "Share of your Cleave cone"
 
 [mutated.signature.golemancy.unarmed.first]
 name = "Brawler Frame"
@@ -56,7 +56,7 @@ lore1 = "Time to land the punch"
 [mutated.signature.golemancy.ranged.second]
 name = "Pinning Snow"
 description = "Your frost golems' snowballs carry your Pinning Shot slow."
-lore1 = "Share of Hunter's Web pin time"
+lore1 = "Share of Pinning Shot pin time"
 
 [mutated.signature.golemancy.ranged.third]
 name = "Returned Fire"
@@ -144,7 +144,7 @@ lore1 = "Golems hidden"
 
 [mutated.signature.golemancy.ranged.first]
 name = "Archer Golems"
-description = "Your Guardian and iron golems shoot arrows from your inventory at hostile mobs, with your Force Shot and Arrow Piercing. Arrow Recovery sends some spent arrows back to you."
+description = "Your Guardian and iron golems shoot plain arrows from your inventory at hostile mobs, with your Force Shot and Arrow Piercing. Arrow Recovery sends some spent arrows back to you."
 lore1 = "Most golems per volley"
 lore2 = "Range in blocks"
 lore3 = "Time between volleys"
@@ -206,8 +206,8 @@ lore2 = "Share of your aura's rate"
 
 [mutated.signature.golemancy.herbalism.first]
 name = "Green Hands"
-description = "Your Harvester golems carry your Growth Aura while they work. From level 2, spare seeds in their home chest are composted into bone meal."
-lore1 = "Share of your Wildgrowth aura"
+description = "Your Harvester golems carry your Growth Aura while they work. From level 2, seeds above 64 of a kind in their home chest are composted into bone meal."
+lore1 = "Share of your Growth Aura"
 
 [mutated.signature.golemancy.rift.third]
 name = "Magnet Gatherers"
@@ -222,6 +222,7 @@ lore1 = "Search radius in blocks"
 [mutated.signature.golemancy.kinetics.third]
 name = "Pocket Rider"
 description = "In Mass Shift's Pocket form you can ride your copper golem. It keeps working and moves faster with you aboard."
+usage = "Right-click your copper golem in Pocket form"
 lore1 = "Extra golem speed"
 
 [mutated.signature.golemancy.excavation.first]
@@ -304,7 +305,7 @@ lore1 = "Stacks compacted per job"
 
 [mutated.signature.golemancy.crafting.third]
 name = "Tinkered Repairs"
-description = "Golem Mending heals more when the ingot or block you mend with was crafted by you. What you craft carries your stamp."
+description = "Golem Mending heals more when the iron ingot, copper ingot, snow block or bone meal you mend with was crafted by you. What you craft carries your stamp."
 lore1 = "Heal multiplier"
 
 [mutated.signature.golemancy.brewing.first]
@@ -321,7 +322,7 @@ lore2 = "Effect level"
 
 [mutated.signature.golemancy.enchanting.first]
 name = "Essence Shelves"
-description = "A Gatherer golem holding essence near your enchanting table counts as bookshelves."
+description = "A Gatherer golem holding essence near your enchanting table counts as bookshelves. Gatherers hold essence from Gatherer Core level 2."
 lore1 = "Essence points per bookshelf"
 lore2 = "Most bookshelves added"
 

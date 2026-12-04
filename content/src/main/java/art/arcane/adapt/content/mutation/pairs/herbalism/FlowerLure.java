@@ -44,6 +44,7 @@ public final class FlowerLure extends PairAbility<FlowerLure.Config> {
 
   public FlowerLure(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("poppy"));
+    requires(TamingWildEmpathy.ID);
     setInterval(1000);
   }
 

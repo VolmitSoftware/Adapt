@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -39,6 +40,7 @@ public final class FetchTheHatchet extends PairAbility<FetchTheHatchet.Config> {
 
   public FetchTheHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wolf_spawn_egg"));
+    requires(Worldsplitter.ID);
     AxesKit.onImpact(Id.adapt("axes/pair/fetch_the_hatchet"), this::impact);
   }
 

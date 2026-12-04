@@ -77,13 +77,13 @@ class ChartedCatchTest {
   }
 
   @Test
-  void aStructureTypeTrailblazerRecordedGivesWayToTheNearestUnvisitedOne() {
+  void aStructureTrailblazerRecordedGivesWayToTheNearestUnvisitedOne() {
     ChartedCatch ability = sea.ability(AbilitySlot.FIRST, 3, ChartedCatch.class);
     ability.getConfig().chanceByLevel = new double[]{1D, 1D, 1D};
-    sea.bench.world.nearestStructure(JIGSAW, new Loc(sea.bench.world, 100D, 40D, 0D));
+    sea.bench.world.nearestStructure(JIGSAW, new Loc(sea.bench.world, 100D, 40D, 0D), Id.minecraft("village_plains"));
     sea.bench.world.nearestStructure(MINESHAFT, new Loc(sea.bench.world, 0D, 20D, 300D));
     sea.bench.world.nearestStructure(STRONGHOLD, new Loc(sea.bench.world, 0D, 20D, 900D));
-    PlayerApi.profile(sea.bench.profile).addStat("discovery.trailblazer.structure." + JIGSAW, 1);
+    PlayerApi.profile(sea.bench.profile).addStat("discovery.trailblazer.structure." + Id.minecraft("village_plains"), 1);
 
     sea.catchFish("cod", 3D, SignatureBench.Y, 0.5D);
 

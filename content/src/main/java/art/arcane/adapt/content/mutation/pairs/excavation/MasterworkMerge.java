@@ -30,6 +30,7 @@ public final class MasterworkMerge extends PairAbility<MasterworkMerge.Config> {
 
   public MasterworkMerge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
+    requires(ExcavationOmniTool.ID);
   }
 
   @Override

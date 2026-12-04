@@ -56,11 +56,18 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
+import java.util.Set;
+import java.util.Optional;
+import art.arcane.adapt.platform.item.PotionContents;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.declare.Declarations;
 
 public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.Config> {
   public static final Id ID = Id.adapt("chronos/time_bottle");
   public static final Id SWIFTNESS = Id.minecraft("swiftness");
+  /** Every Swiftness potion the recipe takes: plain, long and strong. */
+  public static final Set<Id> SWIFTNESS_POTIONS = Set.of(SWIFTNESS, Id.minecraft("long_swiftness"), Id.minecraft("strong_swiftness"));
   public static final PlayerPreference<CommonPreferences.Toggle> CLOCK_SOUNDS = CommonPreferences.toggle("clock-sounds", Text.key("adapt.chronos.preferences.chronostimeinabottle.clock-sounds"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> TREES = CommonPreferences.toggle("trees", Text.key("adapt.chronos.preferences.chronostimeinabottle.trees"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> FURNACES = CommonPreferences.toggle("furnaces", Text.key("adapt.chronos.preferences.chronostimeinabottle.furnaces"), CommonPreferences.Toggle.ON);
@@ -85,7 +92,11 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
     setIcon(Id.minecraft("clock"));
     setInterval(ChronosBottle.CHARGE_INTERVAL_MILLIS);
 
-    registerRecipe(RecipeSpec.shapeless(Id.adapt(RECIPE_KEY), List.of(Ingredient.of(Id.minecraft("clock")), Ingredient.of(POTION), Ingredient.of(Id.minecraft("glass_bottle"))), ChronoTimeBottle.withStoredSeconds(0)));
+    ItemRef swiftness = AdaptApi.platform().host().items().create(POTION, 1);
+    swiftness.setPotionContents(PotionContents.of(SWIFTNESS));
+    registerRecipe(RecipeSpec.shapeless(Id.adapt(RECIPE_KEY), List.of(Ingredient.of(Id.minecraft("clock")),
+            new Ingredient.Matching(POTION, swiftness, ChronosTimeInABottle::swiftness), Ingredient.of(Id.minecraft("glass_bottle"))),
+        ChronoTimeBottle.withStoredSeconds(0)), () -> Text.key("adapt.chronos.time_in_a_bottle.recipe"));
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("clock"))
         .key("challenge_chronos_bottle_seconds_1k")
@@ -250,6 +261,15 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.9F));
   }
 
+  /** Whether {@code item} is a Swiftness potion of any strength or length. */
+  public static boolean swiftness(ItemRef item) {
+    if (item == null || item.isEmpty() || !POTION.equals(item.type())) {
+      return false;
+    }
+    Optional<PotionContents> contents = item.potionContents();
+    return contents.isPresent() && contents.get().potion() != null && SWIFTNESS_POTIONS.contains(contents.get().potion());
+  }
+
   @ConfigDescription("Carry a temporal bottle that stores time to accelerate timed blocks and baby animals.")
   public static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Play Clock Sounds for the Chronos Time In ABottle adaptation.", impact = "True enables this behavior and false disables it.")
@@ -384,6 +404,10 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
     double xpPerEntityAgeTick = 0.06;
     @ConfigDoc(value = "Controls Xp Per Growth Step for the Chronos Time In ABottle adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerGrowthStep = 2;
+    @ConfigDoc(value = "Masterworked: stored seconds spent to stop a creature a Chronos slow holds.", impact = "Higher values make each stop drain the bottle faster.")
+    double masterworkStopCostSeconds = 20;
+    @ConfigDoc(value = "Masterworked: ticks a stopped creature is held in place.", impact = "Higher values hold it longer.")
+    int masterworkStopTicks = 40;
     @ConfigDoc(value = "Controls Max XPPer Use for the Chronos Time In ABottle adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double maxXPPerUse = 55;
     @ConfigDoc(value = "Highest tick factor a bottle reaches at level 1 where blocks tick for real.", impact = "Higher values let repeat uses speed a block up further at low levels.")

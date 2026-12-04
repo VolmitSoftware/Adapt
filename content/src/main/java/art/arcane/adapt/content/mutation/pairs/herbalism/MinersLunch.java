@@ -30,6 +30,7 @@ public final class MinersLunch extends PairAbility<MinersLunch.Config> {
 
   public MinersLunch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("baked_potato"));
+    requires(HerbalismHungryHippo.ID);
   }
 
   @Override

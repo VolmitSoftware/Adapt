@@ -21,6 +21,7 @@ package art.arcane.adapt.content.adaptation.taming;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -38,6 +39,7 @@ import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -236,7 +238,8 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
           radius * radius,
           amplifier,
           Math.max(1, getConfig().effectTicks),
-          System.currentTimeMillis(), preferenceEnabled(owner, TamingPreferences.SPEED), preferenceEnabled(owner, TamingPreferences.REGEN)));
+          System.currentTimeMillis(), preferenceEnabled(owner, TamingPreferences.SPEED), preferenceEnabled(owner, TamingPreferences.REGEN),
+          masterworked(owner)));
 
       beam.hold(owner, radius);
       if (PetFx.ring(rings, owner, radius, TamingDeclarations.CUE_AURA)) {
@@ -299,6 +302,10 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
       }
 
       TamePackBuff.apply(this, tameable, snapshot.amplifier(), snapshot.effectTicks(), snapshot.speed(), snapshot.regeneration());
+      if (snapshot.masterwork()) {
+        AdaptAttributeService.get().applyTimed(tameable, getId().toString(), "masterwork-damage", Attributes.ATTACK_DAMAGE,
+            getConfig().masterworkDamageBonus, AttributeOperation.ADD_MULTIPLIED_BASE, snapshot.effectTicks());
+      }
       Long previous = lastPetBuffAt.put(entityId, now);
       double elapsedTicks = PackLeaderCadence.elapsedTicks(previous, now, 250L, snapshot.effectTicks() * 50L);
       pendingBuffedTicks.merge(ownerId, elapsedTicks, Double::sum);
@@ -334,7 +341,8 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
   }
 
   private record OwnerAuraSnapshot(UUID worldId, double x, double y, double z, double radiusSquared,
-                                   int amplifier, int effectTicks, long capturedAt, boolean speed, boolean regeneration) {
+                                   int amplifier, int effectTicks, long capturedAt, boolean speed, boolean regeneration,
+                                   boolean masterwork) {
     private double distanceSquared(Loc location) {
       double dx = x - location.x();
       double dy = y - location.y();
@@ -357,6 +365,8 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
     int maxOwnersPerPass = 16;
     @ConfigDoc(value = "Maximum indexed tameables examined per scheduler tick, capped internally at 48.", impact = "Higher values refresh very large pet populations faster but schedule more entity-owned work per tick.")
     int maxTameablesPerPass = 48;
+    @ConfigDoc(value = "Masterwork: extra attack damage, as a fraction of base damage, for pets inside the aura.", impact = "Higher values make pets near their owner hit harder.")
+    double masterworkDamageBonus = 0.2;
 
     public Config() {
       baseCost = 2;

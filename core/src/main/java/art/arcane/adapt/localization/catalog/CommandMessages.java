@@ -71,6 +71,11 @@ public final class CommandMessages {
   public static final TextKey HELP_BOOST_GLOBAL = AdaptKeys.text("command.help.boost_global", "Boost every player instead; needs adapt.boost.global");
   public static final TextKey HELP_GUI_TARGET = AdaptKeys.text("command.help.gui_target", "main, a skill or an adaptation");
   public static final TextKey HELP_REMOVE_MUTATIONS = AdaptKeys.text("command.help.remove_mutations", "Remove one or all of a player's skill mutations; both parent skills of each come back");
+  public static final TextKey HELP_MASTERWORK = AdaptKeys.text("command.help.masterwork", "Masterwork one of your skills at the mutation level. This cannot be undone.");
+  public static final TextKey HELP_MASTERWORK_PREVIEW = AdaptKeys.text("command.help.masterwork_preview", "Play a skill's masterwork ceremony without masterworking it");
+  public static final TextKey HELP_MASTERWORK_SKILL = AdaptKeys.text("command.help.masterwork_skill", "Skill to masterwork");
+  public static final TextKey HELP_REMOVE_MASTERWORKS = AdaptKeys.text("command.help.remove_masterworks", "Remove one or all of a player's masterworks");
+  public static final TextKey HELP_MASTERWORK_OR_ALL = AdaptKeys.text("command.help.masterwork_or_all", "A masterworked skill, or all");
   public static final TextKey HELP_MUTATION_OR_ALL = AdaptKeys.text("command.help.mutation_or_all", "The mutated skill, its lead or its partner, or all");
   public static final TextKey HELP_SET = AdaptKeys.text("command.help.set", "Set a player's skill or adaptation level");
   public static final TextKey HELP_SET_SKILL = AdaptKeys.text("command.help.set_skill", "Set the level of one or all of a player's skill lines");
@@ -158,6 +163,11 @@ public final class CommandMessages {
     builder.add(HELP_GUI_TARGET);
     builder.add(HELP_REMOVE_MUTATIONS);
     builder.add(HELP_MUTATION_OR_ALL);
+    builder.add(HELP_MASTERWORK);
+    builder.add(HELP_MASTERWORK_PREVIEW);
+    builder.add(HELP_MASTERWORK_SKILL);
+    builder.add(HELP_REMOVE_MASTERWORKS);
+    builder.add(HELP_MASTERWORK_OR_ALL);
     builder.add(HELP_SET);
     builder.add(HELP_SET_SKILL);
     builder.add(HELP_SKILL_OR_ALL);

@@ -38,6 +38,7 @@ public final class LingeringAura extends PairAbility<LingeringAura.Config> {
 
   public LingeringAura(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glowstone_dust"));
+    requires(Alpha.ID);
     setInterval(1000);
   }
 

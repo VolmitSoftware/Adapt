@@ -24,6 +24,7 @@ public final class PackHarvest extends PairAbility<PackHarvest.Config> {
 
   public PackHarvest(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("coal"));
+    requires(WitherKing.ID);
   }
 
   @Override

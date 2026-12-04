@@ -184,6 +184,10 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
     target.setLastHurtAmount(0.0D);
 
     if (projectile.shooter() instanceof PlayerRef shooter) {
+      if (!(target instanceof PlayerRef) && masterworked(shooter) && target.effect(ChronosTime.slowEffect()) != null) {
+        ChronosRoot.root(target, getConfig().masterworkRootTicks, getConfig().masterworkRootAmplifier);
+        ChronosAberrantTouch.rootFx(this, target);
+      }
       AdaptApi.scheduler().runEntity(shooter, () -> rewardEchoHit(shooter));
     }
   }
@@ -341,6 +345,10 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
 
   @ConfigDescription("Replays your last projectile action shortly after firing at reduced power.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = "Masterworked: ticks an echo roots a creature already under slowed time.", impact = "Higher values hold it in place longer.")
+    int masterworkRootTicks = 20;
+    @ConfigDoc(value = "Masterworked: Slowness amplifier of that root where ticks do not scale.", impact = "Higher values slow it harder; 10 or more stops it.")
+    int masterworkRootAmplifier = 10;
     @ConfigDoc(value = "Controls Echo Delay Ticks Base for the Chronos Temporal Echo adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double echoDelayTicksBase = 18;
     @ConfigDoc(value = "Controls Echo Delay Ticks Factor for the Chronos Temporal Echo adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

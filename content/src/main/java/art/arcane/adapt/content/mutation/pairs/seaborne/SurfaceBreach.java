@@ -19,6 +19,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
@@ -48,6 +49,7 @@ public final class SurfaceBreach extends PairAbility<SurfaceBreach.Config> {
 
   public SurfaceBreach(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("phantom_membrane"));
+    requires(SeaborneHydroJet.ID);
     SeaborneKit.onJet(this, this::jet);
     MotionGrant.of(AgilityMotionIds.KERNEL_AIR_DASH).onAct(OWNER, this::dashed);
   }

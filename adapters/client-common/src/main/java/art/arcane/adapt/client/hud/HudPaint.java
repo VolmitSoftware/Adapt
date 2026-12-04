@@ -3,8 +3,10 @@ package art.arcane.adapt.client.hud;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.ui.UiDraw;
+import art.arcane.adapt.client.ui.kit.Hallmark;
 import art.arcane.adapt.client.ui.kit.UiContrast;
 import art.arcane.adapt.client.ui.kit.UiIcons;
+import art.arcane.adapt.client.ui.kit.UiRamp;
 import art.arcane.adapt.client.ui.kit.UiTheme;
 import art.arcane.adapt.client.view.IconRef;
 
@@ -136,7 +138,7 @@ public final class HudPaint {
         return UiContrast.against(opaque(argb), opaque(paper()), UiContrast.TEXT);
     }
 
-    /** Text on parchment: no shadow, section-sign colours redrawn as ink. */
+    /** Text on parchment: no shadow, section-sign colours redrawn as ink, a masterwork emblem as its {@link Hallmark} sprite. */
     public static void ink(UiDraw draw, String text, int x, int y, int argb, double opacity) {
         int color = fade(argb, opacity);
         if ((color >>> 24) < MIN_TEXT_ALPHA || text.isEmpty()) {
@@ -144,14 +146,21 @@ public final class HudPaint {
         }
         draw.legacyPalette(UiTheme.current().legacyColours());
         try {
-            draw.text(text, x, y, color, false);
+            Hallmark.text(draw, text, x, y, color, false, fade(UiRamp.gold(0), opacity));
         } finally {
             draw.legacyPalette(null);
         }
     }
 
-    /** Text on parchment as {@link #ink} draws it, broken into lines {@code width} wide by the game's font. */
+    /**
+     * Text on parchment as {@link #ink} draws it, broken into lines {@code width} wide by the game's font; text with a
+     * masterwork emblem stays on one line, as {@link #ink} draws it.
+     */
     public static void inkWrapped(UiDraw draw, String text, int x, int y, int width, int argb, double opacity) {
+        if (Hallmark.in(text)) {
+            ink(draw, text, x, y, argb, opacity);
+            return;
+        }
         int color = fade(argb, opacity);
         if ((color >>> 24) < MIN_TEXT_ALPHA || text.isEmpty()) {
             return;

@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBlood;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulLances;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulNova;
@@ -153,6 +154,7 @@ public class PlagueNova extends SkillUpgrade<PlagueNova.Config> {
     statLore(v, Format.f(getNovaRadius(level), 1), 1);
     statLore(v, Format.f(getSpreadRadius(level), 1), 2);
     statLore(v, Format.pc(getVictimHealthFraction(level), 0), 3);
+    statLore(v, TextFormat.RED, "* ", Format.f(Math.max(0D, getConfig().lanceSelfDamage) / 2D, 1), 4);
   }
 
   @Handle(priority = EventPriority.MONITOR)

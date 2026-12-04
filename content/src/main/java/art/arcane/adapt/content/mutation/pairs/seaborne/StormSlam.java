@@ -11,6 +11,7 @@ import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneStormStrike;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.axes.SmashLanding;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -34,6 +35,7 @@ public final class StormSlam extends PairAbility<StormSlam.Config> {
 
   public StormSlam(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lightning_rod"));
+    requires(SeaborneStormStrike.ID);
   }
 
   @Override

@@ -90,6 +90,11 @@ public class EnchantingGrindstoneRecovery extends SimpleAdaptation<EnchantingGri
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.pc(getRecoverChance(level), 0), 1);
     statLore(v, Format.f(getBonusXp(level), 1), 2);

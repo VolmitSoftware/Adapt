@@ -114,7 +114,8 @@ public final class HerbalismScarecrows {
       }
       at.data().set(OWNER, p.uuid().toString());
       mine.add(new Post(at.world().uid(), at.pos().x(), at.pos().y(), at.pos().z(), harvests));
-      HudStatus.show(p, TextFormat.GREEN + count(mine.size(), rules.count()));
+      HudStatus.show(p, TextFormat.GREEN + count(mine.size(), rules.count()) + (chestBeside(p, at) != null ? ""
+          : TextFormat.GRAY + " | " + TextFormat.YELLOW + Text.key("adapt.tool.herbalism.scarecrow.no_chest").resolve()));
       Fx.cue(owner, at.center(), new FxCue(Id.adapt("herbalism/scarecrow"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
         (FxEmitter emitter) -> emitter
               .particle(Particles.COMPOSTER, 10, 0, 0.6D, 0, 0.4D, 0.02D)

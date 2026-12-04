@@ -49,6 +49,7 @@ import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.fx.MotionRigs;
+import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -120,6 +121,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
     int max = getMaxJumps(level);
     int used = max - Math.max(0, result.state().charges() - result.chargeSpend());
     HudStatus.charges(p.uuid(), this, max - used, max);
+    rearmOnKick(p);
     addStat(p, "agility.wall-jump.air-jumps", 1);
     if (used >= 5 && AdaptApi.settings().advancements()
         && !getPlayer(p).isGranted(getId(), "challenge_agility_parkour_master")) {
@@ -346,11 +348,24 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
     int cloudCount = Math.max(2, Math.min(6, getMaxJumps(level) - jumpCount + 1));
     float kickPitch = (float) Math.min(2.0D, 0.8D + (jumpCount * 0.12D));
     latch.kick(p, stickBlock, cloudCount, kickPitch);
+    rearmOnKick(p);
     addStat(p, "agility.wall-jump.air-jumps", 1);
     if (nextJumps >= 5D && AdaptApi.settings().advancements()
         && !getPlayer(p).isGranted(getId(), "challenge_agility_parkour_master")) {
       getPlayer(p).grant(getId(), "challenge_agility_parkour_master");
     }
+  }
+
+  /** A masterworked kick gives back one Air Dash charge and the Agility air jump. */
+  private void rearmOnKick(PlayerRef p) {
+    if (!masterworked(p)) {
+      return;
+    }
+    if (getSkill() instanceof SkillAgility agility) {
+      agility.rearmAirJump(p);
+    }
+    AdaptApi.content().adaptation(AgilityAirDash.ID).filter(AgilityAirDash.class::isInstance)
+        .map(AgilityAirDash.class::cast).ifPresent((AgilityAirDash dash) -> dash.refundCharge(p));
   }
 
   private boolean isBackwardLaunch(PlayerRef p) {

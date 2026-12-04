@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTidalWard;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
@@ -27,6 +28,7 @@ import art.arcane.adapt.platform.value.Rgb;
 public final class TidalEdgeWard extends PairAbility<TidalEdgeWard.Config> {
   public TidalEdgeWard(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("nautilus_shell"));
+    requires(SeaborneTidalWard.ID);
   }
 
   @Override

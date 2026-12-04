@@ -67,6 +67,11 @@ public class EnchantingXPReturn extends SimpleAdaptation<EnchantingXPReturn.Conf
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GRAY + Text.key("adapt.enchanting.return.lore1").resolve());
     statLore(v, TextFormat.GREEN, "", rewardXp(level, getConfig().vanillaXpAtLevelOne, getConfig().vanillaXpPerAdditionalLevel, getConfig().maximumXpPerEnchant), 2);

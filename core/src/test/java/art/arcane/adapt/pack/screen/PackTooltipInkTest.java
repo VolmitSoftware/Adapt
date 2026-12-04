@@ -1,6 +1,7 @@
 package art.arcane.adapt.pack.screen;
 
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.CatalogView;
@@ -129,7 +130,7 @@ class PackTooltipInkTest {
         rows, List.of(), List.of(ScreenFixtures.superJump(), ScreenFixtures.gate(), own));
     List<SkillView> skills = new ArrayList<>(server.catalog.catalog().skills());
     skills.add(skill);
-    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", skills, List.of()), Map.of());
+    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", skills, List.of(), MasterworkView.NONE), Map.of());
     PlayerView base = server.player;
     Map<String, List<List<String>>> access = new LinkedHashMap<>(base.access().adaptationRows());
     access.put(mutated, rows);

@@ -56,6 +56,7 @@ public final class ClockworkEdge extends PairAbility<ClockworkEdge.Config> {
 
   public ClockworkEdge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("comparator"));
+    requires(ChronosAberrantTouch.ID);
     Set<Id> weapons = new LinkedHashSet<>();
     for (String material : List.of("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")) {
       for (Id weapon : List.of(Id.minecraft(material + "_sword"), Id.minecraft(material + "_axe"))) {

@@ -31,6 +31,7 @@ public final class PatientPredator extends PairAbility<PatientPredator.Config> {
 
   public PatientPredator(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lantern"));
+    requires(ApexPredator.ID);
   }
 
   @Override

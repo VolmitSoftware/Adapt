@@ -57,6 +57,23 @@ final class SeaborneNightSight {
     }
   }
 
+  /**
+   * Takes the held sight away and, when the player has no Night Vision of their own, leaves plain Night Vision that
+   * runs out by itself after {@code ticks}, so it lights land as well as water.
+   */
+  void linger(PlayerRef player, int ticks) {
+    clear(player);
+    if (ticks <= 0 || player.effect(NIGHT_VISION) != null) {
+      return;
+    }
+    mutating.put(player.uuid(), true);
+    try {
+      player.addEffect(EffectInstance.of(NIGHT_VISION, ticks, 0).withParticles(false).withIcon(false));
+    } finally {
+      mutating.remove(player.uuid());
+    }
+  }
+
   /** A Night Vision change this helper did not make means the effect is no longer its own. */
   void changed(PlayerRef player, Id effect) {
     if (sight().equals(effect) && !mutating.containsKey(player.uuid())) {

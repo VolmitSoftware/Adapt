@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.ClientStatePort;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -45,6 +46,7 @@ public final class StolenSecond extends PairAbility<StolenSecond.Config> {
 
   public StolenSecond(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
+    requires(ChronosTimeInABottle.ID);
   }
 
   @Override

@@ -191,7 +191,7 @@ class GolemLumberCoreExecutionTest extends AdaptTestBase {
     assertThat(ComponentHost.of(adaptation).reloadConfigSnapshot("enabled = false\nmaxLevel = 1\n", dataFolder.toPath().resolve("disabled.toml").toFile(), false)).isTrue();
     assertThat(adaptation.isEnabled()).isFalse();
     assertThat(adaptation.getMaxLevel()).isEqualTo(1);
-    assertThat(adaptation.getLevelPercent(2)).isEqualTo(1D);
+    assertThat(adaptation.getLevelPercent(1)).isEqualTo(1D);
   }
 
   @Test

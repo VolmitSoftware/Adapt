@@ -38,19 +38,23 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
+import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 public class BrewingDarkness extends SimpleAdaptation<BrewingDarkness.Config> {
   public static final Id ID = Id.adapt("brewing/darkness");
+  private static final Id DARKNESS = Id.minecraft("darkness");
   public BrewingDarkness() {
     super(ID);
     registerConfiguration(Config.class);
@@ -101,6 +105,22 @@ public class BrewingDarkness extends SimpleAdaptation<BrewingDarkness.Config> {
           .start();
       }
     });
+  }
+
+  /** Masterwork: your own Darkness splash leaves you as you were, keeping any darkness you already had. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PotionSplashEvent e) {
+    PlayerRef thrower = BrewingBrews.ownSplash(e, DARKNESS);
+    if (thrower == null || !masterworked(thrower) || getActiveLevel(thrower) <= 0 || !BrewingBrews.reached(e, thrower)) {
+      return;
+    }
+    EffectInstance before = thrower.effect(DARKNESS);
+    AdaptApi.scheduler().runEntity(thrower, () -> {
+      thrower.removeEffect(DARKNESS);
+      if (before != null && (before.isInfinite() || before.durationTicks() > 1)) {
+        thrower.addEffect(before.isInfinite() ? before : Brews.withDuration(before, before.durationTicks() - 1));
+      }
+    }, 1L);
   }
 
   @ConfigDescription("Brew a Potion of Darkness from NightVision Potion and Black Concrete.")

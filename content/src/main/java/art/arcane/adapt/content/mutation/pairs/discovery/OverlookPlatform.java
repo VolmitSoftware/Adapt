@@ -30,6 +30,7 @@ public final class OverlookPlatform extends PairAbility<OverlookPlatform.Config>
 
   public OverlookPlatform(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ladder"));
+    requires(ArchitectFoundation.ID);
     setInterval(500);
   }
 

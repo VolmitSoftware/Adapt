@@ -9,6 +9,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.internal.LevelGate;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.api.preference.PreferencePolicy;
@@ -62,6 +63,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Offset.offset;
 import static org.mockito.AdditionalAnswers.delegatesTo;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -602,6 +604,7 @@ class RiftBlinkPreferencesTest {
       doReturn(profile).when(runtime).profile(actor);
       doReturn(owner).when(runtime).readyPlayer(actor);
       doReturn(2).when(runtime).level(actor);
+      doReturn(2).when(runtime).activeLevel(eq(actor), any(LevelGate.class), any(), any(), any(), anyBoolean());
       doReturn(true).when(blink).hasActiveAdaptation(actor);
       doReturn(true).when(blink).canInteract(eq(actor), any(Loc.class));
       doReturn(true).when(blink).checkRegion(eq(actor), any(Loc.class));
@@ -610,6 +613,7 @@ class RiftBlinkPreferencesTest {
 
     private void level(int level) {
       doReturn(level).when(runtime).level(player);
+      doReturn(level).when(runtime).activeLevel(eq(player), any(LevelGate.class), any(), any(), any(), anyBoolean());
     }
 
     private void move(Vec3 displacement) {

@@ -193,7 +193,7 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     if (bound.isEmpty()) {
       return;
     }
-    double bonus = MendingRules.ingotBonus(getConfig().healBonusByLevel, ownerLevel(bound.get()));
+    double bonus = MendingRules.ingotBonus(getConfig().healBonusByLevel, ownerLevel(bound.get().owner()));
     if (bonus <= 0D) {
       return;
     }
@@ -504,8 +504,9 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     @Override
     public double regen(GolemHandle handle, GolemMend.RegenSenses senses) {
       double reach = GolemLoans.strength(GolemMending.this, handle.owner());
-      GolemMend.RegenSenses reached = reach > 1D
-          ? new GolemMend.RegenSenses(senses.ownerDistance() / reach, senses.homeDistance(), senses.idle())
+      boolean idle = senses.idle() || GolemancySupport.ownerMasterworked(GolemMending.this, handle.owner());
+      GolemMend.RegenSenses reached = reach > 1D || idle != senses.idle()
+          ? new GolemMend.RegenSenses(reach > 1D ? senses.ownerDistance() / reach : senses.ownerDistance(), senses.homeDistance(), idle)
           : senses;
       return MendingRules.regen(getConfig(), ownerLevel(handle), reached);
     }

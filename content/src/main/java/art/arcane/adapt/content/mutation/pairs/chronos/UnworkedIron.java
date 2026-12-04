@@ -39,6 +39,7 @@ public final class UnworkedIron extends PairAbility<UnworkedIron.Config> {
 
   public UnworkedIron(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
+    requires(ChronosTimeInABottle.ID);
   }
 
   @Override

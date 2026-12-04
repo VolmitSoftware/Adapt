@@ -97,21 +97,28 @@ public final class TaglockSwap extends PairAbility<TaglockSwap.Config> {
     }
     e.setCancelled(true);
     PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0) {
-      return;
-    }
     EntityRef entity;
     try {
       entity = AdaptApi.platform().host().entity(UUID.fromString(target));
     } catch (IllegalArgumentException invalid) {
-      return;
+      entity = null;
     }
-    if (entity instanceof LivingRef golem && owned(player, golem) != null) {
-      fire(player, golem, golem.location(), false, new Toss(e.hand(), pearl));
-    } else if (entity != null && gone(player, entity)) {
+    if (getActiveLevel(player) > 0 && entity instanceof LivingRef golem && owned(player, golem) != null) {
+      if (!fire(player, golem, golem.location(), false, new Toss(e.hand(), pearl))) {
+        fizzle(player);
+      }
+    } else if (getActiveLevel(player) <= 0 || entity == null || gone(player, entity)) {
       RiftTaglockMarks.clear(player, e.hand(), pearl);
       RiftFidelity.clearMark(player, "swap-tether");
+      fizzle(player);
     }
+  }
+
+  private void fizzle(PlayerRef player) {
+    cue(player.eyeLocation(), RiftCues.fizzleAtEye(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
+        (FxEmitter cueFx) -> cueFx
+        .burst(Particles.SMOKE, 3, 0.2D)
+        .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 1F, 0.8F));
   }
 
   @Override

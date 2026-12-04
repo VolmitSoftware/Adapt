@@ -18,6 +18,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
+import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.stealth.StealthAssassinate;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -43,6 +44,7 @@ public final class FrozenPrey extends PairAbility<FrozenPrey.Config> {
 
   public FrozenPrey(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gray_dye"));
+    requires(ChronosStasisField.ID);
   }
 
   @Override

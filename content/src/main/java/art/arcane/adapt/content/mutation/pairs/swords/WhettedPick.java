@@ -31,6 +31,7 @@ public final class WhettedPick extends PairAbility<WhettedPick.Config> {
 
   public WhettedPick(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_pickaxe"));
+    requires(SwordsWhetstoneRitual.ID);
     needs(PlatformNeed.attribute(Attributes.BLOCK_BREAK_SPEED));
   }
 

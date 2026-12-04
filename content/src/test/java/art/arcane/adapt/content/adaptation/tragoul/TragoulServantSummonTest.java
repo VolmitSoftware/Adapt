@@ -82,6 +82,18 @@ class TragoulServantSummonTest {
   }
 
   @Test
+  void aSummonWithTooFewBonesSaysHowManyItNeeds() {
+    ItemRef bone = platform.items().create(BONE, 1);
+    player.holding(bone);
+    player.setSneaking(true);
+
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bone, null, null, null,
+        UseResult.DEFAULT, UseResult.DEFAULT));
+
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("bones"));
+  }
+
+  @Test
   void aSummonIntoAFreeSlotPaysXp() {
     FakeWorld spawning = skeletonWorld();
     player.moveTo(new Loc(spawning, 0.5D, 61D, 0.5D));

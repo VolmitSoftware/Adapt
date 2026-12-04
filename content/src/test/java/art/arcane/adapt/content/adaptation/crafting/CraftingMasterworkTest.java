@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Offset.offset;
@@ -108,5 +109,52 @@ class CraftingMasterworkTest {
     assertThat(craftHandler.getAnnotation(Handle.class).priority()).isEqualTo(EventPriority.HIGHEST);
     assertThat(prepareHandler.getAnnotation(Handle.class).priority()).isEqualTo(EventPriority.HIGHEST);
     assertThat(craftedHandler.getAnnotation(Handle.class).priority()).isEqualTo(EventPriority.MONITOR);
+  }
+
+  @Test
+  void everyFifthMissInARowIsForcedThroughAndAHitResetsTheStreak() {
+    int misses = 0;
+    for (int roll = 1; roll <= 4; roll++) {
+      assertThat(CraftingMasterwork.pityDue(misses, 5)).isFalse();
+      misses = CraftingMasterwork.nextMisses(misses, false);
+    }
+    assertThat(misses).isEqualTo(4);
+    assertThat(CraftingMasterwork.pityDue(misses, 5)).isTrue();
+    assertThat(CraftingMasterwork.nextMisses(misses, true)).isZero();
+    assertThat(CraftingMasterwork.pityDue(0, 5)).isFalse();
+    assertThat(CraftingMasterwork.pityDue(100, 0)).isFalse();
+  }
+
+  @Test
+  void tinkeringKeepsOnlyTheBetterMasterworkBonus() {
+    CraftingMasterwork.Bonus small = new CraftingMasterwork.Bonus(0.1D, false);
+    CraftingMasterwork.Bonus large = new CraftingMasterwork.Bonus(0.3D, false);
+    CraftingMasterwork.Bonus edge = new CraftingMasterwork.Bonus(0.05D, true);
+
+    assertThat(CraftingTinkerer.better(small, large)).isSameAs(large);
+    assertThat(CraftingTinkerer.better(large, small)).isSameAs(large);
+    assertThat(CraftingTinkerer.better(large, edge)).isSameAs(edge);
+    assertThat(CraftingTinkerer.better(null, small)).isSameAs(small);
+    assertThat(CraftingTinkerer.better(small, null)).isSameAs(small);
+    assertThat(CraftingTinkerer.better(null, null)).isNull();
+  }
+
+  @Test
+  void backpackStacksFollowTheLooseSlotsAndTheirBackpackIsNoIngredient() {
+    ItemRef[] loose = new ItemRef[CraftingBulkArtisan.STORAGE_SLOTS];
+    ItemRef pack = mock(ItemRef.class);
+    ItemRef sugar = mock(ItemRef.class);
+    ItemRef stored = mock(ItemRef.class);
+    loose[2] = sugar;
+    loose[5] = pack;
+
+    ItemRef[] storage = CraftingBulkArtisan.withPacks(loose,
+        List.of(new CraftingBulkArtisan.PackDraw(5, "pack", 0, stored)));
+
+    assertThat(storage).hasSize(CraftingBulkArtisan.STORAGE_SLOTS + 1);
+    assertThat(storage[2]).isSameAs(sugar);
+    assertThat(storage[5]).isNull();
+    assertThat(storage[CraftingBulkArtisan.STORAGE_SLOTS]).isSameAs(stored);
+    assertThat(loose[5]).isSameAs(pack);
   }
 }

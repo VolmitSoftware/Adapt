@@ -53,6 +53,7 @@ public final class HomegrownHeads extends PairAbility<HomegrownHeads.Config> {
 
   public HomegrownHeads(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("carved_pumpkin"));
+    requires(GolemFrostFrame.ID);
   }
 
   @Override

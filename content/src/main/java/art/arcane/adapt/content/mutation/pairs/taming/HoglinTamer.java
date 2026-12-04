@@ -47,6 +47,7 @@ public final class HoglinTamer extends PairAbility<HoglinTamer.Config> {
 
   public HoglinTamer(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("crimson_fungus"));
+    requires(TamingWildEmpathy.ID);
     setInterval(2000);
   }
 

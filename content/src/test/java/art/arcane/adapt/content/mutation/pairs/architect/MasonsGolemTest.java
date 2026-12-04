@@ -17,9 +17,21 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import art.arcane.adapt.content.golem.GolemRegistry;
+import art.arcane.adapt.content.golem.GolemancyRuntime;
+import org.mockito.MockedStatic;
+
 import java.nio.file.Path;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /** Architect leading Golemancy, first ability: Mason's Golem makes golems you build tougher. */
 class MasonsGolemTest {
@@ -78,6 +90,24 @@ class MasonsGolemTest {
 
     assertThat(golem.data().get(DataKey.adapt("masons-golem-builder", DataCodecs.STRING)))
         .isEqualTo(rig.bench.player.uuid().toString());
+  }
+
+  @Test
+  void aBuiltGolemThatCannotBeBoundSaysWhy() {
+    rig.learn(AbilitySlot.FIRST, 3, MasonsGolem.class);
+    rig.place(5, SignatureBench.Y + 2, 5, "carved_pumpkin");
+    RigMob golem = golem();
+    GolemRegistry registry = mock(GolemRegistry.class);
+    when(registry.bindBlock(any(), any(), any(), any())).thenReturn(Optional.of(GolemRegistry.BindBlock.OWNER_DATA_UNAVAILABLE));
+    try (MockedStatic<GolemancyRuntime> runtime = mockStatic(GolemancyRuntime.class, CALLS_REAL_METHODS)) {
+      runtime.when(GolemancyRuntime::registry).thenReturn(Optional.of(registry));
+
+      rig.bench.adapt.post(new CreatureSpawnEvent(golem, golem.location(), CreatureSpawnEvent.Reason.BUILD_IRONGOLEM));
+      rig.bench.advance(1);
+    }
+
+    assertThat(rig.bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("roster"));
+    verify(registry, never()).bind(any(), any(), any(), any());
   }
 
   @Test

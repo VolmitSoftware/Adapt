@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
+import art.arcane.adapt.content.adaptation.sword.SwordsMachete;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -38,6 +39,7 @@ public final class ReapingMachete extends PairAbility<ReapingMachete.Config> {
 
   public ReapingMachete(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wheat"));
+    requires(SwordsMachete.ID);
   }
 
   @Override

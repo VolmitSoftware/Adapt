@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.AdaptPorts;
@@ -74,6 +75,7 @@ class HatchetTetherTest {
     AdaptPorts.install(MotionPort.class, grants);
     try {
       axes.bench.ability("axes", "agility", AbilitySlot.SECOND, 1);
+      axes.bench.upgrade("axes", Worldsplitter.class, 1);
       BiConsumer<PlayerRef, ThrownHit> hit = moddedHit();
 
       hit.accept(axes.bench.player, stuck(9));

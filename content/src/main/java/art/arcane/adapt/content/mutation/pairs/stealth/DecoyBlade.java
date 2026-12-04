@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
@@ -33,6 +34,7 @@ public final class DecoyBlade extends PairAbility<DecoyBlade.Config> {
 
   public DecoyBlade(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_sword"));
+    requires(PhantomDecoy.ID);
   }
 
   @Override

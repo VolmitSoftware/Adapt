@@ -6,18 +6,23 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.item.GiveItem;
 import art.arcane.adapt.api.mutation.SkillPair;
+import art.arcane.adapt.api.player.MasterworkResult;
 import art.arcane.adapt.api.player.MutationResult;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.client.server.AdaptScreens;
 import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.engine.gui.MasterworkGui;
 import art.arcane.adapt.engine.gui.MutationGui;
 import art.arcane.adapt.engine.item.GiveCatalog;
+import art.arcane.adapt.engine.masterwork.MasterworkMoment;
+import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.player.EnginePlayerProfile;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.preference.DarkMode;
 import art.arcane.adapt.engine.skill.SkillHost;
+import art.arcane.adapt.engine.skill.SkillMenus;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.AdaptServer;
@@ -29,6 +34,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.command.FConst;
+import art.arcane.adapt.util.command.Feedback;
 import art.arcane.adapt.util.director.context.AdaptationListingHandler;
 import art.arcane.adapt.util.director.handlers.GiveItemHandler;
 import art.arcane.adapt.util.director.handlers.PageToneHandler;
@@ -39,6 +45,7 @@ import art.arcane.volmlib.util.director.annotations.Director;
 import art.arcane.volmlib.util.director.annotations.Param;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -360,6 +367,168 @@ public class CommandAdapt {
     }
     result.report(sender, AdaptLanguage.text(CommandRuntimeMessages.MUTATIONS_RESET,
         trusted("count", result.applied()), untrusted("player", targetPlayer.name())));
+  }
+
+  @Director(name = "masterwork", description = "Masterwork one of your skills at the mutation level. This cannot be undone.", descriptionKey = "adapt.command.help.masterwork")
+  @CommandPermission(MasterworkGui.PERMISSION)
+  public void masterwork(
+      @Param(description = "Skill to masterwork; none lists your skills", defaultValue = NO_SKILL, descriptionKey = "adapt.command.help.masterwork_skill")
+      AdaptationListingHandler.SkillProvider skill,
+      @Param(description = "Target player, defaults to you", defaultValue = "---", customHandler = NullablePlayerHandler.class, descriptionKey = "adapt.command.help.target_player_defaults_to_you")
+      PlayerRef player
+  ) {
+    CommandSource sender = CommandContext.source();
+    PlayerRef targetPlayer = CommandSupport.targetPlayer(player, sender);
+    if (targetPlayer == null) {
+      return;
+    }
+    boolean self = sender.player().map((PlayerRef own) -> own.uuid().equals(targetPlayer.uuid())).orElse(false);
+    if (!self && !sender.hasPermission(MasterworkGui.RESET_PERMISSION)) {
+      FConst.error(AdaptLanguage.text(CommandRuntimeMessages.MISSING_PERMISSION,
+          trusted("permission", MasterworkGui.RESET_PERMISSION))).send(sender);
+      return;
+    }
+    CommandTargetExecutor.run(targetPlayer, () -> {
+      EnginePlayerProfile profile = CommandSupport.readyProfile(targetPlayer, sender);
+      if (profile == null) {
+        return;
+      }
+      SkillRegistry registry = CommandSupport.registry();
+      if (NO_SKILL.equals(skill.name())) {
+        CommandTargetExecutor.send(sender, Feedback.builder()
+            .messages(MasterworkGui.listLines(masterworkSkills(registry, targetPlayer), profile.runtime().getData())).build());
+        return;
+      }
+      Skill<?> found = registry.getSkill(skill.name());
+      MasterworkResult.Status status = found == null
+          ? knownElsewhere(registry, skill.name()) ? MasterworkResult.Status.UNAVAILABLE_SKILL : MasterworkResult.Status.UNKNOWN_SKILL
+          : profile.masterwork(found.getId()).status();
+      if (status == MasterworkResult.Status.MASTERWORKED && self) {
+        return;
+      }
+      String text = MasterworkGui.resultText(status, found == null ? skill.name() : found.getLocalizedName(), targetPlayer.name());
+      CommandTargetExecutor.send(sender, status == MasterworkResult.Status.MASTERWORKED ? FConst.success(text) : FConst.error(text));
+    }, sender);
+  }
+
+  /** The base skills {@code player} may use, by name, as {@code /adapt masterwork} lists them. */
+  static List<Skill<?>> masterworkSkills(SkillRegistry registry, PlayerRef player) {
+    List<Skill<?>> skills = new ArrayList<>();
+    for (Skill<?> registered : registry.getSkills()) {
+      if (registered != null && registered.isEnabled() && registered.hasUsePermission(player)) {
+        skills.add(registered);
+      }
+    }
+    skills.sort(Comparator.comparing((Skill<?> listed) -> SkillMenus.sortKey(listed.getDisplayName())));
+    return skills;
+  }
+
+  /** {@code /adapt masterwork preview <skill>}, which {@link AdaptCommands} routes here. */
+  @Director(name = AdaptCommands.MASTERWORK_PREVIEW, hidden = true, description = "Play a skill's masterwork ceremony without masterworking it", descriptionKey = "adapt.command.help.masterwork_preview")
+  @CommandPermission(MasterworkGui.RESET_PERMISSION)
+  public void masterworkPreview(
+      @Param(description = "Skill whose ceremony plays", descriptionKey = "adapt.command.help.masterwork_skill")
+      AdaptationListingHandler.SkillProvider skill,
+      @Param(description = "Target player, defaults to you", defaultValue = "---", customHandler = NullablePlayerHandler.class, descriptionKey = "adapt.command.help.target_player_defaults_to_you")
+      PlayerRef player
+  ) {
+    CommandSource sender = CommandContext.source();
+    PlayerRef targetPlayer = CommandSupport.targetPlayer(player, sender);
+    if (targetPlayer == null) {
+      return;
+    }
+    CommandTargetExecutor.run(targetPlayer, () -> {
+      SkillRegistry registry = CommandSupport.registry();
+      Skill<?> found = registry.getSkill(skill.name());
+      if (found == null) {
+        CommandTargetExecutor.send(sender, FConst.error(MasterworkGui.resultText(knownElsewhere(registry, skill.name())
+            ? MasterworkResult.Status.UNAVAILABLE_SKILL : MasterworkResult.Status.UNKNOWN_SKILL, skill.name(), targetPlayer.name())));
+        return;
+      }
+      MasterworkMoment.celebrate(targetPlayer, found, true);
+      CommandTargetExecutor.send(sender, FConst.success(AdaptLanguage.text(CommandRuntimeMessages.MASTERWORK_PREVIEWED,
+          untrusted("skill", found.getLocalizedName()), untrusted("player", targetPlayer.name()))));
+    }, sender);
+  }
+
+  @Director(name = "unmasterwork", description = "Remove one or all of a player's masterworks", descriptionKey = "adapt.command.help.remove_masterworks")
+  @CommandPermission(MasterworkGui.RESET_PERMISSION)
+  public void unmasterwork(
+      @Param(description = "A masterworked skill, or all", descriptionKey = "adapt.command.help.masterwork_or_all")
+      String skill,
+      @Param(description = "Target player, defaults to you", defaultValue = "---", customHandler = NullablePlayerHandler.class, descriptionKey = "adapt.command.help.target_player_defaults_to_you")
+      PlayerRef player
+  ) {
+    CommandSource sender = CommandContext.source();
+    PlayerRef targetPlayer = CommandSupport.targetPlayer(player, sender);
+    if (targetPlayer == null) {
+      return;
+    }
+    CommandTargetExecutor.run(targetPlayer, () -> {
+      EnginePlayerProfile profile = CommandSupport.readyProfile(targetPlayer, sender);
+      if (profile == null) {
+        return;
+      }
+      if (CommandSupport.ALL.equalsIgnoreCase(skill.trim())) {
+        unmasterworkAll(profile, targetPlayer, sender);
+        return;
+      }
+      Id masterwork = SkillMasterworks.masterworkNamed(profile.runtime().getData(), skill);
+      MasterworkResult.Status status = masterwork == null ? MasterworkResult.Status.NOT_MASTERWORKED
+          : profile.unmasterwork(masterwork).status();
+      Skill<?> named = masterwork == null ? null : CommandSupport.registry().getSkill(masterwork);
+      String text = MasterworkGui.resultText(status, named == null ? skill : named.getLocalizedName(), targetPlayer.name());
+      CommandTargetExecutor.send(sender, status == MasterworkResult.Status.UNMASTERWORKED ? FConst.success(text) : FConst.error(text));
+    }, sender);
+  }
+
+  private static void unmasterworkAll(EnginePlayerProfile profile, PlayerRef targetPlayer, CommandSource sender) {
+    BulkResult result = new BulkResult("unmasterwork all");
+    for (Id skill : profile.masterworks()) {
+      result.run(skill.toString(), () -> switch (profile.unmasterwork(skill).status()) {
+        case UNMASTERWORKED -> null;
+        case CANCELLED -> AdaptLanguage.text(CommandRuntimeMessages.REASON_CANCELLED);
+        default -> AdaptLanguage.text(CommandRuntimeMessages.REASON_UNAVAILABLE);
+      });
+    }
+    result.report(sender, AdaptLanguage.text(CommandRuntimeMessages.MASTERWORKS_RESET,
+        trusted("count", result.applied()), untrusted("player", targetPlayer.name())));
+  }
+
+  /**
+   * What the skill argument of {@code /adapt unmasterwork} can name, starting with what {@code args} ends with: all,
+   * then the masterworked skills of the player a {@code player=} argument names, or of the sender. Empty without the
+   * permission.
+   */
+  static List<String> masterworkSuggestions(CommandSource source, String[] args) {
+    AdaptCore core = AdaptCore.current();
+    AdaptServer server = core == null ? null : core.getAdaptServer();
+    if (server == null || !source.hasPermission(MasterworkGui.RESET_PERMISSION)) {
+      return List.of();
+    }
+    PlayerRef target = source.player().orElse(null);
+    for (int i = 1; i < args.length - 1; i++) {
+      if (args[i].regionMatches(true, 0, PLAYER_KEY, 0, PLAYER_KEY.length())) {
+        target = online(server, args[i].substring(PLAYER_KEY.length()));
+      }
+    }
+    String typed = args[args.length - 1];
+    String key = typed.regionMatches(true, 0, SKILL_KEY, 0, SKILL_KEY.length()) ? SKILL_KEY : "";
+    String prefix = typed.substring(key.length()).toLowerCase(Locale.ROOT);
+    List<String> options = new ArrayList<>(List.of(CommandSupport.ALL));
+    AdaptPlayer adaptPlayer = target == null ? null : server.getOnlineAdaptPlayer(target.uuid());
+    if (adaptPlayer != null) {
+      for (Id skill : adaptPlayer.getData().getMasterworks()) {
+        options.add(skill.toString());
+      }
+    }
+    List<String> suggestions = new ArrayList<>();
+    for (String option : options) {
+      if (option.startsWith(prefix)) {
+        suggestions.add(key + option);
+      }
+    }
+    return suggestions;
   }
 
   /**

@@ -83,10 +83,14 @@ public class AgilityMarathoner extends SimpleAdaptation<AgilityMarathoner.Config
       return;
     }
 
+    // The masterwork drains nothing, but XP stays at the unmasterworked saving.
+    double earned = before - after;
+    if (masterworked(p)) {
+      after = 0F;
+    }
     e.setExhaustion(after);
-    double saved = before - after;
-    addStat(p, "agility.marathoner.saturation-saved", saved);
-    xpSilent(p, saved * getConfig().xpPerSaturationSaved, "agility:marathoner");
+    addStat(p, "agility.marathoner.saturation-saved", before - after);
+    xpSilent(p, earned * getConfig().xpPerSaturationSaved, "agility:marathoner");
   }
 
   public static boolean isSprintExhaustion(EntityExhaustionEvent.Reason reason, boolean sprinting) {

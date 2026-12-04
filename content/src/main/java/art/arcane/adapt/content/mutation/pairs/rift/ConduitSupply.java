@@ -58,6 +58,7 @@ public final class ConduitSupply extends PairAbility<ConduitSupply.Config> {
 
   public ConduitSupply(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("barrel"));
+    requires(ArchitectSupplyLine.ID);
   }
 
   @Override

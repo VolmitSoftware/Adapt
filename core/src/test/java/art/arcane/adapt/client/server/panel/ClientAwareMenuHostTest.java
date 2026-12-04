@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.server.panel;
 
+import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.FrameCodec;
@@ -457,13 +458,13 @@ class ClientAwareMenuHostTest {
     }
 
     PanelView view = PanelViews.view(1, 0, builder.build());
-    byte[] encoded = FrameCodec.encodeServer(new ServerFrame.PanelOpen(view));
+    byte[] encoded = FrameCodec.encodeServer(new ServerFrame.PanelOpen(view), ClientProtocol.VERSION);
 
     assertThat(encoded.length).isLessThanOrEqualTo(FrameLimits.MAX_S2C_BYTES);
     assertThat(view.title()).hasSizeLessThanOrEqualTo(FrameLimits.MAX_TEXT_BYTES).startsWith("§a");
     assertThat(view.tiles()).hasSize(54);
     assertThat(view.tiles().get(0).lore()).hasSizeLessThanOrEqualTo(FrameLimits.MAX_LINES);
-    assertThat(FrameCodec.decodeServer(encoded)).isEqualTo(new ServerFrame.PanelOpen(view));
+    assertThat(FrameCodec.decodeServer(encoded, ClientProtocol.VERSION)).isEqualTo(new ServerFrame.PanelOpen(view));
   }
 
   @Test
@@ -713,9 +714,9 @@ class ClientAwareMenuHostTest {
         .field(0, 1, 5).build();
     SkinView view = new SkinView(9, 2, skin, List.of(new SkinView.SkinField(skin.fields().get(0), "ore")));
 
-    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(new ServerFrame.SkinOpen(view))))
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(new ServerFrame.SkinOpen(view), ClientProtocol.VERSION), ClientProtocol.VERSION))
         .isEqualTo(new ServerFrame.SkinOpen(view));
-    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(new ServerFrame.SkinUpdate(view))))
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(new ServerFrame.SkinUpdate(view), ClientProtocol.VERSION), ClientProtocol.VERSION))
         .isEqualTo(new ServerFrame.SkinUpdate(view));
     assertThat(FrameCodec.decodeClient(FrameCodec.encodeClient(new ClientFrame.SkinInput(9, 9, "logs"))))
         .isEqualTo(new ClientFrame.SkinInput(9, 9, "logs"));

@@ -215,7 +215,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     if (!GolemancyRules.unlocked(getActiveLevel(player), config.recallLevel) || !owner.equals(handle.owner())) {
       return;
     }
-    if (handle.isRetired() || !player.world().uid().equals(handle.entity().world().uid())) {
+    if (handle.isRetired() || (!player.world().uid().equals(handle.entity().world().uid()) && !masterworked(player))) {
       warn(player, Text.key("adapt.golemancy.stasis.recall_unavailable"));
       return;
     }
@@ -734,6 +734,11 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     @Override
     public void recall(PlayerRef player, GolemHandle handle) {
       GolemStasis.this.recall(player, handle);
+    }
+
+    @Override
+    public boolean recallsAcrossWorlds(PlayerRef player) {
+      return masterworked(player);
     }
   }
 

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
@@ -43,6 +44,7 @@ public final class DryCaisson extends PairAbility<DryCaisson.Config> {
 
   public DryCaisson(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sponge"));
+    requires(ArchitectPlacement.ID);
   }
 
   @Override

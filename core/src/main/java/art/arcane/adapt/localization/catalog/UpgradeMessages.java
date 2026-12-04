@@ -11,6 +11,9 @@ import art.arcane.volmlib.util.localization.TextKey;
 public final class UpgradeMessages {
   public static final TextKey GRANTED_LEVEL = AdaptKeys.text("upgrade.granted_level", "{adaptation} works at level {level}");
   public static final TextKey OVERCHARGE = AdaptKeys.text("upgrade.overcharge", "Overcharge");
+  public static final TextKey OVERCHARGE_COST = AdaptKeys.text("upgrade.overcharge_cost", "Overcharge spends {cost}");
+  public static final TextKey SOURCE_USAGE = AdaptKeys.text("upgrade.source_usage", "{adaptation}: {usage}");
+  public static final TextKey OVERCHARGE_UNPAID = AdaptKeys.text("upgrade.overcharge_unpaid", "Overcharge needs {cost}");
 
   private UpgradeMessages() {
   }
@@ -18,5 +21,8 @@ public final class UpgradeMessages {
   public static void addTo(MessageCatalog.Builder builder) {
     builder.add(GRANTED_LEVEL);
     builder.add(OVERCHARGE);
+    builder.add(OVERCHARGE_COST);
+    builder.add(OVERCHARGE_UNPAID);
+    builder.add(SOURCE_USAGE);
   }
 }

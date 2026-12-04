@@ -40,6 +40,7 @@ public final class LightFootedPack extends PairAbility<LightFootedPack.Config> {
 
   public LightFootedPack(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_boots"));
+    requires(AgilityCatReflexes.ID);
   }
 
   @Override

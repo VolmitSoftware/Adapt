@@ -172,6 +172,18 @@ class HunterSnareRuntimeTest {
   }
 
   @Test
+  void aSnareClickWithoutSnareLineSaysWhatItNeeds() {
+    ItemRef snare = HunterSnares.buildSnareItem(1);
+    player.setSneaking(true);
+    player.holding(snare);
+
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, snare,
+        platform.world().blockAt(2, 60, 0), BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Needs Snare Line or Stalker's Trail"));
+  }
+
+  @Test
   void noSnareIsSetWhereThePlayerMayNotPlaceBlocks() {
     HunterSnareLine line = learn(HunterSnareLine.class, 1);
     ItemRef snare = HunterSnares.buildSnareItem(1);

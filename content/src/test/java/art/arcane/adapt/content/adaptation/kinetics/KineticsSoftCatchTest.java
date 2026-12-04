@@ -73,6 +73,17 @@ class KineticsSoftCatchTest {
   }
 
   @Test
+  void aMasterworkCutPaysOnlyTheXpOfTheLearnedLevelsCut() {
+    double fall = 10D;
+    double prevented = fall - KineticsSoftCatch.reducedDamage(fall, 0.6D);
+    double paid = KineticsSoftCatch.rewardXp(prevented, KineticsSoftCatch.xpPerDamage(1.5D, 0.5D, 0.6D), 50D);
+
+    assertThat(paid).isCloseTo(KineticsSoftCatch.rewardXp(fall * 0.5D, 1.5D, 50D), offset(1.0E-9D));
+    assertThat(KineticsSoftCatch.xpPerDamage(1.5D, 0.5D, 0.5D)).isCloseTo(1.5D, offset(1.0E-9D));
+    assertThat(KineticsSoftCatch.xpPerDamage(1.5D, 0D, 0D)).isZero();
+  }
+
+  @Test
   void withinGraceHonorsWindowEdges() {
     assertThat(KineticsSoftCatch.withinGrace(1500L, 0L, 30)).isTrue();
     assertThat(KineticsSoftCatch.withinGrace(1501L, 0L, 30)).isFalse();

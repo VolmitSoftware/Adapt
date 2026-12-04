@@ -10,6 +10,8 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
+
 /** Blaze powder from anywhere in the inventory. */
 public class NetherFuel extends FuelBlock<NetherFuel.Config> {
   private static final Id BLAZE_POWDER = Id.minecraft("blaze_powder");
@@ -32,6 +34,11 @@ public class NetherFuel extends FuelBlock<NetherFuel.Config> {
     ItemRef unit = AdaptApi.platform().host().items().create(BLAZE_POWDER, 1);
     return use.payer().payItemCost(player, "fuel", unit, amount,
         () -> player.inventory().removeItem(BLAZE_POWDER, amount) >= amount);
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("amount", String.valueOf(getConfig().amount));
   }
 
   @ConfigDescription("1 blaze powder.")

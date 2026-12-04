@@ -42,6 +42,7 @@ public final class RewoundPick extends PairAbility<RewoundPick.Config> {
 
   public RewoundPick(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("echo_shard"));
+    requires(PickaxeSignals.UNBREAKABLE_PACT);
   }
 
   @Override

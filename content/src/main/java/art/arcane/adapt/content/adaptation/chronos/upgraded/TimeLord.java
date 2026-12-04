@@ -14,6 +14,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAura;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBottle;
 import art.arcane.adapt.content.adaptation.chronos.ChronosEffectStretch;
+import art.arcane.adapt.content.adaptation.chronos.ChronosOvertime;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRestoration;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.mutation.pairs.chronos.RecallKit;
@@ -296,7 +297,7 @@ public class TimeLord extends SkillUpgrade<TimeLord.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityPotionEffectEvent e) {
-    stretch.stretch(e, (PlayerRef p, Id type) -> true, new ChronosEffectStretch.Stretch(this::getPotionExtension,
+    stretch.stretch(e, (PlayerRef p, Id type) -> ChronosOvertime.BENEFICIAL.contains(type), new ChronosEffectStretch.Stretch(this::getPotionExtension,
         getConfig().potionMaxBonusTicks, getConfig().potionMinimumDurationTicks, getConfig().potionMaximumBaseDurationTicks));
   }
 

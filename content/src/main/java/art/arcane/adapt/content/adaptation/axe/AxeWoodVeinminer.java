@@ -120,8 +120,11 @@ public class AxeWoodVeinminer extends SimpleAdaptation<AxeWoodVeinminer.Config> 
     BlockRef block = e.block();
     Id blockType = block.type();
     BlockStateRef logData = block.state();
-    int maxBlocks = Math.max(1, (int) Math.floor(getConfig().maxBlocks * preference(p, AxePreferences.WORK).multiplier()));
-    Set<BlockRef> blockMap = AxeFelling.scanWood(this, p, block, getRadius(getLevel(p)), maxBlocks);
+    boolean masterworked = masterworked(p);
+    int cap = masterworked ? Math.max(getConfig().maxBlocks, getConfig().masterworkMaxBlocks) : getConfig().maxBlocks;
+    int radius = masterworked ? Math.max(getRadius(getLevel(p)), getConfig().masterworkRange) : getRadius(getLevel(p));
+    int maxBlocks = Math.max(1, (int) Math.floor(cap * preference(p, AxePreferences.WORK).multiplier()));
+    Set<BlockRef> blockMap = AxeFelling.scanWood(this, p, block, radius, maxBlocks);
 
     Set<BlockRef> siblings = new HashSet<>(blockMap);
     siblings.remove(block);
@@ -228,6 +231,10 @@ public class AxeWoodVeinminer extends SimpleAdaptation<AxeWoodVeinminer.Config> 
     int maxBlocks = 20;
     @ConfigDoc(value = "Controls Base Range for the Axe Wood Veinminer adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int baseRange = 3;
+    @ConfigDoc(value = "Log cap while the Axes skill is masterworked, enough for a large dark oak or jungle tree.", impact = "Higher values let a masterworked break fell bigger trees in one go.")
+    int masterworkMaxBlocks = 96;
+    @ConfigDoc(value = "Search range in blocks while the Axes skill is masterworked.", impact = "Higher values reach the top of taller trees.")
+    int masterworkRange = 32;
 
     public Config() {
       baseCost = 5;

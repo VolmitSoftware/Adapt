@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
+import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -36,6 +37,7 @@ public final class ThornedShadow extends PairAbility<ThornedShadow.Config> {
 
   public ThornedShadow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wither_rose"));
+    requires(StealthShadowmeld.ID);
   }
 
   @Override

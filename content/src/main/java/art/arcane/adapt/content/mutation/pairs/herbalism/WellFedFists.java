@@ -51,6 +51,7 @@ public final class WellFedFists extends PairAbility<WellFedFists.Config> {
 
   public WellFedFists(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cooked_beef"));
+    requires(HerbalismHungryHippo.ID);
   }
 
   @Override

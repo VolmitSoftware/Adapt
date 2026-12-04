@@ -17,6 +17,7 @@ import art.arcane.adapt.api.projectile.Bolt;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.tragoul.CorpseLanceBolts;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulLance;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -43,6 +44,7 @@ abstract class LanceAbility<C extends PairAbility.Config> extends PairAbility<C>
 
   protected LanceAbility(MutationSlot slot, Class<C> config, Id icon) {
     super(slot, config, icon);
+    requires(TragoulLance.ID);
   }
 
   @Handle(priority = EventPriority.MONITOR)

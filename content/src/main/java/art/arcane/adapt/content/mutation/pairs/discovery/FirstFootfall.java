@@ -9,8 +9,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.player.DiscoveryKind;
-import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
@@ -30,6 +28,8 @@ import art.arcane.adapt.platform.value.Rgb;
  * gives a Trailblazer speed burst.
  */
 public final class FirstFootfall extends PairAbility<FirstFootfall.Config> {
+  private final FirstSight landings = new FirstSight("first-footfall");
+
   public FirstFootfall(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_boots"));
   }
@@ -45,9 +45,7 @@ public final class FirstFootfall extends PairAbility<FirstFootfall.Config> {
     if (e.cause() != DamageCause.FALL || !(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {
       return;
     }
-    PlayerProfile data = getPlayer(player);
-    Id biome = player.world().blockAt(player.location()).biome();
-    if (data != null && biome != null && !data.discoveries(DiscoveryKind.BIOME).contains(biome.toString())) {
+    if (landings.firstBiome(getPlayer(player), player.location())) {
       fire(player, null, player.location(), false, e);
     }
   }

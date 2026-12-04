@@ -46,6 +46,7 @@ public final class ShovelSowing extends PairAbility<ShovelSowing.Config> {
 
   public ShovelSowing(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_shovel"));
+    requires(HerbalismSeedSower.ID);
   }
 
   @Override

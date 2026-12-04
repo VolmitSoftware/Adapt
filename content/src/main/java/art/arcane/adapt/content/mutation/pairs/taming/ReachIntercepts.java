@@ -40,7 +40,7 @@ final class ReachIntercepts {
         || ThreadLocalRandom.current().nextDouble() > bond.getInterceptChance(level)) {
       return false;
     }
-    if (!interceptor.intercept(player, e.damager(), e.finalDamage(), reach, bond.getConfig().petReduction, leapStrength)) {
+    if (interceptor.intercept(player, e.damager(), e.finalDamage(), reach, bond.getConfig().petReduction, leapStrength) == null) {
       return false;
     }
     leaptAt.put(player.uuid(), now);

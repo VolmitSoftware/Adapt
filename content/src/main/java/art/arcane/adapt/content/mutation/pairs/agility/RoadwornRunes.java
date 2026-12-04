@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
 import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.AgilityDeclarations;
 import art.arcane.adapt.api.declare.Declarations;
@@ -49,6 +50,7 @@ public final class RoadwornRunes extends PairAbility<RoadwornRunes.Config> {
 
   public RoadwornRunes(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
+    requires(Slipstream.ID);
   }
 
   @Override
@@ -67,7 +69,8 @@ public final class RoadwornRunes extends PairAbility<RoadwornRunes.Config> {
       return;
     }
     ItemRef boots = player.inventory().armor(EquipmentSlot.FEET);
-    if (boots == null || boots.isEmpty() || boots.enchantments().isEmpty()) {
+    if (boots == null || boots.isEmpty()
+        || raisable(boots, byLevel(getConfig().levelsPastCapByLevel, getActiveLevel(player))) == null) {
       return;
     }
     double dx = to.x() - from.x();

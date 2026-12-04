@@ -83,7 +83,8 @@ public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageEvent event) {
-    drain.capture(event);
+    drain.capture(event, event.entity() instanceof PlayerRef defender && masterworked(defender)
+        ? getConfig().masterworkCursedDrainMultiplier : 1D);
   }
 
   @Override
@@ -140,6 +141,8 @@ public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
     double drainDamageStart = 0.5;
     @ConfigDoc(value = "Life drained from each attacker at maximum adaptation level.", impact = "Higher values make the passive retaliation stronger at high levels.")
     double drainDamageEnd = 2.0;
+    @ConfigDoc(value = "Masterwork: drain multiplier against an attacker under Curse of Frailty.", impact = "Higher values drain cursed attackers harder once Trag Oul is masterworked.")
+    double masterworkCursedDrainMultiplier = 2.0;
 
     public Config() {
       baseCost = 5;

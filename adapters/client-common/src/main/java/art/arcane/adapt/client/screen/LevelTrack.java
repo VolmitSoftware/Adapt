@@ -23,7 +23,8 @@ import java.util.function.IntConsumer;
 
 /**
  * An adaptation's levels as a row of small pips joined by a line. The pips show state: learned levels filled with the
- * accent, kept levels in green, every other level quiet and neutral, so nothing reads as held that is not. A thin
+ * accent, kept levels in green, the levels a masterworked skill adds above the learned ones washed gold under a gold
+ * edge, every other level quiet and neutral, so nothing reads as held that is not. A thin
  * ink ring marks the level whose stats the page shows, and the levels an open offer would add or remove are tinted.
  * A pip fills or empties over {@link #FILL_MILLIS} when its level is learned or unlearned. Clicking or pressing Enter
  * on a pip asks the page to bring the adaptation to that level. Wraps onto more rows when narrow. Node ids are
@@ -160,6 +161,8 @@ final class LevelTrack extends UiNode {
                 int kept = UiContrast.against(Palette.good(), theme.textInverse(), UiContrast.TEXT);
                 yield new Look(kept, UiEase.mix(kept, 0xFF000000, 0.3F), theme.textInverse());
             }
+            case BONUS -> new Look(UiEase.mix(theme.tile(), MasterworkMark.gold(), state.offered() ? 0.3F : 0.18F), MasterworkMark.gold(),
+                    theme.text());
             case EMPTY -> state.offered() ? new Look(UiEase.mix(theme.panel(), theme.accent(), 0.3F), theme.accent(), theme.text())
                     : new Look(theme.tile(), theme.surfaceBorder(), theme.textMuted());
         };
@@ -172,11 +175,13 @@ final class LevelTrack extends UiNode {
     }
 
     /**
-     * What a pip shows: a learned level, a level a mutated skill keeps for free, or any other level.
+     * What a pip shows: a learned level, a level a mutated skill keeps for free, a level a masterworked skill adds above
+     * the learned ones, or any other level.
      */
     enum Pip {
         LEARNED,
         KEPT,
+        BONUS,
         EMPTY
     }
 

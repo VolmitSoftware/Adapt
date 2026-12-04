@@ -21,6 +21,7 @@ package art.arcane.adapt.engine.notification;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.tick.TickedObject;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
@@ -281,7 +282,7 @@ public class Notifier extends TickedObject {
       if (skill == null) {
         continue;
       }
-      title.append(skillName.equals(latest) ? skill.getDisplayName() : skill.getShortName())
+      title.append(skillName.equals(latest) ? SkillHost.displayName(skill, target.getData(), 0) : SkillHost.shortName(skill, target.getData()))
           .append(C.RESET).append(C.GRAY)
           .append(" +").append(C.WHITE)
           .append(skillName.equals(latest) ? C.UNDERLINE : "")

@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
+import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -50,6 +51,7 @@ public final class ReapingCyclone extends PairAbility<ReapingCyclone.Config> {
 
   public ReapingCyclone(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone"));
+    requires(TempestFlow.ID);
   }
 
   @Override

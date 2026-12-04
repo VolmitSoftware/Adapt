@@ -4,5 +4,11 @@
   "adapt.screen.switch_on": "Aan",
   "adapt.screen.switch_off": "Uit",
   "adapt.screen.recipes": "Recepten",
-  "adapt.screen.any_potion": "Elk drankje"
+  "adapt.screen.any_potion": "Elk drankje",
+  "adapt.screen.masterwork": "Meesterwerk",
+  "adapt.screen.masterwork_confirm": "Bevestigen",
+  "adapt.screen.masterwork_bonus": "Aanpassingen +%s",
+  "adapt.screen.masterwork_grouped": "Gegroepeerd: %s",
+  "adapt.screen.masterwork_mutated": "Gemuteerd",
+  "adapt.screen.masterworked": "Meesterwerk voltooid"
 }

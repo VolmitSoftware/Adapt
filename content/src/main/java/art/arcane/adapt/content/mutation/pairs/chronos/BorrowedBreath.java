@@ -45,6 +45,7 @@ public final class BorrowedBreath extends PairAbility<BorrowedBreath.Config> {
 
   public BorrowedBreath(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("nautilus_shell"));
+    requires(ChronosBorrowedTime.ID);
     setInterval(1000);
   }
 

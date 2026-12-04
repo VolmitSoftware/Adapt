@@ -41,7 +41,7 @@ lore2 = "Riposte bonus damage"
 
 [mutated.signature.chronos.golemancy.third]
 name = "Golem Hourglass"
-description = "A hit that would shatter one of your golems near you leaves it at low health instead and slows its attacker, as Hourglass Guard does for you. Each golem can be saved once per cooldown."
+description = "A hit that would shatter one of your golems near you leaves it at low health instead and slows its attacker, as Second Chance does for you. Each golem can be saved once per cooldown."
 lore1 = "Per golem cooldown"
 
 [mutated.signature.chronos.herbalism.third]
@@ -118,62 +118,62 @@ lore2 = "Stronger than Deja Vu"
 
 [mutated.signature.chronos.hunter.third]
 name = "Overtime Instinct"
-description = "Overtime stretches the buffs your hunter's instincts give you when hit, so the Regeneration and Strength from a hit stay with you through the rest of the fight."
+description = "Time Lord stretches the buffs your hunter's instincts give you when hit, so the Regeneration and Strength from a hit stay with you through the rest of the fight."
 lore1 = "Extra share of Time Lord's extension"
 
 [mutated.signature.chronos.nether.third]
 name = "Long Ember"
-description = "Overtime gives Fire Resistance twice its usual extra time, and Fire Resistance from food or drink, such as Crimson Feast's, lasts longer still."
+description = "Time Lord gives Fire Resistance twice its usual extra time, and Fire Resistance from food or drink, such as Crimson Feast's, lasts longer still."
 lore1 = "Longer Fire Resistance"
 
 [mutated.signature.chronos.pickaxe.third]
 name = "Ore Furnace"
-description = "Your time aura works harder on furnaces and blast furnaces that are smelting ore."
+description = "Time Lord's aura works harder on furnaces and blast furnaces that are smelting ore."
 lore1 = "Ore smelting boost multiplier"
 
 [mutated.signature.chronos.architect.third]
 name = "Patina Clock"
-description = "Your time aura ages copper blocks around you one oxidation stage at a time, and a chrono bottle used on copper ages it a stage at once. Weathered roofs no longer take weeks."
+description = "Time Lord's aura ages copper blocks around you one oxidation stage at a time, and a Time in a Bottle used on copper ages it a stage at once. Weathered roofs no longer take weeks."
 lore1 = "Chance per pulse per block"
 lore2 = "Stored seconds per bottle use"
 
 [mutated.signature.chronos.crafting.second]
 name = "Pocket Hours"
-description = "Furnaces and smokers you opened lately keep cooking faster while you stay near them, carried along by your time aura."
+description = "Furnaces and smokers you opened lately keep cooking faster while you stay near them, carried along by Time Lord's aura."
 lore1 = "Cooking boost multiplier"
 
 [mutated.signature.chronos.seaborne.second]
 name = "Tide Accelerate"
-description = "Your time aura also works on the sea: kelp, seagrass and sea pickles grow near you, and from level 2 turtle eggs hatch sooner."
+description = "Time Lord's aura also works on the sea: kelp, seagrass and sea pickles grow near you, and from level 2 turtle eggs hatch sooner."
 lore1 = "Growth chance per pulse"
 
 [mutated.signature.chronos.discovery.second]
 name = "Patient Brush"
-description = "A suspicious block you finish brushing inside your time aura may give up a second find. At level 3 it always does."
+description = "A suspicious block you finish brushing inside Time Lord's aura may give up a second find. At level 3 it always does."
 lore1 = "Second find chance"
 
 [mutated.signature.chronos.taming.third]
 name = "Bottled Recovery"
 description = "Spend stored time to heal your pet."
-usage = "Right-click your pet with a chrono bottle."
+usage = "Right-click your pet with a Time in a Bottle."
 lore1 = "Stored seconds per half heart healed"
 
 [mutated.signature.chronos.herbalism.second]
 name = "Bottled Season"
-description = "A chrono bottle spends stored time on composters, which fill, from level 2 on beehives, which come up full of honey, and from level 3 on saplings, which grow into trees."
+description = "A Time in a Bottle spends stored time on composters, which fill, from level 2 on beehives, which come up full of honey, and from level 3 on saplings, which grow into trees."
 lore1 = "Stored seconds per use"
 
 [mutated.signature.chronos.crafting.first]
 name = "Unworn Edge"
 description = "Rewind a worn tool or armor piece's wear with stored time."
-usage = "Use a chrono bottle with the item in your off hand."
+usage = "Use a Time in a Bottle with the item in your off hand."
 lore1 = "Durability per stored second"
 lore2 = "Most durability per use"
 
 [mutated.signature.chronos.enchanting.second]
 name = "Unworked Iron"
-description = "Spend bottled time on an anvil, and for a minute anvil work costs as if the item had never been worked."
-usage = "Use a chrono bottle at an anvil."
+description = "Spend time from a Time in a Bottle on an anvil, and for a minute anvil work costs as if the item had never been worked."
+usage = "Use a Time in a Bottle at an anvil."
 lore1 = "Stored seconds it costs"
 
 [mutated.signature.chronos.excavation.first]
@@ -198,12 +198,12 @@ lore1 = "Window after enchanting"
 
 [mutated.signature.chronos.hunter.second]
 name = "Rooted Prey"
-description = "Aberrant Touch roots a wounded mob on your Blood Trail with fewer stacks."
+description = "Frozen Moment roots a wounded mob on your Blood Trail with fewer stacks."
 lore1 = "Stacks to root"
 
 [mutated.signature.chronos.kinetics.second]
 name = "Long Touch"
-description = "Spear hits add extra Aberrant Touch stacks, so a spear can root a target before it reaches you."
+description = "Spear hits add extra Frozen Moment stacks, so a spear can root a target before it reaches you."
 lore1 = "Extra stacks per spear hit"
 [mutated.signature.chronos.blocking.second]
 name = "Unworn Shield"
@@ -276,7 +276,7 @@ lore2 = "Risen mobs held for"
 
 [mutated.signature.chronos.pickaxe.first]
 name = "Fast Hours"
-description = "Inside your own Stasis Field you mine with Haste. Each block you break inside keeps the field up a little longer, for one amethyst shard."
+description = "Inside your own Frozen Moment field you mine with Haste. Each block you break inside keeps the field up a little longer, for one amethyst shard."
 lore1 = "Haste level"
 lore2 = "Field time per block"
 lore3 = "Longest field time, as a multiple"
@@ -285,31 +285,31 @@ no_shard = "No amethyst shard, so the field did not keep going"
 
 [mutated.signature.chronos.pickaxe.second]
 name = "Stilled Flow"
-description = "Lava and water near the middle of your Stasis Field stop flowing until it ends, so you can cut through a lava pocket and wall it off."
+description = "Lava and water near the middle of your Frozen Moment field stop flowing until it ends, so you can cut through a lava pocket and wall it off."
 lore1 = "Still-fluid radius in blocks"
 
 [mutated.signature.chronos.taming.second]
 name = "Pack in Stasis"
-description = "Your pets move freely inside your Stasis Field and bite the mobs it pins harder."
+description = "Your pets move freely inside your Frozen Moment field and bite the mobs it pins harder."
 lore1 = "Extra pet damage on held mobs"
 
 [mutated.signature.chronos.blocking.third]
 name = "Shield Bubble"
-description = "A Stasis Field also raises a small bubble on your shield that walks with you, carrying the shots it stopped."
-usage = "Cast Stasis Field with a shield in your off hand."
+description = "A Frozen Moment field also raises a small bubble on your shield that walks with you, carrying the shots it stopped."
+usage = "Throw Frozen Moment with a shield in your off hand."
 lore1 = "Follows you for"
 lore2 = "Shield bubble radius"
 
 [mutated.signature.chronos.tragoul.second]
 name = "Frozen Tithe"
-description = "Mobs pinned in your Stasis Field are drained into your health every second, from anywhere inside the bubble."
+description = "Mobs pinned in your Frozen Moment field are drained into your health every second, from anywhere inside the bubble."
 lore1 = "Health drained per second"
 lore2 = "Mobs drained at once"
 
 [mutated.signature.chronos.brewing.second]
 name = "Steeped Bomb"
-description = "Steep your Stasis Field in a potion: harmful effects hold on the mobs it pins, helpful ones on you inside."
-usage = "Cast Stasis Field with a brewed potion in your off hand."
+description = "Steep your Frozen Moment field in a potion: harmful effects hold on the mobs it pins, helpful ones on you inside."
+usage = "Throw Frozen Moment with a brewed potion in your off hand."
 lore1 = "Potion strength"
 
 [mutated.signature.chronos.rift.second]
@@ -320,26 +320,26 @@ lore1 = "Longest pearl hold"
 
 [mutated.signature.chronos.seaborne.first]
 name = "Stopped Tide"
-description = "A Stasis Field in water stops the water: it stops flowing, mobs inside cannot swim or ride its currents, and tridents hang in place while it holds."
+description = "A Frozen Moment field in water stops the water: it stops flowing, mobs inside cannot swim or ride its currents, and tridents hang in place while it holds."
 lore1 = "Share of the field's time held"
 
 [mutated.signature.chronos.kinetics.third]
 name = "Shattered Stillness"
-description = "A mace smash inside your own Stasis Field ends the field at once, and every other mob pinned in it takes part of the smash."
+description = "A mace smash inside your own Frozen Moment field ends the field at once, and every other mob pinned in it takes part of the smash."
 lore1 = "Share of the smash damage"
 
 [mutated.signature.chronos.stealth.third]
 name = "Frozen Prey"
-description = "Mobs pinned in your Stasis Field have not seen you, so your hits on them carry part of Assassinate's multiplier and count as unseen for Death Mark."
+description = "Mobs pinned in your Frozen Moment field have not seen you, so your hits on them carry part of Assassinate's multiplier and count as unseen for Death Mark."
 lore1 = "Share of the unseen-hit bonus"
 
 [mutated.signature.chronos.nether.first]
 name = "Held Fireballs"
-description = "Your Stasis Field catches ghast fireballs, blaze fireballs and wither skulls. When it ends, they fly back at whoever fired them."
+description = "Your Frozen Moment field catches ghast fireballs, blaze fireballs and wither skulls. When it ends, they fly back at whoever fired them."
 lore1 = "Most shots held and returned"
 lore2 = "Return speed"
 
 [mutated.signature.chronos.swords.second]
 name = "Held Bleed"
-description = "Bleed on a mob pinned in your Stasis Field is held back. Every held tick lands at once when the field lets it go."
+description = "Bleed on a mob pinned in your Frozen Moment field is held back. Every held tick lands at once when the field lets it go."
 lore1 = "Held bleed damage multiplier"

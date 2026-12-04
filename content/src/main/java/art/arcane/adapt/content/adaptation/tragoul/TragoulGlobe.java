@@ -50,6 +50,7 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.display.Billboard;
 import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.entity.display.ItemDisplayRef;
@@ -138,9 +139,12 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    if (!(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof LivingRef originalTarget) || AbilityDamage.fixed(e)
-        || AbilityDamage.dealing() || TragoulReactiveDamage.isActive()
-        || (e.cause() != DamageCause.ENTITY_ATTACK && e.cause() != DamageCause.ENTITY_SWEEP_ATTACK)) {
+    if (!(e.entity() instanceof LivingRef originalTarget) || AbilityDamage.fixed(e)
+        || AbilityDamage.dealing() || TragoulReactiveDamage.isActive()) {
+      return;
+    }
+    PlayerRef p = sharingPlayer(e);
+    if (p == null) {
       return;
     }
 
@@ -191,6 +195,15 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
               .sound(Sounds.BLOCK_SCULK_CATALYST_BLOOM, 0.6F, 1.2F));
       grantOnce(p, "challenge_tragoul_globe_5");
     }
+  }
+
+  /** The player whose melee swing, or once masterworked whose arrow or trident, made the hit; null otherwise. */
+  private @Nullable PlayerRef sharingPlayer(EntityDamageByEntityEvent e) {
+    if (e.damager() instanceof PlayerRef p) {
+      return e.cause() == DamageCause.ENTITY_ATTACK || e.cause() == DamageCause.ENTITY_SWEEP_ATTACK ? p : null;
+    }
+    return e.cause() == DamageCause.PROJECTILE && e.damager() instanceof ProjectileRef projectile
+        && projectile.shooter() instanceof PlayerRef shooter && masterworked(shooter) ? shooter : null;
   }
 
   private static Collection<LivingRef> nearbyLiving(Loc center, double range) {

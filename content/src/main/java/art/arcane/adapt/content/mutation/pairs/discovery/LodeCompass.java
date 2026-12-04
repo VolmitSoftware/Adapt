@@ -40,6 +40,7 @@ public final class LodeCompass extends PairAbility<LodeCompass.Config> {
 
   public LodeCompass(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("raw_iron"));
+    requires(DiscoveryCartographerPulse.ID);
   }
 
   @Override

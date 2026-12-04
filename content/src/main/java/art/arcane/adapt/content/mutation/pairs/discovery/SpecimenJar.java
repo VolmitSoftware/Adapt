@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
 import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
@@ -39,6 +40,7 @@ public final class SpecimenJar extends PairAbility<SpecimenJar.Config> {
 
   public SpecimenJar(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("spider_eye"));
+    requires(DiscoveryFieldNotes.ID);
   }
 
   @Override

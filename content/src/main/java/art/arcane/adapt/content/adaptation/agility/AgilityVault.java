@@ -84,6 +84,8 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
   private static final double FENCE_PROBE_STEP = 0.20D;
   private static final double FENCE_PROBE_LIMIT = 1.60D;
   private static final BlockTagSet FENCES = new BlockTagSet(Id.minecraft("fences"));
+  private static final BlockTagSet WALLS = new BlockTagSet(Id.minecraft("walls"));
+  private static final BlockTagSet FENCE_GATES = new BlockTagSet(Id.minecraft("fence_gates"));
 
   private final Map<UUID, Double> armedBonuses = playerState();
 
@@ -203,6 +205,8 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
   @Handle
   public void on(ResourcesReloadedEvent e) {
     FENCES.invalidate();
+    WALLS.invalidate();
+    FENCE_GATES.invalidate();
   }
 
   static Vec3 horizontalDirection(Vec3 movement, Vec3 facing) {
@@ -248,7 +252,7 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
     boolean eligible = grounded && isVaultEligible(p);
     int level = eligible ? resolvePreArmLevel(p) : 0;
     BlockRef fence = level > 0 && direction.lengthSquared() >= MINIMUM_DIRECTION_SQUARED
-        ? findFence(origin, direction)
+        ? findObstacle(p, origin, direction)
         : null;
     if (!shouldPreArm(level, eligible, grounded, fence != null)) {
       disarm(p);
@@ -267,7 +271,7 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
       return;
     }
 
-    BlockRef fence = findFence(origin, direction);
+    BlockRef fence = findObstacle(p, origin, direction);
     if (fence == null) {
       disarm(p);
       return;
@@ -336,6 +340,15 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
 
   static BlockRef findFence(Loc origin, Vec3 direction) {
     return findFence(origin, direction, FENCES::contains);
+  }
+
+  /** A fence ahead, or for a masterworked player also a wall or fence gate. */
+  private BlockRef findObstacle(PlayerRef p, Loc origin, Vec3 direction) {
+    if (!masterworked(p)) {
+      return findFence(origin, direction);
+    }
+    return findFence(origin, direction,
+        (Id type) -> FENCES.contains(type) || WALLS.contains(type) || FENCE_GATES.contains(type));
   }
 
   static BlockRef findFence(Loc origin, Vec3 direction, Predicate<Id> fencePredicate) {

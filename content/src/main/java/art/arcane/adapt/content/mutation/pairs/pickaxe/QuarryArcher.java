@@ -39,6 +39,7 @@ public final class QuarryArcher extends PairAbility<QuarryArcher.Config> {
 
   public QuarryArcher(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bow"));
+    requires(PickaxeSignals.STONE_SKIN);
   }
 
   @Override

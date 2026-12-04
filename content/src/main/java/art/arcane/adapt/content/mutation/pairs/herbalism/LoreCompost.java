@@ -38,6 +38,7 @@ public final class LoreCompost extends PairAbility<LoreCompost.Config> {
 
   public LoreCompost(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
+    requires(HerbalismCompostCascade.ID, EnchantingGrindstoneRecovery.ID);
   }
 
   @Override

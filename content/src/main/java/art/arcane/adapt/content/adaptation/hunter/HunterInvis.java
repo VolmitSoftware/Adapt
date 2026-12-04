@@ -40,11 +40,15 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.mutation.pairs.axes.Hideout;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -60,6 +64,7 @@ public class HunterInvis extends SimpleAdaptation<HunterInvis.Config> {
   private static final Id POISON = Id.minecraft("poison");
   private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private final Cooldowns fxCooldown = cooldowns();
+  private final Hideout hideout = new Hideout();
 
   public HunterInvis() {
     super(ID);
@@ -93,13 +98,31 @@ public class HunterInvis extends SimpleAdaptation<HunterInvis.Config> {
   }
 
 
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      hideout.forget(player.uuid());
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(EntityTargetEvent e) {
+    hideout.target(e);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    hideout.forget(e.player().uuid());
+  }
+
   @Handle
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef p) || !isAdaptableDamageCause(e)) {
       return;
     }
 
-    if (!preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())) {
+    boolean masterwork = masterworked(p);
+    if (!masterwork && !preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())) {
       return;
     }
     int level = getActiveLevel(p);
@@ -109,7 +132,11 @@ public class HunterInvis extends SimpleAdaptation<HunterInvis.Config> {
       return;
     }
     if (!getConfig().useConsumable) {
-      if (p.foodLevel() == 0) {
+      if (masterwork) {
+        if (applyBuff(p, level)) {
+          recordActivation(p);
+        }
+      } else if (p.foodLevel() == 0) {
         starvePenalty(p, level);
       } else if (applyBuff(p, level)) {
         addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - level,
@@ -124,7 +151,9 @@ public class HunterInvis extends SimpleAdaptation<HunterInvis.Config> {
       return;
     }
     if (!p.inventory().contains(material, 1)) {
-      starvePenalty(p, level);
+      if (!masterwork) {
+        starvePenalty(p, level);
+      }
       return;
     }
     if (!canApplyBuff(p) || !activateWithConsumable(p, material, level)) {
@@ -163,7 +192,7 @@ public class HunterInvis extends SimpleAdaptation<HunterInvis.Config> {
   }
 
   /** The registered veil where it exists, which hides armor and held items too; else invisibility. */
-  static Id cloak() {
+  public static Id cloak() {
     return HunterFidelity.registered() ? AdaptIds.Effects.VEIL : INVISIBILITY;
   }
 
@@ -176,6 +205,9 @@ public class HunterInvis extends SimpleAdaptation<HunterInvis.Config> {
   }
 
   private void recordActivation(PlayerRef p) {
+    if (masterworked(p)) {
+      hideout.hide(p, getConfig().baseEffectbyLevel * getActiveLevel(p));
+    }
     addStat(p, "hunter.invis.activations", 1);
     activateFx(p);
   }

@@ -12,6 +12,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
+import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -36,6 +37,7 @@ public final class MonsoonFields extends PairAbility<MonsoonFields.Config> {
 
   public MonsoonFields(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("water_bucket"));
+    requires(HarvestMoon.ID);
     setInterval(1000);
   }
 

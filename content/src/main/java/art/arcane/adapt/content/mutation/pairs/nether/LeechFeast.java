@@ -65,7 +65,7 @@ public final class LeechFeast extends LeechAbility<LeechFeast.Config> {
   /** Herbalist's Hippo's bonus at the player's level of it: two plus that level. */
   static int hippoBonus(PlayerRef player) {
     HerbalismHungryHippo hippo = PairAbility.owned(HerbalismHungryHippo.ID, HerbalismHungryHippo.class);
-    return 2 + (hippo == null || !hippo.isEnabled() ? 0 : hippo.getActiveLevel(player));
+    return 2 + (hippo == null || !hippo.isEnabled() ? 0 : NetherKit.heldLevel(hippo, player));
   }
 
   @ConfigDescription("Food from Blaze Leech also gets Herbalist's Hippo's bonus.")

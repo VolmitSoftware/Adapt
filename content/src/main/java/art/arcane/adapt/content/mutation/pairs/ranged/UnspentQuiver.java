@@ -47,6 +47,7 @@ public final class UnspentQuiver extends RewindAbility<UnspentQuiver.Config> {
 
   public UnspentQuiver(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("arrow"));
+    requires(SecondChance.ID);
   }
 
   @Override

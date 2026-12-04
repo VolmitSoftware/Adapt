@@ -63,11 +63,8 @@ public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
 
   @Override
   public void applyLore(CustomItem.Plain data, List<String> lines) {
-    // The modded kernel swings while use is held, so the click-to-reel line only fits the server-side reel.
-    if (MotionGrant.live()) {
-      return;
-    }
-    lines.add(TextFormat.GRAY + Text.key("adapt.tool.agility.grappling_line.usage").resolve());
+    String usage = MotionGrant.live() ? "adapt.tool.agility.grappling_line.usage_held" : "adapt.tool.agility.grappling_line.usage";
+    lines.add(TextFormat.GRAY + Text.key(usage).resolve());
   }
 
   @Override

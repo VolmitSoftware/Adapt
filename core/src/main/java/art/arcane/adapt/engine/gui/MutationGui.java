@@ -15,6 +15,7 @@ import art.arcane.adapt.engine.mutation.MutatedText;
 import art.arcane.adapt.engine.mutation.kit.Kits;
 import art.arcane.adapt.engine.mutation.pair.PairRegistry;
 import art.arcane.adapt.engine.mutation.sound.SoundStage;
+import art.arcane.adapt.engine.mutation.upgrade.FuelLines;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -190,15 +191,15 @@ public final class MutationGui {
         .addLore(TextFormat.WHITE + AdaptLanguage.text(MutationMessages.LEVEL, trusted("level", preview.level())))
         .addLore(TextFormat.AQUA + AdaptLanguage.text(MutationMessages.KNOWLEDGE, trusted("knowledge", preview.knowledge())))
         .setRole(MenuRole.HEADER));
-    GuiFrame.body(window, 0, 1, skillTile("mutation-lead", lead, data)
-        .addLore(TextFormat.GRAY + AdaptLanguage.text(MutationMessages.LEAD_ROLE))
+    GuiFrame.body(window, 0, 1, fuelLore(skillTile("mutation-lead", lead, data)
+        .addLore(TextFormat.GRAY + AdaptLanguage.text(MutationMessages.LEAD_ROLE)), lead)
         .setRole(MenuRole.INFO));
     GuiFrame.body(window, 0, 2, GuiTheme.element("mutation-swap", SWAP, "gui", "mutation", "swap")
         .setName(TextFormat.WHITE + AdaptLanguage.text(MutationMessages.SWAP_LEAD))
         .setRole(MenuRole.ACTION)
         .onLeftClick((MenuClick e) -> open(player, partner, lead, false)));
-    GuiFrame.body(window, 0, 3, skillTile("mutation-partner", partner, data)
-        .addLore(TextFormat.GRAY + AdaptLanguage.text(MutationMessages.PARTNER_ROLE))
+    GuiFrame.body(window, 0, 3, fuelLore(skillTile("mutation-partner", partner, data)
+        .addLore(TextFormat.GRAY + AdaptLanguage.text(MutationMessages.PARTNER_ROLE)), partner)
         .setRole(MenuRole.INFO));
     GuiFrame.body(window, 0, 5, summaryItem("mutation-lose", LOSE, TextFormat.RED + AdaptLanguage.text(MutationMessages.YOU_LOSE),
         MutationSummary.losses(spread, registry), registry)
@@ -325,6 +326,12 @@ public final class MutationGui {
     PlayerSkillLine line = data.getSkillLineNullable(SkillHost.lineKey(skill));
     return SkillCards.icon(id, skill)
         .addLore(TextFormat.WHITE + AdaptLanguage.text(MutationMessages.LEVEL, trusted("level", line == null ? 0 : line.getLevel())));
+  }
+
+  /** {@code tile} with the skill's Fuel line under it, when the skill has a Fuel. */
+  private static GuiElement fuelLore(GuiElement tile, Skill<?> skill) {
+    String fuel = FuelLines.line(skill);
+    return fuel.isEmpty() ? tile : tile.addLore(TextFormat.LIGHT_PURPLE + fuel);
   }
 
   /** The knowledge each level costs, such as "15 / 14 / 18". */
@@ -470,6 +477,7 @@ public final class MutationGui {
       case INCOMPATIBLE -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_INCOMPATIBLE);
       case DENIED -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_DENIED);
       case ALREADY_MUTATED -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_ALREADY_MUTATED);
+      case MASTERWORKED -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_MASTERWORKED);
       case LEVEL_TOO_LOW -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_LEVEL_TOO_LOW,
           trusted("level", config.getRequiredSkillLevel()));
       case LIMIT_REACHED -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_LIMIT_REACHED,

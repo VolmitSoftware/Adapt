@@ -93,7 +93,7 @@ public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBo
       return;
     }
 
-    int count = Math.min(24, 6 + (getVirtualPower(getLevel(p)) * 2));
+    int count = Math.min(24, 6 + (getVirtualPower(p) * 2));
     EnchantingCues.play(this, e.table().location().add(0.5D, 1.0D, 0.5D), EnchantingDeclarations.CUE_ATTUNE_COMMIT,
         FxArgs.builder().integer("count", count).build(), FxPriority.TRANSITION, p, (FxEmitter fx) -> {
           TradeLooks.glyphsRig(this, e.table().location().add(0.5D, 0.1D, 0.5D), 1.6D, 0.6D, 0.8D, true, 14, SHELF_GLOW,
@@ -107,7 +107,7 @@ public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBo
   public void remember(PrepareItemEnchantEvent e) {
     PlayerRef p = e.player();
     picks.clear(p);
-    if (hasActiveAdaptation(p) && getVirtualPower(getLevel(p)) * preference(p, POWER).multiplier() >= 1D) {
+    if (hasActiveAdaptation(p) && getVirtualPower(p) * preference(p, POWER).multiplier() >= 1D) {
       picks.remember(p, e.offers());
     }
   }
@@ -129,7 +129,7 @@ public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBo
       return;
     }
 
-    int power = (int) Math.floor(getVirtualPower(getLevel(p)) * preference(p, POWER).multiplier());
+    int power = (int) Math.floor(getVirtualPower(p) * preference(p, POWER).multiplier());
     boolean boosted = EnchantingOffers.boost(e.offers(), power);
     if (boosted) {
       EnchantingCues.commit(p, e.offers());
@@ -163,6 +163,11 @@ public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBo
     return spots;
   }
 
+  private int getVirtualPower(PlayerRef p) {
+    int power = getVirtualPower(getActiveLevel(p));
+    return masterworked(p) ? Math.max(power, getConfig().masterworkShelves) : power;
+  }
+
   private int getVirtualPower(int level) {
     return Math.max(1, (int) Math.round(getConfig().powerBase + (getLevelPercent(level) * getConfig().powerFactor)));
   }
@@ -174,6 +179,8 @@ public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBo
     double powerBase = 1;
     @ConfigDoc(value = "Controls Power Factor for the Enchanting Bookshelf Attunement adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double powerFactor = 5;
+    @ConfigDoc(value = "Virtual bookshelves Bookshelf Attunement counts as while its skill is masterworked.", impact = "Higher values give better offers at a bare table; 15 matches a full vanilla shelf ring.")
+    int masterworkShelves = 15;
 
     public Config() {
       baseCost = 3;

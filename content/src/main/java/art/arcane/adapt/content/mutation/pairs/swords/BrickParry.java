@@ -40,6 +40,7 @@ public final class BrickParry extends PairAbility<BrickParry.Config> {
 
   public BrickParry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("brick"));
+    requires(SwordsRiposteWindow.ID);
   }
 
   @Override

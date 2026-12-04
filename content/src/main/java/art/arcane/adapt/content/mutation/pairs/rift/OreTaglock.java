@@ -3,7 +3,6 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
@@ -215,8 +214,7 @@ public final class OreTaglock extends PairAbility<OreTaglock.Config> {
   private static List<ItemRef> smelted(PlayerRef player, Id ore, ItemRef pick, List<ItemRef> drops) {
     PickaxeAutosmelt autosmelt = owned(PickaxeAutosmelt.ID, PickaxeAutosmelt.class);
     Id ingot = PickaxeAutosmelt.getIngotFor(ore);
-    if (autosmelt == null || !autosmelt.isEnabled() || ingot == null || pick.enchantments().containsKey(SILK_TOUCH)
-        || Mutations.level(autosmelt, (Adaptation<?> a) -> a.getActiveLevel(player)) <= 0) {
+    if (ingot == null || pick.enchantments().containsKey(SILK_TOUCH) || Mutations.workingLevel(autosmelt, player) <= 0) {
       return drops;
     }
     List<ItemRef> out = new ArrayList<>(drops.size());

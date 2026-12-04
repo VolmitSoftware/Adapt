@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityArmorUp;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
+import art.arcane.adapt.content.adaptation.crafting.CraftingStations;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -43,6 +44,7 @@ public final class RunningBench extends PairAbility<RunningBench.Config> {
 
   public RunningBench(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sugar"));
+    requires(CraftingStations.ID, AgilityArmorUp.ID);
   }
 
   @Override

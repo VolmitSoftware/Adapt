@@ -80,6 +80,11 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.pc(getRefundChance(level), 0), 1);
   }

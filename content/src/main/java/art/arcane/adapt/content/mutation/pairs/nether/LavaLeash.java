@@ -16,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.SurfacePort;
 import art.arcane.adapt.api.world.SurfaceSpec;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
+import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -44,6 +45,7 @@ public final class LavaLeash extends PairAbility<LavaLeash.Config> {
 
   public LavaLeash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
+    requires(Hellwalker.ID);
   }
 
   @Override

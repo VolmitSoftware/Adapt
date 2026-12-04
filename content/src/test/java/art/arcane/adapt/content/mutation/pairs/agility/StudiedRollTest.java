@@ -47,6 +47,16 @@ class StudiedRollTest {
   }
 
   @Test
+  void aTenBlockRollAtUntouchableOneMendsThem() {
+    learn(1);
+    boots();
+
+    AgilityParents.fall(bench, 10F);
+
+    assertThat(bench.player.inventory().armor(EquipmentSlot.FEET).damage()).isEqualTo(40);
+  }
+
+  @Test
   void aShortRollLeavesThemWorn() {
     learn(3);
     boots();

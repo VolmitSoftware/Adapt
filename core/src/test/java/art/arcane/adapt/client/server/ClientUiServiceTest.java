@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.server;
 
 import art.arcane.adapt.testkit.TestBuilds;
+import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Adaptation;
@@ -45,12 +46,15 @@ import art.arcane.adapt.client.view.XpGuideView;
 import art.arcane.adapt.client.view.PreferenceKey;
 import art.arcane.adapt.client.view.PreferenceOwner;
 import art.arcane.adapt.client.view.PreferenceValue;
+import art.arcane.adapt.client.view.MasterworkState;
+import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.client.view.ToolView;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.command.PlayerCommandSource;
+import art.arcane.adapt.engine.gui.MasterworkGui;
 import art.arcane.adapt.engine.gui.MutationGui;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.AdaptLanguageSwitcher;
@@ -931,6 +935,71 @@ class ClientUiServiceTest {
     assertThat(profile.getData().getMutations()).isEmpty();
   }
 
+  @Test
+  void aMasterworkFromTheClientRunsTheChestChecksAndSendsTheNewStateBeforeItsAnswer() throws ClientProtocolException {
+    player.setOp(false);
+    player.grant(MasterworkGui.PERMISSION);
+    hello(ClientProtocol.ALL);
+    link.clear();
+
+    client(new ClientFrame.Masterwork("rift"));
+    assertThat(only(ServerFrame.Feedback.class).kind()).isEqualTo(FeedbackKind.FAILURE);
+    assertThat(profile.getData().getMasterworks()).isEmpty();
+
+    masterworkLevel();
+    link.clear();
+    client(new ClientFrame.Masterwork("rift"));
+
+    assertThat(profile.getData().getMasterworks()).containsExactly(Id.adapt("rift"));
+    ServerFrame.Feedback answer = only(ServerFrame.Feedback.class);
+    assertThat(answer.kind()).isEqualTo(FeedbackKind.SUCCESS);
+    List<ServerFrame> frames = link.frames(player.uuid());
+    ServerFrame.PlayerUpdate update = only(ServerFrame.PlayerUpdate.class);
+    assertThat(update.delta().skills()).filteredOn((SkillLineView line) -> line.skillId().equals("adapt:rift"))
+        .singleElement().extracting(SkillLineView::masterwork).isEqualTo(MasterworkState.MASTERWORKED);
+    assertThat(frames.indexOf(update)).isLessThan(frames.indexOf(answer));
+  }
+
+  @Test
+  void aMasterworkWithoutThePermissionIsRefused() throws ClientProtocolException {
+    player.setOp(false);
+    masterworkLevel();
+    hello(ClientProtocol.ALL);
+    link.clear();
+
+    client(new ClientFrame.Masterwork("rift"));
+
+    assertThat(only(ServerFrame.Feedback.class).kind()).isEqualTo(FeedbackKind.FAILURE);
+    assertThat(profile.getData().getMasterworks()).isEmpty();
+  }
+
+  @Test
+  void aClientOfTheOldestServedVersionJoinsWithoutMasterworkStateAndMayNotMasterwork() throws ClientProtocolException {
+    player.setOp(false);
+    player.grant(MasterworkGui.PERMISSION);
+    masterworkLevel();
+    link.version = ClientProtocol.MIN_VERSION;
+    service.receive(player.uuid(), FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.MIN_VERSION, ClientProtocol.ALL,
+        TestBuilds.CLIENT)));
+
+    assertThat(only(ServerFrame.Accept.class).version()).isEqualTo(ClientProtocol.MIN_VERSION);
+    assertThat(only(ServerFrame.Catalog.class).catalog().masterwork()).isEqualTo(MasterworkView.NONE);
+    assertThat(only(ServerFrame.Player.class).player().skills()).extracting(SkillLineView::masterwork)
+        .containsOnly(MasterworkState.HIDDEN);
+
+    link.clear();
+    client(new ClientFrame.Masterwork("rift"));
+
+    assertThat(only(ServerFrame.Feedback.class).kind()).isEqualTo(FeedbackKind.FAILURE);
+    assertThat(profile.getData().getMasterworks()).isEmpty();
+  }
+
+  private void masterworkLevel() {
+    PlayerSkillLine skillLine = profile.getData().getSkillLine("rift");
+    skillLine.setXp(XP.getXpForLevel(AdaptConfig.get().getMutations().getRequiredSkillLevel()) + 1D);
+    skillLine.settleWithoutRewards();
+  }
+
   private void mutateRiftAgility() {
     qualify("rift", "agility");
     assertThat(SkillMutations.mutate(profile.getData(), registry.getSkill("adapt:rift"), registry.getSkill("adapt:agility"), "Viewer"))
@@ -994,6 +1063,7 @@ class ClientUiServiceTest {
     private final Map<UUID, List<ServerFrame>> frames = new ConcurrentHashMap<>();
     private final FrameFragments.Assembler assembler = new FrameFragments.Assembler(FrameLimits.MAX_S2C_BYTES);
     private volatile boolean open = true;
+    private volatile int version = ClientProtocol.VERSION;
     private volatile int maxPayload = FrameLimits.MAX_S2C_BYTES;
     private volatile boolean failSecondFragment;
     private int failures;
@@ -1017,7 +1087,7 @@ class ClientUiServiceTest {
       try {
         byte[] whole = assembler.accept(frame);
         if (whole != null) {
-          frames.computeIfAbsent(playerId, (UUID ignored) -> new ArrayList<>()).add(FrameCodec.decodeServer(whole));
+          frames.computeIfAbsent(playerId, (UUID ignored) -> new ArrayList<>()).add(FrameCodec.decodeServer(whole, version));
         }
       } catch (ClientProtocolException exception) {
         throw new AssertionError(exception);

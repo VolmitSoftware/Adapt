@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.taming;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -54,6 +55,7 @@ import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.UUID;
 
 public class TamingLastBreath extends SimpleAdaptation<TamingLastBreath.Config> {
   public static final Id ID = Id.adapt("tame/last_breath");
@@ -118,7 +120,13 @@ public class TamingLastBreath extends SimpleAdaptation<TamingLastBreath.Config> 
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageEvent e) {
-    lastStand.save(e, this::getCooldownMillis, getInvulnTicks());
+    LivingRef saved = lastStand.save(e, this::getCooldownMillis, getInvulnTicks());
+    UUID ownerId = saved == null ? null : saved.tameOwner();
+    PlayerRef owner = ownerId == null ? null : AdaptApi.platform().host().player(ownerId);
+    if (owner != null && masterworked(owner)) {
+      TamePackBuff.apply(this, saved, getConfig().masterworkRegenerationAmplifier, getConfig().masterworkRegenerationTicks,
+          false, true);
+    }
   }
 
   private long getCooldownMillis(int level) {
@@ -159,6 +167,10 @@ public class TamingLastBreath extends SimpleAdaptation<TamingLastBreath.Config> 
     int invulnTicks = 60;
     @ConfigDoc(value = "Xp granted each time Last Breath saves a pet.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerSave = 40;
+    @ConfigDoc(value = "Masterwork: ticks of Regeneration a pet gets when Last Breath saves it.", impact = "Higher values heal the saved pet for longer after its shield ends.")
+    int masterworkRegenerationTicks = 100;
+    @ConfigDoc(value = "Masterwork: Regeneration amplifier for a saved pet, where 0 is Regeneration I.", impact = "Higher values heal the saved pet faster.")
+    int masterworkRegenerationAmplifier = 1;
 
     public Config() {
       baseCost = 5;

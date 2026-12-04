@@ -24,6 +24,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
@@ -155,6 +156,9 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
       hardParry(defender);
       xp(defender, getConfig().xpOnNegate);
       addStat(defender, "blocking.bastion-stance.projectiles-softened", 1);
+      if (masterworked(defender)) {
+        feedCounterGuard(defender);
+      }
       return;
     }
 
@@ -162,6 +166,15 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
     softenPuff(defender);
     xp(defender, e.damage() * getConfig().xpPerMitigatedDamage);
     addStat(defender, "blocking.bastion-stance.projectiles-softened", 1);
+  }
+
+  private void feedCounterGuard(PlayerRef defender) {
+    for (Adaptation<?> adaptation : getSkill().getAdaptations()) {
+      if (adaptation instanceof BlockingCounterGuard counter) {
+        counter.addStack(defender);
+        return;
+      }
+    }
   }
 
   private void hardParry(PlayerRef defender) {

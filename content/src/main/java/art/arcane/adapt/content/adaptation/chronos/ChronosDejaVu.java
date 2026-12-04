@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.chronos;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -36,10 +37,15 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -48,6 +54,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
+  private static final Id SLOWNESS = Id.minecraft("slowness");
   public static final Id ID = Id.adapt("chronos/deja_vu");
   private final Map<UUID, DamageMemory> memory = playerState();
   private final Cooldowns fxCooldown = cooldowns();
@@ -112,6 +119,9 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
     }
 
     e.setDamage(Math.max(0D, e.damage() * (1D - fraction)));
+    if (!e.isCancelled() && masterworked(p)) {
+      slowSource(p, e);
+    }
 
     addStat(p, "chronos.deja-vu.damage-absorbed", absorbed);
     xpSilent(p, absorbed * getConfig().xpPerAbsorbedDamage, "chronos:deja-vu");
@@ -128,6 +138,28 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
     }
   }
 
+  /** Masterworked: the mob behind a familiar hit is slowed, as if time caught on it. */
+  private void slowSource(PlayerRef p, EntityDamageEvent e) {
+    if (!(e instanceof EntityDamageByEntityEvent byEntity)) {
+      return;
+    }
+    EntityRef damager = byEntity.damager() instanceof ProjectileRef projectile ? projectile.shooter() : byEntity.damager();
+    if (!(damager instanceof LivingRef mob) || damager instanceof PlayerRef || !canPVE(p, mob.location())) {
+      return;
+    }
+    int ticks = getConfig().masterworkSlowTicks;
+    int amplifier = getConfig().masterworkSlowAmplifier;
+    AdaptApi.scheduler().runEntity(mob, () -> {
+      if (!mob.isValid() || mob.isDead()) {
+        return;
+      }
+      if (!ChronosTime.slow(mob, ticks, amplifier)) {
+        mob.addEffect(EffectInstance.of(SLOWNESS, ticks, amplifier).withAmbient(true));
+      }
+      ChronosHourglassGuard.slowFx(this, mob, p);
+    });
+  }
+
   @Override
   public void onTick() {
     long now = System.currentTimeMillis();
@@ -137,6 +169,10 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
 
   @ConfigDescription("Remember the last source of pain; taking the same kind of damage again shortly after hurts less.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = "Masterworked: ticks the mob behind a familiar hit stays slowed.", impact = "Higher values slow it longer.")
+    int masterworkSlowTicks = 40;
+    @ConfigDoc(value = "Masterworked: Slowness amplifier on that mob.", impact = "Higher values slow it more.")
+    int masterworkSlowAmplifier = 1;
     @ConfigDoc(value = "Window in milliseconds during which a repeated damage cause counts as familiar.", impact = "Higher values keep the damage memory alive longer between hits.")
     long memoryWindowMillis = 8000;
     @ConfigDoc(value = "Base fraction of repeated damage that is absorbed.", impact = "Higher values reduce familiar damage more before level scaling.")

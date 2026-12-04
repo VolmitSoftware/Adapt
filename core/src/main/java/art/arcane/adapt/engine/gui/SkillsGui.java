@@ -112,7 +112,8 @@ public class SkillsGui {
             .setName(TextFormat.GRAY + AdaptLanguage.text(GuiMessages.NO_SKILLS_AVAILABLE))
             .setRole(MenuRole.INFO));
       }
-      GuiFrame.body(w, layout.page(currentPage), (GuiFrame.Cell<Seat> cell) -> seatElement(cell.item(), player, registry));
+      GuiFrame.body(w, layout.page(currentPage), (GuiFrame.Cell<Seat> cell) -> seatElement(cell.item(), player, registry,
+          adaptPlayer.getData()));
       GuiFrame.pager(w, currentPage, layout.pageCount(), seats.size(), (int target) -> open(player, target));
       GuiFrame.footer(w, GuiFrame.Slot.SETTINGS, PlayerSettingsGui.opener(player));
       GuiElement mutate = MutationGui.leadsEntry(player, adaptPlayer.getData());
@@ -131,9 +132,9 @@ public class SkillsGui {
   }
 
   /** A seat's card; clicking it opens the skill. */
-  private static GuiElement seatElement(Seat seat, PlayerRef player, SkillRegistry registry) {
+  private static GuiElement seatElement(Seat seat, PlayerRef player, SkillRegistry registry, PlayerData data) {
     Skill<?> skill = seat.skill();
-    return SkillCards.card("skill-" + SkillHost.lineKey(skill), skill, seat.line(), seat.started(), registry)
+    return SkillCards.card("skill-" + SkillHost.lineKey(skill), skill, seat.line(), seat.started(), registry, player, data)
         .setRole(MenuRole.NAVIGATION)
         .onLeftClick((MenuClick e) -> ComponentHost.of(skill).openGui(player));
   }

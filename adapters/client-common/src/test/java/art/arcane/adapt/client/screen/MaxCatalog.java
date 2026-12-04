@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.screen;
 
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
@@ -64,7 +66,7 @@ final class MaxCatalog {
         for (int index = 0; index < SKILLS; index++) {
             skills.add(skill(index));
         }
-        return new CatalogView(1L, "en_us", skills, List.of());
+        return new CatalogView(1L, "en_us", skills, List.of(), MasterworkView.NONE);
     }
 
     static PlayerView player() {
@@ -75,7 +77,7 @@ final class MaxCatalog {
         List<String> skillIds = new ArrayList<>();
         for (SkillView skill : catalog().skills()) {
             skillIds.add(skill.id());
-            lines.add(new SkillLineView(skill.id(), 1_234_567.0D, 140, 0.6D, 98_765.0D, 123_456L));
+            lines.add(new SkillLineView(skill.id(), 1_234_567.0D, 140, 0.6D, 98_765.0D, 123_456L, MasterworkState.HIDDEN));
             rows.put(skill.id(), skill.rowGroups());
             for (AdaptationView adaptation : skill.adaptations()) {
                 levels.put(adaptation.id(), Math.min(adaptation.maxLevel(), 3));

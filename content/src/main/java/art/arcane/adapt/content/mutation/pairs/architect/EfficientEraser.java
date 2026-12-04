@@ -37,6 +37,7 @@ public final class EfficientEraser extends PairAbility<EfficientEraser.Config> {
 
   public EfficientEraser(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("amethyst_shard"));
+    requires(ArchitectDemolition.ID);
   }
 
   @Override

@@ -12,7 +12,9 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
@@ -28,6 +30,7 @@ import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -45,6 +48,7 @@ public final class BloodedVial extends PairAbility<BloodedVial.Config> {
   public BloodedVial(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("honey_bottle"));
     registerPairItem("blooded_vial", () -> vial(1));
+    requires(StalkersTrail.ID);
   }
 
   @Override
@@ -88,6 +92,8 @@ public final class BloodedVial extends PairAbility<BloodedVial.Config> {
       vial.data().set(VIAL, ticks);
     }
     vial.setDisplayName(Text.key(PairMessages.signatureKey(getSlot()) + ".vial").resolve());
+    vial.setLore(List.of(TextFormat.GRAY + Text.key(PairMessages.signatureKey(getSlot()) + ".lore2").resolve() + ": "
+        + TextFormat.WHITE + Format.duration(ticks * 50L, 0)));
     return vial;
   }
 

@@ -56,12 +56,14 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
+import art.arcane.adapt.platform.event.player.EntityExhaustionEvent;
 import art.arcane.adapt.platform.event.player.PlayerHarvestBlockEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.PlayerShearEntityEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
@@ -228,6 +230,20 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
     });
   }
 
+  /** Masterwork perk: natural hunger drains slower while standing on natural ground. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityExhaustionEvent e) {
+    PlayerRef p = e.player();
+    if (e.reason() == EntityExhaustionEvent.Reason.HUNGER_EFFECT || !masterworked(p)) {
+      return;
+    }
+    Loc feet = p.location();
+    Id ground = p.world().blockAt(feet.blockX(), (int) Math.floor(feet.y() - 0.2D), feet.blockZ()).type();
+    if (HerbalismRootedFooting.NATURE_GROUND.contains(ground)) {
+      e.setExhaustion((float) (e.exhaustion() * getConfig().masterworkGroundExhaustionMultiplier));
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerShearEntityEvent e) {
     PlayerRef p = e.player();
@@ -370,6 +386,8 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
     public double challengeShear50Reward = 1250;
     @ConfigDoc(value = "Controls Challenge Shear250 Reward for the Herbalism skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     public double challengeShear250Reward = 4000;
+    @ConfigDoc(value = "Share of natural hunger drain a masterworked herbalist keeps while standing on grass, moss, dirt, mycelium or farmland.", impact = "Lower values make hunger drain slower on natural ground.")
+    public double masterworkGroundExhaustionMultiplier = 0.5;
 
     public Config() {
     }

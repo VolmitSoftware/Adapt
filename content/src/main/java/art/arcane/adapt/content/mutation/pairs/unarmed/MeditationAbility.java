@@ -28,6 +28,7 @@ public abstract class MeditationAbility<C extends MeditationAbility.Config> exte
 
   protected MeditationAbility(MutationSlot slot, Class<C> config, Id icon) {
     super(slot, config, icon);
+    requires(art.arcane.adapt.content.adaptation.unarmed.UnarmedMeditation.ID);
     setInterval(1000);
   }
 

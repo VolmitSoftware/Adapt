@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
+import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.adaptation.sword.upgraded.Witherblade;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -49,6 +50,7 @@ public final class BleedingPull extends PairAbility<BleedingPull.Config> {
 
   public BleedingPull(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+    requires(RiftVoidMagnet.ID, Witherblade.ID);
     setInterval(RiftMagnetPulls.PULSE_MILLIS);
   }
 

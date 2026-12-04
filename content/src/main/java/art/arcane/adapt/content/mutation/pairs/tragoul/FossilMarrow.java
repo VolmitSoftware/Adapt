@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArchaeologist;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulMarrowArmor;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -44,6 +45,7 @@ public final class FossilMarrow extends PairAbility<FossilMarrow.Config> {
 
   public FossilMarrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("brush"));
+    requires(TragoulMarrowArmor.ID);
   }
 
   @Override

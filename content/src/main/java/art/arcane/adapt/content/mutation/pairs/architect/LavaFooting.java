@@ -59,6 +59,7 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
 
   public LavaFooting(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("smooth_basalt"));
+    requires(ArchitectFoundation.ID);
   }
 
   @Override

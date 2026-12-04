@@ -19,6 +19,7 @@ import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.hunter.HunterStrength;
 import art.arcane.adapt.content.adaptation.hunter.HunterStrengthBuff;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -46,6 +47,7 @@ public final class DecoyInstinct extends PairAbility<DecoyInstinct.Config> {
 
   public DecoyInstinct(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("blaze_powder"));
+    requires(HunterStrength.ID, PhantomDecoy.ID);
   }
 
   @Override

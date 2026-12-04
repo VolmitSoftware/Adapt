@@ -44,6 +44,7 @@ public final class RiftFetch extends PairAbility<RiftFetch.Config> {
 
   public RiftFetch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shulker_shell"));
+    requires(RangedFetchShot.ID);
   }
 
   @Override

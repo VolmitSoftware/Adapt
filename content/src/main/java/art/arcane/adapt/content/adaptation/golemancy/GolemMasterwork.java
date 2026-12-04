@@ -239,7 +239,10 @@ public class GolemMasterwork extends SimpleAdaptation<GolemMasterwork.Config> {
 
     @Override
     public int maxMasterworks(UUID owner) {
-      return GolemMasterwork.maxMasterworks(getConfig(), ownerLevel(owner));
+      Config config = getConfig();
+      int level = ownerLevel(owner);
+      int max = GolemMasterwork.maxMasterworks(config, level);
+      return level >= 1 && GolemancySupport.ownerMasterworked(GolemMasterwork.this, owner) ? max + Math.max(0, config.masterworkExtraMasterworks) : max;
     }
 
     @Override
@@ -257,6 +260,8 @@ public class GolemMasterwork extends SimpleAdaptation<GolemMasterwork.Config> {
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Masterwork golems you can have at once, by Masterwork level from level 1 upward. Masterworks that are unloaded, packed or shattered count.", impact = "Higher values let you designate more masterwork golems.")
     List<Integer> maxMasterworksByLevel = new ArrayList<>(List.of(1, 1, 2));
+    @ConfigDoc(value = "Masterwork golems you can have on top of maxMasterworksByLevel while you have Golemancy masterworked. Values below 0 load as 0.", impact = "Higher values let a masterworked Golemancy keep more masterwork golems.")
+    int masterworkExtraMasterworks = 1;
     @ConfigDoc(value = "Fraction added to a masterwork golem's maximum health. 0.25 is 25% more. Values below 0 load as 0.", impact = "Higher values make masterwork golems tougher.")
     double healthBonusFraction = 0.25;
     @ConfigDoc(value = "Rune slots a masterwork golem has on top of its body's slots and your Runic Augments slots, from 0 to 9.", impact = "Higher values let masterwork golems hold more runes.")

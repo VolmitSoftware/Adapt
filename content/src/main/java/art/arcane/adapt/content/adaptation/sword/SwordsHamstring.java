@@ -46,11 +46,18 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
   public static final Id ID = Id.adapt("sword/hamstring");
   private static final Rgb HAMSTRING = Rgb.of(0x8FE3FF);
+  /** Masterwork hamstring stacks, by target. */
+  private final Map<UUID, Stack> stacks = new ConcurrentHashMap<>();
 
   public SwordsHamstring() {
     super(ID);
@@ -95,14 +102,17 @@ public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
       return;
     }
 
-    AdaptAttributeService.get().applyTimed(
-        target,
-        getId().toString(),
-        "slow",
-        Attributes.MOVEMENT_SPEED,
-        slowSpeedScalar(getSlowTier(combat.level())),
-        AttributeOperation.ADD_MULTIPLIED_TOTAL,
-        duration);
+    int stacked = masterworked(combat.attacker()) ? stack(combat.attacker(), target, duration) : 0;
+    if (stacked >= 0) {
+      AdaptAttributeService.get().applyTimed(
+          target,
+          getId().toString(),
+          "slow",
+          Attributes.MOVEMENT_SPEED,
+          slowSpeedScalar(getSlowTier(combat.level()) + stacked),
+          AttributeOperation.ADD_MULTIPLIED_TOTAL,
+          duration);
+    }
     if (target instanceof PlayerRef playerTarget) {
       playerTarget.setSprinting(false);
     }
@@ -115,6 +125,33 @@ public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
             .dustBurst(HAMSTRING, 6, 0.3D, 1.0F)
             .particle(Particles.CRIT, 4, 0.2D, 0, 0.2D, 0.05D, 0.02D)
             .chord(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.5F, 0.8F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.35F, 0.7F));
+  }
+
+  /**
+   * Masterwork: counts a hamstring on {@code target} toward its stack and returns the extra slow tiers, one per earlier
+   * stack; the stack that reaches the root count roots the target, resets, and returns -1.
+   */
+  private int stack(PlayerRef player, LivingRef target, int duration) {
+    long now = System.currentTimeMillis();
+    stacks.values().removeIf((Stack stack) -> stack.until() < now);
+    Stack previous = stacks.get(target.uuid());
+    int count = previous != null && previous.player().equals(player.uuid()) ? previous.count() + 1 : 1;
+    if (count >= getConfig().masterworkRootHits) {
+      stacks.remove(target.uuid());
+      ChronosRoot.root(target, getConfig().masterworkRootTicks, getConfig().masterworkRootAmplifier);
+      return -1;
+    }
+    stacks.put(target.uuid(), new Stack(player.uuid(), count, now + (duration * 50L)));
+    return count - 1;
+  }
+
+  @Override
+  public void unregister() {
+    stacks.clear();
+    super.unregister();
+  }
+
+  private record Stack(UUID player, int count, long until) {
   }
 
   public boolean isFleeing(LivingRef target) {
@@ -154,6 +191,12 @@ public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
     double fleeSpeedThreshold = 0.14;
     @ConfigDoc(value = "Controls Xp Per Hamstring for the Swords Hamstring adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerHamstring = 5;
+    @ConfigDoc(value = "Masterwork: hamstrings on one target that root it in place.", impact = "Lower values root targets sooner.")
+    int masterworkRootHits = 3;
+    @ConfigDoc(value = "Masterwork: how long the root holds, in ticks.", impact = "Higher values pin the target longer.")
+    int masterworkRootTicks = 20;
+    @ConfigDoc(value = "Masterwork: slowness amplifier of the root; 6 is Slowness VII.", impact = "Higher values hold the target more firmly.")
+    int masterworkRootAmplifier = 6;
 
     public Config() {
       baseCost = 2;

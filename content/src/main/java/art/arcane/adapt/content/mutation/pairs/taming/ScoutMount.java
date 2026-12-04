@@ -36,6 +36,7 @@ public final class ScoutMount extends PairAbility<ScoutMount.Config> {
 
   public ScoutMount(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
+    requires(DiscoveryTrailblazer.ID);
     MotionLedger.onReset(this, (ScoutMount self, PlayerRef player) -> self.paced.remove(player.uuid()));
     setInterval(1000);
   }

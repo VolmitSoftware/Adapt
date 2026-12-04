@@ -38,6 +38,7 @@ public final class WallPlantSmash extends PairAbility<WallPlantSmash.Config> {
 
   public WallPlantSmash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobblestone_wall"));
+    requires(AgilityWallJump.ID);
   }
 
   @Override

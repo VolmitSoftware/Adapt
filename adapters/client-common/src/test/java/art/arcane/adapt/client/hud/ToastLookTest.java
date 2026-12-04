@@ -119,6 +119,65 @@ class ToastLookTest {
     }
 
     @Test
+    void aMasterworkToastIsGiltOnTheSkillsWashAndStuds() {
+        for (String skill : SKILLS) {
+            PageTheme theme = theme(skill);
+            ToastLook look = ToastLook.of(ToastKind.MASTERWORK, theme);
+            assertTrue(look.gilt && look.sheen, skill);
+            assertFalse(look.filigree || look.divider, skill);
+            assertEquals(UiRamp.GOLD[0], look.edge, skill);
+            assertEquals(UiRamp.GOLD[0], look.title, skill);
+            assertEquals(ToastLook.of(ToastKind.UNLOCK, theme).paper, look.paper, skill);
+            assertArrayEquals(stud(theme.lead()), look.leftStud, skill);
+            assertEquals(theme.lead().color('w'), look.well, skill);
+            assertEquals(UiTome.Token.MAXED, look.token, skill);
+            assertTrue(UiContrast.ratio(UiRamp.GOLD[0], HudPaint.opaque(look.paper)) >= UiContrast.TEXT, skill);
+        }
+        ToastLook signature = ToastLook.of(ToastKind.SIGNATURE, theme("ranged"));
+        assertTrue(signature.filigree);
+    }
+
+    @Test
+    void aMasterworkToastStaysAboutSixSeconds() {
+        HudFakes.Clock clock = new HudFakes.Clock();
+        HudModel model = new HudModel(clock);
+        model.toast(new ServerFrame.Toast(ToastKind.MASTERWORK, IconRef.item("minecraft:netherite_upgrade_smithing_template"),
+                "Windrunner", "Sprinting never costs hunger", "agility"));
+        model.toast(new ServerFrame.Toast(ToastKind.LEVEL_UP, IconRef.item("minecraft:feather"), "Agility 3", "", "agility"));
+        HudRenderer renderer = new HudRenderer(model, TEXT);
+        HudFakes.Draw draw = new HudFakes.Draw(960, 540, 2.0, false);
+        draw.sprites = SPRITES;
+        renderer.render(draw, ToastWidgetTest.layout(HudAnchor.TOP_CENTER, 3));
+        List<HudToast> shown = model.toasts().shown();
+        HudToast masterwork = shown.get(0);
+        assertEquals(ToastKind.MASTERWORK, masterwork.kind());
+        assertEquals(HudToastQueue.MASTERWORK_MILLIS - HudToastQueue.EXIT_MILLIS, model.toasts().duration(masterwork));
+        assertTrue(model.toasts().duration(masterwork) > model.toasts().duration(shown.get(1)));
+    }
+
+    @Test
+    void aMasterworkToastWearsTheEmblemAsItsMedallionAndAfterItsNameAsSprites() {
+        HudFakes.Clock clock = new HudFakes.Clock();
+        HudModel model = new HudModel(clock);
+        model.toast(new ServerFrame.Toast(ToastKind.MASTERWORK, IconRef.item("minecraft:netherite_upgrade_smithing_template"),
+                "§r§l§aWindrunner§r §6⚜§r", "Sprinting never costs hunger", "agility"));
+        HudRenderer renderer = new HudRenderer(model, TEXT);
+        HudFakes.Draw draw = new HudFakes.Draw(960, 540, 2.0, true);
+        draw.sprites = SPRITES;
+        renderer.render(draw, ToastWidgetTest.layout(HudAnchor.TOP_CENTER, 3));
+        clock.advance(HudToastQueue.ENTER_MILLIS);
+        draw.calls.clear();
+        renderer.render(draw, ToastWidgetTest.layout(HudAnchor.TOP_CENTER, 3));
+        assertTrue(draw.calls.stream().anyMatch((String call) -> call.startsWith("blit adapt:textures/gui/toast/masterwork.png ")
+                && call.endsWith(" 16x16")), draw.calls.toString());
+        assertTrue(draw.calls.stream().anyMatch((String call) -> call.startsWith("blit adapt:textures/gui/mark/masterwork.png ")),
+                draw.calls.toString());
+        assertTrue(draw.calls.stream().noneMatch((String call) -> call.startsWith("item ")), draw.calls.toString());
+        assertTrue(draw.texts().stream().noneMatch((String text) -> text.contains("⚜")), draw.texts().toString());
+        assertTrue(draw.texts().stream().anyMatch((String text) -> text.contains("Windrunner")), draw.texts().toString());
+    }
+
+    @Test
     void aSkillWithoutATheme() {
         assertNull(LIBRARY.theme(SPRITES, "no-such-skill"));
         assertNull(LIBRARY.theme(SPRITES, "agility+no-such-skill"));

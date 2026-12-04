@@ -30,6 +30,7 @@ public final class LongEmber extends PairAbility<LongEmber.Config> {
 
   public LongEmber(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("crimson_fungus"));
+    requires(ChronosOvertime.ID);
   }
 
   @Override

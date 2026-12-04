@@ -103,6 +103,16 @@ class HunterDepthRuntimeTest {
   }
 
   @Test
+  void theCompassLoreSaysHowToSetAndPickAKind() {
+    List<String> lines = new ArrayList<>();
+
+    compass(learn(ApexPredator.class, 1)).applyLore(new TrackersCompass.Data(), lines);
+
+    assertThat(String.join("\n", lines))
+        .contains("Right-click a creature to track its kind, sneak-right-click to pick a kind you killed");
+  }
+
+  @Test
   void theKindMenuIsAThemedListWithTheTrackedKindLitAndValued() {
     mutate();
     TrackersCompass compass = compass(learn(ApexPredator.class, 1));

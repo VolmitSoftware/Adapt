@@ -102,7 +102,9 @@ public class PickaxeDeepCore extends SimpleAdaptation<PickaxeDeepCore.Config> {
     BlockRef block = e.block();
     PlayerRef p = e.player();
     if (!DEEPSLATE_BLOCKS.contains(block.type())) {
-      haste.end(p);
+      if (!PickaxeBore.STONE.contains(block.type()) || !masterworked(p)) {
+        haste.end(p);
+      }
       return;
     }
 

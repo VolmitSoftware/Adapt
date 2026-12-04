@@ -40,6 +40,7 @@ public final class WoundedSwing extends PairAbility<WoundedSwing.Config> {
 
   public WoundedSwing(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_axe"));
+    requires(SunderingCleave.ID);
   }
 
   @Override

@@ -41,6 +41,7 @@ public final class DigSiteGolem extends PairAbility<DigSiteGolem.Config> {
 
   public DigSiteGolem(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("brush"));
+    requires(DiscoveryArchaeologist.ID);
   }
 
   @Override

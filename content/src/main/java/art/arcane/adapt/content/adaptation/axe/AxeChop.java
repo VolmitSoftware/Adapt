@@ -100,6 +100,11 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, level, 1);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTime(getLevelPercent(level)) * 50D, 1), 2);
@@ -138,7 +143,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
   }
 
   private boolean chops(PlayerRef p, @Nullable BlockRef target) {
-    return target != null && cooldowns.isReady(p.uuid(), getCooldownTime(getLevelPercent(p)) * 50L)
+    return target != null && cooldowns.isReady(p.uuid(), chopCooldownTicks(p) * 50L)
         && ItemKinds.isAxe(p.inventory().mainHand()) && hasActiveAdaptation(p) && canBlockBreak(p, target.location())
         && ItemKinds.isLog(target.state().type());
   }
@@ -167,7 +172,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
         for (int y = Math.max(target.y(), top.y() - chopCount(p) + 1); y <= top.y(); y++) {
           column.add(target.world().blockAt(target.x(), y, target.z()));
         }
-        p.setCooldown(p.inventory().mainHand().type(), getCooldownTime(getLevelPercent(p)));
+        p.setCooldown(p.inventory().mainHand().type(), chopCooldownTicks(p));
         cooldowns.mark(p.uuid());
         if (AxeFidelity.wave(p, column, Math.min(10, column.size() * 2), (BlockRef log) -> {
         }, () -> chop(p, target, b))) {
@@ -186,12 +191,12 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
     for (int i = 0; i < chopCount(p); i++) {
       if (AxeFelling.chopTop(this, target, getRange(getLevel(p)), p)) {
         logsChopped++;
-        p.setCooldown(p.inventory().mainHand().type(), getCooldownTime(getLevelPercent(p)));
-        damageHand(p, getDamagePerBlock(getLevelPercent(p)));
+        p.setCooldown(p.inventory().mainHand().type(), chopCooldownTicks(p));
+        damageHand(p, chopWear(p));
       }
     }
     if (logsChopped > 0) {
-      cooldowns.mark(p.uuid(), getCooldownTime(getLevelPercent(p)) * 50L);
+      cooldowns.mark(p.uuid(), chopCooldownTicks(p) * 50L);
       addStat(p, "axe.chop.trees-felled", 1);
       int felledLogs = logsChopped;
       int steps = Math.min(8, Math.max(3, felledLogs));
@@ -226,6 +231,14 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
 
   private int chopCount(PlayerRef p) {
     return Math.max(1, (int) Math.floor(getActiveLevel(p) * preference(p, AxePreferences.WORK).multiplier()));
+  }
+
+  private int chopCooldownTicks(PlayerRef p) {
+    return masterworked(p) ? 0 : getCooldownTime(getLevelPercent(p));
+  }
+
+  private int chopWear(PlayerRef p) {
+    return masterworked(p) ? 0 : getDamagePerBlock(getLevelPercent(p));
   }
 
   private int getRange(int level) {

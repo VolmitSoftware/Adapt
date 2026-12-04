@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneStormStrike;
 import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
@@ -33,6 +34,7 @@ public final class FrozenBolt extends PairAbility<FrozenBolt.Config> {
 
   public FrozenBolt(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("blue_ice"));
+    requires(SeaborneStormStrike.ID);
   }
 
   @Override

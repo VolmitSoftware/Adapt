@@ -44,6 +44,7 @@ public final class SwarmBlade extends PairAbility<SwarmBlade.Config> {
 
   public SwarmBlade(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bee_nest"));
+    requires(HerbalismBeeShepherd.ID);
   }
 
   @Override

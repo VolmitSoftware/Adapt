@@ -234,7 +234,11 @@ public class StealthTrapSense extends SimpleAdaptation<StealthTrapSense.Config> 
       return;
     }
 
-    if (!(e.entity() instanceof PlayerRef p) || !isMovementGameEvent(e.gameEvent())) {
+    if (!(e.entity() instanceof PlayerRef p)) {
+      return;
+    }
+    boolean movement = isMovementGameEvent(e.gameEvent());
+    if (!movement && !masterworked(p)) {
       return;
     }
 
@@ -246,6 +250,9 @@ public class StealthTrapSense extends SimpleAdaptation<StealthTrapSense.Config> 
     }
     if (now > state.expiresAt()) {
       sculkStates.remove(playerId, state);
+      return;
+    }
+    if (!movement && state.level() < state.maxLevel()) {
       return;
     }
 

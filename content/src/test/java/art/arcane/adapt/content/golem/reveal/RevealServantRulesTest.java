@@ -1,26 +1,39 @@
 package art.arcane.adapt.content.golem.reveal;
 
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.content.BuiltinAddon;
 import art.arcane.adapt.content.golem.ChannelMask;
 import art.arcane.adapt.localization.MarkupPort;
 import art.arcane.adapt.platform.value.DyeColor;
 import art.arcane.adapt.platform.viewer.GlowColor;
+import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestMarkup;
+import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class RevealServantRulesTest {
+  @TempDir
+  Path data;
+
+  private TestAdapt adapt;
+
   @BeforeEach
   void installMarkup() {
+    adapt = TestAdapt.start(TestPlatform.builder(data).build(), new BuiltinAddon());
     AdaptPorts.install(MarkupPort.class, new TestMarkup());
   }
 
   @AfterEach
   void removeMarkup() {
     AdaptPorts.uninstall(MarkupPort.class);
+    adapt.close();
   }
 
   @Test

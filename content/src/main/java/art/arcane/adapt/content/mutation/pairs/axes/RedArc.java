@@ -13,6 +13,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
+import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -31,6 +32,7 @@ public final class RedArc extends PairAbility<RedArc.Config> {
 
   public RedArc(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+    requires(SunderingCleave.ID);
   }
 
   @Override

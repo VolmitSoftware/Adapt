@@ -157,7 +157,7 @@ public class AgilityFeatherfoot extends SimpleAdaptation<AgilityFeatherfoot.Conf
     if (!protectsPreferredSurface(p, type, rules)) {
       return;
     }
-    if (!ignoresSurface(minimumLevel, hasSprintIntent(p), getActiveLevel(p), rules)) {
+    if (!ignoresSurface(minimumLevel, hasSprintIntent(p) || masterworked(p), getActiveLevel(p), rules)) {
       return;
     }
 
@@ -179,7 +179,7 @@ public class AgilityFeatherfoot extends SimpleAdaptation<AgilityFeatherfoot.Conf
       return;
     }
 
-    if (!ignoresSurface(minimumLevel, hasSprintIntent(p), getActiveLevel(p), rules)) {
+    if (!ignoresSurface(minimumLevel, hasSprintIntent(p) || masterworked(p), getActiveLevel(p), rules)) {
       return;
     }
 
@@ -238,7 +238,7 @@ public class AgilityFeatherfoot extends SimpleAdaptation<AgilityFeatherfoot.Conf
       return;
     }
 
-    if (ignoresSurface(rules.powderSnow().minLevel(), hasSprintIntent(p), level, rules)) {
+    if (ignoresSurface(rules.powderSnow().minLevel(), hasSprintIntent(p) || masterworked(p), level, rules)) {
       p.setFreezeTicks(0);
     }
   }

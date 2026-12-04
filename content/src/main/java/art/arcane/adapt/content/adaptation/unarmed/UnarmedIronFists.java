@@ -146,6 +146,11 @@ public class UnarmedIronFists extends SimpleAdaptation<UnarmedIronFists.Config> 
       return;
     }
 
+    if (masterworked(p)) {
+      e.setInstaBreak(true);
+      return;
+    }
+
     int hasteDurationTicks = getConfig().hasteDurationTicks;
     if (hasteDurationTicks <= 0) {
       return;

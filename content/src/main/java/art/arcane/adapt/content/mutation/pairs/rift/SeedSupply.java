@@ -36,6 +36,7 @@ public final class SeedSupply extends PairAbility<SeedSupply.Config> {
 
   public SeedSupply(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wheat_seeds"));
+    requires(HerbalismSeedSower.ID, RiftInflatedPocketDimension.ID);
     setInterval(RiftMagnetPulls.PULSE_MILLIS);
   }
 

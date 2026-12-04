@@ -40,6 +40,7 @@ public final class LuckySifting extends PairAbility<LuckySifting.Config> {
 
   public LuckySifting(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("brush"));
+    requires(HunterLuck.ID);
   }
 
   @Override

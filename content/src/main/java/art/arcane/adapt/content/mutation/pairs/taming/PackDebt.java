@@ -12,6 +12,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -36,6 +37,7 @@ public final class PackDebt extends PairAbility<PackDebt.Config> {
 
   public PackDebt(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("hopper"));
+    requires(BloodBond.ID, ChronosBorrowedTime.ID);
     setInterval(1000);
   }
 

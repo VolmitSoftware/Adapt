@@ -34,6 +34,7 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.MutationKit;
 import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.TestKits;
 import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -163,6 +164,7 @@ class GeneratedThemePageTest {
       registerConfiguration(SkillConfig.class);
       setColor(Rgb.of(0x8A6F4E));
       registerAdaptation(SURVEY, Survey::new);
+      registerMutationKit(TestKits.open(GEOLOGY));
     }
 
     @Override

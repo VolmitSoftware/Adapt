@@ -19,6 +19,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.golemancy.OwnedGolems;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.input.BindingRoute;
@@ -57,6 +58,7 @@ public final class GolemDouble extends PairAbility<GolemDouble.Config> {
 
   public GolemDouble(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("carved_pumpkin"));
+    requires(PhantomDecoy.ID);
   }
 
   @Override

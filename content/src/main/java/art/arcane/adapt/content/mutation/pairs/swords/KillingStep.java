@@ -51,6 +51,7 @@ public final class KillingStep extends PairAbility<KillingStep.Config> {
 
   public KillingStep(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chorus_fruit"));
+    requires(RiftBlink.ID);
   }
 
   @Override

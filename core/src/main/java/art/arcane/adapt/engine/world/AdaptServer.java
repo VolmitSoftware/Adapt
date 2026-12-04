@@ -37,6 +37,7 @@ import art.arcane.adapt.engine.adaptation.PlayerStateRegistry;
 import art.arcane.adapt.engine.attribute.AdaptAttributeService;
 import art.arcane.adapt.engine.minion.MinionBurden;
 import art.arcane.adapt.engine.mutation.engine.MutationEngine;
+import art.arcane.adapt.engine.mutation.upgrade.FuelLines;
 import art.arcane.adapt.engine.mutation.upgrade.Lending;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.notification.AdaptHud;
@@ -932,6 +933,7 @@ public class AdaptServer extends TickedObject {
     PlayerRef p = e.player();
     UUID playerId = p.uuid();
     orbUseTicks.remove(playerId);
+    FuelLines.forget(playerId);
     quit(playerId);
     sessions().retireViewer(playerId);
     AdaptHud.clear(p);
@@ -952,16 +954,8 @@ public class AdaptServer extends TickedObject {
         return;
       }
 
-      Skill<?> requiredSkill = required.getSkill();
-      String skillName = requiredSkill == null
-          ? AdaptLanguage.text(RuntimeMessages.UNKNOWN_SKILL)
-          : requiredSkill.getDisplayName();
       SoundPlayer sp = SoundPlayer.of(p);
-      AdaptHud.actionBar(p, C.RED + AdaptLanguage.text(
-          RuntimeMessages.REQUIRES_ADAPTATION,
-          trusted("adaptation", required.getDisplayName()),
-          trusted("skill", skillName)
-      ));
+      AdaptHud.actionBar(p, C.RED + craftRefusal(required, getPlayer(p)));
       sp.play(p.location(), Sounds.BLOCK_BEACON_DEACTIVATE, 0.5f, 1.8f);
       e.setCancelled(true);
     }
@@ -991,6 +985,20 @@ public class AdaptServer extends TickedObject {
     if (twin != null) {
       e.setResult(twin);
     }
+  }
+
+  /**
+   * "Requires {adaptation} from {skill}" for a recipe of {@code required}, naming the upgrade that replaces it when the
+   * player's line of its skill is mutated.
+   */
+  static String craftRefusal(Adaptation<?> required, @Nullable AdaptPlayer player) {
+    Skill<?> requiredSkill = required.getSkill();
+    String skillName = requiredSkill == null
+        ? AdaptLanguage.text(RuntimeMessages.UNKNOWN_SKILL)
+        : requiredSkill.getDisplayName();
+    return AdaptLanguage.text(RuntimeMessages.REQUIRES_ADAPTATION,
+        trusted("adaptation", Lending.learnableName(required, player == null ? null : player.getData())),
+        trusted("skill", skillName));
   }
 
   private boolean unlocked(PlayerRef p, Id recipe) {

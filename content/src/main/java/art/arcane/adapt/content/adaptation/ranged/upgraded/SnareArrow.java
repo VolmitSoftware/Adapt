@@ -9,6 +9,6 @@ public class SnareArrow extends MunitionArrow {
   public static final CustomItem.Definition<CustomItem.Plain> ITEM = item(ID);
 
   public SnareArrow(HuntersWeb owner) {
-    super(ITEM, owner, Id.minecraft("cobweb"));
+    super(ITEM, owner, Id.minecraft("cobweb"), "adapt.tool.ranged.snare_arrow.name");
   }
 }

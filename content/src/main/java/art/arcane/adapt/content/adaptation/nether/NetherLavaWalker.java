@@ -106,21 +106,22 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
       return;
     }
     withAdaptedPlayer(p, e, () -> {
-      if (!NetherLavaStride.canStride(p) || !NetherLavaStride.onLava(p)) {
+      boolean free = masterworked(p);
+      if (!NetherLavaStride.onFoot(p) || !NetherLavaStride.onLava(p)
+          || (preferenceEnabled(p, SNEAK_DROP) && dropping(p))) {
         return;
       }
 
       int level = getActiveLevel(p);
+      int reserve = preference(p, FOOD_RESERVE).ordinal() * 4;
+      if (!free && (p.foodLevel() <= 0 || (reserve > 0 && p.foodLevel() - getHungerCost(level) < reserve))) {
+        NetherLavaStride.hungry(p);
+        return;
+      }
       if (getStorageLong(p, "lavaWalkerCooldown", 0L) > System.currentTimeMillis()) {
         return;
       }
-
-      int reserve = preference(p, FOOD_RESERVE).ordinal() * 4;
-      if ((preferenceEnabled(p, SNEAK_DROP) && dropping(p))
-          || (reserve > 0 && p.foodLevel() - getHungerCost(level) < reserve)) {
-        return;
-      }
-      NetherLavaStride.stride(this, p, getStride(level), getHungerCost(level), getConfig().fireResistTicks);
+      NetherLavaStride.stride(this, p, getStride(level), free ? 0 : getHungerCost(level), getConfig().fireResistTicks);
       long now = System.currentTimeMillis();
       long cooldownMillis = getCooldownMillis(level);
       setStorage(p, "lavaWalkerCooldown", now + cooldownMillis);
@@ -133,6 +134,7 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerQuitEvent e) {
     NetherLavaWalk.forget(e.player().uuid());
+    NetherLavaStride.forget(e.player().uuid());
   }
 
   /** Whether the player is sinking through held lava: sneaking. */
@@ -149,7 +151,12 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
     }
     int reserve = preference(p, FOOD_RESERVE).ordinal() * 4;
     boolean dropping = preferenceEnabled(p, SNEAK_DROP) && dropping(p);
-    boolean fed = NetherLavaStride.canStride(p) && p.foodLevel() - getHungerCost(level) >= reserve;
+    boolean free = masterworked(p);
+    boolean fed = free ? NetherLavaStride.onFoot(p)
+        : NetherLavaStride.canStride(p) && p.foodLevel() - getHungerCost(level) >= reserve;
+    if (!fed && !dropping && NetherLavaStride.onFoot(p) && NetherLavaStride.onLava(p)) {
+      NetherLavaStride.hungry(p);
+    }
     if (!NetherLavaWalk.hold(p, SURFACE, fed && !dropping) || !NetherLavaWalk.walking(p, SURFACE) || e.to() == null) {
       return;
     }
@@ -161,7 +168,7 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
       p.setFireTicks(0);
       p.addEffect(EffectInstance.of(FIRE_RESISTANCE, getConfig().fireResistTicks, 0).withParticles(false).withIcon(false));
       for (int block = 0; block < blocks; block++) {
-        if (addStatBlock(p, level)) {
+        if (addStatBlock(p, level) && !free) {
           p.setFoodLevel(Math.max(0, p.foodLevel() - getHungerCost(level)));
         }
       }

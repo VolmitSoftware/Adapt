@@ -90,6 +90,7 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
 
   private StealthCore stealth;
   private StealthShadowDecoy shadowDecoy;
+  private StealthDecoySwap decoySwap;
   private StealthSmokePellet smokePellet;
 
   public SkillStealth() {
@@ -110,7 +111,7 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
     registerAdaptation(StealthCutpurse.ID, () -> new StealthCutpurse(() -> stealth));
     registerAdaptation(StealthTrapSense.ID, StealthTrapSense::new);
     registerAdaptation(StealthAssassinate.ID, () -> new StealthAssassinate(() -> stealth));
-    registerAdaptation(StealthDecoySwap.ID, () -> new StealthDecoySwap(() -> shadowDecoy));
+    registerAdaptation(StealthDecoySwap.ID, () -> decoySwap = new StealthDecoySwap(() -> shadowDecoy));
     registerAdaptation(StealthUmbralRecovery.ID, StealthUmbralRecovery::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.stealth"), Text.key("adapt.mutated.adjective.stealth"))
@@ -264,6 +265,9 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
     if (p.isSneaking()) {
       shouldReturnForPlayer(p, () -> {
         addStat(p, "stealth.kills.sneaking", 1);
+        if (masterworked(p)) {
+          resetDecoyCooldowns(p.uuid());
+        }
         if (MobOrigin.paysKillReward(this, p, victim)) {
           kill.award(p, victim.location(), getConfig().sneakKillXP);
         }
@@ -272,6 +276,16 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
             .burst(Particles.CRIT, 2, 0.15D)
             .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.5F, 0.7F, Sounds.PARTICLE_SOUL_ESCAPE, 0.4F, 1.3F);
       });
+    }
+  }
+
+  /** The masterwork perk: a crouched kill takes the Shadow Decoy and Decoy Swap cooldowns off. */
+  private void resetDecoyCooldowns(UUID playerId) {
+    if (shadowDecoy != null) {
+      shadowDecoy.clearCooldown(playerId);
+    }
+    if (decoySwap != null) {
+      decoySwap.clearCooldown(playerId);
     }
   }
 

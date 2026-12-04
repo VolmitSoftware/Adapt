@@ -4,7 +4,9 @@ import art.arcane.adapt.api.event.AdaptationLearnEvent;
 import art.arcane.adapt.api.event.AdaptationUnlearnEvent;
 import art.arcane.adapt.api.event.KnowledgeEvent;
 import art.arcane.adapt.api.event.SkillLevelUpEvent;
+import art.arcane.adapt.api.event.SkillMasterworkEvent;
 import art.arcane.adapt.api.event.SkillMutateEvent;
+import art.arcane.adapt.api.event.SkillUnmasterworkEvent;
 import art.arcane.adapt.api.event.SkillUnmutateEvent;
 import art.arcane.adapt.api.event.SkillXpEvent;
 import art.arcane.adapt.api.mutation.SkillPair;
@@ -93,6 +95,22 @@ public final class ProgressEvents {
       return true;
     }
     return !PlayerApi.post(new SkillUnmutateEvent(player, mutation)).isCancelled();
+  }
+
+  /** False when a listener cancelled the masterwork. */
+  public static boolean masterwork(PlayerRef player, Id skill) {
+    if (player == null || !PlayerApi.listening(SkillMasterworkEvent.class)) {
+      return true;
+    }
+    return !PlayerApi.post(new SkillMasterworkEvent(player, skill)).isCancelled();
+  }
+
+  /** False when a listener cancelled removing the masterwork. */
+  public static boolean unmasterwork(PlayerRef player, Id skill) {
+    if (player == null || !PlayerApi.listening(SkillUnmasterworkEvent.class)) {
+      return true;
+    }
+    return !PlayerApi.post(new SkillUnmasterworkEvent(player, skill)).isCancelled();
   }
 
   public static XpAward.Kind kind(art.arcane.adapt.api.xp.XpAward.Kind kind) {

@@ -4,7 +4,6 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.mob.AccentPort;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -59,6 +58,7 @@ public final class VoidRations extends PairAbility<VoidRations.Config> {
 
   public VoidRations(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cooked_beef"));
+    requires(RiftInflatedPocketDimension.ID);
   }
 
   @Override
@@ -81,8 +81,7 @@ public final class VoidRations extends PairAbility<VoidRations.Config> {
       return;
     }
     RiftInflatedPocketDimension pocket = owned(RiftInflatedPocketDimension.ID, RiftInflatedPocketDimension.class);
-    if (pocket == null || !pocket.isEnabled()
-        || Mutations.level(pocket, (Adaptation<?> adaptation) -> adaptation.getActiveLevel(player)) <= 0) {
+    if (Mutations.workingLevel(pocket, player) <= 0) {
       return;
     }
     if (fire(player, null, pet.location(), false, pet)) {

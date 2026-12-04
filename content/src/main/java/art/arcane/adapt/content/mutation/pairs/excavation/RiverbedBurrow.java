@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -37,6 +38,7 @@ public final class RiverbedBurrow extends PairAbility<RiverbedBurrow.Config> {
 
   public RiverbedBurrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("barrel"));
+    requires(Landshaper.ID);
   }
 
   @Override

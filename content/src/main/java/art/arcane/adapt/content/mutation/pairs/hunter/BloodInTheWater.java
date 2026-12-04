@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -38,6 +39,7 @@ public final class BloodInTheWater extends PairAbility<BloodInTheWater.Config> {
 
   public BloodInTheWater(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tropical_fish"));
+    requires(StalkersTrail.ID);
   }
 
   @Override

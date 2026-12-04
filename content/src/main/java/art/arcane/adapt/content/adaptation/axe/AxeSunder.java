@@ -30,6 +30,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -47,6 +48,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
 public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
   public static final Id ID = Id.adapt("axe/sunder");
@@ -93,8 +95,29 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
     }
 
     int level = combat.level();
-    marks.apply(combat.attacker(), combat.target(), getMaxStacks(level), getShredPerStack(level),
-        getConfig().toughnessShredPerStackRatio, getConfig().durationTicks);
+    int maxStacks = getMaxStacks(level);
+    int added = e.isCritical() && masterworked(combat.attacker()) ? maxStacks : 1;
+    marks.apply(combat.attacker(), combat.target(), maxStacks, getShredPerStack(level),
+        getConfig().toughnessShredPerStackRatio, getConfig().durationTicks, added);
+  }
+
+  /** Adds one stack at the attacker's Sunder level, on the target's thread; nothing when they have not learned Sunder. */
+  void shred(PlayerRef attacker, LivingRef target) {
+    int level = getActiveLevel(attacker);
+    if (level > 0) {
+      marks.apply(attacker, target, getMaxStacks(level), getShredPerStack(level), getConfig().toughnessShredPerStackRatio,
+          getConfig().durationTicks);
+    }
+  }
+
+  /** The Sunder adaptation registered under {@code skill}, or null when it has none. */
+  static @Nullable AxeSunder of(Skill<?> skill) {
+    for (Adaptation<?> adaptation : skill.getAdaptations()) {
+      if (adaptation instanceof AxeSunder sunder) {
+        return sunder;
+      }
+    }
+    return null;
   }
 
   private void shredFx(LivingRef target) {

@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,6 +33,7 @@ public final class BoneRoll extends PairAbility<BoneRoll.Config> {
 
   public BoneRoll(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone"));
+    requires(Untouchable.ID);
   }
 
   @Override

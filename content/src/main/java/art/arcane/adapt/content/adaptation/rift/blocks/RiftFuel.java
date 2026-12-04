@@ -8,6 +8,8 @@ import art.arcane.adapt.content.adaptation.rift.RiftPearls;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
+
 /** Plain ender pearls from anywhere in the inventory; bound and taglocked pearls are never spent. */
 public class RiftFuel extends FuelBlock<RiftFuel.Config> {
   public RiftFuel() {
@@ -24,6 +26,11 @@ public class RiftFuel extends FuelBlock<RiftFuel.Config> {
   @Override
   public boolean pay(FuelUse use) {
     return RiftPearls.payPlainPearls(use.payer(), use.player(), "fuel", getConfig().pearls);
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("pearls", String.valueOf(getConfig().pearls));
   }
 
   @ConfigDescription("1 ender pearl.")

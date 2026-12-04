@@ -46,6 +46,7 @@ public final class StonebackedPets extends PairAbility<StonebackedPets.Config> {
 
   public StonebackedPets(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobbled_deepslate"));
+    requires(Alpha.ID);
     setInterval(2000);
   }
 

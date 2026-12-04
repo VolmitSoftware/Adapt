@@ -43,6 +43,7 @@ public final class SeamSurvey extends PairAbility<SeamSurvey.Config> {
 
   public SeamSurvey(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("amethyst_shard"));
+    requires(PickaxeSignals.QUARRY_SENSE);
   }
 
   @Override

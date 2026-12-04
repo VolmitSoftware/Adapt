@@ -40,18 +40,23 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.world.BlockOwners;
+import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.BrewEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.fx.ParticleData;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -113,7 +118,7 @@ public class BrewingLingering extends SimpleAdaptation<BrewingLingering.Config> 
       return;
     }
 
-    int level = ownerLevel(owner);
+    int level = BrewingBrews.standOwnerLevel(this, owner);
     if (level <= 0) {
       return;
     }
@@ -147,6 +152,36 @@ public class BrewingLingering extends SimpleAdaptation<BrewingLingering.Config> 
             .start();
             }
           });
+    }
+  }
+
+  /**
+   * Masterwork: drinking your own brew while one of its effects still runs at the same level adds the brew's time to
+   * what is left, as the drink carries the summed duration.
+   */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(PlayerItemConsumeEvent e) {
+    PlayerRef p = e.player();
+    if (e.isCancelled() || !masterworked(p) || getActiveLevel(p) <= 0 || !Brews.brewedBy(e.item(), p)) {
+      return;
+    }
+    List<EffectInstance> effects = Brews.effects(e.item());
+    List<EffectInstance> summed = new ArrayList<>(effects.size());
+    boolean stacked = false;
+    for (EffectInstance effect : effects) {
+      EffectInstance running = p.effect(effect.type());
+      if (running != null && !running.isInfinite() && !effect.isInfinite() && !Brews.instant(effect.type())
+          && running.amplifier() == effect.amplifier()) {
+        summed.add(Brews.withDuration(effect, running.durationTicks() + effect.durationTicks()));
+        stacked = true;
+      } else {
+        summed.add(effect);
+      }
+    }
+    if (stacked) {
+      ItemRef drink = e.item().copy();
+      Brews.setEffects(drink, summed);
+      e.setItem(drink);
     }
   }
 

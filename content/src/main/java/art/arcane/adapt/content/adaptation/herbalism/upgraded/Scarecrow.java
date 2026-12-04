@@ -54,6 +54,9 @@ public final class Scarecrow extends MutationTool<Scarecrow.Data> {
     int limit = moon.getConfig().scarecrowWearLimit;
     lines.add(TextFormat.GRAY + Text.key("adapt.tool.herbalism.scarecrow.harvests").resolve() + " " + TextFormat.WHITE
         + Math.max(0, limit - data.harvests) + "/" + limit);
+    lines.add(TextFormat.GRAY + Text.key("adapt.tool.herbalism.scarecrow.fills").resolve());
+    lines.add(TextFormat.GRAY + Text.key("adapt.tool.herbalism.scarecrow.repair")
+        .with("amount", Integer.toString(moon.getConfig().scarecrowRepairPerHay)).resolve());
   }
 
   /** A scarecrow item that has done {@code harvests} harvests. */

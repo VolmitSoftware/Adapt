@@ -16,12 +16,12 @@ import art.arcane.adapt.content.adaptation.sword.FidelityKit;
  * Stacks lent from a store into a player's free inventory slots while a crafting grid is open, and handed back to the
  * store when it closes: what the grid used up stays spent, the rest goes home.
  */
-final class Loans {
+public final class Loans {
   private static final int STORAGE_SLOTS = 36;
   private final Map<UUID, List<Loan>> open = new ConcurrentHashMap<>();
 
   /** Lends up to {@code most} stacks from {@code sources}, one free inventory slot each; the stacks lent. */
-  int lend(PlayerRef player, List<InventoryRef> sources, int slotsPerSource, int most) {
+  public int lend(PlayerRef player, List<InventoryRef> sources, int slotsPerSource, int most) {
     settle(player);
     List<Loan> loans = new ArrayList<>();
     InventoryRef inventory = player.inventory();
@@ -45,7 +45,7 @@ final class Loans {
   }
 
   /** Hands back what is left of every open loan of the player. */
-  void settle(PlayerRef player) {
+  public void settle(PlayerRef player) {
     List<Loan> loans = open.remove(player.uuid());
     if (loans == null) {
       return;
@@ -68,7 +68,15 @@ final class Loans {
     }
   }
 
-  void clear() {
+  /**
+   * Drops the player's open loans without handing anything back. Called on death: by the time the death closes the
+   * table the lent stacks are already dropped, or kept with the inventory, like any other stack the player carried.
+   */
+  public void forget(PlayerRef player) {
+    open.remove(player.uuid());
+  }
+
+  public void clear() {
     open.clear();
   }
 

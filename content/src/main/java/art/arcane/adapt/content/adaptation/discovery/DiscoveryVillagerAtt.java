@@ -154,8 +154,8 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
       return;
     }
 
-    int cost = getXpTaken(level);
-    if (p.level() - cost < preference(p, XP_RESERVE).amount()) {
+    int cost = masterworked(p) ? 0 : getXpTaken(level);
+    if (cost > 0 && p.level() - cost < preference(p, XP_RESERVE).amount()) {
       AdaptApi.platform().host().animals().shakeHead(villager);
       cue(villager.location().add(0, 1.6, 0), new FxCue(DiscoveryDeclarations.CUE_MAP_FIZZLE, FxArgs.builder().id("sound", Sounds.ENTITY_VILLAGER_NO)
               .number("pitch", 1D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
@@ -188,14 +188,17 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
     PendingTrade candidate = pending.remove(playerId);
     EntityRef villager = event.kind() == InventoryKind.MERCHANT ? event.holderEntity() : null;
     if (candidate == null || event.isCancelled() || !isVillager(villager)
-        || !candidate.villagerId().equals(villager.uuid()) || p.level() - candidate.cost() < preference(p, XP_RESERVE).amount() || !hasActiveAdaptation(p)) {
+        || !candidate.villagerId().equals(villager.uuid())
+        || (candidate.cost() > 0 && p.level() - candidate.cost() < preference(p, XP_RESERVE).amount()) || !hasActiveAdaptation(p)) {
       if (candidate != null) {
         restoreHeroEffect(p, candidate.level(), candidate.previousEffect(), candidate.startedAt());
       }
       return;
     }
 
-    p.giveExpLevels(-candidate.cost());
+    if (candidate.cost() > 0) {
+      p.giveExpLevels(-candidate.cost());
+    }
     TradeSession session = new TradeSession(candidate.villagerId(), candidate.level(), candidate.sequence(),
         candidate.previousEffect(), candidate.startedAt());
     active.put(playerId, session);

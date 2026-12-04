@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeHardening;
+import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -34,6 +35,7 @@ public final class QuarrySwing extends PairAbility<QuarrySwing.Config> {
 
   public QuarrySwing(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobblestone"));
+    requires(SunderingCleave.ID);
   }
 
   @Override

@@ -51,6 +51,7 @@ public final class VoidGrind extends PairAbility<VoidGrind.Config> {
 
   public VoidGrind(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("grindstone"));
+    requires(RiftVoidMagnet.ID);
   }
 
   @Override

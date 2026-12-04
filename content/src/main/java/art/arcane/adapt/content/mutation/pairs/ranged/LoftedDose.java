@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.RangedFloaters;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -41,6 +42,7 @@ public final class LoftedDose extends PairAbility<LoftedDose.Config> {
 
   public LoftedDose(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("dragon_breath"));
+    requires(RangedFloaters.ID);
   }
 
   @Override

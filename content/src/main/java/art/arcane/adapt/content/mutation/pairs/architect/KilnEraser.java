@@ -42,6 +42,7 @@ public final class KilnEraser extends PairAbility<KilnEraser.Config> {
 
   public KilnEraser(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("furnace"));
+    requires(ArchitectDemolition.ID);
   }
 
   @Override

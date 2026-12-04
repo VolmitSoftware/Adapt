@@ -121,6 +121,7 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
     statLore(v, Format.f(getBloomRadius(level), 1), 2);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownMillis(level), 1), 3);
     statLore(v, TextFormat.YELLOW, "* ", getSporeCost(level), 4);
+    statLore(v, TextFormat.YELLOW, "* ", getFoodCost(level), 5);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -420,7 +421,8 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
       return;
     }
 
-    if (player.foodLevel() < getFoodCost(level)) {
+    int foodCost = masterworked(player) ? 0 : getFoodCost(level);
+    if (player.foodLevel() < foodCost) {
       bloomFail(player, failAt, 0.9F, (FxEmitter fx) -> fx
           .particle(Particles.CRIMSON_SPORE, 3, 0, 0.2D, 0, 0.2D, 0.01D)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.9F));
@@ -449,7 +451,7 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
     BloomCharge charge = new BloomCharge(
         catalyst,
         getSporeCost(level),
-        getFoodCost(level),
+        foodCost,
         failAt,
         activation,
         cooldownMillis,

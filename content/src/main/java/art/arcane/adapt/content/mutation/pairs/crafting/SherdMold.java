@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -40,7 +41,8 @@ public final class SherdMold extends PairAbility<SherdMold.Config> {
   public SherdMold(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("brick"));
     registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(new Ingredient.Tag(Id.minecraft("decorated_pot_sherds")),
-        Ingredient.of(CLAY)), AdaptApi.platform().host().items().create(Id.minecraft("brick"), 1)));
+        Ingredient.of(CLAY)), AdaptApi.platform().host().items().create(Id.minecraft("brick"), 1)),
+        () -> Text.key("adapt.mutated.signature.crafting.discovery.second.condition"));
   }
 
   @Override
@@ -80,6 +82,7 @@ public final class SherdMold extends PairAbility<SherdMold.Config> {
     if (RECIPE.equals(e.recipeKey()) && sherd(e.matrix()) != null
         && (!Refunds.takes(e) || Refunds.batch(e) || !fire(player, null, player.location(), false, e))) {
       e.setCancelled(true);
+      refuseCraft(player, RECIPE);
     }
   }
 

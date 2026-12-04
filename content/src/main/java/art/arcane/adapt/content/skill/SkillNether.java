@@ -39,6 +39,7 @@ import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.adaptation.nether.NetherCrimsonFeast;
 import art.arcane.adapt.content.adaptation.nether.NetherFireResist;
 import art.arcane.adapt.content.adaptation.nether.NetherGhastWard;
+import art.arcane.adapt.content.adaptation.nether.NetherLavaSwim;
 import art.arcane.adapt.content.adaptation.nether.NetherLavaWalker;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaSkin;
 import art.arcane.adapt.content.adaptation.nether.NetherNetherrackMason;
@@ -71,7 +72,9 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 public class SkillNether extends SimpleSkill<SkillNether.Config> {
   public static final Id ID = Id.adapt("nether");
@@ -82,6 +85,7 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
   private final Cooldowns witherRoseCooldowns = cooldowns();
   private final Cooldowns witherDamageCooldowns = cooldowns();
   private final Cooldowns witherAttackCooldowns = cooldowns();
+  private final Map<UUID, Boolean> lavaSighted = playerState();
 
 
   public SkillNether() {
@@ -193,6 +197,7 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
         .build());
     registerMilestone("challenge_roses_10", "nether.roses.broken", 10, () -> getConfig().getChallengeRosesReward());
     registerMilestone("challenge_roses_100", "nether.roses.broken", 100, () -> getConfig().getChallengeRosesReward() * 3);
+    pulseLearners(() -> getConfig().masterworkLavaSightPulseMillis, this::pulseLavaSight);
     registerGroup(Text.key("adapt.skill.nether.group.fire"), List.of(Id.parseAdapt("adapt:nether/fire_resist"), Id.parseAdapt("adapt:nether/ashwalker"), Id.parseAdapt("adapt:nether/magma_skin"), Id.parseAdapt("adapt:nether/blaze_leech"), Id.parseAdapt("adapt:nether/lava_walker"), Id.parseAdapt("adapt:nether/crimson_feast")));
     registerGroup(Text.key("adapt.skill.nether.group.wither"), List.of(Id.parseAdapt("adapt:nether/wither_resist"), Id.parseAdapt("adapt:nether/ghast_ward"), Id.parseAdapt("adapt:nether/wither_harvest"), Id.parseAdapt("adapt:nether/skull_toss")));
     registerGroup(Text.key("adapt.skill.nether.group.exploring"), List.of(Id.parseAdapt("adapt:nether/strider_bond"), Id.parseAdapt("adapt:nether/soul_strider"), Id.parseAdapt("adapt:nether/netherrack_mason"), Id.parseAdapt("adapt:nether/piglin_broker")));
@@ -333,6 +338,35 @@ Particles.END_ROD, 8, 2.4D)
     });
   }
 
+  /** The perk: clear sight with the eyes in lava, kept while they stay there and taken back once they leave. */
+  private void pulseLavaSight(PlayerRef p, long elapsedMillis) {
+    if (masterworked(p) && !shouldReturnForPlayer(p) && NetherLavaSwim.eyesInLava(p)) {
+      if (NetherLavaSwim.sight(p)) {
+        lavaSighted.put(p.uuid(), Boolean.TRUE);
+      }
+      return;
+    }
+    clearLavaSight(p);
+  }
+
+  private void clearLavaSight(PlayerRef p) {
+    if (lavaSighted.remove(p.uuid()) == null) {
+      return;
+    }
+    if (NetherLavaSwim.registeredSight()) {
+      NetherLavaSwim.clearRegisteredSight(p);
+    } else {
+      NetherLavaSwim.clearSight(p);
+    }
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      clearLavaSight(player);
+    }
+  }
+
   @Override
   public boolean isEnabled() {
     return getConfig().enabled;
@@ -373,6 +407,8 @@ Particles.END_ROD, 8, 2.4D)
     private double netherGoldOreXp = 52.5;
     @ConfigDoc(value = "XP for mining ancient debris.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     private double ancientDebrisXp = 105;
+    @ConfigDoc(value = "How often a masterworked player's eyes are checked for lava to give or take back lava sight, in milliseconds.", impact = "Lower values clear the lava fog sooner after you go under.")
+    private long masterworkLavaSightPulseMillis = 500;
 
     public Config() {
     }

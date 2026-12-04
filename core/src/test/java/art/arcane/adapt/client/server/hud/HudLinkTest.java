@@ -63,7 +63,7 @@ class HudLinkTest {
     assertThat(link.capable(PLAYER_ID, ClientProtocol.HUD)).isTrue();
     assertThat(link.capable(PLAYER_ID, ClientProtocol.TOASTS)).isFalse();
     assertThat(link.send(PLAYER_ID, new ServerFrame.HudClear("adapt:xp"))).isTrue();
-    assertThat(FrameCodec.decodeServer(sent.get(sent.size() - 1))).isEqualTo(new ServerFrame.HudClear("adapt:xp"));
+    assertThat(FrameCodec.decodeServer(sent.get(sent.size() - 1), ClientProtocol.VERSION)).isEqualTo(new ServerFrame.HudClear("adapt:xp"));
 
     sessions.receive(PLAYER_ID, FrameCodec.encodeClient(new ClientFrame.Hello(0, 0, TestBuilds.CLIENT)));
     assertThat(link.capable(PLAYER_ID, ClientProtocol.HUD)).isFalse();

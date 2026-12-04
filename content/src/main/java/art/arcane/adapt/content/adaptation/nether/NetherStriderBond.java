@@ -123,7 +123,7 @@ public class NetherStriderBond extends SimpleAdaptation<NetherStriderBond.Config
   @Override
   public void addStats(int level, StatLines v) {
     statLore(v, getStriderSpeedAmplifier(level) + 1, 1);
-    statLore(v, getSearchRadius(level), 2);
+    statLore(v, level >= rescueLevel(false) ? getSearchRadius(level) : "-", 2);
   }
 
   private static EntityRef ridingStrider(PlayerRef p) {
@@ -174,11 +174,12 @@ public class NetherStriderBond extends SimpleAdaptation<NetherStriderBond.Config
     }
 
     int level = getActiveLevel(p);
-    if (level < getConfig().safetyUnlockLevel || !preferenceEnabled(p, RESCUE)) {
+    boolean masterworked = masterworked(p);
+    if (level < rescueLevel(masterworked) || !preferenceEnabled(p, RESCUE)) {
       return;
     }
 
-    int radius = getSearchRadius(level);
+    int radius = masterworked ? getConfig().searchRadiusMax : getSearchRadius(level);
     AdaptApi.scheduler().runEntity(p, () -> {
       if (!canContinueRescue(p)) {
         return;
@@ -279,7 +280,12 @@ public class NetherStriderBond extends SimpleAdaptation<NetherStriderBond.Config
 
   private boolean canContinueRescue(PlayerRef player) {
     return isRuntimeRegistered() && player.isOnline() && !player.isDead() && player.vehicle() == null
-        && preferenceEnabled(player, RESCUE) && getActiveLevel(player) >= getConfig().safetyUnlockLevel;
+        && preferenceEnabled(player, RESCUE) && getActiveLevel(player) >= rescueLevel(masterworked(player));
+  }
+
+  /** The level the lava dismount rescue unlocks at: the first once Nether is masterworked. */
+  private int rescueLevel(boolean masterworked) {
+    return masterworked ? 1 : getConfig().safetyUnlockLevel;
   }
 
   static boolean shouldCommitRescue(Boolean success, Throwable failure, boolean online) {

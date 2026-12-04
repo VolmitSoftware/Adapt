@@ -1,0 +1,40 @@
+# Masterwork text of unarmed: [skill.unarmed] masterwork_perk, and [unarmed.<adaptation>] masterwork
+
+[skill.unarmed]
+masterwork_perk = "Bare-handed with {stacks} or more Combo Chain stacks, hits no longer knock you back. Needs Combo Chain."
+
+[unarmed.glass_cannon]
+masterwork = "A kill with no armor on shatters outward, hitting and pushing back every enemy nearby."
+
+[unarmed.power]
+masterwork = "Bare-handed swings also recharge faster."
+
+[unarmed.sucker_punch]
+masterwork = "A sprint punch on a player raising a shield knocks the shield down for a moment."
+
+[unarmed.battering_charge]
+masterwork = "Killing the target of a charge within 2 seconds resets the charge cooldown."
+
+[unarmed.combo_chain]
+masterwork = "Taking a hit refreshes your combo window."
+
+[unarmed.disarm]
+masterwork = "A hit at full Combo Chain stacks always disarms. Needs Combo Chain."
+
+[unarmed.pressure_point]
+masterwork = "When a pressured target dies, its slowness and weakness jump to the nearest enemy."
+
+[unarmed.shockwave_clap]
+masterwork = "The clap costs no hunger and lightly damages everything it pushes."
+
+[unarmed.iron_fists]
+masterwork = "Punching a soft block breaks it instantly."
+
+[unarmed.grapple]
+masterwork = "Throws cost no exhaustion, and a hurled target lands with a small shockwave."
+
+[unarmed.second_wind]
+masterwork = "A bare-hand kill also refreshes your Combo Chain window. Needs Combo Chain."
+
+[unarmed.meditation]
+masterwork = "Meditation starts again 2 seconds after a fight and tolerates a little drift."

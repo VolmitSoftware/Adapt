@@ -33,6 +33,7 @@ public final class RootedStand extends PairAbility<RootedStand.Config> {
 
   public RootedStand(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("moss_block"));
+    requires(HunterResistance.ID);
   }
 
   @Override

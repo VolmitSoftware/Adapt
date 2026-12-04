@@ -64,7 +64,7 @@ class ClientGroupLabelsTest {
         try {
           byte[] whole = assembler.accept(frame);
           if (whole != null) {
-            frames.add(FrameCodec.decodeServer(whole));
+            frames.add(FrameCodec.decodeServer(whole, ClientProtocol.VERSION));
           }
         } catch (ClientProtocolException exception) {
           throw new AssertionError(exception);

@@ -35,6 +35,7 @@ public final class PlanterBoxes extends PairAbility<PlanterBoxes.Config> {
 
   public PlanterBoxes(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("flower_pot"));
+    requires(Wildgrowth.ID);
     setInterval(850);
   }
 

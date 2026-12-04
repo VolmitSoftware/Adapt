@@ -45,6 +45,7 @@ public final class OvergrowthPass extends PairAbility<OvergrowthPass.Config> {
 
   public OvergrowthPass(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("mossy_cobblestone"));
+    requires(HerbalismSporeBloom.ID);
   }
 
   @Override

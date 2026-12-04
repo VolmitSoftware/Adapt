@@ -53,6 +53,7 @@ public final class WaterfallLatch extends PairAbility<WaterfallLatch.Config> {
 
   public WaterfallLatch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("water_bucket"));
+    requires(Skyrunner.ID);
   }
 
   @Override

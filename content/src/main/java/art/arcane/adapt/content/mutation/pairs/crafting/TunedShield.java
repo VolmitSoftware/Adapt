@@ -39,6 +39,7 @@ public final class TunedShield extends PairAbility<TunedShield.Config> {
 
   public TunedShield(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("amethyst_shard"));
+    requires(BlockingPerfectGuard.ID);
   }
 
   @Override

@@ -17,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.agility.AgilityArmorUp;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -40,6 +41,7 @@ public final class PainPlating extends PairAbility<PainPlating.Config> {
 
   public PainPlating(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chainmail_chestplate"));
+    requires(CrimsonTide.ID, AgilityArmorUp.ID);
     needs(PlatformNeed.attribute(Attributes.ARMOR));
   }
 

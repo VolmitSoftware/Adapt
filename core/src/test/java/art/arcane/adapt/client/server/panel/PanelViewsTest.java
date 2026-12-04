@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.server.panel;
 
+import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.FrameCodec;
 import art.arcane.adapt.client.protocol.FrameLimits;
 import art.arcane.adapt.client.protocol.HintKind;
@@ -146,11 +147,11 @@ class PanelViewsTest {
     builder.breadcrumb(Collections.nCopies(40, huge));
 
     PanelView view = PanelViews.view(1, 0, builder.build());
-    byte[] encoded = FrameCodec.encodeServer(new ServerFrame.PanelOpen(view));
+    byte[] encoded = FrameCodec.encodeServer(new ServerFrame.PanelOpen(view), ClientProtocol.VERSION);
 
     assertThat(encoded.length).isLessThanOrEqualTo(FrameLimits.MAX_S2C_BYTES);
     assertThat(view.breadcrumb()).hasSize(FrameLimits.MAX_BREADCRUMB);
     assertThat(view.tiles().get(0).hint().options()).isNotEmpty().hasSizeLessThanOrEqualTo(FrameLimits.MAX_CHOICES);
-    assertThat(FrameCodec.decodeServer(encoded)).isEqualTo(new ServerFrame.PanelOpen(view));
+    assertThat(FrameCodec.decodeServer(encoded, ClientProtocol.VERSION)).isEqualTo(new ServerFrame.PanelOpen(view));
   }
 }

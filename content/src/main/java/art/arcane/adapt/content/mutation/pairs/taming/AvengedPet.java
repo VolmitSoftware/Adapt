@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSuckerPunch;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
@@ -38,6 +39,7 @@ public final class AvengedPet extends PairAbility<AvengedPet.Config> {
 
   public AvengedPet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("blaze_rod"));
+    requires(BloodBond.ID, UnarmedSuckerPunch.ID);
   }
 
   @Override

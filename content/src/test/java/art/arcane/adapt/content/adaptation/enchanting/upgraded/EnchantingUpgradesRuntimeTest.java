@@ -174,6 +174,22 @@ class EnchantingUpgradesRuntimeTest {
   }
 
   @Test
+  void arcaneHandKeepsTheBookInHandWhenASplitLacksTheLevels() {
+    mutate();
+    learn(ArcaneHand.class, 1);
+    player.setLevel(0);
+    player.setSneaking(true);
+    FakeItem book = book(SHARPNESS, 3);
+    book.setStoredEnchantment(UNBREAKING, 2);
+    FakeItemEntity dropped = platform.world().add(new FakeItemEntity(player.location(), book));
+
+    PlayerDropItemEvent drop = adapt.post(new PlayerDropItemEvent(player, dropped));
+
+    assertThat(drop.isCancelled()).isTrue();
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Needs"));
+  }
+
+  @Test
   void arcaneHandSplitsADroppedBookWhileSneakingWithNoAnvilInSight() {
     mutate();
     ArcaneHand hand = learn(ArcaneHand.class, 1);
@@ -350,6 +366,20 @@ class EnchantingUpgradesRuntimeTest {
 
     assertThat(player.inventory().mainHand().enchantmentLevel(SHARPNESS)).isEqualTo(5);
     assertThat(player.level()).isEqualTo(40);
+  }
+
+  @Test
+  void soulforgedSaysWhenNothingOnTheLinkedItemCanAscend() {
+    mutate();
+    learn(Soulforged.class, 3);
+    player.setLevel(40);
+    player.setSneaking(true);
+    player.inventory().setMainHand(FakeItem.tool("diamond_sword", 1561).enchant("sharpness", 5));
+    linkHeld();
+
+    punchTable();
+
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Nothing on this item can ascend"));
   }
 
   @Test

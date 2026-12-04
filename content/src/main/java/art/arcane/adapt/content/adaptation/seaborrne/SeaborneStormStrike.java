@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.seaborrne;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -18,6 +19,7 @@ import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,6 +29,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
@@ -102,6 +105,9 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     double damage = getDamage(strike.level(), thunder);
     e.setDamage(e.damage() + damage);
     bolt(attacker, target, thunder);
+    if (masterworked(attacker)) {
+      arc(attacker, target, damage, thunder);
+    }
     addStat(attacker, "seaborne.storm-strike.strikes", 1);
     if (target.has(EntityTrait.ENEMY) && MobOrigin.paysKillReward(getSkill(), attacker, target)) {
       xp(attacker, target.location(), getConfig().xpPerStrike);
@@ -154,6 +160,36 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
         .particle(Particles.FLASH, 1, 0D, 0D, 0D, 0D, 0D)
         .burst(Particles.ELECTRIC_SPARK, thunder ? 16 : 10, 0.4D)
         .chord(Sounds.ENTITY_LIGHTNING_BOLT_IMPACT, 0.7F, 1.4F, Sounds.ITEM_TRIDENT_THUNDER, thunder ? 0.5F : 0.3F, 1.6F));
+  }
+
+  /** Sends a second bolt from {@code target} to the nearest other hostile the attacker may hurt, for {@code damage}. */
+  private void arc(PlayerRef attacker, LivingRef target, double damage, boolean thunder) {
+    double radius = Math.max(0D, getConfig().masterworkArcRadius);
+    Loc from = target.location();
+    LivingRef nearest = null;
+    double best = Double.MAX_VALUE;
+    for (EntityRef entity : target.world().entitiesIn(Box.around(from.position(), radius, radius, radius),
+        (EntityRef candidate) -> candidate instanceof LivingRef && candidate.has(EntityTrait.ENEMY))) {
+      if (!(entity instanceof LivingRef living) || living.uuid().equals(target.uuid()) || !living.isValid() || living.isDead()
+          || attacker.uuid().equals(living.tameOwner()) || Minions.isMinion(living) || !canDamageTarget(attacker, living)) {
+        continue;
+      }
+      double distance = living.location().position().distanceSquared(from.position());
+      if (distance <= radius * radius && distance < best) {
+        best = distance;
+        nearest = living;
+      }
+    }
+    if (nearest == null) {
+      return;
+    }
+    LivingRef struck = nearest;
+    AdaptApi.scheduler().runEntity(struck, () -> {
+      if (struck.isValid() && !struck.isDead()) {
+        AbilityDamage.deal(struck, damage, attacker);
+        bolt(attacker, struck, thunder);
+      }
+    });
   }
 
   public double getDamage(int level, boolean thunder) {
@@ -254,6 +290,8 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     double xpPerStrike = 4;
     @ConfigDoc(value = "Whether strikes land on other players where PvP is allowed.", impact = "True lets lightning hit players.")
     boolean strikePlayers = false;
+    @ConfigDoc(value = "With Seaborne masterworked, how far a strike arcs to a second hostile, in blocks.", impact = "Higher values let the arc reach hostiles farther from the target.")
+    double masterworkArcRadius = 4;
 
     public Config() {
       baseCost = 5;

@@ -41,6 +41,7 @@ public final class TanglingPulse extends PairAbility<TanglingPulse.Config> {
 
   public TanglingPulse(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("hanging_roots"));
+    requires(HerbalismGrowthAura.ID);
     setInterval(850);
   }
 

@@ -23,6 +23,7 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingTomeRebinding;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
@@ -100,6 +101,7 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
   public void addStats(int level, StatLines v) {
     statLore(v, TextFormat.YELLOW, "* ", getSaveCost(level), 1);
     statLore(v, Format.f(getChargeRate(level), 1), 2);
+    statLore(v, Math.max(1, getConfig().chargeThreshold), 6);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getRelinkCooldownMillis(level), 1), 3);
     if (getConfig().ascension) {
       statLore(v, getAscensions(level), 4);
@@ -129,7 +131,7 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
 
     PlayerRef p = e.player();
     BlockRef block = e.clickedBlock();
-    if (!p.isSneaking() || block == null || !block.type().equals(EnchantingSoulVault.ANVIL) || e.useBlock() == UseResult.DENY) {
+    if (!p.isSneaking() || block == null || !EnchantingTomeRebinding.isAnvilTarget(block.type()) || e.useBlock() == UseResult.DENY) {
       return;
     }
 
@@ -283,6 +285,7 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
     Id enchant = EnchantingAscension.ascended(held).size() < getAscensions(level)
         ? EnchantingAscension.candidate(held, getConfig().ascendable) : null;
     if (enchant == null) {
+      HudStatus.show(p, TextFormat.RED + Text.key("adapt.upgrade.enchanting.soulforged.nothing_ascends").resolve());
       return false;
     }
     int cost = getAscensionCost(level);

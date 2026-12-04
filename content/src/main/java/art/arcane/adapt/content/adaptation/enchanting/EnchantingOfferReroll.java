@@ -125,19 +125,22 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
     }
 
     Loc tableTop = table.location().add(0.5D, 1.0D, 0.5D);
-    if (p.level() - getConfig().xpLevelCost < preference(p, XP_RESERVE).amount()) {
-      FxPresets.failFizzle(this, tableTop);
-      return false;
-    }
-
+    boolean masterworked = masterworked(p);
+    int xpLevelCost = masterworked ? 0 : getConfig().xpLevelCost;
     int lapisCost = getLapisCost(level);
-    if (!EnchantingRerolls.hasLapis(p, lapisCost + preference(p, LAPIS_RESERVE).amount())) {
+    int lapisNeeded = lapisCost + preference(p, LAPIS_RESERVE).amount();
+    if (!masterworked && p.level() - xpLevelCost < preference(p, XP_RESERVE).amount()
+        || !EnchantingRerolls.hasLapis(p, lapisNeeded)) {
+      HudStatus.show(p, TextFormat.RED + Text.key("adapt.enchanting.offer_reroll.needs")
+          .withMarkup("lapis", String.valueOf(lapisNeeded))
+          .withMarkup("levels", String.valueOf(xpLevelCost + preference(p, XP_RESERVE).amount())).resolve());
+      FxPresets.failFizzle(this, tableTop);
       return false;
     }
     if (preferenceEnabled(p, CONFIRM) && !confirm(p, "reroll:" + blockKey(table), p.inventory().mainHand())) {
       return true;
     }
-    EnchantingRerolls.Outcome outcome = EnchantingRerolls.reroll(this, p, lapisCost, getConfig().xpLevelCost);
+    EnchantingRerolls.Outcome outcome = EnchantingRerolls.reroll(this, p, lapisCost, xpLevelCost);
     if (outcome == EnchantingRerolls.Outcome.UNPAID) {
       FxPresets.failFizzle(this, tableTop);
       return false;

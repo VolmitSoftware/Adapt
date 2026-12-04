@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -54,6 +55,7 @@ public final class ShieldedDecoy extends PairAbility<ShieldedDecoy.Config> {
 
   public ShieldedDecoy(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
+    requires(PhantomDecoy.ID);
   }
 
   @Override

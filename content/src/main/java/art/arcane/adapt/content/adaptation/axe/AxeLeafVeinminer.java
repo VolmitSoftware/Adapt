@@ -116,8 +116,9 @@ public class AxeLeafVeinminer extends SimpleAdaptation<AxeLeafVeinminer.Config> 
 
     BlockRef block = e.block();
     BlockStateRef leafData = block.state();
-    int radius = getRadius(getLevel(p));
-    int maxBlocks = Math.max(1, (int) Math.floor(getConfig().maxBlocks * preference(p, AxePreferences.WORK).multiplier()));
+    double scale = masterworked(p) ? getConfig().masterworkReachMultiplier : 1D;
+    int radius = (int) Math.round(getRadius(getLevel(p)) * scale);
+    int maxBlocks = Math.max(1, (int) Math.floor(getConfig().maxBlocks * scale * preference(p, AxePreferences.WORK).multiplier()));
     Set<BlockRef> blockMap = AxeFelling.floodFoliage(this, p, block, radius, maxBlocks);
 
     Set<BlockRef> siblings = new HashSet<>(blockMap);
@@ -211,6 +212,8 @@ public class AxeLeafVeinminer extends SimpleAdaptation<AxeLeafVeinminer.Config> 
     int baseRange = 5;
     @ConfigDoc(value = "Controls Max Blocks for the Axe Leaf Veinminer adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int maxBlocks = 128;
+    @ConfigDoc(value = "Multiplier on the leaf radius and block cap while the Axes skill is masterworked.", impact = "Higher values let a masterworked break strip larger canopies.")
+    double masterworkReachMultiplier = 2;
 
     public Config() {
       baseCost = 2;

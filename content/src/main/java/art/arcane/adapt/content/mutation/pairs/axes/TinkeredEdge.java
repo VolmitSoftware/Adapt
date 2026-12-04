@@ -41,6 +41,7 @@ public final class TinkeredEdge extends PairAbility<TinkeredEdge.Config> {
 
   public TinkeredEdge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
+    requires(SunderingCleave.ID);
   }
 
   @Override

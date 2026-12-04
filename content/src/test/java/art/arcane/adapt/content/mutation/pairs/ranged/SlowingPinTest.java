@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
+import art.arcane.adapt.content.adaptation.ranged.upgraded.HuntersWeb;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -77,6 +78,7 @@ class SlowingPinTest {
   }
 
   private void pinningHit() {
+    bench.upgrade("ranged", HuntersWeb.class, 1);
     AdaptAttributeService.get().applyTimed(zombie, RangedPinningShot.ID.toString(), "pin", Attributes.MOVEMENT_SPEED,
         -0.3D, AttributeOperation.ADD_MULTIPLIED_TOTAL, 60L);
     archery.hit(archery.loose(), zombie, 2D);

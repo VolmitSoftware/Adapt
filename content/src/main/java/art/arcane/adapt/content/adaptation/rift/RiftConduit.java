@@ -57,6 +57,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryMoveItemEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
@@ -68,6 +69,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -115,6 +117,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
   private final Map<UUID, Long> captureFollowUpUntil = playerState();
   private final Map<UUID, BindOperation> pendingBinds = new ConcurrentHashMap<>();
   private final Set<EndpointKey> bindingEndpoints = ConcurrentHashMap.newKeySet();
+  private final Set<EndpointKey> pendingHopperFlows = ConcurrentHashMap.newKeySet();
 
   public RiftConduit() {
     super(ID);
@@ -284,7 +287,47 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     int throughput = getThroughput(level);
     double xpPerFlow = getConfig().xpPerFlow;
     for (Loc sourceLoc : sources) {
-      AdaptApi.scheduler().runAt(sourceLoc, () -> flowFromSource(p, sourceLoc, throughput, xpPerFlow, closingPlayerId, selection), 1);
+      AdaptApi.scheduler().runAt(sourceLoc, () -> flowFromSource(p, sourceLoc, throughput, xpPerFlow, closingPlayerId, selection, true), 1);
+    }
+  }
+
+  /**
+   * Masterworked: a hopper feeding a container linked by an online owner flows it to its partner shortly after, as a
+   * close would. Hopper flows grant no XP and no stats, and one flow per container is pending at a time.
+   */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(InventoryMoveItemEvent e) {
+    BlockRef destination = e.destinationBlock();
+    if (destination == null) {
+      return;
+    }
+    List<BlockRef> halves = destination.containerHalves();
+    for (BlockRef half : halves.isEmpty() ? List.of(destination) : halves) {
+      scheduleHopperFlow(half);
+    }
+  }
+
+  private void scheduleHopperFlow(BlockRef container) {
+    DataHolder data = container.blockEntityData();
+    String owner = data == null ? null : data.get(ownerKey);
+    UUID ownerId = owner == null ? null : parseUuid(owner);
+    PlayerRef p = ownerId == null ? null : AdaptApi.platform().host().player(ownerId);
+    if (p == null || !p.isOnline() || !masterworked(p) || !preferenceEnabled(p, FLOW)) {
+      return;
+    }
+    int level = getActiveLevel(p);
+    Loc sourceLoc = blockLocation(container.location());
+    EndpointKey key = endpointKey(sourceLoc);
+    if (level <= 0 || !pendingHopperFlows.add(key)) {
+      return;
+    }
+    int throughput = getThroughput(level);
+    Items selection = preference(p, ITEMS);
+    if (!AdaptApi.scheduler().runAt(sourceLoc, () -> {
+      pendingHopperFlows.remove(key);
+      flowFromSource(p, sourceLoc, throughput, 0D, ownerId, selection, false);
+    }, Math.max(1, getConfig().masterworkHopperFlowDelayTicks))) {
+      pendingHopperFlows.remove(key);
     }
   }
 
@@ -888,7 +931,9 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     }
   }
 
-  private void flowFromSource(PlayerRef p, Loc sourceLoc, int throughput, double xpPerFlow, UUID closingPlayerId, Items selection) {
+  /** {@code rewarded} false moves the items without stats or XP. */
+  private void flowFromSource(PlayerRef p, Loc sourceLoc, int throughput, double xpPerFlow, UUID closingPlayerId, Items selection,
+                              boolean rewarded) {
     BlockRef source = blockAt(sourceLoc);
     InventoryRef sourceInventory = source.container();
     if (sourceInventory == null || !canUseContainer(p, source)) {
@@ -926,7 +971,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
       Chunks.load(partnerLoc, () -> {
         boolean scheduled = AdaptApi.scheduler().runAt(partnerLoc, () -> {
           if (settled.compareAndSet(false, true)) {
-            depositToPartnerSafely(p, sourceLoc, partnerLoc, linkId, moving, xpPerFlow);
+            depositToPartnerSafely(p, sourceLoc, partnerLoc, linkId, moving, xpPerFlow, rewarded);
           }
         });
         if (!scheduled && settled.compareAndSet(false, true)) {
@@ -944,9 +989,9 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
   }
 
   private void depositToPartnerSafely(PlayerRef p, Loc sourceLoc, Loc partnerLoc, String linkId,
-                                      List<ItemRef> moving, double xpPerFlow) {
+                                      List<ItemRef> moving, double xpPerFlow, boolean rewarded) {
     try {
-      depositToPartner(p, sourceLoc, partnerLoc, linkId, moving, xpPerFlow);
+      depositToPartner(p, sourceLoc, partnerLoc, linkId, moving, xpPerFlow, rewarded);
     } catch (Throwable error) {
       AdaptApi.log().error("Rift Conduit transfer " + linkId + " failed while depositing at " + partnerLoc
           + "; returning " + RiftItemMoves.total(moving) + " items to " + sourceLoc + ".", null);
@@ -956,7 +1001,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
   }
 
   private void depositToPartner(PlayerRef p, Loc sourceLoc, Loc partnerLoc, String linkId,
-                                List<ItemRef> moving, double xpPerFlow) {
+                                List<ItemRef> moving, double xpPerFlow, boolean rewarded) {
     BlockRef partner = blockAt(partnerLoc);
     InventoryRef partnerInventory = partner.container();
     if (partnerInventory == null
@@ -982,6 +1027,9 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
         (FxEmitter cueFx) -> cueFx
         .particle(Particles.REVERSE_PORTAL, 6, 0, 0.3, 0, 0.2, 0.03)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.6f));
+    if (!rewarded) {
+      return;
+    }
     int delivered = moved;
     Map<Id, Integer> deliveredByType = deliveredByType(moving, leftovers);
     Map<Id, Integer> stackSizes = stackSizes(moving);
@@ -1253,6 +1301,14 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     return location.world().blockAt(location);
   }
 
+  private static @Nullable UUID parseUuid(String value) {
+    try {
+      return UUID.fromString(value);
+    } catch (IllegalArgumentException ignored) {
+      return null;
+    }
+  }
+
   private static Loc blockLocation(Loc location) {
     return new Loc(location.world(), location.blockX(), location.blockY(), location.blockZ());
   }
@@ -1365,6 +1421,8 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     double xpPerFlow = 0.4;
     @ConfigDoc(value = "Milliseconds to replenish one stack of flow XP credit per material.", impact = "Higher values reduce rewards for moving the same material back and forth.")
     long transferXpWindowMillis = 600000L;
+    @ConfigDoc(value = "Ticks after a hopper feeds a linked container before it flows to its partner, for an owner who masterworked Rift.", impact = "Higher values gather more hopper input into each flow and run flows less often.")
+    int masterworkHopperFlowDelayTicks = 20;
 
     public Config() {
       baseCost = 5;

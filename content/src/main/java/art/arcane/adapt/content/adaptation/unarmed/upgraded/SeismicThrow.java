@@ -18,7 +18,6 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedGrab;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPreferences;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedShockwave;
-import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -116,7 +115,7 @@ public class SeismicThrow extends SkillUpgrade<SeismicThrow.Config> {
     addStat(player, "unarmed.seismic-throw.throws", 1);
     int level = getActiveLevel(player);
     if (level > 0 && !HoldPort.current().available()) {
-      AdaptApi.scheduler().runEntity(target, () -> new Flight(player, target, level).start());
+      UnarmedGrab.followLanding(target, getConfig().maxFlightTicks, () -> land(player, target, level));
     }
   }
 
@@ -165,49 +164,6 @@ public class SeismicThrow extends SkillUpgrade<SeismicThrow.Config> {
 
   long getCooldownMillis(int level) {
     return (long) Math.max(1000D, getConfig().cooldownMillisBase - (level * getConfig().cooldownMillisPerLevel));
-  }
-
-  /** Follows a hurled target on its own thread until it comes back down. */
-  private final class Flight implements Runnable {
-    private final PlayerRef player;
-    private final LivingRef target;
-    private final int level;
-    private TaskHandle handle;
-    private int ticks;
-    private boolean airborne;
-
-    private Flight(PlayerRef player, LivingRef target, int level) {
-      this.player = player;
-      this.target = target;
-      this.level = level;
-    }
-
-    private void start() {
-      handle = AdaptApi.scheduler().repeatEntity(target, this, 1, 1, null);
-    }
-
-    @Override
-    public void run() {
-      ticks++;
-      if (!target.isValid() || target.isDead() || ticks > getConfig().maxFlightTicks) {
-        stop();
-        return;
-      }
-      if (!target.isOnGround()) {
-        airborne = true;
-        return;
-      }
-      if (airborne) {
-        stop();
-        land(player, target, level);
-      }
-    }
-
-    private void stop() {
-      if (handle != null) {
-        handle.cancel();
-      }
-    }
   }
 
   @ConfigDescription("A thrown enemy lands with a shockwave.")

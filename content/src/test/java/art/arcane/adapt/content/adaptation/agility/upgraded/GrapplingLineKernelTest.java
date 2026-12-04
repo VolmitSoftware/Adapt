@@ -164,6 +164,13 @@ class GrapplingLineKernelTest {
     assertThat(String.join("\n", line.create(CustomItem.Plain.INSTANCE).lore())).doesNotContain(usage);
   }
 
+  @Test
+  void theHoldToSwingLineIsShownWhereTheKernelSwings() {
+    String usage = Text.key("adapt.tool.agility.grappling_line.usage_held").resolve();
+
+    assertThat(String.join("\n", line.create(CustomItem.Plain.INSTANCE).lore())).contains(usage);
+  }
+
   private int wear() {
     return player.equipment(EquipmentSlot.MAIN_HAND).damage();
   }

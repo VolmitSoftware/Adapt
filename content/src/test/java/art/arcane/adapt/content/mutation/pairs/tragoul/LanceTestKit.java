@@ -5,6 +5,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.LastDamage;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
@@ -28,11 +29,13 @@ final class LanceTestKit {
   private LanceTestKit() {
   }
 
-  /** Makes {@link Mutations#level} answer these levels by adaptation id, 0 for any other; close it after the test. */
+  /** Makes {@link Mutations#level} and {@link Mutations#workingLevel} answer these levels by adaptation id, 0 for any other; close it after the test. */
   @SuppressWarnings("unchecked")
   static MockedStatic<Mutations> parents(Map<Id, Integer> levels) {
     MockedStatic<Mutations> mutations = mockStatic(Mutations.class, CALLS_REAL_METHODS);
     mutations.when(() -> Mutations.level(any(Adaptation.class), any(ToIntFunction.class)))
+        .thenAnswer(call -> levels.getOrDefault(((Adaptation<?>) call.getArgument(0)).getId(), 0));
+    mutations.when(() -> Mutations.workingLevel(any(Adaptation.class), any(PlayerRef.class)))
         .thenAnswer(call -> levels.getOrDefault(((Adaptation<?>) call.getArgument(0)).getId(), 0));
     return mutations;
   }

@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
 import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
@@ -39,6 +40,7 @@ public final class BlinkReflex extends PairAbility<BlinkReflex.Config> {
 
   public BlinkReflex(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chorus_fruit"));
+    requires(Untouchable.ID);
   }
 
   @Override

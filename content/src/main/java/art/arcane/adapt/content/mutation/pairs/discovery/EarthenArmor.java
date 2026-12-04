@@ -38,6 +38,7 @@ public final class EarthenArmor extends WorldArmorBonus<EarthenArmor.Config> {
 
   public EarthenArmor(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("packed_mud"));
+    requires(DiscoveryArmor.ID);
   }
 
   @Override

@@ -19,13 +19,13 @@ lore1 = "Air bubbles per plant"
 
 [mutated.signature.seaborne.nether.first]
 name = "Quenching Trident"
-description = "Trident hits on a burning target put the fire out in a burst of steam: the hit deals extra damage and the steam blinds monsters nearby. Fire from Magma Skin and Blaze Leech counts."
+description = "Thrown trident hits on a burning target put the fire out in a burst of steam: the hit deals extra damage and the steam blinds monsters nearby. Fire from Magma Skin and Blaze Leech counts."
 lore1 = "Extra damage"
 lore2 = "Blindness radius (blocks)"
 
 [mutated.signature.seaborne.tragoul.first]
 name = "Leeching Trident"
-description = "Thrown trident hits heal you for part of their damage, twice as much in rain, and the trident turns home after each heal."
+description = "Thrown trident hits heal you for part of their damage, twice as much in rain, and with Maelstrom the trident turns home after each heal."
 lore1 = "Damage healed"
 
 [mutated.signature.seaborne.crafting.second]
@@ -35,19 +35,19 @@ lore1 = "Durability per shard"
 
 [mutated.signature.seaborne.pickaxe.third]
 name = "Prospector's Trident"
-description = "A thrown trident that hits an ore breaks it as your pickaxe would, with Autosmelt, and brings the drop back to you."
+description = "A thrown trident that hits an ore breaks it as a fitting pickaxe in your inventory would, smelted with Motherlode, and brings the drop back to you."
 lore1 = "Drop returns after"
 
 [mutated.signature.seaborne.brewing.second]
 name = "Tipped Trident"
-description = "Dip your trident in a brewed potion. Its next few hits give the target a short dose of it."
+description = "Dip your trident in a potion you brewed yourself. Its next few hits give the target a short dose of it."
 usage = "Hold a brewed potion in your off hand and throw the trident"
 lore1 = "Coated hits"
 lore2 = "Dose per hit"
 
 [mutated.signature.seaborne.chronos.first]
 name = "Echo Trident"
-description = "Your thrown trident leaves a Temporal Echo that hits the same target a moment later for part of the damage. From level 2 the echo can call Storm Strike's lightning."
+description = "Your thrown trident leaves a Temporal Echo that hits the same target a moment later for part of the damage. From level 2, with Maelstrom, the echo can call its lightning."
 lore1 = "Echo damage, share of the hit"
 lore2 = "Echo calls lightning while wet"
 
@@ -109,7 +109,7 @@ lore1 = "Ram damage"
 
 [mutated.signature.seaborne.brewing.third]
 name = "Jet Wake"
-description = "A Hydro Jet carries your brews with it. Players you jet past get a copy of your beneficial potion effects for a short while."
+description = "A Hydro Jet carries your brews with it. Players you jet past get a copy of the beneficial effects from potions you brewed and drank, for a short while."
 lore1 = "Copies last"
 lore2 = "Effects shared"
 
@@ -149,7 +149,7 @@ lore1 = "Share of the jet's push"
 
 [mutated.signature.seaborne.discovery.first]
 name = "Charted Catch"
-description = "Some catches come up as a sea chart naming the nearest structure you have not visited yet. Trailblazer pays when you get there."
+description = "Some catches come up as a sea chart naming the nearest structure you have not visited yet. Explorer's Luck pays when you get there."
 lore1 = "Chart chance"
 chart = "Sea Chart"
 
@@ -170,7 +170,7 @@ lore1 = "Extra fish chance"
 
 [mutated.signature.seaborne.pickaxe.first]
 name = "Deep Line"
-description = "Fishing below Y 0, catches can bring up raw iron, gold or copper, lapis, or rarely a diamond, and Autosmelt turns the raw ores into ingots."
+description = "Fishing below Y 0, catches can bring up raw iron, gold or copper, lapis, or rarely a diamond, and with Motherlode the raw ores come up as ingots."
 lore1 = "Ore share of bonus rolls"
 
 [mutated.signature.seaborne.architect.third]
@@ -197,7 +197,7 @@ lore1 = "Largest max health teleported"
 
 [mutated.signature.seaborne.rift.third]
 name = "Ender Creel"
-description = "When your inventory is full, your catches go into your ender chest instead of the water: fish first, then treasure, then everything."
+description = "When your inventory is full, your catches go into your ender chest instead of the water: fish at level 1, treasure too at level 2, every catch at level 3."
 lore1 = "Catches sent to your ender chest"
 
 [mutated.signature.seaborne.excavation.second]
@@ -207,7 +207,7 @@ lore1 = "Treasure chance"
 
 [mutated.signature.seaborne.hunter.third]
 name = "Bitten Luck"
-description = "For a while after a creature hits you, your Luck doubles, Fish Whisperer's included."
+description = "For a while after a creature hits you, your Luck doubles, Deep Fortune's included."
 lore1 = "Luck doubled for"
 
 [mutated.signature.seaborne.taming.third]
@@ -217,7 +217,7 @@ lore1 = "Cat range (blocks)"
 
 [mutated.signature.seaborne.taming.first]
 name = "Pod Leader"
-description = "Feed a dolphin raw cod or salmon and it joins you as a pet for a while. It follows you, gets Tame Health and Tame Damage, and goes for whatever hits you."
+description = "Feed a dolphin raw cod or salmon and it joins you as a pet for a while. It follows you, gets your Alpha pet bonuses, and goes for whatever hits you."
 lore1 = "Dolphin follows you for"
 
 [mutated.signature.seaborne.axes.second]
@@ -227,7 +227,7 @@ lore1 = "Mobs struck"
 
 [mutated.signature.seaborne.golemancy.first]
 name = "Storm Charge"
-description = "Storm Strike lightning arcs to your copper golems nearby and sets off Static Overdrive without hurting them."
+description = "Storm Strike lightning arcs to copper golems bound to you nearby and sets off Static Overdrive without hurting them."
 lore1 = "Golems charged"
 lore2 = "Reach from you (blocks)"
 lore3 = "Speed lasts"
@@ -239,7 +239,7 @@ lore1 = "Blast radius multiplier"
 
 [mutated.signature.seaborne.unarmed.second]
 name = "Thunder Knuckle"
-description = "A bare-handed punch that ends a full Combo Chain in rain or water calls Storm Strike's lightning, even when Storm Strike is waiting."
+description = "The fourth of four quick bare-handed punches in rain or water calls Storm Strike's lightning, even when Storm Strike is waiting."
 lore1 = "Punches in a chain"
 
 [mutated.signature.seaborne.chronos.second]
@@ -259,7 +259,7 @@ lore1 = "Bites per bolt"
 
 [mutated.signature.seaborne.golemancy.third]
 name = "Ward Wall"
-description = "When a golem of yours beside you takes a hit for you while you are wet, your Tidal Ward gains absorption, even during its pause after damage."
+description = "When a golem bound to you is struck in melee beside you while you are wet, your Tidal Ward gains absorption, even during its pause after damage."
 lore1 = "Hearts per hit"
 
 [mutated.signature.seaborne.tragoul.second]
@@ -304,7 +304,7 @@ lore1 = "Relic chance"
 
 [mutated.signature.seaborne.golemancy.second]
 name = "Diving Bell"
-description = "Standing within 3 blocks of your iron golem underwater refills your air, as if Organic Oxygen Tank drew it from the golem."
+description = "Standing within 3 blocks of an iron golem bound to you underwater refills your air, as if Organic Oxygen Tank drew it from the golem."
 lore1 = "Air bubbles refilled per second"
 
 [mutated.signature.seaborne.crafting.third]
@@ -324,24 +324,24 @@ lore1 = "Lasts after drying"
 
 [mutated.signature.seaborne.architect.second]
 name = "Reef Breaker"
-description = "Turtle Miner mines prismarine, sea lanterns and other ocean monument blocks much faster. From level 2 they drop as themselves."
+description = "Underwater, Turtle Miner mines prismarine, sea lanterns and other ocean monument blocks much faster. From level 2 they drop as themselves."
 lore1 = "Mining speed"
 lore2 = "Whole drops"
 
 [mutated.signature.seaborne.blocking.third]
 name = "Prow Guard"
-description = "While you swim with a shield in your off hand, drowned tridents, other mob projectiles and guardian beams that come at you from ahead are blocked by it."
+description = "While you sprint-swim with a shield in your off hand, drowned tridents, other mob projectiles and guardian beams that come at you from ahead are blocked by it."
 lore1 = "Front arc"
 
 [mutated.signature.seaborne.brewing.first]
 name = "Rain Dilution"
-description = "While you are wet, harmful effects on you wear off faster, and your helpful potion effects gain time for each second you stay wet."
+description = "While you are wet, harmful effects on you wear off faster, and helpful effects from potions you brewed and drank gain time for each second you stay wet."
 lore1 = "Wear speed of harmful effects"
 lore2 = "Brew time gained per wet second"
 
 [mutated.signature.seaborne.chronos.third]
 name = "Breath Bank"
-description = "Air you have past a full bar while swimming is not wasted. It goes into your Time in a Bottle as stored time."
+description = "While you sprint-swim with a full air bar, the time goes into a Time in a Bottle you carry as stored time."
 lore1 = "Full-air seconds per stored second"
 
 [mutated.signature.seaborne.enchanting.third]

@@ -10,6 +10,9 @@ import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.engine.mutation.tool.MutationTools;
+import art.arcane.adapt.api.mutation.SkillUpgrade;
+import art.arcane.adapt.engine.mutation.upgrade.FuelLines;
+import art.arcane.adapt.engine.mutation.upgrade.Lending;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -19,11 +22,13 @@ import art.arcane.adapt.engine.gui.MutationGui;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.CommandRuntimeMessages;
 import art.arcane.adapt.localization.catalog.GuiMessages;
+import art.arcane.adapt.localization.catalog.MasterworkMessages;
 import art.arcane.adapt.localization.catalog.MutationMessages;
 import art.arcane.adapt.localization.catalog.RuntimeMessages;
 import art.arcane.adapt.util.common.format.C;
 import art.arcane.volmlib.util.format.Form;
 import art.arcane.volmlib.util.localization.TextKey;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -52,7 +57,7 @@ public final class MutationSpreadViews {
     boolean paired = partner != null && SkillMutations.check(data, lead, partner, config) == SkillMutations.Result.MUTATED;
     MutationWords words = words();
     if (!paired) {
-      return new MutationSpreadView(SkillHost.lineKey(lead), "", "", "", List.of(), side(data, lead, null),
+      return new MutationSpreadView(SkillHost.lineKey(lead), "", "", "", List.of(), side(data, lead, null, null),
           MutationSide.NONE, candidates, words, mutatedSkillId);
     }
     MutationOffers.Preview preview = MutationOffers.preview(data, lead, partner);
@@ -63,7 +68,7 @@ public final class MutationSpreadViews {
     String summary = C.stripColor(AdaptLanguage.text(MutationMessages.LEVEL, trusted("level", preview.level())))
         + SEPARATOR + C.stripColor(AdaptLanguage.text(MutationMessages.KNOWLEDGE, trusted("knowledge", preview.knowledge())));
     return new MutationSpreadView(SkillHost.lineKey(lead), SkillHost.lineKey(partner), preview.name(), summary, mutated,
-        side(data, lead, preview), side(data, partner, preview), candidates, words, mutatedSkillId);
+        side(data, lead, preview, partner), side(data, partner, preview, lead), candidates, words, mutatedSkillId);
   }
 
   /** Every skill that could ever join {@code lead}, in registry order, with the rule that stops it now. */
@@ -79,6 +84,7 @@ public final class MutationSpreadViews {
         case MUTATED -> MutationCandidate.State.ELIGIBLE;
         case LEVEL_TOO_LOW -> MutationCandidate.State.LEVEL_TOO_LOW;
         case ALREADY_MUTATED -> MutationCandidate.State.ALREADY_MUTATED;
+        case MASTERWORKED -> MutationCandidate.State.MASTERWORKED;
         case LIMIT_REACHED -> MutationCandidate.State.LIMIT_REACHED;
         case INCOMPATIBLE -> MutationCandidate.State.INCOMPATIBLE;
         case DENIED -> MutationCandidate.State.DENIED;
@@ -96,6 +102,7 @@ public final class MutationSpreadViews {
       case ELIGIBLE -> "";
       case LEVEL_TOO_LOW -> AdaptLanguage.text(MutationMessages.NEEDS_LEVEL, trusted("level", config.getRequiredSkillLevel()));
       case ALREADY_MUTATED -> AdaptLanguage.text(MutationMessages.IN_MUTATION);
+      case MASTERWORKED -> AdaptLanguage.text(MasterworkMessages.MASTERWORKED);
       case LIMIT_REACHED -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_LIMIT_REACHED,
           trusted("limit", config.getMaxMutations()));
       case INCOMPATIBLE -> AdaptLanguage.text(MutationMessages.INCOMPATIBLE);
@@ -117,13 +124,14 @@ public final class MutationSpreadViews {
   /**
    * One parent's side: its upgrades, the originals it keeps, the tools its upgrades (and, for the lead, its pair
    * signatures) hand out, every learned adaptation the merge unlearns and every original that goes away, and the
-   * surplus it gives up when it is the higher parent.
+   * surplus it gives up when it is the higher parent. An upgrade's entry names the originals it replaces and, with
+   * {@code other} the other parent, what its overcharge spends.
    */
-  private static MutationSide side(PlayerData data, Skill<?> skill, MutationOffers.Preview preview) {
+  private static MutationSide side(PlayerData data, Skill<?> skill, MutationOffers.Preview preview, @Nullable Skill<?> other) {
     List<MutationEntry> upgrades = new ArrayList<>();
     List<MutationEntry> tools = new ArrayList<>();
     for (Adaptation<?> upgrade : SkillHost.of(skill).getUpgrades()) {
-      upgrades.add(priced(upgrade));
+      upgrades.add(upgrade(upgrade, other));
       tools(upgrade, tools);
     }
     if (preview != null && preview.mutation().lead().equals(skill.getId())) {
@@ -191,6 +199,25 @@ public final class MutationSpreadViews {
         trusted("adaptation", C.stripColor(owner.getShortName())), trusted("level", level));
     return C.stripColor(AdaptLanguage.text(RuntimeMessages.REQUIRES_ADAPTATION, trusted("adaptation", adaptation),
         trusted("skill", C.stripColor(owner.getSkill().getLocalizedName()))));
+  }
+
+  /** {@link #priced} with a line naming the originals it replaces and one saying what its overcharge spends. */
+  private static MutationEntry upgrade(Adaptation<?> adaptation, @Nullable Skill<?> other) {
+    MutationEntry entry = priced(adaptation);
+    if (!(adaptation instanceof SkillUpgrade<?> upgrade)) {
+      return entry;
+    }
+    StringBuilder detail = new StringBuilder(entry.detail());
+    List<String> replaced = Lending.replacedNames(upgrade);
+    if (!replaced.isEmpty()) {
+      detail.append('\n').append(C.stripColor(AdaptLanguage.text(MutationMessages.REPLACES,
+          trusted("adaptations", String.join(", ", replaced)))));
+    }
+    String overcharge = FuelLines.overcharge(upgrade, other);
+    if (!overcharge.isEmpty()) {
+      detail.append('\n').append(C.stripColor(overcharge));
+    }
+    return new MutationEntry(entry.id(), entry.icon(), entry.name(), detail.toString(), entry.level());
   }
 
   /** An adaptation with its description and what each level costs. */

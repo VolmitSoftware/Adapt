@@ -31,6 +31,7 @@ public final class BracedMarrow extends PairAbility<BracedMarrow.Config> {
 
   public BracedMarrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone"));
+    requires(TragoulMarrowArmor.ID);
   }
 
   @Override

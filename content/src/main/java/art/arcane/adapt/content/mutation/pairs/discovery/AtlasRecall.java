@@ -36,6 +36,7 @@ public final class AtlasRecall extends PairAbility<AtlasRecall.Config> {
 
   public AtlasRecall(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("respawn_anchor"));
+    requires(Omniscience.ID);
   }
 
   @Override

@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulSoulSiphon;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
@@ -35,6 +36,7 @@ public final class SharedSiphon extends PairAbility<SharedSiphon.Config> {
 
   public SharedSiphon(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glistering_melon_slice"));
+    requires(TragoulSoulSiphon.ID);
   }
 
   @Override

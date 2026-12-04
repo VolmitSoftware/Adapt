@@ -55,8 +55,9 @@ class MutationAbilityRegistryTest {
           .matches("art\\.arcane\\.adapt\\.content\\.adaptation\\.[a-z]+\\.blocks\\.[A-Za-z]+Fuel");
       assertThat(fuel.getConfig()).isNotNull();
       assertThat(C.stripColor(fuel.getDisplayName())).isEqualTo(MutatedText.fuelName(MutatedText.ENGLISH, skill));
-      assertThat(fuel.getDescription()).isEqualTo(MutatedText.fuelPhrase(MutatedText.ENGLISH, skill))
-          .doesNotContain("[missing:");
+      assertThat(fuel.getDescription())
+          .isEqualTo(AdaptLanguage.render(MutatedText.fuelPhrase(MutatedText.ENGLISH, skill), fuel.phraseValues()))
+          .doesNotContain("[missing:").doesNotContain("{");
     }
   }
 

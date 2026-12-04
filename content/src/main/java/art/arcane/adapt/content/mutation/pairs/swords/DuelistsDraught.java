@@ -16,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.ClientStatePort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosEffectStretch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosOvertime;
+import art.arcane.adapt.content.adaptation.sword.SwordsDuelistsFocus;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -43,6 +44,7 @@ public final class DuelistsDraught extends PairAbility<DuelistsDraught.Config> {
 
   public DuelistsDraught(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("potion"));
+    requires(SwordsDuelistsFocus.ID);
   }
 
   @Override

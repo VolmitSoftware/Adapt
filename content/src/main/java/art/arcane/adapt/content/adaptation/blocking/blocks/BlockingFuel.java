@@ -10,6 +10,8 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
+
 /** Durability from the held shield, off hand first, worn the way the guard adaptations wear it; never breaks it. */
 public class BlockingFuel extends FuelBlock<BlockingFuel.Config> {
   public BlockingFuel() {
@@ -34,6 +36,11 @@ public class BlockingFuel extends FuelBlock<BlockingFuel.Config> {
       BlockingShields.wear(this, player, durability);
       return true;
     });
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("durability", String.valueOf(getConfig().durability));
   }
 
   @ConfigDescription("10 shield durability.")

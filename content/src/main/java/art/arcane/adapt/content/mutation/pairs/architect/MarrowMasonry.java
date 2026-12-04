@@ -36,6 +36,7 @@ public final class MarrowMasonry extends PairAbility<MarrowMasonry.Config> {
 
   public MarrowMasonry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_block"));
+    requires(ArchitectFoundation.ID);
   }
 
   @Override

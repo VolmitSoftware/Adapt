@@ -62,6 +62,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -208,7 +209,31 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
+    ScaffoldMark mark = scaffolds.isEmpty() ? null : scaffolds.get(ArchitectDemolition.BlockKey.of(e.block()));
     forget(e.block());
+    PlayerRef p = e.player();
+    if (mark != null && mark.owner().equals(p.uuid()) && masterworked(p)) {
+      dissolveAll(p.uuid());
+    }
+  }
+
+  /**
+   * Masterwork: dissolves every scaffold the player still has, each on its own region and returned as its expiry would
+   * return it. The expiry finds its mark gone and does nothing.
+   */
+  private void dissolveAll(UUID owner) {
+    Set<ArchitectDemolition.BlockKey> mine = byPlayer.get(owner);
+    if (mine == null) {
+      return;
+    }
+    for (ArchitectDemolition.BlockKey key : List.copyOf(mine)) {
+      WorldRef world = AdaptApi.platform().host().world(key.worldId());
+      if (world == null) {
+        continue;
+      }
+      BlockRef block = world.blockAt(key.pos().x(), key.pos().y(), key.pos().z());
+      AdaptApi.scheduler().runAt(block.location(), () -> removeScaffold(block));
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)

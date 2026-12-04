@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
 import java.util.Set;
 
 /** A bone or a piece of raw or cooked meat from anywhere in the inventory. */
@@ -52,6 +53,11 @@ public class TamingFuel extends FuelBlock<TamingFuel.Config> {
       }
     }
     return null;
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("amount", String.valueOf(getConfig().amount));
   }
 
   @ConfigDescription("1 bone or piece of meat.")

@@ -50,6 +50,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.item.BoundEyeOfEnder;
+import art.arcane.adapt.content.mutation.pairs.rift.RiftGateTimings;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -235,7 +236,12 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     } else if (action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK) {
       if (isBound(hand)) {
         e.setCancelled(true);
+        GateChannel before = pendingChannels.get(p.uuid());
         openEye(p);
+        GateChannel started = pendingChannels.get(p.uuid());
+        if (started != null && started != before && masterworked(p)) {
+          RiftGateTimings.cut(p, getConfig().masterworkChannelShare, true);
+        }
       } else if (getConfig().requireCraftedEye) {
         e.setCancelled(true);
       }
@@ -829,6 +835,8 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     boolean requireCraftedEye = true;
     @ConfigDoc(value = "Ticks a gate doorway stands open after its channel, where doorways can stand.", impact = "Higher values give the player and followers longer to walk through.")
     int doorwayOpenTicks = 200;
+    @ConfigDoc(value = "Share of the channel a masterworked gate keeps; its arrival also skips Blindness.", impact = "Lower values make a masterworked gate channel shorter.")
+    double masterworkChannelShare = 0.5;
 
     public Config() {
       baseCost = 8;

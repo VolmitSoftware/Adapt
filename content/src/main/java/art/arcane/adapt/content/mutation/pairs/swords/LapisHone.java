@@ -26,6 +26,7 @@ public final class LapisHone extends PairAbility<LapisHone.Config> {
 
   public LapisHone(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
+    requires(SwordsWhetstoneRitual.ID);
   }
 
   @Override

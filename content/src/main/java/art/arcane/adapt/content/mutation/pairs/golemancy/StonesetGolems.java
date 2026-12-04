@@ -44,6 +44,7 @@ public final class StonesetGolems extends PairAbility<StonesetGolems.Config> {
 
   public StonesetGolems(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("deepslate"));
+    requires(DiscoveryArmor.ID);
     setInterval(2000);
   }
 
@@ -93,8 +94,13 @@ public final class StonesetGolems extends PairAbility<StonesetGolems.Config> {
   }
 
   void pulse(PlayerRef player) {
-    if (getActiveLevel(player) > 0) {
+    if (getActiveLevel(player) <= 0) {
+      return;
+    }
+    if (requirementsMet(player)) {
       fire(player, null, player.location(), false);
+    } else {
+      strip(player.uuid());
     }
   }
 

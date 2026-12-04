@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.taming;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -43,6 +44,7 @@ import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -117,7 +119,9 @@ public class TamingGuardianInstinct extends SimpleAdaptation<TamingGuardianInsti
       return;
     }
 
-    if (!interceptor.intercept(owner, e.damager(), damage, getInterceptRadius(level), getPetReduction(level), getConfig().leapStrength)) {
+    LivingRef pet = interceptor.intercept(owner, e.damager(), damage, getInterceptRadius(level), getPetReduction(level),
+        getConfig().leapStrength);
+    if (pet == null) {
       return;
     }
 
@@ -128,6 +132,10 @@ public class TamingGuardianInstinct extends SimpleAdaptation<TamingGuardianInsti
     if (shot.shooter() instanceof LivingRef shooter && !shooter.uuid().equals(ownerId)
         && MobOrigin.paysKillReward(getSkill(), owner, shooter)) {
       xp(owner, damage * getConfig().xpPerDamageIntercepted);
+    }
+    if (pet instanceof MobRef guard && shot.shooter() instanceof LivingRef shooter && !shooter.uuid().equals(ownerId)
+        && !shooter.isDead() && masterworked(owner) && canDamageTarget(owner, shooter)) {
+      AdaptApi.scheduler().runEntity(guard, () -> guard.setTarget(shooter));
     }
   }
 

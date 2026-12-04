@@ -119,6 +119,8 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   private final ChronosRecallHistory history = new ChronosRecallHistory(playerState(), playerState());
   private Subscription bound = Subscription.NONE;
   private final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+  /** Masterworked: the slow left on the chasers at the spot a recall leaves. */
+  private final ChronosHourglass chaseSlow = new ChronosHourglass(this, playerState());
   private final Map<UUID, Boolean> cooldownReadyNotify = playerState();
   private final Map<UUID, Long> rewindProtection = playerState();
   private final Map<UUID, UUID> rewinding = playerState();
@@ -219,8 +221,33 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, CLOCK_CLICK, SPRINT_CLICK, SNEAK, DOUBLE_JUMP,
-            LEFT, RIGHT, AIR, BLOCK, CLOCK_SOUNDS, SNEAK_SPRINT, SNEAK_CLOCK, JUMP_SPRINT, JUMP_CLOCK),
+    ChronosInstantRecallConfig config = getConfig();
+    boolean clicks = config.enableClockClickTrigger || config.enableSprintClickTrigger;
+    List<PlayerPreference<?>> shown = new ArrayList<>(14);
+    shown.add(CommonPreferences.ENABLED);
+    if (config.enableClockClickTrigger) {
+      shown.add(CLOCK_CLICK);
+    }
+    if (config.enableSprintClickTrigger) {
+      shown.add(SPRINT_CLICK);
+    }
+    if (config.enableSingleSneakTrigger) {
+      shown.add(SNEAK);
+    }
+    if (config.enableDoubleJumpTrigger) {
+      shown.add(DOUBLE_JUMP);
+    }
+    if (clicks) {
+      shown.addAll(List.of(LEFT, RIGHT, AIR, BLOCK));
+    }
+    shown.add(CLOCK_SOUNDS);
+    if (config.enableSingleSneakTrigger) {
+      shown.addAll(List.of(SNEAK_SPRINT, SNEAK_CLOCK));
+    }
+    if (config.enableDoubleJumpTrigger) {
+      shown.addAll(List.of(JUMP_SPRINT, JUMP_CLOCK));
+    }
+    return BindingRoute.preferences(shown,
         CLOCK_CLICK, SPRINT_CLICK, SNEAK, DOUBLE_JUMP, LEFT, RIGHT, AIR, BLOCK, SNEAK_SPRINT, SNEAK_CLOCK, JUMP_SPRINT,
         JUMP_CLOCK);
   }
@@ -827,7 +854,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   }
 
   boolean consumeRecallClock(PlayerRef p) {
-    if (!getConfig().consumeClock) {
+    if (!getConfig().consumeClock || masterworked(p)) {
       return true;
     }
 
@@ -950,6 +977,11 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
         ChronosSoundFX.playClockReject(this, p);
       }
       return false;
+    }
+
+    if (masterworked(p)) {
+      chaseSlow.slowNearbyEnemies(p, p.location(), getConfig().masterworkSlowRadius, getConfig().masterworkSlowTicks,
+          getConfig().masterworkSlowAmplifier);
     }
 
     Snapshot finalSnapshot = animationPath.get(animationPath.size() - 1);

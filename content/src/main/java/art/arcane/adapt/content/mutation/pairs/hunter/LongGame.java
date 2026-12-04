@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -28,6 +29,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class LongGame extends PairAbility<LongGame.Config> {
   public LongGame(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("arrow"));
+    requires(ApexPredator.ID);
   }
 
   @Override

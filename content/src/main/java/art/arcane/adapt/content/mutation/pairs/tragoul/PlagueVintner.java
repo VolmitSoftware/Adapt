@@ -42,6 +42,7 @@ public final class PlagueVintner extends PairAbility<PlagueVintner.Config> {
 
   public PlagueVintner(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("dragon_breath"));
+    requires(TragoulPlagueBearer.ID);
   }
 
   @Override

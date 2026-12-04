@@ -223,6 +223,16 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
     }
   }
 
+  /** Masterwork perk: the owner's own hits and shots never hurt their pets. */
+  @Handle(priority = EventPriority.HIGH)
+  public void onOwnerHitsPet(EntityDamageByEntityEvent e) {
+    EntityRef pet = e.entity();
+    UUID ownerId = pet.has(EntityTrait.TAMEABLE) ? pet.tameOwner() : null;
+    if (ownerId != null && e.causingEntity() instanceof PlayerRef p && ownerId.equals(p.uuid()) && masterworked(p)) {
+      e.setCancelled(true);
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityTameEvent e) {
     PlayerRef p = e.owner();

@@ -2,12 +2,16 @@ package art.arcane.adapt.client.server;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationGroup;
+import art.arcane.adapt.api.content.MasterworkGroup;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.player.MasterworkResult;
 import art.arcane.adapt.api.player.MutationResult;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.AdaptConfig;
+import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.engine.adaptation.AdaptationLevelActions;
+import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.MutationOffers;
 import art.arcane.adapt.api.mutation.SkillPair;
@@ -28,8 +32,10 @@ import art.arcane.adapt.client.view.KeptView;
 import art.arcane.adapt.client.view.MutationSpreadView;
 import art.arcane.adapt.client.view.MutationSpreadViews;
 import art.arcane.adapt.client.view.PreferenceOwner;
+import art.arcane.adapt.engine.gui.MasterworkGui;
 import art.arcane.adapt.engine.gui.MutationGui;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Id;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,10 +49,40 @@ public final class ScreenActions {
   private ScreenActions() {
   }
 
-  /** The adaptation when the chest GUI would let the player change it, else null. */
+  /**
+   * The adaptation when the chest GUI would let the player change it, else null. The id of a masterwork group the player
+   * learns as one gives the member with the group's max level, whose learn and unlearn move the whole group.
+   */
   public static Adaptation<?> available(SkillRegistry registry, PlayerRef player, String adaptationId) {
-    Adaptation<?> adaptation = registry == null ? null : ClientUiService.adaptation(registry, adaptationId);
+    if (registry == null) {
+      return null;
+    }
+    Adaptation<?> adaptation = ClientUiService.adaptation(registry, adaptationId);
+    if (adaptation == null) {
+      adaptation = groupLead(registry, player, adaptationId);
+    }
     return adaptation != null && AdaptationLevelActions.available(adaptation, player) ? adaptation : null;
+  }
+
+  private static Adaptation<?> groupLead(SkillRegistry registry, PlayerRef player, String groupId) {
+    Id id = Id.tryParse(groupId);
+    AdaptPlayer adaptPlayer = player == null ? null : AdaptCore.get().getAdaptServer().getPlayer(player);
+    if (id == null || adaptPlayer == null) {
+      return null;
+    }
+    for (Skill<?> skill : registry.getSkills()) {
+      MasterworkGroup group = MasterworkGroups.group(skill, id);
+      if (group != null && MasterworkGroups.grouped(adaptPlayer.getData(), skill)) {
+        List<Adaptation<?>> members = MasterworkGroups.members(skill, group);
+        int max = MasterworkGroups.maxLevel(members);
+        for (Adaptation<?> member : members) {
+          if (member.getMaxLevel() == max) {
+            return member;
+          }
+        }
+      }
+    }
+    return null;
   }
 
   /** Sets a skill's, adaptation's or the player's own preference to {@code value}; false when it refuses it. */
@@ -169,6 +205,21 @@ public final class ScreenActions {
     return kept;
   }
 
+  /**
+   * Masterworks {@code skillId} for the player as the chest menu's Masterwork button does: the permission, then every
+   * rule again. Null when the skill is not one the player may masterwork from a skill page.
+   */
+  public static MasterworkOutcome masterwork(SkillRegistry registry, PlayerRef player, AdaptPlayer adaptPlayer, String skillId) {
+    Skill<?> skill = registry == null || skillId == null ? null : registry.getSkill(skillId);
+    if (skill == null || skill instanceof MutatedSkill || adaptPlayer == null || player == null
+        || !player.hasPermission(MasterworkGui.PERMISSION) || !skill.hasUsePermission(player)) {
+      return null;
+    }
+    MasterworkResult result = PlayerApi.profile(adaptPlayer).masterwork(skill.getId());
+    return new MasterworkOutcome(result.succeeded(),
+        MasterworkGui.resultText(result.status(), skill.getLocalizedName(), player.name()));
+  }
+
   /** The names of every grouped skill's adaptation groups in the current language, grouped skills only. */
   public static List<GroupLabelView> groupLabels(SkillRegistry registry) {
     List<GroupLabelView> named = new ArrayList<>();
@@ -209,6 +260,13 @@ public final class ScreenActions {
                                                        PlayerPreference<E> preference, String value) {
     E choice = preference.parse(value).orElse(null);
     return choice != null && PlayerPreferences.set(adaptation, player, preference, choice);
+  }
+
+  /** What a masterwork did: whether it went through, and its text. */
+  public record MasterworkOutcome(boolean masterworked, String text) {
+    public MasterworkOutcome {
+      Objects.requireNonNull(text, "text");
+    }
   }
 
   /** What a merge did: whether it went through, its text, and the spread to show next. */

@@ -36,6 +36,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class PatientKill extends PairAbility<PatientKill.Config> {
   public PatientKill(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_sword"));
+    requires(ApexPredator.ID, DuelistsVerdict.ID);
   }
 
   @Override

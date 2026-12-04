@@ -47,6 +47,7 @@ public final class GrownFootholds extends PairAbility<GrownFootholds.Config> {
 
   public GrownFootholds(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("vine"));
+    requires(AgilityWallJump.ID, HerbalismGrowthAura.ID);
     setInterval(500);
   }
 

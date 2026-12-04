@@ -28,6 +28,7 @@ public final class QuickRewrap extends PairAbility<QuickRewrap.Config> {
 
   public QuickRewrap(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("white_wool"));
+    requires(UnarmedIronFists.ID);
   }
 
   @Override

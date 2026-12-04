@@ -60,7 +60,16 @@ public final class PlayerViewPatch {
       preferences.add(new PreferenceValue(entry.getKey(), entry.getValue()));
     }
 
+    Map<String, List<Integer>> refunds = new HashMap<>(before.groupRefunds());
+    for (Map.Entry<String, List<Integer>> entry : delta.groupRefunds().entrySet()) {
+      if (entry.getValue().isEmpty()) {
+        refunds.remove(entry.getKey());
+      } else {
+        refunds.put(entry.getKey(), entry.getValue());
+      }
+    }
+
     return new PlayerView(header, skills, levels, preferences,
-        delta.access() == null ? before.access() : delta.access());
+        delta.access() == null ? before.access() : delta.access(), refunds);
   }
 }

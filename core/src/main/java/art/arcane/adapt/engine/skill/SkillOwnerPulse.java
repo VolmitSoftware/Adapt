@@ -239,9 +239,9 @@ public final class SkillOwnerPulse extends TickedObject {
     }
   }
 
-  private void removeExistingRegistration(String skillName) {
+  private void removeSuperseded(Participant replacement) {
     for (Participant participant : participants) {
-      if (participant.hasSkillName(skillName)) {
+      if (replacement.supersedes(participant)) {
         participant.deactivate();
         participants.remove(participant);
       }
@@ -300,7 +300,7 @@ public final class SkillOwnerPulse extends TickedObject {
         if (!registered || committed) {
           return;
         }
-        coordinator.removeExistingRegistration(skillName());
+        coordinator.removeSuperseded(participant);
         coordinator.participants.add(participant);
         committed = true;
       }
@@ -319,13 +319,6 @@ public final class SkillOwnerPulse extends TickedObject {
       }
     }
 
-    private boolean hasSkillName(String skillName) {
-      return participant.hasSkillName(skillName);
-    }
-
-    private String skillName() {
-      return SkillHost.lineKey(participant.skill);
-    }
   }
 
   public static final class RegistrationBatch {
@@ -381,7 +374,7 @@ public final class SkillOwnerPulse extends TickedObject {
       }
       for (int index = registrations.size() - 1; index >= 0; index--) {
         Registration existing = registrations.get(index);
-        if (existing.hasSkillName(registration.skillName())) {
+        if (registration.participant.supersedes(existing.participant)) {
           registrations.remove(index);
           existing.rollback();
         }
@@ -461,8 +454,9 @@ public final class SkillOwnerPulse extends TickedObject {
       lastPulseByPlayer.remove(playerKey);
     }
 
-    private boolean hasSkillName(String skillName) {
-      return SkillHost.lineKey(skill).equals(skillName);
+    /** Whether {@code older} belongs to an earlier instance of this participant's skill, which this one replaces. */
+    private boolean supersedes(Participant older) {
+      return older.skill != skill && SkillHost.lineKey(older.skill).equals(SkillHost.lineKey(skill));
     }
 
     private void deactivate() {

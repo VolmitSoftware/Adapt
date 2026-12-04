@@ -18,6 +18,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -45,6 +46,7 @@ public final class WreckingThrow extends PairAbility<WreckingThrow.Config> {
 
   public WreckingThrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tnt"));
+    requires(Worldsplitter.ID);
     AxesKit.onImpact(Id.adapt("axes/pair/wrecking_throw"), this::impact);
   }
 

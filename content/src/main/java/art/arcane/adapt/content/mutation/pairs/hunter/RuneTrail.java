@@ -14,6 +14,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -38,6 +39,7 @@ public final class RuneTrail extends PairAbility<RuneTrail.Config> {
   public RuneTrail(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
     setInterval(2000);
+    requires(StalkersTrail.ID);
   }
 
   @Override

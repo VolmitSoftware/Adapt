@@ -31,6 +31,7 @@ public abstract class HurlAbility<C extends PairAbility.Config> extends PairAbil
 
   protected HurlAbility(MutationSlot slot, Class<C> config, Id icon) {
     super(slot, config, icon);
+    requires(SeismicThrow.ID);
     UnarmedHolds.watch(watcher);
   }
 

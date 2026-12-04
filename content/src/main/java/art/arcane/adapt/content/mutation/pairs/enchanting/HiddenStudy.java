@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -22,6 +23,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class HiddenStudy extends PairAbility<HiddenStudy.Config> {
   public HiddenStudy(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("black_candle"));
+    requires(StealthShadowmeld.ID);
   }
 
   @Override

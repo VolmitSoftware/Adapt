@@ -639,7 +639,7 @@ public class PlayerSkillLine {
             .group(group)
             .displayDurationMillis(displayDurationMillis)
             .title("")
-            .subtitle(skill.getDisplayName(level))
+            .subtitle(SkillHost.displayName(skill, p.getData(), level))
             .build();
         Notification knowledgeBar = ActionBarNotification.builder()
             .duration(450)
@@ -649,7 +649,7 @@ public class PlayerSkillLine {
             .build();
         if (clientToast) {
           notifications.add(new ToastNotification(ClientToasts.toast(ToastKind.LEVEL_UP,
-              ViewIcons.skill(skill), toastTitle(skill, level), toastKnowledge(skill, knowledge), SkillHost.lineKey(skill)), group,
+              ViewIcons.skill(skill), toastTitle(skill, level, p.getData()), toastKnowledge(skill, knowledge), SkillHost.lineKey(skill)), group,
               List.of(title, knowledgeBar)));
         } else if (showPopup) {
           notifications.add(title);
@@ -681,11 +681,11 @@ public class PlayerSkillLine {
           .duration(450)
           .displayDurationMillis(displayDurationMillis)
           .group(group)
-          .title(skill.getDisplayName(level))
+          .title(SkillHost.displayName(skill, p.getData(), level))
           .build();
       if (clientToast) {
         notifications.add(new ToastNotification(ClientToasts.toast(ToastKind.LEVEL_UP, ViewIcons.skill(skill),
-            toastTitle(skill, level), "", SkillHost.lineKey(skill)), group, List.of(levelBar)));
+            toastTitle(skill, level, p.getData()), "", SkillHost.lineKey(skill)), group, List.of(levelBar)));
       } else if (showPopup) {
         notifications.add(levelBar);
       }
@@ -695,9 +695,15 @@ public class PlayerSkillLine {
     }
   }
 
-  /** The level-up toast title: the skill's colour and plain name, then the level, without the menu symbol. */
-  static String toastTitle(Skill<?> skill, int level) {
-    return SkillHost.legacyColor(skill.getColor()) + "" + C.BOLD + skill.getLocalizedName() + C.RESET + " " + C.WHITE + level;
+  /**
+   * The level-up toast title: the skill's colour and plain name, then the level, without the menu symbol; a skill the
+   * player masterworked shows its masterwork title and the emblem.
+   */
+  static String toastTitle(Skill<?> skill, int level, PlayerData data) {
+    boolean masterworked = data != null && data.isMasterworked(skill.getId());
+    String name = masterworked ? SkillHost.of(skill).masterworkTitle() + C.RESET + " " + C.GOLD + SkillHost.MASTERWORK_EMBLEM
+        : skill.getLocalizedName();
+    return SkillHost.legacyColor(skill.getColor()) + "" + C.BOLD + name + C.RESET + " " + C.WHITE + level;
   }
 
   /** The level-up toast body: the knowledge line with the skill's plain name, since a menu symbol draws as a fallback glyph. */

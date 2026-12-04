@@ -45,6 +45,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -255,6 +256,25 @@ class RangedUpgradesRuntimeTest {
 
     assertThat(world.blockAt(0, 62, 5).type()).isNotEqualTo(COBWEB);
     assertThat(target.effect(LEVITATION)).isNull();
+  }
+
+  @Test
+  void aSnareArrowInfinityDoesNotSpendSaysSoOnTheActionBar() {
+    mutate();
+    learn(HuntersWeb.class, 1);
+
+    shoot(arrow(new Vec3(0D, 0D, 1D)), tool(SnareArrow.ID), false);
+
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Snare Arrow needs a bow without Infinity"));
+  }
+
+  @Test
+  void theQuiverLoreSaysHowToStoreAndTakeOutArrows() {
+    List<String> lines = new ArrayList<>();
+
+    ((Quiver) MutationTools.find(Quiver.ID)).applyLore(new Quiver.Data(), lines);
+
+    assertThat(String.join("\n", lines)).contains("Right-click to store arrows, sneak-right-click to take them out");
   }
 
   @Test

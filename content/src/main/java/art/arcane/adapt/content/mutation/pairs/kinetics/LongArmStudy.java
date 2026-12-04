@@ -36,6 +36,7 @@ public final class LongArmStudy extends PairAbility<LongArmStudy.Config> {
 
   public LongArmStudy(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lectern"));
+    requires(KineticsPhalanxReach.ID);
   }
 
   @Override

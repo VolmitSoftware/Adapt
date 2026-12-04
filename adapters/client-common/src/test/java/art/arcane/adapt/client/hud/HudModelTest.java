@@ -5,6 +5,8 @@ import art.arcane.adapt.client.protocol.FeedbackKind;
 import art.arcane.adapt.client.protocol.HudGlyph;
 import art.arcane.adapt.client.protocol.ServerFrame;
 import art.arcane.adapt.client.protocol.ToastKind;
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.PlayerAccess;
@@ -54,7 +56,7 @@ class HudModelTest {
     private void catalog() {
         model.catalog(new CatalogView(1L, "en_us", List.of(
                 new SkillView("agility", "Agility", "", IconRef.item("minecraft:feather"), 0x00FF00, true,
-                        List.of(), List.of(), List.of())), List.of()));
+                        List.of(), List.of(), List.of())), List.of(), MasterworkView.NONE));
     }
 
     @Test
@@ -388,15 +390,15 @@ class HudModelTest {
     @Test
     void playerViewFillsSkillsAndMarksLevelUps() {
         model.player(new PlayerView(new PlayerHeader(7, 0.3, 4, 10, 25), List.of(
-                new SkillLineView("a", 10, 2, 0.1, 5, 3),
-                new SkillLineView("b", 900, 9, 0.5, 5, 4),
-                new SkillLineView("c", 50, 5, 0.9, 5, 0)), Map.of(), List.of(), PlayerAccess.NONE));
+                new SkillLineView("a", 10, 2, 0.1, 5, 3, MasterworkState.HIDDEN),
+                new SkillLineView("b", 900, 9, 0.5, 5, 4, MasterworkState.HIDDEN),
+                new SkillLineView("c", 50, 5, 0.9, 5, 0, MasterworkState.HIDDEN)), Map.of(), List.of(), PlayerAccess.NONE));
         assertEquals(7L, model.knowledgeTotal());
         assertEquals(9, model.skillState("b").level());
         assertEquals(Long.MIN_VALUE, model.skillState("b").levelUpAt());
         int revision = model.revision();
         model.player(new PlayerView(new PlayerHeader(7, 0.3, 4, 10, 25), List.of(
-                new SkillLineView("b", 1000, 10, 0.0, 5, 4)), Map.of(), List.of(), PlayerAccess.NONE));
+                new SkillLineView("b", 1000, 10, 0.0, 5, 4, MasterworkState.HIDDEN)), Map.of(), List.of(), PlayerAccess.NONE));
         assertNotEquals(revision, model.revision());
         assertEquals(clock.millis, model.skillState("b").levelUpAt());
     }

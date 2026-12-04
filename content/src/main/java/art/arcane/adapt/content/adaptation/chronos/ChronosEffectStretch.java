@@ -70,7 +70,7 @@ public final class ChronosEffectStretch {
     }
   }
 
-  /** Schedules the stretch for an added or changed beneficial effect that {@code allowed} lets through. */
+  /** Schedules the stretch for an added or changed effect that {@code allowed} lets through as beneficial. */
   public void stretch(EntityPotionEffectEvent e, BiPredicate<PlayerRef, Id> allowed, Stretch stretch) {
     EntityPotionEffectEvent.Action action = e.action();
     if (action != EntityPotionEffectEvent.Action.ADDED && action != EntityPotionEffectEvent.Action.CHANGED) {
@@ -100,7 +100,7 @@ public final class ChronosEffectStretch {
     }
 
     Id type = newEffect.type();
-    if (!ChronosOvertime.BENEFICIAL.contains(type) || !allowed.test(p, type)) {
+    if (!allowed.test(p, type)) {
       return;
     }
 

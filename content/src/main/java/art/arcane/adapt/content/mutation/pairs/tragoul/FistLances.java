@@ -27,6 +27,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class FistLances extends LanceAbility<FistLances.Config> {
   public FistLances(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather"));
+    requires(UnbrokenCombo.ID);
   }
 
   @Override

@@ -4,6 +4,8 @@ import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.screen.GuideSamples;
 import art.arcane.adapt.client.screen.RecipeSamples;
 import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.CatalogView;
@@ -121,6 +123,11 @@ final class ScreenSamples implements PackViews, PackActions {
   private static final String[] RANGED_ADAPTATIONS = {"fetch-shot", "floaters", "force", "heartseeker", "heavy-draw", "lunge-shot", "piercing",
       "recovery", "ricochet-bolt", "webshot"};
 
+  /** Masterwork at skill level 20 adding one level; Hunter is masterworked as Apex Hunter. */
+  static final MasterworkView MASTERWORK = new MasterworkView(20, 1, List.of(
+      new MasterworkView.Entry(skill("hunter"), "Apex Hunter", "Wounded prey cannot outrun you"),
+      new MasterworkView.Entry(skill("herbalism"), "Verdant Hand", "Crops you plant never trample")));
+
   final PlayerRef viewer = viewer(UUID.fromString("00000000-0000-0000-0000-0000000000a7"));
   final Windows windows = new Windows();
   final CatalogIndex catalog;
@@ -172,7 +179,7 @@ final class ScreenSamples implements PackViews, PackActions {
       }
     }
     CatalogView view = base.catalog();
-    return new CatalogIndex(new CatalogView(view.revision(), view.locale(), skills, view.preferences()), base.shortNames());
+    return new CatalogIndex(new CatalogView(view.revision(), view.locale(), skills, view.preferences(), view.masterwork()), base.shortNames());
   }
 
   /** {@code player} with {@code other}'s lines, levels and access for the skills {@code ids} added. */
@@ -221,7 +228,7 @@ final class ScreenSamples implements PackViews, PackActions {
           IconSprites.withSprite(IconRef.item("minecraft:iron_pickaxe"), MutationIcons.tile(PairKeys.parse(key))), 0x23406E, true,
           List.of(ids(kitAdaptationViews(lead)), ids(kitAdaptationViews(partner))), List.of(enabled()), both(lead, partner)));
     }
-    return new ScreenSamples(new CatalogIndex(new CatalogView(1L, "en_US", skills, List.of(darkMode())), Map.of()), true, PageTone.LIGHT, false, false);
+    return new ScreenSamples(new CatalogIndex(new CatalogView(1L, "en_US", skills, List.of(darkMode()), MasterworkView.NONE), Map.of()), true, PageTone.LIGHT, false, false);
   }
 
   /** The one adaptation of built-in kit {@code kit}'s skill in {@link #everyKit()}. */
@@ -330,7 +337,7 @@ final class ScreenSamples implements PackViews, PackActions {
         shortNames.put(adaptation("herbalism", (String) row[1]), (String) row[3]);
       }
     }
-    return new CatalogIndex(new CatalogView(1L, "en_US", skills, List.of(darkMode())), shortNames);
+    return new CatalogIndex(new CatalogView(1L, "en_US", skills, List.of(darkMode()), MASTERWORK), shortNames);
   }
 
   /** The mutated sample's own adaptations, drawn with Pickaxe icons. */
@@ -422,10 +429,12 @@ final class ScreenSamples implements PackViews, PackActions {
     Map<String, List<List<String>>> rows = new LinkedHashMap<>();
     for (Object[] seat : SEATS) {
       int level = (int) seat[3];
-      lines.add(new SkillLineView(skill((String) seat[0]), level * 100D, level, level == 0 ? 0D : 0.47D, 930D, level == 0 ? 0L : level * 2L + 10));
+      MasterworkState masterwork = seat[0].equals("hunter") ? MasterworkState.MASTERWORKED
+          : level >= MASTERWORK.requiredLevel() ? MasterworkState.AVAILABLE : MasterworkState.LEVEL_TOO_LOW;
+      lines.add(new SkillLineView(skill((String) seat[0]), level * 100D, level, level == 0 ? 0D : 0.47D, 930D, level == 0 ? 0L : level * 2L + 10, masterwork));
       skills.add(skill((String) seat[0]));
     }
-    lines.add(new SkillLineView(MUTATED, 4000D, 40, 0.4D, 930D, 52L));
+    lines.add(new SkillLineView(MUTATED, 4000D, 40, 0.4D, 930D, 52L, MasterworkState.MUTATED));
     skills.add(MUTATED);
     for (SkillView skill : catalog.catalog().skills()) {
       rows.put(skill.id(), skill.rowGroups().isEmpty() ? List.of(skill.adaptations().stream().map(AdaptationView::id).toList()) : skill.rowGroups());
@@ -672,6 +681,11 @@ final class ScreenSamples implements PackViews, PackActions {
 
   @Override
   public String unmutate(PlayerRef ignored, String skillId) {
+    return null;
+  }
+
+  @Override
+  public Masterwork masterwork(PlayerRef ignored, String skillId) {
     return null;
   }
 

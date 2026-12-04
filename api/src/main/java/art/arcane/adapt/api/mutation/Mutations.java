@@ -61,6 +61,18 @@ public final class Mutations {
     return own > 0 ? own : Engine.bridge().mutations().lentLevel(original, upgradeLevel);
   }
 
+  /**
+   * The level {@code original} works at for the player: its own active level while it is enabled, otherwise the
+   * highest level an enabled upgrade it is a source of lends it; 0 for null.
+   */
+  public static int workingLevel(@Nullable Adaptation<?> original, PlayerRef player) {
+    if (original == null) {
+      return 0;
+    }
+    int own = original.isEnabled() ? original.getActiveLevel(player) : 0;
+    return level(original, own, (Adaptation<?> held) -> held.getActiveLevel(player));
+  }
+
   /** The original's block context, or one built from a fusing upgrade's context with the lent level. */
   public static Adaptation.@Nullable BlockActionContext context(
       Adaptation<?> original, Adaptation.@Nullable BlockActionContext own,

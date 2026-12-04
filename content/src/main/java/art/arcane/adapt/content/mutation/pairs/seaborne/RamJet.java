@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -35,6 +36,7 @@ public final class RamJet extends PairAbility<RamJet.Config> {
 
   public RamJet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("piston"));
+    requires(SeaborneHydroJet.ID);
     SeaborneKit.onJet(this, this::jet);
   }
 

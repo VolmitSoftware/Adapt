@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.ranged.RangedForce;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -41,6 +42,7 @@ public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
 
   public RangersHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bow"));
+    requires(Worldsplitter.ID);
     AxesKit.onImpact(Id.adapt("axes/pair/rangers_hatchet"), this::impact);
     AxeThrow.onModdedThrow(Id.adapt("axes/pair/rangers_hatchet"), (PlayerRef thrower, AxeThrow.ThrowShape shape) ->
         getActiveLevel(thrower) > 0 ? new AxeThrow.ThrowShape(shape.speedScale() * (1D + speedBonus(thrower)),

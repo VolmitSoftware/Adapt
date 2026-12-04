@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.view;
 
+import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.AdaptConfig;
 
 import art.arcane.adapt.api.content.Adaptation;
@@ -71,7 +72,7 @@ class ClientViewBuildersTest {
     assertThat(landing.label()).isNotBlank();
 
     ServerFrame frame = new ServerFrame.Catalog(catalog);
-    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(frame))).isEqualTo(frame);
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(frame, ClientProtocol.VERSION), ClientProtocol.VERSION)).isEqualTo(frame);
   }
 
   @Test
@@ -95,7 +96,7 @@ class ClientViewBuildersTest {
     assertThat(view.preferences()).extracting(PreferenceValue::key).isSorted();
 
     ServerFrame frame = new ServerFrame.Player(view);
-    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(frame))).isEqualTo(frame);
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(frame, ClientProtocol.VERSION), ClientProtocol.VERSION)).isEqualTo(frame);
   }
 
   @Test

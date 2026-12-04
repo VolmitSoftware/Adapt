@@ -38,6 +38,7 @@ public final class RockslideCharge extends PairAbility<RockslideCharge.Config> {
 
   public RockslideCharge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gravel"));
+    requires(PickaxeSignals.STONE_SKIN, BATTERING_CHARGE);
   }
 
   @Override

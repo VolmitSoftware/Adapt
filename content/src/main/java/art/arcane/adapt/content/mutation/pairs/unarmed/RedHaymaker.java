@@ -39,6 +39,7 @@ public final class RedHaymaker extends PairAbility<RedHaymaker.Config> {
   private static final Id DRIP = LayerLook.declare(Id.adapt("unarmed/bleed_drip"), LayerLook.crack(LayerLook.Anchor.CHEST));
   public RedHaymaker(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+    requires(UnbrokenCombo.ID, CrimsonTide.ID);
   }
 
   @Override

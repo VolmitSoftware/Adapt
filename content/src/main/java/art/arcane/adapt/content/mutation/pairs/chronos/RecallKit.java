@@ -40,6 +40,7 @@ public abstract class RecallKit<C extends PairAbility.Config> extends PairAbilit
 
   protected RecallKit(MutationSlot slot, Class<C> config, Id icon) {
     super(slot, config, icon);
+    requires(SecondChance.ID);
   }
 
   /** Where the player stood when the recall began, the mark it takes them to, and when each was. */

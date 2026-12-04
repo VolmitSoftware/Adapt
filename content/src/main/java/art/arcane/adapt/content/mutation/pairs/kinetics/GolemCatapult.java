@@ -45,6 +45,7 @@ public final class GolemCatapult extends PairAbility<GolemCatapult.Config> {
   private static final Id CUE_LAND = Id.adapt("kinetics/golem_land");
   public GolemCatapult(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("jack_o_lantern"));
+    requires(KineticsWindburst.ID);
   }
 
   @Override

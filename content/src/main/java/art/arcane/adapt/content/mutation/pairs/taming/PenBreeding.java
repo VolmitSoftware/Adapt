@@ -49,6 +49,7 @@ public final class PenBreeding extends PairAbility<PenBreeding.Config> {
 
   public PenBreeding(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_fence"));
+    requires(TamingStableHand.ID);
   }
 
   @Override

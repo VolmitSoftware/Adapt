@@ -15,25 +15,23 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
-import art.arcane.adapt.content.golem.item.PackedGolem;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Golemancy leading Rift, second ability: a golem you pack with Stasis goes straight into your ender chest. Take its
  * Dormant Golem out anywhere and wake it there; one you took out stays with you.
  */
 public final class PocketStasis extends PairAbility<PocketStasis.Config> {
-  private final Set<UUID> stored = ConcurrentHashMap.newKeySet();
+  private static final DataKey<Byte> POCKETED = DataKey.adapt("golem_pocketed", DataCodecs.BYTE);
 
   public PocketStasis(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_pearl"));
@@ -61,7 +59,7 @@ public final class PocketStasis extends PairAbility<PocketStasis.Config> {
   }
 
   void pulse(PlayerRef player) {
-    if (getActiveLevel(player) > 0 && slot(player.inventory().contents(), stored) >= 0) {
+    if (getActiveLevel(player) > 0 && slot(player.inventory().contents()) >= 0) {
       fire(player, null, player.location(), false);
     }
   }
@@ -75,27 +73,27 @@ public final class PocketStasis extends PairAbility<PocketStasis.Config> {
       held += dormant(item) ? item.amount() : 0;
     }
     int limit = byLevel(getConfig().heldByLevel, use.level());
-    int slot = slot(player.inventory().contents(), stored);
+    int slot = slot(player.inventory().contents());
     if (slot < 0 || held >= limit) {
       return Outcome.MISSED;
     }
-    ItemRef packed = player.inventory().item(slot);
-    if (!ender.addItem(packed.copy()).isEmpty()) {
+    ItemRef packed = player.inventory().item(slot).copy();
+    packed.data().set(POCKETED, (byte) 1);
+    if (!ender.addItem(packed).isEmpty()) {
       return Outcome.MISSED;
     }
     player.inventory().clear(slot);
     cue(player.location(), FxCue.of(GolemancyDeclarations.CUE_VOID_RIPPLE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter ignored) -> {
         });
-    GolemItems.packedGolemOf(packed).ifPresent((PackedGolem golem) -> stored.add(golem.golemId()));
     return Outcome.INSTANT;
   }
 
   /** The first freshly packed Dormant Golem in {@code contents}: one this ability has not stored before. */
-  private static int slot(List<ItemRef> contents, Set<UUID> stored) {
+  private static int slot(List<ItemRef> contents) {
     for (int slot = 0; slot < contents.size(); slot++) {
       ItemRef item = contents.get(slot);
-      if (dormant(item) && GolemItems.packedGolemOf(item).filter((PackedGolem golem) -> !stored.contains(golem.golemId())).isPresent()) {
+      if (dormant(item) && !item.data().has(POCKETED)) {
         return slot;
       }
     }

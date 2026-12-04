@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.sword.SwordDuels;
+import art.arcane.adapt.content.adaptation.sword.SwordsDuelistsFocus;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -41,6 +42,7 @@ public final class DuelNotes extends PairAbility<DuelNotes.Config> {
 
   public DuelNotes(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("book"));
+    requires(SwordsDuelistsFocus.ID);
   }
 
   @Override

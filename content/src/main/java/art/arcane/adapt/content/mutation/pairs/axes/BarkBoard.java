@@ -10,6 +10,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.axe.AxeBarkHide;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
@@ -34,6 +35,7 @@ public final class BarkBoard extends PairAbility<BarkBoard.Config> {
 
   public BarkBoard(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("spruce_planks"));
+    requires(AxeBarkHide.ID);
   }
 
   @Override

@@ -37,6 +37,7 @@ public final class RockSkinGhost extends PairAbility<RockSkinGhost.Config> {
 
   public RockSkinGhost(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("deepslate"));
+    requires(GHOST_ARMOR, PickaxeSignals.STONE_SKIN);
   }
 
   @Override

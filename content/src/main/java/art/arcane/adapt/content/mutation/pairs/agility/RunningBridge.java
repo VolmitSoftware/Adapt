@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSurfaces;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
@@ -42,6 +43,7 @@ public final class RunningBridge extends PairAbility<RunningBridge.Config> {
 
   public RunningBridge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tinted_glass"));
+    requires(Slipstream.ID);
   }
 
   @Override

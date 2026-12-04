@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
+import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
@@ -53,6 +54,7 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
 
   public StoppedTide(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_shard"));
+    requires(ChronosStasisField.ID);
   }
 
   @Override

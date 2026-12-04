@@ -94,6 +94,11 @@ public class TragoulPlagueBearer extends SimpleAdaptation<TragoulPlagueBearer.Co
     public int spreadDurationTicks(int level) {
       return getSpreadDurationTicks(level);
     }
+
+    @Override
+    public boolean frails(PlayerRef owner) {
+      return masterworked(owner);
+    }
   }, (PlayerRef owner, int spread) -> {
     addStat(owner, "tragoul.plague-bearer.mobs-infected", spread);
     xp(owner, spread * Math.max(0D, getConfig().xpPerInfection));

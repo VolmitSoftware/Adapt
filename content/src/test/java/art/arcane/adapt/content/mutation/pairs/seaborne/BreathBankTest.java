@@ -46,6 +46,21 @@ class BreathBankTest {
   }
 
   @Test
+  void aFullBottleHandsTheTimeToTheNextOne() {
+    BreathBank ability = sea.ability(AbilitySlot.THIRD, 3, BreathBank.class);
+    sea.bench.upgrade("seaborne", Leviathan.class, 1);
+    sea.bench.upgrade("chronos", TimeLord.class, 1);
+    sea.inWater(true);
+    sea.bench.player.inventory().setItem(0, ChronoTimeBottle.withStoredSeconds(600D));
+    sea.bench.player.inventory().setItem(1, ChronoTimeBottle.withStoredSeconds(0D));
+
+    ability.bank(sea.bench.player);
+    ability.bank(sea.bench.player);
+
+    assertThat(ChronoTimeBottle.getStoredSeconds(sea.bench.player.inventory().item(1))).isEqualTo(1D);
+  }
+
+  @Test
   void onLandNothingIsBanked() {
     BreathBank ability = sea.ability(AbilitySlot.THIRD, 3, BreathBank.class);
     sea.bench.upgrade("seaborne", Leviathan.class, 1);

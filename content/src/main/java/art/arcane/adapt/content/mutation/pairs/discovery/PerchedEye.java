@@ -30,6 +30,7 @@ import java.util.List;
 public final class PerchedEye extends PassiveSurvey<PerchedEye.Config> {
   public PerchedEye(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_eye"));
+    requires(Skyrunner.ID);
     setInterval(1000);
   }
 

@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -35,6 +36,7 @@ public final class ArmoredInterception extends PairAbility<ArmoredInterception.C
   private static final int DENT_TICKS = 100;
   public ArmoredInterception(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_horse_armor"));
+    requires(BloodBond.ID);
   }
 
   @Override

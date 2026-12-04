@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -36,6 +37,7 @@ public final class TuskGuard extends PairAbility<TuskGuard.Config> {
 
   public TuskGuard(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chainmail_chestplate"));
+    requires(ApexPredator.ID);
   }
 
   @Override

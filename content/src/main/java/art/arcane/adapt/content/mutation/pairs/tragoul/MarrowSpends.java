@@ -31,11 +31,7 @@ final class MarrowSpends {
   }
 
   static int level(Id parent, PlayerRef player) {
-    Adaptation<?> adaptation = AdaptApi.content().adaptation(parent).orElse(null);
-    if (adaptation == null || !adaptation.isEnabled()) {
-      return 0;
-    }
-    return Mutations.level(adaptation, (Adaptation<?> source) -> source.getActiveLevel(player));
+    return Mutations.workingLevel(AdaptApi.content().adaptation(parent).orElse(null), player);
   }
 
   /** The share of a hit one bone takes off for the player now; 0 without Marrow Armor or Deathless. */

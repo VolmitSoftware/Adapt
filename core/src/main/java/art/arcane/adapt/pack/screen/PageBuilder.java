@@ -145,6 +145,17 @@ final class PageBuilder {
     }
   }
 
+  /** A masterworked skill's mark on the tile in {@code slot}: the masterwork frame in {@code ink} and the gold emblem at its top right. */
+  void masterwork(PackSlot slot, int ink) {
+    if (slot == null || (slot.area() == PackSlot.Area.LOWER && !lower)) {
+      return;
+    }
+    int x = resources.layout().grid().x(slot);
+    int y = resources.layout().grid().y(slot);
+    paint(PackArt.trim(y), x - PackArt.TRIM_REACH, ink);
+    paint(PackArt.emblem(y), x + PackArt.EMBLEM_DX, PackArt.MASTERWORK_GOLD);
+  }
+
   /**
    * A button over the slots of {@code role}: the kit piece {@code piece} as its face under its label, and clear items
    * sharing one click and tooltip over it, or the armed wash on every slot while it waits for its second click.

@@ -69,6 +69,11 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     if (ArchitectGravityShiftRules.unlimited(budgetSeconds(level))) {
       v.addLore(TextFormat.GREEN + text("unlimited").resolve());
@@ -120,7 +125,9 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
       returned(player, false);
       return;
     }
-    player.setExhaustion(player.exhaustion() + (float) getConfig().exhaustionPerShift);
+    if (!masterworked(player)) {
+      player.setExhaustion(player.exhaustion() + (float) getConfig().exhaustionPerShift);
+    }
     landed(player, shift, FxPriority.GAMEPLAY);
     if (!unlimited) {
       HudStatus.duration(player.uuid(), this, now, (long) (shift.budgetTicks * 50.0D));
@@ -250,14 +257,19 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
   private void returned(PlayerRef player, boolean grace) {
     Shift shift = shift(player);
     long now = System.currentTimeMillis();
-    shift.cooldownUntil = now + getConfig().cooldownMillis;
+    boolean waits = !masterworked(player);
+    if (waits) {
+      shift.cooldownUntil = now + getConfig().cooldownMillis;
+    }
     shift.grace = grace || shift.grace;
     shift.airborne = false;
     shift.unsupported = 0.0D;
     shift.warned = false;
     player.setFallDistance(0.0F);
     HudStatus.clear(player.uuid(), this, HudGlyph.DURATION);
-    HudStatus.cooldown(player.uuid(), this, now, getConfig().cooldownMillis);
+    if (waits) {
+      HudStatus.cooldown(player.uuid(), this, now, getConfig().cooldownMillis);
+    }
     setStorage(player, BUDGET_KEY, shift.budgetTicks);
     cue(player, FxCue.of(GravityDeclarations.CUE_HOME), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player,
         (FxEmitter fx) -> fx.sound(Sounds.BLOCK_BEACON_DEACTIVATE, 0.5F, 1.4F));

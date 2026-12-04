@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -38,6 +39,7 @@ public final class TrophyTome extends PairAbility<TrophyTome.Config> {
 
   public TrophyTome(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("book"));
+    requires(StalkersTrail.ID);
   }
 
   @Override

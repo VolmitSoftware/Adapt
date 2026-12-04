@@ -37,6 +37,7 @@ public final class HonedFocus extends PairAbility<HonedFocus.Config> {
 
   public HonedFocus(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("flint"));
+    requires(ApexPredator.ID);
   }
 
   @Override

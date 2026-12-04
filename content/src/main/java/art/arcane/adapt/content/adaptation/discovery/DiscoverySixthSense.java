@@ -57,6 +57,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.List;
@@ -66,6 +67,7 @@ import java.util.UUID;
 
 public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Config> {
   private static final Rgb SENSE_GLOW = new Rgb(236, 226, 200);
+  private static final Rgb REVEAL = new Rgb(255, 200, 60);
   public static final Id ID = Id.adapt("discovery/sixth_sense");
   public static final PlayerPreference<DiscoveryPreferences.Structures> STRUCTURES = DiscoveryPreferences.structures("structures", Text.key("adapt.discovery.preferences.discoverysixthsense.structures"));
   public static final PlayerPreference<CommonPreferences.Toggle> HUD = CommonPreferences.toggle("hud", Text.key("adapt.discovery.preferences.discoverysixthsense.hud"), CommonPreferences.Toggle.ON);
@@ -197,6 +199,9 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
     Box bounds = targetBounds.get(playerId);
     if (bounds != null && DiscoveryStructures.contains(bounds, origin.x(), origin.y(), origin.z())) {
       clearTarget(player);
+      if (masterworked(player)) {
+        revealInside(player, bounds);
+      }
       return;
     }
 
@@ -312,6 +317,19 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
       pulseTowards(player, dx / distance, dz / distance, distance);
       waypoint(player, target);
       addStat(player, "discovery.sixth-sense.senses", 1);
+    }
+  }
+
+  /** Masterworked: on walking into the sensed structure, outlines the chests and spawners inside that the player sees. */
+  private void revealInside(PlayerRef player, Box bounds) {
+    int ticks = Math.max(1, getConfig().masterworkRevealTicks);
+    String channel = getId() + "/reveal";
+    for (BlockRef block : KeenEyeScan.within(player, player.location(), getConfig().masterworkRevealRange,
+        getConfig().masterworkRevealLimit, (Id type) -> true)) {
+      if (DiscoveryStructures.contains(bounds, block.x() + 0.5D, block.y() + 0.5D, block.z() + 0.5D)) {
+        MarkViews.block(channel, block.x() + ":" + block.y() + ":" + block.z(), player,
+            new Loc(block.world(), block.x(), block.y(), block.z()), block.state(), REVEAL, ticks);
+      }
     }
   }
 
@@ -529,6 +547,12 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
     double maxDetectionRange = 500;
     @ConfigDoc(value = "Milliseconds between sense pulses for a single player.", impact = "Higher values pulse less often and reduce structure search work.")
     long pulseIntervalMillis = 4000;
+    @ConfigDoc(value = "Masterwork: how far from you chests and spawners inside the reached structure are outlined, in blocks.", impact = "Higher values outline containers deeper inside.")
+    double masterworkRevealRange = 24;
+    @ConfigDoc(value = "Masterwork: most chests and spawners outlined on entering the structure.", impact = "Higher values outline more at once.")
+    int masterworkRevealLimit = 12;
+    @ConfigDoc(value = "Masterwork: how long the outlines last, in ticks.", impact = "Higher values keep them up longer.")
+    int masterworkRevealTicks = 160;
 
     public Config() {
       baseCost = 2;

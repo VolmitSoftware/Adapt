@@ -43,6 +43,7 @@ import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -62,6 +63,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigger.Config> {
   static final int RISE_TICKS = 30;
   public static final Id ID = Id.adapt("excavation/grave_digger");
+  private static final Id SLOWNESS = Id.minecraft("slowness");
   private static final DataKey<Byte> GRAVE_MOB_KEY = DataKey.adapt("excavation_grave_mob", DataCodecs.BYTE);
   private final Cooldowns graveCooldowns = cooldowns();
   private final ExcavationLoot loot = new ExcavationLoot();
@@ -78,6 +80,11 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
         .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_excavation_gravedigger_300", "excavation.grave-digger.bones-unearthed", 300, 450);
+  }
+
+  @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
   }
 
   @Override
@@ -160,7 +167,15 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
     }
 
     BlockStateRef soilData = AdaptApi.platform().host().items().blockState(Id.minecraft("dirt"));
-    rise(grave, p);
+    if (masterworked(p)) {
+      int daze = Math.max(0, getConfig().masterworkExtraDazeTicks);
+      rise(grave, p, daze);
+      if (grave instanceof MobRef mob) {
+        mob.addEffect(EffectInstance.of(SLOWNESS, RISE_TICKS + daze, Math.max(0, getConfig().masterworkSlownessAmplifier)));
+      }
+    } else {
+      rise(grave, p);
+    }
     ExcavationFidelity.cue(this, grave.location().add(0, 0.1, 0), "grave_rise", FxArgs.builder()
             .entity("mob", grave.uuid()).integer("ticks", RISE_TICKS).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC,
         p, (FxEmitter ignored) -> {
@@ -177,7 +192,16 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
    * Elsewhere the mob is simply there.
    */
   public static void rise(EntityRef grave, @Nullable PlayerRef target) {
-    if (!(grave instanceof MobRef mob) || !ExcavationFidelity.layer(grave, "grave_rise", 0, null, RISE_TICKS)) {
+    rise(grave, target, 0);
+  }
+
+  /** {@link #rise}, with the mob left dazed {@code extraDazeTicks} longer, drawn rise or not. */
+  private static void rise(EntityRef grave, @Nullable PlayerRef target, int extraDazeTicks) {
+    if (!(grave instanceof MobRef mob)) {
+      return;
+    }
+    int dazed = (ExcavationFidelity.layer(grave, "grave_rise", 0, null, RISE_TICKS) ? RISE_TICKS : 0) + extraDazeTicks;
+    if (dazed <= 0) {
       return;
     }
     mob.setAware(false);
@@ -186,7 +210,7 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
       if (target != null && target.isOnline()) {
         mob.setTarget(target);
       }
-    }, RISE_TICKS);
+    }, dazed);
   }
 
   private void graveFx(EntityRef grave, BlockStateRef soilData, PlayerRef p) {
@@ -247,6 +271,10 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
     double xpPerLoot = 8;
     @ConfigDoc(value = "Controls Xp Per Grave for the Excavation Grave Digger adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerGrave = 35;
+    @ConfigDoc(value = "Extra ticks a grave mob stays dazed after rising while the skill is masterworked.", impact = "Higher values give a longer free opening on dug-up mobs.")
+    int masterworkExtraDazeTicks = 60;
+    @ConfigDoc(value = "Slowness amplifier a grave mob rises with while the skill is masterworked.", impact = "Higher values slow dug-up mobs more.")
+    int masterworkSlownessAmplifier = 1;
 
     public Config() {
       baseCost = 2;

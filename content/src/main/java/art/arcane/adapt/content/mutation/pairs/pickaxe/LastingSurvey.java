@@ -38,6 +38,7 @@ public final class LastingSurvey extends PairAbility<LastingSurvey.Config> {
 
   public LastingSurvey(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("spyglass"));
+    requires(PickaxeSignals.QUARRY_SENSE);
   }
 
   @Override

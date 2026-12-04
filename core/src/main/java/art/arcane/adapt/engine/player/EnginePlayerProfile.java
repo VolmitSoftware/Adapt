@@ -9,6 +9,7 @@ import art.arcane.adapt.api.player.DiscoveryKind;
 import art.arcane.adapt.api.player.DiscoverySubject;
 import art.arcane.adapt.api.player.LearnOptions;
 import art.arcane.adapt.api.player.LearnResult;
+import art.arcane.adapt.api.player.MasterworkResult;
 import art.arcane.adapt.api.player.MutationResult;
 import art.arcane.adapt.api.player.OrphanedLine;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -18,6 +19,7 @@ import art.arcane.adapt.api.player.SkillProgress;
 import art.arcane.adapt.engine.adaptation.AdaptationLearningTransaction;
 import art.arcane.adapt.engine.adaptation.AdaptationLevelActions;
 import art.arcane.adapt.engine.advancement.AdaptAdvancement;
+import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -193,6 +195,7 @@ public final class EnginePlayerProfile implements PlayerProfile {
       case INCOMPATIBLE -> MutationResult.Status.INCOMPATIBLE;
       case DENIED -> MutationResult.Status.DENIED;
       case ALREADY_MUTATED -> MutationResult.Status.ALREADY_MUTATED;
+      case MASTERWORKED -> MutationResult.Status.MASTERWORKED;
       case LEVEL_TOO_LOW -> MutationResult.Status.LEVEL_TOO_LOW;
       case LIMIT_REACHED -> MutationResult.Status.LIMIT_REACHED;
       case CANCELLED -> MutationResult.Status.CANCELLED;
@@ -243,6 +246,59 @@ public final class EnginePlayerProfile implements PlayerProfile {
       }
     }
     return null;
+  }
+
+  @Override
+  public MasterworkResult masterwork(Id skill) {
+    Objects.requireNonNull(skill, "skill");
+    requireOwner();
+    Skill<?> found = registry().getSkill(skill);
+    SkillMasterworks.Result result = found == null && registry().getAnySkill(skill) != null
+        ? SkillMasterworks.Result.UNAVAILABLE_SKILL
+        : SkillMasterworks.masterwork(data(), found);
+    MasterworkResult.Status status = status(result);
+    if (status != MasterworkResult.Status.MASTERWORKED) {
+      return new EngineMasterworkResult(status, Optional.empty());
+    }
+    ClientUiService.changed(runtime);
+    return new EngineMasterworkResult(status, Optional.of(found.getId()));
+  }
+
+  /** The public status of a masterwork result; one to one. */
+  public static MasterworkResult.Status status(SkillMasterworks.Result result) {
+    return switch (result) {
+      case MASTERWORKED -> MasterworkResult.Status.MASTERWORKED;
+      case UNKNOWN_SKILL -> MasterworkResult.Status.UNKNOWN_SKILL;
+      case UNAVAILABLE_SKILL -> MasterworkResult.Status.UNAVAILABLE_SKILL;
+      case MUTATED -> MasterworkResult.Status.MUTATED;
+      case ALREADY_MASTERWORKED -> MasterworkResult.Status.ALREADY_MASTERWORKED;
+      case LEVEL_TOO_LOW -> MasterworkResult.Status.LEVEL_TOO_LOW;
+      case CANCELLED -> MasterworkResult.Status.CANCELLED;
+    };
+  }
+
+  @Override
+  public MasterworkResult unmasterwork(Id skill) {
+    Objects.requireNonNull(skill, "skill");
+    requireOwner();
+    return switch (SkillMasterworks.unmasterwork(data(), skill)) {
+      case UNMASTERWORKED -> {
+        ClientUiService.changed(runtime);
+        yield new EngineMasterworkResult(MasterworkResult.Status.UNMASTERWORKED, Optional.of(skill));
+      }
+      case NOT_MASTERWORKED -> new EngineMasterworkResult(MasterworkResult.Status.NOT_MASTERWORKED, Optional.empty());
+      case CANCELLED -> new EngineMasterworkResult(MasterworkResult.Status.CANCELLED, Optional.empty());
+    };
+  }
+
+  @Override
+  public List<Id> masterworks() {
+    return data().getMasterworks();
+  }
+
+  @Override
+  public boolean isMasterworked(Id skill) {
+    return data().isMasterworked(skill);
   }
 
   @Override

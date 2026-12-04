@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -41,6 +42,7 @@ public final class ShieldFoxhole extends PairAbility<ShieldFoxhole.Config> {
 
   public ShieldFoxhole(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
+    requires(Landshaper.ID);
   }
 
   @Override

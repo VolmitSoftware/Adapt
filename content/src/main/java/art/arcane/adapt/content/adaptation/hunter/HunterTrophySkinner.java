@@ -77,6 +77,11 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.pc(getDropChance(level), 0), 1);
     statLore(v, Format.pc(getHeadChance(level), 0), 2);

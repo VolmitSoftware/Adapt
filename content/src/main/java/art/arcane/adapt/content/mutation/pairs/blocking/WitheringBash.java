@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.BlockingBulwarkBash;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.nether.NetherWitherWard;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -30,6 +31,7 @@ public final class WitheringBash extends ShieldAbility<WitheringBash.Config> {
 
   public WitheringBash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wither_rose"), Hook.BASH);
+    requires(BlockingBulwarkBash.ID);
   }
 
   @Override

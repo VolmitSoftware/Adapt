@@ -57,6 +57,7 @@ public final class HodCarrier extends PairAbility<HodCarrier.Config> {
 
   public HodCarrier(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chest"));
+    requires(ArchitectSupplyLine.ID);
   }
 
   @Override

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.golemancy;
 
+import art.arcane.adapt.content.adaptation.golemancy.upgraded.GrandOverseer;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.golem.GolemBody;
@@ -43,6 +44,7 @@ class TinkeredRepairsTest extends GolemAbilityTest {
   @Test
   void mendingWithAnIngotYouCraftedHealsMore() {
     learn(1);
+    rig.learn("golemancy", GrandOverseer.class, 1);
     assertThat(handler(TinkeredRepairs.class)).isNotNull();
     GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 1.5D, 0.5D);
     rig.noKillReward(golem);
@@ -52,7 +54,7 @@ class TinkeredRepairsTest extends GolemAbilityTest {
     bench.adapt.post(new PlayerInteractEntityEvent(bench.player, golem.mob(), Hand.MAIN_HAND, new Vec3(1.5D, 62D, 0.5D)));
     EntityRegainHealthEvent heal = bench.adapt.post(new EntityRegainHealthEvent(golem.mob(), 25D, EntityRegainHealthEvent.Reason.CUSTOM));
 
-    assertThat(heal.amount()).isCloseTo(31.25D, within(1.0E-9D));
+    assertThat(heal.amount()).isCloseTo(50D, within(1.0E-9D));
   }
 
   @Test

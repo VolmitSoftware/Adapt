@@ -138,7 +138,7 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
       return;
     }
 
-    if (!swapCooldowns.isReady(p.uuid(), SWAP_COOLDOWN_MILLIS)) {
+    if (!swapReady(p)) {
       return;
     }
 
@@ -147,7 +147,7 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
         return;
       }
       AdaptApi.scheduler().runEntity(p, () -> p.inventory().setArmor(EquipmentSlot.CHEST, multiarmor.nextChestplate(chest)));
-      swapCooldowns.mark(p.uuid(), SWAP_COOLDOWN_MILLIS);
+      swapCooldowns.mark(p.uuid(), swapCooldownMillis(p));
       transformFx(p, false);
       addStat(p, "blocking.multi-armor.swaps", 1);
     } else if (!MotionGrant.live() && preferenceEnabled(p, BlockingPreferences.FALL)
@@ -156,10 +156,19 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
         return;
       }
       AdaptApi.scheduler().runEntity(p, () -> p.inventory().setArmor(EquipmentSlot.CHEST, multiarmor.nextElytra(chest)));
-      swapCooldowns.mark(p.uuid(), SWAP_COOLDOWN_MILLIS);
+      swapCooldowns.mark(p.uuid(), swapCooldownMillis(p));
       transformFx(p, true);
       addStat(p, "blocking.multi-armor.swaps", 1);
     }
+  }
+
+  private boolean swapReady(PlayerRef p) {
+    return swapCooldowns.isReady(p.uuid(), swapCooldownMillis(p));
+  }
+
+  /** Masterwork cuts the wait between swaps down to a short debounce. */
+  private long swapCooldownMillis(PlayerRef p) {
+    return masterworked(p) ? getConfig().masterworkSwapCooldownMillis : SWAP_COOLDOWN_MILLIS;
   }
 
   /**
@@ -171,12 +180,12 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
       ItemRef chest = p.inventory().armor(EquipmentSlot.CHEST);
       if (p.isOnGround() || p.isFlying() || p.isInWater() || p.isClimbing() || chest.isEmpty()
           || !hasActiveAdaptation(p) || !validateArmor(chest) || !preferenceEnabled(p, BlockingPreferences.FALL)
-          || !ItemKinds.isChestplate(chest) || !swapCooldowns.isReady(p.uuid(), SWAP_COOLDOWN_MILLIS)) {
+          || !ItemKinds.isChestplate(chest) || !swapReady(p)) {
         return;
       }
       p.inventory().setArmor(EquipmentSlot.CHEST, multiarmor.nextElytra(chest));
       p.setGliding(true);
-      swapCooldowns.mark(p.uuid(), SWAP_COOLDOWN_MILLIS);
+      swapCooldowns.mark(p.uuid(), swapCooldownMillis(p));
       transformFx(p, true);
       addStat(p, "blocking.multi-armor.swaps", 1);
     });
@@ -302,6 +311,8 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Starting Slots for the Blocking Multi Armor adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int startingSlots = 1;
+    @ConfigDoc(value = "Wait between chestplate and elytra swaps while Blocking is masterworked, in milliseconds.", impact = "Higher values space out masterworked swaps; the unmasterworked wait is 3 seconds.")
+    long masterworkSwapCooldownMillis = 250;
 
     public Config() {
       baseCost = 5;

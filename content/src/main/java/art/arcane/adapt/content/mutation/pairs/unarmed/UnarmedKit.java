@@ -2,7 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.ItemKinds;
-import art.arcane.adapt.api.mutation.SkillUpgrade;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedGrab;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedMeditation;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSuckerPunch;
@@ -33,25 +33,9 @@ final class UnarmedKit {
   private UnarmedKit() {
   }
 
-  /**
-   * The level the player works the adaptation {@code id} at: its own active level, or, once its skill is mutated and
-   * an upgrade took it in, that upgrade's level. 0 when it is missing, off or unlearned.
-   */
+  /** {@link Mutations#workingLevel} of the registered adaptation {@code id}; 0 when it is missing. */
   static int learned(Id id, PlayerRef player) {
-    Adaptation<?> adaptation = PairAbility.owned(id, Adaptation.class);
-    if (adaptation == null || !adaptation.isEnabled()) {
-      return 0;
-    }
-    int own = adaptation.getActiveLevel(player);
-    if (own > 0 || adaptation.getSkill() == null) {
-      return own;
-    }
-    for (Adaptation<?> upgrade : adaptation.getSkill().getUpgrades()) {
-      if (upgrade instanceof SkillUpgrade<?> source && source.isSource(adaptation) && source.isEnabled()) {
-        own = Math.max(own, source.getActiveLevel(player));
-      }
-    }
-    return own;
+    return Mutations.workingLevel(PairAbility.owned(id, Adaptation.class), player);
   }
 
   /** No tool or weapon in either hand, so a hit is a bare-hand hit. */

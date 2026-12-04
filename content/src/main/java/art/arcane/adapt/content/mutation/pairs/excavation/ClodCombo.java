@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationClodHurler;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedComboChain;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -29,6 +30,7 @@ public final class ClodCombo extends PairAbility<ClodCombo.Config> {
 
   public ClodCombo(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather"));
+    requires(ExcavationClodHurler.ID);
     Clods.route(this, this::clod);
   }
 

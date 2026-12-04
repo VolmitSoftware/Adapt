@@ -57,6 +57,7 @@ final class LumberNodeBehavior implements NodeBehavior {
       return;
     }
     LumberRules.Plan plan = actions.plan(level);
+    boolean masterwork = GolemancySupport.ownerMasterworked(core, node.owner());
     NodeKey key = node.key();
     UUID world = key.world();
     long now = node.nowMillis();
@@ -78,7 +79,7 @@ final class LumberNodeBehavior implements NodeBehavior {
         node.candidate(index, true);
         felling.get().touch(now);
         if (!felling.get().replanting() || felling.get().replantReady(now)) {
-          keepOrDrop(node, block, plan, felling.get(), existing, budget);
+          keepOrDrop(node, block, plan, masterwork, felling.get(), existing, budget);
         }
         continue;
       }
@@ -101,7 +102,7 @@ final class LumberNodeBehavior implements NodeBehavior {
       surveys++;
       LumberTrees.Survey survey = LumberTrees.survey(view, x, y, z, plan.reach(plan.largestCap()));
       if (survey.verdict() == LumberTrees.Verdict.NATURAL && at(survey.tree().base(), x, y, z)) {
-        post(node, block, LumberRules.bodies(core.config(), level, survey.tree().logs()));
+        post(node, block, LumberRules.bodies(core.config(), level, survey.tree().logs(), masterwork));
       } else if (REMEMBERED.contains(survey.verdict()) || survey.verdict() == LumberTrees.Verdict.NATURAL) {
         rejections.reject(key, x, y, z, now);
       }
@@ -119,7 +120,7 @@ final class LumberNodeBehavior implements NodeBehavior {
       return GolemActResult.FAILED;
     }
     LumberRules.Plan plan = actions.plan(level);
-    int cap = LumberRules.cap(core.config(), golem.handle().body(), level);
+    int cap = LumberRules.cap(core.config(), golem.handle().body(), level, core.masterworked(golem.owner()));
     GolemTarget target = task.target();
     UUID world = target.world();
     TreeView view = actions.view(golem);
@@ -207,8 +208,9 @@ final class LumberNodeBehavior implements NodeBehavior {
     return GolemActResult.DONE;
   }
 
-  private void keepOrDrop(NodeContext node, BlockRef block, LumberRules.Plan plan, LumberFellings.Felling felling, GolemTask existing, ScanBudget budget) {
-    Set<GolemBody> bodies = LumberRules.bodies(core.config(), plan.level(), felling.tree().logs());
+  private void keepOrDrop(NodeContext node, BlockRef block, LumberRules.Plan plan, boolean masterwork, LumberFellings.Felling felling, GolemTask existing,
+                          ScanBudget budget) {
+    Set<GolemBody> bodies = LumberRules.bodies(core.config(), plan.level(), felling.tree().logs(), masterwork);
     if (bodies.isEmpty() || !reachable(felling.tree(), plan, plan.largestCap())) {
       fellings.finish(node.key().world(), felling);
       if (existing != null) {

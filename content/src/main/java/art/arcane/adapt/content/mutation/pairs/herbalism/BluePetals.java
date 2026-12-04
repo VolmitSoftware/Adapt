@@ -34,6 +34,7 @@ public final class BluePetals extends PairAbility<BluePetals.Config> {
 
   public BluePetals(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cornflower"));
+    requires(HerbalismLuck.ID);
   }
 
   @Override

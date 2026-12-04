@@ -96,6 +96,45 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
     }
   }
 
+  /**
+   * Masterwork: an arrow that sticks in a block, and that its shooter could pick up, is taken out of the world and
+   * handed back. Runs last so a bounce or another handler that claimed the arrow keeps it.
+   */
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void onArrowStuck(ProjectileHitEvent event) {
+    ProjectileRef arrow = event.projectile();
+    if (event.isCancelled()
+        || event.hitEntity() != null
+        || event.hitBlock() == null
+        || !arrow.isValid()
+        || RangedHeartseeker.isSeekingProjectile(arrow)
+        || RangedProjectiles.TRIDENT.equals(arrow.type())
+        || !isRecoverable(arrow)
+        || arrow.pickupRule() != ArrowPickup.ALLOWED
+        || !(arrow.shooter() instanceof PlayerRef shooter)
+        || !masterworked(shooter)) {
+      return;
+    }
+    ItemRef carried = arrow.item();
+    ItemRef recovered = carried == null || carried.isEmpty()
+        ? AdaptApi.platform().host().items().create(RangedProjectiles.ARROW, 1)
+        : carried.copyWithAmount(1);
+    Loc impact = arrow.location();
+    arrow.data().remove(RECOVERY_KEY);
+    arrow.setPickupRule(ArrowPickup.DISALLOWED);
+    arrow.remove();
+    Runnable dropAtImpact = () -> impact.world().dropItemNaturally(impact.position(), recovered);
+    if (!AdaptApi.scheduler().runEntity(shooter, () -> returnStuckArrow(shooter, recovered, impact),
+        () -> AdaptApi.scheduler().runAt(impact, dropAtImpact))) {
+      dropAtImpact.run();
+    }
+  }
+
+  private void returnStuckArrow(PlayerRef shooter, ItemRef recovered, Loc impact) {
+    RangedFidelity.flyTo(recovered, impact, shooter, RangedFidelity.RETURN_FLIGHT);
+    deliverRecoveredArrow(shooter, recovered);
+  }
+
   private void recoverArrow(PlayerRef shooter, ProjectileRef arrow, Loc impact, ArrowPickup pickupStatus) {
     int level = getActiveLevel(shooter);
     if (!shooter.isOnline() || level <= 0 || ThreadLocalRandom.current().nextDouble() >= chancePerLevel(level)) {

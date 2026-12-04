@@ -52,6 +52,7 @@ public final class TruffleHound extends PairAbility<TruffleHound.Config> {
 
   public TruffleHound(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("brush"));
+    requires(TamingFetch.ID, ExcavationTreasureHunter.ID);
     setInterval(5000);
   }
 

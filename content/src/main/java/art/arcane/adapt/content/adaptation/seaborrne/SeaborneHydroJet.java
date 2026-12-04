@@ -140,6 +140,11 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
     lavaScale = scale;
   }
 
+  /** The share of jet strength the player keeps in lava, 0 for none. */
+  public static double lavaShare(PlayerRef player) {
+    return lavaScale.applyAsDouble(player);
+  }
+
   @Override
   protected void onRuntimeActivated() {
     if (PredictedMotion.available()) {
@@ -169,7 +174,7 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
       return;
     }
     PredictedMotion.sync(p, SeaborneDeclarations.Kernels.HYDRO_JET, tuning(p, level));
-    boolean fed = SeaborneJet.respectsFoodReserve(p.foodLevel(), p.saturation(), p.exhaustion(),
+    boolean fed = masterworked(p) || SeaborneJet.respectsFoodReserve(p.foodLevel(), p.saturation(), p.exhaustion(),
         getConfig().hungerCost, preference(p, RESERVE).ordinal() * 4);
     PredictedMotion.charges(p, SeaborneDeclarations.Kernels.HYDRO_JET, fed ? charges.available(p, getMaxCharges(level)) : 0);
   }
@@ -177,7 +182,7 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
   private MotionTuning tuning(PlayerRef p, int level) {
     boolean yields = preference(p, PRIORITY) == Priority.TIDE && sharesSneak(p) && tideTakesSneak(p);
     return new MotionTuning(level, Map.of("speed", getBurstForce(level), "ticks", (double) getConfig().jetTicks,
-        "steer", getConfig().jetSteer, "yield", yields ? 1D : 0D, "lava", lavaScale.applyAsDouble(p)));
+        "steer", getConfig().jetSteer, "yield", yields ? 1D : 0D, "lava", lavaShare(p)));
   }
 
   private void accepted(PlayerRef p, MotionResult result) {
@@ -189,7 +194,9 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
       if (level <= 0 || !charges.spend(p, getMaxCharges(level))) {
         return;
       }
-      p.setExhaustion(p.exhaustion() + (float) getConfig().hungerCost);
+      if (!masterworked(p)) {
+        p.setExhaustion(p.exhaustion() + (float) getConfig().hungerCost);
+      }
       PredictedMotion.charges(p, SeaborneDeclarations.Kernels.HYDRO_JET, charges.available(p, getMaxCharges(level)));
       xp(p, getConfig().jetXp);
       addStat(p, "seaborne.hydro-jet.jets", 1);
@@ -269,7 +276,8 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
       return;
     }
 
-    if (!SeaborneJet.respectsFoodReserve(p.foodLevel(), p.saturation(), p.exhaustion(), getConfig().hungerCost, preference(p, RESERVE).ordinal() * 4)) {
+    boolean free = masterworked(p);
+    if (!free && !SeaborneJet.respectsFoodReserve(p.foodLevel(), p.saturation(), p.exhaustion(), getConfig().hungerCost, preference(p, RESERVE).ordinal() * 4)) {
       FxPresets.failFizzle(this, p);
       return;
     }
@@ -278,7 +286,7 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
       FxPresets.failFizzle(this, p);
       return;
     }
-    Vec3 direction = SeaborneJet.launch(p, getBurstForce(level), getConfig().hungerCost);
+    Vec3 direction = SeaborneJet.launch(p, getBurstForce(level), free ? 0D : getConfig().hungerCost);
     xp(p, getConfig().jetXp);
     addStat(p, "seaborne.hydro-jet.jets", 1);
     ElementLooks.splash(this, p.location(), 0.6D, 1.0D, 12, FxKind.AESTHETIC, p);

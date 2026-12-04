@@ -10,6 +10,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -47,6 +48,7 @@ public final class ShadowSurvey extends PairAbility<ShadowSurvey.Config> {
 
   public ShadowSurvey(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("observer"));
+    requires(StealthShadowmeld.ID);
   }
 
   @Override

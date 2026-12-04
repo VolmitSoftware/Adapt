@@ -219,7 +219,7 @@ public class UnityPrime extends SkillUpgrade<UnityPrime.Config> {
     return null;
   }
 
-  static List<SkillProgress> lowestSkills(PlayerProfile data, int count) {
+  public static List<SkillProgress> lowestSkills(PlayerProfile data, int count) {
     List<SkillProgress> lines = new ArrayList<>(data.skills());
     lines.sort(Comparator.comparingInt(SkillProgress::level).thenComparingDouble(SkillProgress::xp));
     return lines.subList(0, Math.min(Math.max(0, count), lines.size()));

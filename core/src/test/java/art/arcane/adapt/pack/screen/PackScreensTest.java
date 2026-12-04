@@ -5,6 +5,7 @@ import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.server.AdaptScreens;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.theme.ToneRule;
+import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.CatalogView;
@@ -649,7 +650,7 @@ class PackScreensTest {
         List.of(List.of("+1"), List.of("+2"), List.of("+3")), many, List.of());
     SkillView agility = new SkillView("adapt:agility", "Agility", "Move faster.", ScreenFixtures.AGILITY_ICON, 0x55FFFF, true,
         List.of(), List.of(ScreenFixtures.enabled()), List.of(crowded));
-    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", List.of(agility), List.of()), Map.of());
+    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", List.of(agility), List.of(), MasterworkView.NONE), Map.of());
     server.recipes = List.of();
     server.player = ScreenFixtures.player(3, 3L);
     screens.openAdaptation(player, "adapt:agility/super_jump");
@@ -688,7 +689,7 @@ class PackScreensTest {
         rows, List.of(), List.of(ScreenFixtures.superJump(), ScreenFixtures.gate(), own));
     List<SkillView> skills = new ArrayList<>(server.catalog.catalog().skills());
     skills.add(skill);
-    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", skills, List.of()), Map.of());
+    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", skills, List.of(), MasterworkView.NONE), Map.of());
     PlayerView base = server.player;
     Map<String, List<List<String>>> access = new LinkedHashMap<>(base.access().adaptationRows());
     access.put(mutated, rows);
@@ -777,7 +778,7 @@ class PackScreensTest {
     SkillView agility = server.catalog.skill("adapt:agility");
     SkillView longer = new SkillView(agility.id(), agility.name(), agility.description(), agility.icon(), agility.color(), true,
         agility.rowGroups(), agility.preferences(), List.of(longJump, ScreenFixtures.wallJump()));
-    server.catalog = new CatalogIndex(new CatalogView(44L, "en_US", List.of(longer, server.catalog.skill("adapt:rift")), List.of()), Map.of());
+    server.catalog = new CatalogIndex(new CatalogView(44L, "en_US", List.of(longer, server.catalog.skill("adapt:rift")), List.of(), MasterworkView.NONE), Map.of());
 
     screens.openAdaptation(player, jump.id());
 
@@ -1029,7 +1030,7 @@ class PackScreensTest {
     screens.openSkill(player, "adapt:rift");
     FakePackWindows.Window page = window();
 
-    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", List.of(server.catalog.skill("adapt:agility")), List.of()), Map.of());
+    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", List.of(server.catalog.skill("adapt:agility")), List.of(), MasterworkView.NONE), Map.of());
     screens.refresh(player);
     clock.run();
 

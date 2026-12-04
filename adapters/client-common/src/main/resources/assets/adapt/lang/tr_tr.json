@@ -4,5 +4,11 @@
   "adapt.screen.switch_on": "Açık",
   "adapt.screen.switch_off": "Kapalı",
   "adapt.screen.recipes": "Tarifler",
-  "adapt.screen.any_potion": "Herhangi bir iksir"
+  "adapt.screen.any_potion": "Herhangi bir iksir",
+  "adapt.screen.masterwork": "Başyapıt",
+  "adapt.screen.masterwork_confirm": "Onayla",
+  "adapt.screen.masterwork_bonus": "Uyarlamalar +%s",
+  "adapt.screen.masterwork_grouped": "Gruplanan: %s",
+  "adapt.screen.masterwork_mutated": "Mutasyona uğradı",
+  "adapt.screen.masterworked": "Başyapıt tamam"
 }

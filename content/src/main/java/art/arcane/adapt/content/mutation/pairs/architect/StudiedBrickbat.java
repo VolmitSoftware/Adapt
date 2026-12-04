@@ -47,6 +47,7 @@ public final class StudiedBrickbat extends PairAbility<StudiedBrickbat.Config> {
 
   public StudiedBrickbat(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("writable_book"));
+    requires(DiscoveryFieldNotes.ID);
     BrickbatHits.onModded(Id.adapt("architect/studied_brickbat"), this::seen);
   }
 

@@ -37,6 +37,7 @@ public final class EchoKnuckles extends PairAbility<EchoKnuckles.Config> {
 
   public EchoKnuckles(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("echo_shard"));
+    requires(art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo.ID);
   }
 
   @Override

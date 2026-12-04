@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsMachete;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -42,6 +43,7 @@ public final class HerbCutter extends PairAbility<HerbCutter.Config> {
 
   public HerbCutter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glistering_melon_slice"));
+    requires(SwordsMachete.ID);
   }
 
   @Override

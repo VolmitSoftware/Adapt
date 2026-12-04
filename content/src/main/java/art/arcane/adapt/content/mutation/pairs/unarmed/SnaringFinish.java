@@ -31,6 +31,7 @@ public final class SnaringFinish extends PairAbility<SnaringFinish.Config> {
 
   public SnaringFinish(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobweb"));
+    requires(UnbrokenCombo.ID);
   }
 
   @Override

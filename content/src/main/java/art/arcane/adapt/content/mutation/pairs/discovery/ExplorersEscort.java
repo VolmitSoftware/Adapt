@@ -72,9 +72,10 @@ public final class ExplorersEscort extends PairAbility<ExplorersEscort.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int escorted = 0;
-    for (GolemHandle golem : PairGolems.near(player, getConfig().escortRange, getConfig().maxGolems)) {
+    for (GolemHandle golem : PairGolems.near(player, getConfig().escortRange, getConfig().maxGolems,
+        (GolemHandle handle) -> handle.state().mode() == GolemMode.FOLLOW)) {
       MobRef body = golem.entity();
-      if (body == null || golem.state().mode() != GolemMode.FOLLOW) {
+      if (body == null) {
         continue;
       }
       body.heal(heal(use.level()));

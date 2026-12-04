@@ -22,6 +22,11 @@ public final class RiftLevitation {
 
   /** Cancels the player's levitation when the owner is active for them and off cooldown. */
   public void cancel(PlayerRef p, double cooldownSeconds) {
+    cancel(p, cooldownSeconds, cooldownSeconds);
+  }
+
+  /** As {@link #cancel(PlayerRef, double)}, with the fall guard lasting {@code protectionSeconds} instead. */
+  public void cancel(PlayerRef p, double cooldownSeconds, double protectionSeconds) {
     if (p.effect(RiftDescent.LEVITATION) == null) {
       return;
     }
@@ -37,6 +42,6 @@ public final class RiftLevitation {
     p.removeEffect(RiftDescent.LEVITATION);
     onCancelled.accept(p);
     cooldown.mark(playerId, cooldownMs);
-    RiftDescent.release(owner, p, cooldownSeconds);
+    RiftDescent.release(owner, p, protectionSeconds);
   }
 }

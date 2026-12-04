@@ -5,6 +5,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
 import org.jetbrains.annotations.Nullable;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.value.Rgb;
@@ -44,6 +45,7 @@ public final class FamiliarVolley extends PairAbility<FamiliarVolley.Config> {
 
   public FamiliarVolley(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
+    requires(Untouchable.ID);
   }
 
   @Override

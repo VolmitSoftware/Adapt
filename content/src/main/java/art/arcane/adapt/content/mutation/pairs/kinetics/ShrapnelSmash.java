@@ -37,6 +37,7 @@ public final class ShrapnelSmash extends PairAbility<ShrapnelSmash.Config> {
   private static final Id CUE_SHARD = Id.adapt("kinetics/shrapnel");
   public ShrapnelSmash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("flower_pot"));
+    requires(KineticsWindburst.ID, ArchitectBrickbat.ID);
   }
 
   @Override

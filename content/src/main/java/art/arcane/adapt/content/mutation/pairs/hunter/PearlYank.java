@@ -16,6 +16,7 @@ import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -37,6 +38,7 @@ public final class PearlYank extends PairAbility<PearlYank.Config> {
 
   public PearlYank(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
+    requires(StalkersTrail.ID);
   }
 
   @Override

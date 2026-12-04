@@ -5,7 +5,6 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -37,6 +36,7 @@ public final class BedrockStance extends PairAbility<BedrockStance.Config> {
 
   public BedrockStance(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bedrock"));
+    requires(DiscoveryArmor.ID);
     setInterval(500);
   }
 
@@ -68,8 +68,7 @@ public final class BedrockStance extends PairAbility<BedrockStance.Config> {
 
   private void brace(PlayerRef p) {
     DiscoveryArmor worldArmor = PairAbility.owned(DiscoveryArmor.ID, DiscoveryArmor.class);
-    int armorLevel = worldArmor == null || !worldArmor.isEnabled() ? 0
-        : Mutations.level(worldArmor, (Adaptation<?> held) -> held.getActiveLevel(p));
+    int armorLevel = Mutations.workingLevel(worldArmor, p);
     int level = getActiveLevel(p);
     double bonus = level <= 0 || armorLevel <= 0 || !usable() || !ShieldAbility.Guard.inStance(p) ? 0D
         : stone.armorAt(p.location(), armorLevel) * byLevel(getConfig().raiseByLevel, level);

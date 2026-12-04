@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.herbalism;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -11,7 +12,10 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 
-/** Herbalist's Luck's roll: a percent chance to drop one random item from a list at a block, with a sparkle. */
+/**
+ * Herbalist's Luck's roll: a percent chance to drop one random item from a list at a block, with a sparkle. A player
+ * who masterworked the owner's skill gets the item in their inventory instead.
+ */
 public final class HerbalismLuckyDrops {
   private final Adaptation<?> owner;
   private final Consumer<PlayerRef> onLucky;
@@ -31,7 +35,17 @@ public final class HerbalismLuckyDrops {
 
     onLucky.accept(p);
     ItemRef luckDrop = AdaptApi.platform().host().items().create(m, 1);
-    block.world().dropItem(block.location().position(), luckDrop);
+    if (!owner.masterworked(p)) {
+      block.world().dropItem(block.location().position(), luckDrop);
+    } else {
+      ExcavationFidelity.flyIn(luckDrop, block.center(), p, null);
+      List<ItemRef> leftovers = p.inventory().addItem(luckDrop);
+      if (leftovers != null) {
+        for (ItemRef leftover : leftovers) {
+          p.world().dropItem(p.location().position(), leftover);
+        }
+      }
+    }
     HerbalismLuck.luckySparkle(owner, p, block.location());
   }
 }

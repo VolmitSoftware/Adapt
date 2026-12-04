@@ -47,6 +47,7 @@ public final class RelicHound extends PairAbility<RelicHound.Config> {
 
   public RelicHound(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("suspicious_sand"));
+    requires(TamingFetch.ID, DiscoveryArchaeologist.ID);
     setInterval(5000);
   }
 

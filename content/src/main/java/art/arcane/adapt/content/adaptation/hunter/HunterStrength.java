@@ -24,6 +24,7 @@ import art.arcane.adapt.api.ability.AbilityRefundReason;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
@@ -45,6 +46,7 @@ import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -110,9 +112,14 @@ public class HunterStrength extends SimpleAdaptation<HunterStrength.Config> {
     if (level <= 0 || HunterStruck.suppressed(this, p)) {
       return;
     }
+    boolean masterwork = masterworked(p);
 
     if (!getConfig().useConsumable) {
-      if (p.foodLevel() == 0) {
+      if (masterwork) {
+        if (applyStrengthBuff(p, level)) {
+          recordActivation(p);
+        }
+      } else if (p.foodLevel() == 0) {
         starvePenalty(p, level);
       } else if (applyStrengthBuff(p, level)) {
         addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - level,
@@ -127,13 +134,29 @@ public class HunterStrength extends SimpleAdaptation<HunterStrength.Config> {
       return;
     }
     if (!p.inventory().contains(material, 1)) {
-      starvePenalty(p, level);
+      if (!masterwork) {
+        starvePenalty(p, level);
+      }
       return;
     }
     if (!canApplyStrengthBuff(p, level) || !activateWithConsumable(p, material, level)) {
       return;
     }
     recordActivation(p);
+  }
+
+  /** Masterwork: each melee hit while Strength runs restarts its duration. */
+  @Handle
+  public void on(EntityDamageByEntityEvent e) {
+    Adaptation.AttackContext attack = resolveAttackContext(e);
+    if (attack == null || !masterworked(attack.attacker())) {
+      return;
+    }
+    PlayerRef p = attack.attacker();
+    int level = attack.level();
+    if (strength.renew(p, level, getConfig().baseEffectbyLevel, HunterStrengthBuff.strengthDamageBonus(level))) {
+      HunterFidelity.layer(p, HunterFidelity.LAYER_EMBER_AURA, level, RAGE_RED, getConfig().baseEffectbyLevel * level);
+    }
   }
 
   private boolean activateWithConsumable(PlayerRef p, Id material, int level) {

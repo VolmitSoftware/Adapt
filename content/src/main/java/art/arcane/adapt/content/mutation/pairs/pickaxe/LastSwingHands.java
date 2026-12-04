@@ -41,6 +41,7 @@ public final class LastSwingHands extends PairAbility<LastSwingHands.Config> {
 
   public LastSwingHands(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_nugget"));
+    requires(PickaxeSignals.UNBREAKABLE_PACT, IRON_FISTS);
   }
 
   @Override

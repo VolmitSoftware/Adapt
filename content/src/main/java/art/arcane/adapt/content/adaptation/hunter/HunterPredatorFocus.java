@@ -46,11 +46,16 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
 
 public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Config> {
   public static final Id ID = Id.adapt("hunter/predator_focus");
   private static final Rgb FOCUS_RED = new Rgb(190, 40, 40);
   private final HunterRamp ramps = new HunterRamp(playerState());
+  private final Map<UUID, Map<UUID, Kept>> kept = playerState();
 
   public HunterPredatorFocus() {
     super(ID);
@@ -96,7 +101,14 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
     int cap = getRampCap(attack.level());
     long now = System.currentTimeMillis();
 
+    boolean masterwork = masterworked(p);
+    if (masterwork) {
+      restoreKept(p.uuid(), target.uuid(), now);
+    }
     int stacks = ramps.hit(p.uuid(), target.uuid(), cap, 1, getConfig().decayMillis, now);
+    if (masterwork) {
+      keep(p.uuid(), target.uuid(), stacks, now);
+    }
     HudStatus.duration(p.uuid(), this, now, getConfig().decayMillis, stacks, cap);
     HunterRamp.reticle(p, target, stacks, cap, getConfig().decayMillis);
 
@@ -120,6 +132,43 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
     }
   }
 
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      kept.remove(player.uuid());
+    }
+  }
+
+  /** Masterwork: picks the ramp back up at the stacks this mob held when the player last struck it. */
+  private void restoreKept(UUID playerId, UUID targetId, long now) {
+    Map<UUID, Kept> memory = kept.get(playerId);
+    if (memory == null) {
+      return;
+    }
+    Kept stored;
+    synchronized (memory) {
+      stored = memory.get(targetId);
+    }
+    if (stored != null && now - stored.at() <= getConfig().masterworkKeptMillis
+        && ramps.stacks(playerId, targetId, getConfig().decayMillis, now) < stored.stacks()) {
+      ramps.set(playerId, targetId, stored.stacks(), now);
+    }
+  }
+
+  private void keep(UUID playerId, UUID targetId, int stacks, long now) {
+    Map<UUID, Kept> memory = kept.computeIfAbsent(playerId, (UUID ignored) -> new LinkedHashMap<>());
+    synchronized (memory) {
+      memory.remove(targetId);
+      memory.put(targetId, new Kept(stacks, now));
+      while (memory.size() > getConfig().masterworkKeptTargets) {
+        memory.remove(memory.keySet().iterator().next());
+      }
+    }
+  }
+
+  private record Kept(int stacks, long at) {
+  }
+
   @ConfigDescription("Repeated strikes on the same target ramp your damage; switching targets resets the ramp.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Bonus melee damage added per ramp stack for the Hunter Predator Focus adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
@@ -132,6 +181,10 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
     long decayMillis = 3500;
     @ConfigDoc(value = "Silent xp granted per ramped hit for the Hunter Predator Focus adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerRampedHit = 2;
+    @ConfigDoc(value = "Milliseconds a masterworked Hunter keeps a mob's ramp stacks after switching away from it.", impact = "Higher values let you leave a target longer and resume its ramp.")
+    long masterworkKeptMillis = 20000;
+    @ConfigDoc(value = "Mobs whose ramp stacks a masterworked Hunter keeps at once.", impact = "Higher values juggle more targets.")
+    int masterworkKeptTargets = 4;
 
     public Config() {
       baseCost = 3;

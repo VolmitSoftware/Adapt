@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
@@ -33,6 +34,7 @@ import java.util.List;
 public final class PocketWand extends PairAbility<PocketWand.Config> {
   public PocketWand(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shulker_shell"));
+    requires(ArchitectPlacement.ID);
   }
 
   @Override

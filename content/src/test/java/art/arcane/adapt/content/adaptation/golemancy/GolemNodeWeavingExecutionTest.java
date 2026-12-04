@@ -143,7 +143,7 @@ class GolemNodeWeavingExecutionTest extends AdaptTestBase {
   void theAdaptationRegistersItselfAsTheNodeWeavingPolicy() {
     runtime.verify(() -> GolemancyRuntime.setNodeWeaving(adaptation));
     assertThat(adaptation).isInstanceOf(NodeWeavingPolicy.class);
-    assertThat(adaptation.nodeCap(3)).isEqualTo(12);
+    assertThat(adaptation.nodeCap((PlayerRef) null, 3)).isEqualTo(12);
     assertThat(adaptation.maxAreaRadius(4)).isEqualTo(15);
     assertThat(adaptation.filterSlots(5)).isEqualTo(18);
   }

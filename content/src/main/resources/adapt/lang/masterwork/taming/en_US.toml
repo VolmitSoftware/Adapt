@@ -1,0 +1,45 @@
+# Masterwork text of taming: [skill.taming] masterwork_perk, and [taming.<adaptation>] masterwork
+[skill.taming]
+masterwork_perk = "Your own melee hits, sweeps and arrows never hurt your own pets."
+
+[taming.damage]
+masterwork = "A pet that lands a kill hits harder for a few seconds."
+
+[taming.health]
+masterwork = "A pet that drops below a third of its health gets a short Resistance I burst, once a minute per pet."
+
+[taming.regeneration]
+masterwork = "Pets also heal when they bite, sharing the same cooldown."
+
+[taming.pack_leader_aura]
+masterwork = "Pets inside the aura also deal more damage."
+
+[taming.beast_recall]
+masterwork = "Recalls cost no hunger and the cooldown is halved."
+
+[taming.shared_pain]
+masterwork = "When your pets soak part of a hit, they turn on whoever dealt it."
+
+[taming.mounted_tactics]
+masterwork = "Your mount takes the same mounted damage reduction you do while you ride it."
+
+[taming.fetch]
+masterwork = "Wolves fetch every eligible drop and run their trips faster."
+
+[taming.alphas_command]
+masterwork = "Commands no longer spend a bone, and the focus buff is one tier stronger."
+
+[taming.guardian_instinct]
+masterwork = "The pet that takes a shot for you then goes after the shooter."
+
+[taming.stable_hand]
+masterwork = "Animals you tamed before learning it pick up the bias the first time you right-click them."
+
+[taming.wild_empathy]
+masterwork = "Pacifiable neutral mobs never turn on you."
+
+[taming.battle_bond]
+masterwork = "Kills you land yourself also set off the bond when one of your pets is close."
+
+[taming.last_breath]
+masterwork = "The saved pet also regenerates for a few seconds."

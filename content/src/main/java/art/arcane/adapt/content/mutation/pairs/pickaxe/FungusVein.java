@@ -40,6 +40,7 @@ public final class FungusVein extends PairAbility<FungusVein.Config> {
 
   public FungusVein(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("red_mushroom_block"));
+    requires(PickaxeSignals.VEINMINER);
   }
 
   @Override

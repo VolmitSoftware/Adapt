@@ -38,6 +38,7 @@ import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -95,21 +96,27 @@ public class TamingHealthRegeneration extends SimpleAdaptation<TamingHealthRegen
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (lifecycleClosed.get()
-        || !isEnabled()
-        || !getSkill().isEnabled()
-        || !(e.entity() instanceof LivingRef tameable)
+    if (lifecycleClosed.get() || !isEnabled() || !getSkill().isEnabled() || e.finalDamage() <= 0D) {
+      return;
+    }
+    requestRegeneration(e.entity(), false);
+    requestRegeneration(e.damager(), true);
+  }
+
+  /** Queues a heal for a tamed pet that was hurt, or that bit something when its owner has masterworked Taming. */
+  private void requestRegeneration(EntityRef entity, boolean biting) {
+    if (!(entity instanceof LivingRef tameable)
         || !tameable.has(EntityTrait.TAMEABLE)
         || !AdaptApi.platform().host().animals().isTamed(tameable)) {
       return;
     }
     PlayerRef owner = onlineOwner(tameable);
-    if (owner == null || e.finalDamage() <= 0D) {
+    if (owner == null) {
       return;
     }
 
     UUID ownerId = owner.uuid();
-    if (!learnedOwnerIds.contains(ownerId)) {
+    if (!learnedOwnerIds.contains(ownerId) || (biting && !masterworked(owner))) {
       return;
     }
 

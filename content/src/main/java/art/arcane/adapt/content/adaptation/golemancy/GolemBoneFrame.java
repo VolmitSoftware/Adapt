@@ -49,6 +49,8 @@ import art.arcane.adapt.platform.value.DyeColor;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -160,14 +162,19 @@ public class GolemBoneFrame extends SimpleAdaptation<GolemBoneFrame.Config> {
     return BoneFrameRules.slotUnlockLevel(getConfig().latticeSlotsByLevel, getMaxLevel(), index);
   }
 
-  Set<GolemRuneType> aspects() {
+  /** The rune aspects the player's Bone Lattice accepts; a masterworked Golemancy adds the masterwork aspects. */
+  Set<GolemRuneType> aspects(PlayerRef player) {
     Config config = getConfig();
     AspectCache cache = aspects;
     if (cache == null || cache.config() != config) {
-      cache = new AspectCache(config, BoneFrameRules.aspects(config.latticeAspects, line -> AdaptApi.log().warn(line)));
+      Set<GolemRuneType> base = BoneFrameRules.aspects(config.latticeAspects, line -> AdaptApi.log().warn(line));
+      EnumSet<GolemRuneType> widened = EnumSet.noneOf(GolemRuneType.class);
+      widened.addAll(base);
+      widened.addAll(BoneFrameRules.aspects(config.masterworkLatticeAspects, line -> AdaptApi.log().warn(line)));
+      cache = new AspectCache(config, base, Collections.unmodifiableSet(widened));
       aspects = cache;
     }
-    return cache.aspects();
+    return masterworked(player) ? cache.masterwork() : cache.aspects();
   }
 
   Optional<GolemRoster> roster(UUID owner) {
@@ -209,9 +216,9 @@ public class GolemBoneFrame extends SimpleAdaptation<GolemBoneFrame.Config> {
       return;
     }
     int maxTier = runic.get().maxTier(runic.get().ownerLevel(ownerId));
-    List<GolemRune> active = BoneFrameRules.active(roster(ownerId).map(GolemRoster::lattice).orElse(List.of()), slots, aspects(), maxTier);
+    List<GolemRune> active = BoneFrameRules.active(roster(ownerId).map(GolemRoster::lattice).orElse(List.of()), slots, aspects(owner), maxTier);
     if (!active.isEmpty()) {
-      applyLattice(servant, runic.get().lattice(active));
+      applyLattice(servant, runic.get().lattice(active, masterworked(owner)));
       Mutations.landed(this, owner);
     }
   }
@@ -220,6 +227,9 @@ public class GolemBoneFrame extends SimpleAdaptation<GolemBoneFrame.Config> {
     Worn lattice = worn.get(servant.uuid());
     if (lattice != null && lattice.igniteTicks() > 0) {
       runicAugments().ifPresent(runic -> runic.ignite(victim, lattice.igniteTicks()));
+    }
+    if (lattice != null && lattice.weaknessTicks() > 0) {
+      runicAugments().ifPresent(runic -> runic.weaken(victim, lattice.weaknessAmplifier(), lattice.weaknessTicks()));
     }
   }
 
@@ -250,16 +260,16 @@ public class GolemBoneFrame extends SimpleAdaptation<GolemBoneFrame.Config> {
     if (lattice.fireImmune()) {
       fireproof(servant);
     }
-    if (lattice.igniteTicks() > 0 || lattice.fireImmune()) {
+    if (lattice.igniteTicks() > 0 || lattice.fireImmune() || lattice.weaknessTicks() > 0) {
       long expiresAt = pack().map(found -> found.expiresAt(servant)).orElse(0L);
-      worn.put(servant.uuid(), new Worn(lattice.igniteTicks(), lattice.fireImmune(), expiresAt));
+      worn.put(servant.uuid(), new Worn(lattice.igniteTicks(), lattice.fireImmune(), lattice.weaknessAmplifier(), lattice.weaknessTicks(), expiresAt));
     }
   }
 
-  private record Worn(int igniteTicks, boolean fireproof, long expiresAt) {
+  private record Worn(int igniteTicks, boolean fireproof, int weaknessAmplifier, int weaknessTicks, long expiresAt) {
   }
 
-  private record AspectCache(Config config, Set<GolemRuneType> aspects) {
+  private record AspectCache(Config config, Set<GolemRuneType> aspects, Set<GolemRuneType> masterwork) {
   }
 
   private final class Frame implements ServantFrame.Frame {
@@ -334,6 +344,8 @@ public class GolemBoneFrame extends SimpleAdaptation<GolemBoneFrame.Config> {
     List<Integer> latticeSlotsByLevel = new ArrayList<>(List.of(0, 2, 3));
     @ConfigDoc(value = "Rune aspects the Bone Lattice accepts, as aspect ids such as might.", impact = "Listed aspects can be slotted into the lattice; other runes are refused.")
     List<String> latticeAspects = new ArrayList<>(List.of("swiftness", "might", "ember", "bulwark"));
+    @ConfigDoc(value = "Rune aspects the Bone Lattice also accepts while you have Golemancy masterworked, as aspect ids such as tide.", impact = "Listed aspects can be slotted into the lattice while Golemancy is masterworked.")
+    List<String> masterworkLatticeAspects = new ArrayList<>(List.of("tide", "entropy"));
     @ConfigDoc(value = "Share of the owned-golem kill XP that your skeletal servants' kills pay into Golemancy, by Bone Frame level from level 1 upward. 1.0 pays the full golem kill value.", impact = "Higher values level Golemancy faster from servant kills.")
     List<Double> servantShareByLevel = new ArrayList<>(List.of(0.35, 0.35, 1.0));
     @ConfigDoc(value = "Blocks within which you see status labels over your skeletal servants while holding a Crook or another reveal item, from 1 to 64.", impact = "Higher values show servant labels from farther away.")

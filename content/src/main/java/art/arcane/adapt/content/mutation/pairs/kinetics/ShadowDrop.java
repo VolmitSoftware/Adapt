@@ -36,6 +36,7 @@ public final class ShadowDrop extends PairAbility<ShadowDrop.Config> {
 
   public ShadowDrop(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("black_wool"));
+    requires(StealthAssassinate.ID);
   }
 
   @Override

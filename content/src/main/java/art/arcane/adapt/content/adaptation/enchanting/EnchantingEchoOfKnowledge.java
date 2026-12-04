@@ -84,8 +84,14 @@ public class EnchantingEchoOfKnowledge extends SimpleAdaptation<EnchantingEchoOf
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getChargeRate(level), 1), 1);
+    statLore(v, Math.max(1, getConfig().chargeThreshold), 2);
   }
 
   static double echoChargeRate(double base, double factor, double levelPercent) {
@@ -109,8 +115,13 @@ public class EnchantingEchoOfKnowledge extends SimpleAdaptation<EnchantingEchoOf
     }
 
     ItemRef book = p.inventory().mainHand();
+    boolean offHand = false;
     if (!isChargeableBook(book)) {
-      return;
+      book = p.inventory().offHand();
+      offHand = true;
+      if (!masterworked(p) || !isChargeableBook(book)) {
+        return;
+      }
     }
 
     book = book.copy();
@@ -120,7 +131,11 @@ public class EnchantingEchoOfKnowledge extends SimpleAdaptation<EnchantingEchoOf
       return;
     }
 
-    p.inventory().setMainHand(book);
+    if (offHand) {
+      p.inventory().setOffHand(book);
+    } else {
+      p.inventory().setMainHand(book);
+    }
     if (charge.upgraded() != null) {
       addStat(p, "enchanting.echo-of-knowledge.levels-charged", 1);
       xp(p, getConfig().skillXpOnUpgrade);

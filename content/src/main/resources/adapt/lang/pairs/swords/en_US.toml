@@ -349,7 +349,7 @@ lore1 = "Charge per stack"
 
 [mutated.signature.swords.chronos.first]
 name = "Stolen Second"
-description = "A critical sword hit spends stored time from a chrono bottle you carry and winds your next swing up at once, so it lands fully charged."
+description = "A critical sword hit spends stored time from a Time in a Bottle you carry and winds your next swing up at once, so it lands fully charged."
 lore1 = "Bottle time spent"
 
 [mutated.signature.swords.hunter.second]

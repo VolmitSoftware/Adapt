@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -33,6 +34,11 @@ import java.util.Map;
 /** The player actions the Enchanting ability tests repeat. */
 final class Moves {
   private Moves() {
+  }
+
+  /** Learns Umbral Form, which lends Shadowmeld on the mutated Stealth line, as a player who melds there holds it. */
+  static void shadowmeld(SignatureBench bench) {
+    bench.upgrade("stealth", UmbralForm.class, 1);
   }
 
   /** An enchanted book storing {@code enchant} at {@code level}. */

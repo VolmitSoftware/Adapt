@@ -31,7 +31,7 @@ public final class PortableStations {
     return switch (type.path()) {
       case "crafting_table" -> CraftingStation.WORKBENCH;
       case "grindstone" -> CraftingStation.GRINDSTONE;
-      case "anvil" -> CraftingStation.ANVIL;
+      case "anvil", "chipped_anvil", "damaged_anvil" -> CraftingStation.ANVIL;
       case "stonecutter" -> CraftingStation.STONECUTTER;
       case "cartography_table" -> CraftingStation.CARTOGRAPHY;
       case "loom" -> CraftingStation.LOOM;

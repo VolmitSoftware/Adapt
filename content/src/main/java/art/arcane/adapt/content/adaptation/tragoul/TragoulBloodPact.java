@@ -136,7 +136,7 @@ public class TragoulBloodPact extends SimpleAdaptation<TragoulBloodPact.Config> 
         return;
       }
 
-      if (ThreadLocalRandom.current().nextDouble() > getProcChance(level)) {
+      if (!masterworked(p) && ThreadLocalRandom.current().nextDouble() > getProcChance(level)) {
         return;
       }
 

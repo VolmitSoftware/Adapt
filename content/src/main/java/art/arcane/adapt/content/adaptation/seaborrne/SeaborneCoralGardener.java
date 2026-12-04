@@ -48,6 +48,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockFadeEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
@@ -160,7 +161,7 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
         xp(p, getConfig().reefPlaceXp);
       }
       if (coral && preferenceEnabled(p, PRESERVATION)) {
-        trackCoral(location, level);
+        trackCoral(p, location, level);
         addStat(p, "seaborne.coral-gardener.coral-placed", 1);
         cue(location.add(0.5D, 0.6D, 0.5D),
             new FxCue(SeaborneDeclarations.Cues.CORAL_GROW, FxArgs.builder().id("block", e.block().type()).build()),
@@ -190,6 +191,14 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
     }
 
     placedCoral.remove(key);
+  }
+
+  /** Masterwork coral never expires, so it is forgotten once broken to keep it from holding a tracking slot forever. */
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void on(BlockBreakEvent e) {
+    if (!placedCoral.isEmpty() && isFadeableCoral(e.block().type())) {
+      placedCoral.remove(key(e.block().location()), Long.MAX_VALUE);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -273,7 +282,7 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
       }
     }
 
-    trackCoral(target.location(), level);
+    trackCoral(p, target.location(), level);
     cue(target.location().add(0.5D, 0.5D, 0.5D), new FxCue(SeaborneDeclarations.Cues.CORAL_SET, FxArgs.builder().id("block", coral).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
       Looks.waveRig(this, target.location().add(0.5D, 0D, 0.5D), 0.7D, 0.2D, 10, new Rgb(240, 136, 158), FxKind.AESTHETIC, p);
       fallback.sound(Sounds.BLOCK_CORAL_BLOCK_BREAK, 0.4F, 1.8F);
@@ -311,7 +320,7 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
     });
   }
 
-  private void trackCoral(Loc location, int level) {
+  private void trackCoral(PlayerRef p, Loc location, int level) {
     if (placedCoral.size() >= MAX_TRACKED_CORAL) {
       purgeExpired();
     }
@@ -320,7 +329,7 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
       return;
     }
 
-    placedCoral.put(key(location), System.currentTimeMillis() + getSurvivalMillis(level));
+    placedCoral.put(key(location), masterworked(p) ? Long.MAX_VALUE : System.currentTimeMillis() + getSurvivalMillis(level));
   }
 
   private void purgeExpired() {

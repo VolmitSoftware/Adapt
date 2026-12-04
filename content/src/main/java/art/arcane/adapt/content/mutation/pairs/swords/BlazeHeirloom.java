@@ -37,6 +37,7 @@ public final class BlazeHeirloom extends PairAbility<BlazeHeirloom.Config> {
 
   public BlazeHeirloom(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("blaze_rod"));
+    requires(SwordsHeirloomEdge.ID);
   }
 
   @Override

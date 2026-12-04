@@ -162,7 +162,8 @@ public class RiftVoidSkin extends SimpleAdaptation<RiftVoidSkin.Config> implemen
 
     int reserve = switch (preference(p, RESERVE)) { case NONE -> 0; case ONE -> 1; case FOUR -> 4; };
     escape.attempt(p, e, new RiftVoidEscape.Plan(reserve, preferenceEnabled(p, SPAWN), getConfig().searchRadius,
-        getConfig().minRadius, getCooldownMillis(level), getResistanceTicks(level), getResistanceAmplifier()));
+        getConfig().minRadius, getCooldownMillis(level), getResistanceTicks(level), getResistanceAmplifier(),
+        masterworked(p)));
   }
 
   @Handle

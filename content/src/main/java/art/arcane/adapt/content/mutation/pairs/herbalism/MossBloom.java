@@ -43,6 +43,7 @@ public final class MossBloom extends PairAbility<MossBloom.Config> {
 
   public MossBloom(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("moss_block"));
+    requires(HerbalismSporeBloom.ID);
   }
 
   @Override

@@ -43,6 +43,7 @@ public final class GroundedBreath extends PairAbility<GroundedBreath.Config> {
 
   public GroundedBreath(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bread"));
+    requires(UnarmedMeditation.ID, HerbalismHungryShield.ID);
     setInterval(1000);
   }
 

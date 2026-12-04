@@ -38,6 +38,7 @@ import java.util.List;
 public final class EchoHarvest extends PairAbility<EchoHarvest.Config> {
   public EchoHarvest(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wheat"));
+    requires(HarvestMoon.ID);
   }
 
   @Override

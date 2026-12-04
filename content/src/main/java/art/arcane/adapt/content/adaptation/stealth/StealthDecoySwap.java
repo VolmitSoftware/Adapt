@@ -145,6 +145,11 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
     cooldowns.clear(id);
   }
 
+  /** Ends the player's swap cooldown early. */
+  public void clearCooldown(UUID playerId) {
+    cooldowns.clear(playerId);
+  }
+
   public boolean reservesDoubleSneak(PlayerRef player) {
     return BindingRoute.vanilla(player, StealthDeclarations.DECOY_SWAP) && isPlayerEnabled(player) && getActiveLevel(player) > 0 && BindingRoute.input(this, player, GESTURE) == Gesture.DOUBLE
         && shadowDecoy.get().hasActiveDecoy(player.uuid());
@@ -195,6 +200,9 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
 
   private void commitSwap(PlayerRef p, Loc playerOrigin, Loc playerDestination) {
     cooldowns.mark(p.uuid(), getCooldown(getActiveLevel(p)));
+    if (masterworked(p)) {
+      shadowDecoy.get().extendRegistered(p.uuid(), getConfig().masterworkDecoyLifeTicks);
+    }
     xp(p, getConfig().xpOnSwap);
     addStat(p, "stealth.decoy-swap.swaps", 1);
     StealthFx.swapped(this, p, playerOrigin, playerDestination, (FxEmitter fx) -> fx
@@ -225,6 +233,8 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
     long doubleTapWindowMillis = 400;
     @ConfigDoc(value = "Experience granted per successful swap.", impact = "Higher values level the adaptation faster.")
     double xpOnSwap = 12;
+    @ConfigDoc(value = "Masterworked: after a swap your decoy lasts at least this many more ticks.", impact = "Higher values keep the decoy up longer through a fight.")
+    int masterworkDecoyLifeTicks = 80;
 
     public Config() {
       baseCost = 3;

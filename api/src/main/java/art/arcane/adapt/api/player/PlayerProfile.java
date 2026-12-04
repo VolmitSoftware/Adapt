@@ -87,6 +87,25 @@ public interface PlayerProfile {
   @ApiStatus.Experimental
   Optional<SkillPair> mutationOf(Id skill);
 
+  /**
+   * Masterworks a skill at the mutation level: permanent, no limit, and exclusive with mutation both ways. Every
+   * learned adaptation stays learned.
+   */
+  @ApiStatus.Experimental
+  MasterworkResult masterwork(Id skill);
+
+  /** Removes the masterwork of a skill; Adapt offers this to admins and players in debug mode only. */
+  @ApiStatus.Experimental
+  MasterworkResult unmasterwork(Id skill);
+
+  /** Every skill the player masterworked, sorted by id. */
+  @ApiStatus.Experimental
+  List<Id> masterworks();
+
+  /** Whether the player masterworked the skill. */
+  @ApiStatus.Experimental
+  boolean isMasterworked(Id skill);
+
   /** The player's saved preference choices. */
   PreferenceStore preferences();
 

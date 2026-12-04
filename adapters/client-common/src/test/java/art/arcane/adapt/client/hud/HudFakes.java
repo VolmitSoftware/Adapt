@@ -281,7 +281,7 @@ final class HudFakes {
         @Override
         public void blit(UiTexture texture, int x, int y, int width, int height, int u, int v, int regionWidth, int regionHeight) {
             if (recording) {
-                calls.add("blit");
+                calls.add("blit " + texture.id() + " " + x + "," + y + " " + width + "x" + height);
             }
         }
 

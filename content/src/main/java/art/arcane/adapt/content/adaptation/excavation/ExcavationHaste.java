@@ -33,6 +33,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -45,6 +46,7 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -53,6 +55,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 public class ExcavationHaste extends SimpleAdaptation<ExcavationHaste.Config> {
   private static final Rgb TIER_GOLD = new Rgb(250, 214, 90);
@@ -60,6 +64,11 @@ public class ExcavationHaste extends SimpleAdaptation<ExcavationHaste.Config> {
   public static final PlayerPreference<CommonPreferences.Scale> TIER = CommonPreferences.scale("tier", Text.key("adapt.excavation.preferences.excavationhaste.tier"));
 
   private final ExcavationHasteBoost haste = new ExcavationHasteBoost(this, playerState(), playerState());
+  private final Map<UUID, Streak> streaks = playerState();
+
+  /** A masterworked player's unbroken dig: blocks dug in a row and when the last one broke. */
+  private record Streak(int blocks, long last) {
+  }
 
   public ExcavationHaste() {
     super(ID);
@@ -90,6 +99,11 @@ public class ExcavationHaste extends SimpleAdaptation<ExcavationHaste.Config> {
 
 
   @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    streaks.remove(player.uuid());
+  }
+
+  @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
     return List.of(CommonPreferences.ENABLED, TIER);
   }
@@ -109,9 +123,34 @@ public class ExcavationHaste extends SimpleAdaptation<ExcavationHaste.Config> {
     }
 
     int level = Math.max(1, (int) Math.floor(context.level() * preference(p, TIER).multiplier()));
+    if (masterworked(p)) {
+      level += streakSteps(p.uuid(), System.currentTimeMillis());
+    }
     haste.apply(p, e.block(), level, getHasteDurationTicks());
     chips(this, p, e.block());
     addStat(p, "excavation.haste.blocks-while-hasted", 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBreakEvent e) {
+    PlayerRef p = e.player();
+    if (e.protectionProbe() || !ItemKinds.isShovel(p.inventory().mainHand())
+        || !ExcavationBlocks.isShovelable(e.block().type()) || !masterworked(p)) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    Streak streak = streaks.get(p.uuid());
+    int blocks = streak != null && now - streak.last() <= getConfig().masterworkPauseMillis ? streak.blocks() + 1 : 1;
+    streaks.put(p.uuid(), new Streak(blocks, now));
+  }
+
+  /** Tiers the unbroken dig adds: one per block dug in a row after the first, up to the cap; none after a pause. */
+  private int streakSteps(UUID player, long now) {
+    Streak streak = streaks.get(player);
+    if (streak == null || now - streak.last() > getConfig().masterworkPauseMillis) {
+      return 0;
+    }
+    return Math.max(0, Math.min(getConfig().masterworkMaxStreakTiers, streak.blocks() - 1));
   }
 
   private int getHasteDurationTicks() {
@@ -151,6 +190,10 @@ public class ExcavationHaste extends SimpleAdaptation<ExcavationHaste.Config> {
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Duration in ticks that Hasty Excavator remains active after mining begins.", impact = "Longer durations prevent mining progress from repeatedly changing speed during slow block breaks and are clamped between 40 and 600 ticks.")
     int hasteDurationTicks = 100;
+    @ConfigDoc(value = "Most extra haste tiers a masterworked unbroken dig adds, one per block dug in a row.", impact = "Higher values let long digs get faster.")
+    int masterworkMaxStreakTiers = 4;
+    @ConfigDoc(value = "Milliseconds without a dug block that end a masterworked dig streak.", impact = "Higher values forgive longer pauses.")
+    long masterworkPauseMillis = 1500L;
 
     public Config() {
       baseCost = 2;

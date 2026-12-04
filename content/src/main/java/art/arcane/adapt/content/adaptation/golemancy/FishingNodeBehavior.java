@@ -129,7 +129,7 @@ final class FishingNodeBehavior implements NodeBehavior {
     GolemAnglerCore.Config config = core.config();
     int level = GolemancySupport.ownerLevel(core, golem);
     boolean rain = GolemancyRules.unlocked(level, config.rainLevel)
-        && task.node().flatMap(waters::get).map(AnglerWater.Survey::raining).orElse(false);
+        && (core.masterworked(golem.owner()) || task.node().flatMap(waters::get).map(AnglerWater.Survey::raining).orElse(false));
     int seconds = AnglerRules.lureSeconds(AnglerRules.catchSeconds(config.catchIntervalSecondsByLevel, level),
         golem.heldTool().map(GolemToolEnchants::lure).orElse(0));
     return AnglerRules.intervalTicks(seconds, rain ? config.rainIntervalMultiplier : 1D);

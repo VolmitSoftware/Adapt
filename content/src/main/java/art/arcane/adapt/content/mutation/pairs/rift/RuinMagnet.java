@@ -26,6 +26,7 @@ public final class RuinMagnet extends PairAbility<RuinMagnet.Config> {
 
   public RuinMagnet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cracked_stone_bricks"));
+    requires(RiftVoidMagnet.ID);
     setInterval(RiftMagnetPulls.PULSE_MILLIS);
   }
 

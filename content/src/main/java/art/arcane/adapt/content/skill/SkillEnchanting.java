@@ -46,6 +46,7 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingInfusionTransfer
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingLapisReturn;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingOfferReroll;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingQuickEnchant;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRuneSight;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulLink;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingTomeRebinding;
@@ -195,6 +196,9 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
   }
 
   private void handleEnchantItemEvent(PlayerRef p, EnchantItemEvent e) {
+    if (masterworked(p)) {
+      p.setCooldown(EnchantingRerolls.ENCHANTING_TABLE, 0);
+    }
     PlayerProfile adaptPlayer = getPlayer(p);
     int power = 0;
     for (int level : e.enchantsToAdd().values()) {

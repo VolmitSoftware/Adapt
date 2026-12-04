@@ -89,6 +89,7 @@ class DroppedWeightTest {
   }
 
   private void lift() {
+    bench.upgrade("ranged", HuntersWeb.class, 1);
     archery.hit(archery.loose(), zombie, 2D);
     zombie.addEffect(EffectInstance.of(Id.minecraft("levitation"), 40, 0));
     bench.advance(2);

@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.content.adaptation.architect.ArchitectElevator;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
@@ -22,9 +23,6 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -33,12 +31,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 /**
- * Architect leading Golemancy, second ability: your golems ride the Elevators you built, so a golem standing on one
+ * Architect leading Golemancy, second ability: your golems ride Elevators, so a golem standing on one
  * goes up or down the column to the elevator on its home floor and can work every floor of your tower.
  */
 public final class GolemStairwell extends PairAbility<GolemStairwell.Config> {
-  private final PlacedBlocks elevators = new PlacedBlocks(64);
-
   public GolemStairwell(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("note_block"));
     setInterval(2000);
@@ -55,18 +51,8 @@ public final class GolemStairwell extends PairAbility<GolemStairwell.Config> {
     return true;
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(BlockPlaceEvent e) {
-    if (Elevators.isElevatorItem(e.itemInHand()) && getActiveLevel(e.player()) > 0) {
-      elevators.record(e.player(), e.block());
-    }
-  }
-
   @Override
   public void onTick() {
-    if (elevators.isEmpty()) {
-      return;
-    }
     for (PlayerProfile data : learnedCandidates(System.currentTimeMillis())) {
       PlayerRef player = data.player();
       if (player != null && getActiveLevel(player) > 0) {
@@ -92,8 +78,8 @@ public final class GolemStairwell extends PairAbility<GolemStairwell.Config> {
       if (golem == null || !golem.isValid() || handle.isDormant() || !golem.isOnGround()) {
         continue;
       }
-      BlockRef from = Elevators.under(elevators, golem.world().blockAt(golem.location()), owner.uuid());
-      BlockRef to = from == null ? null : destination(from, handle, owner, distance);
+      BlockRef from = Elevators.under(golem.world().blockAt(golem.location()));
+      BlockRef to = from == null ? null : destination(from, handle, distance);
       if (to != null) {
         Loc arrive = new Loc(golem.world(), to.x() + 0.5D, to.y() + 1D, to.z() + 0.5D,
             golem.location().yaw(), golem.location().pitch());
@@ -107,7 +93,7 @@ public final class GolemStairwell extends PairAbility<GolemStairwell.Config> {
   }
 
   /** The elevator in the same column, within {@code distance}, nearest the golem's home height; null when already there. */
-  private @Nullable BlockRef destination(BlockRef from, GolemHandle handle, PlayerRef owner, int distance) {
+  private static @Nullable BlockRef destination(BlockRef from, GolemHandle handle, int distance) {
     GolemAnchor home = handle.state().home();
     if (home == null || Math.abs(home.y() - from.y()) <= 2) {
       return null;
@@ -116,7 +102,7 @@ public final class GolemStairwell extends PairAbility<GolemStairwell.Config> {
     BlockRef best = null;
     for (int d = 1; d <= distance; d++) {
       BlockRef next = from.relative(0, d * step, 0);
-      if (elevators.placedBy(next, owner.uuid())) {
+      if (ArchitectElevator.isElevator(next)) {
         best = next;
         if (Math.abs(home.y() - next.y()) <= 2) {
           break;

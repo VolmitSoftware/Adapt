@@ -330,11 +330,13 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
       return false;
     }
 
-    if ((p.isSwimming() || p.isInWater()) && !crawlingOnLand && !getConfig().allowWhileInWater) {
+    boolean wet = (p.isSwimming() || p.isInWater()) && !crawlingOnLand;
+    boolean masterworkWet = wet && masterworked(p);
+    if (wet && !getConfig().allowWhileInWater && !masterworkWet) {
       return false;
     }
 
-    return !getConfig().requireGrounded || p.isOnGround();
+    return !getConfig().requireGrounded || p.isOnGround() || masterworkWet;
   }
 
   private boolean isCrawlingOnLand(PlayerRef p) {

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
 import java.util.UUID;
 import java.util.Map;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
@@ -43,6 +44,7 @@ public final class BlurSprint extends PairAbility<BlurSprint.Config> {
 
   public BlurSprint(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sugar"));
+    requires(Untouchable.ID);
   }
 
   @Override

@@ -37,6 +37,7 @@ public final class TimberMasterwork extends PairAbility<TimberMasterwork.Config>
 
   public TimberMasterwork(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_log"));
+    requires(CraftingMasterwork.ID);
   }
 
   @Override

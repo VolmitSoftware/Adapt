@@ -18,6 +18,7 @@ import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.ExplorersLuck;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -34,6 +35,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class FirstTrophy extends PairAbility<FirstTrophy.Config> {
   public FirstTrophy(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("writable_book"));
+    requires(ExplorersLuck.ID, StalkersTrail.ID);
   }
 
   @Override

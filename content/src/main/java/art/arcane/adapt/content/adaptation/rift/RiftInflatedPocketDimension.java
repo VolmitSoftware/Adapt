@@ -72,6 +72,8 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
           new PlayerPreference.Choice<>(Items.BLOCKS, Text.key("adapt.riftinflatedpocketdimension.preferences.preference_items_blocks"), Id.minecraft("stone"), 1),
           new PlayerPreference.Choice<>(Items.FOOD, Text.key("adapt.riftinflatedpocketdimension.preferences.preference_items_food"), Id.minecraft("bread"), 1))).labelled(Text.key("adapt.riftinflatedpocketdimension.preferences.preference_items"));
 
+  private static final int MAIN_INVENTORY_SLOTS = 36;
+
   private final RiftPocket pocket = new RiftPocket(this, this::acceptsItem);
   private Subscription bound = Subscription.NONE;
 
@@ -213,6 +215,27 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
     Loc dropAt = e.itemDrop().location();
     e.itemDrop().remove();
     stored(p, dropped, dropAt);
+    if (masterworked(p)) {
+      storeMatching(p, dropped);
+    }
+  }
+
+  /** Masterworked: the rest of the main inventory's stacks of the dropped item follow it, while they fit. */
+  private void storeMatching(PlayerRef p, ItemRef dropped) {
+    InventoryRef inventory = p.inventory();
+    int end = Math.min(MAIN_INVENTORY_SLOTS, inventory.size());
+    for (int slot = 0; slot < end; slot++) {
+      ItemRef stack = inventory.item(slot);
+      if (stack == null || stack.isEmpty() || !stack.isSimilar(dropped)) {
+        continue;
+      }
+      ItemRef moved = stack.copy();
+      if (!fits(p, moved)) {
+        return;
+      }
+      inventory.clear(slot);
+      stored(p, moved, RiftFidelity.hand(p));
+    }
   }
 
   /** The store binding on its own key: the stack in the main hand goes to the ender chest. */

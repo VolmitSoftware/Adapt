@@ -41,6 +41,7 @@ public final class SapMending extends PairAbility<SapMending.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().boneMealRepairByLevel, level), 0), 1);
     statLore(v, Format.f(byLevel(getConfig().seedRepairByLevel, level), 0), 2);
+    statLore(v, Format.pc(getConfig().rollChance, 0), 3);
   }
 
   @Handle(priority = EventPriority.MONITOR)

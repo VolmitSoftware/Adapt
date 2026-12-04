@@ -48,6 +48,7 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
@@ -62,6 +63,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
   public static final Id ID = Id.adapt("axe/throwing_axe");
@@ -134,6 +136,22 @@ public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
           (FxEmitter fallback) -> fallback
               .burst(Particles.CRIT, 8, 0.35D)
               .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 1.0F, Sounds.ITEM_AXE_STRIP, 0.4F, 0.8F));
+    }
+
+    @Override
+    public void struck(PlayerRef owner, LivingRef target, ItemRef thrown) {
+      hitFx(owner, target);
+      if (target.isDead() && masterworked(owner)) {
+        Id axe = thrown.type();
+        AdaptApi.scheduler().runEntity(owner, () -> AxeThrow.scaleCooldown(owner, axe, 0D));
+      }
+    }
+
+    @Override
+    public @Nullable AxeThrow.ReturnSweep returnSweep(PlayerRef owner) {
+      return masterworked(owner) ? new AxeThrow.ReturnSweep(getConfig().masterworkReturnTargets,
+          getConfig().masterworkReturnDamageRatio, getConfig().masterworkReturnPathWidth,
+          getConfig().masterworkReturnDurabilityPerHit) : null;
     }
 
     @Override
@@ -224,9 +242,30 @@ public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
     throwing.entityDamaged(e);
   }
 
+  @Handle(priority = EventPriority.HIGH)
+  public void onThrownStrike(EntityDamageByEntityEvent e) {
+    if (!(e.damager() instanceof PlayerRef owner) || !(e.entity() instanceof LivingRef target)
+        || !throwing.isThrowDamage(e) || !masterworked(owner)) {
+      return;
+    }
+    AxeShieldSplitter splitter = AxeShieldSplitter.of(getSkill());
+    if (splitter != null) {
+      splitter.splitThrown(e, owner, target);
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(EntityDeathEvent e) {
     throwing.entityDied(e);
+    PlayerRef killer = e.killer();
+    if (killer == null || e.platformCancelled() || !masterworked(killer) || getActiveLevel(killer) <= 0) {
+      return;
+    }
+    ItemRef held = killer.inventory().mainHand();
+    if (ItemKinds.isAxe(held)) {
+      Id axe = held.type();
+      AdaptApi.scheduler().runEntity(killer, () -> AxeThrow.scaleCooldown(killer, axe, 0D));
+    }
   }
 
   @Handle(ignoreCancelled = false)
@@ -283,6 +322,14 @@ public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
     double returnUnlockLevelPercent = 1.0;
     @ConfigDoc(value = "XP granted per thrown-axe hit on an entity.", impact = "Higher values accelerate skill progression from throwing.")
     double xpPerHit = 6;
+    @ConfigDoc(value = "Most creatures a returning axe strikes on its way back while the Axes skill is masterworked.", impact = "Higher values cut through larger crowds on the way back.")
+    int masterworkReturnTargets = 8;
+    @ConfigDoc(value = "Fraction of the throw damage each creature on the return path takes while masterworked.", impact = "Higher values make the return hit harder.")
+    double masterworkReturnDamageRatio = 0.5;
+    @ConfigDoc(value = "How far from the line between the impact and you a creature is struck on the return, in blocks.", impact = "Higher values widen the return path.")
+    double masterworkReturnPathWidth = 1.25;
+    @ConfigDoc(value = "Axe durability each creature struck on the return costs while masterworked.", impact = "Higher values wear the axe faster; the return never breaks it.")
+    int masterworkReturnDurabilityPerHit = 1;
 
     public Config() {
       baseCost = 3;

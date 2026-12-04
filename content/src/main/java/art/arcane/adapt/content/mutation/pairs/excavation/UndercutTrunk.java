@@ -16,6 +16,7 @@ import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
+import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -47,6 +48,7 @@ public final class UndercutTrunk extends PairAbility<UndercutTrunk.Config> {
 
   public UndercutTrunk(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_log"));
+    requires(Landshaper.ID);
   }
 
   @Override

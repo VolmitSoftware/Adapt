@@ -46,6 +46,7 @@ public final class PastureWatch extends PairAbility<PastureWatch.Config> {
 
   public PastureWatch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wheat"));
+    requires(Wildgrowth.ID);
     setInterval(5000);
   }
 

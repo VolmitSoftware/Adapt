@@ -23,6 +23,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class StitchedCombo extends PairAbility<StitchedCombo.Config> {
   public StitchedCombo(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_hide"));
+    requires(UnarmedComboChain.ID);
   }
 
   @Override

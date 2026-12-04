@@ -4,5 +4,11 @@
   "adapt.screen.switch_on": "פועל",
   "adapt.screen.switch_off": "כבוי",
   "adapt.screen.recipes": "מתכונים",
-  "adapt.screen.any_potion": "כל שיקוי"
+  "adapt.screen.any_potion": "כל שיקוי",
+  "adapt.screen.masterwork": "יצירת מופת",
+  "adapt.screen.masterwork_confirm": "אישור",
+  "adapt.screen.masterwork_bonus": "הסתגלויות +%s",
+  "adapt.screen.masterwork_grouped": "מקובצות: %s",
+  "adapt.screen.masterwork_mutated": "עברה מוטציה",
+  "adapt.screen.masterworked": "יצירת מופת הושלמה"
 }

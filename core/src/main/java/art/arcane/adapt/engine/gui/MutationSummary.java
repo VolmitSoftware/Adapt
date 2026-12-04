@@ -1,15 +1,19 @@
 package art.arcane.adapt.engine.gui;
 
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.client.view.MutationEntry;
 import art.arcane.adapt.client.view.MutationSide;
 import art.arcane.adapt.client.view.MutationSpreadView;
+import art.arcane.adapt.engine.mutation.upgrade.Lending;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.localization.catalog.MutatedMessages;
+import art.arcane.adapt.localization.catalog.MutationMessages;
+import art.arcane.adapt.platform.value.Id;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -74,7 +78,8 @@ public final class MutationSummary {
 
   /**
    * The tooltip of a summary item: each section's heading in its skill's colour, its detail, then its entries as a
-   * comma list of at most {@link LoreLists#CAP} names and "and N more".
+   * comma list of at most {@link LoreLists#CAP} names and "and N more"; an upgrade that replaces originals gets its
+   * own line naming them.
    */
   public static List<String> lore(List<Section> sections, SkillRegistry registry) {
     List<String> lore = new ArrayList<>();
@@ -87,15 +92,33 @@ public final class MutationSummary {
         lore.add(TextFormat.WHITE + section.detail());
       }
       List<String> names = new ArrayList<>(section.entries().size());
+      List<String> replacing = new ArrayList<>(3);
       for (MutationEntry entry : section.entries()) {
-        names.add(entry.name());
+        String line = replacesLine(entry, registry);
+        if (line.isEmpty()) {
+          names.add(entry.name());
+        } else {
+          replacing.add(TextFormat.GRAY + line);
+        }
       }
+      lore.addAll(replacing);
       String joined = LoreLists.joined(names);
       if (!joined.isEmpty()) {
         lore.add(TextFormat.GRAY + joined);
       }
     }
     return lore;
+  }
+
+  /** "Time Lord replaces Time in a Bottle, Accelerate" for an upgrade entry that replaces originals; else empty. */
+  static String replacesLine(MutationEntry entry, SkillRegistry registry) {
+    Id id = Id.tryParse(entry.id());
+    if (id == null || !(registry.getAdaptation(id) instanceof SkillUpgrade<?> upgrade)) {
+      return "";
+    }
+    List<String> replaced = Lending.replacedNames(upgrade);
+    return replaced.isEmpty() ? "" : AdaptLanguage.text(MutationMessages.REPLACES_LINE,
+        trusted("upgrade", entry.name()), trusted("adaptations", String.join(", ", replaced)));
   }
 
   private static String parentHeading(MutationSide side, SkillRegistry registry) {

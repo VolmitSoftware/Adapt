@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
+import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -38,6 +39,7 @@ public final class PetAnchor extends PairAbility<PetAnchor.Config> {
 
   public PetAnchor(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("respawn_anchor"));
+    requires(RiftVoidSkin.ID);
   }
 
   @Override

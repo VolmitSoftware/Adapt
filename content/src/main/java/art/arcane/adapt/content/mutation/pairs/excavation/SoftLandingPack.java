@@ -28,6 +28,7 @@ import java.util.UUID;
 public final class SoftLandingPack extends PairAbility<SoftLandingPack.Config> {
   public SoftLandingPack(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
+    requires(ExcavationSoftFall.ID);
   }
 
   @Override

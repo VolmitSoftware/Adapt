@@ -115,7 +115,13 @@ public class KineticsPhalanxReach extends SimpleAdaptation<KineticsPhalanxReach.
   }
 
   private void reconcileWith(PlayerRef p, ItemRef mainHand) {
-    reach.reconcile(p, ItemKinds.isSpear(mainHand), getReach(getActiveLevel(p)));
+    boolean reaching = ItemKinds.isSpear(mainHand) || (ItemKinds.isMace(mainHand) && masterworked(p));
+    reach.reconcile(p, reaching, getReach(getActiveLevel(p)));
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    reconcile(player);
   }
 
   private double getReach(int level) {

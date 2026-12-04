@@ -122,16 +122,16 @@ class FrameFragmentsTest {
   @Test
   void aCatalogLargerThanALegacyPluginMessageReachesTheClientWhole() throws ClientProtocolException {
     ServerFrame.Feedback large = new ServerFrame.Feedback(FeedbackKind.INFO, "w".repeat(FrameLimits.MAX_TEXT_BYTES));
-    byte[] encoded = FrameCodec.encodeServer(large);
+    byte[] encoded = FrameCodec.encodeServer(large, ClientProtocol.VERSION);
     List<byte[]> payloads = FrameFragments.split(encoded, 3000);
 
     assertThat(payloads).hasSizeGreaterThan(2);
-    assertThat(FrameCodec.decodeServer(join(payloads, FrameLimits.MAX_S2C_BYTES))).isEqualTo(large);
+    assertThat(FrameCodec.decodeServer(join(payloads, FrameLimits.MAX_S2C_BYTES), ClientProtocol.VERSION)).isEqualTo(large);
   }
 
   @Test
   void fragmentEnvelopesMatchTheirGoldenBytes() throws Exception {
-    byte[] frame = FrameCodec.encodeServer(new ServerFrame.Feedback(FeedbackKind.FAILURE, "Not enough knowledge"));
+    byte[] frame = FrameCodec.encodeServer(new ServerFrame.Feedback(FeedbackKind.FAILURE, "Not enough knowledge"), ClientProtocol.VERSION);
     StringBuilder hex = new StringBuilder();
     for (byte[] payload : FrameFragments.split(frame, 12)) {
       hex.append(HexFormat.of().formatHex(payload)).append('\n');

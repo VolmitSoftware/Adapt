@@ -41,6 +41,9 @@ public class SeaborneRainFed extends SimpleAdaptation<SeaborneRainFed.Config> {
       EntityExhaustionEvent.Reason.JUMP_SPRINT, EntityExhaustionEvent.Reason.JUMP, EntityExhaustionEvent.Reason.SWIM,
       EntityExhaustionEvent.Reason.WALK_UNDERWATER, EntityExhaustionEvent.Reason.WALK_ON_WATER,
       EntityExhaustionEvent.Reason.SPRINT, EntityExhaustionEvent.Reason.CROUCH, EntityExhaustionEvent.Reason.WALK);
+  /** Held too while Seaborne is masterworked, so healing and the Hunger effect cost nothing while wet. */
+  private static final Set<EntityExhaustionEvent.Reason> MASTERWORK_HELD = EnumSet.of(
+      EntityExhaustionEvent.Reason.REGEN, EntityExhaustionEvent.Reason.HUNGER_EFFECT);
 
   private final Map<UUID, Feed> feeds = playerState();
 
@@ -83,10 +86,10 @@ public class SeaborneRainFed extends SimpleAdaptation<SeaborneRainFed.Config> {
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityExhaustionEvent e) {
-    if (!HELD.contains(e.reason()) || e.exhaustion() <= 0F) {
+    PlayerRef player = e.player();
+    if (!(HELD.contains(e.reason()) || (MASTERWORK_HELD.contains(e.reason()) && masterworked(player))) || e.exhaustion() <= 0F) {
       return;
     }
-    PlayerRef player = e.player();
     if (getActiveLevel(player) > 0 && fed(player, System.currentTimeMillis())) {
       e.setExhaustion(0F);
     }

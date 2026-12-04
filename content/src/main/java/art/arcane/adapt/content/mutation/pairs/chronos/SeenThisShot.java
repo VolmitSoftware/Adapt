@@ -49,6 +49,7 @@ public final class SeenThisShot extends PairAbility<SeenThisShot.Config> {
 
   public SeenThisShot(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("arrow"));
+    requires(ChronosDejaVu.ID);
     setInterval(50);
   }
 

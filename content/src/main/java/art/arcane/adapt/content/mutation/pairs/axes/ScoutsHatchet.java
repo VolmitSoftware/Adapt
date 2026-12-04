@@ -12,6 +12,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -29,6 +30,7 @@ public final class ScoutsHatchet extends PairAbility<ScoutsHatchet.Config> {
 
   public ScoutsHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
+    requires(Worldsplitter.ID);
     AxesKit.onImpact(Id.adapt("axes/pair/scouts_hatchet"), this::impact);
   }
 

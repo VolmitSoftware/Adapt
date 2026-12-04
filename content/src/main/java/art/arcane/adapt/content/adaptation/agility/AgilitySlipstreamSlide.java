@@ -39,6 +39,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -121,7 +122,9 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
     if (level <= 0) {
       return;
     }
-    AgilityStamina.spend(p, getConfig().hungerCost);
+    if (!masterworked(p)) {
+      AgilityStamina.spend(p, getConfig().hungerCost);
+    }
     int maxTicks = Math.max(3, (int) (getSlideTicks(level) * preference(p, DURATION).multiplier()));
     HudStatus.cooldown(p, this, (maxTicks * 50L) + getCooldownMillis(level));
     addStat(p, "agility.slipstream-slide.slides", 1);
@@ -223,7 +226,8 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
       return;
     }
 
-    if (p.foodLevel() <= 0) {
+    boolean masterworked = masterworked(p);
+    if (p.foodLevel() <= 0 && !masterworked) {
       return;
     }
 
@@ -233,7 +237,9 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
     }
 
     slideCooldown.mark(id, cooldownMillis);
-    AgilityStamina.spend(p, getConfig().hungerCost);
+    if (!masterworked) {
+      AgilityStamina.spend(p, getConfig().hungerCost);
+    }
     slide.launch(p, direction.normalize(), getSlideForce(level),
         Math.max(3, (int) (getSlideTicks(level) * preference(p, DURATION).multiplier())), getSlideFrictionReduction());
 
@@ -243,6 +249,18 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
     if (level >= getMaxLevel()) {
       slide.slowThrough(p, getSlideTicks(level), getSlowDurationTicks(), slowAmount(getConfig().slowAmplifier));
     }
+  }
+
+  /** Makes the next slide ready at once; a masterworked Roll Landing calls it after a roll. */
+  public void resetCooldown(PlayerRef p) {
+    if (getActiveLevel(p) <= 0) {
+      return;
+    }
+    slideCooldown.clear(p.uuid());
+    if (kernel.granted(p.uuid())) {
+      kernel.charge(p, kernel.state(p).charges(), 0);
+    }
+    HudStatus.clear(p.uuid(), this, HudGlyph.COOLDOWN);
   }
 
   private double getSlideForce(int level) {

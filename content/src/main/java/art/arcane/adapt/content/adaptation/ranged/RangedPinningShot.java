@@ -138,7 +138,8 @@ public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config
     cleanupExpired(now);
     long reapply = getReapplyCooldownMillis(level);
     Long last = targetProcTimes.get(target.uuid());
-    if (last != null && last + reapply > now) {
+    PlayerRef owner = AdaptApi.platform().host().player(authorization.ownerId());
+    if (last != null && last + reapply > now && (owner == null || !masterworked(owner))) {
       return;
     }
 
@@ -154,7 +155,6 @@ public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config
       layers.show(target, LayerSpec.of(RangedFidelity.LAYER_PIN_TETHER).forTicks(durationTicks));
     }
 
-    PlayerRef owner = AdaptApi.platform().host().player(authorization.ownerId());
     if (getConfig().dampenVelocityOnProc
         && !"false".equals(projectile.data().get(shotDampenKey))) {
       RangedSnares.dampen(target, getConfig().horizontalVelocityFactor);

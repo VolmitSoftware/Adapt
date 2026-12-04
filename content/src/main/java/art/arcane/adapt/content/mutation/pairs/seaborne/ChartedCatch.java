@@ -37,7 +37,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Seaborne leading Discovery, first ability: some catches come up as a sea chart to the nearest structure of a type
- * Cartographer Pulse can find and Trailblazer has not recorded yet, so Trailblazer pays on arrival.
+ * Cartographer Pulse can find whose structure Trailblazer has not recorded yet, so Trailblazer pays on arrival.
  */
 public final class ChartedCatch extends PairAbility<ChartedCatch.Config> {
   private static final String VISITED = "discovery.trailblazer.structure.";
@@ -76,11 +76,8 @@ public final class ChartedCatch extends PairAbility<ChartedCatch.Config> {
     Loc from = player.location();
     LocatedStructure found = null;
     for (Id type : DiscoveryCartographerPulse.SEARCHED_TYPES) {
-      if (profile.stat(VISITED + type) > 0) {
-        continue;
-      }
       LocatedStructure candidate = player.world().locateStructure(from, type, getConfig().searchChunks, false);
-      if (candidate != null && (found == null || flatDistance(from, candidate.at()) < flatDistance(from, found.at()))) {
+      if (candidate != null && profile.stat(VISITED + candidate.structure()) <= 0 && (found == null || flatDistance(from, candidate.at()) < flatDistance(from, found.at()))) {
         found = candidate;
       }
     }

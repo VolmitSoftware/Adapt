@@ -47,6 +47,7 @@ public final class NativeGround extends PairAbility<NativeGround.Config> {
 
   public NativeGround(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("flower_pot"));
+    requires(DiscoveryCartographerPulse.ID);
   }
 
   @Override

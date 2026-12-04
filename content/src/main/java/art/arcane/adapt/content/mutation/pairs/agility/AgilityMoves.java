@@ -15,6 +15,7 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.content.adaptation.agility.AgilityArmorUp;
 import art.arcane.adapt.content.adaptation.agility.AgilityFeatherfoot;
@@ -102,9 +103,9 @@ final class AgilityMoves {
     return PairAbility.owned(AgilityFeatherfoot.ID, AgilityFeatherfoot.class);
   }
 
-  /** The level {@code parent} acts at for {@code player} now; 0 when it is missing or disabled. */
+  /** {@link Mutations#workingLevel} of {@code parent}. */
   static int level(@Nullable Adaptation<?> parent, PlayerRef player) {
-    return parent == null || !parent.isEnabled() ? 0 : parent.getActiveLevel(player);
+    return Mutations.workingLevel(parent, player);
   }
 
   /** A named cue of an Agility pair ability; the ability id lets pair palettes apply. */

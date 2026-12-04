@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
 import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -44,6 +45,7 @@ public final class DiveRoll extends PairAbility<DiveRoll.Config> {
 
   public DiveRoll(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("hay_block"));
+    requires(Untouchable.ID);
   }
 
   @Override

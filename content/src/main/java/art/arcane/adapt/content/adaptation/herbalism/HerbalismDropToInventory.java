@@ -60,7 +60,7 @@ public class HerbalismDropToInventory extends SimpleAdaptation<HerbalismDropToIn
   public HerbalismDropToInventory() {
     super(ID);
     registerConfiguration(HerbalismDropToInventory.Config.class);
-    setDescriptionText(Text.key("adapt.pickaxe.drop_to_inventory.description"));
+    setDescriptionText(Text.key("adapt.herbalism.drop_to_inventory.description"));
     setNameText(Text.key("adapt.herbalism.drop_to_inventory.name"));
     setIcon(Id.minecraft("hopper"));
     setInterval(7999);
@@ -95,7 +95,7 @@ public class HerbalismDropToInventory extends SimpleAdaptation<HerbalismDropToIn
       return;
     }
 
-    if (!ItemKinds.isHoe(p.inventory().mainHand())) {
+    if (!masterworked(p) && !ItemKinds.isHoe(p.inventory().mainHand())) {
       return;
     }
 

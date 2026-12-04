@@ -40,6 +40,7 @@ public final class FieldSurvey extends PairAbility<FieldSurvey.Config> {
 
   public FieldSurvey(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("map"));
+    requires(HerbalismGrowthAura.ID);
     setInterval(3000);
   }
 

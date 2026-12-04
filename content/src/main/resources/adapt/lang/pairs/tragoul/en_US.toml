@@ -64,7 +64,7 @@ lore3 = "Bone Harvest globe"
 
 [mutated.signature.tragoul.crafting.first]
 name = "Scrap Lance"
-description = "Passive: when you kill a mob that wore armor or held a weapon or tool, that piece flies from its body as an extra Plague Nova lance (a seeking bolt) at the nearest other target, with bonus damage. From level 2 the piece breaks into its crafting materials where it hits."
+description = "Passive: when you kill a mob that wore armor or held a weapon or tool, that piece flies from its body as an extra Plague Nova lance (a seeking bolt) at the nearest other target, with bonus damage. From level 2, with Unmaker, the piece breaks into its crafting materials where it hits."
 lore1 = "More lance damage"
 lore2 = "Breaks into materials"
 
@@ -75,7 +75,7 @@ lore1 = "Share of lance damage"
 
 [mutated.signature.tragoul.swords.first]
 name = "Blood Lance"
-description = "Passive: when you kill a mob while holding a sword, an extra Plague Nova lance (a seeking bolt) flies from its body at the nearest other target. A target it hurts but does not kill bleeds (takes damage over time) and is poisoned. From level 2, its kills count toward your Heirloom Edge sword's damage bonus."
+description = "Passive: when you kill a mob while holding a sword, an extra Plague Nova lance (a seeking bolt) flies from its body at the nearest other target. With Witherblade, a target it hurts but does not kill bleeds (takes damage over time) and is poisoned. From level 2, its kills count toward your Heirloom Edge sword's damage bonus."
 lore1 = "Bleed and poison length"
 lore2 = "Heirloom Edge credit"
 
@@ -136,7 +136,7 @@ lore1 = "Share of a blocked hit counted"
 
 [mutated.signature.tragoul.pickaxe.second]
 name = "Stone Thorns"
-description = "Passive: while you have Resistance, such as the Resistance Eternal Pick builds as you mine, a mob or player that hits you takes extra thorns damage on top of Crimson Tide's, more for each level of Resistance, up to a cap."
+description = "Passive: while Eternal Pick's Resistance is on you, a mob or player that hits you takes extra thorns damage on top of Crimson Tide's, more for each level of Resistance, up to a cap."
 lore1 = "Thorns damage per Resistance level"
 lore2 = "Most damage added"
 
@@ -233,7 +233,7 @@ lore2 = "Most stored fall"
 
 [mutated.signature.tragoul.rift.third]
 name = "Rift Drained"
-description = "Passive: Crimson Tide's drain takes health from whoever hurts you and gives it to you. When a mob or player hits you, it also drains the mob held in an Ender Taglock pearl you carry, if it is in range."
+description = "Passive: Crimson Tide's drain takes health from whoever hurts you and gives it to you. When a mob or player hits you, it also drains the mob held in an Ender Taglock pearl you carry (sneak + left-click a mob with an ender pearl), if it is in range."
 lore1 = "Blocks away it is drained"
 
 [mutated.signature.tragoul.agility.second]

@@ -4,12 +4,14 @@ import art.arcane.adapt.client.theme.SkillInk;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.view.CatalogIndex;
+import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.PreferenceOwner;
 import art.arcane.adapt.client.view.PreferenceView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.client.view.XpGuideView;
+import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.pack.layout.Card;
@@ -68,7 +70,7 @@ final class PackSkillsScreen {
       Seat shown = skills.get(index);
       seat(frame, page, seats.get(seat), shown.skill(), shown.started());
       nameSpecs.add(seats.get(seat).text("name"));
-      names.add(PackLabels.coloured(shown.started() ? SkillInk.of(shown.skill().color()) : PackLabels.MUTED, shown.skill().name()));
+      names.add(PackLabels.coloured(shown.started() ? SkillInk.of(shown.skill().color()) : PackLabels.MUTED, name(frame, shown.skill())));
     }
     page.names(nameSpecs, names);
     String search = state.search.isEmpty() ? AdaptLanguage.text(GuiMessages.PACK_SEARCH) : state.search;
@@ -145,9 +147,12 @@ final class PackSkillsScreen {
     PlayerRef viewer = frame.viewer();
     SkillLineView line = CatalogIndex.line(frame.player(), skill.id());
     int level = line == null ? 0 : line.level();
-    MenuIcon icon = PageBuilder.icon(skill.icon(), PackLabels.coloured(SkillInk.of(skill.color()), skill.name()), lore(frame, skill, line));
+    MenuIcon icon = PageBuilder.icon(skill.icon(), title(frame, skill), lore(frame, skill, line));
     page.group(card.cells(), icon, (MenuClick click) -> screens.route(viewer, new Route.Skill(skill.id())),
         page.resources().icon(skill.icon(), KIT, !on));
+    if (PackSkillScreen.masterwork(line).masterworked()) {
+      page.masterwork(card.icon(), SkillInk.of(skill.color()));
+    }
     page.text(card.text("level"), PackLabels.coloured(on ? PackLabels.INK : PackLabels.FAINT,
         AdaptLanguage.text(GuiMessages.PACK_LV, trusted("level", level))));
     page.bar(card.bar(PackArt.XP), on && line != null ? line.progress() : 0D, SkillInk.of(skill.color()));
@@ -208,6 +213,21 @@ final class PackSkillsScreen {
   static boolean started(PlayerView player, SkillView skill) {
     SkillLineView line = CatalogIndex.line(player, skill.id());
     return line != null && (line.xp() > 0D || line.knowledge() > 0L) || CatalogIndex.powerUsed(player, skill) > 0;
+  }
+
+  /** The name the player reads for {@code skill}: its masterwork title once they masterworked it and it has one, else its name. */
+  static String name(PackFrame frame, SkillView skill) {
+    MasterworkView.Entry entry = frame.catalog().catalog().masterwork().entry(skill.id());
+    boolean titled = PackSkillScreen.masterwork(CatalogIndex.line(frame.player(), skill.id())).masterworked() && entry != null
+        && !entry.title().isEmpty();
+    return titled ? entry.title() : skill.name();
+  }
+
+  /** {@link #name} in the skill's ink as an item name, the gold emblem after it once masterworked. */
+  static String title(PackFrame frame, SkillView skill) {
+    String title = PackLabels.coloured(SkillInk.of(skill.color()), name(frame, skill));
+    return PackSkillScreen.masterwork(CatalogIndex.line(frame.player(), skill.id())).masterworked()
+        ? title + " " + PackLabels.coloured(PackArt.MASTERWORK_GOLD, SkillHost.MASTERWORK_EMBLEM) : title;
   }
 
   /** One seat: the skill it shows and whether the player has started it. */

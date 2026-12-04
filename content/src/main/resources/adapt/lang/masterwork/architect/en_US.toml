@@ -1,0 +1,46 @@
+# Masterwork text of architect: [skill.architect] masterwork_perk, and [architect.<adaptation>] masterwork
+
+[skill.architect]
+masterwork_perk = "Right-click the air to place the block in your hand on a face up to 10 blocks away; it still uses the block."
+
+[architect.elevator]
+masterwork = "New Elevators link to another up to 96 blocks above or below instead of 32."
+
+[architect.foundation]
+masterwork = "The cooldown only counts the glass you used, so a short catch is ready again almost at once."
+
+[architect.glass]
+masterwork = "Lifting a glass block by hand also lifts up to 8 connected glass blocks of the same type."
+
+[architect.wireless_redstone]
+masterwork = "A bound remote in your off hand pulses with the one in your main hand."
+
+[architect.placement]
+masterwork = "The wand aims at faces up to 12 blocks away and always covers the full 7x7 face."
+
+[architect.smart_shape]
+masterwork = "Turning a block also turns up to 16 connected blocks in the same state."
+
+[architect.scaffolder]
+masterwork = "Breaking one of your scaffolds dissolves all of them, each returning as it would on expiry."
+
+[architect.supply_line]
+masterwork = "Your hand refills every time a stack runs out, with no refills-per-minute limit."
+
+[architect.steady_hands]
+masterwork = "Pillaring straight up while sneaking counts as bridging."
+
+[architect.chalk_line]
+masterwork = "The Chalk Wand and Measuring Tape set points on blocks up to 48 blocks away when you click the air."
+
+[architect.demolition]
+masterwork = "Erasing a fresh placement also erases your touching fresh placements of the same block."
+
+[architect.brickbat]
+masterwork = "A throw that kills its target ends the wind-up, so the next block can fly at once."
+
+[architect.stonecutter_savant]
+masterwork = "A stonecutter packed in a shulker box, bundle or backpack you carry also counts."
+
+[architect.gravity_shift]
+masterwork = "Shifting costs no hunger and there is no wait after returning to world gravity."

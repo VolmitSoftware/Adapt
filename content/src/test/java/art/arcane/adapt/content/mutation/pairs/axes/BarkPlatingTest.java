@@ -1,6 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -54,6 +57,16 @@ class BarkPlatingTest {
     chop(5);
 
     assertThat(golem.absorption()).isEqualTo(16D);
+  }
+
+  @Test
+  void platingTheGolemLands() {
+    MutationAdaptation ability = axes.bench.ability("axes", "golemancy", AbilitySlot.THIRD, 1);
+    BarkPlating plating = axes.bench.handler("axes", "golemancy", AbilitySlot.THIRD, BarkPlating.class);
+
+    Outcome outcome = plating.run(new BlockUse(axes.bench.player, ability, plating.getSlot(), 1, null, axes.bench.player.location()));
+
+    assertThat(outcome.landed()).isTrue();
   }
 
   @Test

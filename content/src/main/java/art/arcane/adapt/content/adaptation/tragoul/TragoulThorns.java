@@ -53,7 +53,10 @@ public class TragoulThorns extends SimpleAdaptation<TragoulThorns.Config> {
   public static final Id ID = Id.adapt("tragoul/thorns");
   private static final Rgb THORN_CRIMSON = new Rgb(140, 10, 10);
   private static final Rgb THORN_LETHAL = new Rgb(120, 0, 0);
+  private static final long REFLECT_COOLDOWN_MILLIS = 1500L;
   private final Cooldowns cooldowns = cooldowns();
+  /** Masterwork keys the reflection wait on each attacker, so every mob in a crowd is hit back. */
+  private final Cooldowns attackerCooldowns = cooldowns();
   private final TragoulReflection reflection = new TragoulReflection(this,
       (PlayerRef owner, double dealt, boolean killed) -> {
         addStat(owner, "tragoul.thorns.damage-reflected", dealt);
@@ -111,19 +114,28 @@ public class TragoulThorns extends SimpleAdaptation<TragoulThorns.Config> {
           return;
         }
 
-        UUID id = p.uuid();
-        if (!cooldowns.isReady(id, 1500L)) {
-          return;
-        }
-
         LivingRef attacker = TragoulReflection.attacker(e.damager());
-        if (attacker != null) {
-          cooldowns.mark(id, 1500L);
-          reflection.reflect(p, attacker, getConfig().damageMultiplierPerLevel * level,
-              getConfig().ignorePassiveMobs || preferenceEnabled(p, TragoulPreferences.PASSIVE));
+        if (masterworked(p)) {
+          if (attacker == null || !attackerCooldowns.isReady(attacker.uuid(), REFLECT_COOLDOWN_MILLIS)) {
+            return;
+          }
+          attackerCooldowns.mark(attacker.uuid());
+        } else {
+          UUID id = p.uuid();
+          if (!cooldowns.isReady(id, REFLECT_COOLDOWN_MILLIS) || attacker == null) {
+            return;
+          }
+          cooldowns.mark(id, REFLECT_COOLDOWN_MILLIS);
         }
+        reflection.reflect(p, attacker, getConfig().damageMultiplierPerLevel * level,
+            getConfig().ignorePassiveMobs || preferenceEnabled(p, TragoulPreferences.PASSIVE));
       });
     }
+  }
+
+  @Override
+  public void onTick() {
+    attackerCooldowns.clearExpired(REFLECT_COOLDOWN_MILLIS);
   }
 
   static void reflectFx(Adaptation<?> owner, LivingRef attacker, PlayerRef cause) {

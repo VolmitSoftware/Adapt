@@ -42,6 +42,7 @@ public final class GroveAura extends PairAbility<GroveAura.Config> {
 
   public GroveAura(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_leaves"));
+    requires(HerbalismGrowthAura.ID);
     setInterval(1000);
   }
 

@@ -8,19 +8,26 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class KineticsBreachwright extends SimpleAdaptation<KineticsBreachwright.Config> {
   public static final Id ID = Id.adapt("kinetics/breachwright");
   private final Cooldowns targetCooldowns = cooldowns();
   private final KineticsShred shred = new KineticsShred(this);
+  private final Map<UUID, Shredded> shredded = new ConcurrentHashMap<>();
 
   public KineticsBreachwright() {
     super(ID);
@@ -40,6 +47,16 @@ public class KineticsBreachwright extends SimpleAdaptation<KineticsBreachwright.
   @Override
   public void onTick() {
     targetCooldowns.clearExpired(getConfig().targetCooldownMs);
+    if (!shredded.isEmpty()) {
+      long now = System.currentTimeMillis();
+      shredded.values().removeIf((Shredded mark) -> now >= mark.untilMs());
+    }
+  }
+
+  @Override
+  public void unregister() {
+    shredded.clear();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -75,6 +92,33 @@ public class KineticsBreachwright extends SimpleAdaptation<KineticsBreachwright.
     KineticsShred.Cut cut = new KineticsShred.Cut(getArmorShred(level), getToughnessShred(level), getShredTicks(level));
     AdaptApi.scheduler().runEntity(target, () -> shred.apply(target, cut));
     addStat(p, "kinetics.smash.shreds", 1);
+    if (masterworked(p)) {
+      shredded.put(target.uuid(), new Shredded(p.uuid(), cut, System.currentTimeMillis() + (cut.ticks() * 50L)));
+    }
+  }
+
+  /** Masterwork: a spear hit on a target your smash still shreds starts its shred timer over. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    if (shredded.isEmpty()) {
+      return;
+    }
+    Shredded mark = shredded.get(e.entity().uuid());
+    long now = System.currentTimeMillis();
+    if (mark == null || now >= mark.untilMs() || !(e.damager() instanceof PlayerRef attacker)
+        || !attacker.uuid().equals(mark.shredder())) {
+      return;
+    }
+    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSpear);
+    if (combat == null || !masterworked(combat.attacker())) {
+      return;
+    }
+    LivingRef target = combat.target();
+    shredded.put(target.uuid(), new Shredded(mark.shredder(), mark.cut(), now + (mark.cut().ticks() * 50L)));
+    AdaptApi.scheduler().runEntity(target, () -> shred.apply(target, mark.cut()));
+  }
+
+  private record Shredded(UUID shredder, KineticsShred.Cut cut, long untilMs) {
   }
 
   static boolean resultAllowsShred(boolean originalResult, UseResult result) {

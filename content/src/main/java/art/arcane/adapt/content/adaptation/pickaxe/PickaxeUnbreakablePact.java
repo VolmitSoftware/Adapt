@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.pickaxe;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -40,9 +41,11 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.fx.TradeLooks;
+import art.arcane.adapt.content.mutation.pairs.pickaxe.SparePickPull;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -76,6 +79,11 @@ public class PickaxeUnbreakablePact extends SimpleAdaptation<PickaxeUnbreakableP
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
     return List.of(CommonPreferences.ENABLED, PickaxePreferences.NOTICE);
+  }
+
+  @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
   }
 
   @Override
@@ -126,6 +134,9 @@ public class PickaxeUnbreakablePact extends SimpleAdaptation<PickaxeUnbreakableP
 
     if (PickaxePact.spare(e)) {
       addStat(p, "pickaxe.unbreakable-pact.saves", 1);
+      if (masterworked(p)) {
+        swapSpare(p);
+      }
       cue(p.location().add(0, 1, 0), new FxCue(PickaxesDeclarations.CUE_PACT_SNAP, FxArgs.builder()
               .vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
           (FxEmitter fallback) -> {
@@ -138,12 +149,33 @@ public class PickaxeUnbreakablePact extends SimpleAdaptation<PickaxeUnbreakableP
     }
   }
 
+  /** A tick after the pact held the pickaxe in hand, trades it places with the best spare pickaxe in the inventory. */
+  private void swapSpare(PlayerRef p) {
+    AdaptApi.scheduler().runEntity(p, () -> {
+      PlayerInventoryRef inventory = p.inventory();
+      int held = inventory.heldSlot();
+      int best = SparePickPull.bestSpare(inventory, getConfig().masterworkSpareMinimumDurability);
+      if (!p.isOnline() || best < 0 || best == held) {
+        return;
+      }
+      ItemRef worn = inventory.mainHand();
+      ItemRef spare = inventory.item(best);
+      if (!ItemKinds.isPickaxe(worn) || spare == null || !ItemKinds.isPickaxe(spare)) {
+        return;
+      }
+      inventory.setItem(best, worn.copy());
+      inventory.setMainHand(spare.copy());
+    }, 1);
+  }
+
   @ConfigDescription("Your pickaxe refuses to break, surviving at 1 durability.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Chance per level to ignore pickaxe durability loss entirely.", impact = "Higher values make the pickaxe lose durability less often at higher levels.")
     double ignoreChancePerLevel = 0.04;
     @ConfigDoc(value = "Maximum total chance to ignore durability loss.", impact = "Higher values allow more durability loss to be ignored at max level.")
     double maxIgnoreChance = 0.25;
+    @ConfigDoc(value = "Durability a spare pickaxe needs left to swap into a masterworked hand the pact just held.", impact = "Higher values skip spares that are nearly worn out too.")
+    int masterworkSpareMinimumDurability = 10;
 
     public Config() {
       baseCost = 5;

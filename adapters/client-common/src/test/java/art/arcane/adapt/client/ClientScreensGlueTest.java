@@ -67,7 +67,7 @@ class ClientScreensGlueTest {
 
     private void receive(ServerFrame frame) {
         try {
-            net.receive(FrameCodec.encodeServer(frame));
+            net.receive(FrameCodec.encodeServer(frame, ClientProtocol.VERSION));
         } catch (ClientProtocolException exception) {
             throw new AssertionError(exception);
         }

@@ -35,6 +35,7 @@ public final class StudiedWaters extends PairAbility<StudiedWaters.Config> {
 
   public StudiedWaters(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_shard"));
+    requires(DiscoveryFieldNotes.ID);
   }
 
   @Override

@@ -31,6 +31,7 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 public final class BloodMeal extends PairAbility<BloodMeal.Config> {
   public BloodMeal(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_meal"));
+    requires(HerbalismGrowthAura.ID);
   }
 
   @Override

@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.adaptation.ranged.RangedFloaters;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -44,6 +45,7 @@ public final class DroppedWeight extends PairAbility<DroppedWeight.Config> {
 
   public DroppedWeight(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_block"));
+    requires(RangedFloaters.ID);
   }
 
   @Override

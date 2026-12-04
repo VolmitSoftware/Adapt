@@ -66,6 +66,11 @@ public class PickaxeGemPolish extends SimpleAdaptation<PickaxeGemPolish.Config> 
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GREEN + Text.key("adapt.pickaxe.gem_polish.lore1").resolve());
     v.addLore(TextFormat.GRAY + Text.key("adapt.pickaxe.gem_polish.lore2").resolve());

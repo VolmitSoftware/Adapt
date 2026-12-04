@@ -30,6 +30,7 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosHourglass;
 import art.arcane.adapt.content.adaptation.chronos.ChronosHourglassGuard;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRecallHistory;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRewind;
+import art.arcane.adapt.content.adaptation.chronos.ChronosRewindJump;
 import art.arcane.adapt.content.adaptation.chronos.ChronosSoundFX;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsMassShift;
 import art.arcane.adapt.content.input.BindingRoute;
@@ -38,7 +39,6 @@ import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
@@ -52,9 +52,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Rewind, Instant Recall and Hourglass Guard fused: one charged rewind to where you stood seconds ago, with your health
@@ -72,7 +70,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
 
   public final ChronosRecallHistory history = new ChronosRecallHistory(playerState(), playerState());
   private final ChronosHourglass hourglass = new ChronosHourglass(this, playerState());
-  private final Map<UUID, Rewind> pendingRewinds = playerState();
+  private final ChronosRewindJump jump = new ChronosRewindJump(playerState());
   public final ChronosDebt debt = new ChronosDebt(DEBT_STAMP, playerState(), playerState(), new ChronosDebt.Hooks() {
     @Override
     public void pay(PlayerRef player, double damage) {
@@ -140,7 +138,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
-    if (!pendingRewinds.containsKey(p.uuid()) && getActiveLevel(p) > 0) {
+    if (!jump.pending(p.uuid()) && getActiveLevel(p) > 0) {
       history.capture(p, getConfig().snapshotIntervalMillis, getRewindMillis(getMaxLevel()) + 2000L);
     }
   }
@@ -148,7 +146,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerTeleportEvent e) {
     PlayerRef p = e.player();
-    if (!pendingRewinds.containsKey(p.uuid()) && e.to() != null && getActiveLevel(p) > 0) {
+    if (!jump.pending(p.uuid()) && e.to() != null && getActiveLevel(p) > 0) {
       history.reset(p, e.to());
     }
   }
@@ -158,7 +156,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
     UUID id = e.player().uuid();
     history.forget(id);
     hourglass.forget(id);
-    pendingRewinds.remove(id);
+    jump.forget(id);
     debt.quit(e.player());
   }
 
@@ -226,7 +224,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
     long now = System.currentTimeMillis();
     long cooldownMillis = getCooldownMillis(context.level());
     ChronosRecallHistory.Snapshot snapshot = history.find(p, getRewindMillis(context.level()));
-    if (snapshot == null || pendingRewinds.containsKey(p.uuid())
+    if (snapshot == null || jump.pending(p.uuid())
         || !ChronosHourglassGuard.DEATH_SAVE.activate(p, now, cooldownMillis)) {
       if (clockSounds(p)) {
         ChronosSoundFX.playClockReject(this, p);
@@ -234,7 +232,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
       return;
     }
     ChronosHourglass.showCooldown(p.uuid(), this, now, cooldownMillis);
-    rewind(p, new Rewind(snapshot, 0D));
+    jump.start(p, snapshot, 0D, this::landed);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -270,7 +268,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
     addStat(p, "chronos.second-chance.saves", 1);
     ChronosRecallHistory.Snapshot snapshot = history.find(p, getRewindMillis(level));
     if (snapshot != null) {
-      rewind(p, new Rewind(snapshot, savedHealth));
+      jump.start(p, snapshot, savedHealth, this::landed);
     }
   }
 
@@ -280,45 +278,9 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
     debt.tick();
   }
 
-  private void rewind(PlayerRef p, Rewind rewind) {
-    UUID id = p.uuid();
-    if (pendingRewinds.putIfAbsent(id, rewind) != null) {
-      return;
-    }
-
-    Loc departure = p.location();
-    Loc destination = ChronosRecallHistory.toLocation(rewind.snapshot(), p.world());
-    CompletableFuture<Boolean> teleport;
-    try {
-      teleport = p.teleport(destination, TeleportCause.PLUGIN);
-    } catch (RuntimeException error) {
-      AdaptApi.log().error("SecondChance failed", error);
-      teleport = null;
-    }
-    if (teleport == null) {
-      pendingRewinds.remove(id, rewind);
-      return;
-    }
-
-    teleport.whenComplete((Boolean success, Throwable failure) -> {
-      if (!AdaptApi.scheduler().runEntity(p, () -> finish(p, rewind, departure, destination,
-          failure == null && Boolean.TRUE.equals(success)))) {
-        pendingRewinds.remove(id, rewind);
-      }
-    });
-  }
-
-  private void finish(PlayerRef p, Rewind rewind, Loc departure, Loc destination, boolean landed) {
-    if (!pendingRewinds.remove(p.uuid(), rewind) || !landed || !p.isOnline() || p.isDead()) {
-      return;
-    }
-
-    ChronosRecallHistory.applySnapshotState(p, rewind.snapshot());
-    if (rewind.savedHealth() > 0D) {
-      p.setHealth(Math.min(p.maxHealth(), rewind.savedHealth()));
-    }
+  private void landed(PlayerRef p, Loc departure, Loc destination) {
     debt.cancel(p);
-    ChronosBorrowedTime borrowed = borrowedTime();
+    ChronosBorrowedTime borrowed = ChronosBorrowedTime.of(getSkill());
     if (borrowed != null) {
       borrowed.cancelDebt(p);
     }
@@ -332,17 +294,8 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
     cue(p, MutationCue.BOON);
   }
 
-  private ChronosBorrowedTime borrowedTime() {
-    for (Adaptation<?> adaptation : getSkill().getAdaptations()) {
-      if (adaptation instanceof ChronosBorrowedTime original) {
-        return original;
-      }
-    }
-    return null;
-  }
-
   private double borrowedTimeShare(PlayerRef p) {
-    ChronosBorrowedTime borrowed = borrowedTime();
+    ChronosBorrowedTime borrowed = ChronosBorrowedTime.of(getSkill());
     return borrowed == null ? 0D : Math.min(0.99D, borrowed.deferShare(p));
   }
 
@@ -361,10 +314,6 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
   long getCooldownMillis(int level) {
     return Math.max(getConfig().minimumCooldownMillis,
         getConfig().cooldownMillisBase - (level * getConfig().cooldownMillisPerLevel));
-  }
-
-  /** A rewind; {@code savedHealth} is the health a killing blow's save left, 0 for a rewind you chose. */
-  private record Rewind(ChronosRecallHistory.Snapshot snapshot, double savedHealth) {
   }
 
   @ConfigDescription("One charged rewind to a few seconds ago: sneak and swap hands to use it, or a killing blow uses it for you.")

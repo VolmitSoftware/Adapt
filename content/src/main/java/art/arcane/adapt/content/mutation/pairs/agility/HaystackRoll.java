@@ -43,6 +43,7 @@ public final class HaystackRoll extends PairAbility<HaystackRoll.Config> {
 
   public HaystackRoll(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("hay_block"));
+    requires(Untouchable.ID);
   }
 
   @Override

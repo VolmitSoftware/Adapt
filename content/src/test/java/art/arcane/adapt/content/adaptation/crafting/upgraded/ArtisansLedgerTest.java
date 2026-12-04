@@ -42,6 +42,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -127,6 +128,18 @@ class ArtisansLedgerTest {
   void theFilledCountReadsSingularForOnePage() {
     assertThat(Text.key("adapt.tool.crafting.artisans_ledger.filled").with("pages", 1).resolve()).isEqualTo("1 page filled");
     assertThat(Text.key("adapt.tool.crafting.artisans_ledger.filled").with("pages", 2).resolve()).isEqualTo("2 pages filled");
+  }
+
+  @Test
+  void theLedgerLoreSaysHowToStoreCraftClearAndOpenStations() {
+    List<String> lines = new ArrayList<>();
+
+    ((ArtisansLedger) ledger()).applyLore(new ArtisansLedger.Data(), lines);
+
+    String lore = String.join("\n", lines);
+    assertThat(lore).contains("Right-click to open", "Drop a crafted item or a workstation on an empty page",
+        "Click a page to craft, shift-click for a batch", "Right-click a page to clear it",
+        "Station pages need that station in your inventory");
   }
 
   @Test

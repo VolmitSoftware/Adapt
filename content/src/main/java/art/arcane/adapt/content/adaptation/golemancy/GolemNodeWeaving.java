@@ -110,7 +110,7 @@ public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> 
 
   @Override
   public void addStats(int level, StatLines v) {
-    statLore(v, nodeCap(level), 1);
+    statLore(v, nodeCap(getConfig(), level), 1);
     statLore(v, maxAreaRadius(level), 2);
     statLore(v, filterSlots(level), 3);
     if (NodeRules.allowsPriority(level)) {
@@ -135,8 +135,10 @@ public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> 
   }
 
   @Override
-  public int nodeCap(int level) {
-    return nodeCap(getConfig(), level);
+  public int nodeCap(PlayerRef player, int level) {
+    Config config = getConfig();
+    int cap = nodeCap(config, level);
+    return masterworked(player) ? cap * Math.max(1, config.masterworkNodeCapMultiplier) : cap;
   }
 
   @Override
@@ -263,7 +265,7 @@ public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> 
       case NEEDS_CONTAINER -> warn(player, Text.key("adapt.golemancy.node_message.needs_container").withMarkup("node", String.valueOf(type.displayName().resolve())));
       case CONTAINER_PROTECTED -> warn(player, Text.key("adapt.golemancy.node_message.container_protected"));
       case CHUNK_FULL -> warn(player, Text.key("adapt.golemancy.node_message.chunk_full").withMarkup("count", String.valueOf(GolemancyRuntime.nodeSettings().maxNodesPerChunk())));
-      case NODE_CAP -> warn(player, Text.key("adapt.golemancy.node_message.cap").withMarkup("count", String.valueOf(nodeCap(getActiveLevel(player)))));
+      case NODE_CAP -> warn(player, Text.key("adapt.golemancy.node_message.cap").withMarkup("count", String.valueOf(nodeCap(player, getActiveLevel(player)))));
     }
   }
 
@@ -275,6 +277,8 @@ public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> 
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Most nodes you can own at once, by Node Weaving level from level 1 upward.", impact = "Higher values let players place more nodes.")
     List<Integer> nodeCapByLevel = new ArrayList<>(List.of(4, 8, 12, 18, 24));
+    @ConfigDoc(value = "Multiplier on nodeCapByLevel while you have Golemancy masterworked. Values below 1 load as 1.", impact = "Higher values let a masterworked Golemancy own more nodes.")
+    int masterworkNodeCapMultiplier = 2;
     @ConfigDoc(value = "Largest face distance from a node in blocks, by Node Weaving level from level 1 upward. Values are clamped to 1 through 15; each area dimension is at most 16 blocks.", impact = "Higher values let players shift areas farther from the node while keeping it inside; new nodes start at radius 2 or this cap, whichever is lower.")
     List<Integer> maxAreaRadiusByLevel = new ArrayList<>(List.of(8, 12, 15, 15, 15));
     @ConfigDoc(value = "Filter entries a node can hold, by Node Weaving level from level 1 upward. Each value is capped at 18.", impact = "Higher values let a node filter more items and tags.")

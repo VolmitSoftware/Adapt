@@ -70,6 +70,12 @@ public class NetherNetherrackMason extends SimpleAdaptation<NetherNetherrackMaso
       Id.minecraft("polished_basalt"), Id.minecraft("smooth_basalt"), Id.minecraft("blackstone"),
       Id.minecraft("polished_blackstone"), Id.minecraft("gilded_blackstone"), Id.minecraft("chiseled_polished_blackstone"),
       Id.minecraft("polished_blackstone_bricks"), Id.minecraft("cracked_polished_blackstone_bricks"));
+  /** Blocks a masterworked Nether also mines faster, never with a bonus drop. */
+  private static final Set<Id> MASTERWORK_HASTE_BLOCKS = Set.of(Id.minecraft("nether_bricks"),
+      Id.minecraft("cracked_nether_bricks"), Id.minecraft("chiseled_nether_bricks"), Id.minecraft("red_nether_bricks"),
+      Id.minecraft("crimson_nylium"), Id.minecraft("warped_nylium"), Id.minecraft("soul_sand"), Id.minecraft("soul_soil"),
+      Id.minecraft("magma_block"), Id.minecraft("nether_quartz_ore"), Id.minecraft("nether_gold_ore"),
+      Id.minecraft("ancient_debris"));
 
   public NetherNetherrackMason() {
     super(ID);
@@ -116,7 +122,8 @@ public class NetherNetherrackMason extends SimpleAdaptation<NetherNetherrackMaso
     }
     PlayerRef p = e.player();
     withAdaptedPlayer(p, e, () -> {
-      if (!isMasonBlock(e.block().type())) {
+      Id type = e.block().type();
+      if (!isMasonBlock(type) && !(MASTERWORK_HASTE_BLOCKS.contains(type) && masterworked(p))) {
         return;
       }
 

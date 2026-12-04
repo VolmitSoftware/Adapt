@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
+import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -31,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 public final class RiposteFocus extends PairAbility<RiposteFocus.Config> {
   public RiposteFocus(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("spyglass"));
+    requires(SwordsRiposteWindow.ID, ApexPredator.ID);
   }
 
   @Override

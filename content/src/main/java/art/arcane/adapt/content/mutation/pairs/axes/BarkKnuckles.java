@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.adaptation.axe.AxeBarkHide;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -21,6 +22,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class BarkKnuckles extends PairAbility<BarkKnuckles.Config> {
   public BarkKnuckles(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("jungle_wood"));
+    requires(AxeBarkHide.ID);
   }
 
   @Override

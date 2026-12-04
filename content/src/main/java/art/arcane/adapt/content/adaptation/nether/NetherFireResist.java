@@ -38,6 +38,7 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -83,11 +84,16 @@ public class NetherFireResist extends SimpleAdaptation<NetherFireResist.Config> 
     }
 
     withAdaptedPlayer(p, e, () -> {
-      if (!NetherFireFizzle.isBurn(e.cause())) {
+      double chance;
+      if (NetherFireFizzle.isBurn(e.cause())) {
+        chance = getFireResist(getActiveLevel(p));
+      } else if (e.cause() == DamageCause.LAVA && masterworked(p)) {
+        chance = getFireResist(getActiveLevel(p)) * getConfig().masterworkLavaChanceFactor;
+      } else {
         return;
       }
 
-      if (ThreadLocalRandom.current().nextDouble() < getFireResist(getLevel(p))) {
+      if (ThreadLocalRandom.current().nextDouble() < chance) {
         e.setCancelled(true);
         addStat(p, "nether.fire-resist.negated", 1);
         fizzle.play(p);
@@ -96,7 +102,7 @@ public class NetherFireResist extends SimpleAdaptation<NetherFireResist.Config> 
   }
 
   public double getFireResist(double level) {
-    return getConfig().fireResistBase + (getConfig().fireResistFactor * level);
+    return Math.min(1D, getConfig().fireResistBase + (getConfig().fireResistFactor * Math.min(level, getMaxLevel())));
   }
 
 
@@ -118,6 +124,8 @@ public class NetherFireResist extends SimpleAdaptation<NetherFireResist.Config> 
     double fireResistBase = 0.10;
     @ConfigDoc(value = "Controls Fire Resist Factor for the Nether Fire Resist adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double fireResistFactor = 0.25;
+    @ConfigDoc(value = "Share of the burn negate chance that also negates lava contact damage while Nether is masterworked.", impact = "Higher values make lava damage easier to shrug off.")
+    double masterworkLavaChanceFactor = 0.5;
 
     public Config() {
       baseCost = 3;

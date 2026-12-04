@@ -9,6 +9,8 @@ import art.arcane.adapt.engine.mutation.tool.MutationTools;
 
 import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.api.mutation.SkillUpgrade;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.client.protocol.FrameLimits;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 
@@ -16,8 +18,11 @@ import art.arcane.adapt.engine.skill.LegacyContentNames;
 
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.engine.potion.BrewingTask;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
+import art.arcane.adapt.localization.AdaptLanguage;
+import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.EffectCategory;
@@ -34,6 +39,7 @@ import art.arcane.volmlib.util.localization.LanguageAudience;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +47,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.function.Function;
+
+import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 
 /**
  * Builds the {@link RecipeView}s every enabled adaptation unlocks, in the viewer's language: its crafting, cooking,
@@ -76,6 +85,7 @@ public final class RecipeViews {
         for (Adaptation<?> adaptation : SkillHost.ownedAdaptations(skill)) {
           if (adaptation.isEnabled()) {
             views.addAll(of(adaptation, registries));
+            views.addAll(borrowed(adaptation, registries, registry::getAdaptation));
           }
         }
       }
@@ -83,6 +93,7 @@ public final class RecipeViews {
         for (Signature<?> signature : mutated.getSignatures()) {
           if (signature.usable()) {
             views.addAll(of(signature, registries));
+            views.addAll(borrowed(signature, registries, registry::getAdaptation));
           }
         }
       }
@@ -98,11 +109,13 @@ public final class RecipeViews {
       List<RecipeView> views = new ArrayList<>();
       if (adaptation.isEnabled() && adaptation.getSkill().isEnabled()) {
         views.addAll(of(adaptation, registries));
+        views.addAll(borrowed(adaptation, registries, registry::getAdaptation));
       }
       for (MutatedSkill mutated : registry.getBuiltMutatedSkills()) {
         for (Signature<?> signature : mutated.getSignatures()) {
           if (signature.usable() && ToolViews.page(signature).equals(page)) {
             views.addAll(of(signature, registries));
+            views.addAll(borrowed(signature, registries, registry::getAdaptation));
           }
         }
       }
@@ -121,8 +134,7 @@ public final class RecipeViews {
       views.add(crafted(page, recipe, registries));
     }
     for (BrewingRecipe brew : adaptation.getBrewingRecipes()) {
-      views.add(new RecipeView(page, RecipeView.Kind.BREWING, 1, brewGroup(brew), 0,
-          List.of(item(brew.basePotion(), registries), plain(brew.ingredient(), 1)), item(brew.result(), registries)));
+      views.add(brewed(page, brew, registries));
     }
     for (MixingRecipe mix : adaptation.getMixingRecipes()) {
       views.add(mix(page, mix));
@@ -131,6 +143,102 @@ public final class RecipeViews {
       views.add(station(page, station, registries));
     }
     return ordered(views);
+  }
+
+  /**
+   * What a craft of each of {@code views} needs beyond its grid, in the viewer's language, for the views whose recipe
+   * states a {@linkplain Adaptation#recipeCondition condition}, and for every brew its blaze powder and hand-placed
+   * ingredient; a view matches a recipe by kind, grid and result.
+   */
+  public static Map<RecipeView, String> conditions(SkillRegistry registry, UUID viewer, List<RecipeView> views) {
+    return Text.renderFor(viewer, () -> {
+      RegistryLookup registries = AdaptCore.platform().host().registries();
+      Map<RecipeView, String> conditions = new HashMap<>();
+      List<Adaptation<?>> owners = new ArrayList<>();
+      for (Skill<?> skill : registry.getSkills()) {
+        owners.addAll(SkillHost.ownedAdaptations(skill));
+      }
+      for (MutatedSkill mutated : registry.getBuiltMutatedSkills()) {
+        owners.addAll(mutated.getSignatures());
+      }
+      for (Adaptation<?> owner : owners) {
+        for (RecipeSpec recipe : owner.getRecipes()) {
+          Optional<Text> condition = owner.recipeCondition(recipe.key());
+          if (condition.isEmpty()) {
+            continue;
+          }
+          RecipeView made = crafted("", recipe, registries);
+          for (RecipeView view : views) {
+            if (sameRecipe(view, made)) {
+              conditions.put(view, condition.get().resolve());
+            }
+          }
+        }
+        for (BrewingRecipe brew : owner.getBrewingRecipes()) {
+          RecipeView made = brewed("", brew, registries);
+          for (RecipeView view : views) {
+            if (sameRecipe(view, made)) {
+              conditions.put(view, AdaptLanguage.text(GuiMessages.BREW_NEEDS,
+                  trusted("fuel", String.valueOf(BrewingTask.blazePowder(brew.fuelCost())))));
+            }
+          }
+        }
+      }
+      return Map.copyOf(conditions);
+    });
+  }
+
+  private static RecipeView brewed(String page, BrewingRecipe brew, RegistryLookup registries) {
+    return new RecipeView(page, RecipeView.Kind.BREWING, 1, brewGroup(brew), 0,
+        List.of(item(brew.basePotion(), registries), plain(brew.ingredient(), 1)), item(brew.result(), registries));
+  }
+
+  static boolean sameRecipe(RecipeView a, RecipeView b) {
+    return a.kind() == b.kind() && a.width() == b.width() && a.inputs().equals(b.inputs()) && a.result().equals(b.result());
+  }
+
+  /**
+   * The recipes the page of {@code adaptation} also shows though another adaptation registered them: for an upgrade,
+   * those of the originals it replaces, each at the first upgrade level that lends the level it needs; for a mutation
+   * ability's signature, those of the adaptations it {@linkplain Signature#requires requires}, open from level 1.
+   */
+  static List<RecipeView> borrowed(Adaptation<?> adaptation, RegistryLookup registries,
+                                   Function<Id, Adaptation<?>> adaptations) {
+    String page = ToolViews.page(adaptation);
+    List<RecipeView> views = new ArrayList<>();
+    if (adaptation instanceof SkillUpgrade<?> upgrade && upgrade.getSkill() != null) {
+      for (Adaptation<?> original : upgrade.getSkill().getAdaptations()) {
+        if (original.isEnabled() && upgrade.isSource(original)) {
+          for (RecipeView view : of(original, registries)) {
+            views.add(moved(view, page, lendingLevel(upgrade, original, view.requiredLevel())));
+          }
+        }
+      }
+    } else if (adaptation instanceof Signature<?> signature) {
+      for (Id id : signature.getRequired()) {
+        Adaptation<?> required = adaptations.apply(id);
+        if (required != null && required.isEnabled()) {
+          for (RecipeView view : of(required, registries)) {
+            views.add(moved(view, page, 1));
+          }
+        }
+      }
+    }
+    return views;
+  }
+
+  /** The first level of {@code upgrade} that lends {@code original} at least {@code needed}; its top level when none does. */
+  static int lendingLevel(SkillUpgrade<?> upgrade, Adaptation<?> original, int needed) {
+    for (int level = 1; level < upgrade.getMaxLevel(); level++) {
+      if (upgrade.lend(original, level) >= needed) {
+        return level;
+      }
+    }
+    return Math.max(1, upgrade.getMaxLevel());
+  }
+
+  private static RecipeView moved(RecipeView view, String page, int requiredLevel) {
+    return new RecipeView(page, view.kind(), requiredLevel, view.group(), view.width(), view.inputs(), view.result());
   }
 
   private static List<RecipeView> ordered(List<RecipeView> views) {

@@ -103,6 +103,9 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
       if (!(target instanceof PlayerRef) && MobOrigin.paysKillReward(getSkill(), owner, target)) {
         xp(owner, target.location(), getConfig().xpPerHit, "architect:brickbat");
       }
+      if (target.isDead() && masterworked(owner)) {
+        cooldowns.clear(owner.uuid());
+      }
     }
 
     @Override
@@ -411,7 +414,7 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
   /** Heavier blocks take longer to wind up; levels shorten every wind-up by the same share. */
   static long cooldownMillis(double heft, double levelPercent, Config config) {
     double wound = config.cooldownMillisBase + (heft * config.cooldownMillisPerHeft);
-    return (long) (wound * (1D - (levelPercent * config.cooldownLevelReduction)));
+    return (long) (wound * (1D - (Math.min(1D, levelPercent) * config.cooldownLevelReduction)));
   }
 
   static double knockback(double heft, Config config) {

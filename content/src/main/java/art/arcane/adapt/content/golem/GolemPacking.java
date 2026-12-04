@@ -32,6 +32,10 @@ public final class GolemPacking {
     return packer().map(packer -> packer.recalls(player)).orElse(false);
   }
 
+  public static boolean recallsAcrossWorlds(PlayerRef player) {
+    return packer().map(packer -> packer.recallsAcrossWorlds(player)).orElse(false);
+  }
+
   public interface Packer {
     boolean packs(PlayerRef player);
 
@@ -40,5 +44,8 @@ public final class GolemPacking {
     boolean recalls(PlayerRef player);
 
     void recall(PlayerRef player, GolemHandle handle);
+
+    /** Whether the player's recall also reaches loaded golems in other worlds. */
+    boolean recallsAcrossWorlds(PlayerRef player);
   }
 }

@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -30,6 +31,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class WardedGuardian extends PairAbility<WardedGuardian.Config> {
   public WardedGuardian(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_chestplate"));
+    requires(BloodBond.ID);
   }
 
   private static final Id PROTECTION = Id.minecraft("protection");

@@ -4,9 +4,12 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+
+import java.util.Map;
 
 /** The player's own health, never their last half heart; taken directly, so no damage event or knockback follows. */
 public class TragOulFuel extends FuelBlock<TragOulFuel.Config> {
@@ -32,6 +35,11 @@ public class TragOulFuel extends FuelBlock<TragOulFuel.Config> {
       player.setHealth(player.health() - health);
       return true;
     });
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("hearts", Format.f(getConfig().health / 2D, 1), "floor", Format.f((getConfig().health + 1D) / 2D, 1));
   }
 
   @ConfigDescription("1 heart of your own health.")

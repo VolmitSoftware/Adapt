@@ -47,6 +47,7 @@ public final class WhettedFangs extends PairAbility<WhettedFangs.Config> {
 
   public WhettedFangs(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("grindstone"));
+    requires(SwordsWhetstoneRitual.ID);
   }
 
   @Override

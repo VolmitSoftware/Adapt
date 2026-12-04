@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityArmorUp;
+import art.arcane.adapt.content.adaptation.sword.SwordsDuelistsFocus;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeMod;
@@ -44,6 +45,7 @@ public final class FocusedPlating extends PairAbility<FocusedPlating.Config> {
 
   public FocusedPlating(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_chestplate"));
+    requires(SwordsDuelistsFocus.ID);
   }
 
   @Override

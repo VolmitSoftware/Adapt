@@ -19,6 +19,7 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoOfKnowledge;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -46,6 +47,7 @@ public final class HarvestLore extends PairAbility<HarvestLore.Config> {
 
   public HarvestLore(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
+    requires(HarvestMoon.ID);
   }
 
   @Override

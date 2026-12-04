@@ -43,11 +43,13 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.ListIterator;
 
 public class ExcavationDropToInventory extends SimpleAdaptation<ExcavationDropToInventory.Config> {
   public static final Id ID = Id.adapt("excavation/drop_to_inventory");
@@ -57,7 +59,7 @@ public class ExcavationDropToInventory extends SimpleAdaptation<ExcavationDropTo
   public ExcavationDropToInventory() {
     super(ID);
     registerConfiguration(ExcavationDropToInventory.Config.class);
-    setDescriptionText(Text.key("adapt.pickaxe.drop_to_inventory.description"));
+    setDescriptionText(Text.key("adapt.excavation.drop_to_inventory.description"));
     setNameText(Text.key("adapt.excavation.drop_to_inventory.name"));
     setIcon(Id.minecraft("chest"));
     setInterval(11777);
@@ -140,6 +142,51 @@ public class ExcavationDropToInventory extends SimpleAdaptation<ExcavationDropTo
   }
 
 
+
+  /**
+   * The masterwork catch: drops of a mob the player killed with a shovel move into the inventory under the same filters.
+   * Each caught stack leaves the death's drop list once; what does not fit goes back on the list and drops where it
+   * always would.
+   */
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(EntityDeathEvent e) {
+    PlayerRef p = e.killer();
+    if (p == null || e.platformCancelled() || e.entity() instanceof PlayerRef || e.drops().isEmpty()
+        || e.directDamager() == null || !e.directDamager().uuid().equals(p.uuid())
+        || !ItemKinds.isShovel(p.inventory().mainHand()) || !masterworked(p) || getActiveLevel(p) <= 0) {
+      return;
+    }
+
+    List<ItemRef> overflowed = new ArrayList<>();
+    int caught = 0;
+    ListIterator<ItemRef> drops = e.drops().listIterator();
+    while (drops.hasNext()) {
+      ItemRef stack = drops.next();
+      if (stack == null || stack.isEmpty()
+          || preferenceEnabled(p, BLOCKS_ONLY) && !AdaptApi.platform().host().items().isBlock(stack.type())
+          || !preference(p, MATERIALS).allows(stack.type())
+          || p.inventory().remainingAfterAdd(stack) >= stack.amount()) {
+        continue;
+      }
+      drops.remove();
+      ItemRef moved = stack.copy();
+      ExcavationFidelity.flyIn(moved, e.entity().location(), p, null);
+      List<ItemRef> leftovers = p.inventory().addItem(moved);
+      if (leftovers != null && !leftovers.isEmpty()) {
+        overflowed.addAll(leftovers);
+      }
+      caught++;
+    }
+    e.drops().addAll(overflowed);
+
+    if (caught > 0) {
+      ExcavationFidelity.cue(this, p.location(), "drop_catch", FxArgs.builder().integer("count", caught)
+              .vector("direction", p.location().direction()).build(), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+          (FxEmitter fx) -> fx
+              .particle(Particles.ENCHANT, 4, 0, 1.0D, 0, 0.3D, 0.05D)
+              .chord(Sounds.ENTITY_ITEM_PICKUP, 0.5f, 1.4f, Sounds.BLOCK_CALCITE_HIT, 0.3f, 1.6f));
+    }
+  }
 
   @ConfigDescription("Excavated blocks drop directly into your inventory.")
   protected static class Config extends AdaptationConfig {

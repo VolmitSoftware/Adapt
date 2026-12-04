@@ -1,0 +1,43 @@
+# Masterwork text of hunter: [skill.hunter] masterwork_perk, and [hunter.<adaptation>] masterwork
+
+[skill.hunter]
+masterwork_perk = "Struck boons cost no hunger and never poison you."
+
+[hunter.adrenaline]
+masterwork = "The low-health bonus also applies to your arrows and thrown hits."
+
+[hunter.drop_to_inventory]
+masterwork = "Block drops are caught with any weapon in hand."
+
+[hunter.invisibility]
+masterwork = "While invisible, mobs lose you and none can target you."
+
+[hunter.jump_boost]
+masterwork = "While the jump boost lasts, falls deal no damage."
+
+[hunter.luck]
+masterwork = "Each new hit renews the luck's full duration."
+
+[hunter.regen]
+masterwork = "Regeneration is stronger the lower your health when struck."
+
+[hunter.resistance]
+masterwork = "While Resistance lasts, you cannot be knocked back."
+
+[hunter.speed]
+masterwork = "A kill also sets off the speed burst."
+
+[hunter.strength]
+masterwork = "Each of your hits while Strength lasts renews it."
+
+[hunter.predator_focus]
+masterwork = "Switching targets keeps each mob's stacks for a while."
+
+[hunter.big_game]
+masterwork = "The damage bonus counts every boss-class mob."
+
+[hunter.blood_trail]
+masterwork = "Trails start below three quarters health instead of half."
+
+[hunter.snare_line]
+masterwork = "A snared mob also leaves a Blood Trail."

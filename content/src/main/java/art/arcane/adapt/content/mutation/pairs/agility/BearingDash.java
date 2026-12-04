@@ -45,6 +45,7 @@ public final class BearingDash extends PairAbility<BearingDash.Config> {
 
   public BearingDash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
+    requires(Omniscience.ID);
   }
 
   @Override

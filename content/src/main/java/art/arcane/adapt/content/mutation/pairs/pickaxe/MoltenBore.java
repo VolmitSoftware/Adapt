@@ -48,6 +48,7 @@ public final class MoltenBore extends PairAbility<MoltenBore.Config> {
 
   public MoltenBore(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("netherrack"));
+    requires(PickaxeSignals.TUNNEL_BORE);
   }
 
   @Override

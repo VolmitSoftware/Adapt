@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,6 +33,7 @@ public final class SurveyBurrow extends PairAbility<SurveyBurrow.Config> {
   private static final Rgb SURVEY = new Rgb(230, 200, 120);
   public SurveyBurrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
+    requires(Landshaper.ID);
   }
 
   @Override

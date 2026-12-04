@@ -163,7 +163,8 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
     assertThat(adaptation.getConfig()).isNotNull();
     assertThat(adaptation.getMaxLevel()).isEqualTo(5);
     assertThat(adaptation.getLevelPercent(0)).isZero();
-    assertThat(adaptation.getLevelPercent(Integer.MAX_VALUE)).isEqualTo(1D);
+    assertThat(adaptation.getLevelPercent(adaptation.getMaxLevel())).isEqualTo(1D);
+    assertThat(adaptation.getLevelPercent(adaptation.getMaxLevel() + 1)).isGreaterThan(1D);
     double previous = 0D;
     for (int level = 1; level <= adaptation.getMaxLevel(); level++) {
       assertThat(adaptation.getCostFor(level)).as("cost at level %s", level).isPositive();
@@ -192,7 +193,7 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
     assertThat(ComponentHost.of(adaptation).reloadConfigSnapshot("enabled = false\nmaxLevel = 1\n", dataFolder.toPath().resolve("disabled.toml").toFile(), false)).isTrue();
     assertThat(adaptation.isEnabled()).isFalse();
     assertThat(adaptation.getMaxLevel()).isEqualTo(1);
-    assertThat(adaptation.getLevelPercent(2)).isEqualTo(1D);
+    assertThat(adaptation.getLevelPercent(1)).isEqualTo(1D);
   }
 
   @Test
@@ -595,7 +596,7 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
 
       verify(ritual.held, never()).setAmount(anyInt());
       assertThat(ritual.pulses).isEmpty();
-      assertThat(ritual.shown).containsExactly("You can't bind Bone golems yet");
+      assertThat(ritual.shown).containsExactly("Learn Bone Frame to bind Bone golems");
     }
   }
 

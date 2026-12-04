@@ -33,6 +33,7 @@ public final class RootedInAsh extends PairAbility<RootedInAsh.Config> {
 
   public RootedInAsh(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("soul_soil"));
+    requires(HerbalismRootedFooting.ID);
   }
 
   @Override

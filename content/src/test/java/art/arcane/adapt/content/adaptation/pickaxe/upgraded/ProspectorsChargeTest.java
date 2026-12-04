@@ -243,6 +243,17 @@ class ProspectorsChargeTest {
     assertThat(pickaxe.damage()).isZero();
   }
 
+  @Test
+  void aChargeGoingOffWhileTheChargesAreHeldSaysToHoldThePickaxe() {
+    Earthshaker earthshaker = mutateAndLearn(1);
+    holdCharges(earthshaker, 2);
+
+    press(center());
+    platform.scheduler().advance(FUSE + 20);
+
+    assertThat(player.actionBars()).anyMatch((String bar) -> bar.contains("Hold your pickaxe when it goes off"));
+  }
+
   /** What the blasted blocks dropped: on the ground, or in the inventory where the kept Drop-To-Inventory put it. */
   private List<Id> collected() {
     List<Id> types = new ArrayList<>();

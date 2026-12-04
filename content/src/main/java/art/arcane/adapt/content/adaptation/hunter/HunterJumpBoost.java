@@ -53,6 +53,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -122,13 +123,22 @@ public class HunterJumpBoost extends SimpleAdaptation<HunterJumpBoost.Config> {
   }
 
 
+  /** Masterwork: no fall damage at all while the jump boost lasts. */
+  @Handle(priority = EventPriority.HIGH)
+  public void onFall(EntityDamageEvent e) {
+    if (e.cause() == DamageCause.FALL && e.entity() instanceof PlayerRef p && masterworked(p) && boosted(p)) {
+      e.setCancelled(true);
+    }
+  }
+
   @Handle
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef p) || !isAdaptableDamageCause(e)) {
       return;
     }
 
-    if (!preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())) {
+    boolean masterwork = masterworked(p);
+    if (!masterwork && !preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())) {
       return;
     }
     int level = getActiveLevel(p);
@@ -139,7 +149,11 @@ public class HunterJumpBoost extends SimpleAdaptation<HunterJumpBoost.Config> {
     }
 
     if (!getConfig().useConsumable) {
-      if (p.foodLevel() == 0) {
+      if (masterwork) {
+        if (applyJumpBuff(p, level)) {
+          recordActivation(p);
+        }
+      } else if (p.foodLevel() == 0) {
         starvePenalty(p, level);
       } else if (applyJumpBuff(p, level)) {
         addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - level,
@@ -154,7 +168,9 @@ public class HunterJumpBoost extends SimpleAdaptation<HunterJumpBoost.Config> {
       return;
     }
     if (!p.inventory().contains(material, 1)) {
-      starvePenalty(p, level);
+      if (!masterwork) {
+        starvePenalty(p, level);
+      }
       return;
     }
     if (!canApplyJumpBuff(p, level) || !activateWithConsumable(p, material, level)) {

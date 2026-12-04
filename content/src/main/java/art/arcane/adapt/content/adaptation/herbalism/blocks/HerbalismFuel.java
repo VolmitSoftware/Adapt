@@ -76,6 +76,11 @@ public class HerbalismFuel extends FuelBlock<HerbalismFuel.Config> {
     return counts;
   }
 
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("amount", String.valueOf(getConfig().amount));
+  }
+
   @ConfigDescription("3 seeds or crops.")
   public static class Config extends FuelBlock.Config {
     @ConfigDoc(value = "Seeds or crops taken per use.", impact = "Higher values cost more of the harvest.")

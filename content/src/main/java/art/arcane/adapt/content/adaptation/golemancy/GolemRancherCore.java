@@ -258,6 +258,8 @@ public class GolemRancherCore extends SimpleAdaptation<GolemRancherCore.Config> 
     double husbandryCooldownMultiplier = 0.5;
     @ConfigDoc(value = "Extra times a culled animal's loot is rolled once Husbandry is unlocked, from 0 to 8. Values outside that range load as the nearest limit.", impact = "Higher values give more drops from each cull.")
     int husbandryExtraLootRolls = 1;
+    @ConfigDoc(value = "Blocks past a Pasture Node's area within which, while you have Golemancy masterworked, your Ranchers find animals that wandered out of it and lead them back. 0 turns it off.", impact = "Higher values bring back animals that wandered farther.")
+    double masterworkStrayReach = 16;
     @ConfigDoc(value = "Golemancy work XP paid for each pair of animals a Rancher feeds to breed, half for each animal fed. Values below 0 load as 0.", impact = "Higher values pay more XP for breeding.")
     double workXpPerPair = 4.0;
     @ConfigDoc(value = "Golemancy work XP paid for each sheep a Rancher shears. Values below 0 load as 0.", impact = "Higher values pay more XP for shearing.")

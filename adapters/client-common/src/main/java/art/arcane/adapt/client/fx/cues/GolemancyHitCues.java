@@ -208,8 +208,9 @@ final class GolemancyHitCues {
         k.sound("minecraft:block.amethyst_block.chime", 0.3D, 1.8D);
     }
 
-    /** A repaired golem pays out, as sound only. */
+    /** A repaired golem pays out: a few glints pop over it. */
     private static void repair(CueKit k) {
+        k.sphere(k.brush("adapt:xp_glint", "minecraft:happy_villager"), k.anchor(), 0.3D, 5, 0.06D, false);
         k.sound("minecraft:block.amethyst_block.chime", 0.3D, 1.5D);
     }
 

@@ -27,6 +27,7 @@ public final class FlowingPack extends PairAbility<FlowingPack.Config> {
   private static final int RIBBON_TICKS = 40;
   public FlowingPack(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("golden_sword"));
+    requires(TempestFlow.ID);
   }
 
   @Override

@@ -39,6 +39,7 @@ public final class HomegrownPortions extends PairAbility<HomegrownPortions.Confi
 
   public HomegrownPortions(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wheat"));
+    requires(CraftingProvisioner.ID);
   }
 
   @Override

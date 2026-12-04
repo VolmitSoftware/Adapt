@@ -14,11 +14,12 @@ lore2 = "Book chance"
 [mutated.signature.enchanting.excavation.second]
 name = "Omni Binding"
 description = "An enchanted book applied to an OMNI tool enchants the tools inside it too, not only the one showing."
+usage = "Click an enchanted book onto an OMNI tool"
 lore1 = "Tools per book"
 
 [mutated.signature.enchanting.excavation.third]
 name = "Earthen Reroll"
-description = "Reroll an enchanting table's offers for clay balls or mud instead of lapis."
+description = "Reroll an enchanting table's offers for clay balls or mud when you are out of lapis."
 usage = "Sneak + right-click an enchanting table"
 lore1 = "Clay or mud per reroll"
 
@@ -70,13 +71,13 @@ lore2 = "Fade time"
 
 [mutated.signature.enchanting.agility.third]
 name = "Lightfoot Blessing"
-description = "An enchant that costs 3 levels or more leaves you light on your feet for a while: you jump higher and land softer."
+description = "An enchant that needs level 3 or more leaves you light on your feet for a while: you jump higher and land softer."
 lore1 = "Duration"
 lore2 = "Fall damage taken away"
 
 [mutated.signature.enchanting.golemancy.first]
 name = "Golem Inscription"
-description = "Write an enchanted book onto your golem. Sharpness adds attack, Protection cuts the damage it takes and Efficiency speeds its work."
+description = "Write an enchanted book onto your golem. Sharpness adds attack, Protection cuts the damage it takes and Efficiency speeds its work. The whole book is used up."
 usage = "Use an enchanted book on your golem"
 lore1 = "Enchantments per golem"
 lore2 = "Written enchantment strength"
@@ -136,7 +137,7 @@ lore1 = "Logs per reroll"
 [mutated.signature.enchanting.axes.third]
 name = "Chopping Block"
 description = "Chopping a log splits single-enchant books off a multi-enchant book."
-usage = "Hold a book of 2+ enchantments in your off hand and chop a log with an axe"
+usage = "Hold a book of 2+ enchantments in your off hand and right-click a log with an axe"
 lore1 = "Books split per chop"
 
 [mutated.signature.enchanting.discovery.first]
@@ -152,7 +153,7 @@ lore1 = "Books per piece"
 [mutated.signature.enchanting.discovery.third]
 name = "Seeking Tome"
 description = "A treasure book such as Mending, Frost Walker or Soul Speed turns a compass into a pointer to the nearest structure that holds that enchantment."
-usage = "Click the book onto a compass"
+usage = "Click the book onto a compass, then use the compass"
 lore1 = "Compass uses per book"
 
 [mutated.signature.enchanting.herbalism.first]
@@ -179,7 +180,7 @@ lore1 = "Most bookshelves"
 
 [mutated.signature.enchanting.rift.second]
 name = "Soulbound Rift"
-description = "Items you marked with Soul Link go into your ender chest when you die instead of dropping. Only so many are saved, and only now and then."
+description = "Items you marked with Soul Link or Soulforged go into your ender chest when you die instead of dropping. Only so many are saved, and only now and then."
 lore1 = "Most items saved per death"
 
 [mutated.signature.enchanting.rift.third]
@@ -191,7 +192,7 @@ lore1 = "Most pearls per book"
 [mutated.signature.enchanting.unarmed.first]
 name = "Knuckle Script"
 description = "Ink your fists with a weapon book for a while: bare hand punches use its Sharpness, Smite, Fire Aspect, Knockback or Looting. The book is used up."
-usage = "Sneak + use a weapon book"
+usage = "Sneak + right-click the air with a weapon book in your main hand"
 lore1 = "Duration"
 
 [mutated.signature.enchanting.unarmed.second]
@@ -214,13 +215,13 @@ lore1 = "Damage to that mob"
 
 [mutated.signature.enchanting.hunter.second]
 name = "Trophy Reroll"
-description = "Reroll an enchanting table's offers for Trophy Skinner materials instead of lapis."
+description = "Reroll an enchanting table's offers for gunpowder, bone, rotten flesh, string, blaze powder, ender pearls, redstone, porkchops or leather when you are out of lapis."
 usage = "Sneak + right-click an enchanting table"
 lore1 = "Mob drops per reroll"
 
 [mutated.signature.enchanting.hunter.third]
 name = "Siphon Focus"
-description = "Each hit you land in a row on a mob in enchanted gear raises the chance its death siphons one of those enchantments into a book."
+description = "Each melee hit you land in a row on a mob in enchanted gear raises the chance its death siphons one of those enchantments into a book."
 lore1 = "Book chance per hit"
 lore2 = "Highest book chance"
 
@@ -246,6 +247,8 @@ name = "Rune Shield"
 description = "Protection, Thorns and Sharpness books work on a shield. Protection and Thorns work while it is raised, and Sharpness adds to the hits you land with it in your off hand."
 usage = "Click the books onto a shield"
 lore1 = "Highest enchantment level on a shield"
+lore2 = "Thorns from level"
+lore3 = "Sharpness from level"
 
 [mutated.signature.enchanting.blocking.second]
 name = "Held Knowledge"
@@ -267,7 +270,7 @@ lore1 = "Bookshelf power"
 [mutated.signature.enchanting.crafting.third]
 name = "Donor Salvage"
 description = "When a transfer moves the last enchantment off a donor, the bare donor breaks down into part of its main crafting ingredient, as Deconstruction returns it."
-usage = "Sneak while the transfer completes"
+usage = "Sneak + right-click enchanted gear onto other gear with Arcane Hand"
 lore1 = "Share of materials returned"
 
 [mutated.signature.enchanting.kinetics.first]
@@ -283,7 +286,7 @@ lore1 = "Smash kill charge multiplier"
 
 [mutated.signature.enchanting.kinetics.third]
 name = "Featherbound Boots"
-description = "When a mace smash misses and you land hard, the Feather Falling on your boots counts for more."
+description = "When you land hard with a mace in hand, the Feather Falling on your boots counts for more."
 lore1 = "Feather Falling strength multiplier"
 
 [mutated.signature.enchanting.stealth.first]
@@ -345,7 +348,7 @@ lore2 = "Charge added (share of a level)"
 
 [mutated.signature.enchanting.chronos.second]
 name = "Fate Glimpse"
-description = "Roll new enchanting offers for bottled time."
+description = "Roll new enchanting offers for time from a Time in a Bottle."
 usage = "Sneak + right-click an enchanting table with a Time in a Bottle in your off hand"
 lore1 = "Bottled time per reroll"
 
@@ -362,13 +365,13 @@ lore2 = "Levels past the vanilla maximum"
 
 [mutated.signature.enchanting.nether.second]
 name = "Fireproof Bond"
-description = "Items you have Soul Linked that drop near you never burn in lava or fire."
+description = "Items you have Soul Linked or Soulforged that drop near you never burn in lava or fire."
 lore1 = "Items covered per minute"
 
 [mutated.signature.enchanting.nether.third]
 name = "Hellfire Study"
 description = "Experience you gain charges the enchanted book in your main hand, faster at higher levels."
-lore1 = "Nether charge multiplier"
+lore1 = "Charge multiplier"
 
 [mutated.signature.enchanting.swords.first]
 name = "Blood Ink"

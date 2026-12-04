@@ -18,11 +18,16 @@
 
 package art.arcane.adapt.content.skill;
 
+import art.arcane.adapt.api.ability.DoubleJump;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -32,6 +37,7 @@ import art.arcane.adapt.content.adaptation.agility.AgilityAirDash;
 import art.arcane.adapt.content.adaptation.agility.AgilityArmorUp;
 import art.arcane.adapt.content.adaptation.agility.AgilityCatReflexes;
 import art.arcane.adapt.content.adaptation.agility.AgilityFeatherfoot;
+import art.arcane.adapt.content.adaptation.agility.AgilityHighJump;
 import art.arcane.adapt.content.adaptation.agility.AgilityKipUp;
 import art.arcane.adapt.content.adaptation.agility.AgilityLadderSlide;
 import art.arcane.adapt.content.adaptation.agility.AgilityMarathoner;
@@ -45,6 +51,7 @@ import art.arcane.adapt.content.adaptation.agility.blocks.AgilityFuel;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -70,6 +77,9 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
   private final XpSource climb = xpSource("climb", Text.key("adapt.xp_guide.agility.move"));
   private final Map<UUID, Loc> lastPassivePositions = playerState();
   private final Map<UUID, Double> pendingMoveDistance = playerState();
+  private final DoubleJump airJump = DoubleJump.create();
+  /** Masterworked players who spent their air jump since they last touched ground or kicked off a wall. */
+  private final Map<UUID, Boolean> airJumpSpent = playerState();
 
   public SkillAgility() {
     super(ID);
@@ -214,11 +224,51 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     });
   }
 
+  /**
+   * The masterwork perk: one jump in mid-air, on the double jump gesture. A Rift blink that claims the gesture for its
+   * manual trigger keeps it, so this jump only fires for players whose blink is reactive, unlearned or turned off.
+   */
+  @Handle(priority = EventPriority.MONITOR)
+  public void onAirJump(PlayerMoveEvent e) {
+    PlayerRef p = e.player();
+    UUID id = p.uuid();
+    if (!masterworked(p)) {
+      if (airJumpSpent.remove(id) != null) {
+        airJump.reset(id);
+      }
+      return;
+    }
+    if (p.isOnGround()) {
+      airJumpSpent.remove(id);
+    }
+    if (!airJump.update(p) || airJumpSpent.containsKey(id) || shouldReturnForPlayer(p)
+        || RiftBlink.ownsManualTrigger(p)) {
+      return;
+    }
+    airJumpSpent.put(id, true);
+    p.setVelocity(p.velocity().withY(AgilityHighJump.launchVelocity(getConfig().masterworkAirJumpHeight)));
+    p.setFallDistance(0F);
+    fx(p.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+        .burst(Particles.CLOUD, 6, 0.15D)
+        .sound(Sounds.ENTITY_PHANTOM_FLAP, 0.5F, 1.4F);
+  }
+
+  /** Gives the air jump back; Wall Jump calls it on each masterworked kick. */
+  public void rearmAirJump(PlayerRef p) {
+    airJumpSpent.remove(p.uuid());
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    airJumpSpent.remove(player.uuid());
+    airJump.reset(player.uuid());
+  }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerTeleportEvent event) {
     lastPassivePositions.remove(event.player().uuid());
     pendingMoveDistance.remove(event.player().uuid());
+    airJump.restart(event.player().uuid());
   }
 
   @Override
@@ -277,6 +327,8 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     double climbXpPassive = 0.8;
     @ConfigDoc(value = "Controls Move Xp Passive for the Agility skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double moveXpPassive = 0.15;
+    @ConfigDoc(value = "Apex in blocks of the masterwork air jump, measured from where it is pressed.", impact = "Higher values make the mid-air jump rise further.")
+    double masterworkAirJumpHeight = 1.25;
 
     public Config() {
     }

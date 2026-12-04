@@ -113,6 +113,16 @@ class GradingStakesTest {
   }
 
   @Test
+  void theStakesLoreSaysHowToLevelAndPullThem() {
+    List<String> lines = new ArrayList<>();
+
+    ((GradingStakes) upgrade().getTools().getFirst()).applyLore(new GradingStakes.Data(), lines);
+
+    assertThat(String.join("\n", lines)).contains("Right-click two corners to level the ground between them",
+        "Sneak-right-click to pull the stakes", "Needs a shovel in your hotbar and dirt, sand or gravel to fill");
+  }
+
+  @Test
   void theStakesAreInertWithoutTheMutation() {
     Landshaper landshaper = upgrade();
     profile.getData().getSkillLine("excavation").setAdaptation(landshaper, 3);

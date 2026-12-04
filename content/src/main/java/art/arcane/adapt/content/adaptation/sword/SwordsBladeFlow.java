@@ -136,8 +136,17 @@ public class SwordsBladeFlow extends SimpleAdaptation<SwordsBladeFlow.Config> {
       return;
     }
 
-    boolean expired = flow.expired(id, System.currentTimeMillis());
-    flow.clear(p);
+    long now = System.currentTimeMillis();
+    boolean expired = flow.expired(id, now);
+    if (!expired && masterworked(p)) {
+      int kept = flow.halve(p, getStackCap(getActiveLevel(p)), now);
+      if (kept > 0) {
+        showTrail(p, kept, flow.remaining(id, now));
+        return;
+      }
+    } else {
+      flow.clear(p);
+    }
     if (expired) {
       return;
     }

@@ -61,7 +61,8 @@ public final class GuttingTable extends PairAbility<GuttingTable.Config> {
     ItemEntityRef caught = SeaborneKit.caught(e);
     PlayerRef player = e.player();
     if (caught == null || getActiveLevel(player) <= 0
-        || (!FISH.contains(caught.item().type()) && !JUNK.containsKey(caught.item().type()))) {
+        || (!FISH.contains(caught.item().type()) && !JUNK.containsKey(caught.item().type()))
+        || !caught.item().enchantments().isEmpty()) {
       return;
     }
     fire(player, null, caught.location(), false, e);

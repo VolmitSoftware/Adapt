@@ -45,6 +45,7 @@ public final class StoriedBlade extends PairAbility<StoriedBlade.Config> {
 
   public StoriedBlade(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("writable_book"));
+    requires(SwordsHeirloomEdge.ID);
   }
 
   @Override

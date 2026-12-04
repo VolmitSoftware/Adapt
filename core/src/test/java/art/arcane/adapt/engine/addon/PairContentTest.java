@@ -27,6 +27,7 @@ import art.arcane.adapt.engine.mutation.pair.PairRegistry;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.TestKits;
 import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -244,6 +245,7 @@ class PairContentTest {
       setIcon(Id.minecraft("anvil"));
       Id child = Id.of(id.namespace(), id.path() + "/" + adaptation);
       registerAdaptation(child, () -> new Plain(child));
+      registerMutationKit(TestKits.open(id));
     }
 
     public static final class Config extends SkillConfig {

@@ -14,6 +14,7 @@ import art.arcane.adapt.content.golem.item.GolemItemGuard;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.plinth.InfusionRecipe;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -45,7 +46,7 @@ public final class BenchRunes extends PairAbility<BenchRunes.Config> {
       if (rune != null) {
         runes.put(rune.recipe().key(), rune);
         GolemItems.recipeBook().set(rune.recipe().key(), List.of(rune.blank()));
-        registerRecipe(rune.recipe());
+        registerRecipe(rune.recipe(), () -> Text.key("adapt.mutated.signature.crafting.golemancy.first.condition"));
       }
     }
   }
@@ -99,6 +100,7 @@ public final class BenchRunes extends PairAbility<BenchRunes.Config> {
     }
     if (!Refunds.takes(e) || Refunds.batch(e) || !fire(player, null, player.location(), false, rune)) {
       e.setCancelled(true);
+      refuseCraft(player, rune.recipe().key());
     }
   }
 

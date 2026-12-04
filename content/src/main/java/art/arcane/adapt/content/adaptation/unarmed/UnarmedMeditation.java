@@ -234,14 +234,14 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
     if (!activeSessions.contains(id) || !player.isOnline() || player.isDead() || !holding(player)
         || (preferenceEnabled(player, UnarmedPreferences.MANUAL) && !preferenceEnabled(player, UnarmedPreferences.ARMED))
         || ItemKinds.isItem(player.inventory().mainHand()) || ItemKinds.isItem(player.inventory().offHand())
-        || !combatCooldown.isReady(id, getConfig().combatLockoutMillis)) {
+        || !combatCooldown.isReady(id, masterworked(player) ? getConfig().masterworkCombatLockoutMillis : getConfig().combatLockoutMillis)) {
       stopMeditation(player);
       return;
     }
 
     Loc current = player.location();
     Loc previous = lastPositions.put(id, current);
-    if (!isStill(previous, current, getConfig().stationaryEpsilonSquared)) {
+    if (!isStill(previous, current, masterworked(player) ? getConfig().masterworkStationaryEpsilonSquared : getConfig().stationaryEpsilonSquared)) {
       breakMeditation(player, id);
       scheduleNextPulse(player);
       return;
@@ -404,6 +404,10 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
     long combatLockoutMillis = 8000;
     @ConfigDoc(value = "Maximum squared movement distance still considered stationary.", impact = "Higher values tolerate more drift while meditating.")
     double stationaryEpsilonSquared = 0.01;
+    @ConfigDoc(value = "Milliseconds after combat before a masterworked player's meditation can resume.", impact = "Higher values force a longer calm period after fighting.")
+    long masterworkCombatLockoutMillis = 2000;
+    @ConfigDoc(value = "Maximum squared movement distance still considered stationary for a masterworked player.", impact = "Higher values tolerate more drift while meditating.")
+    double masterworkStationaryEpsilonSquared = 0.04;
     @ConfigDoc(value = "Silent XP granted per meditation pulse.", impact = "Higher values speed up unarmed skill progression from meditating.")
     double xpPerPulse = 1.2;
 

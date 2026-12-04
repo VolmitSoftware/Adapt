@@ -36,6 +36,7 @@ public final class AnvilToBlade extends PairAbility<AnvilToBlade.Config> {
 
   public AnvilToBlade(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wooden_sword"));
+    requires(SwordsExecutionersEdge.ID);
   }
 
   @Override

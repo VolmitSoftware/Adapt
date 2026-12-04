@@ -47,6 +47,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class NetherWitherResist extends SimpleAdaptation<NetherWitherResist.Config> {
   private static final Rgb WARD_SOUL = new Rgb(90, 200, 210);
   public static final Id ID = Id.adapt("nether/wither_resist");
+  private static final Id WITHER = Id.minecraft("wither");
   private final NetherWitherWard ward = new NetherWitherWard(this, this::fx, cooldowns());
 
   public NetherWitherResist() {
@@ -85,6 +86,9 @@ public class NetherWitherResist extends SimpleAdaptation<NetherWitherResist.Conf
         double roll = ThreadLocalRandom.current().nextDouble(100D);
         if (winsChanceRoll(chance, roll)) {
           e.setCancelled(true);
+          if (masterworked(p)) {
+            p.removeEffect(WITHER);
+          }
           addStat(p, "nether.wither-resist.negated", 1);
           ward.feedback(p, chance >= 100D);
         }
@@ -102,7 +106,7 @@ public class NetherWitherResist extends SimpleAdaptation<NetherWitherResist.Conf
   }
 
   private double getTotalChange(PlayerRef p) {
-    double perPiece = getConfig().basePieceChance + getConfig().chanceAddition * getLevel(p);
+    double perPiece = getConfig().basePieceChance + getConfig().chanceAddition * getActiveLevel(p);
     int pieces = NetherWitherWard.netheritePieces(p);
     double total = 0.0D;
     for (int piece = 0; piece < pieces; piece++) {

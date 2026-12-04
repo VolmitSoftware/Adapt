@@ -194,6 +194,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     }
 
     PickaxePreferences.Materials filter = preference(p, PickaxePreferences.MATERIALS);
+    boolean anyOre = masterworked(p);
     ArrayList<BlockScan.Supplied> hiddenMatches = new ArrayList<>();
     for (HiddenVein vein : Integrations.hiddenVeins(origin, radius)) {
       Loc at = vein.location();
@@ -220,7 +221,8 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
         .maxSamples(checks)
         .maxResults(getMaxHighlights(level))
         .supply(hiddenMatches)
-        .matching((Id material) -> isQuarryOre(material) && filter.accepts(material))
+        .matching((Id material) -> (anyOre ? PickaxeVein.isOre(material) : isQuarryOre(material))
+            && filter.accepts(material))
         .onComplete((BlockScan.Result result) -> completeScan(p, pickaxeType, radius, result))
         .build();
     UUID scanId = request.submit(this, p.uuid());
@@ -393,7 +395,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     BlockRef block = e.block();
-    if (!isQuarryOre(block.type())) {
+    if (!PickaxeVein.isOre(block.type())) {
       return;
     }
     String key = "ore-" + block.x() + ":" + block.y() + ":" + block.z();

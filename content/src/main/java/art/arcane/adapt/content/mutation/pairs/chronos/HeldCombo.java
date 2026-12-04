@@ -43,6 +43,7 @@ public final class HeldCombo extends PairAbility<HeldCombo.Config> {
 
   public HeldCombo(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chainmail_boots"));
+    requires(UnbrokenCombo.ID);
   }
 
   @Override

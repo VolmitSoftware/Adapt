@@ -44,6 +44,7 @@ public final class CaveGarden extends PairAbility<CaveGarden.Config> {
 
   public CaveGarden(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glow_berries"));
+    requires(HerbalismGrowthAura.ID);
     setInterval(2000);
   }
 

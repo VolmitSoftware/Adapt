@@ -43,7 +43,7 @@ run adapt:ui/text/m1 f6edd8 Agility
 run adapt:ui/text/m1 b79c6e  / 
 run adapt:ui/text/m1 f2d98a Super Jump
 top:0 minecraft:bookx1 "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eSuper Jump" | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0Jump higher. | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0• Sneak, then jump @adapt:jump adapt:agility
-top:9 minecraft:bookx1 click "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eLevel I" | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9+1 block | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eRefund 2 Knowledge @adapt:adapt_ui/art/pip/learned_1 adapt:agility
+top:9 minecraft:bookx1 click "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eLevel I" | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9+1 block | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eRefund 2 Knowledge | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9Frees 1 Power @adapt:adapt_ui/art/pip/learned_1 adapt:agility
 top:10 minecraft:bookx1 click "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eLevel II" | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9+2 blocks | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eLearn II for 3 knowledge @adapt:adapt_ui/art/pip/target_2_ring adapt:agility
 top:11 minecraft:bookx1 click "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eLevel III" | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9+3 blocks | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dNeeds 4 more Knowledge @adapt:adapt_ui/art/pip/empty_3 adapt:agility
 top:22 minecraft:bookx1 "" @adapt:adapt_ui/page/agility/fallback/s22 hidden
@@ -52,9 +52,9 @@ top:36 minecraft:bookx1 click "Learn II" | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<0
 top:37 minecraft:bookx1 click "Learn II" | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eLearn II for 3 knowledge | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9+2 blocks @adapt:adapt_ui/art/blank adapt:agility
 top:38 minecraft:bookx1 click "Learn II" | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eLearn II for 3 knowledge | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9+2 blocks @adapt:adapt_ui/art/blank adapt:agility
 top:40 minecraft:bookx1 "" @adapt:adapt_ui/page/agility/fallback/s40 hidden
-top:42 minecraft:bookx1 click "Unlearn" | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eRefund 2 Knowledge @adapt:adapt_ui/art/blank adapt:agility
-top:43 minecraft:bookx1 click "Unlearn" | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eRefund 2 Knowledge @adapt:adapt_ui/art/blank adapt:agility
-top:44 minecraft:bookx1 click "Unlearn" | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eRefund 2 Knowledge @adapt:adapt_ui/art/blank adapt:agility
+top:42 minecraft:bookx1 click "Unlearn" | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eRefund 2 Knowledge | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9Frees 1 Power @adapt:adapt_ui/art/blank adapt:agility
+top:43 minecraft:bookx1 click "Unlearn" | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eRefund 2 Knowledge | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9Frees 1 Power @adapt:adapt_ui/art/blank adapt:agility
+top:44 minecraft:bookx1 click "Unlearn" | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eRefund 2 Knowledge | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9Frees 1 Power @adapt:adapt_ui/art/blank adapt:agility
 top:45 minecraft:bookx1 click "Back" @adapt:adapt_ui/art/ctl/back adapt:agility
 top:46 minecraft:bookx1 "" @adapt:adapt_ui/page/agility/fallback/s46 hidden
 top:51 minecraft:bookx1 click "Levels" @adapt:adapt_ui/art/ctl/tab_levels_on adapt:agility

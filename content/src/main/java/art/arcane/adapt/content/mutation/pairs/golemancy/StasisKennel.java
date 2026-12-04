@@ -56,6 +56,7 @@ public final class StasisKennel extends PairAbility<StasisKennel.Config> {
 
   public StasisKennel(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("soul_lantern"));
+    requires(GolemStasis.ID);
   }
 
   @Override

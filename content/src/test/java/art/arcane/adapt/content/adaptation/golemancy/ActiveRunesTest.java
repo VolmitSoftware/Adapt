@@ -134,6 +134,18 @@ class ActiveRunesTest {
     assertThat(one.copies(GolemRuneType.SWIFTNESS)).isEqualTo(1);
   }
 
+  @Test
+  void fullStacksCountEveryCopyInFullExceptEntropy() {
+    List<GolemRune> active = List.of(rune(GolemRuneType.SWIFTNESS, 3), rune(GolemRuneType.SWIFTNESS, 3), rune(GolemRuneType.ENTROPY, 3),
+        rune(GolemRuneType.ENTROPY, 3));
+    ActiveRunes full = new ActiveRunes(active, false, 0D, FALLOFF, true);
+
+    assertThat(full.value(SPEED, GolemRuneType.SWIFTNESS)).isCloseTo(0.6D, offset(1e-9));
+    assertThat(full.value(SPEED, GolemRuneType.ENTROPY)).isCloseTo(0.45D, offset(1e-9));
+    assertThat(full.with(rune(GolemRuneType.SWIFTNESS, 3)).value(SPEED, GolemRuneType.SWIFTNESS)).isCloseTo(0.9D, offset(1e-9));
+    assertThat(new ActiveRunes(active, false, 0D, FALLOFF).value(SPEED, GolemRuneType.SWIFTNESS)).isCloseTo(0.45D, offset(1e-9));
+  }
+
   private static ActiveRunes runes(GolemRune... runes) {
     return new ActiveRunes(List.of(runes), false, 0D, FALLOFF);
   }

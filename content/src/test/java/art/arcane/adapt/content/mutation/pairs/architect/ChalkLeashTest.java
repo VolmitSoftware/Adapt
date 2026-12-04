@@ -4,6 +4,7 @@ import art.arcane.adapt.content.item.ChalkWandItem.Point;
 import java.util.List;
 import art.arcane.adapt.content.skill.SkillTaming;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.architect.ArchitectChalkLine;
 import art.arcane.adapt.platform.value.Loc;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,5 +51,10 @@ class ChalkLeashTest {
     rig.bench.advance(2);
 
     assertThat(rig.bench.player.heardSounds()).isEmpty();
+  }
+
+  @Test
+  void itNamesChalkLineAsItsRequirement() {
+    assertThat(rig.learn(AbilitySlot.THIRD, 1, ChalkLeash.class).getRequired()).containsExactly(ArchitectChalkLine.ID);
   }
 }

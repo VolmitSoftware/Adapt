@@ -43,6 +43,7 @@ public final class SeamLeap extends PairAbility<SeamLeap.Config> {
 
   public SeamLeap(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("phantom_membrane"));
+    requires(PickaxeSignals.ORE_CHISEL, AgilityWallJump.ID);
   }
 
   @Override

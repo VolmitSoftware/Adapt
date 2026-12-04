@@ -56,6 +56,7 @@ public final class SureHooves extends PairAbility<SureHooves.Config> {
 
   public SureHooves(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("saddle"));
+    requires(AgilityVault.ID);
     setInterval(50);
   }
 

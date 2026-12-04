@@ -40,6 +40,7 @@ public final class RunningWound extends PairAbility<RunningWound.Config> {
 
   public RunningWound(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("crimson_fungus"));
+    requires(KineticsChargeLance.ID, SwordsBloodyBlade.ID);
   }
 
   @Override

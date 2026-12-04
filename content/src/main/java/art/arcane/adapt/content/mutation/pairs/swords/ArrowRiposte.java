@@ -44,6 +44,7 @@ public final class ArrowRiposte extends PairAbility<ArrowRiposte.Config> {
 
   public ArrowRiposte(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bow"));
+    requires(SwordsRiposteWindow.ID);
   }
 
   @Override

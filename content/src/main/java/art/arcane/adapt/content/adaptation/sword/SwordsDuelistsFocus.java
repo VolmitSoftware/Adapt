@@ -42,6 +42,7 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
+import org.jetbrains.annotations.Nullable;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -97,7 +98,7 @@ public class SwordsDuelistsFocus extends SimpleAdaptation<SwordsDuelistsFocus.Co
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
-    if (combat != null && countEngaged(combat.attacker()) == 1) {
+    if (combat != null && countEngaged(combat.attacker(), combat.target()) == 1) {
       PlayerRef attacker = combat.attacker();
       e.setDamage(e.damage() * (1D + getBonusDamage(combat.level())));
       xp(attacker, getConfig().xpPerFocusedHit);
@@ -107,7 +108,7 @@ public class SwordsDuelistsFocus extends SimpleAdaptation<SwordsDuelistsFocus.Co
 
     if (e.entity() instanceof PlayerRef victim) {
       int level = getActiveLevel(victim);
-      if (level > 0 && ItemKinds.isSword(victim.inventory().mainHand()) && countEngaged(victim) == 1) {
+      if (level > 0 && ItemKinds.isSword(victim.inventory().mainHand()) && countEngaged(victim, resolveThreat(e.damager())) == 1) {
         e.setDamage(Math.max(0D, e.damage() * (1D - getDamageReduction(level))));
         focusFx(victim, false);
         if (preferenceEnabled(victim, SwordPreferences.GLOW)) {
@@ -117,8 +118,10 @@ public class SwordsDuelistsFocus extends SimpleAdaptation<SwordsDuelistsFocus.Co
     }
   }
 
-  private int countEngaged(PlayerRef p) {
-    return SwordDuels.countEngaged(p, getConfig().engageRadius);
+  /** Masterworked, only monsters targeting the player count against the duel with {@code opponent}. */
+  private int countEngaged(PlayerRef p, @Nullable LivingRef opponent) {
+    return masterworked(p) ? SwordDuels.countTargeting(p, getConfig().engageRadius, opponent)
+        : SwordDuels.countEngaged(p, getConfig().engageRadius);
   }
 
   private void focusFx(PlayerRef p, boolean offensive) {

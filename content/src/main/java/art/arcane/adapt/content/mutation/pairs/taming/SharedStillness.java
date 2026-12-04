@@ -35,6 +35,7 @@ public final class SharedStillness extends PairAbility<SharedStillness.Config> {
 
   public SharedStillness(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("white_wool"));
+    requires(UnarmedMeditation.ID);
     setInterval(1000);
   }
 

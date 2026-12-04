@@ -43,6 +43,7 @@ import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -238,6 +239,9 @@ public class StealthGhostArmor extends SimpleAdaptation<StealthGhostArmor.Config
       Loc source = byEntity.damager().location();
       if (source.sameWorld(chest)) {
         struck = chest.position().subtract(source.position()).withY(0);
+      }
+      if (byEntity.causingEntity() instanceof MobRef mob && masterworked(p)) {
+        AdaptApi.scheduler().runEntity(mob, () -> StealthSmoke.clearAggroOwned(mob, p));
       }
     }
     cue(chest, new FxCue(StealthDeclarations.cue("ghost_break"), FxArgs.builder().number("radius", radius)

@@ -18,6 +18,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.fx.MotionRigs;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -77,6 +78,39 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
     int duration = getDurationTicks(combat.level());
     int tier = getSlowTier(combat.level());
     pin.pin(p, target, duration, tier);
+    if (masterworked(p)) {
+      LivingRef neighbour = nearestNeighbour(p, target);
+      if (neighbour != null) {
+        pin.pin(p, neighbour, duration, tier);
+      }
+    }
+  }
+
+  /** Masterwork: the closest other mob beside a pinned target, which the pin catches too; null for none. */
+  private LivingRef nearestNeighbour(PlayerRef p, LivingRef target) {
+    Loc at = target.location();
+    double radius = getConfig().masterworkNeighbourRadius;
+    LivingRef nearest = null;
+    double nearestSquared = radius * radius;
+    for (EntityRef entity : at.world().entitiesIn(Box.around(at.position(), radius, radius, radius),
+        (EntityRef candidate) -> candidate instanceof LivingRef)) {
+      LivingRef mob = (LivingRef) entity;
+      if (mob.uuid().equals(target.uuid()) || mob.uuid().equals(p.uuid()) || mob.isDead()
+          || p.uuid().equals(mob.tameOwner()) || isProtectedFriendly(p, mob)) {
+        continue;
+      }
+      Loc mobAt = mob.location();
+      double squared = mobAt.distanceSquared(at);
+      if (squared > nearestSquared) {
+        continue;
+      }
+      boolean allowed = mob instanceof PlayerRef ? canPVP(p, mobAt) : canPVE(p, mobAt);
+      if (allowed) {
+        nearest = mob;
+        nearestSquared = squared;
+      }
+    }
+    return nearest;
   }
 
   public double getSweetMax(int level) {
@@ -149,6 +183,8 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
     double durationTicksFactor = 50;
     @ConfigDoc(value = "Minimum delay between pins on the same target in milliseconds.", impact = "Higher values prevent chain-pinning one target; lower values allow faster re-pins.")
     long targetCooldownMs = 2500;
+    @ConfigDoc(value = "Masterwork: radius in blocks around a pinned target in which the pin catches one more mob.", impact = "Higher values let the pin reach a second mob standing farther away.")
+    double masterworkNeighbourRadius = 1.5;
 
     public Config() {
       baseCost = 2;

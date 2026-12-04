@@ -83,7 +83,7 @@ public final class ExcavationShaft {
     int size = plan.size();
     Loc floor = plan.get(size - 1).location().add(0.5, 0.0, 0.5);
     if (size > 1) {
-      ExcavationFidelity.charge(player, ExcavationMotion.BURROW_DESCENT, owner.getLevel(player),
+      ExcavationFidelity.charge(player, ExcavationMotion.BURROW_DESCENT, owner.getActiveLevel(player),
           Map.of("depth", (double) (size - 1), "speed", 1D / interval), 1);
     }
     if (ExcavationFidelity.waves() && size > 1) {

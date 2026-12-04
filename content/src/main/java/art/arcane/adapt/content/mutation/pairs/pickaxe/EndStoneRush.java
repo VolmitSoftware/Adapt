@@ -30,7 +30,7 @@ import java.util.Set;
 /** Pickaxes leading Rift, third ability: Obsidian Rush also speeds up end stone and purpur. */
 public final class EndStoneRush extends PairAbility<EndStoneRush.Config> {
   private static final Rgb END_TINT = new Rgb(232, 226, 170);
-  static final Set<Id> END_BLOCKS = Set.of(Id.minecraft("end_stone"), Id.minecraft("end_stone_bricks"),
+  public static final Set<Id> END_BLOCKS = Set.of(Id.minecraft("end_stone"), Id.minecraft("end_stone_bricks"),
       Id.minecraft("end_stone_brick_slab"), Id.minecraft("end_stone_brick_stairs"), Id.minecraft("end_stone_brick_wall"),
       Id.minecraft("purpur_block"), Id.minecraft("purpur_pillar"), Id.minecraft("purpur_slab"),
       Id.minecraft("purpur_stairs"));
@@ -40,6 +40,7 @@ public final class EndStoneRush extends PairAbility<EndStoneRush.Config> {
 
   public EndStoneRush(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("end_stone"));
+    requires(PickaxeSignals.OBSIDIAN_RUSH);
   }
 
   @Override

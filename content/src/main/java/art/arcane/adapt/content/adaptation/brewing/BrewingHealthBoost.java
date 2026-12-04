@@ -46,12 +46,14 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 public class BrewingHealthBoost extends SimpleAdaptation<BrewingHealthBoost.Config> {
   public static final Id ID = Id.adapt("brewing/healthboost");
+  private static final Id HEALTH_BOOST = Id.minecraft("health_boost");
   public BrewingHealthBoost() {
     super(ID);
     registerConfiguration(Config.class);
@@ -105,6 +107,22 @@ public class BrewingHealthBoost extends SimpleAdaptation<BrewingHealthBoost.Conf
           .start();
       }
     });
+  }
+
+  /** Masterwork: drinking your own Life brew fills the hearts it adds. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemConsumeEvent e) {
+    PlayerRef p = e.player();
+    if (!masterworked(p) || getActiveLevel(p) <= 0 || !BrewingBrews.ownDrink(e, HEALTH_BOOST)) {
+      return;
+    }
+    double before = p.maxHealth();
+    AdaptApi.scheduler().runEntity(p, () -> {
+      double added = p.maxHealth() - before;
+      if (added > 0D && !p.isDead()) {
+        p.setHealth(Math.min(p.maxHealth(), p.health() + added));
+      }
+    }, 1L);
   }
 
   @ConfigDescription("Brew a Potion of Health Boost from Instant Heal and Golden Apple.")

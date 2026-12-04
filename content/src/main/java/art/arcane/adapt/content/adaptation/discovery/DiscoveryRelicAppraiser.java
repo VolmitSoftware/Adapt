@@ -100,6 +100,11 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(appraiseXp(getLevelPercent(level), getConfig().appraiseXpBase, getConfig().appraiseXpFactor), 0), 1);
     statLore(v, Format.f(normalizedMinimum(getConfig().randomSkillXpMin, getConfig().randomSkillXpMax), 0)

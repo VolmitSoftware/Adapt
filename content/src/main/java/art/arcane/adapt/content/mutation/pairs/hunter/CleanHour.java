@@ -12,6 +12,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.TimeLord;
 import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -29,6 +30,7 @@ public final class CleanHour extends PairAbility<CleanHour.Config> {
   private static final Id SAND = Id.minecraft("sand");
   public CleanHour(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
+    requires(TimeLord.ID, StalkersTrail.ID);
   }
 
   @Override

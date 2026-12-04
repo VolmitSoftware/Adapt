@@ -41,6 +41,7 @@ import org.jetbrains.annotations.Nullable;
 public final class SparePick extends PairAbility<SparePick.Config> {
   public SparePick(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("copper_block"));
+    requires(PickaxeSignals.UNBREAKABLE_PACT);
   }
 
   @Override

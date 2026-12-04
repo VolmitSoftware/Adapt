@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -30,6 +31,7 @@ public final class StilledFlow extends PairAbility<StilledFlow.Config> {
 
   public StilledFlow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lava_bucket"));
+    requires(ChronosStasisField.ID);
   }
 
   @Override

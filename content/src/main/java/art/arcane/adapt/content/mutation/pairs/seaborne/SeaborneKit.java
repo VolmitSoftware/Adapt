@@ -55,13 +55,12 @@ public final class SeaborneKit {
 
   /**
    * The level {@code parent} works at for the player: its own or kept level, or the level a held upgrade it is a
-   * source of lends it. On a mutated line an upgrade's sources read 0 until the upgrade is learned: Hydro Jet, Trident
+   * source of lends it, even when the original is disabled in config. On a mutated line an upgrade's sources read 0 until the upgrade is learned: Hydro Jet, Trident
    * Mastery, Tidecaller and Storm Strike need Maelstrom; Organic Oxygen Tank, Dolphin's Grace, Tidal Ward, Brine Skin
    * and Rain-Fed need Leviathan; Fisher's Fantasy, Fish Whisperer and Deep Salvager need Deep Fortune.
    */
   public static int level(PlayerRef player, @Nullable Adaptation<?> parent) {
-    return parent == null || !parent.isEnabled() ? 0
-        : Mutations.level(parent, (Adaptation<?> adaptation) -> adaptation.getActiveLevel(player));
+    return Mutations.workingLevel(parent, player);
   }
 
   /** {@link #level} of the registered adaptation {@code id}; 0 when it is missing. */

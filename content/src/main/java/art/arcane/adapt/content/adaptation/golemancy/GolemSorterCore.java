@@ -300,7 +300,7 @@ public class GolemSorterCore extends SimpleAdaptation<GolemSorterCore.Config> {
       costFactor = 0.6;
       initialCost = 2;
       baseCost = 3;
-      requires = new ArrayList<>(List.of("adapt:golem/node_weaving@1"));
+      requires = new ArrayList<>(List.of("adapt:golem/node_weaving@1", "adapt:golem/copper_frame@1"));
     }
   }
 }

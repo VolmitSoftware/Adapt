@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.golemancy.GolemMending;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.HerbalismDeclarations;
@@ -36,11 +37,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class TinkeredRepairs extends PairAbility<TinkeredRepairs.Config> {
   private static final DataKey<String> CRAFTER = DataKey.adapt("crafted-by", DataCodecs.STRING);
   private static final Set<Id> REPAIRS = Set.of(Id.minecraft("iron_ingot"), Id.minecraft("copper_ingot"), Id.minecraft("snow_block"),
-      Id.minecraft("bone_meal"), Id.minecraft("iron_block"), Id.minecraft("copper_block"));
+      Id.minecraft("bone_meal"));
   private final Map<UUID, Pending> pending = new ConcurrentHashMap<>();
 
   public TinkeredRepairs(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_ingot"));
+    requires(GolemMending.ID);
   }
 
   @Override

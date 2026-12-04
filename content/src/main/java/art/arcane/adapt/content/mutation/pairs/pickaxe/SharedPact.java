@@ -30,6 +30,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class SharedPact extends PairAbility<SharedPact.Config> {
   public SharedPact(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_sword"));
+    requires(PickaxeSignals.UNBREAKABLE_PACT);
   }
 
   @Override

@@ -1,10 +1,13 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.adaptation.chronos.upgraded.TimeLord;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemWorkSpeed;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -48,6 +51,7 @@ class OverclockTest {
   private TestAdapt adapt;
   private FakePlayer player;
   private MutationKit kit;
+  private AdaptPlayer profile;
   private final List<GolemHandle> golems = new ArrayList<>();
   private MockedStatic<GolemancyRuntime> runtime;
 
@@ -57,7 +61,7 @@ class OverclockTest {
     player = platform.player("Clockmaker", 0.5D, 61D, 0.5D);
     player.holding(new FakeItem(CLOCK, 1));
     adapt = TestAdapt.start(platform, List.of(SkillChronos.class, SkillGolemancy.class));
-    AdaptPlayer profile = adapt.join(player);
+    profile = adapt.join(player);
     kit = new MutationKit(adapt, profile);
     GolemRegistry registry = mock(GolemRegistry.class);
     when(registry.loadedOf(player.uuid())).thenAnswer(invocation -> List.copyOf(golems));
@@ -74,8 +78,7 @@ class OverclockTest {
 
   @Test
   void nearbyGolemsRunAtTripleSpeedAndTheBottlePays() {
-    kit.mutate("chronos", "golemancy");
-    kit.learn("chronos", "golemancy", AbilitySlot.FIRST, 3);
+    overclock(3);
     GolemHandle near = golem(6.5D);
     GolemHandle far = golem(40.5D);
     bottle(100D);
@@ -89,8 +92,7 @@ class OverclockTest {
 
   @Test
   void golemancyLeadingWorksTheSameWay() {
-    kit.mutate("chronos", "golemancy");
-    kit.learn("chronos", "golemancy", AbilitySlot.FIRST, 1);
+    overclock(1);
     GolemHandle near = golem(3.5D);
     bottle(60D);
 
@@ -101,11 +103,11 @@ class OverclockTest {
 
   @Test
   void withoutBottleTimeOrGolemsNothingIsSpentOrSped() {
-    kit.mutate("chronos", "golemancy");
-    kit.learn("chronos", "golemancy", AbilitySlot.FIRST, 3);
+    overclock(3);
     bottle(100D);
     assertThat(swap().isCancelled()).isTrue();
     assertThat(stored()).isCloseTo(100D, within(0.001D));
+    assertThat(player.actionBars()).last().asString().contains("No golems");
 
     GolemHandle near = golem(4.5D);
     bottle(59D);
@@ -113,6 +115,20 @@ class OverclockTest {
 
     assertThat(GolemWorkSpeed.intervalMultiplier(near)).isEqualTo(1D);
     assertThat(stored()).isCloseTo(59D, within(0.001D));
+    assertThat(player.actionBars()).last().asString().contains("60");
+  }
+
+  @Test
+  void withoutTimeLordAMutatedChronosCannotOverclock() {
+    kit.mutate("chronos", "golemancy");
+    kit.learn("chronos", "golemancy", AbilitySlot.FIRST, 3);
+    GolemHandle near = golem(4.5D);
+    bottle(100D);
+
+    swap();
+
+    assertThat(GolemWorkSpeed.intervalMultiplier(near)).isEqualTo(1D);
+    assertThat(stored()).isCloseTo(100D, within(0.001D));
   }
 
   @Test
@@ -128,8 +144,7 @@ class OverclockTest {
 
   @Test
   void theCooldownStopsASecondOverclockAndItsBottleCharge() {
-    kit.mutate("chronos", "golemancy");
-    kit.learn("chronos", "golemancy", AbilitySlot.FIRST, 3);
+    overclock(3);
     golem(4.5D);
     bottle(200D);
 
@@ -137,6 +152,16 @@ class OverclockTest {
     assertThat(swap().isCancelled()).isFalse();
 
     assertThat(stored()).isCloseTo(140D, within(0.001D));
+  }
+
+  private void overclock(int level) {
+    kit.mutate("chronos", "golemancy");
+    kit.learn("chronos", "golemancy", AbilitySlot.FIRST, level);
+    for (Adaptation<?> upgrade : SkillHost.of(kit.registry().getSkill("chronos")).getUpgrades()) {
+      if (upgrade instanceof TimeLord) {
+        profile.getData().getSkillLine("chronos").setAdaptation(upgrade, 1);
+      }
+    }
   }
 
   private GolemHandle golem(double x) {

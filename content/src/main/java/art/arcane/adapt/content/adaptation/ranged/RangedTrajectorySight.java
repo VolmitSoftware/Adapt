@@ -565,6 +565,12 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
 
     EntityRef predictedHit = renderTrajectory(p, getRenderSegments(level), shot);
     updatePreviewGlow(p, predictedHit);
+    if (predictedHit instanceof LivingRef predicted && masterworked(p)) {
+      RangedHeartseeker heartseeker = getHeartseekerAdaptation();
+      if (heartseeker != null) {
+        heartseeker.lockPredicted(p, predicted);
+      }
+    }
     previewState.put(id, PreviewState.capture(now, level, context, p.eyeLocation()));
     return true;
   }
@@ -982,7 +988,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
       return 1D;
     }
 
-    double levelPercent = Math.min(1D, Math.max(0D, (double) level / (double) Math.max(1, force.getMaxLevel())));
+    double levelPercent = force.getLevelPercent(level);
     double speedBonus = levelPercent * force.getConfig().speedFactor;
     return Math.max(0.1D, 1D + speedBonus);
   }
@@ -999,8 +1005,8 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     }
 
     RangedRicochetBolt.Config cfg = ricochet.getConfig();
-    double levelPercent = Math.min(1D, Math.max(0D, (double) level / (double) Math.max(1, ricochet.getMaxLevel())));
-    int maxRicochets = Math.max(1, (int) Math.round(cfg.maxRicochetsBase + (levelPercent * cfg.maxRicochetsFactor)));
+    double levelPercent = ricochet.getLevelPercent(level);
+    int maxRicochets = ricochet.previewBounces(p, weapon);
     double speedBonus = Math.min(cfg.maxSpeedBonusPerRicochet,
         cfg.speedBonusPerRicochetBase + (levelPercent * cfg.speedBonusPerRicochetFactor));
     return new RicochetPreview(

@@ -1,0 +1,34 @@
+# Masterwork text of blocking: [skill.blocking] masterwork_perk, and [blocking.<adaptation>] masterwork
+
+[skill.blocking]
+masterwork_perk = "A raised shield no longer slows you, and you step up single blocks behind it."
+
+[blocking.multi_armor]
+masterwork = "Chestplate and elytra swap with no 3-second wait."
+
+[blocking.counter_guard]
+masterwork = "A Perfect Guard parry always strikes back and spends all stored stacks for the damage (needs Perfect Guard)."
+
+[blocking.bastion_stance]
+masterwork = "Each projectile the stance fully negates adds a Counter Guard stack (needs Counter Guard)."
+
+[blocking.mirror_block]
+masterwork = "A shield raised just in time always reflects the shot and ignores the reflect cooldown."
+
+[blocking.bulwark_bash]
+masterwork = "A successful Perfect Guard makes the next Bulwark Bash ready at once (needs Perfect Guard)."
+
+[blocking.shield_wall]
+masterwork = "Allies behind your shield also take less melee damage from the front."
+
+[blocking.perfect_guard]
+masterwork = "No cooldown between parries, so you can parry several attackers in a row."
+
+[blocking.tempered_guard]
+masterwork = "Armor repairs go to the most worn piece first."
+
+[blocking.shieldbearers_resolve]
+masterwork = "An axe blow no longer puts your raised shield on cooldown."
+
+[blocking.interpose]
+masterwork = "Interpose costs no hunger and reaches twice as far."

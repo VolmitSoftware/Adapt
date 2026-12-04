@@ -74,6 +74,11 @@ public class DiscoveryPolymath extends SimpleAdaptation<DiscoveryPolymath.Config
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.pc(perSkillBonus(getLevelPercent(level), getConfig().perSkillBonusBase, getConfig().perSkillBonusFactor), 1), 1);
     statLore(v, TextFormat.YELLOW, "* ", getConfig().skillThreshold, 2);

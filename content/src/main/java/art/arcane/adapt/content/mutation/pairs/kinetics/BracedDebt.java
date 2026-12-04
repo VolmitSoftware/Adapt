@@ -33,6 +33,7 @@ public final class BracedDebt extends PairAbility<BracedDebt.Config> {
   private static final Rgb DEBT = new Rgb(150, 110, 200);
   public BracedDebt(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("comparator"));
+    requires(ChronosBorrowedTime.ID);
   }
 
   @Override

@@ -28,13 +28,16 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -48,7 +51,8 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
   public static final PlayerPreference<CommonPreferences.Toggle> HOSTILES = CommonPreferences.toggle("hostiles", Text.key("adapt.kineticsdeadzone.preferences.preference_hostiles"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<CommonPreferences.Toggle> SNEAK = CommonPreferences.toggle("sneak", Text.key("adapt.kineticsdeadzone.preferences.preference_sneak"), CommonPreferences.Toggle.OFF);
 
-  private static final double SHOVE_DAMPING = 0.2D;
+  static final double SHOVE_DAMPING = 0.2D;
+  private static final int MASTERWORK_CROWD_CAP = 16;
   private static final double SHOVE_LIFT = 0.25D;
   private static final Rgb ZONE = Rgb.of(0xC9D9E8);
   private final Map<UUID, Long> riposteUntil = playerState();
@@ -178,6 +182,9 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
 
       attacker.setVelocity(attacker.velocity().multiply(SHOVE_DAMPING).add(shove));
     });
+    if (masterworked(defender)) {
+      shoveCrowd(defender, attacker, level);
+    }
     long now = System.currentTimeMillis();
     riposteUntil.put(defender.uuid(), now + (getConfig().riposteWindowTicks * 50L));
     HudStatus.duration(defender.uuid(), this, now, getConfig().riposteWindowTicks * 50L);
@@ -187,6 +194,37 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
         .dustBurst(ZONE, 5, 0.4D, 1.0F)
         .chord(Sounds.ITEM_SHIELD_BLOCK, 0.4F, 1.5F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 0.8F));
+  }
+
+  /** Masterwork: every other mob inside the dead zone is shoved out with the attacker. */
+  private void shoveCrowd(PlayerRef defender, LivingRef attacker, int level) {
+    Loc center = defender.location();
+    double range = getDeadZoneRange(level);
+    double force = getShoveForce(level);
+    boolean hostilesOnly = preferenceEnabled(defender, HOSTILES);
+    int shoved = 0;
+    for (EntityRef entity : center.world().entitiesIn(Box.around(center.position(), range, range, range),
+        (EntityRef candidate) -> candidate instanceof LivingRef && !(candidate instanceof PlayerRef))) {
+      if (shoved >= MASTERWORK_CROWD_CAP) {
+        return;
+      }
+      LivingRef mob = (LivingRef) entity;
+      if (mob.uuid().equals(attacker.uuid()) || mob.isDead() || (hostilesOnly && !mob.has(EntityTrait.MONSTER))
+          || defender.uuid().equals(mob.tameOwner()) || isProtectedFriendly(defender, mob)) {
+        continue;
+      }
+      Loc at = mob.location();
+      if (!inDeadZone(center.distance(at), range) || !canPVE(defender, at)) {
+        continue;
+      }
+      Vec3 push = shoveVector(center.position(), at.position(), force);
+      AdaptApi.scheduler().runEntity(mob, () -> {
+        if (isRuntimeRegistered() && mob.isValid()) {
+          mob.setVelocity(mob.velocity().multiply(SHOVE_DAMPING).add(push));
+        }
+      });
+      shoved++;
+    }
   }
 
   private void handleRiposte(EntityDamageByEntityEvent e) {
@@ -229,7 +267,7 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
     return getConfig().riposteBonusBase + (getLevelPercent(level) * getConfig().riposteBonusFactor);
   }
 
-  @ConfigDescription("Enemies that crowd inside your spear's dead zone get shoved out, arming a riposte.")
+  @ConfigDescription("While you hold a spear, an enemy that hits you from inside your dead zone is shoved out, arming a riposte.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Base radius of the dead zone around you while holding a spear.", impact = "Higher values shove attackers from farther away.")
     double deadZoneRangeBase = 2.0;

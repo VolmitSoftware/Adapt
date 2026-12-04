@@ -36,6 +36,8 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.text.Text;
@@ -108,6 +110,8 @@ import art.arcane.adapt.content.golem.plinth.PlinthHost;
 import art.arcane.adapt.content.golem.plinth.PlinthSettings;
 import art.arcane.adapt.content.golem.plinth.PlinthStructure;
 import art.arcane.adapt.content.golem.reveal.RevealSettings;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.mutation.pairs.golemancy.GolemSpringboard;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -123,6 +127,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent.Reason;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
@@ -130,6 +136,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -159,6 +166,11 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
   private final XpSource copper = xpSource("copper", Text.key("adapt.xp_guide.golemancy.care"));
   private final XpSource witnessKill = xpSource("witness", Text.key("adapt.xp_guide.golemancy.witness"));
   private static final long CARE_CHECK_STALE_MILLIS = 5_000L;
+  private static final double BOUNCE_SEARCH_RADIUS = 4D;
+  private static final double BOUNCE_TOP_MARGIN = 0.6D;
+  private static final double BOUNCE_EDGE_MARGIN = 0.4D;
+  private static final double BOUNCE_GRAVITY = 0.08D;
+  private static final double MAX_BOUNCE_SPEED = 2.2D;
   private static final Id CARVED_PUMPKIN = Id.minecraft("carved_pumpkin");
   private static final Id JACK_O_LANTERN = Id.minecraft("jack_o_lantern");
   private static final Id IRON_GOLEM = Id.minecraft("iron_golem");
@@ -334,6 +346,16 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     registerGroup(Text.key("adapt.skill.golemancy.group.frames"), List.of(Id.parseAdapt("adapt:golem/frost_frame"), Id.parseAdapt("adapt:golem/copper_frame"), Id.parseAdapt("adapt:golem/iron_frame"), Id.parseAdapt("adapt:golem/bone_frame")));
     registerGroup(Text.key("adapt.skill.golemancy.group.cores"), List.of(Id.parseAdapt("adapt:golem/guardian_core"), Id.parseAdapt("adapt:golem/gatherer_core"), Id.parseAdapt("adapt:golem/harvester_core"), Id.parseAdapt("adapt:golem/lumber_core"), Id.parseAdapt("adapt:golem/breaker_core"), Id.parseAdapt("adapt:golem/rancher_core"), Id.parseAdapt("adapt:golem/sorter_core"), Id.parseAdapt("adapt:golem/angler_core")));
     registerGroup(Text.key("adapt.skill.golemancy.group.command"), List.of(Id.parseAdapt("adapt:golem/runic_augments"), Id.parseAdapt("adapt:golem/masterwork"), Id.parseAdapt("adapt:golem/overseer"), Id.parseAdapt("adapt:golem/mending"), Id.parseAdapt("adapt:golem/stasis")));
+    registerMasterworkGroup(Id.adapt("golemancy/binding"), Text.key("adapt.skill.golemancy.masterwork_group.binding"),
+        List.of(GolemAnimusBinding.ID, GolemNodeWeaving.ID));
+    registerMasterworkGroup(Id.adapt("golemancy/golems"), Text.key("adapt.skill.golemancy.masterwork_group.golems"),
+        List.of(GolemFrostFrame.ID, GolemCopperFrame.ID, GolemIronFrame.ID));
+    registerMasterworkGroup(Id.adapt("golemancy/gathering"), Text.key("adapt.skill.golemancy.masterwork_group.gathering"),
+        List.of(GolemHarvesterCore.ID, GolemLumberCore.ID, GolemBreakerCore.ID, GolemAnglerCore.ID, GolemRancherCore.ID));
+    registerMasterworkGroup(Id.adapt("golemancy/logistics"), Text.key("adapt.skill.golemancy.masterwork_group.logistics"),
+        List.of(GolemGathererCore.ID, GolemSorterCore.ID));
+    registerMasterworkGroup(Id.adapt("golemancy/command"), Text.key("adapt.skill.golemancy.masterwork_group.command"),
+        List.of(GolemOverseer.ID, GolemMending.ID, GolemStasis.ID));
   }
 
 
@@ -350,6 +372,35 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     tankCooldowns.sweep(nowMillis, getConfig().tankCooldownMillis);
     bindCooldowns.sweep(nowMillis, getConfig().bindXpCooldownMillis);
     careChecks.values().removeIf(scheduledAt -> nowMillis - scheduledAt > CARE_CHECK_STALE_MILLIS);
+  }
+
+  /** Masterwork perk: landing on one of your own golems bounces you back up like a slime block, with no fall damage. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageEvent e) {
+    if (e.isCancelled() || e.cause() != DamageCause.FALL || !(e.entity() instanceof PlayerRef player) || player.isSneaking()
+        || !masterworked(player) || shouldReturnForWorld(player.world())) {
+      return;
+    }
+    GolemHandle golem = GolemSpringboard.landedOn(player, BOUNCE_SEARCH_RADIUS, BOUNCE_TOP_MARGIN, BOUNCE_EDGE_MARGIN);
+    if (golem == null) {
+      return;
+    }
+    Config config = getConfig();
+    double fall = Math.max(player.fallDistance(), e.damage() + 3D);
+    double height = Math.min(config.masterworkMaxBounceHeight, fall * config.masterworkBounceFraction);
+    double speed = Math.min(MAX_BOUNCE_SPEED, Math.sqrt(2D * BOUNCE_GRAVITY * Math.max(0D, height)));
+    e.setCancelled(true);
+    player.setFallDistance(0F);
+    MotionPort motion = MotionLedger.port();
+    if (motion.available()) {
+      motion.grant(player, GolemancyDeclarations.KERNEL_SPRINGBOARD, new MotionTuning(1, Map.of("bounce", speed)));
+      motion.charge(player, GolemancyDeclarations.KERNEL_SPRINGBOARD, 1, 0);
+    } else {
+      Vec3 velocity = player.velocity();
+      player.setVelocity(new Vec3(velocity.x(), speed, velocity.z()));
+    }
+    cue(player.location(), FxCue.of(GolemancyDeclarations.CUE_SPRINGBOARD), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.ITEM_SLIME, 8, 0.5D));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -1177,6 +1228,10 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     double infuseMasterworkHeartXp = 1500;
     @ConfigDoc(value = "Skill XP paid by the infusion challenges.", impact = "Higher values pay more; the 100 infusions challenge pays five times this value.")
     double challengeInfusionsReward = 500;
+    @ConfigDoc(value = "Bounce height, as a multiple of the fall, when you land on one of your own golems with Golemancy masterworked.", impact = "Higher values bounce you higher.")
+    double masterworkBounceFraction = 1.0;
+    @ConfigDoc(value = "Highest bounce, in blocks, when you land on one of your own golems with Golemancy masterworked.", impact = "Higher values allow taller bounces.")
+    double masterworkMaxBounceHeight = 24;
 
     public Config() {
     }

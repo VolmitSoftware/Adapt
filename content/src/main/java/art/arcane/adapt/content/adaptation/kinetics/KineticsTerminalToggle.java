@@ -31,6 +31,7 @@ import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -63,6 +64,7 @@ public class KineticsTerminalToggle extends SimpleAdaptation<KineticsTerminalTog
 
   private final Map<UUID, Long> lastTap = playerState();
   private final Map<UUID, AirState> states = playerState();
+  private final KineticsShockwave shockwave = new KineticsShockwave(this);
   private Subscription toggleKey = Subscription.NONE;
 
   public KineticsTerminalToggle() {
@@ -178,6 +180,11 @@ public class KineticsTerminalToggle extends SimpleAdaptation<KineticsTerminalTog
         showMode(p, MODE_NONE);
         AdaptAttributeService.get().removeAll(p, getId().toString());
         HudStatus.clear(p.uuid(), this, HudGlyph.TOGGLE);
+        if (landed.mode == MODE_DIVE && masterworked(p)
+            && elapsedAirTicks(p.ticksLived(), landed.airborneSinceTick) >= getConfig().masterworkShockMinAirTicks) {
+          shockwave.release(new KineticsShockwave.Wave(p, p.location(), getConfig().masterworkShockRadius,
+              getConfig().masterworkShockForce, 0D, true, (LivingRef target) -> { }));
+        }
       }
       return;
     }
@@ -289,6 +296,12 @@ public class KineticsTerminalToggle extends SimpleAdaptation<KineticsTerminalTog
     double gravityDeltaFactor = 0.4;
     @ConfigDoc(value = "Minimum airborne game ticks before sneaking can toggle a midair mode.", impact = "Higher values require longer falls before the toggle arms; lower values arm it sooner.")
     int minAirTicks = 6;
+    @ConfigDoc(value = "Masterwork: airborne game ticks a dive needs before its landing releases a shockwave.", impact = "Higher values need longer drops before the landing pushes mobs away.")
+    int masterworkShockMinAirTicks = 20;
+    @ConfigDoc(value = "Masterwork: radius in blocks of the dive landing shockwave.", impact = "Higher values push mobs from farther away.")
+    double masterworkShockRadius = 3;
+    @ConfigDoc(value = "Masterwork: push force of the dive landing shockwave.", impact = "Higher values throw nearby mobs farther.")
+    double masterworkShockForce = 0.6;
 
     public Config() {
       baseCost = 2;

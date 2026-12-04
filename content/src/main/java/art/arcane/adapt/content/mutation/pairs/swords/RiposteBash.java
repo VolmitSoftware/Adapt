@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -23,6 +24,7 @@ import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 public final class RiposteBash extends PairAbility<RiposteBash.Config> {
   public RiposteBash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
+    requires(SwordsRiposteWindow.ID);
   }
 
   @Override

@@ -17,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.architect.ArchitectTemporaryBlocks;
 import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
+import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -55,6 +56,7 @@ public final class PanicRoom extends PairAbility<PanicRoom.Config> {
 
   public PanicRoom(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glass_pane"));
+    requires(RiftVoidSkin.ID);
   }
 
   @Override

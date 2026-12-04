@@ -20,6 +20,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulHealing;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
@@ -48,6 +49,7 @@ public final class TidalPain extends PairAbility<TidalPain.Config> {
 
   public TidalPain(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("nautilus_shell"));
+    requires(TragoulHealing.ID);
     needs(PlatformNeed.attribute(Attributes.MAX_ABSORPTION));
   }
 

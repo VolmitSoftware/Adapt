@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosAccelerate;
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -39,6 +40,7 @@ public final class PatientBrush extends PairAbility<PatientBrush.Config> {
 
   public PatientBrush(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("brush"));
+    requires(ChronosAccelerate.ID);
   }
 
   @Override

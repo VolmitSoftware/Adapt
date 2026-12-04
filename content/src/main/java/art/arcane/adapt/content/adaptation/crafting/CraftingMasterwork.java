@@ -117,6 +117,8 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
   private static final DataKey<Integer> BONUS_KEY = DataKey.adapt("masterwork_durability", DataCodecs.INT);
   private final Map<UUID, ShiftBatch> shiftBatches = new ConcurrentHashMap<>();
   private final Set<UUID> pendingSingleMasterworks = ConcurrentHashMap.newKeySet();
+  private final Set<UUID> pendingSingleMisses = ConcurrentHashMap.newKeySet();
+  private final Map<UUID, Integer> missStreaks = playerState();
 
   public CraftingMasterwork() {
     super(ID);
@@ -143,13 +145,24 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
   public void unregister() {
     shiftBatches.clear();
     pendingSingleMasterworks.clear();
+    pendingSingleMisses.clear();
     super.unregister();
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    missStreaks.remove(player.uuid());
   }
 
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
     return List.of(CommonPreferences.ENABLED, DURABILITY, ENCHANTMENTS, ATTRIBUTES);
+  }
+
+  @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
   }
 
   @Override
@@ -184,6 +197,16 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     return Math.max(0.0D, Math.min(1.0D, chance));
   }
 
+  /** Masterwork: whether the next roll after {@code misses} missed rolls in a row is the one forced through. */
+  static boolean pityDue(int misses, int every) {
+    return every > 0 && misses + 1 >= every;
+  }
+
+  /** Masterwork: the missed rolls in a row after one more committed roll. */
+  static int nextMisses(int misses, boolean landed) {
+    return landed ? 0 : misses + 1;
+  }
+
   public double getRollChance(int level) {
     return masterworkChance(getConfig().rollChanceBase, getConfig().rollChanceFactor, getConfig().rollChanceMax, getLevelPercent(level));
   }
@@ -199,6 +222,7 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     UUID playerId = p.uuid();
     shiftBatches.remove(playerId);
     pendingSingleMasterworks.remove(playerId);
+    pendingSingleMisses.remove(playerId);
     if (e.action() == InventoryAction.NOTHING || e.action() == InventoryAction.CLONE_STACK) {
       return;
     }
@@ -234,13 +258,20 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
       AdaptApi.scheduler().runGlobal(() -> shiftBatches.remove(playerId, createdBatch), 1);
     }
 
+    boolean rolls = result.data().get(MASTERWORK_KEY) == null;
     ItemRef forged = forge(p, result, level, tool);
     boolean masterwork = forged != result;
     if (batch != null) {
       batch.expectMasterwork(masterwork);
+      if (rolls) {
+        batch.markRolled();
+      }
     } else if (masterwork) {
       pendingSingleMasterworks.add(playerId);
       AdaptApi.scheduler().runGlobal(() -> pendingSingleMasterworks.remove(playerId), 1);
+    } else if (rolls && masterworked(p)) {
+      pendingSingleMisses.add(playerId);
+      AdaptApi.scheduler().runGlobal(() -> pendingSingleMisses.remove(playerId), 1);
     }
     if (forged != result) {
       e.setCurrentItem(forged);
@@ -261,8 +292,12 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     if (prepared == null && batch.isAwaitingNextResult()) {
       ItemRef baseResult = batch.createBaseResult(result.amount());
       boolean tool = isTool(baseResult.type());
+      boolean rolls = baseResult.data().get(MASTERWORK_KEY) == null;
       prepared = forge(p, baseResult, batch.getLevel(), tool);
       batch.cachePreparedResult(prepared, prepared != baseResult);
+      if (rolls) {
+        batch.markRolled();
+      }
     }
     if (prepared != null) {
       e.setResult(prepared.copy());
@@ -275,21 +310,23 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     ItemRef crafted = e.crafted();
     ShiftBatch batch = shiftBatches.get(p.uuid());
     boolean expectedMasterwork;
+    boolean rolled;
     if (batch != null && batch.matchesType(crafted)) {
+      rolled = batch.consumeRolled();
       expectedMasterwork = batch.consumeExpectedMasterwork();
       batch.awaitNextResult();
     } else {
+      boolean missed = pendingSingleMisses.remove(p.uuid());
       expectedMasterwork = pendingSingleMasterworks.remove(p.uuid());
+      rolled = expectedMasterwork || missed;
     }
 
-    if (!expectedMasterwork) {
-      return;
+    Byte flags = crafted == null || crafted.isEmpty() ? null : crafted.data().get(MASTERWORK_KEY);
+    boolean landed = expectedMasterwork && flags != null && (flags & MASTERWORK_FLAG) != 0;
+    if (rolled && masterworked(p)) {
+      missStreaks.put(p.uuid(), nextMisses(missStreaks.getOrDefault(p.uuid(), 0), landed));
     }
-    if (crafted == null || crafted.isEmpty()) {
-      return;
-    }
-    Byte flags = crafted.data().get(MASTERWORK_KEY);
-    if (flags == null || (flags & MASTERWORK_FLAG) == 0) {
+    if (!landed) {
       return;
     }
 
@@ -305,7 +342,8 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
       return result;
     }
     double strength = Mutations.strength(this, player);
-    if (ThreadLocalRandom.current().nextDouble() >= clampChance(getRollChance(level) * strength)) {
+    if (ThreadLocalRandom.current().nextDouble() >= clampChance(getRollChance(level) * strength)
+        && !(masterworked(player) && pityDue(missStreaks.getOrDefault(player.uuid(), 0), getConfig().masterworkPityEvery))) {
       return result;
     }
 
@@ -640,6 +678,8 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     double attackDamageBonus = 1.0;
     @ConfigDoc(value = "Armor granted by a masterwork armor attribute bonus.", impact = "Higher values make masterwork armor more protective.")
     double armorBonus = 1.0;
+    @ConfigDoc(value = "Masterwork: a roll that would miss for this many committed crafts in a row is forced through instead.", impact = "Lower values guarantee a Masterwork piece sooner; 0 turns the guarantee off.")
+    int masterworkPityEvery = 5;
 
     public Config() {
       baseCost = 3;
@@ -656,6 +696,7 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     private boolean awaitingNextResult;
     private boolean expectedMasterwork;
     private boolean effectClaimed;
+    private boolean rolled;
 
     ShiftBatch(ShiftBatchSpec spec, ItemRef baseResult) {
       this.spec = spec;
@@ -713,6 +754,17 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
       boolean expected = expectedMasterwork;
       expectedMasterwork = false;
       return expected;
+    }
+
+    void markRolled() {
+      rolled = true;
+    }
+
+    /** Whether the result now committed was rolled; each roll is reported for one crafted result only. */
+    boolean consumeRolled() {
+      boolean was = rolled;
+      rolled = false;
+      return was;
     }
 
     boolean claimEffect() {

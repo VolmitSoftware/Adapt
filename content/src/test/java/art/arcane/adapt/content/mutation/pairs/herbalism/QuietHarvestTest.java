@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
@@ -65,6 +66,16 @@ class QuietHarvestTest {
     }
 
     assertThat(quiet).isEqualTo(4);
+  }
+
+  @Test
+  void theUmbralVeilOfModdedServersHidesTheHarvest() {
+    bench.ability("herbalism", "stealth", AbilitySlot.SECOND, 1);
+    bench.upgrade("herbalism", HarvestMoon.class, 1);
+    bench.player.removeEffect(Id.minecraft("invisibility"));
+    bench.player.addEffect(EffectInstance.of(AdaptIds.Effects.VEIL, 200, 0));
+
+    assertThat(HerbalismG1Fixtures.click(bench, wart(1)).isCancelled()).isTrue();
   }
 
   @Test

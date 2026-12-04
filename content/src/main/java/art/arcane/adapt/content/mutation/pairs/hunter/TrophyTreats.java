@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -31,6 +32,7 @@ public final class TrophyTreats extends PairAbility<TrophyTreats.Config> {
 
   public TrophyTreats(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cooked_beef"));
+    requires(StalkersTrail.ID);
   }
 
   @Override

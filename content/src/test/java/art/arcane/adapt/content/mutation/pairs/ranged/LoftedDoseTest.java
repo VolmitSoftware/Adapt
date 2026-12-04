@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.ranged.upgraded.HuntersWeb;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillRanged;
@@ -76,6 +77,7 @@ class LoftedDoseTest {
   }
 
   private void liftingHit() {
+    bench.upgrade("ranged", HuntersWeb.class, 1);
     archery.hit(archery.loose(), zombie, 3D);
     zombie.addEffect(EffectInstance.of(LEVITATION, 40, 0));
     bench.advance(2);

@@ -1,11 +1,15 @@
 package art.arcane.adapt.content.adaptation.ranged.upgraded;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.api.mutation.ToolUse;
+import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.item.ToolItems;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -25,10 +29,12 @@ public abstract class MunitionArrow extends MutationTool<CustomItem.Plain> {
   private static final int ARROWS_PER_CRAFT = 4;
 
   private final Id catalyst;
+  private final String nameKey;
 
-  protected MunitionArrow(CustomItem.Definition<CustomItem.Plain> item, Adaptation<?> owner, Id catalyst) {
+  protected MunitionArrow(CustomItem.Definition<CustomItem.Plain> item, Adaptation<?> owner, Id catalyst, String nameKey) {
     super(item, owner, 1);
     this.catalyst = catalyst;
+    this.nameKey = nameKey;
   }
 
   /** The registered arrow {@code id}: fired from bows like a plain arrow. */
@@ -52,10 +58,22 @@ public abstract class MunitionArrow extends MutationTool<CustomItem.Plain> {
   public void use(ToolUse use) {
   }
 
-
-  /** The holder's level when {@code shot} spent one of these arrows from a player, else 0. */
+  /**
+   * The holder's level when {@code shot} spent one of these arrows from a player, else 0. A holder outside creative
+   * whose bow spent nothing is told the arrow needs a bow without Infinity.
+   */
   public int spentBy(EntityShootBowEvent shot) {
-    return shot.shooter() instanceof PlayerRef player && shot.consumeItem() && is(shot.consumable())
-        ? level(player) : 0;
+    if (!(shot.shooter() instanceof PlayerRef player) || !is(shot.consumable())) {
+      return 0;
+    }
+    int level = level(player);
+    if (shot.consumeItem()) {
+      return level;
+    }
+    if (level > 0 && player.gameMode() != GameMode.CREATIVE) {
+      HudStatus.show(player, TextFormat.RED + Text.key("adapt.tool.ranged.munition.unspent")
+          .with("arrow", Text.key(nameKey)).resolve());
+    }
+    return 0;
   }
 }

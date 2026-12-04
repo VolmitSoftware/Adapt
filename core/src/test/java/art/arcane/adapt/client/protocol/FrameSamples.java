@@ -3,6 +3,9 @@ package art.arcane.adapt.client.protocol;
 import art.arcane.adapt.testkit.TestBuilds;
 import art.arcane.adapt.engine.notification.HudSlot;
 import art.arcane.adapt.platform.menu.MenuSkin;
+import art.arcane.adapt.client.view.MasterworkGroupView;
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.GuideView;
@@ -55,11 +58,12 @@ final class FrameSamples {
     frames.put("server-player", new ServerFrame.Player(player()));
     frames.put("server-player-update", new ServerFrame.PlayerUpdate(new PlayerDelta(
         new PlayerHeader(13, 0.25D, 5, 13, 2L),
-        List.of(new SkillLineView("agility", 150D, 4, 0.5D, 25D, 3L)),
+        List.of(new SkillLineView("agility", 150D, 4, 0.5D, 25D, 3L, MasterworkState.MASTERWORKED)),
         Map.of("adapt:agility/wall_jump", 0),
         List.of(new PreferenceValue(new PreferenceKey(PreferenceOwner.SKILL, "agility", "enabled"), "OFF")),
         List.of(new PreferenceKey(PreferenceOwner.ADAPTATION, "adapt:agility/wall_jump", "enabled")),
-        new PlayerAccess(false, false, true, List.of("agility"), Map.of("agility", List.of(List.of("adapt:agility/wall_jump"))))
+        new PlayerAccess(false, false, true, List.of("agility"), Map.of("agility", List.of(List.of("adapt:agility/wall_jump")))),
+        Map.of("adapt:agility/leaps", List.of(), "adapt:agility/strides", List.of(9, 4))
     )));
     frames.put("server-open-route", new ServerFrame.OpenRoute(new Route.Adaptation("adapt:agility/wall_jump")));
     frames.put("server-open-route-guide", new ServerFrame.OpenRoute(new Route.Guide("golemancy", "crook")));
@@ -148,6 +152,32 @@ final class FrameSamples {
     return frames;
   }
 
+  /**
+   * The frames whose form changed since {@link ClientProtocol#MIN_VERSION}, as a session of that version reads them:
+   * keyed by their golden file, without masterwork state or masterwork groups.
+   */
+  static Map<String, ServerFrame> minVersion() {
+    Map<String, ServerFrame> server = server();
+    CatalogView catalog = ((ServerFrame.Catalog) server.get("server-catalog")).catalog();
+    PlayerView player = ((ServerFrame.Player) server.get("server-player")).player();
+    PlayerDelta delta = ((ServerFrame.PlayerUpdate) server.get("server-player-update")).delta();
+    Map<String, ServerFrame> frames = new LinkedHashMap<>();
+    frames.put("server-catalog-v8", new ServerFrame.Catalog(new CatalogView(catalog.revision(), catalog.locale(),
+        catalog.skills().stream().map((SkillView skill) -> new SkillView(skill.id(), skill.name(), skill.description(),
+            skill.icon(), skill.color(), skill.enabled(), skill.rowGroups(), skill.preferences(), skill.adaptations())).toList(),
+        catalog.preferences(), MasterworkView.NONE)));
+    frames.put("server-player-v8", new ServerFrame.Player(new PlayerView(player.header(), hidden(player.skills()),
+        player.adaptationLevels(), player.preferences(), player.access())));
+    frames.put("server-player-update-v8", new ServerFrame.PlayerUpdate(new PlayerDelta(delta.header(), hidden(delta.skills()),
+        delta.adaptationLevels(), delta.preferences(), delta.clearedPreferences(), delta.access())));
+    return frames;
+  }
+
+  private static List<SkillLineView> hidden(List<SkillLineView> lines) {
+    return lines.stream().map((SkillLineView line) -> new SkillLineView(line.skillId(), line.xp(), line.level(),
+        line.progress(), line.xpToNext(), line.knowledge(), MasterworkState.HIDDEN)).toList();
+  }
+
   static Map<String, ClientFrame> client() {
     Map<String, ClientFrame> frames = new LinkedHashMap<>();
     frames.put("client-hello", new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, new BuildStamp("3.0.0", "1a2b3c", "fabric", "26.3", Map.of("adapt", "d4e5", "example", "f6"))));
@@ -170,6 +200,7 @@ final class FrameSamples {
     frames.put("client-mutation-request", new ClientFrame.MutationRequest("swords", "stealth", true));
     frames.put("client-open-mutate", new ClientFrame.Open(new Route.Mutate("swords")));
     frames.put("client-unmutate", new ClientFrame.Unmutate("swords"));
+    frames.put("client-masterwork", new ClientFrame.Masterwork("agility"));
     frames.put("client-asset-request", new ClientFrame.AssetRequest(List.of("alchemist:textures/gui/skill/alchemy.png",
         "alchemist:themes/alchemy.json")));
     return frames;
@@ -232,19 +263,23 @@ final class FrameSamples {
         true,
         List.of(List.of("adapt:agility/wall_jump")),
         List.of(enabled),
-        List.of(wallJump)
+        List.of(wallJump),
+        List.of(new MasterworkGroupView(new AdaptationView("adapt:agility/leaps", "agility", "Leaps", "", "", ICON, true, 2,
+            false, List.of(5, 7), List.of(5, 7), List.of(1, 0), List.of(), List.of(List.of("Wall Jump I", "+1 jump"),
+            List.of("Wall Jump II", "+2 jumps")), List.of(), List.of()), List.of("adapt:agility/wall_jump")))
     );
     PreferenceView aesthetic = new PreferenceView("aesthetic-effects", "Aesthetic effects", "ON", List.of(
         new PreferenceChoiceView("ON", "On", IconRef.item("minecraft:lime_stained_glass_pane"), 1),
         new PreferenceChoiceView("OFF", "Off", IconRef.item("minecraft:red_stained_glass_pane"), 1)
     ), false);
-    return new CatalogView(42L, "en_US", List.of(agility), List.of(aesthetic));
+    return new CatalogView(42L, "en_US", List.of(agility), List.of(aesthetic), new MasterworkView(25, 1,
+        List.of(new MasterworkView.Entry("agility", "Windrunner", "Sprinting never tires you"))));
   }
 
   static PlayerView player() {
     return new PlayerView(
         new PlayerHeader(12, 0.5D, 3, 12, 1L),
-        List.of(new SkillLineView("agility", 100D, 3, 0.25D, 50D, 2L)),
+        List.of(new SkillLineView("agility", 100D, 3, 0.25D, 50D, 2L, MasterworkState.AVAILABLE)),
         Map.of("adapt:agility/wall_jump", 2, "adapt:agility/super_jump", 1),
         List.of(
             new PreferenceValue(new PreferenceKey(PreferenceOwner.SKILL, "agility", "enabled"), "ON"),
@@ -252,7 +287,8 @@ final class FrameSamples {
             new PreferenceValue(new PreferenceKey(PreferenceOwner.PLAYER, "", "aesthetic-effects"), "OFF")
         ),
         new PlayerAccess(true, true, false, List.of("agility"),
-            Map.of("agility", List.of(List.of("adapt:agility/wall_jump"), List.of("adapt:agility/super_jump")), "rift", List.of()))
+            Map.of("agility", List.of(List.of("adapt:agility/wall_jump"), List.of("adapt:agility/super_jump")), "rift", List.of())),
+        Map.of("adapt:agility/leaps", List.of(11, 6))
     );
   }
 

@@ -106,7 +106,7 @@ final class BreakerNodeBehavior implements NodeBehavior {
     boolean fortune = BreakerRules.fortune(config, level, record);
     ItemRef held = golem.toolInUse().orElse(null);
     mine(golem, block, BreakerRules.dropsTool(held, silk, fortune, core.tool(BreakerRules.freeTool(core.pickaxe(level))), core::tool));
-    if (held != null) {
+    if (held != null && !core.masterworked(golem.owner())) {
       golem.wearTool();
     }
     golem.workXp(config.workXpPerBlock);

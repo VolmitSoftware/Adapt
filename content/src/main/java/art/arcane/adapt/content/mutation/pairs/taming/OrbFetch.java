@@ -33,6 +33,7 @@ public final class OrbFetch extends PairAbility<OrbFetch.Config> {
 
   public OrbFetch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
+    requires(TamingFetch.ID);
     setInterval(2000);
   }
 

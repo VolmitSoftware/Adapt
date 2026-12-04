@@ -29,6 +29,9 @@ public final class MutationMessages {
   public static final TextKey PERMANENT = AdaptKeys.text("gui.mutation.permanent", "This cannot be undone");
   public static final TextKey LEVELS = AdaptKeys.text("gui.mutation.levels", "{count} levels");
   public static final TextKey TOOL = AdaptKeys.text("gui.mutation.tool", "Tool");
+  public static final TextKey FUEL = AdaptKeys.text("gui.mutation.fuel", "{fuel}: {cost}");
+  public static final TextKey REPLACES = AdaptKeys.text("gui.mutation.replaces", "Replaces {adaptations}");
+  public static final TextKey REPLACES_LINE = AdaptKeys.text("gui.mutation.replaces_line", "{upgrade} replaces {adaptations}");
   public static final TextKey NEEDS_LEVEL = AdaptKeys.text("gui.mutation.needs_level", "Needs level {level}");
   public static final TextKey IN_MUTATION = AdaptKeys.text("gui.mutation.in_mutation", "Already mutated");
   public static final TextKey INCOMPATIBLE = AdaptKeys.text("gui.mutation.incompatible", "Incompatible");
@@ -68,6 +71,9 @@ public final class MutationMessages {
     builder.add(PERMANENT);
     builder.add(LEVELS);
     builder.add(TOOL);
+    builder.add(FUEL);
+    builder.add(REPLACES);
+    builder.add(REPLACES_LINE);
     builder.add(NEEDS_LEVEL);
     builder.add(IN_MUTATION);
     builder.add(INCOMPATIBLE);

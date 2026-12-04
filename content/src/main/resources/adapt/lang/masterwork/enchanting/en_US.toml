@@ -1,0 +1,28 @@
+# Masterwork text of enchanting: [skill.enchanting] masterwork_perk, and [enchanting.<adaptation>] masterwork
+
+[skill.enchanting]
+masterwork_perk = "Committing an enchant clears the table cooldown, so Offer Reroll is ready again."
+
+[enchanting.quick_enchant]
+masterwork = "A book with the same enchantment at the same level raises it one level, up to the vanilla maximum."
+
+[enchanting.offer_reroll]
+masterwork = "Rerolling costs only lapis, no XP levels."
+
+[enchanting.bookshelf_attunement]
+masterwork = "Attunement counts as a full shelf ring, so a bare table gives top-tier offers."
+
+[enchanting.curse_cleansing]
+masterwork = "Sneak-right-click a grindstone to strip Binding and Vanishing from your armor and held items."
+
+[enchanting.tome_rebinding]
+masterwork = "Drop a multi-enchant book while sneaking to split it anywhere, no anvil needed."
+
+[enchanting.soul_link]
+masterwork = "Keeping the linked item through death costs no XP levels."
+
+[enchanting.infusion_transfer]
+masterwork = "One right-click moves every compatible enchantment, paying the XP cost for each."
+
+[enchanting.echo_of_knowledge]
+masterwork = "An enchanted book in the off hand charges too."

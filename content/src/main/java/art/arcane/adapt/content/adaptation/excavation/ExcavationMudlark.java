@@ -109,7 +109,7 @@ public class ExcavationMudlark extends SimpleAdaptation<ExcavationMudlark.Config
       return;
     }
 
-    if (!isWet(p)) {
+    if (!isWet(p) && !(masterworked(p) && ExcavationFinds.isMudlarkBlock(e.block().type()))) {
       return;
     }
 

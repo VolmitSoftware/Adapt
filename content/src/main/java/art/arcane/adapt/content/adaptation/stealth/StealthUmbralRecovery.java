@@ -122,6 +122,9 @@ public class StealthUmbralRecovery extends SimpleAdaptation<StealthUmbralRecover
         p.addEffect(EffectInstance.of(StealthFx.hide(), newDuration, current.amplifier()).withParticles(false).withIcon(false));
         extended = true;
       }
+    } else if (masterworked(p)) {
+      p.addEffect(EffectInstance.of(StealthFx.hide(), Math.min(maxInvisibility, extension), 0).withParticles(false).withIcon(false));
+      extended = true;
     }
 
     if (!recovered && !extended) {

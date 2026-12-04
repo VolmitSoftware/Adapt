@@ -45,10 +45,18 @@ class LumberRulesTest {
 
   @Test
   void jobsAllowOnlyTheBodiesWhoseCapHoldsTheTree() {
-    assertThat(LumberRules.bodies(config, 1, 24)).isEqualTo(EnumSet.allOf(GolemBody.class));
-    assertThat(LumberRules.bodies(config, 1, 25)).containsExactly(GolemBody.IRON);
-    assertThat(LumberRules.bodies(config, 1, 65)).isEmpty();
-    assertThat(LumberRules.bodies(config, 5, 96)).isEqualTo(EnumSet.allOf(GolemBody.class));
+    assertThat(LumberRules.bodies(config, 1, 24, false)).isEqualTo(EnumSet.allOf(GolemBody.class));
+    assertThat(LumberRules.bodies(config, 1, 25, false)).containsExactly(GolemBody.IRON);
+    assertThat(LumberRules.bodies(config, 1, 65, false)).isEmpty();
+    assertThat(LumberRules.bodies(config, 5, 96, false)).isEqualTo(EnumSet.allOf(GolemBody.class));
+  }
+
+  @Test
+  void masterworkLetsEveryBodyFellTreesUpToTheIronCap() {
+    assertThat(LumberRules.cap(config, GolemBody.COPPER, 5, true)).isEqualTo(256);
+    assertThat(LumberRules.cap(config, GolemBody.COPPER, 5, false)).isEqualTo(96);
+    assertThat(LumberRules.bodies(config, 1, 64, true)).isEqualTo(EnumSet.allOf(GolemBody.class));
+    assertThat(LumberRules.bodies(config, 1, 65, true)).isEmpty();
   }
 
   @Test

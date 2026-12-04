@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
 import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -36,6 +37,7 @@ public final class Guardbreaker extends PairAbility<Guardbreaker.Config> {
 
   public Guardbreaker(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
+    requires(SwordsLungeStrike.ID);
   }
 
   @Override

@@ -22,6 +22,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -38,6 +39,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -50,6 +52,7 @@ import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
   public static final Id ID = Id.adapt("ranged/heavy_draw");
@@ -133,6 +136,20 @@ public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
     cue(e.entity(), new FxCue(RangedFidelity.CUE_HEAVY_THUNK, FxArgs.builder().vector("direction", projectile.velocity()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
         (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 8, 0.3D)
         .chord(Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.6F, Sounds.ENTITY_ARROW_HIT, 0.6F, 0.7F));
+    if (e.entity() instanceof LivingRef victim && RangedProjectiles.isArrowLike(projectile)
+        && !RangedProjectiles.TRIDENT.equals(projectile.type()) && masterworked(p)
+        && ThreadLocalRandom.current().nextDouble() < getConfig().masterworkSeekerChance) {
+      releaseSeeker(p, projectile, victim);
+    }
+  }
+
+  private void releaseSeeker(PlayerRef owner, ProjectileRef projectile, LivingRef victim) {
+    for (Adaptation<?> adaptation : getSkill().getAdaptations()) {
+      if (adaptation instanceof RangedHeartseeker heartseeker) {
+        heartseeker.release(owner, projectile, victim);
+        return;
+      }
+    }
   }
 
   public static int readHeavyLevel(ProjectileRef projectile) {
@@ -193,6 +210,8 @@ public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
     double damageBonusEnd = 1.5;
     @ConfigDoc(value = "Controls Xp Per Heavy Hit for the Ranged Heavy Draw adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerHeavyHit = 4;
+    @ConfigDoc(value = "Chance that a heavy hit releases a Heartseeker arrow from the struck creature toward another nearby hostile while the skill is masterworked.", impact = "Higher values release seeking arrows more often.")
+    double masterworkSeekerChance = 0.25;
 
     public Config() {
       baseCost = 3;

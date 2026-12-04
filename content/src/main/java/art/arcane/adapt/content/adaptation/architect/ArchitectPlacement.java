@@ -200,7 +200,7 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
   }
 
   private BlockFace getBlockFace(PlayerRef player) {
-    List<BlockRef> lastTwoTargetBlocks = player.lastTwoTargetBlocks(5);
+    List<BlockRef> lastTwoTargetBlocks = player.lastTwoTargetBlocks(aimReach(player));
     if (lastTwoTargetBlocks.size() != 2 || !items().isOccluding(lastTwoTargetBlocks.get(1).type())) {
       return null;
     }
@@ -221,9 +221,13 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
     return null;
   }
 
-  private static BlockRef targetBlock(PlayerRef player) {
-    List<BlockRef> blocks = player.lastTwoTargetBlocks(5);
+  private BlockRef targetBlock(PlayerRef player) {
+    List<BlockRef> blocks = player.lastTwoTargetBlocks(aimReach(player));
     return blocks.isEmpty() ? null : blocks.getLast();
+  }
+
+  private int aimReach(PlayerRef player) {
+    return masterworked(player) ? getConfig().masterworkAimReach : 5;
   }
 
 
@@ -479,6 +483,9 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
   }
 
   private int faceReach(PlayerRef p) {
+    if (masterworked(p)) {
+      return MAX_FACE_REACH;
+    }
     return Math.min(MAX_FACE_REACH, Math.max(1, (int) Mutations.strength(this, p)));
   }
 
@@ -952,6 +959,8 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
     boolean useDisplayEntities = true;
     @ConfigDoc(value = "View range used for wand preview display entities.", impact = "Lower values hide previews sooner; higher values keep them visible from farther away.")
     double displayEntityViewRange = 0.75;
+    @ConfigDoc(value = "How far a masterworked wand aims at a face, in blocks.", impact = "Higher values let the wand fill faces from farther away.")
+    int masterworkAimReach = 12;
 
     public Config() {
       baseCost = 5;

@@ -42,6 +42,7 @@ public final class SharedShadow extends PairAbility<SharedShadow.Config> {
 
   public SharedShadow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ink_sac"));
+    requires(StealthShadowmeld.ID);
     setInterval(500);
   }
 
@@ -79,7 +80,7 @@ public final class SharedShadow extends PairAbility<SharedShadow.Config> {
   }
 
   void pulse(PlayerRef player) {
-    if (getActiveLevel(player) > 0 && melded(player)) {
+    if (getActiveLevel(player) > 0 && melded(player) && requirementsMet(player)) {
       fire(player, null, player.location(), false);
     } else if (hidden.containsKey(player.uuid())) {
       reveal(player.uuid(), Map.of());

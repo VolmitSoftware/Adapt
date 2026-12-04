@@ -23,6 +23,7 @@ import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.SlotKind;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -282,6 +283,28 @@ class BrewingDepthRuntimeTest {
 
     assertThat(count(Id.minecraft("potion"))).isEqualTo(1);
     assertThat(AlchemistsBandolier.find(player)).isNull();
+  }
+
+  @Test
+  void theBandolierNamesHowToLoadTakeOutAndPick() {
+    kit.mutate("brewing", "swords");
+    MasterDistiller distiller = learn(MasterDistiller.class, 1);
+    AlchemistsBandolier bandolier = (AlchemistsBandolier) distiller.getTools().getFirst();
+
+    assertThat(bandolier.create(new AlchemistsBandolier.Data()).lore())
+        .anySatisfy((String line) -> assertThat(line).contains("Sneak + right-click: take out").contains("Sneak + scroll: pick"));
+  }
+
+  @Test
+  void anOpenedDoseBottleIsNotDrunkAwayWithItsDosesLeft() {
+    ItemRef bottle = potion("potion", "poison");
+    player.inventory().setOffHand(bottle);
+    BrewingDoses.take(player, BrewingDoses.find(player));
+    ItemRef opened = player.inventory().offHand();
+
+    PlayerItemConsumeEvent drink = adapt.post(new PlayerItemConsumeEvent(player, opened, Hand.OFF_HAND, null));
+
+    assertThat(drink.isCancelled()).isTrue();
   }
 
   @Test

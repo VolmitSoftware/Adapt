@@ -41,6 +41,7 @@ public final class MarkedCut extends PairAbility<MarkedCut.Config> {
 
   public MarkedCut(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tipped_arrow"));
+    requires(RangedHeartseeker.ID);
   }
 
   @Override

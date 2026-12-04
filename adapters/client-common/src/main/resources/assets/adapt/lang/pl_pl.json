@@ -4,5 +4,11 @@
   "adapt.screen.switch_on": "Wł.",
   "adapt.screen.switch_off": "Wył.",
   "adapt.screen.recipes": "Receptury",
-  "adapt.screen.any_potion": "Dowolna mikstura"
+  "adapt.screen.any_potion": "Dowolna mikstura",
+  "adapt.screen.masterwork": "Arcydzieło",
+  "adapt.screen.masterwork_confirm": "Potwierdź",
+  "adapt.screen.masterwork_bonus": "Adaptacje +%s",
+  "adapt.screen.masterwork_grouped": "Zgrupowane: %s",
+  "adapt.screen.masterwork_mutated": "Zmutowana",
+  "adapt.screen.masterworked": "Arcydzieło ukończone"
 }

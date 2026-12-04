@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.BlockingBulwarkBash;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.golemancy.OwnedGolems;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -29,6 +30,7 @@ import art.arcane.adapt.platform.value.Vec3;
 public final class HammerAndAnvil extends ShieldAbility<HammerAndAnvil.Config> {
   public HammerAndAnvil(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chipped_anvil"), Hook.BASH);
+    requires(BlockingBulwarkBash.ID);
   }
 
   @Override

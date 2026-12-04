@@ -56,6 +56,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -187,6 +189,20 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
       return;
     }
 
+    curse(target, duration, weaknessAmplifier, heavy, slownessAmplifier);
+    playCurse(target, heavy, player);
+    if (masterworked(player)) {
+      List<Spread> spread = collectSpreadTargetOwned(player.uuid(), target);
+      if (!spread.isEmpty()) {
+        AdaptApi.scheduler().runEntity(player, () -> authorizeSpreadOwnerOwned(player, spread, duration, weaknessAmplifier,
+            heavy, slownessAmplifier));
+      }
+    }
+    AdaptApi.scheduler().runEntity(player, () -> finishCurseOwnerOwned(player));
+  }
+
+  /** Puts the curse on the target; call on its thread. */
+  static void curse(LivingRef target, int duration, int weaknessAmplifier, boolean heavy, int slownessAmplifier) {
     if (TragoulCues.registered()) {
       curseRegistered(target, duration, weaknessAmplifier, heavy, slownessAmplifier);
     } else {
@@ -195,8 +211,47 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
         target.addEffect(EffectInstance.of(SLOWNESS, duration, slownessAmplifier).withAmbient(true));
       }
     }
-    playCurse(target, heavy, player);
-    AdaptApi.scheduler().runEntity(player, () -> finishCurseOwnerOwned(player));
+  }
+
+  /** Masterwork: the hostile mobs around a cursed attacker that the curse spreads to, read on the attacker's thread. */
+  private List<Spread> collectSpreadTargetOwned(UUID playerId, LivingRef target) {
+    double radius = Math.max(0D, getConfig().masterworkSpreadRadius);
+    int limit = Math.max(0, getConfig().masterworkSpreadMaxTargets);
+    List<Spread> spread = new ArrayList<>();
+    if (radius <= 0D || limit <= 0) {
+      return spread;
+    }
+    for (EntityRef entity : target.nearbyEntities(radius, radius, radius)) {
+      if (!(entity instanceof LivingRef living) || living instanceof PlayerRef || !living.has(EntityTrait.ENEMY)
+          || living.uuid().equals(target.uuid()) || !AdaptApi.scheduler().owns(living)
+          || !living.isValid() || living.isDead() || isProtectedTarget(playerId, living)) {
+        continue;
+      }
+      spread.add(new Spread(living, living.location()));
+      if (spread.size() >= limit) {
+        break;
+      }
+    }
+    return spread;
+  }
+
+  private void authorizeSpreadOwnerOwned(PlayerRef player, List<Spread> spread, int duration, int weaknessAmplifier,
+                                         boolean heavy, int slownessAmplifier) {
+    if (!player.isOnline() || getActiveLevel(player) <= 0) {
+      return;
+    }
+    for (Spread target : spread) {
+      if (!canPVE(player, target.location())) {
+        continue;
+      }
+      LivingRef mob = target.entity();
+      AdaptApi.scheduler().runEntity(mob, () -> {
+        if (mob.isValid() && !mob.isDead()) {
+          curse(mob, duration, weaknessAmplifier, heavy, slownessAmplifier);
+          playCurse(mob, heavy, player);
+        }
+      });
+    }
   }
 
   private void finishCurseOwnerOwned(PlayerRef player) {
@@ -238,6 +293,12 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
     }
     UUID owner = target.tameOwner();
     return owner != null && playerId.equals(owner);
+  }
+
+  /** Whether the target carries the curse, as the Frailty effect or the weakness it falls back to; call on its thread. */
+  static boolean cursed(LivingRef target) {
+    return target.hasEffect(TragOulDeclarations.FRAILTY.id()) || target.hasEffect(TragOulDeclarations.HEAVY_FRAILTY.id())
+        || target.hasEffect(WEAKNESS);
   }
 
   /**
@@ -299,6 +360,9 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
   private record TargetSnapshot(Loc location, boolean playerTarget, boolean protectedTarget) {
   }
 
+  private record Spread(LivingRef entity, Loc location) {
+  }
+
   @ConfigDescription("Enemies that strike you are cursed with weakness, and slowness at higher levels.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Curse duration in ticks before level scaling.", impact = "Higher values keep attackers weakened longer.")
@@ -313,6 +377,10 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
     long perAttackerCooldownMillis = 4000;
     @ConfigDoc(value = "XP granted per curse applied.", impact = "Higher values accelerate skill progression from this adaptation.")
     double xpPerCurse = 5;
+    @ConfigDoc(value = "Masterwork: radius in blocks around a cursed attacker within which hostile mobs are cursed too.", impact = "Higher values spread the curse through more of a crowd once Trag Oul is masterworked.")
+    double masterworkSpreadRadius = 3.0;
+    @ConfigDoc(value = "Masterwork: most extra hostile mobs one curse spreads to.", impact = "Lower values bound the work and the crowd control of each spread.")
+    int masterworkSpreadMaxTargets = 8;
 
     public Config() {
       baseCost = 2;

@@ -23,7 +23,12 @@ import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
 import art.arcane.adapt.platform.event.inventory.SlotKind;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerDropItemEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerRespawnEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -32,6 +37,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeInventory;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
@@ -130,6 +136,114 @@ class EnchantingRuntimeTest {
   }
 
   @Test
+  void quickEnchantLeavesAMatchingLevelBookUnusedWithoutMasterwork() {
+    learn(EnchantingQuickEnchant.class, 7);
+    InventoryClickEvent click = matchingBookClick();
+
+    adapt.post(click);
+
+    assertEquals(3, click.currentItem().enchantmentLevel(SHARPNESS));
+    assertEquals(3, click.cursor().storedEnchantments().get(SHARPNESS));
+  }
+
+  @Test
+  void quickEnchantRaisesAMatchingLevelWhenMasterworked() {
+    learn(EnchantingQuickEnchant.class, 7);
+    profile.getData().addMasterwork(SkillEnchanting.ID);
+    InventoryClickEvent click = matchingBookClick();
+
+    adapt.post(click);
+
+    assertEquals(4, click.currentItem().enchantmentLevel(SHARPNESS));
+    assertTrue(click.cursor().isEmpty());
+  }
+
+  @Test
+  void quickEnchantSaysSoWhenNothingOnTheBookFits() {
+    learn(EnchantingQuickEnchant.class, 7);
+
+    adapt.post(matchingBookClick());
+
+    assertTrue(player.actionBars().stream().anyMatch((String bar) -> bar.contains("Nothing on this book fits")),
+        () -> String.valueOf(player.actionBars()));
+  }
+
+  @Test
+  void offerRerollNamesTheLapisItNeeds() {
+    learn(EnchantingOfferReroll.class, 1);
+    platform.world().set(3, 61, 3, "enchanting_table");
+    player.setLevel(30);
+    player.setSneaking(true);
+
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, FakeItem.empty(),
+        platform.world().blockAt(3, 61, 3), null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+
+    assertTrue(player.actionBars().stream().anyMatch((String bar) -> bar.contains("lapis")),
+        () -> String.valueOf(player.actionBars()));
+  }
+
+  @Test
+  void tomeRebindingKeepsTheBookWhenASplitLacksTheLevels() {
+    learn(EnchantingTomeRebinding.class, 1);
+    profile.getData().addMasterwork(SkillEnchanting.ID);
+    player.setLevel(0);
+    player.setSneaking(true);
+    FakeItem book = FakeItem.of("enchanted_book");
+    book.setStoredEnchantment(SHARPNESS, 3);
+    book.setStoredEnchantment(Id.minecraft("unbreaking"), 2);
+    FakeItemEntity dropped = platform.world().add(new FakeItemEntity(player.location(), book));
+
+    PlayerDropItemEvent drop = adapt.post(new PlayerDropItemEvent(player, dropped));
+
+    assertTrue(drop.isCancelled());
+    assertTrue(player.actionBars().stream().anyMatch((String bar) -> bar.contains("Needs")),
+        () -> String.valueOf(player.actionBars()));
+  }
+
+  @Test
+  void soulLinkLinksAtAChippedAnvil() {
+    learn(EnchantingSoulLink.class, 5);
+    player.setLevel(30);
+    player.setSneaking(true);
+    player.inventory().setMainHand(FakeItem.tool("diamond_sword", 1561).enchant("sharpness", 5));
+    platform.world().set(3, 61, 3, "chipped_anvil");
+
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
+        player.inventory().mainHand(), platform.world().blockAt(3, 61, 3), null, null, UseResult.DEFAULT,
+        UseResult.DEFAULT));
+
+    assertTrue(EnchantingSoulVault.linked(player.inventory().mainHand()));
+  }
+
+  @Test
+  void soulLinkSaysWhyItCouldNotKeepTheItemAfterRespawn() {
+    learn(EnchantingSoulLink.class, 5);
+    player.setLevel(0);
+    FakeItem marked = FakeItem.tool("diamond_sword", 1561).enchant("sharpness", 5);
+    EnchantingSoulVault.link(marked, "token-1");
+    EnchantingSoulLink soulLink = (EnchantingSoulLink) adaptation(EnchantingSoulLink.class);
+    soulLink.setStorage(player, "soul-link-token", "token-1");
+
+    PlayerDeathEvent death = adapt.post(new PlayerDeathEvent(player, null, null, null, DamageCause.VOID,
+        new ArrayList<>(List.of(marked)), 0, false, false, 0, 0, 0));
+    adapt.post(new PlayerRespawnEvent(player, player.location(), false, false));
+    platform.scheduler().advance(3);
+
+    assertEquals(1, death.drops().size());
+    assertTrue(player.actionBars().stream().anyMatch((String bar) -> bar.contains("Soul Link failed")),
+        () -> String.valueOf(player.actionBars()));
+  }
+
+  private InventoryClickEvent matchingBookClick() {
+    FakeItem sword = FakeItem.of("diamond_sword");
+    sword.setEnchantment(SHARPNESS, 3);
+    FakeItem book = FakeItem.of("enchanted_book");
+    book.setStoredEnchantment(SHARPNESS, 3);
+    return new InventoryClickEvent(player, InventoryKind.CRAFTING, InventoryKind.PLAYER, 0, 36,
+        SlotKind.QUICKBAR, ClickKind.LEFT, InventoryAction.SWAP_WITH_CURSOR, -1, sword, book);
+  }
+
+  @Test
   void curseCleansingTakesTheCursedInputAndReturnsACleanCopy() {
     learn(EnchantingCurseCleansing.class, 1);
     player.setSneaking(true);
@@ -196,6 +310,26 @@ class EnchantingRuntimeTest {
         Map.of(Id.minecraft("fortune"), 1), shown.cost()));
 
     assertEquals(shown.level(), taken.enchantsToAdd().get(Id.minecraft("efficiency")));
+  }
+
+  @Test
+  void bookshelfAttunementCountsTheMasterworkBonusLevel() {
+    EnchantingBookshelfAttunement attunement = (EnchantingBookshelfAttunement) adaptation(EnchantingBookshelfAttunement.class);
+    attunement.getConfig().masterworkShelves = 0;
+    learn(EnchantingBookshelfAttunement.class, attunement.getMaxLevel());
+    platform.world().set(3, 61, 3, "enchanting_table");
+    BlockRef table = platform.world().blockAt(3, 61, 3);
+    int learned = attunedCost(table);
+
+    profile.getData().addMasterwork(SkillEnchanting.ID);
+
+    assertTrue(attunedCost(table) > learned);
+  }
+
+  private int attunedCost(BlockRef table) {
+    List<EnchantOffer> offers = new ArrayList<>(List.of(new EnchantOffer(Id.minecraft("efficiency"), 1, 1)));
+    adapt.post(new PrepareItemEnchantEvent(player, table, FakeItem.of("iron_pickaxe"), 0, offers));
+    return offers.getFirst().cost();
   }
 
   @Test

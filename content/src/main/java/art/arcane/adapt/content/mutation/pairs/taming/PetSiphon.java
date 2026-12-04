@@ -40,6 +40,7 @@ public final class PetSiphon extends PairAbility<PetSiphon.Config> {
 
   public PetSiphon(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
+    requires(EnchantingArcaneSiphon.ID);
   }
 
   @Override

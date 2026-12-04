@@ -38,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
@@ -98,6 +99,11 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GREEN + "+ " + TextFormat.GRAY + Text.key("adapt.discovery.resist.lore0").resolve());
     statLore(v, Format.pc(getEffectiveness(getLevelPercent(level)), 0), 1);
@@ -145,6 +151,9 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
       xp(p, 5);
       cooldowns.mark(id, COOLDOWN_MILLIS);
       addStat(p, "discovery.xp-resist.saves", 1);
+      if (masterworked(p)) {
+        StealthSmoke.shakeOff(p, getConfig().masterworkShakeOffRadius);
+      }
       if (defaultCharge.wasTaken()) {
         HudStatus.show(p, TextFormat.YELLOW + "-" + xpCost + " XP " + Text.key("adapt.gui.common.levels").resolve());
       }
@@ -238,6 +247,8 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
     double amplifier = 1.0;
     @ConfigDoc(value = "Controls Trigger Health Threshold for the Discovery Xp Resist adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double triggerHealthThreshold = 10.0;
+    @ConfigDoc(value = "Masterwork: radius in blocks within which mobs targeting you lose track of you when Experimental Resistance saves you.", impact = "Higher values shake off mobs from farther away.")
+    double masterworkShakeOffRadius = 8.0;
 
     public Config() {
       baseCost = 5;

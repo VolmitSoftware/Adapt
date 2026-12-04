@@ -17,6 +17,7 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,10 +46,10 @@ public final class RiftVoidEscape {
 
   /**
    * One escape attempt. {@code reserve} pearls are never spent; the search keeps between the two radii; resistance
-   * is applied on arrival.
+   * is applied on arrival. A {@code pearlFree} escape needs and spends no pearl.
    */
   public record Plan(int reserve, boolean spawnFallback, double searchRadius, double minRadius,
-                     long cooldownMillis, int resistanceTicks, int resistanceAmplifier) {
+                     long cooldownMillis, int resistanceTicks, int resistanceAmplifier, boolean pearlFree) {
   }
 
   /** {@code onEscape} runs on the player's thread once an escape lands and its pearl is paid. */
@@ -105,7 +106,7 @@ public final class RiftVoidEscape {
       return;
     }
 
-    if (!hasPlainPearl(p, plan.reserve())) {
+    if (!plan.pearlFree() && !hasPlainPearl(p, plan.reserve())) {
       AdaptApi.log().verbose("Void Skin skipped " + id + ": no plain ender pearl in inventory.");
       return;
     }
@@ -118,8 +119,8 @@ public final class RiftVoidEscape {
 
     Loc origin = p.location();
     destination = destination.withRotation(origin.yaw(), origin.pitch());
-    PearlReservation reservation = reservePlainPearl(p, plan.reserve());
-    if (reservation == null) {
+    PearlReservation reservation = plan.pearlFree() ? null : reservePlainPearl(p, plan.reserve());
+    if (!plan.pearlFree() && reservation == null) {
       AdaptApi.log().verbose("Void Skin skipped " + id + ": pearl cost was refused.");
       return;
     }
@@ -203,7 +204,7 @@ public final class RiftVoidEscape {
       RiftVoidSkin.escapeFx(owner, p, operation.origin(), actualDestination);
       onEscape.accept(p);
     })) {
-      if (pendingEscapes.remove(operation.playerId(), operation)
+      if (pendingEscapes.remove(operation.playerId(), operation) && operation.reservation() != null
           && operation.reservation().resolved().compareAndSet(false, true)) {
         owner.refundCost(operation.reservation().charge().activationId(), AbilityRefundReason.ACTIVATION_FAILED);
         AdaptApi.log().error("Void Skin stranded an escape for " + operation.playerId()
@@ -290,8 +291,8 @@ public final class RiftVoidEscape {
         : null;
   }
 
-  private void refundReservation(PlayerRef p, PearlReservation reservation, AbilityRefundReason reason) {
-    if (!reservation.resolved().compareAndSet(false, true)) {
+  private void refundReservation(PlayerRef p, @Nullable PearlReservation reservation, AbilityRefundReason reason) {
+    if (reservation == null || !reservation.resolved().compareAndSet(false, true)) {
       return;
     }
     owner.refundCost(reservation.charge().activationId(), reason);
@@ -308,7 +309,10 @@ public final class RiftVoidEscape {
     }
   }
 
-  private boolean settleReservation(PlayerRef player, PearlReservation reservation) {
+  private boolean settleReservation(PlayerRef player, @Nullable PearlReservation reservation) {
+    if (reservation == null) {
+      return true;
+    }
     if (!reservation.resolved().compareAndSet(false, true)) {
       return false;
     }
@@ -350,6 +354,6 @@ public final class RiftVoidEscape {
   private record PearlReservation(AbilityCharge charge, String token, boolean defaultConsumed, AtomicBoolean resolved) {
   }
 
-  private record VoidEscape(UUID playerId, Loc origin, Plan plan, PearlReservation reservation) {
+  private record VoidEscape(UUID playerId, Loc origin, Plan plan, @Nullable PearlReservation reservation) {
   }
 }

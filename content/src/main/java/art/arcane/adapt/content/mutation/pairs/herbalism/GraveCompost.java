@@ -41,6 +41,7 @@ public final class GraveCompost extends PairAbility<GraveCompost.Config> {
 
   public GraveCompost(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone"));
+    requires(HerbalismCompostCascade.ID);
   }
 
   @Override

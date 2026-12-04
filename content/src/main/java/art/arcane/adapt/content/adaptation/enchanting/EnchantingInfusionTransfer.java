@@ -90,6 +90,11 @@ public class EnchantingInfusionTransfer extends SimpleAdaptation<EnchantingInfus
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.pc(getSourceSurvival(level), 0), 1);
     statLore(v, TextFormat.YELLOW, "* ", getXpCost(level), 2);
@@ -155,14 +160,25 @@ public class EnchantingInfusionTransfer extends SimpleAdaptation<EnchantingInfus
     int enchantLevel = EnchantingBooks.transferLevel(source, transfer);
     ItemRef newBase = base.copy();
     newBase.setEnchantment(transfer, enchantLevel);
+    ItemRef reduced = EnchantingBooks.reduceSource(source, transfer);
+    p.setLevel(Math.max(0, p.level() - cost));
+    int moved = 1;
+    if (masterworked(p)) {
+      for (Id next = EnchantingBooks.pickTransferEnchant(newBase, reduced); next != null && p.level() >= cost;
+           next = EnchantingBooks.pickTransferEnchant(newBase, reduced)) {
+        newBase.setEnchantment(next, EnchantingBooks.transferLevel(reduced, next));
+        reduced = EnchantingBooks.reduceSource(reduced, next);
+        p.setLevel(Math.max(0, p.level() - cost));
+        moved++;
+      }
+    }
     top.setItem(0, newBase);
 
     boolean survives = ThreadLocalRandom.current().nextDouble() < getSourceSurvival(level);
-    top.setItem(1, survives ? EnchantingBooks.reduceSource(source, transfer) : null);
+    top.setItem(1, survives ? reduced : null);
 
-    p.setLevel(Math.max(0, p.level() - cost));
-    addStat(p, "enchanting.infusion-transfer.transfers", 1);
-    xp(p, getConfig().skillXpOnTransfer);
+    addStat(p, "enchanting.infusion-transfer.transfers", moved);
+    xp(p, getConfig().skillXpOnTransfer * moved);
     HudStatus.show(p, TextFormat.LIGHT_PURPLE + Text.key("adapt.enchanting.infusion_transfer.message").withMarkup("enchantment", transfer.path().replace('_', ' ')).withMarkup("level", String.valueOf(enchantLevel)).resolve());
     EnchantingCues.play(this, EnchantingCues.menuTop(p), EnchantingDeclarations.CUE_INFUSION,
         FxArgs.builder().id("p", AdaptParticles.GLYPH.type()).integer("kept", survives ? 4 : 0).build(), FxPriority.TRANSITION, p,

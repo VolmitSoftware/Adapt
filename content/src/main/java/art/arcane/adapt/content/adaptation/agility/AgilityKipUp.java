@@ -156,6 +156,17 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
     statLore(v, TextFormat.YELLOW, "* ", getSpeedAmplifier(level) + 1, 2);
   }
 
+  /** Opens the recovery window for a masterworked player whose Cat Reflexes just dodged a shot. */
+  void dodged(PlayerRef p) {
+    if (!masterworked(p) || !hasActiveAdaptation(p)) {
+      return;
+    }
+    knockbackAt.mark(p.uuid());
+    if (MotionGrant.live()) {
+      armKernel(p);
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef p) || e.damage() <= 0) {

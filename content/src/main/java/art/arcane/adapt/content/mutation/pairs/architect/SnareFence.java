@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
+import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnareLine;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -40,6 +41,7 @@ public final class SnareFence extends PairAbility<SnareFence.Config> {
 
   public SnareFence(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_fence"));
+    requires(ArchitectPlacement.ID);
   }
 
   @Override

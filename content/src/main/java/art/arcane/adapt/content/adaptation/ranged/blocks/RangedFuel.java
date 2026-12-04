@@ -11,6 +11,8 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
+
 /** Plain arrows from anywhere in the inventory; Snare and Ricochet Arrows are never taken. */
 public class RangedFuel extends FuelBlock<RangedFuel.Config> {
   public RangedFuel() {
@@ -35,6 +37,11 @@ public class RangedFuel extends FuelBlock<RangedFuel.Config> {
 
   private static ItemRef plainArrow() {
     return AdaptApi.platform().host().items().create(RangedProjectiles.ARROW, 1);
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("arrows", String.valueOf(getConfig().arrows));
   }
 
   @ConfigDescription("1 arrow.")

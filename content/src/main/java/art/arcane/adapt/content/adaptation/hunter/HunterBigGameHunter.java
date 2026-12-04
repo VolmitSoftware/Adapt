@@ -90,6 +90,11 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.pc(getBonusDamage(level), 0), 1);
     statLore(v, TextFormat.YELLOW, "+ ", Format.pc(getExtraDropChance(level), 0), 2);
@@ -132,7 +137,8 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     AttackContext attack = resolveAttackContext(e);
-    if (attack == null || !isBigGame(attack.target().type())) {
+    if (attack == null || !(isBigGame(attack.target().type())
+        || (masterworked(attack.attacker()) && isLargeQuarry(attack.target())))) {
       return;
     }
 

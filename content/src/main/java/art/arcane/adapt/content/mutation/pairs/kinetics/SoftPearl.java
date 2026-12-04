@@ -21,6 +21,7 @@ public final class SoftPearl extends PairAbility<SoftPearl.Config> {
 
   public SoftPearl(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("pink_wool"));
+    requires(KineticsSoftCatch.ID);
   }
 
   @Override

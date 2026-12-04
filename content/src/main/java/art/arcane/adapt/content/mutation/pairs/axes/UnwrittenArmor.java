@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -33,6 +34,7 @@ public final class UnwrittenArmor extends PairAbility<UnwrittenArmor.Config> {
 
   public UnwrittenArmor(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("writable_book"));
+    requires(SunderingCleave.ID);
   }
 
   @Override

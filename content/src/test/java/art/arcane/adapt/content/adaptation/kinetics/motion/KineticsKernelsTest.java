@@ -39,6 +39,42 @@ class KineticsKernelsTest {
   }
 
   @Test
+  void moonHopFloatOutlastsItsWindowOnlyWhileSneakIsHeld() {
+    MotionAbility kernel = KineticsKernels.moonHop();
+    KernelFakes.Body body = new KernelFakes.Body();
+    MotionTuning tuning = new MotionTuning(2, Map.of("floatTicks", 2.0D, "holdTicks", 4.0D));
+    MotionState floating = kernel.step(body, new KernelFakes.Input().action(VanillaAction.JUMP), MotionState.IDLE,
+        tuning).state();
+    body.onGround = false;
+
+    MotionState held = floating;
+    for (int tick = 0; tick < 4; tick++) {
+      held = kernel.step(body, new KernelFakes.Input().action(VanillaAction.SNEAK), held, tuning).state();
+    }
+    assertThat(held.phase()).isEqualTo(KineticsKernels.FLOATING);
+
+    MotionState released = floating;
+    for (int tick = 0; tick < 3; tick++) {
+      released = kernel.step(body, new KernelFakes.Input(), released, tuning).state();
+    }
+    assertThat(released.phase()).isEqualTo(KineticsKernels.IDLE);
+  }
+
+  @Test
+  void skateBrakeTurnsShedSpeedIntoLiftOnlyWithAHopTuning() {
+    MotionAbility kernel = KineticsKernels.skate();
+    KernelFakes.Body body = new KernelFakes.Body();
+    body.velocity = new Vec3(0.0D, 0.0D, 0.4D);
+    KernelFakes.Input sneak = new KernelFakes.Input().action(VanillaAction.SNEAK);
+
+    assertThat(kernel.step(body, sneak, MotionState.IDLE, TUNING).velocity().y()).isEqualTo(0.0D);
+    MotionTuning hop = new MotionTuning(2, Map.of("brake", 0.5D, "hop", 1.0D, "hopMax", 0.42D));
+    MotionResult skid = kernel.step(body, sneak, MotionState.IDLE, hop);
+    assertThat(skid.velocity().y()).isCloseTo(0.2D, within(1.0E-9D));
+    assertThat(kernel.step(body, sneak, skid.state(), hop).velocity().y()).isEqualTo(0.0D);
+  }
+
+  @Test
   void skateCoastsWhenKeysAreReleasedAndBrakesOnSneak() {
     MotionAbility kernel = KineticsKernels.skate();
     KernelFakes.Body body = new KernelFakes.Body();

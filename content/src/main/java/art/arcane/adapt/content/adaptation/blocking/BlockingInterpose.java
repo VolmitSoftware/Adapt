@@ -94,7 +94,7 @@ public class BlockingInterpose extends SimpleAdaptation<BlockingInterpose.Config
       return;
     }
 
-    double scanRadius = getConfig().rangeBase + getConfig().rangeFactor;
+    double scanRadius = (getConfig().rangeBase + getConfig().rangeFactor) * Math.max(1D, getConfig().masterworkRangeMultiplier);
     Loc allyLocation = ally.location();
     PlayerRef bestBlocker = null;
     int bestLevel = 0;
@@ -106,7 +106,7 @@ public class BlockingInterpose extends SimpleAdaptation<BlockingInterpose.Config
       int cost = Math.max(1, (int) Math.ceil(e.damage() * getRedirectShare(level) * getConfig().durabilityPerDamage));
       if (!preference(blocker, BlockingPreferences.RESERVE).permits(BlockingShields.preferred(blocker), cost)) { continue; }
 
-      double range = getRange(level);
+      double range = masterworked(blocker) ? getRange(level) * getConfig().masterworkRangeMultiplier : getRange(level);
       double distanceSquared = blocker.location().distanceSquared(allyLocation);
       if (distanceSquared > range * range || distanceSquared >= bestDistanceSquared) {
         continue;
@@ -143,7 +143,9 @@ public class BlockingInterpose extends SimpleAdaptation<BlockingInterpose.Config
     }
 
     BlockingShields.wear(this, blocker, Math.max(1, (int) Math.ceil(redirected * getConfig().durabilityPerDamage)));
-    blocker.setExhaustion(blocker.exhaustion() + (float) getConfig().exhaustionPerRedirect);
+    if (!masterworked(blocker)) {
+      blocker.setExhaustion(blocker.exhaustion() + (float) getConfig().exhaustionPerRedirect);
+    }
     addStat(blocker, "blocking.interpose.damage-redirected", redirected);
     xp(blocker, redirected * getConfig().xpPerDamageRedirected);
 
@@ -184,6 +186,8 @@ public class BlockingInterpose extends SimpleAdaptation<BlockingInterpose.Config
     double exhaustionPerRedirect = 1.0;
     @ConfigDoc(value = "Controls Xp Per Damage Redirected for the Blocking Interpose adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerDamageRedirected = 3.0;
+    @ConfigDoc(value = "Multiplier on the reach while Blocking is masterworked.", impact = "Higher values let masterworked players interpose for allies farther away.")
+    double masterworkRangeMultiplier = 2.0;
 
     public Config() {
       baseCost = 2;

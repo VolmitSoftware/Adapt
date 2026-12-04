@@ -35,6 +35,7 @@ class ContentPulseTest {
   static final Id SWELL = Id.of("tide", "tide/swell");
   static final long CADENCE = 100L;
   static final List<Long> LEARNER_PULSES = new CopyOnWriteArrayList<>();
+  static final List<Long> SECOND_LEARNER_PULSES = new CopyOnWriteArrayList<>();
   static final List<UUID> OWNER_PULSES = new CopyOnWriteArrayList<>();
 
   @TempDir
@@ -46,6 +47,7 @@ class ContentPulseTest {
   @BeforeEach
   void start() {
     LEARNER_PULSES.clear();
+    SECOND_LEARNER_PULSES.clear();
     OWNER_PULSES.clear();
     TestPlatform platform = TestPlatform.builder(data).build();
     player = platform.player("Swimmer", 0.5D, 61D, 0.5D);
@@ -65,6 +67,14 @@ class ContentPulseTest {
 
     assertThat(LEARNER_PULSES).allSatisfy(elapsed ->
         assertThat(elapsed).isBetween(0L, CADENCE * 4L));
+  }
+
+  @Test
+  void aSkillsSecondPulseRunsBesideItsFirst() {
+    adapt.awaitTicks(() -> LEARNER_PULSES.size() >= 2 && SECOND_LEARNER_PULSES.size() >= 2, 10_000L);
+
+    assertThat(SECOND_LEARNER_PULSES).allSatisfy(elapsed ->
+        assertThat(elapsed).isBetween(0L, CADENCE * 8L));
   }
 
   @Test
@@ -117,6 +127,7 @@ class ContentPulseTest {
       setIcon(Id.minecraft("kelp"));
       registerAdaptation(SWELL, Swell::new);
       pulseLearners(() -> CADENCE, (PlayerRef pulsed, long elapsedMillis) -> LEARNER_PULSES.add(elapsedMillis));
+      pulseLearners(() -> CADENCE * 2L, (PlayerRef pulsed, long elapsedMillis) -> SECOND_LEARNER_PULSES.add(elapsedMillis));
     }
 
     public static final class Config extends SkillConfig {

@@ -39,9 +39,11 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -89,6 +91,9 @@ public class BrewingHaste extends SimpleAdaptation<BrewingHaste.Config> {
     Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
     Rgb amethyst = new Rgb(0x9B, 0x59, 0xB6);
     PlayerRef brewer = AdaptApi.platform().host().player(e.brewerId());
+    if (brewer != null && masterworked(brewer) && getBrewingRecipes().get(1).id().equals(Id.parseAdapt(e.recipeId()))) {
+      lengthenStrong(e);
+    }
     cue(loc, FxCue.of(BrewingDeclarations.Cues.HASTE_CHIME), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer, (FxEmitter fallback) -> {
       if (!Declarations.registered()) {
         GearRigs.halo(this, loc, Vec3.UP, 0.3D, 1.0D, GearRigs.glass(amethyst), 8, FxKind.AESTHETIC, brewer, GearRigs.FALLBACK);
@@ -106,6 +111,15 @@ public class BrewingHaste extends SimpleAdaptation<BrewingHaste.Config> {
           .start();
       }
     });
+  }
+
+  /** Masterwork: the strong brew keeps the normal brew's length. */
+  private void lengthenStrong(AdaptBrewCompleteEvent e) {
+    EffectInstance normal = BrewingBrews.resultEffect(getBrewingRecipes().get(0));
+    EffectInstance strong = BrewingBrews.resultEffect(getBrewingRecipes().get(1));
+    if (normal != null && strong != null && normal.durationTicks() > strong.durationTicks()) {
+      BrewingBrews.rewriteBottles(e, strong, Brews.withDuration(strong, normal.durationTicks()));
+    }
   }
 
   @ConfigDescription("Brew a Potion of Haste from Speed Potion and Amethyst.")

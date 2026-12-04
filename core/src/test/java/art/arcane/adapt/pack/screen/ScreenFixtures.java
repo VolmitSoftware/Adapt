@@ -2,6 +2,9 @@ package art.arcane.adapt.pack.screen;
 
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.view.MasterworkGroupView;
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.CatalogView;
@@ -43,6 +46,7 @@ import java.util.function.IntConsumer;
 /** Fixed view models for pack screen tests, and fakes for the server, the clock and prompts. */
 final class ScreenFixtures {
   static final String SUPER_JUMP_USAGE = "Sneak, then jump";
+  static final String LEAPS = "adapt:agility/leaps";
   static final IconRef AGILITY_ICON = new IconRef("minecraft:feather", 0, null, "adapt:gui/skill/agility");
   static final IconRef RIFT_ICON = new IconRef("minecraft:ender_pearl", 0, null, "adapt:gui/skill/rift");
   static final IconRef JUMP_ICON = new IconRef("minecraft:rabbit_foot", 3, "adapt:jump", null);
@@ -94,7 +98,7 @@ final class ScreenFixtures {
         List.of(), List.of(enabled()), List.of(superJump(permanent), wallJump()));
     SkillView rift = new SkillView("adapt:rift", "Rift", "Bend space.", RIFT_ICON, 0xAA55FF, true, List.of(), List.of(enabled()),
         List.of(gate()));
-    return new CatalogIndex(new CatalogView(42L, "en_US", List.of(agility, rift), List.of()), Map.of("adapt:agility/wall_jump", "Walls"));
+    return new CatalogIndex(new CatalogView(42L, "en_US", List.of(agility, rift), List.of(), MasterworkView.NONE), Map.of("adapt:agility/wall_jump", "Walls"));
   }
 
   static PlayerView player(int superJump, long knowledge) {
@@ -112,7 +116,7 @@ final class ScreenFixtures {
       levels.put("adapt:agility/super_jump", superJump);
     }
     return new PlayerView(new PlayerHeader(12, 0.5D, superJump > 0 ? 1 : 0, 12, 1L),
-        List.of(new SkillLineView("adapt:agility", 100D, 5, 0.25D, 50D, knowledge), new SkillLineView("adapt:rift", 0D, 0, 0D, 10D, 0L)),
+        List.of(new SkillLineView("adapt:agility", 100D, 5, 0.25D, 50D, knowledge, MasterworkState.HIDDEN), new SkillLineView("adapt:rift", 0D, 0, 0D, 10D, 0L, MasterworkState.HIDDEN)),
         levels,
         List.of(new PreferenceValue(new PreferenceKey(PreferenceOwner.SKILL, "adapt:agility", "enabled"), "ON"),
             new PreferenceValue(new PreferenceKey(PreferenceOwner.ADAPTATION, "adapt:agility/super_jump", "mode"), "SOFT")),
@@ -126,7 +130,54 @@ final class ScreenFixtures {
         List.of(new PreferenceChoiceView(PageTone.LIGHT.name(), "Light", IconRef.item("minecraft:white_stained_glass_pane"), 1),
             new PreferenceChoiceView(PageTone.DARK.name(), "Dark", IconRef.item("minecraft:black_stained_glass_pane"), 1)), true);
     CatalogView view = catalog.catalog();
-    return new CatalogIndex(new CatalogView(view.revision(), view.locale(), view.skills(), List.of(darkMode)), catalog.shortNames());
+    return new CatalogIndex(new CatalogView(view.revision(), view.locale(), view.skills(), List.of(darkMode), MasterworkView.NONE), catalog.shortNames());
+  }
+
+  /** {@code catalog} with masterwork at skill level {@code requiredLevel} adding {@code bonusLevels}, Agility titled Windborne. */
+  static CatalogIndex withMasterwork(CatalogIndex catalog, int requiredLevel, int bonusLevels) {
+    CatalogView view = catalog.catalog();
+    MasterworkView masterwork = new MasterworkView(requiredLevel, bonusLevels,
+        List.of(new MasterworkView.Entry("adapt:agility", "Windborne", "Falls never hurt")));
+    return new CatalogIndex(new CatalogView(view.revision(), view.locale(), view.skills(), view.preferences(), masterwork), catalog.shortNames());
+  }
+
+  /** {@code catalog} with Agility's two adaptations in the masterwork group Leaps. */
+  static CatalogIndex withLeaps(CatalogIndex catalog) {
+    CatalogView view = catalog.catalog();
+    List<SkillView> skills = new ArrayList<>();
+    for (SkillView skill : view.skills()) {
+      skills.add(skill.id().equals("adapt:agility") ? new SkillView(skill.id(), skill.name(), skill.description(), skill.icon(), skill.color(),
+          skill.enabled(), skill.rowGroups(), skill.preferences(), skill.adaptations(), List.of(leaps())) : skill);
+    }
+    return new CatalogIndex(new CatalogView(view.revision(), view.locale(), skills, view.preferences(), view.masterwork()), catalog.shortNames());
+  }
+
+  /** The group Leaps: Super Jump and Wall Jump, each level costing what the dearer member charges. */
+  static MasterworkGroupView leaps() {
+    AdaptationView entry = new AdaptationView(LEAPS, "adapt:agility", "Leaps", "", "", JUMP_ICON, true, 3, false,
+        List.of(5, 7, 4), List.of(5, 7, 4), List.of(1, 0, 0), List.of(),
+        List.of(List.of("Super Jump I", "+1 block", "Walls I", "+1 jump"), List.of("Super Jump II", "+2 blocks", "Walls II", "+2 jumps"),
+            List.of("Super Jump III", "+3 blocks", "Walls II", "+2 jumps")), List.of(), List.of());
+    return new MasterworkGroupView(entry, List.of("adapt:agility/super_jump", "adapt:agility/wall_jump"));
+  }
+
+  /** {@code player} with Super Jump and Wall Jump at {@code level}, and Leaps at it too. */
+  static PlayerView leaping(PlayerView player, int level) {
+    Map<String, Integer> levels = new HashMap<>(player.adaptationLevels());
+    levels.put("adapt:agility/super_jump", level);
+    levels.put("adapt:agility/wall_jump", level);
+    levels.put(LEAPS, level);
+    return new PlayerView(player.header(), player.skills(), levels, player.preferences(), player.access());
+  }
+
+  /** {@code player} with Agility at masterwork state {@code state}. */
+  static PlayerView masterwork(PlayerView player, MasterworkState state) {
+    List<SkillLineView> lines = new ArrayList<>();
+    for (SkillLineView line : player.skills()) {
+      lines.add(line.skillId().equals("adapt:agility")
+          ? new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(), line.xpToNext(), line.knowledge(), state) : line);
+    }
+    return new PlayerView(player.header(), lines, player.adaptationLevels(), player.preferences(), player.access());
   }
 
   /** {@code player} reading on dark paper. */
@@ -182,6 +233,8 @@ final class ScreenFixtures {
     final List<Route> routes = new ArrayList<>();
     PackScreens screens;
     Outcome outcome = new Outcome(true, "Done");
+    /** What a masterwork answers; null as for a viewer who may not masterwork. */
+    Masterwork masterwork = new Masterwork(true, "Agility masterworked");
     /** What a learn does to the stored player before it answers, given the level learned to. */
     IntConsumer onLearn = (int level) -> { };
 
@@ -302,6 +355,13 @@ final class ScreenFixtures {
     public String unmutate(PlayerRef viewer, String skillId) {
       calls.add("unmutate " + skillId);
       return "Undone";
+    }
+
+    @Override
+    public Masterwork masterwork(PlayerRef viewer, String skillId) {
+      calls.add("masterwork " + skillId);
+      fingerprint++;
+      return masterwork;
     }
 
     @Override

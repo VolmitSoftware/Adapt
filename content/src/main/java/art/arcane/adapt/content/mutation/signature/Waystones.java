@@ -45,6 +45,7 @@ public final class Waystones extends Signature<Waystones.Config> implements Omni
     setLocalizationKey(PairMessages.signatureKey(slot));
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("lodestone"));
+    requires(PocketRealm.ID);
     Omniscience.addStructureAction(this);
     PocketRealm.addWaystoneKeeper(keeper);
   }

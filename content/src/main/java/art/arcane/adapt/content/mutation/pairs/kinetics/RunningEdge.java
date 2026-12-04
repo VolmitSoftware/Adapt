@@ -39,6 +39,7 @@ public final class RunningEdge extends PairAbility<RunningEdge.Config> {
 
   public RunningEdge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("amethyst_shard"));
+    requires(KineticsChargeLance.ID);
   }
 
   @Override

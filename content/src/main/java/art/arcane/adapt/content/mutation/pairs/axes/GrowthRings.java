@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
+import art.arcane.adapt.content.adaptation.axe.AxeBarkHide;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -25,6 +26,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class GrowthRings extends PairAbility<GrowthRings.Config> {
   public GrowthRings(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stripped_oak_wood"));
+    requires(AxeBarkHide.ID);
   }
 
   @Override

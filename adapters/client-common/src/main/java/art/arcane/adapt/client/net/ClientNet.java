@@ -157,13 +157,13 @@ public final class ClientNet {
             if (whole == null) {
                 return;
             }
-            frame = FrameCodec.decodeServer(whole);
+            frame = FrameCodec.decodeServer(whole, state.negotiated() ? state.version() : ClientProtocol.VERSION);
         } catch (ClientProtocolException exception) {
             drop(exception.getMessage());
             return;
         }
         if (frame instanceof ServerFrame.Accept accept) {
-            if (accept.version() != ClientProtocol.VERSION) {
+            if (accept.version() < ClientProtocol.MIN_VERSION || accept.version() > ClientProtocol.VERSION) {
                 drop("server accepted unsupported version " + accept.version());
                 return;
             }

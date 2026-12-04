@@ -51,8 +51,7 @@ public final class SwordsKit {
    * lends it.
    */
   public static int level(PlayerRef player, @Nullable Adaptation<?> parent) {
-    return parent == null || !parent.isEnabled() ? 0
-        : Mutations.level(parent, (Adaptation<?> adaptation) -> adaptation.getActiveLevel(player));
+    return Mutations.workingLevel(parent, player);
   }
 
   /** {@link #level} of the registered adaptation {@code id}; 0 when it is missing. */

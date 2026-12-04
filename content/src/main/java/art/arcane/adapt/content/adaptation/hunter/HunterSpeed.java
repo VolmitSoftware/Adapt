@@ -40,11 +40,14 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -111,8 +114,13 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
         return;
       }
 
+      boolean masterwork = masterworked(p);
       if (!getConfig().useConsumable) {
-        if (p.foodLevel() == 0) {
+        if (masterwork) {
+          if (grantSpeedBurst(p, level, getConfig().baseEffectbyLevel * level, getConfig().stackBuff)) {
+            addStat(p, "hunter.speed.activations", 1);
+          }
+        } else if (p.foodLevel() == 0) {
           if (getConfig().poisonPenalty) {
             addPotionStacks(p, POISON, getConfig().basePoisonFromLevel - level, getConfig().baseHungerDuration, getConfig().stackPoisonPenalty);
           }
@@ -128,7 +136,7 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
             if (activateWithConsumable(p, mat, level)) {
               addStat(p, "hunter.speed.activations", 1);
             }
-          } else {
+          } else if (!masterwork) {
             if (getConfig().poisonPenalty) {
               addPotionStacks(p, POISON, getConfig().basePoisonFromLevel - level, getConfig().baseHungerDuration, getConfig().stackPoisonPenalty);
             }
@@ -136,6 +144,23 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
         }
       }
     }
+  }
+
+  /** Masterwork: a kill sets off the speed burst with no hunger cost. */
+  @Handle
+  public void on(EntityDeathEvent e) {
+    PlayerRef killer = e.killer();
+    LivingRef victim = e.entity();
+    if (killer == null || victim instanceof PlayerRef || GolemKillCredit.isGolemKill(victim)
+        || !masterworked(killer) || !hasActiveAdaptation(killer) || !canDamageTarget(killer, victim)) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(killer, () -> {
+      int level = getActiveLevel(killer);
+      if (level > 0 && grantSpeedBurst(killer, level, getConfig().baseEffectbyLevel * level, getConfig().stackBuff)) {
+        addStat(killer, "hunter.speed.activations", 1);
+      }
+    });
   }
 
   private boolean activateWithConsumable(PlayerRef p, Id material, int level) {

@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.LayerPort;
@@ -21,6 +22,8 @@ import art.arcane.adapt.api.world.BuildPayment;
 import art.arcane.adapt.api.world.BuildResult;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectPattern;
+import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
+import art.arcane.adapt.content.adaptation.golemancy.GolemNodeWeaving;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.NodeType;
@@ -72,6 +75,7 @@ public final class BuilderGolem extends Signature<BuilderGolem.Config> {
     setLocalizationKey(PairMessages.signatureKey(slot));
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("iron_block"));
+    requires(Skyhook.ID, GolemNodeWeaving.ID);
   }
 
   @Override
@@ -145,7 +149,8 @@ public final class BuilderGolem extends Signature<BuilderGolem.Config> {
       return Outcome.MISSED;
     }
     if (depositNear(player, order.golem().location()) == null) {
-      HudStatus.show(player, TextFormat.YELLOW + Text.key("adapt.upgrade.architect.master_builder.stopped_items").withMarkup("placed", "0").resolve());
+      HudStatus.show(player, TextFormat.YELLOW + Text.key(PairMessages.signatureKey(getSlot()) + ".no_node")
+          .with("radius", Format.f(getConfig().nodeRadius, 0)).resolve(player));
       return Outcome.MISSED;
     }
     List<ArchitectPattern.Placement> placements = order.data().pattern.placements(order.anchor(), order.data().turns,

@@ -34,6 +34,7 @@ public final class LongFetch extends PairAbility<LongFetch.Config> {
 
   public LongFetch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bow"));
+    requires(TamingFetch.ID);
   }
 
   @Override

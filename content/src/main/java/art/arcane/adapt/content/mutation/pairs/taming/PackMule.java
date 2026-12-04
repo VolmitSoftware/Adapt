@@ -51,6 +51,7 @@ public final class PackMule extends PairAbility<PackMule.Config> {
 
   public PackMule(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chest"));
+    requires(ExcavationDropToInventory.ID);
   }
 
   @Override

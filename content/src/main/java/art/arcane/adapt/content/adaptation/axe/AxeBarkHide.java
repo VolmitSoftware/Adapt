@@ -49,6 +49,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -102,7 +103,26 @@ public class AxeBarkHide extends SimpleAdaptation<AxeBarkHide.Config> {
       return;
     }
 
-    int level = context.level();
+    layer(p, context.level(), true);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    Adaptation.MeleeContext combat = resolveMeleeContext(e, ItemKinds::isAxe);
+    if (combat == null || !masterworked(combat.attacker())) {
+      return;
+    }
+    PlayerRef p = combat.attacker();
+    int level = combat.level();
+    AdaptApi.scheduler().runEntity(p, () -> {
+      if (p.isOnline()) {
+        layer(p, level, false);
+      }
+    });
+  }
+
+  /** Adds one bark stack; only stacks from chopping logs ({@code rewarded}) count toward stats and XP. */
+  private void layer(PlayerRef p, int level, boolean rewarded) {
     long now = System.currentTimeMillis();
     int graceTicks = getGracePeriodTicks(level);
     long graceMs = graceTicks * 50L;
@@ -117,8 +137,10 @@ public class AxeBarkHide extends SimpleAdaptation<AxeBarkHide.Config> {
     AxeFidelity.layer(p, AxesDeclarations.LAYER_BARK, next, graceTicks);
 
     if (next > current) {
-      addStat(p, "axe.bark-hide.stacks-gained", 1);
-      xp(p, getConfig().xpPerStack);
+      if (rewarded) {
+        addStat(p, "axe.bark-hide.stacks-gained", 1);
+        xp(p, getConfig().xpPerStack);
+      }
       cue(p.location().add(0D, 1D, 0D), new FxCue(AxesDeclarations.CUE_BARK_PLATE,
               FxArgs.builder().integer("stacks", next).id("block", OAK_WOOD).build()),
           FxPriority.TRANSITION, FxKind.AESTHETIC, p,

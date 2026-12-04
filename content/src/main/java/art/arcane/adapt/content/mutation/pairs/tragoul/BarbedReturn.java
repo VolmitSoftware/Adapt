@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.CorpseLanceBolts;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
@@ -31,6 +32,7 @@ public final class BarbedReturn extends PairAbility<BarbedReturn.Config> {
 
   public BarbedReturn(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tipped_arrow"));
+    requires(CrimsonTide.ID);
   }
 
   @Override

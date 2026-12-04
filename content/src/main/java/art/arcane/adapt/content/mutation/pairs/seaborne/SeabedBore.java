@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.api.world.BreakWaveSpec;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -36,6 +37,7 @@ public final class SeabedBore extends PairAbility<SeabedBore.Config> {
 
   public SeabedBore(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sand"));
+    requires(SeaborneHydroJet.ID);
     SeaborneKit.onJet(this, this::jet);
   }
 

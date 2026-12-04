@@ -103,6 +103,8 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
     statLore(v, Format.f(getRadius(level), 1), 1);
     statLore(v, Format.f(getBaseDamage(level), 2), 2);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 3);
+    statLore(v, String.valueOf(getHungerCost(level)), 4);
+    statLore(v, String.valueOf(getDurabilityCost(level)), 5);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -125,18 +127,21 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
     if (!cooldowns.isReady(playerId, cooldownTicks * 50L)) {
       return;
     }
-    int hungerCost = getHungerCost(level);
+    boolean masterworked = masterworked(p);
+    int hungerCost = masterworked ? 0 : getHungerCost(level);
     if (p.foodLevel() < hungerCost) {
       return;
     }
 
-    if (!applyDurabilityCost(p, hand, getDurabilityCost(level))) {
+    if (!masterworked && !applyDurabilityCost(p, hand, getDurabilityCost(level))) {
       return;
     }
 
     double damage = getBaseDamage(level);
     int targetFxLimit = preferenceEnabled(p, SwordPreferences.VISUALS) ? getTargetFxLimit() : 0;
-    p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
+    if (hungerCost > 0) {
+      p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
+    }
     cooldowns.mark(playerId, cooldownTicks * 50L);
 
     e.setDamage(e.damage() + damage);

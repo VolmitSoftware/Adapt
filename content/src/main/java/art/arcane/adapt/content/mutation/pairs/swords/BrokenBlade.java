@@ -40,6 +40,7 @@ public final class BrokenBlade extends PairAbility<BrokenBlade.Config> {
 
   public BrokenBlade(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stick"));
+    requires(UnarmedComboChain.ID);
   }
 
   @Override

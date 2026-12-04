@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.excavation;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -39,6 +40,8 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -47,6 +50,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
@@ -55,6 +59,7 @@ import java.util.List;
 
 public class ExcavationSoftFall extends SimpleAdaptation<ExcavationSoftFall.Config> {
   public static final Id ID = Id.adapt("excavation/soft_fall");
+  private static final Id SLOWNESS = Id.minecraft("slowness");
   /** Fixed order: Buried Alive's block journal saves indexes into it, so only append. */
   private static final List<String> SOFT_GROUND = List.of("dirt", "grass_block", "coarse_dirt", "rooted_dirt", "podzol",
       "mycelium", "dirt_path", "farmland", "sand", "red_sand", "gravel", "clay", "mud", "muddy_mangrove_roots",
@@ -128,7 +133,30 @@ public class ExcavationSoftFall extends SimpleAdaptation<ExcavationSoftFall.Conf
 
       addStat(p, "excavation.soft-fall.damage-prevented", prevented);
       xp(p, prevented * getConfig().xpPerDamagePrevented);
+      if (prevented >= getConfig().masterworkHeaveMinPrevented && masterworked(p)) {
+        heave(p, at, prevented);
+      }
     });
+  }
+
+  /** The masterwork landing: hostile mobs around a cushioned landing are thrown back and slowed. */
+  private void heave(PlayerRef p, Loc at, double prevented) {
+    double radius = getConfig().masterworkHeaveRadius;
+    double damage = prevented * getConfig().masterworkHeaveDamageShare;
+    for (EntityRef entity : at.world().nearbyEntities(at.position(), radius, radius, radius)) {
+      if (!(entity instanceof LivingRef target) || entity instanceof PlayerRef
+          || !ExcavationEarthMover.isEarthMoverTarget(entity) || !canDamageTarget(p, target)) {
+        continue;
+      }
+      Vec3 away = target.location().position().subtract(at.position()).withY(0D);
+      Vec3 push = (away.lengthSquared() < 0.01D ? new Vec3(1D, 0D, 0D) : away.normalize())
+          .multiply(getConfig().masterworkHeaveForce).withY(getConfig().masterworkHeaveLift);
+      AdaptApi.scheduler().runEntity(target, () -> {
+        if (target.isValid() && !target.isDead() && p.isOnline()) {
+          ExcavationHeave.heave(p, target, damage, push, SLOWNESS, getConfig().masterworkHeaveSlowTicks, 0);
+        }
+      });
+    }
   }
 
   /**
@@ -186,6 +214,18 @@ public class ExcavationSoftFall extends SimpleAdaptation<ExcavationSoftFall.Conf
     double maxReduction = 1.0;
     @ConfigDoc(value = "Controls Xp Per Damage Prevented for the Excavation Soft Fall adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerDamagePrevented = 3.0;
+    @ConfigDoc(value = "Fall damage a masterworked landing must cushion before it heaves nearby hostile mobs.", impact = "Higher values need a longer fall before the heave.")
+    double masterworkHeaveMinPrevented = 4.0;
+    @ConfigDoc(value = "Radius in blocks of the masterworked landing heave.", impact = "Higher values reach mobs farther from the landing.")
+    double masterworkHeaveRadius = 4.0;
+    @ConfigDoc(value = "Share of the cushioned fall damage the heave deals to each hostile mob.", impact = "Higher values make long falls hit harder.")
+    double masterworkHeaveDamageShare = 0.5;
+    @ConfigDoc(value = "Horizontal push of the masterworked landing heave.", impact = "Higher values knock mobs farther back.")
+    double masterworkHeaveForce = 0.9;
+    @ConfigDoc(value = "Upward lift of the masterworked landing heave.", impact = "Higher values toss mobs higher.")
+    double masterworkHeaveLift = 0.35;
+    @ConfigDoc(value = "Ticks of Slowness the masterworked landing heave leaves on mobs it hits.", impact = "Higher values keep heaved mobs slow longer.")
+    int masterworkHeaveSlowTicks = 60;
 
     public Config() {
       baseCost = 2;

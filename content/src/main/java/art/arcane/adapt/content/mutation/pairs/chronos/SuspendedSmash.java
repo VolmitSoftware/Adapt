@@ -19,6 +19,7 @@ import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
+import art.arcane.adapt.content.adaptation.chronos.ChronosPocketWatch;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -49,6 +50,7 @@ public final class SuspendedSmash extends PairAbility<SuspendedSmash.Config> {
 
   public SuspendedSmash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
+    requires(ChronosPocketWatch.ID);
   }
 
   @Override

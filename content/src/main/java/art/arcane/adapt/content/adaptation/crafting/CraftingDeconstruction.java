@@ -21,6 +21,7 @@ package art.arcane.adapt.content.adaptation.crafting;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -311,28 +312,59 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
         0.0D,
         (EntityRef entity) -> entity instanceof ItemEntityRef
     );
-    if (hit instanceof ItemEntityRef itemEntity) {
-      processItemInteraction(player, mainHandItem, itemEntity);
+    if (!(hit instanceof ItemEntityRef itemEntity)) {
+      return;
+    }
+    List<ItemEntityRef> around = masterworked(player) ? around(itemEntity) : List.of();
+    if (!processItemInteraction(player, mainHandItem, itemEntity, false)) {
+      return;
+    }
+    for (ItemEntityRef other : around) {
+      ItemRef shears = player.inventory().mainHand();
+      if (!shears.type().equals(SHEARS)) {
+        return;
+      }
+      processItemInteraction(player, shears, other, true);
     }
   }
 
-  private void processItemInteraction(PlayerRef player, ItemRef mainHandItem, ItemEntityRef itemEntity) {
+  /**
+   * Masterwork: the other drops lying within the snip radius of {@code snipped}, gathered before anything is taken
+   * apart so the parts a snip drops are never snipped again.
+   */
+  private List<ItemEntityRef> around(ItemEntityRef snipped) {
+    double radius = getConfig().masterworkSnipRadius;
+    Loc center = snipped.location();
+    if (radius <= 0 || AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().ownsArea(center, radius, radius)) {
+      return List.of();
+    }
+    List<ItemEntityRef> around = new ArrayList<>();
+    for (EntityRef entity : center.world().nearbyEntities(center.position(), radius, radius, radius)) {
+      if (entity instanceof ItemEntityRef item && !item.uuid().equals(snipped.uuid())) {
+        around.add(item);
+      }
+    }
+    return around;
+  }
+
+  /** True when the drop was taken apart. A masterwork extra never asks for a confirmation; it is left whole instead. */
+  private boolean processItemInteraction(PlayerRef player, ItemRef mainHandItem, ItemEntityRef itemEntity, boolean extra) {
     if (AdaptApi.scheduler().isRegionized()
         && (!AdaptApi.scheduler().owns(player) || !AdaptApi.scheduler().owns(itemEntity))) {
-      return;
+      return false;
     }
     if (!canSnatchItem(player, itemEntity)) {
-      return;
+      return false;
     }
 
     ItemRef forStuff = itemEntity.item().copy();
     if (preferenceEnabled(player, CONFIRM)
         && (forStuff.hasDisplayName() || !forStuff.enchantments().isEmpty())
-        && !confirm(player, "salvage:" + itemEntity.uuid(), forStuff)) {
-      return;
+        && (extra || !confirm(player, "salvage:" + itemEntity.uuid(), forStuff))) {
+      return false;
     }
     if (!preference(player, MATERIALS).allows(forStuff.type())) {
-      return;
+      return false;
     }
     List<ItemRef> offerings = getDeconstructionOfferings(forStuff);
     Loc itemLocation = itemEntity.location();
@@ -341,18 +373,18 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
       ItemRef offering = offerings.getFirst();
       double salvageValue = getValue(offering) * totalAmount(offerings);
       if (!ProtectionProbes.attemptItemPickup(player, itemEntity, 0)) {
-        return;
+        return false;
       }
       if (AdaptApi.scheduler().isRegionized()
           && (!AdaptApi.scheduler().owns(player) || !AdaptApi.scheduler().owns(itemEntity))) {
-        return;
+        return false;
       }
       if (!itemEntity.isValid() || itemEntity.isDead()) {
-        return;
+        return false;
       }
       ItemRef current = itemEntity.item();
       if (!current.isSimilar(forStuff) || current.amount() != forStuff.amount()) {
-        return;
+        return false;
       }
 
       itemEntity.setItem(offering);
@@ -389,13 +421,16 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
                   .sound(Sounds.ENTITY_ITEM_BREAK, 0.4F, 1.6F));
         }
       }
-    } else {
+      return true;
+    }
+    if (!extra) {
       cue(itemLocation, deconstructCue(forStuff, true, false, null), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
           (FxEmitter fx) -> fx
               .burst(Particles.SMOKE, 4, 0.15D)
               .particle(Particles.WAX_ON, 2, 0, 0.2D, 0, 0.06D, 0.02D)
               .chord(Sounds.BLOCK_REDSTONE_TORCH_BURNOUT, 1F, 1F, Sounds.BLOCK_FIRE_EXTINGUISH, 0.3F, 1.5F));
     }
+    return false;
   }
 
   /**
@@ -434,6 +469,9 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
 
   @ConfigDescription("Deconstruct blocks and items into salvageable base components using shears.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = "Masterwork: radius in blocks around a snipped drop in which other salvageable drops come apart too.", impact = "Higher values take apart more of a pile in one snip.")
+    double masterworkSnipRadius = 2.0;
+
     public Config() {
       baseCost = 8;
       costFactor = 1;

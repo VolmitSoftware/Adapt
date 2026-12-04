@@ -30,6 +30,7 @@ public final class SandbagBrace extends PairAbility<SandbagBrace.Config> {
   private static final Id LAYER_SANDBAG = LayerLook.declare(Id.adapt("kinetics/sandbag"), LayerLook.tint(Id.minecraft("sand"), 0xCCE0D6A8));
   public SandbagBrace(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sandstone"));
+    requires(KineticsQuakeGuard.ID);
   }
 
   @Override

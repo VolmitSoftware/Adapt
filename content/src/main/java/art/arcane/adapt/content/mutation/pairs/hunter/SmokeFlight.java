@@ -43,6 +43,7 @@ public final class SmokeFlight extends PairAbility<SmokeFlight.Config> {
   public SmokeFlight(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gunpowder"));
     setInterval(500);
+    requires(BloodFrenzy.ID);
   }
 
   @Override

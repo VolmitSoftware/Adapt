@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.AgilityLadderSlide;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
@@ -38,6 +39,7 @@ public final class ScaffoldClimber extends PairAbility<ScaffoldClimber.Config> {
 
   public ScaffoldClimber(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bamboo"));
+    requires(AgilityLadderSlide.ID);
   }
 
   @Override

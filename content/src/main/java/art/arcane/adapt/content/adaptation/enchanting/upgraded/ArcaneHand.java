@@ -22,6 +22,7 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingGrindstones;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingQuickEnchant;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingTomeRebinding;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -146,10 +147,12 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
     }
 
     List<ItemRef> books = split(p, book);
-    if (books != null) {
-      EnchantingBooks.dropSplit(p, dropped, books);
-      splitDone(p, dropped.location().add(0, 0.5D, 0), books);
+    if (books == null) {
+      e.setCancelled(true);
+      return;
     }
+    EnchantingBooks.dropSplit(p, dropped, books);
+    splitDone(p, dropped.location().add(0, 0.5D, 0), books);
   }
 
   private void pressed(PlayerRef p) {
@@ -172,6 +175,7 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
 
     int cost = getSplitCost(level);
     if (p.level() < cost) {
+      EnchantingTomeRebinding.needsLevels(p, cost);
       FxPresets.failFizzle(this, p);
       return null;
     }
@@ -206,6 +210,7 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
     }
 
     if (!merge.changed()) {
+      EnchantingBooks.nothingFits(this, p);
       return;
     }
 

@@ -16,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.ScreenFx;
 import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -31,6 +32,7 @@ public final class ChaseDown extends PairAbility<ChaseDown.Config> {
 
   public ChaseDown(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sugar"));
+    requires(SunderingCleave.ID);
   }
 
   @Override

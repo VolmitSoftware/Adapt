@@ -39,8 +39,11 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -49,6 +52,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
@@ -71,6 +75,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
   public static final Id ID = Id.adapt("pickaxe/chisel");
   private static final Id SILK_TOUCH = Id.minecraft("silk_touch");
   private static final Id MENDING = Id.minecraft("mending");
+  private static final String VEIN_COUNT = "adapt.mutated.signature.pickaxe.discovery.third.count";
 
   public PickaxeChisel() {
     super(ID);
@@ -89,6 +94,11 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
     return List.of(CommonPreferences.ENABLED, PickaxePreferences.REQUIRE_SNEAK, PickaxePreferences.RESERVE);
+  }
+
+  @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
   }
 
   @Override
@@ -265,8 +275,34 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
             .particle(Particles.SMOKE, 2, 0, 0.1, 0, 0.05, 0.01));
       }
 
+      if (masterworked(p)) {
+        readVein(p, target);
+      }
       rollCrack(p, target, c, p.inventory().mainHand());
     }
+  }
+
+  /** Lights the rest of {@code ore}'s vein for {@code p} and shows its size on the action bar. */
+  private void readVein(PlayerRef p, BlockRef ore) {
+    List<BlockRef> vein = PickaxeVein.siblings(this, p, ore, getConfig().masterworkVeinRadius,
+        getConfig().masterworkVeinMaxBlocks + 1);
+    for (BlockRef block : vein) {
+      PickaxeQuarrySense.showOre(this, p, block.location(), block.type(), PickaxeQuarrySense.oreColor(block.type()),
+          getConfig().masterworkVeinGlowTicks);
+    }
+    p.sendActionBar(Text.key(VEIN_COUNT).with("count", vein.size() + 1).resolve(p));
+  }
+
+  /** Clears the glow a vein read left on an ore the reader then broke. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBreakEvent e) {
+    BlockRef block = e.block();
+    if (e.protectionProbe() || !masterworked(e.player()) || !PickaxeVein.isOre(block.type())) {
+      return;
+    }
+    String key = "ore-" + block.x() + ":" + block.y() + ":" + block.z();
+    MarkPort.current().clearViewerKey(getId().toString(), key, e.player().uuid());
+    ViewerDisplayPort.current().clearViewerKey(getId().toString(), key, e.player().uuid());
   }
 
   static Vec3 rayHit(PlayerRef player, double range) {
@@ -349,6 +385,12 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
     double damagePerBlockBase = 1;
     @ConfigDoc(value = "Controls Damage Factor Inverse Multiplier for the Pickaxe Chisel adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double damageFactorInverseMultiplier = 2;
+    @ConfigDoc(value = "Ticks the rest of a vein glows after a masterworked chisel tap reads it.", impact = "Higher values keep the vein lit longer.")
+    int masterworkVeinGlowTicks = 300;
+    @ConfigDoc(value = "Most vein blocks a masterworked chisel tap reads, not counting the tapped ore.", impact = "Higher values read bigger veins at a higher block-read cost.")
+    int masterworkVeinMaxBlocks = 32;
+    @ConfigDoc(value = "Farthest a read vein block may be from the tapped ore, in blocks.", impact = "Higher values follow long veins farther.")
+    int masterworkVeinRadius = 8;
 
     public Config() {
       baseCost = 3;

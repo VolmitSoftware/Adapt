@@ -40,6 +40,7 @@ public final class PackCombo extends PairAbility<PackCombo.Config> {
 
   public PackCombo(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_block"));
+    requires(art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo.ID);
   }
 
   @Override

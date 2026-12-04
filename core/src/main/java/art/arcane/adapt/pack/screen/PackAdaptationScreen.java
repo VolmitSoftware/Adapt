@@ -17,6 +17,7 @@ import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.MarkupPort;
 import art.arcane.adapt.localization.catalog.GuiMessages;
+import art.arcane.adapt.localization.catalog.MasterworkMessages;
 import art.arcane.adapt.pack.layout.BarSpec;
 import art.arcane.adapt.pack.layout.PackArt;
 import art.arcane.adapt.pack.layout.TextSpec;
@@ -68,35 +69,59 @@ final class PackAdaptationScreen {
 
   static PackPage render(PackFrame frame) {
     PackViewer state = frame.state();
-    AdaptationView adaptation = frame.catalog().adaptation(state.adaptationId);
-    SkillView skill = adaptation == null ? null : frame.catalog().skill(adaptation.skillId());
-    if (skill == null || !frame.player().access().shows(adaptation.skillId(), adaptation.id())) {
+    CatalogIndex catalog = frame.catalog();
+    AdaptationView adaptation = catalog.adaptation(catalog.page(frame.player(), state.adaptationId));
+    SkillView skill = adaptation == null ? null : catalog.skill(adaptation.skillId());
+    if (skill == null || !catalog.shows(frame.player(), adaptation)) {
       return null;
     }
     PackScreens screens = frame.screens();
     PlayerRef viewer = frame.viewer();
     List<List<RecipeView>> recipes = groups(screens.views().recipes(viewer, adaptation.id()));
+    List<AdaptationView> members = catalog.configurableMembers(adaptation);
+    AdaptationView member = members.stream().filter((AdaptationView each) -> each.id().equals(state.member)).findFirst().orElse(null);
     List<String> tabs = new ArrayList<>(List.of(LEVELS));
     if (!recipes.isEmpty()) {
       tabs.add(RECIPES);
     }
-    if (!adaptation.preferences().isEmpty() && frame.player().access().preferences()) {
+    if ((!adaptation.preferences().isEmpty() || !members.isEmpty()) && frame.player().access().preferences()) {
       tabs.add(SETTINGS);
     }
     String tab = tabs.get(Math.min(state.tab, tabs.size() - 1));
-    PageBuilder page = frame.page(SCREEN + "." + tab, skill.id(), 0, List.of(skill.name(), adaptation.name()));
+    List<String> crumbs = new ArrayList<>(List.of(PackSkillsScreen.name(frame, skill), adaptation.name()));
+    if (tab.equals(SETTINGS) && member != null) {
+      crumbs.add(member.name());
+    }
+    PageBuilder page = frame.page(SCREEN + "." + tab, skill.id(), 0, crumbs);
     frame.stats(page, skill.id());
     int leaf = 0;
     int leaves = 1;
     switch (tab) {
       case RECIPES -> recipes(frame, page, skill, adaptation, recipes);
       case SETTINGS -> {
-        leaves = settingsLeaves(adaptation.preferences().size(), page.layout().slots(PREF_ROWS).size());
+        int rows = page.layout().slots(PREF_ROWS).size();
+        AdaptationView owner = member != null ? member : adaptation;
+        leaves = settingsLeaves(members.isEmpty() || member != null ? owner.preferences().size() : members.size(), rows);
         leaf = Math.min(state.page, leaves - 1);
-        settings(frame, page, adaptation, leaf);
+        if (members.isEmpty() || member != null) {
+          settings(frame, page, owner, leaf);
+        } else {
+          members(frame, page, skill, members, leaf);
+        }
       }
       default -> levels(frame, page, skill, adaptation);
     }
+    if (tab.equals(SETTINGS) && member != null) {
+      page.foot((MenuClick click) -> screens.member(viewer, ""), leaf, leaves, (int target) -> screens.page(viewer, target),
+          foot(screens, viewer, tabs, tab));
+      return page.build();
+    }
+    page.foot((MenuClick click) -> screens.back(viewer, new Route.Skill(skill.id())), leaf, leaves,
+        (int target) -> screens.page(viewer, target), foot(screens, viewer, tabs, tab));
+    return page.build();
+  }
+
+  private static List<PageBuilder.Tab> foot(PackScreens screens, PlayerRef viewer, List<String> tabs, String tab) {
     List<PageBuilder.Tab> foot = new ArrayList<>();
     if (tabs.size() > 1) {
       for (int index = 0; index < tabs.size(); index++) {
@@ -105,9 +130,30 @@ final class PackAdaptationScreen {
             (MenuClick click) -> screens.tab(viewer, target)));
       }
     }
-    page.foot((MenuClick click) -> screens.back(viewer, new Route.Skill(skill.id())), leaf, leaves,
-        (int target) -> screens.page(viewer, target), foot);
-    return page.build();
+    return foot;
+  }
+
+  /** A group page's Settings list: one row per member with preferences, its name and icon, opening its settings. */
+  private static void members(PackFrame frame, PageBuilder page, SkillView skill, List<AdaptationView> members, int leaf) {
+    PackScreens screens = frame.screens();
+    PlayerRef viewer = frame.viewer();
+    List<PackSlot> rows = page.layout().slots(PREF_ROWS);
+    List<AdaptationView> shown = members.subList(Math.min(members.size(), leaf * rows.size()),
+        Math.min(members.size(), (leaf + 1) * rows.size()));
+    for (int row = 0; row < shown.size(); row++) {
+      AdaptationView member = shown.get(row);
+      PackSlot control = rows.get(row);
+      int x = page.resources().layout().grid().x(control);
+      int y = page.resources().layout().grid().y(control);
+      String name = PackLabels.coloured(SkillInk.of(skill.color()), member.name());
+      page.name(page.layout().text("pref.label.single").moved(x, y), name);
+      if (row < shown.size() - 1) {
+        BarSpec rule = page.layout().bar(PREF_RULE);
+        page.rule(rule == null ? null : rule.moved(x, y));
+      }
+      page.put(control, PageBuilder.icon(member.icon(), name, List.of()), (MenuClick click) -> screens.member(viewer, member.id()),
+          page.resources().icon(member.icon(), page.kit(), CatalogIndex.level(frame.player(), member.id()) == 0));
+    }
   }
 
   private static String tabName(String tab) {
@@ -142,14 +188,19 @@ final class PackAdaptationScreen {
     page.put(page.layout().slot("icon"), PageBuilder.icon(adaptation.icon(), PackLabels.coloured(SkillInk.of(skill.color()), adaptation.name()),
         iconLore), null, page.resources().icon(adaptation.icon(), page.kit(), level == 0));
     page.name("name", PackLabels.coloured(SkillInk.of(skill.color()), adaptation.name()));
-    page.text("state", level > 0 ? AdaptLanguage.text(GuiMessages.PACK_LEVEL_OF, trusted("level", PackLabels.roman(level)),
+    page.name("state", level > 0 ? AdaptLanguage.text(GuiMessages.PACK_LEVEL_OF, trusted("level", PackLabels.roman(level)),
         trusted("maximum", PackLabels.roman(adaptation.maxLevel()))) : AdaptLanguage.text(GuiMessages.PACK_NOT_LEARNED));
     List<PackSlot> pips = page.layout().slots("pips");
+    int boosted = PackSkillScreen.boosted(frame, skill, level, adaptation.maxLevel());
     for (int index = 0; index < pips.size() && index < adaptation.maxLevel(); index++) {
       int pip = index + 1;
-      String look = pip <= floor ? "kept" : pip <= level ? (target < level && pip > target ? "remove" : "learned")
+      boolean bonus = pip > level && pip <= boosted;
+      String look = bonus ? PackArt.PIP_LEARNED : pip <= floor ? "kept" : pip <= level ? (target < level && pip > target ? "remove" : PackArt.PIP_LEARNED)
           : pip <= target ? "target" : "empty";
       List<String> lore = new ArrayList<>();
+      if (bonus) {
+        lore.add(PackLabels.coloured(PackLabels.GOLD_INK, AdaptLanguage.text(MasterworkMessages.MASTERWORKED)));
+      }
       for (String stat : adaptation.statLines().get(index)) {
         lore.add(PackLabels.GREEN + PackLabels.stat(stat));
       }
@@ -158,7 +209,8 @@ final class PackAdaptationScreen {
           : PackLabels.unlearn(adaptation, LearnRules.unlearn(catalog, frame.player(), adaptation, pip - 1, kept)));
       SlotLook pipLook = page.resources().item(pip == target ? PackArt.pipRing(look, pip) : PackArt.pip(look, pip), page.kit());
       if (look.equals(PackArt.PIP_LEARNED)) {
-        pipLook = pipLook.withModelData(List.of(), List.of(), List.of(ToneRule.toned(SkillInk.of(skill.color()))));
+        int fill = bonus ? PackArt.MASTERWORK_GOLD : SkillInk.of(skill.color());
+        pipLook = pipLook.withModelData(List.of(), List.of(), List.of(ToneRule.toned(fill)));
       }
       page.put(pips.get(index), PageBuilder.named(PackLabels.coloured(SkillInk.of(skill.color()),
               AdaptLanguage.text(GuiMessages.PACK_LEVEL, trusted("level", PackLabels.roman(pip)))), lore),
@@ -196,7 +248,7 @@ final class PackAdaptationScreen {
       int unlearnTo = target < level ? target : level - 1;
       LearnRules.UnlearnCheck check = LearnRules.unlearn(catalog, frame.player(), adaptation, unlearnTo, kept);
       String label = AdaptLanguage.text(GuiMessages.PACK_UNLEARN);
-      page.text(UNLEARN, label);
+      page.name(UNLEARN, label);
       page.button(UNLEARN, PackArt.BUTTON_DESTRUCTIVE, PageBuilder.named(label, PackLabels.unlearn(adaptation, check)),
           (MenuClick click) -> {
             if (check.allowed()) {

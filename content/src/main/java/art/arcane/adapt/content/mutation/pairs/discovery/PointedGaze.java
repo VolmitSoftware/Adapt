@@ -12,6 +12,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.overseer.GolemSignal;
+import art.arcane.adapt.content.adaptation.golemancy.OverseerRules;
 import art.arcane.adapt.content.golem.overseer.Overseer;
 import art.arcane.adapt.content.golem.overseer.OverseerSignal;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -76,10 +77,10 @@ public final class PointedGaze extends PairAbility<PointedGaze.Config> {
   public Outcome run(BlockUse use) {
     LivingRef target = use.target();
     PlayerRef player = use.player();
-    if (target == null || PairGolems.near(player, reach(use.level()), 1).isEmpty()) {
+    if (target == null || PairGolems.near(player, reach(use.level()), 1, PointedGaze::fights).isEmpty()) {
       return Outcome.MISSED;
     }
-    for (GolemHandle golem : PairGolems.near(player, reach(use.level()), getConfig().maxPingLines)) {
+    for (GolemHandle golem : PairGolems.near(player, reach(use.level()), getConfig().maxPingLines, PointedGaze::fights)) {
       MobRef body = golem.entity();
       if (body != null) {
         MarkViews.tether(getId().toString(), "ping-" + golem.id(), player, body.location().add(0D, body.height() * 0.6D, 0D),
@@ -90,6 +91,10 @@ public final class PointedGaze extends PairAbility<PointedGaze.Config> {
         System.currentTimeMillis() + getConfig().holdMillis, null, (EntityRef reached) -> {
         }));
     return Outcome.INSTANT;
+  }
+
+  private static boolean fights(GolemHandle golem) {
+    return OverseerRules.combatCapable(golem.body(), golem.state().cores());
   }
 
   @Override

@@ -16,8 +16,17 @@ class ClientNegotiationTest {
   }
 
   @Test
-  void aClientOfAnOlderWireVersionIsNotServed() {
-    assertThat(ClientNegotiation.accept(ClientProtocol.VERSION - 1, ClientProtocol.ALL, ClientProtocol.ALL)).isEmpty();
+  void aClientOlderThanTheOldestServedVersionIsNotServed() {
+    assertThat(ClientNegotiation.accept(ClientProtocol.MIN_VERSION - 1, ClientProtocol.ALL, ClientProtocol.ALL)).isEmpty();
+  }
+
+  @Test
+  void aClientOfTheOldestServedVersionJoinsAtItsOwnVersionWithItsBits() {
+    ClientCapability capability = ClientNegotiation.accept(ClientProtocol.MIN_VERSION, ClientProtocol.ALL, ClientProtocol.ALL)
+        .orElseThrow();
+
+    assertThat(capability.version()).isEqualTo(ClientProtocol.MIN_VERSION).isLessThan(ClientProtocol.MASTERWORK_VERSION);
+    assertThat(capability.mask()).isEqualTo(ClientProtocol.ALL);
   }
 
   @Test

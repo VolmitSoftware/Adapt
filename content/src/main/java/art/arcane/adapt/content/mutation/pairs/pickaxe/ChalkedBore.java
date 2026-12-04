@@ -42,6 +42,7 @@ public final class ChalkedBore extends PairAbility<ChalkedBore.Config> {
   private static final int GUIDE_TICKS = 60;
   public ChalkedBore(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("white_dye"));
+    requires(PickaxeSignals.TUNNEL_BORE);
   }
 
   @Override

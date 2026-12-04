@@ -27,15 +27,19 @@ import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.BlockOwners;
 import art.arcane.adapt.content.adaptation.brewing.BrewingAbsorption;
 import art.arcane.adapt.content.adaptation.brewing.BrewingBlindness;
 import art.arcane.adapt.content.adaptation.brewing.BrewingDarkness;
 import art.arcane.adapt.content.adaptation.brewing.BrewingDecay;
+import art.arcane.adapt.content.adaptation.brewing.BrewingDoses;
 import art.arcane.adapt.content.adaptation.brewing.BrewingFatigue;
 import art.arcane.adapt.content.adaptation.brewing.BrewingHaste;
 import art.arcane.adapt.content.adaptation.brewing.BrewingHealthBoost;
@@ -49,18 +53,22 @@ import art.arcane.adapt.content.adaptation.brewing.blocks.BrewingFuel;
 import art.arcane.adapt.content.adaptation.brewing.upgraded.Apothecary;
 import art.arcane.adapt.content.adaptation.brewing.upgraded.MasterDistiller;
 import art.arcane.adapt.content.adaptation.brewing.upgraded.WitchsShelf;
+import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
+import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.InventoryOpenEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -190,6 +198,14 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     runnable.run();
   }
 
+  @Handle(priority = EventPriority.HIGH)
+  public void keepDoses(PlayerItemConsumeEvent e) {
+    if (BrewingDoses.opened(e.item())) {
+      e.setCancelled(true);
+      HudStatus.show(e.player(), TextFormat.GRAY + Text.key("adapt.brewing.doses.opened").resolve());
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemConsumeEvent e) {
     PlayerRef p = e.player();
@@ -257,6 +273,21 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
         });
       });
     }
+  }
+
+  /** Masterwork: a splash or lingering potion the thrower brewed flies farther. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ProjectileLaunchEvent e) {
+    ProjectileRef potion = e.projectile();
+    if (!(potion.shooter() instanceof PlayerRef p) || !masterworked(p)) {
+      return;
+    }
+    ItemRef item = potion.item();
+    if (item.isEmpty() || (!Potions.Type.SPLASH.material().equals(item.type())
+        && !Potions.Type.LINGERING.material().equals(item.type())) || !Brews.brewedBy(item, p)) {
+      return;
+    }
+    shouldReturnForPlayer(p, e, () -> potion.setVelocity(potion.velocity().multiply(getConfig().masterworkThrowSpeedMultiplier)));
   }
 
   /** A potion with an effect: a brewed base type or custom effects, not water, mundane, thick or awkward. */
@@ -336,6 +367,8 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     double splashMultiplier = 0.4;
     @ConfigDoc(value = "Most custom-effect power, the sum of (amplifier + 1) times seconds, that counts toward drink XP.", impact = "Lower values keep lengthened potions from paying much more than plain ones.")
     double drinkEffectPowerCap = 100D;
+    @ConfigDoc(value = "Masterwork: how much faster a splash or lingering potion the thrower brewed leaves their hand.", impact = "Higher values throw your own brews farther.")
+    double masterworkThrowSpeedMultiplier = 1.5D;
 
     public Config() {
     }

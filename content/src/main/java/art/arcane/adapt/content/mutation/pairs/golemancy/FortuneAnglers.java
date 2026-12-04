@@ -45,6 +45,7 @@ public final class FortuneAnglers extends PairAbility<FortuneAnglers.Config> {
 
   public FortuneAnglers(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cod"));
+    requires(SeaborneFishersFantasy.ID);
     GolemWorkSpeed.register(speed);
   }
 

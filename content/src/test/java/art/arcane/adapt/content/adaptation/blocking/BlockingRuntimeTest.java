@@ -338,6 +338,46 @@ class BlockingRuntimeTest {
   }
 
   @Test
+  void aMasterworkedPerfectGuardParriesBackToBackWhereAnUnmasterworkedOneWaits() {
+    learn(BlockingPerfectGuard.class, 5);
+    FakeLiving zombie = zombie();
+    zombie.moveTo(player.location().add(player.location().direction().multiply(2D)));
+
+    profile.getData().addMasterwork(SkillBlocking.ID);
+    raise();
+    assertThat(hit(zombie).isCancelled()).isTrue();
+    raise();
+    assertThat(hit(zombie).isCancelled()).isTrue();
+
+    profile.getData().removeMasterwork(SkillBlocking.ID);
+    raise();
+    assertThat(hit(zombie).isCancelled()).isTrue();
+    raise();
+    assertThat(hit(zombie).isCancelled()).isFalse();
+  }
+
+  @Test
+  void aMasterworkedTemperedGuardRepairsTheMostWornArmorPieceFirst() {
+    BlockingTemperedGuard guard = learn(BlockingTemperedGuard.class, 5);
+    guard.getConfig().repairChanceBase = 1D;
+    guard.getConfig().maxRepairChance = 1D;
+    profile.getData().addMasterwork(SkillBlocking.ID);
+    FakeItem boots = FakeItem.tool("iron_boots", 195);
+    boots.setDamage(100);
+    player.inventory().setArmor(EquipmentSlot.FEET, boots);
+    FakeItem helmet = FakeItem.tool("iron_helmet", 165);
+    helmet.setDamage(150);
+    player.inventory().setArmor(EquipmentSlot.HEAD, helmet);
+    player.setBlocking(true);
+
+    hit(zombie());
+    wear();
+
+    assertThat(player.inventory().armor(EquipmentSlot.HEAD).damage()).isLessThan(150);
+    assertThat(player.inventory().armor(EquipmentSlot.FEET).damage()).isEqualTo(100);
+  }
+
+  @Test
   void temperedGuardTempersOnlyTheWearOfANaturalBlockedHit() {
     BlockingTemperedGuard guard = learn(BlockingTemperedGuard.class, 5);
     guard.getConfig().repairChanceBase = 1D;

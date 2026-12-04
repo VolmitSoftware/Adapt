@@ -1,0 +1,43 @@
+# Masterwork text of nether: [skill.nether] masterwork_perk, and [nether.<adaptation>] masterwork
+
+[skill.nether]
+masterwork_perk = "With your eyes in lava you see clearly instead of through the orange fog."
+
+[nether.skull_toss]
+masterwork = "The thrown skull curves gently toward the nearest hostile in front of you."
+
+[nether.wither_resist]
+masterwork = "A negated wither tick also strips the Wither effect from you."
+
+[nether.fire_resist]
+masterwork = "The negate roll also covers lava contact damage, at half the chance."
+
+[nether.lava_walker]
+masterwork = "Walking on lava no longer costs hunger."
+
+[nether.ghast_ward]
+masterwork = "Blaze fireballs are softened too, at the ghast projectile reduction."
+
+[nether.blaze_leech]
+masterwork = "Striking a burning target tops its burn up to your Magma Skin length."
+
+[nether.piglin_broker]
+masterwork = "Piglins leave you alone without gold armor until you hit one, open a chest they guard or break their gold."
+
+[nether.soul_strider]
+masterwork = "The mastery speed burst also fires when you step off soul ground."
+
+[nether.magma_skin]
+masterwork = "Melee attackers catch fire even when you are not burning."
+
+[nether.netherrack_mason]
+masterwork = "The mining speed also works on nether bricks, nylium, soul sand, soul soil, magma blocks and nether ores, with no bonus drops from them."
+
+[nether.strider_bond]
+masterwork = "The lava dismount rescue works from the first level and always searches the full radius."
+
+[nether.crimson_feast]
+masterwork = "Fire Resistance from meals adds onto the time you already have, up to a cap."
+
+[nether.ashwalker]
+masterwork = "Soul fire is ignored completely, like magma and campfires."

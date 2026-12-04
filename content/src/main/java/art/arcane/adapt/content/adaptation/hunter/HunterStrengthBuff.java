@@ -63,6 +63,20 @@ public final class HunterStrengthBuff {
     return true;
   }
 
+  /** Restarts a running buff at its full {@code baseTicksPerLevel * level} duration; false when none is running. */
+  public boolean renew(PlayerRef p, int level, int baseTicksPerLevel, double damageBonus) {
+    long now = System.currentTimeMillis();
+    long durationTicks = buffDurationTicks(baseTicksPerLevel, level, 0L, false);
+    if (remainingTicks(p, now) <= 0L || durationTicks <= 0L) {
+      return false;
+    }
+    AdaptAttributeService.get().applyTimed(p, owner.getId().toString(), "strength", Attributes.ATTACK_DAMAGE, damageBonus,
+        AttributeOperation.ADD_VALUE, durationTicks);
+    strengthUntil.put(p.uuid(), now + (durationTicks * 50L));
+    HudStatus.duration(p.uuid(), owner, now, durationTicks * 50L);
+    return true;
+  }
+
   public void remove(PlayerRef p) {
     AdaptAttributeService.get().remove(p, owner.getId().toString(), "strength", Attributes.ATTACK_DAMAGE);
   }

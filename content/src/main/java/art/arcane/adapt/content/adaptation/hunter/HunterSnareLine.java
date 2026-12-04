@@ -72,6 +72,9 @@ public class HunterSnareLine extends SimpleAdaptation<HunterSnareLine.Config> {
     if (MobOrigin.paysKillReward(getSkill(), owner, snared)) {
       xp(owner, getConfig().xpPerSnare);
     }
+    if (masterworked(owner)) {
+      bleed(owner, snared);
+    }
   });
 
   public HunterSnareLine() {
@@ -170,6 +173,18 @@ public class HunterSnareLine extends SimpleAdaptation<HunterSnareLine.Config> {
         (FxEmitter fallback) -> fallback
             .particle(Particles.SMOKE, 6, 0, 0.2D, 0, 0.25D, 0.02D)
             .sound(Sounds.BLOCK_TRIPWIRE_DETACH, 0.6F, 0.9F));
+  }
+
+  /** Masterwork: the snared mob starts a Blood Trail, at the owner's Blood Trail level or level 1. */
+  private void bleed(PlayerRef owner, LivingRef snared) {
+    for (Adaptation<?> adaptation : getSkill().getAdaptations()) {
+      if (adaptation instanceof HunterBloodTrail trail) {
+        int level = Math.max(1, trail.getActiveLevel(owner));
+        trail.wounds.mark(owner, snared, trail.getTrailDurationTicks(level), trail.getTrackingRange(level),
+            trail.getConfig().maxTrackedWounds);
+        return;
+      }
+    }
   }
 
   @Handle

@@ -43,6 +43,7 @@ public final class SecondBreakfast extends PairAbility<SecondBreakfast.Config> {
 
   public SecondBreakfast(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bread"));
+    requires(HerbalismHungryHippo.ID);
   }
 
   @Override

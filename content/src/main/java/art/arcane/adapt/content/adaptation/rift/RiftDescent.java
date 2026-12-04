@@ -129,6 +129,10 @@ public class RiftDescent extends SimpleAdaptation<RiftDescent.Config> {
   }
 
   private void cancelLevitation(PlayerRef p) {
+    if (masterworked(p)) {
+      levitation.cancel(p, 0D, getConfig().cooldown);
+      return;
+    }
     levitation.cancel(p, getConfig().cooldown);
   }
 

@@ -32,6 +32,7 @@ public final class SeedSatchel extends PairAbility<SeedSatchel.Config> {
 
   public SeedSatchel(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wheat_seeds"));
+    requires(HerbalismSeedSower.ID);
   }
 
   @Override

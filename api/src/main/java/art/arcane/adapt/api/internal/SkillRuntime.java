@@ -22,6 +22,9 @@ public interface SkillRuntime extends ComponentRuntime {
 
   boolean hasUsePermission(PlayerRef player);
 
+  /** Whether the player masterworked the skill; no allocation. */
+  boolean masterworked(PlayerRef player);
+
   boolean shouldSkipPlayer(PlayerRef player);
 
   void withPlayer(PlayerRef player, @Nullable Cancellable cancellable, Runnable action);

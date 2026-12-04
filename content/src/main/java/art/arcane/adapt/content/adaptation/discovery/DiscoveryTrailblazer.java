@@ -24,6 +24,7 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
@@ -91,6 +92,11 @@ public class DiscoveryTrailblazer extends SimpleAdaptation<DiscoveryTrailblazer.
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
     return List.of(CommonPreferences.ENABLED, SPEED);
+  }
+
+  @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
   }
 
   @Override
@@ -162,6 +168,9 @@ public class DiscoveryTrailblazer extends SimpleAdaptation<DiscoveryTrailblazer.
       AdaptAttributeService.get().applyTimed(player, getId().toString(), "speed", Attributes.MOVEMENT_SPEED, speedBonus(getConfig().speedAmplifier), AttributeOperation.ADD_MULTIPLIED_TOTAL, speedTicks);
     }
     addStat(player, "discovery.trailblazer.discoveries", 1);
+    if (masterworked(player)) {
+      clearPulseCooldown(player);
+    }
 
     Rgb color = structure ? new Rgb(255, 200, 60) : new Rgb(0, 255, 255);
     CueTimelines.follow(this, player, DiscoveryDeclarations.CUE_BANNER, bannerArgs(player, structure), FxKind.AESTHETIC, player, 18, () -> {
@@ -169,6 +178,14 @@ public class DiscoveryTrailblazer extends SimpleAdaptation<DiscoveryTrailblazer.
       fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
           .chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, structure ? 1.0F : 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F);
     });
+  }
+
+  private void clearPulseCooldown(PlayerRef player) {
+    for (Adaptation<?> adaptation : getSkill().getAdaptations()) {
+      if (adaptation instanceof DiscoveryCartographerPulse pulse) {
+        pulse.clearCooldown(player.uuid());
+      }
+    }
   }
 
   private void flushDiscoveryXp(PlayerRef player) {

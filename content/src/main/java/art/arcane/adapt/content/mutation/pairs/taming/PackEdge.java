@@ -44,6 +44,7 @@ public final class PackEdge extends PairAbility<PackEdge.Config> {
 
   public PackEdge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_axe"));
+    requires(AxeCleave.ID);
   }
 
   @Override

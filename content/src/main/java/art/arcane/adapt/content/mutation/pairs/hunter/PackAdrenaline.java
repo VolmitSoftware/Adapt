@@ -35,6 +35,7 @@ import java.util.List;
 public final class PackAdrenaline extends PairAbility<PackAdrenaline.Config> {
   public PackAdrenaline(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("beef"));
+    requires(BloodFrenzy.ID);
   }
 
   @Override

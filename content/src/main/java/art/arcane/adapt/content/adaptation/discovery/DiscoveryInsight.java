@@ -38,8 +38,10 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.GlowLayer;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -53,8 +55,10 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.server.PluginStateEvent;
 import art.arcane.adapt.platform.event.server.ServiceChangeEvent;
+import art.arcane.adapt.platform.viewer.GlowColor;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
@@ -87,6 +91,8 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
   private static final int MAX_MARKS = 6;
   private static final int PLATE_TICKS = 40;
   private static final double MAX_MARK_RANGE = 16D;
+  private static final Rgb STUDIED = new Rgb(190, 30, 30);
+  private static final GlowLayer STUDIED_LAYER = new GlowLayer(Id.adapt("glow/insight_study"), 400);
 
   private final Map<UUID, InsightHud> huds = new ConcurrentHashMap<>();
   private final Cooldowns xpCooldowns = cooldowns();
@@ -98,6 +104,8 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
   private final Set<UUID> queuedMovedViewers = ConcurrentHashMap.newKeySet();
   private final Set<UUID> pendingViewerUpdates = ConcurrentHashMap.newKeySet();
   private final AtomicBoolean lifecycleCleanupStarted = new AtomicBoolean();
+  private final Map<UUID, Study> gazes = playerState();
+  private final Map<UUID, Study> studied = playerState();
   private Iterator<UUID> hudCleanupCursor = Collections.emptyIterator();
   private int playerCursor;
   private long nextHudCleanupAt;
@@ -127,6 +135,14 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
   @Override
   public void onPlayerPreferencesChanged(PlayerProfile player) {
     clearHud(player.player().uuid());
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      gazes.remove(player.uuid());
+      studied.remove(player.uuid());
+    }
   }
 
 
@@ -356,9 +372,11 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
     if (target == null || target instanceof PlayerRef other && !AdaptApi.platform().viewers().canSee(player, other)
         || target != null && !preferenceEnabled(player, target instanceof PlayerRef ? PLAYERS
             : target.has(EntityTrait.ENEMY) ? HOSTILE : PASSIVE)) {
+      gazes.remove(playerId);
       clearHudIfCurrent(playerId, token);
       return;
     }
+    studyOwned(player, target);
 
     InsightTier tier = InsightTier.of(getLevelPercent(level), preferenceEnabled(player, FULL));
     List<InsightMark> marks = tier.marks() && frames.capable(playerId)
@@ -366,6 +384,42 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
     if (!AdaptApi.scheduler().runEntity(target, () -> inspectTargetOwned(playerId, player, target, tier, marks, token))) {
       clearHudIfCurrent(playerId, token);
     }
+  }
+
+  /** Masterworked: a look held on one creature for the study time marks it, outlined for the viewer through walls. */
+  private void studyOwned(PlayerRef player, LivingRef target) {
+    UUID playerId = player.uuid();
+    if (target instanceof PlayerRef || !masterworked(player)) {
+      gazes.remove(playerId);
+      return;
+    }
+    long now = System.currentTimeMillis();
+    Study gaze = gazes.get(playerId);
+    if (gaze == null || !gaze.target().equals(target.uuid())) {
+      gazes.put(playerId, new Study(target.uuid(), now));
+      return;
+    }
+    Study mark = studied.get(playerId);
+    if (now - gaze.at() < getConfig().masterworkStudyMillis
+        || mark != null && mark.target().equals(target.uuid()) && mark.at() > now) {
+      return;
+    }
+    long millis = Math.max(50L, getConfig().masterworkMarkMillis);
+    int ticks = (int) (millis / 50L);
+    studied.put(playerId, new Study(target.uuid(), now + millis));
+    if (!MarkViews.entity(getId().toString(), "studied", player, target, STUDIED, ticks)
+        && ViewerGlowPort.current().set(STUDIED_LAYER, target, player, GlowColor.RED)) {
+      UUID targetId = target.uuid();
+      int entityId = target.entityId();
+      AdaptApi.scheduler().runEntity(player, () -> ViewerGlowPort.current().unset(STUDIED_LAYER, targetId, entityId, player), ticks);
+    }
+  }
+
+  /** Field Notes bonus multiplier on {@code targetId} for the player: the masterwork study multiplier while marked, else 1. */
+  public double studyMultiplier(UUID playerId, UUID targetId) {
+    Study mark = studied.get(playerId);
+    return mark != null && mark.target().equals(targetId) && mark.at() > System.currentTimeMillis()
+        ? Math.max(1D, getConfig().masterworkStudyBonusMultiplier) : 1D;
   }
 
   private List<InsightMark> nearbyMarks(PlayerRef player, LivingRef focus, double range) {
@@ -570,6 +624,10 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
     }
   }
 
+  /** A creature a player looked at or studied, and when the look began or the mark ends. */
+  private record Study(UUID target, long at) {
+  }
+
   private record MovedViewer(UUID playerId, PlayerRef player) {
   }
 
@@ -587,6 +645,12 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
     long xpCooldownMs = 10000;
     @ConfigDoc(value = "Maximum viewers examined per scheduler tick, capped internally at 32.", impact = "Higher values refresh Insight faster on large servers but increase player and target owned work.")
     int maxPlayersPerPass = 32;
+    @ConfigDoc(value = "Masterwork: how long a look must stay on one creature to mark it, in milliseconds.", impact = "Lower values mark faster.")
+    long masterworkStudyMillis = 2000L;
+    @ConfigDoc(value = "Masterwork: how long a studied creature stays marked, in milliseconds.", impact = "Higher values keep the outline and bonus longer.")
+    long masterworkMarkMillis = 20000L;
+    @ConfigDoc(value = "Masterwork: Field Notes bonus multiplier against a studied creature.", impact = "Higher values hit studied creatures harder.")
+    double masterworkStudyBonusMultiplier = 2D;
 
     public Config() {
       baseCost = 1;

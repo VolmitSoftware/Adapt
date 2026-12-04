@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -50,6 +51,7 @@ public final class CinderCyclone extends PairAbility<CinderCyclone.Config> {
 
   public CinderCyclone(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fire_charge"));
+    requires(TempestFlow.ID);
   }
 
   @Override

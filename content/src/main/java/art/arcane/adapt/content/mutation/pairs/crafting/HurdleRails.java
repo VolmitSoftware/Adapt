@@ -40,6 +40,7 @@ public final class HurdleRails extends PairAbility<HurdleRails.Config> {
 
   public HurdleRails(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_fence"));
+    requires(AgilityVault.ID);
   }
 
   @Override

@@ -22,7 +22,7 @@ import java.util.function.Consumer;
  * shovel dig sinks the shaft, one block every two ticks, so its deepest shaft is done well inside
  * {@link #SETTLE_TICKS}.
  */
-final class Burrows {
+public final class Burrows {
   private static final Id WATER = Id.minecraft("water");
   static final int SETTLE_TICKS = 40;
   static final int MAX_DEPTH = 32;
@@ -32,8 +32,8 @@ final class Burrows {
   }
 
   /** A dug shaft: its column, the dug top and the lowest dug block. */
-  record Shaft(UUID world, int x, int z, int topY, int bottomY) {
-    int depth() {
+  public record Shaft(UUID world, int x, int z, int topY, int bottomY) {
+    public int depth() {
       return (topY - bottomY) + 1;
     }
 
@@ -41,13 +41,13 @@ final class Burrows {
      * Whether {@code at} stands inside the shaft, its feet anywhere from the floor to the top. Feet on a floor lower
      * than a full block, such as soul sand or mud, sit inside the floor block and still count.
      */
-    boolean holds(Loc at) {
+    public boolean holds(Loc at) {
       return at.world().uid().equals(world) && at.blockX() == x && at.blockZ() == z && at.y() > bottomY - LOW_FLOOR
           && at.blockY() <= topY + 1;
     }
 
     /** Whether {@code at} stands on the floor of the shaft. */
-    boolean atBottom(Loc at) {
+    public boolean atBottom(Loc at) {
       return holds(at) && at.blockY() <= bottomY + 1;
     }
 
@@ -97,7 +97,7 @@ final class Burrows {
    * Runs {@code then} with the finished shaft once Burrow is done digging from {@code top}; nothing when the click
    * dug nothing.
    */
-  static void afterDig(PlayerRef player, BlockRef top, Consumer<Shaft> then) {
+  public static void afterDig(PlayerRef player, BlockRef top, Consumer<Shaft> then) {
     AdaptApi.scheduler().runEntity(player, () -> {
       if (!open(top)) {
         return;

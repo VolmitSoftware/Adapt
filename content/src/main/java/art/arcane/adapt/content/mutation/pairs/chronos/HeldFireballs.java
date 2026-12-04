@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
+import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
@@ -52,6 +53,7 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
 
   public HeldFireballs(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fire_charge"));
+    requires(ChronosStasisField.ID);
   }
 
   @Override

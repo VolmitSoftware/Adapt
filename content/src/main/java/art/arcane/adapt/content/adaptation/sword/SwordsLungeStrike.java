@@ -41,16 +41,22 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.RayHit;
 
 import java.util.List;
 import art.arcane.adapt.api.fx.FxCue;
@@ -60,6 +66,7 @@ import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
 import org.jetbrains.annotations.Nullable;
 import java.util.Map;
+import java.util.UUID;
 
 public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config> {
   public static final Id ID = Id.adapt("sword/lunge_strike");
@@ -134,6 +141,45 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
         .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.7F, 1.3F, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.4F, 1.5F));
     xp(p, target.location(), getConfig().xpPerLunge);
     addStat(p, "swords.lunge-strike.lunges", 1);
+  }
+
+  /** Masterwork: a sprinting swing at a creature a few blocks past your reach lunges you to it. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(PlayerInteractEvent e) {
+    if (e.action() != InteractAction.LEFT_CLICK_AIR || e.hand() != Hand.MAIN_HAND) {
+      return;
+    }
+    PlayerRef p = e.player();
+    if (!p.isSprinting() || !ItemKinds.isSword(p.inventory().mainHand()) || !masterworked(p)
+        || (preferenceEnabled(p, SwordPreferences.AIRBORNE) && p.isOnGround())) {
+      return;
+    }
+    int level = getActiveLevel(p);
+    if (level <= 0 || !lungeCooldown.isReady(p.uuid(), (long) getConfig().cooldownMillis)) {
+      return;
+    }
+    Loc eye = p.eyeLocation();
+    double attackReach = getConfig().masterworkAttackReach;
+    UUID self = p.uuid();
+    RayHit hit = p.world().rayTraceEntityHit(eye.position(), eye.direction(), attackReach + getConfig().masterworkLungeBlocks, 0.3D,
+        (EntityRef entity) -> entity instanceof LivingRef && !entity.uuid().equals(self) && !entity.has(EntityTrait.ARMOR_STAND));
+    if (hit == null || !(hit.entity() instanceof LivingRef target)) {
+      return;
+    }
+    double distance = eye.position().distance(hit.position());
+    boolean allowed = target instanceof PlayerRef ? canPVP(p, target.location()) : canPVE(p, target);
+    if (distance <= attackReach || !allowed || isProtectedFriendly(p, target)) {
+      return;
+    }
+    lungeCooldown.mark(p.uuid(), (long) getConfig().cooldownMillis);
+    double surge = Math.min(getConfig().maxSurge, (distance - getConfig().masterworkStopShort) * getConfig().masterworkSurgePerBlock);
+    surge(p, surge, getConfig().verticalBoost, PUSH);
+    applyBonusReach(p, level);
+    Loc tip = p.eyeLocation().add(p.location().direction().multiply(1.4D));
+    cue(tip, new FxCue(SwordsDeclarations.CUE_LUNGE, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
+        .dustBurst(LUNGE, 4, 0.3D, 1.0F)
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.7F, 1.3F));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -258,6 +304,14 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
     double cooldownMillis = 350;
     @ConfigDoc(value = "Controls Xp Per Lunge for the Swords Lunge Strike adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerLunge = 6;
+    @ConfigDoc(value = "Masterwork: your normal attack reach in blocks; the swing lunge only fires on targets beyond it.", impact = "Higher values stop the swing lunge from firing on targets you could already hit.")
+    double masterworkAttackReach = 3.0;
+    @ConfigDoc(value = "Masterwork: extra blocks past your reach a sprinting swing lunges across.", impact = "Higher values let you lunge at farther targets.")
+    double masterworkLungeBlocks = 3.0;
+    @ConfigDoc(value = "Masterwork: lunge speed for each block between you and the target.", impact = "Higher values carry the swing lunge farther per block.")
+    double masterworkSurgePerBlock = 0.3;
+    @ConfigDoc(value = "Masterwork: blocks short of the target the swing lunge aims to stop.", impact = "Higher values land you farther from the target.")
+    double masterworkStopShort = 1.5;
 
     public Config() {
       baseCost = 2;

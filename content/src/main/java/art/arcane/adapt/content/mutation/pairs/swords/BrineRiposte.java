@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
+import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -26,6 +27,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class BrineRiposte extends PairAbility<BrineRiposte.Config> {
   public BrineRiposte(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_crystals"));
+    requires(SwordsRiposteWindow.ID);
   }
 
   @Override

@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
@@ -41,6 +42,7 @@ public final class SawyersFill extends PairAbility<SawyersFill.Config> {
 
   public SawyersFill(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_planks"));
+    requires(ArchitectPlacement.ID);
   }
 
   @Override

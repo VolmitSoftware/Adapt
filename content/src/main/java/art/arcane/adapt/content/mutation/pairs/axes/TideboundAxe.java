@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneStormStrike;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -31,6 +32,7 @@ import art.arcane.adapt.platform.world.WorldRef;
 public final class TideboundAxe extends PairAbility<TideboundAxe.Config> {
   public TideboundAxe(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_shard"));
+    requires(Worldsplitter.ID);
     AxesKit.onImpact(Id.adapt("axes/pair/tidebound_axe"), this::impact);
   }
 

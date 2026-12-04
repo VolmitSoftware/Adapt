@@ -116,6 +116,7 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
   };
 
   private final Cooldowns decoyCooldowns = cooldowns();
+  private final StealthSmoke dissolveSmoke = new StealthSmoke(this, this::dissolveSmokeFx);
   private final Map<UUID, DecoySession> activeDecoys = new ConcurrentHashMap<>();
   private final Map<UUID, UUID> anchorOwners = new ConcurrentHashMap<>();
 
@@ -170,6 +171,11 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     }
 
     return state.anchor;
+  }
+
+  /** Ends the owner's decoy cooldown early. */
+  public void clearCooldown(UUID ownerId) {
+    decoyCooldowns.clear(ownerId);
   }
 
   public boolean hasActiveDecoy(UUID ownerId) {
@@ -769,8 +775,18 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
             state.owner, (FxEmitter fx) -> fx
             .burst(Particles.SMOKE, 10, 0.3D)
             .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 0.8F));
+        if (masterworked(state.owner)) {
+          dissolveSmoke.release(state.owner, decoyLocation, getConfig().masterworkSmokeRadius,
+              Math.max(1, getConfig().masterworkSmokePulses));
+        }
       }
     });
+  }
+
+  private void dissolveSmokeFx(PlayerRef cause, Loc center, double radius, int pulsesLeft) {
+    fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause)
+        .particle(Particles.SMOKE, (int) Math.max(8, radius * 6), 0, 0, 0, radius * 0.55D, 0.01D)
+        .particle(Particles.CAMPFIRE_COSY_SMOKE, (int) Math.max(2, radius), 0, 0, 0, radius * 0.5D, 0.005D);
   }
 
   @Override
@@ -781,6 +797,7 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
   @Override
   public void unregister() {
     decoyKey.cancel();
+    dissolveSmoke.close();
     super.unregister();
     minionKind.withdraw();
     for (DecoySession state : activeDecoys.values()) {
@@ -860,6 +877,10 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     int decoySkinLayerMask = 127;
     @ConfigDoc(value = "Experience granted on each decoy spawn.", impact = "Higher values level the adaptation faster.")
     double xpOnDecoy = 18;
+    @ConfigDoc(value = "Masterworked: radius of the smoke cloud a dissolving decoy leaves.", impact = "Higher values shake off mobs across a wider area.")
+    double masterworkSmokeRadius = 4.0;
+    @ConfigDoc(value = "Masterworked: pulses of that smoke cloud, half a second each.", impact = "Higher values keep the cloud up longer.")
+    int masterworkSmokePulses = 6;
 
     public Config() {
       baseCost = 3;

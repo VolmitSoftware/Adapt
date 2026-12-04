@@ -4,5 +4,11 @@
   "adapt.screen.switch_on": "켜짐",
   "adapt.screen.switch_off": "꺼짐",
   "adapt.screen.recipes": "레시피",
-  "adapt.screen.any_potion": "아무 물약"
+  "adapt.screen.any_potion": "아무 물약",
+  "adapt.screen.masterwork": "마스터워크",
+  "adapt.screen.masterwork_confirm": "확인",
+  "adapt.screen.masterwork_bonus": "적응 +%s",
+  "adapt.screen.masterwork_grouped": "묶음: %s",
+  "adapt.screen.masterwork_mutated": "변이됨",
+  "adapt.screen.masterworked": "마스터워크 완료"
 }

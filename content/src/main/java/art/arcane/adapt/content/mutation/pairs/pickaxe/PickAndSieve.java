@@ -45,6 +45,7 @@ public final class PickAndSieve extends PairAbility<PickAndSieve.Config> {
 
   public PickAndSieve(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gravel"));
+    requires(GRAVEKEEPER);
   }
 
   @Override

@@ -42,6 +42,7 @@ public final class StoneSplinters extends PairAbility<StoneSplinters.Config> {
 
   public StoneSplinters(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("flint"));
+    requires(PickaxeSignals.TUNNEL_BORE);
   }
 
   @Override

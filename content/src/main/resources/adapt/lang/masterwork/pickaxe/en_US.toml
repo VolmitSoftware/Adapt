@@ -1,0 +1,40 @@
+# Masterwork text of pickaxe: [skill.pickaxe] masterwork_perk, and [pickaxe.<adaptation>] masterwork
+
+[skill.pickaxe]
+masterwork_perk = "Holding any pickaxe lets you reach and mine blocks {reach} blocks farther away."
+
+[pickaxe.auto_smelt]
+masterwork = "Ancient debris also smelts into netherite scrap, one for one with no extra roll."
+
+[pickaxe.chisel]
+masterwork = "Each chisel tap reads the vein behind the ore, lighting the rest of it and showing its size."
+
+[pickaxe.drop_to_inventory]
+masterwork = "Drops that do not fit your inventory go to your ender chest instead of falling at your feet."
+
+[pickaxe.silk_spawner]
+masterwork = "At level 2 a spawner keeps itself on any pickaxe break without sneaking, unless you set Require sneaking."
+
+[pickaxe.vein_miner]
+masterwork = "When a vein finishes, the next vein of the same ore within a few blocks glows briefly."
+
+[pickaxe.quarry_sense]
+masterwork = "Scans also find ancient debris and modded ores, not only the vanilla list."
+
+[pickaxe.tunnel_bore]
+masterwork = "Ores inside the bore face break with it instead of being left standing as pillars."
+
+[pickaxe.deep_core]
+masterwork = "The speed boost no longer drops when you hit plain stone, tuff or calcite in a deepslate seam."
+
+[pickaxe.obsidian_rush]
+masterwork = "The rush also works on end stone, end stone bricks and purpur."
+
+[pickaxe.unbreakable_pact]
+masterwork = "When the pact holds your pickaxe at 1 durability, the best spare pickaxe in your inventory swaps into your hand."
+
+[pickaxe.stone_skin]
+masterwork = "Stone cut by Tunnel Bore counts toward stacks, so a bored tunnel hardens you as fast as you dig it."
+
+[pickaxe.glow_miner]
+masterwork = "Ores glow whenever you hold a pickaxe, with or without a golden helmet."

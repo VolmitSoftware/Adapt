@@ -5,10 +5,13 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.item.StationRecipe;
 import art.arcane.adapt.api.mutation.MutationTool;
+import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.engine.mutation.tool.MutationTools;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.content.BuiltinAddon;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
+import art.arcane.adapt.content.adaptation.chronos.upgraded.TimeLord;
 import art.arcane.adapt.content.golem.plinth.InfusionRecipe;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.RegistryKind;
@@ -118,6 +121,43 @@ class RecipeViewsTest {
   }
 
   @Test
+  void anUpgradesPageShowsTheRecipesOfTheOriginalsItReplacesWithTheirConditions() {
+    UUID viewer = UUID.randomUUID();
+    Adaptation<?> timeLord = registry.getAdaptation(TimeLord.ID);
+    List<RecipeView> page = RecipeViews.page(registry, viewer, timeLord);
+    List<RecipeView> bottle = RecipeViews.of(registry.getAdaptation(ChronosTimeInABottle.ID), registries);
+    assertThat(bottle).isNotEmpty();
+
+    for (RecipeView original : bottle) {
+      assertThat(page).anySatisfy((RecipeView view) -> {
+        assertThat(RecipeViews.sameRecipe(view, original)).isTrue();
+        assertThat(view.adaptationId()).isEqualTo(ToolViews.page(timeLord));
+        assertThat(view.requiredLevel()).isBetween(1, timeLord.getMaxLevel());
+      });
+    }
+    Map<RecipeView, String> conditions = RecipeViews.conditions(registry, viewer, page);
+    assertThat(conditions).isNotEmpty();
+    assertThat(conditions.values()).allMatch((String condition) -> !condition.isBlank() && !condition.startsWith("adapt."));
+  }
+
+  @Test
+  void aBrewsResultNamesTheBlazePowderItTakesAndThatTheIngredientGoesInByHand() {
+    UUID viewer = UUID.randomUUID();
+    Adaptation<?> haste = registry.getAdaptation(Id.adapt("brewing/haste"));
+    List<RecipeView> page = RecipeViews.page(registry, viewer, haste);
+    Map<RecipeView, String> conditions = RecipeViews.conditions(registry, viewer, page);
+
+    List<String> brews = new ArrayList<>();
+    for (RecipeView view : page) {
+      if (view.kind() == RecipeView.Kind.BREWING) {
+        brews.add(conditions.get(view));
+      }
+    }
+    assertThat(brews).containsExactly("Fuel 1 blaze powder · Ingredient by hand",
+        "Fuel 2 blaze powder · Ingredient by hand");
+  }
+
+  @Test
   void anAdaptationPageListsWhatTheFullListPutsOnIt() {
     UUID viewer = UUID.randomUUID();
     Map<String, List<RecipeView>> pages = new HashMap<>();
@@ -138,6 +178,16 @@ class RecipeViewsTest {
     for (RecipeView view : RecipeViews.build(registry, UUID.randomUUID())) {
       if (view.kind() == RecipeView.Kind.STATION) {
         pages.computeIfAbsent(view.adaptationId(), (String id) -> new ArrayList<>()).add(view);
+      }
+    }
+    Set<String> unlocking = new HashSet<>();
+    for (InfusionRecipe infusion : InfusionRecipe.defaults().values()) {
+      unlocking.add(Id.parseAdapt(infusion.getUnlockAdaptation()).toString());
+    }
+    for (String borrowing : new ArrayList<>(pages.keySet())) {
+      if (!unlocking.contains(borrowing)) {
+        assertThat(registry.getAdaptation(Id.parse(borrowing))).as(borrowing).isInstanceOf(SkillUpgrade.class);
+        pages.remove(borrowing);
       }
     }
     int infusions = 0;

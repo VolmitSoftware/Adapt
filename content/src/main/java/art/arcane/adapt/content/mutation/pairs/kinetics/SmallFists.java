@@ -26,6 +26,7 @@ public final class SmallFists extends PairAbility<SmallFists.Config> {
   private static final Id CUE_PULSE = Id.adapt("kinetics/small_fists");
   public SmallFists(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_hide"));
+    requires(UnbrokenCombo.ID);
   }
 
   @Override

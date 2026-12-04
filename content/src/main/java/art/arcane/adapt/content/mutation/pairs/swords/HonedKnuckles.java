@@ -28,6 +28,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class HonedKnuckles extends PairAbility<HonedKnuckles.Config> {
   public HonedKnuckles(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather"));
+    requires(UnarmedIronFists.ID);
   }
 
   @Override

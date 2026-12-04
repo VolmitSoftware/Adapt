@@ -86,6 +86,11 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getRepairPerXp(level), 1), 1);
     statLore(v, getMaxXpSpend(level), 2);
@@ -106,7 +111,8 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
       return;
     }
 
-    XpMending.Press press = XpMending.mend(this, p, rates(level), e);
+    XpMending.Rates rates = rates(level);
+    XpMending.Press press = XpMending.mend(this, p, rates, e);
     if (press.outcome() == XpMending.Outcome.FIZZLED) {
       FxPresets.failFizzle(this, p);
       return;
@@ -117,6 +123,9 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
 
     int currentDamage = press.damageBefore();
     int newDamage = press.damageAfter();
+    if (press.xpSpent() < rates.maxXpSpend() && masterworked(p)) {
+      XpMending.mendArmor(this, p, rates.repairPerXp(), rates.maxXpSpend() - press.xpSpent());
+    }
     FxArgs glint = FxArgs.builder().integer("from", currentDamage).integer("to", newDamage).build();
     CueTimelines.follow(this, p, DiscoveryDeclarations.CUE_MEND_GLINT, glint, FxKind.AESTHETIC, p, 8, () -> timeline(p, FxKind.AESTHETIC, p)
         .duration(8)

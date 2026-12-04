@@ -100,15 +100,9 @@ final class Golems {
     return GolemMastery.cores(handle).contains(core);
   }
 
-  /**
-   * The level {@code parent} works at for the player: its own active level, or for an original a mutation stands in
-   * for, the level the upgrade that sources it lends. 0 when the adaptation is missing or disabled.
-   */
+  /** {@link Mutations#workingLevel} of {@code parent}. */
   static int level(@Nullable Adaptation<?> parent, PlayerRef player) {
-    if (parent == null || !parent.isEnabled()) {
-      return 0;
-    }
-    return Mutations.level(parent, (Adaptation<?> adaptation) -> adaptation.getActiveLevel(player));
+    return Mutations.workingLevel(parent, player);
   }
 
   /** {@link #level(Adaptation, PlayerRef)} of the registered adaptation {@code id}. */

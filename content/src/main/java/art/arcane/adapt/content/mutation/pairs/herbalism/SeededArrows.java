@@ -44,6 +44,7 @@ public final class SeededArrows extends PairAbility<SeededArrows.Config> {
 
   public SeededArrows(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tipped_arrow"));
+    requires(HerbalismGrowthAura.ID);
   }
 
   @Override

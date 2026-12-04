@@ -1,0 +1,44 @@
+# Masterwork text of chronos: [skill.chronos] masterwork_perk, and [chronos.<adaptation>] masterwork
+
+[skill.chronos]
+masterwork_title = "Master of Time"
+masterwork_perk = "Chronos costs no hunger: Aberrant Touch and Rewind take no food, and Aberrant Touch works on an empty stomach."
+
+[chronos.time_in_a_bottle]
+masterwork = "Right-click a slowed mob with the bottle to spend stored seconds and stop it dead for a moment."
+
+[chronos.aberrant_touch]
+masterwork = "When five stacks root a mob, every other hostile nearby takes one stack of slowed time."
+
+[chronos.instant_recall]
+masterwork = "Recall no longer uses up the clock, and mobs near the spot you vanished from are slowed."
+
+[chronos.time_bomb]
+masterwork = "Your own field no longer slows or fatigues you."
+
+[chronos.temporal_echo]
+masterwork = "An echo that hits a mob already under slowed time roots it in place."
+
+[chronos.stasis_field]
+masterwork = "Each mob you kill inside your own field keeps the field up a little longer."
+
+[chronos.rewind]
+masterwork = "Snapping back to your mark also wipes any Borrowed Time damage you still owe."
+
+[chronos.borrowed_time]
+masterwork = "Each hit you land on a slowed or rooted mob pays off one pulse of your debt early."
+
+[chronos.overtime]
+masterwork = "Stretches every beneficial effect, including ones from other plugins, mods and Adapt itself."
+
+[chronos.accelerate]
+masterwork = "The aura also ages baby animals near you toward adulthood."
+
+[chronos.hourglass_guard]
+masterwork = "A killing blow rewinds you to where you stood a few seconds earlier, still briefly invulnerable with enemies slowed."
+
+[chronos.pocket_watch]
+masterwork = "A melee hit on a slowed mob while you drift refills your drift time for that fall."
+
+[chronos.deja_vu]
+masterwork = "When a familiar hit comes from a mob, that mob is slowed."

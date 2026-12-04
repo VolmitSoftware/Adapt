@@ -39,6 +39,7 @@ public final class DesperateBleed extends PairAbility<DesperateBleed.Config> {
 
   public DesperateBleed(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("crimson_fungus"));
+    requires(Witherblade.ID);
   }
 
   @Override

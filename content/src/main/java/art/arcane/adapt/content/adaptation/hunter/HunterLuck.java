@@ -117,7 +117,8 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
       return;
     }
 
-    if (!preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())) {
+    boolean masterwork = masterworked(p);
+    if (!masterwork && !preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())) {
       return;
     }
     int level = getActiveLevel(p);
@@ -128,7 +129,11 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
     }
 
     if (!getConfig().useConsumable) {
-      if (p.foodLevel() == 0) {
+      if (masterwork) {
+        if (applyLuckBuff(p, level)) {
+          recordActivation(p);
+        }
+      } else if (p.foodLevel() == 0) {
         starvePenalty(p, level);
       } else if (applyLuckBuff(p, level)) {
         addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - level,
@@ -143,7 +148,9 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
       return;
     }
     if (!p.inventory().contains(material, 1)) {
-      starvePenalty(p, level);
+      if (!masterwork) {
+        starvePenalty(p, level);
+      }
       return;
     }
     if (!canApplyLuckBuff(p, level) || !activateWithConsumable(p, material, level)) {
@@ -193,7 +200,7 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
     long now = System.currentTimeMillis();
     Long until = luckUntil.get(p.uuid());
     long remainingTicks = until == null ? 0L : Math.max(0L, (until - now) / 50L);
-    if (remainingTicks > 0L && !stackBuff) {
+    if (remainingTicks > 0L && !stackBuff && !masterworked(p)) {
       return false;
     }
 

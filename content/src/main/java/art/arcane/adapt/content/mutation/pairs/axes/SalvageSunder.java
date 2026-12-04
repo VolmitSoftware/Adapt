@@ -26,6 +26,7 @@ import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -47,6 +48,7 @@ public final class SalvageSunder extends PairAbility<SalvageSunder.Config> {
 
   public SalvageSunder(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chainmail_chestplate"));
+    requires(SunderingCleave.ID);
   }
 
   @Override

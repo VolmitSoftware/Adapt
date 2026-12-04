@@ -210,11 +210,11 @@ public class ChronosOvertime extends SimpleAdaptation<ChronosOvertime.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityPotionEffectEvent e) {
     if ((e.action() == EntityPotionEffectEvent.Action.REMOVED || e.action() == EntityPotionEffectEvent.Action.CLEARED)
-        && !e.isCancelled() && e.entity() instanceof PlayerRef player && BENEFICIAL.contains(e.modifiedType())) {
+        && !e.isCancelled() && e.entity() instanceof PlayerRef player && stretches(player, e.modifiedType())) {
       ChronosFidelity.endHud(player, HudWidgets.EFFECT_RING, e.modifiedType().toString());
       return;
     }
-    stretch.stretch(e, (PlayerRef p, Id type) -> preferenceEnabled(p, switch (type.path()) {
+    stretch.stretch(e, (PlayerRef p, Id type) -> stretches(p, type) && preferenceEnabled(p, switch (type.path()) {
       case "speed" -> SPEED;
       case "jump_boost" -> JUMP_BOOST;
       case "regeneration" -> REGENERATION;
@@ -235,6 +235,18 @@ public class ChronosOvertime extends SimpleAdaptation<ChronosOvertime.Config> {
       default -> CommonPreferences.ENABLED;
     }), new ChronosEffectStretch.Stretch(this::getExtensionPercent,
         getConfig().maxBonusTicks, getConfig().minimumDurationTicks, getConfig().maximumBaseDurationTicks));
+  }
+
+  /** The fixed list, or for a masterworked player every lasting beneficial effect, from Adapt, mods or plugins alike. */
+  private boolean stretches(PlayerRef p, Id type) {
+    if (BENEFICIAL.contains(type)) {
+      return true;
+    }
+    if (!masterworked(p)) {
+      return false;
+    }
+    RegistryLookup registries = AdaptApi.platform().host().registries();
+    return !registries.isInstantEffect(type) && registries.effectCategory(type) == EffectCategory.BENEFICIAL;
   }
 
   /** The shimmer of a stretched effect; {@code large} adds the ring for big extensions. */

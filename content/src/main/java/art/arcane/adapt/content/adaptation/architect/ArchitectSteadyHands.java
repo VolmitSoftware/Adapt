@@ -54,8 +54,10 @@ import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 import java.util.Map;
@@ -127,7 +129,8 @@ public class ArchitectSteadyHands extends SimpleAdaptation<ArchitectSteadyHands.
       return;
     }
 
-    if (!e.block().relative(BlockFace.DOWN).type().isAir()) {
+    boolean bridging = e.block().relative(BlockFace.DOWN).type().isAir();
+    if (!bridging && !(masterworked(p) && pillaring(p, e.block()))) {
       return;
     }
 
@@ -151,8 +154,10 @@ public class ArchitectSteadyHands extends SimpleAdaptation<ArchitectSteadyHands.
     long now = System.currentTimeMillis();
     bridgeGraceUntil.put(p.uuid(), now + (graceTicks * 50L));
     HudStatus.duration(p.uuid(), this, now, graceTicks * 50L);
-    addStat(p, "architect.steady-hands.bridge-blocks", 1);
-    Mutations.landed(this, p);
+    if (bridging) {
+      addStat(p, "architect.steady-hands.bridge-blocks", 1);
+      Mutations.landed(this, p);
+    }
     if (auraCd.isReady(p.uuid(), 250)) {
       auraCd.mark(p.uuid());
       cue(p.location(), FxCue.of(ArchitectDeclarations.Cues.STEADY_CHALK), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
@@ -191,6 +196,12 @@ public class ArchitectSteadyHands extends SimpleAdaptation<ArchitectSteadyHands.
     long remainingTicks = graceDurationTicks(remainingMillis);
     attributes.applyTimed(p, getId().toString(), SLOT_BRACE, Attributes.KNOCKBACK_RESISTANCE, 1.0D, AttributeOperation.ADD_VALUE, remainingTicks);
     attributes.applyTimed(p, getId().toString(), SLOT_BLAST, Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1.0D, AttributeOperation.ADD_VALUE, remainingTicks);
+  }
+
+  /** Masterwork: a block placed in the player's own column below their feet, the way a tower goes up. */
+  static boolean pillaring(PlayerRef p, BlockRef placed) {
+    Loc at = p.location();
+    return placed.x() == at.blockX() && placed.z() == at.blockZ() && placed.y() < at.y();
   }
 
   static double hasteBreakSpeedBonus(int amplifier) {

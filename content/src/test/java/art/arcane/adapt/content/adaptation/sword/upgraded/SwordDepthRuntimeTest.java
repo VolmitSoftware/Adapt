@@ -265,6 +265,30 @@ class SwordDepthRuntimeTest {
   }
 
   @Test
+  void aWhetstoneBelowItsLevelNamesTheLevelItNeeds() {
+    mutate();
+    learn(TempestFlow.class, 1);
+    player.inventory().setOffHand(FakeItem.tool("iron_sword", 250));
+    player.holding(whetstone().create(new Whetstone.Data(Whetstone.Grind.KEEN)));
+    use();
+
+    assertThat(player.actionBars()).anyMatch((String bar) -> bar.contains("Tempest Flow II"));
+  }
+
+  @Test
+  void aLeftClickWithAWhetstoneGrindsNothing() {
+    mutate();
+    learn(TempestFlow.class, 2);
+    Whetstone stone = whetstone();
+    player.inventory().setOffHand(FakeItem.tool("iron_sword", 250));
+    player.holding(stone.create(new Whetstone.Data(Whetstone.Grind.KEEN)));
+    swing();
+
+    assertThat(player.inventory().offHand().damage()).isZero();
+    assertThat(stone.is(player.inventory().mainHand())).isTrue();
+  }
+
+  @Test
   void aSwordTooWornToPayIsNotGroundAndKeepsTheStone() {
     mutate();
     learn(TempestFlow.class, 2);

@@ -54,6 +54,7 @@ public final class ChiselKit extends PairAbility<ChiselKit.Config> {
 
   public ChiselKit(MutationSlot slot) {
     super(slot, Config.class, FLINT);
+    requires(PickaxeChisel.ID);
     registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(Ingredient.of(FLINT), Ingredient.of(Id.minecraft("iron_nugget"))),
         AdaptApi.platform().host().items().create(FLINT, 1)));
     registerPairItem("chisel", () -> chisel(byLevel(getConfig().usesByLevel, 1)));

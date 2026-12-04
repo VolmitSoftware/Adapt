@@ -1,5 +1,6 @@
 package art.arcane.adapt.api.mutation;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -15,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * One hand-made mutation ability, filling one {@link AbilitySlot} of a pair. Registered with
@@ -37,6 +39,7 @@ import java.util.List;
 public abstract class Signature<C extends Signature.Config> extends SimpleAdaptation<C> {
   private final MutationSlot slot;
   private final List<MutationTool<?>> tools = new ArrayList<>(1);
+  private final List<Id> required = new ArrayList<>(1);
 
   /**
    * @param slot the mutation slot this signature fills
@@ -77,14 +80,52 @@ public abstract class Signature<C extends Signature.Config> extends SimpleAdapta
 
   /**
    * The action happened: the engine runs the effect for the player if they hold the pair's mutation and this slot's
-   * adaptation at an active level, it is ready, and (for an effect that {@linkplain #paysOut pays out}) neither
-   * {@code farmed} nor a farmed target. Nothing runs while another mutation effect of the player is running. A
-   * landed run starts the cooldown, plays the pair's cue, and for a lasting outcome the lingering tick.
+   * adaptation at an active level, every {@linkplain #requires required} adaptation works for them, it is ready, and
+   * (for an effect that {@linkplain #paysOut pays out}) neither {@code farmed} nor a farmed target. Nothing runs while
+   * another mutation effect of the player is running. A landed run starts the cooldown, plays the pair's cue, and for
+   * a lasting outcome the lingering tick.
    *
    * @return true when the effect ran and landed
    */
   protected final boolean fire(PlayerRef player, @Nullable EntityRef target, @Nullable Loc at, boolean farmed) {
-    return usable() && Engine.bridge().mutations().fire(this, player, target, at, farmed);
+    return usable() && requirementsMet(player) && Engine.bridge().mutations().fire(this, player, target, at, farmed);
+  }
+
+  /**
+   * Declares adaptations of any skill this ability needs before it can run, such as an original whose item or state it
+   * uses. Name the original even when an upgrade replaces it once its skill is mutated: the level that upgrade lends
+   * counts, and menus name the upgrade to such a player. Call it in the constructor.
+   */
+  protected final void requires(Id... adaptations) {
+    for (Id adaptation : adaptations) {
+      Id id = Objects.requireNonNull(adaptation, "adaptation");
+      if (!required.contains(id)) {
+        required.add(id);
+      }
+    }
+  }
+
+  /** The adaptations {@link #requires} declared, in declaration order. */
+  public final List<Id> getRequired() {
+    return List.copyOf(required);
+  }
+
+  /**
+   * Whether {@code required} works for the player: registered, and at an active level of its own while enabled or
+   * lent by an enabled upgrade that replaces it.
+   */
+  public static boolean works(Id required, PlayerRef player) {
+    return Mutations.workingLevel(AdaptApi.content().adaptation(required).orElse(null), player) > 0;
+  }
+
+  /** Whether every adaptation {@link #requires} declared {@linkplain #works works} for the player. */
+  public final boolean requirementsMet(PlayerRef player) {
+    for (Id id : required) {
+      if (!works(id, player)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /** The mutation slot this signature fills. */

@@ -19,6 +19,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -35,6 +36,7 @@ public class KineticsMountedShock extends SimpleAdaptation<KineticsMountedShock.
   private static final long FRESH_TICKS = 2L;
   private final Cooldowns chargeCooldown = cooldowns();
   private final Map<UUID, MountSample> mountSamples = playerState();
+  private final KineticsShockwave shockwave = new KineticsShockwave(this);
 
   public KineticsMountedShock() {
     super(ID);
@@ -109,6 +111,10 @@ public class KineticsMountedShock extends SimpleAdaptation<KineticsMountedShock.
     chargeCooldown.mark(p.uuid(), getConfig().cooldownMs);
     e.setDamage(e.damage() * (1D + bonus));
     addStat(p, "kinetics.mounted.charges", 1);
+    if (masterworked(p)) {
+      shockwave.release(new KineticsShockwave.Wave(p, combat.target().location(), getConfig().masterworkShockRadius,
+          getConfig().masterworkShockForce, 0D, true, (LivingRef target) -> { }));
+    }
     cue(combat.target().location().add(0, 0.8D, 0), FxCue.of(KineticsMotionIds.CUE_HOOF_IMPACT), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
         .particle(Particles.CRIT, 6, 0.2D, 0.1D, 0.2D, 0.2D, 0.05D)
@@ -144,6 +150,10 @@ public class KineticsMountedShock extends SimpleAdaptation<KineticsMountedShock.
     double bonusCapFactor = 0.6;
     @ConfigDoc(value = "Minimum milliseconds between boosted mounted charges.", impact = "Higher values space out boosted charges; lower values trigger them more often.")
     long cooldownMs = 2000;
+    @ConfigDoc(value = "Masterwork: radius in blocks of the shockwave a mounted charge hit releases around its target.", impact = "Higher values throw hostiles aside from farther away.")
+    double masterworkShockRadius = 3;
+    @ConfigDoc(value = "Masterwork: push force of the mounted charge shockwave.", impact = "Higher values throw nearby hostiles farther.")
+    double masterworkShockForce = 0.7;
 
     public Config() {
       baseCost = 2;

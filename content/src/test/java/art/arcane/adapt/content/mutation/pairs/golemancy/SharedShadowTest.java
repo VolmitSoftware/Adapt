@@ -7,6 +7,7 @@ import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.golem.GolemMode;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
+import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
 import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.ChunkPos;
 import org.junit.jupiter.api.Test;
@@ -47,6 +48,7 @@ class SharedShadowTest extends GolemAbilityTest {
   @Test
   void aShadedFollowerIsShownBeforeItsChunkUnloads() {
     learn(3);
+    rig.learn("stealth", UmbralForm.class, 1);
     SharedShadow shadow = handler(SharedShadow.class);
     GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D).mode(GolemMode.FOLLOW);
     bench.player.setSneaking(true);

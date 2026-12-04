@@ -37,6 +37,7 @@ public final class WoundedCharge extends PairAbility<WoundedCharge.Config> {
 
   public WoundedCharge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("trident"));
+    requires(BloodFrenzy.ID, Lancer.ID);
   }
 
   @Override

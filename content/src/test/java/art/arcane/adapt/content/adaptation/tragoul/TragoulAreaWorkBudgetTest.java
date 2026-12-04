@@ -175,6 +175,14 @@ class TragoulAreaWorkBudgetTest {
   }
 
   @Test
+  void corpseExplosionChainsOnlyThroughAllowedGenerations() {
+    assertThat(TragoulNova.chains(1, 0)).isFalse();
+    assertThat(TragoulNova.chains(1, 2)).isTrue();
+    assertThat(TragoulNova.chains(2, 2)).isTrue();
+    assertThat(TragoulNova.chains(3, 2)).isFalse();
+  }
+
+  @Test
   void corpseExplosionTargetsEveryHostileEnemyFamily() {
     LivingRef groundedEnemy = mock(LivingRef.class);
     when(groundedEnemy.has(EntityTrait.ENEMY)).thenReturn(true);

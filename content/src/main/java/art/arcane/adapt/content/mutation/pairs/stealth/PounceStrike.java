@@ -57,6 +57,7 @@ public final class PounceStrike extends PairAbility<PounceStrike.Config> {
 
   public PounceStrike(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("phantom_membrane"));
+    requires(DeathMark.ID);
   }
 
   @Override

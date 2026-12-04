@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.architect.ArchitectWirelessRedstone;
 import art.arcane.adapt.content.adaptation.blocking.BlockingBastionStance;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -24,6 +25,7 @@ import java.util.List;
 public final class GateGuard extends PairAbility<GateGuard.Config> {
   public GateGuard(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone_torch"));
+    requires(BlockingBastionStance.ID, ArchitectWirelessRedstone.ID);
   }
 
   @Override

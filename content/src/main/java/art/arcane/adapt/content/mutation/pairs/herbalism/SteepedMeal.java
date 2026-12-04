@@ -47,6 +47,7 @@ public final class SteepedMeal extends PairAbility<SteepedMeal.Config> {
 
   public SteepedMeal(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("potion"));
+    requires(HerbalismHungryHippo.ID);
   }
 
   @Override

@@ -41,6 +41,7 @@ public final class PiglinPass extends PairAbility<PiglinPass.Config> {
 
   public PiglinPass(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gilded_blackstone"));
+    requires(PIGLIN_BROKER);
   }
 
   @Override

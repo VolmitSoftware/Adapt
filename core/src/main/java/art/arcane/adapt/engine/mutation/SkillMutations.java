@@ -33,6 +33,7 @@ public final class SkillMutations {
     INCOMPATIBLE,
     DENIED,
     ALREADY_MUTATED,
+    MASTERWORKED,
     LEVEL_TOO_LOW,
     LIMIT_REACHED,
     CANCELLED
@@ -49,8 +50,8 @@ public final class SkillMutations {
 
   /**
    * Whether the player may merge the two skills; {@link Result#MUTATED} when every rule passes. Both skills need a kit
-   * that accepts the other ({@link Result#INCOMPATIBLE}) and the config must not deny the pair ({@link Result#DENIED}).
-   * Debug mode lifts the level rule only.
+   * that accepts the other ({@link Result#INCOMPATIBLE}), the config must not deny the pair ({@link Result#DENIED}) and
+   * neither may be masterworked ({@link Result#MASTERWORKED}). Debug mode lifts the level rule only.
    */
   public static Result check(PlayerData data, Skill<?> lead, Skill<?> partner, AdaptConfig.Mutations config) {
     if (lead == null || partner == null) {
@@ -70,6 +71,9 @@ public final class SkillMutations {
     }
     if (data.mutationOf(SkillHost.lineKey(lead)) != null || data.mutationOf(SkillHost.lineKey(partner)) != null) {
       return Result.ALREADY_MUTATED;
+    }
+    if (data.isMasterworked(lead.getId()) || data.isMasterworked(partner.getId())) {
+      return Result.MASTERWORKED;
     }
     if (!data.inDebugMode()
         && (level(data, lead) < config.getRequiredSkillLevel() || level(data, partner) < config.getRequiredSkillLevel())) {

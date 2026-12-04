@@ -221,10 +221,14 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
       return;
     }
     Config config = getConfig();
-    if (!GolemancyRules.unlocked(getActiveLevel(owner), config.bulwarkLevel) || !nearGuardian(owner, config.bulwarkRadius)) {
+    if (!GolemancyRules.unlocked(getActiveLevel(owner), config.bulwarkLevel)) {
       return;
     }
-    e.setDamage(GuardianRules.bulwarkDamage(e.damage(), config.bulwarkDamageReduction));
+    int guardians = guardiansNear(owner, config.bulwarkRadius, masterworked(owner) ? Math.max(1, config.masterworkBulwarkMaxGuardians) : 1);
+    if (guardians < 1) {
+      return;
+    }
+    e.setDamage(GuardianRules.bulwarkDamage(e.damage(), config.bulwarkDamageReduction * guardians));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -281,23 +285,26 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
     return Math.max(0L, getConfig().retaliateWindowMillis);
   }
 
-  private boolean nearGuardian(PlayerRef owner, double radius) {
+  /** The awake Guardians within {@code radius} of the owner, counted up to {@code limit}. */
+  private int guardiansNear(PlayerRef owner, double radius, int limit) {
     Optional<GolemRegistry> registry = GolemancyRuntime.registry();
     if (registry.isEmpty()) {
-      return false;
+      return 0;
     }
     Loc at = owner.location();
     double reach = radius * radius;
+    int found = 0;
     for (GolemHandle handle : registry.get().loadedOf(owner.uuid())) {
       if (!awakeGuardian(handle)) {
         continue;
       }
       MobRef golem = handle.entity();
-      if (AdaptApi.scheduler().owns(golem) && golem.isValid() && at.world().equals(golem.world()) && golem.location().distanceSquared(at) <= reach) {
-        return true;
+      if (AdaptApi.scheduler().owns(golem) && golem.isValid() && at.world().equals(golem.world()) && golem.location().distanceSquared(at) <= reach
+          && ++found >= limit) {
+        return found;
       }
     }
-    return false;
+    return found;
   }
 
   private static void alertGuardians(UUID owner) {
@@ -384,6 +391,8 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
     double bulwarkRadius = 4.0;
     @ConfigDoc(value = "Fraction of damage Bulwark Presence removes, from 0 to 1. 0.15 is 15% less. More Guardians nearby do not add to it.", impact = "Higher values make you take less damage near your Guardians.")
     double bulwarkDamageReduction = 0.15;
+    @ConfigDoc(value = "Most awake Guardians whose Bulwark Presence stacks while you have Golemancy masterworked; each one near you adds bulwarkDamageReduction again. Values below 1 load as 1.", impact = "Higher values let more Guardians stack their protection.")
+    int masterworkBulwarkMaxGuardians = 3;
     @ConfigDoc(value = "Guardian Core level at which badly hurt Guardians gain Resistance with Last Stand.", impact = "Lower values unlock Last Stand sooner.")
     int lastStandLevel = 5;
     @ConfigDoc(value = "Fraction of maximum health, from 0 to 1, that a Guardian must drop below for Last Stand to trigger. 0.2 is 20%.", impact = "Higher values trigger Last Stand earlier in a fight.")

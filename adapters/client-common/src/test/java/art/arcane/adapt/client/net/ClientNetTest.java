@@ -23,6 +23,8 @@ import art.arcane.adapt.client.protocol.HudGlyph;
 import art.arcane.adapt.client.protocol.ServerFrame;
 import art.arcane.adapt.client.protocol.ServerInfo;
 import art.arcane.adapt.client.protocol.SkinView;
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.KeptView;
@@ -51,9 +53,9 @@ class ClientNetTest {
     /** What a 3.0.0 Paper 26.3 server answers a hello with: protocol 4. */
     private static final String ACCEPT_3_0_0 = "01040570617065720432362e33ffffff01";
     private static final String HASH = "0123456789abcdef0123456789abcdef01234567";
-    private static final CatalogView CATALOG = new CatalogView(42L, "en_us", List.of(), List.of());
+    private static final CatalogView CATALOG = new CatalogView(42L, "en_us", List.of(), List.of(), MasterworkView.NONE);
     private static final PlayerHeader HEADER = new PlayerHeader(3, 0.25D, 1, 10, 0L);
-    private static final PlayerView PLAYER = new PlayerView(HEADER, List.of(new SkillLineView("rift", 10D, 1, 0.1D, 90D, 0L)),
+    private static final PlayerView PLAYER = new PlayerView(HEADER, List.of(new SkillLineView("rift", 10D, 1, 0.1D, 90D, 0L, MasterworkState.HIDDEN)),
             Map.of("rift-blink", 1), List.of(), PlayerAccess.NONE);
 
     private static final class FakeTransport implements ClientTransport {
@@ -104,7 +106,7 @@ class ClientNetTest {
 
     private static byte[] encode(ServerFrame frame) {
         try {
-            return FrameCodec.encodeServer(frame);
+            return FrameCodec.encodeServer(frame, ClientProtocol.VERSION);
         } catch (ClientProtocolException exception) {
             throw new AssertionError(exception);
         }
@@ -349,6 +351,25 @@ class ClientNetTest {
         net.receive(encode(new ServerFrame.Accept(ClientProtocol.VERSION + 1, SERVER)));
         assertFalse(net.state().negotiated());
         assertEquals(new ClientFrame.Hello(0, 0, ClientTestBuilds.BUILD), transport.sent.get(1));
+    }
+
+    @Test
+    void aServerOfTheOldestServedVersionKeepsTheSessionReadsItsFramesAndGetsNoMasterwork() throws ClientProtocolException {
+        net.connected();
+        transport.ready = true;
+        net.tick();
+        net.receive(encode(new ServerFrame.Accept(ClientProtocol.MIN_VERSION, SERVER)));
+        assertTrue(net.state().negotiated());
+        assertEquals(ClientProtocol.MIN_VERSION, net.state().version());
+
+        CatalogView catalog = new CatalogView(1L, "en_US", List.of(), List.of(), MasterworkView.NONE);
+        net.receive(FrameCodec.encodeServer(new ServerFrame.Catalog(catalog), ClientProtocol.MIN_VERSION));
+        assertEquals(catalog, net.state().catalog());
+        assertTrue(net.state().negotiated());
+
+        int sent = transport.sent.size();
+        assertFalse(net.actions().masterwork("adapt:rift"));
+        assertEquals(sent, transport.sent.size());
     }
 
     @Test

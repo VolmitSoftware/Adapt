@@ -76,6 +76,7 @@ public final class TrackersCompass extends MutationTool<TrackersCompass.Data> {
 
   @Override
   public void applyLore(Data data, List<String> lines) {
+    lines.add(TextFormat.GRAY + Text.key("adapt.tool.hunter.trackers_compass.usage").resolve());
     for (int i = 0; i < data.kinds.size(); i++) {
       String kind = kindName(Id.parse(data.kinds.get(i)));
       lines.add((i == data.selected ? TextFormat.GREEN + "> " : TextFormat.DARK_GRAY + "  ") + kind);

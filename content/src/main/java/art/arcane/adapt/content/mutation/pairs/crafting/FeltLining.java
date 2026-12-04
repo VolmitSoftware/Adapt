@@ -33,6 +33,7 @@ public final class FeltLining extends PairAbility<FeltLining.Config> {
 
   public FeltLining(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("white_wool"));
+    requires(StealthCore.ID);
   }
 
   @Override

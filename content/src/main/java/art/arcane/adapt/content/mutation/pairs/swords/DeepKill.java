@@ -30,6 +30,7 @@ public final class DeepKill extends PairAbility<DeepKill.Config> {
 
   public DeepKill(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("deepslate"));
+    requires(PickaxeStoneSkin.ID);
   }
 
   @Override

@@ -31,6 +31,7 @@ public final class QuarryQuake extends PairAbility<QuarryQuake.Config> {
 
   public QuarryQuake(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("piston"));
+    requires(PickaxeSignals.STONE_SKIN, QUAKE_GUARD);
   }
 
   @Override

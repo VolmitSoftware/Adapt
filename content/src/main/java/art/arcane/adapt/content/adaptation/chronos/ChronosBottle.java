@@ -18,6 +18,7 @@ import art.arcane.adapt.content.item.TimeBottleFill;
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockChange;
@@ -29,7 +30,6 @@ import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
-import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -69,13 +69,14 @@ public final class ChronosBottle {
   private static final int TREE_PREFLIGHT_RADIUS = 32;
   private static final int SAPLING_MAX_STAGE = 1;
   private static final String SAPLING_STAGE = "stage";
-  private static final Id POTION = Id.minecraft("potion");
   private static final Set<String> CROPS = Set.of("wheat", "carrots", "potatoes", "beetroots", "cocoa", "torchflower_crop",
       "pitcher_crop");
   private static final Set<String> STEMS = Set.of("pumpkin_stem", "melon_stem", "attached_melon_stem", "attached_pumpkin_stem");
   private static final Set<String> VINES = Set.of("vine", "weeping_vines", "weeping_vines_plant", "twisting_vines",
       "twisting_vines_plant");
 
+  /** The Slowness amplifier of a bottle stop where ticks do not scale, as Aberrant Touch's root. */
+  private static final int STOP_AMPLIFIER = 10;
   private final SimpleAdaptation<?> owner;
   private final Supplier<ChronosTimeInABottle.Config> config;
   private final DoubleSupplier storageMultiplier;
@@ -113,24 +114,17 @@ public final class ChronosBottle {
       return;
     }
 
-    boolean hasSwiftnessPotion = false;
     for (ItemRef item : e.matrix()) {
-      if (item == null || item.isEmpty() || !item.type().equals(POTION)) {
-        continue;
-      }
-      Optional<PotionContents> contents = item.potionContents();
-      if (contents.isPresent() && ChronosTimeInABottle.SWIFTNESS.equals(contents.get().potion())) {
-        hasSwiftnessPotion = true;
-        break;
+      if (ChronosTimeInABottle.swiftness(item)) {
+        return;
       }
     }
 
-    if (!hasSwiftnessPotion) {
-      e.setCancelled(true);
-      PlayerRef p = e.player();
-      if ((config.get().playClockSounds && owner.preferenceEnabled(p, CLOCK_SOUNDS))) {
-        ChronosSoundFX.playClockReject(owner, p);
-      }
+    e.setCancelled(true);
+    PlayerRef p = e.player();
+    owner.refuseCraft(p, e.recipeKey());
+    if ((config.get().playClockSounds && owner.preferenceEnabled(p, CLOCK_SOUNDS))) {
+      ChronosSoundFX.playClockReject(owner, p);
     }
   }
 
@@ -517,6 +511,10 @@ public final class ChronosBottle {
       return;
     }
 
+    if (owner.masterworked(p) && stopSlowed(e, p, hand)) {
+      return;
+    }
+
     EntityRef ageable = e.clicked();
     AnimalOps animals = AdaptApi.platform().host().animals();
     if (!owner.preferenceEnabled(p, ANIMALS)) {
@@ -559,6 +557,40 @@ public final class ChronosBottle {
     }
 
     owner.xp(p, entityBurst, Math.min(config.get().maxXPPerUse, result.xpGain()));
+  }
+
+  /** Masterworked: spends stored seconds to stop a creature a Chronos slow is holding, rooting it for a moment. */
+  private boolean stopSlowed(PlayerInteractEntityEvent e, PlayerRef p, ItemRef hand) {
+    if (!(e.clicked() instanceof LivingRef target) || target instanceof PlayerRef
+        || target.effect(ChronosTime.slowEffect()) == null) {
+      return false;
+    }
+    double cost = config.get().masterworkStopCostSeconds;
+    double storedSeconds = ChronoTimeBottle.getStoredSeconds(hand);
+    int level = owner.getActiveInteractLevel(p, target.location());
+    if (level <= 0 || storedSeconds < cost || owner.isProtectedFriendly(p, target)
+        || !owner.canPVE(p, target.location())) {
+      return false;
+    }
+
+    e.setCancelled(true);
+    int ticks = Math.max(1, config.get().masterworkStopTicks);
+    ChronosRoot.root(target, ticks, STOP_AMPLIFIER);
+    double newStored = Math.max(0, storedSeconds - cost);
+    ChronoTimeBottle.setStoredSeconds(hand, newStored);
+    TimeBottleFill.mark(hand, newStored / Math.max(1D, getMaxStoredSeconds(level)));
+    p.inventory().setMainHand(hand);
+    onSpent.accept(p, new TimeSpendResult(cost, ticks, 0D));
+
+    Loc entityBurst = target.location().add(0, 1.0, 0);
+    if ((config.get().playClockSounds && owner.preferenceEnabled(p, CLOCK_SOUNDS))) {
+      ChronosSoundFX.playBottleUse(owner, p, entityBurst, ticks);
+    }
+    ChronosAberrantTouch.rootFx(owner, target);
+    if (newStored <= 0) {
+      ChronosTimeInABottle.bottleEmptyFx(owner, entityBurst);
+    }
+    return true;
   }
 
   private boolean supportsBlockAcceleration(BlockRef clicked, double storedSeconds, int level) {

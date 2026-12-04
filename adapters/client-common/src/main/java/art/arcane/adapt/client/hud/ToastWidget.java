@@ -4,6 +4,7 @@ import art.arcane.adapt.client.protocol.ToastKind;
 import art.arcane.adapt.client.theme.PageTheme;
 import art.arcane.adapt.client.theme.ThemeLibrary;
 import art.arcane.adapt.client.ui.UiDraw;
+import art.arcane.adapt.client.ui.kit.Hallmark;
 import art.arcane.adapt.client.ui.kit.UiControl;
 import art.arcane.adapt.client.ui.kit.UiIcons;
 import art.arcane.adapt.client.ui.kit.UiRamp;
@@ -72,7 +73,7 @@ final class ToastWidget implements HudWidget {
             for (int index = 0; index < shown.size(); index++) {
                 HudToast toast = shown.get(index);
                 toast.height = PILL_HEIGHT;
-                width = Math.max(width, PILL_TEXT_LEFT + draw.textWidth(toast.pillText()) + PILL_TEXT_RIGHT);
+                width = Math.max(width, PILL_TEXT_LEFT + Hallmark.width(draw, toast.pillText()) + PILL_TEXT_RIGHT);
             }
             if (waiting != null) {
                 waiting.height = PILL_HEIGHT;
@@ -182,13 +183,13 @@ final class ToastWidget implements HudWidget {
             limit = Math.min(stretch, limit + WIDEN_STEP);
         }
         int room = Math.max(1, limit - TEXT_LEFT - TEXT_RIGHT);
-        toast.shownTitle = HudWrap.clip(draw, title, room, TITLE_LINES);
+        toast.shownTitle = Hallmark.in(title) ? Hallmark.fit(draw, title, room) : HudWrap.clip(draw, title, room, TITLE_LINES);
         toast.shownBody = HudWrap.clip(draw, body, room, bodyLines);
-        toast.titleLines = HudWrap.lines(draw, toast.shownTitle, room);
+        toast.titleLines = titleLines(draw, toast.shownTitle, room);
         toast.bodyLines = HudWrap.lines(draw, toast.shownBody, room);
         toast.titleWrap = toast.titleLines > 1 ? UiControl.balancedWidth(draw, toast.shownTitle, room) : room;
         toast.bodyWrap = toast.bodyLines > 1 ? UiControl.balancedWidth(draw, toast.shownBody, room) : room;
-        int titleUsed = toast.titleLines > 1 ? toast.titleWrap : draw.textWidth(toast.shownTitle);
+        int titleUsed = toast.titleLines > 1 ? toast.titleWrap : Hallmark.width(draw, toast.shownTitle);
         int bodyUsed = toast.bodyLines > 1 ? toast.bodyWrap : toast.bodyLines == 1 ? draw.textWidth(toast.shownBody) : 0;
         int textHeight = toast.titleLines * lineHeight + (toast.bodyLines > 0 ? gap(toast) + toast.bodyLines * lineHeight : 0);
         toast.cardWidth = Math.max(smallest, Math.min(limit, TEXT_LEFT + Math.max(titleUsed, bodyUsed) + TEXT_RIGHT));
@@ -204,7 +205,13 @@ final class ToastWidget implements HudWidget {
     }
 
     private static boolean fits(UiDraw draw, String title, String body, int room, int bodyLines) {
-        return room > 0 && HudWrap.lines(draw, title, room) <= TITLE_LINES && HudWrap.lines(draw, body, room) <= bodyLines;
+        boolean titleFits = Hallmark.in(title) ? Hallmark.width(draw, title) <= room : HudWrap.lines(draw, title, room) <= TITLE_LINES;
+        return room > 0 && titleFits && HudWrap.lines(draw, body, room) <= bodyLines;
+    }
+
+    /** Lines the title takes at {@code room}; one for a title with the masterwork emblem, which never wraps. */
+    private static int titleLines(UiDraw draw, String title, int room) {
+        return Hallmark.in(title) ? 1 : HudWrap.lines(draw, title, room);
     }
 
     /** The toast's look, worked out again only when its skill's theme changes (a resource pack reload). */
@@ -273,6 +280,8 @@ final class ToastWidget implements HudWidget {
         edge(draw, x, y, width, height, HudPaint.fade(look.edge, opacity));
         if (look.gilt) {
             edge(draw, x + 2, y + 2, width - 4, height - 4, HudPaint.fade(UiRamp.gold(2), opacity * 0.8));
+        }
+        if (look.filigree) {
             UiTome.filigree(draw, UiRect.of(x + 2, y + 2, x + width - 2, y + height - 2), (float) opacity);
         } else {
             stud(draw, x, y, look.leftStud, opacity);
@@ -369,7 +378,8 @@ final class ToastWidget implements HudWidget {
         if (toast.compactText == null || toast.compactWidth != width) {
             int room = width - PILL_TEXT_LEFT - PILL_TEXT_RIGHT;
             String pill = toast.pillText();
-            toast.compactText = draw.textWidth(pill) <= room ? pill : HudPaint.fit(draw, toast.title(), room);
+            toast.compactText = Hallmark.width(draw, pill) <= room ? pill
+                    : Hallmark.in(toast.title()) ? Hallmark.fit(draw, toast.title(), room) : HudPaint.fit(draw, toast.title(), room);
             toast.compactWidth = width;
         }
         HudPaint.ink(draw, toast.compactText, PILL_TEXT_LEFT, y + (PILL_HEIGHT - draw.lineHeight()) / 2 + 1, look.title, opacity);

@@ -4,5 +4,11 @@
   "adapt.screen.switch_on": "オン",
   "adapt.screen.switch_off": "オフ",
   "adapt.screen.recipes": "レシピ",
-  "adapt.screen.any_potion": "任意のポーション"
+  "adapt.screen.any_potion": "任意のポーション",
+  "adapt.screen.masterwork": "マスターワーク",
+  "adapt.screen.masterwork_confirm": "確認",
+  "adapt.screen.masterwork_bonus": "適応能力 +%s",
+  "adapt.screen.masterwork_grouped": "グループ化: %s",
+  "adapt.screen.masterwork_mutated": "変異済み",
+  "adapt.screen.masterworked": "マスターワーク済み"
 }

@@ -37,6 +37,7 @@ public final class MarrowFlow extends PairAbility<MarrowFlow.Config> {
 
   public MarrowFlow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_block"));
+    requires(TempestFlow.ID);
   }
 
   @Override

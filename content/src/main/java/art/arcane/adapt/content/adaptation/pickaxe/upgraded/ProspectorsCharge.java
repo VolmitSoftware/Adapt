@@ -78,6 +78,7 @@ public final class ProspectorsCharge extends MutationTool<ProspectorsCharge.Data
   @Override
   public void applyLore(Data data, List<String> lines) {
     lines.add(TextFormat.GRAY + (data.discardStone ? Text.key("adapt.tool.pickaxe.prospectors_charge.stone_discard") : Text.key("adapt.tool.pickaxe.prospectors_charge.stone_drop")).resolve());
+    lines.add(TextFormat.GRAY + Text.key("adapt.tool.pickaxe.prospectors_charge.usage").resolve());
   }
 
   @Override
@@ -167,7 +168,8 @@ public final class ProspectorsCharge extends MutationTool<ProspectorsCharge.Data
     ItemRef pickaxe = player.inventory().mainHand();
     if (level <= 0 || !ItemKinds.isPickaxe(pickaxe) || !player.isOnline()
         || !player.world().uid().equals(center.world().uid()) || !AdaptApi.scheduler().owns(center.location())) {
-      fizzle(player, blast, pickaxeSlot(player.inventory()) < 0 ? Text.key("adapt.tool.pickaxe.prospectors_charge.no_pickaxe") : null);
+      fizzle(player, blast, pickaxeSlot(player.inventory()) < 0 ? Text.key("adapt.tool.pickaxe.prospectors_charge.no_pickaxe")
+          : !ItemKinds.isPickaxe(pickaxe) ? Text.key("adapt.tool.pickaxe.prospectors_charge.hold_pickaxe") : null);
       return;
     }
 

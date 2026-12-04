@@ -16,8 +16,8 @@ class PlayerViewDiffTest {
   private static PlayerView view(PlayerHeader header, double riftXp, Map<String, Integer> levels,
                                  List<PreferenceValue> preferences) {
     return new PlayerView(header, List.of(
-        new SkillLineView("rift", riftXp, 2, 0.1D, 40D, 4L),
-        new SkillLineView("agility", 10D, 1, 0.2D, 30D, 0L)
+        new SkillLineView("rift", riftXp, 2, 0.1D, 40D, 4L, MasterworkState.HIDDEN),
+        new SkillLineView("agility", 10D, 1, 0.2D, 30D, 0L, MasterworkState.HIDDEN)
     ), levels, preferences, PlayerAccess.NONE);
   }
 

@@ -3,6 +3,7 @@ package art.arcane.adapt.command;
 import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.engine.gui.MasterworkGui;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.LanguageSwitcherPort;
 import art.arcane.adapt.localization.catalog.CommandRuntimeMessages;
@@ -35,6 +36,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -50,6 +52,11 @@ public final class AdaptCommands implements DirectorInvocationHook {
   static final String LANGUAGE = "language";
   private static final String PACK = "pack";
   private static final String UNMUTATE = "unmutate";
+  private static final String UNMASTERWORK = "unmasterwork";
+  private static final String MASTERWORK = "masterwork";
+  private static final String PREVIEW = "preview";
+  /** The hidden node {@code /adapt masterwork preview} runs as. */
+  static final String MASTERWORK_PREVIEW = "masterworkpreview";
 
   private final ThreadLocal<Deque<LanguageAudience.Scope>> languageScopes = ThreadLocal.withInitial(ArrayDeque::new);
   private volatile DirectorRuntimeEngine engine;
@@ -88,6 +95,8 @@ public final class AdaptCommands implements DirectorInvocationHook {
     permissions.register("adapt.theme", "Allows choosing light or dark paper for the Adapt book", PermissionDefault.TRUE);
     permissions.register("adapt.mutate", "Allows merging two of your own skills into a mutated skill", PermissionDefault.TRUE);
     permissions.register("adapt.mutate.reset", "Allows removing a player's skill mutations", PermissionDefault.OP);
+    permissions.register(MasterworkGui.PERMISSION, "Allows masterworking your own skills", PermissionDefault.TRUE);
+    permissions.register(MasterworkGui.RESET_PERMISSION, "Allows removing a player's masterworks and masterworking for others", PermissionDefault.OP);
     permissions.register("adapt.clear", "Allows clearing player progression data", PermissionDefault.OP);
     permissions.register(CommandOrphans.PERMISSION, "Allows listing, refunding and deleting progress of missing addons", PermissionDefault.OP);
   }
@@ -120,7 +129,8 @@ public final class AdaptCommands implements DirectorInvocationHook {
   }
 
   /** Runs {@code /label args...}. */
-  public void execute(CommandSource source, String label, String[] args) {
+  public void execute(CommandSource source, String label, String[] rawArgs) {
+    String[] args = previewRoute(rawArgs);
     AdaptLog.verbose(() -> "Received command from %s: /%s %s".formatted(source.name(), label, String.join(" ", args)));
     if (args.length > 0 && args[0].equalsIgnoreCase(LANGUAGE)) {
       language().command(source, Arrays.copyOfRange(args, 1, args.length));
@@ -161,16 +171,24 @@ public final class AdaptCommands implements DirectorInvocationHook {
   }
 
   /** Suggestions for the last of {@code args}. */
-  public List<String> complete(CommandSource source, String alias, String[] args) {
+  public List<String> complete(CommandSource source, String alias, String[] rawArgs) {
+    String[] args = previewRoute(rawArgs);
     List<String> suggestions;
     if (args.length > 0 && args[0].equalsIgnoreCase(LANGUAGE)) {
       suggestions = language().complete(source, Arrays.copyOfRange(args, 1, args.length));
     } else if (args.length > 1 && addonRoute(source, alias, Arrays.copyOf(args, args.length - 1)).isPresent()) {
       suggestions = addonSuggestions(source, alias, args);
     } else if (args.length > 1 && args[0].equalsIgnoreCase(UNMUTATE)) {
-      suggestions = unmutateSuggestions(source, alias, args);
+      suggestions = heldSkillSuggestions(source, alias, args, CommandAdapt.mutationSuggestions(source, args));
+    } else if (args.length > 1 && args[0].equalsIgnoreCase(UNMASTERWORK)) {
+      suggestions = heldSkillSuggestions(source, alias, args, CommandAdapt.masterworkSuggestions(source, args));
     } else {
       suggestions = permittedSuggestions(source, alias, args, runDirectorTab(source, alias, args));
+    }
+    if (rawArgs.length == 2 && rawArgs[0].equalsIgnoreCase(MASTERWORK) && source.hasPermission(MasterworkGui.RESET_PERMISSION)
+        && PREVIEW.startsWith(rawArgs[1].toLowerCase(Locale.ROOT))) {
+      suggestions = new ArrayList<>(suggestions);
+      suggestions.add(PREVIEW);
     }
 
     Optional<PlayerRef> player = source.player();
@@ -178,6 +196,17 @@ public final class AdaptCommands implements DirectorInvocationHook {
       SoundPlayer.of(player.get()).play(player.get().location(), Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25f, RNG.r.f(0.125f, 1.95f));
     }
     return suggestions;
+  }
+
+  /** {@code masterwork preview ...} as the words of the hidden {@link #MASTERWORK_PREVIEW} node; any other words as they are. */
+  static String[] previewRoute(String[] args) {
+    if (args.length < 2 || !args[0].equalsIgnoreCase(MASTERWORK) || !args[1].equalsIgnoreCase(PREVIEW)) {
+      return args;
+    }
+    String[] routed = new String[args.length - 1];
+    routed[0] = MASTERWORK_PREVIEW;
+    System.arraycopy(args, 2, routed, 1, args.length - 2);
+    return routed;
   }
 
   @Override
@@ -210,17 +239,18 @@ public final class AdaptCommands implements DirectorInvocationHook {
   }
 
   /**
-   * The skill argument of {@code /adapt unmutate} completes from the target's mutations, bare or as {@code skill=};
-   * a bare word in its place also gets Director's keyed arguments. Every other argument completes through Director.
+   * The skill argument of {@code /adapt unmutate} and {@code /adapt unmasterwork} completes from what the target holds,
+   * {@code held}, bare or as {@code skill=}; a bare word in its place also gets Director's keyed arguments. Every other
+   * argument completes through Director.
    */
-  private List<String> unmutateSuggestions(CommandSource source, String alias, String[] args) {
+  private List<String> heldSkillSuggestions(CommandSource source, String alias, String[] args, List<String> held) {
     List<String> director = permittedSuggestions(source, alias, args, runDirectorTab(source, alias, args));
     String typed = args[args.length - 1];
     boolean keyed = startsWithKey(typed, CommandAdapt.SKILL_KEY);
     if (!keyed && (typed.contains("=") || skillNamed(args))) {
       return director;
     }
-    List<String> suggestions = new ArrayList<>(CommandAdapt.mutationSuggestions(source, args));
+    List<String> suggestions = new ArrayList<>(held);
     if (!keyed) {
       for (String option : director) {
         if (option.contains("=") && !startsWithKey(option, CommandAdapt.SKILL_KEY)) {

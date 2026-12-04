@@ -37,6 +37,7 @@ public final class RainQuiver extends PairAbility<RainQuiver.Config> {
 
   public RainQuiver(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("arrow"));
+    requires(RangedArrowRecovery.ID);
   }
 
   @Override

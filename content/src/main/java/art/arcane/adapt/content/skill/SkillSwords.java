@@ -18,7 +18,10 @@
 
 package art.arcane.adapt.content.skill;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
@@ -33,6 +36,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.viewer.ClientStatePort;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.adaptation.sword.SwordsBladeFlow;
@@ -56,6 +60,7 @@ import art.arcane.adapt.content.adaptation.sword.upgraded.Witherblade;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -66,7 +71,9 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxArgs;
 
@@ -74,7 +81,10 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
   public static final Id ID = Id.adapt("swords");
   private final XpSource combat = xpSource("combat", Text.key("adapt.xp_guide.swords.combat"));
   private final XpSource kill = xpSource("kill", Text.key("adapt.xp_guide.swords.kill"));
+  private static final String SURGE_SLOT = "masterwork_surge";
   private final Cooldowns cooldowns = cooldowns();
+  /** Players holding the masterwork swing surge until their next hit. */
+  private final Map<UUID, Boolean> surging = playerState();
 
 
   public SkillSwords() {
@@ -200,6 +210,9 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
+    if (!e.isCancelled() && e.damager() instanceof PlayerRef attacker && surging.remove(attacker.uuid()) != null) {
+      AdaptAttributeService.get().remove(attacker, getId().toString(), SURGE_SLOT, Attributes.ATTACK_SPEED);
+    }
     if (!(e.damager() instanceof PlayerRef p)
         || !checkValidEntity(e.entity())
         || !ItemKinds.isSword(p.inventory().mainHand())) {
@@ -251,8 +264,30 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
         if (!e.platformCancelled() && checkValidEntity(e.entity()) && MobOrigin.paysKillReward(this, p, e.entity())) {
           kill.award(p, e.entity().location(), getConfig().killXp);
         }
+        if (!e.platformCancelled() && masterworked(p)) {
+          windUp(p);
+        }
       }
     });
+  }
+
+  /** Masterwork perk: a sword kill charges the next swing at once, through the client where it renders. */
+  private void windUp(PlayerRef p) {
+    ClientStatePort client = ClientStatePort.current();
+    if (client.renders(p)) {
+      AdaptApi.scheduler().runEntity(p, () -> client.attackCharge(p, 1F), 1L);
+      return;
+    }
+    surging.put(p.uuid(), Boolean.TRUE);
+    AdaptAttributeService.get().applyTimed(p, getId().toString(), SURGE_SLOT, Attributes.ATTACK_SPEED,
+        getConfig().masterworkAttackSpeedSurge, AttributeOperation.ADD_MULTIPLIED_BASE, getConfig().masterworkSurgeTicks);
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked && surging.remove(player.uuid()) != null) {
+      AdaptAttributeService.get().remove(player, getId().toString(), SURGE_SLOT, Attributes.ATTACK_SPEED);
+    }
   }
 
   private boolean isOnCooldown(PlayerRef p) {
@@ -282,6 +317,10 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
     double challengeSwordCritReward = 500;
     @ConfigDoc(value = "Controls Challenge Sword Heavy Hits Reward for the Swords skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double challengeSwordHeavyReward = 500;
+    @ConfigDoc(value = "Masterwork: attack speed added, as a multiple of your base, after a sword kill until your next hit.", impact = "Higher values wind the next swing up faster; 9 charges it within a tick.")
+    double masterworkAttackSpeedSurge = 9D;
+    @ConfigDoc(value = "Masterwork: most ticks the swing surge after a sword kill waits for your next hit.", impact = "Higher values give more time to land the charged hit.")
+    int masterworkSurgeTicks = 60;
 
     public Config() {
     }

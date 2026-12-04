@@ -22,6 +22,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityCharge;
 import art.arcane.adapt.api.ability.AbilityRefundReason;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -43,6 +45,7 @@ import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
@@ -77,6 +80,13 @@ public class HunterResistance extends SimpleAdaptation<HunterResistance.Config> 
   }
 
   @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      AdaptAttributeService.get().remove(player, getId().toString(), "knockback", Attributes.KNOCKBACK_RESISTANCE);
+    }
+  }
+
+  @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
     return List.of(CommonPreferences.ENABLED, HunterPreferences.RESERVE);
   }
@@ -99,7 +109,8 @@ public class HunterResistance extends SimpleAdaptation<HunterResistance.Config> 
       return;
     }
 
-    if (!preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())) {
+    boolean masterwork = masterworked(p);
+    if (!masterwork && !preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())) {
       return;
     }
     int level = getActiveLevel(p);
@@ -110,7 +121,11 @@ public class HunterResistance extends SimpleAdaptation<HunterResistance.Config> 
     }
 
     if (!getConfig().useConsumable) {
-      if (p.foodLevel() == 0) {
+      if (masterwork) {
+        if (applyBuff(p, level)) {
+          recordActivation(p);
+        }
+      } else if (p.foodLevel() == 0) {
         starvePenalty(p, level);
       } else if (applyBuff(p, level)) {
         addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - level,
@@ -125,7 +140,9 @@ public class HunterResistance extends SimpleAdaptation<HunterResistance.Config> 
       return;
     }
     if (!p.inventory().contains(material, 1)) {
-      starvePenalty(p, level);
+      if (!masterwork) {
+        starvePenalty(p, level);
+      }
       return;
     }
     if (!canApplyBuff(p) || !activateWithConsumable(p, material, level)) {
@@ -171,8 +188,15 @@ public class HunterResistance extends SimpleAdaptation<HunterResistance.Config> 
     if (!resistanceExists() || !canApplyBuff(p)) {
       return false;
     }
-    return addPotionStacksNow(p, RESISTANCE, resistanceAmplifier(level),
-        getConfig().baseEffectbyLevel * level, getConfig().stackBuff);
+    if (!addPotionStacksNow(p, RESISTANCE, resistanceAmplifier(level),
+        getConfig().baseEffectbyLevel * level, getConfig().stackBuff)) {
+      return false;
+    }
+    if (masterworked(p)) {
+      AdaptAttributeService.get().applyTimed(p, getId().toString(), "knockback", Attributes.KNOCKBACK_RESISTANCE, 1.0D,
+          AttributeOperation.ADD_VALUE, getConfig().baseEffectbyLevel * level);
+    }
+    return true;
   }
 
   /** Resistance V and above cancel all damage, so the buff tops out at Resistance IV. */

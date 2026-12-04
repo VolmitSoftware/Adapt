@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -39,6 +40,11 @@ public final class SkullOpener extends PairAbility<SkullOpener.Config> {
 
   public SkullOpener(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_sword"));
+    NetherSkullToss.onImpact(getClass().getName(), (NetherSkullToss.Impact impact) -> {
+      if (impact.entity() instanceof LivingRef target) {
+        struck(impact.thrower(), target);
+      }
+    });
   }
 
   @Override
@@ -50,8 +56,13 @@ public final class SkullOpener extends PairAbility<SkullOpener.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
     PlayerRef player = NetherKit.skullThrower(e.projectile());
-    if (e.isCancelled() || player == null || !(e.hitEntity() instanceof LivingRef target) || target instanceof PlayerRef
-        || getActiveLevel(player) <= 0 || !canDamageTarget(player, target)) {
+    if (!e.isCancelled() && player != null && e.hitEntity() instanceof LivingRef target) {
+      struck(player, target);
+    }
+  }
+
+  private void struck(PlayerRef player, LivingRef target) {
+    if (target instanceof PlayerRef || getActiveLevel(player) <= 0 || !canDamageTarget(player, target)) {
       return;
     }
     fire(player, target, target.location(), false);

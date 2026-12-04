@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.architect;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import java.util.function.Predicate;
@@ -135,7 +136,7 @@ public class ArchitectStonecutterSavant extends SimpleAdaptation<ArchitectStonec
 
   private void open(PlayerRef p, @Nullable Predicate<PlayerRef> requirement) {
     PlayerInventoryRef inventory = p.inventory();
-    if (!hasStonecutter(inventory) || (BindingRoute.inputOn(this, p, OFFHAND) && !STONECUTTER.equals(inventory.offHand().type()))) {
+    if (!(hasStonecutter(inventory) || (masterworked(p) && carriesPacked(p))) || (BindingRoute.inputOn(this, p, OFFHAND) && !STONECUTTER.equals(inventory.offHand().type()))) {
       return;
     }
     if (resolveInteractContext(p, p.location(), requirement) == null) {
@@ -159,6 +160,13 @@ public class ArchitectStonecutterSavant extends SimpleAdaptation<ArchitectStonec
     }
 
     return !getConfig().requireOffhand && inventory.contains(STONECUTTER, 1);
+  }
+
+  /** Masterwork: a stonecutter packed in a shulker box, bundle or backpack the player carries also counts. */
+  private boolean carriesPacked(PlayerRef p) {
+    ArchitectSupplyLine supply = ArchitectBuilds.find(ArchitectSupplyLine.ID, ArchitectSupplyLine.class);
+    return !getConfig().requireOffhand && supply != null
+        && supply.carried(p, AdaptApi.platform().host().items().create(STONECUTTER, 1)) > 0;
   }
 
   @ConfigDescription("Sneak-punch the air with an empty hand while carrying a stonecutter to open it anywhere.")

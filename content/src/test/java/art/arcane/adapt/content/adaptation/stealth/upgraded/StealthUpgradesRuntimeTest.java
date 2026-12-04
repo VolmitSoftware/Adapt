@@ -219,6 +219,41 @@ class StealthUpgradesRuntimeTest {
   }
 
   @Test
+  void aDoubleSneakWithoutAPelletSaysAPelletIsNeeded() {
+    mutate();
+    learn(PhantomDecoy.class, 1);
+
+    adapt.post(new PlayerToggleSneakEvent(player, true));
+    adapt.post(new PlayerToggleSneakEvent(player, true));
+    platform.scheduler().advance(1);
+
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Needs a Smoke Pellet"));
+  }
+
+  @Test
+  void aRefusedShadowStepSaysWhy() {
+    mutate();
+    PhantomDecoy phantom = learn(PhantomDecoy.class, 1);
+    floor();
+    player.holding(pellets(phantom, 3));
+
+    FakeLiving watching = mob();
+    player.setSneaking(false);
+    step(watching);
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("It sees you"));
+
+    player.setSneaking(true);
+    world.set(2, 61, -1, "stone").set(2, 62, -1, "stone").set(2, 62, 0, "stone");
+    step(watching);
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("No room behind it"));
+    world.set(2, 61, -1, "air").set(2, 62, -1, "air").set(2, 62, 0, "air");
+
+    step(watching);
+    step(watching);
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Shadow Step not ready"));
+  }
+
+  @Test
   void smokePelletCraftsFourAtTheUpgradesFirstLevel() {
     PhantomDecoy phantom = upgrade(PhantomDecoy.class);
     MutationTool<?> pellet = phantom.getTools().getFirst();

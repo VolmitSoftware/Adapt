@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.adaptation.tragoul;
 
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.content.skill.SkillTragOul;
+import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItemEntity;
@@ -26,13 +28,14 @@ class TragoulBoneHarvestPickupTest {
   private FakePlayer player;
   private TestAdapt adapt;
   private TragoulBoneHarvest harvest;
+  private AdaptPlayer profile;
 
   @BeforeEach
   void start() {
     platform = TestPlatform.builder(data).build();
     player = platform.player("Reaper", 0.5D, 61D, 0.5D);
     adapt = TestAdapt.start(platform, List.of(SkillTragOul.class));
-    adapt.join(player);
+    profile = adapt.join(player);
     for (Adaptation<?> adaptation : adapt.core().getAdaptServer().getSkillRegistry().getSkill("tragoul").getAdaptations()) {
       if (adaptation instanceof TragoulBoneHarvest found) {
         harvest = found;
@@ -65,6 +68,30 @@ class TragoulBoneHarvestPickupTest {
 
     assertThat(pickup.isCancelled()).isTrue();
     assertThat(globe.isPersistent()).isFalse();
+  }
+
+  @Test
+  void aBoneGlobeGrantsOneBuffAtLevelOne() {
+    assertThat(buffsFromBoneGlobe()).isEqualTo(1);
+  }
+
+  @Test
+  void aBoneGlobeGrantsTheMasterworkLevelsBuffCount() {
+    profile.getData().addMasterwork(SkillTragOul.ID);
+
+    assertThat(buffsFromBoneGlobe()).isEqualTo(2);
+  }
+
+  private int buffsFromBoneGlobe() {
+    profile.getData().getSkillLine("tragoul").setAdaptation(harvest, 1);
+    harvest.dropGlobe(player, at(), false, 1);
+    FakeItemEntity globe = platform.world().items().getFirst();
+
+    EntityPickupItemEvent pickup = adapt.post(new EntityPickupItemEvent(player, globe, 0));
+
+    assertThat(pickup.isCancelled()).isTrue();
+    return player.effects().size() + (player.modifiers(Attributes.MOVEMENT_SPEED).isEmpty() ? 0 : 1)
+        + (player.modifiers(Attributes.JUMP_STRENGTH).isEmpty() ? 0 : 1);
   }
 
   private Loc at() {

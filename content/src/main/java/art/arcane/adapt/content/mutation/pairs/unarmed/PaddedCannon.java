@@ -38,6 +38,7 @@ public final class PaddedCannon extends PairAbility<PaddedCannon.Config> {
 
   public PaddedCannon(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_chestplate"));
+    requires(TitanFists.ID);
   }
 
   @Override

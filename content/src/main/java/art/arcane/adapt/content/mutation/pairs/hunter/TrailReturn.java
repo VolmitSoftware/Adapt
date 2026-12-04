@@ -3,12 +3,14 @@ package art.arcane.adapt.content.mutation.pairs.hunter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.MirrorGuard;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -27,6 +29,7 @@ import art.arcane.adapt.platform.value.Vec3;
 public final class TrailReturn extends PairAbility<TrailReturn.Config> {
   public TrailReturn(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("spectral_arrow"));
+    requires(MirrorGuard.ID, StalkersTrail.ID);
   }
 
   @Override
@@ -34,7 +37,8 @@ public final class TrailReturn extends PairAbility<TrailReturn.Config> {
     statLore(v, Format.f(byLevel(getConfig().seekByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @ReceiveCancelledEvents
   public void on(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef player && player.isBlocking() && e.damager() instanceof ProjectileRef projectile
         && getActiveLevel(player) > 0 && HunterKit.level(player, MirrorGuard.ID) > 0) {

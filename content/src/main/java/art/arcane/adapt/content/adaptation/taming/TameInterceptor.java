@@ -28,23 +28,24 @@ public final class TameInterceptor {
 
   /**
    * Leaps the nearest pet within {@code radius} at the owner and deals it {@code damage} reduced by
-   * {@code petReduction}. Returns false when no pet can take the shot; the caller cancels the hit otherwise. Where
+   * {@code petReduction}. Returns the pet sent, or null when no pet can take the shot; the caller cancels the hit
+   * otherwise. Where
    * bolts exist {@code shot} keeps flying as a bolt that turns into the leaping pet and deals that damage when it
    * strikes the pet's hitbox.
    */
-  public boolean intercept(PlayerRef player, @Nullable EntityRef shot, double damage, double radius, double petReduction,
+  public @Nullable LivingRef intercept(PlayerRef player, @Nullable EntityRef shot, double damage, double radius, double petReduction,
                            double leapStrength) {
     double petDamage = Math.max(0.0, damage * (1.0 - petReduction));
     LivingRef pet = findNearestPet(player, radius, petDamage);
     if (pet == null) {
-      return false;
+      return null;
     }
 
     Loc ownerChest = player.location().add(0, 1, 0);
     ProjectileRef projectile = shot instanceof ProjectileRef flying && flying.isValid() ? flying : null;
     AdaptApi.scheduler().runEntity(pet, () -> applyIntercept(player, pet, projectile, ownerChest, petDamage, leapStrength));
     TamingGuardianInstinct.interceptFx(owner, player, ownerChest);
-    return true;
+    return pet;
   }
 
   private LivingRef findNearestPet(PlayerRef player, double radius, double petDamage) {

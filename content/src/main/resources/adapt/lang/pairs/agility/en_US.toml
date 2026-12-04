@@ -8,7 +8,7 @@ lore2 = "Echo delay"
 
 [mutated.signature.agility.rift.third]
 name = "Blink Reflex"
-description = "When Cat Reflexes makes a shot miss, you blink a few blocks to the side instead of being nudged, with no pearl spent."
+description = "When Untouchable makes a shot miss, you blink a few blocks to the side instead of being nudged, with no pearl spent."
 lore1 = "Blink distance"
 
 [mutated.signature.agility.architect.first]
@@ -105,7 +105,7 @@ lore2 = "Levels past the cap"
 
 [mutated.signature.agility.enchanting.second]
 name = "Studied Roll"
-description = "A roll from 12 blocks or more in enchanted boots mends them."
+description = "A roll from 8 blocks or more in damaged enchanted boots mends them."
 lore1 = "Durability mended"
 
 [mutated.signature.agility.enchanting.third]
@@ -231,7 +231,7 @@ lore2 = "Bonus against harmful brews"
 
 [mutated.signature.agility.golemancy.first]
 name = "Iron Springboard"
-description = "Sprint into one of your own golems and you vault off its shoulders, up and forward. A wall jump made beside one of your golems launches harder as it braces you."
+description = "Sprint into one of your own Golemancy golems and you vault off its shoulders, up and forward. A wall jump made beside one of your golems launches harder as it braces you."
 lore1 = "Vault height, in blocks"
 lore2 = "Vault reach, in blocks"
 lore3 = "Wall jump launch beside a golem"
@@ -243,7 +243,7 @@ lore1 = "Golem within, in blocks"
 
 [mutated.signature.agility.golemancy.third]
 name = "Golem Catch"
-description = "Landing on one of your own golems ends the fall there. You take no fall damage and the golem takes a small part of it."
+description = "Landing on one of your own Golemancy golems ends the fall there. You take no fall damage and the golem takes a small part of it."
 lore1 = "Longest fall, in blocks"
 lore2 = "Fall damage share the golem takes"
 
@@ -345,7 +345,7 @@ lore2 = "Linger time per piece"
 
 [mutated.signature.agility.crafting.second]
 name = "Runner's Ration"
-description = "Crafted food eaten at a full sprint keeps you sprinting and gives your stride back with a short burst of Speed."
+description = "Bread, cookies, pie, stews, soups and golden food eaten at a full sprint keep you sprinting and gives your stride back with a short burst of Speed."
 lore1 = "Speed burst duration"
 
 [mutated.signature.agility.crafting.third]
@@ -378,6 +378,7 @@ lore2 = "Dolphin's Grace duration"
 [mutated.signature.agility.seaborne.second]
 name = "Waterfall Latch"
 description = "You can latch onto falling water and bubble columns as if they were walls. Latches there do not use up Skyrunner's charges."
+usage = "Sneak in the air beside water"
 lore1 = "Water holds before landing"
 
 [mutated.signature.agility.seaborne.third]

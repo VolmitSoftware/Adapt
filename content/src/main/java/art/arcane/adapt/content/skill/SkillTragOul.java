@@ -59,6 +59,7 @@ import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -77,7 +78,9 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
   private static final String LOW_HEALTH_LEDGER = "tragoul:low-health";
   private final XpSource damageReceived = xpSource("damage-received", Text.key("adapt.xp_guide.tragoul.damage"));
   private final XpSource lowHealth = xpSource("low-health", Text.key("adapt.xp_guide.tragoul.low_health"));
+  private static final Id REGENERATION = Id.minecraft("regeneration");
   private final Cooldowns cooldowns = cooldowns();
+  private final Cooldowns secondWindCooldowns = cooldowns();
 
 
   public SkillTragOul() {
@@ -167,6 +170,12 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
           || !checkValidEntity(e.entity())) {
         return;
       }
+      boolean survivedLow = p.health() - e.finalDamage() > 0 && p.health() - e.finalDamage() <= 8;
+      if (survivedLow && masterworked(p)
+          && secondWindCooldowns.isReady(p.uuid(), getConfig().masterworkRegenerationCooldownMillis)) {
+        secondWindCooldowns.mark(p.uuid());
+        p.addEffect(EffectInstance.of(REGENERATION, getConfig().masterworkRegenerationTicks, 0));
+      }
       if (!cooldowns.isReady(p.uuid(), getConfig().cooldownDelay)) {
         return;
       }
@@ -183,7 +192,7 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
       TragoulCues.play(this, p.location().add(0, 1.0, 0), TragOulDeclarations.CUE_HURT_SOUL,
           FxArgs.builder().vector("direction", p.location().direction()).build(), FxPriority.AMBIENT, p,
           (FxEmitter fx) -> fx.particle(Particles.SOUL, 2, 0, 0, 0, 0.2, 0.03));
-      if (p.health() - e.finalDamage() > 0 && p.health() - e.finalDamage() <= 8) {
+      if (survivedLow) {
         EntityRef attacker = e.damager() instanceof ProjectileRef projectile ? projectile.shooter() : e.damager();
         if (CombatXp.claim(LOW_HEALTH_LEDGER, p, attacker.uuid(), 1D, 1D) > 0D) {
           lowHealth.award(a.player(), getConfig().lowHealthSurvivalXP);
@@ -275,6 +284,10 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
     double lowHealthSurvivalXP = 84;
     @ConfigDoc(value = "Controls Challenge Trag Reward for the Trag Oul skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double challengeTragReward = 500;
+    @ConfigDoc(value = "Masterwork perk: ticks of Regeneration I after surviving a hit at 4 hearts or less.", impact = "Higher values heal a masterworked player more after a near-fatal hit.")
+    int masterworkRegenerationTicks = 80;
+    @ConfigDoc(value = "Masterwork perk: milliseconds between two low-health Regeneration grants.", impact = "Lower values let the regeneration come back sooner.")
+    long masterworkRegenerationCooldownMillis = 30000;
 
     public Config() {
     }

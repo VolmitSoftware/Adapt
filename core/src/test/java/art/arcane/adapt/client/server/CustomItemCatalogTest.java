@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.server;
 
+import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.ClientProtocolException;
 import art.arcane.adapt.client.protocol.FrameCodec;
 import art.arcane.adapt.client.protocol.ItemDescriptor;
@@ -55,7 +56,7 @@ class CustomItemCatalogTest {
     assertThat(frames.get(frames.size() - 1).items()).isEmpty();
     List<ItemDescriptor> joined = new ArrayList<>();
     for (ServerFrame.CustomItems frame : frames) {
-      assertThat(FrameCodec.encodeServer(frame).length).isLessThanOrEqualTo(CustomItemCatalog.CHUNK_BYTES);
+      assertThat(FrameCodec.encodeServer(frame, ClientProtocol.VERSION).length).isLessThanOrEqualTo(CustomItemCatalog.CHUNK_BYTES);
       joined.addAll(frame.items());
     }
     assertThat(joined).isEqualTo(list);

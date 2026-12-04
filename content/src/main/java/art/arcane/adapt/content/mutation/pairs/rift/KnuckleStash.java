@@ -30,6 +30,7 @@ public final class KnuckleStash extends PairAbility<KnuckleStash.Config> {
 
   public KnuckleStash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_hide"));
+    requires(RiftVoidMagnet.ID);
   }
 
   @Override

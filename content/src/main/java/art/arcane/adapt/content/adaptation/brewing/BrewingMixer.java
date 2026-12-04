@@ -184,7 +184,7 @@ public final class BrewingMixer {
           continue;
         }
         for (ItemRef bottle : bottles) {
-          if (!bottle.isEmpty() && recipe.basePotion().isSimilar(bottle)) {
+          if (!bottle.isEmpty() && recipe.takes(bottle)) {
             return true;
           }
         }

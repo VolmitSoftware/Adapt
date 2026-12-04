@@ -35,6 +35,8 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
@@ -54,6 +56,8 @@ import art.arcane.adapt.platform.value.Rgb;
 public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Config> {
   public static final Id ID = Id.adapt("unarmed/sucker_punch");
   private static final Rgb KNOCKOUT_COLOR = new Rgb(255, 255, 255);
+  /** The crack shown on a shield a sprint punch knocked down. */
+  public static final Id SHIELD_CRACK = LayerLook.declare(Id.adapt("unarmed/shield_crack"), LayerLook.crack(LayerLook.Anchor.OFF_HAND));
 
   public UnarmedSuckerPunch() {
     super(ID);
@@ -114,6 +118,12 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
           fx.particle(Particles.CRIT, 8, 0, 0, 0, 0.2D, 0.1D)
             .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.8F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 1.4F, Sounds.BLOCK_BASALT_BREAK, 0.9F, 0.55F);
         });
+    if (masterworked(p) && e.entity() instanceof PlayerRef blocker && blocker.isBlocking()) {
+      int lockTicks = getConfig().masterworkShieldLockTicks;
+      blocker.setCooldown(BlockingShields.SHIELD, Math.max(blocker.cooldownTicks(BlockingShields.SHIELD), lockTicks));
+      fx(blocker, FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ITEM_SHIELD_BREAK, 0.9F, 0.8F);
+      UnarmedFx.layer(blocker, SHIELD_CRACK, 1, null, lockTicks, null);
+    }
     double credited = UnarmedXp.credited(this, p, e.entity(), e.damage());
     xp(p, 6.221 * credited, "sucker-punch");
     addStat(p, "unarmed.sucker-punch.sucker-punches", 1);
@@ -167,6 +177,8 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
     double baseDamage = 0.2;
     @ConfigDoc(value = "Controls Damage Factor for the Unarmed Sucker Punch adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double damageFactor = 0.55;
+    @ConfigDoc(value = "Ticks a masterworked sprint punch keeps a blocking player's shield down.", impact = "Higher values leave the shield unusable longer.")
+    int masterworkShieldLockTicks = 40;
 
     public Config() {
       baseCost = 2;

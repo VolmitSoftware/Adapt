@@ -32,6 +32,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.TestKits;
 import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -182,6 +183,7 @@ class SuspendedMutationTest {
       setIcon(Id.minecraft("anvil"));
       Id temper = Id.of("forge", "smithing/temper");
       registerAdaptation(temper, () -> new Temper(temper));
+      registerMutationKit(TestKits.open(SMITHING));
     }
 
     public static final class Config extends SkillConfig {

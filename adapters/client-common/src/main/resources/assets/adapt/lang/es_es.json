@@ -4,5 +4,11 @@
   "adapt.screen.switch_on": "Activado",
   "adapt.screen.switch_off": "Desactivado",
   "adapt.screen.recipes": "Recetas",
-  "adapt.screen.any_potion": "Cualquier poción"
+  "adapt.screen.any_potion": "Cualquier poción",
+  "adapt.screen.masterwork": "Obra maestra",
+  "adapt.screen.masterwork_confirm": "Confirmar",
+  "adapt.screen.masterwork_bonus": "Adaptaciones +%s",
+  "adapt.screen.masterwork_grouped": "Agrupadas: %s",
+  "adapt.screen.masterwork_mutated": "Mutada",
+  "adapt.screen.masterworked": "Obra maestra lograda"
 }

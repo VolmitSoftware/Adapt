@@ -36,6 +36,7 @@ public final class VoidStitchedArmor extends PairAbility<VoidStitchedArmor.Confi
 
   public VoidStitchedArmor(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("obsidian"));
+    requires(RiftVoidSkin.ID);
   }
 
   @Override

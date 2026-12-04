@@ -16,8 +16,8 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.DamageCause;
-import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
@@ -32,6 +32,7 @@ public final class StompHarvest extends PairAbility<StompHarvest.Config> {
 
   public StompHarvest(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("farmland"));
+    requires(HarvestMoon.ID);
   }
 
   @Override
@@ -41,20 +42,18 @@ public final class StompHarvest extends PairAbility<StompHarvest.Config> {
   }
 
   @Handle(priority = EventPriority.LOWEST, ignoreCancelled = false)
-  public void on(EntityDamageEvent e) {
-    if (e.cause() != DamageCause.FALL || !(e.entity() instanceof PlayerRef player)) {
+  public void on(PlayerInteractEvent e) {
+    BlockRef ground = e.clickedBlock();
+    if (e.action() != InteractAction.PHYSICAL || ground == null || !FARMLAND.equals(ground.type())) {
       return;
     }
+    PlayerRef player = e.player();
     int level = getActiveLevel(player);
     if (level <= 0 || player.fallDistance() < byLevel(getConfig().fallBlocksByLevel, level)
         || HerbalismParts.level(HarvestMoon.ID, player) <= 0) {
       return;
     }
-    BlockRef feet = player.world().blockAt(player.location());
-    BlockRef ground = FARMLAND.equals(feet.type()) ? feet : feet.relative(0, -1, 0);
-    if (FARMLAND.equals(ground.type())) {
-      fire(player, null, ground.relative(0, 1, 0).location(), false);
-    }
+    fire(player, null, ground.relative(0, 1, 0).location(), false);
   }
 
   @Override

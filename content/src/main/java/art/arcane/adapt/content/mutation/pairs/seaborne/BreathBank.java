@@ -31,6 +31,7 @@ public final class BreathBank extends PairAbility<BreathBank.Config> {
 
   public BreathBank(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glass_bottle"));
+    requires(SeaborneOxygen.ID, ChronosTimeInABottle.ID);
     setInterval(1000L);
   }
 
@@ -73,7 +74,7 @@ public final class BreathBank extends PairAbility<BreathBank.Config> {
       }
       double stored = ChronoTimeBottle.getStoredSeconds(stack);
       if (stored >= getConfig().maxStoredSeconds) {
-        return;
+        continue;
       }
       ChronoTimeBottle.setStoredSeconds(stack, Math.min(getConfig().maxStoredSeconds, stored + 1D));
       inventory.setItem(slot, stack);

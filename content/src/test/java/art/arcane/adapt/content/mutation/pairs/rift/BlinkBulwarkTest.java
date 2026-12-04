@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirror;
+import art.arcane.adapt.content.adaptation.rift.upgraded.PhaseStep;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.skill.SkillRift;
@@ -46,7 +47,7 @@ class BlinkBulwarkTest {
 
   @Test
   void rightAfterABlinkAMeleeHitIsBlocked() {
-    bench.ability("rift", "blocking", AbilitySlot.FIRST, 1);
+    learn(1);
     assertThat(bench.handler("rift", "blocking", AbilitySlot.FIRST, BlinkBulwark.class)).isNotNull();
     RiftArrivalMoves.blink(bench, RiftArrivalMoves.far(bench));
 
@@ -57,7 +58,7 @@ class BlinkBulwarkTest {
 
   @Test
   void aProjectileGoesBackToItsShooterAtTheLevelsShare() {
-    bench.ability("rift", "blocking", AbilitySlot.FIRST, 1);
+    learn(1);
     RiftArrivalMoves.blink(bench, RiftArrivalMoves.far(bench));
     FakeProjectile arrow = arrow();
 
@@ -75,7 +76,7 @@ class BlinkBulwarkTest {
 
   @Test
   void theTopLevelSendsProjectilesBackAtFullDamage() {
-    bench.ability("rift", "blocking", AbilitySlot.FIRST, 3);
+    learn(3);
     RiftArrivalMoves.blink(bench, RiftArrivalMoves.far(bench));
     FakeProjectile arrow = arrow();
 
@@ -89,7 +90,7 @@ class BlinkBulwarkTest {
 
   @Test
   void aPlainRiftBlinkGuardsToo() {
-    bench.ability("rift", "blocking", AbilitySlot.FIRST, 1);
+    learn(1);
     RiftArrivalMoves.riftBlink(bench, RiftArrivalMoves.far(bench));
 
     assertThat(hit(attacker).isCancelled()).isTrue();
@@ -97,12 +98,17 @@ class BlinkBulwarkTest {
 
   @Test
   void withoutABlinkOrAfterAPearlHitsLand() {
-    bench.ability("rift", "blocking", AbilitySlot.FIRST, 3);
+    learn(3);
     assertThat(hit(attacker).isCancelled()).isFalse();
 
     RiftArrivalMoves.pearl(bench, RiftArrivalMoves.far(bench));
 
     assertThat(hit(attacker).isCancelled()).isFalse();
+  }
+
+  private void learn(int level) {
+    bench.ability("rift", "blocking", AbilitySlot.FIRST, level);
+    bench.upgrade("rift", PhaseStep.class, 1);
   }
 
   private FakeProjectile arrow() {

@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.screen;
 
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.GuideView;
@@ -42,14 +44,14 @@ public final class GuideSamples {
                 adaptation(WEAVING, "Node Weaving", "Anchor nodes that tell golems where to work.", "minecraft:clay_ball", 5),
                 adaptation(IRON, "Iron Frame", "Bind and strengthen iron golems.", "minecraft:iron_block", 5),
                 adaptation(GATHERER, "Gatherer Core", "Golems that pick up items and deliver them.", "minecraft:hopper", 5))));
-        return new CatalogView(base.revision(), base.locale(), skills, base.preferences());
+        return new CatalogView(base.revision(), base.locale(), skills, base.preferences(), MasterworkView.NONE);
     }
 
     /** The preview player with Golemancy progress: Animus Binding I and Iron Frame I. */
     public static PlayerView player() {
         PlayerView base = PreviewSamples.player();
         List<SkillLineView> lines = new ArrayList<>(base.skills());
-        lines.add(new SkillLineView(SKILL, 800.0D, 4, 0.3D, 400.0D, 6L));
+        lines.add(new SkillLineView(SKILL, 800.0D, 4, 0.3D, 400.0D, 6L, MasterworkState.HIDDEN));
         Map<String, Integer> levels = new HashMap<>(base.adaptationLevels());
         levels.put(BINDING, 1);
         levels.put(IRON, 1);

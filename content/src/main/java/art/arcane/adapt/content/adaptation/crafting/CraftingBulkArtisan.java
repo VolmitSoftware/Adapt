@@ -39,6 +39,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.CraftingXpTransaction;
+import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -54,8 +55,10 @@ import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.recipe.RecipeChoice;
 import art.arcane.adapt.platform.recipe.RecipeView;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -204,10 +207,13 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
       return;
     }
 
-    ItemRef[] storage = storageContents(p.inventory());
+    ItemRef[] loose = storageContents(p.inventory());
+    List<PackDraw> draws = masterworked(p) ? packDraws(p.inventory()) : List.of();
+    ItemRef[] storage = draws.isEmpty() ? loose : withPacks(loose, draws);
     CraftingIngredients.BatchPlan plan = CraftingIngredients.plan(pending.choices(), storage, maxCrafts, preference(p, RESERVE).amount());
     List<ItemRef> handed = new ArrayList<>();
-    if (plan.crafts() <= 0 || !payItemCost(p, "materials", null, plan.crafts(), () -> consumePlan(p, storage, plan, handed))) {
+    if (plan.crafts() <= 0 || !payItemCost(p, "materials", null, plan.crafts(),
+        () -> consumePlan(p, storage, plan, draws, handed))) {
       return;
     }
 
@@ -239,16 +245,21 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
     xp(player, produced * getConfig().xpPerBatchItem);
   }
 
-  private boolean consumePlan(PlayerRef p, ItemRef[] storage, CraftingIngredients.BatchPlan plan, List<ItemRef> remainders) {
+  private boolean consumePlan(PlayerRef p, ItemRef[] storage, CraftingIngredients.BatchPlan plan, List<PackDraw> draws,
+                              List<ItemRef> remainders) {
     PlayerInventoryRef inventory = p.inventory();
-    for (int slot = 0; slot < plan.costs().length; slot++) {
+    for (int slot = 0; slot < STORAGE_SLOTS; slot++) {
       int cost = plan.costs()[slot];
       ItemRef current = inventory.item(slot);
       if (cost > 0 && (current.isEmpty() || storage[slot] == null || !current.isSimilar(storage[slot]) || current.amount() < cost)) {
         return false;
       }
     }
-    for (int slot = 0; slot < plan.costs().length; slot++) {
+    Map<Integer, ItemRef[]> packs = packContents(inventory, storage, plan, draws);
+    if (packs == null) {
+      return false;
+    }
+    for (int slot = 0; slot < STORAGE_SLOTS; slot++) {
       int cost = plan.costs()[slot];
       if (cost > 0) {
         ItemRef remainder = CraftingIngredients.remainder(storage[slot].type(), cost);
@@ -264,7 +275,109 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
         }
       }
     }
+    for (int index = 0; index < draws.size(); index++) {
+      int cost = plan.costs()[STORAGE_SLOTS + index];
+      if (cost <= 0) {
+        continue;
+      }
+      PackDraw draw = draws.get(index);
+      ItemRef[] contents = packs.get(draw.packSlot());
+      ItemRef stack = contents[draw.contentIndex()];
+      ItemRef remainder = CraftingIngredients.remainder(stack.type(), cost);
+      if (remainder != null) {
+        remainders.add(remainder);
+      }
+      contents[draw.contentIndex()] = stack.amount() > cost ? stack.copyWithAmount(stack.amount() - cost) : null;
+    }
+    for (Map.Entry<Integer, ItemRef[]> pack : packs.entrySet()) {
+      writePack(inventory.item(pack.getKey()), pack.getValue());
+    }
     return true;
+  }
+
+  /**
+   * Masterwork: one entry per stack inside each Backpack carried in the storage slots, after the loose slots in the
+   * plan's order so the loose stacks are drawn on first. An open Backpack is left out, its stored data being stale.
+   */
+  static List<PackDraw> packDraws(PlayerInventoryRef inventory) {
+    List<PackDraw> draws = new ArrayList<>();
+    for (int slot = 0; slot < STORAGE_SLOTS; slot++) {
+      ItemRef item = inventory.item(slot);
+      if (!BackpackItem.isBackpack(item) || CraftingBackpacks.isOpen(item) || BackpackItem.identityOf(item) == null) {
+        continue;
+      }
+      ItemRef[] contents;
+      try {
+        contents = BackpackItem.readContents(item);
+      } catch (IllegalStateException unreadable) {
+        continue;
+      }
+      for (int index = 0; index < contents.length; index++) {
+        if (contents[index] != null) {
+          draws.add(new PackDraw(slot, BackpackItem.identityOf(item), index, contents[index].copy()));
+        }
+      }
+    }
+    return draws;
+  }
+
+  /** The loose slots followed by the Backpack stacks; a Backpack drawn from is never itself an ingredient. */
+  static ItemRef[] withPacks(ItemRef[] loose, List<PackDraw> draws) {
+    ItemRef[] storage = new ItemRef[STORAGE_SLOTS + draws.size()];
+    System.arraycopy(loose, 0, storage, 0, STORAGE_SLOTS);
+    for (int index = 0; index < draws.size(); index++) {
+      PackDraw draw = draws.get(index);
+      storage[draw.packSlot()] = null;
+      storage[STORAGE_SLOTS + index] = draw.stack();
+    }
+    return storage;
+  }
+
+  /**
+   * The current contents of every Backpack the plan draws on, read again and checked against what was planned; null
+   * when one moved, opened or changed, so nothing at all is taken.
+   */
+  private static @Nullable Map<Integer, ItemRef[]> packContents(PlayerInventoryRef inventory, ItemRef[] storage,
+                                                                CraftingIngredients.BatchPlan plan, List<PackDraw> draws) {
+    Map<Integer, ItemRef[]> packs = new LinkedHashMap<>();
+    for (int index = 0; index < draws.size(); index++) {
+      int cost = plan.costs()[STORAGE_SLOTS + index];
+      if (cost <= 0) {
+        continue;
+      }
+      PackDraw draw = draws.get(index);
+      ItemRef pack = inventory.item(draw.packSlot());
+      if (!BackpackItem.isBackpack(pack) || CraftingBackpacks.isOpen(pack) || !draw.packId().equals(BackpackItem.identityOf(pack))) {
+        return null;
+      }
+      ItemRef[] contents = packs.get(draw.packSlot());
+      if (contents == null) {
+        try {
+          contents = BackpackItem.readContents(pack);
+        } catch (IllegalStateException unreadable) {
+          return null;
+        }
+        packs.put(draw.packSlot(), contents);
+      }
+      ItemRef stack = draw.contentIndex() < contents.length ? contents[draw.contentIndex()] : null;
+      if (stack == null || !stack.isSimilar(storage[STORAGE_SLOTS + index]) || stack.amount() < cost) {
+        return null;
+      }
+    }
+    return packs;
+  }
+
+  private static void writePack(ItemRef pack, ItemRef[] contents) {
+    BackpackItem.Data data = BackpackItem.dataOf(pack);
+    boolean bundle = BackpackItem.modeOf(pack) == BackpackItem.Mode.BUNDLE;
+    ItemRef[] remaining = bundle ? BackpackItem.compact(contents) : contents;
+    int used = bundle ? BackpackItem.heapWeight(BackpackItem.readHeap(remaining)) : BackpackItem.countStored(remaining);
+    BackpackItem.write(pack, BackpackItem.Data.of(data.getId(), BackpackItem.Mode.parse(data.getMode()), data.getCapacity(), used),
+        remaining);
+  }
+
+  /** One stack inside a carried Backpack a batch may draw on. */
+  record PackDraw(int packSlot, String packId, int contentIndex, ItemRef stack) {
   }
 
   /** The 36 main storage slots in slot order, empty slots as null. */

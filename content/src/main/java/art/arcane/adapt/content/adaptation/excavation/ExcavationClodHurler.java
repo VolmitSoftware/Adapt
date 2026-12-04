@@ -56,6 +56,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -204,7 +205,7 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     }
     double f = getLevelPercent(level);
     Vec3 from = block.center().position();
-    LivingRef target = nearestQuarry(p, from, range(f));
+    LivingRef target = nearestQuarry(p, from, range(f), null);
     if (target == null) {
       return;
     }
@@ -271,12 +272,21 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     flight.current(hit.thrown());
     if (hit.entity() instanceof LivingRef target && isQuarry(target) && owner.isOnline()) {
       ExcavationClods.publish(new ExcavationClods.Strike(owner, target, carried.type(), impact, flight));
-      AbilityDamage.deal(target, flight.damage(), owner);
-      addStat(owner, "excavation.clod-hurler.hits", 1);
-      if (MobOrigin.paysKillReward(getSkill(), owner, target)) {
-        xp(owner, target.location(), getConfig().xpPerHit, "excavation:clod-hurler");
+      double dealt = flight.damage();
+      AbilityDamage.deal(target, dealt, owner);
+      if (!flight.unpaid()) {
+        addStat(owner, "excavation.clod-hurler.hits", 1);
+        if (MobOrigin.paysKillReward(getSkill(), owner, target)) {
+          xp(owner, target.location(), getConfig().xpPerHit, "excavation:clod-hurler");
+        }
       }
       BlockFling.hitFx(this, owner, target);
+      if (masterworked(owner)) {
+        LivingRef next = nearestQuarry(owner, target.location().position(), getConfig().masterworkBounceRange, target);
+        if (next != null) {
+          flight.bounceUnpaid(next, dealt * getConfig().masterworkBounceShare);
+        }
+      }
     }
     ExcavationFidelity.cue(this, impact, "clod_impact", FxArgs.builder().id("block", carried.type()).build(),
         FxPriority.COMBAT, FxKind.AESTHETIC, owner,
@@ -330,13 +340,16 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     throwing.quit(event.player());
   }
 
-  private LivingRef nearestQuarry(PlayerRef p, Vec3 from, double range) {
+  private @Nullable LivingRef nearestQuarry(PlayerRef p, Vec3 from, double range, @Nullable LivingRef except) {
     Box box = new Box(from.x() - range, from.y() - range, from.z() - range, from.x() + range, from.y() + range,
         from.z() + range);
     LivingRef nearest = null;
     double best = range * range;
     for (EntityRef entity : p.world().entitiesIn(box, (EntityRef candidate) -> candidate instanceof LivingRef)) {
       LivingRef living = (LivingRef) entity;
+      if (except != null && living.uuid().equals(except.uuid())) {
+        continue;
+      }
       double distance = living.location().position().distanceSquared(from);
       if (distance <= best && isQuarry(living) && p.hasLineOfSight(living) && canDamageTarget(p, living)) {
         nearest = living;
@@ -443,6 +456,10 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     int maxInFlight = 64;
     @ConfigDoc(value = "XP for each throw that hits a natural mob.", impact = "Higher values speed up Excavation from fighting with thrown blocks.")
     double xpPerHit = 4;
+    @ConfigDoc(value = "Blocks around a hit mob a masterworked clod looks for another hostile to bounce onto.", impact = "Higher values bounce farther.")
+    double masterworkBounceRange = 6;
+    @ConfigDoc(value = "Share of the clod's damage its masterworked bounce deals to the second mob.", impact = "Higher values make the bounce hit harder.")
+    double masterworkBounceShare = 0.5;
 
     public Config() {
       baseCost = 3;

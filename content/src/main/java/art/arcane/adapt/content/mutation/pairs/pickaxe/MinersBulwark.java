@@ -42,6 +42,7 @@ public final class MinersBulwark extends PairAbility<MinersBulwark.Config> {
 
   public MinersBulwark(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
+    requires(PickaxeSignals.TUNNEL_BORE);
   }
 
   @Override

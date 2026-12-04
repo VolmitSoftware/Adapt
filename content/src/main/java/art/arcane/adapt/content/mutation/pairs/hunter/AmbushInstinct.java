@@ -42,6 +42,7 @@ public final class AmbushInstinct extends PairAbility<AmbushInstinct.Config> {
 
   public AmbushInstinct(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_eye"));
+    requires(HunterInvis.ID);
   }
 
   @Override
@@ -52,7 +53,7 @@ public final class AmbushInstinct extends PairAbility<AmbushInstinct.Config> {
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageEvent e) {
     PlayerRef player = HunterKit.struck(this, e);
-    if (player != null && !player.hasEffect(HunterKit.INVISIBILITY)) {
+    if (player != null && !player.hasEffect(HunterInvis.cloak())) {
       visible.add(player.uuid());
     }
   }
@@ -60,7 +61,7 @@ public final class AmbushInstinct extends PairAbility<AmbushInstinct.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageEvent e) {
     PlayerRef player = HunterKit.struck(this, e);
-    if (player != null && visible.remove(player.uuid()) && player.hasEffect(HunterKit.INVISIBILITY)
+    if (player != null && visible.remove(player.uuid()) && player.hasEffect(HunterInvis.cloak())
         && HunterKit.level(player, HunterInvis.ID) > 0) {
       fire(player, null, null, false);
     }

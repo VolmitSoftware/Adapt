@@ -15,6 +15,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -42,6 +43,7 @@ public final class LavaLunge extends PairAbility<LavaLunge.Config> {
 
   public LavaLunge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("magma_cream"));
+    requires(SwordsLungeStrike.ID);
   }
 
   @Override

@@ -23,9 +23,12 @@ import org.jetbrains.annotations.ApiStatus;
  * alchemist.skill.alchemy.mutated.noun        mutation name when the skill leads
  * alchemist.skill.alchemy.mutated.adjective   mutation name when the skill is the partner
  * alchemist.skill.alchemy.fuel                what the skill's mutation Fuel costs
+ * alchemist.skill.alchemy.masterwork_title    name once masterworked, optional (the name otherwise)
+ * alchemist.skill.alchemy.masterwork_perk     the passive a masterworked skill gains, optional
  * alchemist.adaptation.alchemy.transmute.name
  * alchemist.adaptation.alchemy.transmute.description
  * alchemist.adaptation.alchemy.transmute.short_name    optional
+ * alchemist.adaptation.alchemy.transmute.masterwork    what it gains once its skill is masterworked, optional
  * alchemist.adaptation.alchemy.transmute.lore1         stat labels, numbered from 1
  * alchemist.advancement.brew_100.title
  * alchemist.advancement.brew_100.description

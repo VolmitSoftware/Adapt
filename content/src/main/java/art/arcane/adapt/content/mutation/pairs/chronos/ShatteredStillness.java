@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -43,6 +44,7 @@ public final class ShatteredStillness extends PairAbility<ShatteredStillness.Con
 
   public ShatteredStillness(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cracked_stone_bricks"));
+    requires(ChronosStasisField.ID);
   }
 
   @Override

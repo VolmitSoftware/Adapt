@@ -125,6 +125,9 @@ final class RancherBehavior implements NodeBehavior, GolemCoreBehavior {
       return Optional.empty();
     }
     List<MobRef> herd = actions.herd(world, key, record);
+    if (core.masterworked(golem.owner())) {
+      actions.keepHerd(golem, world, key, record, herd);
+    }
     if (herd.isEmpty()) {
       if (nodes != null && actions.surveyable(world, key, record)) {
         nodes.emptyQuery(key, record, now);

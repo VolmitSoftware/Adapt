@@ -39,6 +39,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBrickbat;
+import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectChalkLine;
 import art.arcane.adapt.content.adaptation.architect.ArchitectDemolition;
 import art.arcane.adapt.content.adaptation.architect.ArchitectElevator;
@@ -46,6 +47,7 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
 import art.arcane.adapt.content.adaptation.architect.ArchitectGlass;
 import art.arcane.adapt.content.adaptation.architect.ArchitectGravityShift;
 import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
+import art.arcane.adapt.content.adaptation.architect.ArchitectReach;
 import art.arcane.adapt.content.adaptation.architect.ArchitectScaffolder;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSmartShape;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSteadyHands;
@@ -58,11 +60,15 @@ import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
 import art.arcane.adapt.content.adaptation.architect.upgraded.WreckingHand;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -246,6 +252,29 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
 
 
 
+  /**
+   * The masterwork perk: right-clicking the air with a block places it on the face the player aims at past their
+   * normal reach, paid from the hand and checked like any Architect reach placement.
+   */
+  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  public void on(PlayerInteractEvent e) {
+    PlayerRef p = e.player();
+    if (e.action() != InteractAction.RIGHT_CLICK_AIR || (e.hand() != null && e.hand() != Hand.MAIN_HAND)
+        || e.useItem() == UseResult.DENY || !masterworked(p) || shouldReturnForPlayer(p)
+        || ArchitectBuilds.placedState(p.inventory().mainHand()) == null) {
+      return;
+    }
+    ArchitectPlacement owner = ArchitectBuilds.find(ArchitectPlacement.ID, ArchitectPlacement.class);
+    BlockRef spot = owner == null ? null : ArchitectReach.aimed(p, getConfig().masterworkPlaceReach);
+    if (spot == null || spot.center().distanceSquared(p.eyeLocation()) <= ArchitectReach.VANILLA_REACH * ArchitectReach.VANILLA_REACH
+        || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(spot.location()))
+        || !ArchitectReach.placeHeld(owner, p, spot)) {
+      return;
+    }
+    e.setUseItem(UseResult.DENY);
+    fx(spot.center(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(ArchitectBuilds.setSound(spot.state()), 0.6f, 1.0f);
+  }
+
   protected static class Config extends SkillConfig {
     @ConfigDoc(value = "Controls Challenge Place1k Reward for the Architect skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double challengePlace1kReward = 1750;
@@ -253,6 +282,8 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
     double xpValueMultiplier = 1.5;
     @ConfigDoc(value = "Controls Xp Base for the Architect skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpBase = 3;
+    @ConfigDoc(value = "Farthest a masterworked Architect places the held block by right-clicking the air, in blocks.", impact = "Higher values place blocks farther away.")
+    double masterworkPlaceReach = 10;
 
     public Config() {
     }

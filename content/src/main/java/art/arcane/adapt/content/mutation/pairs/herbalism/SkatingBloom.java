@@ -35,6 +35,7 @@ public final class SkatingBloom extends PairAbility<SkatingBloom.Config> {
 
   public SkatingBloom(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ice"));
+    requires(KineticsSurfaceSkate.ID, HerbalismGrowthAura.ID);
   }
 
   @Override

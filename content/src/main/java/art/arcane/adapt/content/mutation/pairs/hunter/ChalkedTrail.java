@@ -15,6 +15,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -43,6 +44,7 @@ public final class ChalkedTrail extends PairAbility<ChalkedTrail.Config> {
   public ChalkedTrail(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("white_dye"));
     setInterval(1000);
+    requires(StalkersTrail.ID);
   }
 
   @Override

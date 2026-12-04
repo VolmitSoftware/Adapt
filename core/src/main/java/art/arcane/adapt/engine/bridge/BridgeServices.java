@@ -48,6 +48,7 @@ import art.arcane.adapt.engine.mutation.engine.FarmRules;
 import art.arcane.adapt.engine.mutation.kit.Kits;
 import art.arcane.adapt.engine.mutation.sound.SoundStage;
 import art.arcane.adapt.engine.mutation.tool.MutationTools;
+import art.arcane.adapt.engine.mutation.upgrade.FuelLines;
 import art.arcane.adapt.engine.mutation.upgrade.Lending;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.mutation.upgrade.UpgradeXp;
@@ -485,6 +486,7 @@ final class BridgeServices {
       }
       FuelUse use = new FuelUse(player, upgrade);
       if (!fuel.canPay(use) || !fuel.pay(use)) {
+        FuelLines.unpaid(player, partner);
         return 1D;
       }
       return overchargeStrength();

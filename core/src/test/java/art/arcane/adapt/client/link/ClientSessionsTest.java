@@ -144,7 +144,7 @@ class ClientSessionsTest {
     for (byte[] payload : payloads) {
       whole = assembler.accept(payload);
     }
-    assertThat(FrameCodec.decodeServer(whole)).isEqualTo(feedback);
+    assertThat(FrameCodec.decodeServer(whole, ClientProtocol.VERSION)).isEqualTo(feedback);
   }
 
   @Test
@@ -154,7 +154,7 @@ class ClientSessionsTest {
 
     sessions.send(PLAYER, clear);
 
-    assertThat(link.sent.get(link.sent.size() - 1)).isEqualTo(FrameCodec.encodeServer(clear));
+    assertThat(link.sent.get(link.sent.size() - 1)).isEqualTo(FrameCodec.encodeServer(clear, ClientProtocol.VERSION));
   }
 
   @Test
@@ -317,7 +317,7 @@ class ClientSessionsTest {
     List<ServerFrame> decoded() throws ClientProtocolException {
       List<ServerFrame> frames = new ArrayList<>();
       for (byte[] frame : sent) {
-        frames.add(FrameCodec.decodeServer(frame));
+        frames.add(FrameCodec.decodeServer(frame, ClientProtocol.VERSION));
       }
       return frames;
     }

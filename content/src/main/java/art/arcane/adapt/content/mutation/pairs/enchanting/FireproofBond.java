@@ -87,7 +87,8 @@ public final class FireproofBond extends PairAbility<FireproofBond.Config> {
     PlayerRef nearest = null;
     double best = Double.MAX_VALUE;
     for (EntityRef near : at.world().nearbyEntities(at.position(), r, r, r)) {
-      if (near instanceof PlayerRef player && getActiveLevel(player) > 0) {
+      if (near instanceof PlayerRef player
+          && (player.isDead() ? getActiveDeathLevel(player) : getActiveLevel(player)) > 0) {
         double distance = player.location().position().distanceSquared(at.position());
         if (distance < best) {
           best = distance;

@@ -38,15 +38,19 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
+import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 public class BrewingHunger extends SimpleAdaptation<BrewingHunger.Config> {
   public static final Id ID = Id.adapt("brewing/hunger");
+  private static final Id HUNGER = Id.minecraft("hunger");
   public BrewingHunger() {
     super(ID);
     registerConfiguration(Config.class);
@@ -87,6 +91,20 @@ public class BrewingHunger extends SimpleAdaptation<BrewingHunger.Config> {
         .particle(Particles.SNEEZE, 8, 0, 0.2D, 0, 0.25D, 0.01D)
         .dustBurst(Rgb.of(0x008000), 6, 0.3D, 1.2F)
         .chord(Sounds.ENTITY_PLAYER_BURP, 0.35F, 0.7F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 0.5F));
+  }
+
+  /** Masterwork: players your own Hunger splash reaches lose their saturation. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PotionSplashEvent e) {
+    PlayerRef thrower = BrewingBrews.ownSplash(e, HUNGER);
+    if (thrower == null || !masterworked(thrower) || getActiveLevel(thrower) <= 0) {
+      return;
+    }
+    for (LivingRef living : e.affected().keySet()) {
+      if (living instanceof PlayerRef target && !target.uuid().equals(thrower.uuid()) && canDamageTarget(thrower, target)) {
+        AdaptApi.scheduler().runEntity(target, () -> target.setSaturation(0F));
+      }
+    }
   }
 
   @ConfigDescription("Brew a Potion of Hunger from Awkward Potion and Rotten Flesh.")

@@ -38,6 +38,7 @@ public final class BurningLance extends PairAbility<BurningLance.Config> {
 
   public BurningLance(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("blaze_rod"));
+    requires(KineticsChargeLance.ID);
   }
 
   @Override

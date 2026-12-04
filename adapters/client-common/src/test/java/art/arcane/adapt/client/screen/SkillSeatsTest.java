@@ -10,6 +10,8 @@ import art.arcane.adapt.client.ui.kit.StatChip;
 import art.arcane.adapt.client.ui.kit.Toggle;
 import art.arcane.adapt.client.ui.kit.UiNode;
 import art.arcane.adapt.client.ui.kit.UiRect;
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.PlayerAccess;
@@ -188,7 +190,7 @@ class SkillSeatsTest {
         PlayerView player = large.state.player();
         List<SkillLineView> rich = new ArrayList<>();
         for (SkillLineView line : player.skills()) {
-            rich.add(new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(), line.xpToNext(), 4_000L));
+            rich.add(new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(), line.xpToNext(), 4_000L, MasterworkState.HIDDEN));
         }
         large.state.acceptPlayer(new PlayerView(player.header(), rich, player.adaptationLevels(), player.preferences(), player.access()));
         large.render();
@@ -371,7 +373,7 @@ class SkillSeatsTest {
         Set<String> merged = new HashSet<>();
         List<SkillLineView> lines = new ArrayList<>();
         for (SkillLineView line : typical.skills()) {
-            lines.add(unstarted.contains(line.skillId()) ? new SkillLineView(line.skillId(), 0.0D, 0, 0.0D, 100.0D, 0L) : line);
+            lines.add(unstarted.contains(line.skillId()) ? new SkillLineView(line.skillId(), 0.0D, 0, 0.0D, 100.0D, 0L, MasterworkState.HIDDEN) : line);
         }
         Map<String, Integer> levels = new HashMap<>();
         for (Map.Entry<String, Integer> level : typical.adaptationLevels().entrySet()) {
@@ -387,7 +389,7 @@ class SkillSeatsTest {
             skills.add(new SkillView(id, "Mutation " + pair[0], "Two skills in one.", IconRef.item("minecraft:bone"), 0x8040C0, true,
                     List.of(), List.of(), List.of()));
             merged.add(pair[1]);
-            lines.add(new SkillLineView(id, 9000.0D, 94, 0.3D, 900.0D, 388L));
+            lines.add(new SkillLineView(id, 9000.0D, 94, 0.3D, 900.0D, 388L, MasterworkState.HIDDEN));
             rows.put(id, List.of());
             guides.add(new XpGuideView(id, List.of(pair[0], pair[1]), List.of(
                     new XpGuideView.Section(pair[0], name(pair[0]), List.of(name(pair[0]) + " source")),
@@ -406,7 +408,7 @@ class SkillSeatsTest {
         }
         PlayerAccess access = new PlayerAccess(false, true, true, listed, rows);
         PlayerHeader header = typical.header();
-        ScreenFixture fixture = new ScreenFixture(size[0], size[1], size[2], new CatalogView(base.revision(), base.locale(), skills, List.of()),
+        ScreenFixture fixture = new ScreenFixture(size[0], size[1], size[2], new CatalogView(base.revision(), base.locale(), skills, List.of(), MasterworkView.NONE),
                 new PlayerView(header, lines, levels, typical.preferences(), access), true);
         fixture.state.acceptXpGuides("Earning XP", guides);
         fixture.open(new Route.Skills());

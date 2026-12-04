@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -35,6 +36,7 @@ import org.jetbrains.annotations.Nullable;
 public final class BleedingKin extends PairAbility<BleedingKin.Config> {
   public BleedingKin(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+    requires(StalkersTrail.ID);
   }
 
   @Override

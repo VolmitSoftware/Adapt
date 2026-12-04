@@ -143,6 +143,7 @@ class RiftVoidSkinCooldownTest {
       }));
       doReturn(new RiftVoidSkin.Config()).when(skin).getConfig();
       doReturn(1).when(skin).getActiveLevel(player);
+      doReturn(false).when(skin).masterworked(player);
       doReturn(RiftVoidSkin.Causes.ALL).when(skin).preference(player, RiftVoidSkin.CAUSES);
       doReturn(RiftVoidSkin.Reserve.NONE).when(skin).preference(player, RiftVoidSkin.RESERVE);
       doReturn(true).when(skin).preferenceEnabled(player, RiftVoidSkin.SPAWN);

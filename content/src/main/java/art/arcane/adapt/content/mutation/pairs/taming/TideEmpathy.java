@@ -44,6 +44,7 @@ public final class TideEmpathy extends PairAbility<TideEmpathy.Config> {
 
   public TideEmpathy(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tropical_fish_bucket"));
+    requires(TamingWildEmpathy.ID);
     setInterval(2000);
   }
 

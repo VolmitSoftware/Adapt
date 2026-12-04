@@ -19,7 +19,7 @@ lore1 = "Time per ore"
 
 [mutated.signature.pickaxe.brewing.second]
 name = "Tempered Draught"
-description = "Drink any potion, water bottles included, while your other hand holds a damaged pickaxe, and the pickaxe gets some durability back. It works only while you hold Eternal Pick (your pickaxe never breaks and mining repairs it)."
+description = "Drink any potion, water bottles included, while your other hand holds a damaged pickaxe, and the pickaxe gets some durability back. It works only while you hold Repair Rhythm or Eternal Pick (your pickaxe never breaks and mining repairs it)."
 lore1 = "Durability restored"
 
 [mutated.signature.pickaxe.brewing.third]
@@ -246,7 +246,7 @@ count = "{count} blocks in this vein"
 
 [mutated.signature.pickaxe.golemancy.first]
 name = "Ember Smelter"
-description = "Passive: while one of your golems carrying an Ember rune is near, iron, gold and copper ore you mine with a pickaxe is smelted into ingots with a better chance at an extra one, and the ingots go straight to your inventory. Silk Touch turns it off."
+description = "Passive: while one of your golems carrying an Ember rune (Runic Augments) is near, iron, gold and copper ore you mine with a pickaxe is smelted into ingots with a better chance at an extra one, and the ingots go straight to your inventory. Silk Touch turns it off."
 lore1 = "Ember golem range"
 lore2 = "Extra ingot chance multiplier"
 
@@ -297,7 +297,7 @@ lore1 = "Fire Resistance lasts"
 
 [mutated.signature.pickaxe.stealth.first]
 name = "Muffled Pick"
-description = "Passive: sculk sensors and shriekers may not hear the blocks you break with a pickaxe, with a better chance at each level, so you can mine through an ancient city without waking the Warden."
+description = "While sneaking, sculk sensors and shriekers may not hear the blocks you break with a pickaxe, with a better chance at each level, so you can mine through an ancient city without waking the Warden."
 usage = "Sneak with a pickaxe in hand"
 lore1 = "Chance sculk misses a break"
 

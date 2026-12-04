@@ -42,15 +42,18 @@ import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 public class BrewingResistance extends SimpleAdaptation<BrewingResistance.Config> {
   public static final Id ID = Id.adapt("brewing/resistance");
+  private static final Id RESISTANCE = Id.minecraft("resistance");
   public BrewingResistance() {
     super(ID);
     registerConfiguration(Config.class);
@@ -103,6 +106,18 @@ public class BrewingResistance extends SimpleAdaptation<BrewingResistance.Config
           .start();
           }
         });
+  }
+
+  /** Masterwork: drinking your own Resistance brew clears the effects of the hostile brews. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemConsumeEvent e) {
+    PlayerRef p = e.player();
+    if (!masterworked(p) || getActiveLevel(p) <= 0 || !BrewingBrews.ownDrink(e, RESISTANCE)) {
+      return;
+    }
+    for (Id hostile : BrewingBrews.effectTypesOf(BrewingBrews.recipesOf(getSkill(), BrewingBrews.HOSTILE))) {
+      p.removeEffect(hostile);
+    }
   }
 
   @ConfigDescription("Brew a Potion of Resistance from Awkward Potion and Iron.")

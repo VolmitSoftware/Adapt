@@ -37,6 +37,7 @@ public final class RememberedFoe extends PairAbility<RememberedFoe.Config> {
 
   public RememberedFoe(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("writable_book"));
+    requires(ChronosDejaVu.ID);
   }
 
   @Override

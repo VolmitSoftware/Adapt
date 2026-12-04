@@ -20,6 +20,7 @@ package art.arcane.adapt.content.adaptation.taming;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -40,6 +41,7 @@ import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LastDamage;
@@ -162,6 +164,10 @@ public class TamingDamage extends SimpleAdaptation<TamingDamage.Config> {
     if (owner != null) {
       Loc deathLocation = dead.location();
       AdaptApi.scheduler().runEntity(owner, () -> recordPetKill(owner, deathLocation));
+      if (damager instanceof LivingRef pet && ownerLevels.getOrDefault(owner.uuid(), 0) > 0 && masterworked(owner)) {
+        AdaptAttributeService.get().applyTimed(pet, getId().toString(), "masterwork-kill", Attributes.ATTACK_DAMAGE,
+            getConfig().masterworkKillDamageBonus, AttributeOperation.ADD_MULTIPLIED_BASE, getConfig().masterworkKillBoostTicks);
+      }
     }
     boost.forget(dead.uuid());
     nextUpdateAt.remove(dead.uuid());
@@ -325,6 +331,10 @@ public class TamingDamage extends SimpleAdaptation<TamingDamage.Config> {
     double damageFactor = 0.65;
     @ConfigDoc(value = "Maximum loaded tameables examined per scheduler pass.", impact = "Higher values refresh very large pet populations faster but increase per-tick work.")
     int maxTameablesPerPass = 128;
+    @ConfigDoc(value = "Masterwork: extra pet attack damage, as a fraction of base damage, after the pet lands a kill.", impact = "Higher values make a pack hit harder through a group of mobs.")
+    double masterworkKillDamageBonus = 0.25;
+    @ConfigDoc(value = "Masterwork: ticks the kill damage bonus lasts on the pet.", impact = "Higher values keep the bonus up longer between kills.")
+    long masterworkKillBoostTicks = 100;
 
     public Config() {
       baseCost = 3;

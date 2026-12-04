@@ -121,7 +121,11 @@ public class NetherAshwalker extends SimpleAdaptation<NetherAshwalker.Config> {
     }
 
     if (source.equals(SOUL_FIRE) && coversSoulFire(level, getMaxLevel())) {
-      reduceSoulFire(p, e);
+      if (masterworked(p)) {
+        negate(p, e, "soul");
+      } else {
+        reduceSoulFire(p, e);
+      }
     }
   }
 

@@ -108,7 +108,8 @@ public class SwordsDualWield extends SimpleAdaptation<SwordsDualWield.Config> {
       return;
     }
     double originalDamage = e.damage();
-    e.setDamage(scaledDamage(originalDamage, multiplier));
+    double heirloom = masterworked(p) ? SwordsHeirloomEdge.bankedBonus(off) : 0D;
+    e.setDamage(scaledDamage(originalDamage, multiplier) + heirloom);
     double bonusDamage = e.damage() - originalDamage;
     xp(p, CombatXp.effectiveDamage(e.damage(), combat.target().health()) * getConfig().xpPerDamage);
     addStat(p, "swords.dual-wield.bonus-damage", bonusDamage);

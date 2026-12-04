@@ -70,6 +70,11 @@ public class CraftingXP extends SimpleAdaptation<CraftingXP.Config> {
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GREEN + Text.key("adapt.crafting.xp.lore1").resolve());
   }

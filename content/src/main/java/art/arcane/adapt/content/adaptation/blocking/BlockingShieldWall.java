@@ -44,6 +44,7 @@ import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -157,13 +158,18 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    if (!(e.entity() instanceof PlayerRef ally) || !(e.damager() instanceof ProjectileRef projectile)) {
+    if (!(e.entity() instanceof PlayerRef ally)) {
       return;
     }
 
-    Vec3 inDir = projectile.velocity();
+    boolean melee = !(e.damager() instanceof ProjectileRef);
+    if (melee && !(e.damager() instanceof LivingRef)) {
+      return;
+    }
+
+    Vec3 inDir = melee ? Vec3.ZERO : e.damager().velocity();
     if (inDir.lengthSquared() < 1.0E-6) {
-      inDir = ally.location().position().subtract(projectile.location().position());
+      inDir = ally.location().position().subtract(e.damager().location().position());
     }
     if (inDir.lengthSquared() < 1.0E-6) {
       return;
@@ -178,6 +184,9 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
 
     for (BlockingCover.Guard guard : BlockingCover.guards(this, ally, scanRadius, false)) {
       PlayerRef blocker = guard.blocker();
+      if (melee && !masterworked(blocker)) {
+        continue;
+      }
       int level = guard.level();
       Vec3 blockerToAlly = allyLocation.position().subtract(blocker.location().position());
       double distance = blockerToAlly.length();

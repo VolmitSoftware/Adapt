@@ -66,7 +66,7 @@ public class KineticsLungeConductor extends SimpleAdaptation<KineticsLungeConduc
     int level = preferenceEnabled(p, TRAVEL) ? getActiveLevel(p) : 0;
     kernel.sync(p, ID, new MotionTuning(level, Map.of(
         "extra", getDashBoost(level),
-        "lift", 0.0D,
+        "lift", masterworked(p) ? getConfig().masterworkLift : 0.0D,
         "cooldown", (double) Math.max(1L, (long) getConfig().cooldownMs / 50L))));
     kernel.arm(p, lungeSpear(p.inventory().mainHand()));
   }
@@ -127,13 +127,14 @@ public class KineticsLungeConductor extends SimpleAdaptation<KineticsLungeConduc
 
     Vec3 direction = p.location().direction();
     double boost = getDashBoost(level);
+    double lift = masterworked(p) ? getConfig().masterworkLift : 0D;
     AdaptApi.scheduler().runEntity(p, () -> {
       if (!isRuntimeRegistered() || !p.isOnline() || !p.isValid()) {
         return;
       }
 
       if (hasActiveAdaptation(p) && preferenceEnabled(p, TRAVEL) && !MotionGrant.live()) {
-        p.setVelocity(assistVelocity(p.velocity(), direction, boost));
+        p.setVelocity(assistVelocity(p.velocity(), direction, boost, lift));
       }
       cue(p.location().add(0, 1, 0), new FxCue(KineticsMotionIds.CUE_CONDUCTOR_SURGE,
               FxArgs.builder().vector("direction", direction).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
@@ -153,13 +154,14 @@ public class KineticsLungeConductor extends SimpleAdaptation<KineticsLungeConduc
     return current + Math.max(0, bonus);
   }
 
-  static Vec3 assistVelocity(Vec3 current, Vec3 direction, double boost) {
+  static Vec3 assistVelocity(Vec3 current, Vec3 direction, double boost, double lift) {
     if (direction == null || !Double.isFinite(boost) || boost <= 0D) {
       return current;
     }
     double directionX = Double.isFinite(direction.x()) ? direction.x() : 0D;
     double directionZ = Double.isFinite(direction.z()) ? direction.z() : 0D;
-    return new Vec3(current.x() + (directionX * boost), current.y(), current.z() + (directionZ * boost));
+    double rise = Double.isFinite(lift) && lift > 0D ? Math.max(0D, current.y()) + lift : current.y();
+    return new Vec3(current.x() + (directionX * boost), rise, current.z() + (directionZ * boost));
   }
 
   private int getPowerBonus(int level) {
@@ -182,6 +184,8 @@ public class KineticsLungeConductor extends SimpleAdaptation<KineticsLungeConduc
     double dashBoostFactor = 0.3;
     @ConfigDoc(value = "Minimum milliseconds between boosted lunges.", impact = "Higher values space out boosted lunges; lower values allow faster chaining.")
     long cooldownMs = 2500;
+    @ConfigDoc(value = "Masterwork: upward speed in blocks per tick a lunge adds.", impact = "Higher values lift lunges higher across gaps and onto ledges.")
+    double masterworkLift = 0.35;
 
     public Config() {
       baseCost = 2;

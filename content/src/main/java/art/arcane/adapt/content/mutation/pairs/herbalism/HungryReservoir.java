@@ -36,6 +36,7 @@ public final class HungryReservoir extends PairAbility<HungryReservoir.Config> {
 
   public HungryReservoir(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+    requires(IronStomach.ID, CrimsonTide.ID);
   }
 
   @Override

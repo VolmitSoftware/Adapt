@@ -20,6 +20,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityHighJump;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -51,6 +52,7 @@ public final class LeapFrog extends PairAbility<LeapFrog.Config> {
 
   public LeapFrog(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
+    requires(Skyrunner.ID);
     setInterval(TUNE_MILLIS);
   }
 

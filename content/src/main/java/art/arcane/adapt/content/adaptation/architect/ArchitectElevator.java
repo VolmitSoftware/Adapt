@@ -141,6 +141,12 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
     riders.remove(profile.player().uuid());
   }
 
+  /** The ride kernel carries the range it was granted with, so the next ride grants it again. */
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    riders.remove(player.uuid());
+  }
+
   private boolean sneakAscent(PlayerRef player) {
     return preference(player, SNEAK_ASCENT) == CommonPreferences.Toggle.ON;
   }
@@ -163,7 +169,7 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
     super.unregister();
   }
 
-  private static boolean isElevator(BlockRef b) {
+  public static boolean isElevator(BlockRef b) {
     return (NOTE_BLOCK.equals(b.type()) || ArchitectDeclarations.ELEVATOR.is(b))
         && b.hasData()
         && b.data().has(ELEVATOR_KEY);
@@ -304,7 +310,8 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
     int level = getActiveLevel(player);
     if (level == 0) return 0;
     Config config = getConfig();
-    return config.baseDistance * (level * config.multiplier);
+    int distance = config.baseDistance * (level * config.multiplier);
+    return masterworked(player) ? Math.max(distance, config.masterworkDistance) : distance;
   }
 
   @Handle(priority = EventPriority.LOWEST)
@@ -599,6 +606,8 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
     int baseDistance = 32;
     @ConfigDoc(value = "Controls Multiplier for the Architect Elevator adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int multiplier = 1;
+    @ConfigDoc(value = "How far above or below a masterworked player's new Elevator links to another, in blocks.", impact = "Higher values link Elevators farther apart.")
+    int masterworkDistance = 96;
 
     public Config() {
       baseCost = 3;

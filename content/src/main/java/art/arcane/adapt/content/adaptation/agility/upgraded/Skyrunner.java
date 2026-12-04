@@ -46,10 +46,13 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 /**
  * Wall Jump, Super Jump and Air Dash fused: leaving the ground fills the mid-air charges, spent by a wall jump, a
@@ -59,6 +62,7 @@ import java.util.UUID;
  */
 public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
   public static final Id ID = Id.adapt("agility/upgrade/skyrunner");
+  private static final Map<Id, Predicate<PlayerRef>> LATCH_YIELDS = new ConcurrentHashMap<>();
 
   public final Map<UUID, Integer> charges = playerState();
   private final Map<UUID, Boolean> groundGrapples = playerState();
@@ -429,7 +433,29 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     addStat(p, "agility.skyrunner.dashes", 1);
   }
 
+  /** Has the latch give way to {@code owner} while {@code when} holds for the player; a null {@code when} ends it. */
+  public static void yieldLatch(Id owner, @Nullable Predicate<PlayerRef> when) {
+    if (when == null) {
+      LATCH_YIELDS.remove(owner);
+    } else {
+      LATCH_YIELDS.put(owner, when);
+    }
+  }
+
+  private static boolean latchYielded(PlayerRef p) {
+    for (Predicate<PlayerRef> when : LATCH_YIELDS.values()) {
+      if (when.test(p)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private boolean hold(PlayerRef p) {
+    if (latchYielded(p)) {
+      latch.release(p);
+      return true;
+    }
     BlockRef wall = latch.findWall(p);
     if (wall == null) {
       latch.release(p);

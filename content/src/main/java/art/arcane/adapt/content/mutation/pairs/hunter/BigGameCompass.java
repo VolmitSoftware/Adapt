@@ -36,6 +36,7 @@ public final class BigGameCompass extends PairAbility<BigGameCompass.Config> {
   public BigGameCompass(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("recovery_compass"));
     setInterval(2000);
+    requires(Omniscience.ID);
   }
 
   @Override

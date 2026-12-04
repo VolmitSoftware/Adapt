@@ -3,6 +3,7 @@ package art.arcane.adapt.engine.potion;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.item.BrewingRecipe;
+import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.AdaptServer;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -18,6 +19,9 @@ import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BrewingStandRef;
+import art.arcane.adapt.localization.AdaptLanguage;
+import art.arcane.adapt.localization.catalog.RuntimeMessages;
+import art.arcane.adapt.util.common.format.C;
 import art.arcane.adapt.util.common.scheduling.Tasks;
 
 import java.util.List;
@@ -26,6 +30,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+
+import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 
 public class BrewingManager {
 
@@ -129,6 +135,7 @@ public class BrewingManager {
 
     BrewingRecipe recipe = findMatchingRecipe(standBlock);
     if (recipe == null) {
+      warnUnfueled(standBlock, adaptPlayer, clicker);
       upgradeBottles(standBlock, stand, clicker);
       return;
     }
@@ -240,6 +247,18 @@ public class BrewingManager {
     }
 
     return null;
+  }
+
+  private void warnUnfueled(BlockRef standBlock, AdaptPlayer adaptPlayer, PlayerRef clicker) {
+    for (Map.Entry<BrewingRecipe, Set<String>> entry : recipes.entrySet()) {
+      BrewingRecipe recipe = entry.getKey();
+      if (BrewingTask.hasInputs(recipe, BrewingTask.Bottles.of(recipe), standBlock)
+          && playerHasRequiredAdaptation(adaptPlayer, entry.getValue())) {
+        AdaptHud.actionBar(clicker, C.RED + AdaptLanguage.text(RuntimeMessages.BREW_FUEL_SHORT,
+            trusted("fuel", String.valueOf(BrewingTask.blazePowder(recipe.fuelCost())))));
+        return;
+      }
+    }
   }
 
   private boolean playerHasRequiredAdaptation(AdaptPlayer player, Set<String> requiredAdaptations) {

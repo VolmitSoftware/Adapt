@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.api.mutation.AbilitySlot;
@@ -48,6 +50,25 @@ class PickBrakeTest {
     fallBeside("stone");
 
     assertThat(bench.player.velocity().y()).isCloseTo(-0.4D, within(1.0E-9D));
+  }
+
+  @Test
+  void withSkyrunnerAPickaxeInHandBrakesInsteadOfLatching() {
+    learn(1);
+    AgilityParents.learn(bench, "agility", Skyrunner.class, 1);
+    bench.player.holding(FakeItem.tool("iron_pickaxe", 250));
+    bench.world.set(1, SignatureBench.Y, 0, "stone");
+    AgilityParents.sprintJump(bench);
+    int charges = AgilityMoves.airCharges(bench.player);
+    bench.player.setSneaking(true);
+    bench.adapt.post(new PlayerToggleSneakEvent(bench.player, true));
+    bench.player.setVelocity(new Vec3(0D, -1D, 0D));
+
+    AgilityParents.move(bench);
+
+    assertThat(AgilityMoves.latched(bench.player)).isFalse();
+    assertThat(AgilityMoves.airCharges(bench.player)).isEqualTo(charges);
+    assertThat(bench.player.velocity().y()).isCloseTo(-0.6D, within(1.0E-9D));
   }
 
   @Test

@@ -31,6 +31,7 @@ public final class VoidCompost extends PairAbility<VoidCompost.Config> {
 
   public VoidCompost(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shulker_shell"));
+    requires(HerbalismCompostCascade.ID);
   }
 
   @Override

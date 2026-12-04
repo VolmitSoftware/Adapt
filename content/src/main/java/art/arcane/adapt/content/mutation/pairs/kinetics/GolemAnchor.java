@@ -44,6 +44,7 @@ public final class GolemAnchor extends PairAbility<GolemAnchor.Config> {
 
   public GolemAnchor(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_trapdoor"));
+    requires(KineticsHeavyFrame.ID);
   }
 
   @Override

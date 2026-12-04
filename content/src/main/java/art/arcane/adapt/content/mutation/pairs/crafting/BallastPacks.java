@@ -29,6 +29,7 @@ public final class BallastPacks extends PairAbility<BallastPacks.Config> {
 
   public BallastPacks(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
+    requires(KineticsHeavyFrame.ID);
   }
 
   @Override

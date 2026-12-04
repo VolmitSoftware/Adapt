@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationClodHurler;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -31,6 +32,7 @@ public final class ClodCall extends PairAbility<ClodCall.Config> {
   private static final Rgb PET_MARK = new Rgb(240, 180, 60);
   public ClodCall(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bell"));
+    requires(ExcavationClodHurler.ID);
     Clods.route(this, this::clod);
   }
 

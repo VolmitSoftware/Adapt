@@ -15,7 +15,6 @@ import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
-import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,7 +33,6 @@ import java.util.function.BooleanSupplier;
  * returns it on respawn or join. State lives in the owning adaptation's player storage.
  */
 public final class EnchantingSoulVault {
-  public static final Id ANVIL = Id.minecraft("anvil");
   private static final DataKey<String> TOKEN_KEY = DataKey.adapt("soul-link-token", DataCodecs.STRING);
   private static final String TOKEN_STORAGE_KEY = "soul-link-token";
   private static final String LAST_MARK_STORAGE_KEY = "soul-link-last-mark";
@@ -45,6 +43,7 @@ public final class EnchantingSoulVault {
   private final Feedback feedback;
   private final Set<UUID> pendingRestores = ConcurrentHashMap.newKeySet();
   private final Map<UUID, Loc> deathSpots = new ConcurrentHashMap<>();
+  private final Map<UUID, Integer> refusedSaves = new ConcurrentHashMap<>();
 
   public EnchantingSoulVault(Adaptation<?> owner, Feedback feedback) {
     this.owner = owner;
@@ -154,6 +153,7 @@ public final class EnchantingSoulVault {
 
     if (p.level() - cost < reserve) {
       e.drops().add(found);
+      refusedSaves.put(p.uuid(), cost + reserve);
       feedback.refused(p.location().add(0, 1.0D, 0));
       return;
     }
@@ -189,6 +189,12 @@ public final class EnchantingSoulVault {
       return;
     }
 
+    Integer needed = refusedSaves.remove(p.uuid());
+    if (needed != null) {
+      HudStatus.show(p, TextFormat.RED + Text.key("adapt.enchanting.soul_link.failed")
+          .withMarkup("levels", String.valueOf(needed)).resolve());
+    }
+
     String encoded = owner.getStorageString(p, PENDING_STORAGE_KEY, null);
     if (encoded == null) {
       return;
@@ -216,11 +222,13 @@ public final class EnchantingSoulVault {
   public void forget(UUID playerId) {
     pendingRestores.remove(playerId);
     deathSpots.remove(playerId);
+    refusedSaves.remove(playerId);
   }
 
   public void clear() {
     pendingRestores.clear();
     deathSpots.clear();
+    refusedSaves.clear();
   }
 
   private void returnSaved(PlayerRef p, ItemRef saved, String encoded) {

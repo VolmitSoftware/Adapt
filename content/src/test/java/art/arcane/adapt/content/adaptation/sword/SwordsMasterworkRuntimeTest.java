@@ -1,0 +1,267 @@
+package art.arcane.adapt.content.adaptation.sword;
+
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.skill.SkillSwords;
+import art.arcane.adapt.engine.masterwork.SkillMasterworks;
+import art.arcane.adapt.engine.skill.SkillRegistry;
+import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.engine.world.PlayerSkillLine;
+import art.arcane.adapt.engine.xp.XP;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.inventory.InventoryKind;
+import art.arcane.adapt.platform.event.inventory.PrepareAnvilEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.FakeWorld;
+import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.TestPlatform;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+class SwordsMasterworkRuntimeTest {
+  private static final Id POISON = Id.minecraft("poison");
+  private static final Id SLOWNESS = Id.minecraft("slowness");
+  private static final Id MAGIC = Id.minecraft("magic");
+
+  @TempDir
+  Path data;
+
+  private TestPlatform platform;
+  private FakeWorld world;
+  private FakePlayer player;
+  private TestAdapt adapt;
+  private AdaptPlayer profile;
+  private SkillRegistry registry;
+
+  @BeforeEach
+  void start() {
+    platform = TestPlatform.builder(data).build();
+    world = platform.world();
+    player = platform.player("Duelist", 0.5D, 61D, 0.5D);
+    player.holding(FakeItem.tool("iron_sword", 250));
+    player.setAttributeBase(Attributes.ATTACK_SPEED, 4D);
+    adapt = TestAdapt.start(platform, List.of(SkillSwords.class));
+    profile = adapt.join(player);
+    registry = adapt.core().getAdaptServer().getSkillRegistry();
+  }
+
+  @AfterEach
+  void stop() {
+    adapt.close();
+    assertThat(adapt.handlerFailures()).isEmpty();
+  }
+
+  @Test
+  void aMasterworkedSwordKillSurgesAttackSpeedUntilTheNextHit() {
+    masterwork();
+    double base = player.attributeValue(Attributes.ATTACK_SPEED);
+
+    kill(creeper(2.5D, 0.5D));
+
+    assertThat(player.attributeValue(Attributes.ATTACK_SPEED)).isGreaterThan(base);
+    hit(creeper(2.5D, 0.5D), 2D);
+    assertThat(player.attributeValue(Attributes.ATTACK_SPEED)).isCloseTo(base, within(1.0E-9D));
+  }
+
+  @Test
+  void aSwordKillLeavesAttackSpeedAloneWithoutMasterwork() {
+    double base = player.attributeValue(Attributes.ATTACK_SPEED);
+
+    kill(creeper(2.5D, 0.5D));
+
+    assertThat(player.attributeValue(Attributes.ATTACK_SPEED)).isCloseTo(base, within(1.0E-9D));
+  }
+
+  @Test
+  void aMasterworkedPoisonedKillPassesThePoisonToNearbyHostiles() {
+    masterwork();
+    learn(SwordsPoisonedBlade.class, 2);
+    FakeLiving victim = creeper(2.5D, 0.5D);
+    FakeLiving neighbour = creeper(4.0D, 0.5D);
+
+    hit(victim, 2D);
+    kill(victim);
+
+    assertThat(neighbour.effect(POISON)).isNotNull();
+  }
+
+  @Test
+  void aMasterworkedPoisonSpreadLastsForTheBonusLevel() {
+    masterwork();
+    learn(SwordsPoisonedBlade.class, 2);
+    FakeLiving victim = creeper(2.5D, 0.5D);
+    FakeLiving neighbour = creeper(4.0D, 0.5D);
+
+    hit(victim, 2D);
+    victim.removeEffect(POISON);
+    kill(victim);
+
+    assertThat(neighbour.effect(POISON).durationTicks()).isEqualTo(SwordsPoisonedBlade.poisonTicks(3));
+  }
+
+  @Test
+  void aPoisonedKillKeepsThePoisonWithoutMasterwork() {
+    learn(SwordsPoisonedBlade.class, 2);
+    FakeLiving victim = creeper(2.5D, 0.5D);
+    FakeLiving neighbour = creeper(4.0D, 0.5D);
+
+    hit(victim, 2D);
+    kill(victim);
+
+    assertThat(neighbour.effect(POISON)).isNull();
+  }
+
+  @Test
+  void aMasterworkedBloodyBladeBleedsASecondTargetRightAway() {
+    masterwork();
+    learn(SwordsBloodyBlade.class, 1);
+    FakeLiving first = creeper(2.5D, 0.5D);
+    FakeLiving second = creeper(0.5D, 2.5D);
+
+    hit(first, 4D);
+    hit(second, 4D);
+    platform.scheduler().advance(6);
+
+    assertThat(second.lastDamageType()).isEqualTo(MAGIC);
+  }
+
+  @Test
+  void bloodyBladeWaitsOutItsCooldownBeforeASecondTargetWithoutMasterwork() {
+    learn(SwordsBloodyBlade.class, 1);
+    FakeLiving first = creeper(2.5D, 0.5D);
+    FakeLiving second = creeper(0.5D, 2.5D);
+
+    hit(first, 4D);
+    hit(second, 4D);
+    platform.scheduler().advance(6);
+
+    assertThat(second.lastDamageType()).isNotEqualTo(MAGIC);
+  }
+
+  @Test
+  void aMasterworkedHeirloomBanksAFullStepOnTheFirstKillOfASpecies() {
+    masterwork();
+    learn(SwordsHeirloomEdge.class, 5);
+    heirloomInHand();
+
+    kill(creeper(2.5D, 0.5D));
+    kill(creeper(2.5D, 0.5D));
+
+    assertThat(profile.getData().getStat("swords.heirloom-edge.banks")).isEqualTo(1D);
+  }
+
+  @Test
+  void anHeirloomNeedsTheFullKillCountWithoutMasterwork() {
+    learn(SwordsHeirloomEdge.class, 5);
+    heirloomInHand();
+
+    kill(creeper(2.5D, 0.5D));
+
+    assertThat(profile.getData().getStat("swords.heirloom-edge.banks")).isZero();
+  }
+
+  @Test
+  void aMasterworkedDualWieldAddsTheOffHandHeirloomBonus() {
+    masterwork();
+    learn(SwordsDualWield.class, 1);
+    player.inventory().setOffHand(FakeItem.tool("iron_sword", 250));
+    double plain = hit(creeper(2.5D, 0.5D), 10D).damage();
+
+    player.inventory().setOffHand(heirloomSword(2D));
+    double heirloom = hit(creeper(2.5D, 0.5D), 10D).damage();
+
+    assertThat(heirloom).isCloseTo(plain + 2D, within(1.0E-9D));
+  }
+
+  @Test
+  void theThirdMasterworkedHamstringRootsTheTarget() {
+    masterwork();
+    learn(SwordsHamstring.class, 1);
+    FakeLiving target = creeper(2.5D, 0.5D);
+
+    for (int i = 0; i < 3; i++) {
+      target.setVelocity(new Vec3(0.3D, 0D, 0D));
+      hit(target, 1D);
+    }
+
+    assertThat(target.effect(SLOWNESS)).isNotNull();
+    assertThat(target.effect(SLOWNESS).amplifier()).isEqualTo(6);
+  }
+
+  @Test
+  void hamstringsNeverRootWithoutMasterwork() {
+    learn(SwordsHamstring.class, 1);
+    FakeLiving target = creeper(2.5D, 0.5D);
+
+    for (int i = 0; i < 3; i++) {
+      target.setVelocity(new Vec3(0.3D, 0D, 0D));
+      hit(target, 1D);
+    }
+
+    assertThat(target.effect(SLOWNESS)).isNull();
+  }
+
+  private void masterwork() {
+    PlayerSkillLine line = profile.getData().getSkillLine("swords");
+    line.setXp(XP.getXpForLevel(20) + 1D);
+    line.settleWithoutRewards();
+    assertThat(SkillMasterworks.masterwork(profile.getData(), registry.getSkill("swords")))
+        .isEqualTo(SkillMasterworks.Result.MASTERWORKED);
+  }
+
+  private <A extends Adaptation<?>> A learn(Class<A> type, int level) {
+    A adaptation = registry.getSkill("swords").getAdaptations().stream().filter(type::isInstance).map(type::cast)
+        .findFirst().orElseThrow();
+    profile.getData().getSkillLine("swords").setAdaptation(adaptation, level);
+    return adaptation;
+  }
+
+  private void heirloomInHand() {
+    FakeItem sword = FakeItem.tool("diamond_sword", 1561);
+    PrepareAnvilEvent prepare = adapt.post(new PrepareAnvilEvent(player, InventoryKind.ANVIL,
+        List.of(sword.copy()), sword, "Oathkeeper", 1));
+    player.holding(prepare.result());
+  }
+
+  private static ItemRef heirloomSword(double bonus) {
+    FakeItem sword = FakeItem.tool("iron_sword", 250);
+    sword.data().set(SwordsHeirloomEdge.FLAG_KEY, (byte) 1);
+    sword.data().set(SwordsHeirloomEdge.BONUS_KEY, bonus);
+    return sword;
+  }
+
+  private FakeLiving creeper(double x, double z) {
+    FakeLiving creeper = world.add(new FakeLiving(Id.minecraft("creeper"), new Loc(world, x, 61D, z)));
+    creeper.trait(EntityTrait.MONSTER);
+    creeper.trait(EntityTrait.ENEMY);
+    return creeper;
+  }
+
+  private EntityDamageByEntityEvent hit(FakeLiving target, double damage) {
+    return adapt.post(new EntityDamageByEntityEvent(target, player, player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("player_attack"), damage, false, FinalDamage.IDENTITY));
+  }
+
+  private void kill(FakeLiving victim) {
+    adapt.post(new EntityDeathEvent(victim, player, player, player, DamageCause.ENTITY_ATTACK, List.of(), 0));
+    platform.scheduler().advance(2);
+  }
+}

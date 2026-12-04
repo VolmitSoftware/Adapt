@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -45,6 +46,14 @@ class PatinaClockTest {
 
     assertThat(copper.type().path()).isEqualTo("exposed_copper");
     assertThat(AuraBench.stored(bench)).isEqualTo(80D);
+  }
+
+  @Test
+  void itNamesTimeInABottleAsItsRequirement() {
+    bench.ability("chronos", "architect", AbilitySlot.THIRD, 1);
+
+    assertThat(bench.handler("chronos", "architect", AbilitySlot.THIRD, PatinaClock.class).getRequired())
+        .containsExactly(ChronosTimeInABottle.ID);
   }
 
   @Test

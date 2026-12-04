@@ -79,6 +79,9 @@ public final class ArtisansLedger extends MutationTool<ArtisansLedger.Data> {
       }
     }
     lines.add(TextFormat.GRAY + Text.key("adapt.tool.crafting.artisans_ledger.filled").withMarkup("pages", String.valueOf(filled)).resolve());
+    for (String usage : List.of("usage_open", "usage_store", "usage_craft", "usage_clear", "usage_station")) {
+      lines.add(TextFormat.DARK_GRAY + Text.key("adapt.tool.crafting.artisans_ledger." + usage).resolve());
+    }
   }
 
   @Override

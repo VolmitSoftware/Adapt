@@ -42,23 +42,34 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.fx.TradeLooks;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.mutation.pairs.excavation.Burrows;
+import art.arcane.adapt.content.mutation.pairs.excavation.ShaftLog;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 
 public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> {
@@ -68,7 +79,10 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
   public static final PlayerPreference<CommonPreferences.Toggle> FOOD_RESERVE = CommonPreferences.toggle("food-reserve", Text.key("adapt.excavation.preferences.excavationburrow.food-reserve"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<CommonPreferences.Toggle> DURABILITY_RESERVE = CommonPreferences.toggle("durability-reserve", Text.key("adapt.excavation.preferences.excavationburrow.durability-reserve"), CommonPreferences.Toggle.OFF);
 
+  private static final double GRAVITY = 0.08D;
   private final Cooldowns cooldowns = cooldowns();
+  private final ShaftLog springs = new ShaftLog();
+  private final Map<UUID, Long> cushioned = new ConcurrentHashMap<>();
   private final ExcavationShaft shaft = new ExcavationShaft(this, (PlayerRef player, BlockRef dug) -> {
     addStat(player, "excavation.burrow.blocks-burrowed", 1);
     xp(player, getConfig().xpPerBlock);
@@ -149,8 +163,9 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
       return;
     }
 
+    boolean masterworked = masterworked(p);
     int hungerCost = getConfig().hungerCost;
-    if (p.foodLevel() - hungerCost < (preferenceEnabled(p, FOOD_RESERVE) ? 8 : 0)) {
+    if (!masterworked && p.foodLevel() - hungerCost < (preferenceEnabled(p, FOOD_RESERVE) ? 8 : 0)) {
       return;
     }
 
@@ -178,7 +193,9 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     }
 
     cooldowns.mark(p.uuid(), cooldownMillis);
-    p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
+    if (!masterworked) {
+      p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
+    }
     e.setCancelled(true);
 
     ExcavationFidelity.cue(this, p.location(), "burrow", FxArgs.builder().integer("depth", planSize)
@@ -202,6 +219,50 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
 
     shaft.schedule(p, plan, floorData, getConfig().ticksPerBlock, getConfig().durabilityCostPerBlock);
     addStat(p, "excavation.burrow.burrows-dug", 1);
+    if (masterworked) {
+      Burrows.afterDig(p, plan.get(0), (Burrows.Shaft dug) -> {
+        springs.put(p, dug, getConfig().masterworkSpringWindowMillis);
+        ExcavationFidelity.charge(p, ExcavationMotion.SHAFT_SPRING, level,
+            Map.of("height", (double) dug.depth() + 1D), 1);
+      });
+    }
+  }
+
+  /** The masterwork spring: a jump on the floor of a fresh Burrow shaft lifts the player back to its top. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerJumpEvent e) {
+    PlayerRef p = e.player();
+    Burrows.Shaft dug = springs.inside(p);
+    if (dug == null || !dug.atBottom(p.location()) || !masterworked(p)) {
+      return;
+    }
+    springs.forget(p.uuid());
+    if (!MotionLedger.port().available()) {
+      p.setVelocity(new Vec3(0D, Math.sqrt(2D * GRAVITY * (dug.depth() + 1)), 0D));
+    }
+    p.setFallDistance(0F);
+    cushioned.put(p.uuid(), System.currentTimeMillis() + getConfig().masterworkSpringCushionMillis);
+    ExcavationFidelity.cue(this, p.location(), "shaft_spring", FxArgs.builder().integer("depth", dug.depth()).build(),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .column(Particles.CLOUD, 8, Math.max(1D, dug.depth()))
+            .sound(Sounds.BLOCK_SLIME_BLOCK_FALL, 0.7F, 1.2F));
+  }
+
+  /** The landing after a spring is cushioned. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageEvent e) {
+    if (e.cause() == DamageCause.FALL && e.entity() instanceof PlayerRef p) {
+      Long until = cushioned.remove(p.uuid());
+      if (until != null && until >= System.currentTimeMillis()) {
+        e.setCancelled(true);
+      }
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    springs.forget(e.player().uuid());
+    cushioned.remove(e.player().uuid());
   }
 
   static void bottomOutFx(Adaptation<?> owner, Loc floor, BlockStateRef floorData, PlayerRef cause) {
@@ -253,6 +314,10 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     double cooldownMillisFactor = 7000;
     @ConfigDoc(value = "Controls Xp Per Block for the Excavation Burrow adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerBlock = 2;
+    @ConfigDoc(value = "Milliseconds after a masterworked burrow finishes that a jump at its floor still springs you to the top.", impact = "Higher values give you longer to jump.")
+    long masterworkSpringWindowMillis = 5000L;
+    @ConfigDoc(value = "Milliseconds after a masterworked shaft spring that a fall is cushioned.", impact = "Higher values cover longer flights.")
+    long masterworkSpringCushionMillis = 5000L;
 
     public Config() {
       baseCost = 3;

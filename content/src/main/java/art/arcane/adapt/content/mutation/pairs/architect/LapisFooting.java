@@ -41,6 +41,7 @@ public final class LapisFooting extends PairAbility<LapisFooting.Config> {
 
   public LapisFooting(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
+    requires(ArchitectFoundation.ID);
     glass = new ArchitectTemporaryBlocks(this, "architect-lapis-footing", ArchitectDeclarations.RUNE, (BlockRef block) -> {
     });
   }

@@ -43,6 +43,7 @@ public final class ChalkedPath extends PairAbility<ChalkedPath.Config> {
 
   public ChalkedPath(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("dirt_path"));
+    requires(ArchitectChalkLine.ID);
   }
 
   @Override

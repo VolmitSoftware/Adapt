@@ -130,6 +130,17 @@ class RunedReforgeTest {
   }
 
   @Test
+  void aBlankBookSaysWhenTheGearHasNoBonus() {
+    RunedReforge reforge = learn("enchanting", "crafting", 3);
+    player.holding(blank(reforge));
+    player.inventory().setOffHand(FakeItem.tool("iron_pickaxe", 250));
+
+    use(player);
+
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("No Crafting Masterwork bonus"));
+  }
+
+  @Test
   void theBookIsInertWithoutTheMutation() {
     RunedReforge reforge = signature("enchanting", "crafting");
     ItemRef source = masterworked("iron_pickaxe", 0.2D, false);

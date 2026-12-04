@@ -1,0 +1,37 @@
+# Masterwork text of discovery: [skill.discovery] masterwork_perk, and [discovery.<adaptation>] masterwork
+
+[skill.discovery]
+masterwork_perk = "Hostile mobs that have you as their target glow red for you through walls until they lose interest."
+
+[discovery.armor]
+masterwork = "Taking a hit pushes World Armor up for a few seconds."
+
+[discovery.unity]
+masterwork = "Vanilla experience goes to your lowest-level skill instead of a random one."
+
+[discovery.resist]
+masterwork = "When it saves you, nearby mobs targeting you lose track of you."
+
+[discovery.villager]
+masterwork = "The better prices no longer cost experience levels."
+
+[discovery.better_mending]
+masterwork = "A press that finishes the held item spends the rest of its XP allowance on Mending armor you wear."
+
+[discovery.cartographer_pulse]
+masterwork = "Pulses no longer cost hunger."
+
+[discovery.insight]
+masterwork = "Holding your look on a creature for 2 seconds marks it: it glows for you through walls and takes double your Field Notes bonus."
+
+[discovery.trailblazer]
+masterwork = "A first visit to a biome or structure clears Cartographer Pulse's cooldown."
+
+[discovery.field_notes]
+masterwork = "Your banked bonus against a species also cuts the damage that species deals to you by the same amount."
+
+[discovery.sixth_sense]
+masterwork = "Walking into the structure it pointed at outlines the chests and spawners you can see inside for a few seconds."
+
+[discovery.keen_eye]
+masterwork = "Chests and spawners show all around you and through walls, not only in your line of sight."

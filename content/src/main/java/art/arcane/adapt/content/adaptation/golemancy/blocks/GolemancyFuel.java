@@ -12,6 +12,7 @@ import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 
 /** Nuggets from anywhere in the inventory, copper first; copper nuggets only exist on versions that have them. */
 public class GolemancyFuel extends FuelBlock<GolemancyFuel.Config> {
@@ -47,6 +48,11 @@ public class GolemancyFuel extends FuelBlock<GolemancyFuel.Config> {
       }
     }
     return null;
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("amount", String.valueOf(getConfig().amount));
   }
 
   @ConfigDescription("1 copper or iron nugget.")

@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
@@ -33,6 +34,7 @@ import org.jetbrains.annotations.Nullable;
 public final class FateGlimpse extends PairAbility<FateGlimpse.Config> {
   public FateGlimpse(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("amethyst_shard"));
+    requires(ChronosTimeInABottle.ID);
   }
 
   @Override

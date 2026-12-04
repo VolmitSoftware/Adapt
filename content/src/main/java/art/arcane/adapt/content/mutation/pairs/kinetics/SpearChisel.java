@@ -37,6 +37,7 @@ public final class SpearChisel extends PairAbility<SpearChisel.Config> {
 
   public SpearChisel(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("deepslate_iron_ore"));
+    requires(KineticsPhalanxReach.ID, PickaxeChisel.ID);
   }
 
   @Override

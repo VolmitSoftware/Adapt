@@ -31,6 +31,7 @@ public final class ArrowHounds extends PairAbility<ArrowHounds.Config> {
 
   public ArrowHounds(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("arrow"));
+    requires(TamingFetch.ID);
     setInterval(2000);
   }
 

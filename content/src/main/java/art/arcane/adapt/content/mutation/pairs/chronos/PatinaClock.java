@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -33,6 +34,7 @@ public final class PatinaClock extends AuraPulse<PatinaClock.Config> {
 
   public PatinaClock(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("copper_block"), 5000L);
+    requires(ChronosTimeInABottle.ID);
   }
 
   @Override

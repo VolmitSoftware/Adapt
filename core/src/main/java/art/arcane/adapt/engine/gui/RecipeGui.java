@@ -17,6 +17,7 @@ import art.arcane.adapt.util.common.misc.MenuSounds;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 
@@ -31,10 +32,10 @@ public final class RecipeGui {
 
   /**
    * Opens page {@code page} of {@code recipes} under {@code header}, themed for {@code skill}; recipes above
-   * {@code level} show locked. Back runs {@code back}.
+   * {@code level} show locked, and a recipe's result names its entry in {@code conditions}. Back runs {@code back}.
    */
-  public static void open(PlayerRef player, Skill<?> skill, String tag, GuiElement header, List<RecipeView> recipes, int level, int page,
-                          Runnable back) {
+  public static void open(PlayerRef player, Skill<?> skill, String tag, GuiElement header, List<RecipeView> recipes,
+                          Map<RecipeView, String> conditions, int level, int page, Runnable back) {
     MenuSounds.play(player, MenuSounds.Action.OPEN);
     GuiFrame.Layout<GuideMenus.Piece> layout = GuideMenus.recipes(recipes);
     int current = layout.clampedPage(page);
@@ -44,11 +45,14 @@ public final class RecipeGui {
     GuiFrame.subject(window, header);
     GuiFrame.body(window, layout.page(current), (GuiFrame.Cell<GuideMenus.Piece> cell) -> {
       RecipeView recipe = recipes.get(cell.group());
-      return noted(GuideGui.piece(skill, cell), cell.item(), recipe, note(cell.item(), recipe, level));
+      GuiElement element = noted(GuideGui.piece(skill, cell), cell.item(), recipe, note(cell.item(), recipe, level));
+      String condition = conditions.get(recipe);
+      return condition != null && cell.item().kind() == GuideMenus.Kind.RESULT
+          ? element.addLore(TextFormat.YELLOW + condition) : element;
     });
     GuiFrame.back(window, back);
     GuiFrame.pager(window, current, layout.pageCount(), recipes.size(),
-        (int target) -> open(player, skill, tag, header, recipes, level, target, back));
+        (int target) -> open(player, skill, tag, header, recipes, conditions, level, target, back));
     window.setTitle(AdaptLanguage.text(GuiMessages.PACK_RECIPES));
     window.open();
   }

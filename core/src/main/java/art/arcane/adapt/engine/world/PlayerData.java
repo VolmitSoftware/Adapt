@@ -19,8 +19,10 @@
 package art.arcane.adapt.engine.world;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.MasterworkGroup;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.player.PlayerSection;
+import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.addon.DeclaredData;
 import art.arcane.adapt.engine.addon.EnginePlayerSection;
 import java.util.concurrent.ConcurrentHashMap;
@@ -42,6 +44,7 @@ import art.arcane.adapt.client.server.hud.ToastNotification;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.engine.adaptation.AdaptationLearningTransaction;
 import art.arcane.adapt.engine.adaptation.AdaptationRequirements;
+import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.MutationNotice;
 import art.arcane.adapt.engine.mutation.MutationOrigin;
@@ -113,6 +116,14 @@ public class PlayerData {
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
   private Boolean mutationNoticeSent;
+  @Getter(AccessLevel.NONE)
+  @Setter(AccessLevel.NONE)
+  private List<String> masterworks;
+  @Getter(AccessLevel.NONE)
+  @Setter(AccessLevel.NONE)
+  @EqualsAndHashCode.Exclude
+  @ToString.Exclude
+  private transient volatile Set<Id> masterworkIds;
   private KMap<String, Double> stats = new KMap<>();
   private String last = "none";
   private KSet<String> advancements = new KSet<>();
@@ -572,8 +583,14 @@ public class PlayerData {
     return owner != null && owner.getPlayer() != null && AdaptDebugMode.isActive(owner.getPlayer().uuid());
   }
 
+  /** The power slots taken: one per held adaptation, and one per masterwork group however many of its members are held. */
   public int getUsedPower() {
-    return heldAdaptations().size();
+    Set<Object> slots = new HashSet<>();
+    for (HeldAdaptation held : heldAdaptations()) {
+      MasterworkGroup group = MasterworkGroups.activeGroupOf(this, held.adaptation());
+      slots.add(group == null ? held.adaptation() : group);
+    }
+    return slots.size();
   }
 
   /**
@@ -807,6 +824,75 @@ public class PlayerData {
     refreshLearnedIndex();
   }
 
+  /**
+   * Whether the player masterworked the skill. Reads an immutable set built once per change, so it allocates nothing
+   * and is safe from any thread.
+   */
+  public boolean isMasterworked(Id skill) {
+    Set<Id> ids = masterworkIds;
+    if (ids == null) {
+      ids = parseMasterworks(masterworks);
+      masterworkIds = ids;
+    }
+    return skill != null && ids.contains(skill);
+  }
+
+  /** The skills the player masterworked, sorted by id. */
+  public List<Id> getMasterworks() {
+    List<Id> sorted = new ArrayList<>(parseMasterworks(masterworks));
+    sorted.sort(Comparator.naturalOrder());
+    return List.copyOf(sorted);
+  }
+
+  /** Records a masterwork; false when the skill was already masterworked. */
+  public boolean addMasterwork(Id skill) {
+    Set<Id> current = parseMasterworks(masterworks);
+    if (current.contains(skill)) {
+      return false;
+    }
+    Set<Id> updated = new HashSet<>(current);
+    updated.add(skill);
+    storeMasterworks(updated);
+    return true;
+  }
+
+  /** Forgets a masterwork; false when the skill was not masterworked. */
+  public boolean removeMasterwork(Id skill) {
+    Set<Id> current = parseMasterworks(masterworks);
+    if (!current.contains(skill)) {
+      return false;
+    }
+    Set<Id> updated = new HashSet<>(current);
+    updated.remove(skill);
+    storeMasterworks(updated);
+    return true;
+  }
+
+  private void storeMasterworks(Set<Id> ids) {
+    List<String> saved = new ArrayList<>(ids.size());
+    for (Id id : ids) {
+      saved.add(id.toString());
+    }
+    saved.sort(Comparator.naturalOrder());
+    masterworks = saved.isEmpty() ? null : List.copyOf(saved);
+    masterworkIds = Set.copyOf(ids);
+  }
+
+  /** The saved masterworks as ids; entries that are not an id are dropped. */
+  private static Set<Id> parseMasterworks(List<String> saved) {
+    if (saved == null || saved.isEmpty()) {
+      return Set.of();
+    }
+    Set<Id> ids = new HashSet<>();
+    for (String entry : saved) {
+      Id id = entry == null ? null : Id.tryParse(entry);
+      if (id != null) {
+        ids.add(id);
+      }
+    }
+    return Set.copyOf(ids);
+  }
+
   /** Deletes a saved line whatever its content; false when there is none. */
   public boolean deleteLine(String line) {
     PlayerSkillLine removed;
@@ -924,7 +1010,7 @@ public class PlayerData {
       p.getActionBarNotifier().queue(ActionBarNotification.builder()
           .duration(1250)
           .group("inspired")
-          .title(skill.getDisplayName() + C.RESET + " " + C.GREEN + AdaptLanguage.text(SnippetsMessages.XP_INSPIRED))
+          .title(SkillHost.displayName(skill, this, 0) + C.RESET + " " + C.GREEN + AdaptLanguage.text(SnippetsMessages.XP_INSPIRED))
           .build());
     }
   }
@@ -1004,16 +1090,23 @@ public class PlayerData {
         break;
       }
 
-      removed.add(new AdaptationRequirements.Lowering(candidate.adaptation(), candidate.level()));
       PlayerSkillLine line = skillLines.get(candidate.line());
-      int floor = SkillUpgrades.keptFloor(candidate.adaptation(), this);
-      PlayerRef player = ownerPlayer();
-      AdaptationLearningTransaction.refundRemoved(candidate.adaptation(), line, floor, player);
-      line.setAdaptation(candidate.adaptation(), 0);
-      if (floor > 0 && player != null) {
-        candidate.adaptation().onLevelChanged(player, floor);
+      List<Adaptation<?>> group = MasterworkGroups.activeMembers(this, candidate.adaptation());
+      for (Adaptation<?> adaptation : group.isEmpty() ? List.<Adaptation<?>>of(candidate.adaptation()) : group) {
+        int level = adaptation == candidate.adaptation() ? candidate.level() : line.getAdaptationLevel(adaptation.getId().toString());
+        if (level <= 0) {
+          continue;
+        }
+        removed.add(new AdaptationRequirements.Lowering(adaptation, level));
+        int floor = SkillUpgrades.keptFloor(adaptation, this);
+        PlayerRef player = ownerPlayer();
+        AdaptationLearningTransaction.refundRemoved(adaptation, line, floor, player);
+        line.setAdaptation(adaptation, 0);
+        if (floor > 0 && player != null) {
+          adaptation.onLevelChanged(player, floor);
+        }
       }
-      usedPower -= 1;
+      usedPower = getUsedPower();
     }
     refreshLearnedIndex();
     return List.copyOf(removed);

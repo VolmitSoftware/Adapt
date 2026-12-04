@@ -19,6 +19,8 @@
 package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
@@ -55,6 +57,7 @@ import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -66,10 +69,12 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
   public static final Id ID = Id.adapt("unarmed");
+  private static final String MASTERWORK_BRACE = "masterwork_brace";
   private final XpSource combat = xpSource("combat", Text.key("adapt.xp_guide.unarmed.combat"));
   private final XpSource kill = xpSource("kill", Text.key("adapt.xp_guide.unarmed.kill"));
   private final Cooldowns cooldowns = cooldowns();
@@ -226,6 +231,32 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
     });
   }
 
+  /** The masterwork perk: a bare-handed player deep in a Combo Chain shrugs off the knockback of the hit. */
+  @Handle(priority = EventPriority.HIGH)
+  public void braced(EntityDamageByEntityEvent e) {
+    if (!(e.entity() instanceof PlayerRef p) || !masterworked(p)
+        || ItemKinds.isTool(p.inventory().mainHand()) || ItemKinds.isTool(p.inventory().offHand())) {
+      return;
+    }
+    UnarmedComboChain chain = UnarmedComboChain.learned(p);
+    if (chain != null && chain.stacks(p) >= getConfig().masterworkPerkMinStacks) {
+      AdaptAttributeService.get().applyTimed(p, getId().toString(), MASTERWORK_BRACE, Attributes.KNOCKBACK_RESISTANCE,
+          1D, AttributeOperation.ADD_VALUE, getConfig().masterworkPerkTicks);
+    }
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      AdaptAttributeService.get().remove(player, getId().toString(), MASTERWORK_BRACE, Attributes.KNOCKBACK_RESISTANCE);
+    }
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("stacks", String.valueOf(getConfig().masterworkPerkMinStacks));
+  }
+
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(EntityDeathEvent e) {
     LivingRef victim = e.entity();
@@ -271,6 +302,10 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
     double challengeUnarmedCritReward = 750;
     @ConfigDoc(value = "Controls Challenge Unarmed Heavy Reward for the Unarmed skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double challengeUnarmedHeavyReward = 750;
+    @ConfigDoc(value = "Combo Chain stacks a masterworked player needs for hits to stop knocking them back.", impact = "Lower values brace the player earlier in a combo.")
+    int masterworkPerkMinStacks = 3;
+    @ConfigDoc(value = "Ticks the masterwork knockback immunity lasts after each hit taken.", impact = "Higher values keep the player planted longer after a hit.")
+    long masterworkPerkTicks = 10;
 
     public Config() {
     }

@@ -39,6 +39,7 @@ public final class GraveReading extends PairAbility<GraveReading.Config> {
 
   public GraveReading(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("writable_book"));
+    requires(DiscoveryFieldNotes.ID);
   }
 
   @Override

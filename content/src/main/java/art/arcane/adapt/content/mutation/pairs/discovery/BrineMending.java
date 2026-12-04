@@ -30,6 +30,7 @@ public final class BrineMending extends PairAbility<BrineMending.Config> {
 
   public BrineMending(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
+    requires(DiscoveryBetterMending.ID);
   }
 
   @Override

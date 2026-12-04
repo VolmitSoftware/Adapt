@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneStormStrike;
 import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -38,6 +39,7 @@ public final class StormCharge extends PairAbility<StormCharge.Config> {
 
   public StormCharge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("copper_block"));
+    requires(SeaborneStormStrike.ID);
   }
 
   @Override

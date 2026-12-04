@@ -50,6 +50,7 @@ import art.arcane.adapt.content.adaptation.crafting.blocks.CraftingFuel;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.FieldWorkshop;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.GrandArtisan;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.Unmaker;
+import art.arcane.adapt.content.mutation.pairs.crafting.Loans;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -57,7 +58,12 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.FurnaceSmeltEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryKind;
+import art.arcane.adapt.platform.event.inventory.InventoryOpenEvent;
 import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -79,6 +85,7 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
   private final Cooldowns cooldowns = cooldowns();
   private final Map<UUID, CraftingXpTransaction> pendingCrafts = playerState();
   private final Map<String, Long> furnaceXpMarks = new ConcurrentHashMap<>();
+  private final Loans enderLoans = new Loans();
 
   public SkillCrafting() {
     super(ID);
@@ -264,9 +271,50 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
     return marks.replace(key, previous, now);
   }
 
+  /**
+   * The masterwork perk: an open crafting table, placed or portable, lends the first ender chest slots into free
+   * inventory slots; what is left of them goes back when the table closes or the player leaves.
+   */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(InventoryOpenEvent e) {
+    PlayerRef p = e.player();
+    if (e.kind() == InventoryKind.WORKBENCH && masterworked(p) && !shouldReturnForPlayer(p)) {
+      enderLoans.lend(p, List.of(p.enderChest()), getConfig().masterworkEnderSlots, getConfig().masterworkEnderSlots);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(InventoryCloseEvent e) {
+    if (e.viewKind() == InventoryKind.WORKBENCH) {
+      enderLoans.settle(e.player());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerQuitEvent e) {
+    enderLoans.settle(e.player());
+  }
+
+  /**
+   * Paper drops a dead player's stacks before it closes the table, and wipes the inventory only after; a hand-back at
+   * that close would put stacks already on the ground back in the ender chest.
+   */
+  @Handle(priority = EventPriority.LOWEST, ignoreCancelled = false)
+  public void on(PlayerDeathEvent e) {
+    enderLoans.forget(e.player());
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      enderLoans.settle(player);
+    }
+  }
+
   @Override
   public void unregister() {
     furnaceXpMarks.clear();
+    enderLoans.clear();
     super.unregister();
   }
 
@@ -290,6 +338,8 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
     double baseCraftingXP = 1.5;
     @ConfigDoc(value = "Controls Challenge Craft1k Reward for the Crafting skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double challengeCraft1kReward = 1200;
+    @ConfigDoc(value = "Masterwork perk: ender chest slots an open crafting table lends into free inventory slots.", impact = "Higher values reach deeper into the ender chest.")
+    int masterworkEnderSlots = 9;
 
     public Config() {
     }

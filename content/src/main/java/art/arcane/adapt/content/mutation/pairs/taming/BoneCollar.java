@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.taming.PetFx;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
@@ -41,6 +42,7 @@ public final class BoneCollar extends PairAbility<BoneCollar.Config> {
 
   public BoneCollar(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
+    requires(BloodBond.ID, TragoulSkeletalServant.ID);
   }
 
   @Override

@@ -54,7 +54,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import org.jetbrains.annotations.Nullable;
 public class BrewingSuperHeated extends SimpleAdaptation<BrewingSuperHeated.Config> {
   public static final Id ID = Id.adapt("brewing/super_heated");
-  private final BrewingHeat heat = new BrewingHeat(this, BrewingSuperHeated::heatAmbience);
+  private final BrewingHeat heat = new BrewingHeat(this, BrewingSuperHeated::heatAmbience, this::masterworkedOwner);
 
   public BrewingSuperHeated() {
     super(ID);
@@ -127,9 +127,15 @@ public class BrewingSuperHeated extends SimpleAdaptation<BrewingSuperHeated.Conf
 
   @Override
   public void onTick() {
-    heat.tick((UUID owner) -> ownerLevel(owner),
+    heat.tick((UUID owner) -> BrewingBrews.standOwnerLevel(this, owner),
         (int level, double fire, double lava) -> BrewingHeat.computeWarpTicks(getInterval(),
             getFireBoost(getLevelPercent(level)), getLavaBoost(getLevelPercent(level)), fire, lava));
+  }
+
+  /** Masterwork: soul fire, lit campfires and magma touching the owner's stand count as fire. */
+  private boolean masterworkedOwner(UUID owner) {
+    PlayerRef player = AdaptApi.platform().host().player(owner);
+    return player != null && masterworked(player);
   }
 
   /** The crackle a heated stand makes while fire or lava speeds it up. */

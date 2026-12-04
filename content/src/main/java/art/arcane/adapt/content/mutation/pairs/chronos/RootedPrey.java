@@ -30,6 +30,7 @@ public final class RootedPrey extends PairAbility<RootedPrey.Config> {
 
   public RootedPrey(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobweb"));
+    requires(ChronosAberrantTouch.ID);
   }
 
   @Override

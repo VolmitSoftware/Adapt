@@ -140,12 +140,12 @@ public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebi
       return;
     }
 
-    BlockRef target = p.targetBlock(5);
-    if (target == null || !isAnvilTarget(target.type())) {
+    Loc site = splitSite(p);
+    if (site == null) {
       return;
     }
 
-    int level = getActiveInteractLevel(p, target.location());
+    int level = getActiveInteractLevel(p, site);
     if (level <= 0) {
       return;
     }
@@ -162,18 +162,21 @@ public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebi
     List<ItemRef> books = split(p, book, level, () -> e.setCancelled(true));
     if (books != null) {
       EnchantingBooks.dropSplit(p, droppedItem, books);
-      splitDone(p, target, book, books);
+      splitDone(p, site, book, books);
     }
   }
 
   private void pressed(PlayerRef p) {
     ItemRef book = p.inventory().mainHand();
-    BlockRef target = p.targetBlock(5);
-    if (!EnchantingBooks.isMultiEnchantBook(book) || target == null || !isAnvilTarget(target.type())) {
+    if (!EnchantingBooks.isMultiEnchantBook(book)) {
+      return;
+    }
+    Loc site = splitSite(p);
+    if (site == null) {
       return;
     }
 
-    int level = getActiveInteractLevel(p, target.location());
+    int level = getActiveInteractLevel(p, site);
     if (level <= 0) {
       return;
     }
@@ -182,19 +185,30 @@ public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebi
     });
     if (books != null) {
       EnchantingBooks.handSplit(p, books);
-      splitDone(p, target, book, books);
+      splitDone(p, site, book, books);
     }
   }
 
-  private @Nullable List<ItemRef> split(PlayerRef p, ItemRef book, int level, Runnable onConfirm) {
+  /** The anvil the player aims at; with the skill masterworked, a sneaking player splits where they stand. */
+  private @Nullable Loc splitSite(PlayerRef p) {
+    BlockRef target = p.targetBlock(5);
+    if (target != null && isAnvilTarget(target.type())) {
+      return target.location();
+    }
+    return p.isSneaking() && masterworked(p) ? p.location() : null;
+  }
+
+  private @Nullable List<ItemRef> split(PlayerRef p, ItemRef book, int level, Runnable keepBook) {
     int cost = getXpCost(level);
     if (p.level() < cost) {
+      keepBook.run();
+      needsLevels(p, cost);
       FxPresets.failFizzle(this, p);
       return null;
     }
 
     if (preferenceEnabled(p, CONFIRM) && !confirm(p, "split", book)) {
-      onConfirm.run();
+      keepBook.run();
       return null;
     }
     List<ItemRef> books = EnchantingBooks.splitBook(book, getLossChance(level));
@@ -204,11 +218,16 @@ public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebi
     return books;
   }
 
-  private void splitDone(PlayerRef p, BlockRef target, ItemRef book, List<ItemRef> books) {
+  /** Names the levels a split needs. */
+  public static void needsLevels(PlayerRef p, int levels) {
+    HudStatus.show(p, TextFormat.RED + Text.key("adapt.enchanting.tome_rebinding.needs").withMarkup("levels", String.valueOf(levels)).resolve());
+  }
+
+  private void splitDone(PlayerRef p, Loc site, ItemRef book, List<ItemRef> books) {
     addStat(p, "enchanting.tome-rebinding.books-split", 1);
     xp(p, getConfig().skillXpOnSplit * books.size());
     HudStatus.show(p, TextFormat.LIGHT_PURPLE + Text.key("adapt.enchanting.tome_rebinding.message").withMarkup("count", String.valueOf(books.size())).resolve());
-    EnchantingCues.play(this, target.location().add(0.5D, 1.2D, 0.5D), EnchantingDeclarations.CUE_REBIND,
+    EnchantingCues.play(this, site.add(0.5D, 1.2D, 0.5D), EnchantingDeclarations.CUE_REBIND,
         FxArgs.builder().integer("books", Math.min(books.size(), 8))
             .integer("lost", book.storedEnchantments().size() > books.size() ? 6 : 0).build(),
         FxPriority.TRANSITION, p, (FxEmitter ignored) -> {
@@ -218,7 +237,7 @@ public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebi
         });
   }
 
-  static boolean isAnvilTarget(Id material) {
+  public static boolean isAnvilTarget(Id material) {
     return material.equals(ANVIL)
         || material.equals(CHIPPED_ANVIL)
         || material.equals(DAMAGED_ANVIL);

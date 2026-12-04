@@ -8,6 +8,7 @@ public final class RuntimeMessages {
   public static final TextKey KNOWLEDGE_GAIN = AdaptKeys.text("runtime.knowledge_gain", "+ {amount} {skill} Knowledge");
   public static final TextKey KNOWLEDGE_STATUS = AdaptKeys.text("runtime.knowledge_status", "{amount} {skill} Knowledge");
   public static final TextKey REQUIRES_ADAPTATION = AdaptKeys.text("runtime.requires_adaptation", "Requires {adaptation} from {skill}");
+  public static final TextKey BREW_FUEL_SHORT = AdaptKeys.text("runtime.brew_fuel_short", "Needs {fuel} blaze powder");
   public static final TextKey UNKNOWN_SKILL = AdaptKeys.text("runtime.unknown_skill", "Unknown Skill");
   public static final TextKey ADVANCEMENT_UNLOCK = AdaptKeys.text("runtime.advancement_unlock", "{description}. {instruction} {block}");
   public static final TextKey MAX_ABILITY_POWER = AdaptKeys.text("runtime.max_ability_power", "{power} Maximum Ability Power");
@@ -25,6 +26,7 @@ public final class RuntimeMessages {
     builder.add(KNOWLEDGE_GAIN);
     builder.add(KNOWLEDGE_STATUS);
     builder.add(REQUIRES_ADAPTATION);
+    builder.add(BREW_FUEL_SHORT);
     builder.add(UNKNOWN_SKILL);
     builder.add(ADVANCEMENT_UNLOCK);
     builder.add(MAX_ABILITY_POWER);

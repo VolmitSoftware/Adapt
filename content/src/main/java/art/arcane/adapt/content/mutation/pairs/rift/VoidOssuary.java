@@ -28,6 +28,7 @@ public final class VoidOssuary extends PairAbility<VoidOssuary.Config> {
 
   public VoidOssuary(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_block"));
+    requires(TragoulMarrowArmor.ID);
   }
 
   @Override

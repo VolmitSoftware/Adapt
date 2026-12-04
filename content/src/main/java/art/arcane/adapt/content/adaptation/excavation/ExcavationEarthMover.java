@@ -79,6 +79,20 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private final Cooldowns cooldowns = cooldowns();
 
+  @Override
+  protected void onRuntimeActivated() {
+    ExcavationClods.route(ID + ":masterwork", this::clodHit);
+  }
+
+  /** The masterwork link: each Clod Hurler clod that hits a mob takes time off its thrower's wave, once per clod. */
+  private void clodHit(ExcavationClods.Strike strike) {
+    PlayerRef owner = strike.owner();
+    if (!masterworked(owner) || getActiveLevel(owner) <= 0 || !strike.flight().claimCooldownCut()) {
+      return;
+    }
+    cooldowns.shorten(owner.uuid(), getCooldownMillis(getActiveLevel(owner)), getConfig().masterworkClodCooldownCutMillis);
+  }
+
   public ExcavationEarthMover() {
     super(ID);
     registerConfiguration(Config.class);
@@ -132,8 +146,9 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
 
   private void wave(PlayerRef p) {
 
+    boolean hungerFree = masterworked(p);
     int hungerCost = getConfig().hungerCost;
-    if (p.foodLevel() - hungerCost < (preferenceEnabled(p, FOOD_RESERVE) ? 8 : 0)) {
+    if (!hungerFree && p.foodLevel() - hungerCost < (preferenceEnabled(p, FOOD_RESERVE) ? 8 : 0)) {
       return;
     }
 
@@ -149,7 +164,9 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     }
 
     cooldowns.mark(p.uuid(), cooldownMillis);
-    p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
+    if (!hungerFree) {
+      p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
+    }
 
     double radius = getRadius(level);
     double force = getForce(level);
@@ -285,7 +302,7 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
   }
 
   private void renderWave(PlayerRef p, Loc center, double radius) {
-    if (ExcavationFidelity.shock(center, radius, getForce(getLevel(p)), WAVE_TRAVEL_TICKS, p)) {
+    if (ExcavationFidelity.shock(center, radius, getForce(getActiveLevel(p)), WAVE_TRAVEL_TICKS, p)) {
       return;
     }
     ItemRef dirt = AdaptApi.platform().host().items().create(DIRT);
@@ -414,6 +431,8 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     int maxAffectedPerActivation = 12;
     @ConfigDoc(value = "Maximum launched mobs that receive individual block-particle effects.", impact = "Lower values reduce particle dispatch while preserving the main wave effect; values are clamped to an absolute maximum of 12.")
     int maxTargetFxPerActivation = 8;
+    @ConfigDoc(value = "Milliseconds each Clod Hurler clod that hits a mob takes off the wave's cooldown while the skill is masterworked.", impact = "Higher values let clod hits recharge the wave faster.")
+    long masterworkClodCooldownCutMillis = 2000L;
 
     public Config() {
       baseCost = 3;

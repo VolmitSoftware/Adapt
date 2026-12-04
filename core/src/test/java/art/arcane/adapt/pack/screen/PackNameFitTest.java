@@ -3,6 +3,7 @@ package art.arcane.adapt.pack.screen;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.client.server.ScreenActions;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.CatalogView;
@@ -92,7 +93,7 @@ class PackNameFitTest {
     Map<String, List<List<String>>> rows = new HashMap<>();
     for (SkillView skill : view.skills()) {
       skills.add(skill.id());
-      lines.add(new SkillLineView(skill.id(), 5000D, 50, 0.5D, 900D, 120L));
+      lines.add(new SkillLineView(skill.id(), 5000D, 50, 0.5D, 900D, 120L, MasterworkState.HIDDEN));
       List<List<String>> skillRows = new ArrayList<>(skill.rowGroups());
       if (skillRows.isEmpty()) {
         skillRows.add(skill.adaptations().stream().map(AdaptationView::id).toList());

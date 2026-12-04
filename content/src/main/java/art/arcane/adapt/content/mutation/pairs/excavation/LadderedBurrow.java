@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -39,6 +40,7 @@ public final class LadderedBurrow extends PairAbility<LadderedBurrow.Config> {
 
   public LadderedBurrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ladder"));
+    requires(Landshaper.ID);
   }
 
   @Override

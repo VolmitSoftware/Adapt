@@ -16,7 +16,7 @@ class GolemRunicAugmentsLatticeTest {
   @Test
   void theLatticeUsesTheRunicAugmentsValuesForEachTier() {
     GolemRunicAugments.Lattice lattice = GolemRunicAugments.lattice(DEFAULTS,
-        List.of(rune(GolemRuneType.SWIFTNESS, 1), rune(GolemRuneType.MIGHT, 2), rune(GolemRuneType.BULWARK, 3), rune(GolemRuneType.EMBER, 2)));
+        List.of(rune(GolemRuneType.SWIFTNESS, 1), rune(GolemRuneType.MIGHT, 2), rune(GolemRuneType.BULWARK, 3), rune(GolemRuneType.EMBER, 2)), false);
 
     assertThat(lattice.stats()).containsExactlyInAnyOrder(
         GolemStatDelta.multiplyBase(GolemStat.MOVEMENT_SPEED, 0.10D),
@@ -30,7 +30,7 @@ class GolemRunicAugmentsLatticeTest {
 
   @Test
   void aTierOneEmberIgnitesWithoutFireImmunity() {
-    GolemRunicAugments.Lattice lattice = GolemRunicAugments.lattice(DEFAULTS, List.of(rune(GolemRuneType.EMBER, 1)));
+    GolemRunicAugments.Lattice lattice = GolemRunicAugments.lattice(DEFAULTS, List.of(rune(GolemRuneType.EMBER, 1)), false);
 
     assertThat(lattice.stats()).isEmpty();
     assertThat(lattice.igniteTicks()).isEqualTo(40);
@@ -40,7 +40,7 @@ class GolemRunicAugmentsLatticeTest {
   @Test
   void aLatticeStacksRunesOfOneAspectWithTheFalloff() {
     GolemRunicAugments.Lattice lattice = GolemRunicAugments.lattice(DEFAULTS,
-        List.of(rune(GolemRuneType.MIGHT, 2), rune(GolemRuneType.MIGHT, 2), rune(GolemRuneType.EMBER, 1), rune(GolemRuneType.EMBER, 2)));
+        List.of(rune(GolemRuneType.MIGHT, 2), rune(GolemRuneType.MIGHT, 2), rune(GolemRuneType.EMBER, 1), rune(GolemRuneType.EMBER, 2)), false);
 
     assertThat(lattice.stats()).containsExactly(GolemStatDelta.add(GolemStat.ATTACK_DAMAGE, 6.0D));
     assertThat(lattice.igniteTicks()).isEqualTo(100);
@@ -48,8 +48,20 @@ class GolemRunicAugmentsLatticeTest {
   }
 
   @Test
+  void onlyAMasterworkLatticeWeakensWithEntropy() {
+    List<GolemRune> entropy = List.of(rune(GolemRuneType.ENTROPY, 3));
+
+    GolemRunicAugments.Lattice masterwork = GolemRunicAugments.lattice(DEFAULTS, entropy, true);
+    GolemRunicAugments.Lattice plain = GolemRunicAugments.lattice(DEFAULTS, entropy, false);
+
+    assertThat(masterwork.weaknessTicks()).isPositive();
+    assertThat(masterwork.weaknessAmplifier()).isNotNegative();
+    assertThat(plain.weaknessTicks()).isZero();
+  }
+
+  @Test
   void anEmptyLatticeDoesNothing() {
-    GolemRunicAugments.Lattice lattice = GolemRunicAugments.lattice(DEFAULTS, List.of());
+    GolemRunicAugments.Lattice lattice = GolemRunicAugments.lattice(DEFAULTS, List.of(), false);
 
     assertThat(lattice.stats()).isEmpty();
     assertThat(lattice.igniteTicks()).isZero();

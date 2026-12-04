@@ -32,6 +32,7 @@ public final class PinningSnow extends PairAbility<PinningSnow.Config> {
 
   public PinningSnow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("snowball"));
+    requires(RangedPinningShot.ID);
   }
 
   @Override

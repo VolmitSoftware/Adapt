@@ -74,6 +74,11 @@ public class ExcavationFuel extends FuelBlock<ExcavationFuel.Config> {
     return counts;
   }
 
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("amount", String.valueOf(getConfig().amount));
+  }
+
   @ConfigDescription("8 dirt, sand or gravel.")
   public static class Config extends FuelBlock.Config {
     @ConfigDoc(value = "Dirt, sand or gravel taken per use.", impact = "Higher values cost more soil.")

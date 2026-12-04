@@ -84,6 +84,12 @@ class KineticsRubberSoulTest extends EngineTestBase {
     adaptation.unregister();
   }
 
+  @Test
+  void masterworkSpringloadStacksOnceWhileTheLastStillRuns() {
+    assertThat(KineticsRubberSoul.stackedSpringload(0.5D, false)).isCloseTo(0.5D, offset(1e-9));
+    assertThat(KineticsRubberSoul.stackedSpringload(0.5D, true)).isCloseTo(1.0D, offset(1e-9));
+  }
+
   private static double levelPercent(int level, int maxLevel) {
     return Math.min(Math.max(0D, (double) level / maxLevel), 1D);
   }

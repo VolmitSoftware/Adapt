@@ -170,9 +170,13 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
       } else if (NetherAshwalker.isCampfireDamage(e.cause())) {
         NetherAshGuard.negate(this, p, e, false, 0F);
         heatCue(p);
-      } else if (e.cause() == DamageCause.LAVA && p.foodLevel() > 0) {
-        e.setCancelled(true);
-        soak(p, 0L);
+      } else if (e.cause() == DamageCause.LAVA) {
+        if (p.foodLevel() > 0) {
+          e.setCancelled(true);
+          soak(p, 0L);
+        } else {
+          NetherLavaStride.hungry(p);
+        }
       } else if (NetherFireFizzle.isBurn(e.cause())) {
         e.setCancelled(true);
         fizzle.play(p);

@@ -36,6 +36,7 @@ public final class SharedWound extends PairAbility<SharedWound.Config> {
 
   public SharedWound(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+    requires(TragoulGlobe.ID, Witherblade.ID);
   }
 
   @Override

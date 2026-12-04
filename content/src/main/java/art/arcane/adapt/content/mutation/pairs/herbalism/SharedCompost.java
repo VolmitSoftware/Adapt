@@ -34,6 +34,7 @@ public final class SharedCompost extends PairAbility<SharedCompost.Config> {
 
   public SharedCompost(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("composter"));
+    requires(HerbalismCompostCascade.ID);
   }
 
   @Override

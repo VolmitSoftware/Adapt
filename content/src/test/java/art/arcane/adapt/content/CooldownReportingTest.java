@@ -65,6 +65,7 @@ class CooldownReportingTest {
     exempt("adaptation/stealth/StealthSpeed.java#activationSoundCooldownMs", DEBOUNCE);
     exempt("adaptation/stealth/StealthSpeed.java#autoStepCooldownMs", DEBOUNCE);
     exempt("adaptation/stealth/StealthSpeed.java#cooldown", DEBOUNCE);
+    exempt("adaptation/taming/TamingHealthBoost.java#masterworkResistanceCooldownMillis", MINION);
     exempt("adaptation/taming/TamingHealthRegeneration.java#nextCooldownPrune", "map housekeeping");
     exempt("adaptation/taming/TamingLastBreath.java#cooldownMillisBase", PER_PET);
     exempt("adaptation/taming/TamingLastBreath.java#cooldownMillisFactor", PER_PET);

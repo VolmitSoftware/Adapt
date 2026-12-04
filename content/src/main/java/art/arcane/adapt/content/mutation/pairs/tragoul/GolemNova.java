@@ -46,6 +46,7 @@ import java.util.UUID;
 public final class GolemNova extends PairAbility<GolemNova.Config> {
   public GolemNova(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_block"));
+    requires(TragoulCorpseExplosion.ID);
   }
 
   @Override

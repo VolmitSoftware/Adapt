@@ -9,6 +9,6 @@ public class RicochetArrow extends MunitionArrow {
   public static final CustomItem.Definition<CustomItem.Plain> ITEM = item(ID);
 
   public RicochetArrow(Trueflight owner) {
-    super(ITEM, owner, Id.minecraft("slime_ball"));
+    super(ITEM, owner, Id.minecraft("slime_ball"), "adapt.tool.ranged.ricochet_arrow.name");
   }
 }

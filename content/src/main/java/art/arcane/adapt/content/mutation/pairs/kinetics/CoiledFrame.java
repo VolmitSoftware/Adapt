@@ -39,6 +39,7 @@ public final class CoiledFrame extends PairAbility<CoiledFrame.Config> {
 
   public CoiledFrame(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lever"));
+    requires(HunterStrength.ID);
   }
 
   @Override

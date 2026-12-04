@@ -110,7 +110,7 @@ public class RiftPearlRebound extends SimpleAdaptation<RiftPearlRebound.Config> 
 
     int level = getActiveLevel(p);
     if (level > 0 && preferenceEnabled(p, REBOUND) && (!preferenceEnabled(p, SNEAK) || p.isSneaking())) {
-      bounce.tag(this, pearl, p, level);
+      bounce.tag(this, pearl, p, level, masterworked(p) ? Math.max(1, getConfig().masterworkBanks) : 1);
     }
   }
 
@@ -204,6 +204,8 @@ public class RiftPearlRebound extends SimpleAdaptation<RiftPearlRebound.Config> 
     double reboundSpeed = 1.5;
     @ConfigDoc(value = "Skill XP granted each time a pearl rebounds.", impact = "Higher values grant more skill XP per rebound.")
     double xpOnRebound = 6;
+    @ConfigDoc(value = "Surfaces a pearl banks off for a player who masterworked Rift.", impact = "Higher values let a masterworked pearl bank off more surfaces before it lands.")
+    int masterworkBanks = 2;
 
     public Config() {
       baseCost = 2;

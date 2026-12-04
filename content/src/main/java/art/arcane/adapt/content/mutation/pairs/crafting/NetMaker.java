@@ -42,6 +42,7 @@ public final class NetMaker extends PairAbility<NetMaker.Config> {
 
   public NetMaker(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tropical_fish"));
+    requires(SeaborneFishersFantasy.ID);
   }
 
   @Override

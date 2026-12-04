@@ -12,6 +12,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.mutation.LingeringSound;
@@ -19,6 +20,7 @@ import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.mutation.ToolUse;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.adaptation.stealth.StealthExecution;
@@ -124,10 +126,13 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
     }
 
     if (!pellet.take(player)) {
-      if (keyed && emptyCooldowns.isReady(player.uuid(), 700L)) {
+      if (emptyCooldowns.isReady(player.uuid(), 700L)) {
         emptyCooldowns.mark(player.uuid());
-        fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
-            .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.3F, 0.6F);
+        refuse(player, "no_pellet");
+        if (keyed) {
+          fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
+              .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.3F, 0.6F);
+        }
       }
       return;
     }
@@ -179,13 +184,26 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
   void shadowStep(ToolUse use) {
     PlayerRef player = use.player();
     StealthCore stealth = StealthCore.of(getSkill());
-    if (stealth == null || !stepReady(player, use.level())) {
+    if (stealth == null) {
+      return;
+    }
+    if (!stepReady(player, use.level())) {
+      refuse(player, "not_ready");
       return;
     }
     MobRef target = use.entity() instanceof MobRef clicked ? clicked : lookedAt(player, getStepRange(use.level()));
-    if (target != null && stealth.unseenBy(player, target)) {
-      stepBehind(player, target, use.level(), false);
+    if (target == null) {
+      return;
     }
+    if (!stealth.unseenBy(player, target)) {
+      refuse(player, "seen");
+    } else if (!stepBehind(player, target, use.level(), false)) {
+      refuse(player, "no_room");
+    }
+  }
+
+  private void refuse(PlayerRef player, String reason) {
+    HudStatus.show(player, this, Text.key("adapt.upgrade.stealth.phantom_decoy." + reason));
   }
 
   private boolean stepReady(PlayerRef player, int level) {

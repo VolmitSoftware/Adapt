@@ -32,6 +32,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 public class KineticsRubberSoul extends SimpleAdaptation<KineticsRubberSoul.Config> {
   public static final Id ID = Id.adapt("kinetics/rubber_soul");
@@ -40,6 +42,7 @@ public class KineticsRubberSoul extends SimpleAdaptation<KineticsRubberSoul.Conf
 
   private final KineticsLandingWatch landings = new KineticsLandingWatch(playerState(), playerState());
   private final KineticsSprings springs = new KineticsSprings(this);
+  private final Map<UUID, Long> springloadUntil = playerState();
 
   public KineticsRubberSoul() {
     super(ID);
@@ -64,6 +67,12 @@ public class KineticsRubberSoul extends SimpleAdaptation<KineticsRubberSoul.Conf
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getBounciness(level), 2), 1);
     statLore(v, Format.f(getSoftBlockBonus(level), 2), 2);
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    springloadUntil.remove(player.uuid());
+    maintainOwner(player);
   }
 
   @Override
@@ -95,12 +104,23 @@ public class KineticsRubberSoul extends SimpleAdaptation<KineticsRubberSoul.Conf
         return;
       }
 
-      springs.springload(p, getSoftBlockBonus(level), getConfig().bonusWindowTicks);
+      double bonus = getSoftBlockBonus(level);
+      if (masterworked(p)) {
+        long now = System.currentTimeMillis();
+        Long until = springloadUntil.put(p.uuid(), now + (getConfig().bonusWindowTicks * 50L));
+        bonus = stackedSpringload(bonus, until != null && now < until);
+      }
+      springs.springload(p, bonus, getConfig().bonusWindowTicks);
     });
   }
 
   public static boolean isLanding(boolean onGround, boolean wasAirborne) {
     return onGround && wasAirborne;
+  }
+
+  /** A masterwork springload landed while the last one still runs stacks it once: twice the bonus, never more. */
+  static double stackedSpringload(double bonus, boolean stillRunning) {
+    return stillRunning ? bonus * 2D : bonus;
   }
 
   public static double bounciness(double base, double factor, double levelPercent) {
@@ -121,7 +141,7 @@ public class KineticsRubberSoul extends SimpleAdaptation<KineticsRubberSoul.Conf
 
   private void maintainOwner(PlayerRef player) {
     springs.maintainSole(player, hasActiveAdaptation(player) && preferenceEnabled(player, BOUNCE),
-        getBounciness(getLevel(player)));
+        getBounciness(getActiveLevel(player)));
   }
 
   public double getBounciness(int level) {

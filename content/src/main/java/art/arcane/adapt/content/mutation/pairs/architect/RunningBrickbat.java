@@ -35,6 +35,7 @@ public final class RunningBrickbat extends PairAbility<RunningBrickbat.Config> {
 
   public RunningBrickbat(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("brick"));
+    requires(AgilityWindUp.ID);
     BrickbatHits.onModded(Id.adapt("architect/running_brickbat"), this::seen);
     BrickbatHits.carriesMotion(Id.adapt("architect/running_brickbat"), (PlayerRef thrower) -> getActiveLevel(thrower) > 0 && speedShare(thrower) > 0D);
     BrickbatHits.onLaunch(Id.adapt("architect/running_brickbat"), this::launched);

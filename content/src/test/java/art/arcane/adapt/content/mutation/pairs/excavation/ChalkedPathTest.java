@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.architect.ArchitectChalkLine;
+import art.arcane.adapt.content.adaptation.architect.upgraded.MasterBuilder;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.content.skill.SkillArchitect;
@@ -42,6 +44,7 @@ class ChalkedPathTest {
 
   private ChalkedPath learn(int level) {
     Ground.setUp(bench, "architect", AbilitySlot.THIRD, level, Map.of());
+    bench.upgrade("architect", MasterBuilder.class, 1);
     return level > 0 ? bench.handler("excavation", "architect", AbilitySlot.THIRD, ChalkedPath.class) : null;
   }
 
@@ -107,5 +110,10 @@ class ChalkedPathTest {
     bench.adapt.post(new art.arcane.adapt.platform.event.player.PlayerInteractEvent(bench.player, art.arcane.adapt.platform.event.player.InteractAction.RIGHT_CLICK_BLOCK,
         art.arcane.adapt.platform.entity.Hand.MAIN_HAND, bench.player.inventory().mainHand(), block,
         art.arcane.adapt.platform.value.BlockFace.UP, null, art.arcane.adapt.platform.event.player.UseResult.DEFAULT, art.arcane.adapt.platform.event.player.UseResult.DEFAULT));
+  }
+
+  @Test
+  void itNamesChalkLineAsItsRequirement() {
+    assertThat(learn(1).getRequired()).containsExactly(ArchitectChalkLine.ID);
   }
 }

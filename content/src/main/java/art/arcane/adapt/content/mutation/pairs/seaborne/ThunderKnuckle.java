@@ -14,6 +14,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneStormStrike;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -33,6 +34,7 @@ public final class ThunderKnuckle extends PairAbility<ThunderKnuckle.Config> {
 
   public ThunderKnuckle(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("copper_ingot"));
+    requires(SeaborneStormStrike.ID);
   }
 
   @Override

@@ -4,6 +4,7 @@ import art.arcane.adapt.content.item.ChalkWandItem.Point;
 import java.util.List;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.architect.ArchitectChalkLine;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,5 +48,10 @@ class SurveyChalkTest {
 
     assertThat(survey.ores(rig.bench.world, guide, 1, 8)).isEmpty();
     assertThat(survey.ores(rig.bench.world, guide, 2, 8)).hasSize(1);
+  }
+
+  @Test
+  void itNamesChalkLineAsItsRequirement() {
+    assertThat(rig.learn(AbilitySlot.THIRD, 1, SurveyChalk.class).getRequired()).containsExactly(ArchitectChalkLine.ID);
   }
 }

@@ -44,6 +44,7 @@ public final class BlinkingPets extends PairAbility<BlinkingPets.Config> {
 
   public BlinkingPets(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_pearl"));
+    requires(RiftBlink.ID);
     setInterval(1000);
   }
 

@@ -50,6 +50,7 @@ class HiddenStudyTest {
     bench.ability("enchanting", "stealth", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("enchanting", "stealth", AbilitySlot.SECOND, HiddenStudy.class)).isNotNull();
     bench.player.inventory().setOffHand(Moves.book("sharpness", 1));
+    Moves.shadowmeld(bench);
     melded().add(bench.player.uuid());
 
     collect(5);
@@ -63,6 +64,7 @@ class HiddenStudyTest {
   void theTopLevelNeedsThree() throws Exception {
     bench.ability("enchanting", "stealth", AbilitySlot.SECOND, 3);
     bench.player.inventory().setOffHand(Moves.book("sharpness", 1));
+    Moves.shadowmeld(bench);
     melded().add(bench.player.uuid());
 
     collect(3);

@@ -127,7 +127,7 @@ public class BloodBond extends SkillUpgrade<BloodBond.Config> {
     UUID ownerId = owner.uuid();
     long cooldownMillis = (long) getConfig().interceptCooldownMillis;
     if (!interceptCooldowns.isReady(ownerId, cooldownMillis)
-        || !interceptor.intercept(owner, e.damager(), damage, getConfig().radius, getConfig().petReduction, getConfig().leapStrength)) {
+        || interceptor.intercept(owner, e.damager(), damage, getConfig().radius, getConfig().petReduction, getConfig().leapStrength) == null) {
       return;
     }
     interceptCooldowns.mark(ownerId, cooldownMillis);

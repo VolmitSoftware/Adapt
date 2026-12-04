@@ -11,6 +11,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -65,6 +66,11 @@ public interface Skill<T extends SkillConfig> extends ContentComponent {
   /** The labelled rows the skill's pages show its adaptations in; empty for one plain list. */
   List<AdaptationGroup> getAdaptationGroups();
 
+  /** The groups a player who masterworked this skill learns as one; empty when the masterwork gives bonus levels. */
+  default List<MasterworkGroup> getMasterworkGroups() {
+    return List.of();
+  }
+
   /** The ways to earn XP the skill declared, in declaration order. */
   List<XpSource> getXpSources();
 
@@ -105,6 +111,26 @@ public interface Skill<T extends SkillConfig> extends ContentComponent {
    * is not set for them; otherwise the node's value.
    */
   boolean hasUsePermission(PlayerRef player);
+
+  /**
+   * Whether {@code player} has masterworked this skill. A set lookup that allocates nothing, for hot paths on any
+   * thread; false for a player whose data has not loaded and always false for a mutated skill.
+   */
+  @ApiStatus.Experimental
+  boolean masterworked(PlayerRef player);
+
+  /**
+   * Called on the player's thread after the player masterworked this skill ({@code masterworked} true) or an admin
+   * removed the masterwork (false). Clear per-player state that depends on {@link #masterworked} here.
+   */
+  @ApiStatus.Experimental
+  default void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+  }
+
+  /** The configured amounts its masterwork perk text names by placeholder, such as {@code stacks} for {@code {stacks}}. */
+  default Map<String, String> masterworkPerkValues() {
+    return Map.of();
+  }
 
   /**
    * Grants XP at the player's position, with the floating number and ticker line.

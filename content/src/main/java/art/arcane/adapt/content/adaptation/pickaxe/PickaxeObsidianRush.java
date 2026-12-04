@@ -40,6 +40,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.mutation.pairs.pickaxe.EndStoneRush;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -116,7 +117,8 @@ public class PickaxeObsidianRush extends SimpleAdaptation<PickaxeObsidianRush.Co
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(BlockDamageEvent e) {
     PlayerRef p = e.player();
-    if (!isRushTarget(e.block().type())) {
+    if (!isRushTarget(e.block().type())
+        && (!EndStoneRush.END_BLOCKS.contains(e.block().type()) || !masterworked(p))) {
       rush.end(p);
       return;
     }

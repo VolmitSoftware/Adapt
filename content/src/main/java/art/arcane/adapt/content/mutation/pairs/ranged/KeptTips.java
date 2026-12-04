@@ -43,6 +43,7 @@ public final class KeptTips extends PairAbility<KeptTips.Config> {
 
   public KeptTips(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tipped_arrow"));
+    requires(RangedArrowRecovery.ID);
   }
 
   @Override

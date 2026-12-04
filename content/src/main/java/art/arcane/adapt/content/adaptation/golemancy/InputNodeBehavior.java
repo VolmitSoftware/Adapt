@@ -171,7 +171,11 @@ final class InputNodeBehavior implements NodeBehavior {
     if (problem.isPresent()) {
       return problem.get();
     }
-    int allowed = SorterRules.stacksPerTrip(core.config().stacksPerTripByLevel, level) - golem.carriedItems().size();
+    int stacks = SorterRules.stacksPerTrip(core.config().stacksPerTripByLevel, level);
+    if (core.masterworked(golem.owner())) {
+      stacks = golem.room() > 0 ? Integer.MAX_VALUE : 0;
+    }
+    int allowed = stacks - golem.carriedItems().size();
     if (allowed <= 0) {
       return GolemActResult.FAILED;
     }

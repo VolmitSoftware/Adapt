@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTidalWard;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedMeditation;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -39,6 +40,7 @@ public final class TideMeditation extends PairAbility<TideMeditation.Config> {
 
   public TideMeditation(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sea_pickle"));
+    requires(UnarmedMeditation.ID, SeaborneTidalWard.ID);
     setInterval(TICK_MILLIS);
   }
 

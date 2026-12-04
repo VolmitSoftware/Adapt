@@ -36,6 +36,7 @@ public final class CobbleFoundation extends PairAbility<CobbleFoundation.Config>
 
   public CobbleFoundation(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobblestone"));
+    requires(ArchitectFoundation.ID);
   }
 
   @Override

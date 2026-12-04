@@ -31,6 +31,8 @@ public final class ExcavationClods {
     private double damage;
     private int bounces;
     private boolean redirected;
+    private boolean unpaid;
+    private boolean cooldownCut;
     private @Nullable Thrown thrown;
 
     Flight(double damage) {
@@ -56,6 +58,29 @@ public final class ExcavationClods {
       bounces++;
       redirected = true;
       damage = nextDamage;
+      return true;
+    }
+
+    /** A masterwork bounce: like {@link #bounce}, but the hit it leads to pays no XP or stats. */
+    boolean bounceUnpaid(EntityRef next, double nextDamage) {
+      if (!bounce(next, nextDamage)) {
+        return false;
+      }
+      unpaid = true;
+      return true;
+    }
+
+    /** Whether hits of this clod after a masterwork bounce go unpaid. */
+    boolean unpaid() {
+      return unpaid;
+    }
+
+    /** True the first time it is asked, so a clod that hits twice still counts once toward a cooldown cut. */
+    public boolean claimCooldownCut() {
+      if (cooldownCut) {
+        return false;
+      }
+      cooldownCut = true;
       return true;
     }
 

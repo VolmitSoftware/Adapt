@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -12,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryRelicAppraiser;
 import art.arcane.adapt.content.adaptation.discovery.RelicAppraisal;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
@@ -39,6 +41,7 @@ public final class TimewornRelics extends PairAbility<TimewornRelics.Config> {
 
   public TimewornRelics(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("potion"));
+    requires(DiscoveryRelicAppraiser.ID, ChronosTimeInABottle.ID);
   }
 
   @Override
@@ -54,6 +57,7 @@ public final class TimewornRelics extends PairAbility<TimewornRelics.Config> {
   }
 
   @Handle(priority = EventPriority.MONITOR)
+  @ReceiveCancelledEvents
   public void after(PlayerInteractEvent e) {
     afterAppraisal(e.player());
   }
@@ -80,19 +84,22 @@ public final class TimewornRelics extends PairAbility<TimewornRelics.Config> {
     if (relic == null) {
       return Outcome.MISSED;
     }
+    double cap = Math.max(1D, getConfig().maxStoredSeconds);
     List<ItemRef> contents = player.inventory().contents();
     for (int slot = 0; slot < contents.size(); slot++) {
       ItemRef item = contents.get(slot);
       if (item == null || item.isEmpty() || !ChronoTimeBottle.isBindableItem(item)) {
         continue;
       }
+      double before = ChronoTimeBottle.getStoredSeconds(item);
+      if (before >= cap) {
+        continue;
+      }
       double weight = DiscoveryRelicAppraiser.rarityWeight(relic, 1D, getConfig().headShare, getConfig().trimShare,
           getConfig().sherdShare);
-      double before = ChronoTimeBottle.getStoredSeconds(item);
-      double stored = Math.min(getConfig().maxStoredSeconds, before + seconds(use.level()) * weight);
+      double stored = Math.min(cap, before + seconds(use.level()) * weight);
       ChronoTimeBottle.setStoredSeconds(item, stored);
       player.inventory().setItem(slot, item);
-      double cap = Math.max(1D, getConfig().maxStoredSeconds);
       TimeBottleFill.pour(player, slot, before / cap, stored / cap);
       cue(player, FxCue.of(DiscoveryDeclarations.CUE_BOTTLE_POUR), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
           (FxEmitter emitter) -> emitter.burst(Particles.END_ROD, 8, 0.4D));

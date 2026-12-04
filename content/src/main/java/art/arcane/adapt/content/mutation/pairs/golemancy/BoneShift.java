@@ -38,6 +38,7 @@ public final class BoneShift extends PairAbility<BoneShift.Config> {
 
   public BoneShift(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wither_skeleton_skull"));
+    requires(TragoulSkeletalServant.ID);
   }
 
   @Override

@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import java.util.ArrayList;
 import art.arcane.adapt.api.AdaptApi;
@@ -39,6 +40,7 @@ import java.util.List;
 public final class FaceCarver extends PairAbility<FaceCarver.Config> {
   public FaceCarver(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chiseled_stone_bricks"));
+    requires(ArchitectPlacement.ID);
   }
 
   @Override

@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -35,12 +36,12 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class QuietHarvest extends PairAbility<QuietHarvest.Config> {
   private static final Id AIR = Id.minecraft("air");
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private static final int HOE_COOLDOWN_TICKS = 10;
   private final Map<UUID, Integer> picked = new ConcurrentHashMap<>();
 
   public QuietHarvest(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("black_wool"));
+    requires(HarvestMoon.ID);
   }
 
   @Override
@@ -110,7 +111,7 @@ public final class QuietHarvest extends PairAbility<QuietHarvest.Config> {
 
   /** Melded with Shadowmeld, or veiled by Umbral Form, which stands in for it once Stealth is mutated. */
   private static boolean hidden(PlayerRef player) {
-    return StealthShadowmeld.isMelded(player) || player.hasEffect(INVISIBILITY);
+    return StealthShadowmeld.isMelded(player) || StealthFx.veiled(player);
   }
 
   @ConfigDescription("While hidden by Shadowmeld or Umbral Form, a hoe harvests silently and keeps you hidden.")

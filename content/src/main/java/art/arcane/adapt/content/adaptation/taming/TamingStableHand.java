@@ -43,12 +43,15 @@ import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityBreedEvent;
 import art.arcane.adapt.platform.event.entity.EntityTameEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
@@ -145,7 +148,26 @@ public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> 
 
     double bias = getBias(level);
     UUID ownerId = p.uuid();
-    AdaptApi.scheduler().runEntity(animal, () -> applyBias(animal, bias, ownerId));
+    AdaptApi.scheduler().runEntity(animal, () -> applyBias(animal, bias, ownerId, true));
+  }
+
+  /** Gives a pet tamed before the owner learned Stable Hand its bias, without the shaping reward. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInteractEntityEvent e) {
+    PlayerRef p = e.player();
+    if (e.hand() != Hand.MAIN_HAND || !(e.clicked() instanceof LivingRef animal) || animal instanceof PlayerRef
+        || !animal.has(EntityTrait.TAMEABLE) || !p.uuid().equals(animal.tameOwner()) || !masterworked(p)) {
+      return;
+    }
+
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+
+    double bias = getBias(level);
+    UUID ownerId = p.uuid();
+    AdaptApi.scheduler().runEntity(animal, () -> applyBias(animal, bias, ownerId, false));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -162,10 +184,10 @@ public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> 
 
     double bias = getBias(level);
     UUID ownerId = p.uuid();
-    AdaptApi.scheduler().runEntity(child, () -> applyBias(child, bias, ownerId), 1);
+    AdaptApi.scheduler().runEntity(child, () -> applyBias(child, bias, ownerId, true), 1);
   }
 
-  private void applyBias(LivingRef animal, double bias, UUID ownerId) {
+  private void applyBias(LivingRef animal, double bias, UUID ownerId, boolean credit) {
     if (!animal.isValid() || animal.isDead() || bias <= 0) {
       return;
     }
@@ -191,7 +213,7 @@ public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> 
     PlayerRef owner = AdaptApi.platform().host().player(ownerId);
     shapedFx(this, owner, animal);
 
-    if (owner != null) {
+    if (owner != null && credit) {
       AdaptApi.scheduler().runEntity(owner, () -> creditShaped(owner));
     }
   }

@@ -44,6 +44,7 @@ public final class GhastBulwark extends PairAbility<GhastBulwark.Config> {
 
   public GhastBulwark(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ghast_tear"));
+    requires(NetherGhastWard.ID);
   }
 
   @Override

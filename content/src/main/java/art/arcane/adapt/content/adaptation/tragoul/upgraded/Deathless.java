@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBlood;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulLastRites;
@@ -88,6 +89,7 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
     statLore(v, Format.duration(getServantTicks(level) * 50D, 1), 4);
     statLore(v, TextFormat.YELLOW, "* ", getConfig().bonesPerServant, 5);
     statLore(v, TextFormat.RED, "* ", Format.f(getConfig().healthPerServant, 1), 6);
+    statLore(v, TextFormat.YELLOW, "* ", Format.duration(getConfig().absorbCooldownMillis, 1), 7);
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -170,26 +172,27 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
       return;
     }
     if (pack.servants(p.uuid()).size() + ServantFrame.legion(p.uuid()) >= getServantCap(level)) {
-      refuse(p, 1.2F);
+      refuse(p, 1.2F, Text.key(TragoulSkeletalServant.REFUSE_CAP));
       return;
     }
     int bones = Math.max(0, getConfig().bonesPerServant);
     boolean creative = p.gameMode() == GameMode.CREATIVE;
     ItemRef bone = AdaptApi.platform().host().items().create(BONE);
-    if (!creative && !p.inventory().containsAtLeast(bone, preference(p, TragoulPreferences.BONES).required(bones))) {
-      refuse(p, 0.6F);
+    int bonesNeeded = preference(p, TragoulPreferences.BONES).required(bones);
+    if (!creative && !p.inventory().containsAtLeast(bone, bonesNeeded)) {
+      refuse(p, 0.6F, Text.key(TragoulSkeletalServant.REFUSE_BONES).with("count", bonesNeeded));
       return;
     }
     double health = creative ? 0D : Math.max(0D, getConfig().healthPerServant);
     if (Math.max(0D, p.health() - 1D) + TragoulBlood.blood(this, p) < health) {
-      refuse(p, 0.8F);
+      refuse(p, 0.8F, Text.key(TragoulSkeletalServant.REFUSE_HEALTH));
       return;
     }
     if (!creative && bones > 0 && !payItemCost(p, "raise", bone, bones, () -> {
       p.inventory().removeSimilar(bone, bones);
       return true;
     })) {
-      refuse(p, 0.6F);
+      refuse(p, 0.6F, null);
       return;
     }
     if (pack.raise(p, p.location(), servantLevel(pack, level), getServantTicks(level)) == null) {
@@ -223,12 +226,15 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
   }
 
   /** The refusal click, at most once a second so a held right-click does not repeat it every use tick. */
-  private void refuse(PlayerRef p, float pitch) {
+  private void refuse(PlayerRef p, float pitch, @Nullable Text reason) {
     long now = System.currentTimeMillis();
     Long last = refusals.get(p.uuid());
     if (last == null || now - last >= 1000L) {
       refusals.put(p.uuid(), now);
       sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, pitch, FxKind.FUNCTIONAL, p);
+      if (reason != null) {
+        p.sendActionBar(reason.resolve(p));
+      }
     }
   }
 

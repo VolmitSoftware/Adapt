@@ -8,6 +8,8 @@ import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
+
 /** Hunger points from the food bar. */
 public class UnarmedFuel extends FuelBlock<UnarmedFuel.Config> {
   public UnarmedFuel() {
@@ -32,6 +34,11 @@ public class UnarmedFuel extends FuelBlock<UnarmedFuel.Config> {
       player.setFoodLevel(player.foodLevel() - hunger);
       return true;
     });
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("hunger", String.valueOf(getConfig().hunger));
   }
 
   @ConfigDescription("1 point of hunger.")

@@ -106,6 +106,10 @@ public class UnarmedSecondWind extends SimpleAdaptation<UnarmedSecondWind.Config
       return;
     }
 
+    if (masterworked(p)) {
+      holdCombo(p);
+    }
+
     if (!secondWindCooldown.isReady(p.uuid(), getConfig().cooldownMillis) || !claim(victim)) {
       return;
     }
@@ -118,6 +122,16 @@ public class UnarmedSecondWind extends SimpleAdaptation<UnarmedSecondWind.Config
     playBloom(p);
     xp(p, getConfig().xpPerSecondWind, "second-wind");
     addStat(p, "unarmed.second-wind.second-winds", 1);
+  }
+
+  /** Restarts the window of the player's live Combo Chain on the player's thread. */
+  private static void holdCombo(PlayerRef p) {
+    AdaptApi.scheduler().runEntity(p, () -> {
+      UnarmedComboChain chain = UnarmedComboChain.learned(p);
+      if (chain != null) {
+        chain.hold(p);
+      }
+    });
   }
 
   private void playBloom(PlayerRef p) {

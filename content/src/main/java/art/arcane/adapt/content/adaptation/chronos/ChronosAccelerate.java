@@ -114,6 +114,16 @@ public class ChronosAccelerate extends SimpleAdaptation<ChronosAccelerate.Config
     }
 
     @Override
+    public int babyAgeTicks(PlayerRef player) {
+      return masterworked(player) ? getConfig().masterworkBabyAgeTicks : 0;
+    }
+
+    @Override
+    public int maxBabiesPerPulse() {
+      return getConfig().masterworkMaxBabiesPerPulse;
+    }
+
+    @Override
     public void accelerated(PlayerRef player, int count) {
       addStat(player, "chronos.accelerate.blocks-accelerated", count);
       xpSilent(player, count * getConfig().xpPerAcceleratedBlock, "chronos:accelerate");
@@ -233,6 +243,10 @@ public class ChronosAccelerate extends SimpleAdaptation<ChronosAccelerate.Config
     double maxCookBoostFraction = 0.6;
     @ConfigDoc(value = "XP granted per accelerated block.", impact = "Higher values grant more skill XP from the aura.")
     double xpPerAcceleratedBlock = 1.2;
+    @ConfigDoc(value = "Masterworked: ticks each pulse ages the baby animals inside the aura toward adulthood.", impact = "Higher values grow babies up faster.")
+    int masterworkBabyAgeTicks = 600;
+    @ConfigDoc(value = "Masterworked: most baby animals one pulse ages.", impact = "Higher values age more of a herd at more server cost.")
+    int masterworkMaxBabiesPerPulse = 8;
 
     public Config() {
       baseCost = 3;

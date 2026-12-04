@@ -10,6 +10,7 @@ import art.arcane.adapt.client.ui.kit.UiRamp;
 import art.arcane.adapt.client.ui.kit.UiRect;
 import art.arcane.adapt.client.ui.kit.UiTheme;
 import art.arcane.adapt.client.ui.kit.UiTome;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.SkillLineView;
 import org.junit.jupiter.api.Test;
@@ -169,7 +170,7 @@ class TileContentTest {
         List<SkillLineView> lines = new ArrayList<>();
         for (SkillLineView skill : player.skills()) {
             lines.add(skill.skillId().equals("stealth")
-                    ? new SkillLineView(skill.skillId(), skill.xp(), skill.level(), skill.progress(), skill.xpToNext(), 5L) : skill);
+                    ? new SkillLineView(skill.skillId(), skill.xp(), skill.level(), skill.progress(), skill.xpToNext(), 5L, MasterworkState.HIDDEN) : skill);
         }
         fixture.state.acceptPlayer(new PlayerView(player.header(), lines, player.adaptationLevels(), player.preferences(), player.access()));
         fixture.render();

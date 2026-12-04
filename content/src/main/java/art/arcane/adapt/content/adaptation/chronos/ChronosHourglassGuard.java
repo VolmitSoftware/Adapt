@@ -53,7 +53,9 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
@@ -68,8 +70,14 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
   public static final Id SLOWNESS = Id.minecraft("slowness");
   public static final PlayerPreference<CommonPreferences.Toggle> CLOCK_SOUNDS = CommonPreferences.toggle("clock-sounds", Text.key("adapt.chronos.preferences.chronoshourglassguard.clock-sounds"), CommonPreferences.Toggle.ON);
 
+  /** Ticks after the masterworked rewind lands at which the thread is drawn home, and the arrival after it. */
+  private static final int REWIND_THREAD_TICK = 3;
+  private static final int REWIND_ARRIVE_TICK = 6;
+
   private final ChronosHourglass hourglass = new ChronosHourglass(this, playerState());
   private final Map<UUID, Long> cooldownReadyNotify = playerState();
+  private final ChronosRecallHistory history = new ChronosRecallHistory(playerState(), playerState());
+  private final ChronosRewindJump jump = new ChronosRewindJump(playerState());
 
   public ChronosHourglassGuard() {
     super(ID);
@@ -120,6 +128,32 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
     UUID id = e.player().uuid();
     hourglass.forget(id);
     cooldownReadyNotify.remove(id);
+    history.forget(id);
+    jump.forget(id);
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      history.forget(player.uuid());
+    }
+  }
+
+  /** Masterworked: the trail a killing blow rewinds along. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    PlayerRef p = e.player();
+    if (masterworked(p) && !jump.pending(p.uuid()) && getActiveLevel(p) > 0) {
+      history.capture(p, getConfig().masterworkSnapshotIntervalMillis, getConfig().masterworkRewindMillis + 2000L);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerTeleportEvent e) {
+    PlayerRef p = e.player();
+    if (e.to() != null && masterworked(p) && !jump.pending(p.uuid()) && getActiveLevel(p) > 0) {
+      history.reset(p, e.to());
+    }
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -156,18 +190,76 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
     if (!ChronosHourglassGuard.DEATH_SAVE.activate(p, now, cooldownMillis)) {
       return;
     }
-    hourglass.save(p, e, new ChronosHourglass.Save(getConfig().survivalHealth, getConfig().invulnerabilityMillis,
-        cooldownMillis, getConfig().enemySlowRadius, getConfig().enemySlowTicks, getConfig().enemySlowAmplifier), now);
+    boolean rewound = masterworked(p) && rewindFromDeath(p, e, cooldownMillis, now);
+    if (!rewound) {
+      hourglass.save(p, e, new ChronosHourglass.Save(getConfig().survivalHealth, getConfig().invulnerabilityMillis,
+          cooldownMillis, getConfig().enemySlowRadius, getConfig().enemySlowTicks, getConfig().enemySlowAmplifier), now);
+    }
     ChronosFidelity.hourglass(p, "guard", 0D, true, ChronosFidelity.CHRONO,
         (int) Math.min(Integer.MAX_VALUE, cooldownMillis / 50L));
 
-    if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
+    if (!rewound && clockSounds(p)) {
       ChronosSoundFX.playRewindFinish(this, p);
     }
 
     cooldownReadyNotify.put(id, now > Long.MAX_VALUE - cooldownMillis ? Long.MAX_VALUE : now + cooldownMillis);
     addStat(p, "chronos.hourglass-guard.saves", 1);
     xp(p, p.location(), getConfig().xpOnSave + (level * getConfig().xpPerLevel));
+  }
+
+  /**
+   * Masterworked: the killing blow is undone by a rewind to where the player stood a few seconds earlier, with the
+   * save's invulnerability and slow kept; false without a trail to rewind along.
+   */
+  private boolean rewindFromDeath(PlayerRef p, EntityDamageEvent e, long cooldownMillis, long now) {
+    ChronosRecallHistory.Snapshot snapshot = history.find(p, getConfig().masterworkRewindMillis);
+    if (snapshot == null) {
+      return false;
+    }
+    double savedHealth = Math.max(0.5D, Math.min(p.health(), p.maxHealth() * getConfig().masterworkSaveHealthShare));
+    hourglass.hold(p, e, new ChronosHourglass.Save(savedHealth, getConfig().invulnerabilityMillis, cooldownMillis,
+        getConfig().enemySlowRadius, getConfig().enemySlowTicks, getConfig().enemySlowAmplifier), now);
+    flipFx(this, p);
+    Loc deathSpot = p.location();
+    jump.start(p, snapshot, savedHealth,
+        (PlayerRef rewoundPlayer, Loc departure, Loc destination) -> rewound(rewoundPlayer, deathSpot, destination));
+    return true;
+  }
+
+  /**
+   * The rewind has landed: Borrowed Time's debt is wiped, glass breaks, the shards implode on the death
+   * spot, the thread draws home and the arrival burst and closing shell meet the player.
+   */
+  private void rewound(PlayerRef p, Loc deathSpot, Loc destination) {
+    ChronosBorrowedTime borrowed = ChronosBorrowedTime.of(getSkill());
+    if (borrowed != null) {
+      borrowed.cancelDebt(p);
+    }
+    history.reset(p, p.location());
+    Fx.sound(this, p, p.location(), Sounds.BLOCK_GLASS_BREAK, 1F, 0.55F, FxKind.AESTHETIC);
+    FxTimeline.at(this, deathSpot, FxKind.AESTHETIC, p)
+        .duration(REWIND_THREAD_TICK + 1)
+        .priority(FxPriority.GAMEPLAY)
+        .cullRadius(48)
+        .frame((FxEmitter f, int tick, double progress) -> {
+          if (tick == 0) {
+            f.particle(Particles.REVERSE_PORTAL, 16, 0, 1.0D, 0, 0.5D, 0.04D);
+            ChronosCues.shatterRig(this, deathSpot, p, 2.4D, 0.2D);
+          } else if (tick == REWIND_THREAD_TICK) {
+            ChronosRewind.departFx(this, p, deathSpot, destination);
+          }
+        })
+        .start();
+    AdaptApi.scheduler().runEntity(p, () -> {
+      if (p.isOnline() && !p.isDead()) {
+        ChronosRewind.arriveFx(this, p);
+        closingFx(this, p);
+      }
+    }, REWIND_ARRIVE_TICK);
+  }
+
+  private boolean clockSounds(PlayerRef p) {
+    return getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS);
   }
 
   /** Moves the ready chime and the cooldown glyph to the death-save deadline's new {@code untilMillis}. */
@@ -178,6 +270,13 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
 
   /** The flash, bell and closing dome of a save. */
   public static void saveFx(Adaptation<?> owner, PlayerRef p) {
+    if (!flipFx(owner, p)) {
+      closingFx(owner, p);
+    }
+  }
+
+  /** The flipped hourglass, flash and bell of a save; true when the HUD hourglass shows the flip. */
+  private static boolean flipFx(Adaptation<?> owner, PlayerRef p) {
     Loc saveCenter = p.location();
     FxAttach hourglass = FxAttach.NONE;
     if (ScreenPort.current().renders(p)) {
@@ -189,9 +288,11 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
         (FxEmitter cueFx) -> cueFx
         .particle(Particles.FLASH, 1, 0, 1.0D, 0, 0, 0)
         .sound(Sounds.BLOCK_BELL_USE, 0.7F, 0.5F));
-    if (hourglass.active()) {
-      return;
-    }
+    return hourglass.active();
+  }
+
+  /** The sand-glass shell drawing in round the player, with the totem flash inside it. */
+  private static void closingFx(Adaptation<?> owner, PlayerRef p) {
     ChronosCues.closingRig(owner, p.location().add(0D, 1D, 0D), p, 2.6D);
     FxTimeline.follow(owner, p, FxKind.AESTHETIC, p)
         .duration(6)
@@ -258,6 +359,12 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
     int enemySlowTicks = 50;
     @ConfigDoc(value = "Slowness amplifier applied to nearby enemies on save.", impact = "Higher values slow enemies more severely.")
     int enemySlowAmplifier = 2;
+    @ConfigDoc(value = "Masterworked: how far back a killing blow rewinds you, in milliseconds.", impact = "Higher values rewind further from the fight.")
+    long masterworkRewindMillis = 4000;
+    @ConfigDoc(value = "Masterworked: milliseconds between two recorded positions on the rewind trail.", impact = "Lower values land the rewind more precisely at more cost.")
+    int masterworkSnapshotIntervalMillis = 100;
+    @ConfigDoc(value = "Masterworked: most health the rewind leaves, as a share of maximum health; never more than you had before the blow.", impact = "Higher values leave you healthier after the rewind.")
+    double masterworkSaveHealthShare = 0.5;
     @ConfigDoc(value = "XP granted when a save triggers.", impact = "Higher values grant more skill XP per save.")
     double xpOnSave = 60;
     @ConfigDoc(value = "Extra XP granted per adaptation level on save.", impact = "Higher values scale save XP with level faster.")

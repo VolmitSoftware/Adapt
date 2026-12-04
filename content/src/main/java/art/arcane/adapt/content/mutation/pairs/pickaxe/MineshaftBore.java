@@ -41,6 +41,7 @@ public final class MineshaftBore extends PairAbility<MineshaftBore.Config> {
 
   public MineshaftBore(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_fence"));
+    requires(PickaxeSignals.TUNNEL_BORE);
   }
 
   @Override

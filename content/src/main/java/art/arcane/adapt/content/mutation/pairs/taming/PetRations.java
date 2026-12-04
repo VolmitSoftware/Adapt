@@ -42,6 +42,7 @@ public final class PetRations extends PairAbility<PetRations.Config> {
 
   public PetRations(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("carrot"));
+    requires(Alpha.ID);
   }
 
   @Override

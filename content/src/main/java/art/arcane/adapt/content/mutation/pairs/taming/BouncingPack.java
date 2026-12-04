@@ -38,6 +38,7 @@ public final class BouncingPack extends PairAbility<BouncingPack.Config> {
   private static final int SQUASH_TICKS = 6;
   public BouncingPack(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("slime_ball"));
+    requires(KineticsRubberSoul.ID);
     needs(PlatformNeed.nativeAttribute(Attributes.BOUNCINESS));
   }
 

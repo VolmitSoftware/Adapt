@@ -40,6 +40,7 @@ public final class StudiedTaming extends PairAbility<StudiedTaming.Config> {
 
   public StudiedTaming(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
+    requires(TamingWildEmpathy.ID);
     setInterval(250);
   }
 

@@ -4,6 +4,7 @@ import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.ui.kit.UiTheme;
+import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.PlayerView;
@@ -34,7 +35,7 @@ class DarkModeScreenTest {
 
     private static ScreenFixture fixture() {
         CatalogView sample = PreviewSamples.catalog();
-        CatalogView catalog = new CatalogView(sample.revision(), sample.locale(), sample.skills(), List.of(DARK_MODE));
+        CatalogView catalog = new CatalogView(sample.revision(), sample.locale(), sample.skills(), List.of(DARK_MODE), MasterworkView.NONE);
         return new ScreenFixture(427, 240, 2.0, catalog, PreviewSamples.player());
     }
 

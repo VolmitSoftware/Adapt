@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.stealth;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -39,6 +40,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -61,6 +63,7 @@ public class StealthCutpurse extends SimpleAdaptation<StealthCutpurse.Config> {
           new PlayerPreference.Choice<>(Targets.ILLAGERS, Text.key("adapt.stealthcutpurse.preferences.preference_targets_illagers"), Id.minecraft("crossbow"), 1),
           new PlayerPreference.Choice<>(Targets.PIGLINS, Text.key("adapt.stealthcutpurse.preferences.preference_targets_piglins"), Id.minecraft("golden_sword"), 1))).labelled(Text.key("adapt.stealthcutpurse.preferences.preference_targets"));
 
+  private static final Id BLINDNESS = Id.minecraft("blindness");
   private static final Set<Id> TARGETS = Set.of(
       Id.minecraft("pillager"),
       Id.minecraft("vindicator"),
@@ -105,6 +108,11 @@ public class StealthCutpurse extends SimpleAdaptation<StealthCutpurse.Config> {
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.pc(getStealChance(level), 0), 1);
     statLore(v, Format.f(getLootStacks(level), 0), 2);
@@ -138,7 +146,18 @@ public class StealthCutpurse extends SimpleAdaptation<StealthCutpurse.Config> {
       return;
     }
 
-    pockets.steal(attacker, mob, (float) getLootQuality(level), getLootStacks(level));
+    if (pockets.steal(attacker, mob, (float) getLootQuality(level), getLootStacks(level)) && masterworked(attacker)) {
+      AdaptApi.scheduler().runEntity(mob, () -> daze(mob, attacker), 1);
+    }
+  }
+
+  /** Masterworked: the victim of a picked pocket is blinded and drops its target, after the hit's own retaliation. */
+  private void daze(MobRef mob, PlayerRef thief) {
+    if (!mob.isValid() || mob.isDead()) {
+      return;
+    }
+    mob.addEffect(EffectInstance.of(BLINDNESS, getConfig().masterworkBlindTicks, 0));
+    StealthSmoke.clearAggroOwned(mob, thief);
   }
 
   private void rewardSteal(PlayerRef p, Loc targetLocation) {
@@ -182,6 +201,8 @@ public class StealthCutpurse extends SimpleAdaptation<StealthCutpurse.Config> {
     double lootStacksFactor = 2;
     @ConfigDoc(value = "Experience granted per successful steal.", impact = "Higher values level the adaptation faster.")
     double xpOnSteal = 15;
+    @ConfigDoc(value = "Masterworked: ticks a robbed mob stays blinded.", impact = "Higher values give more time to slip away.")
+    int masterworkBlindTicks = 40;
 
     public Config() {
       baseCost = 2;

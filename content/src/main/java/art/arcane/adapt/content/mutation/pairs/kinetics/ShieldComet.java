@@ -48,6 +48,7 @@ public final class ShieldComet extends PairAbility<ShieldComet.Config> {
 
   public ShieldComet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_door"));
+    requires(KineticsMeteorCadence.ID);
   }
 
   @Override

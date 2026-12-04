@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.state;
 
 import art.arcane.adapt.client.protocol.ClientFrame;
+import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.PreferenceOwner;
@@ -64,6 +65,14 @@ public final class ClientActions {
     /** Asks the server to undo the mutation {@code skillId}; it answers only for a player in debug mode or an admin. */
     public boolean unmutate(String skillId) {
         return send(new ClientFrame.Unmutate(skillId));
+    }
+
+    /**
+     * Asks the server to masterwork {@code skillId}; it checks the permission and every rule again. Sends nothing to a
+     * server older than {@link ClientProtocol#MASTERWORK_VERSION}.
+     */
+    public boolean masterwork(String skillId) {
+        return state.version() >= ClientProtocol.MASTERWORK_VERSION && send(new ClientFrame.Masterwork(skillId));
     }
 
     public boolean panelClick(int sessionId, int revision, int slot, ClickKind click) {

@@ -264,6 +264,7 @@ name = "Pocket Stand"
 description = "Open the last brewing stand of yours you used from a distance, as a Portable Table opens a grid."
 usage = "Right-click with a brewing stand in hand"
 lore1 = "Reach in blocks"
+no_stand = "Open one of your brewing stands first"
 
 [mutated.signature.brewing.hunter.first]
 name = "Scent Brew"
@@ -273,7 +274,7 @@ lore2 = "Trophies from trailed kills"
 
 [mutated.signature.brewing.hunter.second]
 name = "Snare Bait"
-description = "A lingering potion thrown onto your Hunter's Snare soaks into it. When a monster trips the snare, the cloud bursts out around it."
+description = "A lingering potion you brewed, thrown onto a Hunter's Snare you set in the last 10 minutes, soaks into it. When a monster trips the snare, the cloud bursts out around it."
 lore1 = "Burst width in blocks"
 
 [mutated.signature.brewing.hunter.third]

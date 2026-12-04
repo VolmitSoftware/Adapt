@@ -478,6 +478,22 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
             .sound(Sounds.ITEM_SHIELD_BLOCK, 0.3F, 1.4F));
       }
     }
+
+    if (isTacticalMount(e.entity()) && mountRider(e.entity()) instanceof PlayerRef rider && masterworked(rider)) {
+      int level = preferenceEnabled(rider, TamingPreferences.COMBAT) ? mountedLevel(rider, e.entity()) : 0;
+      if (level > 0) {
+        e.setDamage(e.damage() * (1D - getMountedDamageReduction(level)));
+      }
+    }
+  }
+
+  private static EntityRef mountRider(EntityRef mount) {
+    for (EntityRef passenger : mount.passengers()) {
+      if (passenger instanceof PlayerRef) {
+        return passenger;
+      }
+    }
+    return null;
   }
 
   /** The player's own level, or the top level a bonding upgrade lends them on their bonded mount. */

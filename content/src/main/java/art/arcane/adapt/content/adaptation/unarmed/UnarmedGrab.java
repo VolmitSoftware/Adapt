@@ -15,6 +15,7 @@ import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
+import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -247,7 +248,9 @@ public final class UnarmedGrab {
 
     Throw tuning = throwAtLevel.apply(owner.getActiveLevel(player));
     cooldown.mark(player.uuid(), tuning.cooldownMillis());
-    player.setExhaustion(player.exhaustion() + (float) tuning.exhaustion());
+    if (!owner.masterworked(player)) {
+      player.setExhaustion(player.exhaustion() + (float) tuning.exhaustion());
+    }
     UnarmedGrapple.throwFx(owner, player);
     onHurled.hurled(player, target);
   }
@@ -411,5 +414,55 @@ public final class UnarmedGrab {
 
   private record HurlRequest(PlayerRef player, LivingRef target, Loc playerLocation, Vec3 velocity,
                              double maxRangeSquared, UUID playerId) {
+  }
+
+  /**
+   * Follows a thrown {@code target} on its own thread until it comes back down and runs {@code landed} there; gives up
+   * after {@code maxTicks} or once the target is gone. For throws without a real hold, which report no impact.
+   */
+  public static void followLanding(LivingRef target, int maxTicks, Runnable landed) {
+    AdaptApi.scheduler().runEntity(target, () -> new Flight(target, maxTicks, landed).start());
+  }
+
+  private static final class Flight implements Runnable {
+    private final LivingRef target;
+    private final int maxTicks;
+    private final Runnable landed;
+    private TaskHandle handle;
+    private int ticks;
+    private boolean airborne;
+
+    private Flight(LivingRef target, int maxTicks, Runnable landed) {
+      this.target = target;
+      this.maxTicks = maxTicks;
+      this.landed = landed;
+    }
+
+    private void start() {
+      handle = AdaptApi.scheduler().repeatEntity(target, this, 1, 1, null);
+    }
+
+    @Override
+    public void run() {
+      ticks++;
+      if (!target.isValid() || target.isDead() || ticks > maxTicks) {
+        stop();
+        return;
+      }
+      if (!target.isOnGround()) {
+        airborne = true;
+        return;
+      }
+      if (airborne) {
+        stop();
+        landed.run();
+      }
+    }
+
+    private void stop() {
+      if (handle != null) {
+        handle.cancel();
+      }
+    }
   }
 }

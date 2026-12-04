@@ -51,11 +51,16 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
+import java.util.List;
+import java.util.Set;
 
 public class UnarmedGlassCannon extends SimpleAdaptation<UnarmedGlassCannon.Config> {
   public static final Id ID = Id.adapt("unarmed/glass_cannon");
   private static final Id GLASS = Id.minecraft("glass");
   private static final Rgb SHATTER_COLOR = new Rgb(255, 255, 255);
+  private final UnarmedShockwave shockwave = new UnarmedShockwave(this, (PlayerRef player, List<LivingRef> hits) -> {
+  });
 
   public UnarmedGlassCannon() {
     super(ID);
@@ -117,6 +122,9 @@ public class UnarmedGlassCannon extends SimpleAdaptation<UnarmedGlassCannon.Conf
         && !ItemKinds.isTool(p.inventory().offHand())
         && getArmorValue(p) == 0) {
       addStat(p, "unarmed.glass-cannon.naked-kills", 1);
+      if (masterworked(p)) {
+        shatter(p, victim);
+      }
       cue(victim.location(), FxCue.of(UnarmedDeclarations.cue("shard_ring")), FxPriority.COMBAT, FxKind.AESTHETIC, p,
           (FxEmitter fx) -> fx.particle(glassCrack(), 10, 0, 1.0D, 0, 0.35D, 0.05D)
               .chord(Sounds.BLOCK_GLASS_BREAK, 0.9F, 0.9F, Sounds.ENTITY_ITEM_BREAK, 0.5F, 1.6F));
@@ -128,6 +136,15 @@ public class UnarmedGlassCannon extends SimpleAdaptation<UnarmedGlassCannon.Conf
     }
   }
 
+  /** The masterwork shatter: the flat bonus dealt to every creature around the body, each pushed away from it. */
+  private void shatter(PlayerRef p, LivingRef victim) {
+    int candidateLimit = UnarmedShockwave.candidateLimit(getConfig().masterworkShatterMaxTargets);
+    shockwave.release(new UnarmedShockwave.Wave(p, victim.location(), Vec3.ZERO, getConfig().masterworkShatterRange,
+        getConfig().masterworkShatterForce, getConfig().masterworkShatterUpwardForce,
+        getActiveLevel(p) * getConfig().perLevelBonusMultiplier, UnarmedShockwave.FULL_CIRCLE, candidateLimit,
+        UnarmedShockwave.affectedLimit(candidateLimit, candidateLimit), UnarmedShockwave.targetFxLimit(candidateLimit),
+        Set.of(p.uuid(), victim.uuid())));
+  }
 
   /**
    * The Glass Cannon hit on a bare fist: with no armor the fist is multiplied by {@code nakedFactor}, otherwise it is cut
@@ -169,6 +186,14 @@ public class UnarmedGlassCannon extends SimpleAdaptation<UnarmedGlassCannon.Conf
     double maxDamageFactor = 2.0;
     @ConfigDoc(value = "Controls Max Damage Per Level Multiplier for the Unarmed Glass Cannon adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double maxDamagePerLevelMultiplier = 0.15;
+    @ConfigDoc(value = "Radius in blocks of the masterwork shatter around an armorless kill.", impact = "Higher values reach more enemies around the body.")
+    double masterworkShatterRange = 3.5;
+    @ConfigDoc(value = "Knockback of the masterwork shatter.", impact = "Higher values push enemies further from the body.")
+    double masterworkShatterForce = 0.8;
+    @ConfigDoc(value = "Upward part of the masterwork shatter knockback.", impact = "Higher values pop enemies into the air.")
+    double masterworkShatterUpwardForce = 0.3;
+    @ConfigDoc(value = "Most enemies one masterwork shatter hits.", impact = "Lower values cap the shatter in crowds; clamped to 16.")
+    int masterworkShatterMaxTargets = 8;
 
     public Config() {
       baseCost = 5;

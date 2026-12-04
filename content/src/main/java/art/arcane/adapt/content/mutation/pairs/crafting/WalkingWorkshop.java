@@ -43,6 +43,7 @@ import art.arcane.adapt.content.skill.CraftingDeclarations;
 public final class WalkingWorkshop extends PairAbility<WalkingWorkshop.Config> {
   public WalkingWorkshop(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fletching_table"));
+    requires(CraftingStations.ID);
   }
 
   @Override

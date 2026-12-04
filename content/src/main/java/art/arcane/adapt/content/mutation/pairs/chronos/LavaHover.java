@@ -43,6 +43,7 @@ public final class LavaHover extends PairAbility<LavaHover.Config> {
 
   public LavaHover(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("magma_cream"));
+    requires(ChronosPocketWatch.ID);
     ChronosPocketWatch.contribute(Id.adapt("chronos/lava_hover"), ChronosDriftKernel.HOVER, (PlayerRef player) -> {
       int level = getActiveLevel(player);
       return level > 0 && !player.isOnGround() && overLava(player.location())

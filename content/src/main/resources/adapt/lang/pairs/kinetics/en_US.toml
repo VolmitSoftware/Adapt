@@ -67,7 +67,7 @@ lore2 = "Pet reach (blocks)"
 
 [mutated.signature.kinetics.taming.second]
 name = "Mounted Lunge"
-description = "A jab with a Lunge spear while riding your own horse carries the horse with you, and the hit stacks with Mounted Shock."
+description = "A jab with a spear enchanted with Lunge while riding a horse you tamed carries the horse with you, and the hit stacks with Mounted Shock."
 lore1 = "Dash length (blocks)"
 
 [mutated.signature.kinetics.taming.third]
@@ -118,6 +118,7 @@ lore2 = "Share of speed bonus to golems"
 [mutated.signature.kinetics.golemancy.second]
 name = "Golem Anchor"
 description = "Heavy Frame draws on your golems. With one beside you, bracing with a mace or spear makes you immovable."
+usage = "Sneak with a mace or spear beside your golem"
 lore1 = "Golem reach (blocks)"
 lore2 = "Knockback resistance"
 
@@ -267,7 +268,7 @@ lore2 = "Blocks fallen per extra damage"
 [mutated.signature.kinetics.architect.second]
 name = "Stepping Hop"
 description = "At the top of a Moon Jump hop, a Scaffolder block appears under your feet from the stack you hold, so you can climb a few hops into the air. The blocks expire and come back as scaffolds do."
-usage = "Sneak + jump, then sneak again at the apex"
+usage = "Hold sneak and jump with blocks in your main hand"
 lore1 = "Blocks per climb"
 lore2 = "Blocks last"
 
@@ -306,8 +307,8 @@ lore1 = "Deferral multiplier"
 
 [mutated.signature.kinetics.chronos.third]
 name = "Recoiled Charge"
-description = "After a Charge Lance hit, you can return to where the charge began and run the same line again."
-usage = "Right-click a clock"
+description = "After a running Charge Lance hit, you can return to where the charge began and run the same line again."
+usage = "Swap to a clock and right-click it before the window ends"
 lore1 = "Recall window"
 
 [mutated.signature.kinetics.enchanting.first]

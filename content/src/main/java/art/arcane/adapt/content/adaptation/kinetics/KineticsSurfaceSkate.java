@@ -70,7 +70,9 @@ public class KineticsSurfaceSkate extends SimpleAdaptation<KineticsSurfaceSkate.
     int level = getActiveLevel(p);
     kernel.sync(p, ID, new MotionTuning(level, Map.of(
         "glide", Math.min(0.99D, 0.9D + (0.09D * getSlidePercent(level))),
-        "brake", Math.max(0.0D, 1.0D - getSneakBrakePercent()))));
+        "brake", Math.max(0.0D, 1.0D - getSneakBrakePercent()),
+        "hop", masterworked(p) ? getConfig().masterworkHopPerSpeed : 0.0D,
+        "hopMax", getConfig().masterworkHopMax)));
   }
 
   @Override
@@ -129,7 +131,8 @@ public class KineticsSurfaceSkate extends SimpleAdaptation<KineticsSurfaceSkate.
       Vec3 motion = glide == null ? p.velocity() : new Vec3(glide.stepX(), p.velocity().y(), glide.stepZ());
       Vec3 braked = applyHorizontalBrake(motion, getSneakBrakePercent());
       if (braked != null) {
-        p.setVelocity(braked);
+        p.setVelocity(masterworked(p)
+            ? skidHop(motion, braked, getConfig().masterworkHopPerSpeed, getConfig().masterworkHopMax) : braked);
       }
     });
   }
@@ -257,6 +260,19 @@ public class KineticsSurfaceSkate extends SimpleAdaptation<KineticsSurfaceSkate.
     return new Vec3(velocity.x() * retained, velocity.y(), velocity.z() * retained);
   }
 
+  /**
+   * Masterwork: the braked velocity with the horizontal speed the brake shed turned into lift, at {@code perSpeed}
+   * blocks per tick of lift for each block per tick shed, up to {@code max}.
+   */
+  static Vec3 skidHop(Vec3 before, Vec3 braked, double perSpeed, double max) {
+    double shed = Math.hypot(before.x(), before.z()) - Math.hypot(braked.x(), braked.z());
+    double lift = Math.min(Math.max(0D, max), Math.max(0D, shed * perSpeed));
+    if (!Double.isFinite(lift) || lift <= 0D) {
+      return braked;
+    }
+    return braked.withY(Math.max(0D, braked.y()) + lift);
+  }
+
   static double finitePercent(double value) {
     return Double.isFinite(value) ? Math.min(1D, Math.max(0D, value)) : 0D;
   }
@@ -321,6 +337,10 @@ public class KineticsSurfaceSkate extends SimpleAdaptation<KineticsSurfaceSkate.
     double slidePercentFactor = 0.8;
     @ConfigDoc(value = "Percentage of horizontal velocity removed immediately when sneak is pressed while grounded, from 0 to 1.", impact = "The default 1 stops horizontal movement completely; lower values leave some momentum after braking.")
     double sneakBrakePercent = 1D;
+    @ConfigDoc(value = "Masterwork: upward speed gained per block per tick of horizontal speed a sneak brake sheds.", impact = "Higher values turn a skid into a higher hop.")
+    double masterworkHopPerSpeed = 1.2;
+    @ConfigDoc(value = "Masterwork: most upward speed in blocks per tick one skid hop can give.", impact = "Higher values let fast skids hop higher; 0.42 is about a normal jump.")
+    double masterworkHopMax = 0.42;
 
     public Config() {
       baseCost = 3;

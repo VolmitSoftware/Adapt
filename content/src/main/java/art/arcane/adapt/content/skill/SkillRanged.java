@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.skill;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -53,6 +54,7 @@ import art.arcane.adapt.content.adaptation.ranged.upgraded.Trueflight;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -225,6 +227,10 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
       return;
     }
     shouldReturnForPlayer(p, e, () -> {
+      if (RangedProjectiles.isArrowLike(projectile) && e.entity() instanceof LivingRef victim && masterworked(p)) {
+        // The hurt cooldown starts after this hit lands, so it is cleared on the victim's next tick.
+        AdaptApi.scheduler().runEntity(victim, () -> victim.setNoDamageTicks(0), 1L);
+      }
       if (!cooldowns.isReady(p.uuid(), getConfig().cooldownDelay)) {
         return;
       }

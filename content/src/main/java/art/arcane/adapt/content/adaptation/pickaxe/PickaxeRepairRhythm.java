@@ -67,6 +67,11 @@ public class PickaxeRepairRhythm extends SimpleAdaptation<PickaxeRepairRhythm.Co
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GREEN + Text.key("adapt.pickaxe.repair_rhythm.lore1").resolve());
     statLore(v, Format.pc(getRepairChance(level), 0), 2);

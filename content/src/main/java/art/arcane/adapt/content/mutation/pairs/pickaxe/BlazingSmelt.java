@@ -43,6 +43,7 @@ public final class BlazingSmelt extends PairAbility<BlazingSmelt.Config> {
 
   public BlazingSmelt(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("blaze_powder"));
+    requires(PickaxeSignals.AUTOSMELT);
   }
 
   @Override

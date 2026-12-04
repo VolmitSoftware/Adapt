@@ -39,6 +39,7 @@ import java.util.List;
 public final class ReapingRide extends PairAbility<ReapingRide.Config> {
   public ReapingRide(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_hoe"));
+    requires(HerbalismReplant.ID);
     setInterval(250);
   }
 

@@ -49,6 +49,7 @@ public final class LowGlide extends PairAbility<LowGlide.Config> {
 
   public LowGlide(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("packed_ice"));
+    requires(KineticsSurfaceSkate.ID);
     MotionLedger.onReset(this, (LowGlide self, PlayerRef player) -> self.granted.remove(player.uuid()));
   }
 

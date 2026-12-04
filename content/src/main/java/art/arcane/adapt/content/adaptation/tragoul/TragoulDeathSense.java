@@ -378,7 +378,7 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
         || !owner.world().equals(target.location().world())) {
       return false;
     }
-    if (target.invisible() || (target.player() && !AdaptApi.platform().viewers().canSee(owner, target.entity()))) {
+    if ((target.invisible() && (target.player() || !masterworked(owner))) || (target.player() && !AdaptApi.platform().viewers().canSee(owner, target.entity()))) {
       return false;
     }
     return target.player() ? canPVP(owner, target.location()) : canPVE(owner, target.location());

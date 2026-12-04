@@ -146,6 +146,11 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getRadius(level), 1), 1);
     statLore(v, getMaxItems(level), 2);
@@ -227,7 +232,9 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
       return;
     }
 
-    int matured = matureCrops(p, center, immatureCrops, maturationAttempts(getMaturationAttempts(level), state.totalFills()));
+    int matured = masterworked(p)
+        ? matureCrops(p, center, immatureCrops, immatureCrops.size(), true)
+        : matureCrops(p, center, immatureCrops, maturationAttempts(getMaturationAttempts(level), state.totalFills()), false);
 
     boolean full = Math.max(oldLevel, state.compostLevel) >= MAX_COMPOST_LEVEL;
     int updatedLevel = full ? 0 : Math.max(oldLevel, state.compostLevel);
@@ -461,7 +468,8 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     }
   }
 
-  private int matureCrops(PlayerRef p, Loc center, List<BlockRef> immatureCrops, int attempts) {
+  /** Pushes {@code attempts} crops one age step: random picks, or each tracked crop once in order when {@code inOrder}. */
+  private int matureCrops(PlayerRef p, Loc center, List<BlockRef> immatureCrops, int attempts, boolean inOrder) {
     if (attempts <= 0 || immatureCrops.isEmpty()) {
       return 0;
     }
@@ -470,7 +478,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     int matured = 0;
     int sparkles = 0;
     for (int i = 0; i < attempts; i++) {
-      BlockRef b = immatureCrops.get(random.nextInt(immatureCrops.size()));
+      BlockRef b = immatureCrops.get(inOrder ? i : random.nextInt(immatureCrops.size()));
       Id expectedCropType = b.type();
       if (currentCropData(p, b, expectedCropType, false) == null) {
         continue;

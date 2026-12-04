@@ -202,7 +202,7 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
       return HerbalismSowing.Sown.NONE;
     }
     return sowing.plant(new HerbalismSowing.Request(p, origin, HerbalismSowing.mainHand(p), seedType, cropType, radius,
-        maxCrops, preferenceEnabled(p, RESERVE) ? 8 : 0));
+        maxCrops, preferenceEnabled(p, RESERVE) ? 8 : 0, masterworked(p)));
   }
 
   private int getRadius(int level) {

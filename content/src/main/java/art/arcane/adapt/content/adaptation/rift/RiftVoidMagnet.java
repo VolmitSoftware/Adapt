@@ -110,8 +110,8 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
       }
 
       @Override
-      public double radius(int level) {
-        return getRadius(level);
+      public double radius(PlayerRef player, int level) {
+        return radiusFor(player, level);
       }
 
       @Override
@@ -131,7 +131,7 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
 
       @Override
       public Destination destination(PlayerRef player) {
-        return effectiveDestination(preference(player, DESTINATION), getConfig().allowEnderChestOverflow);
+        return effectiveDestination(preference(player, DESTINATION), getConfig().allowEnderChestOverflow || masterworked(player));
       }
 
       @Override
@@ -189,7 +189,7 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
     PlayerRef p = player.player();
     magnet.stop(p.uuid());
     if (collectionArmed(p) && hasActiveAdaptation(p)) {
-      startSession(p, getLevel(p));
+      startSession(p, getActiveLevel(p));
     }
   }
 
@@ -243,10 +243,11 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
     }
 
     engageThrottle.mark(p.uuid());
-    cue(p, new FxCue(RiftCues.MAGNET, RiftCues.radius(getRadius(level))), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+    double radius = radiusFor(p, level);
+    cue(p, new FxCue(RiftCues.MAGNET, RiftCues.radius(radius)), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
         (FxEmitter cueFx) -> {
           cueFx.sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.4f, 1.5f);
-          RiftCues.ringRig(this, p.location(), p, getRadius(level), getRadius(level) * 0.35D);
+          RiftCues.ringRig(this, p.location(), p, radius, radius * 0.35D);
         });
   }
 
@@ -297,6 +298,10 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
     return boundedRadius(getConfig().radiusBase + (getLevelPercent(level) * getConfig().radiusFactor));
   }
 
+  private double radiusFor(PlayerRef player, int level) {
+    return masterworked(player) ? boundedRadius(getRadius(level) * getConfig().masterworkRadiusMultiplier) : getRadius(level);
+  }
+
   private int getMaxItems(int level) {
     return boundedItemLimit(getConfig().maxItemsBase + (getLevelPercent(level) * getConfig().maxItemsFactor));
   }
@@ -333,6 +338,8 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
     double radiusBase = 5;
     @ConfigDoc(value = "Controls Radius Factor for the Rift Void Magnet adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double radiusFactor = 9;
+    @ConfigDoc(value = "Multiplies the pull radius for a player who masterworked Rift; the hard radius cap still applies.", impact = "Higher values widen the masterworked pull.")
+    double masterworkRadiusMultiplier = 1.5;
     @ConfigDoc(value = "Base number of separate item drops pulled per pulse for the Rift Void Magnet adaptation.", impact = "Higher values pull more distinct drops each pulse; stack size does not count against this limit.")
     double maxItemsBase = 10;
     @ConfigDoc(value = "Additional item drops pulled per pulse granted by level for the Rift Void Magnet adaptation.", impact = "Higher values let higher levels clear more distinct drops per pulse.")

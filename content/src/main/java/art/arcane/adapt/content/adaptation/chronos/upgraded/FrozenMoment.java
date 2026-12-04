@@ -16,6 +16,7 @@ import art.arcane.adapt.api.projectile.ThrownHit;
 import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosArmedThrows;
@@ -86,6 +87,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     statLore(v, Format.pc(getConfig().damageTakenBonus, 0), 6);
     statLore(v, Format.pc(getConfig().projectileDamageBonus, 0), 7);
     statLore(v, Format.duration(getConfig().lingerTicks * 50D, 1), 8);
+    v.addLore(TextFormat.RED + "* " + Text.key("adapt.chronos.stasis_field.lore_cost_shard").resolve());
   }
 
   @Override

@@ -179,6 +179,17 @@ class KineticsSurfaceSkateTest extends EngineTestBase {
     assertThat(policy.ignoreCancelled()).isTrue();
   }
 
+  @Test
+  void masterworkSkidHopLiftsByTheShedSpeedUpToTheCap() {
+    Vec3 hop = KineticsSurfaceSkate.skidHop(new Vec3(0.3D, 0D, 0.4D), new Vec3(0D, 0D, 0D), 1.2D, 0.42D);
+    assertThat(hop.y()).isCloseTo(0.42D, offset(1e-9));
+    Vec3 small = KineticsSurfaceSkate.skidHop(new Vec3(0.2D, -0.08D, 0D), new Vec3(0.1D, -0.08D, 0D), 1.2D, 0.42D);
+    assertThat(small.y()).isCloseTo(0.12D, offset(1e-9));
+    assertThat(small.x()).isCloseTo(0.1D, offset(1e-9));
+    Vec3 none = new Vec3(0.1D, 0D, 0D);
+    assertThat(KineticsSurfaceSkate.skidHop(none, none, 1.2D, 0.42D)).isEqualTo(none);
+  }
+
   private static double levelPercent(int level, int maxLevel) {
     return Math.min(Math.max(0D, (double) level / maxLevel), 1D);
   }

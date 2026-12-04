@@ -50,6 +50,7 @@ public final class FlightResponse extends PairAbility<FlightResponse.Config> {
 
   public FlightResponse(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("phantom_membrane"));
+    requires(TragoulBloodPact.ID);
     needs(PlatformNeed.attribute(Attributes.MOVEMENT_SPEED), PlatformNeed.attribute(Attributes.ARMOR));
   }
 

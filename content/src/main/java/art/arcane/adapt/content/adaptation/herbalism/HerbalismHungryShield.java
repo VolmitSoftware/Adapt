@@ -121,7 +121,7 @@ public class HerbalismHungryShield extends SimpleAdaptation<HerbalismHungryShiel
   private void absorb(PlayerRef p, EntityDamageEvent e) {
     int level = getActiveLevel(p);
     DamageCause cause = e.cause();
-    if (level <= 0 || !covers(cause, level, getConfig()) || !preferenceEnabled(p, switch (cause) {
+    if (level <= 0 || (!masterworked(p) && !covers(cause, level, getConfig())) || !preferenceEnabled(p, switch (cause) {
       case CONTACT, CRAMMING, DROWNING, SUFFOCATION, FLY_INTO_WALL, HOT_FLOOR, FREEZE -> BASICS;
       case ENTITY_ATTACK, ENTITY_SWEEP_ATTACK, THORNS -> MELEE;
       case FIRE, FIRE_TICK, LAVA, CAMPFIRE -> FIRE;

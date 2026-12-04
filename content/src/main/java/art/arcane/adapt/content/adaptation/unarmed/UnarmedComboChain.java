@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.unarmed;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -45,6 +46,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.fx.ParticleSpec;
@@ -52,6 +54,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
 
 public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config> {
@@ -125,6 +128,13 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
   }
 
   @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageEvent e) {
+    if (e.entity() instanceof PlayerRef p && e.finalDamage() > 0 && masterworked(p) && getActiveLevel(p) > 0) {
+      hold(p);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     InteractAction action = e.action();
     if (action != InteractAction.LEFT_CLICK_AIR && action != InteractAction.LEFT_CLICK_BLOCK) {
@@ -137,6 +147,29 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     }
 
     combo.missed(p, getConfig().missResetGraceMillis, System.currentTimeMillis());
+  }
+
+  /** Combo Chain when it is registered, enabled and learned by {@code p}, else null. */
+  public static @Nullable UnarmedComboChain learned(PlayerRef p) {
+    UnarmedComboChain chain = AdaptApi.content().adaptation(ID).filter(UnarmedComboChain.class::isInstance)
+        .map(UnarmedComboChain.class::cast).orElse(null);
+    return chain != null && chain.isEnabled() && chain.getActiveLevel(p) > 0 ? chain : null;
+  }
+
+  /** The player's live combo stacks; 0 without a combo. */
+  public int stacks(PlayerRef p) {
+    return combo.stacks(p, getComboWindowMillis(getActiveLevel(p)), System.currentTimeMillis());
+  }
+
+  /** Whether the player's live combo sits at its stack cap. */
+  public boolean full(PlayerRef p) {
+    return stacks(p) >= getMaxStacks(getActiveLevel(p));
+  }
+
+  /** Restarts the window of the player's live combo without adding a stack. */
+  public void hold(PlayerRef p) {
+    int level = getActiveLevel(p);
+    combo.hold(p, getMaxStacks(level), getComboWindowMillis(level), System.currentTimeMillis());
   }
 
   public int getMaxStacks(int level) {

@@ -22,7 +22,7 @@ import java.util.function.Predicate;
 /** Deep Salvager's private glow on chests and barrels near the player, owned by the calling adaptation. */
 public final class SeaborneShimmer {
   public static final int HARD_MAX_RANGE = 9;
-  private static final int VERTICAL_RANGE = 3;
+  public static final int VERTICAL_RANGE = 3;
   private static final int HARD_MAX_BLOCKS = 3200;
   private static final int MAX_SHIMMER = 6;
   private static final Id BARREL = Id.minecraft("barrel");
@@ -46,7 +46,8 @@ public final class SeaborneShimmer {
     return activeScans.containsKey(playerId);
   }
 
-  public void scan(PlayerRef player, int range, SeaborneDeepSalvager.ContainerTypes selection, int durationTicks) {
+  /** Outlines containers within {@code range} across and {@code verticalRange} up or down of the player. */
+  public void scan(PlayerRef player, int range, int verticalRange, SeaborneDeepSalvager.ContainerTypes selection, int durationTicks) {
     Loc base = player.location();
     if (base.world() == null) {
       return;
@@ -59,7 +60,7 @@ public final class SeaborneShimmer {
         .maxSamples(HARD_MAX_BLOCKS)
         .seed(0)
         .maxResults(MAX_SHIMMER)
-        .matchingBlocks(block -> Math.abs(block.y() - baseY) <= VERTICAL_RANGE
+        .matchingBlocks(block -> Math.abs(block.y() - baseY) <= verticalRange
             && CONTAINERS.contains(block.type())
             && (selection == SeaborneDeepSalvager.ContainerTypes.ALL
             || (selection == SeaborneDeepSalvager.ContainerTypes.BARRELS) == block.type().equals(BARREL)))

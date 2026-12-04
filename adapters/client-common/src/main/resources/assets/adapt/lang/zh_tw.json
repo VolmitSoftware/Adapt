@@ -4,5 +4,11 @@
   "adapt.screen.switch_on": "開",
   "adapt.screen.switch_off": "關",
   "adapt.screen.recipes": "配方",
-  "adapt.screen.any_potion": "任意藥水"
+  "adapt.screen.any_potion": "任意藥水",
+  "adapt.screen.masterwork": "精工",
+  "adapt.screen.masterwork_confirm": "確認",
+  "adapt.screen.masterwork_bonus": "適應 +%s",
+  "adapt.screen.masterwork_grouped": "合併：%s",
+  "adapt.screen.masterwork_mutated": "已變異",
+  "adapt.screen.masterworked": "已精工"
 }

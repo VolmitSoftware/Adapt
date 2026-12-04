@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.chronos.upgraded.TimeLord;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -78,7 +79,20 @@ class StolenSecondTest {
     assertThat(stored()).isCloseTo(1D, within(1.0E-6D));
   }
 
+  @Test
+  void withoutTimeLordACritSpendsNothing() {
+    bench.ability("swords", "chronos", AbilitySlot.FIRST, 3);
+    bench.player.holding(FakeItem.tool("iron_sword", 250));
+    bench.player.inventory().setItem(BOTTLE_SLOT, ChronoTimeBottle.withStoredSeconds(10D));
+    foe = DuelMob.monster(bench.world, 2.5D, 0.5D);
+
+    bench.kit.hit(bench.player, foe, 4D, true);
+
+    assertThat(stored()).isCloseTo(10D, within(1.0E-6D));
+  }
+
   private void ready(double seconds) {
+    bench.upgrade("chronos", TimeLord.class, 1);
     bench.player.holding(FakeItem.tool("iron_sword", 250));
     bench.player.inventory().setItem(BOTTLE_SLOT, ChronoTimeBottle.withStoredSeconds(seconds));
     foe = DuelMob.monster(bench.world, 2.5D, 0.5D);

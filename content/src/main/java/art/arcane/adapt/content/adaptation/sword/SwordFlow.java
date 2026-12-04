@@ -54,12 +54,36 @@ public final class SwordFlow {
     return now > expireAt.getOrDefault(id, 0L) ? 0 : stacks.getOrDefault(id, 0);
   }
 
+  /** Milliseconds left in the flow window, 0 once it lapsed. */
+  public long remaining(UUID id, long now) {
+    return Math.max(0L, expireAt.getOrDefault(id, 0L) - now);
+  }
+
   public boolean holds(UUID id) {
     return stacks.getOrDefault(id, 0) > 0;
   }
 
   public boolean expired(UUID id, long now) {
     return now > expireAt.getOrDefault(id, 0L);
+  }
+
+  /**
+   * Drops half the stacks, rounded down, keeping the current window and reapplying the matching attack speed for what
+   * is left of it; clears the flow when no stack is left. Returns the stacks kept.
+   */
+  public int halve(PlayerRef player, int cap, long now) {
+    UUID id = player.uuid();
+    int kept = stacks(id, now) / 2;
+    if (kept <= 0) {
+      clear(player);
+      return 0;
+    }
+    long remaining = expireAt.getOrDefault(id, now) - now;
+    stacks.put(id, kept);
+    HudStatus.duration(id, owner, now, remaining, kept, cap);
+    AdaptAttributeService.get().applyTimed(player, owner.getId().toString(), FLOW_SLOT, Attributes.ATTACK_SPEED,
+        attackSpeedBonus(kept), AttributeOperation.ADD_MULTIPLIED_BASE, effectDurationTicks(remaining));
+    return kept;
   }
 
   public void clear(PlayerRef player) {

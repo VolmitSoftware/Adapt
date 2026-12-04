@@ -1,11 +1,16 @@
 package art.arcane.adapt.api.item;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentIds;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.ApiStatus;
 
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * A brewing stand recipe an adaptation adds. Only a stand whose owner has learned the adaptation brews it.
@@ -27,5 +32,34 @@ public record BrewingRecipe(Id id, Id ingredient, ItemRef basePotion, ItemRef re
     if (brewingTicks < 1 || fuelCost < 0) {
       throw new IllegalArgumentException("Invalid brewing time or fuel cost for " + id);
     }
+  }
+
+  /**
+   * Whether a stand bottle counts as the base: a stack similar to it, or, for a plain base potion, a bottle of the same
+   * kind and potion type whose extra effects are only that type's own, as a lengthened or brewer-stamped brew of it.
+   */
+  public boolean takes(ItemRef bottle) {
+    if (basePotion.isSimilar(bottle)) {
+      return true;
+    }
+    if (bottle == null || bottle.isEmpty() || !bottle.type().equals(basePotion.type())) {
+      return false;
+    }
+    PotionContents base = basePotion.potionContents().orElse(null);
+    PotionContents contents = bottle.potionContents().orElse(null);
+    if (base == null || contents == null || base.potion() == null || !base.customEffects().isEmpty()
+        || !base.potion().equals(contents.potion())) {
+      return false;
+    }
+    Set<Id> own = new HashSet<>();
+    for (EffectInstance effect : AdaptApi.platform().host().registries().potionEffects(base.potion())) {
+      own.add(effect.type());
+    }
+    for (EffectInstance effect : contents.customEffects()) {
+      if (!own.contains(effect.type())) {
+        return false;
+      }
+    }
+    return true;
   }
 }

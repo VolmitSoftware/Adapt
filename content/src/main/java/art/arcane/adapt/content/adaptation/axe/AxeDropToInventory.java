@@ -55,7 +55,7 @@ public class AxeDropToInventory extends SimpleAdaptation<AxeDropToInventory.Conf
   public AxeDropToInventory() {
     super(ID);
     registerConfiguration(AxeDropToInventory.Config.class);
-    setDescriptionText(Text.key("adapt.pickaxe.drop_to_inventory.description"));
+    setDescriptionText(Text.key("adapt.axe.drop_to_inventory.description"));
     setNameText(Text.key("adapt.axe.drop_to_inventory.name"));
     setIcon(Id.minecraft("barrel"));
     setInterval(8800);

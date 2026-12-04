@@ -43,6 +43,7 @@ public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
     super(slot, Config.class, Id.minecraft("bell"));
     setInterval(1000);
     HunterSnares.CATCH_LISTENERS.add(listener);
+    requires(Omniscience.ID);
   }
 
   @Override

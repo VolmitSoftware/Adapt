@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillKinetics;
 import art.arcane.adapt.content.skill.SkillTragOul;
@@ -38,6 +39,7 @@ class CorpseShoveTest {
   @Test
   void aNovaHitThrowsTheVictimAwayFromTheCorpse() {
     bench.ability("tragoul", "kinetics", AbilitySlot.SECOND, 1);
+    bench.upgrade("tragoul", PlagueNova.class, 1);
     assertThat(bench.handler("tragoul", "kinetics", AbilitySlot.SECOND, CorpseShove.class)).isNotNull();
     FakeLiving corpse = MutationKit.zombie(bench.world, 4.5D, SignatureBench.Y, 0.5D);
     FakeLiving victim = MutationKit.zombie(bench.world, 6.5D, SignatureBench.Y, 0.5D);
@@ -55,6 +57,7 @@ class CorpseShoveTest {
   @Test
   void theTopLevelThrowsTwiceAsFar() {
     bench.ability("tragoul", "kinetics", AbilitySlot.SECOND, 3);
+    bench.upgrade("tragoul", PlagueNova.class, 1);
     FakeLiving corpse = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 4.5D);
     FakeLiving victim = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 2.5D);
     NovaTestKit.kill(bench, corpse);
@@ -68,6 +71,7 @@ class CorpseShoveTest {
   @Test
   void anOrdinaryHitThrowsNothing() {
     bench.ability("tragoul", "kinetics", AbilitySlot.SECOND, 3);
+    bench.upgrade("tragoul", PlagueNova.class, 1);
     FakeLiving corpse = MutationKit.zombie(bench.world, 4.5D, SignatureBench.Y, 0.5D);
     FakeLiving victim = MutationKit.zombie(bench.world, 6.5D, SignatureBench.Y, 0.5D);
     NovaTestKit.kill(bench, corpse);

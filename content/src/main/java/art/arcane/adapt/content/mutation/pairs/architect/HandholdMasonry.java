@@ -43,6 +43,7 @@ public final class HandholdMasonry extends PairAbility<HandholdMasonry.Config> {
 
   public HandholdMasonry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ladder"));
+    requires(AgilityWallJump.ID);
   }
 
   @Override

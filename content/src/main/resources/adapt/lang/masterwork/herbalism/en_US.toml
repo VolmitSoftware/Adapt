@@ -1,0 +1,37 @@
+# Masterwork text of herbalism: [skill.herbalism] masterwork_perk, and [herbalism.<adaptation>] masterwork
+
+[skill.herbalism]
+masterwork_perk = "Hunger drains at half speed while you stand on grass, moss, dirt, mycelium or farmland."
+
+[herbalism.growth_aura]
+masterwork = "The aura no longer costs hunger."
+
+[herbalism.hippo]
+masterwork = "A listed meal also clears Hunger and Poison."
+
+[herbalism.drop_to_inventory]
+masterwork = "Crop drops go to your inventory whatever you hold."
+
+[herbalism.hungry_shield]
+masterwork = "The shield covers every damage type, fall included."
+
+[herbalism.luck]
+masterwork = "Lucky drops go straight into your inventory."
+
+[herbalism.replant]
+masterwork = "A harvest sweep also sows empty farmland in its radius from seeds in your inventory."
+
+[herbalism.seed_sower]
+masterwork = "Sowing tills bare dirt and grass in range into farmland and plants it."
+
+[herbalism.compost_cascade]
+masterwork = "The maturing step pushes every tracked immature crop in range once."
+
+[herbalism.rooted_footing]
+masterwork = "Falls are softened on sand, gravel, clay, mud, nylium, soul sand and soul soil too."
+
+[herbalism.bee_shepherd]
+masterwork = "While you hold a flower, your herded bees swarm any mob that targets you and blind it."
+
+[herbalism.spore_bloom]
+masterwork = "Blooms no longer cost hunger."

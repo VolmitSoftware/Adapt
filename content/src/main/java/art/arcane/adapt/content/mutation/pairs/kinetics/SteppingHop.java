@@ -46,6 +46,7 @@ public final class SteppingHop extends PairAbility<SteppingHop.Config> {
 
   public SteppingHop(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ladder"));
+    requires(KineticsMoonJump.ID, ArchitectScaffolder.ID);
   }
 
   @Override

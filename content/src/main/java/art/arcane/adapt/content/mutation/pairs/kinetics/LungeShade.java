@@ -40,6 +40,7 @@ public final class LungeShade extends PairAbility<LungeShade.Config> {
 
   public LungeShade(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gray_wool"));
+    requires(StealthShadowDecoy.ID);
   }
 
   @Override

@@ -12,6 +12,7 @@ import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -39,6 +40,7 @@ public final class StoneTrail extends PairAbility<StoneTrail.Config> {
   public StoneTrail(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone"));
     setInterval(1000);
+    requires(StalkersTrail.ID);
   }
 
   @Override

@@ -27,15 +27,21 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.fx.MotionRigs;
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 import java.util.Map;
@@ -54,6 +60,7 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
 
   private final Map<UUID, Boolean> latched = playerState();
   private final Map<UUID, Boolean> planted = playerState();
+  private final Cooldowns shoveCooldown = cooldowns();
 
   public KineticsHeavyFrame() {
     super(ID);
@@ -134,6 +141,31 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
     }
 
     applyStance(p, level);
+  }
+
+  /** Masterwork: a melee attacker that hits a planted player is shoved back out with Dead Zone's shove. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    if (planted.isEmpty() || e.cause() != DamageCause.ENTITY_ATTACK || !(e.entity() instanceof PlayerRef defender)
+        || !(e.damager() instanceof LivingRef attacker) || attacker.uuid().equals(defender.uuid())
+        || !planted.containsKey(defender.uuid()) || !masterworked(defender)
+        || !shoveCooldown.isReady(defender.uuid(), getConfig().masterworkShoveCooldownMs)) {
+      return;
+    }
+    boolean allowed = attacker instanceof PlayerRef
+        ? canPVP(defender, attacker.location())
+        : canPVE(defender, attacker.location());
+    if (!allowed) {
+      return;
+    }
+    shoveCooldown.mark(defender.uuid(), getConfig().masterworkShoveCooldownMs);
+    Vec3 shove = KineticsDeadZone.shoveVector(defender.location().position(), attacker.location().position(),
+        getConfig().masterworkShoveForce);
+    AdaptApi.scheduler().runEntity(attacker, () -> {
+      if (isRuntimeRegistered() && attacker.isValid()) {
+        attacker.setVelocity(attacker.velocity().multiply(KineticsDeadZone.SHOVE_DAMPING).add(shove));
+      }
+    });
   }
 
   static boolean plantEligible(boolean holdingMace, boolean holdingSpear) {
@@ -238,6 +270,10 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
     double speedPenaltyBase = 0.15;
     @ConfigDoc(value = "Additional movement speed penalty gained at maximum level.", impact = "Higher values slow max-level planted players more.")
     double speedPenaltyFactor = 0.15;
+    @ConfigDoc(value = "Masterwork: force of the shove that throws a melee attacker off a planted player.", impact = "Higher values throw attackers farther.")
+    double masterworkShoveForce = 0.8;
+    @ConfigDoc(value = "Masterwork: minimum milliseconds between shoves from one planted player.", impact = "Higher values space out shoves when several attackers hit at once.")
+    long masterworkShoveCooldownMs = 500;
 
     public Config() {
       baseCost = 2;

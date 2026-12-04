@@ -40,6 +40,7 @@ public abstract class DisarmAbility<C extends PairAbility.Config> extends PairAb
 
   protected DisarmAbility(MutationSlot slot, Class<C> config, Id icon) {
     super(slot, config, icon);
+    requires(UnbrokenCombo.ID);
   }
 
   @Handle(priority = EventPriority.HIGH)

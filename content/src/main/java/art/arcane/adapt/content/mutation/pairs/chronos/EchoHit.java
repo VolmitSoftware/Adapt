@@ -20,6 +20,7 @@ import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTemporalEcho;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -52,6 +53,7 @@ abstract class EchoHit<C extends EchoHit.Config> extends PairAbility<C> {
 
   protected EchoHit(MutationSlot slot, Class<C> config, Id icon) {
     super(slot, config, icon);
+    requires(ChronosTemporalEcho.ID);
   }
 
   /** True when {@code projectile} is the kind of throw this ability echoes. */

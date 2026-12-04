@@ -81,6 +81,11 @@ public final class KineticsJumpBoost {
         bonus, AttributeOperation.ADD_VALUE, flight.airTicks() + HOP_DURATION_TICKS);
   }
 
+  /** Ends a hop's low-gravity float early. */
+  public void endFloat(PlayerRef p) {
+    AdaptAttributeService.get().remove(p, owner.getId().toString(), SLOT_FLOAT, Attributes.GRAVITY);
+  }
+
   public void hop(PlayerRef p, Hop hop) {
     AdaptAttributeService attributes = AdaptAttributeService.get();
     attributes.applyTimed(p, owner.getId().toString(), SLOT_HOP, Attributes.JUMP_STRENGTH, hop.jumpBonus(), AttributeOperation.ADD_VALUE, HOP_DURATION_TICKS);

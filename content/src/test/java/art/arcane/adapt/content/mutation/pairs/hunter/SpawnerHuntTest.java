@@ -52,6 +52,14 @@ class SpawnerHuntTest {
   }
 
   @Test
+  void eachCountedKillShowsTheCountAgainstWhatTheSpawnerNeeds() {
+    hunter.learn(AbilitySlot.FIRST, 3);
+    killFromSpawner(3);
+
+    assertThat(hunter.bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("3/20"));
+  }
+
+  @Test
   void tooFewKillsAtTheFirstLevelLeaveItInPlace() {
     hunter.learn(AbilitySlot.FIRST, 1);
     killFromSpawner(39);

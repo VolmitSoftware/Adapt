@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
 import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -42,6 +43,7 @@ public final class PulseChalkLine extends PairAbility<PulseChalkLine.Config> {
 
   public PulseChalkLine(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("white_dye"));
+    requires(DiscoveryCartographerPulse.ID);
   }
 
   @Override

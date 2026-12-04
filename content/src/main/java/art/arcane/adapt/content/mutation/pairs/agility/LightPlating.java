@@ -33,6 +33,7 @@ public final class LightPlating extends PairAbility<LightPlating.Config> {
   private static final Id LAYER_FISTS = LayerLook.declare(Id.adapt("agility/fist_plates"), LayerLook.tint(Id.minecraft("iron_block"), 0xCCE0E0E0));
   public LightPlating(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_chestplate"));
+    requires(TitanFists.ID);
   }
 
   @Override

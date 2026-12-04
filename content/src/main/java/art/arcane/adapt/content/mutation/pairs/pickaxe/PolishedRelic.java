@@ -31,6 +31,7 @@ public final class PolishedRelic extends PairAbility<PolishedRelic.Config> {
 
   public PolishedRelic(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wither_skeleton_skull"));
+    requires(PickaxeSignals.TROPHY_POLISH, RELIC_APPRAISER);
   }
 
   @Override

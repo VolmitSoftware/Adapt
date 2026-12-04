@@ -38,6 +38,7 @@ public final class LanceDrain extends PairAbility<LanceDrain.Config> {
 
   public LanceDrain(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("beetroot"));
+    requires(KineticsChargeLance.ID);
   }
 
   @Override

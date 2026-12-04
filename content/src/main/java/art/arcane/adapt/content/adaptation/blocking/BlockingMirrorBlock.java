@@ -49,6 +49,7 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -59,6 +60,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Config> {
   public static final Id ID = Id.adapt("blocking/mirror_block");
   private final BlockingMirror mirror = new BlockingMirror(this, "mirror-damage-factor", this::commitReflection);
+  private final BlockingParry parry = new BlockingParry(this, playerState());
 
   public BlockingMirrorBlock() {
     super(ID);
@@ -103,6 +105,13 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getReflectCooldownMillis(level), 1), 3);
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInteractEvent e) {
+    if (masterworked(e.player())) {
+      parry.raise(e);
+    }
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof ProjectileRef projectile)) {
@@ -111,8 +120,13 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
 
     mirror.applyReflectedDamage(e, projectile);
 
-    if (!(e.entity() instanceof PlayerRef defender) || !mirror.accepting()
-        || !isMirrorReady(defender) || BlockingMirror.reflected(projectile)) {
+    if (!(e.entity() instanceof PlayerRef defender) || !mirror.accepting() || BlockingMirror.reflected(projectile)) {
+      return;
+    }
+
+    long now = System.currentTimeMillis();
+    boolean timed = timedRaise(defender, now);
+    if (!timed && !isMirrorReady(defender)) {
       return;
     }
 
@@ -120,15 +134,18 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
       return;
     }
     int level = getActiveLevel(defender);
-    long now = System.currentTimeMillis();
-    long next = getStorageLong(defender, "mirrorBlockNext", 0L);
-    if (next > now) {
-      onCooldownTell(defender);
-      return;
-    }
+    if (timed) {
+      parry.consume(defender);
+    } else {
+      long next = getStorageLong(defender, "mirrorBlockNext", 0L);
+      if (next > now) {
+        onCooldownTell(defender);
+        return;
+      }
 
-    if (ThreadLocalRandom.current().nextDouble() > getReflectChance(level)) {
-      return;
+      if (ThreadLocalRandom.current().nextDouble() > getReflectChance(level)) {
+        return;
+      }
     }
 
     BlockingMirror.Shot shot = new BlockingMirror.Shot(getReflectVelocityFactor(level), getReflectedDamageFactor(level),
@@ -195,6 +212,12 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
     }
   }
 
+  /** Masterwork: a shield raised just before the shot reflects it with no roll and no cooldown check. */
+  private boolean timedRaise(PlayerRef p, long now) {
+    return masterworked(p) && hasActiveAdaptation(p) && BlockingShields.held(this, p)
+        && parry.timed(p, getConfig().masterworkWindowMillis, now);
+  }
+
   private boolean isMirrorReady(PlayerRef p) {
     return hasActiveAdaptation(p) && p.isBlocking() && BlockingShields.held(this, p);
   }
@@ -246,6 +269,8 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
     double fallbackReflectedSpeed = 0.95;
     @ConfigDoc(value = "Controls Xp On Reflect for the Blocking Mirror Block adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpOnReflect = 8;
+    @ConfigDoc(value = "How soon after raising the shield a shot still counts as timed while Blocking is masterworked, in milliseconds.", impact = "Higher values make the always-reflect timing easier to land.")
+    long masterworkWindowMillis = 300;
 
     public Config() {
       baseCost = 3;

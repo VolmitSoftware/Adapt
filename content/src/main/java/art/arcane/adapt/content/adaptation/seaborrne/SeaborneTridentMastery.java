@@ -81,6 +81,9 @@ public class SeaborneTridentMastery extends SimpleAdaptation<SeaborneTridentMast
           .sound(Sounds.ITEM_TRIDENT_RETURN, 0.25F, 1.4F));
     }
   });
+  /** The item cooldown Tidecaller's surge waits on. */
+  private static final Id HEART_OF_THE_SEA = Id.minecraft("heart_of_the_sea");
+
   public SeaborneTridentMastery() {
     super(ID);
     registerConfiguration(Config.class);
@@ -125,14 +128,18 @@ public class SeaborneTridentMastery extends SimpleAdaptation<SeaborneTridentMast
         .particle(Particles.CRIT, 8, 0D, 0D, 0D, 0.35D, 0.1D)
         .particle(Particles.BUBBLE, 6, 0D, 0D, 0D, 0.3D, 0.05D)
         .sound(Sounds.ITEM_TRIDENT_HIT, 0.6F, 1.1F));
-    AdaptApi.scheduler().runEntity(hit.attacker(), () -> rewardHitOwned(hit.attacker()));
+    boolean thrown = hit.trident() != null;
+    AdaptApi.scheduler().runEntity(hit.attacker(), () -> rewardHitOwned(hit.attacker(), thrown));
   }
 
-  private void rewardHitOwned(PlayerRef attacker) {
+  private void rewardHitOwned(PlayerRef attacker, boolean thrown) {
     if (!attacker.isOnline() || getActiveLevel(attacker) <= 0) {
       return;
     }
     addStat(attacker, "seaborne.trident-mastery.trident-hits", 1);
+    if (thrown && masterworked(attacker)) {
+      attacker.setCooldown(HEART_OF_THE_SEA, 0);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)

@@ -239,6 +239,11 @@ public class SeaborneTurtlesMiningSpeed extends SimpleAdaptation<SeaborneTurtles
 
   private void updateFatigueCounter(PlayerRef player, UUID id) {
     EffectInstance fatigue = player.effect(MINING_FATIGUE);
+    if (fatigue != null && masterworked(player)) {
+      clearFatigueCounter(player, id);
+      player.removeEffect(MINING_FATIGUE);
+      return;
+    }
     long durationTicks = fatigue == null ? 0L : counterDurationTicks(fatigue.durationTicks(), getConfig().fatigueCounterDurationTicks);
     double bonus = fatigue == null ? 0D : fatigueCounterBonus(getConfig().fatigueTrimChance, getConfig().fatigueTrimAmount,
         fatigue.amplifier());

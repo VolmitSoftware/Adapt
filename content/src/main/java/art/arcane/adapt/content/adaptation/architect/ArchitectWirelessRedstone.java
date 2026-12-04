@@ -405,6 +405,10 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
       rejectPulse(player);
       throw error;
     }
+    ItemRef offHand = player.inventory().offHand();
+    if (event.hand() == Hand.MAIN_HAND && masterworked(player) && BoundRedstoneTorch.getBinding(offHand) != null) {
+      triggerPulse(player, offHand);
+    }
   }
 
   private boolean hasCooldown(PlayerRef player) {

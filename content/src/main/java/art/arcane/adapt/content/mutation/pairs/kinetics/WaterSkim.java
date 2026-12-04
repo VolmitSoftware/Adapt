@@ -36,6 +36,7 @@ public final class WaterSkim extends PairAbility<WaterSkim.Config> {
 
   public WaterSkim(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lily_pad"));
+    requires(KineticsSurfaceSkate.ID);
   }
 
   @Override

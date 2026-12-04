@@ -10,8 +10,10 @@ import art.arcane.adapt.engine.mutation.kit.Kits;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.util.common.format.C;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -170,6 +172,44 @@ public final class Lending {
   /** Whether any upgrade of the original's skill lists it among its sources. */
   public static boolean isSource(Adaptation<?> original) {
     return !sourced(original).isEmpty();
+  }
+
+  /**
+   * What a player learns to have {@code required} working: the upgrades that replace it when the player mutated its
+   * skill and an upgrade lists it among its sources, otherwise the adaptation itself.
+   */
+  public static List<Adaptation<?>> learnable(Adaptation<?> required, @Nullable PlayerData data) {
+    Skill<?> skill = required.getSkill();
+    if (data == null || skill == null || required instanceof SkillUpgrade<?>
+        || data.mutationOf(SkillHost.lineKey(skill)) == null) {
+      return List.of(required);
+    }
+    List<SkillUpgrade<?>> replacing = sourced(required);
+    return replacing.isEmpty() ? List.of(required) : List.copyOf(replacing);
+  }
+
+  /** The enabled originals {@code upgrade} replaces, in its skill's order, by plain name. */
+  public static List<String> replacedNames(SkillUpgrade<?> upgrade) {
+    Skill<?> skill = upgrade.getSkill();
+    if (skill == null) {
+      return List.of();
+    }
+    List<String> names = new ArrayList<>(3);
+    for (Adaptation<?> original : skill.getAdaptations()) {
+      if (original.isEnabled() && upgrade.isSource(original)) {
+        names.add(C.stripColor(original.getDisplayName()));
+      }
+    }
+    return names;
+  }
+
+  /** {@link #learnable} by plain name, joined with " / ". */
+  public static String learnableName(Adaptation<?> required, @Nullable PlayerData data) {
+    List<String> names = new ArrayList<>(2);
+    for (Adaptation<?> adaptation : learnable(required, data)) {
+      names.add(C.stripColor(adaptation.getDisplayName()));
+    }
+    return String.join(" / ", names);
   }
 
   /** Whether any upgrade of the original's skill fuses it. */

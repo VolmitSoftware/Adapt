@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
+import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
@@ -51,6 +52,7 @@ public final class BaitDecoy extends PairAbility<BaitDecoy.Config> {
 
   public BaitDecoy(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tropical_fish"));
+    requires(PhantomDecoy.ID);
   }
 
   @Override

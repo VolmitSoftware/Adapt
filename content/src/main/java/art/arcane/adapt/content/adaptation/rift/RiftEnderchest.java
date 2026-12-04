@@ -97,6 +97,11 @@ public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
     }
 
     PlayerRef p = e.player();
+    if (action == InteractAction.LEFT_CLICK_AIR && p.isSneaking() && p.inventory().mainHand().type().isAir()
+        && masterworked(p) && hasActiveAdaptation(p)) {
+      openChest(p);
+      return;
+    }
     Gesture gesture = preference(p, GESTURE);
     if ((preferenceEnabled(p, SNEAK) && !p.isSneaking())
         || (gesture == Gesture.LEFT && action == InteractAction.RIGHT_CLICK_AIR)

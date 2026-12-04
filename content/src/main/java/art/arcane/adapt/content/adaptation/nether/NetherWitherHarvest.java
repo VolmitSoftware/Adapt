@@ -65,6 +65,11 @@ public class NetherWitherHarvest extends SimpleAdaptation<NetherWitherHarvest.Co
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, getBonusBones(level), 1);
     statLore(v, getBonusCoal(level), 2);

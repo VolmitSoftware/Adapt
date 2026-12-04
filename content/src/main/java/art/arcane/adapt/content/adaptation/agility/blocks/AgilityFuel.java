@@ -60,7 +60,12 @@ public class AgilityFuel extends FuelBlock<AgilityFuel.Config> {
     return true;
   }
 
-  @ConfigDescription("Your momentum and 2 points of hunger (you stop).")
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("hunger", String.valueOf(getConfig().hunger));
+  }
+
+  @ConfigDescription("Your momentum while moving on foot and 2 points of hunger (you stop).")
   public static class Config extends FuelBlock.Config {
     @ConfigDoc(value = "Shortest horizontal step in one movement, in blocks, that counts as moving.", impact = "Higher values ask for a faster pace before momentum can be spent.")
     double minStride = 0.03D;

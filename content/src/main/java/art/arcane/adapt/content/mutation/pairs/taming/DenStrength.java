@@ -34,6 +34,7 @@ public final class DenStrength extends PairAbility<DenStrength.Config> {
 
   public DenStrength(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("deepslate"));
+    requires(PickaxeStoneSkin.ID);
   }
 
   @Override

@@ -31,6 +31,7 @@ public final class StonecutterHone extends PairAbility<StonecutterHone.Config> {
 
   public StonecutterHone(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stonecutter"));
+    requires(ArchitectStonecutterSavant.ID, SwordsWhetstoneRitual.ID);
   }
 
   @Override

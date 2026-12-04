@@ -50,6 +50,7 @@ public final class PocketHandhold extends PairAbility<PocketHandhold.Config> {
 
   public PocketHandhold(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ladder"));
+    requires(Skyrunner.ID);
   }
 
   @Override

@@ -38,6 +38,9 @@ import java.util.List;
  * ground in front of you. It stops shots for a few seconds, then crumbles to nothing.
  */
 public final class EarthenRampart extends WallMoves<EarthenRampart.Config> {
+  private static final Id SNOW = Id.minecraft("snow");
+  private static final Id SNOW_BLOCK = Id.minecraft("snow_block");
+
   public EarthenRampart(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("coarse_dirt"));
   }
@@ -72,7 +75,7 @@ public final class EarthenRampart extends WallMoves<EarthenRampart.Config> {
     if (ground == null) {
       return Outcome.MISSED;
     }
-    Id type = ground.type();
+    Id type = SNOW.equals(ground.type()) ? SNOW_BLOCK : ground.type();
     List<BlockRef> heaped = new ArrayList<>();
     int ticks = byLevel(getConfig().standTicksByLevel, use.level());
     for (BlockRef block : front(p, byLevel(getConfig().widthByLevel, use.level()), byLevel(getConfig().heightByLevel, use.level()), 2)) {

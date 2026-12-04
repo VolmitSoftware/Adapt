@@ -312,6 +312,12 @@ public final class ServerPackBackend implements PackViews, PackActions {
   }
 
   @Override
+  public Masterwork masterwork(PlayerRef viewer, String skillId) {
+    ScreenActions.MasterworkOutcome outcome = ScreenActions.masterwork(registry(), viewer, adaptPlayer(viewer), skillId);
+    return outcome == null ? null : new Masterwork(outcome.masterworked(), outcome.text());
+  }
+
+  @Override
   public void open(PlayerRef viewer, Route route) {
     AdaptScreens.open(viewer, route);
   }

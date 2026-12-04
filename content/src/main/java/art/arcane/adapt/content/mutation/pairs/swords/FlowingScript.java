@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoOfKnowledge;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
+import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -39,6 +40,7 @@ public final class FlowingScript extends PairAbility<FlowingScript.Config> {
 
   public FlowingScript(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bookshelf"));
+    requires(TempestFlow.ID, EnchantingEchoOfKnowledge.ID);
   }
 
   @Override

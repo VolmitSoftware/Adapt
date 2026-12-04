@@ -19,6 +19,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
+import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -42,6 +43,7 @@ public final class SpreadingWounds extends PairAbility<SpreadingWounds.Config> {
 
   public SpreadingWounds(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("beetroot"));
+    requires(SunderingCleave.ID);
   }
 
   @Override

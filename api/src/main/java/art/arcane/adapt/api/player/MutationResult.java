@@ -37,6 +37,8 @@ public interface MutationResult {
     SAME_SKILL,
     /** One of the skills is already part of a mutation. */
     ALREADY_MUTATED,
+    /** One of the skills is masterworked, which rules out mutating it. */
+    MASTERWORKED,
     /** Unmutate was asked for a skill that is not part of a mutation. */
     NOT_MUTATED,
     /** One of the skills is below the level the server requires for a mutation. */

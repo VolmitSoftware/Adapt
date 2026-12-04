@@ -31,6 +31,7 @@ public final class RhythmMend extends PairAbility<RhythmMend.Config> {
 
   public RhythmMend(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cookie"));
+    requires(PickaxeSignals.REPAIR_RHYTHM);
   }
 
   @Override

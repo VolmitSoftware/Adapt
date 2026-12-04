@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsShred;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Comet;
@@ -35,6 +36,7 @@ public final class BigGameBreach extends PairAbility<BigGameBreach.Config> {
 
   public BigGameBreach(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
+    requires(ApexPredator.ID, Comet.ID);
   }
 
   @Override

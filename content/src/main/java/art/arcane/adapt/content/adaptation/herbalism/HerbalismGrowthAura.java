@@ -65,7 +65,7 @@ public class HerbalismGrowthAura extends SimpleAdaptation<HerbalismGrowthAura.Co
           double factor = getLevelPercent(level);
           double radius = getRadius(factor) * preference(player, RADIUS).multiplier();
           return new HerbalismGrowthPulses.Pulse(radius, HerbalismGrowthPulses.sampleCountForRadius(radius),
-              getStrength(level), getFoodCost(factor), getConfig().surfaceOnly || preferenceEnabled(player, SURFACE));
+              getStrength(level), masterworked(player) ? 0D : getFoodCost(factor), getConfig().surfaceOnly || preferenceEnabled(player, SURFACE));
         }
 
         @Override
@@ -119,6 +119,11 @@ public class HerbalismGrowthAura extends SimpleAdaptation<HerbalismGrowthAura.Co
   boolean grows(PlayerRef p, Id block) {
     return !AdaptApi.settings().isGrowthBlacklisted(block)
         && preferenceEnabled(p, HerbalismGrowables.of(block).preference());
+  }
+
+  @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
   }
 
   @Override

@@ -40,6 +40,7 @@ public final class HungrySidestep extends PairAbility<HungrySidestep.Config> {
 
   public HungrySidestep(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cookie"));
+    requires(HerbalismHungryShield.ID);
   }
 
   @Override

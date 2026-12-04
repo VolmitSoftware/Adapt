@@ -1,0 +1,46 @@
+# Masterwork text of stealth: [skill.stealth] masterwork_perk, and [stealth.<adaptation>] masterwork
+
+[skill.stealth]
+masterwork_perk = "A crouched kill takes the Shadow Decoy and Decoy Swap cooldowns off."
+
+[stealth.ghost_armor]
+masterwork = "When the armor breaks, the mob that broke it loses track of you."
+
+[stealth.night_vision]
+masterwork = "Invisible mobs are outlined too, not only invisible players."
+
+[stealth.snatch]
+masterwork = "Also pulls experience orbs to you."
+
+[stealth.speed]
+masterwork = "The sneak speed bonus also works in water."
+
+[stealth.ender_veil]
+masterwork = "Endermites and shulkers ignore you while you sneak."
+
+[stealth.silent_step]
+masterwork = "A backstab no longer rouses the mobs next to your victim."
+
+[stealth.shadow_decoy]
+masterwork = "A dissolving decoy bursts into a smoke cloud where it stood."
+
+[stealth.shadowmeld]
+masterwork = "A hit that kills its target no longer breaks the meld."
+
+[stealth.smoke_pellet]
+masterwork = "Throwing a pellet also shakes off every mob hunting you nearby."
+
+[stealth.cutpurse]
+masterwork = "A successful pick blinds the victim and makes it drop its target."
+
+[stealth.trap_sense]
+masterwork = "At max level sculk ignores every sound you make, not only your footsteps."
+
+[stealth.assassinate]
+masterwork = "A strike that kills its target takes its own cooldown off."
+
+[stealth.decoy_swap]
+masterwork = "Each swap also extends your decoy's life."
+
+[stealth.umbral_recovery]
+masterwork = "A crouched kill grants a short invisibility when you have none."

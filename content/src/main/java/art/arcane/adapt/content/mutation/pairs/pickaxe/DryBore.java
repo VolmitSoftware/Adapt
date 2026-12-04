@@ -42,6 +42,7 @@ public final class DryBore extends PairAbility<DryBore.Config> {
 
   public DryBore(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sponge"));
+    requires(PickaxeSignals.TUNNEL_BORE);
   }
 
   @Override

@@ -43,6 +43,7 @@ public final class DraggingCurse extends PairAbility<DraggingCurse.Config> {
 
   public DraggingCurse(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobweb"));
+    requires(TragoulCurseOfFrailty.ID);
     needs(PlatformNeed.attribute(Attributes.ATTACK_SPEED));
   }
 

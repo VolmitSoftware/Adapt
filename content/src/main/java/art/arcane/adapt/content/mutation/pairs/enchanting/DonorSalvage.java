@@ -17,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
+import art.arcane.adapt.content.adaptation.enchanting.upgraded.ArcaneHand;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -44,6 +45,7 @@ public final class DonorSalvage extends PairAbility<DonorSalvage.Config> {
 
   public DonorSalvage(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shears"));
+    requires(ArcaneHand.ID);
   }
 
   @Override

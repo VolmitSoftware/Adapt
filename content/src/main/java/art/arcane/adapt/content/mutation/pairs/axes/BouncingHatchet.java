@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -35,6 +36,7 @@ import java.util.Comparator;
 public final class BouncingHatchet extends PairAbility<BouncingHatchet.Config> {
   public BouncingHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("slime_ball"));
+    requires(Worldsplitter.ID);
     AxesKit.onImpact(Id.adapt("axes/pair/bouncing_hatchet"), this::impact);
   }
 

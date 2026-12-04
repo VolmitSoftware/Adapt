@@ -41,6 +41,7 @@ public final class StudiedDodge extends PairAbility<StudiedDodge.Config> {
 
   public StudiedDodge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("map"));
+    requires(Untouchable.ID);
   }
 
   @Override

@@ -40,6 +40,7 @@ public final class FlankingPack extends PairAbility<FlankingPack.Config> {
 
   public FlankingPack(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ink_sac"));
+    requires(DeathMark.ID);
   }
 
   @Override

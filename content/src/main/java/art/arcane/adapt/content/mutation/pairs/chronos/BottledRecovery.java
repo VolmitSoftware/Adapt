@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class BottledRecovery extends PairAbility<BottledRecovery.Config> {
   public BottledRecovery(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glistering_melon_slice"));
+    requires(ChronosTimeInABottle.ID);
   }
 
   @Override

@@ -60,6 +60,7 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
 
   public ShieldBubble(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glass"));
+    requires(ChronosStasisField.ID);
   }
 
   @Override

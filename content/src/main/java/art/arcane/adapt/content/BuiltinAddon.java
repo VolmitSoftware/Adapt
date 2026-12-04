@@ -1,11 +1,14 @@
 package art.arcane.adapt.content;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.addon.AdaptAddon;
 import art.arcane.adapt.api.addon.ContentRegistrar;
 import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.MasterworkCeremony;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.text.MessageBundle;
 import art.arcane.adapt.content.declare.GravityDeclarations;
+import art.arcane.adapt.content.fx.ceremony.MasterworkCeremonies;
 import art.arcane.adapt.content.declare.SharedDeclarations;
 import art.arcane.adapt.content.adaptation.discovery.KeenEyeGlimmers;
 import art.arcane.adapt.content.golem.GolemRoster;
@@ -109,12 +112,18 @@ public final class BuiltinAddon implements AdaptAddon {
     return SKILLS;
   }
 
-  /** {@code adapt/lang}, then each lead skill's ability messages in {@code adapt/lang/pairs/<skill>}. */
+  /**
+   * {@code adapt/lang}, then each lead skill's ability messages in {@code adapt/lang/pairs/<skill>}, then each skill's
+   * masterwork text in {@code adapt/lang/masterwork/<skill>}.
+   */
   private static List<MessageBundle> messageBundles() {
-    List<MessageBundle> bundles = new ArrayList<>(SKILLS.size() + 1);
+    List<MessageBundle> bundles = new ArrayList<>(SKILLS.size() * 2 + 1);
     bundles.add(MessageBundle.resources(BuiltinAddon.class, "adapt/lang"));
     for (Entry skill : SKILLS) {
       bundles.add(MessageBundle.resources(BuiltinAddon.class, "adapt/lang/pairs/" + skill.id().path()));
+    }
+    for (Entry skill : SKILLS) {
+      bundles.add(MessageBundle.resources(BuiltinAddon.class, "adapt/lang/masterwork/" + skill.id().path()));
     }
     return List.copyOf(bundles);
   }
@@ -173,6 +182,8 @@ public final class BuiltinAddon implements AdaptAddon {
     registrar.item(MergedItems.OMNI_TOOL);
     registrar.item(MergedItems.MULTI_ARMOR);
     registrar.listener(new GolemancyLifecycle());
+    registrar.listener(MasterworkCeremonies.INSTANCE);
+    AdaptApi.services().provide(Id.ADAPT, MasterworkCeremony.class, MasterworkCeremonies.INSTANCE);
     registrar.listener(new GolemItemGuard(GolemItems.recipeBook()));
     registrar.listener(GolemItems.craftCounter());
     registrar.command(new GolemCommand().tree());

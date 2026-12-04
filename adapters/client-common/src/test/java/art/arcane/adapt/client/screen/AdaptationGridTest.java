@@ -14,6 +14,8 @@ import art.arcane.adapt.client.ui.kit.KitDraw;
 import art.arcane.adapt.client.ui.kit.Toggle;
 import art.arcane.adapt.client.ui.kit.UiNode;
 import art.arcane.adapt.client.ui.kit.UiRect;
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.GroupLabelView;
@@ -567,10 +569,10 @@ class AdaptationGridTest {
         SkillView other = skill(skillId + "-other", "Other", 0x4040A0, List.of(List.of("Lone One", "Lone Two", "Lone Three")));
         Map<String, List<List<String>>> rows = Map.of(skillId, skill.rowGroups(), other.id(), other.rowGroups());
         PlayerView player = new PlayerView(new PlayerHeader(40, 0.5D, 3, 12, 0L),
-                List.of(new SkillLineView(skillId, 9000.0D, 40, 0.3D, 9300.0D, 120L), new SkillLineView(other.id(), 10.0D, 1, 0.3D, 90.0D, 0L)),
+                List.of(new SkillLineView(skillId, 9000.0D, 40, 0.3D, 9300.0D, 120L, MasterworkState.HIDDEN), new SkillLineView(other.id(), 10.0D, 1, 0.3D, 90.0D, 0L, MasterworkState.HIDDEN)),
                 Map.of(skill.rowGroups().get(0).get(0), 2), List.of(),
                 new PlayerAccess(false, true, true, List.of(skillId, other.id()), rows));
-        ScreenFixture fixture = new ScreenFixture(size[0], size[1], size[2], new CatalogView(1L, "en_us", List.of(skill, other), List.of()), player, true);
+        ScreenFixture fixture = new ScreenFixture(size[0], size[1], size[2], new CatalogView(1L, "en_us", List.of(skill, other), List.of(), MasterworkView.NONE), player, true);
         if (!labels.isEmpty()) {
             fixture.state.acceptGroupLabels(List.of(new GroupLabelView(skillId, labels)));
         }
@@ -613,9 +615,9 @@ class AdaptationGridTest {
         Map<String, Integer> levels = new HashMap<>();
         levels.put(mutatedId("Time Lord"), 2);
         PlayerView player = new PlayerView(new PlayerHeader(40, 0.5D, 3, 12, 0L),
-                List.of(new SkillLineView(MUTATED, 9000.0D, 26, 0.3D, 9300.0D, 54L)), levels, List.of(),
+                List.of(new SkillLineView(MUTATED, 9000.0D, 26, 0.3D, 9300.0D, 54L, MasterworkState.HIDDEN)), levels, List.of(),
                 new PlayerAccess(debug, true, true, List.of(MUTATED), Map.of(MUTATED, rows)));
-        ScreenFixture fixture = new ScreenFixture(size[0], size[1], size[2], new CatalogView(1L, "en_us", skills, List.of()), player, true);
+        ScreenFixture fixture = new ScreenFixture(size[0], size[1], size[2], new CatalogView(1L, "en_us", skills, List.of(), MasterworkView.NONE), player, true);
         fixture.state.negotiated(ClientProtocol.VERSION, new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "test", "26.3", Map.of()), ClientProtocol.ALL));
         fixture.state.acceptXpGuides("Earning XP", List.of(new XpGuideView(MUTATED, List.of(LEAD, PARTNER), List.of(
                 new XpGuideView.Section(LEAD, "Chronos", List.of("Chronos source")),

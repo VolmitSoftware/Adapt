@@ -79,6 +79,11 @@ public final class TragoulPlague {
     double spreadRadius(int level);
 
     int spreadDurationTicks(int level);
+
+    /** Whether every mob {@code owner}'s plague jumps to is also cursed with Curse of Frailty's weakness. */
+    default boolean frails(PlayerRef owner) {
+      return false;
+    }
   }
 
   /** {@code onInfected} runs on the owner's thread with the number of mobs one spread infected. */
@@ -381,6 +386,9 @@ public final class TragoulPlague {
     pdc.set(PLAGUE_GENERATION_KEY, plan.generation());
     pdc.set(PLAGUE_STAMP_KEY, plan.stamp());
     target.addEffect(EffectInstance.of(plan.effect(), plan.durationTicks(), plan.amplifier()).withAmbient(true));
+    if (settings.frails(plan.owner())) {
+      TragoulCurseOfFrailty.curse(target, plan.durationTicks(), 0, false, 0);
+    }
     batch.complete(current);
   }
 

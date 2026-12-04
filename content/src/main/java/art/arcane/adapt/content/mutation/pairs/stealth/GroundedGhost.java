@@ -50,6 +50,7 @@ public final class GroundedGhost extends PairAbility<GroundedGhost.Config> {
 
   public GroundedGhost(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
+    requires(UmbralForm.ID);
   }
 
   @Override

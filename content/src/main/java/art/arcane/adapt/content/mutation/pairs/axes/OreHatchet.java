@@ -18,6 +18,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -38,6 +39,7 @@ import java.util.Set;
 public final class OreHatchet extends PairAbility<OreHatchet.Config> {
   public OreHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("raw_iron"));
+    requires(Worldsplitter.ID);
     AxesKit.onImpact(Id.adapt("axes/pair/ore_hatchet"), this::impact);
   }
 

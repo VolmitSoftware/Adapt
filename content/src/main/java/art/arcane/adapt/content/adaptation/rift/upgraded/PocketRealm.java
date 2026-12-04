@@ -123,7 +123,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
     }
 
     @Override
-    public double radius(int level) {
+    public double radius(PlayerRef player, int level) {
       return getPullRadius(level);
     }
 

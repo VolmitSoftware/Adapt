@@ -32,6 +32,7 @@ public final class LookoutTower extends PairAbility<LookoutTower.Config> {
 
   public LookoutTower(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ladder"));
+    requires(DiscoveryKeenEye.ID);
     setInterval(2000);
   }
 

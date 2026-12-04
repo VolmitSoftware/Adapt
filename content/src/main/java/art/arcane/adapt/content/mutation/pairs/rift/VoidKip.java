@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityKip;
 import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
+import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.RiftDeclarations;
@@ -41,6 +42,7 @@ public final class VoidKip extends PairAbility<VoidKip.Config> {
 
   public VoidKip(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("slime_block"));
+    requires(RiftVoidSkin.ID);
   }
 
   @Override

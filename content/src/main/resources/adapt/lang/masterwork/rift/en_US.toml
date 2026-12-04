@@ -1,0 +1,40 @@
+# Masterwork text of rift: [skill.rift] masterwork_perk, and [rift.<adaptation>] masterwork
+
+[skill.rift]
+masterwork_perk = "Thrown ender pearls have no throw cooldown."
+
+[rift.blink]
+masterwork = "A sneak hit tags a creature, and your next blink swaps places with it."
+
+[rift.chest]
+masterwork = "Sneak-punch the air with an empty hand to open your ender chest."
+
+[rift.descent]
+masterwork = "No cooldown, and the full fall guard still follows each release."
+
+[rift.gate]
+masterwork = "The channel takes half as long and leaves you without Blindness."
+
+[rift.resist]
+masterwork = "While it is active, ender pearl and blink landings deal no damage."
+
+[rift.visage]
+masterwork = "Endermen stay calm even when you carry no ender pearls."
+
+[rift.void_magnet]
+masterwork = "Drops that do not fit spill into the other container, and the pull reaches half again as far."
+
+[rift.inflated_pocket_dimension]
+masterwork = "Sneak-dropping an item stores every stack of it from your inventory."
+
+[rift.ender_taglock]
+masterwork = "A sent target lands with brief Slowness and Weakness."
+
+[rift.void_skin]
+masterwork = "The escape no longer costs an ender pearl."
+
+[rift.pearl_rebound]
+masterwork = "Pearls bank off two surfaces instead of one."
+
+[rift.conduit]
+masterwork = "Items a hopper feeds into a linked container also flow to its partner while you are online."

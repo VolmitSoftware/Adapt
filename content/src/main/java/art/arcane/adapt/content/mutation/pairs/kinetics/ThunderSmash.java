@@ -29,6 +29,7 @@ public final class ThunderSmash extends PairAbility<ThunderSmash.Config> {
 
   public ThunderSmash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("copper_block"));
+    requires(SeaborneStormStrike.ID);
   }
 
   @Override

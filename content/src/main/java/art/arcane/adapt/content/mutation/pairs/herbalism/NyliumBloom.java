@@ -41,6 +41,7 @@ public final class NyliumBloom extends PairAbility<NyliumBloom.Config> {
 
   public NyliumBloom(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("crimson_nylium"));
+    requires(HerbalismSporeBloom.ID);
   }
 
   @Override

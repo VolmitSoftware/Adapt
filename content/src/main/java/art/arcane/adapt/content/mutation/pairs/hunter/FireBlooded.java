@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.hunter;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -14,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
+import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -38,6 +40,7 @@ public final class FireBlooded extends PairAbility<FireBlooded.Config> {
 
   public FireBlooded(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("magma_cream"));
+    requires(BloodFrenzy.ID);
   }
 
   @Override
@@ -50,11 +53,12 @@ public final class FireBlooded extends PairAbility<FireBlooded.Config> {
     statLore(v, Format.duration(byLevel(getConfig().intervalMillisByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @ReceiveCancelledEvents
   public void on(EntityDamageEvent e) {
-    if (e.isCancelled() || (e.cause() != DamageCause.LAVA && e.cause() != DamageCause.HOT_FLOOR)
-        || !(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0
-        || !HunterKit.reacts(player, BloodFrenzy.ID)) {
+    if ((e.cause() != DamageCause.LAVA && e.cause() != DamageCause.HOT_FLOOR)
+        || !(e.entity() instanceof PlayerRef player) || (e.isCancelled() && HunterKit.level(player, Hellwalker.ID) <= 0)
+        || getActiveLevel(player) <= 0 || !HunterKit.reacts(player, BloodFrenzy.ID)) {
       return;
     }
     long now = System.currentTimeMillis();

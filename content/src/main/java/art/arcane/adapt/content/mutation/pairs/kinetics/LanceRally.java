@@ -57,6 +57,7 @@ public final class LanceRally extends PairAbility<LanceRally.Config> {
 
   public LanceRally(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("poppy"));
+    requires(KineticsChargeLance.ID);
   }
 
   @Override

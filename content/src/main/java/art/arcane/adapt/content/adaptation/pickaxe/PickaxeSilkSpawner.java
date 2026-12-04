@@ -125,7 +125,7 @@ public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Conf
     if (!ItemKinds.isPickaxe(tool) || !state.isPreferredTool(tool)) {
       return false;
     }
-    return tool.enchantments().containsKey(SILK_TOUCH) || (context.level() > 1 && player.isSneaking());
+    return tool.enchantments().containsKey(SILK_TOUCH) || (context.level() > 1 && (player.isSneaking() || masterworked(player)));
   }
 
   /** Replaces the spawner drops of {@code event} with {@code spawner}, dropped near the block and owned by {@code player}. */

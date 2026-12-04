@@ -16,7 +16,6 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -38,18 +37,35 @@ class ChronosInstantRecallPreferencesTest {
   void moddedShowsOnlyEnabledAndClockSounds() {
     FakeBindings.install();
     bench = new SignatureBench(data, List.of(SkillChronos.class));
-    List<PlayerPreference<?>> shown = recall().getPlayerPreferences();
+    List<PlayerPreference<?>> shown = registered().getPlayerPreferences();
 
     assertThat(shown).containsExactly(CommonPreferences.ENABLED, ChronosInstantRecall.CLOCK_SOUNDS);
   }
 
   @Test
-  void bukkitKeepsEveryTriggerChoice() {
+  void bukkitShowsOnlyTheTriggersTheServerAllows() {
     bench = new SignatureBench(data, List.of(SkillChronos.class));
-    List<PlayerPreference<?>> shown = recall().getPlayerPreferences();
+    List<PlayerPreference<?>> shown = registered().getPlayerPreferences();
 
-    assertThat(shown).hasSize(14).contains(ChronosInstantRecall.SNEAK, ChronosInstantRecall.DOUBLE_JUMP,
-        ChronosInstantRecall.CLOCK_CLICK, ChronosInstantRecall.CLOCK_SOUNDS);
+    assertThat(shown).containsExactly(CommonPreferences.ENABLED, ChronosInstantRecall.CLOCK_CLICK,
+        ChronosInstantRecall.LEFT, ChronosInstantRecall.RIGHT, ChronosInstantRecall.AIR, ChronosInstantRecall.BLOCK,
+        ChronosInstantRecall.CLOCK_SOUNDS);
+  }
+
+  @Test
+  void aTriggerTheServerEnablesShowsItsChoices() {
+    bench = new SignatureBench(data, List.of(SkillChronos.class));
+    ChronosInstantRecall recall = registered();
+    recall.getConfig().enableSingleSneakTrigger = true;
+    recall.getConfig().enableDoubleJumpTrigger = true;
+
+    assertThat(recall.getPlayerPreferences()).contains(ChronosInstantRecall.SNEAK, ChronosInstantRecall.SNEAK_SPRINT,
+        ChronosInstantRecall.SNEAK_CLOCK, ChronosInstantRecall.DOUBLE_JUMP, ChronosInstantRecall.JUMP_SPRINT,
+        ChronosInstantRecall.JUMP_CLOCK).doesNotContain(ChronosInstantRecall.SPRINT_CLICK);
+  }
+
+  private ChronosInstantRecall registered() {
+    return (ChronosInstantRecall) bench.registry.getAdaptation(ChronosInstantRecall.ID);
   }
 
   @Test
@@ -73,9 +89,5 @@ class ChronosInstantRecallPreferencesTest {
     when(owner.preference(org.mockito.ArgumentMatchers.any(PlayerRef.class),
         org.mockito.ArgumentMatchers.eq(ChronosInstantRecall.SNEAK))).thenReturn(CommonPreferences.Toggle.OFF);
     return owner;
-  }
-
-  private static ChronosInstantRecall recall() {
-    return mock(ChronosInstantRecall.class, CALLS_REAL_METHODS);
   }
 }

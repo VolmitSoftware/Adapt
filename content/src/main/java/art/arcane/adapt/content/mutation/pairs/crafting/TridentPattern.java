@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -29,6 +30,7 @@ public final class TridentPattern extends PairAbility<TridentPattern.Config> {
 
   public TridentPattern(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_crystals"));
+    requires(CraftingMasterwork.ID);
     registerRecipe(RecipeSpec.shaped(RECIPE, List.of("CCC", "HSH", " N "), Map.of(
         'C', Ingredient.of(Id.minecraft("prismarine_crystals")),
         'H', Ingredient.of(Id.minecraft("prismarine_shard")),

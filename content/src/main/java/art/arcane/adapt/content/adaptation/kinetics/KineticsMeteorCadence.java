@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.kinetics;
 import art.arcane.adapt.content.skill.KineticsDeclarations;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -16,6 +17,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -31,6 +33,10 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
   public static final PlayerPreference<Control> CONTROL = PlayerPreference.of("control", Control.class, Control.SNEAK, List.of(
           new PlayerPreference.Choice<>(Control.SNEAK, Text.key("adapt.kineticsmeteorcadence.preferences.preference_control_sneak"), Id.minecraft("leather_boots"), 1),
           new PlayerPreference.Choice<>(Control.AUTOMATIC, Text.key("adapt.kineticsmeteorcadence.preferences.preference_control_automatic"), Id.minecraft("mace"), 1))).labelled(Text.key("adapt.kineticsmeteorcadence.preferences.preference_control"));
+
+  private static final String SLOT_SAFE_FALL = "dive-safe-fall";
+  /** Ticks the masterwork safe fall outlasts the last dive refresh, so it still covers the landing tick. */
+  private static final long SAFE_FALL_TICKS = 10L;
 
   private final KineticsDive dive = new KineticsDive(this, playerState(), playerState());
   private Subscription diveKey = Subscription.NONE;
@@ -86,6 +92,7 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
   private void diveKey(PlayerRef p, boolean down) {
     if (!down && preference(p, CONTROL) == Control.SNEAK) {
       dive.removeModifiers(p);
+      AdaptAttributeService.get().remove(p, getId().toString(), SLOT_SAFE_FALL, Attributes.SAFE_FALL_DISTANCE);
       return;
     }
 
@@ -141,6 +148,10 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
     if (dive.refresh(p, pull)) {
       addStat(p, "kinetics.meteor.dives", 1);
     }
+    if (masterworked(p) && p.hasAttribute(Attributes.SAFE_FALL_DISTANCE)) {
+      AdaptAttributeService.get().applyTimed(p, getId().toString(), SLOT_SAFE_FALL, Attributes.SAFE_FALL_DISTANCE,
+          getConfig().masterworkSafeFallDistance, AttributeOperation.ADD_VALUE, SAFE_FALL_TICKS);
+    }
   }
 
   private double verticalDelta(PlayerRef p) {
@@ -184,6 +195,8 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
     double downwardAccelerationFactor = 0.3;
     @ConfigDoc(value = "Fastest downward velocity Meteor Cadence itself can produce in blocks per tick.", impact = "Higher values allow the dive acceleration to reach a faster terminal fall speed.")
     double terminalFallSpeed = 3.5;
+    @ConfigDoc(value = "Masterwork: extra safe fall distance in blocks held while diving.", impact = "Higher values let longer dives that miss their smash land without damage.")
+    double masterworkSafeFallDistance = 64;
 
     public Config() {
       baseCost = 3;

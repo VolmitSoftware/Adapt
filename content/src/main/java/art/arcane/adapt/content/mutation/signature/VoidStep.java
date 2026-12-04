@@ -54,6 +54,7 @@ public final class VoidStep extends Signature<VoidStep.Config> {
 
   public VoidStep(MutationSlot slot) {
     super(slot);
+    requires(PhantomDecoy.ID);
     setLocalizationKey(PairMessages.signatureKey(slot));
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("crying_obsidian"));

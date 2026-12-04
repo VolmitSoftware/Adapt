@@ -46,9 +46,11 @@ import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -119,6 +121,27 @@ public class ChronosPocketWatch extends SimpleAdaptation<ChronosPocketWatch.Conf
     drift.forget(playerId);
     airBudgetMillis.remove(playerId);
     nextPulseAt.remove(playerId);
+  }
+
+  /** Masterworked: a melee hit on a slowed creature while drifting refills the drift time for this fall. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    if (e.isCancelled() || !(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof LivingRef target)
+        || p.isOnGround() || !masterworked(p) || target.effect(ChronosTime.slowEffect()) == null) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(p, () -> refillDrift(p));
+  }
+
+  private void refillDrift(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level <= 0 || !p.isOnline()) {
+      return;
+    }
+    long budget = getBudgetMillis(level);
+    if (airBudgetMillis.computeIfPresent(p.uuid(), (UUID id, Long left) -> budget) != null) {
+      HudStatus.duration(p.uuid(), this, System.currentTimeMillis(), budget);
+    }
   }
 
   @Override

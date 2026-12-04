@@ -144,7 +144,7 @@ final class GathererWork implements GolemCoreBehavior {
     GolemHandle handle = golem.handle();
     int level = core.ownerLevel(handle.owner());
     GolemGathererCore.Config config = core.config();
-    double magnet = GathererRules.unlocked(level, config.magnetLevel) && core.magnets(handle.owner()) ? config.magnetRadius : 0D;
+    double magnet = GathererRules.unlocked(level, config.magnetLevel) && core.magnets(handle.owner()) ? magnetRadius(config, handle, level) : 0D;
     double instant = GathererRules.unlocked(level, config.instantPickupLevel) ? config.instantPickupRadius : 0D;
     double reach = Math.max(magnet, instant);
     boolean absorbing = instant > 0D && absorbRoom(handle, handle.state().essencePoints(), level) > 0;
@@ -187,6 +187,14 @@ final class GathererWork implements GolemCoreBehavior {
         }
       }
     }
+  }
+
+  /** The magnet radius; a masterworked owner's Gatherer pulls from its whole pickup radius. */
+  private double magnetRadius(GolemGathererCore.Config config, GolemHandle handle, int level) {
+    if (config.magnetRadius <= 0D || !GolemancySupport.ownerMasterworked(core, handle.owner())) {
+      return config.magnetRadius;
+    }
+    return Math.max(config.magnetRadius, GathererRules.pickupRadius(config.pickupRadiusByLevel, level));
   }
 
   GolemActResult pickUp(GolemContext golem, ItemEntityRef item, GatherArea area) {

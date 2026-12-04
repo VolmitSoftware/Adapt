@@ -38,6 +38,7 @@ public final class PackCarrion extends PairAbility<PackCarrion.Config> {
   private static final Rgb BLOOD = Rgb.of(0x8A1A1A);
   public PackCarrion(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_meal"));
+    requires(PlagueNova.ID);
   }
 
   @Override

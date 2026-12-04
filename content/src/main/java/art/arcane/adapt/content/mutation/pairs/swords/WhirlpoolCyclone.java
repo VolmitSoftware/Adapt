@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -41,6 +42,7 @@ public final class WhirlpoolCyclone extends PairAbility<WhirlpoolCyclone.Config>
 
   public WhirlpoolCyclone(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("nautilus_shell"));
+    requires(TempestFlow.ID);
   }
 
   @Override

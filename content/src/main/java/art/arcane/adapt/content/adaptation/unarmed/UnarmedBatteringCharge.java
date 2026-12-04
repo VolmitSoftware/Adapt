@@ -236,7 +236,20 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
         && p.uuid().equals(mark.attacker())
         && hasActiveAdaptation(p)) {
       addStat(p, "unarmed.battering-charge.charge-kills", 1);
+      if (masterworked(p)) {
+        AdaptApi.scheduler().runEntity(p, () -> resetCharge(p));
+      }
     }
+  }
+
+  /** The masterwork reset after a charge kill: the next charge is ready at once. */
+  private void resetCharge(PlayerRef p) {
+    fistsCooldown.clear(p.uuid());
+    ItemRef cooldownItem = getCooldownItem(p);
+    if (cooldownItem != null) {
+      p.setCooldown(cooldownItem.type(), 0);
+    }
+    HudStatus.clear(p.uuid(), this, HudGlyph.COOLDOWN);
   }
 
   @Handle(priority = EventPriority.MONITOR)

@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.protocol;
 
 import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.PlayerView;
@@ -24,8 +25,8 @@ class FrameCodecTest {
   @Test
   void everyServerFrameSurvivesARoundTrip() throws ClientProtocolException {
     for (Map.Entry<String, ServerFrame> sample : FrameSamples.server().entrySet()) {
-      byte[] encoded = FrameCodec.encodeServer(sample.getValue());
-      assertThat(FrameCodec.decodeServer(encoded)).as(sample.getKey()).isEqualTo(sample.getValue());
+      byte[] encoded = FrameCodec.encodeServer(sample.getValue(), ClientProtocol.VERSION);
+      assertThat(FrameCodec.decodeServer(encoded, ClientProtocol.VERSION)).as(sample.getKey()).isEqualTo(sample.getValue());
     }
   }
 
@@ -45,18 +46,30 @@ class FrameCodecTest {
         new PreferenceChoiceView("DARK", "Dark", IconRef.item("minecraft:black_stained_glass_pane"), 1)), true);
     List<PreferenceView> preferences = new ArrayList<>(sample.preferences());
     preferences.add(darkMode);
-    ServerFrame catalog = new ServerFrame.Catalog(new CatalogView(sample.revision(), sample.locale(), sample.skills(), preferences));
+    ServerFrame catalog = new ServerFrame.Catalog(new CatalogView(sample.revision(), sample.locale(), sample.skills(), preferences, MasterworkView.NONE));
     PlayerView base = FrameSamples.player();
     List<PreferenceValue> values = new ArrayList<>(base.preferences());
     values.add(new PreferenceValue(PlayerView.DARK_MODE, "DARK"));
     ServerFrame player = new ServerFrame.Player(new PlayerView(base.header(), base.skills(), base.adaptationLevels(), values, base.access()));
     ClientFrame choose = new ClientFrame.SetPreference(PreferenceOwner.PLAYER, "", PlayerView.DARK_MODE.preferenceId(), "LIGHT");
 
-    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(catalog))).isEqualTo(catalog);
-    ServerFrame decoded = FrameCodec.decodeServer(FrameCodec.encodeServer(player));
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(catalog, ClientProtocol.VERSION), ClientProtocol.VERSION)).isEqualTo(catalog);
+    ServerFrame decoded = FrameCodec.decodeServer(FrameCodec.encodeServer(player, ClientProtocol.VERSION), ClientProtocol.VERSION);
     assertThat(decoded).isEqualTo(player);
     assertThat(((ServerFrame.Player) decoded).player().tone()).isEqualTo(PageTone.DARK);
     assertThat(FrameCodec.decodeClient(FrameCodec.encodeClient(choose))).isEqualTo(choose);
+  }
+
+  @Test
+  void aMasterworkToastReachesAnOlderSessionAsASignatureAndAClientWithoutSkillToastsAsAnUnlock() throws ClientProtocolException {
+    ServerFrame.Toast toast = new ServerFrame.Toast(ToastKind.MASTERWORK, FrameSamples.ICON, "Windrunner", "Sprinting never tires you",
+        "adapt:agility");
+
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(toast, ClientProtocol.VERSION), ClientProtocol.VERSION)).isEqualTo(toast);
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(toast, ClientProtocol.MIN_VERSION), ClientProtocol.MIN_VERSION))
+        .isEqualTo(new ServerFrame.Toast(ToastKind.SIGNATURE, FrameSamples.ICON, "Windrunner", "Sprinting never tires you", "adapt:agility"));
+    assertThat(toast.plain()).isEqualTo(new ServerFrame.Toast(ToastKind.UNLOCK, FrameSamples.ICON, "Windrunner",
+        "Sprinting never tires you", ""));
   }
 
   @Test
@@ -72,9 +85,9 @@ class FrameCodecTest {
   void unknownOpcodesFailCleanly() {
     assertThatThrownBy(() -> FrameCodec.decodeClient(new byte[] {(byte) 99}))
         .isInstanceOf(ClientProtocolException.class).hasMessageContaining("unknown client opcode 99");
-    assertThatThrownBy(() -> FrameCodec.decodeServer(new byte[] {(byte) 0}))
+    assertThatThrownBy(() -> FrameCodec.decodeServer(new byte[] {(byte) 0}, ClientProtocol.VERSION))
         .isInstanceOf(ClientProtocolException.class).hasMessageContaining("unknown server opcode 0");
-    assertThatThrownBy(() -> FrameCodec.decodeServer(new byte[] {(byte) FrameCodec.C2S_HELLO, 1, 1}))
+    assertThatThrownBy(() -> FrameCodec.decodeServer(new byte[] {(byte) FrameCodec.C2S_HELLO, 1, 1}, ClientProtocol.VERSION))
         .isInstanceOf(ClientProtocolException.class);
   }
 
@@ -105,21 +118,21 @@ class FrameCodecTest {
 
   @Test
   void invalidBooleansAndNonFiniteNumbersFail() throws ClientProtocolException {
-    byte[] status = FrameCodec.encodeServer(new ServerFrame.HudClear("x"));
+    byte[] status = FrameCodec.encodeServer(new ServerFrame.HudClear("x"), ClientProtocol.VERSION);
     byte[] badOptional = {(byte) FrameCodec.S2C_TOAST, 0, 1, 'a', 0, 0, 0, 0, 2, 0, 0, 0};
-    byte[] xp = FrameCodec.encodeServer(new ServerFrame.XpEarned("a", 1D, 1D, 1, 0D));
+    byte[] xp = FrameCodec.encodeServer(new ServerFrame.XpEarned("a", 1D, 1D, 1, 0D), ClientProtocol.VERSION);
     byte[] nan = Arrays.copyOf(xp, xp.length);
     long bits = Double.doubleToRawLongBits(Double.NaN);
     for (int index = 0; index < 8; index++) {
       nan[3 + index] = (byte) (bits >>> (56 - (index * 8)));
     }
 
-    assertThat(FrameCodec.decodeServer(status)).isEqualTo(new ServerFrame.HudClear("x"));
-    assertThatThrownBy(() -> FrameCodec.decodeServer(badOptional)).isInstanceOf(ClientProtocolException.class)
+    assertThat(FrameCodec.decodeServer(status, ClientProtocol.VERSION)).isEqualTo(new ServerFrame.HudClear("x"));
+    assertThatThrownBy(() -> FrameCodec.decodeServer(badOptional, ClientProtocol.VERSION)).isInstanceOf(ClientProtocolException.class)
         .hasMessageContaining("invalid boolean");
-    assertThatThrownBy(() -> FrameCodec.decodeServer(nan)).isInstanceOf(ClientProtocolException.class)
+    assertThatThrownBy(() -> FrameCodec.decodeServer(nan, ClientProtocol.VERSION)).isInstanceOf(ClientProtocolException.class)
         .hasMessageContaining("non-finite");
-    assertThatThrownBy(() -> FrameCodec.encodeServer(new ServerFrame.XpEarned("a", Double.POSITIVE_INFINITY, 1D, 1, 0D)))
+    assertThatThrownBy(() -> FrameCodec.encodeServer(new ServerFrame.XpEarned("a", Double.POSITIVE_INFINITY, 1D, 1, 0D), ClientProtocol.VERSION))
         .isInstanceOf(ClientProtocolException.class);
   }
 
@@ -128,9 +141,9 @@ class FrameCodecTest {
     byte[] items = {(byte) FrameCodec.S2C_CUSTOM_ITEMS, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, (byte) 0x07};
     byte[] skills = {(byte) FrameCodec.S2C_CATALOG, 1, 1, 'x', (byte) 0x90, 0x4E};
 
-    assertThatThrownBy(() -> FrameCodec.decodeServer(items)).isInstanceOf(ClientProtocolException.class)
+    assertThatThrownBy(() -> FrameCodec.decodeServer(items, ClientProtocol.VERSION)).isInstanceOf(ClientProtocolException.class)
         .hasMessageContaining("exceeds");
-    assertThatThrownBy(() -> FrameCodec.decodeServer(skills)).isInstanceOf(ClientProtocolException.class)
+    assertThatThrownBy(() -> FrameCodec.decodeServer(skills, ClientProtocol.VERSION)).isInstanceOf(ClientProtocolException.class)
         .hasMessageContaining("exceeds");
   }
 
@@ -144,7 +157,7 @@ class FrameCodecTest {
         .isInstanceOf(ClientProtocolException.class).hasMessageContaining("exceeds");
     assertThatThrownBy(() -> FrameCodec.encodeClient(new ClientFrame.Learn("a", -1, 1L)))
         .isInstanceOf(ClientProtocolException.class).hasMessageContaining("negative");
-    assertThatThrownBy(() -> FrameCodec.encodeServer(new ServerFrame.PanelOpen(new PanelView(1, 1, "t", 1, PanelLayout.GRID, null, List.of(), tooManyLines))))
+    assertThatThrownBy(() -> FrameCodec.encodeServer(new ServerFrame.PanelOpen(new PanelView(1, 1, "t", 1, PanelLayout.GRID, null, List.of(), tooManyLines)), ClientProtocol.VERSION))
         .isInstanceOf(ClientProtocolException.class);
   }
 
@@ -161,7 +174,7 @@ class FrameCodecTest {
 
     assertThatThrownBy(() -> FrameCodec.decodeClient(inbound)).isInstanceOf(ClientProtocolException.class)
         .hasMessageContaining("exceeds");
-    assertThatThrownBy(() -> FrameCodec.encodeServer(new ServerFrame.Catalog(new CatalogView(1L, "en_US", skills, List.of()))))
+    assertThatThrownBy(() -> FrameCodec.encodeServer(new ServerFrame.Catalog(new CatalogView(1L, "en_US", skills, List.of(), MasterworkView.NONE)), ClientProtocol.VERSION))
         .isInstanceOf(ClientProtocolException.class).hasMessageContaining("exceeds");
   }
 

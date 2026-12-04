@@ -6,7 +6,7 @@ import art.arcane.adapt.platform.value.Loc;
 public interface NodeWeavingPolicy {
   int level(PlayerRef player);
 
-  int nodeCap(int level);
+  int nodeCap(PlayerRef player, int level);
 
   int maxAreaRadius(int level);
 

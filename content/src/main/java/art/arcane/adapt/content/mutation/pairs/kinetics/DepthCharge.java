@@ -45,6 +45,7 @@ public final class DepthCharge extends PairAbility<DepthCharge.Config> {
 
   public DepthCharge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("conduit"));
+    requires(KineticsWindburst.ID);
   }
 
   @Override

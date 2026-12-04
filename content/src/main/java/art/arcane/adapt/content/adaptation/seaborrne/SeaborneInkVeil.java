@@ -153,7 +153,7 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
   public void on(EntityTargetEvent e) {
     if (!(e.target() instanceof PlayerRef player)
-        || !isInkHunter(e.entity())
+        || !(isInkHunter(e.entity()) || (masterworked(player) && inked(e.entity())))
         || !isConcealed(player.uuid(), System.currentTimeMillis())) {
       return;
     }
@@ -183,13 +183,14 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
     int maxAffected = getMaxAffectedHostiles();
     int affected = 0;
     int hunters = 0;
+    boolean masterwork = masterworked(p);
     for (EntityRef entity : p.world().nearbyEntities(center.position(), radius, radius, radius)) {
       if (!(entity instanceof MobRef monster) || !monster.has(EntityTrait.MONSTER)) {
         continue;
       }
 
       boolean applyBlindness = affected < maxAffected;
-      boolean clearHunter = isInkHunter(monster) && hunters < MAX_AFFECTED_HOSTILES;
+      boolean clearHunter = (isInkHunter(monster) || (masterwork && applyBlindness)) && hunters < MAX_AFFECTED_HOSTILES;
       if (!applyBlindness && !clearHunter) {
         continue;
       }
@@ -295,6 +296,11 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
     }
     concealedUntil.remove(playerId, until);
     return false;
+  }
+
+  /** A blinded monster, as the ink leaves it; with Seaborne masterworked it loses a concealed player too. */
+  private static boolean inked(EntityRef entity) {
+    return entity instanceof LivingRef living && entity.has(EntityTrait.MONSTER) && living.hasEffect(BLINDNESS);
   }
 
   private static boolean isInkHunter(EntityRef entity) {

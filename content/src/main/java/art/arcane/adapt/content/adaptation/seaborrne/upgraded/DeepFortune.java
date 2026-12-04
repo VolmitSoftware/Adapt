@@ -114,7 +114,7 @@ public class DeepFortune extends SkillUpgrade<DeepFortune.Config> {
         if (submerged(player) && !shimmer.scanning(player.uuid())
             && scanCooldowns.isReady(player.uuid(), getConfig().glowScanMillis)) {
           scanCooldowns.mark(player.uuid());
-          shimmer.scan(player, (int) Math.round(getGlowRange(level)), SeaborneDeepSalvager.ContainerTypes.ALL,
+          shimmer.scan(player, (int) Math.round(getGlowRange(level)), SeaborneShimmer.VERTICAL_RANGE, SeaborneDeepSalvager.ContainerTypes.ALL,
               (int) Math.max(20L, Math.min(200L, (getConfig().glowScanMillis / 50L) + 20L)));
         }
       });

@@ -30,6 +30,7 @@ public final class LavaJet extends PairAbility<LavaJet.Config> {
 
   public LavaJet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fire_charge"));
+    requires(SeaborneHydroJet.ID);
     SeaborneHydroJet.lavaScale((PlayerRef player) -> {
       int level = getActiveLevel(player);
       return level > 0 && player.hasEffect(FIRE_RESISTANCE) && player.foodLevel() > 0

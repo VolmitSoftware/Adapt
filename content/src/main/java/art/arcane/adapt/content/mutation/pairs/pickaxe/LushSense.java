@@ -27,6 +27,7 @@ public final class LushSense extends PairAbility<LushSense.Config> {
 
   public LushSense(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("spore_blossom"));
+    requires(PickaxeSignals.QUARRY_SENSE);
   }
 
   @Override

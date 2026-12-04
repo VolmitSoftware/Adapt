@@ -22,6 +22,7 @@ import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirrorBlock;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
@@ -48,6 +49,7 @@ public final class LivingShields extends PairAbility<LivingShields.Config> {
   private static final Id SPARK = Id.minecraft("glowstone_dust");
   public LivingShields(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
+    requires(BloodBond.ID, BlockingMirrorBlock.ID);
   }
 
   @Override

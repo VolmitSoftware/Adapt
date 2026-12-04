@@ -59,6 +59,7 @@ import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -177,6 +178,17 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     ChronosFieldDamage.handle(e);
+  }
+
+  /** Masterworked: a creature the caster kills inside their own field keeps the field up a little longer. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDeathEvent e) {
+    PlayerRef killer = e.killer();
+    if (e.platformCancelled() || killer == null || e.entity() instanceof PlayerRef || !masterworked(killer)
+        || getActiveLevel(killer) <= 0) {
+      return;
+    }
+    stasis.extendHolding(killer.uuid(), e.entity().location(), getConfig().masterworkKillExtendTicks);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -456,6 +468,8 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
 
   @ConfigDescription("Sneak and right click with an amethyst shard to deploy a stasis bubble that freezes projectiles and locks down mobs inside.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = "Masterworked: ticks each kill inside your own field adds to it, up to the field's own limit.", impact = "Higher values hold the field open longer per kill.")
+    int masterworkKillExtendTicks = 20;
     @ConfigDoc(value = "Controls clock sounds for Chronos Stasis Field.", impact = "True enables deployment and rejection sounds.")
     boolean playClockSounds = true;
     @ConfigDoc(value = "Consumes the amethyst shard used to deploy a stasis bubble.", impact = "True makes each admitted cast cost one shard.")

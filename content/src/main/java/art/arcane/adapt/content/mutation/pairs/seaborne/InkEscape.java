@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneInkVeil;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -30,6 +31,7 @@ public final class InkEscape extends PairAbility<InkEscape.Config> {
 
   public InkEscape(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glow_ink_sac"));
+    requires(SeaborneInkVeil.ID);
   }
 
   @Override

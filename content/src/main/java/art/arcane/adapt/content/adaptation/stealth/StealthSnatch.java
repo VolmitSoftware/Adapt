@@ -44,9 +44,11 @@ import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.ExperienceOrbRef;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
@@ -207,17 +209,29 @@ public class StealthSnatch extends SimpleAdaptation<StealthSnatch.Config> {
       return;
     }
     List<ItemEntityRef> items = new ArrayList<>(MAX_ITEMS_PER_PULSE);
+    boolean orbsToo = masterworked(player);
+    List<ExperienceOrbRef> orbs = new ArrayList<>(orbsToo ? MAX_ITEMS_PER_PULSE : 0);
     int inspected = 0;
     Box area = Box.around(playerLocation.position(), range, range / 1.5, range);
     for (EntityRef droppedItemEntity : player.world().entitiesIn(area, entity -> true)) {
-      if (++inspected > MAX_CANDIDATES_PER_PULSE || items.size() >= MAX_ITEMS_PER_PULSE) {
+      if (++inspected > MAX_CANDIDATES_PER_PULSE
+          || (items.size() >= MAX_ITEMS_PER_PULSE && (!orbsToo || orbs.size() >= MAX_ITEMS_PER_PULSE))) {
         break;
       }
       if (droppedItemEntity instanceof ItemEntityRef droppedItem
+          && items.size() < MAX_ITEMS_PER_PULSE
           && (!AdaptApi.scheduler().isRegionized() || AdaptApi.scheduler().owns(droppedItem))
           && acceptsItem(player, droppedItem.item().type())
           && canSnatchItem(player, droppedItem)) {
         items.add(droppedItem);
+      } else if (orbsToo && droppedItemEntity instanceof ExperienceOrbRef orb && orbs.size() < MAX_ITEMS_PER_PULSE
+          && (!AdaptApi.scheduler().isRegionized() || AdaptApi.scheduler().owns(orb))) {
+        orbs.add(orb);
+      }
+    }
+    for (ExperienceOrbRef orb : orbs) {
+      if (orb.isValid() && orb.location().distanceSquared(playerLocation) < range * range) {
+        orb.teleport(playerLocation, TeleportCause.PLUGIN);
       }
     }
 

@@ -1,0 +1,40 @@
+# Masterwork text of ranged: [skill.ranged] masterwork_perk, and [ranged.<adaptation>] masterwork
+
+[skill.ranged]
+masterwork_perk = "Your arrow hits ignore the target's hurt cooldown, so piercing shots, ricochets and volleys all land."
+
+[ranged.arrow_recovery]
+masterwork = "Arrows that stick in blocks fly straight back to your inventory."
+
+[ranged.web_shot]
+masterwork = "Creatures inside the webs are also pinned."
+
+[ranged.force_shot]
+masterwork = "A Force Shot that hits from more than 30 blocks hits as a heavy shot."
+
+[ranged.trajectory_sight]
+masterwork = "With Heartseeker, the creature the preview says you will hit becomes your lock."
+
+[ranged.lunge_shot]
+masterwork = "The recoil shot clears your fall distance."
+
+[ranged.arrow_piercing]
+masterwork = "Each creature an arrow pierces adds damage to its hit on the next one."
+
+[ranged.floaters]
+masterwork = "An arrow that hits a floating creature always renews its levitation."
+
+[ranged.pinning_shot]
+masterwork = "No wait before pinning the same target again."
+
+[ranged.ricochet_bolt]
+masterwork = "After a bounce the arrow bends toward the nearest hostile."
+
+[ranged.fetch_shot]
+masterwork = "An arrow that kills a creature pulls its drops to you."
+
+[ranged.heavy_draw]
+masterwork = "With Heartseeker, a heavy hit can release a seeking arrow from the struck creature toward another nearby hostile."
+
+[ranged.heartseeker]
+masterwork = "A seeking arrow that kills its target goes on to the nearest other hostile."

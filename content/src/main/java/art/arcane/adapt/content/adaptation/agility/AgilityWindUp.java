@@ -27,6 +27,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.RunsWithoutLearnedAdaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
@@ -65,14 +66,20 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
+import java.util.UUID;
 
 public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
   public static final Id ID = Id.adapt("agility/wind_up");
   public static final PlayerPreference<CommonPreferences.Scale> SPEED = CommonPreferences.scale("speed", Text.key("adapt.agilitywindup.preferences.preference_speed"));
 
   private static final double DEFAULT_WALK_SPEED = 0.2D;
+  private static final long SPRINT_DROP_GRACE_MILLIS = 150L;
   public final AgilityRunRamp runRamp = new AgilityRunRamp(this, playerState(),
       (PlayerRef player, double ticks) -> addStat(player, "agility.wind-up.max-speed-ticks", ticks));
+  /** When a masterworked player last pressed sneak; the run survives the sprint drop for a short window after. */
+  private final Cooldowns sneakCarry = cooldowns();
+  /** When a masterworked run last lost its sprint; the sneak that caused it may arrive a moment later. */
+  private final Cooldowns sprintDrop = cooldowns();
 
   public AgilityWindUp() {
     super(ID);
@@ -135,7 +142,7 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
   }
 
   private double getWindupTicks(double factor) {
-    return (getConfig().windupTicksSlowest + factor * (getConfig().windupTicksFastest - getConfig().windupTicksSlowest));
+    return (getConfig().windupTicksSlowest + Math.min(1D, factor) * (getConfig().windupTicksFastest - getConfig().windupTicksSlowest));
   }
 
   private double getWindupSpeed(double factor) {
@@ -152,7 +159,12 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
   @Handle
   public void on(PlayerToggleSprintEvent e) {
     if (!e.isSprinting()) {
-      clearAndRemoveState(e.player());
+      PlayerRef p = e.player();
+      if (masterworked(p) && runRamp.tracking(p.uuid())) {
+        sprintDrop.mark(p.uuid());
+        return;
+      }
+      clearAndRemoveState(p);
       return;
     }
     updatePlayer(e.player(), true);
@@ -160,9 +172,21 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
 
   @Handle
   public void on(PlayerToggleSneakEvent e) {
-    if (e.isSneaking()) {
-      clearAndRemoveState(e.player());
+    if (!e.isSneaking()) {
+      return;
     }
+    PlayerRef p = e.player();
+    if (masterworked(p) && runRamp.tracking(p.uuid())) {
+      sneakCarry.mark(p.uuid());
+      return;
+    }
+    clearAndRemoveState(p);
+  }
+
+  private boolean carried(PlayerRef p) {
+    UUID id = p.uuid();
+    return (sneakCarry.remaining(id, getConfig().masterworkSneakCarryMillis) > 0
+        || sprintDrop.remaining(id, SPRINT_DROP_GRACE_MILLIS) > 0) && masterworked(p);
   }
 
   @Handle
@@ -195,12 +219,16 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
     if (!sprinting && !runRamp.tracking(p.uuid())) {
       return;
     }
-    if (!sprinting || !AgilityRunRamp.eligible(p, false) || !hasActiveAdaptation(p)) {
+    boolean carried = carried(p);
+    if (!sprinting && carried && AgilityRunRamp.eligible(p, true)) {
+      return;
+    }
+    if (!sprinting || !AgilityRunRamp.eligible(p, carried) || !hasActiveAdaptation(p)) {
       runRamp.clear(p);
       return;
     }
 
-    double factor = getLevelPercent(p);
+    double factor = getLevelPercent(getActiveLevel(p));
     if (factor <= 0) {
       runRamp.clear(p);
       return;
@@ -243,6 +271,8 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
     double maxWalkSpeed = 0.35;
     @ConfigDoc(value = "Minimum horizontal movement speed required for max-speed stat credit.", impact = "Higher values require clearer movement before counting max-speed ticks.")
     double movementVelocityThreshold = 0.015;
+    @ConfigDoc(value = "Milliseconds a masterworked run keeps its built-up speed after a sneak press drops the sprint.", impact = "Higher values forgive longer sneaks; the speed is lost if the sprint has not resumed by then.")
+    long masterworkSneakCarryMillis = 1500L;
 
     public Config() {
       baseCost = 3;

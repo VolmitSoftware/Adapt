@@ -34,7 +34,7 @@ class FistLancesTest {
   @BeforeEach
   void start() {
     bench = new SignatureBench(data, List.of(SkillTragOul.class, SkillUnarmed.class));
-    parents = LanceTestKit.parents(Map.of(TragoulLance.ID, 1));
+    parents = LanceTestKit.parents(Map.of(TragoulLance.ID, 1, UnbrokenCombo.ID, 1));
   }
 
   @AfterEach

@@ -104,7 +104,7 @@ public final class BloodlineDash extends PairAbility<BloodlineDash.Config> {
                 player);
             fx.sound(Sounds.ENTITY_WITHER_HURT, 0.3F, 1.6F);
           });
-          int needed = byLevel(getConfig().refillAfterByLevel, level);
+          int needed = Math.min(byLevel(getConfig().refillAfterByLevel, level), byLevel(getConfig().creaturesByLevel, level));
           showPips(player, Math.min(++drained[0], needed), needed);
           if (drained[0] == needed) {
             refill(player, level);

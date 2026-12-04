@@ -23,6 +23,7 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -40,8 +41,10 @@ import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -83,6 +86,11 @@ public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Co
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(perSpeciesCap(getLevelPercent(level), getConfig().perSpeciesCapBase, getConfig().perSpeciesCapFactor), 1), 1);
     statLore(v, Format.f(firstKillXp(getLevelPercent(level), getConfig().firstKillXpBase, getConfig().firstKillXpFactor), 0), 2);
@@ -106,6 +114,10 @@ public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Co
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
+    if (e.entity() instanceof PlayerRef defender && !AbilityDamage.fixed(e)) {
+      guardOwned(defender, e);
+      return;
+    }
     if (!(e.entity() instanceof LivingRef victim) || victim instanceof PlayerRef || AbilityDamage.fixed(e)) {
       return;
     }
@@ -125,8 +137,36 @@ public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Co
     if (bonus <= 0) {
       return;
     }
+    bonus *= studyMultiplier(attacker, victim);
 
     e.setDamage(e.damage() + bonus);
+  }
+
+  /** Insight's masterwork study multiplier on {@code victim}; 1 when it is not studied. */
+  private double studyMultiplier(PlayerRef attacker, LivingRef victim) {
+    for (Adaptation<?> adaptation : getSkill().getAdaptations()) {
+      if (adaptation instanceof DiscoveryInsight insight) {
+        return insight.studyMultiplier(attacker.uuid(), victim.uuid());
+      }
+    }
+    return 1D;
+  }
+
+  /** Masterworked: the bonus banked against the attacking species also comes off the hits that species lands. */
+  private void guardOwned(PlayerRef defender, EntityDamageByEntityEvent e) {
+    EntityRef damager = e.damager() instanceof ProjectileRef projectile ? projectile.shooter() : e.damager();
+    if (!(damager instanceof LivingRef source) || source instanceof PlayerRef || !masterworked(defender)) {
+      return;
+    }
+    int level = getActiveLevel(defender);
+    if (level <= 0) {
+      return;
+    }
+    double cap = perSpeciesCap(getLevelPercent(level), getConfig().perSpeciesCapBase, getConfig().perSpeciesCapFactor);
+    double bonus = SpeciesNotes.bankedBonus(getPlayer(defender), source.type(), cap);
+    if (bonus > 0) {
+      e.setDamage(Math.max(0D, e.damage() - bonus));
+    }
   }
 
   public void recordKillOwned(PlayerRef killer, Id species, Loc where) {

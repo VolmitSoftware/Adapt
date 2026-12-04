@@ -138,6 +138,23 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     return true;
   }
 
+  /** Gives back one spent dash charge, predicted or not; Wall Jump calls it on a masterworked kick. */
+  public void refundCharge(PlayerRef p) {
+    if (MotionGrant.live()) {
+      rearmKernel(p);
+      return;
+    }
+    UUID id = p.uuid();
+    Integer used = chargesUsed.get(id);
+    int level = getActiveLevel(p);
+    if (used == null || used <= 0 || level <= 0) {
+      return;
+    }
+    int max = getMaxCharges(level);
+    chargesUsed.put(id, used - 1);
+    HudStatus.charges(id, this, Math.max(0, max - used + 1), max);
+  }
+
   private static double speedFactor(PlayerRef p) {
     double factor = 1D;
     for (ToDoubleFunction<PlayerRef> contribution : SPEED_FACTORS.values()) {
@@ -162,7 +179,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     if (!p.isOnGround() || !kernel.granted(p.uuid())) {
       return;
     }
-    int max = p.foodLevel() > 0 ? getMaxCharges(kernel.level(p.uuid())) : 0;
+    int max = p.foodLevel() > 0 || masterworked(p) ? getMaxCharges(kernel.level(p.uuid())) : 0;
     if (kernel.state(p).charges() != max) {
       kernel.charge(p, max, 0);
       HudStatus.clear(p.uuid(), this, HudGlyph.CHARGES);
@@ -179,7 +196,9 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     }
     int max = getMaxCharges(level);
     HudStatus.charges(p.uuid(), this, Math.max(0, result.state().charges() - result.chargeSpend()), max);
-    AgilityStamina.spend(p, getConfig().hungerCost);
+    if (!masterworked(p)) {
+      AgilityStamina.spend(p, getConfig().hungerCost);
+    }
     addStat(p, "agility.air-dash.dashes", 1);
     xp(p, getConfig().xpPerDash);
   }
@@ -217,7 +236,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
       return;
     }
 
-    if (groundBefore && p.isSprinting()) {
+    if (groundBefore && (p.isSprinting() || masterworked(p))) {
       sprintJumpActive.put(id, true);
       chargesUsed.put(id, 0);
     }
@@ -266,7 +285,8 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
       return;
     }
 
-    if (p.foodLevel() <= 0) {
+    boolean masterworked = masterworked(p);
+    if (p.foodLevel() <= 0 && !masterworked) {
       return;
     }
 
@@ -278,7 +298,9 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     debounce.mark(id);
     int used = chargesUsed.merge(id, 1, Integer::sum);
     HudStatus.charges(id, this, Math.max(0, maxCharges - used), maxCharges);
-    AgilityStamina.spend(p, getConfig().hungerCost);
+    if (!masterworked) {
+      AgilityStamina.spend(p, getConfig().hungerCost);
+    }
 
     AgilityDash.launch(this, p, direction, getDashForce(level) * preference(p, SPEED).multiplier(), getConfig().upwardLift);
 

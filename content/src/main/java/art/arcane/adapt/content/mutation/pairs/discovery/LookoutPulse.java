@@ -37,6 +37,7 @@ public final class LookoutPulse extends PairAbility<LookoutPulse.Config> {
 
   public LookoutPulse(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("recovery_compass"));
+    requires(DiscoveryCartographerPulse.ID);
   }
 
   @Override

@@ -1,20 +1,25 @@
 package art.arcane.adapt.pack.screen;
 
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.client.theme.SkillInk;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.KeptView;
 import art.arcane.adapt.client.view.LearnRules;
+import art.arcane.adapt.client.view.MasterworkState;
+import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.PreferenceOwner;
 import art.arcane.adapt.client.view.PreferenceView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.client.view.ToolView;
+import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.localization.catalog.GuideMessages;
+import art.arcane.adapt.localization.catalog.MasterworkMessages;
 import art.arcane.adapt.localization.catalog.MutatedMessages;
 import art.arcane.adapt.pack.layout.BarSpec;
 import art.arcane.adapt.pack.layout.Card;
@@ -35,6 +40,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
+import static art.arcane.volmlib.util.localization.MessageArgument.untrusted;
 
 /**
  * A skill's page for pack viewers, in the skill's kit. The identity row holds the icon, the name in the default font with
@@ -55,6 +61,11 @@ final class PackSkillScreen {
   static final String ON = "ON";
   static final String OFF = "OFF";
   static final String SPLIT = "split";
+  /** The identity row's action place: Mutate, Split or Masterwork. */
+  static final String MUTATE = "mutate";
+  /** Mutate's place on the row under the identity row while Masterwork holds the action place. */
+  static final String MUTATE_UNDER = "mutate.under";
+  static final String MASTERWORK = "masterwork";
   /** The control that opens the skill's guide, on pages of skills that have one. */
   static final String GUIDE = "guide";
   static final String LEARN = "learn:";
@@ -83,16 +94,17 @@ final class PackSkillScreen {
     PlayerRef viewer = frame.viewer();
     List<Card> seats = frame.layout(SCREEN).cards();
     int gap = gap(seats);
-    List<List<Cell>> leaves = leaves(cells(frame, skill), seats.size(), gap, frame.lower());
+    Header header = header(frame, skill);
+    List<List<Cell>> leaves = leaves(cells(frame, skill), seats.size(), gap, frame.lower() || header.mutateUnder());
     List<KeptView> kept = kept(frame, skill);
     List<ToolView> tools = tools(frame, skill);
     boolean shelf = !kept.isEmpty() || !tools.isEmpty();
     int count = leaves.size() + (shelf ? 1 : 0);
     int leaf = Math.min(state.page, count - 1);
     PageBuilder page = frame.page(leaf < leaves.size() ? SCREEN : SHELF, skill.id(), leaf,
-        List.of(AdaptLanguage.text(GuiMessages.SKILLS), skill.name()));
+        List.of(AdaptLanguage.text(GuiMessages.SKILLS), PackSkillsScreen.name(frame, skill)));
     frame.stats(page, skill.id());
-    identity(frame, page, skill);
+    identity(frame, page, skill, header);
     if (leaf < leaves.size()) {
       List<Cell> shown = leaves.get(leaf);
       List<TextSpec> nameSpecs = new ArrayList<>();
@@ -104,7 +116,8 @@ final class PackSkillScreen {
           continue;
         }
         Card card = seat(seats, gap, place);
-        Card beside = place % 2 == 0 && cell.heading() != null && shown.get(place + 1) == null ? seat(seats, gap, place + 1) : null;
+        Card beside = place % 2 == 0 && cell.heading() != null && shown.get(place + 1) == null && !(place == 0 && header.mutateUnder())
+            ? seat(seats, gap, place + 1) : null;
         Named name = cell(frame, page, card, beside, skill, cell);
         if (name != null) {
           nameSpecs.add(name.spec());
@@ -113,7 +126,7 @@ final class PackSkillScreen {
       }
       page.names(nameSpecs, names);
     } else {
-      shelf(frame, page, skill, kept, tools);
+      shelf(frame, page, skill, kept, tools, header.mutateUnder());
     }
     int learned = 0;
     int total = 0;
@@ -139,23 +152,29 @@ final class PackSkillScreen {
     return page.build();
   }
 
-  private static void identity(PackFrame frame, PageBuilder page, SkillView skill) {
+  private static void identity(PackFrame frame, PageBuilder page, SkillView skill, Header header) {
     PlayerView player = frame.player();
     PackScreens screens = frame.screens();
     PlayerRef viewer = frame.viewer();
     SkillLineView line = CatalogIndex.line(player, skill.id());
     int level = line == null ? 0 : line.level();
+    int ink = SkillInk.of(skill.color());
     List<String> lore = new ArrayList<>();
     if (!skill.description().isEmpty()) {
       lore.addAll(PackLabels.described(skill.description()));
     }
     lore.addAll(PackSkillsScreen.lore(frame, skill, line));
-    page.put(page.layout().slot("icon"), PageBuilder.icon(skill.icon(), PackLabels.coloured(SkillInk.of(skill.color()), skill.name()), lore), null, page.resources().icon(skill.icon(), page.kit(), false));
-    String name = PackLabels.coloured(SkillInk.of(skill.color()), skill.name());
+    PackSlot icon = page.layout().slot("icon");
+    page.put(icon, PageBuilder.icon(skill.icon(), PackSkillsScreen.title(frame, skill), lore), null, page.resources().icon(skill.icon(), page.kit(), false));
+    if (masterwork(line).masterworked()) {
+      page.masterwork(icon, ink);
+    }
+    String shownName = PackSkillsScreen.name(frame, skill);
+    String name = PackLabels.coloured(ink, shownName);
     TextSpec nameSpec = page.layout().text("name");
-    boolean fits = nameSpec != null && page.resources().fitsDefaultFont(nameSpec, LegacyText.plain(skill.name()));
+    boolean fits = nameSpec != null && page.resources().fitsDefaultFont(nameSpec, LegacyText.plain(shownName));
     int nameLines = fits ? page.resources().lines(nameSpec, name) : 0;
-    boolean sideFree = !screens.views().unmutateOffered(viewer, skill.id()) && !screens.views().mutateOffered(viewer, skill.id());
+    boolean sideFree = header.place() == Place.NONE;
     Identity identity = identity(nameLines, sideFree);
     if (identity != Identity.ALONE) {
       page.text(nameSpec, name);
@@ -175,24 +194,129 @@ final class PackSkillScreen {
           (MenuClick click) -> screens.preference(viewer, PreferenceOwner.SKILL, skill.id(), ENABLED, on ? OFF : ON),
           on ? PackArt.CHECK_ON : PackArt.CHECK);
     }
-    if (screens.views().unmutateOffered(viewer, skill.id())) {
-      boolean armed = frame.state().armed(SPLIT, screens.now());
-      String label = AdaptLanguage.text(armed ? GuiMessages.PACK_CONFIRM_UNMUTATE : GuiMessages.PACK_UNMUTATE);
-      PackSlot slot = page.layout().slot("mutate");
-      page.text("mutate", label);
-      page.button("mutate", mutateFace(page), PageBuilder.named(label), (MenuClick click) -> screens.unmutate(viewer, skill.id(), slot),
-          armed, PackMutateScreen.SEAL_COOLDOWN);
-    } else if (screens.views().mutateOffered(viewer, skill.id())) {
-      String label = AdaptLanguage.text(GuiMessages.PACK_MUTATE);
-      page.text("mutate", label);
-      page.button("mutate", mutateFace(page), PageBuilder.named(label),
-          (MenuClick click) -> screens.route(viewer, new Route.Mutate(skill.id())), false, null);
+    switch (header.place()) {
+      case UNMUTATE -> {
+        boolean armed = frame.state().armed(SPLIT, screens.now());
+        String label = AdaptLanguage.text(armed ? GuiMessages.PACK_CONFIRM_UNMUTATE : GuiMessages.PACK_UNMUTATE);
+        PackSlot slot = page.layout().slot(MUTATE);
+        page.text(MUTATE, label);
+        page.button(MUTATE, mutateFace(page, MUTATE), PageBuilder.named(label), (MenuClick click) -> screens.unmutate(viewer, skill.id(), slot),
+            armed, PackMutateScreen.SEAL_COOLDOWN);
+      }
+      case MASTERWORK -> masterwork(frame, page, skill, masterwork(line));
+      case MUTATE -> mutate(frame, page, skill, MUTATE);
+      case NONE -> {
+      }
+    }
+    if (header.mutateUnder()) {
+      mutate(frame, page, skill, MUTATE_UNDER);
     }
   }
 
-  /** The kit's own Mutate face when the pack has one for the Mutate row, else the plain primary button. */
-  static String mutateFace(PageBuilder page) {
-    PackSlot slot = page.layout().slot("mutate");
+  /** Mutate in place {@code role}, opening the skill's Mutate spread. */
+  private static void mutate(PackFrame frame, PageBuilder page, SkillView skill, String role) {
+    String label = AdaptLanguage.text(GuiMessages.PACK_MUTATE);
+    page.text(role, label);
+    page.button(role, mutateFace(page, role), PageBuilder.named(label),
+        (MenuClick click) -> frame.screens().route(frame.viewer(), new Route.Mutate(skill.id())), false, null);
+  }
+
+  /**
+   * The Masterwork control in the action place: offered, armed by a first click (the perk and the bonus shown) and
+   * masterworking on the second; refused with its reason below the level or on a mutated skill; and once masterworked,
+   * the done mark with the masterwork title and perk, which nothing undoes here.
+   */
+  private static void masterwork(PackFrame frame, PageBuilder page, SkillView skill, MasterworkState state) {
+    PackScreens screens = frame.screens();
+    PlayerRef viewer = frame.viewer();
+    MasterworkView rules = frame.catalog().catalog().masterwork();
+    TextSpec spec = page.layout().text(MUTATE);
+    List<String> gains = gains(rules, skill);
+    switch (state) {
+      case AVAILABLE -> {
+        boolean armed = frame.state().armed(MASTERWORK, screens.now());
+        String label = AdaptLanguage.text(armed ? GuiMessages.CONFIRM : MasterworkMessages.MASTERWORK);
+        PackSlot slot = page.layout().slot(MUTATE);
+        String notice = notice(rules, skill);
+        page.name(spec, label);
+        page.button(MUTATE, PackArt.BUTTON_PRIMARY, PageBuilder.named(label, gains),
+            (MenuClick click) -> screens.masterwork(viewer, skill.id(), slot, notice), armed, PackMutateScreen.SEAL_COOLDOWN);
+      }
+      case MASTERWORKED -> {
+        page.name(spec == null ? null : spec.coloured(PackLabels.GOLD_INK), AdaptLanguage.text(MasterworkMessages.MASTERWORKED));
+        page.group(page.layout().slots(MUTATE), PageBuilder.named(PackSkillsScreen.title(frame, skill), gains), null,
+            page.resources().invisible(page.kit()));
+      }
+      case LEVEL_TOO_LOW, MUTATED -> {
+        String reason = state == MasterworkState.MUTATED ? AdaptLanguage.text(MasterworkMessages.MUTATED)
+            : AdaptLanguage.text(GuiMessages.PACK_LEVEL, trusted("level", rules.requiredLevel()));
+        String label = AdaptLanguage.text(MasterworkMessages.MASTERWORK);
+        page.name(spec == null ? null : spec.coloured(PackLabels.FAINT), label);
+        page.button(MUTATE, PackArt.BUTTON, PageBuilder.named(label, List.of(PackLabels.GREY + reason)),
+            (MenuClick click) -> screens.refuse(viewer, reason), false, null);
+      }
+      case HIDDEN -> {
+      }
+    }
+  }
+
+  /**
+   * What masterworking {@code skill} gives, as tooltip lines: its perk, then its masterwork groups or else the levels its
+   * adaptations gain, each when there is one.
+   */
+  static List<String> gains(MasterworkView rules, SkillView skill) {
+    List<String> lines = new ArrayList<>();
+    String perk = rules.perk(skill.id());
+    if (!perk.isEmpty()) {
+      lines.add(PackLabels.coloured(PackLabels.GOLD_INK, perk));
+    }
+    if (!skill.masterworkGroups().isEmpty()) {
+      lines.add(PackLabels.GREEN + AdaptLanguage.text(MasterworkMessages.GROUPED, untrusted("groups", skill.masterworkGroupNames())));
+    } else if (rules.bonusLevels() > 0) {
+      lines.add(PackLabels.GREEN + AdaptLanguage.text(MasterworkMessages.BONUS, trusted("levels", rules.bonusLevels())));
+    }
+    return lines;
+  }
+
+  /** The armed Masterwork's action bar line: the emblem, the perk and the bonus, or the label when there is neither. */
+  private static String notice(MasterworkView rules, SkillView skill) {
+    List<String> parts = new ArrayList<>();
+    for (String line : gains(rules, skill)) {
+      parts.add(LegacyText.plain(line));
+    }
+    String said = parts.isEmpty() ? AdaptLanguage.text(MasterworkMessages.MASTERWORK) : String.join(" · ", parts);
+    return TextFormat.GOLD + SkillHost.MASTERWORK_EMBLEM + TextFormat.YELLOW + " " + said;
+  }
+
+  /** Where {@code line} stands on Masterwork; hidden without a line. */
+  static MasterworkState masterwork(SkillLineView line) {
+    return line == null ? MasterworkState.HIDDEN : line.masterwork();
+  }
+
+  /** What the identity row's action place holds for this viewer, and whether Mutate takes the row under it. */
+  private static Header header(PackFrame frame, SkillView skill) {
+    PackViews views = frame.screens().views();
+    return header(views.unmutateOffered(frame.viewer(), skill.id()), views.mutateOffered(frame.viewer(), skill.id()),
+        masterwork(CatalogIndex.line(frame.player(), skill.id())));
+  }
+
+  /**
+   * The action place goes to Split when offered, else to Masterwork while it shows (Mutate then moving to the row under
+   * the identity row when offered too), else to Mutate.
+   */
+  static Header header(boolean unmutate, boolean mutate, MasterworkState masterwork) {
+    if (unmutate) {
+      return new Header(Place.UNMUTATE, false);
+    }
+    if (masterwork.shown()) {
+      return new Header(Place.MASTERWORK, mutate);
+    }
+    return new Header(mutate ? Place.MUTATE : Place.NONE, false);
+  }
+
+  /** The kit's own Mutate face when the pack has one for the row of {@code role}, else the plain primary button. */
+  static String mutateFace(PageBuilder page, String role) {
+    PackSlot slot = page.layout().slot(role);
     String face = PackArt.mutate(page.kit());
     boolean baked = slot != null && page.resources().hasPaint(PackArt.face(face, page.resources().layout().grid().y(slot)));
     return baked ? face : PackArt.BUTTON_PRIMARY;
@@ -282,12 +406,15 @@ final class PackSkillScreen {
    * The leaf after the adaptations: the originals kept without learning under their heading, then the tools the page's
    * adaptations hand out under theirs. On a mutated skill it is drawn in the kit of whichever parent that leaf takes.
    */
-  private static void shelf(PackFrame frame, PageBuilder page, SkillView skill, List<KeptView> kept, List<ToolView> tools) {
+  private static void shelf(PackFrame frame, PageBuilder page, SkillView skill, List<KeptView> kept, List<ToolView> tools,
+                            boolean mutateUnder) {
     PackScreens screens = frame.screens();
     PlayerRef viewer = frame.viewer();
     int ink = SkillInk.of(skill.color());
+    PackSlot under = mutateUnder ? page.layout().slot(MUTATE_UNDER) : null;
+    int end = under == null ? Integer.MAX_VALUE : page.resources().layout().grid().x(under) - PackFrame.RULE_GAP;
     if (!kept.isEmpty()) {
-      heading(page, "kept.heading", "kept.rule", AdaptLanguage.text(MutatedMessages.KEPT), ink);
+      heading(page, "kept.heading", "kept.rule", AdaptLanguage.text(MutatedMessages.KEPT), ink, end);
       List<PackSlot> seats = page.layout().slots("kept");
       int shown = kept.size() > seats.size() ? seats.size() - 1 : kept.size();
       for (int index = 0; index < shown; index++) {
@@ -307,7 +434,7 @@ final class PackSkillScreen {
       }
     }
     if (!tools.isEmpty()) {
-      heading(page, "tools.heading", "tools.rule", AdaptLanguage.text(GuiMessages.PACK_TOOLS), ink);
+      heading(page, "tools.heading", "tools.rule", AdaptLanguage.text(GuiMessages.PACK_TOOLS), ink, Integer.MAX_VALUE);
       List<PackSlot> seats = page.layout().slots("tools");
       for (int index = 0; index < tools.size() && index < seats.size(); index++) {
         ToolView tool = tools.get(index);
@@ -334,14 +461,16 @@ final class PackSkillScreen {
     return lore;
   }
 
-  /** A heading in {@code colour} and its rule running on from it to the rule's end. */
-  private static void heading(PageBuilder page, String role, String rule, String text, int colour) {
+  /** A heading in {@code colour} and its rule running on from it to the rule's end, or to {@code end} when that is nearer. */
+  private static void heading(PageBuilder page, String role, String rule, String text, int colour, int end) {
     TextSpec spec = page.layout().text(role);
+    BarSpec bar = page.layout().bar(rule);
     if (spec == null) {
       return;
     }
     Placement placed = page.text(spec.coloured(colour), text);
-    page.rule(rule, spec.x() + placed.width() + PackFrame.RULE_GAP);
+    BarSpec run = bar == null ? null : bar.from(spec.x() + placed.width() + PackFrame.RULE_GAP);
+    page.rule(run == null ? null : run.to(end));
   }
 
   /** A tool's tooltip: the adaptation level its recipe unlocks at, green once reached. */
@@ -549,7 +678,7 @@ final class PackSkillScreen {
     int ink = SkillInk.of(skill.color());
     BarSpec box = card.bar(PackArt.BOX);
     if (box != null) {
-      box(page, box, row, level, adaptation.maxLevel(), ink);
+      box(page, box, row, level, boosted(frame, skill, level, adaptation.maxLevel()), adaptation.maxLevel(), ink);
     }
     boolean faded = row == Row.CLOSED;
     MenuIcon icon = PageBuilder.icon(adaptation.icon(), PackLabels.coloured(ink, adaptation.name()), detail(frame, adaptation));
@@ -559,11 +688,20 @@ final class PackSkillScreen {
   }
 
   /**
-   * A row's box, outlined in {@link #outline} of {@code ink}: a row not learned dotted, a learned one solid over the row
-   * wash, washed in {@code ink} from the left by the learned share, and when maxed edged in {@code ink} at both ends,
-   * clear of the name's rows, with the kit's ornament at its right end.
+   * The level a masterworked skill's adaptation acts at ({@link MasterworkView#boostedLevel}); {@code level} otherwise
+   * and for a skill with masterwork groups, which gain no levels.
    */
-  static void box(PageBuilder page, BarSpec box, Row row, int level, int max, int ink) {
+  static int boosted(PackFrame frame, SkillView skill, int level, int max) {
+    return skill.masterworkGroups().isEmpty() && masterwork(CatalogIndex.line(frame.player(), skill.id())).masterworked()
+        ? frame.catalog().catalog().masterwork().boostedLevel(level, max) : level;
+  }
+
+  /**
+   * A row's box, outlined in {@link #outline} of {@code ink}: a row not learned dotted, a learned one solid over the row
+   * wash, washed in {@code ink} from the left by the learned share and on to the {@code boosted} share in masterwork gold,
+   * and when maxed edged in {@code ink} at both ends, clear of the name's rows, with the kit's ornament at its right end.
+   */
+  static void box(PageBuilder page, BarSpec box, Row row, int level, int boosted, int max, int ink) {
     int outline = outline(ink);
     if (row != Row.LEARNED) {
       int at = box.x();
@@ -585,6 +723,11 @@ final class PackSkillScreen {
     at = box.x();
     for (int segment : PackArt.segments(washed)) {
       page.paint(PackArt.wash(segment, box.y(), strong), at, ink);
+      at += segment;
+    }
+    int gilded = max < 1 ? 0 : (int) Math.round((double) box.width() * Math.min(boosted, max) / max) - washed;
+    for (int segment : PackArt.segments(Math.max(0, gilded))) {
+      page.paint(PackArt.wash(segment, box.y(), true), at, PackArt.MASTERWORK_GOLD);
       at += segment;
     }
     for (BarSpec edge : PackArt.outline(box)) {
@@ -723,6 +866,18 @@ final class PackSkillScreen {
       this.level = level;
       this.bar = bar;
     }
+  }
+
+  /** What the identity row's action place holds. */
+  enum Place {
+    NONE,
+    UNMUTATE,
+    MASTERWORK,
+    MUTATE
+  }
+
+  /** The action place's control, and whether Mutate sits on the row under the identity row. */
+  record Header(Place place, boolean mutateUnder) {
   }
 
   /** How a row's box reads: learned, open to learning now, or closed by its requirements, its cost or the server. */

@@ -21,6 +21,7 @@ import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirror;
 import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -52,6 +53,7 @@ public final class BlinkBulwark extends PairAbility<BlinkBulwark.Config> {
 
   public BlinkBulwark(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
+    requires(RiftBlink.ID);
   }
 
   @Override

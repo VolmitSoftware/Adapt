@@ -139,6 +139,15 @@ public final class PackArt {
   public static final int ORNAMENT_WIDTH = 7;
   public static final int ORNAMENT_HEIGHT = 13;
   public static final int ORNAMENT_GAP = 2;
+  /** The gold of the masterwork emblem, legacy gold, the tint of its white art. */
+  public static final int MASTERWORK_GOLD = 0xFFAA00;
+  /** The masterwork frame round a slot: its size, and how far it reaches past the slot's top left corner. */
+  public static final int TRIM_SIZE = 20;
+  public static final int TRIM_REACH = 2;
+  /** The masterwork emblem: its size, and its left edge and top relative to the slot's top left corner. */
+  public static final int EMBLEM_SIZE = 9;
+  public static final int EMBLEM_DX = 12;
+  public static final int EMBLEM_DY = -5;
 
   private PackArt() {
   }
@@ -252,6 +261,16 @@ public final class PackArt {
     return "mutate/" + kit;
   }
 
+  /** The masterwork frame round a slot whose top is {@code rowY}, drawn {@link #TRIM_REACH} left of that slot's x, white for a tint. */
+  public static String trim(int rowY) {
+    return "masterwork/trim@" + rowY;
+  }
+
+  /** The masterwork emblem at the top right of a slot whose top is {@code rowY}, drawn {@link #EMBLEM_DX} right of its x, white for a tint. */
+  public static String emblem(int rowY) {
+    return "masterwork/emblem@" + rowY;
+  }
+
   /** The arrow pointing at a recipe result slot whose top is {@code rowY}, drawn relative to that slot's x. */
   public static String arrow(int rowY) {
     return "arrow/right@" + rowY;
@@ -353,6 +372,8 @@ public final class PackArt {
       }
       add(paint, new Paint(knowledgeMark(rowY), Kind.SPRITE, KNOWLEDGE_SPRITE, 16, 16, rowY, 0));
       add(paint, new Paint(arrow(rowY), Kind.ARROW, "rule: design recipe arrow", 19, 11, rowY + 3, -30));
+      add(paint, new Paint(trim(rowY), Kind.ART, "mark/masterwork_trim", TRIM_SIZE, TRIM_SIZE, rowY - TRIM_REACH, 0));
+      add(paint, new Paint(emblem(rowY), Kind.ART, "mark/masterwork", EMBLEM_SIZE, EMBLEM_SIZE, rowY + EMBLEM_DY, 0));
     }
     for (String id : new TreeSet<>(layout.screens().keySet())) {
       for (Card card : layout.screens().get(id).cards()) {

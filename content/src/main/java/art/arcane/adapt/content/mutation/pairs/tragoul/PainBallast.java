@@ -19,6 +19,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulMarrowArmor;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
@@ -48,6 +49,7 @@ public final class PainBallast extends PairAbility<PainBallast.Config> {
 
   public PainBallast(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
+    requires(TragoulMarrowArmor.ID);
     needs(PlatformNeed.item("mace"));
   }
 

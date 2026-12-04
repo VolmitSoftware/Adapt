@@ -16,6 +16,7 @@ import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
+import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -38,6 +39,7 @@ public final class EchoFill extends PairAbility<EchoFill.Config> {
   private static final String CHANNEL = "architect/echo_fill";
   public EchoFill(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("echo_shard"));
+    requires(ArchitectPlacement.ID);
   }
 
   @Override

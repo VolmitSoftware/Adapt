@@ -109,6 +109,7 @@ class ThornedShadowTest {
   private TestMob hidden(boolean meld) throws Exception {
     bench.player.setEquipment(EquipmentSlot.CHEST, FakeItem.tool("iron_chestplate", 240).enchant("thorns", 2));
     if (meld) {
+      Moves.shadowmeld(bench);
       melded().add(bench.player.uuid());
     }
     return TestMob.spawn(bench.platform, "zombie", 1.5D, 0D);

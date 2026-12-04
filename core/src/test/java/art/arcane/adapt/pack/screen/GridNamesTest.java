@@ -3,6 +3,7 @@ package art.arcane.adapt.pack.screen;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.mutation.SkillPair;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.CatalogView;
@@ -111,7 +112,7 @@ class GridNamesTest {
         listNames.add(LegacyText.plain(shortNames.getOrDefault(adaptation.id(), adaptation.name())));
       }
       skills.add(skill.id());
-      lines.add(new SkillLineView(skill.id(), 5000D, 50, 0.5D, 900D, 120L));
+      lines.add(new SkillLineView(skill.id(), 5000D, 50, 0.5D, 900D, 120L, MasterworkState.HIDDEN));
       names.add(LegacyText.plain(skill.name()));
     }
     names.sort(Comparator.comparing((String name) -> name.toLowerCase(java.util.Locale.ROOT)));

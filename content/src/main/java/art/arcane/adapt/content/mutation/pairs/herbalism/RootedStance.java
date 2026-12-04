@@ -26,6 +26,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class RootedStance extends PairAbility<RootedStance.Config> {
   public RootedStance(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_sword"));
+    requires(HerbalismRootedFooting.ID);
   }
 
   @Override

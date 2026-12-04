@@ -26,12 +26,21 @@ public interface PackActions {
   /** Undoes the viewer's mutation {@code skillId}; the result text, or null when nothing was undone. */
   String unmutate(PlayerRef viewer, String skillId);
 
+  /** Masterworks the viewer's {@code skillId}; null when the viewer may not masterwork it from a skill page. */
+  Masterwork masterwork(PlayerRef viewer, String skillId);
+
   /** Opens a screen with the checks of a player opening it themselves, as the native client's Open frame does. */
   void open(PlayerRef viewer, Route route);
 
   record Outcome(boolean changed, String message) {
     public Outcome {
       Objects.requireNonNull(message, "message");
+    }
+  }
+
+  record Masterwork(boolean masterworked, String text) {
+    public Masterwork {
+      Objects.requireNonNull(text, "text");
     }
   }
 

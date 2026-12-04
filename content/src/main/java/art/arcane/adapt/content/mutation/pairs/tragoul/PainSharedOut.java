@@ -46,6 +46,7 @@ public final class PainSharedOut extends PairAbility<PainSharedOut.Config> {
 
   public PainSharedOut(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
+    requires(TragoulGlobe.ID);
   }
 
   @Override

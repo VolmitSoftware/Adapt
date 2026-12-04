@@ -39,6 +39,7 @@ public final class HotLanding extends PairAbility<HotLanding.Config> {
 
   public HotLanding(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("nether_bricks"));
+    requires(KineticsWindburst.ID);
   }
 
   @Override

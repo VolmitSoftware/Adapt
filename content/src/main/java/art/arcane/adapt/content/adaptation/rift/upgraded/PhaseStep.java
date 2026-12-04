@@ -212,7 +212,7 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     PlayerRef p = bounce.thrower(pearl);
     int level = p == null ? 0 : getActiveLevel(p);
     if (level > 0) {
-      bounce.tag(this, pearl, p, level);
+      bounce.tag(this, pearl, p, level, 1);
     }
   }
 

@@ -228,7 +228,8 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     }
     GolemMastery.Perks perks = GolemLoans.runePerks(this, handle.owner(), handle, handle.state().masterwork(), GolemMastery.perks(handle));
     List<GolemRune> active = layout(handle.body(), ownerLevel(handle), perks.extraRuneSlots()).active(runes);
-    return active.isEmpty() ? ActiveRunes.NONE : new ActiveRunes(active, perks.tierUp(), perks.tierThreeBoost(), getConfig().stackFalloff);
+    return active.isEmpty() ? ActiveRunes.NONE : new ActiveRunes(active, perks.tierUp(), perks.tierThreeBoost(), getConfig().stackFalloff,
+        GolemancySupport.ownerMasterworked(this, handle.owner()));
   }
 
   GolemRuneEffects effects(GolemHandle handle) {
@@ -240,8 +241,9 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     return maxTier(getConfig(), level);
   }
 
-  public Lattice lattice(List<GolemRune> active) {
-    return lattice(getConfig(), active);
+  /** The Bone Lattice an owner's servant wears; {@code masterwork} counts every rune but Entropy in full and adds Entropy's weakening. */
+  public Lattice lattice(List<GolemRune> active, boolean masterwork) {
+    return lattice(getConfig(), active, masterwork);
   }
 
   void ignite(LivingRef victim, int ticks) {
@@ -268,13 +270,15 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     return RunicAugmentsRules.maxTier(config.maxTierByLevel, level);
   }
 
-  static Lattice lattice(Config config, List<GolemRune> slotted) {
+  static Lattice lattice(Config config, List<GolemRune> slotted, boolean masterwork) {
     if (slotted.isEmpty()) {
       return Lattice.NONE;
     }
-    ActiveRunes active = new ActiveRunes(slotted, false, 0D, config.stackFalloff);
+    ActiveRunes active = new ActiveRunes(slotted, false, 0D, config.stackFalloff, masterwork);
+    int weakness = masterwork ? active.strongest(config.entropyWeaknessLevelByTier, GolemRuneType.ENTROPY) : 0;
+    int weaknessTicks = weakness > 0 ? active.count(config.entropyWeaknessSecondsByTier, GolemRuneType.ENTROPY) * TICKS_PER_SECOND : 0;
     return new Lattice(runeStats(config, active), active.count(config.emberIgniteSecondsByTier, GolemRuneType.EMBER) * TICKS_PER_SECOND,
-        active.flag(config.emberFireImmuneByTier, GolemRuneType.EMBER));
+        active.flag(config.emberFireImmuneByTier, GolemRuneType.EMBER), weaknessTicks > 0 ? weakness - 1 : 0, Math.max(0, weaknessTicks));
   }
 
   static GolemCapacity.Contribution runeCarry(Config config, ActiveRunes active) {
@@ -338,8 +342,8 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     };
   }
 
-  public record Lattice(List<GolemStatDelta> stats, int igniteTicks, boolean fireImmune) {
-    public static final Lattice NONE = new Lattice(List.of(), 0, false);
+  public record Lattice(List<GolemStatDelta> stats, int igniteTicks, boolean fireImmune, int weaknessAmplifier, int weaknessTicks) {
+    public static final Lattice NONE = new Lattice(List.of(), 0, false, 0, 0);
 
     public Lattice {
       stats = List.copyOf(stats);

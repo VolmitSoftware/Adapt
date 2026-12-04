@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTidalWard;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
@@ -32,6 +33,7 @@ import java.util.UUID;
 public final class WardWall extends PairAbility<WardWall.Config> {
   public WardWall(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_block"));
+    requires(SeaborneTidalWard.ID);
   }
 
   @Override

@@ -17,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeBarkHide;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -38,6 +39,7 @@ public final class BarkSharedPain extends PairAbility<BarkSharedPain.Config> {
 
   public BarkSharedPain(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_log"));
+    requires(BloodBond.ID, AxeBarkHide.ID);
   }
 
   @Override

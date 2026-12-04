@@ -36,6 +36,7 @@ public final class MillCut extends PairAbility<MillCut.Config> {
 
   public MillCut(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_planks"));
+    requires(Timberfall.ID);
   }
 
   @Override

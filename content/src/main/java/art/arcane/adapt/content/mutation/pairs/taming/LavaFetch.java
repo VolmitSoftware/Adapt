@@ -47,6 +47,7 @@ public final class LavaFetch extends PairAbility<LavaFetch.Config> {
 
   public LavaFetch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lava_bucket"));
+    requires(TamingFetch.ID, NetherFireResist.ID);
     setInterval(1000);
   }
 

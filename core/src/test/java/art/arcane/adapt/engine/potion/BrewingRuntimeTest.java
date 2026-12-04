@@ -142,6 +142,19 @@ class BrewingRuntimeTest {
   }
 
   @Test
+  void aLearnedBrewWithoutEnoughFuelSaysHowMuchBlazePowderItNeeds() {
+    learn();
+    loadStand(FakeItem.of("iron_ingot"));
+    stand.setFuel(FakeItem.empty());
+
+    click(0, FakeItem.empty());
+    adapt.platform().scheduler().advance(10);
+
+    assertThat(completed.get()).isNull();
+    assertThat(player.actionBars()).anyMatch((String line) -> line.contains("Needs 1 blaze powder"));
+  }
+
+  @Test
   void unlearnedRecipeLeavesTheStandAlone() {
     loadStand(FakeItem.of("iron_ingot"));
 

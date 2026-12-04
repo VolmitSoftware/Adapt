@@ -14,6 +14,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
 import art.arcane.adapt.content.adaptation.taming.PetFx;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -37,6 +38,7 @@ public final class WoundedPack extends PairAbility<WoundedPack.Config> {
 
   public WoundedPack(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+    requires(BloodBond.ID, BloodFrenzy.ID);
   }
 
   @Override

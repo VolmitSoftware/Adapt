@@ -28,6 +28,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class TrailPounce extends PairAbility<TrailPounce.Config> {
   public TrailPounce(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_hide"));
+    requires(StalkersTrail.ID);
   }
 
   @Override

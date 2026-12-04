@@ -25,9 +25,11 @@ import art.arcane.adapt.engine.advancement.AdaptAdvancement;
 import art.arcane.adapt.engine.advancement.AdvancementTrees;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.engine.fx.Fx;
+import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.world.AdaptStatTracker;
+import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.engine.xp.XpTuning;
 import art.arcane.adapt.localization.AdaptLanguage;
@@ -54,6 +56,8 @@ import java.util.function.LongSupplier;
 
 /** The engine side of one skill: its config, ticks, adaptations, mutation pieces, advancements and display text. */
 public final class SkillHost extends ComponentHost implements SkillRuntime {
+  /** The mark a masterworked skill's name carries wherever Adapt prints it. */
+  public static final String MASTERWORK_EMBLEM = "\u269C";
   private final SimpleSkill<?> skill;
   private final List<Adaptation<?>> adaptations = new CopyOnWriteArrayList<>();
   private final List<Adaptation<?>> upgrades = new CopyOnWriteArrayList<>();
@@ -377,6 +381,11 @@ public final class SkillHost extends ComponentHost implements SkillRuntime {
   }
 
   @Override
+  public boolean masterworked(PlayerRef player) {
+    return !(skill instanceof MutatedSkill) && SkillMasterworks.masterworked(player, getId());
+  }
+
+  @Override
   public boolean shouldSkipPlayer(PlayerRef player) {
     return SkillRuntimeGuards.shouldSkipPlayer(skill, player);
   }
@@ -439,6 +448,41 @@ public final class SkillHost extends ComponentHost implements SkillRuntime {
   @Override
   public String description() {
     return optionalText(textKey + ".description");
+  }
+
+  /** The message {@code <skill key>.masterwork_title}, or the localized name when no bundle declares it. */
+  public String masterworkTitle() {
+    String title = optionalText(textKey + ".masterwork_title");
+    return title.isBlank() ? localizedName() : title;
+  }
+
+  /** As {@link #displayName(int)} with {@link #masterworkTitle()} in place of the name, followed by the gold emblem. */
+  public String masterworkDisplayName(int level) {
+    String name = C.RESET + "" + C.BOLD + colorPrefix() + emoji() + " " + masterworkTitle() + C.RESET + " " + C.GOLD
+        + MASTERWORK_EMBLEM + C.RESET;
+    return level > 0 ? name + " " + C.UNDERLINE + C.WHITE + level + C.RESET : name;
+  }
+
+  /** The skill's name as {@code data}'s player sees it: the masterwork name once they masterworked it. */
+  public static String displayName(Skill<?> skill, PlayerData data, int level) {
+    if (data != null && !(skill instanceof MutatedSkill) && skill.isEnabled() && data.isMasterworked(skill.getId())) {
+      return of(skill).masterworkDisplayName(level);
+    }
+    return skill.getDisplayName(level);
+  }
+
+  /** As {@link #displayName(Skill, PlayerData, int)} for the icon-only short name. */
+  public static String shortName(Skill<?> skill, PlayerData data) {
+    if (data != null && !(skill instanceof MutatedSkill) && skill.isEnabled() && data.isMasterworked(skill.getId())) {
+      return skill.getShortName() + C.GOLD + MASTERWORK_EMBLEM;
+    }
+    return skill.getShortName();
+  }
+
+  /** The message {@code <skill key>.masterwork_perk} with the skill's perk values; empty when no bundle declares it. */
+  public String masterworkPerk() {
+    MessageKey declared = AdaptLanguage.declared(textKey + ".masterwork_perk");
+    return declared == null ? "" : AdaptLanguage.text(declared, AdaptLanguage.values(skill.masterworkPerkValues()));
   }
 
   @Override

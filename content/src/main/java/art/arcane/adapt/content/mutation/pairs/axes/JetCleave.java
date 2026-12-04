@@ -20,6 +20,7 @@ import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.seaborne.SeaborneKit;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -29,6 +30,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +45,8 @@ public final class JetCleave extends PairAbility<JetCleave.Config> {
 
   public JetCleave(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("nautilus_shell"));
+    requires(SeaborneHydroJet.ID);
+    SeaborneKit.onJet(this, (PlayerRef player, Vec3 heading) -> arm(player));
   }
 
   @Override
@@ -53,12 +57,15 @@ public final class JetCleave extends PairAbility<JetCleave.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef player = e.player();
-    if (!e.isSneaking() || getActiveLevel(player) <= 0 || !ItemKinds.isAxe(player.inventory().mainHand())
-        || player.velocity().lengthSquared() < getConfig().jetSpeed * getConfig().jetSpeed) {
-      return;
+    if (e.isSneaking() && player.isSwimming()
+        && player.velocity().lengthSquared() >= getConfig().jetSpeed * getConfig().jetSpeed) {
+      arm(player);
     }
-    SeaborneHydroJet jet = owned(SeaborneHydroJet.ID, SeaborneHydroJet.class);
-    if (AxesKit.level(player, jet) > 0 && player.isSwimming()) {
+  }
+
+  private void arm(PlayerRef player) {
+    if (getActiveLevel(player) > 0 && ItemKinds.isAxe(player.inventory().mainHand())
+        && SeaborneKit.jetLevel(player) > 0) {
       jets.put(player.uuid(), System.currentTimeMillis());
     }
   }

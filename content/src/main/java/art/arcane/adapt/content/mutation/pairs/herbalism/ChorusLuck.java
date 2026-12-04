@@ -28,6 +28,7 @@ public final class ChorusLuck extends PairAbility<ChorusLuck.Config> {
 
   public ChorusLuck(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chorus_fruit"));
+    requires(HerbalismLuck.ID);
   }
 
   @Override

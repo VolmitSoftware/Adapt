@@ -13,6 +13,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.nether.NetherGhastWard;
+import art.arcane.adapt.content.adaptation.axe.AxeBarkHide;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -33,6 +34,7 @@ public final class CharredBark extends PairAbility<CharredBark.Config> {
   private static final Rgb CHARRED = new Rgb(40, 28, 22);
   public CharredBark(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("charcoal"));
+    requires(AxeBarkHide.ID);
   }
 
   @Override

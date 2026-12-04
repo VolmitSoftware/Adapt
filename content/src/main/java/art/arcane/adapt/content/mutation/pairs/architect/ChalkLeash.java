@@ -55,6 +55,7 @@ public final class ChalkLeash extends PairAbility<ChalkLeash.Config> {
 
   public ChalkLeash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
+    requires(ArchitectChalkLine.ID);
     setInterval(1000);
   }
 

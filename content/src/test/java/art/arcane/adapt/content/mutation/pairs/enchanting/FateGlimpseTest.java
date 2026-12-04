@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.chronos.upgraded.TimeLord;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -35,6 +36,7 @@ class FateGlimpseTest {
   @Test
   void aRerollCostsThirtySecondsAtTheFirstLevel() {
     bench.ability("enchanting", "chronos", AbilitySlot.SECOND, 1);
+    bench.upgrade("chronos", TimeLord.class, 1);
     assertThat(bench.handler("enchanting", "chronos", AbilitySlot.SECOND, FateGlimpse.class)).isNotNull();
     bench.player.inventory().setOffHand(ChronoTimeBottle.withStoredSeconds(100D));
     int seed = bench.player.enchantmentSeed();
@@ -48,6 +50,7 @@ class FateGlimpseTest {
   @Test
   void theTopLevelCostsTen() {
     bench.ability("enchanting", "chronos", AbilitySlot.SECOND, 3);
+    bench.upgrade("chronos", TimeLord.class, 1);
     bench.player.inventory().setOffHand(ChronoTimeBottle.withStoredSeconds(100D));
 
     Moves.sneakClickTable(bench);
@@ -58,8 +61,18 @@ class FateGlimpseTest {
   @Test
   void anEmptyBottleRerollsNothing() {
     bench.ability("enchanting", "chronos", AbilitySlot.SECOND, 1);
+    bench.upgrade("chronos", TimeLord.class, 1);
     bench.player.inventory().setOffHand(ChronoTimeBottle.withStoredSeconds(5D));
 
     assertThat(Moves.sneakClickTable(bench).isCancelled()).isFalse();
+  }
+
+  @Test
+  void withoutTimeLordTheTableIsNotRerolled() {
+    bench.ability("enchanting", "chronos", AbilitySlot.SECOND, 1);
+    bench.player.inventory().setOffHand(ChronoTimeBottle.withStoredSeconds(100D));
+
+    assertThat(Moves.sneakClickTable(bench).isCancelled()).isFalse();
+    assertThat(ChronoTimeBottle.getStoredSeconds(bench.player.inventory().offHand())).isEqualTo(100D);
   }
 }

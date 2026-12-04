@@ -18,6 +18,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
@@ -40,6 +41,7 @@ public final class RiptideCut extends PairAbility<RiptideCut.Config> {
 
   public RiptideCut(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_sword"));
+    requires(SeaborneHydroJet.ID);
     SeaborneKit.onJet(this, this::jet);
   }
 

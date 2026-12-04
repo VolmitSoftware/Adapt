@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationEarthMover;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -36,6 +37,7 @@ public final class GroundHeave extends PairAbility<GroundHeave.Config> {
 
   public GroundHeave(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("piston"));
+    requires(ExcavationEarthMover.ID);
   }
 
   @Override

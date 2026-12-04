@@ -126,7 +126,7 @@ class GolemSorterCoreExecutionTest extends AdaptTestBase {
     assertThat(ComponentHost.of(adaptation).reloadConfigFromDisk(false)).isTrue();
     assertThat(adaptation.getId().toString()).isEqualTo("adapt:golem/sorter_core");
     assertThat(adaptation.getMaxLevel()).isEqualTo(5);
-    assertThat(adaptation.getConfig().requires).containsExactly("adapt:golem/node_weaving@1");
+    assertThat(adaptation.getConfig().requires).containsExactly("adapt:golem/node_weaving@1", "adapt:golem/copper_frame@1");
     double previous = 0D;
     for (int level = 1; level <= adaptation.getMaxLevel(); level++) {
       assertThat(adaptation.getCostFor(level)).as("cost at level %s", level).isPositive();

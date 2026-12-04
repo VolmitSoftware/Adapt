@@ -31,6 +31,7 @@ import art.arcane.adapt.platform.value.Rgb;
 public final class BlindSide extends PairAbility<BlindSide.Config> {
   public BlindSide(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_eye"));
+    requires(SwordsExecutionersEdge.ID, DuelistsVerdict.ID);
   }
 
   @Override

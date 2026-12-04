@@ -8,10 +8,14 @@ import art.arcane.adapt.content.skill.SkillKinetics;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -78,8 +82,30 @@ class StompHarvestTest {
     assertThat(near.type()).isEqualTo(WHEAT);
   }
 
+  @Test
+  void farmlandTrampledBeforeTheFallDamageStillHarvests() {
+    bench.ability("herbalism", "kinetics", AbilitySlot.FIRST, 1);
+    bench.upgrade("herbalism", HarvestMoon.class, 1);
+    BlockRef near = HerbalismG1Fixtures.wheat(bench, 2, 61, 0, 7);
+
+    bench.player.setFallDistance(6F);
+    trample();
+    bench.world.set(new BlockPos(0, SignatureBench.Y - 1, 0), FakeBlockState.of("dirt"));
+    bench.adapt.post(new EntityDamageEvent(bench.player, DamageCause.FALL, Id.minecraft("fall"), 3F,
+        FinalDamage.IDENTITY));
+
+    assertThat(near.type()).isNotEqualTo(WHEAT);
+  }
+
+  private void trample() {
+    BlockRef farmland = bench.world.blockAt(0, SignatureBench.Y - 1, 0);
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.PHYSICAL, null, FakeItem.empty(), farmland,
+        null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+  }
+
   private void land(float blocks) {
     bench.player.setFallDistance(blocks);
+    trample();
     bench.adapt.post(new EntityDamageEvent(bench.player, DamageCause.FALL, Id.minecraft("fall"), blocks - 3F,
         FinalDamage.IDENTITY));
   }

@@ -81,7 +81,7 @@ lore1 = "Times Comet's armor strip"
 
 [mutated.signature.hunter.kinetics.third]
 name = "Trail Lunge"
-description = "A spear lunge at a mob on your blood trail homes onto it."
+description = "A Lunge-enchanted spear lunge at a mob on your blood trail homes onto it."
 lore1 = "Homing reach in blocks"
 
 [mutated.signature.hunter.stealth.first]
@@ -164,8 +164,9 @@ lore2 = "Most extra stacks"
 
 [mutated.signature.hunter.pickaxe.first]
 name = "Spawner Hunt"
-description = "Kill enough mobs from one spawner and your next pickaxe break on it drops the spawner, as Silk-Spawner does, with no Silk Touch or sneak needed."
+description = "Kill enough mobs from one spawner in one session and your next pickaxe break on it drops the spawner, as Silk-Spawner does, with no Silk Touch or sneak needed."
 lore1 = "Kills needed from one spawner"
+progress = "Spawner kills {kills}/{needed}"
 
 [mutated.signature.hunter.pickaxe.second]
 name = "Stone Trail"
@@ -190,7 +191,7 @@ lore2 = "Strength lasts"
 
 [mutated.signature.hunter.architect.first]
 name = "Sudden Blind"
-description = "When a mob hits you, a short wall of tinted glass rises between you and fades after a few seconds. Killing that mob while the wall stands counts as a clean trophy kill."
+description = "When a mob hits you, a short wall of tinted glass rises between you and fades after a few seconds. With Stalker's Trail, killing that mob while the wall stands counts as a clean trophy kill."
 lore1 = "Wall width"
 lore2 = "Wall lasts"
 
@@ -201,7 +202,7 @@ lore1 = "Each mark lasts"
 
 [mutated.signature.hunter.architect.third]
 name = "Home Ground"
-description = "Mobs standing on blocks you placed are on your ground: your hits on them build Apex Predator's ramp faster."
+description = "Mobs standing on blocks you placed this session are on your ground: your hits on them build Apex Predator's ramp faster."
 lore1 = "Extra stacks per hit"
 lore2 = "Placed blocks count for"
 
@@ -235,7 +236,7 @@ lore1 = "Mark reaches back by"
 
 [mutated.signature.hunter.chronos.third]
 name = "Clean Hour"
-description = "Every clean trophy kill adds stored time to the Time Lord bottle you carry; big game adds more."
+description = "Every clean trophy kill adds stored time to the Time in a Bottle you carry; big game adds more."
 lore1 = "Seconds per trophy kill"
 lore2 = "Extra seconds for big game"
 
@@ -246,7 +247,7 @@ lore1 = "Book chance"
 
 [mutated.signature.hunter.enchanting.second]
 name = "Trophy Tome"
-description = "A clean kill of big game can leave an enchanted book made for that kind of quarry: Smite for the undead, Bane of Arthropods for spiders, Impaling for sea beasts, Sharpness for the rest."
+description = "A clean kill of big game can leave an enchanted book made for that kind of quarry: Smite for the wither and undead bosses, Impaling for elder guardians, Sharpness for the rest."
 lore1 = "Book chance"
 lore2 = "Book level"
 
@@ -338,7 +339,7 @@ lore1 = "Under for"
 
 [mutated.signature.hunter.excavation.second]
 name = "Ambush Shaft"
-description = "Hits you make from a shaft, with your head below the ground, land several Apex Predator stacks at once, and kills from there count as clean trophy kills."
+description = "Hits you make from a shaft, with your head below the ground, land several Apex Predator stacks at once, and with Stalker's Trail, kills from there count as clean trophy kills."
 lore1 = "Stacks per hit from cover"
 
 [mutated.signature.hunter.excavation.third]

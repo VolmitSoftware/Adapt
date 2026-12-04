@@ -28,7 +28,8 @@ import java.util.function.Consumer;
  * knowledge beside its bottom, the experience bar across the card, and the name under it on up to two lines. The knowledge book is closed in muted ink,
  * or open in the skill's colour while that knowledge can buy an adaptation level. An (i) at the top right opens how the
  * skill earns XP. A skill the player has not started is washed out with an empty bar. A skill the player may not open
- * shows locked. Which parts show is the page's {@link SkillsLayout} choice.
+ * shows locked. A masterworked skill's card wears {@link MasterworkMark}'s frame in its colour and the emblem at its top
+ * right, left of the (i). Which parts show is the page's {@link SkillsLayout} choice.
  */
 final class SkillTile extends RowTile {
     /** The card's height: the icon's row, the bar and two lines of name, {@link Card#PAD} apart. */
@@ -168,6 +169,12 @@ final class SkillTile extends RowTile {
         state.put("power", Integer.toString(powerUsed));
         state.put("access", Boolean.toString(openable));
         state.put("opens", skill.id());
+        state.put("masterworked", Boolean.toString(masterworked()));
+    }
+
+    /** Whether the player has masterworked the skill. */
+    boolean masterworked() {
+        return line != null && line.masterwork().masterworked();
     }
 
     @Override
@@ -276,5 +283,10 @@ final class SkillTile extends RowTile {
                     state == State.ACTIVE ? progress() : 0.0F, accent);
         }
         Card.name(draw, box, skill.name(), box.y() + NAME_TOP, nameColor(theme));
+        if (masterworked()) {
+            MasterworkMark.frame(draw, box, accent);
+            int right = info.visible() ? info.bounds().x() - GLYPH_GAP : box.right() - Card.PAD;
+            MasterworkMark.emblem(draw, right, box.y() + Card.UPPER_LINE);
+        }
     }
 }

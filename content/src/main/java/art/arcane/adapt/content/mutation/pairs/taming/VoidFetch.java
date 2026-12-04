@@ -35,6 +35,7 @@ public final class VoidFetch extends PairAbility<VoidFetch.Config> {
 
   public VoidFetch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("purpur_block"));
+    requires(TamingFetch.ID, RiftVoidMagnet.ID);
     setInterval(2000);
   }
 

@@ -26,6 +26,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class CorneredBrawler extends PairAbility<CorneredBrawler.Config> {
   public CorneredBrawler(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_chestplate"));
+    requires(BloodFrenzy.ID);
   }
 
   @Override

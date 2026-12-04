@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
@@ -35,6 +36,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.fx.TradeLooks;
@@ -63,6 +65,8 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -82,6 +86,9 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
 
   private final Map<BlockKey, DemolitionMark> placed;
   private final Map<UUID, ConcurrentLinkedDeque<BlockKey>> order;
+  private final Map<Long, Chain> pendingChains = new ConcurrentHashMap<>();
+
+  private static final Id AIR = Id.minecraft("air");
 
   public ArchitectDemolition() {
     super(ID);
@@ -238,6 +245,58 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     addStat(p, "architect.demolition.blocks-demolished", 1);
     Mutations.landed(this, p);
     xp(p, getConfig().xpPerDemolish);
+    if (masterworked(p)) {
+      pendingChains.put(e.dispatchId(), new Chain(demolished,
+          (long) (getWindowMillis(getLevelPercent(level)) * Mutations.strength(this, p))));
+    }
+  }
+
+  /** Masterwork: once the erase went through, erases the player's fresh placements of the same block touching it. */
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.MONITOR)
+  public void onErased(BlockBreakEvent e) {
+    if (pendingChains.isEmpty()) {
+      return;
+    }
+    Chain chain = pendingChains.remove(e.dispatchId());
+    if (chain == null || e.isCancelled()) {
+      return;
+    }
+    PlayerRef p = e.player();
+    UUID id = p.uuid();
+    long now = System.currentTimeMillis();
+    List<BlockRef> touching = ArchitectBuilds.connected(e.block(), getConfig().masterworkChainBlocks,
+        (BlockRef candidate) -> chained(candidate, id, chain, now) != null);
+    for (BlockRef block : touching) {
+      BlockKey key = BlockKey.of(block);
+      DemolitionMark mark = chained(block, id, chain, now);
+      if (mark == null || !canBlockBreak(p, block.location()) || !placed.remove(key, mark)) {
+        continue;
+      }
+      if (!ProtectionProbes.attemptBlockBreakProbe(p, block)) {
+        placed.putIfAbsent(key, mark);
+        continue;
+      }
+      List<ItemRef> restitution = collectRestitution(block, mark, p);
+      block.setType(AIR, true);
+      restitute(p, block.location().add(0.5, 0.5, 0.5), restitution);
+      cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.DEMOLISH_POP), FxPriority.AMBIENT,
+          FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback.dustBurst(new Rgb(255, 120, 40), 2, 0.3D, 0.8F));
+    }
+  }
+
+  /**
+   * The player's mark on a plain block of the chain's type placed inside the chain's window, or null. A block holding
+   * anything beyond its item, such as a container, is left for a direct erase.
+   */
+  private @Nullable DemolitionMark chained(BlockRef block, UUID owner, Chain chain, long now) {
+    DemolitionMark mark = placed.get(BlockKey.of(block));
+    if (mark == null || !mark.owner().equals(owner) || now - mark.at() > chain.windowMillis()
+        || !chain.type().equals(block.type()) || !stillPlaced(block, mark)) {
+      return null;
+    }
+    return block.blockEntityData() == null && !block.hasData() && block.container() == null
+        && block.blockInventory() == null && block.campfire().isEmpty() ? mark : null;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -403,6 +462,9 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
   private record DemolitionMark(UUID owner, long at, ItemRef placed) {
   }
 
+  private record Chain(Id type, long windowMillis) {
+  }
+
   record BlockKey(UUID worldId, BlockPos pos) {
     static BlockKey of(BlockRef block) {
       return new BlockKey(block.world().uid(), block.pos());
@@ -419,6 +481,8 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     int maxTrackedPerPlayer = 64;
     @ConfigDoc(value = "Adaptation xp granted per demolished block.", impact = "Higher values speed up adaptation progression from demolition.")
     double xpPerDemolish = 1;
+    @ConfigDoc(value = "Most touching fresh placements of the same block a masterworked erase takes with the one erased.", impact = "Higher values clear more at once.")
+    int masterworkChainBlocks = 16;
 
     public Config() {
       baseCost = 2;

@@ -15,8 +15,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.GolemFit;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -126,14 +128,36 @@ public final class MasonsGolem extends PairAbility<MasonsGolem.Config> {
     golem.data().set(BUILT_BY, owner.uuid().toString());
     Optional<GolemRegistry> registry = GolemancyRuntime.registry();
     Optional<GolemBody> body = GolemBody.of(golem);
-    if (registry.isPresent() && body.isPresent()
-        && registry.get().bindBlock(owner, golem, body.get(), GolemCoreType.BLANK).isEmpty()) {
-      registry.get().bind(owner, golem, body.get(), GolemCoreType.BLANK);
+    if (registry.isEmpty() || body.isEmpty()) {
+      return Outcome.INSTANT;
     }
+    Optional<GolemRegistry.BindBlock> refused = registry.get().bindBlock(owner, golem, body.get(), GolemCoreType.BLANK);
+    if (refused.isPresent()) {
+      Text reason = refusal(refused.get(), body.get());
+      if (reason != null) {
+        owner.sendActionBar(reason.resolve(owner));
+      }
+      return Outcome.INSTANT;
+    }
+    registry.get().bind(owner, golem, body.get(), GolemCoreType.BLANK);
     cue(golem.location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.GOLEM_BIND), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> fallback
         .burst(Particles.END_ROD, 10, 0.6D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.8F, 0.8F));
     return Outcome.INSTANT;
+  }
+
+  /** Why the built golem did not wake bound, or null when there is nothing to tell. */
+  private static @Nullable Text refusal(GolemRegistry.BindBlock block, GolemBody body) {
+    return switch (block) {
+      case PLAYER_CAP -> Text.key("adapt.golemancy.binding.golem_cap")
+          .withMarkup("count", String.valueOf(GolemancyRuntime.settings().hardCapPerPlayer()));
+      case CHUNK_CAP -> Text.key("adapt.golemancy.binding.chunk_cap")
+          .withMarkup("count", String.valueOf(GolemancyRuntime.settings().maxBoundGolemsPerChunk()));
+      case SERVER_CAP -> Text.key("adapt.golemancy.stasis.server_cap");
+      case OWNER_DATA_UNAVAILABLE -> Text.key("adapt.golemancy.binding.unavailable");
+      case CORE_NOT_ALLOWED -> GolemFit.coreRefusal(body, GolemCoreType.BLANK);
+      case ALREADY_BOUND, BODY_MISMATCH -> null;
+    };
   }
 
   private @Nullable PlayerRef builder(Loc at) {

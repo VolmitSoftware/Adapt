@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -32,6 +33,7 @@ import art.arcane.adapt.content.skill.SwordsDeclarations;
 public final class BehindYou extends PairAbility<BehindYou.Config> {
   public BehindYou(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("popped_chorus_fruit"));
+    requires(SwordsRiposteWindow.ID);
   }
 
   @Override

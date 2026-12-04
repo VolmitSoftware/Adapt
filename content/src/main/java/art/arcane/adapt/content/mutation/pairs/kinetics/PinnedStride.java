@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.kinetics.KineticsImpalePin;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -40,6 +41,7 @@ public final class PinnedStride extends PairAbility<PinnedStride.Config> {
 
   public PinnedStride(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tripwire_hook"));
+    requires(KineticsImpalePin.ID);
   }
 
   @Override

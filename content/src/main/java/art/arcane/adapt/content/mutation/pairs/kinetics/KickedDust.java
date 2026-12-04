@@ -39,6 +39,7 @@ public final class KickedDust extends PairAbility<KickedDust.Config> {
 
   public KickedDust(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("suspicious_sand"));
+    requires(KineticsWindburst.ID);
   }
 
   @Override

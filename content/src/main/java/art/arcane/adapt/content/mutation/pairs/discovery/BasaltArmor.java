@@ -28,6 +28,7 @@ public final class BasaltArmor extends WorldArmorBonus<BasaltArmor.Config> {
 
   public BasaltArmor(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("basalt"));
+    requires(DiscoveryArmor.ID);
   }
 
   @Override

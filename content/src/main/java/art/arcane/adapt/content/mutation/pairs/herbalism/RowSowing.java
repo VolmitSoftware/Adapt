@@ -41,6 +41,7 @@ public final class RowSowing extends PairAbility<RowSowing.Config> {
 
   public RowSowing(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wheat_seeds"));
+    requires(HerbalismSeedSower.ID);
   }
 
   @Override

@@ -131,9 +131,25 @@ public class TragoulLastRites extends SimpleAdaptation<TragoulLastRites.Config> 
 
       TragoulSpirit.enter(this, p, e, getConfig().spiritDurationTicks, getConfig().resistanceAmplifier,
           getConfig().targetClearRadius);
+      if (masterworked(p)) {
+        raiseServant(p);
+      }
       addStat(p, "tragoul.last-rites.deaths-defied", 1);
       xp(p, getConfig().xpPerSave);
     });
+  }
+
+  /** Masterwork: a save raises one free servant beside the player when they have Skeletal Servant. */
+  private void raiseServant(PlayerRef p) {
+    if (getSkill() == null) {
+      return;
+    }
+    for (Adaptation<?> adaptation : getSkill().getAdaptations()) {
+      if (adaptation instanceof TragoulSkeletalServant pack) {
+        pack.raiseFree(p);
+        return;
+      }
+    }
   }
 
   private long getCooldownMillis(int level) {

@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class GiantKillers extends PairAbility<GiantKillers.Config> {
   public GiantKillers(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("netherite_sword"));
+    requires(HunterBigGameHunter.ID);
   }
 
   @Override

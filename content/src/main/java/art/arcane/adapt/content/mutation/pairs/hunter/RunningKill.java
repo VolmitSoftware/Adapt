@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -33,6 +34,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class RunningKill extends PairAbility<RunningKill.Config> {
   public RunningKill(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sugar"));
+    requires(Slipstream.ID, StalkersTrail.ID);
   }
 
   @Override

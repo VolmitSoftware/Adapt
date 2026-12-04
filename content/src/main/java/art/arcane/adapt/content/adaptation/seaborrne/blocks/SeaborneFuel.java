@@ -9,6 +9,8 @@ import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
+
 /** Air bubbles from the breath bar; payable only with the player's head under water. */
 public class SeaborneFuel extends FuelBlock<SeaborneFuel.Config> {
   private static final int AIR_PER_BUBBLE = 30;
@@ -39,6 +41,11 @@ public class SeaborneFuel extends FuelBlock<SeaborneFuel.Config> {
 
   private int air() {
     return getConfig().bubbles * AIR_PER_BUBBLE;
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("bubbles", String.valueOf(getConfig().bubbles), "hunger", String.valueOf(getConfig().hunger));
   }
 
   @ConfigDescription("3 air bubbles and 2 points of hunger.")

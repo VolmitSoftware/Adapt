@@ -183,13 +183,14 @@ public class HunterBloodTrail extends SimpleAdaptation<HunterBloodTrail.Config> 
       return;
     }
 
+    PlayerRef p = attack.attacker();
     double maxHealth = victim.maxHealth();
     double healthAfter = victim.health() - e.finalDamage();
-    if (!HunterWounds.isWounded(healthAfter, maxHealth, getConfig().woundHealthFraction)) {
+    double fraction = masterworked(p) ? getConfig().masterworkWoundHealthFraction : getConfig().woundHealthFraction;
+    if (!HunterWounds.isWounded(healthAfter, maxHealth, fraction)) {
       return;
     }
 
-    PlayerRef p = attack.attacker();
     int level = attack.level();
     if (wounds.mark(p, victim, getTrailDurationTicks(level), getTrackingRange(level), getConfig().maxTrackedWounds)
         && MobOrigin.paysKillReward(getSkill(), p, victim)) {
@@ -238,6 +239,8 @@ public class HunterBloodTrail extends SimpleAdaptation<HunterBloodTrail.Config> 
     double rangeFactor = 32;
     @ConfigDoc(value = "Fraction of max health a target must fall to or below to bleed for the Hunter Blood Trail adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double woundHealthFraction = 0.5;
+    @ConfigDoc(value = "Fraction of max health a target must fall to or below to bleed when the Hunter skill is masterworked.", impact = "Higher values start trails sooner.")
+    double masterworkWoundHealthFraction = 0.75;
     @ConfigDoc(value = "Maximum simultaneously tracked blood trails for the Hunter Blood Trail adaptation.", impact = "Lower values reduce scheduling and particle work.")
     int maxTrackedWounds = 64;
     @ConfigDoc(value = "Thickness of each private glowing blood trail segment.", impact = "Higher values make the trail wider and easier to follow.")

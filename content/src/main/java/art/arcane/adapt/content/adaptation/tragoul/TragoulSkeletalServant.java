@@ -181,6 +181,9 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   private static final long REROLL_GESTURE_MILLIS = 250L;
   private static final long ENTITY_CLICK_MILLIS = 250L;
   private static final long REFUSE_MILLIS = 1000L;
+  public static final String REFUSE_CAP = "adapt.tragoul.skeletal_servant.refuse_cap";
+  public static final String REFUSE_BONES = "adapt.tragoul.skeletal_servant.refuse_bones";
+  public static final String REFUSE_HEALTH = "adapt.tragoul.skeletal_servant.refuse_health";
   private static final Map<UUID, Long> ENTITY_CLICKS = new ConcurrentHashMap<>();
   private static final int FOLLOW_UP_DELAY_TICKS = 11;
   private static final String ROLE_HEALTH = "role-health";
@@ -292,6 +295,11 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, getServantCap(level), 4);
     ServantLifetime lifetime = lifetime(level, getDurationTicks(level));
@@ -310,6 +318,24 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   public void unregister() {
     super.unregister();
     minionKind.withdraw();
+  }
+
+  /** Masterworked servants cost no maximum health: release the living pack's burden, or put it back once removed. */
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    UUID ownerId = player.uuid();
+    for (MobRef servant : servants(ownerId)) {
+      if (masterworked) {
+        Minions.releaseBurden(ownerId, servant);
+        continue;
+      }
+      AdaptApi.scheduler().runEntity(servant, () -> {
+        if (servant.isValid() && !servant.isDead() && ownerId.equals(servantOwnersByEntity.get(servant))
+            && !masterworked(player)) {
+          Minions.burden(player, servant);
+        }
+      });
+    }
   }
 
   @Override
@@ -447,7 +473,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     UUID id = p.uuid();
     stances.put(id, preference(p, TragoulPreferences.STANCE));
     if (!cooldowns.isReady(id, getCooldownMillis(level))) {
-      refuse(p, 0.8F);
+      refuse(p, 0.8F, null);
       return;
     }
 
@@ -457,14 +483,15 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     int room = cap - ServantFrame.legion(id);
     if (room <= 0 || (list.size() >= room
         && (!getConfig().replaceOldestAtCap || !preferenceEnabled(p, TragoulPreferences.REPLACE)))) {
-      refuse(p, 1.2F);
+      refuse(p, 1.2F, Text.key(REFUSE_CAP));
       return;
     }
 
     int boneCost = getBoneCost(level);
     boolean creative = p.gameMode() == GameMode.CREATIVE;
-    if (!creative && !p.inventory().containsAtLeast(bone(1), preference(p, TragoulPreferences.BONES).required(boneCost))) {
-      refuse(p, 0.6F);
+    int bonesNeeded = preference(p, TragoulPreferences.BONES).required(boneCost);
+    if (!creative && !p.inventory().containsAtLeast(bone(1), bonesNeeded)) {
+      refuse(p, 0.6F, Text.key(REFUSE_BONES).with("count", bonesNeeded));
       return;
     }
     AtomicBoolean bonesTaken = new AtomicBoolean();
@@ -474,7 +501,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       return true;
     });
     if (charge != null && !charge.allowed()) {
-      refuse(p, 0.6F);
+      refuse(p, 0.6F, null);
       return;
     }
 
@@ -488,7 +515,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
           p.inventory().addItem(bone(boneCost));
         }
       }
-      refuse(p, 0.6F);
+      refuse(p, 0.6F, null);
       return;
     }
     if (charge != null) {
@@ -520,12 +547,15 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   }
 
   /** The refusal click, at most once a second so a held right-click does not repeat it every use tick. */
-  private void refuse(PlayerRef p, float pitch) {
+  private void refuse(PlayerRef p, float pitch, @Nullable Text reason) {
     long now = System.currentTimeMillis();
     Long last = refusals.get(p.uuid());
     if (last == null || now - last >= REFUSE_MILLIS) {
       refusals.put(p.uuid(), now);
       sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, pitch, FxKind.FUNCTIONAL, p);
+      if (reason != null) {
+        p.sendActionBar(reason.resolve(p));
+      }
     }
   }
 
@@ -554,6 +584,24 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
    */
   public @Nullable MobRef raise(PlayerRef owner, Loc at, int level, int durationTicks) {
     return raise(owner, at, level, durationTicks, false);
+  }
+
+  /**
+   * Raises one servant beside {@code owner} as a summon at their own level would, without bones, cooldown or eviction.
+   * Null when they lack this adaptation or their pack is full. Call on the owner's thread.
+   */
+  public @Nullable MobRef raiseFree(PlayerRef owner) {
+    int level = getActiveLevel(owner);
+    if (level <= 0) {
+      return null;
+    }
+    UUID id = owner.uuid();
+    int golemancyLevel = golemancyLevel(owner);
+    if (servants(id).size() >= getServantCap(level, golemancyLevel) - ServantFrame.legion(id)) {
+      return null;
+    }
+    return raise(owner, owner.location(), level, lifetime(level, getDurationTicks(level, golemancyLevel)), false,
+        List.of());
   }
 
   /** As {@link #raise(PlayerRef, Loc, int, int)}; a {@code reassembled} servant gathers its bones on the spot. */
@@ -628,7 +676,9 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     servantOwnersByEntity.put(servant, ownerId);
     servantIdsByEntity.put(servant, servantId);
     configureBurden(getConfig());
-    Minions.burden(owner, servant);
+    if (!masterworked(owner)) {
+      Minions.burden(owner, servant);
+    }
     scheduleServantPulse(servant, ownerId, expiresAt);
     showPack(ownerId);
     if (!lifetime.permanent()) {

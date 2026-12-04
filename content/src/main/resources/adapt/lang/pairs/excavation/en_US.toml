@@ -2,7 +2,7 @@
 
 [mutated.signature.excavation.architect.second]
 name = "Laddered Burrow"
-description = "A Burrow shaft is lined with ladders from your inventory up one wall, so you can climb back out. At the top level a trapdoor from your inventory caps the hole."
+description = "A Landshaper shaft is lined with ladders from your inventory up one wall, so you can climb back out. At the top level a trapdoor from your inventory caps the hole."
 lore1 = "Ladders per shaft"
 lore2 = "Trapdoor cap"
 
@@ -101,7 +101,7 @@ lore1 = "Launch damage"
 [mutated.signature.excavation.agility.third]
 name = "Ground Heave"
 description = "Throws you up and forward like a Super Jump. Soft Fall covers a soft landing."
-usage = "Aim Earth Mover at the ground under your feet."
+usage = "Sneak, look straight down and right-click the ground under you with a shovel"
 lore1 = "Launch height in blocks"
 
 [mutated.signature.excavation.ranged.second]
@@ -112,50 +112,50 @@ lore2 = "Mobs per wave"
 
 [mutated.signature.excavation.stealth.first]
 name = "Shaft Foxhole"
-description = "At the bottom of a Burrow shaft, hunting mobs lose you and you meld into the dark. Climbing out ends it."
-usage = "Sneak at the bottom of a Burrow shaft."
+description = "At the bottom of a Landshaper shaft, hunting mobs lose you and you meld into the dark. Climbing out ends it."
+usage = "Sneak at the bottom of a Landshaper shaft."
 lore1 = "Delay before you turn invisible"
 
 [mutated.signature.excavation.agility.first]
 name = "Shaft Spring"
-description = "After Burrow digs a shaft, shoot back up to the top, one block of lift per block dug, with a cushioned landing."
+description = "After Landshaper sinks a shaft, shoot back up to the top, one block of lift per block dug, with a cushioned landing."
 usage = "Jump at the bottom within 5 s."
 lore1 = "Most blocks of lift"
 
 [mutated.signature.excavation.pickaxe.third]
 name = "Deep Burrow"
-description = "Burrow keeps digging through stone using the pickaxe in your hotbar."
+description = "A Landshaper shaft keeps digging through stone using the pickaxe in your hotbar."
 lore1 = "Extra stone blocks per shaft"
 
 [mutated.signature.excavation.blocking.third]
 name = "Shield Foxhole"
-description = "Burrow with a shield makes the shaft a foxhole. Shots from above are blocked as if your shield were raised."
-usage = "Hold a shield in your off hand when you Burrow."
+description = "Sinking a Landshaper shaft with a shield makes it a foxhole. Shots from above are blocked as if your shield were raised."
+usage = "Hold a shield in your off hand when you sink a Landshaper shaft."
 lore1 = "Cover duration"
 
 [mutated.signature.excavation.nether.second]
 name = "Soul Burrow"
-description = "Burrowing into soul sand or soul soil hides you in the ground. You take no fire damage there and ghasts lose track of you until you dig out."
+description = "Sinking a Landshaper shaft into soul sand or soul soil hides you in the ground. You take no fire damage there and ghasts lose track of you until you dig out."
 lore1 = "Protection duration"
 
 [mutated.signature.excavation.ranged.third]
 name = "Foxhole Draw"
-description = "Standing in a shaft you dug with Burrow, your shots fly as if drawn further, and they do not give you away to mobs that cannot see you."
+description = "Standing in a shaft you sank with Landshaper, your shots fly as if drawn further, and they do not give you away to mobs that cannot see you."
 lore1 = "Missing draw made up"
 
 [mutated.signature.excavation.seaborne.third]
 name = "Riverbed Burrow"
-description = "Burrow under water marks the chests and barrels buried around the shaft for you, as Deep Salvager marks them."
+description = "A Landshaper shaft sunk under water marks the chests and barrels buried around the shaft for you, as Deep Salvager marks them."
 lore1 = "Search radius"
 
 [mutated.signature.excavation.axes.second]
 name = "Undercut Trunk"
-description = "Burrow beside a tree trunk digs out its footing and the tree comes down as if felled by Timberfall, logs into your inventory and the stump left in the pit."
+description = "A Landshaper shaft sunk beside a tree trunk digs out its footing and the tree comes down as if felled by Timberfall, logs into your inventory and the stump left in the pit."
 lore1 = "Most logs per tree"
 
 [mutated.signature.excavation.discovery.third]
 name = "Survey Burrow"
-description = "Burrow near an underground structure and the shaft runs on as a sloping tunnel toward it instead of stopping."
+description = "A Landshaper shaft sunk near an underground structure runs on as a sloping tunnel toward it instead of stopping."
 lore1 = "Tunnel length in blocks"
 
 [mutated.signature.excavation.kinetics.third]
@@ -165,13 +165,13 @@ lore1 = "Blocks dug"
 
 [mutated.signature.excavation.rift.first]
 name = "Ender Spoil"
-description = "Digs that do not fit in your inventory go into your ender chest. From level 2, one free blink back up from a deep Burrow shaft."
-usage = "Sneak at the bottom of a deep Burrow shaft."
+description = "Digs that do not fit in your inventory go into your ender chest. From level 2, one free blink back up from a deep Landshaper shaft."
+usage = "Sneak at the bottom of a deep Landshaper shaft."
 lore1 = "Blink in shafts deeper than"
 
 [mutated.signature.excavation.brewing.third]
 name = "Lucky Sieve"
-description = "With a potion you brewed on you, Treasure Hunter rolls more often, and a rare roll can turn up glowstone, nether wart or blaze powder."
+description = "With any potion on you, Treasure Hunter rolls more often, and a rare roll can turn up glowstone, nether wart or blaze powder."
 lore1 = "Find chance multiplier"
 
 [mutated.signature.excavation.brewing.second]
@@ -198,7 +198,7 @@ lore1 = "Highest enchantment level"
 [mutated.signature.excavation.enchanting.third]
 name = "Buried Curse"
 description = "A cursed item buried in a hole you dug works its way back up cleansed after a while."
-usage = "Drop a cursed item into a hole you dug and fill it in."
+usage = "Drop a cursed item into a hole you dug with a shovel in the last 2 minutes and fill it in."
 lore1 = "Buried for"
 lore2 = "Items per hole"
 
@@ -348,7 +348,7 @@ lore2 = "Pits open at once"
 
 [mutated.signature.excavation.hunter.second]
 name = "Ground Listener"
-description = "Seismic Ping also shows hostile mobs hidden in the rock and caves near you for 2 s."
+description = "Shovel digs in soft ground also show hostile mobs hidden in the rock and caves near you for 2 s."
 lore1 = "Hearing range in blocks"
 
 [mutated.signature.excavation.seaborne.first]

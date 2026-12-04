@@ -37,6 +37,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
+import art.arcane.adapt.content.mutation.pairs.crafting.Forging;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -53,6 +54,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiPredicate;
+
+import org.jetbrains.annotations.Nullable;
 
 public class CraftingTinkerer extends SimpleAdaptation<CraftingTinkerer.Config> {
   public static final Id ID = Id.adapt("crafting/tinkerer");
@@ -116,22 +119,31 @@ public class CraftingTinkerer extends SimpleAdaptation<CraftingTinkerer.Config> 
     }
 
     Map<Id, Integer> merged = mergeEnchants(inputs);
-    if (merged.isEmpty()) {
+    CraftingMasterwork masterwork = masterworked(p) ? Forging.masterwork() : null;
+    CraftingMasterwork.Bonus kept = masterwork == null ? null
+        : better(CraftingMasterwork.bonus(inputs.get(0)), CraftingMasterwork.bonus(inputs.get(1)));
+    if (merged.isEmpty() && kept == null) {
       return;
     }
 
     boolean lossless = level >= getMaxLevel() || ThreadLocalRandom.current().nextDouble() <= getPreserveChance(level);
-    if (!lossless) {
+    if (!lossless && !merged.isEmpty()) {
       dropRandomEnchant(merged);
     }
 
-    if (merged.isEmpty()) {
+    if (merged.isEmpty() && kept == null) {
       return;
     }
 
     ItemRef tinkered = result.copy();
     for (Map.Entry<Id, Integer> entry : merged.entrySet()) {
       tinkered.setEnchantment(entry.getKey(), entry.getValue());
+    }
+    if (kept != null) {
+      ItemRef bonded = masterwork.apply(tinkered, kept);
+      if (bonded != null) {
+        tinkered = bonded;
+      }
     }
     e.setCurrentItem(tinkered);
 
@@ -144,6 +156,18 @@ public class CraftingTinkerer extends SimpleAdaptation<CraftingTinkerer.Config> 
         .particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.4D, 0.4D)
         .burst(Particles.CRIT, 6, 0.2D)
         .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.1F, Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.5F, lossless ? 1.6F : 1.0F));
+  }
+
+  /** Masterwork: the one bonus a combined tool keeps; the Edge outranks durability, never both bonuses together. */
+  static CraftingMasterwork.@Nullable Bonus better(CraftingMasterwork.@Nullable Bonus first,
+                                                   CraftingMasterwork.@Nullable Bonus second) {
+    if (first == null || second == null) {
+      return first == null ? second : first;
+    }
+    if (first.edge() != second.edge()) {
+      return first.edge() ? first : second;
+    }
+    return first.durabilityShare() >= second.durabilityShare() ? first : second;
   }
 
   private List<ItemRef> repairInputs(List<ItemRef> matrix, Id resultType) {

@@ -30,6 +30,7 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyLine;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyPayment;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.content.item.ChalkWandItem.Point;
 import art.arcane.adapt.content.item.ChalkWandItem.WandData;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -69,6 +70,7 @@ public final class FoundationPour extends Signature<FoundationPour.Config> {
     setLocalizationKey(PairMessages.signatureKey(slot));
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("cobblestone"));
+    requires(Landshaper.ID, ArchitectChalkLine.ID);
   }
 
   @Override
@@ -90,12 +92,25 @@ public final class FoundationPour extends Signature<FoundationPour.Config> {
     }
     PlayerRef player = e.player();
     MutationTool<?> stakes = Mutations.tool(STAKES).orElse(null);
-    if (stakes == null || !stakes.is(player.inventory().mainHand()) || stakes.level(player) <= 0 || ArchitectBuilds.placedState(player.inventory().offHand()) == null
-        || ArchitectChalkLine.plannedWand(player) == null) {
+    if (stakes == null || !stakes.is(player.inventory().mainHand()) || stakes.level(player) <= 0) {
+      return;
+    }
+    if (ArchitectBuilds.placedState(player.inventory().offHand()) == null) {
+      hint(player, "adapt.mutated.signature.excavation.architect.first.no_block");
+      return;
+    }
+    if (ArchitectChalkLine.plannedWand(player) == null) {
+      hint(player, "adapt.tool.architect.masons_template.no_guide");
       return;
     }
     if (fire(player, null, player.location(), false)) {
       e.setCancelled(true);
+    }
+  }
+
+  private void hint(PlayerRef player, String key) {
+    if (getActiveLevel(player) > 0) {
+      HudStatus.show(player, TextFormat.GRAY + Text.key(key).resolve());
     }
   }
 

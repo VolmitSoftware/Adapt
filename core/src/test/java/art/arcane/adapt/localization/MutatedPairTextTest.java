@@ -80,7 +80,7 @@ class MutatedPairTextTest {
   }
 
   @Test
-  void aSkillWithoutAKitUsesItsNameAndTheGenericPhrases() {
+  void aKitWithoutWordsUsesTheSkillsName() {
     try (TestAdapt adapt = start()) {
       SkillRegistry registry = registry(adapt);
       MutatedText.Parents geologyBotany = parents(registry, GEOLOGY, BOTANY);
@@ -88,7 +88,6 @@ class MutatedPairTextTest {
 
       assertThat(MutatedText.mutationName(MutatedText.ENGLISH, geologyBotany)).isEqualTo("Verdant Geology");
       assertThat(MutatedText.mutationName(MutatedText.ENGLISH, botanyGeology)).isEqualTo("Geology Grower");
-      assertThat(MutatedText.fuelPhrase(MutatedText.ENGLISH, registry.getSkill(GEOLOGY))).isEqualTo("a little hunger");
     }
   }
 
@@ -137,7 +136,7 @@ class MutatedPairTextTest {
     return MutationKit.builder().fuel(() -> new Cost(skill)).sounds(SOUNDS);
   }
 
-  /** Alchemy has a kit with its own words, Botany a kit with conventional words, Geology no kit. */
+  /** Alchemy has a kit with its own words, Botany a kit with conventional words, Geology a kit with no words. */
   public static final class LabAddon implements AdaptAddon {
     @Override
     public String namespace() {
@@ -201,6 +200,7 @@ class MutatedPairTextTest {
       registerAdaptation(ContentIds.child(GEOLOGY, "notes"), () -> new Notes(ContentIds.child(GEOLOGY, "notes")));
       setColor(Rgb.of(0x806040));
       setIcon(Id.minecraft("granite"));
+      registerMutationKit(kit(GEOLOGY).build());
     }
   }
 

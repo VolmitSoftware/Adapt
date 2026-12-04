@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.adaptation.unarmed.upgraded;
 
-import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -57,7 +56,6 @@ import java.util.Set;
  */
 public class TitanFists extends SkillUpgrade<TitanFists.Config> {
   public static final Id ID = Id.adapt("unarmed/upgrade/titan_fists");
-  private static final Id SHIELD_CRACK = LayerLook.declare(Id.adapt("unarmed/shield_crack"), LayerLook.crack(LayerLook.Anchor.OFF_HAND));
 
   private final Cooldowns sprintCooldown = cooldowns();
 
@@ -151,7 +149,7 @@ public class TitanFists extends SkillUpgrade<TitanFists.Config> {
       blocker.setCooldown(BlockingShields.SHIELD,
           Math.max(blocker.cooldownTicks(BlockingShields.SHIELD), getConfig().shieldLockTicks));
       fx(blocker, FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ITEM_SHIELD_BREAK, 0.9F, 0.8F);
-      UnarmedFx.layer(blocker, SHIELD_CRACK, 1, null, getConfig().shieldLockTicks, null);
+      UnarmedFx.layer(blocker, UnarmedSuckerPunch.SHIELD_CRACK, 1, null, getConfig().shieldLockTicks, null);
     }
     cue(target.location().add(0D, 0.8D, 0D), new FxCue(UnarmedDeclarations.cue("titan_burst"), FxArgs.builder()
         .vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,

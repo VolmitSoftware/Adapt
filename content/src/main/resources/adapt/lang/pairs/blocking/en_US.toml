@@ -23,7 +23,7 @@ lore2 = "Mark lasts"
 
 [mutated.signature.blocking.pickaxe.third]
 name = "Splinter Guard"
-description = "Blocking a melee hit while you stand on stone chips the floor and flings the shards at the attacker."
+description = "Blocking a melee hit while you stand on natural stone chips the floor and flings the shards at the attacker."
 lore1 = "Shard damage"
 
 [mutated.signature.blocking.tragoul.third]
@@ -134,6 +134,7 @@ name = "Sap Mending"
 description = "Blocked hits can mend your shield from the farm: when the repair rolls, it eats bone meal or seeds from your inventory and repairs more."
 lore1 = "Durability per bone meal"
 lore2 = "Durability per seed"
+lore3 = "Chance a blocked hit rolls the repair"
 
 [mutated.signature.blocking.pickaxe.first]
 name = "Cobble Patch"
@@ -166,12 +167,14 @@ lore1 = "Less shield wear per piece"
 [mutated.signature.blocking.brewing.third]
 name = "Shared Draught"
 description = "Interposing for an ally also shares your helpful potion effects with them for a while."
+usage = "Sneak and block near an ally under 40% health"
 lore1 = "Shared for"
 lore2 = "Wait per player between shares"
 
 [mutated.signature.blocking.herbalism.third]
 name = "Shared Larder"
 description = "Damage you pull onto your shield with Interpose is paid partly from your food, as Hungry Shield pays for your own hits, sparing the shield."
+usage = "Sneak and block near an ally under 40% health"
 lore1 = "Pulled damage paid from food"
 
 [mutated.signature.blocking.rift.second]
@@ -211,13 +214,13 @@ lore1 = "Dose lasts"
 
 [mutated.signature.blocking.golemancy.first]
 name = "Iron Counter"
-description = "When a parry spends your Counter Guard stacks, your nearest golem punches the attacker too, harder for each stack spent."
+description = "When a parry spends your Counter Guard stacks, your nearest bound golem punches the attacker too, harder for each stack spent."
 lore1 = "Golem range, in blocks"
 lore2 = "Damage per stack"
 
 [mutated.signature.blocking.golemancy.third]
 name = "Hammer and Anvil"
-description = "A Bulwark Bash that knocks a mob toward your golem has the golem throw it into the air with a punch of its own."
+description = "A Bulwark Bash that knocks a mob toward a golem you bound has the golem throw it into the air with a punch of its own."
 lore1 = "Golem range from the target, in blocks"
 lore2 = "Golem punch damage"
 
@@ -240,7 +243,7 @@ lore2 = "Stacks that root the attacker"
 
 [mutated.signature.blocking.discovery.first]
 name = "Known Foe"
-description = "Blocking a species you have studied in Field Notes grants two Counter Guard stacks a block instead of one. Against a species at its Field Notes cap, Perfect Guard's window is longer."
+description = "Blocking a species you have studied in Field Notes or with Studied Parry grants two Counter Guard stacks a block instead of one. Against a species at its Field Notes cap, Perfect Guard's window is longer."
 lore1 = "Kills before double stacks"
 lore2 = "Longer parry window at the cap"
 
@@ -278,7 +281,7 @@ lore1 = "Pet guard range, in blocks"
 
 [mutated.signature.blocking.architect.third]
 name = "Rampart Counter"
-description = "Standing within 2 blocks of a wall you built, you hold more Counter Guard stacks, and a blocked shot gives two stacks instead of one."
+description = "Standing within 2 blocks of a wall placed in the last day, you hold more Counter Guard stacks, and a blocked shot gives two stacks instead of one."
 lore1 = "Extra stacks held"
 
 [mutated.signature.blocking.crafting.second]
@@ -288,13 +291,13 @@ lore1 = "Chance an arrow is kept"
 
 [mutated.signature.blocking.ranged.first]
 name = "Caught Volley"
-description = "Arrows your shield blocks can go into your inventory with their tipped effects kept. Your next arrow soon after a block flies as a full draw critical hit."
+description = "Arrows your shield blocks can go into your inventory with their tipped effects kept. Your next arrow soon after a block flies as a critical hit."
 lore1 = "Chance an arrow is kept"
 lore2 = "Critical shot within"
 
 [mutated.signature.blocking.brewing.first]
 name = "Splash Catch"
-description = "A splash or lingering potion that hits your raised shield does not break on you. A helpful one is taken in at part of its length, and from level 2 a harmful one flies back at whoever threw it."
+description = "A helpful splash or lingering potion that hits your raised shield is taken in at part of its length. From level 2 a harmful one flies back at whoever threw it."
 lore1 = "Length taken in"
 lore2 = "Level that sends harmful ones back"
 
@@ -323,13 +326,14 @@ lore2 = "Arrow return speed, times incoming"
 [mutated.signature.blocking.architect.first]
 name = "Field Parapet"
 description = "Hold Bastion Stance with a block stack in your main hand and a wall of that block rises in front of you, stopping shots and mobs. It folds back into your stack when the stance drops."
+usage = "Shield in your off hand, blocks in your main hand; raise the shield aiming at air"
 lore1 = "Wall width"
 lore2 = "Wall height"
 lore3 = "Rests after folding"
 
 [mutated.signature.blocking.architect.second]
 name = "Wall Slam"
-description = "A Bulwark Bash that drives a mob into a block you placed pins it against the wall, stunned, and deals extra damage."
+description = "A Bulwark Bash that drives a mob into a block placed in the last day pins it against the wall, stunned, and deals extra damage."
 lore1 = "Stunned for"
 lore2 = "Extra damage"
 
@@ -342,7 +346,7 @@ lore2 = "Most damage taken away"
 [mutated.signature.blocking.unarmed.first]
 name = "Catch and Throw"
 description = "A Perfect Guard parry against a melee attacker grabs it with your free hand, as Grapple does, then throws it along your look. A thrown mob that hits a wall takes your Counter Guard stacks as damage."
-usage = "Punch or release sneak to throw the grabbed mob"
+usage = "Punch, release sneak, or wait to throw the grabbed mob"
 lore1 = "Grab held for up to"
 lore2 = "Most counter stacks spent"
 
@@ -353,7 +357,7 @@ lore1 = "Hop distance, in blocks"
 
 [mutated.signature.blocking.agility.second]
 name = "Guarded Stride"
-description = "A raised shield no longer slows you to a crawl. You walk at a steady pace behind it and still step up single blocks the way Vault clears fences."
+description = "A raised shield no longer slows you to a crawl. You walk at a steady pace behind it and still step up single blocks."
 lore1 = "Walking speed kept while blocking"
 
 [mutated.signature.blocking.hunter.first]
@@ -380,6 +384,6 @@ lore1 = "Clod damage"
 
 [mutated.signature.blocking.pickaxe.second]
 name = "Breach Bash"
-description = "A Bulwark Bash into a stone wall instead of a creature breaks a face of stone ahead of you as Tunnel Bore does, and the stone goes to your inventory."
+description = "A Bulwark Bash into a stone wall instead of a creature breaks a face of stone ahead of you as Tunnel Bore does; with a pickaxe in your main hand the stone goes to your inventory."
 lore1 = "Face width, in blocks"
 lore2 = "Face height, in blocks"

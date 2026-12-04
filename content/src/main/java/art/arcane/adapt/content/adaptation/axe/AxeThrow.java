@@ -763,15 +763,24 @@ public final class AxeThrow {
   }
 
   public void entityDamaged(EntityDamageByEntityEvent e) {
+    ThrowDamageAttempt attempt = landingAttempt(e);
+    if (attempt != null) {
+      attempt.resolve(isSuccessfulDamageEvent(true, e.isCancelled(), e.finalDamage()));
+    }
+  }
+
+  /** Whether {@code e} is the damage of an axe this ability is landing right now, going out or coming back. */
+  public boolean isThrowDamage(EntityDamageByEntityEvent e) {
+    return landingAttempt(e) != null;
+  }
+
+  private @Nullable ThrowDamageAttempt landingAttempt(EntityDamageByEntityEvent e) {
     Deque<ThrowDamageAttempt> active = damageAttempts.get();
-    if (active == null) {
-      return;
-    }
-    ThrowDamageAttempt attempt = active.peekLast();
+    ThrowDamageAttempt attempt = active == null ? null : active.peekLast();
     if (attempt == null || !sameEntity(e.damager(), attempt.owner()) || !sameEntity(e.entity(), attempt.target())) {
-      return;
+      return null;
     }
-    attempt.resolve(isSuccessfulDamageEvent(true, e.isCancelled(), e.finalDamage()));
+    return attempt;
   }
 
   public void entityDied(EntityDeathEvent e) {

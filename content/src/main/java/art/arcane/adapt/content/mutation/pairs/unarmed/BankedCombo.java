@@ -36,6 +36,7 @@ public final class BankedCombo extends PairAbility<BankedCombo.Config> {
 
   public BankedCombo(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bow"));
+    requires(art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo.ID);
   }
 
   @Override

@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
@@ -32,6 +33,7 @@ public final class DormantHours extends PairAbility<DormantHours.Config> {
   public DormantHours(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("amethyst_shard"));
     setInterval(60_000);
+    requires(ChronosTimeInABottle.ID);
   }
 
   @Override

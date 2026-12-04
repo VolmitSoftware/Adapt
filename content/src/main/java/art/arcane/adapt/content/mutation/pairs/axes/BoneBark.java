@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeBarkHide;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -29,6 +30,7 @@ public final class BoneBark extends PairAbility<BoneBark.Config> {
 
   public BoneBark(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_block"));
+    requires(AxeBarkHide.ID);
   }
 
   @Override

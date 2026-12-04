@@ -133,7 +133,7 @@ public class EnchantingQuickEnchant extends SimpleAdaptation<EnchantingQuickEnch
         return;
       }
 
-      EnchantingBooks.Merge merge = EnchantingBooks.merge(item, book.storedEnchantments());
+      EnchantingBooks.Merge merge = EnchantingBooks.merge(item, book.storedEnchantments(), masterworked(p));
       Map<Id, Integer> addEnchants = merge.added();
 
       if (merge.power() > getTotalLevelCount(level)) {
@@ -146,7 +146,9 @@ public class EnchantingQuickEnchant extends SimpleAdaptation<EnchantingQuickEnch
         return;
       }
 
-      if (merge.changed()) {
+      if (!merge.changed()) {
+        EnchantingBooks.nothingFits(this, p);
+      } else {
         EnchantingBooks.writeEnchantments(item, merge.merged());
 
         xp(p, 50);

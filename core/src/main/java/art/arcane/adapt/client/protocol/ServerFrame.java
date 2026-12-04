@@ -131,8 +131,8 @@ public sealed interface ServerFrame {
 
   /**
    * A toast card. {@code skillId} names the skill whose look the card takes (a mutated skill's id for its merged look),
-   * empty for none. A toast with a skill or of kind {@link ToastKind#SIGNATURE} needs {@link ClientProtocol#SKILL_TOASTS};
-   * other clients get {@link #plain()}.
+   * empty for none. A toast with a skill or of kind {@link ToastKind#SIGNATURE} or {@link ToastKind#MASTERWORK} needs
+   * {@link ClientProtocol#SKILL_TOASTS}; other clients get {@link #plain()}.
    */
   record Toast(ToastKind kind, IconRef icon, String title, String body, String skillId) implements ServerFrame {
     public Toast {
@@ -143,12 +143,16 @@ public sealed interface ServerFrame {
       Objects.requireNonNull(skillId, "skillId");
     }
 
-    /** This toast as a client without {@link ClientProtocol#SKILL_TOASTS} reads it: no skill, a signature as an unlock. */
+    /**
+     * This toast as a client without {@link ClientProtocol#SKILL_TOASTS} reads it: no skill, a signature or masterwork as
+     * an unlock.
+     */
     public Toast plain() {
-      if (skillId.isEmpty() && kind != ToastKind.SIGNATURE) {
+      boolean gilt = kind == ToastKind.SIGNATURE || kind == ToastKind.MASTERWORK;
+      if (skillId.isEmpty() && !gilt) {
         return this;
       }
-      return new Toast(kind == ToastKind.SIGNATURE ? ToastKind.UNLOCK : kind, icon, title, body, "");
+      return new Toast(gilt ? ToastKind.UNLOCK : kind, icon, title, body, "");
     }
   }
 

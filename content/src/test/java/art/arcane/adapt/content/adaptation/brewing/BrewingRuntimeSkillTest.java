@@ -1,10 +1,13 @@
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
 
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.engine.data.WorldDataPort;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -163,6 +166,27 @@ class BrewingRuntimeSkillTest {
     List<EffectInstance> effects = event.results().get(0).potionContents().orElseThrow().customEffects();
     assertThat(effects).contains(fireResistance);
     assertThat(effects).anyMatch((EffectInstance effect) -> effect.type().equals(SPEED) && effect.durationTicks() > 3600);
+  }
+
+  @Test
+  void lingeringExtendsAtTheMasterworkLevelOnceMasterworked() {
+    platform.host().potion(SWIFTNESS, EffectInstance.of(SPEED, 3600, 0));
+    platform.host().effect(SPEED, EffectCategory.BENEFICIAL, false);
+    BrewingLingering lingering = learn(BrewingLingering.class, 1);
+    int max = lingering.getMaxLevel();
+    learn(BrewingLingering.class, max);
+    PlayerProfile owner = AdaptApi.players().require(player);
+    owner.skill(SkillBrewing.ID).setLevel(100);
+    owner.masterwork(SkillBrewing.ID);
+    owners.put(standBlock, player.uuid());
+
+    BrewEvent event = adapt.post(new BrewEvent(standBlock, FakeItem.of("redstone"), List.of(FakeItem.empty()),
+        List.of(Potions.vanilla(Potions.Type.REGULAR, SWIFTNESS)), 10, 0));
+
+    double factor = lingering.getLevelPercent(max + AdaptConfig.get().getMasterwork().getBonusLevels());
+    int expected = (int) (lingering.getDurationBoost(factor) + (3600 * lingering.getPercentBoost(factor)));
+    assertThat(event.results().get(0).potionContents().orElseThrow().customEffects())
+        .containsExactly(EffectInstance.of(SPEED, expected, 0));
   }
 
   @Test

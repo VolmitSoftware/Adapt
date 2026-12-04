@@ -28,15 +28,18 @@ public final class KineticsKernels {
 
   /**
    * Moon Jump: a jump on the ground jumps at the full height the level promises on that tick, then
-   * falls at reduced gravity until landing or until the float runs out.
+   * falls at reduced gravity until landing or until the float runs out. A {@code holdTicks} tuning longer than the
+   * float lets a held sneak stretch it that far.
    */
   public static MotionAbility moonHop() {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       double gravity = tuning.scalar("gravity", 0.7D);
       if (aged.phase() == FLOATING) {
-        if (body.onGround() && aged.phaseTicks() > 1
-            || aged.phaseTicks() > (int) tuning.scalar("floatTicks", 30.0D)) {
+        int floatTicks = (int) tuning.scalar("floatTicks", 30.0D);
+        int holdTicks = (int) tuning.scalar("holdTicks", 0.0D);
+        int limit = holdTicks > floatTicks && input.down(VanillaAction.SNEAK) ? holdTicks : floatTicks;
+        if (body.onGround() && aged.phaseTicks() > 1 || aged.phaseTicks() > limit) {
           return MotionResult.pass(aged.enter(IDLE, Vec3.ZERO));
         }
         return MotionResult.pass(aged).withGravity(gravity);
@@ -53,7 +56,7 @@ public final class KineticsKernels {
 
   /**
    * Surface Skate: on the ground the player coasts on their momentum when they let go of the movement keys, and
-   * sneaking scrubs speed off fast.
+   * sneaking scrubs speed off fast. A {@code hop} tuning turns the speed the first braking tick sheds into lift.
    */
   public static MotionAbility skate() {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
@@ -69,7 +72,10 @@ public final class KineticsKernels {
         }
         Vec3 braked = flat.multiply(tuning.scalar("brake", 0.55D));
         MotionState braking = aged.phase() == BRAKING ? aged : aged.enter(BRAKING, Vec3.ZERO);
-        MotionResult result = MotionResult.act(braking, braked.withY(body.velocity().y()));
+        double hop = aged.phase() == BRAKING ? 0.0D : Math.min(tuning.scalar("hopMax", 0.0D),
+            (flat.length() - braked.length()) * tuning.scalar("hop", 0.0D));
+        double rise = hop > 0.0D ? Math.max(0.0D, body.velocity().y()) + hop : body.velocity().y();
+        MotionResult result = MotionResult.act(braking, braked.withY(rise));
         return aged.phase() == BRAKING ? result
             : result.withCue(new FxCue(KineticsMotionIds.CUE_SKATE_BRAKE, FxArgs.builder().vector("direction",
                 flat).build()));

@@ -532,7 +532,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     MobRef golem = target.golem();
     GolemCoreType core = target.core();
     int cap = golemCap(config, level, GolemancyRuntime.settings().hardCapPerPlayer());
-    int tithe = owner.gameMode() == GameMode.CREATIVE ? 0 : tithe(config, target.body(), level);
+    int tithe = owner.gameMode() == GameMode.CREATIVE || masterworked(owner) ? 0 : tithe(config, target.body(), level);
     int have = owner.level();
     boolean exclusive = builderExclusive(golem, owner.uuid(), System.currentTimeMillis());
     boolean coreUnlocked = core == GolemCoreType.BLANK || getActiveSiblingLevel(owner, Id.adapt("golem/" + core.id() + "_core")) >= 1;

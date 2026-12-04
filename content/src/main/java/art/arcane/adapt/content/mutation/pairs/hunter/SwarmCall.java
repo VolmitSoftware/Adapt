@@ -36,6 +36,7 @@ public final class SwarmCall extends PairAbility<SwarmCall.Config> {
 
   public SwarmCall(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bee_nest"));
+    requires(Wildgrowth.ID);
   }
 
   @Override
@@ -46,7 +47,8 @@ public final class SwarmCall extends PairAbility<SwarmCall.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0
-        || !flower(player.inventory().mainHand()) || HunterKit.level(player, Wildgrowth.ID) <= 0) {
+        || !(flower(player.inventory().mainHand()) || flower(player.inventory().offHand()))
+        || HunterKit.level(player, Wildgrowth.ID) <= 0) {
       return;
     }
     LivingRef attacker = attacker(e.damager());

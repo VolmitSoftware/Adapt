@@ -45,7 +45,7 @@ lore2 = "Structures marked"
 
 [mutated.signature.discovery.agility.second]
 name = "Perched Eye"
-description = "While you hang on a wall latch, Keen Eye outlines chests and spawners all around you, through the wall you cling to."
+description = "While you hang on a Skyrunner wall latch, chests and spawners all around you are outlined, through the wall you cling to."
 lore1 = "Outline reach in blocks"
 
 [mutated.signature.discovery.agility.third]
@@ -197,6 +197,7 @@ lore2 = "Share of Archaeologist's chance"
 [mutated.signature.discovery.crafting.third]
 name = "Appraised Salvage"
 description = "Gear you found in a structure chest can be appraised. Appraising it pays experience and breaks it down into its materials."
+usage = "Sneak + right-click the gear in your main hand"
 lore1 = "Experience per piece"
 lore2 = "Materials back"
 
@@ -219,7 +220,7 @@ lore1 = "Soft ground as stone"
 
 [mutated.signature.discovery.pickaxe.first]
 name = "Prospector's Eye"
-description = "Keen Eye's forward view outlines ore near you, one kind of ore for each amount of that ore you have mined."
+description = "Outlines ore near you, one kind at a time: a kind shows once you have mined enough of it since learning this."
 lore1 = "Outline reach in blocks"
 lore2 = "Ores mined to reveal a kind"
 
@@ -282,7 +283,8 @@ lore2 = "Return reach in blocks"
 
 [mutated.signature.discovery.chronos.second]
 name = "Timeworn Relics"
-description = "Relic Appraiser also stores time in the Time in a Bottle you carry, more for rarer finds."
+description = "Appraising a relic also stores time in a Time in a Bottle you carry, more for rarer finds."
+usage = "Sneak + right-click a relic in your main hand"
 lore1 = "Time stored per disc, less for others"
 
 [mutated.signature.discovery.chronos.third]
@@ -305,7 +307,7 @@ lore2 = "Speed lasts"
 
 [mutated.signature.discovery.golemancy.third]
 name = "Pointed Gaze"
-description = "Hold your Insight gaze on a hostile creature for a moment and your golems nearby go for it, as an Overseer attack signal would send them."
+description = "Hold your Insight gaze on a hostile creature for a moment and your fighting golems nearby go for it, as an Overseer attack signal would send them."
 lore1 = "Gaze time"
 lore2 = "Signal reach in blocks"
 
@@ -328,7 +330,7 @@ lore1 = "Distance needed in blocks"
 
 [mutated.signature.discovery.tragoul.second]
 name = "Learned Bleeding"
-description = "Against species you have a Field Notes bonus on, Soul Siphon heals you more."
+description = "Against species you have a Field Notes bonus on, Crimson Tide's siphon heals you more."
 lore1 = "Extra Crimson Tide healing"
 
 [mutated.signature.discovery.tragoul.third]
@@ -366,7 +368,7 @@ lore1 = "Reach around the landing"
 
 [mutated.signature.discovery.rift.third]
 name = "Atlas Recall"
-description = "When Void Skin finds no safe spot nearby, it blinks you to the nearest structure you have found instead of world spawn."
+description = "When Voidborn finds no safe spot nearby, it blinks you to the nearest structure in your Explorer's Atlas instead of world spawn."
 lore1 = "Structure reach in blocks"
 
 [mutated.signature.discovery.unarmed.first]
@@ -377,11 +379,12 @@ lore2 = "Most extra damage"
 
 [mutated.signature.discovery.unarmed.second]
 name = "Weak Point"
-description = "Your first bare hand hit on a species you have never killed finds its weak point: Pressure Point lands two steps at once."
+description = "Your first bare hand hit on a species you have never killed finds its weak point: Slowness II and Weakness II."
 lore1 = "Extra Slowness and Weakness time"
 
 [mutated.signature.discovery.unarmed.third]
 name = "Bare Brushing"
 description = "You can brush suspicious sand and gravel with an empty hand, faster than a brush, and Archaeologist's rare find chance rises."
+usage = "Right-click suspicious sand or gravel with an empty hand"
 lore1 = "Brushing speed"
 lore2 = "Rare find chance"

@@ -50,6 +50,7 @@ public final class PartingCut extends PairAbility<PartingCut.Config> {
 
   public PartingCut(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_sword"));
+    requires(RiftVoidSkin.ID);
   }
 
   @Override

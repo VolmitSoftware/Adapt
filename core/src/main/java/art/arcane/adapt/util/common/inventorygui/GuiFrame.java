@@ -107,6 +107,11 @@ public final class GuiFrame {
     window.setElement(SUBJECT_COLUMN - 4, 0, element);
   }
 
+  /** Puts an element on the header bar at {@code column}; the subject keeps {@link #SUBJECT_COLUMN}. */
+  public static void header(GuiWindow window, int column, GuiElement element) {
+    window.setElement(column - 4, 0, element);
+  }
+
   public static void footer(GuiWindow window, Slot slot, GuiElement element) {
     window.setElement(slot.column() - 4, window.getViewportHeight() - 1, element);
   }

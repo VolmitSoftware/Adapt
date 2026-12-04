@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -30,6 +31,7 @@ public final class SpikedRim extends PairAbility<SpikedRim.Config> {
 
   public SpikedRim(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cactus"));
+    requires(CrimsonTide.ID);
   }
 
   @Override

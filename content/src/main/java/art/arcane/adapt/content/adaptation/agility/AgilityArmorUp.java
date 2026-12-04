@@ -173,7 +173,7 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
   }
 
   private double getWindupTicks(double factor) {
-    return (getConfig().windupTicksSlowest + factor * (getConfig().windupTicksFastest - getConfig().windupTicksSlowest));
+    return (getConfig().windupTicksSlowest + Math.min(1D, factor) * (getConfig().windupTicksFastest - getConfig().windupTicksSlowest));
   }
 
   private double getWindupArmor(double factor) {
@@ -205,7 +205,7 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
       return;
     }
 
-    double factor = getLevelPercent(p);
+    double factor = getLevelPercent(getActiveLevel(p));
     if (platingActive) {
       if (state == null) {
         state = new RuntimeState();
@@ -259,6 +259,9 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
       AdaptAttributeService.get().remove(p, getId().toString(), SLOT_PLATING, Attributes.ARMOR);
       return;
     }
+    if (holdsAirborne(p)) {
+      return;
+    }
 
     if (!state.decaying) {
       state.decaying = true;
@@ -275,6 +278,11 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
     double armorInc = getWindupArmor(factor) * state.plating;
     AdaptAttributeService.get().apply(p, getId().toString(), SLOT_PLATING, Attributes.ARMOR, armorInc * 10, AttributeOperation.ADD_VALUE);
     emitDecayShimmer(p);
+  }
+
+  /** Masterworked plating stays put through a jump, wall kick or dash; flight, gliding and swimming still drain it. */
+  private boolean holdsAirborne(PlayerRef p) {
+    return !p.isOnGround() && !p.isFlying() && !p.isGliding() && !p.isSwimming() && masterworked(p);
   }
 
   private void completeDecay(PlayerRef p, RuntimeState state) {

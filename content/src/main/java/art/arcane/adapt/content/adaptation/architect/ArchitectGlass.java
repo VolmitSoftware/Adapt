@@ -21,6 +21,7 @@ package art.arcane.adapt.content.adaptation.architect;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -32,6 +33,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
@@ -54,6 +56,7 @@ import java.util.List;
 
 public class ArchitectGlass extends SimpleAdaptation<ArchitectGlass.Config> {
   public static final Id ID = Id.adapt("architect/glass");
+  private static final Id AIR = Id.minecraft("air");
   public static final PlayerPreference<Materials> MATERIALS = PlayerPreference.of("materials", Materials.class, Materials.ALL, List.of(
           new PlayerPreference.Choice<>(Materials.ALL, Text.key("adapt.architectglass.preferences.preference_materials_all"), Id.minecraft("glass"), 1),
           new PlayerPreference.Choice<>(Materials.CLEAR, Text.key("adapt.architectglass.preferences.preference_materials_clear"), Id.minecraft("glass_pane"), 1),
@@ -112,33 +115,60 @@ public class ArchitectGlass extends SimpleAdaptation<ArchitectGlass.Config> {
           return;
         }
         if (materialName.contains("glass") && !materialName.contains("tinted_glass")) {
-          ItemRef pane = AdaptApi.platform().host().items().create(block.type(), 1);
-          if (ArchitectFlyIns.toPlayer(pane, block.center(), p)) {
-            for (ItemRef overflow : p.inventory().addItem(pane)) {
-              block.world().dropItemNaturally(block.location().position(), overflow);
-            }
-          } else {
-            block.world().dropItemNaturally(block.location().position(), pane);
-          }
-          cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.GLASS_LIFT), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
-            TradeLooks.frameRig(this, block.location().add(0.5D, 0.1D, 0.5D), Vec3.UP, TradeLooks.Frame.BLUEPRINT, 0.7D,
-                0.35D, 0.6D, 10, new Rgb(180, 230, 255), FxKind.AESTHETIC, p);
-            fallback.burst(Particles.REVERSE_PORTAL, 3, 0.2D)
-                .chord(Sounds.BLOCK_LARGE_AMETHYST_BUD_BREAK, 0.7f, 1.0f, Sounds.BLOCK_GLASS_BREAK, 0.4f, 1.8f,
-                    Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3f, 2.0f);
-          });
+          Id glass = block.type();
+          handBack(p, block, glass);
           block.breakNaturally(null);
           addStat(p, "architect.glass.blocks-recovered", 1);
           Mutations.landed(this, p);
+          if (masterworked(p)) {
+            liftConnected(p, block, glass);
+          }
         }
       }
     });
+  }
+
+  /** Gives the player one {@code glass} item for the block, flying in where sprites fly, else dropped at the block. */
+  private void handBack(PlayerRef p, BlockRef block, Id glass) {
+    ItemRef pane = AdaptApi.platform().host().items().create(glass, 1);
+    if (ArchitectFlyIns.toPlayer(pane, block.center(), p)) {
+      for (ItemRef overflow : p.inventory().addItem(pane)) {
+        block.world().dropItemNaturally(block.location().position(), overflow);
+      }
+    } else {
+      block.world().dropItemNaturally(block.location().position(), pane);
+    }
+    cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.GLASS_LIFT), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+      TradeLooks.frameRig(this, block.location().add(0.5D, 0.1D, 0.5D), Vec3.UP, TradeLooks.Frame.BLUEPRINT, 0.7D,
+          0.35D, 0.6D, 10, new Rgb(180, 230, 255), FxKind.AESTHETIC, p);
+      fallback.burst(Particles.REVERSE_PORTAL, 3, 0.2D)
+          .chord(Sounds.BLOCK_LARGE_AMETHYST_BUD_BREAK, 0.7f, 1.0f, Sounds.BLOCK_GLASS_BREAK, 0.4f, 1.8f,
+              Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3f, 2.0f);
+    });
+  }
+
+  /**
+   * Masterwork: lifts the glass of the same type joined to the lifted block, each one removed once, where the player
+   * may break it and no protection plugin vetoes it, and handed back as the lifted block was.
+   */
+  private void liftConnected(PlayerRef p, BlockRef origin, Id glass) {
+    for (BlockRef next : ArchitectBuilds.connected(origin, getConfig().masterworkChainBlocks,
+        (BlockRef candidate) -> glass.equals(candidate.type()))) {
+      if (!glass.equals(next.type()) || !canBlockBreak(p, next.location()) || !ProtectionProbes.attemptBlockBreakProbe(p, next)) {
+        continue;
+      }
+      next.setType(AIR, true);
+      handBack(p, next, glass);
+    }
   }
 
 
 
   @ConfigDescription("Silk-touch glass blocks when breaking them with an empty hand.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = "Most joined glass blocks of the same type a masterworked lift takes with the one lifted.", impact = "Higher values lift larger panes of glass at once.")
+    int masterworkChainBlocks = 8;
+
     public Config() {
       permanent = true;
       baseCost = 2;

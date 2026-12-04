@@ -903,6 +903,20 @@
    "h": 16,
    "role": "tooltip frame for the plain tome and ledger",
    "derivation": "copy of kit/tooltip.png"
+  },
+  {
+   "file": "art/mark/masterwork.png",
+   "w": 9,
+   "h": 9,
+   "role": "masterwork emblem at a masterworked skill's tile top-right, tinted gold at draw time",
+   "derivation": "hand drawn fleur-de-lis, white with a dark leather outline"
+  },
+  {
+   "file": "art/mark/masterwork_trim.png",
+   "w": 20,
+   "h": 20,
+   "role": "masterwork frame round a masterworked skill's tile, 20x20 at (-2,-2), tinted with the skill ink at draw time",
+   "derivation": "white square ring with corner brackets"
   }
  ]
 }

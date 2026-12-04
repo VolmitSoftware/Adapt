@@ -40,6 +40,7 @@ public final class WellFedStride extends PairAbility<WellFedStride.Config> {
 
   public WellFedStride(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cooked_beef"));
+    requires(Slipstream.ID);
   }
 
   @Override

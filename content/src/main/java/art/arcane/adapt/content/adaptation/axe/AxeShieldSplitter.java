@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
@@ -48,6 +49,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
@@ -83,13 +85,30 @@ public class AxeShieldSplitter extends SimpleAdaptation<AxeShieldSplitter.Config
       return;
     }
 
-    LivingRef target = combat.target();
-    if (!isActivelyBlocking(target)) {
-      return;
+    if (isActivelyBlocking(combat.target())) {
+      split(e, combat.attacker(), combat.target(), combat.level());
     }
+  }
 
-    PlayerRef p = combat.attacker();
-    int level = combat.level();
+  /** Splits the shield of a blocking {@code target} that a thrown axe of {@code p} is striking in {@code e}. */
+  void splitThrown(EntityDamageByEntityEvent e, PlayerRef p, LivingRef target) {
+    int level = getActiveDamageLevel(p, target);
+    if (level > 0 && isActivelyBlocking(target)) {
+      split(e, p, target, level);
+    }
+  }
+
+  /** The Shield Splitter adaptation registered under {@code skill}, or null when it has none. */
+  static @Nullable AxeShieldSplitter of(Skill<?> skill) {
+    for (Adaptation<?> adaptation : skill.getAdaptations()) {
+      if (adaptation instanceof AxeShieldSplitter splitter) {
+        return splitter;
+      }
+    }
+    return null;
+  }
+
+  private void split(EntityDamageByEntityEvent e, PlayerRef p, LivingRef target, int level) {
     e.setDamage(e.damage() * (1D + getBonusDamagePct(level)));
 
     if (target instanceof PlayerRef blocker) {
@@ -101,10 +120,10 @@ public class AxeShieldSplitter extends SimpleAdaptation<AxeShieldSplitter.Config
       }
     }
 
+    Loc struck = target.location().add(0D, target.height() * 0.6D, 0D);
     Loc facing = p.location();
     FxArgs split = facing == null ? FxArgs.EMPTY : FxArgs.builder().vector("direction", facing.direction()).build();
-    cue(target.location().add(0D, target.height() * 0.6D, 0D),
-        new FxCue(AxesDeclarations.CUE_SHIELD_SPLIT, split), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+    cue(struck, new FxCue(AxesDeclarations.CUE_SHIELD_SPLIT, split), FxPriority.COMBAT, FxKind.AESTHETIC, p,
         (FxEmitter fallback) -> fallback
             .burst(Particles.CRIT, 8, 0.3D)
             .chord(Sounds.ITEM_SHIELD_BREAK, 0.8F, 0.9F, Sounds.ITEM_AXE_STRIP, 0.5F, 0.7F));

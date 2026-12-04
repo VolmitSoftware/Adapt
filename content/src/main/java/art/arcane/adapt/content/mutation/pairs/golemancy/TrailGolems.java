@@ -37,6 +37,7 @@ import java.util.List;
 public final class TrailGolems extends PairAbility<TrailGolems.Config> {
   public TrailGolems(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+    requires(HunterBloodTrail.ID);
   }
 
   @Override

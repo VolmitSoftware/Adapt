@@ -17,6 +17,7 @@ import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
 import art.arcane.adapt.content.adaptation.hunter.HunterPredatorFocus;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -39,6 +40,7 @@ public final class TrackingThrow extends PairAbility<TrackingThrow.Config> {
 
   public TrackingThrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+    requires(Worldsplitter.ID);
     AxesKit.onImpact(Id.adapt("axes/pair/tracking_throw"), this::impact);
   }
 

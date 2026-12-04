@@ -18,6 +18,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
+import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -58,6 +59,7 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
 
   public StillShadows(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobweb"));
+    requires(StealthShadowmeld.ID);
     setInterval(250);
   }
 

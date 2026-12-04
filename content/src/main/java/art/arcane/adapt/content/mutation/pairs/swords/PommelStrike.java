@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
+import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedComboChain;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressure;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressurePoint;
@@ -45,6 +46,7 @@ public final class PommelStrike extends PairAbility<PommelStrike.Config> {
 
   public PommelStrike(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_nugget"));
+    requires(TempestFlow.ID);
   }
 
   @Override

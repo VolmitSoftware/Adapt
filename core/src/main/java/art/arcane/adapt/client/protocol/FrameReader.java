@@ -12,9 +12,16 @@ import java.util.List;
 final class FrameReader {
   private final byte[] data;
   private int position;
+  private final int version;
 
-  FrameReader(byte[] data) {
+  FrameReader(byte[] data, int version) {
     this.data = data;
+    this.version = version;
+  }
+
+  /** The wire version this frame was written for. */
+  int version() {
+    return version;
   }
 
   int u8() {

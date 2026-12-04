@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.RangedFloaters;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -44,6 +45,7 @@ public final class JugglingShot extends PairAbility<JugglingShot.Config> {
 
   public JugglingShot(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("golden_sword"));
+    requires(RangedFloaters.ID);
   }
 
   @Override

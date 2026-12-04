@@ -75,6 +75,8 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
   private static final int MAX_SCAN_RADIUS = 32;
   private static final int MAX_BLOCK_CHECKS_PER_ACTIVATION = 8192;
   private static final int MAX_HIGHLIGHTS_PER_ACTIVATION = 16;
+  private static final int MAX_MASTERWORK_SCAN_RADIUS = 64;
+  private static final int MAX_MASTERWORK_HIGHLIGHTS = 32;
   private static final Id GLOW_BERRIES = Id.minecraft("glow_berries");
   private static final Id BLOCK_DISPLAY = Id.minecraft("block_display");
   private static final Set<String> ORE_TYPES = Set.of("iron_ore", "gold_ore", "copper_ore", "lapis_ore", "redstone_ore",
@@ -153,7 +155,8 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
       return;
     }
 
-    long cooldownMillis = (long) (1000 * getConfig().cooldown);
+    boolean masterworked = masterworked(p);
+    long cooldownMillis = (long) (1000 * (masterworked ? getConfig().masterworkCooldown : getConfig().cooldown));
     if (!cooldowns.isReady(p.uuid(), cooldownMillis)) {
       ExcavationFidelity.cue(this, p.eyeLocation(), "sonar_fizzle", FxArgs.builder()
               .vector("direction", p.location().direction()).build(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
@@ -167,14 +170,16 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
       return;
     }
 
-    int radius = Math.max(1, (int) Math.floor(getScanRadius(level) * preference(p, RANGE).multiplier()));
+    int reach = masterworked ? Math.min(MAX_MASTERWORK_SCAN_RADIUS, Math.max(1, getConfig().masterworkScanRadius))
+        : getScanRadius(level);
+    int radius = Math.max(1, (int) Math.floor(reach * preference(p, RANGE).multiplier()));
     Loc origin = p.location();
     ExcavationPreferences.Ores allowed = preference(p, ORES);
     Id targetOre = hasOreInOffhand(p) ? p.inventory().offHand().type() : null;
     if (targetOre != null && !allowed.allows(targetOre)) {
       return;
     }
-    startScan(p, origin, targetOre, allowed, radius, keyed);
+    startScan(p, origin, targetOre, allowed, radius, keyed, masterworked);
     cooldowns.mark(p.uuid(), cooldownMillis);
   }
 
@@ -201,7 +206,7 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
   }
 
   private void startScan(PlayerRef p, Loc origin, @Nullable Id targetOre, ExcavationPreferences.Ores allowed, int radius,
-                         boolean keyed) {
+                         boolean keyed, boolean masterworked) {
     FxArgs.Builder sonar = FxArgs.builder().number("radius", radius)
         .number("speed", ExcavationFidelity.SONAR_BLOCKS_PER_TICK);
     ExcavationPreferences.Palette palette = preference(p, COLOR);
@@ -230,7 +235,8 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
               .start());
     }
 
-    int limit = Math.min(MAX_HIGHLIGHTS_PER_ACTIVATION, Math.max(1, getConfig().maxHighlights));
+    int limit = masterworked ? Math.min(MAX_MASTERWORK_HIGHLIGHTS, Math.max(1, getConfig().masterworkMaxHighlights))
+        : Math.min(MAX_HIGHLIGHTS_PER_ACTIVATION, Math.max(1, getConfig().maxHighlights));
     int checks = Math.min(MAX_BLOCK_CHECKS_PER_ACTIVATION, Math.max(1, getConfig().maxBlockChecks));
     BlockScan request = BlockScan.around(origin)
         .radius(radius)
@@ -409,6 +415,12 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
     int highlightDurationTicks = 100;
     @ConfigDoc(value = "Client view-range multiplier for glowing ore displays.", impact = "Higher values allow markers to render farther away and values are clamped between 0.5 and 2.0.")
     double displayViewRange = 1.0;
+    @ConfigDoc(value = "Seconds between Spelunker scans while the skill is masterworked.", impact = "Lower values let masterworked players scan more often.")
+    double masterworkCooldown = 3.0;
+    @ConfigDoc(value = "Scan radius in blocks while the skill is masterworked, capped at 64.", impact = "Higher values reveal ore farther away at the same block-check budget.")
+    int masterworkScanRadius = 48;
+    @ConfigDoc(value = "Maximum ore markers one scan creates while the skill is masterworked, capped at 32.", impact = "Higher values reveal more ore at once but create more temporary displays.")
+    int masterworkMaxHighlights = 32;
 
     public Config() {
       baseCost = 5;

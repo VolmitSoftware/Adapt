@@ -26,10 +26,13 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.Config> {
   public static final Id ID = Id.adapt("kinetics/rebound_anvil");
@@ -38,6 +41,9 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
 
   private static final String SLOT_COIL = "coil";
   private static final String SLOT_CUSHION = "cushion";
+
+  private final Map<UUID, Long> coiledUntil = playerState();
+  private final KineticsLandingWatch landings = new KineticsLandingWatch(playerState(), playerState());
 
   public KineticsReboundAnvil() {
     super(ID);
@@ -78,7 +84,54 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
       return;
     }
 
+    coil(p, level);
+    addStat(p, "kinetics.rebound.windows", 1);
+  }
+
+  /** Masterwork: every landing inside the coil window coils the legs again, so the window starts over. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    if (coiledUntil.isEmpty()) {
+      return;
+    }
+    Long until = coiledUntil.get(e.player().uuid());
+    if (until == null) {
+      return;
+    }
+    if (System.currentTimeMillis() >= until) {
+      coiledUntil.remove(e.player().uuid());
+      landings.forget(e.player().uuid());
+      return;
+    }
+    landings.observe(this, e, this::recoil);
+  }
+
+  private void recoil(PlayerRef p, PlayerMoveEvent e) {
+    Long until = coiledUntil.get(p.uuid());
+    int level = getActiveLevel(p);
+    if (until == null || System.currentTimeMillis() >= until || level <= 0 || !masterworked(p)) {
+      return;
+    }
+    coil(p, level);
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    coiledUntil.remove(player.uuid());
+    landings.forget(player.uuid());
+  }
+
+  @Override
+  public void unregister() {
+    landings.clear();
+    super.unregister();
+  }
+
+  private void coil(PlayerRef p, int level) {
     long windowTicks = getWindowTicks(level);
+    if (masterworked(p)) {
+      coiledUntil.put(p.uuid(), System.currentTimeMillis() + (windowTicks * 50L));
+    }
     AdaptAttributeService attributes = AdaptAttributeService.get();
     if (p.hasAttribute(Attributes.BOUNCINESS) && preferenceEnabled(p, BOUNCE)) {
       attributes.applyTimed(p, getId().toString(), SLOT_COIL, Attributes.BOUNCINESS, getBounciness(level), AttributeOperation.ADD_VALUE, windowTicks);
@@ -89,7 +142,6 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
     LayerPort.current().show(p, LayerSpec.of(KineticsMotionIds.LAYER_SPRING).forTicks((int) windowTicks));
     cue(p, FxCue.of(KineticsMotionIds.CUE_SPRING), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
     });
-    addStat(p, "kinetics.rebound.windows", 1);
   }
 
   static boolean smashLands(boolean originalResult, UseResult result) {

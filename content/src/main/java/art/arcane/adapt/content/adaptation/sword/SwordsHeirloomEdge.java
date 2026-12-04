@@ -58,7 +58,9 @@ import art.arcane.adapt.platform.event.inventory.PrepareAnvilEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Config> {
@@ -67,6 +69,8 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
   public static final DataKey<Byte> FLAG_KEY = DataKey.adapt("heirloom_edge", DataCodecs.BYTE);
   public static final DataKey<Integer> KILLS_KEY = DataKey.adapt("heirloom_edge_kills", DataCodecs.INT);
   public static final DataKey<Double> BONUS_KEY = DataKey.adapt("heirloom_edge_bonus", DataCodecs.DOUBLE);
+  /** Masterwork: the species this blade has banked a first-kill bonus for. */
+  private static final DataKey<List<String>> SPECIES_KEY = DataKey.adapt("heirloom_edge_species", DataCodecs.STRING_LIST);
   private static final DataKey<String> LORE_KEY = DataKey.adapt("heirloom_edge_lore", DataCodecs.STRING);
   private static final Id MODIFIER_KEY = Id.adapt("heirloom_edge_damage");
 
@@ -127,7 +131,7 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
     }
 
     applyHeirloomModifier(result, data.getOrDefault(BONUS_KEY, 0D));
-    applyHeirloomLore(result, data.getOrDefault(KILLS_KEY, 0), data.getOrDefault(BONUS_KEY, 0D));
+    applyHeirloomLore(result, data.getOrDefault(KILLS_KEY, 0), data.getOrDefault(BONUS_KEY, 0D), null);
     e.setResult(result);
   }
 
@@ -138,10 +142,16 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
       return;
     }
 
-    AdaptApi.scheduler().runEntity(p, () -> bankKill(p));
+    Id species = e.entity().type();
+    AdaptApi.scheduler().runEntity(p, () -> bankKill(p, species));
   }
 
   public void bankKill(PlayerRef p) {
+    bankKill(p, null);
+  }
+
+  /** Banks one kill; when masterworked, the first kill of {@code species} on this blade banks a full step at once. */
+  public void bankKill(PlayerRef p, @Nullable Id species) {
     if (!p.isOnline()) {
       return;
     }
@@ -166,6 +176,17 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
     int kills = data.getOrDefault(KILLS_KEY, 0) + 1;
     double bonus = data.getOrDefault(BONUS_KEY, 0D);
     boolean banked = false;
+    List<String> seen = null;
+    if (species != null && masterworked(p)) {
+      List<String> known = data.getOrDefault(SPECIES_KEY, List.of());
+      String name = species.toString();
+      if (!known.contains(name)) {
+        seen = new ArrayList<>(known);
+        seen.add(name);
+        data.set(SPECIES_KEY, seen);
+        kills = Math.max(kills, perBank);
+      }
+    }
 
     if (kills >= perBank) {
       if (bonus < cap) {
@@ -180,7 +201,7 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
     data.set(KILLS_KEY, kills);
     data.set(BONUS_KEY, bonus);
     applyHeirloomModifier(hand, bonus);
-    applyHeirloomLore(hand, kills, bonus);
+    applyHeirloomLore(hand, kills, bonus, seen);
     p.inventory().setMainHand(hand);
 
     if (banked) {
@@ -207,10 +228,10 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
 
   /**
    * Writes the heirloom component, whose tooltip section and blade notches the client draws; where components are
-   * not registered the blade gets its lore line as before.
+   * not registered the blade gets its lore line as before. A null {@code seen} keeps the species already written.
    */
-  private static void applyHeirloomLore(ItemRef item, int kills, double bonus) {
-    List<String> species = SwordsDeclarations.HEIRLOOM.read(item)
+  private static void applyHeirloomLore(ItemRef item, int kills, double bonus, @Nullable List<String> seen) {
+    List<String> species = seen != null ? seen : SwordsDeclarations.HEIRLOOM.read(item)
         .map(SwordsDeclarations.Heirloom::species).orElse(List.of());
     if (SwordsDeclarations.HEIRLOOM.write(item, new SwordsDeclarations.Heirloom(kills, bonus, species))) {
       notch(item, bonus);

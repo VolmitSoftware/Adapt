@@ -38,6 +38,7 @@ public final class BottledSeason extends PairAbility<BottledSeason.Config> {
 
   public BottledSeason(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("honeycomb"));
+    requires(ChronosTimeInABottle.ID);
   }
 
   @Override

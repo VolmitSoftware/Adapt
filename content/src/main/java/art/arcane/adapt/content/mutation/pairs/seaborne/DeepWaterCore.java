@@ -33,6 +33,7 @@ public final class DeepWaterCore extends PairAbility<DeepWaterCore.Config> {
 
   public DeepWaterCore(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("deepslate"));
+    requires(SeaborneTurtlesMiningSpeed.ID, PickaxeDeepCore.ID);
   }
 
   @Override

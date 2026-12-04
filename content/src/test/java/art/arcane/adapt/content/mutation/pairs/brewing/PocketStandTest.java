@@ -84,6 +84,16 @@ class PocketStandTest {
     assertThat(bench.player.openContainerBlock()).isEmpty();
   }
 
+  @Test
+  void withNoStandOpenedSinceJoiningItSaysToOpenOneFirst() {
+    bench.ability("brewing", "crafting", AbilitySlot.THIRD, 1);
+
+    use();
+
+    assertThat(bench.player.openContainerBlock()).isEmpty();
+    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Open one of your brewing stands first"));
+  }
+
   private BlockRef remember(UUID owner, int z) {
     BlockRef stand = bench.world.set(0, SignatureBench.Y, z, "brewing_stand").blockAt(0, SignatureBench.Y, z);
     bench.world.blockInventory(new BlockPos(0, SignatureBench.Y, z), new FakeInventory());

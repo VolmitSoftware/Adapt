@@ -29,6 +29,7 @@ public final class TemperedDraught extends PairAbility<TemperedDraught.Config> {
 
   public TemperedDraught(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("honey_bottle"));
+    requires(PickaxeSignals.REPAIR_RHYTHM);
   }
 
   @Override

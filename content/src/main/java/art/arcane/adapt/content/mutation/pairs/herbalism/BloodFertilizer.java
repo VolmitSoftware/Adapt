@@ -43,6 +43,7 @@ public final class BloodFertilizer extends PairAbility<BloodFertilizer.Config> {
 
   public BloodFertilizer(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("crimson_roots"));
+    requires(Wildgrowth.ID);
     setInterval(850);
   }
 

@@ -30,6 +30,7 @@ public final class BracedDraw extends PairAbility<BracedDraw.Config> {
   private static final Id CUE_RECOIL = Id.adapt("kinetics/braced_recoil");
   public BracedDraw(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("dispenser"));
+    requires(RangedHeavyDraw.ID);
   }
 
   @Override

@@ -41,10 +41,15 @@ final class LumberRules {
     return treeCap(body == GolemBody.IRON ? config.ironTreeCapByLevel : config.copperTreeCapByLevel, level);
   }
 
-  static Set<GolemBody> bodies(GolemLumberCore.Config config, int level, int logs) {
+  /** The tree cap of a body; with {@code masterwork} every body fells trees as large as an iron golem can. */
+  static int cap(GolemLumberCore.Config config, GolemBody body, int level, boolean masterwork) {
+    return cap(config, masterwork ? GolemBody.IRON : body, level);
+  }
+
+  static Set<GolemBody> bodies(GolemLumberCore.Config config, int level, int logs, boolean masterwork) {
     Set<GolemBody> bodies = EnumSet.noneOf(GolemBody.class);
     for (GolemBody body : GolemBody.values()) {
-      if (cap(config, body, level) >= logs) {
+      if (cap(config, body, level, masterwork) >= logs) {
         bodies.add(body);
       }
     }

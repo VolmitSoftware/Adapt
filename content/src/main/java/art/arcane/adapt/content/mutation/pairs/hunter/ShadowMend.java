@@ -35,6 +35,7 @@ public final class ShadowMend extends PairAbility<ShadowMend.Config> {
 
   public ShadowMend(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gray_dye"));
+    requires(BloodFrenzy.ID);
   }
 
   @Override

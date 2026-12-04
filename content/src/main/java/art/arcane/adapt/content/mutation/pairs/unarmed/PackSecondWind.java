@@ -29,6 +29,7 @@ import art.arcane.adapt.platform.value.Loc;
 public final class PackSecondWind extends PairAbility<PackSecondWind.Config> {
   public PackSecondWind(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cooked_beef"));
+    requires(UnarmedSecondWind.ID);
   }
 
   @Override

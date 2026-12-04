@@ -13,7 +13,8 @@ import art.arcane.adapt.client.ui.kit.UiTome;
  * frame colours (a mutated skill's lead on the left, partner on the right), its well behind the medallion and its accent
  * on the time line. Without a skill the card wears the book's leather and gold. The kind picks the medallion rim and a
  * restrained mark: a level-up's gold sheen as it lands, a discovery's ruled divider, a signature's gilt frame with
- * flourishes, a challenge's plum slip. Colours are opaque ARGB except {@link #paper}, which keeps the slip's see-through
+ * flourishes, a masterwork's gilt edge and title over the skill's own wash and studs with the emblem as the medallion
+ * and a sheen as it lands, a challenge's plum slip. Colours are opaque ARGB except {@link #paper}, which keeps the slip's see-through
  * alpha.
  */
 final class ToastLook {
@@ -36,6 +37,7 @@ final class ToastLook {
     final int body;
     final UiTome.Token token;
     final boolean gilt;
+    final boolean filigree;
     final boolean sheen;
     final boolean divider;
 
@@ -51,8 +53,9 @@ final class ToastLook {
         this.title = title;
         this.body = HudPaint.inkMuted();
         this.token = token;
-        this.gilt = kind == ToastKind.SIGNATURE;
-        this.sheen = kind == ToastKind.LEVEL_UP || kind == ToastKind.CHALLENGE;
+        this.gilt = gilt(kind);
+        this.filigree = kind == ToastKind.SIGNATURE;
+        this.sheen = kind == ToastKind.LEVEL_UP || kind == ToastKind.CHALLENGE || kind == ToastKind.MASTERWORK;
         this.divider = kind == ToastKind.DISCOVERY;
     }
 
@@ -60,14 +63,14 @@ final class ToastLook {
     static ToastLook of(ToastKind kind, PageTheme theme) {
         UiTome.Token token = switch (kind) {
             case LEVEL_UP, UNLOCK -> UiTome.Token.LEARNED;
-            case SIGNATURE, CHALLENGE -> UiTome.Token.MAXED;
+            case SIGNATURE, MASTERWORK, CHALLENGE -> UiTome.Token.MAXED;
             case KNOWLEDGE, DISCOVERY, GENERIC -> UiTome.Token.PLAIN;
         };
         int paper = kind == ToastKind.CHALLENGE ? ToneRule.toned(CHALLENGE_PAPER) : HudPaint.paper();
-        int title = kind == ToastKind.CHALLENGE ? ToneRule.toned(CHALLENGE_TITLE) : kind == ToastKind.SIGNATURE ? UiRamp.gold(0) : HudPaint.ink();
+        int title = kind == ToastKind.CHALLENGE ? ToneRule.toned(CHALLENGE_TITLE) : gilt(kind) ? UiRamp.gold(0) : HudPaint.ink();
         if (theme == null) {
-            int edge = kind == ToastKind.SIGNATURE ? UiRamp.gold(0) : HudPaint.paperEdge();
-            int accent = kind == ToastKind.SIGNATURE ? UiRamp.gold(1) : HudPaint.inkMuted();
+            int edge = gilt(kind) ? UiRamp.gold(0) : HudPaint.paperEdge();
+            int accent = gilt(kind) ? UiRamp.gold(1) : HudPaint.inkMuted();
             return new ToastLook(paper, edge, PLAIN_STUD, PLAIN_STUD, UiRamp.page(2), accent, accent, title, token, kind);
         }
         ThemeKit lead = theme.lead();
@@ -75,10 +78,14 @@ final class ToastLook {
         if (kind != ToastKind.CHALLENGE) {
             paper = washed(HudPaint.mix(lead.wash(), partner.wash(), 0.5));
         }
-        int edge = kind == ToastKind.SIGNATURE ? UiRamp.gold(0) : lead.color('k');
-        int leftAccent = kind == ToastKind.SIGNATURE ? UiRamp.gold(1) : accent(lead, paper);
-        int rightAccent = kind == ToastKind.SIGNATURE ? UiRamp.gold(1) : accent(partner, paper);
+        int edge = gilt(kind) ? UiRamp.gold(0) : lead.color('k');
+        int leftAccent = gilt(kind) ? UiRamp.gold(1) : accent(lead, paper);
+        int rightAccent = gilt(kind) ? UiRamp.gold(1) : accent(partner, paper);
         return new ToastLook(paper, edge, stud(lead), stud(partner), lead.color('w'), leftAccent, rightAccent, title, token, kind);
+    }
+
+    private static boolean gilt(ToastKind kind) {
+        return kind == ToastKind.SIGNATURE || kind == ToastKind.MASTERWORK;
     }
 
     /** Parchment moved toward {@code page} as far as {@link #WASH}, but no further than body ink still reads on it. */

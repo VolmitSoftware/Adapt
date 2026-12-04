@@ -152,7 +152,7 @@ public class TamingWildEmpathy extends SimpleAdaptation<TamingWildEmpathy.Config
       return;
     }
 
-    if (Math.random() > getAngerResistance(level)) {
+    if (!masterworked(p) && Math.random() > getAngerResistance(level)) {
       return;
     }
 

@@ -125,11 +125,18 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
 
     e.setCancelled(true);
     parry.consume(defender);
-    setStorage(defender, "perfectGuardNext", now + getConfig().cooldownMillis);
-    HudStatus.cooldown(defender.uuid(), this, now, getConfig().cooldownMillis);
+    boolean masterworked = masterworked(defender);
+    long cooldownMillis = masterworked ? getConfig().masterworkCooldownMillis : getConfig().cooldownMillis;
+    setStorage(defender, "perfectGuardNext", now + cooldownMillis);
+    if (!masterworked || cooldownMillis > 0) {
+      HudStatus.cooldown(defender.uuid(), this, now, cooldownMillis);
+    }
     xp(defender, getConfig().xpOnNegate);
     addStat(defender, "blocking.perfect-guard.hits-negated", 1);
     parryFlash(this, defender);
+    if (masterworked) {
+      masterworkFollowUps(defender, attacker);
+    }
 
     if (!preferenceEnabled(defender, BlockingPreferences.STAGGER) || attacker == null || !canDamageTarget(defender, attacker)) {
       return;
@@ -141,6 +148,17 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     int staggerAmplifier = getStaggerAmplifier(level);
     double knockback = getConfig().staggerKnockback;
     AdaptApi.scheduler().runEntity(staggered, () -> applyStagger(defender, staggered, origin, staggerTicks, staggerAmplifier, knockback));
+  }
+
+  /** Masterwork: a landed parry readies Bulwark Bash and sets off Counter Guard's strike-back. */
+  private void masterworkFollowUps(PlayerRef defender, LivingRef attacker) {
+    for (Adaptation<?> adaptation : getSkill().getAdaptations()) {
+      if (adaptation instanceof BlockingBulwarkBash bash) {
+        bash.readyBash(defender);
+      } else if (adaptation instanceof BlockingCounterGuard counter && attacker != null) {
+        counter.perfectStrike(defender, attacker);
+      }
+    }
   }
 
   private void applyStagger(PlayerRef defender, LivingRef attacker, Loc origin, int staggerTicks, int staggerAmplifier, double knockback) {
@@ -220,6 +238,8 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     double minFacingAlignment = 0.15;
     @ConfigDoc(value = "Controls Cooldown Millis for the Blocking Perfect Guard adaptation.", impact = "Higher values space out how often a perfect guard can fire and bound abuse.")
     long cooldownMillis = 1500;
+    @ConfigDoc(value = "Cooldown between parries while Blocking is masterworked, in milliseconds.", impact = "Higher values space out masterworked parries; 0 lets every timed raise parry.")
+    long masterworkCooldownMillis = 0;
     @ConfigDoc(value = "Controls Xp On Negate for the Blocking Perfect Guard adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpOnNegate = 14;
 

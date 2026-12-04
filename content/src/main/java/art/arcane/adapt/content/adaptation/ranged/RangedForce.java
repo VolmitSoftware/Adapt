@@ -60,6 +60,7 @@ import java.util.UUID;
 
 public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
   public static final Id ID = Id.adapt("ranged/force");
+  private static final ProjectileMemo<Loc> MASTERWORK_LAUNCH = ProjectileMemo.create();
 
   public RangedForce() {
     super(ID);
@@ -112,6 +113,26 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
 
     ForceHitTarget snapshot = captureForceHitTarget(target, CombatXp.credit(getId().toString(), player, e) > 0D);
     AdaptApi.scheduler().runEntity(player, () -> rewardForceHitOwned(player, snapshot));
+  }
+
+  /** Masterwork: a Force Shot that lands from beyond long range hits as a heavy shot, unless Heavy Draw already did. */
+  @Handle(priority = EventPriority.HIGHEST)
+  public void onLongShot(EntityDamageByEntityEvent e) {
+    if (!(e.damager() instanceof ProjectileRef projectile)
+        || RangedHeartseeker.isSeekingProjectile(projectile)
+        || RangedHeavyDraw.readHeavyLevel(projectile) > 0
+        || !(projectile.shooter() instanceof PlayerRef player)
+        || e.damage() <= 0D
+        || isProtectedFriendly(player, e.entity())) {
+      return;
+    }
+    Loc launch = MASTERWORK_LAUNCH.get(projectile);
+    Loc target = e.entity().location();
+    if (launch == null || !launch.sameWorld(target)
+        || !isLongRangeHit(target.withY(0).distanceSquared(launch.withY(0)))) {
+      return;
+    }
+    RangedShots.strikeHeavy(e, getConfig().masterworkLongShotMultiplier);
   }
 
   private ForceHitTarget captureForceHitTarget(LivingRef target, boolean paysHitXp) {
@@ -178,6 +199,9 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
       if (level > 0) {
         double factor = getLevelPercent(level);
         Vec3 velocity = RangedShots.quicken(projectile, getSpeed(factor));
+        if (masterworked(p)) {
+          MASTERWORK_LAUNCH.set(projectile, p.location());
+        }
         FxAttach wake = Fx.attach(this, projectile, new FxCue(RangedFidelity.CUE_FORCE_WAKE, FxArgs.builder()
             .number("length", 1.0D + getSpeed(factor) * 3.0D)
             .build()), FxKind.AESTHETIC, p);
@@ -203,6 +227,8 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
     double challengeRewardLongShotReward = 2000;
     @ConfigDoc(value = "Controls Speed Factor for the Ranged Force adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double speedFactor = 1.135;
+    @ConfigDoc(value = "Damage multiplier of a Force Shot that hits from more than 30 blocks while the skill is masterworked.", impact = "Higher values make long-range Force Shots hit harder.")
+    double masterworkLongShotMultiplier = 1.5;
 
     public Config() {
       baseCost = 2;

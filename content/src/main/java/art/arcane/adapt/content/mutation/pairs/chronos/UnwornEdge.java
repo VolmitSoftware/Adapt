@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class UnwornEdge extends PairAbility<UnwornEdge.Config> {
   public UnwornEdge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
+    requires(ChronosTimeInABottle.ID);
   }
 
   @Override

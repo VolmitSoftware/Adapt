@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -46,6 +47,7 @@ public final class ShieldRoll extends PairAbility<ShieldRoll.Config> {
 
   public ShieldRoll(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("netherite_chestplate"));
+    requires(Untouchable.ID);
   }
 
   @Override

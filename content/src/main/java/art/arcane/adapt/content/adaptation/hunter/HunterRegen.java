@@ -100,9 +100,14 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
     if (level <= 0 || HunterStruck.suppressed(this, p)) {
       return;
     }
+    boolean masterwork = masterworked(p);
 
     if (!getConfig().useConsumable) {
-      if (p.foodLevel() == 0) {
+      if (masterwork) {
+        if (applyBuff(p, level)) {
+          recordActivation(p);
+        }
+      } else if (p.foodLevel() == 0) {
         starvePenalty(p, level);
       } else if (applyBuff(p, level)) {
         addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - level,
@@ -117,7 +122,9 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
       return;
     }
     if (!p.inventory().contains(material, 1)) {
-      starvePenalty(p, level);
+      if (!masterwork) {
+        starvePenalty(p, level);
+      }
       return;
     }
     if (!canApplyBuff(p) || !activateWithConsumable(p, material, level)) {
@@ -156,7 +163,16 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
   }
 
   private boolean applyBuff(PlayerRef p, int level) {
-    return HunterStruck.regenerate(this, p, HunterStruck.amplifier(level), getConfig().baseEffectbyLevel * level, getConfig().stackBuff);
+    return HunterStruck.regenerate(this, p, amplifier(p, level), getConfig().baseEffectbyLevel * level, getConfig().stackBuff);
+  }
+
+  /** Masterworked, the amplifier rises by up to {@code masterworkLowHealthAmplifier} as health falls. */
+  private int amplifier(PlayerRef p, int level) {
+    int amplifier = HunterStruck.amplifier(level);
+    if (!masterworked(p)) {
+      return amplifier;
+    }
+    return amplifier + (int) Math.round(HunterStruck.lowHealthBonus(getConfig().masterworkLowHealthAmplifier, p.health() / p.maxHealth()));
   }
 
   private void recordActivation(PlayerRef p) {
@@ -218,6 +234,8 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
     int basePoisonFromLevel = 6;
     @ConfigDoc(value = "Controls Consumable for the Hunter Regen adaptation.", impact = "Changing this alters the identifier or text used by the feature.")
     String consumable = "ROTTEN_FLESH";
+    @ConfigDoc(value = "Extra regeneration levels a masterworked Hunter gets when struck near death, scaled down to none at full health.", impact = "Higher values heal faster at low health.")
+    int masterworkLowHealthAmplifier = 2;
 
     public Config() {
       baseCost = 3;

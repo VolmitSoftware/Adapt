@@ -22,6 +22,7 @@ import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -41,16 +42,23 @@ import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
+import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.concurrent.ThreadLocalRandom;
 
 public class BrewingNausea extends SimpleAdaptation<BrewingNausea.Config> {
   public static final Id ID = Id.adapt("brewing/nausea");
+  private static final Id NAUSEA = Id.minecraft("nausea");
   public BrewingNausea() {
     super(ID);
     registerConfiguration(Config.class);
@@ -107,8 +115,30 @@ public class BrewingNausea extends SimpleAdaptation<BrewingNausea.Config> {
     });
   }
 
+  /** Masterwork: mobs your own Nausea splash reaches stumble off in a random direction. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PotionSplashEvent e) {
+    PlayerRef thrower = BrewingBrews.ownSplash(e, NAUSEA);
+    if (thrower == null || !masterworked(thrower) || getActiveLevel(thrower) <= 0) {
+      return;
+    }
+    for (LivingRef living : e.affected().keySet()) {
+      if (living instanceof MobRef mob && canDamageTarget(thrower, mob)) {
+        double angle = ThreadLocalRandom.current().nextDouble(Math.PI * 2D);
+        Vec3 stumble = new Vec3(Math.cos(angle) * getConfig().masterworkStumbleSpeed, getConfig().masterworkStumbleLift,
+            Math.sin(angle) * getConfig().masterworkStumbleSpeed);
+        AdaptApi.scheduler().runEntity(mob, () -> mob.setVelocity(mob.velocity().add(stumble)));
+      }
+    }
+  }
+
   @ConfigDescription("Brew a Potion of Nausea from Awkward Potion and Mushroom.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = "Masterwork: sideways speed a mob hit by your Nausea splash stumbles off with.", impact = "Higher values send mobs farther.")
+    double masterworkStumbleSpeed = 0.6D;
+    @ConfigDoc(value = "Masterwork: upward speed added to the stumble.", impact = "Higher values lift mobs off the ground more.")
+    double masterworkStumbleLift = 0.2D;
+
     public Config() {
       initialCost = 1;
       permanent = true;

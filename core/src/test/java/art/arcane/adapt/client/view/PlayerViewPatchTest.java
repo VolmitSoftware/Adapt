@@ -20,17 +20,17 @@ class PlayerViewPatchTest {
   @Test
   void patchingADiffReproducesTheTargetView() {
     PlayerView before = new PlayerView(HEADER, List.of(
-        new SkillLineView("rift", 50D, 2, 0.1D, 40D, 4L),
-        new SkillLineView("agility", 10D, 1, 0.2D, 30D, 0L)
+        new SkillLineView("rift", 50D, 2, 0.1D, 40D, 4L, MasterworkState.HIDDEN),
+        new SkillLineView("agility", 10D, 1, 0.2D, 30D, 0L, MasterworkState.HIDDEN)
     ), Map.of("adapt:rift/blink", 1, "adapt:rift/gate", 2), sorted(List.of(
         new PreferenceValue(key(PreferenceOwner.SKILL, "rift", "enabled"), "ON"),
         new PreferenceValue(key(PreferenceOwner.ADAPTATION, "adapt:rift/blink", "landing"), "SERVER"),
         new PreferenceValue(key(PreferenceOwner.ADAPTATION, "adapt:rift/gate", "enabled"), "ON")
     )), PlayerAccess.NONE);
     PlayerView after = new PlayerView(new PlayerHeader(11, 0.1D, 2, 12, 5L), List.of(
-        new SkillLineView("rift", 75D, 3, 0.0D, 60D, 5L),
-        new SkillLineView("agility", 10D, 1, 0.2D, 30D, 0L),
-        new SkillLineView("taming", 1D, 1, 0.01D, 99D, 0L)
+        new SkillLineView("rift", 75D, 3, 0.0D, 60D, 5L, MasterworkState.HIDDEN),
+        new SkillLineView("agility", 10D, 1, 0.2D, 30D, 0L, MasterworkState.HIDDEN),
+        new SkillLineView("taming", 1D, 1, 0.01D, 99D, 0L, MasterworkState.HIDDEN)
     ), Map.of("adapt:rift/blink", 2, "adapt:agility/wall_jump", 1), sorted(List.of(
         new PreferenceValue(key(PreferenceOwner.SKILL, "rift", "enabled"), "ON"),
         new PreferenceValue(key(PreferenceOwner.ADAPTATION, "adapt:rift/blink", "landing"), "NEAR"),
@@ -42,7 +42,7 @@ class PlayerViewPatchTest {
 
   @Test
   void anEmptyDeltaReturnsTheSameView() {
-    PlayerView view = new PlayerView(HEADER, List.of(new SkillLineView("rift", 1D, 1, 0D, 1D, 0L)), Map.of(),
+    PlayerView view = new PlayerView(HEADER, List.of(new SkillLineView("rift", 1D, 1, 0D, 1D, 0L, MasterworkState.HIDDEN)), Map.of(),
         List.of(), PlayerAccess.NONE);
 
     assertThat(PlayerViewPatch.apply(view, PlayerViewDiff.diff(view, view))).isSameAs(view);
@@ -83,7 +83,7 @@ class PlayerViewPatchTest {
     List<SkillLineView> skills = new ArrayList<>();
     for (int index = 0; index < skillCount; index++) {
       skills.add(new SkillLineView(SKILLS.get(index), random.nextInt(4) * 10D, random.nextInt(3), 0.5D, 10D,
-          random.nextInt(2)));
+          random.nextInt(2), MasterworkState.HIDDEN));
     }
     Map<String, Integer> levels = new HashMap<>();
     List<PreferenceValue> preferences = new ArrayList<>();

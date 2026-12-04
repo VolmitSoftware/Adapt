@@ -16,7 +16,6 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismCompostCascade;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
-import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -32,7 +31,6 @@ import java.util.Set;
  * each fish filling the composter by several layers.
  */
 public final class FishFertilizer extends PairAbility<FishFertilizer.Config> {
-  private static final Id COMPOSTER = Id.minecraft("composter");
   private static final Set<Id> FISH = Set.of(Id.minecraft("cod"), Id.minecraft("salmon"), Id.minecraft("tropical_fish"),
       Id.minecraft("pufferfish"));
   private static final Id SEAGRASS = Id.minecraft("seagrass");
@@ -41,6 +39,7 @@ public final class FishFertilizer extends PairAbility<FishFertilizer.Config> {
 
   public FishFertilizer(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cod"));
+    requires(HerbalismCompostCascade.ID);
   }
 
   @Override
@@ -55,19 +54,10 @@ public final class FishFertilizer extends PairAbility<FishFertilizer.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    BlockRef composter = e.clickedBlock();
-    if (composter != null && player.isSneaking()) {
-      compost(player, composter);
+    BlockRef composter = HerbalismG5Parts.cascadeTarget(e);
+    if (composter != null && getActiveLevel(e.player()) > 0) {
+      fire(e.player(), null, composter.location(), false);
     }
-  }
-
-  private void compost(PlayerRef player, BlockRef composter) {
-    if (!COMPOSTER.equals(composter.type()) || player.hasCooldown(COMPOSTER) || getActiveLevel(player) <= 0
-        || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0) {
-      return;
-    }
-    fire(player, null, composter.location(), false);
   }
 
   @Override

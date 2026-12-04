@@ -28,6 +28,7 @@ public final class OreFurnace extends AuraPulse<OreFurnace.Config> {
 
   public OreFurnace(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("blast_furnace"), PULSE_TICKS * 50L);
+    requires(ChronosAccelerate.ID);
   }
 
   @Override

@@ -61,6 +61,14 @@ class ChoppingBlockTest {
   }
 
   @Test
+  void aSplittingChopLeavesTheLogUnstripped() {
+    bench.ability("enchanting", "axes", AbilitySlot.THIRD, 1);
+    bench.player.inventory().setOffHand(threeEnchantBook());
+
+    assertThat(chop("oak_log").isCancelled()).isTrue();
+  }
+
+  @Test
   void stoneSplitsNothing() {
     bench.ability("enchanting", "axes", AbilitySlot.THIRD, 3);
     bench.player.inventory().setOffHand(threeEnchantBook());
@@ -70,10 +78,10 @@ class ChoppingBlockTest {
     assertThat(bench.player.inventory().offHand().storedEnchantments()).hasSize(3);
   }
 
-  private void chop(String block) {
+  private PlayerInteractEvent chop(String block) {
     bench.player.holding(FakeItem.tool("iron_axe", 250));
     bench.world.set(2, SignatureBench.Y, 0, block);
-    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
+    return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
         bench.player.inventory().mainHand(), bench.world.blockAt(2, SignatureBench.Y, 0), BlockFace.UP, null,
         UseResult.DEFAULT, UseResult.DEFAULT));
   }

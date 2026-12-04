@@ -22,6 +22,7 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -53,9 +54,12 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Cancellable;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerGameModeChangeEvent;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
@@ -64,6 +68,7 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> {
@@ -74,8 +79,11 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
   public static final PlayerPreference<CommonPreferences.Scale> HEIGHT = CommonPreferences.scale("height", Text.key("adapt.agilitysuperjump.preferences.preference_height"));
 
   private static final int SUPER_JUMP_LEVELS = 4;
+  private static final long LIFTOFF_MILLIS = 250L;
 
   private final Cooldowns cooldowns = cooldowns();
+  /** Masterworked players in the air from their own Super Jump, with the launch time. */
+  private final Map<UUID, Long> launches = playerState();
   private Subscription chargeKey = Subscription.NONE;
 
   public AgilitySuperJump() {
@@ -132,8 +140,7 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
       return upper;
     }
 
-    int clampedLevel = Math.max(1, Math.min(level, maxLevel));
-    double progress = (double) (clampedLevel - 1) / (maxLevel - 1);
+    double progress = (double) (Math.max(1, level) - 1) / (maxLevel - 1);
     return lower + ((upper - lower) * progress);
   }
 
@@ -174,7 +181,7 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
   }
 
   private void applyBoost(PlayerRef p) {
-    AgilityHighJump.apply(this, p, personalJumpHeight(getJumpHeight(getLevel(p)), preference(p, HEIGHT).multiplier()));
+    AgilityHighJump.apply(this, p, personalJumpHeight(getJumpHeight(getActiveLevel(p)), preference(p, HEIGHT).multiplier()));
   }
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -254,8 +261,41 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
       cooldowns.mark(id, 1000);
       addStat(p, "agility.super-jump.jumps", 1);
 
-      AgilityHighJump.burst(this, p, getJumpHeight(getLevel(p)));
+      AgilityHighJump.burst(this, p, getJumpHeight(getActiveLevel(p)));
+      if (masterworked(p)) {
+        launches.put(id, System.currentTimeMillis());
+      }
     });
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void on(PlayerMoveEvent e) {
+    if (launches.isEmpty()) {
+      return;
+    }
+    PlayerRef p = e.player();
+    Long launchedAt = launches.get(p.uuid());
+    if (launchedAt == null || !p.isOnGround() || System.currentTimeMillis() - launchedAt < LIFTOFF_MILLIS) {
+      return;
+    }
+    // Two ticks later, so the landing's own fall damage is still covered.
+    if (!AdaptApi.scheduler().runEntity(p, () -> launches.remove(p.uuid(), launchedAt), 2)) {
+      launches.remove(p.uuid(), launchedAt);
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(EntityDamageEvent e) {
+    if (!(e.entity() instanceof PlayerRef p) || e.cause() != DamageCause.FALL) {
+      return;
+    }
+    Long launchedAt = launches.remove(p.uuid());
+    if (launchedAt == null || System.currentTimeMillis() - launchedAt > getConfig().masterworkLandingGraceMillis
+        || !masterworked(p)) {
+      return;
+    }
+    e.setCancelled(true);
+    p.setFallDistance(0);
   }
 
 
@@ -265,6 +305,8 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
     double minimumJumpHeight = 1.5D;
     @ConfigDoc(value = "Jump apex in blocks at the configured maximum level.", impact = "Higher values make the final super-jump level rise further.")
     double maximumJumpHeight = 3.75D;
+    @ConfigDoc(value = "Milliseconds after a masterworked Super Jump within which its landing takes no fall damage.", impact = "Higher values cover longer falls after the jump; the cover ends at the first landing either way.")
+    long masterworkLandingGraceMillis = 5000L;
 
     public Config() {
       baseCost = 3;

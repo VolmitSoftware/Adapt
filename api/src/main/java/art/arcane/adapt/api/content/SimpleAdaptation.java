@@ -4,6 +4,7 @@ import art.arcane.adapt.api.ability.AbilityCharge;
 import art.arcane.adapt.api.ability.AbilityCostKind;
 import art.arcane.adapt.api.ability.AbilityDefaultCost;
 import art.arcane.adapt.api.ability.AbilityRefundReason;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.asset.Icon;
 import art.arcane.adapt.api.internal.AdaptationRuntime;
 import art.arcane.adapt.api.internal.ComponentRuntime;
@@ -34,9 +35,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -103,6 +107,7 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
   private final AdaptationRuntime runtime;
   private final List<RecipeSpec> recipes = new ArrayList<>();
   private final Set<Id> crafterRecipes = new HashSet<>();
+  private final Map<Id, Supplier<Text>> recipeConditions = new HashMap<>();
   private final List<BrewingRecipe> brewingRecipes = new ArrayList<>();
   private final List<Supplier<List<StationRecipe>>> stationRecipes = new ArrayList<>();
   private final List<CustomItem.Definition<?>> items = new ArrayList<>();
@@ -144,14 +149,14 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
 
   @Override
   final int effectiveLevelForEngine(PlayerRef player, int activeLevel) {
-    return Math.max(0, Math.min(getMaxLevel(), effectiveLevel(player, activeLevel)));
+    return Math.max(0, Math.min(Math.max(getMaxLevel(), activeLevel), effectiveLevel(player, activeLevel)));
   }
 
   /**
    * The level this adaptation acts at for {@code player} when more than the learned level decides it, such as an
    * upgrade the player holds that runs it higher. {@code activeLevel} is the active level Adapt resolved from what
-   * the player learned: 0 when the player has not learned it or it may not act now. The result, kept within 0 and
-   * {@link #getMaxLevel}, is what {@link #getActiveLevel}, {@link #getActiveSurvivalLevel},
+   * the player learned: 0 when the player has not learned it or it may not act now; above {@link #getMaxLevel} while a
+   * masterwork lifts it. The result, kept within 0 and the larger of {@link #getMaxLevel} and {@code activeLevel}, is what {@link #getActiveLevel}, {@link #getActiveSurvivalLevel},
    * {@link #getActiveDeathLevel}, {@link #hasActiveAdaptation}, {@link #withAdaptedPlayer} and
    * {@link #withActiveLevel} see, and a player who has not learned the adaptation still receives its move and jump
    * handlers while this returns more than 0. A raised level still answers to the requirement or game mode the query
@@ -214,6 +219,28 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
   /** Registers a recipe only players who learned this adaptation can craft. */
   public final void registerRecipe(RecipeSpec recipe) {
     recipes.add(Objects.requireNonNull(recipe, "recipe"));
+  }
+
+  /**
+   * Registers a recipe only players who learned this adaptation can craft, with what a craft needs beyond its grid:
+   * the Recipes menu shows {@code condition}, and {@link #refuseCraft} says it when a craft handler refuses.
+   */
+  public final void registerRecipe(RecipeSpec recipe, Supplier<Text> condition) {
+    registerRecipe(recipe);
+    recipeConditions.put(recipe.key(), Objects.requireNonNull(condition, "condition"));
+  }
+
+  @Override
+  public final Optional<Text> recipeCondition(Id recipe) {
+    Supplier<Text> condition = recipeConditions.get(recipe);
+    return condition == null ? Optional.empty() : Optional.of(condition.get());
+  }
+
+  /** Tells {@code player} above the hotbar what a craft of {@code recipe} needs; a recipe with no condition says nothing. */
+  public final void refuseCraft(@Nullable PlayerRef player, Id recipe) {
+    if (player != null) {
+      recipeCondition(recipe).ifPresent((Text condition) -> HudStatus.show(player, this, condition));
+    }
   }
 
   /** Registers a recipe of this adaptation that crafter blocks may also craft. */
@@ -415,6 +442,11 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
   @Override
   public final boolean isPlayerEnabled(PlayerRef player) {
     return runtime.isPlayerEnabled(player);
+  }
+
+  @Override
+  public final boolean masterworked(PlayerRef player) {
+    return runtime.masterworked(player);
   }
 
   @Override

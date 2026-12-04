@@ -21,4 +21,10 @@ public record BarSpec(int x, int y, int width, int height, int colour) {
     int right = x + width;
     return start >= right ? null : new BarSpec(start, y, right - start, height, colour);
   }
+
+  /** The same bar from its left end to {@code to}; null when nothing is left. */
+  public BarSpec to(int to) {
+    int right = Math.min(x + width, to);
+    return right <= x ? null : new BarSpec(x, y, right - x, height, colour);
+  }
 }

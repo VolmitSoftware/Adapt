@@ -42,16 +42,21 @@ import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 import java.util.Map;
@@ -132,6 +137,52 @@ public class EnchantingCurseCleansing extends SimpleAdaptation<EnchantingCurseCl
       return;
     }
     performCleanse(p, plan, e, top);
+  }
+
+  /** Masterwork: sneak-right-clicking a grindstone cleanses the worn armor and both held items in place. */
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(PlayerInteractEvent e) {
+    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND) {
+      return;
+    }
+    PlayerRef p = e.player();
+    BlockRef block = e.clickedBlock();
+    if (!p.isSneaking() || block == null || !block.type().equals(EnchantingGrindstones.GRINDSTONE)
+        || !masterworked(p) || getActiveLevel(p) <= 0) {
+      return;
+    }
+    int removed = 0;
+    for (EquipmentSlot slot : EquipmentSlot.values()) {
+      if (slot != EquipmentSlot.MAIN_HAND && slot != EquipmentSlot.OFF_HAND && !slot.isArmor()) {
+        continue;
+      }
+      ItemRef worn = p.equipment(slot);
+      if (!hasStrippableCurse(worn)) {
+        continue;
+      }
+      if (removed == 0 && preferenceEnabled(p, CONFIRM) && !confirm(p, "cleanse-worn", p.inventory().mainHand())) {
+        e.setCancelled(true);
+        return;
+      }
+      ItemRef cleaned = stripCurses(worn);
+      cleaned.setAmount(worn.amount());
+      removed += countCurses(worn);
+      p.setEquipment(slot, cleaned);
+    }
+    if (removed <= 0) {
+      return;
+    }
+    e.setCancelled(true);
+    addStat(p, "enchanting.curse-cleansing.curses-removed", removed);
+    xp(p, cleanseReward(getConfig().skillXpPerCurse, removed));
+    HudStatus.show(p, TextFormat.GREEN + Text.key("adapt.enchanting.curse_cleansing.message").withMarkup("count", String.valueOf(removed)).resolve());
+    EnchantingCues.play(this, block.location().add(0.5D, 1.0D, 0.5D), EnchantingDeclarations.CUE_GLYPH_BURN,
+        FxArgs.builder().color("tint", CURSE_VIOLET).integer("count", Math.min(removed * 3, 12)).build(),
+        FxPriority.TRANSITION, p, (FxEmitter ignored) -> {
+          if (!EnchantingCues.registered()) {
+            cleanseFx(p);
+          }
+        });
   }
 
   private void performCleanse(PlayerRef p, CleansePlan plan, InventoryClickEvent e, InventoryRef top) {

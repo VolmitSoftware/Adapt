@@ -43,6 +43,11 @@ public final class TragoulDrain {
 
   /** Queues a drain against the attacker of a player hurt by {@code event}; call from a MONITOR handler. */
   public void capture(EntityDamageEvent event) {
+    capture(event, 1D);
+  }
+
+  /** As {@link #capture(EntityDamageEvent)}, multiplying the drain by {@code cursedMultiplier} against an attacker under Curse of Frailty. */
+  public void capture(EntityDamageEvent event, double cursedMultiplier) {
     if (!acceptingWork.get() || TragoulReactiveDamage.isActive() || event.finalDamage() <= 0D
         || !(event.entity() instanceof PlayerRef defender)) {
       return;
@@ -57,7 +62,12 @@ public final class TragoulDrain {
     if (level <= 0 || drainDamage.applyAsDouble(level) <= 0D) {
       return;
     }
-    AdaptApi.scheduler().runEntity(attacker, () -> captureAttackerOwned(defender, attacker, drainDamage));
+    if (cursedMultiplier == 1D) {
+      AdaptApi.scheduler().runEntity(attacker, () -> captureAttackerOwned(defender, attacker, drainDamage));
+      return;
+    }
+    AdaptApi.scheduler().runEntity(attacker, () -> captureAttackerOwned(defender, attacker,
+        TragoulCurseOfFrailty.cursed(attacker) ? (int at) -> drainDamage.applyAsDouble(at) * cursedMultiplier : drainDamage));
   }
 
   /** Drains {@code damage} from {@code target} and restores what it took to {@code player}; false when not queued. */

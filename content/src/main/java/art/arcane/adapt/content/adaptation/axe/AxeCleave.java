@@ -116,13 +116,18 @@ public class AxeCleave extends SimpleAdaptation<AxeCleave.Config> {
     List<LivingRef> targets = arc.targets(p, primary, getRadius(level), getHalfArcDegrees(level), getTargetCap(level),
         preferenceEnabled(p, AxePreferences.PLAYERS),
         getConfig().ignorePassiveMobs || preferenceEnabled(p, AxePreferences.IGNORE_PASSIVE));
+    AxeSunder sunder = masterworked(p) ? AxeSunder.of(getSkill()) : null;
     for (LivingRef target : targets) {
-      arc.strike(target, p, secondary, now, (LivingRef struck) ->
-          cue(struck.location().add(0D, struck.height() * 0.6D, 0D), new FxCue(AxesDeclarations.CUE_CLEAVE_CUT,
-                  FxArgs.builder().vector("direction", p.eyeLocation().direction()).build()),
-              FxPriority.COMBAT, FxKind.AESTHETIC, p,
-              (FxEmitter fallback) -> fallback
-                  .burst(Particles.CRIT, 5, 0.25D)));
+      arc.strike(target, p, secondary, now, (LivingRef struck) -> {
+        cue(struck.location().add(0D, struck.height() * 0.6D, 0D), new FxCue(AxesDeclarations.CUE_CLEAVE_CUT,
+                FxArgs.builder().vector("direction", p.eyeLocation().direction()).build()),
+            FxPriority.COMBAT, FxKind.AESTHETIC, p,
+            (FxEmitter fallback) -> fallback
+                .burst(Particles.CRIT, 5, 0.25D));
+        if (sunder != null) {
+          sunder.shred(p, struck);
+        }
+      });
     }
 
     if (!targets.isEmpty()) {

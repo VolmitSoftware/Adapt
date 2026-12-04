@@ -49,6 +49,21 @@ class SwarmCallTest {
   }
 
   @Test
+  void aFlowerInTheOffHandCallsTheBeesToo() {
+    hunter.learn(AbilitySlot.FIRST, 1);
+    hunter.bench.upgrade("herbalism", Wildgrowth.class, 1);
+    hunter.bench.player.holding(FakeItem.of("iron_sword"));
+    hunter.bench.player.inventory().setOffHand(FakeItem.of("poppy"));
+    HunterMob bee = hunter.mob("bee", 3.5D, 0.5D);
+    HunterMob zombie = hunter.zombie(0.5D, 2.5D);
+
+    hunter.struckBy(zombie, 2D);
+    hunter.bench.advance(1);
+
+    assertThat(bee.target()).isEqualTo(zombie);
+  }
+
+  @Test
   void withoutAFlowerTheBeesStayCalm() {
     hunter.learn(AbilitySlot.FIRST, 3);
     hunter.bench.upgrade("herbalism", Wildgrowth.class, 1);

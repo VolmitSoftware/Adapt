@@ -40,6 +40,7 @@ public final class LuckyCraft extends PairAbility<LuckyCraft.Config> {
 
   public LuckyCraft(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_foot"));
+    requires(HunterLuck.ID, CraftingMasterwork.ID);
   }
 
   @Override

@@ -53,6 +53,7 @@ public final class BrambleThrow extends PairAbility<BrambleThrow.Config> {
 
   public BrambleThrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sweet_berries"));
+    requires(ArchitectBrickbat.ID);
   }
 
   @Override

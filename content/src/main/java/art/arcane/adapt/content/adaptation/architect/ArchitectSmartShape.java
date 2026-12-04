@@ -200,7 +200,13 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
       return false;
     }
 
+    List<BlockRef> run = masterworked(p) ? run(p, target, data) : List.of();
     target.setState(rotation.state(), true);
+    for (BlockRef joined : run) {
+      if (data.type().equals(joined.type())) {
+        joined.setState(rotation.state(), true);
+      }
+    }
     cue(target.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.ROTATE), FxPriority.GAMEPLAY,
         FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
           TradeLooks.frameRig(this, target.location().add(0.5D, 1.02D, 0.5D), Vec3.UP, TradeLooks.Frame.BLUEPRINT, 0.75D,
@@ -213,6 +219,18 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
     }
     Mutations.landed(this, p);
     return true;
+  }
+
+  /**
+   * Masterwork: the blocks joined to {@code target} in exactly its state where the player may build, which turn with it.
+   * They pay no rotation XP of their own.
+   */
+  private List<BlockRef> run(PlayerRef p, BlockRef target, BlockStateRef data) {
+    return ArchitectBuilds.connected(target, getConfig().masterworkRunBlocks, (BlockRef candidate) -> {
+      BlockStateRef state = candidate.state();
+      return data.type().equals(state.type()) && data.properties().equals(state.properties())
+          && canBlockPlace(p, candidate.location());
+    });
   }
 
   /** Keys the block for the once-per-window rotation ledger. */
@@ -332,6 +350,8 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
     double minXpPerRotate = 0.4;
     @ConfigDoc(value = "Controls Xp Per Orientation Option for the Architect Smart Shape adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerOrientationOption = 0.16;
+    @ConfigDoc(value = "Most joined blocks in the same state a masterworked turn takes with the one turned.", impact = "Higher values turn longer runs at once.")
+    int masterworkRunBlocks = 16;
 
     public Config() {
       baseCost = 1;

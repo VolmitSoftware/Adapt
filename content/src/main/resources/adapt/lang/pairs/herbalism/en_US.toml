@@ -44,25 +44,25 @@ lore1 = "Blocks drifted per hunger point"
 
 [mutated.signature.herbalism.enchanting.first]
 name = "Harvest Lore"
-description = "Crops picked with Harvest & Replant drop a little experience. With an enchanted book in hand, it charges Echo of Knowledge faster instead."
+description = "Crops that grew on their own and are picked with Harvest Moon drop a little experience. With an enchanted book in your main hand and the hoe in your off hand, it charges Echo of Knowledge faster instead."
 lore1 = "Crops per experience point"
 lore2 = "Book charge rate"
 
 [mutated.signature.herbalism.architect.first]
 name = "Overgrowth Pass"
-description = "Spore Bloom also weathers the blocks you placed nearby: cobblestone and stone bricks turn mossy, and vines hang from their undersides. Only your own placements change."
+description = "Spore Bloom also weathers the blocks you placed nearby: cobblestone and stone bricks turn mossy, and vines hang from their undersides. Only blocks you placed since you logged in change."
 lore1 = "Weathering reach"
 lore2 = "Vine chance"
 
 [mutated.signature.herbalism.architect.second]
 name = "Row Sowing"
 description = "Seeds you sow follow the guide of the chalk wand you carry instead of planting around you, so a long row or a curved bed goes in at once."
-usage = "Sneak + sow seeds while carrying a chalk wand."
+usage = "Draw a guide with a Chalk Wand (Architect's Chalk Line), keep it in your hotbar or off hand, then sneak + right-click with seeds."
 lore1 = "Tiles sown along the guide"
 
 [mutated.signature.herbalism.architect.third]
 name = "Planter Boxes"
-description = "Crops growing on dirt or farmland you placed yourself get an extra stage from each growth pulse, so raised beds and rooftop gardens grow faster than a field."
+description = "Crops growing on dirt or farmland you placed since you logged in get an extra stage from each growth pulse, so raised beds and rooftop gardens grow faster than a field."
 lore1 = "Extra stage chance per pulse"
 
 [mutated.signature.herbalism.brewing.third]
@@ -82,8 +82,8 @@ lore1 = "Huge fungi per 30 seconds"
 
 [mutated.signature.herbalism.nether.second]
 name = "Nylium Bloom"
-description = "Crimson and warped fungus bloom outward across netherrack and nylium, the way Spore Bloom spreads mycelium on dirt."
-usage = "Sneak + use a fungus on netherrack or nylium."
+description = "Crimson and warped fungus bloom outward across netherrack, the way Spore Bloom spreads mycelium on dirt."
+usage = "Sneak + use a crimson or warped fungus on netherrack."
 lore1 = "Bloom reach"
 
 [mutated.signature.herbalism.swords.first]
@@ -150,7 +150,7 @@ lore1 = "Guard arc"
 
 [mutated.signature.herbalism.crafting.first]
 name = "Field Baker"
-description = "A Harvest Moon sweep with a crafting table in your off hand bakes the harvest on the spot: wheat into bread, potatoes into baked potatoes and beetroots into soup. From level 2, Provisioner adds a portion."
+description = "A Harvest Moon sweep with a crafting table in your off hand bakes the harvest on the spot: wheat into bread, potatoes into baked potatoes and beetroots into soup (one bowl each). From level 2, Provisioner adds a portion."
 lore1 = "Harvest baked"
 
 [mutated.signature.herbalism.crafting.second]
@@ -165,7 +165,7 @@ lore1 = "Pull radius"
 
 [mutated.signature.herbalism.kinetics.first]
 name = "Stomp Harvest"
-description = "Landing on farmland from a height harvests and replants the ripe crops around you, as Harvest Moon does."
+description = "Landing on farmland from a height harvests and replants the ripe crops around you, as Harvest Moon does. Rooted Footing keeps the farmland."
 lore1 = "Least fall height"
 lore2 = "Harvest radius"
 
@@ -177,7 +177,7 @@ lore2 = "Spring lasts"
 
 [mutated.signature.herbalism.kinetics.third]
 name = "Skating Bloom"
-description = "Crops you skate past with Surface Skate gain a growth step, paid from your food as Growth Aura is."
+description = "Crops you sprint past while Surface Skate is learned gain a growth step, paid from your food as Growth Aura is."
 lore1 = "Stages per crop"
 lore2 = "Path radius"
 
@@ -190,6 +190,7 @@ lore2 = "Blindness"
 [mutated.signature.herbalism.stealth.second]
 name = "Quiet Harvest"
 description = "While hidden by Shadowmeld or Umbral Form, a hoe harvests and replants crops silently without breaking your cover."
+usage = "Sneak + right-click a ripe crop with a hoe while hidden."
 lore1 = "Silent picks per hiding"
 
 [mutated.signature.herbalism.stealth.third]
@@ -210,18 +211,19 @@ lore1 = "Sidestep distance"
 
 [mutated.signature.herbalism.agility.third]
 name = "Grown Footholds"
-description = "While you cling to a wall, the growth aura grows vines down the wall below you, so you can slide back down the face you climbed. Each vine costs food."
+description = "While you cling to a wall, the growth aura grows vines down the wall below you, so you can slide back down the face you climbed. Each vine costs food; stops below 6 food."
+usage = "Hold sneak against a wall in mid-air."
 lore1 = "Vine blocks per climb"
 
 [mutated.signature.herbalism.excavation.first]
 name = "Root Hunter"
-description = "Potatoes, carrots and beetroots taken with Harvest & Replant roll Treasure Hunter loot from the soil underneath, without breaking the farmland."
+description = "Potatoes, carrots and beetroots taken with Harvest Moon roll Treasure Hunter loot from the soil underneath, without breaking the farmland."
 lore1 = "Share of the treasure chance"
 
 [mutated.signature.herbalism.excavation.second]
 name = "Shovel Sowing"
 description = "Till dirt or grass with the shovel on your hotbar, which pays the durability, and plant the seeds."
-usage = "Sneak + sow seeds on dirt or grass."
+usage = "Sneak + right-click dirt or grass with seeds."
 lore1 = "Tiles sown per use"
 
 [mutated.signature.herbalism.excavation.third]
@@ -260,7 +262,7 @@ lore2 = "Growth time per arrow"
 
 [mutated.signature.herbalism.ranged.third]
 name = "Fed Quiver"
-description = "Arrows that hit you while Hungry Shield takes the damage into your food can drop into your inventory."
+description = "Arrows that hit you while Hungry Shield (level 4+, burst on) takes the damage into your food can drop into your inventory."
 lore1 = "Catch chance"
 
 [mutated.signature.herbalism.taming.second]
@@ -271,7 +273,7 @@ lore2 = "Health per hunger point"
 
 [mutated.signature.herbalism.taming.third]
 name = "Flower Lure"
-description = "Holding a flower, wild animals nearby follow you, and with a flower in your off hand Wild Empathy's instant tame comes easier."
+description = "With Wildgrowth, holding a flower makes wild animals nearby follow you, and with a flower in your off hand Wild Empathy's instant tame comes easier."
 lore1 = "Follow reach"
 lore2 = "Extra instant tame chance"
 [mutated.signature.herbalism.axes.first]
@@ -318,7 +320,7 @@ lore1 = "Growth steps per blood"
 
 [mutated.signature.herbalism.tragoul.third]
 name = "Hungry Reservoir"
-description = "Hungry Shield no longer stops at your last 6 food: past that point it absorbs from your blood reservoir."
+description = "Iron Stomach no longer stops at your last 6 food: past that point it absorbs from your Crimson Tide reservoir."
 lore1 = "Damage soaked per blood point"
 
 [mutated.signature.herbalism.unarmed.first]
@@ -361,5 +363,5 @@ lore1 = "Bone meal per Harvester"
 
 [mutated.signature.herbalism.golemancy.third]
 name = "Homegrown Heads"
-description = "While you hold pumpkins you grew and harvested yourself, a snow golem you build for Frost Frame starts with more health."
+description = "Each pumpkin you grew and harvested yourself lets one snow golem you build for Frost Frame start with more health."
 lore1 = "Extra golem health"

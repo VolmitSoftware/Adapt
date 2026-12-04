@@ -113,8 +113,12 @@ public class TamingBeastRecall extends SimpleAdaptation<TamingBeastRecall.Config
       return false;
     }
 
+    boolean masterwork = masterworked(p);
+    int cooldownTicks = masterwork
+        ? Math.max(1, (int) Math.round(getCooldownTicks(level) * getConfig().masterworkCooldownMultiplier))
+        : getCooldownTicks(level);
     TameRecall.Tuning tuning = new TameRecall.Tuning(LEAD, getSearchRadius(level), getConfig().minRecallDistanceSquared,
-        getCooldownTicks(level), getConfig().hungerCost,
+        cooldownTicks, masterwork ? 0 : getConfig().hungerCost,
         TameRecall.candidateLimit(getConfig().maxCandidatesPerActivation),
         TameRecall.affectedLimit(getConfig().maxAffectedPerActivation));
     return recall.recall(p, level, tuning);
@@ -163,6 +167,8 @@ public class TamingBeastRecall extends SimpleAdaptation<TamingBeastRecall.Config
     int maxCandidatesPerActivation = 16;
     @ConfigDoc(value = "Maximum pets recalled by one activation.", impact = "This is hard-clamped to 1; set to 0 to disable recall effects without disabling the adaptation.")
     int maxAffectedPerActivation = 1;
+    @ConfigDoc(value = "Masterwork: multiplier on the recall cooldown; recalls also cost no hunger.", impact = "Lower values let the lead reposition a pet more often.")
+    double masterworkCooldownMultiplier = 0.5;
 
     public Config() {
       baseCost = 2;

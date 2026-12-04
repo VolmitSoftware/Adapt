@@ -88,11 +88,7 @@ final class PickaxeSignals {
 
   /** The level the player works {@code id} at, its own or one an upgrade lends; 0 when missing or disabled. */
   static int level(Id id, PlayerRef player) {
-    Adaptation<?> adaptation = PairAbility.owned(id, Adaptation.class);
-    if (adaptation == null || !adaptation.isEnabled()) {
-      return 0;
-    }
-    return Mutations.level(adaptation, (Adaptation<?> held) -> held.getActiveLevel(player));
+    return Mutations.workingLevel(PairAbility.owned(id, Adaptation.class), player);
   }
 
   /** Whether any of the adaptations is active for the player. */

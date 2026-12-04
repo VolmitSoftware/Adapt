@@ -28,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 public final class TrackingLance extends LanceAbility<TrackingLance.Config> {
   public TrackingLance(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("target"));
+    requires(HunterBloodTrail.ID);
   }
 
   @Override

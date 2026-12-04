@@ -18,7 +18,7 @@ lore2 = "Level from which tridents are pulled too"
 
 [mutated.signature.rift.crafting.first]
 name = "Void Compactor"
-description = "While Void Magnet is armed, materials that reach a full stack in your ender chest are compacted there, iron into blocks and so on."
+description = "While Pocket Realm's magnet is armed, materials that reach a full stack in your ender chest are compacted there, iron into blocks and so on."
 lore1 = "Units of one material before it is compacted"
 
 [mutated.signature.rift.crafting.third]
@@ -44,7 +44,7 @@ lore1 = "Potion drunk from your ender chest per refill"
 
 [mutated.signature.rift.enchanting.third]
 name = "Void Grind"
-description = "Enchanted tools and armor your armed Void Magnet reaches are ground down to experience, as a grindstone would, unless they are Soul Linked."
+description = "Enchanted tools and armor Pocket Realm's armed magnet reaches are ground down to experience, as a grindstone would, unless they are Soul Linked."
 lore1 = "Of the grindstone experience"
 [mutated.signature.rift.kinetics.second]
 name = "Slingshot Blink"
@@ -110,25 +110,25 @@ description = "A blink that passes through creatures cuts each one with your hel
 lore1 = "Of your sword's damage per cut"
 [mutated.signature.rift.taming.first]
 name = "Pack Step"
-description = "A thrown ender pearl or a Rift Blink brings your nearest pets along, landing beside you."
+description = "A thrown ender pearl or a Phase Step blink brings your nearest pets along, landing beside you."
 lore1 = "Pets brought"
 lore2 = "Pet reach in blocks"
 
 [mutated.signature.rift.taming.second]
 name = "Void Rations"
-description = "Inflated Pocket Dimension feeds a hurt pet a food it likes from your ender chest, healing it as Tame Regeneration does."
+description = "Pocket Realm feeds a hurt pet a food it likes from your ender chest, healing it as Tame Regeneration does."
 usage = "Sneak + right-click a hurt pet empty-handed."
 lore1 = "Half hearts healed per bite"
 
 [mutated.signature.rift.blocking.first]
 name = "Blink Bulwark"
-description = "For a moment after a Rift Blink you block from every side, and projectiles that hit you go back to their shooters."
+description = "For a moment after a Phase Step blink you block from every side, and projectiles that hit you go back to their shooters."
 lore1 = "Guard after a blink"
 lore2 = "Damage sent back"
 
 [mutated.signature.rift.tragoul.first]
 name = "Servant Gate"
-description = "When you Rift Blink or land an ender pearl, your Skeletal Servants nearby come with you and arrive around you."
+description = "When you blink with Phase Step or land an ender pearl, your Skeletal Servants nearby come with you and arrive around you."
 lore1 = "Servants brought"
 lore2 = "Servant reach in blocks"
 
@@ -146,13 +146,13 @@ lore1 = "Splash radius in blocks"
 
 [mutated.signature.rift.chronos.first]
 name = "Blink Wake"
-description = "Each Rift Blink or pearl landing leaves a Stasis bubble where you left, freezing projectiles aimed at you and pinning the mobs that chased you."
+description = "Each Phase Step blink or pearl landing leaves a Stasis bubble where you left, freezing projectiles aimed at you and pinning the mobs that chased you."
 lore1 = "Field lasts"
 lore2 = "Field radius in blocks"
 
 [mutated.signature.rift.enchanting.first]
 name = "Lapis Rift"
-description = "An enchanting table you use tops its lapis up from your ender chest through Inflated Pocket Dimension, enough for the cheapest offer at first and any offer at level 3. Lapis left in the table comes back to your inventory when you close it."
+description = "An enchanting table you use tops its lapis up from your ender chest through Pocket Realm, enough for the cheapest offer at first and any offer at level 3. Lapis left in the table comes back to your inventory when you close it."
 lore1 = "Lapis the slot is filled to"
 
 [mutated.signature.rift.enchanting.second]
@@ -197,7 +197,7 @@ lore1 = "Hold on arrival"
 
 [mutated.signature.rift.kinetics.third]
 name = "Anchor Rift"
-description = "When Anti-Levitation drops you with a mace in hand, the fall becomes a Meteor Cadence dive, and landing smashes the ground around you harder the farther you fell."
+description = "When Voidborn drops you out of levitation with a mace in hand, the fall becomes a Meteor Cadence dive, and landing smashes the ground around you harder the farther you fell."
 lore1 = "Most blocks of fall counted"
 
 [mutated.signature.rift.axes.third]
@@ -253,49 +253,49 @@ lore1 = "Bind reach in blocks"
 
 [mutated.signature.rift.golemancy.third]
 name = "Remote Cargo"
-description = "Bind one of your golems with a Reliquary Portkey, then open its cargo from anywhere in its world."
+description = "Bind one of your golems with a Reliquary Portkey, then open its cargo from anywhere in its world while it is loaded. Binding replaces the Portkey's link."
 usage = "Sneak + right-click a golem with a Portkey."
 lore1 = "Golems bound at once"
 title = "Golem Cargo"
 [mutated.signature.rift.ranged.first]
 name = "Quiver Rift"
-description = "While your Void Magnet is armed it also pulls your stuck and dropped arrows to you. Drawing a bow with no arrows on you takes some from your ender chest."
+description = "While Pocket Realm's magnet is armed it also pulls your stuck and dropped arrows to you. Drawing a bow with no arrows on you takes some from your ender chest."
 lore1 = "Arrow pull radius"
 lore2 = "Arrows from the ender chest"
 
 [mutated.signature.rift.unarmed.third]
 name = "Knuckle Stash"
-description = "Drops from mobs you kill with bare hands go straight into your ender chest, as your Void Magnet would send them."
+description = "Drops from mobs you kill with bare hands go straight into your ender chest, as Pocket Realm's magnet would send them."
 lore1 = "Items stashed per kill"
 
 [mutated.signature.rift.stealth.second]
 name = "Hushed Magnet"
-description = "While your Void Magnet is armed, a silent pulse reaching a little past it pulls nearby drops into your inventory without breaking Shadowmeld. From level 2, what you cannot carry goes into your ender chest."
+description = "While Pocket Realm's magnet is armed, a silent pulse reaching a little past it pulls nearby drops into your inventory without breaking Shadowmeld. From level 2, what you cannot carry goes into your ender chest."
 lore1 = "Extra pull radius"
 
 [mutated.signature.rift.discovery.third]
 name = "Ruin Magnet"
-description = "Your Void Magnet reaches farther inside the kinds of structures you have found."
+description = "Pocket Realm's magnet reaches farther inside the kinds of structures you have found."
 lore1 = "Extra pull radius"
 
 [mutated.signature.rift.herbalism.second]
 name = "Seed Supply"
-description = "When Seed Sower runs out of seeds in a hotbar slot, Inflated Pocket Dimension refills it from your ender chest and the sowing keeps going."
+description = "When Seed Sower runs out of seeds in a hotbar slot, Pocket Realm refills it from your ender chest and the sowing keeps going."
 lore1 = "Seeds per refill"
 
 [mutated.signature.rift.nether.second]
 name = "Lava Catch"
-description = "Your Void Magnet catches items about to burn in lava or fire near you and sends them to your ender chest."
+description = "Pocket Realm's magnet catches items about to burn in lava or fire near you and sends them to your ender chest."
 lore1 = "Catch range in blocks"
 
 [mutated.signature.rift.swords.third]
 name = "Bleeding Pull"
-description = "While your Void Magnet is armed, each pulse drags the creatures your sword has bled a step toward you."
+description = "While Pocket Realm's magnet is armed, each pulse drags the creatures your sword has bled a step toward you."
 lore1 = "Blocks dragged each second"
 
 [mutated.signature.rift.taming.third]
 name = "Pet Anchor"
-description = "When Void Skin blinks you to safety, you land beside your nearest pet instead of a random safe spot."
+description = "When Voidborn blinks you to safety, you land beside your nearest pet instead of a random safe spot."
 lore1 = "Pet range in blocks"
 
 [mutated.signature.rift.pickaxe.first]
@@ -305,13 +305,13 @@ lore1 = "Hole width x depth x height"
 
 [mutated.signature.rift.pickaxe.third]
 name = "Petrified Escape"
-description = "When Void Skin saves you, you also gain Stone Skin stacks for a short while."
+description = "When Voidborn saves you, you also gain Stone Skin stacks for a short while."
 lore1 = "Resistance level"
 lore2 = "Resistance duration"
 
 [mutated.signature.rift.architect.third]
 name = "Panic Room"
-description = "When Void Skin blinks you away from a killing hit, tinted glass walls you in where you land, giving you a few seconds to drink or eat."
+description = "When Voidborn blinks you away from a killing hit, tinted glass walls you in where you land, giving you a few seconds to drink or eat."
 lore1 = "Box duration"
 
 [mutated.signature.rift.brewing.third]
@@ -321,12 +321,12 @@ lore1 = "Wall rebounds"
 
 [mutated.signature.rift.ranged.third]
 name = "Banked Pearl"
-description = "With Ricochet Bolt learned, thrown pearls rebound more times, and each bounce keeps its speed."
+description = "With Trueflight learned, thrown pearls rebound more times, and each bounce keeps its speed."
 lore1 = "Extra rebounds"
 
 [mutated.signature.rift.agility.third]
 name = "Void Kip"
-description = "Escaping a killing hit through Void Skin turns your next jump into a stronger Kip-Up launch, so you can get clear of where you landed."
+description = "Escaping a killing hit through Voidborn turns your next jump into a stronger Kip-Up launch, so you can get clear of where you landed."
 lore1 = "Launch strength"
 lore2 = "Time to jump after a save"
 
@@ -337,17 +337,17 @@ lore1 = "Prey range in blocks"
 
 [mutated.signature.rift.hunter.third]
 name = "Cornered Void"
-description = "A Void Skin save sets off all of your Hunter hit reactions at once."
+description = "A Voidborn save sets off all of your Hunter hit reactions at once."
 lore1 = "Of the usual effect time"
 
 [mutated.signature.rift.stealth.third]
 name = "Void Fade"
-description = "When Void Skin blinks you away from a killing hit, you land in Shadowmeld, invisible and untargeted. Striking ends it."
+description = "When Voidborn blinks you away from a killing hit, you land in Shadowmeld, invisible and untargeted. Striking ends it."
 lore1 = "Invisibility duration"
 
 [mutated.signature.rift.herbalism.third]
 name = "Chorus Escape"
-description = "Void Skin can spend chorus fruit in place of an ender pearl when you have none."
+description = "Voidborn can spend chorus fruit in place of an ender pearl when you have none."
 lore1 = "Chorus fruit per save"
 
 [mutated.signature.rift.nether.third]
@@ -357,5 +357,5 @@ lore1 = "Lava bounces per pearl"
 
 [mutated.signature.rift.swords.second]
 name = "Parting Cut"
-description = "Void Skin's escape blink leaves an after image where you stood, and it cuts the attacker once with your sword."
+description = "Voidborn's escape blink leaves an after image where you stood, and it cuts the attacker once with your sword."
 lore1 = "Of your attack damage per cut"

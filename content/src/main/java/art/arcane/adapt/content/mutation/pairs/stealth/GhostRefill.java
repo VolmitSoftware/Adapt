@@ -35,6 +35,7 @@ abstract class GhostRefill<C extends PairAbility.Config> extends PairAbility<C> 
 
   protected GhostRefill(MutationSlot slot, Class<C> config, Id icon) {
     super(slot, config, icon);
+    requires(UmbralForm.ID);
   }
 
   /** Whether the place the player stands in speeds the refill. */

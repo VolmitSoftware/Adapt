@@ -42,6 +42,7 @@ public final class ChorusEscape extends PairAbility<ChorusEscape.Config> {
 
   public ChorusEscape(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chorus_fruit"));
+    requires(RiftVoidSkin.ID);
   }
 
   @Override

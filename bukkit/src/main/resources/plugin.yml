@@ -85,6 +85,12 @@ permissions:
   adapt.mutate.reset:
     description: Allows removing a player's skill mutations
     default: op
+  adapt.masterwork:
+    description: Allows masterworking your own skills
+    default: true
+  adapt.masterwork.reset:
+    description: Allows removing a player's masterworks and masterworking for others
+    default: op
   adapt.clear:
     description: Allows clearing player progression data
     default: op

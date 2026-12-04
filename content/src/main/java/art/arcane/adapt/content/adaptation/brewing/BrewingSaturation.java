@@ -38,15 +38,19 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 public class BrewingSaturation extends SimpleAdaptation<BrewingSaturation.Config> {
   public static final Id ID = Id.adapt("brewing/saturation");
+  private static final Id SATURATION = Id.minecraft("saturation");
+  private static final Id HUNGER = Id.minecraft("hunger");
   public BrewingSaturation() {
     super(ID);
     registerConfiguration(Config.class);
@@ -87,6 +91,15 @@ public class BrewingSaturation extends SimpleAdaptation<BrewingSaturation.Config
         .dustBurst(Rgb.of(0xFFA500), 8, 0.3D, 1.2F)
         .particle(Particles.CAMPFIRE_COSY_SMOKE, 3, 0, 0.3D, 0, 0.2D, 0.02D)
         .chord(Sounds.ENTITY_GENERIC_EAT, 0.3F, 1.2F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 1.1F));
+  }
+
+  /** Masterwork: drinking your own Saturation brew clears Hunger. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemConsumeEvent e) {
+    PlayerRef p = e.player();
+    if (masterworked(p) && getActiveLevel(p) > 0 && BrewingBrews.ownDrink(e, SATURATION)) {
+      p.removeEffect(HUNGER);
+    }
   }
 
   @ConfigDescription("Brew a Potion of Saturation from Regen Potion and Baked Potato.")

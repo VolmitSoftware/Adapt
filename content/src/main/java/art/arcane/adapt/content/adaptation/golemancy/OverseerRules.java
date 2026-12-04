@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-final class OverseerRules {
+public final class OverseerRules {
   static final double MIN_RADIUS = 1D;
   static final double MAX_RADIUS = 128D;
   private static final double MIN_SIC_RANGE = 1D;
@@ -52,7 +52,7 @@ final class OverseerRules {
     return GolemancyRules.unlocked(level, filterLevel) ? stored.orElse(null) : null;
   }
 
-  static boolean combatCapable(GolemBody body, List<GolemCoreType> cores) {
+  public static boolean combatCapable(GolemBody body, List<GolemCoreType> cores) {
     if (!body.fights() || cores.isEmpty()) {
       return false;
     }

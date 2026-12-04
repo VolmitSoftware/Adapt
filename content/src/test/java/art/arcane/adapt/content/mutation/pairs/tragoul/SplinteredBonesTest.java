@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillTragOul;
@@ -40,6 +41,7 @@ class SplinteredBonesTest {
   @Test
   void aNovaHitGivesOneSunderStackAtTheFirstLevel() {
     bench.ability("tragoul", "axes", AbilitySlot.FIRST, 1);
+    bench.upgrade("tragoul", PlagueNova.class, 1);
     assertThat(bench.handler("tragoul", "axes", AbilitySlot.FIRST, SplinteredBones.class)).isNotNull();
     FakeLiving victim = MutationKit.zombie(bench.world, 2.5D, SignatureBench.Y, 0.5D);
     victim.setAttributeBase(Attributes.ARMOR, 10D);
@@ -52,6 +54,7 @@ class SplinteredBonesTest {
   @Test
   void theTopLevelGivesThreeStacksAndDropsAShield() {
     bench.ability("tragoul", "axes", AbilitySlot.FIRST, 3);
+    bench.upgrade("tragoul", PlagueNova.class, 1);
     FakeLiving victim = MutationKit.zombie(bench.world, 2.5D, SignatureBench.Y, 0.5D);
     victim.setAttributeBase(Attributes.ARMOR, 10D);
     FakePlayer blocker = bench.platform.player("Blocker", 3.5D, SignatureBench.Y, 3.5D);
@@ -68,6 +71,7 @@ class SplinteredBonesTest {
   @Test
   void anOrdinaryHitSundersNothing() {
     bench.ability("tragoul", "axes", AbilitySlot.FIRST, 3);
+    bench.upgrade("tragoul", PlagueNova.class, 1);
     FakeLiving victim = MutationKit.zombie(bench.world, 2.5D, SignatureBench.Y, 0.5D);
     victim.setAttributeBase(Attributes.ARMOR, 10D);
 

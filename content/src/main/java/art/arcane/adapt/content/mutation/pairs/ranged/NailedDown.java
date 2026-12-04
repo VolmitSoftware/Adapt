@@ -19,6 +19,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.RangedPinningShot;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -53,6 +54,7 @@ public final class NailedDown extends PairAbility<NailedDown.Config> {
 
   public NailedDown(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tripwire_hook"));
+    requires(RangedPinningShot.ID);
   }
 
   @Override

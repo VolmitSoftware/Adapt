@@ -10,6 +10,8 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
+
 /** Iron nuggets from anywhere in the inventory. */
 public class CraftingFuel extends FuelBlock<CraftingFuel.Config> {
   private static final Id IRON_NUGGET = Id.minecraft("iron_nugget");
@@ -32,6 +34,11 @@ public class CraftingFuel extends FuelBlock<CraftingFuel.Config> {
     ItemRef unit = AdaptApi.platform().host().items().create(IRON_NUGGET, 1);
     return use.payer().payItemCost(player, "fuel", unit, amount,
         () -> player.inventory().removeItem(IRON_NUGGET, amount) >= amount);
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("amount", String.valueOf(getConfig().amount));
   }
 
   @ConfigDescription("1 iron nugget.")

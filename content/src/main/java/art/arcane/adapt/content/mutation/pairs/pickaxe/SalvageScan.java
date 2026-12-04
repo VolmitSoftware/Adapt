@@ -25,6 +25,7 @@ public final class SalvageScan extends PairAbility<SalvageScan.Config> {
 
   public SalvageScan(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chest"));
+    requires(PickaxeSignals.QUARRY_SENSE);
   }
 
   @Override

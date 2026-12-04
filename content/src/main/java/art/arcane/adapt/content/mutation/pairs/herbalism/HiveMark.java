@@ -46,6 +46,7 @@ public final class HiveMark extends PairAbility<HiveMark.Config> {
 
   public HiveMark(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("honeycomb"));
+    requires(HerbalismBeeShepherd.ID);
   }
 
   @Override

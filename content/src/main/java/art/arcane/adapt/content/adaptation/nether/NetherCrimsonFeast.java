@@ -288,7 +288,12 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
       return;
     }
 
-    p.addEffect(EffectInstance.of(FIRE_RESISTANCE, getResistTicks(level), 0).withParticles(false));
+    int ticks = getResistTicks(level);
+    EffectInstance current = masterworked(p) ? p.effect(FIRE_RESISTANCE) : null;
+    if (current != null && current.durationTicks() > 0) {
+      ticks = stackedResistTicks(current.durationTicks(), ticks, getConfig().masterworkMaxResistTicks);
+    }
+    p.addEffect(EffectInstance.of(FIRE_RESISTANCE, ticks, 0).withParticles(false));
     cue(p.location(), FxCue.of(NetherDeclarations.Cues.FIRE_WARD), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
         (FxEmitter fallback) -> fallback
             .particle(Particles.FLAME, 3, 0.2D, 0.1D, 0.2D, 0.05D, 0.0D)
@@ -319,6 +324,11 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
     return Math.max(1, (int) Math.round(base + (levelPercent * factor)));
   }
 
+  /** A meal's Fire Resistance added onto what is left, up to {@code cap}, never below the meal's own length. */
+  static int stackedResistTicks(int remaining, int meal, int cap) {
+    return Math.max(meal, Math.min(cap, remaining + meal));
+  }
+
   static int resistTicks(double levelPercent, double base, double factor) {
     return Math.max(1, (int) Math.round(base + (levelPercent * factor)));
   }
@@ -346,6 +356,8 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
     int eatTicks = 24;
     @ConfigDoc(value = "Controls Xp Per Nether Meal for the Nether Crimson Feast adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerNetherMeal = 3;
+    @ConfigDoc(value = "Longest Fire Resistance meals can stack up to while Nether is masterworked, in ticks.", impact = "Higher values let a run of meals bank more fire immunity.")
+    int masterworkMaxResistTicks = 6000;
 
     public Config() {
       baseCost = 1;

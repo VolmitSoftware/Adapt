@@ -40,6 +40,7 @@ class FirstFootfallTest {
   @Test
   void landingInANewBiomeHalvesTheFall() {
     bench.ability("discovery", "kinetics", AbilitySlot.THIRD, 1);
+    DiscoveryBench.seeded(bench, "first-footfall");
 
     assertThat(fall().damage()).isEqualTo(4D);
   }
@@ -47,6 +48,7 @@ class FirstFootfallTest {
   @Test
   void theTopLevelTakesTheWholeFall() {
     bench.ability("discovery", "kinetics", AbilitySlot.THIRD, 3);
+    DiscoveryBench.seeded(bench, "first-footfall");
 
     assertThat(fall().isCancelled()).isTrue();
   }
@@ -55,6 +57,24 @@ class FirstFootfallTest {
   void landingInAKnownBiomeHurtsAsUsual() {
     bench.ability("discovery", "kinetics", AbilitySlot.THIRD, 3);
     PlayerApi.profile(bench.profile).discover(DiscoveryKind.BIOME, Id.minecraft("plains").toString());
+
+    assertThat(fall().damage()).isEqualTo(8D);
+  }
+
+  @Test
+  void aBiomeSeenOnTheWayDownStillSoftensTheLanding() {
+    bench.ability("discovery", "kinetics", AbilitySlot.THIRD, 1);
+    DiscoveryBench.seeded(bench, "first-footfall");
+    PlayerApi.profile(bench.profile).discover(DiscoveryKind.BIOME, Id.minecraft("plains").toString());
+
+    assertThat(fall().damage()).isEqualTo(4D);
+  }
+
+  @Test
+  void aSecondLandingInTheSameBiomeHurtsAsUsual() {
+    bench.ability("discovery", "kinetics", AbilitySlot.THIRD, 1);
+    DiscoveryBench.seeded(bench, "first-footfall");
+    fall();
 
     assertThat(fall().damage()).isEqualTo(8D);
   }

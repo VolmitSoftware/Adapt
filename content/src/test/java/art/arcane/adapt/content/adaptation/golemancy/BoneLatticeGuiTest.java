@@ -71,7 +71,7 @@ class BoneLatticeGuiTest extends AdaptTestBase {
     lenient().when(frame.latticeSlots(anyInt())).thenReturn(1);
     lenient().when(frame.mostLatticeSlots()).thenReturn(2);
     lenient().when(frame.slotUnlockLevel(anyInt())).thenReturn(4);
-    lenient().when(frame.aspects()).thenReturn(Set.of(GolemRuneType.values()[0]));
+    lenient().when(frame.aspects(any())).thenReturn(Set.of(GolemRuneType.values()[0]));
     lenient().when(frame.runicAugments()).thenReturn(Optional.empty());
     scheduling = mockStatic(AdaptApi.class, CALLS_REAL_METHODS);
     scheduling.when(AdaptApi::scheduler).thenReturn(adaptScheduler);

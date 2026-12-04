@@ -52,6 +52,7 @@ public final class MortarDust extends PairAbility<MortarDust.Config> {
 
   public MortarDust(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gravel"));
+    requires(ArchitectDemolition.ID);
   }
 
   @Override

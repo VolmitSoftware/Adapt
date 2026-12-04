@@ -18,6 +18,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectCategory;
@@ -57,6 +58,7 @@ public final class SplashGuardPet extends PairAbility<SplashGuardPet.Config> {
   private static final double POTION_DRAG = 0.99D;
   public SplashGuardPet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("splash_potion"));
+    requires(BloodBond.ID);
   }
 
   @Override

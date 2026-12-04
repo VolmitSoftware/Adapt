@@ -37,6 +37,7 @@ public final class SkullMask extends PairAbility<SkullMask.Config> {
 
   public SkullMask(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("zombie_head"));
+    requires(StealthCore.ID);
   }
 
   @Override

@@ -136,10 +136,14 @@ public final class Whetstone extends MutationTool<Whetstone.Data> {
     if (grind != null) {
       lines.add(TextFormat.GRAY + grind.label().resolve());
     }
+    lines.add(TextFormat.GRAY + Text.key("adapt.tool.swords.whetstone.usage").resolve());
   }
 
   @Override
   public void use(ToolUse use) {
+    if (!use.rightClick()) {
+      return;
+    }
     PlayerRef p = use.player();
     Data data = read(use.item()).orElse(null);
     Grind grind = data == null ? null : Grind.of(data.grind);

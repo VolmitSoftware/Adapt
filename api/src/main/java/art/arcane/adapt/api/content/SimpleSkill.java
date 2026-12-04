@@ -79,6 +79,7 @@ public abstract non-sealed class SimpleSkill<T extends SkillConfig> extends Simp
   private final SkillRuntime runtime;
   private final Map<Id, AdaptationEntry> declaredAdaptations = new LinkedHashMap<>();
   private final List<AdaptationGroup> groups = new ArrayList<>();
+  private final List<MasterworkGroup> masterworkGroups = new ArrayList<>();
   private Supplier<List<GuidePage>> guide = List::of;
   private final List<XpSource> xpSources = new ArrayList<>();
   private final List<Text> xpGuide = new ArrayList<>();
@@ -171,6 +172,16 @@ public abstract non-sealed class SimpleSkill<T extends SkillConfig> extends Simp
   @Override
   public final List<AdaptationGroup> getAdaptationGroups() {
     return Collections.unmodifiableList(groups);
+  }
+
+  /** Adds a group a player who masterworked this skill learns as one; see {@link MasterworkGroup}. */
+  protected final void registerMasterworkGroup(Id id, Text label, List<Id> members) {
+    masterworkGroups.add(new MasterworkGroup(id, label, members));
+  }
+
+  @Override
+  public final List<MasterworkGroup> getMasterworkGroups() {
+    return Collections.unmodifiableList(masterworkGroups);
   }
 
   /**
@@ -352,6 +363,11 @@ public abstract non-sealed class SimpleSkill<T extends SkillConfig> extends Simp
   @Override
   public final boolean hasUsePermission(PlayerRef player) {
     return runtime.hasUsePermission(player);
+  }
+
+  @Override
+  public final boolean masterworked(PlayerRef player) {
+    return runtime.masterworked(player);
   }
 
   @Override

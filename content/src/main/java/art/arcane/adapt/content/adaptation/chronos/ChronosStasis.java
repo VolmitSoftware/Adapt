@@ -253,6 +253,17 @@ public final class ChronosStasis {
     retireBubble(bubble, false);
   }
 
+  /** As {@link #extend} for the live bubble {@code ownerId} cast that holds {@code location}. */
+  public boolean extendHolding(UUID ownerId, Loc location, int ticks) {
+    for (StasisBubble bubble : bubbles.values()) {
+      if (bubble.ownerId.equals(ownerId) && isBubbleCurrent(bubble) && System.currentTimeMillis() < bubble.expiresAt
+          && insideBubble(bubble, location)) {
+        return extend(ownerId, bubble.center, ticks);
+      }
+    }
+    return false;
+  }
+
   /** Whether {@code location} sits inside a live bubble that {@code ownerId} cast. */
   public boolean insideOwnBubble(UUID ownerId, Loc location) {
     for (StasisBubble bubble : bubbles.values()) {

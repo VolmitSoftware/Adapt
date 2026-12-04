@@ -33,6 +33,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.mutation.pairs.discovery.KeenEyeFinds;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -45,6 +46,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 public class DiscoveryKeenEye extends SimpleAdaptation<DiscoveryKeenEye.Config> {
   public static final Id ID = Id.adapt("discovery/keen_eye");
@@ -129,8 +131,11 @@ public class DiscoveryKeenEye extends SimpleAdaptation<DiscoveryKeenEye.Config> 
 
     double range = range(getLevelPercent(level), getConfig().rangeBase, getConfig().rangeFactor) * preference(player, RANGE).multiplier();
     int glimmerTicks = glimmerDurationTicks(getLevelPercent(level), getConfig().glimmerDurationTicksBase, getConfig().glimmerDurationTicksFactor);
-    List<BlockRef> seen = KeenEyeScan.scan(player, range, getConfig().viewConeCos, getConfig().maxHighlightsPerScan,
-        (Id type) -> preferenceEnabled(player, KeenEyeScan.isSpawner(type) ? SPAWNERS : CHESTS));
+    Predicate<Id> accepts = (Id type) -> preferenceEnabled(player, KeenEyeScan.isSpawner(type) ? SPAWNERS : CHESTS);
+    List<BlockRef> seen = masterworked(player)
+        ? KeenEyeFinds.around(player.eyeLocation(), range, Math.min(getConfig().maxHighlightsPerScan, KeenEyeScan.HARD_MAX_HIGHLIGHTS),
+        (Id type) -> KeenEyeScan.isTarget(type) && accepts.test(type))
+        : KeenEyeScan.scan(player, range, getConfig().viewConeCos, getConfig().maxHighlightsPerScan, accepts);
     KeenEyeGlimmers counted = glimmers(player);
     int cap = getConfig().maxRememberedGlimmers;
     int found = 0;

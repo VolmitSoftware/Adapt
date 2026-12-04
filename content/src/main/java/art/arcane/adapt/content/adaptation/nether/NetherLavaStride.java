@@ -1,23 +1,52 @@
 package art.arcane.adapt.content.adaptation.nether;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 /** The lava stride Lava Walker runs: a push across the lava surface paid for with hunger. */
 public final class NetherLavaStride {
   private static final Id LAVA = Id.minecraft("lava");
   private static final Id FIRE_RESISTANCE = Id.minecraft("fire_resistance");
+  private static final String HUNGRY = "adapt.nether.lava_walker.hungry";
+  private static final long HUNGRY_GAP_MILLIS = 10_000L;
+  private static final Map<UUID, Long> HUNGRY_AT = new ConcurrentHashMap<>();
 
   private NetherLavaStride() {
   }
 
   /** Whether the player can be pushed at all: on foot, not flying, and with food left. */
   public static boolean canStride(PlayerRef p) {
-    return !p.isFlying() && !p.isGliding() && p.vehicle() == null && p.foodLevel() > 0;
+    return onFoot(p) && p.foodLevel() > 0;
+  }
+
+  /** Tells the player above the hotbar that lava no longer holds or spares them for want of food, at most every 10 s. */
+  public static void hungry(PlayerRef p) {
+    long now = System.currentTimeMillis();
+    Long last = HUNGRY_AT.get(p.uuid());
+    if (last != null && now - last < HUNGRY_GAP_MILLIS) {
+      return;
+    }
+    HUNGRY_AT.put(p.uuid(), now);
+    p.sendActionBar(TextFormat.GRAY + Text.key(HUNGRY).resolve(p));
+  }
+
+  public static void forget(UUID player) {
+    HUNGRY_AT.remove(player);
+  }
+
+  /** Whether the player is on foot: not flying, gliding or riding. */
+  public static boolean onFoot(PlayerRef p) {
+    return !p.isFlying() && !p.isGliding() && p.vehicle() == null;
   }
 
   public static boolean onLava(PlayerRef p) {

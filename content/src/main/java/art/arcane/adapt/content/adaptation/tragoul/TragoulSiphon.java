@@ -19,6 +19,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntToDoubleFunction;
 import java.util.function.ObjDoubleConsumer;
+import java.util.function.Predicate;
 
 /**
  * Lifesteal on every damage source attributed to a player, capped per second. The heal is authorized and applied on
@@ -31,6 +32,7 @@ public final class TragoulSiphon {
   private final IntToDoubleFunction healCapPerSecond;
   private final ObjDoubleConsumer<PlayerRef> onHeal;
   private final @Nullable ObjDoubleConsumer<PlayerRef> onOverflow;
+  private final Predicate<PlayerRef> overflows;
   private final AtomicBoolean acceptingWork = new AtomicBoolean(true);
 
   /** {@code onHeal} runs on the attacker's thread with the health each siphon restored. */
@@ -46,12 +48,20 @@ public final class TragoulSiphon {
   public TragoulSiphon(Adaptation<?> owner, Map<UUID, Budget> budgets, IntToDoubleFunction healPercent,
                        IntToDoubleFunction healCapPerSecond, ObjDoubleConsumer<PlayerRef> onHeal,
                        @Nullable ObjDoubleConsumer<PlayerRef> onOverflow) {
+    this(owner, budgets, healPercent, healCapPerSecond, onHeal, onOverflow, (PlayerRef ignored) -> true);
+  }
+
+  /** As above, with overflow only for players {@code overflows} accepts; it may be called on any thread. */
+  public TragoulSiphon(Adaptation<?> owner, Map<UUID, Budget> budgets, IntToDoubleFunction healPercent,
+                       IntToDoubleFunction healCapPerSecond, ObjDoubleConsumer<PlayerRef> onHeal,
+                       @Nullable ObjDoubleConsumer<PlayerRef> onOverflow, Predicate<PlayerRef> overflows) {
     this.owner = owner;
     this.budgets = budgets;
     this.healPercent = healPercent;
     this.healCapPerSecond = healCapPerSecond;
     this.onHeal = onHeal;
     this.onOverflow = onOverflow;
+    this.overflows = overflows;
   }
 
   /** Queues a siphon for the attributed attacker of {@code event}; call from a MONITOR handler. */
@@ -73,7 +83,7 @@ public final class TragoulSiphon {
     }
     DamageSnapshot snapshot = new DamageSnapshot(victim.location(), victim instanceof PlayerRef,
         owner.isProtectedFriendly(attacker, victim), acceptedDamage,
-        onOverflow != null && !Mutations.farmed(attacker, victim));
+        onOverflow != null && overflows.test(attacker) && !Mutations.farmed(attacker, victim));
     AdaptApi.scheduler().runEntity(attacker, () -> apply(attacker, snapshot));
   }
 

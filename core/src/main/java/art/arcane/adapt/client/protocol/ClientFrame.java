@@ -103,6 +103,16 @@ public sealed interface ClientFrame {
     }
   }
 
+  /**
+   * Asks the server to masterwork {@code skillId}; the server checks the permission and every rule as the chest menu
+   * does. Only from version {@link ClientProtocol#MASTERWORK_VERSION}.
+   */
+  record Masterwork(String skillId) implements ClientFrame {
+    public Masterwork {
+      Objects.requireNonNull(skillId, "skillId");
+    }
+  }
+
   /** The jump key went down or up, for servers before 1.21.2 that receive no player input packet. */
   record JumpKey(boolean down) implements ClientFrame {
   }

@@ -8,11 +8,14 @@ import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
 import art.arcane.adapt.content.adaptation.architect.ArchitectDemolition;
 import art.arcane.adapt.content.skill.SkillArchitect;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
-/** Blocks from the stack in the main hand; a block that carries its contents is never spent. */
+import java.util.Map;
+
+/** Blocks from one carried stack; a block that carries its contents is never spent. */
 public class ArchitectFuel extends FuelBlock<ArchitectFuel.Config> {
   public ArchitectFuel() {
     super(SkillArchitect.ID);
@@ -22,32 +25,51 @@ public class ArchitectFuel extends FuelBlock<ArchitectFuel.Config> {
 
   @Override
   public boolean canPay(FuelUse use) {
-    ItemRef hand = use.player().inventory().mainHand();
-    return ItemKinds.isItem(hand) && AdaptApi.platform().host().items().isBlock(hand.type())
-        && !ArchitectDemolition.keepsContentsInItem(hand.type()) && hand.amount() >= getConfig().amount;
+    return slot(use.player().inventory()) >= 0;
   }
 
   @Override
   public boolean pay(FuelUse use) {
     PlayerRef player = use.player();
-    ItemRef hand = player.inventory().mainHand();
+    PlayerInventoryRef inventory = player.inventory();
+    int slot = slot(inventory);
+    if (slot < 0) {
+      return false;
+    }
     int amount = getConfig().amount;
-    ItemRef unit = hand.copy();
+    ItemRef unit = inventory.item(slot).copy();
     unit.setAmount(1);
     return use.payer().payItemCost(player, "fuel", unit, amount, () -> {
-      ItemRef current = player.inventory().mainHand();
-      if (!current.type().equals(unit.type()) || current.amount() < amount) {
+      ItemRef current = inventory.item(slot);
+      if (!ItemKinds.isItem(current) || !current.type().equals(unit.type()) || current.amount() < amount) {
         return false;
       }
       current.setAmount(current.amount() - amount);
-      player.inventory().setMainHand(current);
+      inventory.setItem(slot, current);
       return true;
     });
   }
 
-  @ConfigDescription("4 blocks from your hand.")
+  private int slot(PlayerInventoryRef inventory) {
+    int amount = getConfig().amount;
+    for (int slot = 0; slot < inventory.size(); slot++) {
+      ItemRef item = inventory.item(slot);
+      if (ItemKinds.isItem(item) && item.amount() >= amount && AdaptApi.platform().host().items().isBlock(item.type())
+          && !ArchitectDemolition.keepsContentsInItem(item.type())) {
+        return slot;
+      }
+    }
+    return -1;
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("amount", String.valueOf(getConfig().amount));
+  }
+
+  @ConfigDescription("4 blocks of one kind from your inventory.")
   public static class Config extends FuelBlock.Config {
-    @ConfigDoc(value = "Blocks taken from the held stack per use.", impact = "Higher values cost more blocks.")
+    @ConfigDoc(value = "Blocks taken from one carried stack per use.", impact = "Higher values cost more blocks.")
     int amount = 4;
   }
 }

@@ -52,6 +52,7 @@ public final class HuntedMark extends PairAbility<HuntedMark.Config> {
   public HuntedMark(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lodestone"));
     setInterval(SAMPLE_MILLIS);
+    requires(SecondChance.ID);
   }
 
   @Override

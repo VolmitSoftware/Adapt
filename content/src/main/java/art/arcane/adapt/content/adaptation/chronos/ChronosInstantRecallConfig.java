@@ -98,6 +98,12 @@ public class ChronosInstantRecallConfig extends AdaptationConfig {
   double xpRepeatTargetRadius = 3.5;
   @ConfigDoc(value = "Controls Xp Repeat Penalty Multiplier for the Chronos Instant Recall adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
   double xpRepeatPenaltyMultiplier = 0.2;
+  @ConfigDoc(value = "Masterworked: radius in blocks round the spot a recall leaves in which creatures are slowed.", impact = "Higher values slow chasers from further away; capped at 12.")
+  double masterworkSlowRadius = 5;
+  @ConfigDoc(value = "Masterworked: duration of that slow, in ticks.", impact = "Higher values keep chasers slowed longer.")
+  int masterworkSlowTicks = 60;
+  @ConfigDoc(value = "Masterworked: Slowness amplifier of that slow.", impact = "Higher values slow chasers more.")
+  int masterworkSlowAmplifier = 2;
 
   public ChronosInstantRecallConfig() {
     costFactor = 0.6;

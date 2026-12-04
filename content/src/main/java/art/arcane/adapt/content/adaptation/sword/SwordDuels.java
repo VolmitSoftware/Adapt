@@ -4,7 +4,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import org.jetbrains.annotations.Nullable;
 
 /** Duel checks shared by the sword adaptations that reward one-on-one fights and finishing blows. */
 public final class SwordDuels {
@@ -24,6 +26,26 @@ public final class SwordDuels {
         if (count > 1) {
           return count;
         }
+      }
+    }
+    return count;
+  }
+
+  /**
+   * The duel count of {@code p} against {@code opponent}, counted up to 2: the opponent when it is a monster or a
+   * player, other players within {@code radius}, and only those monsters within it that target {@code p}.
+   */
+  public static int countTargeting(PlayerRef p, double radius, @Nullable EntityRef opponent) {
+    int count = opponent != null && (opponent.has(EntityTrait.MONSTER) || opponent instanceof PlayerRef) ? 1 : 0;
+    for (EntityRef entity : p.nearbyEntities(radius, radius, radius)) {
+      if (entity.uuid().equals(p.uuid()) || (opponent != null && entity.uuid().equals(opponent.uuid()))) {
+        continue;
+      }
+      boolean engaged = entity instanceof PlayerRef
+          || (entity.has(EntityTrait.MONSTER) && entity instanceof MobRef mob && mob.target() != null
+          && mob.target().uuid().equals(p.uuid()));
+      if (engaged && ++count > 1) {
+        return count;
       }
     }
     return count;

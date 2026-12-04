@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
+import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -53,6 +54,7 @@ public final class GardenWand extends PairAbility<GardenWand.Config> {
 
   public GardenWand(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wheat_seeds"));
+    requires(ArchitectPlacement.ID);
   }
 
   @Override

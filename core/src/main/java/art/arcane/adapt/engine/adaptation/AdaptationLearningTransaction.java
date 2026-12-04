@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.adaptation;
 
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.AdaptPorts;
@@ -25,7 +26,103 @@ public final class AdaptationLearningTransaction {
   private AdaptationLearningTransaction() {
   }
 
+  /**
+   * Learns {@code adaptation} up to {@code targetLevel}. For a player who learns it in a masterwork group, the whole
+   * group goes up: each level is paid by its dearest member and the other members rise with it for free.
+   */
   public static Result learn(Adaptation<?> adaptation, PlayerRef player, int targetLevel, boolean bypassCosts) {
+    List<Adaptation<?>> group = groupMembers(adaptation, player);
+    return group.isEmpty() ? learnOne(adaptation, player, targetLevel, bypassCosts)
+        : learnGroup(group, player, targetLevel, bypassCosts);
+  }
+
+  /**
+   * Unlearns {@code adaptation} down to {@code targetLevel}. For a player who learns it in a masterwork group, the whole
+   * group comes down, and each member refunds only the levels it paid for.
+   */
+  public static Result unlearn(Adaptation<?> adaptation, PlayerRef player, int targetLevel, boolean bypassCosts) {
+    List<Adaptation<?>> group = groupMembers(adaptation, player);
+    return group.isEmpty() ? unlearnOne(adaptation, player, targetLevel, bypassCosts)
+        : unlearnGroup(group, player, targetLevel, bypassCosts);
+  }
+
+  private static List<Adaptation<?>> groupMembers(Adaptation<?> adaptation, PlayerRef player) {
+    if (adaptation == null || player == null) {
+      return List.of();
+    }
+    AdaptPlayer adaptPlayer = AdaptCore.get().getAdaptServer().getPlayer(player);
+    return adaptPlayer == null ? List.of() : MasterworkGroups.activeMembers(adaptPlayer.getData(), adaptation);
+  }
+
+  private static Result learnGroup(List<Adaptation<?>> members, PlayerRef player, int targetLevel, boolean bypassCosts) {
+    AdaptPlayer adaptPlayer = AdaptCore.get().getAdaptServer().getPlayer(player);
+    PlayerSkillLine skillLine = adaptPlayer.getSkillLine(SkillHost.lineKey(members.getFirst().getSkill()));
+    if (skillLine == null) {
+      return Result.SKILL_LINE_UNAVAILABLE;
+    }
+    int current = MasterworkGroups.level(skillLine, members);
+    int target = Math.min(targetLevel, MasterworkGroups.maxLevel(members));
+    if (target <= current) {
+      return Result.NO_CHANGE;
+    }
+    for (Adaptation<?> member : members) {
+      if (!AdaptationRequirements.missing(member, adaptPlayer.getData()).isEmpty()) {
+        return Result.REQUIREMENTS_MISSING;
+      }
+    }
+    Result result = Result.NO_CHANGE;
+    for (int level = current + 1; level <= target; level++) {
+      Adaptation<?> payer = MasterworkGroups.payer(members, level);
+      Result paid = learnOne(payer, player, level, bypassCosts);
+      if (paid != Result.LEARNED) {
+        return result == Result.LEARNED ? result : paid;
+      }
+      for (Adaptation<?> member : members) {
+        if (member != payer) {
+          learnOne(member, player, Math.min(level, member.getMaxLevel()), true);
+        }
+      }
+      result = Result.LEARNED;
+    }
+    return result;
+  }
+
+  private static Result unlearnGroup(List<Adaptation<?>> members, PlayerRef player, int targetLevel, boolean bypassCosts) {
+    AdaptPlayer adaptPlayer = AdaptCore.get().getAdaptServer().getPlayer(player);
+    PlayerSkillLine skillLine = adaptPlayer.getSkillLine(SkillHost.lineKey(members.getFirst().getSkill()));
+    if (skillLine == null) {
+      return Result.SKILL_LINE_UNAVAILABLE;
+    }
+    int target = Math.max(0, targetLevel);
+    if (target >= MasterworkGroups.level(skillLine, members)) {
+      return Result.NO_CHANGE;
+    }
+    if (!bypassCosts) {
+      for (Adaptation<?> member : members) {
+        if (skillLine.getAdaptationLevel(member.getId().toString()) <= target) {
+          continue;
+        }
+        if (member.isPermanent()) {
+          return Result.PERMANENT;
+        }
+        if (!AdaptationRequirements.dependents(member, adaptPlayer.getData(), target).isEmpty()) {
+          return Result.REQUIRED_BY_DEPENDENTS;
+        }
+      }
+    }
+    Result result = Result.NO_CHANGE;
+    for (Adaptation<?> member : members.reversed()) {
+      if (skillLine.getAdaptationLevel(member.getId().toString()) > target) {
+        Result lowered = unlearnOne(member, player, target, bypassCosts);
+        if (lowered == Result.UNLEARNED || result == Result.NO_CHANGE) {
+          result = lowered;
+        }
+      }
+    }
+    return result;
+  }
+
+  private static Result learnOne(Adaptation<?> adaptation, PlayerRef player, int targetLevel, boolean bypassCosts) {
     if (adaptation == null || player == null) {
       return Result.SKILL_LINE_UNAVAILABLE;
     }
@@ -129,7 +226,7 @@ public final class AdaptationLearningTransaction {
     }
   }
 
-  public static Result unlearn(Adaptation<?> adaptation, PlayerRef player, int targetLevel, boolean bypassCosts) {
+  private static Result unlearnOne(Adaptation<?> adaptation, PlayerRef player, int targetLevel, boolean bypassCosts) {
     if (adaptation == null || player == null) {
       return Result.SKILL_LINE_UNAVAILABLE;
     }

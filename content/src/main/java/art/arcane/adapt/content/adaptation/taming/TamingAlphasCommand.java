@@ -108,7 +108,8 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
       return;
     }
 
-    if (!(e.entity() instanceof LivingRef target) || !pack.command(p, target, this::tuning)) {
+    if (!(e.entity() instanceof LivingRef target)
+        || !pack.command(p, target, (int commandLevel) -> tuning(commandLevel, masterworked(p)))) {
       return;
     }
 
@@ -133,7 +134,7 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
       return false;
     }
     LivingRef target = pack.aim(p, getCommandRange(level));
-    return target != null && pack.command(p, target, this::tuning);
+    return target != null && pack.command(p, target, (int commandLevel) -> tuning(commandLevel, masterworked(p)));
   }
 
   @Handle
@@ -148,9 +149,10 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
     }
   }
 
-  private TamePackCommand.Tuning tuning(int level) {
-    return new TamePackCommand.Tuning(getCommandRange(level), getFocusTicks(level), getConfig().focusSpeedAmplifier,
-        getConfig().commandCooldownMillis, TamePackCommand.petLimit(getConfig().maxPets), true);
+  private TamePackCommand.Tuning tuning(int level, boolean masterwork) {
+    int amplifier = getConfig().focusSpeedAmplifier + (masterwork ? getConfig().masterworkFocusAmplifierBonus : 0);
+    return new TamePackCommand.Tuning(getCommandRange(level), getFocusTicks(level), amplifier,
+        getConfig().commandCooldownMillis, TamePackCommand.petLimit(getConfig().maxPets), !masterwork);
   }
 
   private double getCommandRange(int level) {
@@ -193,6 +195,8 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
     double focusTicksFactor = 120;
     @ConfigDoc(value = "Amplifier of the speed and strength focus buff applied to commanded pets.", impact = "Higher values give commanded pets a stronger pursuit buff.")
     int focusSpeedAmplifier = 0;
+    @ConfigDoc(value = "Masterwork: extra focus buff tiers for commanded pets; commands also spend no bone.", impact = "Higher values give masterworked commands a stronger pursuit buff.")
+    int masterworkFocusAmplifierBonus = 1;
     @ConfigDoc(value = "Cooldown in milliseconds between commands.", impact = "Higher values reduce how often the pack can be re-commanded.")
     long commandCooldownMillis = 3000;
     @ConfigDoc(value = "Xp granted each time the pack is commanded.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

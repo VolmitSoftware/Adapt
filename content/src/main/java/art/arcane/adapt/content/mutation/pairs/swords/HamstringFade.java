@@ -40,6 +40,7 @@ public final class HamstringFade extends PairAbility<HamstringFade.Config> {
 
   public HamstringFade(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_boots"));
+    requires(SwordsHamstring.ID);
   }
 
   @Override

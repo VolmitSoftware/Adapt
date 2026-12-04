@@ -36,6 +36,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class CleanCull extends PairAbility<CleanCull.Config> {
   public CleanCull(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather"));
+    requires(HunterTrophySkinner.ID);
   }
 
   @Override

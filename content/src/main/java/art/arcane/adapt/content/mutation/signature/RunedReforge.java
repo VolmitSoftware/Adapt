@@ -12,6 +12,7 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.MutationTool;
@@ -99,8 +100,11 @@ public final class RunedReforge extends Signature<RunedReforge.Config> {
     ItemRef held = inventory.mainHand();
     ItemRef gear = inventory.offHand();
     RunedBook.Data data = book.read(held).orElse(null);
-    if (!book.is(held) || data == null || held.amount() != 1 || gear == null || gear.isEmpty() || gear.amount() != 1) {
+    if (!book.is(held) || data == null || held.amount() != 1) {
       return Outcome.MISSED;
+    }
+    if (gear == null || gear.isEmpty() || gear.amount() != 1) {
+      return refused(player, "off_hand");
     }
     ItemRef nextGear;
     ItemRef nextBook;
@@ -108,7 +112,7 @@ public final class RunedReforge extends Signature<RunedReforge.Config> {
       CraftingMasterwork.Bonus bonus = CraftingMasterwork.bonus(gear);
       nextGear = bonus == null ? null : CraftingMasterwork.strip(gear);
       if (nextGear == null) {
-        return Outcome.MISSED;
+        return refused(player, "no_bonus");
       }
       RunedBook.Data pressed = new RunedBook.Data();
       pressed.share = bonus.durabilityShare() * kept(use.level());
@@ -118,7 +122,7 @@ public final class RunedReforge extends Signature<RunedReforge.Config> {
     } else {
       nextGear = masterwork.apply(gear, new CraftingMasterwork.Bonus(data.share, data.edge));
       if (nextGear == null) {
-        return Outcome.MISSED;
+        return refused(player, CraftingMasterwork.bonus(gear) != null ? "has_bonus" : "not_gear");
       }
       nextBook = null;
     }
@@ -129,6 +133,11 @@ public final class RunedReforge extends Signature<RunedReforge.Config> {
             .burst(Particles.ENCHANT, 16, 0.4D)
             .burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
+  }
+
+  private Outcome refused(PlayerRef player, String reason) {
+    HudStatus.show(player, TextFormat.RED + Text.key(PairMessages.signatureKey(getSlot()) + "." + reason).resolve(player));
+    return Outcome.MISSED;
   }
 
   private @Nullable CraftingMasterwork masterwork() {

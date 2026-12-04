@@ -91,6 +91,7 @@ public class PickaxeDropToInventory extends SimpleAdaptation<PickaxeDropToInvent
     if (!ItemKinds.isPickaxe(p.inventory().mainHand())) {
       return;
     }
+    boolean enderOverflow = masterworked(p);
     List<ItemEntityRef> items = new ArrayList<>(e.items());
     int caught = 0;
     boolean overflow = false;
@@ -112,7 +113,10 @@ public class PickaxeDropToInventory extends SimpleAdaptation<PickaxeDropToInvent
       List<ItemRef> leftovers = p.inventory().addItem(stack);
       if (leftovers != null && !leftovers.isEmpty()) {
         for (ItemRef leftover : leftovers) {
-          p.world().dropItem(p.location().position(), leftover);
+          List<ItemRef> refused = enderOverflow ? p.enderChest().addItem(leftover) : List.of(leftover);
+          for (ItemRef spill : refused) {
+            p.world().dropItem(p.location().position(), spill);
+          }
         }
         overflow = true;
       }

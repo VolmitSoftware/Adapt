@@ -26,6 +26,7 @@ import java.util.UUID;
 public final class DriftwoodHide extends PairAbility<DriftwoodHide.Config> {
   public DriftwoodHide(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("mangrove_log"));
+    requires(SeaborneTidalWard.ID);
   }
 
   @Override

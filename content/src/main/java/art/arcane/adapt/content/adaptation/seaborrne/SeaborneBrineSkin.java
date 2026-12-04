@@ -48,6 +48,7 @@ import java.util.UUID;
 
 public class SeaborneBrineSkin extends SimpleAdaptation<SeaborneBrineSkin.Config> {
   public static final Id ID = Id.adapt("seaborne/brine_skin");
+  private static final Id POISON = Id.minecraft("poison");
   private final Map<UUID, Long> wetUntil = playerState();
   private final Cooldowns wetFx = cooldowns();
   private final Cooldowns reductionFx = cooldowns();
@@ -101,6 +102,9 @@ public class SeaborneBrineSkin extends SimpleAdaptation<SeaborneBrineSkin.Config
 
         wetUntil.put(id, System.currentTimeMillis() + getLingerMillis(level));
         SeaborneWet.refreshRegeneration(player, getRegenAmplifier(level));
+        if (masterworked(player) && player.hasEffect(POISON)) {
+          player.removeEffect(POISON);
+        }
         addStat(player, "seaborne.brine-skin.wet-ticks", getInterval() / 50D);
         if (wetFx.isReady(id, 2000L)) {
           wetFx.mark(id);

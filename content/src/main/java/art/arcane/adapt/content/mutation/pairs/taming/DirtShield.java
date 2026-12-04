@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationClodHurler;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -33,6 +34,7 @@ public final class DirtShield extends PairAbility<DirtShield.Config> {
   private static final Id CLOD = Id.minecraft("dirt");
   public DirtShield(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("coarse_dirt"));
+    requires(BloodBond.ID, ExcavationClodHurler.ID);
   }
 
   @Override

@@ -11,6 +11,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
+import art.arcane.adapt.content.adaptation.ranged.RangedPinningShot;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -38,6 +39,7 @@ public final class SlowingPin extends PairAbility<SlowingPin.Config> {
 
   public SlowingPin(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("slime_ball"));
+    requires(RangedPinningShot.ID);
   }
 
   @Override

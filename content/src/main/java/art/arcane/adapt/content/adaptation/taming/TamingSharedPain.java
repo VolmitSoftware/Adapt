@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.taming;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -41,6 +42,9 @@ import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -109,6 +113,23 @@ public class TamingSharedPain extends SimpleAdaptation<TamingSharedPain.Config> 
     if (e instanceof EntityDamageByEntityEvent byEntity && MobOrigin.realAttacker(getSkill(), owner, byEntity.damager())) {
       addStat(owner, "taming.shared-pain.damage-taken", transferred);
       xp(owner, transferred * getConfig().xpPerRedirectedDamage);
+    }
+    if (e instanceof EntityDamageByEntityEvent byEntity && masterworked(owner)) {
+      turnPetsOn(owner, byEntity.causingEntity(), getRadius(level));
+    }
+  }
+
+  /** Sets the owner's nearby pets on the attacker whose hit they just shared. */
+  private void turnPetsOn(PlayerRef owner, EntityRef attacker, double radius) {
+    if (!(attacker instanceof LivingRef target) || target.uuid().equals(owner.uuid()) || target.isDead()
+        || !canDamageTarget(owner, target)) {
+      return;
+    }
+    for (LivingRef pet : TamePets.near(owner, radius)) {
+      if (pet instanceof MobRef mob && !pet.uuid().equals(target.uuid()) && AdaptApi.scheduler().owns(pet)
+          && preference(owner, TamingPreferences.PETS).accepts(pet.type())) {
+        mob.setTarget(target);
+      }
     }
   }
 

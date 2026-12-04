@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
@@ -50,6 +51,21 @@ class ArrowPitonsTest {
 
     assertThat(bench.player.velocity().y()).isEqualTo(0.75D);
     assertThat(arrow.isValid()).isTrue();
+  }
+
+  @Test
+  void withSkyrunnerAPitonInReachTakesTheSneakWithoutSpendingACharge() {
+    learn(1);
+    AgilityParents.learn(bench, "agility", Skyrunner.class, 1);
+    stuckArrow();
+    AgilityParents.sprintJump(bench);
+    int charges = AgilityMoves.airCharges(bench.player);
+    bench.player.setVelocity(new Vec3(0D, -0.5D, 0D));
+
+    sneak(true);
+
+    assertThat(bench.player.velocity()).isEqualTo(Vec3.ZERO);
+    assertThat(AgilityMoves.airCharges(bench.player)).isEqualTo(charges);
   }
 
   @Test

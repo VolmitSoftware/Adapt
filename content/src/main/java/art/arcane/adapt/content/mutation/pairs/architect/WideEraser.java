@@ -36,6 +36,7 @@ public final class WideEraser extends PairAbility<WideEraser.Config> {
 
   public WideEraser(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_shovel"));
+    requires(ArchitectDemolition.ID);
   }
 
   @Override

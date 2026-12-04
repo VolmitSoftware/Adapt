@@ -47,6 +47,7 @@ public final class EnchantBreaker extends PairAbility<EnchantBreaker.Config> {
 
   public EnchantBreaker(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("book"));
+    requires(KineticsBreachwright.ID);
   }
 
   @Override

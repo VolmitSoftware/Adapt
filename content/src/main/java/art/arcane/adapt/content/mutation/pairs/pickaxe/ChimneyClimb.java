@@ -39,6 +39,7 @@ public final class ChimneyClimb extends PairAbility<ChimneyClimb.Config> {
 
   public ChimneyClimb(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("scaffolding"));
+    requires(AgilityWallJump.ID);
   }
 
   @Override

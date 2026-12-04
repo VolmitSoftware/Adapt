@@ -30,6 +30,7 @@ public final class MasterworkSpade extends PairAbility<MasterworkSpade.Config> {
 
   public MasterworkSpade(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_shovel"));
+    requires(ExcavationTunneler.ID);
   }
 
   @Override

@@ -54,6 +54,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.List;
 
@@ -112,8 +113,9 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
       return;
     }
     PickaxePreferences.Size size = preference(p, PickaxePreferences.SIZE);
+    boolean ores = masterworked(p);
     List<BlockRef> targets = PickaxeBore.plane(this, p, block, size.width(getBoreWidth(level)),
-        size.height(getBoreHeight(level)), PickaxeBore.STONE::contains);
+        size.height(getBoreHeight(level)), (Id type) -> boreable(p, type, ores));
     marks.clearViewer(PREVIEW, p.uuid());
     MarkStyle style = MarkStyle.outline(PREVIEW_TINT);
     marks.box(PREVIEW, "origin", p, block.location(), ONE, style, PREVIEW_TICKS);
@@ -150,20 +152,22 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
     PickaxePreferences.Size size = preference(p, PickaxePreferences.SIZE);
     int boreWidth = size.width(getBoreWidth(context.level()));
     int boreHeight = size.height(getBoreHeight(context.level()));
-    List<BlockRef> targets = PickaxeBore.plane(this, p, block, boreWidth, boreHeight, PickaxeBore.STONE::contains);
+    boolean ores = masterworked(p);
+    List<BlockRef> targets = PickaxeBore.plane(this, p, block, boreWidth, boreHeight,
+        (Id type) -> boreable(p, type, ores));
     if (targets.isEmpty()) {
       return;
     }
 
     AdaptApi.scheduler().runEntity(
         p,
-        () -> breakBorePlane(p, block, originType, boreWidth, boreHeight, targets),
+        () -> breakBorePlane(p, block, originType, boreWidth, boreHeight, targets, ores),
         1
     );
   }
 
   private void breakBorePlane(PlayerRef player, BlockRef origin, Id originType, int boreWidth,
-                              int boreHeight, List<BlockRef> targets) {
+                              int boreHeight, List<BlockRef> targets, boolean ores) {
     if (!PickaxeBore.ready(this, player, origin, originType)) {
       return;
     }
@@ -185,7 +189,7 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
     }
 
     int broken = PickaxeBore.breakTargets(this, player, targets,
-        (Id type) -> PickaxeBore.STONE.contains(type) && preference(player, PickaxePreferences.MATERIALS).accepts(type),
+        (Id type) -> boreable(player, type, ores) && preference(player, PickaxePreferences.MATERIALS).accepts(type),
         getConfig().durabilityPerBonusBlock, (BlockRef target, int index) -> {
           if ((index & 1) == 0) {
             cue(target.center(), new FxCue(PickaxesDeclarations.CUE_BORE_CRUMB, FxArgs.builder().id("block", target.type())
@@ -197,6 +201,21 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
     if (broken > 0) {
       addStat(player, "pickaxe.tunnel-bore.blocks-bored", broken);
     }
+  }
+
+  /**
+   * Stone always bores; with {@code ores}, a masterworked bore, so does an ore the held pickaxe can harvest, broken
+   * through the same bonus break as the stone around it.
+   */
+  private static boolean boreable(PlayerRef player, Id type, boolean ores) {
+    if (PickaxeBore.STONE.contains(type)) {
+      return true;
+    }
+    if (!ores || !PickaxeVein.isOre(type)) {
+      return false;
+    }
+    BlockStateRef state = AdaptApi.platform().host().items().blockState(type);
+    return state != null && state.isCorrectTool(player.inventory().mainHand());
   }
 
   @ConfigDescription("Sneak-mine stone-type blocks to bore a tunnel plane oriented by your facing.")

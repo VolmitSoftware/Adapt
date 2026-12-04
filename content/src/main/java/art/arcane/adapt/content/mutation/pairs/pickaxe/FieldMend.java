@@ -30,6 +30,7 @@ import org.jetbrains.annotations.Nullable;
 public final class FieldMend extends PairAbility<FieldMend.Config> {
   public FieldMend(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("damaged_anvil"));
+    requires(PickaxeSignals.UNBREAKABLE_PACT);
   }
 
   @Override

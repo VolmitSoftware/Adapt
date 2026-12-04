@@ -24,9 +24,11 @@ import art.arcane.adapt.platform.world.BrewingStandRef;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,14 +41,19 @@ public final class BrewingHeat {
   private static final int MAX_CHECKS_BEFORE_REMOVE = 20;
   private static final Id LAVA = Id.minecraft("lava");
   private static final Id FIRE = Id.minecraft("fire");
+  private static final Set<Id> WIDE_FIRE = Set.of(Id.minecraft("soul_fire"), Id.minecraft("campfire"),
+      Id.minecraft("soul_campfire"), Id.minecraft("magma_block"));
   private static final BlockFace[] HEAT_FACES = {BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
   private final SimpleAdaptation<?> owner;
   private final Ambience ambience;
+  private final Predicate<UUID> wideHeat;
   private final Map<BlockRef, Integer> activeStands = new ConcurrentHashMap<>();
 
-  public BrewingHeat(SimpleAdaptation<?> owner, Ambience ambience) {
+  /** {@code wideHeat} tells whether a stand owner's stand also counts soul fire, lit campfires and magma as fire. */
+  public BrewingHeat(SimpleAdaptation<?> owner, Ambience ambience, Predicate<UUID> wideHeat) {
     this.owner = owner;
     this.ambience = ambience;
+    this.wideHeat = wideHeat;
   }
 
   /** Brew ticks to remove from a stand this tick, given the owner's level and the fire and lava touching it. */
@@ -178,12 +185,14 @@ public final class BrewingHeat {
   private void updateHeat(BrewingStandRef b, UUID standOwner, int level, Warp warp) {
     double l = 0;
     double f = 0;
+    boolean wide = wideHeat.test(standOwner);
 
     for (BlockFace face : HEAT_FACES) {
-      Id type = b.block().relative(face).type();
+      BlockRef side = b.block().relative(face);
+      Id type = side.type();
       if (type.equals(LAVA)) {
         l = l + 1;
-      } else if (type.equals(FIRE)) {
+      } else if (type.equals(FIRE) || (wide && WIDE_FIRE.contains(type) && !"false".equals(side.state().property("lit")))) {
         f = f + 1;
       }
     }

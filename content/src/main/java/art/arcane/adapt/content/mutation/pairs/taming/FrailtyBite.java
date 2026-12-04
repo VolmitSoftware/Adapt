@@ -30,6 +30,7 @@ public final class FrailtyBite extends PairAbility<FrailtyBite.Config> {
 
   public FrailtyBite(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fermented_spider_eye"));
+    requires(TragoulCurseOfFrailty.ID);
   }
 
   @Override

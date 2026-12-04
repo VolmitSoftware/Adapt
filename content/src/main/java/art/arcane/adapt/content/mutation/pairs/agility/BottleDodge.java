@@ -50,6 +50,7 @@ public final class BottleDodge extends PairAbility<BottleDodge.Config> {
 
   public BottleDodge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("splash_potion"));
+    requires(Untouchable.ID);
   }
 
   @Override

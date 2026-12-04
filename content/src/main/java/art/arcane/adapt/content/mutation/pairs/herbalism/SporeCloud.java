@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismSporeBloom;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.fx.NatureLooks;
@@ -55,6 +56,7 @@ public final class SporeCloud extends PairAbility<SporeCloud.Config> {
 
   public SporeCloud(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lingering_potion"));
+    requires(HerbalismSporeBloom.ID);
   }
 
   @Override

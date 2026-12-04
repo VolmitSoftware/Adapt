@@ -32,6 +32,7 @@ public final class TideAccelerate extends AuraPulse<TideAccelerate.Config> {
 
   public TideAccelerate(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("kelp"), 5000L);
+    requires(ChronosAccelerate.ID);
   }
 
   @Override

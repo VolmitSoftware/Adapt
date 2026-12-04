@@ -163,7 +163,7 @@ public final class NodeService extends GolemService {
         index.count(key.world(), key.chunkKey()),
         settings.get().maxNodesPerChunk(),
         roster.map(GolemRoster::nodeCount).orElse(0),
-        policy.nodeCap(level));
+        policy.nodeCap(owner, level));
     NodePlacementVerdict verdict = NodeRules.placement(check);
     if (verdict != NodePlacementVerdict.READY) {
       return verdict;

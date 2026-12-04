@@ -40,6 +40,8 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockScan;
+import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -54,6 +56,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -100,11 +103,11 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
 
   @Handle(priority = EventPriority.HIGH)
   public void on(BlockBreakEvent e) {
-    if (VEIN_MINED.get(e.block())) {
+    PlayerRef p = e.player();
+    if (VEIN_MINED.get(e.block()) || (BonusBreaks.isActive(p) && masterworked(p))) {
       return;
     }
 
-    PlayerRef p = e.player();
     ItemRef tool = p.inventory().mainHand();
     if (!preference(p, PickaxePreferences.TRIGGER).accepts(p.isSneaking()) || !ItemKinds.isPickaxe(tool)) {
       return;
@@ -144,6 +147,48 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
               });
         });
     completeVeinFeedback(player, origin, successful);
+    if (successful > 0 && masterworked(player)) {
+      findNextVein(player, origin.location(), targetFamily);
+    }
+  }
+
+  /** Looks around a finished vein for the nearest ore of the same family and lights that vein for {@code player}. */
+  private void findNextVein(PlayerRef player, Loc origin, Id family) {
+    int radius = Math.max(1, getConfig().masterworkNextVeinRadius);
+    int side = (radius * 2) + 1;
+    BlockScan.around(origin)
+        .radius(radius)
+        .denseRadius(radius)
+        .maxSamples(side * side * side)
+        .maxResults(1)
+        .matching((Id type) -> PickaxeVein.veinFamily(type).equals(family))
+        .onComplete((BlockScan.Result result) -> {
+          if (result.matches().isEmpty()) {
+            return;
+          }
+          BlockScan.Match match = result.matches().getFirst();
+          AdaptApi.scheduler().runEntity(player, () -> showNextVein(player, result.world(), match, family));
+        })
+        .build()
+        .submit(this, player.uuid());
+  }
+
+  private void showNextVein(PlayerRef player, WorldRef world, BlockScan.Match match, Id family) {
+    if (!player.isOnline() || !player.world().uid().equals(world.uid())) {
+      return;
+    }
+    BlockRef found = world.blockAt(match.x(), match.y(), match.z());
+    if ((AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(found.location()))
+        || !PickaxeVein.veinFamily(found.type()).equals(family)) {
+      return;
+    }
+    int ticks = getConfig().masterworkNextVeinGlowTicks;
+    PickaxeQuarrySense.showOre(this, player, found.location(), found.type(), PickaxeQuarrySense.oreColor(found.type()), ticks);
+    for (BlockRef block : PickaxeVein.siblings(this, player, found, getConfig().masterworkNextVeinRadius,
+        getConfig().maxBlocks)) {
+      PickaxeQuarrySense.showOre(this, player, block.location(), block.type(), PickaxeQuarrySense.oreColor(block.type()),
+          ticks);
+    }
   }
 
   private void completeVeinFeedback(PlayerRef player, BlockRef origin, int successful) {
@@ -261,6 +306,10 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
     int baseRange = 2;
     @ConfigDoc(value = "Maximum blocks mined by one Veinminer activation.", impact = "Higher values allow larger artificial veins but increase the worst-case block update cost.")
     int maxBlocks = 64;
+    @ConfigDoc(value = "Blocks around a finished masterworked vein searched for the next vein of the same ore.", impact = "Higher values find veins farther away at a higher block-read cost.")
+    int masterworkNextVeinRadius = 6;
+    @ConfigDoc(value = "Ticks the next vein glows after a masterworked vein finishes.", impact = "Higher values keep the next vein lit longer.")
+    int masterworkNextVeinGlowTicks = 100;
 
     public Config() {
       baseCost = 7;

@@ -112,15 +112,24 @@ public final class GolemSpringboard extends PairAbility<GolemSpringboard.Config>
    * at the golem's feet: any height from its feet to just over its head counts.
    */
   private @Nullable GolemHandle springboard(PlayerRef player) {
+    return landedOn(player, getConfig().searchRadius, getConfig().topMargin, getConfig().edgeMargin);
+  }
+
+  /**
+   * The player's own awake golem within {@code searchRadius} whose body the player's feet are on: from {@code topMargin}
+   * under its feet to {@code topMargin} over its head, and no farther than {@code edgeMargin} past its edge. Null for
+   * none.
+   */
+  public static @Nullable GolemHandle landedOn(PlayerRef player, double searchRadius, double topMargin, double edgeMargin) {
     Loc feet = player.location();
-    for (GolemHandle golem : Golems.near(player, getConfig().searchRadius, (GolemHandle h) -> true)) {
+    for (GolemHandle golem : Golems.near(player, searchRadius, (GolemHandle h) -> true)) {
       MobRef body = golem.entity();
       Loc at = body.location();
       double top = at.y() + body.height();
       double dx = feet.x() - at.x();
       double dz = feet.z() - at.z();
-      double reach = body.width() * 0.5D + getConfig().edgeMargin;
-      if (feet.y() >= at.y() - getConfig().topMargin && feet.y() <= top + getConfig().topMargin && dx * dx + dz * dz <= reach * reach) {
+      double reach = body.width() * 0.5D + edgeMargin;
+      if (feet.y() >= at.y() - topMargin && feet.y() <= top + topMargin && dx * dx + dz * dz <= reach * reach) {
         return golem;
       }
     }

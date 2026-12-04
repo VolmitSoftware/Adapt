@@ -18,6 +18,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -48,6 +49,7 @@ public final class HeldBleed extends PairAbility<HeldBleed.Config> {
 
   public HeldBleed(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+    requires(ChronosStasisField.ID, SwordsBloodyBlade.ID);
   }
 
   @Override

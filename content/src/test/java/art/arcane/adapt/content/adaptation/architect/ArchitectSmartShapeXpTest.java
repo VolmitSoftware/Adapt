@@ -65,6 +65,33 @@ class ArchitectSmartShapeXpTest {
     assertThat(profile.getData().getStat("architect.smart-shape.rotations")).isEqualTo(1D);
   }
 
+  @Test
+  void masterworkedTurnTurnsTheRunAndPaysOnce() throws Exception {
+    for (int x = 2; x <= 4; x++) {
+      platform.world().set(new BlockPos(x, 61, 0), new FakeBlockState(Id.minecraft("oak_sign"), Map.of("rotation", "0")));
+    }
+    platform.world().set(new BlockPos(5, 61, 0), new FakeBlockState(Id.minecraft("oak_sign"), Map.of("rotation", "4")));
+    profile.getData().addMasterwork(SkillArchitect.ID);
+
+    assertThat(rotate(platform.world().blockAt(2, 61, 0))).isTrue();
+
+    for (int x = 2; x <= 4; x++) {
+      assertThat(platform.world().blockAt(x, 61, 0).state().property("rotation")).isEqualTo("1");
+    }
+    assertThat(platform.world().blockAt(5, 61, 0).state().property("rotation")).isEqualTo("4");
+    assertThat(profile.getData().getStat("architect.smart-shape.rotations")).isEqualTo(1D);
+  }
+
+  @Test
+  void unmasterworkedTurnTurnsOneBlock() throws Exception {
+    platform.world().set(new BlockPos(2, 61, 0), new FakeBlockState(Id.minecraft("oak_sign"), Map.of("rotation", "0")));
+    platform.world().set(new BlockPos(3, 61, 0), new FakeBlockState(Id.minecraft("oak_sign"), Map.of("rotation", "0")));
+
+    assertThat(rotate(platform.world().blockAt(2, 61, 0))).isTrue();
+
+    assertThat(platform.world().blockAt(3, 61, 0).state().property("rotation")).isEqualTo("0");
+  }
+
   private boolean rotate(BlockRef target) throws ReflectiveOperationException {
     Method rotate = ArchitectSmartShape.class.getDeclaredMethod("rotate", PlayerRef.class, BlockRef.class);
     rotate.setAccessible(true);

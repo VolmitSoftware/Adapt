@@ -74,6 +74,14 @@ public final class NetherLavaSwim {
     return grantShorter(p, NetherDeclarations.LAVA_SIGHT.id(), SIGHT_TICKS);
   }
 
+  /**
+   * Lava sight alone, the registered effect or hidden Night Vision, with no Fire Resistance; returns whether it was
+   * granted. {@link #clearRegisteredSight} or {@link #clearSight} removes it again.
+   */
+  public static boolean sight(PlayerRef p) {
+    return grantShorter(p, registeredSight() ? NetherDeclarations.LAVA_SIGHT.id() : NIGHT_VISION, SIGHT_TICKS);
+  }
+
   /** Removes the lava sight {@link #shieldRegistered} granted. */
   public static void clearRegisteredSight(PlayerRef p) {
     EffectInstance sight = p.effect(NetherDeclarations.LAVA_SIGHT.id());

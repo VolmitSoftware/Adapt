@@ -22,6 +22,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class HushedMagnet extends PairAbility<HushedMagnet.Config> {
   public HushedMagnet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sculk_sensor"));
+    requires(RiftVoidMagnet.ID);
     setInterval(RiftMagnetPulls.PULSE_MILLIS);
   }
 

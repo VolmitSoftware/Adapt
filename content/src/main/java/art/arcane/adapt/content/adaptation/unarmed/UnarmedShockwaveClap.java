@@ -158,8 +158,9 @@ public class UnarmedShockwaveClap extends SimpleAdaptation<UnarmedShockwaveClap.
       return;
     }
 
+    boolean masterworked = masterworked(p);
     int hungerCost = getConfig().hungerCost;
-    if (!preference(p, UnarmedPreferences.HUNGER).permits(p.foodLevel(), hungerCost)) {
+    if (!masterworked && !preference(p, UnarmedPreferences.HUNGER).permits(p.foodLevel(), hungerCost)) {
       playBlocked(p);
       return;
     }
@@ -173,12 +174,14 @@ public class UnarmedShockwaveClap extends SimpleAdaptation<UnarmedShockwaveClap.
     long cooldownMillis = getCooldownMillis(level);
     nextClapAt.put(id, now + cooldownMillis);
     HudStatus.cooldown(id, this, now, cooldownMillis);
-    p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
+    if (!masterworked) {
+      p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
+    }
 
     Loc origin = p.location();
     int candidateLimit = UnarmedShockwave.candidateLimit(getConfig().maxCandidatesPerActivation);
     shockwave.release(new UnarmedShockwave.Wave(p, origin, origin.direction().normalize(), getRange(level),
-        getForce(level), getUpwardForce(level), 0D, getConfig().coneDotThreshold, candidateLimit,
+        getForce(level), getUpwardForce(level), masterworked ? getConfig().masterworkDamage : 0D, getConfig().coneDotThreshold, candidateLimit,
         UnarmedShockwave.affectedLimit(getConfig().maxAffectedPerActivation, candidateLimit),
         UnarmedShockwave.targetFxLimit(getConfig().maxTargetFxPerActivation), Set.of(id)));
     addStat(p, "unarmed.shockwave-clap.claps", 1);
@@ -275,6 +278,8 @@ public class UnarmedShockwaveClap extends SimpleAdaptation<UnarmedShockwaveClap.
     int maxAffectedPerActivation = 12;
     @ConfigDoc(value = "Maximum knocked-back targets that receive individual cloud particles.", impact = "Lower values reduce particle dispatch while preserving the main shockwave; values are clamped to an absolute maximum of 12.")
     int maxTargetFxPerActivation = 8;
+    @ConfigDoc(value = "Damage a masterworked clap deals to every enemy it pushes.", impact = "Higher values make the clap hurt as well as push.")
+    double masterworkDamage = 2;
 
     public Config() {
       baseCost = 3;

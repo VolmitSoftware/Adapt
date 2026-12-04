@@ -39,6 +39,7 @@ public final class PocketHours extends AuraPulse<PocketHours.Config> {
 
   public PocketHours(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("smoker"), PULSE_TICKS * 50L);
+    requires(ChronosAccelerate.ID);
   }
 
   @Override

@@ -50,6 +50,7 @@ import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTidalWard;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTidecaller;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTridentMastery;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTurtlesMiningSpeed;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.adaptation.seaborrne.blocks.SeaborneFuel;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.DeepFortune;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Leviathan;
@@ -73,6 +74,7 @@ import art.arcane.adapt.platform.event.player.PlayerFishEvent;
 import art.arcane.adapt.platform.event.player.PlayerInput;
 import art.arcane.adapt.platform.event.player.PlayerInputEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -245,8 +247,21 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
     swimDistance.remove(event.player().uuid());
   }
 
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerQuitEvent event) {
+    SeaborneWet.forget(event.player().uuid());
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      SeaborneWet.forget(player.uuid());
+    }
+  }
+
   @Override
   public void unregister() {
+    SeaborneWet.forgetAll();
     swimming.clear();
     lastWaterMovementAt.clear();
     swimDistance.clear();
@@ -302,6 +317,9 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
     Loc to = e.to();
     if (to == null || !from.sameWorld(to)) {
       return;
+    }
+    if (masterworked(e.player()) && SeaborneWet.isSoaked(e.player())) {
+      SeaborneWet.linger(e.player().uuid(), System.currentTimeMillis() + Math.max(0L, getConfig().masterworkWetLingerMillis));
     }
     double horizontal = horizontalDistance(from, to);
     if (horizontal <= 0D || horizontal > 8D) {
@@ -552,6 +570,8 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
     double seaCreatureMaxHealthXpMultiplier = 5.0;
     @ConfigDoc(value = "Additional passive swimming XP multiplier for players actively moving in water with Water Breathing or Conduit Power.", impact = "1.0 adds one base swim XP award for 2x total; 0 disables the bonus while retaining the base moving-swimmer award.")
     double waterBreathingSwimXpBonusMultiplier = 1.0;
+    @ConfigDoc(value = "Time a player with Seaborne masterworked still counts as wet after leaving water or rain, in milliseconds.", impact = "Higher values carry wet-only abilities farther onto land.")
+    long masterworkWetLingerMillis = 8000;
 
     public Config() {
     }

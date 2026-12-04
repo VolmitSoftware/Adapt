@@ -11,6 +11,7 @@ import art.arcane.adapt.client.ui.kit.Button;
 import art.arcane.adapt.client.ui.kit.Label;
 import art.arcane.adapt.client.ui.kit.LegacyText;
 import art.arcane.adapt.client.ui.kit.StatChip;
+import art.arcane.adapt.client.ui.kit.Tabs;
 import art.arcane.adapt.client.ui.kit.Tag;
 import art.arcane.adapt.client.ui.kit.TextBox;
 import art.arcane.adapt.client.ui.kit.Tooltip;
@@ -73,6 +74,8 @@ public final class AdaptationScreen extends AdaptScreen {
     static final String CONFIRM = "confirm";
     static final String CANCEL = "cancel";
     static final String PREFERENCE = "preference";
+    /** A masterwork group's page: the tabs naming its members that have preferences, the picked one's shown under them. */
+    static final String MEMBERS = "settings:members";
     /** The least lines a long description keeps before its box scrolls. */
     private static final int DESCRIPTION_LINES = 3;
     /** The least lines the stat lines keep before their box scrolls. */
@@ -104,6 +107,9 @@ public final class AdaptationScreen extends AdaptScreen {
     private final SectionHeading settingsHeading;
     private final Reason reason;
     private final PreferencePanel preferences;
+    private final Tabs memberTabs;
+    private List<AdaptationView> members = List.of();
+    private String settingsOwner;
     private final ToolsSection tools = new ToolsSection();
     private final RecipesSection recipes = new RecipesSection();
     private final SectionHeading lentHeading = new SectionHeading("heading:lent", ScreenText.LENDS.text());
@@ -156,18 +162,25 @@ public final class AdaptationScreen extends AdaptScreen {
         cancelButton = actionRow.add(new Button(CANCEL, ScreenText.CANCEL.text(), Button.Style.NORMAL, this::cancel));
         permanentTag = actionRow.add(new Tag("tag:permanent", ScreenText.PERMANENT.text(), Palette.lock()));
         permanentTag.setTooltip(new Tooltip(ScreenText.PERMANENT.text(), List.of("§7" + ScreenText.PERMANENT_TIP.text())));
+        settingsOwner = adaptationId;
         preferences = new PreferencePanel("preferences", new PreferencePanel.Actions() {
             @Override
             public void set(String preferenceId, String value) {
+                String owner = settingsOwner;
                 send(PREFERENCE, ScreenText.SAVING.text(),
-                        () -> router.actions().setPreference(PreferenceOwner.ADAPTATION, adaptationId, preferenceId, value));
+                        () -> router.actions().setPreference(PreferenceOwner.ADAPTATION, owner, preferenceId, value));
             }
 
             @Override
             public void reset() {
+                String owner = settingsOwner;
                 send(PREFERENCE, ScreenText.SAVING.text(),
-                        () -> router.actions().resetPreference(PreferenceOwner.ADAPTATION, adaptationId));
+                        () -> router.actions().resetPreference(PreferenceOwner.ADAPTATION, owner));
             }
+        });
+        memberTabs = new Tabs(MEMBERS, List.of(), 0, (int picked) -> {
+            refresh();
+            requestLayout();
         });
         refresh();
     }
@@ -296,6 +309,9 @@ public final class AdaptationScreen extends AdaptScreen {
             settingsHeading.setAction(preferences.reset());
             Flow part = pinned ? new Flow(true, flow.height(), density) : flow;
             part.heading(settingsHeading);
+            if (!members.isEmpty()) {
+                part.add(memberTabs, PAGE_GAP);
+            }
             preferences.compose(part, metrics, width, density >= 3);
             if (pinned) {
                 for (Block block : part.blocks()) {
@@ -444,10 +460,14 @@ public final class AdaptationScreen extends AdaptScreen {
         keptBy = keptView != null && catalog.skill(keptView.ownerId()) != null ? keptView : null;
         kept = LearnRules.floor(keptBy);
         held = keptView != null && (kept > 0 || CatalogIndex.level(player, adaptationId) == 0) ? keptView : null;
-        boolean open = ready && (held != null || player.access().shows(adaptation.skillId(), adaptationId));
+        boolean open = ready && (held != null || catalog.shows(player, adaptation));
         boolean lent = held != null && kept == 0;
         rebuildLent(catalog);
-        settings = open && player.access().preferences() && !adaptation.preferences().isEmpty();
+        members = ready ? catalog.configurableMembers(adaptation) : List.of();
+        memberTabs.setLabels(members.stream().map(AdaptationView::name).toList());
+        AdaptationView owner = members.isEmpty() ? adaptation : members.get(Math.max(0, memberTabs.selected()));
+        settingsOwner = owner == null ? adaptationId : owner.id();
+        settings = open && player.access().preferences() && !owner.preferences().isEmpty();
         List<RecipeView> unlocked = open ? router().state().recipes(adaptationId) : List.of();
         recipes.update(unlocked, 1);
         tools.update(catalog, player, open && unlocked.isEmpty() ? router().state().tools(adaptationId) : List.of());
@@ -498,8 +518,10 @@ public final class AdaptationScreen extends AdaptScreen {
             return;
         }
         List<LevelTrack.LevelState> states = new ArrayList<>();
+        int boosted = level + MasterworkMark.bonus(catalog, player, adaptation.skillId(), level, max);
         for (int value = 1; value <= max; value++) {
-            LevelTrack.Pip pip = value <= kept ? LevelTrack.Pip.KEPT : value <= level ? LevelTrack.Pip.LEARNED : LevelTrack.Pip.EMPTY;
+            LevelTrack.Pip pip = value <= kept ? LevelTrack.Pip.KEPT : value <= level ? LevelTrack.Pip.LEARNED
+                    : value <= boosted ? LevelTrack.Pip.BONUS : LevelTrack.Pip.EMPTY;
             boolean offered = offer != null && (offer.learn() ? value > level && value <= offer.target()
                     : value <= level && value > offer.target());
             states.add(new LevelTrack.LevelState(pip, offered));
@@ -513,9 +535,11 @@ public final class AdaptationScreen extends AdaptScreen {
             updateActions(catalog, player, adaptation, level);
         }
         if (settings) {
-            preferences.update(PreferenceOwner.ADAPTATION, adaptationId, adaptation.preferences(), adaptation.preferenceGroups(), player,
-                    level, level < 1 ? ScreenText.LEARN_FIRST.text() : null);
+            int ownerLevel = owner == adaptation ? level : CatalogIndex.level(player, owner.id());
+            preferences.update(PreferenceOwner.ADAPTATION, settingsOwner, owner.preferences(), owner.preferenceGroups(), player,
+                    ownerLevel, ownerLevel < 1 ? ScreenText.LEARN_FIRST.text() : null);
             preferences.setEnabled(!pending());
+            memberTabs.setEnabled(!pending());
         }
     }
 
@@ -663,7 +687,7 @@ public final class AdaptationScreen extends AdaptScreen {
     }
 
     /** Tells the row the widest thing each slot can hold at any level, in any offer. */
-    private void reserve(AdaptationView adaptation, PlayerAccess access) {
+    private void reserve(PlayerView player, AdaptationView adaptation, PlayerAccess access) {
         int max = adaptation.maxLevel();
         boolean refunds = access.refunds() && !access.debug();
         List<String> primary = new ArrayList<>(List.of(ScreenText.MASTERED.text()));
@@ -696,13 +720,19 @@ public final class AdaptationScreen extends AdaptScreen {
                 }
             }
         }
+        if (refunds) {
+            for (int paid : player.groupRefunds().getOrDefault(adaptation.id(), List.of())) {
+                costs.add(refundText(paid));
+                refunded.add(refundText(paid));
+            }
+        }
         actionRow.reserve(primary, costs, powers, refunded, freed, secondary);
     }
 
     private void updateActions(CatalogIndex catalog, PlayerView player, AdaptationView adaptation, int level) {
         PlayerAccess access = player.access();
         int max = adaptation.maxLevel();
-        reserve(adaptation, access);
+        reserve(player, adaptation, access);
         boolean offering = offer != null;
         boolean learning = offering ? offer.learn() : level < max;
         boolean permanent = adaptation.permanent() && !access.debug();

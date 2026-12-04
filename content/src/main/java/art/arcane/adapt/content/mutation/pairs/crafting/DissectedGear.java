@@ -45,6 +45,7 @@ public final class DissectedGear extends PairAbility<DissectedGear.Config> {
 
   public DissectedGear(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("writable_book"));
+    requires(DiscoveryFieldNotes.ID);
   }
 
   @Override

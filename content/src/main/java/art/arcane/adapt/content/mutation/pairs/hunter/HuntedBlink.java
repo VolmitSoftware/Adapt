@@ -42,6 +42,7 @@ public final class HuntedBlink extends PairAbility<HuntedBlink.Config> {
 
   public HuntedBlink(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chorus_fruit"));
+    requires(BloodFrenzy.ID, PhaseStep.ID);
   }
 
   @Override

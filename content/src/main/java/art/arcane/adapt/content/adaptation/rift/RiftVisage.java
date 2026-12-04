@@ -62,7 +62,7 @@ public class RiftVisage extends SimpleAdaptation<RiftVisage.Config> {
   @Handle
   public void onEntityTarget(EntityTargetEvent event) {
     PlayerRef player = RiftEndermanCalm.endermanTarget(event);
-    if (player == null || !hasActiveAdaptation(player) || !hasEnderPearl(player)) {
+    if (player == null || !hasActiveAdaptation(player) || (!masterworked(player) && !hasEnderPearl(player))) {
       return;
     }
 

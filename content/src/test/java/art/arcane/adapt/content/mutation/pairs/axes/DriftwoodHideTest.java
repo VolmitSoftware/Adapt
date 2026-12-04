@@ -38,6 +38,14 @@ class DriftwoodHideTest {
   }
 
   @Test
+  void itNamesTidalWardAsWhatItNeeds() {
+    axes.bench.kit.mutate("axes", "seaborne");
+
+    assertThat(axes.bench.handler("axes", "seaborne", AbilitySlot.THIRD, DriftwoodHide.class).getRequired())
+        .containsExactly(SeaborneTidalWard.ID);
+  }
+
+  @Test
   void aLogChoppedStandingInWaterAddsWard() {
     axes.bench.ability("axes", "seaborne", AbilitySlot.THIRD, 1);
     axes.bench.upgrade("seaborne", Leviathan.class, 1);

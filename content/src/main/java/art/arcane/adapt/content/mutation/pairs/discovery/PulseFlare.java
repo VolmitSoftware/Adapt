@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
 import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -40,6 +41,7 @@ public final class PulseFlare extends PairAbility<PulseFlare.Config> {
 
   public PulseFlare(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fire_charge"));
+    requires(DiscoveryCartographerPulse.ID);
   }
 
   @Override

@@ -83,6 +83,12 @@ public final class ChronosHourglass {
 
   /** Saves the player from {@code e}, which is cancelled. */
   public void save(PlayerRef p, EntityDamageEvent e, Save save, long now) {
+    hold(p, e, save, now);
+    ChronosHourglassGuard.saveFx(owner, p);
+  }
+
+  /** As {@link #save} without the save's effects, for a caller that draws its own. */
+  public void hold(PlayerRef p, EntityDamageEvent e, Save save, long now) {
     UUID id = p.uuid();
     e.setCancelled(true);
     p.setHealth(Math.max(0.5D, save.survivalHealth()));
@@ -91,18 +97,16 @@ public final class ChronosHourglass {
     HudStatus.duration(id, owner, now, save.invulnerabilityMillis());
     p.setNoDamageTicks(Math.max(p.noDamageTicks(), (int) (save.invulnerabilityMillis() / 50L)));
 
-    slowNearbyEnemies(p, save);
-
-    ChronosHourglassGuard.saveFx(owner, p);
+    slowNearbyEnemies(p, p.location(), save.slowRadius(), save.slowTicks(), save.slowAmplifier());
   }
 
-  private void slowNearbyEnemies(PlayerRef p, Save save) {
+  /** Slows the creatures round {@code center} that {@code p} may hurt, as a save does, its pets aside. */
+  public void slowNearbyEnemies(PlayerRef p, Loc center, double slowRadius, int slowTicks, int slowAmplifier) {
     int targetBudget = slowBudget.reserve(HARD_MAX_CANDIDATES_PER_SAVE);
     if (targetBudget <= 0) {
       return;
     }
-    Loc center = p.location();
-    double radius = Math.max(1D, Math.min(HARD_MAX_ENEMY_SLOW_RADIUS, save.slowRadius()));
+    double radius = Math.max(1D, Math.min(HARD_MAX_ENEMY_SLOW_RADIUS, slowRadius));
     List<LivingRef> candidates = new ArrayList<>(targetBudget);
     for (EntityRef entity : center.world().nearbyEntities(center.position(), radius, radius, radius)) {
       if (!(entity instanceof LivingRef living) || entity.uuid().equals(p.uuid())) {
@@ -118,8 +122,8 @@ public final class ChronosHourglass {
         p,
         center,
         radius,
-        Math.max(1, Math.min(1200, save.slowTicks())),
-        Math.max(0, Math.min(4, save.slowAmplifier()))
+        Math.max(1, Math.min(1200, slowTicks)),
+        Math.max(0, Math.min(4, slowAmplifier))
     );
     for (LivingRef candidate : candidates) {
       AdaptApi.scheduler().runEntity(candidate, () -> inspectSlowCandidateOwned(batch, candidate));

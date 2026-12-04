@@ -27,6 +27,16 @@ final class Elevators {
     return elevator != null && elevator.getElevatorItem().isSimilar(item.copyWithAmount(1));
   }
 
+  /** The Elevator under {@code feet}, one or two blocks lower, or null. */
+  static @Nullable BlockRef under(BlockRef feet) {
+    for (BlockRef block : List.of(feet, feet.relative(BlockFace.DOWN), feet.relative(BlockFace.DOWN, 2))) {
+      if (ArchitectElevator.isElevator(block)) {
+        return block;
+      }
+    }
+    return null;
+  }
+
   /** The elevator {@code owner} placed under {@code feet} or one block lower, or null. */
   static @Nullable BlockRef under(PlacedBlocks elevators, BlockRef feet, UUID owner) {
     for (BlockRef block : List.of(feet, feet.relative(BlockFace.DOWN), feet.relative(BlockFace.DOWN, 2))) {

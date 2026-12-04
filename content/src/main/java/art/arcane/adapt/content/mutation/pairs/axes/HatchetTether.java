@@ -24,6 +24,7 @@ import art.arcane.adapt.content.adaptation.agility.AgilityAirDash;
 import art.arcane.adapt.content.adaptation.axe.AxeMotion;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -49,6 +50,7 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
 
   public HatchetTether(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
+    requires(Worldsplitter.ID);
     AxeThrow.onModdedHit(MODDED_HIT, this::anchored);
     MotionLedger.port().onAct(AxesDeclarations.KERNEL_HATCHET_TETHER, this::pulled);
   }

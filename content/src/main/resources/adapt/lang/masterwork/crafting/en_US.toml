@@ -1,0 +1,25 @@
+# Masterwork text of crafting: [skill.crafting] masterwork_perk, and [crafting.<adaptation>] masterwork
+
+[skill.crafting]
+masterwork_perk = "An open crafting table lends the first slots of your ender chest into free inventory slots; what is left goes back when it closes."
+
+[crafting.deconstruction]
+masterwork = "A snip also takes apart every salvageable drop within 2 blocks, at the same yield and shear wear per item."
+
+[crafting.backpacks]
+masterwork = "Right-clicking with an empty hand opens the Backpack you wear or carry on your hotbar."
+
+[crafting.stations]
+masterwork = "Portable stations cost no hunger and can be reopened after 2 seconds."
+
+[crafting.bulk_artisan]
+masterwork = "A shift-click batch also pulls ingredients from the Backpacks you carry."
+
+[crafting.masterwork]
+masterwork = "Every fifth tool or armor craft in a row that misses its roll is forged as a Masterwork piece."
+
+[crafting.compactor]
+masterwork = "Sneak and swap hands compacts your stacks anywhere, no Crafting Table needed."
+
+[crafting.tinkerer]
+masterwork = "Combining two Masterwork tools keeps the better of their two bonuses."

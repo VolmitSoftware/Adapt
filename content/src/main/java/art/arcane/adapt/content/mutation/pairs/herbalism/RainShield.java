@@ -35,6 +35,7 @@ public final class RainShield extends PairAbility<RainShield.Config> {
 
   public RainShield(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_shard"));
+    requires(HerbalismHungryShield.ID);
   }
 
   @Override

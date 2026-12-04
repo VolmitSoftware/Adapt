@@ -45,6 +45,7 @@ public final class ShieldHound extends PairAbility<ShieldHound.Config> {
 
   public ShieldHound(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_horse_armor"));
+    requires(BlockingBastionStance.ID);
   }
 
   @Override

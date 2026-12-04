@@ -117,7 +117,7 @@ class AdaptLanguageDownloadTest extends AdaptTestBase {
 
     String merged = Files.readString(english, StandardCharsets.UTF_8);
     assertThat(merged).contains(playerOnly, noDescription, "missing_permission = \"Operator wording {permission}\"");
-    assertThat(previous).hasContent(AdaptLanguageReference.render(AdaptMessages.catalog()));
+    assertThat(previous).hasContent(AdaptLanguageReference.render(AdaptLanguage.builtInCatalog()));
   }
 
   @Test

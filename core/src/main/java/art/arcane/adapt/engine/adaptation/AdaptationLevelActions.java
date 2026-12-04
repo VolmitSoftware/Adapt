@@ -2,6 +2,8 @@ package art.arcane.adapt.engine.adaptation;
 
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.MasterworkGroup;
+import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptDebugMode;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -57,7 +59,7 @@ public final class AdaptationLevelActions {
     if (result == AdaptationLearningTransaction.Result.LEARNED) {
       AdaptationGuiSupport.playLearned(adaptation, player, sounds);
       return new Outcome(result, AdaptLanguage.text(SnippetsMessages.ADAPT_MENU_LEARNED_TITLE,
-          trusted("adaptation", adaptation.getDisplayName(level))));
+          trusted("adaptation", shownName(adaptation, adaptPlayer, level))));
     }
     AdaptationGuiSupport.playRefused(player, sounds);
     return new Outcome(result, learnFailureText(adaptation, adaptPlayer, line, result));
@@ -80,7 +82,7 @@ public final class AdaptationLevelActions {
     if (result == AdaptationLearningTransaction.Result.UNLEARNED) {
       AdaptationGuiSupport.playUnlearned(adaptation, player, sounds);
       return new Outcome(result, AdaptLanguage.text(SnippetsMessages.ADAPT_MENU_UNLEARNED_TITLE,
-          trusted("adaptation", adaptation.getDisplayName(currentLevel))));
+          trusted("adaptation", shownName(adaptation, adaptPlayer, currentLevel))));
     }
     AdaptationGuiSupport.playUnlearnRefused(player, sounds);
     String text = switch (result) {
@@ -100,6 +102,12 @@ public final class AdaptationLevelActions {
     } else {
       AdaptationGuiSupport.playUnlearned(adaptation, player, sounds);
     }
+  }
+
+  /** The adaptation's name at {@code level}, or its masterwork group's when the player learns it in one. */
+  private static String shownName(Adaptation<?> adaptation, AdaptPlayer adaptPlayer, int level) {
+    MasterworkGroup group = MasterworkGroups.activeGroupOf(adaptPlayer.getData(), adaptation);
+    return group == null ? adaptation.getDisplayName(level) : MasterworkGroupGui.name(adaptation.getSkill(), group, level);
   }
 
   private static String learnFailureText(Adaptation<?> adaptation, AdaptPlayer adaptPlayer, PlayerSkillLine line,

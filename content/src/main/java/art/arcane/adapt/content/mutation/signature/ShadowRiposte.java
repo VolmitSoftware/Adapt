@@ -50,6 +50,7 @@ public final class ShadowRiposte extends Signature<ShadowRiposte.Config> {
 
   public ShadowRiposte(MutationSlot slot) {
     super(slot);
+    requires(PhantomDecoy.ID);
     setLocalizationKey(PairMessages.signatureKey(slot));
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("ink_sac"));

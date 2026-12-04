@@ -75,15 +75,7 @@ public final class HobblingSplash extends PairAbility<HobblingSplash.Config> {
           || !canDamageTarget(use.player(), living)) {
         continue;
       }
-      if (BrewingDeclarations.registered()) {
-        Brews.mark(living, AdaptIds.Effects.HOBBLED, ticks, 1);
-      } else {
-        living.addEffect(EffectInstance.of(JUMP_BOOST, ticks, NO_JUMP).withParticles(false).withIcon(false));
-      }
-      if (living instanceof PlayerRef target) {
-        AdaptAttributeService.get().removeAll(target, AgilityWindUp.ID.toString());
-        AdaptAttributeService.get().removeAll(target, AgilityArmorUp.ID.toString());
-      }
+      hobble(living, ticks);
       hobbledUntil.put(living.uuid(), now + byLevel(getConfig().perTargetMillisByLevel, use.level()));
       cue(living.location(), FxCue.of(BrewingDeclarations.Cues.SHACKLE), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
           (FxEmitter fallback) -> fallback
@@ -91,6 +83,19 @@ public final class HobblingSplash extends PairAbility<HobblingSplash.Config> {
       hobbled++;
     }
     return hobbled > 0 ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  /** Stops {@code living} jumping for {@code ticks} and strips a player's sprint buildup. */
+  public static void hobble(LivingRef living, int ticks) {
+    if (BrewingDeclarations.registered()) {
+      Brews.mark(living, AdaptIds.Effects.HOBBLED, ticks, 1);
+    } else {
+      living.addEffect(EffectInstance.of(JUMP_BOOST, ticks, NO_JUMP).withParticles(false).withIcon(false));
+    }
+    if (living instanceof PlayerRef target) {
+      AdaptAttributeService.get().removeAll(target, AgilityWindUp.ID.toString());
+      AdaptAttributeService.get().removeAll(target, AgilityArmorUp.ID.toString());
+    }
   }
 
   @ConfigDescription("Your Slowness or Fatigue splash stops what it hits from jumping and strips sprint buildup.")

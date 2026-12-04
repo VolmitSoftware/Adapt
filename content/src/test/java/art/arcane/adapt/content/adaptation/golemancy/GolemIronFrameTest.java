@@ -60,6 +60,7 @@ import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
@@ -523,6 +524,7 @@ class GolemIronFrameTest extends AdaptTestBase {
   private GolemIronFrame learned(int level) {
     GolemIronFrame learned = spy(adaptation);
     doReturn(level).when(learned).ownerLevel(any(GolemHandle.class));
+    lenient().doReturn(level).when(learned).ownerLevel(nullable(UUID.class));
     lenient().doReturn(owner).when(learned).owner(any(GolemHandle.class));
     lenient().doReturn(true).when(learned).sweeps(any());
     lenient().doReturn(true).when(learned).canPVE(any(PlayerRef.class), any(EntityRef.class));

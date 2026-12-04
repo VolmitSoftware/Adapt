@@ -1,0 +1,136 @@
+package art.arcane.adapt.content.adaptation.taming;
+
+import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.content.skill.SkillTaming;
+import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.TestPlatform;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class TamingMasterworkTest {
+  private static final Id PLAYER_ATTACK = Id.minecraft("player_attack");
+
+  @TempDir
+  Path data;
+
+  private FakePlayer player;
+  private TestAdapt adapt;
+  private AdaptPlayer profile;
+  private TestPlatform platform;
+
+  @BeforeEach
+  void start() {
+    platform = TestPlatform.builder(data).build();
+    player = platform.player("Tamer", 0.5D, 61D, 0.5D);
+    adapt = TestAdapt.start(platform, List.of(SkillTaming.class));
+    profile = adapt.join(player);
+  }
+
+  @AfterEach
+  void stop() {
+    adapt.close();
+    assertThat(adapt.handlerFailures()).isEmpty();
+  }
+
+  @Test
+  void ownersHitOnTheirPetIsCancelledOnceMasterworked() {
+    masterwork();
+    FakeLiving wolf = pet();
+
+    EntityDamageByEntityEvent hit = adapt.post(hit(wolf));
+
+    assertThat(hit.isCancelled()).isTrue();
+  }
+
+  @Test
+  void ownersHitOnTheirPetLandsWithoutMasterwork() {
+    FakeLiving wolf = pet();
+
+    EntityDamageByEntityEvent hit = adapt.post(hit(wolf));
+
+    assertThat(hit.isCancelled()).isFalse();
+  }
+
+  @Test
+  void wildEmpathyAlwaysPacifiesOnceMasterworked() {
+    TamingWildEmpathy empathy = learn(TamingWildEmpathy.class);
+    noAngerResistance(empathy);
+    masterwork();
+
+    EntityTargetEvent target = adapt.post(new EntityTargetEvent(wildWolf(), player, EntityTargetEvent.Reason.UNKNOWN));
+
+    assertThat(target.isCancelled()).isTrue();
+  }
+
+  @Test
+  void wildEmpathyKeepsItsChanceWithoutMasterwork() {
+    TamingWildEmpathy empathy = learn(TamingWildEmpathy.class);
+    noAngerResistance(empathy);
+
+    EntityTargetEvent target = adapt.post(new EntityTargetEvent(wildWolf(), player, EntityTargetEvent.Reason.UNKNOWN));
+
+    assertThat(target.isCancelled()).isFalse();
+  }
+
+  private static void noAngerResistance(TamingWildEmpathy empathy) {
+    empathy.getConfig().angerResistanceBase = 0D;
+    empathy.getConfig().angerResistanceFactor = 0D;
+    empathy.getConfig().maxAngerResistance = 0D;
+  }
+
+  private void masterwork() {
+    PlayerProfile owner = AdaptApi.players().require(player);
+    owner.skill(SkillTaming.ID).setLevel(100);
+    owner.masterwork(SkillTaming.ID);
+    assertThat(AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("taming"))
+        .isInstanceOfSatisfying(SkillTaming.class, (SkillTaming skill) -> assertThat(skill.masterworked(player)).isTrue());
+  }
+
+  private FakeLiving pet() {
+    FakeLiving wolf = new FakeLiving(Id.minecraft("wolf"), new Loc(platform.world(), 1.5D, 61D, 0.5D));
+    wolf.trait(EntityTrait.TAMEABLE);
+    wolf.setTameOwner(player.uuid());
+    return wolf;
+  }
+
+  private FakeLiving wildWolf() {
+    FakeLiving wolf = new FakeLiving(Id.minecraft("wolf"), new Loc(platform.world(), 1.5D, 61D, 0.5D));
+    wolf.trait(EntityTrait.TAMEABLE);
+    return wolf;
+  }
+
+  private EntityDamageByEntityEvent hit(FakeLiving victim) {
+    return new EntityDamageByEntityEvent(victim, player, player, DamageCause.ENTITY_ATTACK, PLAYER_ATTACK, 2D, false, null);
+  }
+
+  private <A extends Adaptation<?>> A learn(Class<A> type) {
+    Skill<?> skill = AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("taming");
+    for (Adaptation<?> adaptation : skill.getAdaptations()) {
+      if (type.isInstance(adaptation)) {
+        profile.getData().getSkillLine("taming").setAdaptation(adaptation, adaptation.getMaxLevel());
+        return type.cast(adaptation);
+      }
+    }
+    throw new AssertionError("No adaptation " + type.getSimpleName());
+  }
+}

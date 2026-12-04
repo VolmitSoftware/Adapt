@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
@@ -48,8 +49,14 @@ final class AxesBench {
     return adaptation;
   }
 
-  /** A thrown axe of {@code axe} flying from the player's eyes, as Throwing Axe spawns it. */
+  /**
+   * A thrown axe of {@code axe} flying from the player's eyes, as Throwing Axe spawns it. On a mutated Axes line only
+   * Worldsplitter throws, so the player is given it first when they lack it.
+   */
   ProjectileRef thrown(String axe) {
+    if (bench.registry.getAdaptation(Worldsplitter.ID).getLevel(bench.player) <= 0) {
+      bench.upgrade("axes", Worldsplitter.class, 1);
+    }
     Loc eye = bench.player.eyeLocation();
     return (ProjectileRef) bench.world.spawn(SNOWBALL, eye, (EntityRef entity) -> {
       ProjectileRef ball = (ProjectileRef) entity;

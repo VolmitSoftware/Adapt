@@ -31,6 +31,7 @@ public final class SharedCrescent extends PairAbility<SharedCrescent.Config> {
 
   public SharedCrescent(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_ingot"));
+    requires(SwordsCrescentGuard.ID);
   }
 
   @Override

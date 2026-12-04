@@ -5,6 +5,8 @@ import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,6 +40,18 @@ class FireBloodedTest {
 
     hunter.struck(DamageCause.LAVA, "lava", 4D);
 
+    assertThat(hunter.bench.player.hasEffect(HunterKit.REGENERATION)).isTrue();
+  }
+
+  @Test
+  void lavaHellwalkerKeepsOffStillSetsOffBloodFrenzy() {
+    hunter.learn(AbilitySlot.FIRST, 1);
+    hunter.bench.upgrade("hunter", BloodFrenzy.class, 1);
+    hunter.bench.upgrade("nether", Hellwalker.class, 1);
+
+    EntityDamageEvent lava = hunter.struck(DamageCause.LAVA, "lava", 4D);
+
+    assertThat(lava.isCancelled()).isTrue();
     assertThat(hunter.bench.player.hasEffect(HunterKit.REGENERATION)).isTrue();
   }
 

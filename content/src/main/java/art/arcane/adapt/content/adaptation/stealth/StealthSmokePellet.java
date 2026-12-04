@@ -255,6 +255,9 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
 
     addStat(p, "stealth.smoke-pellet.thrown", 1);
     xp(p, getConfig().xpOnThrow);
+    if (masterworked(p)) {
+      StealthSmoke.shakeOff(p, radius);
+    }
     ItemRef pellet = AdaptApi.platform().host().items().create(GUNPOWDER_ITEM, 1);
     if (StealthSmoke.lob(p, pellet, direction, (Loc landed) -> {
       smoke.release(p, landed, radius, pulses);

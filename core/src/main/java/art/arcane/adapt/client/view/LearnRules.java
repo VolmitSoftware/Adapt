@@ -30,6 +30,18 @@ public final class LearnRules {
     return sum(adaptation.refunds(), to, from);
   }
 
+  /**
+   * Knowledge the server gives the player back when {@code adaptation} goes down from its level {@code from} to
+   * {@code to}: for a masterwork group's entry what its members were paid for, as the player view reports it.
+   */
+  public static int refund(PlayerView player, AdaptationView adaptation, int to, int from) {
+    List<Integer> paid = player == null ? null : player.groupRefunds().get(adaptation.id());
+    if (paid == null) {
+      return refund(adaptation, to, from);
+    }
+    return to >= 0 && to < from && to < paid.size() ? paid.get(to) : 0;
+  }
+
   public static long knowledge(PlayerView player, String skillId) {
     SkillLineView line = CatalogIndex.line(player, skillId);
     return line == null ? 0L : line.knowledge();
@@ -73,7 +85,7 @@ public final class LearnRules {
     LearnBlock block;
     if (!enabled(catalog, adaptation)) {
       block = LearnBlock.DISABLED;
-    } else if (kept <= 0 && !CatalogIndex.access(player).shows(adaptation.skillId(), adaptation.id())) {
+    } else if (kept <= 0 && !catalog.shows(player, adaptation)) {
       block = LearnBlock.DENIED;
     } else if (to <= from) {
       block = LearnBlock.LEARNED;
@@ -104,12 +116,12 @@ public final class LearnRules {
     int to = Math.max(kept, Math.max(0, target));
     PlayerAccess access = CatalogIndex.access(player);
     boolean refunded = access.refunds() && !access.debug();
-    int refund = refunded && to < from ? refund(adaptation, to, from) : 0;
+    int refund = refunded && to < from ? refund(player, adaptation, to, from) : 0;
     List<AdaptationView> dependents = access.debug() ? List.of() : dependents(catalog, player, adaptation, to);
     UnlearnBlock block;
     if (!enabled(catalog, adaptation)) {
       block = UnlearnBlock.DISABLED;
-    } else if (kept <= 0 && !access.shows(adaptation.skillId(), adaptation.id())) {
+    } else if (kept <= 0 && !catalog.shows(player, adaptation)) {
       block = UnlearnBlock.DENIED;
     } else if (to >= from) {
       block = UnlearnBlock.NOT_LEARNED;
@@ -123,16 +135,25 @@ public final class LearnRules {
     return new UnlearnCheck(from, to, block, refunded, refund, dependents);
   }
 
-  /** Learned adaptations whose requirement on {@code adaptation} would break if it went down to {@code target}. */
+  /**
+   * Learned adaptations whose requirement on {@code adaptation} would break if it went down to {@code target}. For a
+   * masterwork group's entry, that is a requirement on any member from outside the group, and a learned member of
+   * another group the player learns as one is reported as that group's entry.
+   */
   public static List<AdaptationView> dependents(CatalogIndex catalog, PlayerView player, AdaptationView adaptation, int target) {
+    MasterworkGroupView group = catalog.masterworkGroup(adaptation.id());
+    List<String> required = group == null ? List.of(adaptation.id()) : group.members();
     List<AdaptationView> broken = new ArrayList<>();
     for (AdaptationView other : catalog.adaptations()) {
-      if (other == adaptation || CatalogIndex.level(player, other.id()) <= 0) {
+      if (other == adaptation || required.contains(other.id()) || CatalogIndex.level(player, other.id()) <= 0) {
         continue;
       }
       for (RequirementView requirement : other.requirements()) {
-        if (requirement.adaptationId().equals(adaptation.id()) && requirement.level() > target) {
-          broken.add(other);
+        if (required.contains(requirement.adaptationId()) && requirement.level() > target) {
+          AdaptationView shown = shownEntry(catalog, player, other);
+          if (!broken.contains(shown)) {
+            broken.add(shown);
+          }
           break;
         }
       }
@@ -140,10 +161,16 @@ public final class LearnRules {
     return broken;
   }
 
-  /** How many adaptations of {@code skill} the player can learn the next level of now. */
+  private static AdaptationView shownEntry(CatalogIndex catalog, PlayerView player, AdaptationView adaptation) {
+    SkillView skill = catalog.skill(adaptation.skillId());
+    MasterworkGroupView group = skill == null ? null : skill.masterworkGroupOf(adaptation.id());
+    return group != null && catalog.grouped(player, skill.id()) ? group.entry() : adaptation;
+  }
+
+  /** How many adaptations of {@code skill}, counting a masterwork group once, the player can learn the next level of now. */
   public static int affordable(CatalogIndex catalog, PlayerView player, SkillView skill) {
     int count = 0;
-    for (AdaptationView adaptation : skill.adaptations()) {
+    for (AdaptationView adaptation : catalog.entries(player, skill)) {
       if (nextAffordable(catalog, player, adaptation)) {
         count++;
       }

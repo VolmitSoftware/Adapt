@@ -7,6 +7,8 @@ import art.arcane.adapt.content.golem.node.NodeCuboid;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
 import art.arcane.adapt.content.minion.MinionTargeting;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -43,6 +45,8 @@ final class RancherActions {
   static final int MAX_EXTRA_LOOT_ROLLS = 8;
 
   private static final double HALF_BLOCK = 0.5D;
+  private static final double STRAY_SPEED = 1.1D;
+  private static final DataKey<String> PASTURE = DataKey.adapt("rancher-pasture", DataCodecs.STRING);
   private static final int WOOL_ROLLS = 3;
   private static final EquipmentSlot[] SLOTS = EquipmentSlot.values();
   static final Id SHEEP = Id.minecraft("sheep");
@@ -112,6 +116,46 @@ final class RancherActions {
 
   boolean tends(MobRef animal, NodeKey key, NodeRecord record) {
     return tends(animal, key, record, core.species());
+  }
+
+  /**
+   * Marks the herd as this Pasture Node's and walks its marked animals that wandered out of the area, within
+   * {@code masterworkStrayReach}, back to the middle of the area.
+   */
+  void keepHerd(GolemContext golem, WorldRef world, NodeKey key, NodeRecord record, List<MobRef> herd) {
+    String pasture = pasture(key);
+    for (MobRef animal : herd) {
+      if (!pasture.equals(animal.data().get(PASTURE))) {
+        AdaptApi.scheduler().runEntity(animal, () -> animal.data().set(PASTURE, pasture));
+      }
+    }
+    double reach = core.config().masterworkStrayReach;
+    if (!(reach > 0D)) {
+      return;
+    }
+    NodeCuboid area = record.area();
+    Loc middle = middle(world, key, record);
+    double halfX = area.spanX() * HALF_BLOCK + reach;
+    double halfY = area.spanY() * HALF_BLOCK + reach;
+    double halfZ = area.spanZ() * HALF_BLOCK + reach;
+    if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().ownsArea(middle, halfX, halfZ)) {
+      return;
+    }
+    List<Id> tended = core.species();
+    for (EntityRef entity : world.entitiesIn(Box.around(middle.position(), halfX, halfY, halfZ),
+        candidate -> candidate instanceof MobRef && candidate.has(EntityTrait.ANIMAL))) {
+      MobRef animal = (MobRef) entity;
+      Loc at = animal.location();
+      if (!animal.isValid() || animal.isDead() || NodeArea.covers(key, record, at.x(), at.y(), at.z()) || !pasture.equals(animal.data().get(PASTURE))
+          || !RancherRules.tends(record, tended, animal.type()) || !golem.canHandle(animal)) {
+        continue;
+      }
+      AdaptApi.scheduler().runEntity(animal, () -> animal.pathTo(middle, STRAY_SPEED));
+    }
+  }
+
+  private static String pasture(NodeKey key) {
+    return key.world() + ":" + key.x() + ":" + key.y() + ":" + key.z() + ":" + key.face().name();
   }
 
   RancherRules.Beast beast(MobRef animal, Loc from, UUID owner, boolean cullFacts) {

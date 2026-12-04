@@ -37,6 +37,7 @@ public final class LavaCatch extends PairAbility<LavaCatch.Config> {
 
   public LavaCatch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bucket"));
+    requires(RiftVoidMagnet.ID);
   }
 
   @Override

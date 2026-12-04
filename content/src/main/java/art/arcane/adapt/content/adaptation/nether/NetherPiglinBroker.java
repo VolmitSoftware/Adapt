@@ -35,6 +35,8 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -43,21 +45,37 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.entity.PiglinBarterEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Config> {
   public static final Id ID = Id.adapt("nether/piglin_broker");
+  private static final Id PIGLIN = Id.minecraft("piglin");
+  private static final Set<Id> GUARDED = Set.of(Id.minecraft("chest"), Id.minecraft("trapped_chest"),
+      Id.minecraft("barrel"), Id.minecraft("ender_chest"), Id.minecraft("gold_block"), Id.minecraft("raw_gold_block"),
+      Id.minecraft("gilded_blackstone"), Id.minecraft("gold_ore"), Id.minecraft("deepslate_gold_ore"),
+      Id.minecraft("nether_gold_ore"));
+  private static final int CALM_TICKS = 100;
   private static final Set<PiglinBarterEvent> BROKERED = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+
+  private final Map<UUID, Long> provokedAt = playerState();
 
   public NetherPiglinBroker() {
     super(ID);
@@ -78,6 +96,11 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
         .build());
     registerMilestone("challenge_nether_piglin_100", "nether.piglin-broker.improved-barters", 100, 300);
     registerMilestone("challenge_nether_piglin_2500", "nether.piglin-broker.improved-barters", 2500, 1000);
+  }
+
+  @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
   }
 
   @Override
@@ -106,6 +129,57 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
       xp(broker, getConfig().xpOnBoostedBarter);
       addStat(broker, "nether.piglin-broker.improved-barters", 1);
     }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityTargetEvent e) {
+    if (!e.entity().type().equals(PIGLIN) || !(e.target() instanceof PlayerRef p) || !masterworked(p) || provoked(p)) {
+      return;
+    }
+    withAdaptedPlayer(p, () -> {
+      e.setCancelled(true);
+      if (LayerPort.current().available()) {
+        LayerPort.current().show(e.entity(), LayerSpec.of(NetherDeclarations.Layers.PIGLIN_CALM).forTicks(CALM_TICKS));
+      }
+    });
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInteractEvent e) {
+    BlockRef block = e.clickedBlock();
+    if (e.action() == InteractAction.RIGHT_CLICK_BLOCK && block != null && guarded(block.type())) {
+      provoke(e.player());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBreakEvent e) {
+    if (guarded(e.block().type())) {
+      provoke(e.player());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    if (e.entity().type().equals(PIGLIN) && e.causingEntity() instanceof PlayerRef attacker) {
+      provoke(attacker);
+    }
+  }
+
+  private void provoke(PlayerRef p) {
+    if (masterworked(p) && hasActiveAdaptation(p)) {
+      provokedAt.put(p.uuid(), System.currentTimeMillis());
+    }
+  }
+
+  private boolean provoked(PlayerRef p) {
+    Long at = provokedAt.get(p.uuid());
+    return at != null && System.currentTimeMillis() - at <= getConfig().masterworkProvokedMillis;
+  }
+
+  /** Whether piglins guard {@code type}: a container or a gold block or ore. */
+  public static boolean guarded(Id type) {
+    return GUARDED.contains(type) || type.path().endsWith("shulker_box");
   }
 
   /**
@@ -238,6 +312,8 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
     double amountMultiplierFactor = 0.5;
     @ConfigDoc(value = "Controls Xp On Boosted Barter for the Nether Piglin Broker adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpOnBoostedBarter = 12;
+    @ConfigDoc(value = "Time piglins may attack you after you hit one, open a container they guard or break their gold while Nether is masterworked, in milliseconds.", impact = "Higher values keep piglins hostile longer after you provoke them.")
+    long masterworkProvokedMillis = 30000;
 
     public Config() {
       baseCost = 3;

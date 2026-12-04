@@ -29,6 +29,7 @@ import java.util.List;
 public final class VoidCompactor extends PairAbility<VoidCompactor.Config> {
   public VoidCompactor(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_block"));
+    requires(RiftVoidMagnet.ID);
     setInterval(1000);
   }
 

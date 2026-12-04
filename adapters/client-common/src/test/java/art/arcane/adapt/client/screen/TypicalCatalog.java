@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.screen;
 
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
@@ -57,7 +59,7 @@ final class TypicalCatalog {
         for (int index = 0; index < skills; index++) {
             views.add(skill(index));
         }
-        return new CatalogView(1L, "en_us", views, List.of());
+        return new CatalogView(1L, "en_us", views, List.of(), MasterworkView.NONE);
     }
 
     static String skillId(int index) {
@@ -82,7 +84,7 @@ final class TypicalCatalog {
         for (int index = 0; index < views.size(); index++) {
             SkillView skill = views.get(index);
             skillIds.add(skill.id());
-            lines.add(new SkillLineView(skill.id(), 5400.0D, 12 + index * 7 % 80, 0.2D + index % 5 * 0.15D, 860.0D, 12L + index * 15L));
+            lines.add(new SkillLineView(skill.id(), 5400.0D, 12 + index * 7 % 80, 0.2D + index % 5 * 0.15D, 860.0D, 12L + index * 15L, MasterworkState.HIDDEN));
             rows.put(skill.id(), skill.rowGroups());
             preferences.add(new PreferenceValue(new PreferenceKey(PreferenceOwner.SKILL, skill.id(), "enabled"), "ON"));
             for (int number = 0; number < skill.adaptations().size(); number++) {

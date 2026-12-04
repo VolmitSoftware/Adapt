@@ -41,6 +41,7 @@ public final class GolemRiposte extends PairAbility<GolemRiposte.Config> {
 
   public GolemRiposte(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
+    requires(SwordsRiposteWindow.ID);
   }
 
   @Override

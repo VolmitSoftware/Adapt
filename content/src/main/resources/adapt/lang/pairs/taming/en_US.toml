@@ -29,7 +29,7 @@ lore1 = "Share of Wither King's harvest"
 
 [mutated.signature.taming.tragoul.first]
 name = "Pack Carrion"
-description = "A kill by one of your pets sets off Corpse Explosion at the corpse, and the pet heals for part of what the blast deals."
+description = "A kill by one of your pets sets off Plague Nova at the corpse, and the pet heals for part of what the blast deals."
 lore1 = "Share of Plague Nova damage"
 lore2 = "Damage returned as pet healing"
 
@@ -67,7 +67,7 @@ lore1 = "Slow and bonus damage strength"
 
 [mutated.signature.taming.axes.first]
 name = "Sundering Bite"
-description = "Your pets' bites strip armor as Sunder stacks, up to part of its cap. A bite on a target holding up a shield knocks the shield out for a few seconds."
+description = "Your pets' bites strip armor as Sundering Cleave stacks, up to part of its cap. A bite on a player holding up a shield knocks the shield out for a few seconds."
 lore1 = "Share of Sundering Cleave's cap"
 lore2 = "Shield knocked out"
 
@@ -108,12 +108,12 @@ lore2 = "Experience level cost"
 
 [mutated.signature.taming.herbalism.third]
 name = "Pet Rations"
-description = "A pet of yours that gets hurt eats a crop from your inventory, and Tame Regeneration heals it twice as much from that hit."
+description = "A pet of yours that gets hurt eats a crop from your inventory, and Alpha's regeneration heals it twice as much from that hit."
 lore1 = "Per-pet cooldown"
 
 [mutated.signature.taming.pickaxe.first]
 name = "Stonebacked Pets"
-description = "Tame Regeneration heals your pets more while they stand on stone or deepslate. At level 3 every pet of yours below Y 40 has Resistance I."
+description = "Alpha's regeneration heals your pets more while they stand on stone or deepslate. At level 3 every pet of yours below Y 40 has Resistance I."
 lore1 = "Alpha heal multiplier on stone"
 lore2 = "Resistance deep underground"
 
@@ -162,7 +162,7 @@ lore2 = "Shield durability restored"
 
 [mutated.signature.taming.crafting.third]
 name = "Armored Interception"
-description = "A pet in Masterwork armor that takes a shot for you through Guardian Instinct spends armor durability instead of its own health."
+description = "A wolf in Masterwork wolf armor that takes a shot for you through Blood Bond spends armor durability instead of its own health."
 lore1 = "Armor durability per shot"
 
 [mutated.signature.taming.blocking.second]
@@ -184,7 +184,7 @@ lore2 = "Pounce smash height, in blocks"
 
 [mutated.signature.taming.chronos.third]
 name = "Lingering Aura"
-description = "Pack Leader Aura's Speed and Regeneration stay on your pets for a while after they leave its radius."
+description = "The Speed and Regeneration of Alpha's aura stay on your pets for a while after they leave its radius."
 lore1 = "Lingers for"
 
 [mutated.signature.taming.rift.third]
@@ -234,8 +234,9 @@ lore1 = "Pet damage soaked per stack"
 
 [mutated.signature.taming.kinetics.second]
 name = "Catapult Recall"
-description = "Beast Recall reaches farther, and the pet lands beside you with a small Windburst that clears mobs away from you."
-lore1 = "Recall reach"
+description = "A pet you recall lands beside you with a small Windburst that clears mobs away from you."
+usage = "Sneak + right-click with the Beastmaster's Whistle"
+lore1 = "Pet reach in blocks"
 
 [mutated.signature.taming.rift.first]
 name = "Blinking Pets"
@@ -291,7 +292,7 @@ lore1 = "Fetch reach"
 
 [mutated.signature.taming.stealth.second]
 name = "Cutpurse Hound"
-description = "A pet's first bite on a pillager, vindicator or piglin can roll Cutpurse's steal, and the pet brings what it took back to you."
+description = "A pet's first bite on a pillager, vindicator, evoker, piglin or piglin brute can roll Cutpurse's steal, and the pet brings what it took back to you."
 lore1 = "Steal chance"
 
 [mutated.signature.taming.crafting.first]
@@ -353,7 +354,7 @@ lore2 = "Most bonded hoglins"
 
 [mutated.signature.taming.seaborne.first]
 name = "Sea Legs"
-description = "Your horse type mounts swim well and never throw you in deep water. From level 2 your pets breathe underwater, and at level 3 they heal with Brine Skin's regeneration in water."
+description = "Your horse type mounts swim well and never throw you in deep water. With Leviathan, from level 2 your pets breathe underwater, and at level 3 they heal with its regeneration in water."
 lore1 = "Swim speed"
 
 [mutated.signature.taming.seaborne.second]
@@ -363,6 +364,6 @@ lore1 = "Bond chance"
 
 [mutated.signature.taming.swords.second]
 name = "Flowing Pack"
-description = "Your Blade Flow stacks also flow into your pets nearby: each stack makes their bites hit harder."
+description = "Your Tempest Flow stacks also flow into your pets nearby: each stack makes their bites hit harder."
 lore1 = "Pet range, in blocks"
 lore2 = "Stacks shared"

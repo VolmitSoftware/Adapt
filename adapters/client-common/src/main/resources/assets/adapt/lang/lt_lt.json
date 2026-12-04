@@ -4,5 +4,11 @@
   "adapt.screen.switch_on": "Įjungta",
   "adapt.screen.switch_off": "Išjungta",
   "adapt.screen.recipes": "Receptai",
-  "adapt.screen.any_potion": "Bet kuris eliksyras"
+  "adapt.screen.any_potion": "Bet kuris eliksyras",
+  "adapt.screen.masterwork": "Šedevras",
+  "adapt.screen.masterwork_confirm": "Patvirtinti",
+  "adapt.screen.masterwork_bonus": "Adaptacijos +%s",
+  "adapt.screen.masterwork_grouped": "Sugrupuota: %s",
+  "adapt.screen.masterwork_mutated": "Mutavęs",
+  "adapt.screen.masterworked": "Paverstas šedevru"
 }

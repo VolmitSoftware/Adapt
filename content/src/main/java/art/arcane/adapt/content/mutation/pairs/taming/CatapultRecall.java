@@ -41,13 +41,14 @@ import java.util.UUID;
 
 /**
  * Taming leading Kinetics, second ability: the pet Beast Recall brings back lands beside you with a small Windburst
- * that throws mobs away from you, and the recall reaches farther.
+ * that throws mobs away from you.
  */
 public final class CatapultRecall extends PairAbility<CatapultRecall.Config> {
   private final Map<UUID, Recall> pending = playerState();
 
   public CatapultRecall(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("firework_rocket"));
+    requires(KineticsWindburst.ID, OneMind.ID);
   }
 
   @Override
@@ -128,7 +129,7 @@ public final class CatapultRecall extends PairAbility<CatapultRecall.Config> {
   private record Recall(LivingRef pet, Loc from) {
   }
 
-  @ConfigDescription("Beast Recall reaches farther and your pet lands with a Windburst that clears mobs off you.")
+  @ConfigDescription("A recalled pet lands with a Windburst that clears mobs off you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Farthest pet the recall brings back at levels 1, 2 and 3, in blocks.", impact = "Higher values recall farther pets.")
     double[] reachByLevel = {16D, 24D, 32D};

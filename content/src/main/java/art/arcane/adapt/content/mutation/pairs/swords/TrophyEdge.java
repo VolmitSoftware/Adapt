@@ -46,6 +46,7 @@ public final class TrophyEdge extends PairAbility<TrophyEdge.Config> {
 
   public TrophyEdge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather"));
+    requires(HunterPredatorFocus.ID, StalkersTrail.ID);
   }
 
   @Override

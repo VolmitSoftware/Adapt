@@ -18,6 +18,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityAirDash;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneStormStrike;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
@@ -35,6 +36,7 @@ public final class ThunderDash extends PairAbility<ThunderDash.Config> {
 
   public ThunderDash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lightning_rod"));
+    requires(SeaborneStormStrike.ID, AgilityAirDash.ID);
     MotionGrant.of(AgilityMotionIds.KERNEL_AIR_DASH).onAct(LISTENER, this::dashed);
     MotionGrant.of(AgilityMotionIds.KERNEL_SKYRUNNER).onAct(LISTENER, this::dashed);
   }

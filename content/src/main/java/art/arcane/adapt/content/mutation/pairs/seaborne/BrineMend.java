@@ -36,6 +36,7 @@ public final class BrineMend extends PairAbility<BrineMend.Config> {
 
   public BrineMend(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
+    requires(SeaborneBrineSkin.ID);
   }
 
   @Override

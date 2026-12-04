@@ -38,6 +38,7 @@ public final class PedigreeBreeding extends PairAbility<PedigreeBreeding.Config>
 
   public PedigreeBreeding(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("golden_carrot"));
+    requires(DiscoveryInsight.ID);
   }
 
   @Override

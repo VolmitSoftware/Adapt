@@ -30,6 +30,7 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
   public static final Id ID = Id.adapt("kinetics/charge_lance");
   private final Cooldowns cooldowns = cooldowns();
   private final KineticsStride stride = new KineticsStride(playerState());
+  private final KineticsPin pin = new KineticsPin(this);
 
   public KineticsChargeLance() {
     super(ID);
@@ -90,6 +91,9 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
     cooldowns.mark(p.uuid(), getConfig().cooldownMs);
     e.setDamage(e.damage() * (1D + bonus));
     addStat(p, "kinetics.lance.charges", 1);
+    if (bonus >= getBonusCap(combat.level()) && masterworked(p)) {
+      pin.pin(p, combat.target(), getConfig().masterworkPinTicks, getConfig().masterworkPinTier);
+    }
     cue(p, new FxCue(KineticsMotionIds.CUE_CHARGE, FxArgs.builder().number("bonus", bonus).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
         });
   }
@@ -128,6 +132,10 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
     double bonusCapFactor = 0.75;
     @ConfigDoc(value = "Minimum delay between charge bonuses in milliseconds.", impact = "Higher values space out charge hits; lower values allow faster repeats.")
     long cooldownMs = 1500;
+    @ConfigDoc(value = "Masterwork: ticks a charge hit at the bonus cap pins its target.", impact = "Higher values keep capped charge targets pinned longer.")
+    int masterworkPinTicks = 40;
+    @ConfigDoc(value = "Masterwork: slowness amplifier of the pin a capped charge hit applies.", impact = "Higher values slow capped charge targets more.")
+    int masterworkPinTier = 1;
 
     public Config() {
       baseCost = 3;

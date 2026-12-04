@@ -110,7 +110,7 @@ lore2 = "Health per block"
 
 [mutated.signature.architect.golemancy.second]
 name = "Golem Stairwell"
-description = "Your golems ride the Elevators you built toward their home floor, so they can work every floor of your tower."
+description = "A golem standing on an Elevator rides it toward its home floor, so it can work every floor of your tower."
 lore1 = "Longest ride in blocks"
 lore2 = "Golems per ride"
 
@@ -222,7 +222,7 @@ lore1 = "Hits per Slowness"
 [mutated.signature.architect.unarmed.third]
 name = "Hand Chisel"
 description = "Punching a stone block you placed turns it into its next stonecutter shape in place: stone to bricks, bricks to chiseled, and so on."
-usage = "Punch a stone block you placed"
+usage = "Punch a stone block you placed with an empty hand, without sneaking"
 lore1 = "Shapes past the placed block"
 
 [mutated.signature.architect.crafting.second]
@@ -238,7 +238,7 @@ lore1 = "Oldest placement returned"
 
 [mutated.signature.architect.hunter.first]
 name = "Pitfall Scaffolds"
-description = "Your scaffolds give way under hostile mobs. The mob drops through and is held as if caught in a snare, and the scaffold comes back to you."
+description = "Scaffolding you sneak-place gives way under hostile mobs. The mob drops through and is held as if caught in a snare, and the scaffold comes back to you."
 usage = "Sneak-place scaffolding"
 lore1 = "Mob held for"
 lore2 = "Armed scaffolds at once"

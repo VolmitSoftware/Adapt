@@ -48,6 +48,7 @@ public final class HuntingSpoils extends PairAbility<HuntingSpoils.Config> {
 
   public HuntingSpoils(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cooked_beef"));
+    requires(CraftingLeather.ID);
   }
 
   @Override

@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.BreakSoundPort;
+import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
 import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -34,6 +35,7 @@ public final class QuietWoodcutter extends PairAbility<QuietWoodcutter.Config> {
 
   public QuietWoodcutter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_log"));
+    requires(StealthShadowmeld.ID);
   }
 
   @Override

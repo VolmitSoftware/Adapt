@@ -50,11 +50,7 @@ final class ThornsHits {
 
   /** The level an original works at for the player, with what an upgrade lends it. */
   static int level(PlayerRef player, Id original) {
-    Adaptation<?> adaptation = AdaptApi.content().adaptation(original).orElse(null);
-    if (adaptation == null || !adaptation.isEnabled()) {
-      return 0;
-    }
-    return Mutations.level(adaptation, (Adaptation<?> held) -> held.getActiveLevel(player));
+    return Mutations.workingLevel(AdaptApi.content().adaptation(original).orElse(null), player);
   }
 
   /** The living attacker behind a hit on a player, or null for anything else, a reflected hit included. */

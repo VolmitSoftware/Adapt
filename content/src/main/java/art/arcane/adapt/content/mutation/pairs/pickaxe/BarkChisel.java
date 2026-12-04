@@ -49,6 +49,7 @@ public final class BarkChisel extends PairAbility<BarkChisel.Config> {
 
   public BarkChisel(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_log"));
+    requires(PickaxeSignals.ORE_CHISEL);
   }
 
   @Override

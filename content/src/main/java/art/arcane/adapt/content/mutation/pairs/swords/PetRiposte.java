@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
+import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -29,6 +30,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 public final class PetRiposte extends PairAbility<PetRiposte.Config> {
   public PetRiposte(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather"));
+    requires(SwordsRiposteWindow.ID);
   }
 
   @Override

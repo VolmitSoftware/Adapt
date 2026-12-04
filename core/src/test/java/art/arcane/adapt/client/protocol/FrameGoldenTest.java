@@ -12,15 +12,27 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Pins the wire bytes of every frame. A failure here means the protocol changed: rewrite the vectors under
- * {@code client-protocol/} on purpose. Nothing is released yet, so {@link ClientProtocol#VERSION} stays 4.
+ * {@code client-protocol/} on purpose and raise {@link ClientProtocol#VERSION}. The {@code -v8} vectors pin what a
+ * session of {@link ClientProtocol#MIN_VERSION} reads, and must not change while that version is served.
  */
 class FrameGoldenTest {
   @Test
   void serverFramesMatchTheirGoldenBytes() throws Exception {
     for (Map.Entry<String, ServerFrame> sample : FrameSamples.server().entrySet()) {
       byte[] golden = golden(sample.getKey());
-      assertThat(hex(FrameCodec.encodeServer(sample.getValue()))).as(sample.getKey()).isEqualTo(hex(golden));
-      assertThat(FrameCodec.decodeServer(golden)).as(sample.getKey()).isEqualTo(sample.getValue());
+      assertThat(hex(FrameCodec.encodeServer(sample.getValue(), ClientProtocol.VERSION))).as(sample.getKey()).isEqualTo(hex(golden));
+      assertThat(FrameCodec.decodeServer(golden, ClientProtocol.VERSION)).as(sample.getKey()).isEqualTo(sample.getValue());
+    }
+  }
+
+  @Test
+  void anOlderSessionGetsTheFramesOfItsOwnVersionWithoutMasterworkState() throws Exception {
+    for (Map.Entry<String, ServerFrame> sample : FrameSamples.minVersion().entrySet()) {
+      byte[] golden = golden(sample.getKey());
+      String current = sample.getKey().replace("-v8", "");
+      assertThat(hex(FrameCodec.encodeServer(FrameSamples.server().get(current), ClientProtocol.MIN_VERSION)))
+          .as(sample.getKey()).isEqualTo(hex(golden));
+      assertThat(FrameCodec.decodeServer(golden, ClientProtocol.MIN_VERSION)).as(sample.getKey()).isEqualTo(sample.getValue());
     }
   }
 

@@ -153,7 +153,10 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
       return false;
     }
 
-    if (stations.open(p, hand.type(), station, getConfig().cooldown, getConfig().hungerCost, feedback)) {
+    boolean masterwork = masterworked(p);
+    int cooldown = masterwork ? getConfig().masterworkCooldown : getConfig().cooldown;
+    int hungerCost = masterwork ? 0 : getConfig().hungerCost;
+    if (stations.open(p, hand.type(), station, cooldown, hungerCost, feedback)) {
       addStat(p, "crafting.stations.portable-opens", 1);
       Mutations.landed(this, p);
     }
@@ -191,6 +194,8 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
     public int cooldown = 125;
     @ConfigDoc(value = "Hunger points consumed each time a portable station is opened.", impact = "Higher values make portable station access cost more food; 0 disables the cost.")
     int hungerCost = 2;
+    @ConfigDoc(value = "Masterwork: reuse wait in ticks after opening a portable station; opening also costs no hunger.", impact = "Lower values let masterworked players reopen stations sooner.")
+    int masterworkCooldown = 40;
 
     public Config() {
       initialCost = 4;

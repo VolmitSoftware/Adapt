@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.golemancy;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.item.ShapedRecipeParser;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemContext;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -53,6 +54,12 @@ final class GolemancySupport {
   static int ownerLevel(SimpleAdaptation<?> core, GolemContext golem) {
     PlayerRef owner = golem.owner();
     return owner == null ? 0 : core.ownerLevel(owner.uuid());
+  }
+
+  /** Whether the golem's owner is online and has masterworked Golemancy; an offline owner never has. */
+  static boolean ownerMasterworked(SimpleAdaptation<?> adaptation, UUID owner) {
+    PlayerProfile profile = owner == null ? null : AdaptApi.players().find(owner).orElse(null);
+    return profile != null && adaptation.masterworked(profile.player());
   }
 
   static void recordOwnerLevel(String adaptation, UUID owner, int level) {

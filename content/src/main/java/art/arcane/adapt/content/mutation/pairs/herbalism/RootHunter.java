@@ -14,6 +14,7 @@ import art.arcane.adapt.content.adaptation.excavation.ExcavationLoot;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationTreasureHunter;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismField;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
+import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -38,6 +39,7 @@ public final class RootHunter extends PairAbility<RootHunter.Config> {
 
   public RootHunter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("potato"));
+    requires(HarvestMoon.ID, ExcavationTreasureHunter.ID);
   }
 
   @Override

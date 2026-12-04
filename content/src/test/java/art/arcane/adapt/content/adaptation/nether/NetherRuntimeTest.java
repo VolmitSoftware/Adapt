@@ -440,6 +440,25 @@ class NetherRuntimeTest {
     assertThat(player.location().blockY()).isEqualTo(61);
   }
 
+  @Test
+  void ghastWardCutsMoreBlastDamageOnceNetherIsMasterworked() {
+    NetherGhastWard ward = learn(NetherGhastWard.class, 6);
+    player.setGameMode(GameMode.SURVIVAL);
+
+    double learned = blast();
+    profile.getData().addMasterwork(SkillNether.ID);
+    double raised = blast();
+
+    assertThat(learned).isCloseTo(10D * (1D - ward.getExplosionReduction(6)), within(1.0E-9D));
+    assertThat(raised).isCloseTo(10D * (1D - ward.getExplosionReduction(7)), within(1.0E-9D));
+    assertThat(raised).isLessThan(learned);
+  }
+
+  private double blast() {
+    return adapt.post(new EntityDamageEvent(player, DamageCause.BLOCK_EXPLOSION, Id.minecraft("tnt"), 10D,
+        FinalDamage.IDENTITY)).damage();
+  }
+
   private Protector claims;
 
   /** Registers a claim that refuses {@code refused} in the column at block x {@code x}. */

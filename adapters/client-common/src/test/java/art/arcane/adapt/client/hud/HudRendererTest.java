@@ -239,7 +239,7 @@ class HudRendererTest {
         HudRenderer renderer = new HudRenderer(model, TEXT);
         HudFakes.Draw empty = new HudFakes.Draw(640, 360, 2.0, true);
         model.player(new art.arcane.adapt.client.view.PlayerView(new art.arcane.adapt.client.view.PlayerHeader(1, 0.0, 0, 1, 0),
-                List.of(new art.arcane.adapt.client.view.SkillLineView("agility", 400, 4, 0.4, 5, 0)), java.util.Map.of(), List.of(),
+                List.of(new art.arcane.adapt.client.view.SkillLineView("agility", 400, 4, 0.4, 5, 0, art.arcane.adapt.client.view.MasterworkState.HIDDEN)), java.util.Map.of(), List.of(),
                 art.arcane.adapt.client.view.PlayerAccess.NONE));
         renderer.render(empty, HudDefaults.layout());
         assertFalse(renderer.placed("skills").drawn());
@@ -301,7 +301,7 @@ class HudRendererTest {
         HudFakes.Clock clock = new HudFakes.Clock();
         HudModel model = new HudModel(clock);
         model.player(new art.arcane.adapt.client.view.PlayerView(new art.arcane.adapt.client.view.PlayerHeader(1, 0.0, 0, 1, 0),
-                List.of(new art.arcane.adapt.client.view.SkillLineView("agility", 400, 7, 0.4, 5, 0)), java.util.Map.of(), List.of(),
+                List.of(new art.arcane.adapt.client.view.SkillLineView("agility", 400, 7, 0.4, 5, 0, art.arcane.adapt.client.view.MasterworkState.HIDDEN)), java.util.Map.of(), List.of(),
                 art.arcane.adapt.client.view.PlayerAccess.NONE));
         HudProfile profile = HudDefaults.profile("P");
         HudWidgetConfig skills = profile.widget("skills");

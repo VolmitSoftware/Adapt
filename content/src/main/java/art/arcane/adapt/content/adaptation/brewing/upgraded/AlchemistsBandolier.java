@@ -76,6 +76,7 @@ public final class AlchemistsBandolier extends MutationTool<AlchemistsBandolier.
   public void applyLore(Data data, List<String> lines) {
     List<ItemRef> potions = potions(data);
     lines.add(TextFormat.GRAY + Text.key("adapt.tool.brewing.bandolier.stored").withMarkup("count", potions == null ? "?" : Integer.toString(potions.size())).resolve());
+    lines.add(TextFormat.DARK_GRAY + Text.key("adapt.tool.brewing.bandolier.controls").resolve());
   }
 
   @Override

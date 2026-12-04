@@ -36,6 +36,7 @@ public final class ChartedCompass extends PairAbility<ChartedCompass.Config> {
 
   public ChartedCompass(MutationSlot slot) {
     super(slot, Config.class, COMPASS);
+    requires(DiscoverySixthSense.ID);
   }
 
   @Override

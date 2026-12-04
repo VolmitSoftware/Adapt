@@ -40,6 +40,7 @@ public final class TimberBrace extends PairAbility<TimberBrace.Config> {
 
   public TimberBrace(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("spruce_log"));
+    requires(AxeBarkHide.ID);
   }
 
   @Override

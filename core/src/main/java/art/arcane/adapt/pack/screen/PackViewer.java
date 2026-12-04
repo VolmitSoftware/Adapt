@@ -17,6 +17,8 @@ final class PackViewer {
   int pickedLevel = -1;
   long armedUntil;
   int recipe;
+  /** The masterwork group member whose settings the group's Settings tab shows; empty for the list of members. */
+  String member = "";
   String search = "";
   boolean partners;
   String notice = "";
@@ -37,6 +39,7 @@ final class PackViewer {
     armedUntil = 0L;
     armedControl = "";
     recipe = 0;
+    member = "";
     partners = false;
     leads = List.of();
     notice = "";

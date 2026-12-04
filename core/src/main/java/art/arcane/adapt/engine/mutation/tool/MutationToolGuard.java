@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.item.VanillaUse;
 import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.api.mutation.ToolUse;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.engine.item.AdaptItemGuard;
 import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.localization.AdaptLanguage;
@@ -108,7 +109,8 @@ public final class MutationToolGuard {
     Adaptation<?> owner = tool.owner();
     Skill<?> skill = owner.getSkill();
     AdaptHud.actionBar(player, C.RED + AdaptLanguage.text(RuntimeMessages.REQUIRES_ADAPTATION,
-        trusted("adaptation", owner.getDisplayName()),
+        trusted("adaptation", tool.requiredLevel() > 1 ? owner.getDisplayName() + " " + Format.toRoman(tool.requiredLevel())
+            : owner.getDisplayName()),
         trusted("skill", skill == null ? AdaptLanguage.text(RuntimeMessages.UNKNOWN_SKILL) : skill.getDisplayName())));
   }
 }

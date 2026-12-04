@@ -68,6 +68,7 @@ public final class ChronoTimeBottle {
     lore.add(TextFormat.WHITE + Text.key("adapt.items.chrono_time_bottle.name").resolve());
     lore.add(TextFormat.GRAY + Text.key("adapt.items.chrono_time_bottle.usage1").resolve());
     lore.add(TextFormat.GRAY + Text.key("adapt.items.chrono_time_bottle.usage2").resolve());
+    lore.add(TextFormat.DARK_GRAY + Text.key("adapt.items.chrono_time_bottle.recipe").resolve());
     lore.add(TextFormat.AQUA + Text.key("adapt.items.chrono_time_bottle.stored_value").withMarkup("duration", TextFormat.WHITE + Format.duration((long) (Math.max(0, data.getStoredSeconds()) * 1000D), 1)).resolve());
   }
 

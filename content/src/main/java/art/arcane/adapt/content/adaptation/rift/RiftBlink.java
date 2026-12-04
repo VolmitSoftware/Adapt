@@ -52,6 +52,7 @@ import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.GameMode;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -65,6 +66,7 @@ import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
@@ -111,6 +113,7 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   public static final Id FIRE = Id.minecraft("fire");
   public static final Id SOUL_FIRE = Id.minecraft("soul_fire");
   private static final Id ENDER_PEARL_DAMAGE = Id.minecraft("ender_pearl");
+  private static final String SWAP_MARK = "blink-swap-tag";
 
   private static final Map<String, Map<Id, ToDoubleFunction<PlayerRef>>> CONTRIBUTIONS = new ConcurrentHashMap<>();
   private static final Map<Id, Function<PlayerRef, Loc>> TARGETS = new ConcurrentHashMap<>();
@@ -122,6 +125,7 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   private final Map<UUID, Boolean> replayingAttacks = playerState();
   private final Map<UUID, PendingAttack> deferredAttacks = new ConcurrentHashMap<>();
   private final Map<UUID, MotionSample> movement = playerState();
+  private final Map<UUID, SwapTag> swapTags = playerState();
   private final KernelGrants predicted = new KernelGrants(RiftBlinkKernel.ID, this::blinked);
 
   public RiftBlink() {
@@ -204,8 +208,12 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
     }
     Activation activation = preference(p, ACTIVATION);
     if (KernelGrants.available()) {
-      predicted.sync(p, activation == Activation.MANUAL ? kernelTuning(p) : null);
-      if (activation == Activation.MANUAL) {
+      boolean swapping = activation == Activation.MANUAL && hasFreshSwapTag(p);
+      predicted.sync(p, activation == Activation.MANUAL && !swapping ? kernelTuning(p) : null);
+      if (activation == Activation.MANUAL && !swapping) {
+        if (masterworked(p)) {
+          doubleJump.reset(p.uuid());
+        }
         return;
       }
     }
@@ -251,6 +259,30 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
     attemptBlink(player, direction, event);
   }
 
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked && swapTags.remove(player.uuid()) != null) {
+      RiftFidelity.clearMark(player, SWAP_MARK);
+    }
+  }
+
+  /** Masterworked: a sneak hit tags the creature for the next manual blink to swap places with. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void onTagHit(EntityDamageByEntityEvent event) {
+    if (!(event.damager() instanceof PlayerRef p) || !(event.entity() instanceof LivingRef target) || !p.isSneaking()
+        || !masterworked(p) || !isBlinkEligible(p) || !swappable(p, target)) {
+      return;
+    }
+    long tagMillis = Math.max(50L, getConfig().masterworkSwapTagMillis);
+    swapTags.put(p.uuid(), new SwapTag(target, System.currentTimeMillis() + tagMillis));
+    RiftFidelity.outline(p, SWAP_MARK, target, RiftFidelity.RIFT, (int) (tagMillis / 50L), true);
+    Loc chest = target.location().add(0D, 1D, 0D);
+    cue(chest, FxCue.of(RiftCues.BLINK), FxPriority.COMBAT, FxKind.FUNCTIONAL, p, (FxEmitter cueFx) -> {
+      cueFx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 1.4f);
+      RiftCues.ringRig(this, chest, p, 1.1D, 0.3D);
+    });
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerTeleportEvent event) {
     movement.remove(event.player().uuid());
@@ -294,7 +326,7 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
 
   /** The predicted blink's tuning: this level's reach and the server's landing and cooldown rules. */
   private MotionTuning kernelTuning(PlayerRef player) {
-    int level = getLevel(player);
+    int level = getActiveLevel(player);
     Map<String, Double> scalars = new HashMap<>();
     scalars.put(RiftBlinkKernel.DISTANCE, getBlinkDistance(level));
     scalars.put(RiftBlinkKernel.MIN_DISTANCE, getConfig().minBlinkDistance);
@@ -369,7 +401,7 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
         RiftResist.riftResistStackAdd(this, p, 10, 5);
       }
       p.setFallDistance(0);
-      double damage = getPearlDamage(getLevel(p));
+      double damage = getPearlDamage(getActiveLevel(p));
       if (Double.isFinite(damage) && damage > 0D) {
         p.damage(damage, ENDER_PEARL_DAMAGE);
       }
@@ -446,7 +478,8 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
 
     boolean started = false;
     try {
-      started = startBlink(p, direction, incomingAttack, ticket);
+      LivingRef swapTarget = incomingAttack == null ? swapTarget(p) : null;
+      started = swapTarget != null ? startSwap(p, swapTarget, ticket) : startBlink(p, direction, incomingAttack, ticket);
     } catch (RuntimeException failure) {
       AdaptApi.log().error("RiftBlink failed", failure);
       AdaptApi.log().error("Rift Blink failed to prepare a destination for " + id + ".", null);
@@ -460,7 +493,7 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   private boolean startBlink(PlayerRef p, Vec3 direction, EntityDamageByEntityEvent incomingAttack, UUID ticket) {
     UUID id = p.uuid();
     Loc origin = p.location();
-    Loc destination = RiftBlinkPath.find(p, direction, new RiftBlinkPath.Shape(getBlinkDistance(getLevel(p)),
+    Loc destination = RiftBlinkPath.find(p, direction, new RiftBlinkPath.Shape(getBlinkDistance(getActiveLevel(p)),
         getConfig().minBlinkDistance,
         (double verticalAim) -> phaseForDirection(getConfig().allowPhasing, preference(p, PHASING), p.isSneaking(), verticalAim),
         preference(p, TARGETING), preference(p, LANDING), getConfig().groundSnapDepth, getConfig().verticalSearchHeight));
@@ -479,12 +512,12 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
     if (destination == null) {
       return false;
     }
-    if (!RiftBlinkPath.validCandidate(p, origin, destination, getBlinkDistance(getLevel(p)), getConfig().minBlinkDistance)
+    if (!RiftBlinkPath.validCandidate(p, origin, destination, getBlinkDistance(getActiveLevel(p)), getConfig().minBlinkDistance)
         || !canInteract(p, destination) || !checkRegion(p, destination)) {
       return false;
     }
 
-    BlinkOperation operation = new BlinkOperation(id, ticket, origin, destination, carry, getPearlDamage(getLevel(p)), attack);
+    BlinkOperation operation = new BlinkOperation(id, ticket, origin, destination, carry, getPearlDamage(getActiveLevel(p)), attack);
     departFx(this, p, operation.origin(), operation.requestedDestination());
 
     CompletableFuture<Boolean> teleport;
@@ -506,6 +539,69 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
       incomingAttack.setCancelled(true);
     }
     teleport.whenComplete((Boolean success, Throwable failure) -> finishBlink(p, operation, success, failure));
+    return true;
+  }
+
+  private boolean hasFreshSwapTag(PlayerRef p) {
+    SwapTag tag = swapTags.get(p.uuid());
+    return tag != null && tag.expiresAt() >= System.currentTimeMillis() && masterworked(p);
+  }
+
+  /** The tagged creature when the tag is fresh, alive, within blink reach and still allowed; clears the tag. */
+  private @Nullable LivingRef swapTarget(PlayerRef p) {
+    SwapTag tag = swapTags.remove(p.uuid());
+    if (tag == null || tag.expiresAt() < System.currentTimeMillis() || !masterworked(p)) {
+      return null;
+    }
+    LivingRef target = tag.target();
+    if (!target.isValid() || target.isDead() || !AdaptApi.scheduler().owns(target)
+        || !target.location().sameWorld(p.location())
+        || target.location().distance(p.location()) > getBlinkDistance(getActiveLevel(p)) || !swappable(p, target)) {
+      return null;
+    }
+    return target;
+  }
+
+  /** Creatures only, never players, tamed pets of the caster or protected friendlies; PvE and region allowed at both ends. */
+  private boolean swappable(PlayerRef p, LivingRef target) {
+    if (target instanceof PlayerRef || target.uuid().equals(p.uuid()) || isProtectedFriendly(p, target)
+        || p.uuid().equals(target.tameOwner())) {
+      return false;
+    }
+    Loc there = target.location();
+    Loc here = p.location();
+    return canPVE(p, there) && canPVE(p, here) && canInteract(p, there) && checkRegion(p, there);
+  }
+
+  /** Blinks into the tagged creature's spot and sends it to the caster's, booked and paid as a normal blink. */
+  private boolean startSwap(PlayerRef p, LivingRef target, UUID ticket) {
+    Loc origin = p.location();
+    Loc destination = Integrations.announceTeleport(p, this, origin,
+        target.location().withRotation(origin.yaw(), origin.pitch())).orElse(null);
+    if (destination == null) {
+      return false;
+    }
+    BlinkOperation operation = new BlinkOperation(p.uuid(), ticket, origin, destination, new Vec3(0D, 0D, 0D),
+        getPearlDamage(getActiveLevel(p)), null);
+    departFx(this, p, origin, destination);
+    RiftFidelity.clearMark(p, SWAP_MARK);
+    CompletableFuture<Boolean> teleport;
+    try {
+      RiftTeleports.blinking(p, destination);
+      teleport = p.teleport(destination, TeleportCause.PLUGIN);
+    } catch (RuntimeException exception) {
+      AdaptApi.log().error("RiftBlink failed", exception);
+      return false;
+    }
+    if (teleport == null) {
+      return false;
+    }
+    teleport.whenComplete((Boolean success, Throwable failure) -> {
+      if (failure == null && Boolean.TRUE.equals(success)) {
+        AdaptApi.scheduler().runEntity(target, () -> target.teleport(origin, TeleportCause.PLUGIN));
+      }
+      finishBlink(p, operation, success, failure);
+    });
     return true;
   }
 
@@ -726,6 +822,8 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
     boolean allowPhasing = true;
     @ConfigDoc(value = "Maximum extra blocks searched upward for a landing when verticality is preferred, bounded from 0 to 16.", impact = "Higher values allow higher visible ledges within the normal blink range.")
     int verticalSearchHeight = 6;
+    @ConfigDoc(value = "How long a sneak-hit swap tag waits for the next blink, in milliseconds, for a player who masterworked Rift.", impact = "Higher values keep the tag longer.")
+    long masterworkSwapTagMillis = 30000;
 
     public Config() {
       baseCost = 7;
@@ -745,6 +843,9 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   public enum ReactiveDirection { LOOK, AWAY_FROM_ATTACKER, MOMENTUM }
 
   private record MotionSample(double x, double y, double z, int tick) { }
+
+  private record SwapTag(LivingRef target, long expiresAt) {
+  }
 
   private record PendingAttack(UUID ticket, EntityDamageEvent hit, double damage) {
   }

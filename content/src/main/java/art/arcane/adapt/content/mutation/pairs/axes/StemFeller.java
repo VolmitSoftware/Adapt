@@ -43,6 +43,7 @@ public final class StemFeller extends PairAbility<StemFeller.Config> {
 
   public StemFeller(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("crimson_stem"));
+    requires(Timberfall.ID);
   }
 
   @Override

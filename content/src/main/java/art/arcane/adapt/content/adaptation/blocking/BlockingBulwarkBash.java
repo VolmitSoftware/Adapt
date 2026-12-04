@@ -111,6 +111,13 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     return dispatch != null && dispatch == hit.dispatchId();
   }
 
+  /** Masterwork: a landed Perfect Guard makes the next bash ready at once. */
+  public void readyBash(PlayerRef p) {
+    if (hasActiveAdaptation(p)) {
+      bashCooldowns.clear(p.uuid());
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     LANDED.remove(e.player().uuid());

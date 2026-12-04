@@ -34,6 +34,7 @@ public final class FedQuiver extends PairAbility<FedQuiver.Config> {
 
   public FedQuiver(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("arrow"));
+    requires(HerbalismHungryShield.ID);
   }
 
   @Override

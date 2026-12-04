@@ -112,6 +112,11 @@ public class HerbalismLuck extends SimpleAdaptation<HerbalismLuck.Config> {
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GREEN + "+ " + TextFormat.GRAY + Text.key("adapt.herbalism.luck.lore0").resolve());
     statLore(v, "(" + Format.f(getEffectiveness(level), 1) + "%) +", 1);

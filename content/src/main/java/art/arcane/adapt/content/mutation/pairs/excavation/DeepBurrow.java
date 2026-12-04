@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationMotion;
+import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -36,6 +37,7 @@ public final class DeepBurrow extends PairAbility<DeepBurrow.Config> {
 
   public DeepBurrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_pickaxe"));
+    requires(Landshaper.ID);
   }
 
   @Override

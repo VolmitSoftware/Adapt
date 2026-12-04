@@ -4,12 +4,15 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+
+import java.util.Map;
 
 /**
  * Spends the player's cover: payable while sneaking unhunted or invisible, it strips invisibility and outlines the
@@ -45,6 +48,11 @@ public class StealthFuel extends FuelBlock<StealthFuel.Config> {
     player.removeEffect(INVISIBILITY);
     player.addEffect(EffectInstance.of(GLOWING, (int) (getConfig().revealMillis / 50L), 0).withParticles(false));
     return true;
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("glowing", Format.f(getConfig().revealMillis / 1000D, 1), "hunger", String.valueOf(getConfig().hunger));
   }
 
   @ConfigDescription("Your cover and 2 points of hunger (you are revealed).")

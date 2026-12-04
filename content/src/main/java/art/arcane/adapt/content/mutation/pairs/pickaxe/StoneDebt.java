@@ -30,6 +30,7 @@ public final class StoneDebt extends PairAbility<StoneDebt.Config> {
 
   public StoneDebt(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tuff"));
+    requires(PickaxeSignals.STONE_SKIN, BORROWED_TIME);
   }
 
   @Override

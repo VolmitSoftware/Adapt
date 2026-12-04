@@ -13,12 +13,17 @@ import art.arcane.adapt.platform.value.Id;
 /** Ghast Ward's damage cuts against ghast fireballs and explosions. */
 public final class NetherBlastWard {
   private static final Id GHAST = Id.minecraft("ghast");
+  private static final Id BLAZE = Id.minecraft("blaze");
 
   private NetherBlastWard() {
   }
 
   public static boolean isGhastFireball(EntityRef damager) {
     return damager.has(EntityTrait.FIREBALL) && shooterIs(damager, GHAST);
+  }
+
+  public static boolean isBlazeFireball(EntityRef damager) {
+    return damager.has(EntityTrait.FIREBALL) && shooterIs(damager, BLAZE);
   }
 
   public static boolean shooterIs(EntityRef projectile, Id shooterType) {

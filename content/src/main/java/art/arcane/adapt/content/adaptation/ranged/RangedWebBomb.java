@@ -21,6 +21,7 @@ package art.arcane.adapt.content.adaptation.ranged;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -38,6 +39,8 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.item.BoundSnowBall;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -57,6 +60,7 @@ import art.arcane.adapt.api.projectile.ThrownHit;
 import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -70,6 +74,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
   public static final Id ID = Id.adapt("ranged/webshot");
   private static final Id COBWEB = Id.minecraft("cobweb");
+  private static final double WEB_REACH = 1.5D;
   private final Map<UUID, UUID> activeSnowballs = new ConcurrentHashMap<>();
   private final RangedWebs webs = new RangedWebs(this);
 
@@ -179,11 +184,31 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
       }
     }
 
+    if (masterworked(p)) {
+      int pinTicks = (int) durationTicks;
+      AdaptApi.scheduler().runAt(center, () -> pinCaught(p, center, pinTicks));
+    }
+
     AdaptApi.scheduler().runAt(center, () -> cue(center, FxCue.of(RangedFidelity.CUE_WEB_ROT), FxPriority.TRANSITION,
             FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
                 .burst(Particles.SMOKE, 6, 0.3D)
                 .sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.7F, 1.0F)),
         RangedWebs.delayTicksUntil(expiresAt, System.currentTimeMillis()));
+  }
+
+  /** Masterwork: pins every creature standing in the web cluster around {@code center} for as long as the webs last. */
+  private void pinCaught(PlayerRef p, Loc center, int durationTicks) {
+    if (!AdaptApi.scheduler().ownsArea(center, WEB_REACH, WEB_REACH)) {
+      return;
+    }
+    for (EntityRef entity : center.world().entitiesIn(Box.around(center.position(), WEB_REACH, WEB_REACH, WEB_REACH),
+        (EntityRef candidate) -> candidate instanceof LivingRef)) {
+      if (!(entity instanceof LivingRef target) || target.uuid().equals(p.uuid())
+          || p.uuid().equals(target.tameOwner()) || isProtectedFriendly(p, target)) {
+        continue;
+      }
+      AdaptApi.scheduler().runEntity(target, () -> RangedSnares.pin(this, target, getConfig().masterworkPinAmplifier, durationTicks));
+    }
   }
 
   /** Throws the web ball as a tumbling thrown item where those exist; it lands through {@link #landed}. */
@@ -321,6 +346,9 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
 
   @ConfigDescription("Throw a crafted web snare to trap targets in cobwebs.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = "Slowness strength of the pin on creatures caught in the webs while the skill is masterworked; each step removes 15% movement speed.", impact = "Higher values hold caught creatures more firmly.")
+    int masterworkPinAmplifier = 4;
+
     public Config() {
       baseCost = 3;
       costFactor = 0.6;

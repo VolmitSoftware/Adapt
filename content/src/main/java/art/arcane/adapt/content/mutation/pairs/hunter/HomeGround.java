@@ -32,6 +32,7 @@ public final class HomeGround extends PairAbility<HomeGround.Config> {
 
   public HomeGround(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_bricks"));
+    requires(ApexPredator.ID);
   }
 
   @Override

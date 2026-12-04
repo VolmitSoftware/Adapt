@@ -136,7 +136,11 @@ public final class HunterSnares {
 
     boolean blockUseDenied = e.useBlock() == UseResult.DENY;
     e.setCancelled(true);
-    if (!owner.hasActiveAdaptation(p) || (owner.preferenceEnabled(p, HunterPreferences.SNEAK) && !p.isSneaking())) {
+    if (!owner.hasActiveAdaptation(p)) {
+      HudStatus.show(p, TextFormat.RED + Text.key("adapt.hunter.snare_line.needs").resolve());
+      return false;
+    }
+    if (owner.preferenceEnabled(p, HunterPreferences.SNEAK) && !p.isSneaking()) {
       return false;
     }
 

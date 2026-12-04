@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -33,6 +34,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class PairedLunge extends PairAbility<PairedLunge.Config> {
   public PairedLunge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("carved_pumpkin"));
+    requires(SwordsLungeStrike.ID);
   }
 
   @Override

@@ -35,6 +35,7 @@ public final class PocketWhetstone extends PairAbility<PocketWhetstone.Config> {
 
   public PocketWhetstone(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("flint"));
+    requires(SwordsWhetstoneRitual.ID);
   }
 
   @Override

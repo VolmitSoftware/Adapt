@@ -33,11 +33,11 @@ import org.jetbrains.annotations.Nullable;
  * Blocking leading Agility, third ability: sneak while blocking toward an ally in reach and you dash to their side,
  * where Interpose covers them. A running start carries the dash farther.
  */
-public final class RushToCover extends PairAbility<RushToCover.Config> {
+public final class RushToCover extends ShieldAbility<RushToCover.Config> {
   private Subscription rushKey = Subscription.NONE;
 
   public RushToCover(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("saddle"));
+    super(slot, Config.class, Id.minecraft("saddle"), Hook.INTERPOSE);
   }
 
   @Override

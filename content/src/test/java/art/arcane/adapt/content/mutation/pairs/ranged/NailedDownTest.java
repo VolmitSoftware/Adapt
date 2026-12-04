@@ -4,6 +4,7 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.ranged.RangedPinningShot;
+import art.arcane.adapt.content.adaptation.ranged.upgraded.HuntersWeb;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillRanged;
@@ -60,6 +61,21 @@ class NailedDownTest {
   }
 
   @Test
+  void withoutHuntersWebNothingOfYoursPinsSoItNamesPinningShotAndNailsNothing() {
+    bench.ability("ranged", "architect", AbilitySlot.SECOND, 3);
+    place(new BlockPos(0, SignatureBench.Y, 9));
+    AdaptAttributeService.get().applyTimed(zombie, RangedPinningShot.ID.toString(), "pin", Attributes.MOVEMENT_SPEED,
+        -0.3D, AttributeOperation.ADD_MULTIPLIED_TOTAL, 60L);
+
+    archery.hit(archery.loose(), zombie, 3D);
+    bench.advance(2);
+
+    assertThat(bench.handler("ranged", "architect", AbilitySlot.SECOND, NailedDown.class).getRequired())
+        .containsExactly(RangedPinningShot.ID);
+    assertThat(zombie.modifier(Attributes.MOVEMENT_SPEED, nailKey())).isNull();
+  }
+
+  @Test
   void anUnpinnedCreatureIsNotNailed() {
     bench.ability("ranged", "architect", AbilitySlot.SECOND, 3);
     place(new BlockPos(0, SignatureBench.Y, 9));
@@ -83,6 +99,7 @@ class NailedDownTest {
   }
 
   private void pin() {
+    bench.upgrade("ranged", HuntersWeb.class, 1);
     AdaptAttributeService.get().applyTimed(zombie, RangedPinningShot.ID.toString(), "pin", Attributes.MOVEMENT_SPEED,
         -0.3D, AttributeOperation.ADD_MULTIPLIED_TOTAL, 60L);
   }

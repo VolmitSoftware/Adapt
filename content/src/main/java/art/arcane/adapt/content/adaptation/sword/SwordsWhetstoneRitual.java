@@ -106,6 +106,9 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(sharpnessDamage(getBuffStrength(level)), 0), 1);
     statLore(v, Format.duration(getBuffDurationTicks(level) * 50D, 1), 2);
+    statLore(v, String.valueOf(getConfig().durabilityCost), 3);
+    statLore(v, String.valueOf(getConfig().xpCost), 4);
+    statLore(v, Format.duration(getConfig().cooldownMillis, 1), 5);
   }
 
   @ReceiveCancelledEvents
@@ -149,22 +152,25 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
       return;
     }
 
+    boolean masterworked = masterworked(p);
     int xpCost = getConfig().xpCost;
-    if (!preference(p, SwordPreferences.XP).permits(p.level(), xpCost)
-        || !preference(p, SwordPreferences.DURABILITY).permits(hand, getConfig().durabilityCost)) {
+    if (!masterworked && (!preference(p, SwordPreferences.XP).permits(p.level(), xpCost)
+        || !preference(p, SwordPreferences.DURABILITY).permits(hand, getConfig().durabilityCost))) {
       e.setCancelled(true);
       fx(p.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
           .sound(Sounds.BLOCK_GRINDSTONE_USE, 0.4F, 0.6F);
       return;
     }
 
-    if (!applyDurabilityCost(hand, getConfig().durabilityCost)) {
+    if (!masterworked && !applyDurabilityCost(hand, getConfig().durabilityCost)) {
       return;
     }
 
     e.setCancelled(true);
-    p.inventory().setMainHand(hand);
-    p.giveExpLevels(-xpCost);
+    if (!masterworked) {
+      p.inventory().setMainHand(hand);
+      p.giveExpLevels(-xpCost);
+    }
     ritualCooldown.mark(p.uuid(), (long) getConfig().cooldownMillis);
 
     sharpUntil.put(p.uuid(), System.currentTimeMillis() + (duration * 50L));

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.ranged.RangedFloaters;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.HuntersWeb;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRanged;
@@ -63,6 +64,19 @@ class JugglingShotTest {
   }
 
   @Test
+  void withoutHuntersWebNothingOfYoursLiftsSoItNamesFloatersAndGivesNothing() {
+    bench.ability("ranged", "swords", AbilitySlot.THIRD, 3);
+    archery.hit(archery.loose(), zombie, 2D);
+    zombie.addEffect(EffectInstance.of(Id.minecraft("levitation"), 40, 0));
+    bench.advance(2);
+    bench.player.holding(new FakeItem(Id.minecraft("iron_sword"), 1));
+
+    assertThat(bench.handler("ranged", "swords", AbilitySlot.THIRD, JugglingShot.class).getRequired())
+        .containsExactly(RangedFloaters.ID);
+    assertThat(bench.kit.hit(bench.player, zombie, 6D, true).damage()).isEqualTo(6D);
+  }
+
+  @Test
   void aPlainSwingGetsNothing() {
     bench.ability("ranged", "swords", AbilitySlot.THIRD, 3);
     lift();
@@ -81,6 +95,7 @@ class JugglingShotTest {
   }
 
   private void lift() {
+    bench.upgrade("ranged", HuntersWeb.class, 1);
     archery.hit(archery.loose(), zombie, 2D);
     zombie.addEffect(EffectInstance.of(Id.minecraft("levitation"), 40, 0));
     bench.advance(2);

@@ -38,6 +38,7 @@ public final class StoneFrame extends PairAbility<StoneFrame.Config> {
 
   public StoneFrame(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("polished_andesite"));
+    requires(PickaxeStoneSkin.ID);
   }
 
   @Override

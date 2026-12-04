@@ -8,14 +8,17 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.api.world.BlockOwners;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -64,7 +67,11 @@ public final class PocketStand extends PairAbility<PocketStand.Config> {
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     if (e.action() != InteractAction.RIGHT_CLICK_AIR || e.hand() != Hand.MAIN_HAND || e.item() == null
-        || !BREWING_STAND.equals(e.item().type()) || getActiveLevel(player) <= 0 || !lastStand.containsKey(player.uuid())) {
+        || !BREWING_STAND.equals(e.item().type()) || getActiveLevel(player) <= 0) {
+      return;
+    }
+    if (!lastStand.containsKey(player.uuid())) {
+      HudStatus.show(player, this, Text.key(PairMessages.signatureKey(getSlot()) + ".no_stand"));
       return;
     }
     if (fire(player, null, player.location(), false)) {

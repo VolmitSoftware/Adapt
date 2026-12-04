@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -42,6 +43,18 @@ public final class PickBrake extends PairAbility<PickBrake.Config> {
 
   public PickBrake(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_pickaxe"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    Skyrunner.yieldLatch(getId(), (PlayerRef player) -> getActiveLevel(player) > 0
+        && ItemKinds.isPickaxe(player.inventory().mainHand()) && wall(player) != null);
+  }
+
+  @Override
+  public void unregister() {
+    Skyrunner.yieldLatch(getId(), null);
+    super.unregister();
   }
 
   @Override

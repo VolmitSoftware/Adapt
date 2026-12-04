@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.skill;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -247,10 +248,19 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
       if (e.projectile().type().equals(ENDER_PEARL)) {
         thrown.award(p, getConfig().throwEnderpearlXP, "ender-pearl");
         addStat(p, "rift.ender.pearls", 1);
+        if (masterworked(p)) {
+          clearPearlCooldown(p);
+        }
       } else if (e.projectile().type().equals(EYE_OF_ENDER)) {
         thrown.award(p, getConfig().throwEnderEyeXP, "ender-eye");
       }
     });
+  }
+
+  /** Some versions start the pearl cooldown after the launch event, so it is cleared again a tick later. */
+  private static void clearPearlCooldown(PlayerRef p) {
+    p.setCooldown(ENDER_PEARL, 0);
+    AdaptApi.scheduler().runEntity(p, () -> p.setCooldown(ENDER_PEARL, 0), 1L);
   }
 
   private void handleEntityDamageByEntity(PlayerRef p, EntityDamageByEntityEvent event) {

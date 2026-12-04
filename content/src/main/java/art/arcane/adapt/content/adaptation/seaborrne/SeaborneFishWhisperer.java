@@ -44,6 +44,7 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -64,6 +65,7 @@ public class SeaborneFishWhisperer extends SimpleAdaptation<SeaborneFishWhispere
   public static final PlayerPreference<CommonPreferences.Toggle> LUCK = CommonPreferences.toggle("luck", Text.key("adapt.seabornefishwhisperer.preferences.preference_luck"), CommonPreferences.Toggle.ON);
 
   private static final int MAX_FISH = 12;
+  private static final Id TRIDENT = Id.minecraft("trident");
   private static final long CHARM_SESSION_GAP_MILLIS = 12_000L;
   private final Map<UUID, Long> charmedRecently = new ConcurrentHashMap<>();
 
@@ -218,10 +220,20 @@ public class SeaborneFishWhisperer extends SimpleAdaptation<SeaborneFishWhispere
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
-    if (!(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof MobRef victim)) {
-      return;
+    if (e.damager() instanceof PlayerRef p && e.entity() instanceof MobRef victim) {
+      assist(p, victim);
+    } else if (e.damager() instanceof ProjectileRef projectile && TRIDENT.equals(projectile.type())
+        && projectile.shooter() instanceof PlayerRef p && e.entity() instanceof MobRef victim && masterworked(p)) {
+      assist(p, victim);
+    } else if (e.entity() instanceof PlayerRef p && masterworked(p)) {
+      EntityRef source = e.damager() instanceof ProjectileRef projectile ? projectile.shooter() : e.damager();
+      if (source instanceof MobRef attacker) {
+        assist(p, attacker);
+      }
     }
+  }
 
+  private void assist(PlayerRef p, MobRef victim) {
     int level = getActiveLevel(p);
     if (level <= 0) {
       return;

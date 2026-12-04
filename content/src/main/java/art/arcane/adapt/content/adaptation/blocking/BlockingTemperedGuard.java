@@ -80,6 +80,11 @@ public class BlockingTemperedGuard extends SimpleAdaptation<BlockingTemperedGuar
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.pc(getRepairChance(level), 0), 1);
     statLore(v, Format.f(getRepairAmount(level), 0), 2);
@@ -120,7 +125,8 @@ public class BlockingTemperedGuard extends SimpleAdaptation<BlockingTemperedGuar
     PlayerInventoryRef inventory = p.inventory();
     int repaired = preferenceEnabled(p, BlockingPreferences.SHIELD) ? BlockingTemper.repairShield(this, inventory, Math.min(amount, cap)) : 0;
     int left = Math.min(amount, cap - repaired);
-    repaired += left > 0 && preferenceEnabled(p, BlockingPreferences.ARMOR) ? BlockingTemper.repairArmor(this, inventory, left) : 0;
+    repaired += left > 0 && preferenceEnabled(p, BlockingPreferences.ARMOR) ? (masterworked(p) ? BlockingTemper.repairMostWornArmor(inventory, left)
+        : BlockingTemper.repairArmor(this, inventory, left)) : 0;
     if (repaired <= 0) {
       return;
     }

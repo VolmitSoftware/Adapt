@@ -34,6 +34,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
@@ -60,6 +61,7 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
   public static final Id ID = Id.adapt("herbalism/replant");
   private static final Rgb LIME = new Rgb(0, 255, 0);
   public static final Id AIR = Id.minecraft("air");
+  private static final int STORAGE_SLOTS = 36;
   public static final PlayerPreference<HerbalismPreferences.Materials> MATERIALS = HerbalismPreferences.materials("materials", Text.key("adapt.herbalism.preferences.herbalismreplant.materials"));
   public static final PlayerPreference<CommonPreferences.Toggle> SNEAK = CommonPreferences.toggle("sneak", Text.key("adapt.herbalism.preferences.herbalismreplant.sneak"), CommonPreferences.Toggle.OFF);
   private final HerbalismHarvest harvest = new HerbalismHarvest(this, MATERIALS, (BlockRef crop) -> true,
@@ -70,6 +72,7 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
         }
         addStat(p, "harvest.blocks", 1);
       });
+  private final HerbalismSowing sowing = new HerbalismSowing(this);
 
   public HerbalismReplant() {
     super(ID);
@@ -195,10 +198,37 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
         }
       }
 
+      if (masterworked(p)) {
+        BlockRef farmland = target.relative(0, -1, 0);
+        AdaptApi.scheduler().runEntity(p, () -> sowEmpty(p, farmland, horizontal), getConfig().masterworkSowDelayTicks);
+      }
+
       NatureLooks.sprouts(this, target.center().add(0, -0.5D, 0), 0.4D, footprint, 16, LIME, NatureLooks.GRASS,
           FxKind.AESTHETIC, p);
       fx(target.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .chord(Sounds.ITEM_SHOVEL_FLATTEN, 1F, 0.66F, Sounds.BLOCK_BAMBOO_SAPLING_BREAK, 1F, 0.66F);
+    }
+  }
+
+  /** Sows the empty farmland of the sweep from the first seed stack in the inventory that plants anything there. */
+  private void sowEmpty(PlayerRef p, BlockRef origin, int radius) {
+    if (!p.isOnline()) {
+      return;
+    }
+    int area = (radius * 2 + 1) * (radius * 2 + 1);
+    int slots = Math.min(STORAGE_SLOTS, p.inventory().size());
+    for (int slot = 0; slot < slots; slot++) {
+      ItemRef stack = p.inventory().item(slot);
+      Id cropType = ItemKinds.isItem(stack) ? HerbalismSeedSower.cropType(stack.type()) : null;
+      if (cropType == null || !preference(p, MATERIALS).allows(cropType)) {
+        continue;
+      }
+      int planted = sowing.plant(new HerbalismSowing.Request(p, origin, HerbalismSowing.slot(p, slot), stack.type(),
+          cropType, radius, area, 0, false)).planted();
+      if (planted > 0) {
+        addStat(p, "harvest.planted", planted);
+        return;
+      }
     }
   }
 
@@ -237,6 +267,8 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
     double bonusCooldown = 20;
     @ConfigDoc(value = "Controls Radius Sub for the Herbalism Replant adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int radiusSub = 1;
+    @ConfigDoc(value = "Ticks after a masterworked harvest sweep before its empty farmland is sown, so the sweep's own replanting lands first.", impact = "Higher values sow later; values under 7 can sow cells the sweep is still harvesting.")
+    long masterworkSowDelayTicks = 8;
 
     public Config() {
       baseCost = 3;

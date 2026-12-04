@@ -92,6 +92,36 @@ public final class BlockingTemper {
     return 0;
   }
 
+  /**
+   * Restores up to {@code amount} durability on the armor piece with the largest share of its durability worn away;
+   * returns what was restored.
+   */
+  public static int repairMostWornArmor(PlayerInventoryRef inventory, int amount) {
+    EquipmentSlot worst = null;
+    double worstWear = 0D;
+    for (EquipmentSlot slot : ARMOR_SLOTS) {
+      ItemRef piece = inventory.armor(slot);
+      if (!ItemKinds.isItem(piece) || piece.damage() <= 0) {
+        continue;
+      }
+      double wear = (double) piece.damage() / Math.max(1, piece.maxDamage());
+      if (wear > worstWear) {
+        worstWear = wear;
+        worst = slot;
+      }
+    }
+    if (worst == null) {
+      return 0;
+    }
+
+    ItemRef piece = inventory.armor(worst);
+    int restored = restoreDurability(piece, amount);
+    if (restored > 0) {
+      inventory.setArmor(worst, piece);
+    }
+    return restored;
+  }
+
   private static int restoreDurability(ItemRef item, int amount) {
     int damage = item.damage();
     if (damage <= 0) {

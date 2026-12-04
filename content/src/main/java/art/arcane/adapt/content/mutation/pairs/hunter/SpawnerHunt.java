@@ -7,14 +7,18 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeSilkSpawner;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -77,7 +81,9 @@ public final class SpawnerHunt extends PairAbility<SpawnerHunt.Config> {
     if (spawner == null || killer == null || getActiveLevel(killer) <= 0) {
       return;
     }
-    kills.computeIfAbsent(killer.uuid(), (UUID ignored) -> new ConcurrentHashMap<>()).merge(spawner, 1, Integer::sum);
+    int counted = kills.computeIfAbsent(killer.uuid(), (UUID ignored) -> new ConcurrentHashMap<>()).merge(spawner, 1, Integer::sum);
+    HudStatus.show(killer, TextFormat.GRAY + Text.key(PairMessages.signatureKey(getSlot()) + ".progress")
+        .with("kills", counted).with("needed", byLevel(getConfig().killsByLevel, getActiveLevel(killer))).resolve());
   }
 
   /** A mob that despawns, unloads or is cleared away without dying is forgotten; its death is read above. */

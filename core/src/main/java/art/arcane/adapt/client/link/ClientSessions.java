@@ -120,11 +120,12 @@ public final class ClientSessions {
    */
   public boolean send(UUID playerId, ServerFrame frame) {
     ClientLink active = link.get();
-    if (capabilities.capability(playerId).isEmpty() || !active.open(playerId)) {
+    Optional<ClientCapability> capability = capabilities.capability(playerId);
+    if (capability.isEmpty() || !active.open(playerId)) {
       return false;
     }
     try {
-      deliver(active, playerId, FrameCodec.encodeServer(frame));
+      deliver(active, playerId, FrameCodec.encodeServer(frame, capability.get().version()));
       return true;
     } catch (ClientProtocolException | RuntimeException exception) {
       if (strict) {
@@ -183,7 +184,7 @@ public final class ClientSessions {
     ClientCapability capability = accepted.get();
     ServerInfo negotiated = new ServerInfo(server.tier(), server.build(), capability.mask());
     try {
-      deliver(link.get(), playerId, FrameCodec.encodeServer(new ServerFrame.Accept(capability.version(), negotiated)));
+      deliver(link.get(), playerId, FrameCodec.encodeServer(new ServerFrame.Accept(capability.version(), negotiated), capability.version()));
     } catch (ClientProtocolException | RuntimeException exception) {
       capabilities.clear(playerId);
       AdaptLog.warn("Could not accept the Adapt client of " + playerId + ": " + reason(exception));

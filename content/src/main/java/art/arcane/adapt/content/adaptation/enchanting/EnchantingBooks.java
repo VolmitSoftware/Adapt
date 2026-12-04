@@ -1,7 +1,10 @@
 package art.arcane.adapt.content.adaptation.enchanting;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -45,6 +48,14 @@ public final class EnchantingBooks {
   }
 
   public static Merge merge(ItemRef item, Map<Id, Integer> bookEnchants) {
+    return merge(item, bookEnchants, false);
+  }
+
+  /**
+   * With {@code raiseMatching}, a book enchantment at the same level as the item's raises that enchantment one level,
+   * as an anvil combines them, up to the enchantment's maximum.
+   */
+  public static Merge merge(ItemRef item, Map<Id, Integer> bookEnchants, boolean raiseMatching) {
     ItemOps items = AdaptApi.platform().host().items();
     Map<Id, Integer> itemEnchants = new LinkedHashMap<>(item.enchantments());
     Map<Id, Integer> leftover = new LinkedHashMap<>(bookEnchants);
@@ -52,6 +63,17 @@ public final class EnchantingBooks {
     Map<Id, Integer> added = new LinkedHashMap<>();
     int power = itemEnchants.values().stream().mapToInt((Integer i) -> i).sum();
     for (Id enchant : new ArrayList<>(leftover.keySet())) {
+      if (raiseMatching && itemEnchants.containsKey(enchant)) {
+        int level = itemEnchants.get(enchant);
+        if (leftover.get(enchant) == level
+            && level < AdaptApi.platform().host().registries().enchantmentMaxLevel(enchant)) {
+          leftover.remove(enchant);
+          power++;
+          merged.put(enchant, level + 1);
+          added.put(enchant, level + 1);
+        }
+        continue;
+      }
       if (itemEnchants.containsKey(enchant) || !items.canEnchant(enchant, item) || conflictsWithAny(merged.keySet(), enchant)) {
         continue;
       }
@@ -98,6 +120,12 @@ public final class EnchantingBooks {
       summary.append(TextFormat.LIGHT_PURPLE).append("+ ").append(enchant.path()).append(' ').append(level);
     });
     HudStatus.show(player, summary.toString());
+  }
+
+  /** A book click that added nothing: names it and fizzles. */
+  public static void nothingFits(ContentComponent adaptation, PlayerRef player) {
+    HudStatus.show(player, TextFormat.RED + Text.key("adapt.enchanting.quick_enchant.nothing_fits").resolve());
+    FxPresets.failFizzle(adaptation, player);
   }
 
   public static void writeStored(ItemRef book, Map<Id, Integer> stored) {

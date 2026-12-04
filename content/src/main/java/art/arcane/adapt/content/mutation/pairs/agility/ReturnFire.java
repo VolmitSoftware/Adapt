@@ -5,6 +5,7 @@ import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.value.Rgb;
 import java.util.Optional;
@@ -52,6 +53,7 @@ public final class ReturnFire extends PairAbility<ReturnFire.Config> {
 
   public ReturnFire(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tipped_arrow"));
+    requires(Untouchable.ID);
   }
 
   @Override

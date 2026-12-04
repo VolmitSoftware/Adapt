@@ -19,6 +19,7 @@
 package art.arcane.adapt.content.adaptation.axe;
 
 import art.arcane.adapt.content.fx.GearRigs;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -196,6 +197,12 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
     if (totalHits >= 5) {
       grantOnce(player, "challenge_axe_ground_smash_5");
     }
+    AxeSunder sunder = masterworked(player) ? AxeSunder.of(getSkill()) : null;
+    if (sunder != null) {
+      for (LivingRef target : hits) {
+        AdaptApi.scheduler().runEntity(target, () -> sunder.shred(player, target));
+      }
+    }
   }
 
   private void renderSmash(PlayerRef p, Loc center, double radius) {
@@ -214,7 +221,7 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
   }
 
   public int getCooldownTime(double factor) {
-    return (int) (((1D - factor) * getConfig().cooldownTicksInverseLevelMultiplier) + getConfig().cooldownTicksBase);
+    return (int) (((1D - Math.min(1D, factor)) * getConfig().cooldownTicksInverseLevelMultiplier) + getConfig().cooldownTicksBase);
   }
 
   public double getRadius(double factor) {

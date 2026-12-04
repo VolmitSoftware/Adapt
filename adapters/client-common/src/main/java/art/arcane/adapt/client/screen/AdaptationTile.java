@@ -27,8 +27,8 @@ import java.util.function.BooleanSupplier;
  * One adaptation as a card of a skill page's grid, every card of a page the same cell ({@link Look}): a faint plate,
  * the icon at the top left with its level pips beside the icon's top and what the next level costs, or that it is
  * mastered or locked, beside its bottom, and under them a name block of a fixed number of lines, the name at its top
- * ({@link CardName}). A pip fills only for a level the player holds, in the skill's colour, gold once mastered; every
- * other pip is a hollow neutral box. The cost reads green while affordable and red while short; a padlock on the icon
+ * ({@link CardName}). A pip fills only for a level the player holds, in the skill's colour, gold once mastered; a level a
+ * masterworked skill adds above the learned ones is a hollow gold box; every other pip is a hollow neutral box. The cost reads green while affordable and red while short; a padlock on the icon
  * marks one a requirement or the server blocks. A signature wears a gold frame. The tooltip carries the description
  * and what the next level costs or what blocks it while the page has no room to say so.
  */
@@ -47,6 +47,7 @@ final class AdaptationTile extends RowTile {
     private final BooleanSupplier described;
     private AdaptationView adaptation;
     private int level;
+    private int bonus;
     private Status status = Status.NOT_LEARNED;
     private String statusText = "";
     private int cost;
@@ -193,7 +194,7 @@ final class AdaptationTile extends RowTile {
             if (value <= level) {
                 draw.fill(left, pipTop, left + PIP, pipTop + PIP, filled);
             } else {
-                draw.fill(left, pipTop, left + PIP, pipTop + PIP, theme.surfaceBorder());
+                draw.fill(left, pipTop, left + PIP, pipTop + PIP, value <= level + bonus ? MasterworkMark.gold() : theme.surfaceBorder());
                 draw.fill(left + 1, pipTop + 1, left + PIP - 1, pipTop + PIP - 1, backdrop);
             }
         }
@@ -230,6 +231,7 @@ final class AdaptationTile extends RowTile {
     void update(CatalogIndex catalog, PlayerView player, AdaptationView view) {
         adaptation = view;
         level = CatalogIndex.level(player, view.id());
+        bonus = MasterworkMark.bonus(catalog, player, view.skillId(), level, view.maxLevel());
         cost = 0;
         if (level >= view.maxLevel()) {
             status = Status.MASTERED;
@@ -286,6 +288,7 @@ final class AdaptationTile extends RowTile {
     public void describe(Map<String, String> state) {
         state.put("level", Integer.toString(level));
         state.put("maxLevel", Integer.toString(adaptation.maxLevel()));
+        state.put("bonus", Integer.toString(bonus));
         state.put("status", status.name());
         state.put("statusText", LegacyText.strip(statusText));
         state.put("signature", Boolean.toString(signature()));

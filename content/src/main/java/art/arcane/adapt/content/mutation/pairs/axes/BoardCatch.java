@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.ClientStatePort;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -34,6 +35,7 @@ public final class BoardCatch extends PairAbility<BoardCatch.Config> {
   private static final int CATCH_GRACE_TICKS = 3;
   public BoardCatch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_trapdoor"));
+    requires(Worldsplitter.ID);
     AxesKit.onImpact(Id.adapt("axes/pair/board_catch"), this::impact);
   }
 

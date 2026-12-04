@@ -6,14 +6,14 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Turns a flying skull, vanilla or Adapt's own thrown one, a little toward a target every few ticks, keeping its speed. */
-final class SkullSteer {
+public final class SkullSteer {
   static final int PERIOD_TICKS = 2;
 
   private SkullSteer() {
   }
 
   /** Steers {@code skull} toward {@code target} for at most {@code ticks}, turning by {@code turn} (0 to 1) a step. */
-  static void steer(EntityRef skull, LivingRef target, double turn, int ticks) {
+  public static void steer(EntityRef skull, LivingRef target, double turn, int ticks) {
     AdaptApi.scheduler().runEntity(skull, () -> step(skull, target, turn, ticks), PERIOD_TICKS);
   }
 

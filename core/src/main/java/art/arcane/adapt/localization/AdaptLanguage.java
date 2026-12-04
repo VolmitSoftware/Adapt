@@ -382,6 +382,20 @@ public final class AdaptLanguage {
     return renderTemplate(composed, MessageArgs.empty(), AdaptConfig.get().isAutomaticGradients(), "");
   }
 
+  /** {@link #render(String)} with each of {@code values} filled into its placeholder. */
+  public static String render(String composed, Map<String, String> values) {
+    return renderTemplate(composed, values(values), AdaptConfig.get().isAutomaticGradients(), "");
+  }
+
+  /** Trusted arguments named and valued as {@code values}. */
+  public static MessageArgs values(Map<String, String> values) {
+    MessageArgs.Builder builder = MessageArgs.builder();
+    for (Map.Entry<String, String> value : values.entrySet()) {
+      builder.add(MessageArgument.trusted(value.getKey(), value.getValue()));
+    }
+    return builder.build();
+  }
+
   public static DirectorTextResolver directorResolver() {
     return (key, arguments) -> {
       MessageKey definition = definition(snapshot(), key);

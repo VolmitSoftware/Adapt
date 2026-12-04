@@ -18,6 +18,7 @@ import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.RangedPinningShot;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedDisarm;
 import art.arcane.adapt.content.declare.AdaptIds;
@@ -44,6 +45,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class DisarmingShot extends PairAbility<DisarmingShot.Config> {
   public DisarmingShot(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_sword"));
+    requires(RangedPinningShot.ID);
   }
 
   @Override

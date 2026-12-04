@@ -31,7 +31,6 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -43,10 +42,6 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
   public static final Id ID = Id.adapt("nether/upgrade/brimstone");
 
   private static final Id PIGLIN = Id.minecraft("piglin");
-  private static final Set<Id> GUARDED = Set.of(Id.minecraft("chest"), Id.minecraft("trapped_chest"),
-      Id.minecraft("barrel"), Id.minecraft("ender_chest"), Id.minecraft("gold_block"), Id.minecraft("raw_gold_block"),
-      Id.minecraft("gilded_blackstone"), Id.minecraft("gold_ore"), Id.minecraft("deepslate_gold_ore"),
-      Id.minecraft("nether_gold_ore"));
   private static final int CALM_TICKS = 100;
   private final Cooldowns feedCooldowns = cooldowns();
   private final Map<UUID, Long> provokedAt = playerState();
@@ -97,14 +92,14 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     BlockRef block = e.clickedBlock();
-    if (e.action() == InteractAction.RIGHT_CLICK_BLOCK && block != null && guarded(block.type())) {
+    if (e.action() == InteractAction.RIGHT_CLICK_BLOCK && block != null && NetherPiglinBroker.guarded(block.type())) {
       provoke(e.player());
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
-    if (guarded(e.block().type())) {
+    if (NetherPiglinBroker.guarded(e.block().type())) {
       provoke(e.player());
     }
   }
@@ -177,10 +172,6 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
   private boolean provoked(PlayerRef p) {
     Long at = provokedAt.get(p.uuid());
     return at != null && System.currentTimeMillis() - at <= getConfig().provokedMillis;
-  }
-
-  private static boolean guarded(Id type) {
-    return GUARDED.contains(type) || type.path().endsWith("shulker_box");
   }
 
   int getIgniteTicks(int level) {

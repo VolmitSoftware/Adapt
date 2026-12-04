@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.stealth.StealthArmorLayer;
+import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -42,6 +43,7 @@ public final class FeltBefore extends PairAbility<FeltBefore.Config> {
 
   public FeltBefore(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("echo_shard"));
+    requires(UmbralForm.ID);
   }
 
   @Override

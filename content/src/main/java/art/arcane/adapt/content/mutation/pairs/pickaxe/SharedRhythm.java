@@ -31,6 +31,7 @@ public final class SharedRhythm extends PairAbility<SharedRhythm.Config> {
 
   public SharedRhythm(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_shovel"));
+    requires(PickaxeSignals.REPAIR_RHYTHM);
   }
 
   @Override

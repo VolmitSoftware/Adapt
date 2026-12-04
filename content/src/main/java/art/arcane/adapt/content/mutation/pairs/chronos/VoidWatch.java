@@ -45,6 +45,7 @@ public final class VoidWatch extends PairAbility<VoidWatch.Config> {
 
   public VoidWatch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("end_stone"));
+    requires(ChronosPocketWatch.ID);
   }
 
   @Override

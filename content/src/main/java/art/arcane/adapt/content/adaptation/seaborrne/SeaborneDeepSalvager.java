@@ -131,6 +131,11 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getDetectionRange(level), 1), 1);
     statLore(v, getBonusRolls(level), 2);
@@ -175,7 +180,9 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
 
   private void scanShimmer(PlayerRef player, int level) {
     int durationTicks = Math.max(20, (int) Math.min(200L, (getConfig().shimmerScanCooldownMillis / 50L) + 20L));
-    shimmer.scan(player, (int) Math.round(getDetectionRange(level)), preference(player, CONTAINER_TYPES), durationTicks);
+    int range = (int) Math.round(getDetectionRange(level));
+    int verticalRange = masterworked(player) ? range : SeaborneShimmer.VERTICAL_RANGE;
+    shimmer.scan(player, range, verticalRange, preference(player, CONTAINER_TYPES), durationTicks);
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)

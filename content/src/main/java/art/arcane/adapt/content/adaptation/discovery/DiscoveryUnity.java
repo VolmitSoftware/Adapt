@@ -37,6 +37,7 @@ import art.arcane.adapt.api.player.SkillProgress;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -76,6 +77,11 @@ public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GREEN + Text.key("adapt.discovery.unity.per_orb").withMarkup("xp", Format.f(getXPGained(getLevelPercent(level), 1), 0)).resolve());
   }
@@ -99,7 +105,7 @@ public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
     }
 
     ThreadLocalRandom random = ThreadLocalRandom.current();
-    SkillProgress skill = skills.get(random.nextInt(skills.size()));
+    SkillProgress skill = masterworked(p) ? UnityPrime.lowestSkills(ap, 1).get(0) : skills.get(random.nextInt(skills.size()));
     DiscoveryXpShare.feed(skill, getXPGained(getLevelPercent(getLevel(p)), random.nextInt(3) + 1), getId() + ":distribution");
     double distributed = ap.stat("discovery.unity.orbs-distributed");
     ap.addStat("discovery.unity.orbs-distributed", 1);

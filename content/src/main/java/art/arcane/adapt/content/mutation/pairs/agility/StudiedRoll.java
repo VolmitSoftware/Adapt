@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
 import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -33,6 +34,7 @@ public final class StudiedRoll extends PairAbility<StudiedRoll.Config> {
 
   public StudiedRoll(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("diamond_boots"));
+    requires(Untouchable.ID);
   }
 
   @Override
@@ -87,6 +89,6 @@ public final class StudiedRoll extends PairAbility<StudiedRoll.Config> {
     @ConfigDoc(value = "Durability mended by one roll at levels 1, 2 and 3.", impact = "Higher values keep boots in better repair.")
     int[] mendByLevel = {10, 20, 30};
     @ConfigDoc(value = "Least fall, in blocks, that mends the boots.", impact = "Higher values need longer drops.")
-    double longFallBlocks = 12D;
+    double longFallBlocks = 8D;
   }
 }

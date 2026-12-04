@@ -9,6 +9,8 @@ import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
+
 /** Vanilla XP levels, spent the way Tome Rebinding spends them. */
 public class EnchantingFuel extends FuelBlock<EnchantingFuel.Config> {
   public EnchantingFuel() {
@@ -28,6 +30,11 @@ public class EnchantingFuel extends FuelBlock<EnchantingFuel.Config> {
     int levels = getConfig().levels;
     return use.payer().payExperienceCost(player, "fuel", levels,
         () -> EnchantingBooks.spendLevels(player, levels));
+  }
+
+  @Override
+  public Map<String, String> phraseValues() {
+    return Map.of("levels", String.valueOf(getConfig().levels));
   }
 
   @ConfigDescription("1 vanilla XP level.")

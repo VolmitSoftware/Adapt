@@ -35,6 +35,7 @@ public final class SoftGroundFooting extends PairAbility<SoftGroundFooting.Confi
 
   public SoftGroundFooting(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sand"));
+    requires(HerbalismRootedFooting.ID);
   }
 
   @Override

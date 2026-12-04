@@ -57,6 +57,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class RangedFloaters extends SimpleAdaptation<RangedFloaters.Config> {
   public static final Id ID = Id.adapt("ranged/floaters");
+  private static final Id LEVITATION = Id.minecraft("levitation");
   private final DataKey<Integer> shotLevelKey;
   private final DataKey<String> shotOwnerKey;
   private final DataKey<String> shotTargetsKey;
@@ -129,14 +130,15 @@ public class RangedFloaters extends SimpleAdaptation<RangedFloaters.Config> {
       return;
     }
     int level = authorization.level();
-    if (ThreadLocalRandom.current().nextDouble() > getProcChance(level)) {
+    PlayerRef owner = AdaptApi.platform().host().player(authorization.ownerId());
+    boolean juggled = owner != null && target.hasEffect(LEVITATION) && masterworked(owner);
+    if (!juggled && ThreadLocalRandom.current().nextDouble() > getProcChance(level)) {
       return;
     }
 
     RangedSnares.levitate(target, getDurationTicks(level), getAmplifier(level));
 
     int amp = getAmplifier(level);
-    PlayerRef owner = AdaptApi.platform().host().player(authorization.ownerId());
     cue(target, FxCue.of(RangedFidelity.CUE_FLOATERS), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
         (FxEmitter emitter) -> {
           GearRigs.crown(this, target.location(), 0.3D, 0.7D + (amp * 0.2D), 1.2D, Id.minecraft("white_stained_glass"), 12, FxKind.AESTHETIC, owner,

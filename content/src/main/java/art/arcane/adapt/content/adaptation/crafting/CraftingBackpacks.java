@@ -125,6 +125,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   static final String KIT = "crafting";
   private static final long DECLINE_COOLDOWN_MILLIS = 1200L;
   private static final long OPEN_COOLDOWN_MILLIS = 200L;
+  private static final int CHEST_SLOT = 38;
 
   private final ConcurrentMap<UUID, BackpackView> views = new ConcurrentHashMap<>();
   private final ConcurrentMap<UUID, String> menus = new ConcurrentHashMap<>();
@@ -282,6 +283,9 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
 
     ItemRef hand = p.inventory().mainHand();
     if (!BackpackItem.isBackpack(hand)) {
+      if (isEmpty(hand) && masterworked(p)) {
+        openCarried(p, e);
+      }
       return;
     }
 
@@ -302,10 +306,48 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
       return;
     }
     openCd.mark(p.uuid());
-    openBackpack(p, hand);
+    openBackpack(p, p.inventory().heldSlot(), hand);
   }
 
-  private void openBackpack(PlayerRef p, ItemRef hand) {
+  /**
+   * Masterwork: a right click with an empty hand opens the Backpack worn in the chest slot or carried on the hotbar. A
+   * block that does something by itself when clicked keeps its click.
+   */
+  private void openCarried(PlayerRef p, PlayerInteractEvent e) {
+    if (p.isSneaking() || !hasActiveAdaptation(p)) {
+      return;
+    }
+    if (e.action() == InteractAction.RIGHT_CLICK_BLOCK
+        && (e.isCancelled() || e.clickedBlock() == null || items().isInteractable(e.clickedBlock().type()))) {
+      return;
+    }
+    int slot = carriedSlot(p);
+    if (slot < 0) {
+      return;
+    }
+    e.setCancelled(true);
+    if (!openCd.isReady(p.uuid(), OPEN_COOLDOWN_MILLIS)) {
+      return;
+    }
+    openCd.mark(p.uuid());
+    openBackpack(p, slot, p.inventory().item(slot));
+  }
+
+  /** The inventory slot of the backpack {@link #wornBackpack} shows, or -1. */
+  private static int carriedSlot(PlayerRef p) {
+    if (BackpackItem.isBackpack(p.inventory().item(CHEST_SLOT))) {
+      return CHEST_SLOT;
+    }
+    for (int slot = 0; slot < 9; slot++) {
+      if (BackpackItem.isBackpack(p.inventory().item(slot))) {
+        return slot;
+      }
+    }
+    return -1;
+  }
+
+  /** Opens the backpack {@code hand} lying in inventory slot {@code slot}, the held slot unless masterworked. */
+  private void openBackpack(PlayerRef p, int slot, ItemRef hand) {
     if (views.containsKey(p.uuid())) {
       return;
     }
@@ -332,7 +374,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
 
     BackpackItem.Mode mode = BackpackItem.Mode.parse(data.getMode());
     int capacity = capacity();
-    String id = ensureIdentity(p, hand, data, mode, capacity, stored);
+    String id = ensureIdentity(p, slot, hand, data, mode, capacity, stored);
     if (mode == BackpackItem.Mode.SLOTS && openMenu(p, hand, id, capacity, stored)) {
       return;
     }
@@ -527,10 +569,10 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     }
   }
 
-  private String ensureIdentity(PlayerRef p, ItemRef hand, BackpackItem.Data data,
+  private String ensureIdentity(PlayerRef p, int slot, ItemRef hand, BackpackItem.Data data,
                                 BackpackItem.Mode mode, int capacity, ItemRef[] stored) {
     String id = data.getId();
-    if (id != null && !duplicateIdentity(contents(p.inventory()), p.inventory().heldSlot(), id)) {
+    if (id != null && !duplicateIdentity(contents(p.inventory()), slot, id)) {
       return id;
     }
 
@@ -539,7 +581,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
         ? BackpackItem.heapWeight(BackpackItem.readHeap(stored))
         : BackpackItem.countStored(stored);
     BackpackItem.write(hand, BackpackItem.Data.of(fresh, mode, capacity, used), stored);
-    p.inventory().setMainHand(hand);
+    p.inventory().setItem(slot, hand);
     return fresh;
   }
 

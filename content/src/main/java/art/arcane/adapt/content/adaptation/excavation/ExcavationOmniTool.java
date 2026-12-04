@@ -23,6 +23,7 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
@@ -131,6 +132,7 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
       }
       if (!hasActiveAdaptation(p) && validateTool(hand)) {
         e.setCancelled(true);
+        refuse(p);
         return;
       }
 
@@ -164,9 +166,14 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
 
       if (!hasActiveAdaptation(p)) {
         e.setCancelled(true);
-        return;
+        refuse(p);
       }
     }
+  }
+
+  private void refuse(PlayerRef p) {
+    HudStatus.show(p, TextFormat.RED + Text.key("adapt.excavation.omni_tool.needs")
+        .withMarkup("adaptation", Text.key("adapt.excavation.omni_tool.name").resolve()).resolve());
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
@@ -231,7 +238,7 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerDropItemEvent e) {
     PlayerRef p = e.player();
-    if (!e.itemDrop().isValid() || !hasActiveAdaptation(p) || !p.isSneaking()
+    if (!e.itemDrop().isValid() || !p.isSneaking()
         || !BindingRoute.vanilla(p, ExcavationDeclarations.OMNI_SPLIT)) {
       return;
     }
@@ -244,7 +251,7 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
 
   private void pressed(PlayerRef p) {
     ItemRef held = p.inventory().mainHand();
-    if (hasActiveAdaptation(p) && validateTool(held)) {
+    if (validateTool(held)) {
       p.inventory().setMainHand(AdaptApi.platform().host().items().empty());
       split(p, held);
     }
@@ -334,13 +341,16 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
     e.setCancelled(true);
     int cursorComponents = omniTool.explode(cursor).size();
     int clickedComponents = omniTool.explode(clicked).size();
-    if (!fitsCapacity(cursorComponents, clickedComponents, getSlots(level))) {
+    int slots = masterworked(player) ? Math.max(getSlots(level), getConfig().masterworkSlots) : getSlots(level);
+    if (!fitsCapacity(cursorComponents, clickedComponents, slots)) {
       fx(player, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_BEACON_DEACTIVATE, 1f, 0.77f);
+      HudStatus.show(player, TextFormat.RED + Text.key("adapt.excavation.omni_tool.at_most")
+          .withMarkup("slots", String.valueOf(slots)).resolve());
       return;
     }
     e.setCursor(AdaptApi.platform().host().items().empty());
     ItemRef merged = omniTool.build(cursor, clicked);
-    OmniTool.slots(merged, cursorComponents + clickedComponents, getSlots(level), 0);
+    OmniTool.slots(merged, cursorComponents + clickedComponents, slots, 0);
     e.setCurrentItem(merged);
     mergeFx(player);
   }
@@ -427,6 +437,8 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Starting Slots for the Excavation Omni Tool adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int startingSlots = 1;
+    @ConfigDoc(value = "Tools an omni-tool can hold at any level while the skill is masterworked.", impact = "Five holds every tool kind at once.")
+    int masterworkSlots = 5;
 
     public Config() {
       baseCost = 5;

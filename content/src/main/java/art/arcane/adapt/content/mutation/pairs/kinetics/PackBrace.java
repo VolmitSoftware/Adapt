@@ -35,6 +35,7 @@ public final class PackBrace extends PairAbility<PackBrace.Config> {
   private static final Id LAYER_BRACE = LayerLook.declare(Id.adapt("kinetics/pack_brace"), LayerLook.tint(Id.minecraft("stone"), 0xCCB0B0B0));
   public PackBrace(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_horse_armor"));
+    requires(KineticsQuakeGuard.ID);
   }
 
   @Override

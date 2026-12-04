@@ -4,5 +4,11 @@
   "adapt.screen.switch_on": "Päällä",
   "adapt.screen.switch_off": "Pois",
   "adapt.screen.recipes": "Reseptit",
-  "adapt.screen.any_potion": "Mikä tahansa juoma"
+  "adapt.screen.any_potion": "Mikä tahansa juoma",
+  "adapt.screen.masterwork": "Mestariteos",
+  "adapt.screen.masterwork_confirm": "Vahvista",
+  "adapt.screen.masterwork_bonus": "Mukautukset +%s",
+  "adapt.screen.masterwork_grouped": "Ryhmitelty: %s",
+  "adapt.screen.masterwork_mutated": "Mutatoitu",
+  "adapt.screen.masterworked": "Mestariteos valmis"
 }

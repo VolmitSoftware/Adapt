@@ -32,6 +32,7 @@ public final class HardHide extends PairAbility<HardHide.Config> {
 
   public HardHide(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("deepslate"));
+    requires(EternalPick.ID);
   }
 
   @Override

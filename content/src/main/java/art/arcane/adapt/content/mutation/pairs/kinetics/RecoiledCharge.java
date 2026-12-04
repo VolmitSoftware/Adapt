@@ -46,6 +46,7 @@ public final class RecoiledCharge extends PairAbility<RecoiledCharge.Config> {
 
   public RecoiledCharge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
+    requires(KineticsChargeLance.ID);
   }
 
   @Override

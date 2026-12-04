@@ -32,8 +32,13 @@ import art.arcane.adapt.engine.gui.SettingsMenus;
 import art.arcane.adapt.engine.gui.SkillCards;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
+import art.arcane.adapt.engine.world.PlayerData;
+import art.arcane.adapt.engine.mutation.upgrade.PairNeeds;
 import art.arcane.adapt.util.common.inventorygui.GuiFrame;
 import art.arcane.adapt.util.common.misc.MenuSounds;
+import art.arcane.adapt.engine.adaptation.MasterworkGroupGui;
+import art.arcane.adapt.engine.gui.MasterworkGui;
+import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.engine.gui.MutationGui;
 import art.arcane.adapt.engine.gui.SkillsGui;
 import art.arcane.adapt.engine.component.ComponentHost;
@@ -53,13 +58,10 @@ import art.arcane.adapt.util.common.inventorygui.GuiTheme;
 import art.arcane.adapt.util.common.inventorygui.GuiWindow;
 import art.arcane.adapt.util.common.misc.CustomModel;
 import art.arcane.adapt.util.common.scheduling.Tasks;
-import art.arcane.volmlib.util.format.Form;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
-
-import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 
 final class SkillGuiSupport {
   private static final Id PAPER = Id.minecraft("paper");
@@ -131,11 +133,13 @@ final class SkillGuiSupport {
     }
     MenuSounds.play(player, MenuSounds.Action.OPEN);
 
-    List<List<Adaptation<?>>> groups = SkillMenus.adaptationRows(skill, player);
+    List<List<Adaptation<?>>> rows = SkillMenus.adaptationRows(skill, player);
     List<Adaptation<?>> shown = new ArrayList<>();
-    for (List<Adaptation<?>> group : groups) {
+    for (List<Adaptation<?>> group : rows) {
       shown.addAll(group);
     }
+    boolean grouped = MasterworkGroups.grouped(adaptPlayer.getData(), skill);
+    List<List<Adaptation<?>>> groups = grouped ? SkillMenus.masterworkRows(skill, rows) : rows;
     boolean labelled = skill instanceof MutatedSkill || !skill.getAdaptationGroups().isEmpty();
     GuiFrame.Layout<Adaptation<?>> layout = GuiFrame.groups(groups, labelled);
     int currentPage = layout.clampedPage(page);
@@ -144,7 +148,8 @@ final class SkillGuiSupport {
     GuiWindow window = new GuiWindow(player);
     GuiFrame.apply(window, "skill/" + SkillHost.lineKey(skill), layout.bodyRows());
     window.setLayout(MenuLayout.GRID);
-    GuiFrame.subject(window, SkillCards.header(skill, line, shown, adaptPlayer.getServer().getSkillRegistry()).setRole(MenuRole.HEADER));
+    GuiFrame.subject(window, SkillCards.header(skill, line, shown, adaptPlayer.getServer().getSkillRegistry(), player,
+        adaptPlayer.getData()).setRole(MenuRole.HEADER));
     if (shown.isEmpty()) {
       GuiFrame.body(window, 0, GuiFrame.SUBJECT_COLUMN, new GuiElement("ada-empty")
           .setMaterial(PAPER)
@@ -153,7 +158,9 @@ final class SkillGuiSupport {
     }
     GuiFrame.body(window, layout.page(currentPage), (GuiFrame.Cell<Adaptation<?>> cell) -> cell.heading()
         ? heading(skill, groups.get(cell.group()))
-        : adaptationElement(cell.item(), line, player));
+        : grouped && MasterworkGroups.groupOf(skill, cell.item().getId()) != null
+            ? MasterworkGroupGui.entry(skill, MasterworkGroups.groupOf(skill, cell.item().getId()), player, line)
+            : adaptationElement(cell.item(), line, player, adaptPlayer.getData()));
 
     GuiFrame.back(window, () -> SkillsGui.open(player));
     GuiFrame.pager(window, currentPage, layout.pageCount(), shown.size(), (int target) -> openGui(skill, player, target));
@@ -174,8 +181,11 @@ final class SkillGuiSupport {
       GuiFrame.footer(window, GuiFrame.Slot.ACTION, mutate);
     }
     MutationGui.placeUnmutate(window, skill, player);
+    MasterworkGui.place(window, skill, player, adaptPlayer.getData());
 
-    window.setTitle(skill.getDisplayName(line.getLevel()));
+    window.setTitle(adaptPlayer.getData().isMasterworked(skill.getId())
+        ? MasterworkGui.title(skill, line.getLevel())
+        : skill.getDisplayName(line.getLevel()));
     window.onClosed((GuiWindow closed) -> Tasks.runEntity(player, () -> onGuiClosed(player, () -> SkillsGui.open(player))));
     window.open();
   }
@@ -195,7 +205,7 @@ final class SkillGuiSupport {
       shown.addAll(group);
     }
     GuiFrame.subject(window, SkillCards.header(skill, adaptPlayer.getData().getSkillLine(SkillHost.lineKey(skill)), shown,
-        adaptPlayer.getServer().getSkillRegistry()).setRole(MenuRole.HEADER));
+        adaptPlayer.getServer().getSkillRegistry(), player, adaptPlayer.getData()).setRole(MenuRole.HEADER));
     SkillPreferenceGuiSupport.populate(skill, window, 1);
     GuiFrame.back(window, () -> openGui(skill, player, 0));
     window.setTitle(AdaptLanguage.text(GuiMessages.PACK_SETTINGS));
@@ -228,7 +238,7 @@ final class SkillGuiSupport {
     return null;
   }
 
-  private static GuiElement adaptationElement(Adaptation<?> adaptation, PlayerSkillLine line, PlayerRef player) {
+  private static GuiElement adaptationElement(Adaptation<?> adaptation, PlayerSkillLine line, PlayerRef player, PlayerData data) {
     int level = line.getAdaptationLevel(adaptation.getId().toString());
     CustomModel model = GuiConfig.adaptationModel(adaptation.getId().toString(), adaptation.getIcon().item(),
         ComponentHost.of(adaptation).getModel());
@@ -237,12 +247,10 @@ final class SkillGuiSupport {
         .setModel(model)
         .setName(adaptation.getShortName(level))
         .setEnchanted(level > 0)
-        .addLore(level == 0
-            ? C.DARK_GRAY + AdaptLanguage.text(GuiMessages.PACK_NOT_LEARNED)
-            : C.GREEN + AdaptLanguage.text(GuiMessages.PACK_LEVEL_OF, trusted("level", Form.toRoman(level)),
-                trusted("maximum", Form.toRoman(adaptation.getMaxLevel()))))
+        .addLore(MasterworkGui.levelLine(adaptation, data, level))
         .addLore(C.GRAY + adaptation.getDescription())
         .addLore(AdaptationUsage.lore(adaptation))
+        .addLore(PairNeeds.lore(adaptation, player, data))
         .setRole(MenuRole.NAVIGATION)
         .onLeftClick((MenuClick e) -> ComponentHost.of(adaptation).openGui(player));
   }

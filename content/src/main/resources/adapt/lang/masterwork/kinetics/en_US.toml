@@ -1,0 +1,58 @@
+# Masterwork text of kinetics: [skill.kinetics] masterwork_perk, and [kinetics.<adaptation>] masterwork
+
+[skill.kinetics]
+masterwork_perk = "A mace or spear hit no longer costs your run, so charges and lunges chain."
+
+[kinetics.rubber_soul]
+masterwork = "A bouncy landing while the springload still runs stacks it once more."
+
+[kinetics.moon_jump]
+masterwork = "Holding sneak keeps the hop's float going, up to twice as long."
+
+[kinetics.soft_catch]
+masterwork = "Sneaking as you land softens the fall on any block."
+
+[kinetics.surface_skate]
+masterwork = "A sneak brake at speed turns the lost speed into a small hop."
+
+[kinetics.terminal_toggle]
+masterwork = "Landing from a long dive pushes nearby mobs away."
+
+[kinetics.heavy_frame]
+masterwork = "Melee attackers who hit you while planted get shoved back out."
+
+[kinetics.mass_shift]
+masterwork = "Titan form resists knockback, and Pocket form cuts fall damage on any block."
+
+[kinetics.meteor_cadence]
+masterwork = "Diving gives extra safe fall distance, so a missed smash does not hurt you."
+
+[kinetics.breachwright]
+masterwork = "Spear hits on a target your smash still shreds restart the shred."
+
+[kinetics.windburst]
+masterwork = "The shockwave also damages every mob it throws."
+
+[kinetics.quake_guard]
+masterwork = "Each smash during the brace adds to it, up to double."
+
+[kinetics.rebound_anvil]
+masterwork = "Every bounce inside the coil window restarts it."
+
+[kinetics.phalanx_reach]
+masterwork = "The extra reach also works with a mace."
+
+[kinetics.charge_lance]
+masterwork = "A charge hit at the bonus cap also pins the target."
+
+[kinetics.impale_pin]
+masterwork = "A pin also catches one more mob right beside the target."
+
+[kinetics.lunge_conductor]
+masterwork = "Lunges lift you a little, across gaps and onto ledges."
+
+[kinetics.mounted_shock]
+masterwork = "A mounted charge hit throws nearby hostiles aside."
+
+[kinetics.dead_zone]
+masterwork = "The shove pushes every mob inside your dead zone."

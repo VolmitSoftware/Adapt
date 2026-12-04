@@ -36,6 +36,7 @@ public final class SparePickPull extends PairAbility<SparePickPull.Config> {
 
   public SparePickPull(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chorus_fruit"));
+    requires(PickaxeSignals.UNBREAKABLE_PACT);
   }
 
   @Override
@@ -78,8 +79,8 @@ public final class SparePickPull extends PairAbility<SparePickPull.Config> {
     return Outcome.INSTANT;
   }
 
-  /** The ender chest slot holding the best usable spare pickaxe, by tier then durability left; -1 when none. */
-  static int bestSpare(InventoryRef chest, int minimum) {
+  /** The slot of {@code chest} holding the best usable spare pickaxe, by tier then durability left; -1 when none. */
+  public static int bestSpare(InventoryRef chest, int minimum) {
     int best = -1;
     int bestTier = -1;
     int bestLeft = -1;

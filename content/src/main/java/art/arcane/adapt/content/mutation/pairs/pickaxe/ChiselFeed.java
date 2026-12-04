@@ -43,6 +43,7 @@ public final class ChiselFeed extends PairAbility<ChiselFeed.Config> {
   private static final int CHIP_FLIGHT_TICKS = 10;
   public ChiselFeed(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("raw_iron"));
+    requires(PickaxeSignals.ORE_CHISEL);
   }
 
   @Override

@@ -65,6 +65,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -243,7 +244,7 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     }
     return GolemSnowball.read(snowball)
         .filter(tag -> FrostFrameRules.affects(tag.target(), victim.uuid(), victim.has(EntityTrait.ENEMY)))
-        .map(tag -> new SnowballHit(victim, tag.level()));
+        .map(tag -> new SnowballHit(victim, tag.level(), snowball.shooter() instanceof MobRef golem ? golem : null));
   }
 
   /** Turns the snowball into a frost-shard bolt with an ice trail that shatters on contact, where bolts run. */
@@ -281,7 +282,7 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     if (damage > 0D) {
       victim.damage(damage, golem);
     }
-    applyFrost(new SnowballHit(victim, level));
+    applyFrost(new SnowballHit(victim, level, golem));
   }
 
   private void applyFrost(SnowballHit hit) {
@@ -299,7 +300,44 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
         config.frostbiteHits, config.frostbiteWindowMillis, config.frostbitePerTargetCooldownMillis));
     if (state.triggered() && !victim.isFreezeTickingLocked()) {
       victim.setFreezeTicks(FrostFrameRules.frostbiteFreezeTicks(victim.freezeTicks(), victim.maxFreezeTicks(), config.frostbiteFreezeTicks));
+      if (hit.golem() != null) {
+        frostbiteShot(hit.golem(), victim.uuid(), config.masterworkFrostbiteShotRadius);
+      }
     }
+  }
+
+  /** With Golemancy masterworked, a Frostbite freeze makes the golem throw at once at the nearest other hostile near it. */
+  private void frostbiteShot(MobRef golem, UUID frozen, double radius) {
+    Optional<GolemHandle> handle = GolemancyRuntime.handle(golem);
+    if (handle.isEmpty() || !GolemancySupport.ownerMasterworked(this, handle.get().owner())) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(golem, () -> {
+      LivingRef next = nearestEnemy(golem, frozen, radius);
+      if (next != null) {
+        throwExtra(golem, next);
+      }
+    });
+  }
+
+  private static LivingRef nearestEnemy(MobRef golem, UUID skip, double radius) {
+    if (!golem.isValid() || golem.isDead() || !(radius > 0D)) {
+      return null;
+    }
+    Loc at = golem.location();
+    LivingRef nearest = null;
+    double best = radius * radius;
+    for (LivingRef candidate : GolemIronFrame.nearbyLiving(at, radius)) {
+      if (candidate.uuid().equals(skip) || candidate.isDead() || !candidate.has(EntityTrait.ENEMY)) {
+        continue;
+      }
+      double distance = candidate.location().distanceSquared(at);
+      if (distance <= best) {
+        nearest = candidate;
+        best = distance;
+      }
+    }
+    return nearest;
   }
 
   private void throwExtra(MobRef golem, LivingRef target) {
@@ -326,7 +364,7 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     });
   }
 
-  private record SnowballHit(LivingRef victim, int level) {
+  private record SnowballHit(LivingRef victim, int level, MobRef golem) {
   }
 
   private final class FrameStats implements GolemStatSource {
@@ -367,6 +405,8 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     int frostbiteFreezeTicks = 100;
     @ConfigDoc(value = "Milliseconds before Frostbite can freeze the same target again.", impact = "Lower values let Frostbite freeze a target more often.")
     long frostbitePerTargetCooldownMillis = 10000;
+    @ConfigDoc(value = "Blocks around a frost golem within which, while you have Golemancy masterworked, a Frostbite freeze makes it throw a bonus snowball at the nearest other hostile mob.", impact = "Higher values find bonus targets farther from the golem.")
+    double masterworkFrostbiteShotRadius = 10.0;
 
     public Config() {
       costFactor = 0.6;

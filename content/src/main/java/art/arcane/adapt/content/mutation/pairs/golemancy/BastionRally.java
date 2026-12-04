@@ -37,6 +37,7 @@ import java.util.Optional;
 public final class BastionRally extends PairAbility<BastionRally.Config> {
   public BastionRally(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_door"));
+    requires(BlockingBastionStance.ID);
     setInterval(1000);
   }
 

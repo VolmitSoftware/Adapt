@@ -47,6 +47,7 @@ public final class FrozenQuarry extends PairAbility<FrozenQuarry.Config> {
 
   public FrozenQuarry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ice"));
+    requires(ChronosAberrantTouch.ID, OneMind.ID);
   }
 
   @Override

@@ -38,6 +38,7 @@ public final class ShieldedCharge extends PairAbility<ShieldedCharge.Config> {
 
   public ShieldedCharge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_door"));
+    requires(KineticsChargeLance.ID);
   }
 
   @Override

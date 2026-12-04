@@ -31,6 +31,7 @@ public final class LongTouch extends PairAbility<LongTouch.Config> {
 
   public LongTouch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("trident"));
+    requires(ChronosAberrantTouch.ID);
   }
 
   @Override

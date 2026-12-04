@@ -94,7 +94,11 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
       addStat(owner, "tragoul.lance.lance-kills", 1);
     }
     addStat(owner, "tragoul.lance.lances-spawned", 1);
-  }, this::applyPlayerDamage);
+  }, (PlayerRef owner, double damage) -> {
+    if (!masterworked(owner)) {
+      applyPlayerDamage(owner, damage);
+    }
+  });
 
   public TragoulLance() {
     super(ID);

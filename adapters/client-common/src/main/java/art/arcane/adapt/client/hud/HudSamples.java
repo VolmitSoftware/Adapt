@@ -4,6 +4,8 @@ import art.arcane.adapt.engine.notification.HudSlot;
 import art.arcane.adapt.client.protocol.HudGlyph;
 import art.arcane.adapt.client.protocol.ServerFrame;
 import art.arcane.adapt.client.protocol.ToastKind;
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.PlayerAccess;
@@ -198,10 +200,10 @@ public final class HudSamples {
             String[] skill = SKILLS[index];
             skills.add(new SkillView(skill[0], skill[1], "", IconRef.item(skill[2]), Integer.parseInt(skill[3], 16),
                     true, List.of(), List.of(), List.of()));
-            lines.add(new SkillLineView(skill[0], 1000.0 * LEVELS[index], LEVELS[index], PROGRESS[index], 250.0, KNOWLEDGE[index]));
+            lines.add(new SkillLineView(skill[0], 1000.0 * LEVELS[index], LEVELS[index], PROGRESS[index], 250.0, KNOWLEDGE[index], MasterworkState.HIDDEN));
             knowledge += KNOWLEDGE[index];
         }
-        model.catalog(new CatalogView(1L, "en_us", skills, List.of()));
+        model.catalog(new CatalogView(1L, "en_us", skills, List.of(), MasterworkView.NONE));
         model.player(new PlayerView(new PlayerHeader(12, 0.45, 9, 14, 3 + knowledge), lines, Map.of(), List.of(),
                 PlayerAccess.NONE));
     }

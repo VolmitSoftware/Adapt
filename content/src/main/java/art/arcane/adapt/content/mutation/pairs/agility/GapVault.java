@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.AgilityVault;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
@@ -41,6 +42,7 @@ public final class GapVault extends PairAbility<GapVault.Config> {
 
   public GapVault(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("blaze_rod"));
+    requires(AgilityVault.ID);
   }
 
   @Override

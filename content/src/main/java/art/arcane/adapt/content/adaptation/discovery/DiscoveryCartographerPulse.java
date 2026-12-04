@@ -148,7 +148,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
       return;
     }
 
-    int hungerCost = Math.max(0, getConfig().hungerCost);
+    int hungerCost = masterworked(p) ? 0 : Math.max(0, getConfig().hungerCost);
     if (hungerCost > 0 && p.foodLevel() < hungerCost) {
       cue(p.eyeLocation(), new FxCue(DiscoveryDeclarations.CUE_MAP_FIZZLE, FxArgs.builder().id("sound", Sounds.BLOCK_NOTE_BLOCK_BASS)
               .number("pitch", 0.6D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
@@ -217,6 +217,11 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     } else {
       p.sendMessage(color + line.resolve(p));
     }
+  }
+
+  /** Lets the player pulse again at once. */
+  public void clearCooldown(UUID playerId) {
+    cooldowns.clear(playerId);
   }
 
   @Handle(priority = EventPriority.MONITOR)

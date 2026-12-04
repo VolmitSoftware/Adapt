@@ -226,7 +226,7 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
     if (level <= 0) {
       return 0;
     }
-    return SeaborneSwim.wearsDepthStrider(player) ? 0 : level;
+    return SeaborneSwim.wearsDepthStrider(player) && !masterworked(player) ? 0 : level;
   }
 
   private void applySwimBoost(PlayerRef player, int level) {

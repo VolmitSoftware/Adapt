@@ -41,6 +41,8 @@ import art.arcane.adapt.api.player.DiscoverySubject;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.viewer.GlowLayer;
+import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArchaeologist;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryBetterMending;
@@ -49,6 +51,7 @@ import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryFindEvent;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryInsight;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryKeenEye;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryNames;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryPolymath;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryRelicAppraiser;
@@ -66,6 +69,7 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -86,11 +90,13 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.viewer.GlowColor;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.Environment;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -109,11 +115,16 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   private static final double DISCOVERY_RARE_VALUE = 24.0D;
   private static final Id BIOME_FIND = Id.minecraft("compass");
   private static final long TARGET_CHECK_INTERVAL_MILLIS = 500L;
+  private static final long HUNTED_CHECK_INTERVAL_MILLIS = 500L;
+  private static final String HUNTED_CHANNEL = ID + "/hunted";
+  private static final Rgb HUNTED = new Rgb(230, 40, 40);
+  private static final GlowLayer HUNTED_LAYER = new GlowLayer(Id.adapt("glow/discovery_hunted"), 440);
 
   private final Cooldowns targetCheckThrottle = cooldowns();
   private final Map<UUID, TargetObservation> lastTargetObservations = playerState();
   private final Map<UUID, ItemScans> itemScans = playerState();
   private final Map<UUID, OrbBurst> orbBursts = playerState();
+  private final Map<UUID, Map<UUID, Integer>> hunters = playerState();
   private int targetCursor;
 
 
@@ -222,6 +233,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     registerMilestone("challenge_discover_foods_10", "discovery.foods", 10, 500);
     registerMilestone("challenge_discover_foods_30", "discovery.foods", 30, 1500);
     pulseLearners(this::getInterval, this::pulseItemScans);
+    pulseLearners(() -> HUNTED_CHECK_INTERVAL_MILLIS, this::markHunters);
     registerGroup(Text.key("adapt.skill.discovery.group.exploring"), List.of(Id.parseAdapt("adapt:discovery/insight"), Id.parseAdapt("adapt:discovery/keen_eye"), Id.parseAdapt("adapt:discovery/sixth_sense"), Id.parseAdapt("adapt:discovery/cartographer_pulse"), Id.parseAdapt("adapt:discovery/trailblazer"), Id.parseAdapt("adapt:discovery/archaeologist"), Id.parseAdapt("adapt:discovery/relic_appraiser"), Id.parseAdapt("adapt:discovery/world_armor")));
     registerGroup(Text.key("adapt.skill.discovery.group.experience"), List.of(Id.parseAdapt("adapt:discovery/field_notes"), Id.parseAdapt("adapt:discovery/villager_att"), Id.parseAdapt("adapt:discovery/better_mending"), Id.parseAdapt("adapt:discovery/xp_resist"), Id.parseAdapt("adapt:discovery/polymath"), Id.parseAdapt("adapt:discovery/unity")));
   }
@@ -277,6 +289,49 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     if (scans != null) {
       scans.close();
     }
+  }
+
+  /** The masterwork perk: mobs targeting the player glow red for them through walls until they lose interest. */
+  private void markHunters(PlayerRef p, long elapsedMillis) {
+    Map<UUID, Integer> marked = hunters.get(p.uuid());
+    if (!masterworked(p) || shouldReturnForPlayer(p)) {
+      if (marked != null) {
+        hunters.remove(p.uuid());
+        marked.forEach((UUID mob, Integer entityId) -> unmarkHunter(p, mob, entityId));
+      }
+      return;
+    }
+    double reach = getConfig().masterworkHuntedRange;
+    Map<UUID, Integer> current = new HashMap<>();
+    for (EntityRef entity : p.nearbyEntities(reach, reach, reach)) {
+      if (current.size() >= getConfig().masterworkMaxHunted) {
+        break;
+      }
+      if (entity instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(p.uuid())) {
+        current.put(mob.uuid(), mob.entityId());
+        if ((marked == null || !marked.containsKey(mob.uuid()))
+            && !MarkViews.entity(HUNTED_CHANNEL, mob.uuid().toString(), p, mob, HUNTED, 0)) {
+          ViewerGlowPort.current().set(HUNTED_LAYER, mob, p, GlowColor.RED);
+        }
+      }
+    }
+    if (marked != null) {
+      marked.forEach((UUID mob, Integer entityId) -> {
+        if (!current.containsKey(mob)) {
+          unmarkHunter(p, mob, entityId);
+        }
+      });
+    }
+    if (current.isEmpty()) {
+      hunters.remove(p.uuid());
+    } else {
+      hunters.put(p.uuid(), current);
+    }
+  }
+
+  private static void unmarkHunter(PlayerRef p, UUID mob, int entityId) {
+    MarkViews.clearViewerKey(HUNTED_CHANNEL, mob.toString(), p.uuid());
+    ViewerGlowPort.current().unset(HUNTED_LAYER, mob, entityId, p);
   }
 
   private void pulseItemScans(PlayerRef p, long elapsedMillis) {
@@ -725,6 +780,10 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     int orbXpWindowSeconds = 60;
     @ConfigDoc(value = "Most vanilla experience points that pay Discovery XP per player within one orbXpWindowSeconds window; points past it pay nothing. 0 removes the limit.", impact = "Higher values let larger bursts such as furnace and farm dumps pay; lower values clamp them sooner.")
     int orbXpPerWindow = 250;
+    @ConfigDoc(value = "Masterwork: how far from you a mob targeting you glows red, in blocks.", impact = "Higher values warn of hunters farther away but check more entities.")
+    double masterworkHuntedRange = 32;
+    @ConfigDoc(value = "Masterwork: most hunting mobs marked at once per player.", impact = "Lower values bound the glow work.")
+    int masterworkMaxHunted = 16;
 
     public Config() {
     }

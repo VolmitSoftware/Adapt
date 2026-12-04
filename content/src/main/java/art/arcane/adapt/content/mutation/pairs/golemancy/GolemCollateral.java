@@ -35,6 +35,7 @@ public final class GolemCollateral extends PairAbility<GolemCollateral.Config> {
 
   public GolemCollateral(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_nugget"));
+    requires(ChronosBorrowedTime.ID);
   }
 
   @Override

@@ -3055,7 +3055,7 @@ lore = ["Wall Jumps before Landing", "Launch Strength"]
 
 [agility.wind_up]
 name = "Wind Up"
-description = "Get faster the longer you sprint."
+description = "Get faster the longer you sprint. Sneaking resets it."
 lore1 = "Max Speed"
 lore2 = "Sprint Time to Top Speed"
 lore = ["Max Speed", "Sprint Time to Top Speed"]
@@ -3169,6 +3169,7 @@ wait = "Next fill in {time}"
 nothing = "Nothing to fill"
 name = "Master Builder"
 description = "Wide wand faces, supplies from carried containers, and chalk guides filled with blocks."
+usage = "Sneak-right-click with a drafted Chalk Wand to fill its guide with the block in your off hand"
 
 [upgrade.architect.wrecking_hand]
 lore2 = "Undo Window"
@@ -3180,6 +3181,7 @@ nothing_to_undo = "Nothing to undo"
 nothing_to_replace = "Nothing to replace"
 name = "Wrecking Hand"
 description = "Erase your placements, undo recent builds, and replace blocks across a build."
+usage = "Sneak-right-click the air with the Chalk Wand or block you built with to undo\nSneak-left-click your build with a Mason's Template set to Replace on your hotbar to swap in your off-hand block (needs Skyhook)"
 
 [upgrade.architect.skyhook]
 lore1 = "Template Size per Side"
@@ -3234,7 +3236,8 @@ lore2 = "Wall Width"
 lore3 = "Wall Duration"
 lore4 = "Wall Cooldown"
 name = "Living Wall"
-description = "Plant your shield as a timed wall that shelters everyone behind it and slows hostile mobs."
+description = "Plant your shield as a timed wall that shelters everyone behind it and slows hostile mobs. The shield stays in the wall until you take it back."
+usage = "Sneak behind a raised shield, hold still until the ready cue, then let go of sneak. Right-click the wall to take your shield back"
 
 [upgrade.blocking.tempered_aegis]
 lore1 = "Shield Repair per Blocked Hit"
@@ -3252,6 +3255,7 @@ lore3 = "Brewed Potion Duration Multiplier"
 lore4 = "Bandolier Slots"
 name = "Master Distiller"
 description = "Potions brew faster and last twice as long, and a Bandolier carries the potions your doses use."
+usage = "Bandolier: right-click to load, sneak + right-click to take out, sneak + scroll to pick"
 
 [upgrade.brewing.witchs_shelf]
 lore1 = "Hostile Brews"
@@ -3279,7 +3283,8 @@ lore3 = "Invulnerability after a Save"
 lore4 = "Share of Each Hit Delayed"
 lore5 = "Health Cap after a Save"
 name = "Second Chance"
-description = "A rewind you trigger yourself or that fires on a killing blow, and part of each hit is paid later."
+description = "A rewind you trigger yourself or that fires on a killing blow, on one shared cooldown, and part of each hit is paid later."
+usage = "Sneak + swap hands to rewind."
 
 [upgrade.chronos.time_lord]
 lore1 = "Bottle Capacity"
@@ -3295,7 +3300,7 @@ restore_no_time = "Not enough stored time"
 restore_drops_missing = "Some dropped items are gone"
 restore_protected = "You cannot build here"
 name = "Time Lord"
-description = "The bottle stores more, the aura speeds crops and stations, buffs last longer, and a clock restores blast damage."
+description = "Time in a Bottle stores more, the aura speeds crops and stations, buffs last longer, and a clock restores blast damage."
 usage = "Sneak + right-click a blast crater with a clock"
 
 [upgrade.chronos.frozen_moment]
@@ -3308,10 +3313,11 @@ lore6 = "Damage Taken in Field"
 lore7 = "Projectile Damage from Field"
 lore8 = "Bonus Linger After Field"
 name = "Frozen Moment"
-description = "A stasis field you can throw; your hits inside it root targets."
+description = "A stasis field you can throw; your hits inside it root targets. Time Bombs work again."
 usage = "Sneak + right-click with an amethyst shard."
 
 [upgrade.crafting.grand_artisan]
+usage = "Smithing table: the gear and its base material, no template. Number keys pick a roll"
 lore2 = "Masterwork Roll Bonus"
 lore3 = "Reforge Choices"
 lore4 = "Reforge Cost in Levels"
@@ -3328,6 +3334,7 @@ description = "Crafted gear rolls better bonuses, combines enchantments, refunds
 lore2 = "Compacting Cooldown"
 name = "Unmaker"
 description = "Break anything into parts, rebuild ores, and compact stacks anywhere."
+usage = "Sneak + swap hands to compact"
 
 [upgrade.crafting.field_workshop]
 lore2 = "Hunger per Ledger Station"
@@ -3346,6 +3353,7 @@ lore4 = "Atlas Waypoints"
 lore5 = "Unfound Structure Search Radius"
 name = "Omniscience"
 description = "Creature stats, nearby chests, spawners and structures on one readout, and an Atlas of your finds."
+usage = "Right-click the Explorer's Atlas to open it"
 
 [upgrade.discovery.unity_prime]
 lore1 = "Skill XP per Experience Point"
@@ -3371,7 +3379,8 @@ lore4 = "Grindstone Book Chance"
 lore5 = "Experience Levels per Grindstone Book"
 library_needs = "Needs a book and {levels} levels"
 name = "Arcane Hand"
-description = "Move, split and apply enchantments by hand with no anvil, and pull one onto a book at a grindstone."
+description = "Move, split and apply enchantments by hand with no anvil, and pull one onto a book at a grindstone in place of Grindstone Recovery."
+usage = "Click a book onto an item to apply; right-click enchanted gear onto an item to move one; sneak + drop a book to split; carry a book to the grindstone"
 
 [upgrade.enchanting.fate_weaver]
 lore1 = "Offer Power Boost"
@@ -3389,6 +3398,8 @@ lore4 = "Ascensions per Item"
 lore5 = "Experience Levels per Ascension"
 ascended = "Ascended"
 ascend_levels = "Needs {levels} levels"
+nothing_ascends = "Nothing on this item can ascend"
+lore6 = "Charge per Enchantment Level"
 name = "Soulforged"
 description = "Linked gear survives death, grows as you gain XP, sheds curses, and ascends past its maximum."
 usage = "Sneak + right-click an anvil holding the item to link it; sneak + left-click an enchanting table to ascend it"
@@ -3403,7 +3414,7 @@ lore6 = "Slam Damage"
 lore7 = "Slam Cooldown"
 name = "Landshaper"
 description = "Carve planes or shafts in soft ground, slam a line of earth, and level ground with Grading Stakes."
-usage = "Sneak while digging to sink a shaft; sneak + right-click the ground with a shovel to slam"
+usage = "Every shovel dig of soft ground carves a plane; sneak while digging to sink a shaft instead; sneak + right-click the ground with a shovel to slam"
 
 [upgrade.excavation.deep_sight]
 lore1 = "Scan Radius"
@@ -3424,7 +3435,7 @@ lore1 = "Growth Radius"
 lore2 = "Seeds Planted per Sowing"
 lore3 = "Hunger per Growth Stage"
 name = "Wildgrowth"
-description = "A wide growth aura that also plants your seeds on empty farmland."
+description = "A wide growth aura that also plants seeds from your hotbar on empty farmland."
 
 [upgrade.herbalism.harvest_moon]
 lore1 = "Field Radius"
@@ -3433,7 +3444,7 @@ lore3 = "Hoe Cooldown"
 lore4 = "Scarecrows You Can Place"
 lore5 = "Scarecrow Area"
 name = "Harvest Moon"
-description = "Harvests and replants a whole field at once, and Scarecrows tend crops while you are near."
+description = "Harvests and replants a whole field at once, and Scarecrows tend crops that grew on their own while you are near."
 usage = "Right-click a crop with a hoe."
 
 [upgrade.herbalism.iron_stomach]
@@ -3457,7 +3468,7 @@ lore4 = "Big Game Extra Loot Chance"
 lore5 = "Compass Range"
 lore6 = "Compass Kinds Remembered"
 name = "Apex Predator"
-description = "Damage ramps on one target, big game drops more, and a compass tracks your quarry."
+description = "Damage ramps on one target, big game drops more, and a Tracker's Compass tracks your quarry."
 
 [upgrade.hunter.stalkers_trail]
 lore1 = "Blood Trail Duration"
@@ -3465,7 +3476,7 @@ lore2 = "Snare Root Duration"
 lore3 = "Trophy Chance"
 lore4 = "Catch Hold Time"
 name = "Stalker's Trail"
-description = "Wounded prey leaves a trail, snares catch animals you can lead home, and trophy kills drop more."
+description = "Wounded prey leaves a trail, snares catch animals you can lead home, and clean kills (sneaking, or a shot from range) drop more trophies."
 
 [upgrade.kinetics.comet]
 lore1 = "Shockwave Radius"
@@ -3475,15 +3486,17 @@ lore4 = "Shockwave Damage"
 lore5 = "Titan and Pocket Size Change"
 lore6 = "Extra Titan Shockwave Radius"
 lore7 = "Pocket Fall Damage Cut"
+lore8 = "Fall Needed (blocks)"
 name = "Comet"
 description = "Dive smashes hit a wide radius and shred armor, and you can grow to Titan or shrink to Pocket form."
+usage = "On the ground, sneak + swap hands: look up for Titan, down for Pocket, level for normal"
 
 [upgrade.kinetics.lancer]
 lore1 = "Extra Reach"
 lore2 = "Most Bonus Damage from Speed"
 lore3 = "Pin Duration"
 name = "Lancer"
-description = "Spear or trident hits reach farther, scale with your speed, and pin."
+description = "Spear hits (a trident where spears do not exist) reach farther, scale with your speed, and pin."
 
 [upgrade.kinetics.featherweight]
 lore1 = "Extra Jump Height"
@@ -3500,7 +3513,8 @@ lore4 = "Lava Swim Speed vs Water"
 lore5 = "Time in Lava per Hunger Point"
 lore6 = "Dropped Item Float Time"
 name = "Hellwalker"
-description = "Stride over lava, swim through it with clear sight, ignore fire, and keep dropped items safe."
+description = "Stride over lava and swim through it with clear sight while you have food, ignore fire, and keep dropped items safe."
+usage = "Walk onto lava. If Sneak to drop through is on, sneak to sink into it."
 
 [upgrade.nether.wither_king]
 lore1 = "Skull Throw Cooldown"
@@ -3508,7 +3522,7 @@ lore2 = "Chance to Ignore Wither"
 lore3 = "Skull Drop Chance"
 name = "Wither King"
 description = "Throw wither skulls, shrug off wither, and take more from wither skeletons."
-usage = "Right-click while holding a Wither Skeleton Skull"
+usage = "Right-click while holding a Wither Skeleton Skull; each throw uses one skull"
 
 [upgrade.nether.brimstone]
 lore1 = "Burn Time on Melee Attackers"
@@ -3526,7 +3540,7 @@ lore4 = "Durability Cost per Spawner"
 spawner_mob = "Mob: {mob}"
 spawner_worn = "Needs {durability} pickaxe durability"
 name = "Motherlode"
-description = "Whole veins break at once, smelted, with a bonus ore, and spawners drop with their mob."
+description = "Whole veins break at once, smelted, with a bonus ore, and from level 2 a sneak-mined spawner drops with its mob."
 usage = "Sneak and mine an ore"
 
 [upgrade.pickaxe.earthshaker]
@@ -3536,7 +3550,7 @@ lore3 = "Extra Durability per Bored Block"
 lore4 = "Charge Radius"
 name = "Earthshaker"
 description = "Bore a 3 by 3 face through stone, deepslate and obsidian at stone speed, and blast ore with Prospector's Charges."
-usage = "Sneak and mine stone, deepslate or obsidian"
+usage = "Sneak and mine stone, deepslate or obsidian (obsidian needs a diamond or netherite pickaxe)"
 
 [upgrade.pickaxe.eternal_pick]
 lore1 = "Repair Chance per Block"
@@ -3568,8 +3582,8 @@ lore3 = "Bounced Hit Bonus Damage"
 lore4 = "Volley Targets"
 lore5 = "Volley Cooldown"
 name = "Trueflight"
-description = "Locked arrows curve to the target, Ricochet Arrows bounce on, and a Volley locks several."
-usage = "Draw a bow while looking at a creature"
+description = "Locked arrows curve to the target, Ricochet Arrows bounce on from a locked bow shot, and a Volley locks several."
+usage = "Draw a bow while looking at a creature; hold full draw and sweep across creatures to lock a Volley"
 
 [upgrade.rift.phase_step]
 lore1 = "Blink Distance"
@@ -3580,7 +3594,7 @@ lore5 = "Blink swaps you with a tagged creature"
 lore6 = "Swap with players where PvP is allowed"
 name = "Phase Step"
 description = "Blink through walls for a pearl or half a heart, swap with tagged targets, and bounce pearls once."
-usage = "Sneak-hit a creature to tag it, then blink to swap with it."
+usage = "Double-jump to blink. From level 2, sneak-hit a creature to tag it, then blink to swap with it."
 
 [upgrade.rift.pocket_realm]
 lore1 = "Drop Pull Radius"
@@ -3593,13 +3607,14 @@ lore7 = "Stacks Sent per Ender Pearl"
 lore8 = "Anchors work across dimensions"
 name = "Pocket Realm"
 description = "Your ender chest opens anywhere, pulls in drops and refills your hand, and Rift Anchors link your bases."
+usage = "Sneak + left-click air empty-handed to open your ender chest. Sneak to pull drops. Right-click one of your Rift Anchors, or use a Rift Eye, to travel."
 
 [upgrade.rift.voidborn]
 lore1 = "Escape Cooldown"
 lore2 = "Resistance Duration after an Escape"
 lore3 = "Levitation Release Cooldown"
 name = "Voidborn"
-description = "Lethal damage blinks you to safety, endermen ignore you unless you hit them, and levitation obeys you."
+description = "Lethal damage blinks you to safety for an ender pearl, endermen ignore you unless you hit them, and levitation obeys you."
 
 [upgrade.seaborne.leviathan]
 lore1 = "Air Saved Underwater"
@@ -3609,13 +3624,15 @@ lore5 = "Tide Shrine Radius"
 lore6 = "Tide Shrine Limit"
 name = "Leviathan"
 description = "Breathe, swim fast, hold a tidal ward, regenerate and stay fed while wet, and raise a Tide Shrine."
+usage = "Right-click a block underwater with the Tide Shrine"
 
 [upgrade.seaborne.maelstrom]
 lore1 = "Surge and Jet Charges"
 lore2 = "Trident Bonus Damage"
 lore3 = "Trident Return Speed"
 name = "Maelstrom"
-description = "Surge and jet share charges; tridents hit harder and return at once, and storms answer your hits."
+description = "Surge and jet share charges; tridents hit harder and return at once, and while you are wet, lightning answers your hits."
+usage = "Swing a trident in water to surge\nTap sneak while sprint-swimming to jet"
 
 [upgrade.seaborne.deep_fortune]
 lore1 = "Bonus Catch Chance"
@@ -3623,7 +3640,7 @@ lore2 = "Luck Bonus"
 lore3 = "Container Glow Radius"
 lore4 = "Salvage Heart of the Sea Rolls"
 name = "Deep Fortune"
-description = "Better catches, sea life helps you, sunken chests glow, and wrecks and ruins can be salvaged."
+description = "Better catches, sea life helps you, sunken chests glow, and reeling in over a shipwreck or ocean ruin salvages it once."
 
 [upgrade.stealth.umbral_form]
 lore1 = "Largest Armor Layer"
@@ -3646,7 +3663,12 @@ lore3 = "Decoy Cooldown"
 lore4 = "Shadow Step Range"
 lore5 = "Shadow Step Cooldown"
 name = "Phantom Decoy"
-description = "Smoke Pellets leave a decoy you can swap places with, or put you behind a creature unseen."
+description = "Crafted Smoke Pellets, not gunpowder, leave a decoy you can swap places with, or put you behind a creature unseen."
+usage = "Double sneak to leave a decoy. Swap hands to trade places with it. Right-click a creature that cannot see you with a Smoke Pellet to step behind it."
+no_pellet = "Needs a Smoke Pellet"
+seen = "It sees you"
+no_room = "No room behind it"
+not_ready = "Shadow Step not ready"
 
 [upgrade.swords.witherblade]
 lore1 = "Wither and Bleed Duration"
@@ -3665,6 +3687,7 @@ lore5 = "Weighted Stagger Duration"
 lore6 = "Keen Critical Damage Bonus"
 name = "Tempest Flow"
 description = "Hits build attack speed, a full-stack crit releases the area slash, and a Whetstone grinds swords Serrated, Weighted or Keen."
+usage = "From level II, right-click a Whetstone with a sword in your off hand"
 
 [upgrade.swords.duelists_verdict]
 lore1 = "Bonus Damage in a Duel"
@@ -3675,6 +3698,7 @@ lore5 = "Kills to Wake Riposte / Lunge / Verdict"
 blade = "Awakened Blade: {kills} kills"
 name = "Duelist's Verdict"
 description = "Against one engaged foe you deal more and take less, finishing under 30% health, and named swords awaken through natural kills."
+usage = "Rename a sword at an anvil to awaken it"
 
 [upgrade.taming.alpha]
 lore1 = "Pet Damage Bonus"
@@ -3683,7 +3707,7 @@ lore3 = "Aura Radius"
 lore4 = "Bonded Mount Growth Cap"
 lore5 = "Bonded Mount Call Range"
 name = "Alpha"
-description = "Pets are stronger, tougher and regenerate, more so near you, and a bonded mount grows as you ride."
+description = "Pets are stronger, tougher and regenerate, more so near you, and a bonded mount grows as you ride. Bond a mount with One Mind's Beastmaster's Whistle."
 
 [upgrade.taming.one_mind]
 lore1 = "Send Range"
@@ -3691,8 +3715,8 @@ lore2 = "Recall Radius"
 lore3 = "Recall Cooldown"
 lore4 = "Named Pet Roles Unlocked"
 name = "One Mind"
-description = "A whistle sends, recalls and fetches with your pets, and named pets take guard roles."
-usage = "Right-click a creature with the whistle to send your pets; sneak and right-click to recall them; left-click the air for the menu"
+description = "The Beastmaster's Whistle sends, recalls and fetches with your pets in place of the lead and bone, and named pets take guard roles."
+usage = "With the whistle: right-click to send your pets at what you aim at; right-click your mount to bond it; sneak + right-click to recall pets and call your bonded mount; left-click the air for the menu"
 
 [upgrade.taming.blood_bond]
 lore1 = "Damage Shared with Pets"
@@ -3713,6 +3737,7 @@ description = "All damage you deal heals you, overflow fills a blood reservoir, 
 lore1 = "Nova Radius"
 lore2 = "Plague Spread Radius"
 lore3 = "Corpse Health Added to Nova Damage"
+lore4 = "Hearts per Lance"
 name = "Plague Nova"
 description = "Kills burst, spread their afflictions and fire lances."
 
@@ -3723,6 +3748,7 @@ lore3 = "Death Defiance Cooldown"
 lore4 = "Servant Lifetime"
 lore5 = "Bones per Servant Raised by Hand"
 lore6 = "Health Cost per Hand-Raised Servant"
+lore7 = "Time Between Absorbs"
 name = "Deathless"
 description = "Bones absorb hits, a death save leaves you at 1 health, and skeletal servants rise for you."
 usage = "Sneak and right-click with bones to raise one; sneak and right-click a servant with a bone to change its role"
@@ -3744,7 +3770,7 @@ lore4 = "Finisher Damage per Stack"
 lore5 = "Finisher Weakness Level"
 lore6 = "Finisher Cooldown"
 name = "Unbroken Combo"
-description = "Combo stacks survive being hit, each stack slows the target, and a finisher at full stacks spends them all."
+description = "Combo stacks survive being hit, each stack slows the target, and a finisher at full stacks spends them all and knocks a mob's held item loose."
 usage = "Sneak and hit at full stacks to finish"
 
 [upgrade.unarmed.seismic_throw]
@@ -3766,7 +3792,7 @@ description = "Bind golems, weave nodes and run every core at full strength; fra
 
 [upgrade.golemancy.runeforged]
 name = "Runeforged"
-description = "An extra rune slot, stronger runes, and twin cores in any golem."
+description = "An extra rune slot, stronger runes, and twin cores in any golem; after two, each twin core costs a Masterwork Heart."
 lore2 = "Extra Rune Slots on Every Golem"
 lore3 = "Tier 3 Rune Bonus"
 lore4 = "Golems with Twin Cores"
@@ -3778,6 +3804,7 @@ heart_needed = "This twin core needs a Masterwork Heart in your inventory"
 [tool.agility.grappling_line]
 name = "Grappling Line"
 usage = "Right-click a block to reel in, right-click again to let go"
+usage_held = "Hold use on a block to swing, let go to release"
 
 [tool.architect.masons_template]
 name = "Mason's Template"
@@ -3807,6 +3834,7 @@ replace_locked = "Replacing needs {upgrade}"
 [tool.brewing.bandolier]
 name = "Alchemist's Bandolier"
 stored = "Potions: {count}"
+controls = "Right-click: load · Sneak + right-click: take out · Sneak + scroll: pick"
 active = "Active: {potion} ({slot}/{count})"
 empty = "No potions loaded"
 full = "Bandolier full"
@@ -3817,6 +3845,11 @@ stacked = "Hold one Bandolier, not a stack"
 
 [tool.crafting.artisans_ledger]
 name = "Artisan's Ledger"
+usage_open = "Right-click to open"
+usage_store = "Drop a crafted item or a workstation on an empty page"
+usage_craft = "Click a page to craft, shift-click for a batch"
+usage_clear = "Right-click a page to clear it"
+usage_station = "Station pages need that station in your inventory"
 empty = "Empty Page"
 missing = "Missing {items}"
 unknown = "No recipe you can craft"
@@ -3850,7 +3883,7 @@ search_cost = "Costs {paper} paper and {hunger} hunger"
 search_cooldown = "Ready in {time}"
 searching = "Searching for {structure}"
 search_found = "Found {structure}: {direction}, {distance} blocks"
-search_none = "No unfound {structure} within {range} blocks"
+search_none = "No unfound {structure} in explored land within {range} blocks"
 new_waypoint = "New waypoint"
 name_prompt = "Type a name for a waypoint where you stand."
 waypoint_added = "Waypoint {name} set"
@@ -3864,6 +3897,9 @@ section_biomes = "Biomes"
 
 [tool.excavation.grading_stakes]
 name = "Grading Stakes"
+usage_level = "Right-click two corners to level the ground between them"
+usage_pull = "Sneak-right-click to pull the stakes"
+usage_needs = "Needs a shovel in your hotbar and dirt, sand or gravel to fill"
 stake = "Stake: {x}, {y}, {z}"
 pulled = "Stakes pulled"
 too_wide = "At most {size} by {size}"
@@ -3877,10 +3913,14 @@ protected = "Stopped at protected ground"
 [tool.herbalism.scarecrow]
 name = "Scarecrow"
 harvests = "Harvests Left"
+fills = "Fills a chest or barrel beside it"
+repair = "Repair: Hay Bale +{amount}"
+no_chest = "No chest or barrel beside it"
 placed = "Scarecrows"
 
 [tool.hunter.trackers_compass]
 name = "Tracker's Compass"
+usage = "Right-click a creature to track its kind, sneak-right-click to pick a kind you killed"
 lore1 = "Points to the nearest of a tracked kind"
 tracking = "Tracking {kind}"
 reading = "{kind} {distance} blocks"
@@ -3898,6 +3938,8 @@ stone_drop = "Stone: Drop"
 stone_discard = "Stone: Discard"
 busy = "A charge is already set"
 no_pickaxe = "No pickaxe in your hotbar"
+hold_pickaxe = "Hold your pickaxe when it goes off"
+usage = "Right-click stone to set, then hold your pickaxe; sneak + right-click toggles stone drops"
 stone_only = "Stone only"
 opened = "{blocks} blocks opened"
 worn = "Pickaxe worn out"
@@ -3905,6 +3947,7 @@ protected = "Stopped at protected ground"
 
 [tool.ranged.quiver]
 name = "Quiver"
+usage = "Right-click to store arrows, sneak-right-click to take them out"
 arrows = "Arrows"
 spectral_arrows = "Spectral Arrows"
 stacked = "Hold one Quiver, not a stack"
@@ -3914,6 +3957,9 @@ name = "Snare Arrow"
 
 [tool.ranged.ricochet_arrow]
 name = "Ricochet Arrow"
+
+[tool.ranged.munition]
+unspent = "{arrow} needs a bow without Infinity"
 
 [tool.rift.anchor]
 name = "Rift Anchor"
@@ -3963,6 +4009,7 @@ name = "Whetstone"
 serrated = "Serrated"
 weighted = "Weighted"
 keen = "Keen"
+usage = "Right-click with a sword in your off hand"
 
 [tool.taming.whistle]
 name = "Beastmaster's Whistle"
@@ -4082,7 +4129,7 @@ lore = ["Up to ", "glass blocks per use"]
 [architect.glass]
 name = "Silk-Touch Glass"
 description = "Pick up glass blocks intact instead of shattering them."
-usage = "Break glass with an empty hand"
+usage = "Break glass with an empty hand or any non-tool item"
 lore1 = "Your hands gain silk touch for Glass"
 lore = ["Your hands gain silk touch for Glass"]
 
@@ -4094,7 +4141,7 @@ usage = "Sneak and left-click a block face to link the remote; right-click to pu
 [architect.placement]
 name = "Builder's Wand"
 description = "Place many blocks across a surface at once."
-usage = "Sneak while holding a block that matches the surface you look at"
+usage = "Sneak and place a block on a face of the same block"
 lore1 = "You need"
 lore2 = "blocks in your hand to place this"
 lore3 = "Covers a face of matching blocks"
@@ -4195,7 +4242,8 @@ usage = "Left-click a corner; right-click the opposite corner"
 
 [architect.demolition]
 name = "Mason's Eraser"
-description = "Erase your own recent placements near-instantly with no drops."
+description = "Erase your own recent placements near-instantly; the blocks go straight back to your inventory."
+usage = "Break a block you placed in the last few seconds"
 lore1 = "Your fresh placements break near-instantly"
 lore2 = "Seconds a placement counts as fresh"
 lore = ["Your fresh placements break near-instantly", "Seconds a placement counts as fresh"]
@@ -4260,11 +4308,12 @@ usage = "Craft 8 logs and 1 sapling in a crafting table"
 [axe.drop_to_inventory]
 name = "Axe Drop to Inventory"
 short_name = "Drop to Inventory"
+description = "Logs and leaves you break with an axe go straight into your inventory."
 
 [axe.ground_smash]
 name = "Axe Ground Smash"
 description = "Slam the ground to damage and launch nearby enemies."
-usage = "Jump, then sneak while holding an axe"
+usage = "Jump, then hold sneak until you land, holding an axe"
 lore1 = "Damage"
 lore2 = "Block Radius"
 lore3 = "Knockback Strength"
@@ -4391,7 +4440,7 @@ lore = ["Chestplate on the ground, elytra in the air.", "Swaps at most once ever
 
 [blocking.counter_guard]
 name = "Counter Guard"
-description = "Each blocked hit builds shield stacks. Your next proc consumes stacks to reflect damage to the attacker."
+description = "Each blocked hit builds shield stacks. Each hit taken has a chance to spend the stacks and strike back at the attacker."
 lore1 = "Max Stored Counter Stacks"
 lore2 = "Strike-Back Chance"
 lore3 = "Base Strike-Back Damage"
@@ -4418,7 +4467,7 @@ lore = ["Projectile Reflect Chance", "Reflected Damage Factor", "Reflect Cooldow
 [blocking.bulwark_bash]
 name = "Bulwark Bash"
 description = "Shielded critical hits release a bash shockwave."
-usage = "Sprint-jump and land a crit while holding a shield"
+usage = "Sprint-jump and land a crit with a shield in your off hand"
 lore1 = "Bash Range"
 lore2 = "Bash Damage"
 lore3 = "Bash Cooldown"
@@ -4465,7 +4514,7 @@ lore = ["Level 2 gives 1,200 durability."]
 
 [blocking.interpose]
 name = "Interpose"
-description = "Redirect part of a wounded ally's damage onto your shield."
+description = "Redirect part of a wounded ally's damage onto your shield, at a little hunger each time."
 usage = "Sneak and block near a wounded ally"
 lore1 = "Damage Redirect Share"
 lore2 = "Interpose Range"
@@ -4477,14 +4526,14 @@ extended-lore = "Extended potion lore"
 
 [brewing.lingering]
 name = "Lingering Brew"
-description = "Brewed potions last longer!"
+description = "Potions brewed in your brewing stands last longer!"
 lore1 = "Flat time added to effects"
 lore2 = "Effect length multiplier"
 lore = ["Flat time added to effects", "Effect length multiplier"]
 
 [brewing.super_heated]
 name = "Super Heated Brew"
-description = "Brewing stands work faster the hotter they are."
+description = "Your brewing stands work faster for each fire or lava block touching their sides or bottom."
 lore1 = "Faster Brewing per Fire Block"
 lore2 = "Faster Brewing per Lava Block"
 lore = ["Faster Brewing per Fire Block", "Faster Brewing per Lava Block"]
@@ -4547,6 +4596,7 @@ description = "Unlocks brewing Potions of Saturation, which restore hunger."
 
 [brewing.doses]
 left = "Opened: {left}/{total} doses left"
+opened = "Opened: doses only"
 
 [chronos.preferences]
 preference_chronosrewind_clock = "Clock"
@@ -4632,8 +4682,9 @@ clock-sounds = "Clock sounds"
 
 [chronos.time_in_a_bottle]
 name = "Time in a Bottle"
-description = "A bottle that stores time and spends it to speed up timed blocks, growing plants and young animals."
+description = "A bottle that stores time and spends it to speed up timed blocks, growing plants and young animals. Craft it from a clock, any Swiftness potion and a glass bottle."
 usage = "Hold the bottle and use it on a target to spend stored time."
+recipe = "Needs a Swiftness potion"
 lore1 = "Stored seconds gained per second"
 lore2 = "Time acceleration per stored second"
 lore = ["Stored seconds gained per second", "Time acceleration per stored second"]
@@ -4648,11 +4699,12 @@ lore3 = "Slowness amplifier cap on players"
 root_lore = "{stacks} stacks root a mob for {seconds}s"
 root_player_lore = "Players get Slowness {level} for {seconds}s instead"
 lore = ["Melee attacks apply stacking slowness", "Slowness duration cap on mobs", "Slowness amplifier cap on players"]
+lore_cost_hunger = "Hunger cost per hit"
 
 [chronos.instant_recall]
 name = "Instant Recall"
 description = "Rewind to a recent moment with health and hunger restored. Costs the clock and part of your remaining health, but never kills you."
-usage = "Trigger with the combo shown on the item, such as a clock click or a double jump."
+usage = "Trigger with the combo shown on the item, such as a clock click."
 lore1 = "How far back you rewind"
 lore2 = "Cooldown"
 lore3 = "Your inventory is not rewound"
@@ -4676,8 +4728,9 @@ trigger_surface = "{trigger} ({surface})"
 
 [chronos.time_bomb]
 name = "Time Bomb"
-description = "A crafted chrono bomb that creates a temporal field, slowing entities and freezing projectiles."
+description = "A crafted chrono bomb that creates a temporal field, slowing entities and freezing projectiles. It slows you too while you stand in it."
 usage = "Right-click with the bomb to throw it."
+needs = "Needs {adaptation}"
 lore1 = "Temporal field radius"
 lore2 = "Temporal field duration"
 lore3 = "Bomb cooldown"
@@ -4688,7 +4741,7 @@ lore = ["Temporal field radius", "Temporal field duration", "Bomb cooldown"]
 
 [chronos.temporal_echo]
 name = "Temporal Echo"
-description = "Projectiles replay once after a short delay at reduced strength."
+description = "Arrows, snowballs, eggs and ender pearls replay once after a short delay at reduced strength."
 lore1 = "Echo Delay"
 lore2 = "Echo Speed"
 lore3 = "Echo Cooldown"
@@ -4711,6 +4764,8 @@ lore_cost_shard = "Consumes the amethyst shard on cast"
 name = "Rewind"
 description = "Mark a moment, then snap back to it with health and hunger restored. Each rewind costs hunger."
 usage = "Sneak + swap hands to mark, repeat within the window to rewind."
+description_trace = "Run back along your path of the last few seconds with health and hunger restored. Each rewind costs hunger."
+usage_trace = "Sneak + swap hands to run back."
 lore1 = "Time to rewind after marking"
 lore2 = "Cooldown after a rewind"
 lore = ["Time to rewind after marking", "Cooldown after a rewind"]
@@ -4812,7 +4867,7 @@ durability = "Durability bonus"
 
 [crafting.deconstruction]
 name = "Deconstruction"
-description = "Break blocks and items down into salvageable base components."
+description = "Snip a dropped item back into half of its main material."
 usage = "Drop the item, then sneak + right-click it with shears"
 lore1 = "Armor must be fully repaired"
 lore = ["Armor must be fully repaired"]
@@ -4905,7 +4960,7 @@ lore = ["Grid-repair two matching tools to keep the better enchantments", "chanc
 
 [crafting.provisioner]
 name = "Provisioner"
-description = "Crafting or cooking food has a chance to yield bonus portions."
+description = "Crafting or cooking food has a chance to yield bonus portions. Stay near the furnace for cooked food."
 lore1 = "chance for bonus food portions"
 lore2 = "bonus portions per proc"
 lore = ["chance for bonus food portions", "bonus portions per proc"]
@@ -5000,7 +5055,7 @@ lore = ["Damage Reduction", "Experience Levels Spent", "Low health only, once pe
 
 [discovery.villager]
 name = "Villager Attraction"
-description = "Get better trades with villagers, at the cost of XP per interaction."
+description = "Opening a villager's trades can get you better prices, at a cost in experience levels."
 lore1 = "Better prices cost experience levels"
 lore2 = "Chance of Better Prices"
 lore3 = "Experience Levels Spent"
@@ -5036,7 +5091,7 @@ lore_cost_hunger = "Hunger cost per pulse"
 
 [discovery.insight]
 name = "Insight"
-description = "Look at a creature to reveal its health, armor, and attack. Higher levels add its effects, movement, defenses, and detection range, then nearby creatures."
+description = "Look at a creature to reveal its health, armor, and attack. Higher levels add its effects, movement, defenses, and detection range, then nearby creatures (Adapt client)."
 lore1 = "Detection Range"
 speed = "Speed"
 jump = "Jump"
@@ -5060,7 +5115,7 @@ lore = ["First-Visit XP Burst", "Speed Burst Duration"]
 
 [discovery.field_notes]
 name = "Field Notes"
-description = "Your first kill of each mob species pays big XP and banks a small permanent damage bonus against that species."
+description = "Your first kill of each mob species pays big XP, and every kill banks a small permanent damage bonus against that species, up to a cap."
 lore1 = "Max Damage Bonus per Species"
 lore2 = "First-Kill XP Bounty"
 lore = ["Max Damage Bonus per Species", "First-Kill XP Bounty"]
@@ -5075,7 +5130,7 @@ lore = ["Skill XP Bonus per Qualifying Skill", "Skill Level Needed to Qualify"]
 [discovery.relic_appraiser]
 name = "Relic Appraiser"
 description = "Appraise rare drops (heads, discs, armor trims, pottery sherds) for Discovery XP and XP in one random eligible skill."
-usage = "Sneak + right-click the item"
+usage = "Sneak + right-click a relic in your main hand"
 lore1 = "Appraisal XP (scaled by item rarity)"
 lore2 = "Random eligible skill XP"
 lore = ["Appraisal XP (scaled by item rarity)", "Random eligible skill XP"]
@@ -5149,8 +5204,9 @@ lore = ["Chance to refund spent lapis, up to your level and never more than the 
 
 [enchanting.quick_enchant]
 name = "Quick-Click Enchant"
-description = "Apply enchanted books straight onto items, with no anvil."
+description = "Apply new enchantments from books straight onto items, with no anvil."
 usage = "Click an enchanted book onto an item"
+nothing_fits = "Nothing on this book fits this item"
 lore1 = "Max Total Enchantment Levels"
 lore2 = "Cannot Enchant an item with more than "
 lore3 = "power"
@@ -5176,6 +5232,7 @@ lore = ["Anvil Cost Reduction"]
 name = "Offer Reroll"
 description = "Reroll an enchanting table's offers. Each reroll costs lapis and XP levels."
 usage = "Sneak + right-click an enchanting table"
+needs = "Needs {lapis} lapis and {levels} levels"
 lore1 = "Reroll Cooldown"
 lore2 = "Lapis Cost"
 lore = ["Reroll Cooldown", "Lapis Cost"]
@@ -5212,12 +5269,14 @@ lore1 = "Enchantment Loss Chance"
 lore2 = "Experience Level Cost"
 split = "Books Split Off"
 message = "{count} Books Split Off"
+needs = "Needs {levels} levels"
 lore = ["Enchantment Loss Chance", "Experience Level Cost"]
 
 [enchanting.soul_link]
 name = "Soul Link"
 description = "Soul-link an enchanted item so it survives death, gated by an XP level buffer."
-usage = "Sneak + right-click an anvil holding the item"
+usage = "Sneak + right-click an anvil holding the item; a new link replaces the old one"
+failed = "Soul Link failed: needed {levels} levels"
 lore1 = "Experience Levels per Save"
 lore2 = "Re-Link Cooldown"
 linked = "Item Soul-Linked"
@@ -5241,7 +5300,7 @@ lore = ["Offers Revealed"]
 
 [enchanting.infusion_transfer]
 name = "Infusion Transfer"
-description = "Move one enchantment onto the base item from a sacrifice item in an anvil."
+description = "Move the highest enchantment that fits onto the base item from a sacrifice item in an anvil."
 usage = "Right-click the base item in an anvil"
 lore1 = "Right Item Survival Chance"
 lore2 = "Experience Level Cost"
@@ -5254,8 +5313,9 @@ name = "Echo of Knowledge"
 description = "Charge an enchanted book with the XP you collect to upgrade an enchantment within vanilla caps."
 usage = "Hold the book while collecting XP"
 lore1 = "Charge per Experience Point"
+lore2 = "Charge per Enchantment Level"
 upgraded = "Enchant Upgraded"
-lore = ["Charge per Experience Point"]
+lore = ["Charge per Experience Point", "Charge per Enchantment Level"]
 
 [excavation.preferences.excavationtunneler]
 trigger = "Activation gesture"
@@ -5344,7 +5404,7 @@ lore = ["Mines faster while you dig", "Break speed tier"]
 [excavation.spelunker]
 name = "Super-Seeing Spelunker"
 description = "Reveals glowing ore through the ground around you, at the cost of a glow berry."
-usage = "Ore in your offhand, glow berries in your main hand, and sneak."
+usage = "Hold an ore block (mined with Silk Touch) in your off hand and glow berries in your main hand, then sneak."
 lore2 = "Block Range: "
 range = "Block Range: {range}"
 lore3 = "Uses a glow berry when ore is found"
@@ -5361,11 +5421,14 @@ lore = ["Scan Range", "Ping Chance", "Ping Cooldown"]
 [excavation.drop_to_inventory]
 name = "Shovel Drop to Inventory"
 short_name = "Drop to Inventory"
+description = "Drops from blocks you dig with a shovel go straight into your inventory."
 
 [excavation.omni_tool]
 name = "OMNI - T.O.O.L."
 description = "Merge several tools into one omni-tool that swaps to the right tool for the job. Merged tools never break."
 usage = "Shift-click one tool onto another in your inventory to merge; sneak-drop the omni-tool to take it apart."
+needs = "Needs {adaptation}"
+at_most = "At most {slots} tools"
 lore1 = "Merges your tools into a single omni-tool that"
 lore2 = "dynamically swaps to the right tool on the fly, based on your needs."
 lore5 = "Worn-out tools stop working instead of breaking"
@@ -5434,7 +5497,7 @@ lore = ["Bonus Drop Chance", "Wet dig speed tier"]
 [excavation.clod_hurler]
 name = "Clod Hurler"
 description = "Flings dug soft blocks at the nearest hostile mob. The drop flies back to you."
-usage = "Dig soft ground with a shovel while a hostile mob is in sight."
+usage = "Dig natural soft ground with a shovel while a hostile mob is in sight."
 lore1 = "Damage Multiplier"
 lore2 = "Throw Range"
 lore = ["Damage Multiplier", "Throw Range"]
@@ -5583,7 +5646,7 @@ growth-particles = "Growth particles"
 
 [herbalism.growth_aura]
 name = "Growth Aura"
-description = "Grow nature around you in an aura"
+description = "Grow nature around you in an aura. Pauses below half hunger."
 lore1 = "Aura Radius"
 lore2 = "Growth Aura Strength"
 lore3 = "Food Cost per Growth"
@@ -5616,6 +5679,7 @@ description = "Gives you the ability to craft Mushroom Blocks in a Crafting Tabl
 
 [herbalism.drop_to_inventory]
 name = "Hoe Drop to Inventory"
+description = "Drops from crops and plants you break with a hoe go straight into your inventory."
 short_name = "Drop to Inventory"
 
 [herbalism.hungry_shield]
@@ -5680,17 +5744,19 @@ lore1 = "Pulse Radius"
 lore2 = "Growth Tries per Pulse"
 lore3 = "Pulse Cooldown"
 lore4 = "Extra Growth per Bee"
-lore = ["Pulse Radius", "Growth Tries per Pulse", "Pulse Cooldown", "Extra Growth per Bee"]
+lore5 = "Food per Pulse"
+lore = ["Pulse Radius", "Growth Tries per Pulse", "Pulse Cooldown", "Extra Growth per Bee", "Food per Pulse"]
 
 [herbalism.spore_bloom]
 name = "Spore Bloom"
-description = "Spread controlled bloom patches across mycelium using mushrooms."
-usage = "Sneak + right-click mycelium with mushrooms."
+description = "Spread controlled bloom patches across mycelium or podzol using mushrooms."
+usage = "Sneak + place a mushroom on mycelium or podzol."
 lore1 = "Ground Spots per Bloom"
 lore2 = "Bloom Radius"
 lore3 = "Bloom Cooldown"
 lore4 = "Mushroom Cost"
-lore = ["Ground Spots per Bloom", "Bloom Radius", "Bloom Cooldown", "Mushroom Cost"]
+lore5 = "Food per Bloom"
+lore = ["Ground Spots per Bloom", "Bloom Radius", "Bloom Cooldown", "Mushroom Cost", "Food per Bloom"]
 
 [hunter.preferences]
 trail = "Private blood trail"
@@ -5734,7 +5800,7 @@ short_name = "Drop to Inventory"
 
 [hunter.trophy_skinner]
 name = "Trophy Skinner"
-description = "Precision kills can yield bonus trophy drops and occasional mob heads."
+description = "Kills while sneaking or by a shot from range can yield bonus trophy drops and occasional mob heads."
 lore1 = "Bonus Trophy Chance"
 lore2 = "Head Drop Chance"
 lore3 = "Shortest Distance for a Ranged Kill"
@@ -5845,6 +5911,7 @@ name = "Snare Line"
 description = "Hunter's snares root hostile mobs that cross them briefly. Bosses, wardens and elder guardians are immune."
 usage = "Craft the snare from string and iron, then right-click the ground"
 item = "Hunter's Snare"
+needs = "Needs Snare Line or Stalker's Trail"
 lore1 = "Seconds mobs are rooted"
 lore2 = "Trigger charges per snare"
 lore = ["Seconds mobs are rooted", "Trigger charges per snare"]
@@ -5881,6 +5948,7 @@ usage1 = "Throw to create a temporary web trap at the location"
 name = "Time in a Bottle"
 usage1 = "Passively stores time while in your inventory"
 usage2 = "Right-click timed blocks or baby animals to spend stored time"
+recipe = "Craft: clock + any Swiftness potion + glass bottle"
 stored = "Stored Time"
 stored_value = "Stored Time: {duration}"
 
@@ -6011,7 +6079,8 @@ name = "Windburst"
 description = "Heavy smashes erupt in a radial shockwave that hurls nearby enemies away."
 lore1 = "Shockwave Radius"
 lore2 = "Throw Strength"
-lore = ["Shockwave Radius", "Throw Strength"]
+lore3 = "Fall Needed (blocks)"
+lore = ["Shockwave Radius", "Throw Strength", "Fall Needed (blocks)"]
 
 [kinetics.quake_guard]
 name = "Quake Guard"
@@ -6063,7 +6132,7 @@ lore = ["Speed to Damage Factor"]
 
 [kinetics.dead_zone]
 name = "Dead Zone"
-description = "Enemies that crowd inside your spear's dead zone get shoved out, arming a riposte."
+description = "While you hold a spear, an enemy that hits you from inside your dead zone is shoved out, and your next spear hit in the window is a riposte."
 lore1 = "Shove Range"
 lore2 = "Counterattack Damage Bonus"
 lore = ["Shove Range", "Counterattack Damage Bonus"]
@@ -6138,7 +6207,7 @@ lore1 = "Seconds of cooldown between throws"
 lore2 = "Using Wither Skull: Toss a "
 lore3 = "Wither Skull"
 lore4 = "exploding on impact."
-usage = "Right-click while holding a Wither Skeleton Skull"
+usage = "Right-click while holding a Wither Skeleton Skull; each throw uses one skull"
 lore = ["Seconds of cooldown between throws", "Using Wither Skull: Toss a ", "Wither Skull", "exploding on impact."]
 
 [nether.wither_resist]
@@ -6158,8 +6227,9 @@ lore = ["Chance to Cancel Fire Damage"]
 
 [nether.lava_walker]
 name = "Lava Walker"
-description = "Stride over lava at the cost of hunger."
-usage = "Walk onto lava; turn on Sneak to drop through to sink by sneaking"
+description = "Stride over lava at the cost of hunger, until your food runs out."
+usage = "Walk onto lava. If Sneak to drop through is on, sneak to sink into it."
+hungry = "Too hungry for lava"
 lore1 = "Lava Stride Speed"
 lore2 = "Hunger Cost per Push"
 lore = ["Lava Stride Speed", "Hunger Cost per Push"]
@@ -6189,10 +6259,10 @@ lore = ["Extra Roll Chance", "Rare Bonus Chance"]
 
 [nether.soul_strider]
 name = "Soul Strider"
-description = "Move at full speed across soul sand and soul soil, gaining soul-speed bursts at mastery."
+description = "Move at full speed across soul sand and soul soil, gaining soul-speed bursts at max level."
 lore1 = "Soul Stride Speed"
-lore2 = "Mastery Soul-Speed Burst"
-lore = ["Soul Stride Speed", "Mastery Soul-Speed Burst"]
+lore2 = "Max-Level Soul-Speed Burst"
+lore = ["Soul Stride Speed", "Max-Level Soul-Speed Burst"]
 
 [nether.magma_skin]
 name = "Magma Skin"
@@ -6218,6 +6288,7 @@ lore = ["Strider Speed Tier", "Lava Dismount Rescue Radius"]
 [nether.crimson_feast]
 name = "Crimson Feast"
 description = "Eat nether fungi and warped flora, and gain fire resistance from any meal."
+usage = "Right-click with a nether fungus, root, sprout or vine in hand; sneak when aiming at a block or when full"
 lore1 = "Food Restored per Plant"
 lore2 = "Saturation per Plant"
 lore3 = "Fire Resistance per Meal"
@@ -6225,7 +6296,7 @@ lore = ["Food Restored per Plant", "Saturation per Plant", "Fire Resistance per 
 
 [nether.ashwalker]
 name = "Ashwalker"
-description = "Ignore magma-block and campfire burns, and shrug off most soul-fire damage at mastery."
+description = "Ignore magma-block and campfire burns, and shrug off most soul-fire damage at max level."
 lore1 = "Magma Block Immunity"
 lore2 = "Campfire Immunity"
 lore3 = "Soul-Fire Damage Reduction"
@@ -6281,7 +6352,7 @@ lore = ["Iron, gold and copper ore drop ingots", "% chance of an extra ingot"]
 [pickaxe.chisel]
 name = "Ore Chisel"
 description = "Chisel extra ore out of an ore block at a heavy durability cost."
-usage = "Right-click an ore with a pickaxe"
+usage = "Right-click an ore with a pickaxe that has no Silk Touch or Mending"
 lore1 = "Ore Drop Chance per Chisel"
 lore2 = "Durability per Chisel"
 lore = ["Ore Drop Chance per Chisel", "Durability per Chisel"]
@@ -6296,7 +6367,7 @@ short_name = "Drop to Inventory"
 [pickaxe.silk_spawner]
 name = "Pickaxe Silk-Spawner"
 description = "Spawners drop when you break them."
-usage = "Break a spawner with Silk Touch, or while sneaking"
+usage = "Break a spawner with Silk Touch; from level 2, also while sneaking"
 lore1 = "Spawners drop with Silk Touch"
 lore2 = "Spawners drop without Silk Touch"
 lore = ["Spawners drop with Silk Touch", "Spawners drop without Silk Touch"]
@@ -6357,7 +6428,7 @@ lore = ["Each broken block can restore 1-2 durability", "Chance to repair per br
 
 [pickaxe.gem_polish]
 name = "Trophy Polish"
-description = "Mining natural heads, skulls and dragon eggs grants experience."
+description = "Mining natural heads and skulls, such as the dragon head on an End ship, grants experience."
 lore1 = "Mine natural heads, skulls, or dragon eggs"
 lore2 = "Player-placed trophies grant no XP"
 lore3 = "Experience per trophy"
@@ -6509,7 +6580,7 @@ preference_landing = "Landing snap"
 
 [rift.remote_access]
 name = "Remote Access"
-description = "Bind a Reliquary Portkey to a container and open it from anywhere."
+description = "Craft a Reliquary Portkey, bind it to a container, and open it from anywhere."
 usage = "Sneak + left-click a container with the Portkey to bind it; sneak + left-click air to unbind."
 lore1 = "Opens its bound container from anywhere"
 lore = ["Opens its bound container from anywhere"]
@@ -6520,12 +6591,12 @@ confirm_unbind = "Confirm unbinding"
 
 [rift.blink]
 name = "Rift Blink"
-description = "Blink where you look. At level 2 a reactive blink can dodge attacks instead. Blinks cost no pearl; they hurt like one at level 1 and less from level 2."
+description = "Blink where you look. From level 2, set Activation to Dodge attacks to blink away from hits instead. Blinks cost no pearl; they hurt like one at level 1 and less from level 2."
 usage = "Double-jump to blink."
 lore1 = "Blink Range"
 lore2 = "Self-Damage (hearts)"
-lore3 = "Phases through walls"
-lore = ["Blink Range", "Self-Damage (hearts)", "Phases through walls"]
+lore3 = "Phases through walls (Wall phasing setting)"
+lore = ["Blink Range", "Self-Damage (hearts)", "Phases through walls (Wall phasing setting)"]
 short_name = "Blink"
 
 [rift.blink.setting]
@@ -6567,8 +6638,8 @@ lore = ["No fall damage after Levitation ends"]
 
 [rift.gate]
 name = "Rift Gate"
-description = "A recall gate that binds your location and teleports you back after a {duration} channel."
-usage = "Sneak + left-click the gate to bind, right-click to teleport, sneak + left-click air to unbind."
+description = "Craft an Ocular Anchor, bind it to where you stand, and it channels you back after {duration}. A finished trip uses it up."
+usage = "Hold the Ocular Anchor: sneak + left-click to bind, right-click to teleport, sneak + left-click air to unbind."
 description_freehand = "Binds a recall point to an Eye of Ender and channels you back to it after {duration}, blind and floating. A finished trip uses up the eye."
 lore1 = "you can be hurt while channelling"
 lore = ["you can be hurt while channelling"]
@@ -6619,6 +6690,7 @@ lore2 = "Level 2: Villagers and large targets"
 lore3 = "Level 3: Any target, including players"
 lore4 = "Tagged Pearl Throw Cooldown"
 lore = ["Level 1: Passive and hostile mobs", "Level 2: Villagers and large targets", "Level 3: Any target, including players", "Tagged Pearl Throw Cooldown"]
+needs_level = "Needs Ender Taglock {level}"
 
 [rift.void_skin]
 name = "Void Skin"
@@ -6877,7 +6949,7 @@ lore = ["Luck Bonus", "Fish Pull Range (blocks)"]
 [seaborn.hydro_jet]
 name = "Hydro Jet"
 description = "Burst forward on a jet of water. Costs hunger and a charge."
-usage = "Tap sneak while swimming"
+usage = "Tap sneak while sprint-swimming"
 lore1 = "Burst Force"
 lore2 = "Jet Charges"
 lore = ["Burst Force", "Jet Charges"]
@@ -7007,7 +7079,7 @@ recipes = "Recipes"
 [skill.hunter]
 name = "Hunter"
 icon = "☠"
-description = "Hunting is about the journey, not the outcome. Level up by slaying mobs; its boons trigger when you are struck, at the cost of hunger."
+description = "Hunting is about the journey, not the outcome. Level up by slaying mobs; its boons trigger when you are struck, at the cost of hunger, and pause while you have the Hunger effect."
 quip = "It's about the journey. And the loot."
 unlock_quip_1 = "Something out there should be worried"
 unlock_quip_2 = "Now hunting with extra spite"
@@ -7437,7 +7509,9 @@ description = "A sword crit unleashes a bleeding slash around the target."
 lore1 = "Cyclone Radius"
 lore2 = "Cyclone Damage"
 lore3 = "Cyclone Cooldown"
-lore = ["Cyclone Radius", "Cyclone Damage", "Cyclone Cooldown"]
+lore4 = "Hunger Cost"
+lore5 = "Sword Durability Cost"
+lore = ["Cyclone Radius", "Cyclone Damage", "Cyclone Cooldown", "Hunger Cost", "Sword Durability Cost"]
 
 [sword.lunge_strike]
 name = "Lunge Strike"
@@ -7467,7 +7541,10 @@ description = "Grind a temporary sharpness buff onto your sword for durability a
 usage = "Sneak and right click a grindstone with a sword"
 lore1 = "Bonus Damage on Sword Hits"
 lore2 = "Buff Duration"
-lore = ["Bonus Damage on Sword Hits", "Buff Duration"]
+lore3 = "Sword Durability Cost"
+lore4 = "XP Level Cost"
+lore5 = "Ritual Cooldown"
+lore = ["Bonus Damage on Sword Hits", "Buff Duration", "Sword Durability Cost", "XP Level Cost", "Ritual Cooldown"]
 
 [sword.crescent_guard]
 name = "Crescent Guard"
@@ -7574,6 +7651,7 @@ lore = ["Shared Damage", "Pet Health Floor"]
 [taming.mounted_tactics]
 name = "Mounted Tactics"
 description = "Gain mount-specific combat and handling bonuses while riding."
+usage = "Press sprint while riding forward on the ground to charge (Adapt client)"
 lore1 = "Mounted Damage Bonus"
 lore2 = "Mounted Damage Reduction"
 lore = ["Mounted Damage Bonus", "Mounted Damage Reduction"]
@@ -7666,7 +7744,7 @@ lore = ["Damage retaliated when struck"]
 
 [tragoul.globe]
 name = "Globe of Pain"
-description = "Divide the Damage you deal based on the number of enemies around you!"
+description = "Your melee hits are split across the enemies around you."
 lore1 = "The more mobs around you, the less damage each one takes"
 lore2 = "Range: "
 lore3 = "Bonus damage per share: "
@@ -7724,6 +7802,9 @@ lore2 = "most health healed per second"
 lore = ["of damage you deal returned as health", "most health healed per second"]
 
 [tragoul.skeletal_servant]
+refuse_cap = "Servant cap reached"
+refuse_bones = "Needs {count} bones"
+refuse_health = "Not enough health"
 description = "Raise skeletal servants, one per level: a Guard that stays close, a Bowman that keeps its distance, or a Berserker that chases hard. They hunt your mark, last up to 2 minutes (never expire from level 3), and inherit your other Tragoul perks."
 usage = "Sneak and right-click with bones to raise one; sneak and right-click a servant with a bone to change its role"
 lore1 = "Servant Lifetime"
@@ -7824,7 +7905,7 @@ lore = ["Sprint Punch Bonus Damage", "Requires an empty main hand while sprintin
 [unarmed.battering_charge]
 name = "Battering Charge"
 description = "Sprinting into enemies with fists or a shield deals impact damage."
-usage = "Sprint into an enemy"
+usage = "Punch an enemy while sprinting with both hands empty or a shield"
 lore1 = "Impact Damage Bonus"
 lore2 = "Impact Knockback"
 lore3 = "Charge Cooldown"
@@ -7873,7 +7954,7 @@ lore = ["Flat Punch Damage", "Soft Block Punch Haste"]
 
 [unarmed.grapple]
 name = "Grapple"
-description = "Grab a mob or player and hurl it where you look. Player grapples respect PvP protection. Each throw adds exhaustion."
+description = "Grab a mob or player (not bosses) and hurl it where you look. Player grapples respect PvP protection. Each throw adds exhaustion."
 usage = "Sneak-punch to grab, then hit again or release sneak to hurl"
 lore1 = "Hurl Force"
 lore2 = "Grapple Cooldown"
@@ -7975,76 +8056,76 @@ seaborne = "Seaborne"
 nether = "Nether"
 
 [mutated.fuel.swords]
-description = "5 durability from your sword"
+description = "{durability} durability from a sword in your hand or hotbar"
 
 [mutated.fuel.axes]
-description = "5 durability from your axe"
+description = "{durability} durability from an axe in your hand or hotbar"
 
 [mutated.fuel.unarmed]
-description = "1 point of hunger"
+description = "{hunger} hunger"
 
 [mutated.fuel.ranged]
-description = "1 arrow"
+description = "{arrows}× plain arrow"
 
 [mutated.fuel.blocking]
-description = "10 shield durability"
+description = "{durability} durability from the shield in your hand"
 
 [mutated.fuel.stealth]
-description = "your cover and 2 points of hunger (you are revealed)"
+description = "your invisibility, {glowing} s of Glowing and {hunger} hunger, while sneaking unhunted or invisible with no decoy standing"
 
 [mutated.fuel.hunter]
-description = "2 points of hunger"
+description = "{hunger} hunger"
 
 [mutated.fuel.tragoul]
-description = "1 heart of your own health"
+description = "{hearts}× heart of your own health, not below {floor} hearts"
 
 [mutated.fuel.agility]
-description = "your momentum and 2 points of hunger (you stop)"
+description = "your momentum while moving on foot and {hunger} hunger (you stop)"
 
 [mutated.fuel.kinetics]
-description = "your fall height and 2 points of hunger (the landing is cancelled)"
+description = "a fall of {fall}+ blocks and {hunger} hunger (the landing is cancelled)"
 
 [mutated.fuel.rift]
-description = "1 ender pearl"
+description = "{pearls}× plain ender pearl"
 
 [mutated.fuel.chronos]
-description = "a 20 s cooldown on your clock"
+description = "a {seconds} s cooldown on your clock"
 
 [mutated.fuel.pickaxe]
-description = "5 durability from your pickaxe"
+description = "{durability} durability from a pickaxe in your hand or hotbar"
 
 [mutated.fuel.excavation]
-description = "8 dirt, sand or gravel"
+description = "{amount} dirt, sand or gravel"
 
 [mutated.fuel.herbalism]
-description = "3 seeds or crops"
+description = "{amount}× seed or crop"
 
 [mutated.fuel.architect]
-description = "4 blocks from your hand"
+description = "{amount}× block of one kind from your inventory"
 
 [mutated.fuel.crafting]
-description = "1 iron nugget"
+description = "{amount}× iron nugget"
 
 [mutated.fuel.enchanting]
-description = "1 vanilla XP level"
+description = "{levels}× vanilla XP level"
 
 [mutated.fuel.brewing]
-description = "a quarter of the potion in your Bandolier or off hand"
+description = "a quarter of a brewed potion in your Bandolier or off hand (hotbar while holding a shield or clock)"
 
 [mutated.fuel.discovery]
-description = "1 paper or map"
+description = "1 paper or empty map"
 
 [mutated.fuel.taming]
-description = "1 bone or piece of meat"
+description = "{amount}× bone or piece of meat"
 
 [mutated.fuel.golemancy]
-description = "1 copper or iron nugget"
+description = "{amount}× copper or iron nugget"
 
 [mutated.fuel.seaborne]
-description = "3 air bubbles and 2 points of hunger"
+description = "{bubbles} air bubbles and {hunger} hunger, underwater only"
 
 [mutated.fuel.nether]
-description = "1 blaze powder"
+description = "{amount} blaze powder"
 
 [mutated.signature.swords.stealth.first]
 name = "Unseen Blade"
@@ -8102,13 +8183,13 @@ lore1 = "Time after a blink"
 
 [mutated.signature.hunter.ranged.first]
 name = "Called Shot"
-description = "The nearest wild creature of your Tracker's Compass species glows for you far past the compass's range, and a bow drawn at it locks on so the arrow seeks it."
+description = "With a set Tracker's Compass in your off hand, the nearest wild creature of its species glows for you far past the compass's range, and a bow drawn at it locks on so the arrow seeks it."
 lore1 = "Glow range"
 lore2 = "Lock range"
 
 [mutated.signature.hunter.taming.first]
 name = "Pack Hunt"
-description = "Your pets take up your blood trail or your Tracker's Compass species on their own, never past 32 blocks from you, and their bites on that quarry build and use your Apex Predator ramp."
+description = "Your pets take up your blood trail or the species of the Tracker's Compass in your hand on their own, never past 32 blocks from you, and their bites on that quarry build and use your Apex Predator ramp."
 lore1 = "Hunt range"
 lore2 = "Pets per hunt"
 lore3 = "Pet damage per ramp stack"
@@ -8129,7 +8210,7 @@ lore3 = "Blood from a wither skeleton"
 
 [mutated.signature.kinetics.agility.first]
 name = "Momentum Bank"
-description = "Run speed you carry into a mace dive is banked: Comet's shockwave grows with it, up to 50% stronger, and you land keeping that speed."
+description = "Run speed above a plain sprint that you carry into a mace smash on a creature is banked: Comet's shockwave grows with it, up to 50% stronger, and you land keeping that speed."
 lore1 = "Most shockwave bonus"
 lore2 = "Kept speed duration"
 
@@ -8182,11 +8263,13 @@ lore2 = "Cooldown per pet"
 
 [mutated.signature.chronos.golemancy.first]
 name = "Overclock"
-description = "Run your golems nearby at triple speed, for 60 s of stored chrono bottle time."
+description = "Run your golems nearby at triple speed, for 60 s of time stored in a Time in a Bottle."
 usage = "Sneak + swap hands with a clock."
 lore1 = "Golem work speed"
 lore2 = "Duration"
 lore3 = "Stored bottle time used"
+no_golems = "No golems nearby"
+no_time = "Needs {seconds} s stored in a Time in a Bottle"
 
 [mutated.signature.pickaxe.architect.first]
 name = "Tunnel Builder"
@@ -8203,13 +8286,14 @@ lore2 = "Extra blocks per swing"
 [mutated.signature.excavation.architect.first]
 name = "Foundation Pour"
 description = "Grading Stakes dig your chalk guide's line or circle and fill it with your off-hand block as a foundation, one block deeper per level."
-usage = "Left-click with Grading Stakes"
+usage = "Left-click with Grading Stakes, a drafted Chalk Wand and a shovel on your hotbar and the block in your off hand"
+no_block = "Hold the block to pour in your off hand"
 lore1 = "Foundation depth"
 lore2 = "Blocks per pour"
 
 [mutated.signature.herbalism.taming.first]
 name = "Shepherd's Field"
-description = "Harvesting a crop that grew on its own feeds your pets and the animals you fed inside Wildgrowth's reach, one of your own produce each: they heal and graze in place without trampling, and never breed from it."
+description = "Harvesting a crop that grew on its own feeds your pets and the animals you fed inside Wildgrowth's reach, one item of their food from your inventory each: they heal and graze in place without trampling, and never breed from it."
 lore1 = "Animals fed per harvest"
 lore2 = "Healing per feed"
 lore3 = "Grazing time"
@@ -8217,7 +8301,7 @@ lore3 = "Grazing time"
 [mutated.signature.herbalism.rift.first]
 name = "Rift Harvest"
 description = "The produce of each Harvest Moon sweep goes into the containers beside your chosen Rift Anchor, or your ender chest without one; seeds stay with you."
-usage = "Sneak and right-click one of your Rift Anchors with a hoe to choose it"
+usage = "Sneak and right-click one of your Rift Anchors (Rift's Pocket Realm) with a hoe to choose it"
 lore1 = "Stacks per sweep"
 
 [mutated.signature.architect.crafting.first]
@@ -8228,21 +8312,25 @@ lore2 = "Base blocks from carried containers"
 
 [mutated.signature.crafting.architect.first]
 name = "Prefab Crate"
-description = "A Mason's Template and a chest craft into a crate holding every block the copy needs. The crate shows the build where it will stand, turns it, and unfolds it there."
+description = "A Mason's Template (from Architect's Skyhook) and a chest craft into a crate holding every block the copy needs. The crate shows the build where it will stand, turns it, and unfolds it there."
 usage = "Right-click a spot to preview, left-click to turn, right-click again to unfold"
 lore1 = "Blocks per crate"
 lore2 = "Blocks unfolded per tick"
 
 [mutated.signature.enchanting.crafting.first]
 name = "Runed Reforge"
-description = "A Runed Book takes the Masterwork bonus off gear and sets it onto gear that has none. One bonus per item."
-usage = "Right-click with the Runed Book, the gear in your off hand"
+description = "A Runed Book takes the Crafting Masterwork bonus off gear and sets it onto gear that has none. One bonus per item."
+usage = "Craft the Runed Book from a book, lapis lazuli and an amethyst shard; right-click with it, the gear in your off hand"
+off_hand = "Hold one piece of gear in your off hand"
+no_bonus = "No Crafting Masterwork bonus"
+has_bonus = "Already has a Crafting Masterwork bonus"
+not_gear = "Only tools, weapons and armor"
 lore1 = "Share of bonus kept"
 lore2 = "Masterwork Edge moves from level"
 
 [mutated.signature.brewing.nether.first]
 name = "Soulfire Distillery"
-description = "Your brewing stands over soul fire or lava brew Strength, Fire Resistance, Speed and Regeneration one level higher, up to III, for two thirds of the duration."
+description = "Your brewing stands over a soul campfire, soul fire or lava brew Strength, Fire Resistance, Speed and Regeneration one level higher, up to III, for two thirds of the duration."
 lore1 = "Potions raised per brew"
 lore2 = "Duration kept"
 
@@ -8266,8 +8354,9 @@ lore2 = "Idle lifetime"
 
 [mutated.signature.golemancy.architect.first]
 name = "Builder Golem"
-description = "One of your golems builds a Mason's Template stamp from your nearest Deposit Node while you stay within 32 blocks."
+description = "One of your golems builds a Mason's Template stamp from a Deposit Node within 16 blocks of it while you stay within 32 blocks."
 usage = "Preview a template stamp, then right-click your golem with the template"
+no_node = "No Deposit Node within {radius} blocks of the golem"
 lore1 = "Most blocks per build"
 lore2 = "Blocks per second"
 
@@ -8942,7 +9031,7 @@ already_bound = "That golem is already bound"
 not_owner = "That skeletal servant belongs to another player"
 village = "Only golems that players built can be bound"
 builder = "Only the player who built this golem can bind it right now"
-body_locked = "You can't bind {body} golems yet"
+body_locked = "Learn {body} Frame to bind {body} golems"
 core_not_allowed = "A {body} golem can't take a {core} core. {fits}"
 core_locked = "You haven't learned to bind {core} cores yet"
 protected = "You can't bind golems here"
@@ -9181,7 +9270,7 @@ lore = ["Extra Rune Slots per Golem", "Highest Usable Rune Tier", "Animus Plinth
 [golemancy.overseer]
 name = "Overseer"
 description = "Signal your bound golems with the Artificer's Crook to follow you, hold, go home or work, and as it grows, to attack what you look at, answer by channel, rally to you and guard you in formation."
-usage = "Use the Artificer's Crook on your golems"
+usage = "Left-click the air with the Crook to send a signal; sneak + left-click to change it"
 lore1 = "Block Signal Radius"
 lore2 = "Sic: Your Fighting Golems Attack What You Look At"
 lore3 = "Crook Channel Filter, Set in the Golem Roster"
@@ -9197,6 +9286,7 @@ sic_ignored = "Golems with combat off ignored Sic: {count}"
 [golemancy.mending]
 name = "Golem Mending"
 description = "Heal your golems with copper ingots, snow blocks and bone meal, let them mend near you and at home, and rebuild fallen golems from their Shattered Core."
+usage = "Right-click a golem with a repair item; sneak + right-click a fresh golem with a Shattered Core to rebuild"
 lore1 = "Bonus Healing from Repairs"
 lore2 = "Copper Ingots, Snow Blocks and Bone Meal Heal Your Golems"
 lore3 = "Health Regenerated near You"
@@ -9218,6 +9308,7 @@ unreadable = "This Shattered Core is damaged and can't rebuild a golem"
 [golemancy.stasis]
 name = "Stasis"
 description = "Pack your bound golems into Dormant Golem blocks with the Crook and place the block to wake them anywhere, with their cores, runes, cargo and health intact."
+usage = "Sneak + right-click your golem with the Crook"
 lore1 = "Seconds to Pack a Golem"
 lore2 = "Instant Packing"
 lore3 = "Place a Dormant Golem to Awaken It"
@@ -9236,7 +9327,7 @@ void = "This Dormant Golem crumbles: it no longer holds its golem"
 not_owner = "This Dormant Golem belongs to another player"
 locked = "Awakening a Dormant Golem needs Stasis"
 unreadable = "This Dormant Golem is damaged and can't awaken"
-body_locked = "You can't awaken {body} golems yet"
+body_locked = "Learn {body} Frame to awaken {body} golems"
 no_room = "A Dormant Golem needs an open block to awaken in"
 server_cap = "The server already has as many awake golems as it allows"
 protected = "You can't awaken golems here"
@@ -9334,7 +9425,7 @@ failed = "The infusion failed and your levels were returned"
 
 [architect.gravity_shift]
 name = "Gravity Shift"
-description = "Turn your own gravity onto a wall or the ceiling."
+description = "Turn your own gravity onto a wall or the ceiling. Needs the Adapt client mod."
 usage = "Shift plus an arrow key turns you onto the wall that way; the arrow toward the world floor returns you to normal gravity"
 lore1 = "Seconds off world gravity"
 lore2 = "Blocks of fall forgiven after a shift"

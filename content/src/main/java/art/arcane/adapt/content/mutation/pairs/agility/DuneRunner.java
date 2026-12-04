@@ -43,6 +43,7 @@ public final class DuneRunner extends PairAbility<DuneRunner.Config> {
 
   public DuneRunner(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sand"));
+    requires(Slipstream.ID);
   }
 
   @Override

@@ -36,6 +36,7 @@ public final class SoftSoles extends PairAbility<SoftSoles.Config> {
 
   public SoftSoles(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chainmail_boots"));
+    requires(StealthTrapSense.ID);
   }
 
   @Override

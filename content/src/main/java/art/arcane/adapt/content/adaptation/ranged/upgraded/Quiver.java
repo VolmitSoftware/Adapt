@@ -155,6 +155,7 @@ public class Quiver extends MutationTool<Quiver.Data> {
 
   @Override
   public void applyLore(Data data, List<String> lines) {
+    lines.add(TextFormat.GRAY + Text.key("adapt.tool.ranged.quiver.usage").resolve());
     for (Kind kind : Kind.values()) {
       int count = data.count(kind);
       if (count > 0) {

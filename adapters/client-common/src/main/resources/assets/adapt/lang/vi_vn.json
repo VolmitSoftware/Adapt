@@ -4,5 +4,11 @@
   "adapt.screen.switch_on": "Bật",
   "adapt.screen.switch_off": "Tắt",
   "adapt.screen.recipes": "Công thức",
-  "adapt.screen.any_potion": "Thuốc bất kỳ"
+  "adapt.screen.any_potion": "Thuốc bất kỳ",
+  "adapt.screen.masterwork": "Kiệt tác",
+  "adapt.screen.masterwork_confirm": "Xác nhận",
+  "adapt.screen.masterwork_bonus": "Thích nghi +%s",
+  "adapt.screen.masterwork_grouped": "Gộp nhóm: %s",
+  "adapt.screen.masterwork_mutated": "Đã đột biến",
+  "adapt.screen.masterworked": "Đã thành kiệt tác"
 }

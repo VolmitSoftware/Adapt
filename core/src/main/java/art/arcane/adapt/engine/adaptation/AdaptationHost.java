@@ -28,9 +28,11 @@ import art.arcane.adapt.engine.advancement.AdvancementTrees;
 import art.arcane.adapt.engine.advancement.ToastQuips;
 import art.arcane.adapt.engine.attribute.AdaptAttributeService;
 import art.arcane.adapt.engine.component.ComponentHost;
+import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.mutation.upgrade.Lending;
 import art.arcane.adapt.engine.mutation.MutatedText;
+import art.arcane.adapt.engine.mutation.upgrade.FuelLines;
 import art.arcane.adapt.api.mutation.FuelBlock;
 import art.arcane.adapt.engine.mutation.upgrade.UpgradeCaches;
 import art.arcane.adapt.engine.player.PlayerApi;
@@ -256,6 +258,11 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
     }
     int own = AdaptationRuntimeGuards.getLevel(adaptation, player);
     return Lending.fusedLevel(adaptation, skill, own, (Adaptation<?> upgrade) -> upgrade.getLevel(player));
+  }
+
+  @Override
+  public boolean masterworked(PlayerRef player) {
+    return SkillMasterworks.masterworked(player, skillId);
   }
 
   @Override
@@ -610,10 +617,15 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
   @Override
   public String description() {
     if (adaptation instanceof FuelBlock<?> fuel) {
-      return AdaptLanguage.render(MutatedText.fuelPhrase(MutatedText.VIEWER, fuel.getSkill()));
+      return FuelLines.cost(fuel.getSkill());
     }
     String resolved = SkillHost.optionalText(adaptation.getLocalizationKey() + ".description");
     return resolved.isEmpty() ? AdaptLanguage.text(RuntimeMessages.NO_DESCRIPTION_PROVIDED) : resolved;
+  }
+
+  /** The message {@code <adaptation key>.masterwork}, what it gains once its skill is masterworked; empty when none. */
+  public String masterworkText() {
+    return SkillHost.optionalText(adaptation.getLocalizationKey() + ".masterwork");
   }
 
   @Override

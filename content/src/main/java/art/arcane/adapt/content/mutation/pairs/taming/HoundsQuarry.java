@@ -44,6 +44,7 @@ public final class HoundsQuarry extends PairAbility<HoundsQuarry.Config> {
 
   public HoundsQuarry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_hide"));
+    requires(StalkersTrail.ID);
   }
 
   @Override

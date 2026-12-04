@@ -31,6 +31,7 @@ public final class LearnedBleeding extends PairAbility<LearnedBleeding.Config> {
 
   public LearnedBleeding(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fermented_spider_eye"));
+    requires(CrimsonTide.ID);
   }
 
   @Override

@@ -1,0 +1,68 @@
+# Masterwork text of golemancy: [skill.golemancy] masterwork_perk, and [golemancy.<adaptation>] masterwork
+
+[skill.golemancy]
+masterwork_perk = "Landing on one of your own golems bounces you back up with no fall damage."
+
+[skill.golemancy.masterwork_group]
+binding = "Binding"
+golems = "Golems"
+gathering = "Gathering"
+logistics = "Logistics"
+command = "Command"
+
+[golemancy.masterwork]
+masterwork = "You can keep one more masterwork golem."
+
+[golemancy.animus_binding]
+masterwork = "Binding a golem costs no experience levels."
+
+[golemancy.frost_frame]
+masterwork = "When a frost golem's snowball freezes a target, it throws a bonus snowball at another hostile nearby."
+
+[golemancy.copper_frame]
+masterwork = "Static Overdrive has no cooldown, so every nearby lightning strike restarts it."
+
+[golemancy.iron_frame]
+masterwork = "In Colossus Form, sweeping punches reach twice as far and hit two more hostiles."
+
+[golemancy.bone_frame]
+masterwork = "The Bone Lattice also takes Tide and Entropy runes."
+
+[golemancy.guardian_core]
+masterwork = "Less damage near your Guardians stacks for each awake Guardian near you, up to three."
+
+[golemancy.gatherer_core]
+masterwork = "Magnet pulls items from the Gatherer's whole pickup radius."
+
+[golemancy.harvester_core]
+masterwork = "Each harvest reaps every ripe crop of the node within 3 blocks."
+
+[golemancy.lumber_core]
+masterwork = "Lumber golems of any body fell trees as large as an iron golem can."
+
+[golemancy.breaker_core]
+masterwork = "Breakers no longer wear down their pickaxe."
+
+[golemancy.rancher_core]
+masterwork = "Ranchers lead animals that wander out of the pasture back into it."
+
+[golemancy.sorter_core]
+masterwork = "Sorters take as many stacks per trip as they can carry."
+
+[golemancy.angler_core]
+masterwork = "Anglers always fish at rain speed, whatever the weather."
+
+[golemancy.runic_augments]
+masterwork = "Extra runes of the same aspect count in full, except Entropy."
+
+[golemancy.overseer]
+masterwork = "Rally has no cooldown."
+
+[golemancy.mending]
+masterwork = "Golems heal at home while they work, not only when idle."
+
+[golemancy.stasis]
+masterwork = "Pocket Roster recall reaches your loaded golems in other worlds."
+
+[golemancy.node_weaving]
+masterwork = "You can own twice as many nodes."

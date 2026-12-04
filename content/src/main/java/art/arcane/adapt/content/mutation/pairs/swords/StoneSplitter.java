@@ -50,6 +50,7 @@ public final class StoneSplitter extends PairAbility<StoneSplitter.Config> {
 
   public StoneSplitter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_pickaxe"));
+    requires(SwordsLungeStrike.ID);
   }
 
   @Override

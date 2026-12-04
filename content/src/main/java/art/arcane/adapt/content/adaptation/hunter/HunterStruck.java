@@ -15,9 +15,12 @@ public final class HunterStruck {
   private HunterStruck() {
   }
 
-  /** True when the player's hunger reserve or an active hunger effect keeps struck buffs from firing. */
+  /**
+   * True when the player's hunger reserve or an active hunger effect keeps struck buffs from firing. The reserve does
+   * not apply once the skill is masterworked, since its boons then cost no hunger.
+   */
   public static boolean suppressed(Adaptation<?> owner, PlayerRef p) {
-    return !owner.preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())
+    return (!owner.masterworked(p) && !owner.preference(p, HunterPreferences.RESERVE).permits(p.foodLevel()))
         || (AdaptApi.settings().hungerEffectPausesHunterAdaptations() && p.hasEffect(HUNGER));
   }
 

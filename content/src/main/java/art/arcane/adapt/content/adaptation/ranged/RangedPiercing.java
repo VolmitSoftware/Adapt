@@ -129,6 +129,9 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
 
     int hits = readHits(arrow) + 1;
     PIERCE_HITS.set(arrow, hits);
+    if (hits > 1 && masterworked(player)) {
+      e.setDamage(e.damage() * (1D + getConfig().masterworkDamagePerPierce * (hits - 1)));
+    }
 
     if (hits > 1) {
       AdaptApi.scheduler().runEntity(player, () -> rewardPiercingHitOwned(player, hits));
@@ -202,6 +205,9 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
     List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
+    @ConfigDoc(value = "Damage fraction an arrow gains for each creature it has already pierced while the skill is masterworked.", impact = "Higher values make each later hit of a piercing shot stronger.")
+    double masterworkDamagePerPierce = 0.15;
+
     public Config() {
       baseCost = 3;
       costFactor = 0.6;

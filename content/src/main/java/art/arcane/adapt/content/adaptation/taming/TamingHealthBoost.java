@@ -24,6 +24,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
@@ -39,12 +40,14 @@ import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -67,12 +70,14 @@ public class TamingHealthBoost extends SimpleAdaptation<TamingHealthBoost.Config
   private static final long ATTRIBUTE_REFRESH_MILLIS = 4753L;
   private static final long OWNER_LEVEL_REFRESH_MILLIS = 1000L;
   private static final long STATE_PRUNE_MILLIS = 60000L;
+  private static final Id RESISTANCE = Id.minecraft("resistance");
   private final TameableOwnershipIndex ownershipIndex = TameableOwnershipIndex.instance();
   private final TameableOwnershipIndex.Generation generation = ownershipIndex.claimGeneration(LIFECYCLE_SCOPE);
   private final TameAttributeBoost boost = new TameAttributeBoost(Id.of("adapt", "tame-health-boost"), Attributes.MAX_HEALTH, this::showBoost);
   private final Map<UUID, Long> nextUpdateAt = new ConcurrentHashMap<>();
   private final Map<UUID, Long> activeStatAt = new ConcurrentHashMap<>();
   private final Map<UUID, OwnerState> ownerStates = new ConcurrentHashMap<>();
+  private final Cooldowns masterworkResistanceCooldowns = cooldowns();
   private final AtomicBoolean lifecycleCleanupStarted = new AtomicBoolean();
   private Iterator<TameableOwnershipIndex.TrackedTameable> workCursor = Collections.emptyIterator();
   private long nextOwnerLevelRefresh;
@@ -286,6 +291,26 @@ public class TamingHealthBoost extends SimpleAdaptation<TamingHealthBoost.Config
   }
 
   @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageEvent event) {
+    if (event.isCancelled() || !(event.entity() instanceof LivingRef pet) || pet instanceof PlayerRef
+        || !pet.has(EntityTrait.TAMEABLE) || pet.tameOwner() == null) {
+      return;
+    }
+    OwnerState state = ownerStates.get(pet.tameOwner());
+    PlayerRef owner = state == null ? null : state.ownerData().player();
+    if (owner == null || !masterworked(owner)) {
+      return;
+    }
+    double remaining = pet.health() - event.finalDamage();
+    if (remaining <= 0D || remaining >= pet.maxHealth() / 3D
+        || !masterworkResistanceCooldowns.isReady(pet.uuid(), getConfig().masterworkResistanceCooldownMillis)) {
+      return;
+    }
+    masterworkResistanceCooldowns.mark(pet.uuid());
+    pet.addEffect(EffectInstance.of(RESISTANCE, getConfig().masterworkResistanceTicks, 0));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent event) {
     clearEntityState(event.entity().uuid());
   }
@@ -323,6 +348,7 @@ public class TamingHealthBoost extends SimpleAdaptation<TamingHealthBoost.Config
 
     nextUpdateAt.keySet().removeIf(entityId -> !ownershipIndex.contains(entityId));
     activeStatAt.keySet().removeIf(entityId -> !ownershipIndex.contains(entityId));
+    masterworkResistanceCooldowns.clearExpired(getConfig().masterworkResistanceCooldownMillis);
     nextStatePrune = now + STATE_PRUNE_MILLIS;
   }
 
@@ -362,6 +388,10 @@ public class TamingHealthBoost extends SimpleAdaptation<TamingHealthBoost.Config
     double healthBoostBase = 0.57;
     @ConfigDoc(value = "Maximum loaded tameables examined per scheduler pass.", impact = "Higher values refresh very large pet populations faster but increase per-tick work.")
     int maxTameablesPerPass = 128;
+    @ConfigDoc(value = "Masterwork: ticks of Resistance I a pet gets when a hit drops it below a third of its health.", impact = "Higher values keep a hurt pet protected longer.")
+    int masterworkResistanceTicks = 80;
+    @ConfigDoc(value = "Masterwork: milliseconds before the same pet can get the low-health Resistance again.", impact = "Lower values let one pet get the burst more often.")
+    long masterworkResistanceCooldownMillis = 60000;
 
     public Config() {
       baseCost = 2;

@@ -34,6 +34,7 @@ public final class ClayVein extends PairAbility<ClayVein.Config> {
 
   public ClayVein(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("clay_ball"));
+    requires(PickaxeSignals.VEINMINER);
   }
 
   @Override

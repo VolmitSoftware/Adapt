@@ -47,6 +47,7 @@ public final class GardenersMasterwork extends PairAbility<GardenersMasterwork.C
 
   public GardenersMasterwork(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_hoe"));
+    requires(HerbalismReplant.ID);
   }
 
   @Override

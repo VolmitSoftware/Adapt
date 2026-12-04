@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.content.adaptation.sword.SwordsDuelistsFocus;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -39,6 +40,7 @@ public final class ReadTheDuel extends PairAbility<ReadTheDuel.Config> {
 
   public ReadTheDuel(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("repeater"));
+    requires(ChronosDejaVu.ID, SwordsDuelistsFocus.ID);
   }
 
   @Override

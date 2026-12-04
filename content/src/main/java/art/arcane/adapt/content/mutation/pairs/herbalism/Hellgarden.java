@@ -48,6 +48,7 @@ public final class Hellgarden extends PairAbility<Hellgarden.Config> {
 
   public Hellgarden(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("crimson_fungus"));
+    requires(Wildgrowth.ID);
     setInterval(5000);
   }
 

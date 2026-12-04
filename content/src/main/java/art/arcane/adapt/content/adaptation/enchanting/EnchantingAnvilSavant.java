@@ -72,6 +72,11 @@ public class EnchantingAnvilSavant extends SimpleAdaptation<EnchantingAnvilSavan
   }
 
   @Override
+  public boolean scalesPastMaxLevel() {
+    return false;
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.pc(getCostReduction(level), 0), 1);
   }

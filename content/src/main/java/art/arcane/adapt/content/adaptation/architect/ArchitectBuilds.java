@@ -9,19 +9,34 @@ import art.arcane.adapt.content.item.ChalkWandItem.Point;
 import art.arcane.adapt.api.world.BuildResult;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
 
 
 /** What Architect's build tools share: the open spots of a plan, the block a held stack lays, and the result line. */
 public final class ArchitectBuilds {
+  private static final Id GLASS_BREAK = Id.minecraft("block.glass.break");
+  private static final Id GLASS_PLACE = Id.minecraft("block.glass.place");
+
   private ArchitectBuilds() {
+  }
+
+  /** The sound of {@code state} being set in place: its own block sound, with glass set down rather than shattered. */
+  public static Id setSound(BlockStateRef state) {
+    Id sound = state.breakSound();
+    return GLASS_BREAK.equals(sound) ? GLASS_PLACE : sound;
   }
 
   /** The planned points that are inside the build height, in a loaded chunk, and empty or replaceable now. */
@@ -104,6 +119,40 @@ public final class ArchitectBuilds {
     };
     String color = stop == BuildResult.Stop.DONE ? TextFormat.AQUA.toString() : TextFormat.YELLOW.toString();
     return color + key.withMarkup("placed", String.valueOf(placed)).resolve();
+  }
+
+  private static final List<BlockFace> TOUCHING = List.of(BlockFace.DOWN, BlockFace.UP, BlockFace.NORTH, BlockFace.SOUTH,
+      BlockFace.WEST, BlockFace.EAST);
+
+  /**
+   * Up to {@code limit} blocks joined to {@code origin} face to face through blocks that {@code joins} accepts, nearest
+   * first, without the origin. On Folia only blocks the calling thread owns are visited.
+   */
+  public static List<BlockRef> connected(BlockRef origin, int limit, Predicate<BlockRef> joins) {
+    List<BlockRef> found = new ArrayList<>();
+    if (limit <= 0) {
+      return found;
+    }
+    Set<BlockPos> seen = new HashSet<>();
+    seen.add(origin.pos());
+    ArrayDeque<BlockRef> frontier = new ArrayDeque<>();
+    frontier.add(origin);
+    boolean regionized = AdaptApi.scheduler().isRegionized();
+    while (!frontier.isEmpty()) {
+      BlockRef from = frontier.poll();
+      for (BlockFace face : TOUCHING) {
+        BlockRef next = from.relative(face);
+        if (!seen.add(next.pos()) || (regionized && !AdaptApi.scheduler().owns(next.location())) || !joins.test(next)) {
+          continue;
+        }
+        found.add(next);
+        if (found.size() >= limit) {
+          return found;
+        }
+        frontier.add(next);
+      }
+    }
+    return found;
   }
 
   /** The registered adaptation with this id and type, or null. */

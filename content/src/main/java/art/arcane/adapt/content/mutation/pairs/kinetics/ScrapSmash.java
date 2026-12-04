@@ -43,6 +43,7 @@ public final class ScrapSmash extends PairAbility<ScrapSmash.Config> {
 
   public ScrapSmash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shears"));
+    requires(KineticsBreachwright.ID, CraftingDeconstruction.ID);
   }
 
   @Override

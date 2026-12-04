@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.axe.AxeSunderMarks;
+import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
@@ -36,6 +37,7 @@ public final class ArmedDecoy extends PairAbility<ArmedDecoy.Config> {
 
   public ArmedDecoy(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_axe"));
+    requires(PhantomDecoy.ID);
   }
 
   @Override

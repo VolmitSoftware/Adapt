@@ -37,6 +37,7 @@ public final class TidyHounds extends PairAbility<TidyHounds.Config> {
 
   public TidyHounds(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bamboo"));
+    requires(TamingFetch.ID);
     setInterval(2000);
   }
 

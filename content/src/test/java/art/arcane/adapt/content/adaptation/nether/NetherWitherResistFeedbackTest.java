@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.internal.LevelGate;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.adaptation.PlayerStateRegistry;
 import art.arcane.adapt.engine.component.ComponentHost;
@@ -31,6 +32,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_SELF;
@@ -213,7 +215,7 @@ class NetherWitherResistFeedbackTest extends AdaptTestBase {
                 }
                 return null;
             }).when(runtime).withAdaptedPlayer(any(PlayerRef.class), any(), any(Runnable.class));
-            doReturn(3).when(runtime).level(any(PlayerRef.class));
+            doReturn(3).when(runtime).activeLevel(any(), any(LevelGate.class), any(), any(), any(), anyBoolean());
             doAnswer(invocation -> {
                 negatedCount += (int) (double) invocation.<Double>getArgument(2);
                 return null;

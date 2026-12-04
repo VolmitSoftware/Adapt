@@ -125,7 +125,7 @@ class AdaptationCatalogExecutionTest {
     assertThat(adaptation.getMaxLevel()).isPositive();
     assertThat(adaptation.getLevelPercent(Integer.MIN_VALUE)).isZero();
     assertThat(adaptation.getLevelPercent(0)).isZero();
-    assertThat(adaptation.getLevelPercent(Integer.MAX_VALUE)).isEqualTo(1D);
+    assertThat(adaptation.getLevelPercent(adaptation.getMaxLevel() + 1)).isGreaterThan(1D);
     double previous = 0D;
     for (int level = 1; level <= adaptation.getMaxLevel(); level++) {
       double progress = adaptation.getLevelPercent(level);
@@ -144,7 +144,7 @@ class AdaptationCatalogExecutionTest {
         .as("disabled configuration reload").isTrue();
     assertThat(adaptation.isEnabled()).isFalse();
     assertThat(adaptation.getMaxLevel()).isEqualTo(1);
-    assertThat(adaptation.getLevelPercent(2)).isEqualTo(1D);
+    assertThat(adaptation.getLevelPercent(1)).isEqualTo(1D);
   }
 
   @ParameterizedTest(name = "{0}")
