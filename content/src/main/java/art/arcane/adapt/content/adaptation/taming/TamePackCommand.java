@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.viewer.GlowColor;
 import art.arcane.adapt.platform.world.RayHit;
 import org.jetbrains.annotations.Nullable;
@@ -47,6 +48,7 @@ import java.util.function.IntFunction;
 public final class TamePackCommand {
   public static final Id BONE = Id.minecraft("bone");
   private static final int HARD_MAX_PETS = 24;
+  private static final double LEAP_LIFT = 0.45D;
   private static final int FOCUS_REFRESH_TICKS = 10;
   private static final Set<Id> COMBAT_PETS = Set.of(Id.minecraft("wolf"), Id.minecraft("cat"), Id.minecraft("llama"),
       Id.minecraft("trader_llama"));
@@ -66,8 +68,12 @@ public final class TamePackCommand {
     this.onCommand = onCommand;
   }
 
-  /** {@code spendsBone}: the command needs and spends a bone from the main hand. */
-  public record Tuning(double range, int focusTicks, int amplifier, long cooldownMillis, int petLimit, boolean spendsBone) {
+  /**
+   * {@code spendsBone}: the command needs and spends a bone from the main hand. {@code leap}: speed in blocks per tick
+   * each pet jumps at the target with, 0 for none.
+   */
+  public record Tuning(double range, int focusTicks, int amplifier, long cooldownMillis, int petLimit, boolean spendsBone,
+                       double leap) {
   }
 
   /** How a command ended; anything but {@link #COMMANDED} lets the gesture pass through. */
@@ -121,7 +127,7 @@ public final class TamePackCommand {
     long generation = commandSequence.incrementAndGet();
     int scheduled = 0;
     for (MobRef pet : pets) {
-      if (AdaptApi.scheduler().runEntity(pet, () -> focusPet(pet, p, playerId, target, focusTicks, amplifier, generation))) {
+      if (AdaptApi.scheduler().runEntity(pet, () -> focusPet(pet, p, playerId, target, focusTicks, amplifier, generation, tuning.leap()))) {
         scheduled++;
       }
     }
@@ -221,7 +227,7 @@ public final class TamePackCommand {
   }
 
   private void focusPet(MobRef pet, PlayerRef player, UUID ownerId, LivingRef target, int focusTicks, int amplifier,
-                        long generation) {
+                        long generation, double leap) {
     if (!pet.isValid() || pet.isDead() || !pet.has(EntityTrait.TAMEABLE) || !animals().isTamed(pet)
         || !isOwnedBy(pet, ownerId)) {
       return;
@@ -238,9 +244,21 @@ public final class TamePackCommand {
       animals().setSitting(pet, false);
     }
     pet.setTarget(target);
+    leap(pet, target, leap);
     applyFocusBuffs(pet, focusTicks, amplifier);
     TamingAlphasCommand.focusFx(owner, player, pet);
     scheduleFocusRefresh(focus, focusTicks);
+  }
+
+  /** Throws the pet at the target in one jump. */
+  private static void leap(MobRef pet, LivingRef target, double speed) {
+    Vec3 toward = target.location().position().subtract(pet.location().position()).withY(0D);
+    if (speed <= 0D || toward.lengthSquared() < 1D || !pet.location().sameWorld(target.location())) {
+      return;
+    }
+    Vec3 jump = toward.normalize().multiply(Math.min(speed, toward.length() * 0.2D));
+    pet.setVelocity(new Vec3(jump.x(), LEAP_LIFT, jump.z()));
+    pet.setFallDistance(0);
   }
 
   private void applyFocusBuffs(MobRef pet, int focusTicks, int amplifier) {
@@ -480,6 +498,11 @@ public final class TamePackCommand {
 
   private static AnimalOps animals() {
     return AdaptApi.platform().host().animals();
+  }
+
+  /** The most pets one command ever sends. */
+  public static int everyPet() {
+    return HARD_MAX_PETS;
   }
 
   public static int petLimit(int configured) {

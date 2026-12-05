@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -150,8 +151,11 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     AdaptApi.scheduler().runEntity(staggered, () -> applyStagger(defender, staggered, origin, staggerTicks, staggerAmplifier, knockback));
   }
 
-  /** Masterwork: a landed parry readies Bulwark Bash and sets off Counter Guard's strike-back. */
+  /** Masterwork: a landed parry opens the Riposte, readies Bulwark Bash and sets off Counter Guard's strike-back. */
   private void masterworkFollowUps(PlayerRef defender, LivingRef attacker) {
+    if (getSkill() instanceof SkillBlocking blocking) {
+      blocking.openRiposte(defender);
+    }
     for (Adaptation<?> adaptation : getSkill().getAdaptations()) {
       if (adaptation instanceof BlockingBulwarkBash bash) {
         bash.readyBash(defender);

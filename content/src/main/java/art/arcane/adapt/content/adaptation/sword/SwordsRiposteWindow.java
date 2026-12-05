@@ -180,11 +180,23 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
     return getActiveLevel(defender) > 0 && shieldBlocking(defender);
   }
 
-  private void armRiposte(PlayerRef defender) {
-    if (!arms(defender)) {
-      return;
-    }
+  /** Arms the riposte for a hit the defender parried with the blade alone; false when the adaptation is not learned. */
+  public boolean armParried(PlayerRef defender) {
     int level = getActiveLevel(defender);
+    if (level <= 0) {
+      return false;
+    }
+    arm(defender, level);
+    return true;
+  }
+
+  private void armRiposte(PlayerRef defender) {
+    if (arms(defender)) {
+      arm(defender, getActiveLevel(defender));
+    }
+  }
+
+  private void arm(PlayerRef defender, int level) {
 
     long now = System.currentTimeMillis();
     HudStatus.duration(defender.uuid(), this, now, getWindowMillis(level));

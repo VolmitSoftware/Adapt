@@ -1,7 +1,7 @@
 # Masterwork text of discovery: [skill.discovery] masterwork_perk, and [discovery.<adaptation>] masterwork
 
 [skill.discovery]
-masterwork_perk = "Hostile mobs that have you as their target glow red for you through walls until they lose interest."
+masterwork_perk = "Naturalist: a species whose Field Notes bonus is at its cap is Studied. Insight reads it in full at once, you see it through walls within {range} blocks, and its first hit on you in each fight deals nothing. A fight ends after {fight} without a hit from that creature."
 
 [discovery.armor]
 masterwork = "Taking a hit pushes World Armor up for a few seconds."

@@ -1,6 +1,6 @@
 # Masterwork text of taming: [skill.taming] masterwork_perk, and [taming.<adaptation>] masterwork
 [skill.taming]
-masterwork_perk = "Your own melee hits, sweeps and arrows never hurt your own pets."
+masterwork_perk = "Pack Mind: Alpha's Command sends every combat pet within {range} blocks leaping at the mark, and the pack holds Battle Bond for as long as the command lasts."
 
 [taming.damage]
 masterwork = "A pet that lands a kill hits harder for a few seconds."

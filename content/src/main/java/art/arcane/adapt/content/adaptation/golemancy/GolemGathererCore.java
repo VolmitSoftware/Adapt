@@ -34,6 +34,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemCapacity;
 import art.arcane.adapt.content.golem.GolemCoreBehaviors;
 import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.GolemGroupPerks;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMastery;
 import art.arcane.adapt.content.golem.NodeType;
@@ -174,6 +175,11 @@ public class GolemGathererCore extends SimpleAdaptation<GolemGathererCore.Config
 
   boolean absorbsOrbs(UUID owner) {
     return owners.enabled(owner, GolemancyPreferences.ABSORB_ORBS);
+  }
+
+  /** Overflow Lines, the Logistics group perk: Gatherers also empty hoppers and chest minecarts in their area. */
+  boolean overflowLines(UUID owner) {
+    return GolemGroupPerks.active(owner, GolemGroupPerks.LOGISTICS);
   }
 
   private final class GathererCarry implements GolemCapacity.Source {

@@ -109,7 +109,7 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
   @Handle
   public void on(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef p && isAdaptableDamageCause(e)) {
-      int level = getActiveLevel(p);
+      int level = HunterStruck.raised(this, p, getActiveLevel(p));
       if (level <= 0 || HunterStruck.suppressed(this, p)) {
         return;
       }

@@ -290,6 +290,12 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
     super.unregister();
   }
 
+  /** A pellet cloud at {@code at} with no pellet thrown, sized by the player's level; a first-level cloud unlearned. */
+  public void cloud(PlayerRef p, Loc at) {
+    int level = Math.max(1, getActiveLevel(p));
+    smoke.release(p, at, getRadius(level), getPulses(level));
+  }
+
   private double getRadius(int level) {
     return computeRadius(getConfig().radiusBase, getConfig().radiusFactor, getConfig().radiusMax, getLevelPercent(level));
   }

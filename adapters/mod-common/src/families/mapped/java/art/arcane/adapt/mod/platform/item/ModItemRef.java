@@ -429,6 +429,11 @@ public final class ModItemRef implements ItemRef {
     }
 
     @Override
+    public int priorWork() {
+        return stack.getOrDefault(DataComponents.REPAIR_COST, 0);
+    }
+
+    @Override
     public void setMaxDamage(int maxDamage) {
         if (stack.isDamageableItem()) {
             stack.set(DataComponents.MAX_DAMAGE, Math.max(1, maxDamage));

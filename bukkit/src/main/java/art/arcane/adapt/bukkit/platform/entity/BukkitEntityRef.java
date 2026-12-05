@@ -48,6 +48,9 @@ import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.Fireball;
 import org.bukkit.entity.Fish;
 import org.bukkit.entity.Golem;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.inventory.InventoryHolder;
+import art.arcane.adapt.platform.entity.InventoryRef;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.TNTPrimed;
 import org.bukkit.entity.Tameable;
@@ -442,6 +445,12 @@ public class BukkitEntityRef implements EntityRef {
       source = fangs.getOwner();
     }
     return source instanceof Entity entity ? BukkitRefs.entity(entity) : null;
+  }
+
+  @Override
+  public InventoryRef storage() {
+    Entity handle = handle();
+    return handle instanceof InventoryHolder holder && !(handle instanceof LivingEntity) ? new BukkitInventoryRef(holder.getInventory()) : null;
   }
 
   @Override

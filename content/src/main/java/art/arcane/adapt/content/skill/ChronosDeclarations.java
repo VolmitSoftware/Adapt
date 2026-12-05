@@ -40,6 +40,9 @@ public final class ChronosDeclarations {
   /** Instant Recall: its own key, paid with a clock carried anywhere; clock clicks are left to the other clock abilities. */
   public static final Binding RECALL = Binding.builder(Id.adapt("chronos/recall"), KeyDefault.of("key.keyboard.r"))
       .category(SKILL).owner(Id.adapt("chronos/instant_recall")).build();
+  /** Stop the Clock, the masterwork perk: its own key, paid from a bottle carried anywhere; the bottle's air click does the same. */
+  public static final Binding STOP_THE_CLOCK = Binding.builder(Id.adapt("chronos/stop_the_clock"), KeyDefault.of("key.keyboard.b"))
+      .category(SKILL).owner(Id.adapt("chronos/time_in_a_bottle")).build();
   public static final Binding POCKET_WATCH = bind("pocket_watch", VanillaAction.SNEAK, Gesture.HOLD,
       Id.adapt("chronos/pocket_watch"), BindingOwners.pair("chronos", "rift", AbilitySlot.THIRD));
   /** Pearl Stasis: swap hands, not sneaking, while one of your ender pearls is in flight. */
@@ -90,7 +93,7 @@ public final class ChronosDeclarations {
     declarations.effect(STASIS);
     declarations.item(ChronoTimeBottle.ITEM);
     declarations.item(ChronoTimeBombItem.ITEM);
-    for (Binding binding : List.of(TRIGGER, RECALL, POCKET_WATCH, PEARL_STASIS)) {
+    for (Binding binding : List.of(TRIGGER, RECALL, STOP_THE_CLOCK, POCKET_WATCH, PEARL_STASIS)) {
       declarations.binding(binding);
     }
     declarations.motion(ChronosDriftKernel.ID, new ChronosDriftKernel(POCKET_WATCH.id()));

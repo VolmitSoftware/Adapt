@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.tragoul;
 
+import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -129,8 +130,9 @@ public class TragoulLastRites extends SimpleAdaptation<TragoulLastRites.Config> 
       }
       HudStatus.cooldown(p.uuid(), this, now, cooldownMillis);
 
-      TragoulSpirit.enter(this, p, e, getConfig().spiritDurationTicks, getConfig().resistanceAmplifier,
-          getConfig().targetClearRadius);
+      int spiritTicks = getSkill() instanceof SkillTragOul tragoul
+          ? tragoul.spiritTicks(p, getConfig().spiritDurationTicks) : getConfig().spiritDurationTicks;
+      TragoulSpirit.enter(this, p, e, spiritTicks, getConfig().resistanceAmplifier, getConfig().targetClearRadius);
       if (masterworked(p)) {
         raiseServant(p);
       }

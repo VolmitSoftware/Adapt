@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.stealth;
 
+import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -145,11 +146,6 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
     cooldowns.clear(id);
   }
 
-  /** Ends the player's swap cooldown early. */
-  public void clearCooldown(UUID playerId) {
-    cooldowns.clear(playerId);
-  }
-
   public boolean reservesDoubleSneak(PlayerRef player) {
     return BindingRoute.vanilla(player, StealthDeclarations.DECOY_SWAP) && isPlayerEnabled(player) && getActiveLevel(player) > 0 && BindingRoute.input(this, player, GESTURE) == Gesture.DOUBLE
         && shadowDecoy.get().hasActiveDecoy(player.uuid());
@@ -202,6 +198,9 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
     cooldowns.mark(p.uuid(), getCooldown(getActiveLevel(p)));
     if (masterworked(p)) {
       shadowDecoy.get().extendRegistered(p.uuid(), getConfig().masterworkDecoyLifeTicks);
+    }
+    if (getSkill() instanceof SkillStealth stealth) {
+      stealth.swapSmoke(p, playerOrigin, playerDestination);
     }
     xp(p, getConfig().xpOnSwap);
     addStat(p, "stealth.decoy-swap.swaps", 1);

@@ -431,6 +431,61 @@ class ExcavationRuntimeTest {
     assertThat(stat("excavation.burrow.burrows-dug")).isZero();
   }
 
+  private SkillExcavation excavation() {
+    return (SkillExcavation) adaptation(ExcavationBurrow.class).getSkill();
+  }
+
+  private void masterworkExcavation() {
+    PlayerProfile owner = AdaptApi.players().require(player);
+    owner.skill(SkillExcavation.ID).setLevel(100);
+    owner.masterwork(SkillExcavation.ID);
+  }
+
+  private void dig(int blocks) {
+    for (int dug = 0; dug < blocks; dug++) {
+      adapt.post(new BlockBreakEvent(player, world.set(3, 60, 3, "gravel").blockAt(3, 60, 3), true, 0));
+    }
+  }
+
+  @Test
+  void aMasterworkedDigLoadsOneEarthUpToTheCap() {
+    masterworkExcavation();
+
+    dig(5);
+    assertThat(excavation().earth(player)).isEqualTo(5);
+
+    dig(80);
+    assertThat(excavation().earth(player)).isEqualTo(64);
+  }
+
+  @Test
+  void aDigLoadsNoEarthWithoutMasterwork() {
+    dig(20);
+
+    assertThat(excavation().earth(player)).isZero();
+    assertThat(excavation().spendEarth(player)).isFalse();
+  }
+
+  @Test
+  void aBurrowOnCooldownSpendsSixteenEarthInstead() {
+    learn(ExcavationBurrow.class, 1);
+    masterworkExcavation();
+    dig(20);
+    for (int y = 59; y >= 50; y--) {
+      world.set(0, y, 0, "dirt");
+    }
+    sneakRightClick(InteractAction.RIGHT_CLICK_BLOCK, world.set(0, 60, 0, "dirt").blockAt(0, 60, 0));
+    assertThat(stat("excavation.burrow.burrows-dug")).isEqualTo(1D);
+    assertThat(excavation().earth(player)).isEqualTo(20);
+
+    sneakRightClick(InteractAction.RIGHT_CLICK_BLOCK, world.set(0, 60, 0, "dirt").blockAt(0, 60, 0));
+    assertThat(stat("excavation.burrow.burrows-dug")).isEqualTo(2D);
+    assertThat(excavation().earth(player)).isEqualTo(4);
+
+    sneakRightClick(InteractAction.RIGHT_CLICK_BLOCK, world.set(0, 60, 0, "dirt").blockAt(0, 60, 0));
+    assertThat(stat("excavation.burrow.burrows-dug")).isEqualTo(2D);
+  }
+
   @Test
   void aMasterworkedBurrowTunesItsDescentAtTheRaisedLevel() {
     ExcavationBurrow burrow = adaptation(ExcavationBurrow.class);

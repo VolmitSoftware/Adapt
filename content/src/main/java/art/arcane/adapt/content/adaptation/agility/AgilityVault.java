@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
@@ -126,6 +127,7 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
   private void vaulted(PlayerRef p, MotionResult result) {
     if (getActiveLevel(p) > 0) {
       addStat(p, "agility.vault.vaults", 1);
+      SkillAgility.flow(this, p, "vault");
     }
   }
 
@@ -289,6 +291,7 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
         .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.7F, 1.2F, Sounds.ENTITY_PHANTOM_FLAP, 0.4F, 1.5F);
 
     addStat(p, "agility.vault.vaults", 1);
+    SkillAgility.flow(this, p, "vault");
   }
 
   private void arm(PlayerRef p) {

@@ -1,7 +1,7 @@
 # Masterwork text of kinetics: [skill.kinetics] masterwork_perk, and [kinetics.<adaptation>] masterwork
 
 [skill.kinetics]
-masterwork_perk = "A mace or spear hit no longer costs your run, so charges and lunges chain."
+masterwork_perk = "Perpetual Motion: moving faster than {speed} blocks a second stores Momentum, up to {max}. Your next mace or spear hit spends it for up to {bonus} more damage and knockback."
 
 [kinetics.rubber_soul]
 masterwork = "A bouncy landing while the springload still runs stacks it once more."

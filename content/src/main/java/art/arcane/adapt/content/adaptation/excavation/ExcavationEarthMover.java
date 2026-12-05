@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.excavation;
 
+import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -161,11 +162,11 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
 
     int level = context.level();
     long cooldownMillis = getCooldownMillis(level);
-    if (!cooldowns.isReady(p.uuid(), cooldownMillis)) {
+    if (cooldowns.isReady(p.uuid(), cooldownMillis)) {
+      cooldowns.mark(p.uuid(), cooldownMillis);
+    } else if (!(getSkill() instanceof SkillExcavation excavation) || !excavation.spendEarth(p)) {
       return;
     }
-
-    cooldowns.mark(p.uuid(), cooldownMillis);
     if (!hungerFree) {
       p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
     }

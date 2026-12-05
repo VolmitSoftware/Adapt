@@ -123,6 +123,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
     HudStatus.charges(p.uuid(), this, max - used, max);
     rearmOnKick(p);
     addStat(p, "agility.wall-jump.air-jumps", 1);
+    SkillAgility.flow(this, p, "wall-jump");
     if (used >= 5 && AdaptApi.settings().advancements()
         && !getPlayer(p).isGranted(getId(), "challenge_agility_parkour_master")) {
       getPlayer(p).grant(getId(), "challenge_agility_parkour_master");
@@ -350,6 +351,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
     latch.kick(p, stickBlock, cloudCount, kickPitch);
     rearmOnKick(p);
     addStat(p, "agility.wall-jump.air-jumps", 1);
+    SkillAgility.flow(this, p, "wall-jump");
     if (nextJumps >= 5D && AdaptApi.settings().advancements()
         && !getPlayer(p).isGranted(getId(), "challenge_agility_parkour_master")) {
       getPlayer(p).grant(getId(), "challenge_agility_parkour_master");

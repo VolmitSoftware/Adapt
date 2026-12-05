@@ -25,7 +25,13 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationKit;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.XpProvenance;
@@ -36,6 +42,7 @@ import art.arcane.adapt.content.adaptation.herbalism.HerbalismCraftableMushroomB
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismDropToInventory;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryShield;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismLuck;
@@ -56,19 +63,23 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
-import art.arcane.adapt.platform.event.player.EntityExhaustionEvent;
 import art.arcane.adapt.platform.event.player.PlayerHarvestBlockEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.PlayerShearEntityEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
@@ -82,6 +93,11 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
       Id.minecraft("lingering_potion"), Id.minecraft("tipped_arrow"));
   /** Plants a player places already at a late growth stage, so breaking a placed one is no harvest. */
   private static final Set<Id> PLACED_GROWN = Set.of(Id.minecraft("bamboo"), Id.minecraft("mangrove_propagule"));
+  /** Harvest Moon's field steps: the four sides, level and one block up or down. */
+  private static final int[][] FIELD_STEPS = {
+      {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1},
+      {1, 1, 0}, {-1, 1, 0}, {0, 1, 1}, {0, 1, -1},
+      {1, -1, 0}, {-1, -1, 0}, {0, -1, 1}, {0, -1, -1}};
   private final Cooldowns cooldown = cooldowns();
 
 
@@ -230,18 +246,186 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
     });
   }
 
-  /** Masterwork perk: natural hunger drains slower while standing on natural ground. */
-  @Handle(priority = EventPriority.HIGH)
-  public void on(EntityExhaustionEvent e) {
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("crops", String.valueOf(getConfig().masterworkSweepCrops),
+        "seeds", String.valueOf(getConfig().masterworkSeedsPerStage));
+  }
+
+  /**
+   * Masterwork perk, Harvest Moon: breaking a ripe crop with a hoe harvests it and the ripe crops of its kind joined to it,
+   * each replanted with one seed from its own drops and costing the hoe one durability. Every
+   * {@code masterworkSeedsPerStage} spare seeds are spent to grow the least grown crop of the field one stage.
+   */
+  @Handle(priority = EventPriority.HIGHEST)
+  public void sweep(BlockBreakEvent e) {
     PlayerRef p = e.player();
-    if (e.reason() == EntityExhaustionEvent.Reason.HUNGER_EFFECT || !masterworked(p)) {
+    BlockRef origin = e.block();
+    if (!masterworked(p) || shouldReturnForPlayer(p) || !HerbalismHarvest.isMature(origin)) {
       return;
     }
-    Loc feet = p.location();
-    Id ground = p.world().blockAt(feet.blockX(), (int) Math.floor(feet.y() - 0.2D), feet.blockZ()).type();
-    if (HerbalismRootedFooting.NATURE_GROUND.contains(ground)) {
-      e.setExhaustion((float) (e.exhaustion() * getConfig().masterworkGroundExhaustionMultiplier));
+    ItemRef hoe = p.inventory().mainHand();
+    if (!ItemKinds.isTool(hoe) || !ItemKinds.isHoe(hoe)) {
+      return;
     }
+    int durability = hoe.maxDamage() > 0 && !hoe.isUnbreakable() ? hoe.maxDamage() - hoe.damage() - 1 : Integer.MAX_VALUE;
+    int budget = Math.min(getConfig().masterworkSweepCrops, durability);
+    if (budget <= 0) {
+      return;
+    }
+    List<BlockRef> field = field(p, origin);
+    List<BlockRef> swept = new ArrayList<>();
+    List<ItemRef> produce = new ArrayList<>();
+    List<BlockRef> producedAt = new ArrayList<>();
+    // The broken crop is harvested the same way in place of its vanilla break, outside the sweep's crop count.
+    if (harvest(p, hoe, origin, produce, producedAt)) {
+      e.setCancelled(true);
+      swept.add(origin);
+      field.add(0, origin);
+      budget = 1 + Math.min(getConfig().masterworkSweepCrops, durability - 1);
+    }
+    for (BlockRef crop : field) {
+      if (swept.size() >= budget) {
+        break;
+      }
+      if (harvest(p, hoe, crop, produce, producedAt)) {
+        swept.add(crop);
+      }
+    }
+    if (swept.isEmpty()) {
+      return;
+    }
+    damageHand(p, swept.size());
+    compost(p, field, swept, produce);
+    for (int index = 0; index < produce.size(); index++) {
+      ItemRef item = produce.get(index);
+      if (ItemKinds.isItem(item) && item.amount() > 0) {
+        p.world().dropItemNaturally(producedAt.get(index).center().position(), item);
+      }
+    }
+    fx(origin.center(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(Sounds.ITEM_HOE_TILL, 0.8f, 0.8f);
+  }
+
+  /**
+   * Harvests one ripe crop where it stands: its drops less one seed join {@code produce} and the seed replants it.
+   * False, with nothing changed, for a crop that is not ripe, drops no seed or may not be planted there.
+   */
+  private boolean harvest(PlayerRef p, ItemRef hoe, BlockRef crop, List<ItemRef> produce, List<BlockRef> producedAt) {
+    BlockStateRef ripe = crop.state();
+    if (!HerbalismHarvest.isMature(crop.type(), ripe)) {
+      return false;
+    }
+    List<ItemRef> drops = new ArrayList<>(crop.drops(hoe, p));
+    if (!takeOne(drops, ripe.placementItem()) || !ProtectionProbes.attemptBlockPlaceProbe(p, crop)) {
+      return false;
+    }
+    handleHarvest(p, crop);
+    crop.setState(ripe.with("age", "0"), true);
+    for (ItemRef drop : drops) {
+      produce.add(drop);
+      producedAt.add(crop);
+    }
+    return true;
+  }
+
+  /**
+   * The crops of the origin's kind joined to it side by side, one block up or down allowed, nearest first and without
+   * the origin; only crops the player may break and, on Folia, this thread owns.
+   */
+  private List<BlockRef> field(PlayerRef p, BlockRef origin) {
+    Id type = origin.type();
+    int limit = Math.max(0, getConfig().masterworkFieldScanLimit);
+    List<BlockRef> found = new ArrayList<>();
+    Set<BlockPos> seen = new HashSet<>();
+    seen.add(origin.pos());
+    ArrayDeque<BlockRef> frontier = new ArrayDeque<>();
+    frontier.add(origin);
+    boolean regionized = AdaptApi.scheduler().isRegionized();
+    while (!frontier.isEmpty() && found.size() < limit) {
+      BlockRef from = frontier.poll();
+      for (int[] step : FIELD_STEPS) {
+        BlockRef next = from.relative(step[0], step[1], step[2]);
+        if (!seen.add(next.pos()) || !next.type().equals(type)
+            || (regionized && !AdaptApi.scheduler().owns(next.location()))
+            || !ProtectionProbes.attemptBlockBreakProbe(p, next)) {
+          continue;
+        }
+        found.add(next);
+        frontier.add(next);
+        if (found.size() >= limit) {
+          break;
+        }
+      }
+    }
+    return found;
+  }
+
+  /**
+   * Spends spare seeds, those of a "_seeds" item, from the sweep's produce: each whole lot of
+   * {@code masterworkSeedsPerStage} grows the least grown unripe crop of the field one stage. Leftover seeds stay.
+   */
+  private void compost(PlayerRef p, List<BlockRef> field, List<BlockRef> swept, List<ItemRef> produce) {
+    int perStage = getConfig().masterworkSeedsPerStage;
+    if (perStage <= 0) {
+      return;
+    }
+    int spare = 0;
+    for (ItemRef item : produce) {
+      if (isSpareSeed(item)) {
+        spare += item.amount();
+      }
+    }
+    List<BlockRef> beds = new ArrayList<>();
+    for (BlockRef crop : field) {
+      if (!HerbalismHarvest.isMature(crop) && crop.state().age() >= 0
+          && (swept.contains(crop) || ProtectionProbes.attemptBlockPlaceProbe(p, crop))) {
+        beds.add(crop);
+      }
+    }
+    int spent = 0;
+    while (spare - spent >= perStage && !beds.isEmpty()) {
+      BlockRef slowest = beds.getFirst();
+      for (BlockRef bed : beds) {
+        if (bed.state().age() < slowest.state().age()) {
+          slowest = bed;
+        }
+      }
+      BlockStateRef state = slowest.state();
+      slowest.setState(state.with("age", Integer.toString(state.age() + 1)), true);
+      XpProvenance.recordBonemeal(slowest);
+      if (HerbalismHarvest.isMature(slowest)) {
+        beds.remove(slowest);
+      }
+      spent += perStage;
+      fx(slowest.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p).particle(Particles.COMPOSTER, 6, 0.3D, 0.2D, 0.3D, 0D, 0D);
+    }
+    for (ItemRef item : produce) {
+      if (spent <= 0) {
+        break;
+      }
+      if (isSpareSeed(item)) {
+        int taken = Math.min(spent, item.amount());
+        item.setAmount(item.amount() - taken);
+        spent -= taken;
+      }
+    }
+  }
+
+  private static boolean isSpareSeed(ItemRef item) {
+    return ItemKinds.isItem(item) && item.amount() > 0 && item.type().path().endsWith("_seeds");
+  }
+
+  private static boolean takeOne(List<ItemRef> drops, Id seed) {
+    if (seed == null || seed.isAir()) {
+      return false;
+    }
+    for (ItemRef drop : drops) {
+      if (ItemKinds.isItem(drop) && drop.type().equals(seed) && drop.amount() > 0) {
+        drop.setAmount(drop.amount() - 1);
+        return true;
+      }
+    }
+    return false;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -386,8 +570,12 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
     public double challengeShear50Reward = 1250;
     @ConfigDoc(value = "Controls Challenge Shear250 Reward for the Herbalism skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     public double challengeShear250Reward = 4000;
-    @ConfigDoc(value = "Share of natural hunger drain a masterworked herbalist keeps while standing on grass, moss, dirt, mycelium or farmland.", impact = "Lower values make hunger drain slower on natural ground.")
-    public double masterworkGroundExhaustionMultiplier = 0.5;
+    @ConfigDoc(value = "Masterwork: most ripe crops one Harvest Moon sweep harvests and replants, besides the one broken.", impact = "Higher values sweep larger fields in one break.")
+    public int masterworkSweepCrops = 128;
+    @ConfigDoc(value = "Masterwork: most crops of one field, ripe or not, a Harvest Moon sweep looks at.", impact = "Higher values follow larger fields; lower values cap the work of one break.")
+    public int masterworkFieldScanLimit = 512;
+    @ConfigDoc(value = "Masterwork: spare seeds a Harvest Moon sweep composts to grow the least grown crop of the field one stage.", impact = "Lower values grow the field more from the same seeds; 0 turns composting off.")
+    public int masterworkSeedsPerStage = 7;
 
     public Config() {
     }

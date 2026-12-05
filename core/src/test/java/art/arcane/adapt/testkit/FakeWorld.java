@@ -66,12 +66,14 @@ public final class FakeWorld implements WorldRef {
   private final Map<BlockPos, FakeFurnace> furnaces = new HashMap<>();
   private final Map<BlockPos, FakeCampfire> campfires = new HashMap<>();
   private final Map<ChunkPos, MemoryData> chunkData = new HashMap<>();
+  private final Set<ChunkPos> unloadedChunks = new HashSet<>();
   private final List<EntityRef> entities = new ArrayList<>();
   private final List<Integer> experience = new ArrayList<>();
   private final Map<ChunkPos, List<GeneratedStructure>> structures = new HashMap<>();
   private final Map<ChunkPos, CompletableFuture<ChunkStructures>> generated = new HashMap<>();
   private final List<ChunkPos> generatedRequests = new ArrayList<>();
   private final Map<Id, LocatedStructure> nearestStructures = new HashMap<>();
+  private final Map<Id, List<ItemRef>> dropTable = new HashMap<>();
   private Environment environment = Environment.NORMAL;
   private boolean storm;
   private boolean thundering;
@@ -121,6 +123,25 @@ public final class FakeWorld implements WorldRef {
       nearestStructures.put(structureType, new LocatedStructure(found, structure));
     }
     return this;
+  }
+
+  /** What every block of {@code type} drops from now on, in place of one item of its own type. */
+  public FakeWorld drops(Id type, List<ItemRef> items) {
+    dropTable.put(type, List.copyOf(items));
+    return this;
+  }
+
+  /** Fresh copies of the drops set for {@code type}, or null when none were set. */
+  List<ItemRef> dropsOf(Id type) {
+    List<ItemRef> set = dropTable.get(type);
+    if (set == null) {
+      return null;
+    }
+    List<ItemRef> copies = new ArrayList<>(set.size());
+    for (ItemRef item : set) {
+      copies.add(item.copy());
+    }
+    return copies;
   }
 
   public FakeWorld set(int x, int y, int z, String vanillaPath) {
@@ -361,7 +382,13 @@ public final class FakeWorld implements WorldRef {
 
   @Override
   public boolean isChunkLoaded(int chunkX, int chunkZ) {
-    return true;
+    return !unloadedChunks.contains(new ChunkPos(chunkX, chunkZ));
+  }
+
+  /** Reports the chunk as unloaded from {@link #isChunkLoaded}; its blocks stay readable. */
+  public FakeWorld unloadChunk(int chunkX, int chunkZ) {
+    unloadedChunks.add(new ChunkPos(chunkX, chunkZ));
+    return this;
   }
 
   @Override

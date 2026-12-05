@@ -601,6 +601,37 @@ class PickaxeRuntimeTest {
   }
 
   @Test
+  void masterworkedDropsFromABlockMinedAtRangeComeToTheMiner() {
+    masterwork();
+    BlockRef far = world.set(0, 61, 7, "iron_ore").blockAt(0, 61, 7);
+
+    BlockDropItemEvent event = adapt.post(drops(far, "iron_ore", null, FakeItem.of("raw_iron")));
+
+    assertThat(event.items()).isEmpty();
+    assertThat(player.inventory().contains(Id.minecraft("raw_iron"), 1)).isTrue();
+    assertThat(player.inventory().contains(Id.minecraft("raw_iron"), 2)).isFalse();
+  }
+
+  @Test
+  void dropsFromABlockInVanillaReachStayWhereTheyFall() {
+    masterwork();
+    BlockRef near = world.set(0, 61, 2, "iron_ore").blockAt(0, 61, 2);
+
+    BlockDropItemEvent event = adapt.post(drops(near, "iron_ore", null, FakeItem.of("raw_iron")));
+
+    assertThat(event.items()).hasSize(1);
+  }
+
+  @Test
+  void rangedDropsStayWhereTheyFallWithoutMasterwork() {
+    BlockRef far = world.set(0, 61, 7, "iron_ore").blockAt(0, 61, 7);
+
+    BlockDropItemEvent event = adapt.post(drops(far, "iron_ore", null, FakeItem.of("raw_iron")));
+
+    assertThat(event.items()).hasSize(1);
+  }
+
+  @Test
   void masterworkPerkReachesFartherOnlyWhileAPickaxeIsHeld() {
     masterwork();
     double base = player.attributeValue(Attributes.BLOCK_INTERACTION_RANGE);
@@ -608,7 +639,7 @@ class PickaxeRuntimeTest {
     player.inventory().setItem(held + 1, FakeItem.of("stick"));
 
     adapt.post(new PlayerItemHeldEvent(player, held + 1, held));
-    assertThat(player.attributeValue(Attributes.BLOCK_INTERACTION_RANGE)).isEqualTo(base + 1.5D);
+    assertThat(player.attributeValue(Attributes.BLOCK_INTERACTION_RANGE)).isEqualTo(base + 3D);
 
     adapt.post(new PlayerItemHeldEvent(player, held, held + 1));
     assertThat(player.attributeValue(Attributes.BLOCK_INTERACTION_RANGE)).isEqualTo(base);

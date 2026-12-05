@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -34,7 +35,10 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.world.AnvilCostPort;
+import art.arcane.adapt.api.world.AnvilLimitPort;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingAnvilSavant;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingArcaneSiphon;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingBookshelfAttunement;
@@ -46,7 +50,6 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingInfusionTransfer
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingLapisReturn;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingOfferReroll;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingQuickEnchant;
-import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRuneSight;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulLink;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingTomeRebinding;
@@ -62,11 +65,14 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
+import art.arcane.adapt.platform.event.inventory.PrepareAnvilEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
@@ -74,7 +80,7 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
   public static final Id ID = Id.adapt("enchanting");
   private final XpSource enchant = xpSource("enchant", Text.key("adapt.xp_guide.enchanting.enchant"));
   private final Cooldowns cooldowns = cooldowns();
-
+  private final Subscription steadyAnvil;
 
   public SkillEnchanting() {
     super(ID);
@@ -170,6 +176,58 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
     registerGroup(Text.key("adapt.skill.enchanting.group.table"), List.of(Id.parseAdapt("adapt:enchanting/lapis_return"), Id.parseAdapt("adapt:enchanting/rune_sight"), Id.parseAdapt("adapt:enchanting/bookshelf_attunement"), Id.parseAdapt("adapt:enchanting/offer_reroll"), Id.parseAdapt("adapt:enchanting/xp_return")));
     registerGroup(Text.key("adapt.skill.enchanting.group.anvil"), List.of(Id.parseAdapt("adapt:enchanting/anvil_savant"), Id.parseAdapt("adapt:enchanting/grindstone_recovery"), Id.parseAdapt("adapt:enchanting/curse_cleansing"), Id.parseAdapt("adapt:enchanting/tome_rebinding"), Id.parseAdapt("adapt:enchanting/infusion_transfer"), Id.parseAdapt("adapt:enchanting/soul_link")));
     registerGroup(Text.key("adapt.skill.enchanting.group.books"), List.of(Id.parseAdapt("adapt:enchanting/arcane_siphon"), Id.parseAdapt("adapt:enchanting/echo_of_knowledge"), Id.parseAdapt("adapt:enchanting/quick_enchant")));
+    steadyAnvil = AnvilLimitPort.current().onLift(this::steadiesAnvil);
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("cap", Format.f(getConfig().masterworkAnvilCostCap, 0));
+  }
+
+  @Override
+  public void unregister() {
+    steadyAnvil.cancel();
+    super.unregister();
+  }
+
+  /** The masterwork perk lets the player's anvil work past "Too Expensive!"; {@link #on(PrepareAnvilEvent)} prices it. */
+  boolean steadiesAnvil(PlayerRef p) {
+    return masterworked(p) && !shouldReturnForPlayer(p);
+  }
+
+  /**
+   * The masterwork perk: prior work on the inputs adds nothing and the cost stops at the cap. Runs before the anvil
+   * discounts so they cut the steadied cost. A stacked left input keeps its vanilla refusal.
+   */
+  @Handle(priority = EventPriority.LOW)
+  public void on(PrepareAnvilEvent e) {
+    PlayerRef p = e.player();
+    ItemRef result = e.result();
+    int cost = e.repairCost();
+    List<ItemRef> inputs = e.inputs();
+    if (p == null || result == null || result.isEmpty() || cost <= 0 || inputs.isEmpty() || present(inputs.get(0)) == null
+        || inputs.get(0).amount() > 1 || !steadiesAnvil(p)) {
+      return;
+    }
+    int priorWork = 0;
+    for (int slot = 0; slot < Math.min(2, inputs.size()); slot++) {
+      ItemRef input = present(inputs.get(slot));
+      priorWork += input == null ? 0 : Math.max(0, input.priorWork());
+    }
+    int steadied = steadyCost(cost, priorWork, getConfig().masterworkAnvilCostCap);
+    if (steadied < cost) {
+      e.setRepairCost(steadied);
+      AnvilCostPort.current().show(p, cost, steadied);
+    }
+  }
+
+  /** {@code cost} without {@code priorWork}, at most {@code cap} and at least 1, never above {@code cost}. */
+  static int steadyCost(int cost, int priorWork, int cap) {
+    return Math.min(cost, Math.max(1, Math.min(Math.max(1, cap), cost - priorWork)));
+  }
+
+  private static ItemRef present(ItemRef item) {
+    return item == null || item.isEmpty() ? null : item;
   }
 
 
@@ -196,9 +254,6 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
   }
 
   private void handleEnchantItemEvent(PlayerRef p, EnchantItemEvent e) {
-    if (masterworked(p)) {
-      p.setCooldown(EnchantingRerolls.ENCHANTING_TABLE, 0);
-    }
     PlayerProfile adaptPlayer = getPlayer(p);
     int power = 0;
     for (int level : e.enchantsToAdd().values()) {
@@ -255,6 +310,8 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
     long cooldownDelay = 5250;
     @ConfigDoc(value = "Controls Challenge Enchant Reward for the Enchanting skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double challengeEnchantReward = 2500;
+    @ConfigDoc(value = "Masterwork: highest level cost your anvil jobs can reach, after prior work is taken off.", impact = "Lower values make heavy anvil jobs cheaper; values of 40 or more let the vanilla refusal return for jobs that reach 40.")
+    int masterworkAnvilCostCap = 30;
 
     public Config() {
     }

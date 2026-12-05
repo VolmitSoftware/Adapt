@@ -469,10 +469,10 @@ public final class NodeService extends GolemService {
   }
 
   private static int areaIndex(NodeKey key, NodeRecord record, int x, int y, int z) {
-    if (!NodeArea.covers(key, record, x + 0.5D, y + 0.5D, z + 0.5D)) {
+    NodeCuboid area = NodeArea.area(record);
+    if (!NodeArea.covers(key, area, x + 0.5D, y + 0.5D, z + 0.5D)) {
       return -1;
     }
-    NodeCuboid area = record.area();
     int[] center = NodeArea.center(key);
     int offsetX = x - center[0] - area.minX();
     int offsetY = y - center[1] - area.minY();
@@ -596,6 +596,13 @@ public final class NodeService extends GolemService {
       scans.remove(key, state);
       return;
     }
+    NodeCuboid area = NodeArea.area(record);
+    if (state.area == null) {
+      state.area = area;
+    } else if (!state.area.equals(area)) {
+      rescanWidened(world, key, area);
+      return;
+    }
     NodeScanHook hook = scanHook;
     NodeSettings current = settings.get();
     if (hook == null || !active(world, key, record)) {
@@ -606,16 +613,16 @@ public final class NodeService extends GolemService {
       return;
     }
     if (!NodeWork.discovery(record.type())) {
-      NodeScanCursor.Window window = state.cursor.next(current.blocksPerScan(), NodeArea.volume(record));
+      NodeScanCursor.Window window = state.cursor.next(current.blocksPerScan(), area.volume());
       hook.scan(new NodeScanPass(world, key, record, window, current.maxOpenTasksPerNode(), state.discovery,
           () -> current(key, state, record)));
       scheduleScan(world, key, token, current.scanIntervalTicks());
       return;
     }
-    NodeScanCursor.Window window = state.discovery.next(current.blocksPerScan(), NodeArea.volume(record));
+    NodeScanCursor.Window window = state.discovery.next(current.blocksPerScan(), area.volume());
     Map<Long, List<Integer>> chunks = new LinkedHashMap<>(4);
     for (int areaIndex : window.indices()) {
-      int[] position = NodeArea.position(key, record, areaIndex);
+      int[] position = NodeArea.position(key, area, areaIndex);
       long chunk = GolemRoster.chunkKey(position[0] >> 4, position[2] >> 4);
       chunks.computeIfAbsent(chunk, ignored -> new ArrayList<>()).add(areaIndex);
     }
@@ -632,7 +639,7 @@ public final class NodeService extends GolemService {
       return;
     }
     List<Integer> indices = batches.get(batch);
-    int[] first = NodeArea.position(key, record, indices.getFirst());
+    int[] first = NodeArea.position(key, state.area, indices.getFirst());
     Runnable next = () -> scanBatch(world, key, state, record, current, batches, batch + 1);
     if (!platform.chunkLoaded(world, first[0] >> 4, first[2] >> 4)) {
       next.run();
@@ -663,6 +670,18 @@ public final class NodeService extends GolemService {
     } else if (!platform.runAt(at, scan, 1)) {
       next.run();
     }
+  }
+
+  /** Starts the node's scan over when Wide Fields turned on or off for it, as an area edit does. */
+  private void rescanWidened(WorldRef world, NodeKey key, NodeCuboid area) {
+    ScanState state = new ScanState(scanTokens.incrementAndGet());
+    state.area = area;
+    scans.put(key, state);
+    NodeScanHook hook = scanHook;
+    if (hook != null) {
+      hook.invalidated(key);
+    }
+    scheduleScan(world, key, state.token, 1);
   }
 
   private boolean current(NodeKey key, ScanState state, NodeRecord record) {
@@ -947,6 +966,7 @@ public final class NodeService extends GolemService {
     private final NodeDiscovery discovery = new NodeDiscovery();
     private final AtomicBoolean statusFailureLogged = new AtomicBoolean();
     private final AtomicBoolean scanFailureLogged = new AtomicBoolean();
+    private volatile NodeCuboid area;
 
     private ScanState(long token) {
       this.token = token;

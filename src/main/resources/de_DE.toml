@@ -6508,7 +6508,7 @@ description = "Agilität ist die Fähigkeit, sich angesichts von Hindernissen sc
 quip = "Gehen ist was für Leute mit Zeit"
 unlock_quip_1 = "Deine Beine können was Neues"
 unlock_quip_2 = "Schwerkraft ist jetzt eher ein Vorschlag"
-masterwork_perk = "Drücke in der Luft erneut Springen für einen Doppelsprung; jeder Wandsprung gibt ihn dir zurück."
+masterwork_perk = "Flow-Zustand: Jede andere Agilitätsbewegung innerhalb von {time} nach der letzten bringt einen Flow-Stapel, bis zu {stacks}, je {speed} Bewegungstempo; bei {stacks} Stapeln haben Agilitätsbewegungen keine Abklingzeit. Flow endet {time}, nachdem du stehen bleibst. Außerdem behältst du einen Doppelsprung in der Luft (nicht, wenn der Auslöser von Riss-Blinzeln Doppelsprung ist), den jeder Wandsprung-Tritt zurückgibt."
 
 [adapt.skill.architect]
 name = "Architekt"
@@ -6517,7 +6517,7 @@ description = "Bauwerke sind die Bausteine der Welt. Die Realität liegt in dein
 quip = "Die Realität ist jetzt Baumaterial"
 unlock_quip_1 = "Einmal messen, alles platzieren"
 unlock_quip_2 = "Bauplan optional, Ehrgeiz Pflicht"
-masterwork_perk = "Rechtsklicke in die Luft, um den Block in deiner Hand auf eine bis zu 10 Blöcke entfernte Fläche zu setzen; der Block wird trotzdem verbraucht."
+masterwork_perk = "Meisterplan: Ein Kreidelinien-Rechteck bis {side}x{side} wird zur Leinwand. Schleichen + Rechtsklick mit dem Kreidestab und einem Block in der Zweithand füllt es aus deinem Inventar, ein Block pro Platz, und Schlaue Form auf einem Block darin dreht jeden Block darin."
 
 [adapt.skill.axes]
 name = "Äxte"
@@ -6526,7 +6526,7 @@ description = "Steige durch Holzfällen und Kämpfe mit Äxten auf. Warum Bäume
 quip = "Die Bäume haben von dir gehört"
 unlock_quip_1 = "Erst hacken, nie fragen"
 unlock_quip_2 = "Holzfäller am Tag, Plage bei Nacht"
-masterwork_perk = "Tötest du eine Kreatur mit einer Axt, geworfen oder geschwungen, endet die Abklingzeit der Wurfaxt."
+masterwork_perk = "Wuchtschlag: {hits} Axttreffer auf dasselbe Ziel innerhalb von {window} enden in einem Schlag, der es fortschleudert und den Bogen von Spalthieb verdoppelt."
 
 [adapt.skill.brewing]
 name = "Brauen"
@@ -6535,7 +6535,7 @@ description = "Steige durch das Brauen von Tränken auf und schalte Rezepte frei
 quip = "Blubb, blubb, Ärger im Topf"
 unlock_quip_1 = "Schmeckt furchtbar, wirkt Wunder"
 unlock_quip_2 = "Gut schütteln, nichts fragen"
-masterwork_perk = "Selbst gebraute Wurf- und Verweiltränke fliegen beim Werfen anderthalbmal so weit."
+masterwork_perk = "Explosive Mischung: Landet ein selbst gebrauter Wurf- oder Verweiltrank auf einer Kreatur, die unter einem anderen deiner Gebräue steht, lösen beide aus. Beide breiten sich {radius} Blöcke weit aus und wirken {time} lang eine Stufe stärker."
 
 [adapt.skill.blocking]
 name = "Blocken"
@@ -6544,7 +6544,7 @@ description = "Stöcke und Steine brechen dir nicht die Knochen, aber ein Schild
 quip = "Der Schild war die ganze Zeit die Waffe"
 unlock_quip_1 = "Heute nicht, spitzes Ding"
 unlock_quip_2 = "Schlag nochmal zu, trau dich"
-masterwork_perk = "Ein erhobener Schild bremst dich nicht mehr, und du steigst dahinter einzelne Blöcke hoch."
+masterwork_perk = "Deckungskette: Eine Perfekte Deckung öffnet {time} lang eine Riposte. Konterdeckung schlägt immer zurück, Spiegelblock wirft jeden Schuss zurück, und Schildwall deckt die {area}-fache Fläche."
 
 [adapt.skill.blocking.group]
 guard = "Abwehr"
@@ -6558,7 +6558,7 @@ description = "Wenn keine Teile mehr zu platzieren sind, warum nicht einfach neu
 quip = "Warum kaufen, wenn du es bauen kannst"
 unlock_quip_1 = "Etwas Zusammenbau erforderlich"
 unlock_quip_2 = "Diesmal bleiben weniger Teile übrig"
-masterwork_perk = "Eine offene Werkbank leiht die ersten Plätze deiner Endertruhe in freie Inventarplätze; der Rest geht beim Schließen zurück."
+masterwork_perk = "Werkstatt: Klickst du an einer Werkbank oder einem Tragbaren Tisch ein Rezept im Rezeptbuch an, holt es, was deinem Inventar fehlt, aus deiner Endertruhe, den Rucksäcken, die du trägst, und Behältern im Umkreis von {range} Blöcken."
 
 [adapt.skill.discovery]
 name = "Entdeckung"
@@ -6567,7 +6567,7 @@ description = "Wenn sich deine Wahrnehmung erweitert, entfaltet sich dein Geist 
 quip = "Die Welt ist größer als gedacht"
 unlock_quip_1 = "Neugier hat sich wieder gelohnt"
 unlock_quip_2 = "Du schaust, wo keiner schaut"
-masterwork_perk = "Feindliche Mobs, die dich ins Visier nehmen, leuchten für dich rot durch Wände, bis sie das Interesse verlieren."
+masterwork_perk = "Naturkundler: Eine Art, deren Feldnotizen-Bonus am Maximum ist, gilt als Erforscht. Einsicht liest sie sofort vollständig, du siehst sie im Umkreis von {range} Blöcken durch Wände, und ihr erster Treffer gegen dich in jedem Kampf richtet nichts aus. Ein Kampf endet nach {fight} ohne Treffer dieser Kreatur."
 
 [adapt.skill.discovery.group]
 exploring = "Erkunden"
@@ -6580,7 +6580,7 @@ description = "Beuge schimmerndes Wissen deinem Willen. Steige durch das Verzaub
 quip = "Lies das Kleingedruckte. Es leuchtet."
 unlock_quip_1 = "Das Lapis-Budget ist gestiegen"
 unlock_quip_2 = "Mehr Glitzer, gleiche Spitzhacke"
-masterwork_perk = "Eine abgeschlossene Verzauberung setzt die Abklingzeit des Tisches zurück, sodass Angebote neu würfeln wieder bereit ist."
+masterwork_perk = "Ruhiger Amboss: Ambosse lehnen deine Arbeit nie als zu teuer ab. Frühere Arbeit an einem Gegenstand kostet nichts extra, und die Stufenkosten enden bei {cap}."
 
 [adapt.skill.enchanting.group]
 table = "Tisch"
@@ -6594,7 +6594,7 @@ description = "Diggy Diggy Hole... Steige auf, indem du mit Schaufeln Erde, Sand
 quip = "Diggy diggy hole, ganz offiziell"
 unlock_quip_1 = "Die Erde hat es nicht kommen sehen"
 unlock_quip_2 = "Tiefer, schneller, dreckiger"
-masterwork_perk = "Sprintest du mit einer Schaufel durch weiche Blöcke vor dir, behältst du Sprint und Tempo."
+masterwork_perk = "Geladener Boden: Jeder Block, den du mit einer Schaufel gräbst, bringt 1 Erde, bis zu {max}. Erdbeweger und Eingraben verbrauchen {cost} Erde statt ihrer Abklingzeit."
 
 [adapt.skill.herbalism]
 name = "Kräuterkunde"
@@ -6603,7 +6603,7 @@ description = "Meistere alles, was grünt und wächst. Steige durch Ackerbau, Er
 quip = "Rede mit deinen Pflanzen. Sie hören zu."
 unlock_quip_1 = "Deine Karotten glauben an dich"
 unlock_quip_2 = "Wachst, ihr Kleinen, wachst"
-masterwork_perk = "Stehst du auf Gras, Moos, Erde, Myzel oder Ackerboden, sinkt dein Hunger nur halb so schnell."
+masterwork_perk = "Erntemond: Brichst du eine reife Feldfrucht mit einer Hacke ab, erntest du auch bis zu {crops} reife, damit verbundene Feldfrüchte derselben Art. Jede wird mit einem Samen aus ihren eigenen Drops neu gepflanzt und kostet die Hacke 1 Haltbarkeit, und je {seeds} übrige Samen lassen die am wenigsten gewachsene Feldfrucht des Feldes um eine Stufe wachsen."
 
 [adapt.skill.herbalism.group]
 farming = "Ackerbau"
@@ -6617,7 +6617,7 @@ description = "Bei der Jagd geht es um den Weg, nicht um das Ergebnis. Steige du
 quip = "Der Weg ist das Ziel. Und die Beute."
 unlock_quip_1 = "Da draußen sollte sich jemand sorgen"
 unlock_quip_2 = "Jetzt mit extra Groll auf der Jagd"
-masterwork_perk = "Segen beim Getroffenwerden kosten keinen Hunger und vergiften dich nie."
+masterwork_perk = "Blutrausch: Jeder Treffer, den du einsteckst, hebt deine Segen beim Getroffenwerden um eine Stufe, bis zu +{stacks}, für {time}; Zurückschlagen frischt das auf. Segen beim Getroffenwerden kosten keinen Hunger und vergiften dich nie."
 
 [adapt.skill.hunter.group]
 struck = "Bei Treffern"
@@ -6630,7 +6630,7 @@ description = "Aus den Tiefen des Nethers selbst. Steige auf, indem du dem Nethe
 quip = "Pack Sonnencreme ein. Viel davon."
 unlock_quip_1 = "Die Ghasts werden davon hören"
 unlock_quip_2 = "Lavanah und glücklich damit"
-masterwork_perk = "Mit den Augen in Lava siehst du klar statt durch den orangen Nebel."
+masterwork_perk = "Lavageboren: Du schwimmst in Lava wie in Wasser, sie verbrennt dich nie, und du siehst darin klar. Der Hunger sinkt {hunger}-mal so schnell, solange du untergetaucht bist."
 
 [adapt.skill.nether.group]
 fire = "Feuer"
@@ -6644,7 +6644,7 @@ description = "Zwerge sind die Bergleute, aber ich habe in meiner Zeit auch eini
 quip = "Die Zwerge wären stolz. Meistens."
 unlock_quip_1 = "Fels und Stein, bis ins Gebein"
 unlock_quip_2 = "Gut, dass du weitergegraben hast"
-masterwork_perk = "Mit einer beliebigen Spitzhacke baust du Blöcke {reach} Blöcke weiter entfernt ab."
+masterwork_perk = "Tiefe Reichweite: Eine Spitzhacke baut Blöcke {reach} Blöcke weiter entfernt ab. Aderabbau und Tunnelbohrer beginnen am fernen Block, und seine Drops kommen zu dir."
 
 [adapt.skill.pickaxe.group]
 mining = "Abbau"
@@ -6659,7 +6659,7 @@ description = "Entfernung ist der Schlüssel zum Sieg und der Schlüssel zum Üb
 quip = "Abstand ist eine Liebessprache"
 unlock_quip_1 = "Klein zielen, klein verfehlen"
 unlock_quip_2 = "Nah genug ist weit genug"
-masterwork_perk = "Deine Pfeiltreffer ignorieren die Unverwundbarkeitszeit des Ziels, sodass durchbohrende Schüsse, Abpraller und Salven alle treffen."
+masterwork_perk = "Gezielter Schuss: Halte die volle Spannung {time} lang, um Fokus aufzubauen. Der Schuss nagelt immer fest, durchbohrt {pierce} weitere Ziele und zielt nach wie Herzsucher."
 
 [adapt.skill.rift]
 name = "Riss"
@@ -6668,7 +6668,7 @@ description = "Bändige die ätzende Energie des Risses. Steige durch Teleportie
 quip = "Die Realität hat ein paar lose Nähte"
 unlock_quip_1 = "Hier, dort und ganz woanders"
 unlock_quip_2 = "Die Endermen wollen mit dir reden"
-masterwork_perk = "Geworfene Enderperlen haben keine Wurfabklingzeit."
+masterwork_perk = "Risswandler: Riss-Blinzeln hat {charges} Ladungen und verletzt dich nie. Kreaturen auf der Linie eines Blinzelns erleiden {damage} Schaden und leuchten {time} lang."
 
 [adapt.skill.seaborne]
 name = "Seefahrt"
@@ -6677,7 +6677,7 @@ description = "Mit dieser Fähigkeit beherrschst du die Wunder des Wassers. Stei
 quip = "Blubb blubb, willkommen an Bord"
 unlock_quip_1 = "Die Fische sind neidisch"
 unlock_quip_2 = "Regen oder Sonne, lieber Regen"
-masterwork_perk = "Nach dem Verlassen von Wasser oder Regen giltst du noch 8 Sekunden lang als nass."
+masterwork_perk = "Sturmbö: Schleiche und hebe einen Dreizack, um {time} lang eine Sturmbö herbeizurufen. Im Umkreis von {radius} Blöcken um dich gilt das für dich und andere Spieler als Regen. Abklingzeit {cooldown}."
 
 [adapt.skill.seaborne.group]
 swimming = "Schwimmen"
@@ -6691,7 +6691,7 @@ description = "Die Kunst des Unsichtbaren. Wandle in den Schatten. Steige durch 
 quip = "Du warst nie hier"
 unlock_quip_1 = "Psst. Das hast du nicht gesehen."
 unlock_quip_2 = "Schatten sind gute Freunde"
-masterwork_perk = "Ein Kill in der Hocke setzt die Abklingzeiten von Schattenköder und Ködertausch zurück."
+masterwork_perk = "Lebender Schatten: Dein Schattenköder greift an, was er angelockt hat, mit {share} deines Waffenschadens, und ein Ködertausch hinterlässt an beiden Enden eine Wolke wie von Rauchkugel."
 
 [adapt.skill.stealth.group]
 concealment = "Tarnung"
@@ -6705,7 +6705,7 @@ description = "Bei der Macht von GreyStone! Steige auf, indem du mit Schwertern 
 quip = "Bei der Macht von GreyStone"
 unlock_quip_1 = "Das spitze Ende gehört in den anderen"
 unlock_quip_2 = "Schärfer als gestern"
-masterwork_perk = "Ein Schwert-Kill lädt deinen nächsten Schwung sofort auf, sodass der Folgeschlag voll aufgeladen trifft."
+masterwork_perk = "Parieren: Schwinge dein Schwert bis zu {window} bevor ein Nahkampftreffer landet, um ihn abzuwehren und das Riposte-Fenster auszulösen. Abklingzeit {cooldown}."
 
 [adapt.skill.swords.group]
 technique = "Technik"
@@ -6719,7 +6719,7 @@ description = "Die Papageien und die Bienen... und du? Steige durch Zähmen, Zü
 quip = "Wer ist ein Guter? Jetzt alle."
 unlock_quip_1 = "Deine Tiere haben verstanden"
 unlock_quip_2 = "Mehr Leckerli, mehr Zähne"
-masterwork_perk = "Deine eigenen Nahkampftreffer, Schwungangriffe und Pfeile verletzen nie deine eigenen Haustiere."
+masterwork_perk = "Rudelgeist: Befehl des Alphas lässt jedes Kampftier im Umkreis von {range} Blöcken auf das Ziel springen, und das Rudel hält Kampfbund, solange der Befehl andauert."
 
 [adapt.skill.taming.group]
 care = "Pflege"
@@ -6732,7 +6732,7 @@ description = "Blut fließt durch die Adern des Universums, zusammengepresst von
 quip = "Ein wenig bluten, viel leben"
 unlock_quip_1 = "Schmerz ist nur eine Ressource"
 unlock_quip_2 = "Gut investiertes Blut"
-masterwork_perk = "Überlebst du einen Treffer mit 4 Herzen oder weniger, erhältst du ein paar Sekunden Regeneration I, höchstens einmal alle 30 Sekunden."
+masterwork_perk = "Lichgestalt: Der Geist von Letzte Riten hält {times}-mal so lange, und ein Kill als Geist holt dich mit {health} Leben zurück."
 
 [adapt.skill.tragoul.group]
 pain = "Schmerz"
@@ -6747,7 +6747,7 @@ description = "Ziehe die Uhr des Universums auf und erlebe den Fluss. Steige auf
 quip = "Tick tack, die Uhr läuft"
 unlock_quip_1 = "Fünf Minuten mehr, gewährt"
 unlock_quip_2 = "Die Zeit ist mal auf deiner Seite"
-masterwork_perk = "Chronos kostet keinen Hunger: Abweichende Berührung und Zurückspulen verbrauchen keine Nahrung, und Abweichende Berührung wirkt auch mit leerem Magen."
+masterwork_perk = "Die Uhr anhalten: Rechtsklicke mit Zeit in einer Flasche in die Luft oder drücke die zugehörige Taste, um jede Kreatur und jedes Projektil im Umkreis von {radius} Blöcken für {time} einzufrieren. Kostet {cost} gespeicherte Sekunden, Abklingzeit {cooldown}."
 
 [adapt.skill.unarmed]
 name = "Unbewaffnet"
@@ -6756,7 +6756,7 @@ description = "Ohne Waffe heißt nicht ohne Stärke. Steige durch Kämpfe mit bl
 quip = "Fäuste: die erste Waffe"
 unlock_quip_1 = "Knöchel, jetzt mit Upgrades"
 unlock_quip_2 = "Wer braucht schon ein Schwert?"
-masterwork_perk = "Mit bloßen Händen und {stacks} oder mehr Kombo-Ketten-Stapeln stoßen Treffer dich nicht mehr zurück."
+masterwork_perk = "Eiserner Körper: Schleichst du mit bloßen Händen, blockst du {block} des Schadens von vorn. Schleichst du bis zu {window} bevor ein Projektil trifft, lenkst du es ab und erhältst {stacks} Kombo-Ketten-Stapel."
 
 [adapt.skill.kinetics]
 name = "Kinetik"
@@ -6765,7 +6765,7 @@ description = "Bewegung ist Kraft. Schmettere mit Streitkolben, stürme mit Spee
 quip = "Schwung ist ein Lebensstil"
 unlock_quip_1 = "Die Physik hat heute frei"
 unlock_quip_2 = "Was hochgeht, trifft härter"
-masterwork_perk = "Ein Treffer mit Streitkolben oder Speer kostet dich nicht mehr deinen Anlauf, sodass Ansturm und Ausfälle sich verketten."
+masterwork_perk = "Perpetuum mobile: Bewegst du dich schneller als {speed} Blöcke pro Sekunde, sammelst du Schwung, bis zu {max}. Dein nächster Treffer mit Streitkolben oder Speer verbraucht ihn für bis zu {bonus} mehr Schaden und Rückstoß."
 
 [adapt.skill.kinetics.group]
 spear = "Speer"
@@ -6779,7 +6779,7 @@ description = "Steige auf, indem du Golems baust, reparierst und pflegst, und er
 quip = "Eiserne Freunde, kein Smalltalk"
 unlock_quip_1 = "Deine Golems sind etwas klüger"
 unlock_quip_2 = "Bolzen fest, Treue fester"
-masterwork_perk = "Landest du auf einem deiner eigenen Golems, federst du ohne Fallschaden wieder hoch."
+masterwork_perk = "Präsenz des Kunstschmieds: Deine Golems im Umkreis von {range} Blöcken um dich arbeiten {bonus} schneller, schlagen {bonus} härter zu und teilen deine positiven Trankeffekte, solange du sie hast."
 
 [adapt.skill.golemancy.group]
 binding = "Bindung"
@@ -6800,6 +6800,13 @@ golems = "Die Frost-, Kupfer- und Eisengolems, die du bindest."
 gathering = "Die Kerne für Golems, die ernten, fällen, abbauen, angeln und Tiere halten."
 logistics = "Die Kerne für Golems, die fallen gelassene Gegenstände einsammeln und Behälter sortieren."
 command = "Deine Golems befehligen, heilen und verstauen."
+
+[adapt.skill.golemancy.masterwork_group_perk]
+binding = "Verknüpfte Knoten: Gibt es in seinem Arbeitsradius nichts zu tun, geht ein Golem zum nächsten von bis zu {nodes} weiteren Knoten seiner Art im Umkreis von {range} Blöcken um sein Zuhause."
+golems = "Spitzenformen: Frostgolems verlangsamen feindliche Mobs im Umkreis von {frost_radius} Blöcken, und der eigene Treffer eines Kupfergolems startet Statische Überladung, einmal alle {overdrive_cooldown}."
+gathering = "Weite Felder: Ernte-, Holzfällen-, Abbau-, Weide- und Fischen-Knoten bearbeiten einen Bereich, der auf jeder Achse {size} größer ist."
+logistics = "Überlaufleitungen: Fracht, die sonst nirgendwohin kann, wandert in den nächsten Behälter, der sie schon enthält, und Sammler leeren auch Trichter und Güterloren in ihrem Bereich."
+command = "Feldreparatur: Ein Golem im Umkreis von {radius} Blöcken um dich, der unter {threshold} Leben fällt, wird sofort um {heal} seines maximalen Lebens geheilt, bezahlt mit den Reparaturgegenständen, die du trägst, einmal alle {cooldown} pro Golem."
 
 [adapt.snippets.gui]
 level = "Stufe"

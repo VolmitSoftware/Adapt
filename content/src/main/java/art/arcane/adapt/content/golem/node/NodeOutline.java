@@ -102,7 +102,7 @@ public final class NodeOutline {
   }
 
   private void showBox(PlayerRef viewer, Outlined target) {
-    NodeCuboid area = target.record().area();
+    NodeCuboid area = target.editing() ? target.record().area() : NodeArea.area(target.record());
     int[] center = NodeArea.center(target.key());
     Loc minimum = new Loc(viewer.world(), center[0] + area.minX(), center[1] + area.minY(), center[2] + area.minZ());
     Vec3 size = new Vec3(area.spanX(), area.spanY(), area.spanZ());

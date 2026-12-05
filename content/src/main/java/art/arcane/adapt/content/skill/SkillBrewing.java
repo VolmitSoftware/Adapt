@@ -59,13 +59,11 @@ import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
-import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.InventoryOpenEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -78,12 +76,25 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.event.entity.AreaEffectCloudApplyEvent;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
+  private static final int MIX_PRUNE_SIZE = 256;
+  /** The brew each creature is under, by the masterworked brewer who threw it. */
+  private final Map<UUID, Mix> mixes = new ConcurrentHashMap<>();
   public static final Id ID = Id.adapt("brewing");
   private final XpSource drink = xpSource("drink", Text.key("adapt.xp_guide.brewing.drink"));
   private final XpSource splash = xpSource("splash", Text.key("adapt.xp_guide.brewing.splash"));
@@ -289,19 +300,109 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     }
   }
 
-  /** Masterwork: a splash or lingering potion the thrower brewed flies farther. */
+  /** The masterwork perk: a splash of the thrower's own brew marks each creature it lands on, or sets off the brew already there. */
   @Handle(priority = EventPriority.MONITOR)
-  public void on(ProjectileLaunchEvent e) {
-    ProjectileRef potion = e.projectile();
-    if (!(potion.shooter() instanceof PlayerRef p) || !masterworked(p)) {
+  public void onVolatileSplash(PotionSplashEvent e) {
+    if (!(e.potion().shooter() instanceof PlayerRef p) || !masterworked(p) || !Brews.brewedBy(e.item(), p)) {
       return;
     }
-    ItemRef item = potion.item();
-    if (item.isEmpty() || (!Potions.Type.SPLASH.material().equals(item.type())
-        && !Potions.Type.LINGERING.material().equals(item.type())) || !Brews.brewedBy(item, p)) {
+    List<EffectInstance> effects = Brews.effects(e.item());
+    for (LivingRef target : e.affected().keySet()) {
+      mix(p, target, effects);
+    }
+  }
+
+  /** The masterwork perk for a lingering cloud of the thrower's own brew. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void onVolatileCloud(AreaEffectCloudApplyEvent e) {
+    if (!(e.source() instanceof PlayerRef p) || !masterworked(p) || !p.uuid().equals(Brews.cloudBrewer(e.cloud()))) {
       return;
     }
-    shouldReturnForPlayer(p, e, () -> potion.setVelocity(potion.velocity().multiply(getConfig().masterworkThrowSpeedMultiplier)));
+    PotionContents contents = e.basePotion() == null ? PotionContents.EMPTY : PotionContents.of(e.basePotion());
+    List<EffectInstance> effects = Brews.effects(contents.withCustomEffects(e.customEffects()));
+    for (LivingRef target : e.affected()) {
+      mix(p, target, effects);
+    }
+  }
+
+  /**
+   * Marks {@code target} as under this brew, or, when it is still under a different brew of the same brewer, sets both
+   * off: every creature within reach gets both brews one level stronger for the burst time.
+   */
+  private void mix(PlayerRef brewer, LivingRef target, List<EffectInstance> effects) {
+    if (effects.isEmpty() || target.uuid().equals(brewer.uuid())) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    String brew = brewKey(effects);
+    Mix prior = mixes.get(target.uuid());
+    if (prior == null || prior.until() < now || !prior.brewer().equals(brewer.uuid()) || prior.brew().equals(brew)) {
+      if (mixes.size() > MIX_PRUNE_SIZE) {
+        mixes.values().removeIf((Mix mix) -> mix.until() < now);
+      }
+      mixes.put(target.uuid(), new Mix(brewer.uuid(), brew, List.copyOf(effects), now + lastingMillis(effects)));
+      return;
+    }
+    mixes.remove(target.uuid());
+    Adaptation<?> gate = getAdaptations().isEmpty() ? null : getAdaptations().getFirst();
+    if (gate == null) {
+      return;
+    }
+    List<EffectInstance> burst = new ArrayList<>(prior.effects().size() + effects.size());
+    int burstTicks = Math.max(1, (int) (getConfig().masterworkMixMillis / 50L));
+    for (EffectInstance effect : prior.effects()) {
+      burst.add(volatileEffect(effect, burstTicks));
+    }
+    for (EffectInstance effect : effects) {
+      burst.add(volatileEffect(effect, burstTicks));
+    }
+    double radius = getConfig().masterworkMixRadius;
+    Loc center = target.location();
+    Brews.dose(gate, brewer, target, burst);
+    for (EntityRef near : target.nearbyEntities(radius, radius, radius)) {
+      if (near instanceof LivingRef living && living.location().distanceSquared(center) <= radius * radius) {
+        AdaptApi.scheduler().runEntity(living, () -> Brews.dose(gate, brewer, living, burst));
+      }
+    }
+    fx(center.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, brewer)
+        .particle(Particles.CLOUD, 30, 0, 0, 0, radius * 0.4D, 0.05D)
+        .chord(Sounds.BLOCK_GLASS_BREAK, 1F, 0.6F, Sounds.BLOCK_BREWING_STAND_BREW, 1F, 1.6F);
+  }
+
+  /** A brew's effect one level stronger for the burst; one that acts at once keeps acting at once. */
+  private static EffectInstance volatileEffect(EffectInstance effect, int burstTicks) {
+    int ticks = Brews.instant(effect.type()) ? effect.durationTicks() : burstTicks;
+    return EffectInstance.of(effect.type(), ticks, effect.amplifier() + 1);
+  }
+
+  /** How long a creature counts as under a brew: its longest effect, and the mix window for one that acts at once. */
+  private long lastingMillis(List<EffectInstance> effects) {
+    long longest = Math.max(0L, getConfig().masterworkMixWindowMillis);
+    for (EffectInstance effect : effects) {
+      if (!Brews.instant(effect.type()) && !effect.isInfinite()) {
+        longest = Math.max(longest, effect.durationTicks() * 50L);
+      }
+    }
+    return longest;
+  }
+
+  /** Two brews are the same brew when they carry the same effect types. */
+  private static String brewKey(List<EffectInstance> effects) {
+    List<String> types = new ArrayList<>(effects.size());
+    for (EffectInstance effect : effects) {
+      types.add(effect.type().toString());
+    }
+    Collections.sort(types);
+    return String.join(",", types);
+  }
+
+  private record Mix(UUID brewer, String brew, List<EffectInstance> effects, long until) {
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("radius", Format.f(getConfig().masterworkMixRadius, 0),
+        "time", Format.duration((double) getConfig().masterworkMixMillis, 0));
   }
 
   /** A potion with an effect: a brewed base type or custom effects, not water, mundane, thick or awkward. */
@@ -389,8 +490,12 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     double splashMultiplier = 0.4;
     @ConfigDoc(value = "Most custom-effect power, the sum of (amplifier + 1) times seconds, that counts toward drink XP.", impact = "Lower values keep lengthened potions from paying much more than plain ones.")
     double drinkEffectPowerCap = 100D;
-    @ConfigDoc(value = "Masterwork: how much faster a splash or lingering potion the thrower brewed leaves their hand.", impact = "Higher values throw your own brews farther.")
-    double masterworkThrowSpeedMultiplier = 1.5D;
+    @ConfigDoc(value = "Masterwork: blocks around the creature a set-off mix spreads both brews.", impact = "Higher values reach more creatures.")
+    double masterworkMixRadius = 6D;
+    @ConfigDoc(value = "Masterwork: milliseconds a set-off mix's stronger effects last.", impact = "Higher values keep the stronger effects for longer.")
+    long masterworkMixMillis = 5000L;
+    @ConfigDoc(value = "Masterwork: milliseconds a creature counts as under a brew that acts at once, such as Harming.", impact = "Higher values give more time to land the second brew.")
+    long masterworkMixWindowMillis = 3000L;
 
     public Config() {
     }

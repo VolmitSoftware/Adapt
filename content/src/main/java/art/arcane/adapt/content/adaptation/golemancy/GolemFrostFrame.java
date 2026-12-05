@@ -43,12 +43,15 @@ import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemBody;
+import art.arcane.adapt.content.golem.GolemGroupPerks;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemStat;
 import art.arcane.adapt.content.golem.GolemStatDelta;
 import art.arcane.adapt.content.golem.GolemStatSource;
 import art.arcane.adapt.content.golem.GolemStats;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.minion.MinionTargeting;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -88,6 +91,8 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
   private static final int SHARD_LIFETIME_TICKS = 60;
   private static final double TICKS_PER_SECOND = 20D;
   private static final long SWEEP_INTERVAL_MILLIS = 5_000L;
+  private static final long MIN_APEX_PULSE_MILLIS = 250L;
+  private static final double MAX_APEX_SLOW_RADIUS = 16D;
 
   private final GolemStatSource frameStats = new FrameStats();
   private final Map<UUID, FrostFrameRules.FrostbiteState> frostbites = new ConcurrentHashMap<>();
@@ -99,6 +104,7 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     setLocalizationKey("adapt.golemancy.frost_frame");
     setIcon(Id.minecraft("snow_block"));
     setInterval(SWEEP_INTERVAL_MILLIS);
+    pulseOwners(() -> getConfig().masterworkApexPulseMillis, this::apexAura);
   }
 
   @Override
@@ -111,6 +117,14 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
   @Override
   protected void onRuntimeActivated() {
     GolemStats.register(frameStats);
+  }
+
+  @Override
+  protected void normalizeLoadedConfig(Config loadedConfig) {
+    loadedConfig.masterworkApexSlowRadius = Double.isFinite(loadedConfig.masterworkApexSlowRadius)
+        ? Math.max(0D, Math.min(MAX_APEX_SLOW_RADIUS, loadedConfig.masterworkApexSlowRadius)) : 0D;
+    loadedConfig.masterworkApexSlowTicks = Math.max(1, loadedConfig.masterworkApexSlowTicks);
+    loadedConfig.masterworkApexPulseMillis = Math.max(MIN_APEX_PULSE_MILLIS, loadedConfig.masterworkApexPulseMillis);
   }
 
   @Override
@@ -221,6 +235,52 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     if (owner != null) {
       GolemancySupport.recordOwnerLevel(getId().toString(), player.uuid(), getLevel(owner));
     }
+  }
+
+  /** The Apex Forms frost aura: with the Golems group, each awake frost golem slows the hostiles around it. */
+  void apexAura(PlayerRef owner) {
+    Optional<GolemRegistry> registry = GolemancyRuntime.registry();
+    if (registry.isEmpty() || !apexForms(owner.uuid())) {
+      return;
+    }
+    for (GolemHandle handle : registry.get().loadedOf(owner.uuid())) {
+      MobRef golem = handle.entity();
+      if (handle.body() == GolemBody.FROST && !handle.isRetired() && !handle.isDormant() && golem != null) {
+        AdaptApi.scheduler().runEntity(golem, () -> chill(owner, golem));
+      }
+    }
+  }
+
+  boolean apexForms(UUID owner) {
+    return GolemGroupPerks.active(owner, GolemGroupPerks.GOLEMS);
+  }
+
+  boolean canChill(PlayerRef owner, LivingRef candidate) {
+    MinionTargeting.Candidate captured = MinionTargeting.captureOwned(owner.uuid(), candidate);
+    return captured != null && MinionTargeting.canDamageOwned(this, owner, captured);
+  }
+
+  private void chill(PlayerRef owner, MobRef golem) {
+    Config config = getConfig();
+    double radius = config.masterworkApexSlowRadius;
+    if (!golem.isValid() || golem.isDead() || !(radius > 0D)) {
+      return;
+    }
+    Loc at = golem.location();
+    int ticks = config.masterworkApexSlowTicks;
+    for (LivingRef candidate : GolemIronFrame.nearbyLiving(at, radius)) {
+      if (candidate.isDead() || !candidate.has(EntityTrait.ENEMY) || candidate.location().distanceSquared(at) > radius * radius
+          || !canChill(owner, candidate)) {
+        continue;
+      }
+      candidate.addEffect(EffectInstance.of(SLOWNESS, ticks, 0));
+      LayerPort.current().show(candidate, LayerSpec.of(GolemancyDeclarations.LAYER_FROST).forTicks(ticks));
+    }
+  }
+
+  /** The numbers the Golems group perk text names for the frost aura. */
+  public Map<String, String> apexFormsValues() {
+    return Map.of("frost_radius", Format.f(getConfig().masterworkApexSlowRadius, 0));
   }
 
   int ownerLevel(GolemHandle handle) {
@@ -407,6 +467,12 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     long frostbitePerTargetCooldownMillis = 10000;
     @ConfigDoc(value = "Blocks around a frost golem within which, while you have Golemancy masterworked, a Frostbite freeze makes it throw a bonus snowball at the nearest other hostile mob.", impact = "Higher values find bonus targets farther from the golem.")
     double masterworkFrostbiteShotRadius = 10.0;
+    @ConfigDoc(value = "Masterwork: blocks around each of your awake frost golems within which hostile mobs are slowed while you have the Golems masterwork group (Apex Forms), from 0 to 16.", impact = "Higher values slow hostiles farther from the golem; 0 turns the aura off.")
+    double masterworkApexSlowRadius = 4.0;
+    @ConfigDoc(value = "Masterwork: ticks of Slowness I each Apex Forms aura pulse gives the hostile mobs it reaches. Values below 1 load as 1.", impact = "Higher values keep hostiles slowed longer after they leave the aura.")
+    int masterworkApexSlowTicks = 30;
+    @ConfigDoc(value = "Masterwork: milliseconds between Apex Forms aura pulses. Values below 250 load as 250.", impact = "Lower values catch hostiles entering the aura sooner but cost more server time.")
+    long masterworkApexPulseMillis = 1000;
 
     public Config() {
       costFactor = 0.6;

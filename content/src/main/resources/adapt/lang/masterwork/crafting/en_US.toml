@@ -1,7 +1,7 @@
 # Masterwork text of crafting: [skill.crafting] masterwork_perk, and [crafting.<adaptation>] masterwork
 
 [skill.crafting]
-masterwork_perk = "An open crafting table lends the first slots of your ender chest into free inventory slots; what is left goes back when it closes."
+masterwork_perk = "Workshop: clicking a recipe in the recipe book at a crafting table or Portable Table takes what your inventory lacks from your ender chest, the Backpacks you carry and containers within {range} blocks."
 
 [crafting.deconstruction]
 masterwork = "A snip also takes apart every salvageable drop within 2 blocks, at the same yield and shear wear per item."

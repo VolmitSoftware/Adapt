@@ -21,6 +21,7 @@ package art.arcane.adapt.content.skill;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
@@ -31,6 +32,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CraftingXpTransaction;
 import art.arcane.adapt.content.adaptation.crafting.CraftingBackpacks;
@@ -46,11 +48,12 @@ import art.arcane.adapt.content.adaptation.crafting.CraftingStations;
 import art.arcane.adapt.content.adaptation.crafting.CraftingThriftyHands;
 import art.arcane.adapt.content.adaptation.crafting.CraftingTinkerer;
 import art.arcane.adapt.content.adaptation.crafting.CraftingXP;
+import art.arcane.adapt.content.adaptation.crafting.Workshop;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 import art.arcane.adapt.content.adaptation.crafting.blocks.CraftingFuel;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.FieldWorkshop;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.GrandArtisan;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.Unmaker;
-import art.arcane.adapt.content.mutation.pairs.crafting.Loans;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -62,8 +65,9 @@ import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.InventoryOpenEvent;
 import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
-import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerRecipeBookClickEvent;
+import art.arcane.adapt.platform.recipe.RecipeView;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -85,7 +89,7 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
   private final Cooldowns cooldowns = cooldowns();
   private final Map<UUID, CraftingXpTransaction> pendingCrafts = playerState();
   private final Map<String, Long> furnaceXpMarks = new ConcurrentHashMap<>();
-  private final Loans enderLoans = new Loans();
+  private final Set<UUID> workbenches = ConcurrentHashMap.newKeySet();
 
   public SkillCrafting() {
     super(ID);
@@ -271,50 +275,61 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
     return marks.replace(key, previous, now);
   }
 
-  /**
-   * The masterwork perk: an open crafting table, placed or portable, lends the first ender chest slots into free
-   * inventory slots; what is left of them goes back when the table closes or the player leaves.
-   */
   @Handle(priority = EventPriority.MONITOR)
   public void on(InventoryOpenEvent e) {
-    PlayerRef p = e.player();
-    if (e.kind() == InventoryKind.WORKBENCH && masterworked(p) && !shouldReturnForPlayer(p)) {
-      enderLoans.lend(p, List.of(p.enderChest()), getConfig().masterworkEnderSlots, getConfig().masterworkEnderSlots);
+    if (e.kind() == InventoryKind.WORKBENCH) {
+      workbenches.add(e.player().uuid());
     }
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(InventoryCloseEvent e) {
-    if (e.viewKind() == InventoryKind.WORKBENCH) {
-      enderLoans.settle(e.player());
-    }
+    workbenches.remove(e.player().uuid());
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerQuitEvent e) {
-    enderLoans.settle(e.player());
+    workbenches.remove(e.player().uuid());
   }
 
   /**
-   * Paper drops a dead player's stacks before it closes the table, and wipes the inventory only after; a hand-back at
-   * that close would put stacks already on the ground back in the ender chest.
+   * The masterwork perk, Workshop: a recipe book click at a crafting table, placed or portable, moves what the
+   * inventory lacks for it from carried Backpacks, the ender chest and nearby containers into the inventory, before
+   * the table fills its grid from there.
    */
-  @Handle(priority = EventPriority.LOWEST, ignoreCancelled = false)
-  public void on(PlayerDeathEvent e) {
-    enderLoans.forget(e.player());
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerRecipeBookClickEvent e) {
+    PlayerRef p = e.player();
+    if (e.recipe() == null || !workbenches.contains(p.uuid()) || !masterworked(p) || shouldReturnForPlayer(p)) {
+      return;
+    }
+    RecipeView recipe = AdaptApi.platform().recipes().recipe(e.recipe()).orElse(null);
+    if (recipe == null) {
+      return;
+    }
+    List<Adaptation<?>> adaptations = getAdaptations();
+    List<Workshop.Move> moves = Workshop.supply(p, recipe, e.makeAll(), getConfig().masterworkWorkshopRange,
+        adaptations.isEmpty() ? null : adaptations.getFirst());
+    if (moves.isEmpty()) {
+      return;
+    }
+    for (Workshop.Move move : moves) {
+      if (move.at() != null) {
+        FidelityKit.fly(move.item(), move.at(), p);
+      }
+    }
+    fx(p.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(Sounds.ENTITY_ITEM_PICKUP, 0.4F, 1.3F);
   }
 
   @Override
-  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
-    if (!masterworked) {
-      enderLoans.settle(player);
-    }
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("range", Format.f(getConfig().masterworkWorkshopRange, 0));
   }
 
   @Override
   public void unregister() {
     furnaceXpMarks.clear();
-    enderLoans.clear();
+    workbenches.clear();
     super.unregister();
   }
 
@@ -338,8 +353,8 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
     double baseCraftingXP = 1.5;
     @ConfigDoc(value = "Controls Challenge Craft1k Reward for the Crafting skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double challengeCraft1kReward = 1200;
-    @ConfigDoc(value = "Masterwork perk: ender chest slots an open crafting table lends into free inventory slots.", impact = "Higher values reach deeper into the ender chest.")
-    int masterworkEnderSlots = 9;
+    @ConfigDoc(value = "Masterwork: blocks from the player within which a recipe book click at a crafting table takes ingredients from containers.", impact = "Higher values reach containers farther away.")
+    double masterworkWorkshopRange = 8;
 
     public Config() {
     }

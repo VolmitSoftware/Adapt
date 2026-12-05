@@ -67,10 +67,24 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
+import art.arcane.adapt.content.adaptation.ranged.RangedSnares;
+import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.api.text.Format;
+import java.util.Map;
+import java.util.UUID;
 import java.util.List;
 import java.util.Set;
 
 public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
+  private static final long BOW_DRAW_MILLIS = 1000L;
+  private static final long CROSSBOW_DRAW_MILLIS = 1250L;
+  private static final ProjectileMemo<Boolean> FOCUSED = ProjectileMemo.create();
+  /** The draw each masterworked player is holding: when it began and how long until it is Focused. */
+  private final Map<UUID, Draw> draws = playerState();
   public static final Id ID = Id.adapt("ranged");
   private final XpSource shoot = xpSource("shoot", Text.key("adapt.xp_guide.ranged.shoot"));
   private final XpSource combat = xpSource("combat", Text.key("adapt.xp_guide.ranged.hit"));
@@ -198,6 +212,85 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
     registerMilestone("challenge_longshot_250", "ranged.longshots", 250, () -> getConfig().challengeRangedLongshotReward * 3);
   }
 
+  /** The masterwork perk: a draw starts the Focus clock; a loaded crossbow keeps the clock of the click that loaded it. */
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void onDraw(PlayerInteractEvent e) {
+    PlayerRef p = e.player();
+    boolean crossbow = CROSSBOW.equals(e.item().type());
+    if (!e.action().isRightClick() || !(crossbow || BOW.equals(e.item().type())) || !masterworked(p)
+        || (crossbow && draws.containsKey(p.uuid()))) {
+      return;
+    }
+    long started = System.currentTimeMillis();
+    long focusMillis = (crossbow ? CROSSBOW_DRAW_MILLIS : BOW_DRAW_MILLIS) + Math.max(0L, getConfig().masterworkFocusMillis);
+    draws.put(p.uuid(), new Draw(started, focusMillis));
+    AdaptApi.scheduler().runEntity(p, () -> focus(p, started, crossbow), (focusMillis / 50L) + 1L);
+  }
+
+  /** Tells a player whose draw is still held that it is Focused, and locks Heartseeker on what they aim at. */
+  private void focus(PlayerRef p, long started, boolean crossbow) {
+    Draw draw = draws.get(p.uuid());
+    if (draw == null || draw.started() != started || (!crossbow && !p.isHandRaised())) {
+      return;
+    }
+    fx(p.eyeLocation(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+        .particle(Particles.CRIT, 6, 0, 0, 0, 0.2D, 0.02D)
+        .sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.6F, 1.8F);
+    for (Adaptation<?> adaptation : getAdaptations()) {
+      if (adaptation instanceof RangedHeartseeker seeker) {
+        LivingRef aimed = HeartseekerGuidance.lockCandidate(p, seeker.getLockRange(Math.max(1, seeker.getActiveLevel(p))));
+        if (aimed != null) {
+          seeker.lockPredicted(p, aimed);
+        }
+        return;
+      }
+    }
+  }
+
+  /** The masterwork perk: a shot loosed after the Focus time pierces further and always pins. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void onLoose(EntityShootBowEvent e) {
+    if (!(e.shooter() instanceof PlayerRef p) || !(e.projectile() instanceof ProjectileRef arrow)) {
+      return;
+    }
+    Draw draw = draws.remove(p.uuid());
+    if (draw == null || System.currentTimeMillis() - draw.started() < draw.focusMillis() || !masterworked(p)
+        || !RangedProjectiles.isArrowLike(arrow)) {
+      return;
+    }
+    FOCUSED.set(arrow, true);
+    int pierce = Math.max(0, getConfig().masterworkFocusPierce);
+    // Arrow Piercing sets its own pierce level on launch, so the Focus pierce is added once that has run.
+    AdaptApi.scheduler().runEntity(arrow, () -> arrow.setPierceLevel(arrow.pierceLevel() + pierce), 1L);
+  }
+
+  /** Pins a creature a Focused shot hit, at Pinning Shot's strength for the shooter, whatever its cooldown. */
+  private void pinFocused(PlayerRef p, LivingRef victim) {
+    for (Adaptation<?> adaptation : getAdaptations()) {
+      if (adaptation instanceof RangedPinningShot pinning && pinning.canDamageTarget(p, victim)) {
+        int level = Math.max(1, pinning.getActiveLevel(p));
+        RangedSnares.pin(pinning, victim, pinning.getAmplifier(level), pinning.getDurationTicks(level));
+        return;
+      }
+    }
+  }
+
+  private record Draw(long started, long focusMillis) {
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("time", Format.duration((double) getConfig().masterworkFocusMillis, 1),
+        "pierce", String.valueOf(getConfig().masterworkFocusPierce));
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      draws.remove(player.uuid());
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileLaunchEvent e) {
     ProjectileRef projectile = e.projectile();
@@ -227,9 +320,8 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
       return;
     }
     shouldReturnForPlayer(p, e, () -> {
-      if (RangedProjectiles.isArrowLike(projectile) && e.entity() instanceof LivingRef victim && masterworked(p)) {
-        // The hurt cooldown starts after this hit lands, so it is cleared on the victim's next tick.
-        AdaptApi.scheduler().runEntity(victim, () -> victim.setNoDamageTicks(0), 1L);
+      if (FOCUSED.has(projectile) && e.entity() instanceof LivingRef victim) {
+        pinFocused(p, victim);
       }
       if (!cooldowns.isReady(p.uuid(), getConfig().cooldownDelay)) {
         return;
@@ -287,6 +379,10 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
 
 
   protected static class Config extends SkillConfig {
+    @ConfigDoc(value = "Masterwork: milliseconds a full draw is held before the shot is Focused.", impact = "Lower values Focus sooner.")
+    long masterworkFocusMillis = 1500L;
+    @ConfigDoc(value = "Masterwork: extra targets a Focused shot pierces.", impact = "Higher values let a Focused shot pass through more creatures.")
+    int masterworkFocusPierce = 2;
     @ConfigDoc(value = "Controls Shoot XP for the Ranged skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double shootXP = 5;
     @ConfigDoc(value = "XP for a kill made with a bow or crossbow in hand.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

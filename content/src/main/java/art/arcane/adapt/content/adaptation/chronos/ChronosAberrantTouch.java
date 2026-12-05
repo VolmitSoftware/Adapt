@@ -140,11 +140,11 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     boolean masterworked = masterworked(attacker);
     if (target instanceof PlayerRef && !preferenceEnabled(attacker, PLAYERS)
         || !(target instanceof PlayerRef) && !target.has(EntityTrait.ENEMY) && !preferenceEnabled(attacker, PASSIVE)
-        || !masterworked && preferenceEnabled(attacker, FOOD_RESERVE) && attacker.foodLevel() - getConfig().hungerCost < 8) {
+        || preferenceEnabled(attacker, FOOD_RESERVE) && attacker.foodLevel() - getConfig().hungerCost < 8) {
       return;
     }
     PlayerRef payer = attacker;
-    if (!masterworked && !payHungerCost(payer, "hunger", (int) Math.ceil(getConfig().hungerCost),
+    if (!payHungerCost(payer, "hunger", (int) Math.ceil(getConfig().hungerCost),
         () -> getPlayer(payer).consumeFood(getConfig().hungerCost, getConfig().minimumFoodLevel))) {
       return;
     }

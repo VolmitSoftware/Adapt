@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
@@ -22,6 +23,11 @@ public final class HunterStruck {
   public static boolean suppressed(Adaptation<?> owner, PlayerRef p) {
     return (!owner.masterworked(p) && !owner.preference(p, HunterPreferences.RESERVE).permits(p.foodLevel()))
         || (AdaptApi.settings().hungerEffectPausesHunterAdaptations() && p.hasEffect(HUNGER));
+  }
+
+  /** The level a Struck boon fires at: the active level plus the player's Bloodrush stacks, 0 when not active. */
+  public static int raised(Adaptation<?> owner, PlayerRef p, int level) {
+    return level > 0 && owner.getSkill() instanceof SkillHunter hunter ? level + hunter.bloodrush(p) : level;
   }
 
   /** The share of {@code maxBonus} earned at {@code healthFraction}: all of it near death, none at full health. */

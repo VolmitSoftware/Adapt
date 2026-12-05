@@ -3,6 +3,7 @@ package art.arcane.adapt.content.golem;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.content.golem.node.DepositBehavior;
+import art.arcane.adapt.content.golem.node.NodeArea;
 import art.arcane.adapt.content.golem.node.NodeBehavior;
 import art.arcane.adapt.content.golem.node.NodeBehaviors;
 import art.arcane.adapt.content.golem.node.NodeContainers;
@@ -10,6 +11,7 @@ import art.arcane.adapt.content.golem.node.NodeIndex;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
 import art.arcane.adapt.content.golem.node.NodeRules;
+import art.arcane.adapt.content.golem.node.NodeService;
 import art.arcane.adapt.content.golem.node.RedstoneMode;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -42,6 +44,8 @@ final class GolemWorker {
 
   private static final double MOVE_SPEED = 1D;
   private static final long TICK_MILLIS = 50L;
+  private static final int CHUNK_CENTER = 8;
+  private static final double BLOCK_CENTER = 0.5D;
 
   private final GolemHandle handle;
   private final GolemController controller;
@@ -61,6 +65,7 @@ final class GolemWorker {
   private Fetch fetch;
   private GolemAnchor toolChest;
   private WorkedNode lastNode;
+  private Loc linkCenter;
   private boolean arrived;
   private boolean routeHeld;
   private boolean toolMissing;
@@ -161,6 +166,7 @@ final class GolemWorker {
 
   void forgetWorkedNode() {
     lastNode = null;
+    linkCenter = null;
   }
 
   GolemHandle handle() {
@@ -272,7 +278,14 @@ final class GolemWorker {
         || !GolemancyRuntime.settings().allows(handle.body(), handle.core())) {
       return false;
     }
-    return here.distanceSquared(home) <= brain.leashRadius() * brain.leashRadius();
+    double leash = brain.leashRadius();
+    if (here.distanceSquared(home) <= leash * leash) {
+      return true;
+    }
+    Loc link = linkCenter;
+    return link != null && link.world() != null && link.world().uid().equals(here.world().uid())
+        && GolemGroupPerks.active(handle.owner(), GolemGroupPerks.BINDING)
+        && GolemLinkedNodes.onLeash(here.distance(home), here.distance(link), home.distance(link), leash);
   }
 
   private GolemBrainState pursueClaimed(long nowMillis, Loc here, GolemWorkSettings settings) {
@@ -427,8 +440,9 @@ final class GolemWorker {
     GolemTaskBoard board = board(home.world().uid());
     Optional<GolemTask> claimed = board.claim(seeker(here), candidate -> skips(candidate, nowMillis), nowMillis, settings.leaseMillis());
     if (claimed.isEmpty()) {
-      return false;
+      return claimLinked(nowMillis, here, settings);
     }
+    linkCenter = null;
     GolemTask task = claimed.get();
     NodeType nodeType = task.nodeType().orElseThrow();
     NodeBehavior behavior = NodeBehaviors.of(nodeType).orElse(null);
@@ -440,6 +454,48 @@ final class GolemWorker {
     GolemCoreType consumer = GolemTaskMatch.consumer(nodeType, cores()).orElse(handle.core());
     start(new Job(task, behavior, Source.BOARD, consumer, new WorkedNode(task.nodeKey(), nodeType)));
     return true;
+  }
+
+  /**
+   * Linked Nodes, a Binding group perk: with nothing open within its work radius, the golem takes a job from the
+   * nearest of its linked nodes that has one, starting with the node it stands at.
+   */
+  private boolean claimLinked(long nowMillis, Loc here, GolemWorkSettings settings) {
+    GolemGroupPerks.Settings perk = GolemGroupPerks.settings();
+    Optional<NodeService> nodes = GolemancyRuntime.nodes();
+    if (perk.linkedNodes() <= 0 || nodes.isEmpty() || !GolemGroupPerks.active(handle.owner(), GolemGroupPerks.BINDING)) {
+      return false;
+    }
+    UUID world = home.world().uid();
+    int channels = runes().channels(handle.state().channels());
+    List<NodeIndex.Entry> linked = GolemLinkedNodes.pick(nodes.get().index().near(world, home.x(), home.y(), home.z(), perk.linkRange()),
+        handle.owner(), channels, cores(), home.x(), home.y(), home.z(), workRadius(), perk.linkedNodes());
+    GolemTaskBoard board = board(world);
+    for (NodeIndex.Entry node : GolemLinkedNodes.fromGolem(linked, here.x(), here.y(), here.z())) {
+      int[] center = NodeArea.center(node.key());
+      GolemTaskBoard.Seeker seeker = new GolemTaskBoard.Seeker(handle.id(), handle.owner(), cores(), handle.body(), channels,
+          center[0] + 0.5D, center[1] + 0.5D, center[2] + 0.5D, GolemLinkedNodes.seekRadius(node.record()), here.x(), here.y(), here.z());
+      Optional<GolemTask> claimed = board.claim(seeker, candidate -> !node.key().equals(candidate.nodeKey()) || skips(candidate, nowMillis),
+          nowMillis, settings.leaseMillis());
+      if (claimed.isEmpty()) {
+        continue;
+      }
+      GolemTask task = claimed.get();
+      NodeType nodeType = task.nodeType().orElseThrow();
+      NodeBehavior behavior = NodeBehaviors.of(nodeType).orElse(null);
+      if (behavior == null) {
+        board.release(task, handle.id());
+        backOff(task, nowMillis);
+        continue;
+      }
+      GolemCoreType consumer = GolemTaskMatch.consumer(nodeType, cores()).orElse(handle.core());
+      Job next = new Job(task, behavior, Source.BOARD, consumer, new WorkedNode(task.nodeKey(), nodeType));
+      next.linked = true;
+      linkCenter = new Loc(home.world(), center[0] + 0.5D, center[1] + 0.5D, center[2] + 0.5D);
+      start(next);
+      return true;
+    }
+    return false;
   }
 
   private GolemTaskBoard.Seeker seeker(Loc here) {
@@ -610,10 +666,10 @@ final class GolemWorker {
     if (nowMillis < nextActAt) {
       return GolemBrainState.DELIVER;
     }
-    if (delivery.kind() == GolemDeliveryRoute.Kind.DEPOSIT) {
-      depositInto(world, block, nowMillis);
-    } else {
-      homeInto(block, nowMillis);
+    switch (delivery.kind()) {
+      case DEPOSIT -> depositInto(world, block, nowMillis);
+      case OVERFLOW -> overflowInto(block, nowMillis);
+      case HOME_CHEST, HOLD -> homeInto(block, nowMillis);
     }
     if (cargo.count() > 0) {
       containerBackoff.put(chest, nowMillis + BACKOFF_MILLIS);
@@ -652,6 +708,15 @@ final class GolemWorker {
     Id container = block.type();
     InventoryRef inventory = golem.container(block).orElse(null);
     if (inventory != null && golem.deliver(inventory, item -> !NodeContainers.nests(container, item)) > 0) {
+      golem.visit(block);
+    }
+  }
+
+  private void overflowInto(BlockRef block, long nowMillis) {
+    GolemContext golem = containerContext(nowMillis);
+    Id container = block.type();
+    InventoryRef inventory = golem.container(block).orElse(null);
+    if (inventory != null && golem.deliver(inventory, item -> holdsMore(container, inventory, item)) > 0) {
       golem.visit(block);
     }
   }
@@ -813,7 +878,7 @@ final class GolemWorker {
     delivery = switch (route.kind()) {
       case DEPOSIT -> new Delivery(GolemDeliveryRoute.Kind.DEPOSIT, route.deposit(), route.deposit().anchor());
       case HOME_CHEST -> new Delivery(GolemDeliveryRoute.Kind.HOME_CHEST, null, route.chest());
-      case HOLD -> null;
+      case HOLD, OVERFLOW -> overflow(world, here, items);
     };
     arrived = false;
     stuck.reset();
@@ -841,6 +906,78 @@ final class GolemWorker {
     }
     start(new Job(routed.get(), behavior, Source.ROUTE, core, worked));
     return true;
+  }
+
+  /**
+   * Overflow Lines: with the Logistics group, cargo that no deposit or home chest takes goes to the nearest container in
+   * the work radius that already holds some of it and has room, instead of waiting.
+   */
+  private Delivery overflow(WorldRef world, Loc here, List<ItemRef> items) {
+    Adaptation<?> policy = context.platform().bindingPolicy();
+    Loc center = home;
+    if (policy == null || owner == null || center == null || !world.uid().equals(here.world().uid())
+        || !GolemGroupPerks.active(handle.owner(), GolemGroupPerks.LOGISTICS)) {
+      return null;
+    }
+    double radius = workRadius();
+    int reach = (int) Math.ceil(radius);
+    GolemAnchor best = null;
+    double bestDistance = Double.MAX_VALUE;
+    for (int chunkX = (center.blockX() - reach) >> 4; chunkX <= (center.blockX() + reach) >> 4; chunkX++) {
+      for (int chunkZ = (center.blockZ() - reach) >> 4; chunkZ <= (center.blockZ() + reach) >> 4; chunkZ++) {
+        if (!world.isChunkLoaded(chunkX, chunkZ)
+            || !context.platform().owns(new Loc(world, (chunkX << 4) + CHUNK_CENTER, center.y(), (chunkZ << 4) + CHUNK_CENTER))) {
+          continue;
+        }
+        for (BlockRef block : world.blockEntities(chunkX, chunkZ)) {
+          double x = block.x() + BLOCK_CENTER;
+          double y = block.y() + BLOCK_CENTER;
+          double z = block.z() + BLOCK_CENTER;
+          double distance = here.distanceSquared(new Loc(world, x, y, z));
+          GolemAnchor anchor = GolemAnchor.of(world.uid(), block.x(), block.y(), block.z());
+          if (distance >= bestDistance || !NodeRules.isContainer(block.type()) || !inWorkRadius(world.uid(), x, y, z)
+              || containerBackoff.containsKey(anchor) || !overflowTakes(block, items, policy)) {
+            continue;
+          }
+          best = anchor;
+          bestDistance = distance;
+        }
+      }
+    }
+    return best == null ? null : new Delivery(GolemDeliveryRoute.Kind.OVERFLOW, null, best);
+  }
+
+  private boolean overflowTakes(BlockRef block, List<ItemRef> items, Adaptation<?> policy) {
+    Loc at = block.location();
+    if (!context.platform().owns(at)) {
+      return false;
+    }
+    InventoryRef inventory = NodeContainers.inventory(block).orElse(null);
+    if (inventory == null) {
+      return false;
+    }
+    Id container = block.type();
+    boolean takes = false;
+    for (ItemRef item : items) {
+      if (holdsMore(container, inventory, item)) {
+        takes = true;
+        break;
+      }
+    }
+    return takes && policy.canAccessChest(owner, at);
+  }
+
+  /** Whether {@code inventory} already holds an item like {@code item} and has room for more of it. */
+  private static boolean holdsMore(Id container, InventoryRef inventory, ItemRef item) {
+    if (NodeContainers.nests(container, item) || NodeContainers.room(inventory, item) <= 0) {
+      return false;
+    }
+    for (ItemRef slot : inventory.contents()) {
+      if (slot != null && !slot.isEmpty() && slot.isSimilar(item)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private List<GolemDeliveryRoute.DepositOption> depositOptions(WorldRef world, Loc here, Loc home, List<ItemRef> items) {
@@ -930,7 +1067,8 @@ final class GolemWorker {
     return record != null && Objects.equals(current.record, record) && record.owner().equals(handle.owner())
         && GolemTaskMatch.channel(record.channel(), runes().channels(handle.state().channels()))
         && GolemTaskMatch.core(record.type(), cores())
-        && inWorkRadius(current.task.target().world(), current.task.target().x(), current.task.target().y(), current.task.target().z());
+        && (current.linked ? GolemGroupPerks.active(handle.owner(), GolemGroupPerks.BINDING)
+            : inWorkRadius(current.task.target().world(), current.task.target().x(), current.task.target().y(), current.task.target().z()));
   }
 
   void status(GolemWorkStatus next) {
@@ -1146,6 +1284,7 @@ final class GolemWorker {
     private ItemRef tool;
     private NodeRecord record;
     private int actIndex;
+    private boolean linked;
 
     private Job(GolemTask task, GolemActor actor, Source source, GolemCoreType core, WorkedNode node) {
       this.task = task;

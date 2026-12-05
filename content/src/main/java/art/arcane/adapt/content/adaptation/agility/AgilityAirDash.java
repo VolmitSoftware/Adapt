@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -201,6 +202,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
       AgilityStamina.spend(p, getConfig().hungerCost);
     }
     addStat(p, "agility.air-dash.dashes", 1);
+    SkillAgility.flow(this, p, "air-dash");
     xp(p, getConfig().xpPerDash);
   }
 
@@ -327,6 +329,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     AgilityDash.launch(this, p, direction, getDashForce(level) * preference(p, SPEED).multiplier(), getConfig().upwardLift);
 
     addStat(p, "agility.air-dash.dashes", 1);
+    SkillAgility.flow(this, p, "air-dash");
     xp(p, getConfig().xpPerDash);
   }
 

@@ -148,7 +148,11 @@ public final class FakeBlock implements BlockRef {
 
   @Override
   public List<ItemRef> drops(ItemRef tool, EntityRef breaker) {
-    return isAir() ? List.of() : List.of(new FakeItem(type(), 1));
+    if (isAir()) {
+      return List.of();
+    }
+    List<ItemRef> set = world.dropsOf(type());
+    return set != null ? set : List.of(new FakeItem(type(), 1));
   }
 
   @Override

@@ -33,6 +33,7 @@ final class GolemDeliveryRoute {
   enum Kind {
     DEPOSIT,
     HOME_CHEST,
+    OVERFLOW,
     HOLD
   }
 

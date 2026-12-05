@@ -137,6 +137,9 @@ public interface ItemRef {
   /** Overrides the stack's maximum damage (the max damage component). */
   void setMaxDamage(int maxDamage);
 
+  /** Prior work penalty: the levels earlier anvil jobs on this stack add to the cost of the next one (the repair cost component). */
+  int priorWork();
+
   /** True when the stack never loses durability. */
   boolean isUnbreakable();
 

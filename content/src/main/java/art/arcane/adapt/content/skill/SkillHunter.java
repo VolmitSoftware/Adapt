@@ -29,6 +29,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -61,6 +62,8 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -68,7 +71,9 @@ import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 public class SkillHunter extends SimpleSkill<SkillHunter.Config> {
   public static final Id ID = Id.adapt("hunter");
@@ -78,6 +83,8 @@ public class SkillHunter extends SimpleSkill<SkillHunter.Config> {
       Id.minecraft("elder_guardian"), Id.minecraft("warden"));
 
   private final Cooldowns cooldowns = cooldowns();
+  /** Bloodrush of each masterworked player: the stacks and when they run out. */
+  private final Map<UUID, Rush> rushes = playerState();
 
 
   public SkillHunter() {
@@ -209,6 +216,45 @@ public class SkillHunter extends SimpleSkill<SkillHunter.Config> {
         .start();
   }
 
+  /** Masterwork perk: a hit taken adds a Bloodrush stack, before the Struck boons of that hit fire. */
+  @Handle(priority = EventPriority.LOWEST)
+  public void onStruck(EntityDamageEvent e) {
+    if (e.entity() instanceof PlayerRef p && masterworked(p) && isAdaptableDamageCause(e)) {
+      long now = System.currentTimeMillis();
+      rushes.put(p.uuid(), new Rush(Math.min(getConfig().masterworkRushStacks, bloodrush(p) + 1), now + getConfig().masterworkRushMillis));
+    }
+  }
+
+  /** Masterwork perk: hitting back keeps the Bloodrush stacks alive. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void onStrikeBack(EntityDamageByEntityEvent e) {
+    if (e.damager() instanceof PlayerRef p && bloodrush(p) > 0) {
+      rushes.put(p.uuid(), new Rush(bloodrush(p), System.currentTimeMillis() + getConfig().masterworkRushMillis));
+    }
+  }
+
+  /** The levels Bloodrush adds to the player's Struck boons right now. */
+  public int bloodrush(PlayerRef player) {
+    Rush rush = rushes.get(player.uuid());
+    return rush == null || rush.until() < System.currentTimeMillis() ? 0 : rush.stacks();
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("stacks", String.valueOf(getConfig().masterworkRushStacks),
+        "time", Format.duration(getConfig().masterworkRushMillis, 0));
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      rushes.remove(player.uuid());
+    }
+  }
+
+  private record Rush(int stacks, long until) {
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     LivingRef victim = e.entity();
@@ -258,6 +304,10 @@ public class SkillHunter extends SimpleSkill<SkillHunter.Config> {
 
 
   protected static class Config extends SkillConfig {
+    @ConfigDoc(value = "Masterwork: most levels Bloodrush adds to Struck boons.", impact = "Higher values let hits taken raise the boons further.")
+    int masterworkRushStacks = 2;
+    @ConfigDoc(value = "Masterwork: how long Bloodrush lasts after a hit taken or dealt, in milliseconds.", impact = "Higher values keep the raised boons longer.")
+    long masterworkRushMillis = 8000L;
     @ConfigDoc(value = "Controls Get Xp For Attacking With Tools for the Hunter skill.", impact = "True enables this behavior and false disables it.")
     boolean getXpForAttackingWithTools = true;
     @ConfigDoc(value = "Controls Creeper Kill Multiplier for the Hunter skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

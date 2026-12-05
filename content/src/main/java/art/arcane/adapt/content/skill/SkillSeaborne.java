@@ -29,6 +29,11 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.text.Text;
@@ -116,6 +121,10 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
   private final Cooldowns drownedDamageCooldowns = cooldowns();
   private final Cooldowns tridentDamageCooldowns = cooldowns();
   private final Cooldowns fishCooldowns = cooldowns();
+  private static final ParticleSpec SQUALL_RAIN = ParticleSpec.of(Id.minecraft("rain"));
+  private static final Id SQUALL_SOUND = Id.minecraft("weather.rain");
+  private static final long SQUALL_RAIN_TICKS = 10L;
+  private final Cooldowns squallCooldowns = cooldowns();
   private final Map<UUID, Boolean> swimming = playerState();
   private final Map<UUID, Long> lastWaterMovementAt = playerState();
   private final Map<UUID, Double> swimDistance = playerState();
@@ -318,9 +327,6 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
     if (to == null || !from.sameWorld(to)) {
       return;
     }
-    if (masterworked(e.player()) && SeaborneWet.isSoaked(e.player())) {
-      SeaborneWet.linger(e.player().uuid(), System.currentTimeMillis() + Math.max(0L, getConfig().masterworkWetLingerMillis));
-    }
     double horizontal = horizontalDistance(from, to);
     if (horizontal <= 0D || horizontal > 8D) {
       return;
@@ -340,6 +346,42 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
    */
   private boolean steered(PlayerRef player) {
     return steering.containsKey(player.uuid()) || !AdaptApi.platform().host().supports(EngineFeature.PLAYER_INPUT);
+  }
+
+  /** The masterwork perk: sneaking and raising a trident calls a squall that counts as rain around the caller. */
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void onSquallCall(PlayerInteractEvent e) {
+    PlayerRef p = e.player();
+    if ((e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)
+        || !p.isSneaking() || !ItemKinds.isTrident(e.item()) || !masterworked(p) || shouldReturnForPlayer(p)
+        || !squallCooldowns.isReady(p.uuid(), getConfig().masterworkSquallCooldownMillis)) {
+      return;
+    }
+    long millis = Math.max(1000L, getConfig().masterworkSquallMillis);
+    squallCooldowns.mark(p.uuid(), getConfig().masterworkSquallCooldownMillis);
+    SeaborneWet.squall(p, getConfig().masterworkSquallRadius, System.currentTimeMillis() + millis);
+    fx(p.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+        .chord(Sounds.ITEM_TRIDENT_THUNDER, 0.6F, 1.2F, Sounds.ENTITY_LIGHTNING_BOLT_THUNDER, 0.25F, 1.6F);
+    squallRain(p);
+  }
+
+  /** Rains on everyone in the caller's squall twice a second until it ends. */
+  private void squallRain(PlayerRef p) {
+    if (!SeaborneWet.squalling(p.uuid())) {
+      return;
+    }
+    double radius = getConfig().masterworkSquallRadius;
+    fx(p.location().add(0D, 4D, 0D), FxPriority.AMBIENT, FxKind.FUNCTIONAL, p)
+        .particle(SQUALL_RAIN, 60, radius * 0.5D, 1.5D, radius * 0.5D, 0D, 0D)
+        .sound(SQUALL_SOUND, 0.5F, 1F);
+    AdaptApi.scheduler().runEntity(p, () -> squallRain(p), SQUALL_RAIN_TICKS);
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("time", Format.duration((double) getConfig().masterworkSquallMillis, 0),
+        "radius", Format.f(getConfig().masterworkSquallRadius, 0),
+        "cooldown", Format.duration((double) getConfig().masterworkSquallCooldownMillis, 0));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -570,8 +612,12 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
     double seaCreatureMaxHealthXpMultiplier = 5.0;
     @ConfigDoc(value = "Additional passive swimming XP multiplier for players actively moving in water with Water Breathing or Conduit Power.", impact = "1.0 adds one base swim XP award for 2x total; 0 disables the bonus while retaining the base moving-swimmer award.")
     double waterBreathingSwimXpBonusMultiplier = 1.0;
-    @ConfigDoc(value = "Time a player with Seaborne masterworked still counts as wet after leaving water or rain, in milliseconds.", impact = "Higher values carry wet-only abilities farther onto land.")
-    long masterworkWetLingerMillis = 8000;
+    @ConfigDoc(value = "Masterwork: how long a called squall lasts, in milliseconds.", impact = "Higher values keep the rain up longer.")
+    long masterworkSquallMillis = 60000L;
+    @ConfigDoc(value = "Masterwork: blocks from the caller a squall counts as rain.", impact = "Higher values cover more players.")
+    double masterworkSquallRadius = 12D;
+    @ConfigDoc(value = "Masterwork: milliseconds between two squalls.", impact = "Higher values make squalls rarer.")
+    long masterworkSquallCooldownMillis = 300000L;
 
     public Config() {
     }

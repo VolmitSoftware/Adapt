@@ -337,7 +337,7 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
    * The current contents of every Backpack the plan draws on, read again and checked against what was planned; null
    * when one moved, opened or changed, so nothing at all is taken.
    */
-  private static @Nullable Map<Integer, ItemRef[]> packContents(PlayerInventoryRef inventory, ItemRef[] storage,
+  static @Nullable Map<Integer, ItemRef[]> packContents(PlayerInventoryRef inventory, ItemRef[] storage,
                                                                 CraftingIngredients.BatchPlan plan, List<PackDraw> draws) {
     Map<Integer, ItemRef[]> packs = new LinkedHashMap<>();
     for (int index = 0; index < draws.size(); index++) {
@@ -367,7 +367,7 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
     return packs;
   }
 
-  private static void writePack(ItemRef pack, ItemRef[] contents) {
+  static void writePack(ItemRef pack, ItemRef[] contents) {
     BackpackItem.Data data = BackpackItem.dataOf(pack);
     boolean bundle = BackpackItem.modeOf(pack) == BackpackItem.Mode.BUNDLE;
     ItemRef[] remaining = bundle ? BackpackItem.compact(contents) : contents;

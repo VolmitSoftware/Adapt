@@ -1,7 +1,7 @@
 # Masterwork text of agility: [skill.agility] masterwork_perk, and [agility.<adaptation>] masterwork
 
 [skill.agility]
-masterwork_perk = "Press jump again in mid-air for one double jump (not while Rift Blink's trigger is Double-jump), and every Wall Jump kick gives it back."
+masterwork_perk = "Flow State: each different Agility move within {time} of the last adds a Flow stack, up to {stacks}, each worth {speed} move speed; at {stacks} stacks Agility moves have no cooldown. Flow ends {time} after you stop moving. You also keep one double jump in mid-air (not while Rift Blink's trigger is Double-jump), given back by every Wall Jump kick."
 
 [agility.armor_up]
 masterwork = "Plating stops draining while you are in the air."

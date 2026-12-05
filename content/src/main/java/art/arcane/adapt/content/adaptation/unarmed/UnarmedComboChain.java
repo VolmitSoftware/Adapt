@@ -161,6 +161,14 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     return combo.stacks(p, getComboWindowMillis(getActiveLevel(p)), System.currentTimeMillis());
   }
 
+  /** Adds {@code stacks} to the player's combo as that many landed hits would; nothing when not learned. */
+  public void grant(PlayerRef p, int stacks) {
+    int level = getActiveLevel(p);
+    for (int added = 0; level > 0 && added < stacks; added++) {
+      combo.build(p, getMaxStacks(level), getComboWindowMillis(level), System.currentTimeMillis());
+    }
+  }
+
   /** Whether the player's live combo sits at its stack cap. */
   public boolean full(PlayerRef p) {
     return stacks(p) >= getMaxStacks(getActiveLevel(p));

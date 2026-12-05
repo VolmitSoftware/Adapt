@@ -78,6 +78,10 @@ import art.arcane.adapt.platform.item.ToolKind;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
+import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
+import art.arcane.adapt.api.content.Adaptation;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -297,6 +301,31 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
     reach(player, player.inventory().mainHand());
   }
 
+  /** Masterwork perk: drops of a block mined past vanilla reach go to the miner, with any overflow at their feet. */
+  @Handle(priority = EventPriority.HIGH)
+  public void onRangedDrops(BlockDropItemEvent e) {
+    PlayerRef p = e.player();
+    if (!masterworked(p) || !ItemKinds.isPickaxe(p.inventory().mainHand())
+        || p.eyeLocation().position().distance(e.block().center().position()) <= ReachMining.VANILLA_REACH
+        || getAdaptations().stream().anyMatch((Adaptation<?> a) -> a instanceof PickaxeDropToInventory && a.hasActiveAdaptation(p))) {
+      return;
+    }
+    for (ItemEntityRef drop : new ArrayList<>(e.items())) {
+      int remaining = p.inventory().remainingAfterAdd(drop.item().copy());
+      if (!ProtectionProbes.attemptBlockDropPickup(p, drop, remaining, e.block().location()) || drop.isDead()) {
+        continue;
+      }
+      ItemRef stack = drop.item().copy();
+      if (!e.items().remove(drop)) {
+        continue;
+      }
+      List<ItemRef> spilled = p.inventory().addItem(stack);
+      for (ItemRef spill : spilled == null ? List.<ItemRef>of() : spilled) {
+        p.world().dropItem(p.location().position(), spill);
+      }
+    }
+  }
+
   @Override
   public Map<String, String> masterworkPerkValues() {
     return Map.of("reach", Format.f(getConfig().masterworkReach, 2));
@@ -459,7 +488,7 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
     @ConfigDoc(value = "Counts items that are the correct tool for stone as a pickaxe, and pays Pickaxes XP for a mineable/pickaxe, ore or stone block broken with its correct tool.", impact = "Set to false to recognise tools only by lists, tags and loader actions.")
     public boolean toolBehaviourRule = true;
     @ConfigDoc(value = "Blocks of extra reach a masterworked player gets while holding a pickaxe.", impact = "Higher values let masterworked miners break and place blocks from farther away.")
-    double masterworkReach = 1.5D;
+    double masterworkReach = 3D;
 
     public Config() {
     }

@@ -3510,6 +3510,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageByEntityEvent",
         "LightningStrikeEvent",
         "PlayerQuitEvent",
         "tick"
@@ -3666,6 +3667,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageEvent",
         "EntityRegainHealthEvent",
         "PlayerInteractEntityEvent",
         "tick"
@@ -3680,6 +3682,7 @@
         "BLOCK_FIRE_EXTINGUISH",
         "BLOCK_GLASS_BREAK",
         "BLOCK_SNOW_PLACE",
+        "ENTITY_IRON_GOLEM_REPAIR",
         "ITEM_BONE_MEAL_USE"
       ],
       "particles": [
@@ -6852,6 +6855,7 @@
         "BLOCK_SCULK_SENSOR_CLICKING",
         "ENTITY_ENDERMAN_TELEPORT",
         "ENTITY_ILLUSIONER_MIRROR_MOVE",
+        "ENTITY_PLAYER_ATTACK_SWEEP",
         "ENTITY_PLAYER_HURT",
         "ITEM_ARMOR_EQUIP_LEATHER"
       ],

@@ -23,6 +23,7 @@ import art.arcane.adapt.api.viewer.NameplatePort;
 import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.api.viewer.ViewerBlockPort;
 import art.arcane.adapt.api.world.AnvilCostPort;
+import art.arcane.adapt.api.world.AnvilLimitPort;
 import art.arcane.adapt.api.world.BreakSoundPort;
 import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.api.world.BuoyancyPort;
@@ -62,6 +63,7 @@ import art.arcane.adapt.mod.fidelity.viewer.ModNameplatePort;
 import art.arcane.adapt.mod.fidelity.viewer.ModScreenPort;
 import art.arcane.adapt.mod.fidelity.viewer.ModViewerBlockPort;
 import art.arcane.adapt.mod.fidelity.world.ModAnvilCostPort;
+import art.arcane.adapt.mod.fidelity.world.ModAnvilLimitPort;
 import art.arcane.adapt.mod.fidelity.world.ModBreakSoundPort;
 import art.arcane.adapt.mod.fidelity.world.ModBreakWavePort;
 import art.arcane.adapt.mod.fidelity.world.ModBuoyancyPort;
@@ -126,6 +128,7 @@ public final class ModFidelity {
         AdaptPorts.install(GlintPort.class, new ModGlintPort());
         AdaptPorts.install(NameplatePort.class, new ModNameplatePort());
         AdaptPorts.install(AnvilCostPort.class, new ModAnvilCostPort());
+        AdaptPorts.install(AnvilLimitPort.class, new ModAnvilLimitPort());
     }
 
     /** A feature is supported once its port reports itself available. */

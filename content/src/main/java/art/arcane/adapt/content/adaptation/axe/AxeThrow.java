@@ -783,19 +783,6 @@ public final class AxeThrow {
     return attempt;
   }
 
-  /** The thrower and axe type when {@code e} is a death this ability's thrown axe dealt, going out or coming back. */
-  public @Nullable ThrowKill throwKill(EntityDeathEvent e) {
-    Deque<ThrowDamageAttempt> active = damageAttempts.get();
-    ThrowDamageAttempt attempt = active == null ? null : active.peekLast();
-    if (attempt == null || !sameEntity(e.entity(), attempt.target())) {
-      return null;
-    }
-    return new ThrowKill(attempt.owner(), attempt.axe());
-  }
-
-  public record ThrowKill(PlayerRef thrower, Id axe) {
-  }
-
   public void entityDied(EntityDeathEvent e) {
     Deque<ThrowDamageAttempt> active = damageAttempts.get();
     if (active == null) {
@@ -1044,7 +1031,7 @@ public final class AxeThrow {
         }
         int delay = returnStrikeDelay(target.location().position(), from, line, lengthSquared, ticks);
         AdaptApi.scheduler().runEntity(target, () -> {
-          if (thrower.isOnline() && strikeOnReturn(thrower, target, damage, ignorePassive, thrown.axe().type())) {
+          if (thrower.isOnline() && strikeOnReturn(thrower, target, damage, ignorePassive)) {
             synchronized (struck) {
               struck.add(target);
             }
@@ -1228,7 +1215,7 @@ public final class AxeThrow {
         || !allowsThrowImpact(target, ricochet.count(), rules.ignorePassiveMobs())) {
       return;
     }
-    ThrowDamageAttempt attempt = new ThrowDamageAttempt(thrower, target, thrown.axe().type());
+    ThrowDamageAttempt attempt = new ThrowDamageAttempt(thrower, target);
     Deque<ThrowDamageAttempt> active = damageAttempts.get();
     if (active == null) {
       active = new ArrayDeque<>();
@@ -1343,7 +1330,7 @@ public final class AxeThrow {
       if (struck.size() >= hitsAllowed) {
         break;
       }
-      if (strikeOnReturn(thrower, target, damage, ignorePassive, flown.type())) {
+      if (strikeOnReturn(thrower, target, damage, ignorePassive)) {
         struck.add(target);
       }
     }
@@ -1393,7 +1380,7 @@ public final class AxeThrow {
     return point.distance(from.add(line.multiply(along)));
   }
 
-  private boolean strikeOnReturn(PlayerRef thrower, LivingRef target, double damage, boolean ignorePassive, Id axe) {
+  private boolean strikeOnReturn(PlayerRef thrower, LivingRef target, double damage, boolean ignorePassive) {
     Loc at = target.location();
     if ((AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(at))
         || !AdaptationDamageTargets.allows(target, ignorePassive)) {
@@ -1403,7 +1390,7 @@ public final class AxeThrow {
       return false;
     }
     double before = target.health();
-    ThrowDamageAttempt attempt = new ThrowDamageAttempt(thrower, target, axe);
+    ThrowDamageAttempt attempt = new ThrowDamageAttempt(thrower, target);
     Deque<ThrowDamageAttempt> active = damageAttempts.get();
     if (active == null) {
       active = new ArrayDeque<>();
@@ -2018,23 +2005,18 @@ public final class AxeThrow {
   private static final class ThrowDamageAttempt {
     private final PlayerRef owner;
     private final LivingRef target;
-    private final Id axe;
     private boolean successful;
     private boolean killed;
 
-    private ThrowDamageAttempt(PlayerRef owner, LivingRef target, Id axe) {
+    private ThrowDamageAttempt(PlayerRef owner, LivingRef target) {
       this.owner = owner;
       this.target = target;
-      this.axe = axe;
     }
 
     private PlayerRef owner() {
       return owner;
     }
 
-    private Id axe() {
-      return axe;
-    }
 
     private LivingRef target() {
       return target;

@@ -15,46 +15,68 @@ public final class SeaborneWet {
   private static final int REGEN_DURATION_TICKS = 100;
   private static final int REGEN_REFRESH_THRESHOLD_TICKS = 40;
   private static final Id REGENERATION = Id.minecraft("regeneration");
-  /** Until when each masterworked Seaborne player still counts as wet after leaving water or rain, in epoch millis. */
-  private static final Map<UUID, Long> WET_UNTIL = new ConcurrentHashMap<>();
+  /** Live squalls by the player who called them. */
+  private static final Map<UUID, Squall> SQUALLS = new ConcurrentHashMap<>();
 
   private SeaborneWet() {
   }
 
+  /** In water, swimming, or under rain or a squall right now. */
   public static boolean isWet(PlayerRef player) {
-    return isSoaked(player) || lingers(player);
-  }
-
-  /** In water, swimming, or under rain right now, without the masterwork linger. */
-  public static boolean isSoaked(PlayerRef player) {
     return player.isInWater() || player.isSwimming() || isRainingOn(player);
   }
 
-  /** Keeps the player wet until {@code until}; only the Seaborne masterwork perk calls this. */
-  public static void linger(UUID player, long until) {
-    WET_UNTIL.put(player, until);
+  /** Starts a squall around {@code caller} that lasts until {@code until}; only the Seaborne masterwork perk calls this. */
+  public static void squall(PlayerRef caller, double radius, long until) {
+    SQUALLS.put(caller.uuid(), new Squall(caller, radius, until));
   }
 
   public static void forget(UUID player) {
-    WET_UNTIL.remove(player);
+    SQUALLS.remove(player);
   }
 
   public static void forgetAll() {
-    WET_UNTIL.clear();
+    SQUALLS.clear();
   }
 
-  /** Still wet from the Seaborne masterwork perk after leaving water or rain; never true for anyone else. */
-  public static boolean lingers(PlayerRef player) {
-    return lingers(player.uuid(), System.currentTimeMillis());
+  /** Whether {@code caller}'s own squall is still up. */
+  public static boolean squalling(UUID caller) {
+    Squall squall = SQUALLS.get(caller);
+    return squall != null && squall.live(System.currentTimeMillis());
   }
 
-  static boolean lingers(UUID player, long now) {
-    Long until = WET_UNTIL.get(player);
-    return until != null && now < until;
+  /** Whether the player stands inside anyone's live squall, which counts as rain. */
+  public static boolean inSquall(PlayerRef player) {
+    if (SQUALLS.isEmpty()) {
+      return false;
+    }
+    long now = System.currentTimeMillis();
+    Loc at = player.location();
+    for (Squall squall : SQUALLS.values()) {
+      if (!squall.live(now)) {
+        SQUALLS.remove(squall.caller().uuid(), squall);
+        continue;
+      }
+      Loc center = squall.caller().location();
+      if (center.sameWorld(at) && center.distanceSquared(at) <= squall.radius() * squall.radius()) {
+        return true;
+      }
+    }
+    return false;
   }
 
-  /** Rain falls on the player's feet or head: a storm, open sky, and a biome where it rains rather than snows. */
+  /** A squall: who called it, how far it reaches from them, and when it ends in epoch millis. */
+  private record Squall(PlayerRef caller, double radius, long until) {
+    private boolean live(long now) {
+      return now < until && caller.isOnline() && !caller.isDead();
+    }
+  }
+
+  /** Rain falls on the player's feet or head (a storm, open sky, and a biome where it rains rather than snows), or a squall covers them. */
   public static boolean isRainingOn(PlayerRef player) {
+    if (inSquall(player)) {
+      return true;
+    }
     WorldRef world = player.world();
     if (world == null || !world.hasStorm()) {
       return false;

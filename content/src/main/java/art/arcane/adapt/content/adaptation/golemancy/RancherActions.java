@@ -84,7 +84,7 @@ final class RancherActions {
 
   boolean surveyable(WorldRef world, NodeKey key, NodeRecord record) {
     Loc middle = middle(world, key, record);
-    NodeCuboid area = record.area();
+    NodeCuboid area = NodeArea.area(record);
     int[] center = NodeArea.center(key);
     if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().ownsArea(middle, area.spanX() * HALF_BLOCK, area.spanZ() * HALF_BLOCK)) {
       return false;
@@ -100,7 +100,7 @@ final class RancherActions {
   }
 
   List<MobRef> herd(WorldRef world, NodeKey key, NodeRecord record) {
-    NodeCuboid area = record.area();
+    NodeCuboid area = NodeArea.area(record);
     Loc middle = middle(world, key, record);
     Box box = Box.around(middle.position(), area.spanX() * HALF_BLOCK, area.spanY() * HALF_BLOCK, area.spanZ() * HALF_BLOCK);
     List<Id> tended = core.species();
@@ -133,7 +133,7 @@ final class RancherActions {
     if (!(reach > 0D)) {
       return;
     }
-    NodeCuboid area = record.area();
+    NodeCuboid area = NodeArea.area(record);
     Loc middle = middle(world, key, record);
     double halfX = area.spanX() * HALF_BLOCK + reach;
     double halfY = area.spanY() * HALF_BLOCK + reach;
@@ -267,7 +267,7 @@ final class RancherActions {
 
   private static Loc middle(WorldRef world, NodeKey key, NodeRecord record) {
     int[] center = NodeArea.center(key);
-    NodeCuboid area = record.area();
+    NodeCuboid area = NodeArea.area(record);
     return new Loc(world, center[0] + (area.minX() + area.maxX() + 1) * HALF_BLOCK,
         center[1] + (area.minY() + area.maxY() + 1) * HALF_BLOCK, center[2] + (area.minZ() + area.maxZ() + 1) * HALF_BLOCK, 0F, 0F);
   }

@@ -1,7 +1,7 @@
 # Masterwork text of tragoul: [skill.tragoul] masterwork_perk, and [tragoul.<adaptation>] masterwork
 
 [skill.tragoul]
-masterwork_perk = "Surviving a hit at 4 hearts or less gives you a few seconds of Regeneration I, at most once every 30 seconds."
+masterwork_perk = "Lichform: the Last Rites spirit lasts {times}x as long, and a kill made as a spirit returns you at {health} health."
 
 [tragoul.thorns]
 masterwork = "The wait between reflections is tracked per attacker, so every mob hitting you gets hit back."

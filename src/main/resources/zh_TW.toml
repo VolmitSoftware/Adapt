@@ -6502,7 +6502,7 @@ lore2 = "變乾後保持飽足的時間"
 lore = ["每分鐘恢復的飽食度與飽和度", "變乾後保持飽足的時間"]
 
 [adapt.skill.agility]
-masterwork_perk = "在空中再按一次跳躍即可二段跳，每次蹬牆跳都會把這次機會還給你。"
+masterwork_perk = "心流：在上一個動作後 {time} 內使出不同的敏捷動作，可獲得一層心流，最多 {stacks} 層，每層提供 {speed} 移動速度；達到 {stacks} 層時，敏捷動作沒有冷卻時間。停止移動 {time} 後心流結束。你還可以在空中保留一次二段跳（裂痕閃現的觸發方式為二段跳時除外），每次蹬牆跳都會把這次機會還給你。"
 name = "敏捷"
 icon = "⇉"
 description = "敏捷是面對障礙時快速且流暢移動的能力。透過疾跑、游泳、跳躍和攀爬來升級。"
@@ -6511,7 +6511,7 @@ unlock_quip_1 = "你的腿學會了新花樣"
 unlock_quip_2 = "重力現在只是個建議"
 
 [adapt.skill.architect]
-masterwork_perk = "對空氣按右鍵，可將手中方塊放到最遠 10 格外的方塊面上，仍會消耗方塊。"
+masterwork_perk = "宏圖：最大 {side}x{side} 的粉筆線矩形即為畫布。手持粉筆杖、副手拿著方塊潛行按右鍵，即可從物品欄中逐格填滿它，每格一個方塊；對其中任一方塊使用智慧形狀，會轉動其中的每個方塊。"
 name = "建築師"
 icon = "⬧"
 description = "結構是世界的基石。現實掌握在你手中，由你掌控。透過放置方塊來升級。"
@@ -6520,7 +6520,7 @@ unlock_quip_1 = "量一次，全放下"
 unlock_quip_2 = "藍圖可選，野心必備"
 
 [adapt.skill.axes]
-masterwork_perk = "用斧頭擊殺生物，不論投擲或揮砍，都會清除飛斧的冷卻時間。"
+masterwork_perk = "重擊：{window} 內對同一目標命中 {hits} 次斧擊，最後一擊會將其擊飛，並使劈砍的範圍加倍。"
 name = "斧技"
 icon = "🪓"
 description = "砍伐木材並用斧頭戰鬥可提升等級。既然可以砍&o別的東西&7，為什麼還要砍樹？結果都一樣！"
@@ -6529,7 +6529,7 @@ unlock_quip_1 = "先砍再說，從不多問"
 unlock_quip_2 = "白天是樵夫，夜裡是禍害"
 
 [adapt.skill.brewing]
-masterwork_perk = "你釀造的飛濺和滯留藥水投擲距離增加一半。"
+masterwork_perk = "爆裂混合：你釀造的飛濺或滯留藥水落在已受你另一種藥劑影響的生物身上時，會同時引爆兩者。兩者都擴散 {radius} 格，並在 {time} 內提升一級。"
 name = "釀造"
 icon = "❦"
 description = "透過釀造藥水來升級，並解鎖原版從未提供的配方。咕嘟咕嘟，再咕嘟——還是沒辦法把藥水倒進煉藥鍋裡。"
@@ -6538,7 +6538,7 @@ unlock_quip_1 = "味道可怕，效果驚人"
 unlock_quip_2 = "搖勻，別問"
 
 [adapt.skill.blocking]
-masterwork_perk = "舉盾不再減速，還能在盾後直接跨上一格高的方塊。"
+masterwork_perk = "格擋連鎖：完美防禦會開啟 {time} 的反擊。反擊防禦必定還擊，鏡面格擋反射每一次射擊，盾牆的覆蓋面積變為 {area} 倍。"
 name = "格擋"
 icon = "🛡"
 description = "棍棒和石頭不會折斷你的骨頭，但是盾牌會。透過用盾牌格擋攻擊來升級。"
@@ -6552,7 +6552,7 @@ counter = "反擊"
 gear = "裝備"
 
 [adapt.skill.crafting]
-masterwork_perk = "開著工作台時，終界箱的前幾格會借入你物品欄的空位；剩下的物品在關閉時放回。"
+masterwork_perk = "工坊：在工作台或攜帶式工作站點擊配方書中的配方時，會從你的終界箱、隨身背包以及 {range} 格內的容器中取出物品欄缺少的材料。"
 name = "合成"
 icon = "⌂"
 description = "當沒有東西可以放了，何不再做一個呢？透過合成物品來升級。"
@@ -6561,7 +6561,7 @@ unlock_quip_1 = "需要稍加組裝"
 unlock_quip_2 = "這次剩下的零件更少了"
 
 [adapt.skill.discovery]
-masterwork_perk = "以你為目標的敵對生物會對你發出紅光，可隔牆看見，直到牠們失去興趣。"
+masterwork_perk = "博物學家：野外筆記加成已達上限的物種視為已研究。洞察會立即完整讀取牠，你能在 {range} 格內透過牆壁看到牠，且每場戰鬥中牠對你的第一次攻擊不造成任何效果。若該生物在 {fight} 內未擊中你，戰鬥即告結束。"
 name = "探索"
 icon = "⚛"
 description = "隨著感知力的擴展，你的心智逐漸解開，發現那些你未曾察覺的事物。透過探索和收集經驗值來升級。"
@@ -6574,7 +6574,7 @@ exploring = "探索"
 experience = "經驗"
 
 [adapt.skill.enchanting]
-masterwork_perk = "確認附魔會清除附魔台冷卻時間，選項重骰隨即可再次使用。"
+masterwork_perk = "穩固鐵砧：鐵砧永遠不會以過於昂貴為由拒絕你的操作。物品先前的操作不再增加花費，等級花費最高為 {cap}。"
 name = "附魔"
 icon = "♰"
 description = "讓閃爍的知識臣服於你的意志。透過在附魔台附魔裝備來升級。"
@@ -6588,7 +6588,7 @@ anvil = "鐵砧與砂輪"
 books = "書"
 
 [adapt.skill.excavation]
-masterwork_perk = "手持鏟子疾跑穿過前方的鬆軟方塊時，不會中斷疾跑，速度也不會下降。"
+masterwork_perk = "蓄土：每用鏟子挖掘一個方塊累積 1 點土能，最多 {max}。推土機和鑽地消耗 {cost} 點土能來取代冷卻時間。"
 name = "挖掘"
 icon = "ᛳ"
 description = "挖呀挖呀挖……透過用鏟子挖掘泥土、沙子、礫石和其他柔軟地面來升級。"
@@ -6597,7 +6597,7 @@ unlock_quip_1 = "泥土完全沒料到"
 unlock_quip_2 = "更深，更快，更髒"
 
 [adapt.skill.herbalism]
-masterwork_perk = "站在草地、苔蘚、泥土、菌絲土或耕地上時，飢餓值消耗速度減半。"
+masterwork_perk = "豐收之月：用鋤頭破壞成熟作物時，還會收穫與其相連的最多 {crops} 株同類成熟作物。每株都會用其自身掉落的種子重新種下，並消耗鋤頭 1 點耐久；每 {seeds} 顆多餘的種子會讓田裡長得最慢的作物生長一個階段。"
 name = "草藥學"
 icon = "⚘"
 description = "掌握一切翠綠與生長之物。透過耕作、收割作物和採集植物來升級。"
@@ -6611,7 +6611,7 @@ survival = "生存"
 recipes = "配方"
 
 [adapt.skill.hunter]
-masterwork_perk = "受擊觸發的增益不消耗飢餓值，也絕不會讓你中毒。"
+masterwork_perk = "血湧：每受到一次攻擊，受擊觸發的增益提升一級，最多 +{stacks}，持續 {time}；還擊會刷新持續時間。受擊觸發的增益不消耗飢餓值，也絕不會讓你中毒。"
 name = "狩獵"
 icon = "☠"
 description = "狩獵重在過程，而非結果。透過擊殺生物來升級；它的增益會在你受到攻擊時觸發，代價是飢餓值，且在你有飢餓效果時暫停。"
@@ -6624,7 +6624,7 @@ struck = "受擊時"
 hunt = "狩獵"
 
 [adapt.skill.nether]
-masterwork_perk = "眼睛浸在熔岩中時視野清晰，不再被橘色迷霧遮住。"
+masterwork_perk = "熔岩之子：你在熔岩中如同在水中一樣游泳，熔岩不會灼燒你，視野也清晰。潛入熔岩時飢餓值消耗速度變為 {hunger} 倍。"
 name = "地獄"
 icon = "₪"
 description = "來自地獄的最深處。透過勇闖地獄並對抗其中的怪物來升級。"
@@ -6638,7 +6638,7 @@ wither = "凋零怪"
 exploring = "探索"
 
 [adapt.skill.pickaxe]
-masterwork_perk = "手持任何鎬時，挖掘距離增加 {reach} 格。"
+masterwork_perk = "深遠觸及：鎬的挖掘距離增加 {reach} 格。連鎖挖礦和隧道鑽掘從遠處的方塊開始，掉落物會送到你身邊。"
 name = "鎬技"
 icon = "⛏"
 description = "矮人才是礦工，但我這些年來也學到了一些東西。透過用鎬挖掘石頭和礦石來升級。"
@@ -6653,7 +6653,7 @@ senses = "感知"
 upkeep = "保養"
 
 [adapt.skill.ranged]
-masterwork_perk = "你的箭矢命中無視目標的受擊冷卻時間，穿透、跳彈和齊射都能全部命中。"
+masterwork_perk = "點名射擊：滿弦保持 {time} 即可進入專注狀態。這一箭必定釘住目標，額外穿透 {pierce} 個目標，並像尋心者一樣鎖定追蹤。"
 name = "箭術"
 icon = "🏹"
 description = "距離是勝利的關鍵，也是生存的關鍵。透過以投射物命中目標來升級。"
@@ -6662,7 +6662,7 @@ unlock_quip_1 = "瞄得準，偏得少"
 unlock_quip_2 = "夠近就是夠遠"
 
 [adapt.skill.rift]
-masterwork_perk = "投擲終界珍珠沒有冷卻時間。"
+masterwork_perk = "裂痕行者：裂痕閃現可儲存 {charges} 次充能，且不會傷到你。閃現路線上的生物受到 {damage} 點傷害並發光 {time}。"
 name = "裂痕"
 icon = "❍"
 description = "駕馭裂痕的灼熱能量。透過傳送和使用終界物品來升級。"
@@ -6671,7 +6671,7 @@ unlock_quip_1 = "這裡，那裡，還有別處"
 unlock_quip_2 = "終界使者想和你談談"
 
 [adapt.skill.seaborne]
-masterwork_perk = "離開水或雨後 8 秒內，你仍算是處於潮濕狀態。"
+masterwork_perk = "暴風：潛行並舉起三叉戟，召喚持續 {time} 的暴風。你周圍 {radius} 格內對你和其他玩家都算作下雨。冷卻時間 {cooldown}。"
 name = "航海"
 icon = "🎣"
 description = "擁有此技能，你將能駕馭水中的奇蹟。透過游泳和釣魚來升級。"
@@ -6685,7 +6685,7 @@ combat = "戰鬥"
 harvest = "海洋收穫"
 
 [adapt.skill.stealth]
-masterwork_perk = "蹲伏擊殺會清除陰影偽裝和偽裝交換的冷卻時間。"
+masterwork_perk = "活影：陰影偽裝會攻擊它引來的目標，造成你武器傷害的 {share}，偽裝交換會在兩端各留下一團煙霧彈煙霧。"
 name = "隱匿"
 icon = "☯"
 description = "隱於無形的藝術。行走於陰影之中。透過潛行和在隱藏時發動攻擊來升級。"
@@ -6699,7 +6699,7 @@ tricks = "詭計"
 ambush = "伏擊"
 
 [adapt.skill.swords]
-masterwork_perk = "用劍擊殺後，下一次揮砍立刻蓄滿，追擊可以全力命中。"
+masterwork_perk = "招架：在近戰攻擊命中前 {window} 內揮劍即可抵銷該攻擊並觸發反擊時機。冷卻時間 {cooldown}。"
 name = "劍術"
 icon = "⚔"
 description = "以灰岩石之力！透過用劍造成傷害來升級。"
@@ -6713,7 +6713,7 @@ wounds = "傷口"
 blades = "刀刃"
 
 [adapt.skill.taming]
-masterwork_perk = "你的近戰攻擊、橫掃和箭矢絕不會傷到你自己的寵物。"
+masterwork_perk = "群心：頭狼號令讓 {range} 格內的所有戰鬥寵物撲向目標，號令持續期間整個獸群保持戰鬥羈絆。"
 name = "馴獸"
 icon = "♥"
 description = "鸚鵡和蜜蜂……還有你？透過馴服、繁殖寵物並與牠們並肩作戰來升級。"
@@ -6726,7 +6726,7 @@ care = "照料"
 battle = "戰鬥"
 
 [adapt.skill.tragoul]
-masterwork_perk = "生命不超過 4 顆心時承受攻擊並存活，會獲得幾秒回復 I，每 30 秒最多一次。"
+masterwork_perk = "巫妖形態：臨終儀式的靈體持續時間變為 {times} 倍，以靈體形態擊殺可讓你以 {health} 生命值復活。"
 name = "TragOul"
 icon = "🗡"
 description = "血液在宇宙的血管中流淌，受你雙手所束縛。透過承受傷害並在低生命值下存活來升級。"
@@ -6740,7 +6740,7 @@ corpses = "屍體"
 blood = "鮮血"
 
 [adapt.skill.chronos]
-masterwork_perk = "Chronos 不再消耗飢餓值：異常觸碰與倒帶不消耗食物，空著肚子也能使用異常觸碰。"
+masterwork_perk = "停鐘：手持時光之瓶對空中右鍵，或按下對應按鍵，凍結 {radius} 格內的所有生物和投射物 {time}。消耗 {cost} 秒儲存時間，冷卻時間 {cooldown}。"
 masterwork_title = "時間之主"
 name = "Chronos"
 icon = "🕒"
@@ -6750,7 +6750,7 @@ unlock_quip_1 = "再給五分鐘，准了"
 unlock_quip_2 = "這次時間站在你這邊"
 
 [adapt.skill.unarmed]
-masterwork_perk = "空手且連擊鏈達到 {stacks} 層以上時，攻擊不再讓你被擊退。"
+masterwork_perk = "鐵軀：空手潛行時可格擋來自正面的 {block} 傷害。在投射物命中前 {window} 內潛行可將其彈開，並獲得 {stacks} 層連擊鏈。"
 name = "搏擊"
 icon = "»"
 description = "沒有武器並不意味著沒有力量。透過徒手戰鬥來升級。"
@@ -6759,7 +6759,7 @@ unlock_quip_1 = "指節，現已升級"
 unlock_quip_2 = "誰還需要劍？"
 
 [adapt.skill.kinetics]
-masterwork_perk = "重錘或長矛的命中不再打斷你的衝刺，衝鋒和突進可以連貫銜接。"
+masterwork_perk = "永動：移動速度超過每秒 {speed} 格時會積蓄動量，最多 {max}。下一次重錘或長矛的命中會消耗動量，使傷害和擊退最多提高 {bonus}。"
 name = "動力學"
 icon = "⚒"
 description = "運動就是力量。用重錘猛擊、持長矛衝鋒，並駕馭動量本身：彈跳、彈射、漂浮，以及精準墜落的鐵砧，都能提升你的精通。"
@@ -6773,7 +6773,7 @@ mace = "重錘"
 movement = "移動"
 
 [adapt.skill.golemancy]
-masterwork_perk = "落在你自己的魔像身上會把你彈起，而且不會受到摔落傷害。"
+masterwork_perk = "工匠之威：你周圍 {range} 格內的魔像工作速度提高 {bonus}，攻擊力提高 {bonus}，並在你擁有有益藥水效果期間與你共享這些效果。"
 name = "魔像術"
 icon = "⚙"
 description = "透過建造、修理和照料魔像來升級，然後賦予它們生命，讓它們在你身邊戰鬥和勞作。"
@@ -6800,6 +6800,13 @@ golems = "你綁定的霜、銅、鐵魔像。"
 gathering = "用於耕種、伐木、採掘、釣魚和畜牧的魔像核心。"
 logistics = "用於收集掉落物品和整理容器的魔像核心。"
 command = "指揮、治療和收納你的魔像。"
+
+[adapt.skill.golemancy.masterwork_group_perk]
+binding = "連鎖節點：工作半徑內無事可做時，魔像會前往其住所 {range} 格內最多 {nodes} 個額外同類節點中最近的一個。"
+golems = "巔峰形態：霜魔像會使 {frost_radius} 格內的敵對生物減速，銅魔像自身的攻擊會觸發靜電超載，每 {overdrive_cooldown} 一次。"
+gathering = "廣袤田野：收割、伐木、採掘、牧場和釣魚節點的工作區域在每個軸向上擴大 {size}。"
+logistics = "溢流線路：無處可去的貨物會被送往已存有該物品的最近容器，採集者也會清空其區域內的漏斗和儲物礦車。"
+command = "戰地修復：你周圍 {radius} 格內生命值低於 {threshold} 的魔像會立即用你攜帶的修復物品恢復其最大生命值的 {heal}，每個魔像每 {cooldown} 一次。"
 
 [adapt.snippets.gui]
 level = "等級"

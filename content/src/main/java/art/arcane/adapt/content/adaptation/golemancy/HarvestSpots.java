@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.content.golem.node.NodeArea;
 import art.arcane.adapt.content.golem.node.NodeCuboid;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
@@ -18,7 +19,7 @@ final class HarvestSpots {
 
   void scanned(NodeKey key, NodeRecord record, long nowMillis) {
     NodeMarks marks = nodes.computeIfAbsent(key, ignored -> new NodeMarks());
-    NodeCuboid area = record.area();
+    NodeCuboid area = NodeArea.area(record);
     synchronized (marks) {
       if (!area.equals(marks.area)) {
         marks.spots.clear();

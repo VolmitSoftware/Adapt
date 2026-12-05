@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.excavation;
 
+import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -153,14 +154,17 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
 
     int level = context.level();
     long cooldownMillis = getCooldownMillis(level);
+    boolean ready = cooldowns.isReady(p.uuid(), cooldownMillis);
+    SkillExcavation excavation = getSkill() instanceof SkillExcavation skill ? skill : null;
+    int earthCost = excavation == null ? Integer.MAX_VALUE : excavation.earthCost(p);
     if (vetoed) {
-      if (!cooldowns.isReady(p.uuid(), cooldownMillis)) {
+      if (!ready) {
         e.setCancelled(true);
       }
       return;
     }
 
-    if (!cooldowns.isReady(p.uuid(), cooldownMillis)) {
+    if (!ready && (excavation == null || excavation.earth(p) < earthCost)) {
       return;
     }
 
@@ -194,7 +198,11 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
       return;
     }
 
-    cooldowns.mark(p.uuid(), cooldownMillis);
+    if (ready) {
+      cooldowns.mark(p.uuid(), cooldownMillis);
+    } else {
+      excavation.spendEarth(p);
+    }
     if (!masterworked) {
       p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
     }

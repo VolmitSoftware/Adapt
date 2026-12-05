@@ -1,7 +1,7 @@
 # Masterwork text of rift: [skill.rift] masterwork_perk, and [rift.<adaptation>] masterwork
 
 [skill.rift]
-masterwork_perk = "Thrown ender pearls have no throw cooldown."
+masterwork_perk = "Riftwalker: Rift Blink holds {charges} charges and never hurts you. Creatures on a blink's line take {damage} damage and glow for {time}."
 
 [rift.blink]
 masterwork = "A sneak hit tags a creature, and your next blink swaps places with it."

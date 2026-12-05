@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -176,7 +177,9 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
     }
     inDir = inDir.normalize();
 
-    double scanRadius = getConfig().rangeBase + getConfig().rangeFactor;
+    SkillBlocking blocking = getSkill() instanceof SkillBlocking skill ? skill : null;
+    double widest = getConfig().rangeBase + getConfig().rangeFactor;
+    double scanRadius = blocking == null ? widest : widest * Math.sqrt(blocking.wallAreaMultiplier());
     Loc allyLocation = ally.location();
     PlayerRef bestBlocker = null;
     double bestReduction = 0;
@@ -190,7 +193,7 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
       int level = guard.level();
       Vec3 blockerToAlly = allyLocation.position().subtract(blocker.location().position());
       double distance = blockerToAlly.length();
-      if (distance < 0.01 || distance > getRange(level)) {
+      if (distance < 0.01 || distance > (blocking == null ? getRange(level) : blocking.wallRange(blocker, getRange(level)))) {
         continue;
       }
       blockerToAlly = blockerToAlly.multiply(1.0D / distance);

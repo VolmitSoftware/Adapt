@@ -21,6 +21,8 @@ package art.arcane.adapt.content.adaptation.architect;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.content.skill.SkillArchitect;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -181,30 +183,30 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
     }
 
     BlockStateRef data = target.state();
-    Families family = preference(p, FAMILIES);
-    if ((family == Families.DIRECTIONAL && data.property(FACING) == null)
-        || (family == Families.ROTATABLE && data.property(ROTATION) == null)
-        || (family == Families.PILLARS && data.property(AXIS) == null)) {
+    Rotation rotation = turn(p, data);
+    if (rotation == null) {
       return false;
     }
-    Rotation rotation = rotateData(data);
     int options = rotation.options();
-    if (options > 1 && preferenceEnabled(p, REVERSE)) {
-      for (int index = 1; index < options - 1; index++) {
-        rotation = rotateData(rotation.state());
-      }
-    }
     if (options <= 0) {
       fx(target.location().add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .sound(Sounds.BLOCK_WOODEN_BUTTON_CLICK_OFF, 0.25f, 0.9f);
       return false;
     }
 
-    List<BlockRef> run = masterworked(p) ? run(p, target, data) : List.of();
+    List<BlockRef> plan = plan(p, target);
+    List<BlockRef> run = plan.isEmpty() && masterworked(p) ? run(p, target, data) : List.of();
     target.setState(rotation.state(), true);
     for (BlockRef joined : run) {
       if (data.type().equals(joined.type())) {
         joined.setState(rotation.state(), true);
+      }
+    }
+    for (BlockRef block : plan) {
+      Rotation turned = block.pos().equals(target.pos()) ? null : turn(p, block.state());
+      if (turned != null && turned.options() > 0 && canBlockPlace(p, block.location())
+          && ProtectionProbes.attemptBlockPlaceProbe(p, block)) {
+        block.setState(turned.state(), true);
       }
     }
     cue(target.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.ROTATE), FxPriority.GAMEPLAY,
@@ -219,6 +221,41 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
     }
     Mutations.landed(this, p);
     return true;
+  }
+
+  /** One step of the player's turn for {@code data}, reversed when they prefer; null when their families skip it. */
+  private Rotation turn(PlayerRef p, BlockStateRef data) {
+    Families family = preference(p, FAMILIES);
+    if ((family == Families.DIRECTIONAL && data.property(FACING) == null)
+        || (family == Families.ROTATABLE && data.property(ROTATION) == null)
+        || (family == Families.PILLARS && data.property(AXIS) == null)) {
+      return null;
+    }
+    Rotation rotation = rotateData(data);
+    int options = rotation.options();
+    if (options > 1 && preferenceEnabled(p, REVERSE)) {
+      for (int index = 1; index < options - 1; index++) {
+        rotation = rotateData(rotation.state());
+      }
+    }
+    return rotation;
+  }
+
+  /**
+   * The Architect masterwork perk Master Plan: every block of the Chalk Line rectangle the player carries when
+   * {@code target} lies in it, each turned one step of its own, paying no rotation XP; else none.
+   */
+  private List<BlockRef> plan(PlayerRef p, BlockRef target) {
+    if (!(getSkill() instanceof SkillArchitect architect)) {
+      return List.of();
+    }
+    List<BlockRef> plan = architect.masterPlan(p, ArchitectChalkLine.plannedWand(p));
+    for (BlockRef block : plan) {
+      if (block.pos().equals(target.pos())) {
+        return plan;
+      }
+    }
+    return List.of();
   }
 
   /**

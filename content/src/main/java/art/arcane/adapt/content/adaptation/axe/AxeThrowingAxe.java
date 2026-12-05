@@ -247,17 +247,7 @@ public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(EntityDeathEvent e) {
-    AxeThrow.ThrowKill thrownKill = throwing.throwKill(e);
     throwing.entityDied(e);
-    PlayerRef killer = thrownKill != null ? thrownKill.thrower() : e.killer();
-    if (killer == null || e.platformCancelled() || !masterworked(killer) || getActiveLevel(killer) <= 0) {
-      return;
-    }
-    ItemRef held = killer.inventory().mainHand();
-    Id axe = thrownKill != null ? thrownKill.axe() : ItemKinds.isAxe(held) ? held.type() : null;
-    if (axe != null) {
-      AdaptApi.scheduler().runEntity(killer, () -> AxeThrow.scaleCooldown(killer, axe, 0D));
-    }
   }
 
   @Handle(ignoreCancelled = false)

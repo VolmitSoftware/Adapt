@@ -196,6 +196,15 @@ public interface EntityRef {
    */
   EntityRef responsibleEntity();
 
+  /**
+   * The item slots of a container entity that is not alive, such as a chest minecart, hopper minecart or chest boat;
+   * null for every other entity.
+   */
+  @ApiStatus.AvailableSince("1.0.0")
+  default InventoryRef storage() {
+    return null;
+  }
+
   /** Adapter-internal access to the native entity. Content code must not call this. */
   @ApiStatus.Internal
   Object unwrap();

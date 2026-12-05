@@ -6504,7 +6504,7 @@ description = "L'Agilité est l'art de se déplacer avec vitesse et fluidité fa
 quip = "Marcher, c'est pour ceux qui ont le temps"
 unlock_quip_1 = "Tes jambes ont appris un tour"
 unlock_quip_2 = "La gravité n'est plus qu'une suggestion"
-masterwork_perk = "Appuyez de nouveau sur saut en l'air pour un double saut, et chaque Saut Mural vous le rend."
+masterwork_perk = "État de Flux : chaque mouvement d'Agilité différent dans les {time} qui suivent le précédent ajoute un cumul de Flux, jusqu'à {stacks}, chacun valant {speed} de vitesse ; à {stacks} cumuls, les mouvements d'Agilité n'ont plus de temps de recharge. Le Flux prend fin {time} après que vous cessez de bouger. Vous gardez aussi un double saut en l'air (sauf si le déclencheur de Saut de Faille est le double saut), rendu à chaque impulsion de Saut Mural."
 
 [adapt.skill.architect]
 name = "Architecture"
@@ -6513,7 +6513,7 @@ description = "Les structures sont les fondations mêmes du monde. La réalité 
 quip = "La réalité devient un matériau"
 unlock_quip_1 = "Mesurer une fois, tout poser"
 unlock_quip_2 = "Plans facultatifs, ambition obligatoire"
-masterwork_perk = "Faites un clic droit dans le vide pour poser le bloc en main sur une face jusqu'à 10 blocs ; le bloc est quand même consommé."
+masterwork_perk = "Plan de Maître : un rectangle de Cordeau à Tracer d'au plus {side}x{side} devient une toile. Un clic droit accroupi avec la baguette de craie et un bloc dans la main secondaire le remplit depuis votre inventaire, un bloc par case, et Forme Intelligente sur n'importe quel bloc à l'intérieur oriente chacun de ses blocs."
 
 [adapt.skill.axes]
 name = "Haches"
@@ -6522,7 +6522,7 @@ description = "Montez de niveau en abattant du bois et en combattant à la hache
 quip = "Les arbres ont entendu parler de toi"
 unlock_quip_1 = "Couper d'abord, ne jamais demander"
 unlock_quip_2 = "Bûcheron le jour, fléau la nuit"
-masterwork_perk = "Tuer une créature avec une hache, lancée ou maniée, réinitialise le temps de recharge de Hache de Jet."
+masterwork_perk = "Coup Puissant : {hits} coups de hache sur une même cible en {window} finissent en un coup qui la projette et double l'arc d'Enchaînement Brutal."
 
 [adapt.skill.brewing]
 name = "Alchimie"
@@ -6531,7 +6531,7 @@ description = "Montez de niveau en préparant des potions, puis débloquez des r
 quip = "Double bulle, double trouble"
 unlock_quip_1 = "Goût affreux, effet merveilleux"
 unlock_quip_2 = "Bien agiter, ne rien demander"
-masterwork_perk = "Les potions jetables et persistantes que vous avez préparées volent moitié plus loin une fois lancées."
+masterwork_perk = "Mélange Volatil : une potion jetable ou persistante que vous avez préparée et qui touche une créature sous une autre de vos préparations les déclenche toutes les deux. Les deux s'étendent sur {radius} blocs et agissent un niveau plus fort pendant {time}."
 
 [adapt.skill.blocking]
 name = "Parade"
@@ -6540,7 +6540,7 @@ description = "Les bâtons et les pierres ne vous briseront pas les os, mais un 
 quip = "Le bouclier était l'arme depuis le début"
 unlock_quip_1 = "Pas aujourd'hui, chose pointue"
 unlock_quip_2 = "Frappe encore, je t'en défie"
-masterwork_perk = "Un bouclier levé ne vous ralentit plus, et vous montez les marches d'un bloc derrière lui."
+masterwork_perk = "Chaîne de Garde : une Garde Parfaite ouvre {time} de riposte. Contre-Garde riposte toujours, Parade Miroir renvoie chaque tir et Mur de Boucliers couvre {area} fois la surface."
 
 [adapt.skill.blocking.group]
 guard = "Garde"
@@ -6554,7 +6554,7 @@ description = "Quand il ne reste plus rien à poser, pourquoi ne pas fabriquer a
 quip = "Pourquoi acheter quand on peut fabriquer"
 unlock_quip_1 = "Montage requis"
 unlock_quip_2 = "Moins de pièces en trop cette fois"
-masterwork_perk = "Une table de craft ouverte prête les premiers emplacements de votre coffre de l'Ender aux emplacements libres de l'inventaire ; le reste y retourne à la fermeture."
+masterwork_perk = "Atelier : cliquer sur une recette du livre de recettes à un établi ou à un Établi Portatif prend ce qui manque à votre inventaire dans votre coffre de l'Ender, les Sacs à Dos que vous portez et les conteneurs à {range} blocs ou moins."
 
 [adapt.skill.discovery]
 name = "Exploration"
@@ -6563,7 +6563,7 @@ description = "À mesure que votre perception s'élargit, votre esprit s'ouvre �
 quip = "Le monde est plus grand que prévu"
 unlock_quip_1 = "La curiosité a encore payé"
 unlock_quip_2 = "Tu regardes là où personne ne regarde"
-masterwork_perk = "Les monstres hostiles qui vous ciblent brillent en rouge pour vous à travers les murs jusqu'à ce qu'ils perdent tout intérêt."
+masterwork_perk = "Naturaliste : une espèce dont le bonus de Notes de Terrain est à son plafond est Étudiée. Clairvoyance la lit entièrement d'un coup, vous la voyez à travers les murs à {range} blocs ou moins, et son premier coup contre vous dans chaque combat ne fait rien. Un combat prend fin après {fight} sans coup de cette créature."
 
 [adapt.skill.discovery.group]
 exploring = "Exploration"
@@ -6576,7 +6576,7 @@ description = "Pliez le savoir scintillant à votre volonté. Montez de niveau e
 quip = "Lis les petites lignes. Elles brillent."
 unlock_quip_1 = "Le budget lapis vient d'augmenter"
 unlock_quip_2 = "Plus d'éclat, même pioche"
-masterwork_perk = "Valider un enchantement réinitialise le temps de recharge de la table, Relance d'Offres est donc de nouveau prête."
+masterwork_perk = "Enclume Stable : les enclumes ne refusent jamais votre travail comme trop coûteux. Le travail antérieur sur un objet n'ajoute rien, et le coût en niveaux s'arrête à {cap}."
 
 [adapt.skill.enchanting.group]
 table = "Table"
@@ -6590,7 +6590,7 @@ description = "Creusez, creusez encore... Montez de niveau en creusant de la ter
 quip = "Creuse, creuse, c'est officiel"
 unlock_quip_1 = "La terre ne l'a pas vu venir"
 unlock_quip_2 = "Plus profond, plus vite, plus sale"
-masterwork_perk = "Sprinter avec une pelle à travers les blocs meubles devant vous conserve votre sprint et sa vitesse."
+masterwork_perk = "Sol Chargé : chaque bloc creusé à la pelle ajoute 1 Terre, jusqu'à {max}. Remueur de Terre et Enfouissement dépensent {cost} Terre au lieu de leur temps de recharge."
 
 [adapt.skill.herbalism]
 name = "Herboristerie"
@@ -6599,7 +6599,7 @@ description = "Maîtrisez tout ce qui est vert et vivant. Montez de niveau en cu
 quip = "Parle à tes plantes. Elles écoutent."
 unlock_quip_1 = "Tes carottes croient en toi"
 unlock_quip_2 = "Poussez, les petites, poussez"
-masterwork_perk = "La faim baisse deux fois moins vite quand vous êtes sur de l'herbe, de la mousse, de la terre, du mycélium ou de la terre labourée."
+masterwork_perk = "Lune des Moissons : briser une culture mûre avec une houe récolte aussi jusqu'à {crops} cultures mûres de la même espèce qui lui sont reliées. Chacune est replantée avec une graine tirée de son propre butin et coûte 1 point de durabilité à la houe, et toutes les {seeds} graines en trop font pousser d'un stade la culture la moins avancée du champ."
 
 [adapt.skill.herbalism.group]
 farming = "Culture"
@@ -6613,7 +6613,7 @@ description = "La chasse réside dans la traque plus que dans la prise. Montez d
 quip = "Le voyage compte. Le butin aussi."
 unlock_quip_1 = "Quelque chose là-bas devrait s'inquiéter"
 unlock_quip_2 = "Chasse avec un supplément de rancune"
-masterwork_perk = "Les bonus reçus en étant frappé ne coûtent pas de faim et ne vous empoisonnent jamais."
+masterwork_perk = "Rage Sanguine : chaque coup reçu augmente d'un niveau vos bonus reçus en étant frappé, jusqu'à +{stacks}, pendant {time} ; riposter le renouvelle. Les bonus reçus en étant frappé ne coûtent pas de faim et ne vous empoisonnent jamais."
 
 [adapt.skill.hunter.group]
 struck = "Quand on est touché"
@@ -6626,7 +6626,7 @@ description = "Puisé dans les tréfonds mêmes du Nether. Montez de niveau en b
 quip = "Prends de la crème solaire. Beaucoup."
 unlock_quip_1 = "Les ghasts vont en entendre parler"
 unlock_quip_2 = "Près de la lave et ravi"
-masterwork_perk = "Les yeux dans la lave, vous voyez clairement au lieu de traverser le brouillard orange."
+masterwork_perk = "Né de la Lave : vous nagez dans la lave comme dans l'eau, elle ne vous brûle jamais et vous y voyez clairement. La faim baisse {hunger} fois plus vite tant que vous êtes immergé."
 
 [adapt.skill.nether.group]
 fire = "Feu"
@@ -6640,7 +6640,7 @@ description = "Les nains sont réputés pour être les meilleurs mineurs, mais v
 quip = "Les nains seraient fiers. Presque."
 unlock_quip_1 = "Roc et pierre, jusqu'aux os"
 unlock_quip_2 = "Heureusement que tu as continué à creuser"
-masterwork_perk = "Avec n'importe quelle pioche en main, vous minez les blocs {reach} bloc plus loin."
+masterwork_perk = "Portée Profonde : une pioche mine les blocs {reach} blocs plus loin. Minage en Veine et Tunnelier partent du bloc lointain, et son butin vient à vous."
 
 [adapt.skill.pickaxe.group]
 mining = "Minage"
@@ -6655,7 +6655,7 @@ description = "La distance est la clé de la victoire comme de la survie. Montez
 quip = "La distance est un langage d'amour"
 unlock_quip_1 = "Vise petit, rate petit"
 unlock_quip_2 = "Assez près, c'est assez loin"
-masterwork_perk = "Vos flèches ignorent l'invulnérabilité de la cible après un coup, les tirs perforants, ricochets et salves touchent donc tous."
+masterwork_perk = "Tir Annoncé : maintenez une traction complète pendant {time} pour vous concentrer. Le tir cloue toujours, perce {pierce} cibles de plus et se verrouille comme Cherche-Cœur."
 
 [adapt.skill.rift]
 name = "Faille"
@@ -6664,7 +6664,7 @@ description = "Domptez l'énergie caustique de la Faille. Montez de niveau en vo
 quip = "La réalité a quelques coutures lâches"
 unlock_quip_1 = "Ici, là-bas et ailleurs"
 unlock_quip_2 = "Les Endermen veulent te parler"
-masterwork_perk = "Les perles de l'Ender lancées n'ont pas de temps de recharge."
+masterwork_perk = "Arpenteur de Failles : Saut de Faille a {charges} charges et ne vous blesse jamais. Les créatures sur la trajectoire d'un saut subissent {damage} dégâts et brillent pendant {time}."
 
 [adapt.skill.seaborne]
 name = "Navigation"
@@ -6673,7 +6673,7 @@ description = "Grâce à cet art, les merveilles des océans répondent à votre
 quip = "Glou glou, bienvenue à bord"
 unlock_quip_1 = "Les poissons sont jaloux"
 unlock_quip_2 = "Pluie ou soleil, plutôt la pluie"
-masterwork_perk = "Pendant 8 secondes après avoir quitté l'eau ou la pluie, vous comptez toujours comme mouillé."
+masterwork_perk = "Grain : accroupissez-vous et levez un trident pour appeler un grain pendant {time}. Dans un rayon de {radius} blocs autour de vous, cela compte comme de la pluie pour vous et les autres joueurs. Temps de recharge de {cooldown}."
 
 [adapt.skill.seaborne.group]
 swimming = "Nage"
@@ -6687,7 +6687,7 @@ description = "L'art de l'invisible. Marchez dans les ombres. Montez de niveau e
 quip = "Tu n'as jamais été là"
 unlock_quip_1 = "Chut. Tu n'as rien vu."
 unlock_quip_2 = "Les ombres sont de bonnes amies"
-masterwork_perk = "Une mise à mort accroupi annule les temps de recharge de Leurre d'Ombre et Permut'Ombre."
+masterwork_perk = "Ombre Vivante : votre Leurre d'Ombre frappe ce qu'il a attiré pour {share} des dégâts de votre arme, et un Permut'Ombre laisse un nuage de Bille Fumigène aux deux extrémités."
 
 [adapt.skill.stealth.group]
 concealment = "Dissimulation"
@@ -6701,7 +6701,7 @@ description = "Par le pouvoir de Grayskull ! Montez de niveau en infligeant des 
 quip = "Par le pouvoir de GreyStone"
 unlock_quip_1 = "Le bout pointu va dans l'autre"
 unlock_quip_2 = "Plus tranchant qu'hier"
-masterwork_perk = "Une mise à mort à l'épée charge aussitôt votre prochain coup, la suite frappe donc à pleine puissance."
+masterwork_perk = "Parade à l'Épée : balancez votre épée jusqu'à {window} avant qu'un coup de mêlée ne porte pour l'annuler et armer Fenêtre de Riposte. Temps de recharge de {cooldown}."
 
 [adapt.skill.swords.group]
 technique = "Technique"
@@ -6715,7 +6715,7 @@ description = "Les perroquets, les abeilles... et vous ? Montez de niveau en app
 quip = "Qui est un bon chien ? Tout le monde."
 unlock_quip_1 = "Tes animaux ont compris le message"
 unlock_quip_2 = "Plus de friandises, plus de crocs"
-masterwork_perk = "Vos coups de mêlée, balayages et flèches ne blessent jamais vos propres compagnons."
+masterwork_perk = "Esprit de Meute : Ordre de l'Alpha fait bondir sur la cible chaque compagnon de combat dans un rayon de {range} blocs, et la meute garde Lien de Bataille tant que l'ordre dure."
 
 [adapt.skill.taming.group]
 care = "Soins"
@@ -6728,7 +6728,7 @@ description = "Le sang coule dans les veines de l'univers, contenu par vos propr
 quip = "Saigner un peu, vivre beaucoup"
 unlock_quip_1 = "La douleur n'est qu'une ressource"
 unlock_quip_2 = "Du sang bien dépensé"
-masterwork_perk = "Survivre à un coup à 4 cœurs ou moins vous donne quelques secondes de Régénération I, au plus une fois toutes les 30 secondes."
+masterwork_perk = "Forme de Liche : l'esprit des Derniers Sacrements dure {times} fois plus longtemps, et une mise à mort en tant qu'esprit vous ramène avec {health} de vie."
 
 [adapt.skill.tragoul.group]
 pain = "Douleur"
@@ -6743,7 +6743,7 @@ description = "Remontez l'horloge de l'univers et ressentez le flux temporel. Mo
 quip = "Tic tac, l'horloge tourne"
 unlock_quip_1 = "Cinq minutes de plus, accordées"
 unlock_quip_2 = "Pour une fois, le temps est avec toi"
-masterwork_perk = "Chronos ne coûte pas de faim : Toucher Aberrant et Rembobinage ne consomment aucune nourriture, et Toucher Aberrant fonctionne le ventre vide."
+masterwork_perk = "Arrêt du Temps : faites un clic droit en l'air avec Temps en Flacon, ou appuyez sur sa touche, pour figer chaque créature et projectile dans un rayon de {radius} blocs pendant {time}. Coûte {cost} secondes stockées, temps de recharge de {cooldown}."
 
 [adapt.skill.unarmed]
 name = "Mains nues"
@@ -6752,7 +6752,7 @@ description = "Être sans arme ne signifie pas être sans force. Montez de nivea
 quip = "Les poings : l'arme d'origine"
 unlock_quip_1 = "Phalanges, maintenant améliorées"
 unlock_quip_2 = "Qui a besoin d'une épée ?"
-masterwork_perk = "À mains nues avec {stacks} cumuls d'Enchaînement de Coups ou plus, les coups ne vous repoussent plus."
+masterwork_perk = "Corps de Fer : accroupi à mains nues, vous bloquez {block} des dégâts de face. Vous accroupir jusqu'à {window} avant l'impact d'un projectile le dévie et ajoute {stacks} cumuls d'Enchaînement de Coups."
 
 [adapt.skill.kinetics]
 name = "Cinétique"
@@ -6761,7 +6761,7 @@ description = "Le mouvement est synonyme de puissance. Écrasez vos ennemis à l
 quip = "L'élan est un mode de vie"
 unlock_quip_1 = "La physique a pris sa journée"
 unlock_quip_2 = "Ce qui monte frappe plus fort"
-masterwork_perk = "Un coup de masse ou de lance ne vous coûte plus votre course, les charges et les fentes s'enchaînent donc."
+masterwork_perk = "Mouvement Perpétuel : vous déplacer à plus de {speed} blocs par seconde accumule de l'élan, jusqu'à {max}. Votre prochain coup de masse ou de lance le dépense pour jusqu'à {bonus} de dégâts et de recul en plus."
 
 [adapt.skill.kinetics.group]
 spear = "Lance"
@@ -6775,7 +6775,7 @@ description = "Progressez en construisant, réparant et entretenant des golems, 
 quip = "Amis de fer, pas de bavardage"
 unlock_quip_1 = "Tes golems sont un peu plus malins"
 unlock_quip_2 = "Boulons serrés, loyauté plus encore"
-masterwork_perk = "Atterrir sur l'un de vos golems vous fait rebondir sans dégâts de chute."
+masterwork_perk = "Présence de l'Artificier : vos golems à {range} blocs ou moins de vous travaillent {bonus} plus vite, frappent {bonus} plus fort et partagent vos effets de potion bénéfiques tant que vous les avez."
 
 [adapt.skill.golemancy.group]
 binding = "Liaison"
@@ -6796,6 +6796,13 @@ golems = "Les golems de givre, de cuivre et de fer que vous liez."
 gathering = "Les noyaux des golems qui cultivent, abattent, minent, pêchent et élèvent des animaux."
 logistics = "Les noyaux des golems qui ramassent les objets au sol et trient les conteneurs."
 command = "Commander, soigner et ranger vos golems."
+
+[adapt.skill.golemancy.masterwork_group_perk]
+binding = "Nœuds Liés : quand rien dans son rayon de travail n'a besoin de lui, un golem passe au plus proche d'au plus {nodes} autres nœuds de son type à {range} blocs ou moins de son foyer."
+golems = "Formes Ultimes : les golems de givre ralentissent les monstres hostiles à {frost_radius} blocs ou moins, et le propre coup d'un golem de cuivre déclenche Surcharge statique, une fois toutes les {overdrive_cooldown}."
+gathering = "Champs Étendus : les nœuds de récolte, de coupe, de minage, de pâturage et de pêche travaillent une zone {size} plus grande sur chaque axe."
+logistics = "Lignes de Débordement : la cargaison qui n'a nulle part où aller part vers le conteneur le plus proche qui en contient déjà, et les Cueilleurs vident aussi les entonnoirs et les wagonnets de stockage de leur zone."
+command = "Réparation de Terrain : un golem à {radius} blocs ou moins de vous qui passe sous {threshold} de vie récupère d'un coup {heal} de sa vie maximale grâce aux objets de réparation que vous portez, une fois toutes les {cooldown} par golem."
 
 [adapt.snippets.gui]
 level = "Niveau"

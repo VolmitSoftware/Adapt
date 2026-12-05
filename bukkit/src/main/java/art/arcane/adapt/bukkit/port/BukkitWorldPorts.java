@@ -2,6 +2,7 @@ package art.arcane.adapt.bukkit.port;
 
 import art.arcane.adapt.Adapt;
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.world.AnvilLimitPort;
 import art.arcane.adapt.engine.fx.ViewerDisplayPort;
 import art.arcane.adapt.engine.fx.ViewerGlowPort;
 import art.arcane.adapt.engine.protection.ProtectionProbePort;
@@ -16,6 +17,8 @@ import art.arcane.adapt.engine.world.PlayerSessionPort;
 import art.arcane.adapt.engine.world.PlayerTransferPort;
 
 public final class BukkitWorldPorts {
+  private static BukkitAnvilLimitPort anvilLimits;
+
   private BukkitWorldPorts() {
   }
 
@@ -32,6 +35,8 @@ public final class BukkitWorldPorts {
     AdaptPorts.install(ViewerDisplayPort.class, new BukkitViewerDisplayPort());
     AdaptPorts.install(ViewerGlowPort.class, new BukkitViewerGlowPort());
     AdaptPorts.install(EntityMarkerPort.class, new BukkitEntityMarkerPort());
+    anvilLimits = BukkitAnvilLimitPort.install(plugin);
+    AdaptPorts.install(AnvilLimitPort.class, anvilLimits);
   }
 
   public static void uninstall() {
@@ -47,5 +52,10 @@ public final class BukkitWorldPorts {
     AdaptPorts.uninstall(ViewerDisplayPort.class);
     AdaptPorts.uninstall(ViewerGlowPort.class);
     AdaptPorts.uninstall(EntityMarkerPort.class);
+    AdaptPorts.uninstall(AnvilLimitPort.class);
+    if (anvilLimits != null) {
+      anvilLimits.uninstall();
+      anvilLimits = null;
+    }
   }
 }

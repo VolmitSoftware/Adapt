@@ -15,6 +15,8 @@ final class MendingRules {
   static final double VANILLA_INGOT_HEAL = 25D;
   static final double REBUILD_REACH = 3D;
   static final int MAX_AMPLIFIER = 255;
+  private static final Id IRON_INGOT = Id.minecraft("iron_ingot");
+  private static final double ITEM_EPSILON = 1.0E-9D;
 
   private MendingRules() {
   }
@@ -33,6 +35,37 @@ final class MendingRules {
 
   static double ingotBonus(List<Double> bonusByLevel, int level) {
     return level < 1 ? 0D : healBonus(bonusByLevel, level) * VANILLA_INGOT_HEAL;
+  }
+
+  /** The item that repairs a golem of {@code body} by hand: an iron ingot for iron golems, the remedy item for the rest. */
+  static Id repairItem(GolemBody body) {
+    return switch (body) {
+      case IRON -> IRON_INGOT;
+      case COPPER -> Remedy.COPPER_INGOT.material;
+      case FROST -> Remedy.SNOW_BLOCK.material;
+      case BONE -> Remedy.BONE_MEAL.material;
+    };
+  }
+
+  /** Health one {@link #repairItem} restores to a golem of {@code body} when its owner has Golem Mending at {@code level}. */
+  static double repairPerItem(GolemBody body, GolemMending.Config config, int level) {
+    if (level < 1) {
+      return 0D;
+    }
+    return switch (body) {
+      case IRON -> VANILLA_INGOT_HEAL + ingotBonus(config.healBonusByLevel, level);
+      case COPPER -> healAmount(Remedy.COPPER_INGOT.base(config), config.healBonusByLevel, level);
+      case FROST -> healAmount(Remedy.SNOW_BLOCK.base(config), config.healBonusByLevel, level);
+      case BONE -> healAmount(Remedy.BONE_MEAL.base(config), config.healBonusByLevel, level);
+    };
+  }
+
+  /** Items of {@code perItem} health each that pay for {@code health}, rounded up so a repair never costs less than its items. */
+  static int itemsFor(double health, double perItem) {
+    if (!(health > 0D) || !(perItem > 0D)) {
+      return 0;
+    }
+    return (int) Math.min(Integer.MAX_VALUE, Math.ceil(health / perItem - ITEM_EPSILON));
   }
 
   static double regen(GolemMending.Config config, int level, GolemMend.RegenSenses senses) {

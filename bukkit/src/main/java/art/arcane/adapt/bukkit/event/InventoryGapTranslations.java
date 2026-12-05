@@ -15,6 +15,7 @@ import art.arcane.adapt.platform.event.inventory.PrepareResultEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
+import art.arcane.adapt.bukkit.port.BukkitAnvilLimitPort;
 import org.bukkit.Registry;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.enchantments.EnchantmentOffer;
@@ -108,6 +109,9 @@ final class InventoryGapTranslations {
         poster.post(core);
         if (core.repairCost() != cost) {
           Paper121Access.setRepairCost(anvil, core.repairCost());
+        }
+        if (core.result() != null && BukkitAnvilLimitPort.refuses(viewer, core.repairCost())) {
+          core.setResult(null);
         }
         writeResult(event, result, core);
         return;

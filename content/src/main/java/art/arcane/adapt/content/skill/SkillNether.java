@@ -30,6 +30,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -61,6 +62,8 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByBlockEvent;
@@ -86,7 +89,9 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
   private final Cooldowns witherDamageCooldowns = cooldowns();
   private final Cooldowns witherAttackCooldowns = cooldowns();
   private static final int LAVA_WARD_TICKS = 60;
-  private final Map<UUID, LavaSight> lavaSighted = playerState();
+  private static final long LAVA_SWIM_GAP_MILLIS = 100L;
+  private final Map<UUID, Lavaborn> lavaborn = playerState();
+  private final Cooldowns lavaSwimPushes = cooldowns();
 
 
   public SkillNether() {
@@ -198,7 +203,7 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
         .build());
     registerMilestone("challenge_roses_10", "nether.roses.broken", 10, () -> getConfig().getChallengeRosesReward());
     registerMilestone("challenge_roses_100", "nether.roses.broken", 100, () -> getConfig().getChallengeRosesReward() * 3);
-    pulseLearners(() -> getConfig().masterworkLavaSightPulseMillis, this::pulseLavaSight);
+    pulseLearners(() -> getConfig().masterworkLavaSightPulseMillis, this::pulseLavaborn);
     registerGroup(Text.key("adapt.skill.nether.group.fire"), List.of(Id.parseAdapt("adapt:nether/fire_resist"), Id.parseAdapt("adapt:nether/ashwalker"), Id.parseAdapt("adapt:nether/magma_skin"), Id.parseAdapt("adapt:nether/blaze_leech"), Id.parseAdapt("adapt:nether/lava_walker"), Id.parseAdapt("adapt:nether/crimson_feast")));
     registerGroup(Text.key("adapt.skill.nether.group.wither"), List.of(Id.parseAdapt("adapt:nether/wither_resist"), Id.parseAdapt("adapt:nether/ghast_ward"), Id.parseAdapt("adapt:nether/wither_harvest"), Id.parseAdapt("adapt:nether/skull_toss")));
     registerGroup(Text.key("adapt.skill.nether.group.exploring"), List.of(Id.parseAdapt("adapt:nether/strider_bond"), Id.parseAdapt("adapt:nether/soul_strider"), Id.parseAdapt("adapt:nether/netherrack_mason"), Id.parseAdapt("adapt:nether/piglin_broker")));
@@ -340,44 +345,85 @@ Particles.END_ROD, 8, 2.4D)
   }
 
   /**
-   * The perk: clear sight with the eyes in lava, kept while they stay there and taken back once they leave. The client
-   * mod clears the fog outright; without it, Fire Resistance thins the fog the vanilla way.
+   * The perk: lava neither burns nor blinds. Fire Resistance holds while any of the player is in lava and is taken
+   * back once they leave, the client mod clears the fog while their eyes are under, and being under costs more hunger.
    */
-  private void pulseLavaSight(PlayerRef p, long elapsedMillis) {
-    if (masterworked(p) && !shouldReturnForPlayer(p) && NetherLavaSwim.eyesInLava(p)) {
-      if (NetherLavaSwim.clientSight(p)) {
-        if (NetherLavaSwim.sight(p)) {
-          lavaSighted.put(p.uuid(), LavaSight.FOG_CLEARED);
-        }
-      } else if (NetherLavaSwim.lavaWard(p, lavaWardTicks())) {
-        lavaSighted.put(p.uuid(), LavaSight.WARDED);
-      }
+  private void pulseLavaborn(PlayerRef p, long elapsedMillis) {
+    if (!masterworked(p) || shouldReturnForPlayer(p) || !NetherLavaSwim.inLava(p)) {
+      leaveLava(p);
       return;
     }
-    clearLavaSight(p);
+    boolean under = NetherLavaSwim.eyesInLava(p);
+    Lavaborn before = lavaborn.get(p.uuid());
+    boolean warded = NetherLavaSwim.lavaWard(p, lavaWardTicks()) || (before != null && before.warded());
+    boolean sighted = (under && NetherLavaSwim.clientSight(p) && NetherLavaSwim.sight(p)) || (before != null && before.sighted());
+    float exhaustion = p.exhaustion();
+    if (under && before != null && before.under() && exhaustion > before.exhaustion()) {
+      exhaustion += (float) ((exhaustion - before.exhaustion()) * (Math.max(1D, getConfig().masterworkLavaHungerMultiplier) - 1D));
+      p.setExhaustion(exhaustion);
+    }
+    lavaborn.put(p.uuid(), new Lavaborn(warded, sighted, under, exhaustion));
+  }
+
+  /** The perk: lava and the fire it sets never hurt a masterworked player who is in it. */
+  @Handle(priority = EventPriority.HIGH)
+  public void onLavaBurn(EntityDamageEvent e) {
+    if ((e.cause() == DamageCause.LAVA || e.cause() == DamageCause.FIRE_TICK || e.cause() == DamageCause.FIRE)
+        && e.entity() instanceof PlayerRef p && masterworked(p) && NetherLavaSwim.inLava(p)) {
+      e.setCancelled(true);
+      p.setFireTicks(0);
+    }
+  }
+
+  /** The perk: a masterworked player under lava swims the way they move, as they would in water. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void onLavaSwim(PlayerMoveEvent e) {
+    PlayerRef p = e.player();
+    Lavaborn state = lavaborn.get(p.uuid());
+    if (state == null || !state.under() || !e.changedPosition() || p.isFlying() || p.vehicle() != null
+        || !lavaSwimPushes.isReady(p.uuid(), LAVA_SWIM_GAP_MILLIS)) {
+      return;
+    }
+    Vec3 push = NetherLavaSwim.swimVelocity(e.from(), e.to(), p.velocity(), getConfig().masterworkLavaSwimSpeed);
+    if (push != null) {
+      lavaSwimPushes.mark(p.uuid());
+      p.setVelocity(push);
+      p.setFallDistance(0);
+    }
   }
 
   private int lavaWardTicks() {
     return (int) Math.max(LAVA_WARD_TICKS, getConfig().masterworkLavaSightPulseMillis / 25L);
   }
 
-  private void clearLavaSight(PlayerRef p) {
-    LavaSight sight = lavaSighted.remove(p.uuid());
-    if (sight == LavaSight.WARDED) {
+  private void leaveLava(PlayerRef p) {
+    Lavaborn state = lavaborn.remove(p.uuid());
+    if (state == null) {
+      return;
+    }
+    // The ward kept the lava's fire from ticking down as damage, so it would start burning the moment the ward goes.
+    p.setFireTicks(0);
+    if (state.warded()) {
       NetherLavaSwim.clearLavaWard(p, lavaWardTicks());
-    } else if (sight == LavaSight.FOG_CLEARED) {
+    }
+    if (state.sighted()) {
       NetherLavaSwim.clearRegisteredSight(p);
     }
   }
 
-  private enum LavaSight {
-    FOG_CLEARED, WARDED
+  /** What Lavaborn gave a player in lava, whether their eyes are under, and their exhaustion at the last pulse. */
+  private record Lavaborn(boolean warded, boolean sighted, boolean under, float exhaustion) {
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("hunger", Format.f(getConfig().masterworkLavaHungerMultiplier, 1));
   }
 
   @Override
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     if (!masterworked) {
-      clearLavaSight(player);
+      leaveLava(player);
     }
   }
 
@@ -421,8 +467,12 @@ Particles.END_ROD, 8, 2.4D)
     private double netherGoldOreXp = 52.5;
     @ConfigDoc(value = "XP for mining ancient debris.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     private double ancientDebrisXp = 105;
-    @ConfigDoc(value = "How often a masterworked player's eyes are checked for lava to give or take back lava sight, in milliseconds.", impact = "Lower values clear the lava fog sooner after you go under.")
+    @ConfigDoc(value = "How often a masterworked player is checked for lava to give or take back Lavaborn, in milliseconds.", impact = "Lower values clear the lava fog sooner after you go under.")
     private long masterworkLavaSightPulseMillis = 500;
+    @ConfigDoc(value = "Masterwork: speed in blocks per tick a masterworked player swims under lava.", impact = "Higher values swim faster; 0.2 matches swimming in water.")
+    private double masterworkLavaSwimSpeed = 0.2D;
+    @ConfigDoc(value = "Masterwork: how many times faster hunger drains while a masterworked player's eyes are under lava.", impact = "Higher values make lava swimming cost more food.")
+    private double masterworkLavaHungerMultiplier = 2D;
 
     public Config() {
     }

@@ -1,7 +1,7 @@
 # Masterwork text of seaborne: [skill.seaborne] masterwork_perk, and [seaborne.<adaptation>] masterwork
 
 [skill.seaborne]
-masterwork_perk = "For 8 seconds after you leave water or rain you still count as wet."
+masterwork_perk = "Squall: sneak and raise a trident to call a squall for {time}. Within {radius} blocks of you it counts as rain for you and other players. {cooldown} cooldown."
 
 [seaborn.oxygen]
 masterwork = "Night Vision stays for 30 seconds after you surface."

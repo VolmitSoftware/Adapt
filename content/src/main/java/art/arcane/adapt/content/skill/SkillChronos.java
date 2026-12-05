@@ -72,6 +72,14 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.content.item.ChronoTimeBottle;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.text.Format;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
@@ -113,6 +121,10 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
   private final Map<UUID, Long> survivalStreakStart = playerState();
   private final Map<UUID, Long> lastSurvivalCheck = playerState();
   private final Map<UUID, Integer> survivalStreakHour = playerState();
+
+  private static final double BOTTLE_BLOCK_REACH = 5D;
+  private final Cooldowns stopCooldowns = cooldowns();
+  private Subscription stopKey = Subscription.NONE;
 
   public SkillChronos() {
     super(ID);
@@ -601,7 +613,88 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    stopKey = BindingRoute.on(ChronosDeclarations.STOP_THE_CLOCK, this::masterworked, this::stopTheClock);
+  }
+
+  /** The masterwork perk: a Time in a Bottle clicked at the air, with no block in reach, stops the clock. */
+  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  public void onBottleAirClick(PlayerInteractEvent e) {
+    PlayerRef p = e.player();
+    if (e.action() != InteractAction.RIGHT_CLICK_AIR || e.hand() == null
+        || !ChronoTimeBottle.isBindableItem(p.inventory().hand(e.hand())) || !masterworked(p)
+        || p.targetBlock(BOTTLE_BLOCK_REACH) != null) {
+      return;
+    }
+    stopTheClock(p);
+  }
+
+  /**
+   * Freezes every creature and projectile around the player, paid from the first carried bottle that holds the cost.
+   * Refused with the clock's reject sound while on cooldown or with no bottle full enough.
+   */
+  public boolean stopTheClock(PlayerRef p) {
+    UUID id = p.uuid();
+    long cooldownMillis = Math.max(0L, getConfig().masterworkStopCooldownMillis);
+    int slot = stopBottleSlot(p);
+    ChronosStasisField field = stasisField();
+    if (!masterworked(p) || field == null || slot < 0 || !stopCooldowns.isReady(id, cooldownMillis)
+        || !field.stop(p, getConfig().masterworkStopRadius, Math.max(50L, getConfig().masterworkStopMillis))) {
+      fx(p.eyeLocation(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.6F, 0.6F);
+      return false;
+    }
+    PlayerInventoryRef inventory = p.inventory();
+    ItemRef bottle = inventory.item(slot);
+    double left = Math.max(0D, ChronoTimeBottle.getStoredSeconds(bottle) - getConfig().masterworkStopCostSeconds);
+    ChronoTimeBottle.setStoredSeconds(bottle, left);
+    inventory.setItem(slot, bottle);
+    stopCooldowns.mark(id, cooldownMillis);
+    fx(p.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+        .particle(Particles.END_ROD, 40, 0, 0, 0, getConfig().masterworkStopRadius * 0.5D, 0.01D)
+        .chord(Sounds.BLOCK_BELL_RESONATE, 0.9F, 0.6F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 1F, 0.5F);
+    return true;
+  }
+
+  /** The inventory slot of the first carried bottle holding the stop's cost, held bottles first; -1 for none. */
+  private int stopBottleSlot(PlayerRef p) {
+    PlayerInventoryRef inventory = p.inventory();
+    double cost = getConfig().masterworkStopCostSeconds;
+    int held = inventory.heldSlot();
+    if (paysStop(inventory.item(held), cost)) {
+      return held;
+    }
+    for (int slot = 0; slot < inventory.size(); slot++) {
+      if (paysStop(inventory.item(slot), cost)) {
+        return slot;
+      }
+    }
+    return -1;
+  }
+
+  private static boolean paysStop(ItemRef item, double cost) {
+    return item != null && ChronoTimeBottle.isBindableItem(item) && ChronoTimeBottle.getStoredSeconds(item) >= cost;
+  }
+
+  private ChronosStasisField stasisField() {
+    for (Adaptation<?> adaptation : getAdaptations()) {
+      if (adaptation instanceof ChronosStasisField field) {
+        return field;
+      }
+    }
+    return null;
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("radius", Format.f(getConfig().masterworkStopRadius, 0),
+        "time", Format.duration((double) getConfig().masterworkStopMillis, 0),
+        "cost", Format.f(getConfig().masterworkStopCostSeconds, 0),
+        "cooldown", Format.duration((double) getConfig().masterworkStopCooldownMillis, 0));
+  }
+
+  @Override
   public void unregister() {
+    stopKey.cancel();
     lastPositions.clear();
     positionHistory.clear();
     recentActionTypes.clear();
@@ -639,6 +732,14 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
   }
 
   protected static class Config extends SkillConfig {
+    @ConfigDoc(value = "Masterwork: blocks around the player Stop the Clock freezes creatures and projectiles.", impact = "Higher values freeze a wider area.")
+    double masterworkStopRadius = 8D;
+    @ConfigDoc(value = "Masterwork: milliseconds Stop the Clock holds its freeze.", impact = "Higher values freeze for longer.")
+    long masterworkStopMillis = 3000L;
+    @ConfigDoc(value = "Masterwork: stored seconds Stop the Clock takes from a Time in a Bottle.", impact = "Higher values make each stop cost more stored time.")
+    double masterworkStopCostSeconds = 20D;
+    @ConfigDoc(value = "Masterwork: milliseconds between two uses of Stop the Clock.", impact = "Lower values let the clock be stopped more often.")
+    long masterworkStopCooldownMillis = 45000L;
     // Existing
     @ConfigDoc(value = "Controls Minimum Movement For Active Check for the Chronos skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double minimumMovementForActiveCheck = 0.35;

@@ -1,7 +1,7 @@
 # Masterwork text of pickaxe: [skill.pickaxe] masterwork_perk, and [pickaxe.<adaptation>] masterwork
 
 [skill.pickaxe]
-masterwork_perk = "Holding any pickaxe lets you mine blocks {reach} blocks farther away."
+masterwork_perk = "Deep Reach: a pickaxe mines {reach} blocks farther away. Veinminer and Tunnel Bore start from the far block, and its drops come to you."
 
 [pickaxe.auto_smelt]
 masterwork = "Ancient debris also smelts into netherite scrap, one for one with no extra roll."

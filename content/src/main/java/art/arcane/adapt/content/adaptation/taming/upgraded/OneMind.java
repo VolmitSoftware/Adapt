@@ -393,7 +393,7 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
 
   private TamePackCommand.Tuning commandTuning(int level) {
     return new TamePackCommand.Tuning(getCommandRange(level), getFocusTicks(level), level >= getMaxLevel() ? 1 : 0,
-        (long) getConfig().commandCooldownMillis, TamePackCommand.petLimit(getConfig().maxPets), false);
+        (long) getConfig().commandCooldownMillis, TamePackCommand.petLimit(getConfig().maxPets), false, 0D);
   }
 
   private TameFetcher.Tuning fetchTuning(int level) {

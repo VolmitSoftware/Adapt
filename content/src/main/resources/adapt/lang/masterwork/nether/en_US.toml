@@ -1,7 +1,7 @@
 # Masterwork text of nether: [skill.nether] masterwork_perk, and [nether.<adaptation>] masterwork
 
 [skill.nether]
-masterwork_perk = "With your eyes in lava you see clearly instead of through the orange fog."
+masterwork_perk = "Lavaborn: you swim in lava as in water, it never burns you, and you see clearly in it. Hunger drains {hunger}x as fast while you are under."
 
 [nether.skull_toss]
 masterwork = "The thrown skull curves gently toward the nearest hostile in front of you."

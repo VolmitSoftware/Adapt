@@ -6502,7 +6502,7 @@ lore2 = "Blijft verzadigd na het opdrogen"
 lore = ["Voedsel en verzadiging per minuut", "Blijft verzadigd na het opdrogen"]
 
 [adapt.skill.agility]
-masterwork_perk = "Druk midden in de lucht nog eens op springen voor één dubbele sprong, en elke trap van Muursprong geeft hem terug."
+masterwork_perk = "Flowstaat: elke andere Behendigheidsbeweging binnen {time} na de vorige geeft een Flow-stapel, tot {stacks}, elk goed voor {speed} bewegingssnelheid; bij {stacks} stapels hebben Behendigheidsbewegingen geen afkoeltijd. Flow stopt {time} nadat je stilstaat. Je houdt ook één dubbele sprong in de lucht (niet als de trigger van Rift Flits dubbelspringen is), die elke trap van Muursprong teruggeeft."
 name = "Behendigheid"
 icon = "⇉"
 description = "Behendigheid is het vermogen om snel en soepel te bewegen ondanks obstakels. Stijg in niveau door te sprinten, zwemmen, springen en klimmen."
@@ -6511,7 +6511,7 @@ unlock_quip_1 = "Je benen leerden een nieuw trucje"
 unlock_quip_2 = "Zwaartekracht is nu meer een suggestie"
 
 [adapt.skill.architect]
-masterwork_perk = "Rechtsklik in de lucht om het blok in je hand op een vlak tot 10 blokken verderop te plaatsen; het blok wordt nog steeds verbruikt."
+masterwork_perk = "Meesterplan: een Krijtlijn-rechthoek tot {side}x{side} is een canvas. Sluip-rechtsklik met de krijtstaf en een blok in je tweede hand om hem te vullen vanuit je inventaris, één blok per plek, en Slimme Vorm op een blok erbinnen draait elk blok erin."
 name = "Architect"
 icon = "⬧"
 description = "Structuren zijn de bouwstenen van de wereld. De werkelijkheid ligt in jouw handen, aan jou om te beheersen. Stijg in niveau door blokken te plaatsen."
@@ -6520,7 +6520,7 @@ unlock_quip_1 = "Eén keer meten, alles plaatsen"
 unlock_quip_2 = "Bouwtekening optioneel, ambitie verplicht"
 
 [adapt.skill.axes]
-masterwork_perk = "Een wezen doden met een bijl, geworpen of gezwaaid, zet de afkoeltijd van Werpbijl terug."
+masterwork_perk = "Zware Slag: {hits} bijltreffers op één doelwit binnen {window} eindigen in een slag die het wegslingert en de boog van Klieven verdubbelt."
 name = "Bijlen"
 icon = "🪓"
 description = "Stijg in niveau door hout te hakken en met bijlen te vechten. Waarom bomen hakken als je ook &odingen&7 kunt hakken? Zelfde resultaat!"
@@ -6529,7 +6529,7 @@ unlock_quip_1 = "Eerst hakken, nooit vragen"
 unlock_quip_2 = "Houthakker overdag, plaag 's nachts"
 
 [adapt.skill.brewing]
-masterwork_perk = "Spat- en aanhoudende drankjes die jij brouwde, vliegen anderhalf keer zo ver als je ze gooit."
+masterwork_perk = "Vluchtig Mengsel: een spat- of aanhoudend drankje dat jij brouwde en dat landt op een wezen onder een ander brouwsel van jou, laat beide afgaan. Beide verspreiden zich {radius} blokken en werken {time} lang één niveau sterker."
 name = "Brouwen"
 icon = "❦"
 description = "Stijg in niveau door drankjes te brouwen en ontgrendel recepten die vanilla je nooit gaf. Dubbel bubbel, driedubbel bubbel - nog steeds kun je geen drankje in een ketel doen."
@@ -6538,7 +6538,7 @@ unlock_quip_1 = "Smaakt vies, werkt wonderen"
 unlock_quip_2 = "Goed schudden, niets vragen"
 
 [adapt.skill.blocking]
-masterwork_perk = "Een geheven schild vertraagt je niet meer, en erachter stap je over losse blokken omhoog."
+masterwork_perk = "Wachtketen: een Perfecte Verdediging opent {time} lang een riposte. Tegenwacht slaat altijd terug, Spiegelblok kaatst elk schot terug en Schildmuur dekt {area} keer zo veel oppervlak."
 name = "Blokkeren"
 icon = "🛡"
 description = "Stokken en stenen breken je botten niet, maar een schild wel. Stijg in niveau door klappen met een schild te blokkeren."
@@ -6552,7 +6552,7 @@ counter = "Tegenaanvallen"
 gear = "Uitrusting"
 
 [adapt.skill.crafting]
-masterwork_perk = "Een open werkbank leent de eerste vakken van je enderkist uit aan vrije inventarisvakken; wat over is gaat terug bij het sluiten."
+masterwork_perk = "Werkplaats: klik je aan een werkbank of Draagbare Tafel op een recept in het receptenboek, dan wordt wat je inventaris mist uit je enderkist, de Rugzakken die je draagt en containers binnen {range} blokken gehaald."
 name = "Knutselen"
 icon = "⌂"
 description = "Als er geen stukken meer zijn om te plaatsen, waarom maak je er dan niet nog een? Stijg in niveau door voorwerpen te maken."
@@ -6561,7 +6561,7 @@ unlock_quip_1 = "Enige montage vereist"
 unlock_quip_2 = "Deze keer minder onderdelen over"
 
 [adapt.skill.discovery]
-masterwork_perk = "Vijandige mobs die jou als doelwit hebben, gloeien voor jou rood op door muren heen tot ze hun interesse verliezen."
+masterwork_perk = "Natuurkenner: een soort waarvan de Veldnotities-bonus op het maximum staat, is Bestudeerd. Inzicht leest hem meteen volledig, je ziet hem binnen {range} blokken door muren, en zijn eerste treffer op jou in elk gevecht doet niets. Een gevecht eindigt na {fight} zonder treffer van dat wezen."
 name = "Ontdekking"
 icon = "⚛"
 description = "Terwijl je waarneming zich uitbreidt, ontvouwt je geest zich om te ontdekken wat je nog niet wist. Stijg in niveau door te verkennen en ervaring te verzamelen."
@@ -6574,7 +6574,7 @@ exploring = "Verkennen"
 experience = "Ervaring"
 
 [adapt.skill.enchanting]
-masterwork_perk = "Een betovering bevestigen zet de afkoeltijd van de tafel terug, zodat Aanbod Vernieuwen weer klaar is."
+masterwork_perk = "Vast Aambeeld: aambeelden weigeren je werk nooit als te duur. Eerder werk aan een voorwerp telt niet mee, en de levelkosten stoppen bij {cap}."
 name = "Betoveren"
 icon = "♰"
 description = "Buig glinsterende kennis naar je wil. Stijg in niveau door uitrusting te betoveren aan de betoveringstafel."
@@ -6588,7 +6588,7 @@ anvil = "Aambeeld en slijpsteen"
 books = "Boeken"
 
 [adapt.skill.excavation]
-masterwork_perk = "Met een schep door zachte blokken voor je sprinten houdt je sprint en snelheid in stand."
+masterwork_perk = "Geladen Grond: elk blok dat je met een schep graaft, levert 1 Aarde op, tot {max}. Grondverzetter en Ingraven verbruiken {cost} Aarde in plaats van hun afkoeltijd."
 name = "Graven"
 icon = "ᛳ"
 description = "Graaf graaf een gat... Stijg in niveau door aarde, zand, grind en andere zachte grond met een schep af te graven."
@@ -6597,7 +6597,7 @@ unlock_quip_1 = "De aarde zag het niet aankomen"
 unlock_quip_2 = "Dieper, sneller, vuiler"
 
 [adapt.skill.herbalism]
-masterwork_perk = "Honger loopt half zo snel terug terwijl je op gras, mos, aarde, mycelium of akkerland staat."
+masterwork_perk = "Oogstmaan: breek je een rijp gewas met een schoffel, dan oogst je ook tot {crops} rijpe gewassen van dezelfde soort die eraan vastzitten. Elk wordt opnieuw geplant met een zaad uit de eigen drops en kost de schoffel 1 duurzaamheid, en elke {seeds} overgebleven zaden laten het minst gegroeide gewas van het veld één fase groeien."
 name = "Kruidkunde"
 icon = "⚘"
 description = "Beheers alles wat groen is en groeit. Stijg in niveau door te boeren, gewassen te oogsten en planten te verzamelen."
@@ -6611,7 +6611,7 @@ survival = "Overleven"
 recipes = "Recepten"
 
 [adapt.skill.hunter]
-masterwork_perk = "Bonussen bij een treffer kosten geen honger en vergiftigen je nooit."
+masterwork_perk = "Bloedroes: elke treffer die je incasseert verhoogt je bonussen bij een treffer met één niveau, tot +{stacks}, voor {time}; terugslaan ververst dit. Bonussen bij een treffer kosten geen honger en vergiftigen je nooit."
 name = "Jager"
 icon = "☠"
 description = "Jagen gaat om de reis, niet om het resultaat. Stijg in niveau door mobs te doden; de voordelen worden geactiveerd als je geraakt wordt, ten koste van honger, en pauzeren zolang je het effect Honger hebt."
@@ -6624,7 +6624,7 @@ struck = "Bij een treffer"
 hunt = "De jacht"
 
 [adapt.skill.nether]
-masterwork_perk = "Met je ogen in lava zie je helder in plaats van door de oranje mist."
+masterwork_perk = "Lavageboren: je zwemt in lava als in water, het verbrandt je nooit en je ziet er helder in. Honger daalt {hunger} keer zo snel zolang je onder bent."
 name = "Nether"
 icon = "₪"
 description = "Uit de diepten van de Nether zelf. Stijg in niveau door de Nether en zijn monsters te trotseren."
@@ -6638,7 +6638,7 @@ wither = "Wither"
 exploring = "Verkennen"
 
 [adapt.skill.pickaxe]
-masterwork_perk = "Met elk houweel in je hand hak je blokken {reach} blok verder weg."
+masterwork_perk = "Diep Bereik: een houweel hakt blokken {reach} blok verder weg. Aderdelven en Tunnelboor beginnen bij het verre blok, en de buit ervan komt naar jou."
 name = "Houweel"
 icon = "⛏"
 description = "Dwergen zijn de mijnwerkers, maar ik heb in mijn tijd ook het een en ander geleerd. Stijg in niveau door steen en ertsen met een houweel te delven."
@@ -6653,7 +6653,7 @@ senses = "Zintuigen"
 upkeep = "Onderhoud"
 
 [adapt.skill.ranged]
-masterwork_perk = "Je pijltreffers negeren de schadeafkoeltijd van het doelwit, dus doorborende schoten, ketsers en salvo's komen allemaal aan."
+masterwork_perk = "Aangekondigd Schot: houd de boog {time} volledig gespannen om te focussen. Het schot pint altijd vast, doorboort {pierce} extra doelwitten en volgt het doel zoals Hartenzoeker."
 name = "Afstandswapens"
 icon = "🏹"
 description = "Afstand is de sleutel tot overwinning, en de sleutel tot overleven. Stijg in niveau door raak te schieten met projectielen."
@@ -6662,7 +6662,7 @@ unlock_quip_1 = "Klein mikken, klein missen"
 unlock_quip_2 = "Dichtbij genoeg is ver genoeg"
 
 [adapt.skill.rift]
-masterwork_perk = "Geworpen enderparels hebben geen werpafkoeltijd."
+masterwork_perk = "Riftloper: Rift Flits heeft {charges} ladingen en verwondt je nooit. Wezens op de lijn van een flits krijgen {damage} schade en gloeien {time} lang."
 name = "Rift"
 icon = "❍"
 description = "Beheers de bijtende energie van de Rift. Stijg in niveau door te teleporteren en ender-voorwerpen te gebruiken."
@@ -6671,7 +6671,7 @@ unlock_quip_1 = "Hier, daar en ergens anders"
 unlock_quip_2 = "De Endermen willen je even spreken"
 
 [adapt.skill.seaborne]
-masterwork_perk = "Tot 8 seconden nadat je uit water of regen komt, tel je nog als nat."
+masterwork_perk = "Windvlaag: sluip en hef een drietand om {time} lang een windvlaag op te roepen. Binnen {radius} blokken van je telt het als regen voor jou en andere spelers. Afkoeltijd {cooldown}."
 name = "Zeevaarder"
 icon = "🎣"
 description = "Met deze vaardigheid kun je de wonderen van het water beheersen. Stijg in niveau door te zwemmen en te vissen."
@@ -6685,7 +6685,7 @@ combat = "Gevecht"
 harvest = "Zee-oogst"
 
 [adapt.skill.stealth]
-masterwork_perk = "Een kill terwijl je sluipt, zet de afkoeltijd van Schaduwlokaas en Afleidingswissel terug."
+masterwork_perk = "Levende Schaduw: je Schaduwlokaas valt aan wat het heeft gelokt voor {share} van je wapenschade, en een Afleidingswissel laat aan beide kanten een wolk van Rookbommetje achter."
 name = "Stealth"
 icon = "☯"
 description = "De kunst van het ongeziene. Wandel in de schaduwen. Stijg in niveau door te sluipen en toe te slaan terwijl je verborgen bent."
@@ -6699,7 +6699,7 @@ tricks = "Trucs"
 ambush = "Hinderlaag"
 
 [adapt.skill.swords]
-masterwork_perk = "Een zwaardkill laadt je volgende zwaai meteen op, zodat de vervolgslag volledig geladen aankomt."
+masterwork_perk = "Pareren: zwaai je zwaard tot {window} voordat een melee-treffer aankomt om hem teniet te doen en Riposte-venster te activeren. Afkoeltijd {cooldown}."
 name = "Zwaarden"
 icon = "⚔"
 description = "Bij de kracht van GreyStone! Stijg in niveau door schade te doen met zwaarden."
@@ -6713,7 +6713,7 @@ wounds = "Wonden"
 blades = "Klingen"
 
 [adapt.skill.taming]
-masterwork_perk = "Je eigen melee-treffers, zwaaien en pijlen verwonden je eigen huisdieren nooit."
+masterwork_perk = "Roedelgeest: Bevel van de Alfa laat elk gevechtsdier binnen {range} blokken op het doelwit springen, en de roedel houdt Strijdband zolang het bevel duurt."
 name = "Temmen"
 icon = "♥"
 description = "De papegaaien en de bijen... en jij? Stijg in niveau door te temmen, te fokken en samen met je huisdieren te vechten."
@@ -6726,7 +6726,7 @@ care = "Zorg"
 battle = "Strijd"
 
 [adapt.skill.tragoul]
-masterwork_perk = "Een klap overleven met 4 harten of minder geeft je een paar seconden Regeneratie I, hooguit eens per 30 seconden."
+masterwork_perk = "Lichgedaante: de geest van Laatste riten duurt {times} keer zo lang, en een kill als geest brengt je terug met {health} gezondheid."
 name = "TragOul"
 icon = "🗡"
 description = "Bloed stroomt door de aderen van het universum, samengeknepen door jouw handen. Stijg in niveau door schade op te lopen en te overleven met weinig gezondheid."
@@ -6740,7 +6740,7 @@ corpses = "Lijken"
 blood = "Bloed"
 
 [adapt.skill.chronos]
-masterwork_perk = "Chronos kost geen honger: Afwijkende Aanraking en Terugspoelen kosten geen voedsel, en Afwijkende Aanraking werkt ook met een lege maag."
+masterwork_perk = "Stop de Klok: rechtsklik met Tijd in een Fles in de lucht, of druk op de bijbehorende toets, om elk wezen en projectiel binnen {radius} blokken {time} lang te bevriezen. Kost {cost} opgeslagen seconden, afkoeltijd {cooldown}."
 masterwork_title = "Meester van de Tijd"
 name = "Chronos"
 icon = "🕒"
@@ -6750,7 +6750,7 @@ unlock_quip_1 = "Nog vijf minuutjes, toegestaan"
 unlock_quip_2 = "De tijd staat eens aan jouw kant"
 
 [adapt.skill.unarmed]
-masterwork_perk = "Met blote handen en {stacks} of meer Combo-keten-stapels slaan treffers je niet meer terug."
+masterwork_perk = "IJzeren Lijf: sluipend met blote handen blokkeer je {block} van de schade van voren. Sluip je tot {window} voordat een projectiel inslaat, dan ketst het af en krijg je {stacks} Combo-keten-stapels."
 name = "Ongewapend"
 icon = "»"
 description = "Zonder wapen is niet zonder kracht. Stijg in niveau door met blote handen te vechten."
@@ -6759,7 +6759,7 @@ unlock_quip_1 = "Knokkels, nu met upgrades"
 unlock_quip_2 = "Wie heeft er een zwaard nodig?"
 
 [adapt.skill.kinetics]
-masterwork_perk = "Een treffer met knots of speer kost je aanloop niet meer, dus stormlopen en uitvallen ketenen door."
+masterwork_perk = "Perpetuum Mobile: sneller bewegen dan {speed} blokken per seconde slaat momentum op, tot {max}. Je volgende treffer met knots of speer verbruikt het voor tot {bonus} meer schade en terugslag."
 name = "Kinetica"
 icon = "⚒"
 description = "Beweging is kracht. Sla toe met knotsen, storm aan met speren en buig de vaart zelf: stuiters, lanceringen, zweven en goed gemikte vallende aambeelden voeden allemaal je meesterschap."
@@ -6773,7 +6773,7 @@ mace = "Strijdknots"
 movement = "Beweging"
 
 [adapt.skill.golemancy]
-masterwork_perk = "Landen op een van je eigen golems laat je terugveren zonder valschade."
+masterwork_perk = "Aanwezigheid van de Ambachtsman: je golems binnen {range} blokken van je werken {bonus} sneller, slaan {bonus} harder en delen je gunstige drankeffecten zolang je ze hebt."
 name = "Golemantie"
 icon = "⚙"
 description = "Stijg in niveau door golems te bouwen, te repareren en te verzorgen, en breng ze daarna tot leven om aan je zijde te vechten en te werken."
@@ -6800,6 +6800,13 @@ golems = "De vorst-, koper- en ijzergolems die je bindt."
 gathering = "De kernen voor golems die boeren, hakken, mijnen, vissen en dieren houden."
 logistics = "De kernen voor golems die gevallen voorwerpen verzamelen en containers sorteren."
 command = "Je golems bevelen, genezen en opbergen."
+
+[adapt.skill.golemancy.masterwork_group_perk]
+binding = "Gekoppelde Knooppunten: als er binnen zijn werkstraal niets te doen is, gaat een golem naar het dichtstbijzijnde van tot {nodes} extra knooppunten van zijn soort binnen {range} blokken van zijn thuis."
+golems = "Topvormen: vorstgolems vertragen vijandige mobs binnen {frost_radius} blokken, en de eigen treffer van een kopergolem start Statische overbelasting, eens per {overdrive_cooldown}."
+gathering = "Brede Velden: oogst-, houtkap-, mijnbouw-, weide- en visserijknooppunten bewerken een gebied dat op elke as {size} groter is."
+logistics = "Overlooplijnen: vracht die nergens anders heen kan, gaat naar de dichtstbijzijnde container waar die al in zit, en Verzamelaars legen ook trechters en kistkarren in hun gebied."
+command = "Veldreparatie: een golem binnen {radius} blokken van je die onder {threshold} gezondheid zakt, wordt meteen {heal} van zijn maximale gezondheid genezen met de reparatievoorwerpen die je draagt, eens per {cooldown} per golem."
 
 [adapt.snippets.gui]
 level = "Niveau"

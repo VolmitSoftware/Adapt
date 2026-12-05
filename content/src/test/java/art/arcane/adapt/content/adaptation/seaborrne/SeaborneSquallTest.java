@@ -1,0 +1,105 @@
+package art.arcane.adapt.content.adaptation.seaborrne;
+
+import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.content.skill.SkillSeaborne;
+import art.arcane.adapt.engine.masterwork.SkillMasterworks;
+import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.engine.world.PlayerSkillLine;
+import art.arcane.adapt.engine.xp.XP;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.TestPlatform;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class SeaborneSquallTest {
+  @TempDir
+  Path data;
+
+  private TestPlatform platform;
+  private FakePlayer caller;
+  private TestAdapt adapt;
+  private AdaptPlayer profile;
+
+  @BeforeEach
+  void start() {
+    platform = TestPlatform.builder(data).build();
+    caller = platform.player("Caller", 0.5D, 61D, 0.5D);
+    caller.holding(FakeItem.tool("trident", 250));
+    adapt = TestAdapt.start(platform, List.of(SkillSeaborne.class));
+    profile = adapt.join(caller);
+  }
+
+  @AfterEach
+  void stop() {
+    SeaborneWet.forgetAll();
+    adapt.close();
+    assertThat(adapt.handlerFailures()).isEmpty();
+  }
+
+  @Test
+  void aMasterworkedSneakRaiseCallsASquallThatCountsAsRainNearby() {
+    masterwork();
+    FakePlayer near = platform.player("Near", 6.5D, 61D, 0.5D);
+    FakePlayer far = platform.player("Far", 20.5D, 61D, 0.5D);
+    assertThat(SeaborneWet.isWet(caller)).isFalse();
+
+    raise(true);
+
+    assertThat(SeaborneWet.isRainingOn(caller)).isTrue();
+    assertThat(SeaborneWet.isWet(near)).isTrue();
+    assertThat(SeaborneWet.isWet(far)).isFalse();
+  }
+
+  @Test
+  void raisingWithoutSneakingCallsNothing() {
+    masterwork();
+
+    raise(false);
+
+    assertThat(SeaborneWet.isWet(caller)).isFalse();
+  }
+
+  @Test
+  void aSneakRaiseCallsNothingWithoutMasterwork() {
+    raise(true);
+
+    assertThat(SeaborneWet.isWet(caller)).isFalse();
+  }
+
+  @Test
+  void aSquallEndsWhenItsCallerIsForgotten() {
+    masterwork();
+    raise(true);
+
+    SeaborneWet.forget(caller.uuid());
+
+    assertThat(SeaborneWet.isWet(caller)).isFalse();
+  }
+
+  private void raise(boolean sneaking) {
+    caller.setSneaking(sneaking);
+    adapt.post(new PlayerInteractEvent(caller, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, caller.inventory().mainHand(),
+        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+  }
+
+  private void masterwork() {
+    PlayerSkillLine line = profile.getData().getSkillLine("seaborne");
+    line.setXp(XP.getXpForLevel(20) + 1D);
+    line.settleWithoutRewards();
+    assertThat(SkillMasterworks.masterwork(profile.getData(),
+        AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("seaborne"))).isEqualTo(SkillMasterworks.Result.MASTERWORKED);
+  }
+}

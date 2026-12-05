@@ -35,6 +35,7 @@ import art.arcane.adapt.engine.world.EntityMarkerPort;
 import art.arcane.adapt.platform.AdaptScheduler;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ExperienceOrbRef;
+import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -119,6 +120,7 @@ class GathererWorkTest extends AdaptTestBase {
   private final GolemGathererCore.Config config = new GolemGathererCore.Config();
   private final GatherDeathSites deathSites = new GatherDeathSites();
   private final List<GolemRunes.Augments> augments = new ArrayList<>();
+  private final SorterItems items = new SorterItems();
   private MockedStatic<AdaptApi> scheduling;
   private final AdaptScheduler adaptScheduler = mock(AdaptScheduler.class);
   private MockedStatic<GolemancyRuntime> runtime;
@@ -194,6 +196,91 @@ class GathererWorkTest extends AdaptTestBase {
   @Test
   void itActsForTheGathererCoreAdaptation() {
     assertThat(work.policy()).isSameAs(core);
+  }
+
+  @Test
+  void withOverflowLinesAGathererEmptiesAHopperInItsAreaAndMovesEveryItemItTakes() {
+    when(core.overflowLines(OWNER)).thenReturn(true);
+    InventoryRef hopper = hopper(2, 64, 0, items.item(Id.minecraft("wheat"), 10));
+
+    Optional<GolemTask> found = work.seek(golem);
+
+    assertThat(found).hasValueSatisfying(task -> {
+      assertThat(task.type()).isEqualTo(GathererWork.DRAIN);
+      assertThat(task.target().kind()).isEqualTo(GolemTarget.Kind.BLOCK);
+    });
+    assertThat(work.act(golem, found.orElseThrow())).isEqualTo(GolemActResult.DONE);
+    assertThat(SorterItems.count(hopper, Id.minecraft("wheat"))).isZero();
+    assertThat(carried.get()).isEqualTo(10);
+    assertThat(workXp).hasSize(1);
+  }
+
+  @Test
+  void aCargoThatFillsMidwayLeavesTheRestInTheHopperSoNoItemIsLostOrCopied() {
+    when(core.overflowLines(OWNER)).thenReturn(true);
+    carried.set(60);
+    InventoryRef hopper = hopper(2, 64, 0, items.item(Id.minecraft("wheat"), 10), items.item(Id.minecraft("carrot"), 5));
+
+    GolemTask task = work.seek(golem).orElseThrow();
+    assertThat(work.act(golem, task)).isEqualTo(GolemActResult.DONE);
+
+    int taken = carriedStacks.stream().mapToInt(ItemRef::amount).sum();
+    assertThat(taken).isEqualTo(4);
+    assertThat(SorterItems.count(hopper, Id.minecraft("wheat")) + SorterItems.count(hopper, Id.minecraft("carrot")) + taken).isEqualTo(15);
+    assertThat(SorterItems.count(hopper, Id.minecraft("carrot"))).isEqualTo(5);
+  }
+
+  @Test
+  void drainingGivesBackWhateverTheCargoRefuses() {
+    InventoryRef source = items.inventory(2, items.item(Id.minecraft("wheat"), 30));
+    GolemContext refusing = mock(GolemContext.class, withSettings().strictness(Strictness.LENIENT));
+    when(refusing.room()).thenReturn(30);
+    when(refusing.carry(any(ItemRef.class))).thenAnswer(invocation -> {
+      ItemRef offered = invocation.getArgument(0);
+      return Optional.of(offered.copyWithAmount(offered.amount() - 12));
+    });
+
+    assertThat(GathererWork.drain(refusing, source, stack -> true)).isEqualTo(12);
+    assertThat(SorterItems.count(source, Id.minecraft("wheat"))).isEqualTo(18);
+  }
+
+  @Test
+  void aHopperTheOwnerMayNotOpenIsBlockedAndKeepsItsItems() {
+    when(core.overflowLines(OWNER)).thenReturn(true);
+    InventoryRef hopper = hopper(2, 64, 0, items.item(Id.minecraft("wheat"), 10));
+    GolemTask task = work.seek(golem).orElseThrow();
+    when(golem.container(any(BlockRef.class))).thenReturn(Optional.empty());
+
+    assertThat(work.act(golem, task)).isEqualTo(GolemActResult.BLOCKED);
+    assertThat(SorterItems.count(hopper, Id.minecraft("wheat"))).isEqualTo(10);
+    assertThat(carried.get()).isZero();
+  }
+
+  @Test
+  void withoutOverflowLinesHoppersAndChestMinecartsAreLeftAlone() {
+    hopper(2, 64, 0, items.item(Id.minecraft("wheat"), 10));
+    chestMinecart(at(1.5D, 64D, 0.5D), items.item(Id.minecraft("wheat"), 10));
+
+    assertThat(work.seek(golem)).isEmpty();
+  }
+
+  @Test
+  void aChestMinecartIsEmptiedOnlyWhereTheOwnerMayOpenContainers() {
+    when(core.overflowLines(OWNER)).thenReturn(true);
+    EntityRef cart = chestMinecart(at(1.5D, 64D, 0.5D), items.item(Id.minecraft("wheat"), 10));
+    InventoryRef storage = cart.storage();
+    GolemTask task = work.seek(golem).orElseThrow();
+    assertThat(task.type()).isEqualTo(GathererWork.DRAIN);
+    target.set(cart);
+
+    when(golem.canAccessChest(any(Loc.class))).thenReturn(false);
+    assertThat(work.act(golem, task)).isEqualTo(GolemActResult.BLOCKED);
+    assertThat(SorterItems.count(storage, Id.minecraft("wheat"))).isEqualTo(10);
+
+    when(golem.canAccessChest(any(Loc.class))).thenReturn(true);
+    assertThat(work.act(golem, task)).isEqualTo(GolemActResult.DONE);
+    assertThat(SorterItems.count(storage, Id.minecraft("wheat"))).isZero();
+    assertThat(carried.get()).isEqualTo(10);
   }
 
   @Test
@@ -1103,6 +1190,38 @@ class GathererWorkTest extends AdaptTestBase {
     when(orb.isValid()).thenAnswer(invocation -> !removed.contains(orb));
     entityLifecycle(orb);
     return orb;
+  }
+
+  private InventoryRef hopper(int x, int y, int z, ItemRef... contents) {
+    InventoryRef inventory = items.inventory(5, contents);
+    BlockRef block = mock(BlockRef.class, withSettings().strictness(Strictness.LENIENT));
+    when(block.type()).thenReturn(Id.minecraft("hopper"));
+    when(block.world()).thenReturn(world);
+    when(block.x()).thenReturn(x);
+    when(block.y()).thenReturn(y);
+    when(block.z()).thenReturn(z);
+    when(block.location()).thenReturn(new Loc(world, x, y, z));
+    when(block.container()).thenReturn(inventory);
+    when(world.isChunkLoaded(x >> 4, z >> 4)).thenReturn(true);
+    when(world.blockEntities(x >> 4, z >> 4)).thenReturn(List.of(block));
+    when(world.blockAt(x, y, z)).thenReturn(block);
+    when(golem.container(block)).thenReturn(Optional.of(inventory));
+    return inventory;
+  }
+
+  private EntityRef chestMinecart(Loc location, ItemRef... contents) {
+    InventoryRef inventory = items.inventory(27, contents);
+    EntityRef cart = mock(EntityRef.class, withSettings().strictness(Strictness.LENIENT));
+    UUID id = UUID.randomUUID();
+    positions.put(cart, new AtomicReference<>(location));
+    when(cart.uuid()).thenReturn(id);
+    when(cart.type()).thenReturn(Id.minecraft("chest_minecart"));
+    when(cart.world()).thenReturn(world);
+    when(cart.location()).thenReturn(location);
+    when(cart.isValid()).thenReturn(true);
+    when(cart.storage()).thenReturn(inventory);
+    nearby.add(cart);
+    return cart;
   }
 
   private void entityLifecycle(EntityRef entity) {

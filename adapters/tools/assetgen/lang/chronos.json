@@ -2,6 +2,7 @@
   "en_us": {
     "key.adapt.chronos.trigger": "Chronos Trigger",
     "key.adapt.chronos.recall": "Instant Recall",
+    "key.adapt.chronos.stop_the_clock": "Stop the Clock",
     "key.adapt.chronos.pocket_watch": "Pocket Watch Drift",
     "key.adapt.chronos.pearl_stasis": "Pearl Stasis",
     "effect.adapt.slowed_time": "Slowed Time",

@@ -1,7 +1,7 @@
 # Masterwork text of swords: [skill.swords] masterwork_perk, and [swords.<adaptation>] masterwork
 
 [skill.swords]
-masterwork_perk = "A sword kill winds your next swing up at once, so the follow-up lands fully charged."
+masterwork_perk = "Parry: swing your sword within {window} before a melee hit lands to negate it and arm Riposte Window. {cooldown} cooldown."
 
 [sword.machete]
 masterwork = "Machete no longer wears down the sword and cuts every allowed plant in its reach."

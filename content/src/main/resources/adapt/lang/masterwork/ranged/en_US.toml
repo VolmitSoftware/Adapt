@@ -1,7 +1,7 @@
 # Masterwork text of ranged: [skill.ranged] masterwork_perk, and [ranged.<adaptation>] masterwork
 
 [skill.ranged]
-masterwork_perk = "Your arrow hits ignore the target's hurt cooldown, so piercing shots, ricochets and volleys all land."
+masterwork_perk = "Called Shot: hold a full draw for {time} to Focus. The shot always pins, pierces {pierce} more targets, and locks on as Heartseeker does."
 
 [ranged.arrow_recovery]
 masterwork = "Arrows that stick in blocks fly straight back to your inventory."

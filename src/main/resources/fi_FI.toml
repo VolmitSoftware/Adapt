@@ -6502,7 +6502,7 @@ lore2 = "Pysyt kylläisenä kuivuttua"
 lore = ["Ruokaa ja kylläisyyttä minuutissa", "Pysyt kylläisenä kuivuttua"]
 
 [adapt.skill.agility]
-masterwork_perk = "Paina hyppyä uudelleen ilmassa tehdäksesi yhden tuplahypyn. Jokainen Seinähypyn potku palauttaa sen."
+masterwork_perk = "Flow-tila: jokainen eri Ketteryys-liike {time} sisällä edellisestä antaa Flow-pinon, enintään {stacks}, kukin {speed} liikenopeutta; {stacks} pinolla Ketteryys-liikkeillä ei ole jäähyaikaa. Flow päättyy {time} sen jälkeen, kun lakkaat liikkumasta. Lisäksi säilytät yhden tuplahypyn ilmassa (ei, jos Repeämävälähdyksen laukaisin on tuplahyppy), ja jokainen Seinähypyn potku palauttaa sen."
 name = "Ketteryys"
 icon = "⇉"
 description = "Ketteryys on kykyä liikkua nopeasti ja sujuvasti esteiden edessä. Nosta tasoa juoksemalla, uimalla, hyppimällä ja kiipeämällä."
@@ -6511,7 +6511,7 @@ unlock_quip_1 = "Jalkasi oppivat uuden tempun"
 unlock_quip_2 = "Painovoima on nyt lähinnä ehdotus"
 
 [adapt.skill.architect]
-masterwork_perk = "Napsauta ilmaa oikealla asettaaksesi kädessäsi olevan lohkon pintaan enintään 10 lohkon päähän. Lohko kuluu silti."
+masterwork_perk = "Mestarisuunnitelma: enintään {side}x{side} kokoinen Liituviiva-suorakulmio on kangas. Hiivi ja napsauta oikealla liitusauvalla, kun toisessa kädessäsi on lohko, niin se täytetään tavaraluettelostasi, yksi lohko kuhunkin kohtaan, ja Älykäs muoto mihin tahansa sen sisällä olevaan lohkoon kääntää jokaisen sen lohkon."
 name = "Arkkitehti"
 icon = "⬧"
 description = "Rakenteet ovat maailman rakennuspalikoita. Todellisuus on käsissäsi, sinun hallittavanasi. Nosta tasoa asettamalla lohkoja."
@@ -6520,7 +6520,7 @@ unlock_quip_1 = "Mittaa kerran, aseta kaikki"
 unlock_quip_2 = "Piirustukset valinnaisia, kunnianhimo pakollista"
 
 [adapt.skill.axes]
-masterwork_perk = "Olennon tappaminen kirveellä, heitetyllä tai heilautetulla, nollaa Heittokirveen jäähyajan."
+masterwork_perk = "Raskas isku: {hits} kirvesosumaa samaan kohteeseen {window} sisällä päättyy iskuun, joka sinkoaa sen ilmaan ja tuplaa Halkaisun kaaren."
 name = "Kirveet"
 icon = "🪓"
 description = "Nosta tasoa hakkaamalla puuta ja taistelemalla kirveillä. Miksi kaataa puita, kun voit kaataa &oasioita&7 sen sijaan? Sama lopputulos!"
@@ -6529,7 +6529,7 @@ unlock_quip_1 = "Ensin hakataan, kysytään ei koskaan"
 unlock_quip_2 = "Päivällä metsuri, yöllä riesa"
 
 [adapt.skill.brewing]
-masterwork_perk = "Hauduttamasi roiske- ja viipyvät taikajuomat lentävät heitettäessä puolitoista kertaa kauemmas."
+masterwork_perk = "Räjähtävä seos: hauduttamasi roiske- tai viipyvä taikajuoma, joka osuu toisen haudukkeesi vaikutuksen alaiseen olentoon, laukaisee molemmat. Molemmat leviävät {radius} lohkoa ja vaikuttavat tasoa voimakkaampina ajan {time}."
 name = "Haudutus"
 icon = "❦"
 description = "Nosta tasoa hauduttamalla taikajuomia ja avaa reseptejä, joita vanilla ei koskaan antanut. Tuplakupla, triplakupla - taikajuomaa ei silti saa kattilaan."
@@ -6538,7 +6538,7 @@ unlock_quip_1 = "Maistuu kamalalta, toimii ihmeesti"
 unlock_quip_2 = "Ravista hyvin, älä kysy"
 
 [adapt.skill.blocking]
-masterwork_perk = "Nostettu kilpi ei enää hidasta sinua, ja nouset sen takana yhden lohkon korkuisille askelmille."
+masterwork_perk = "Torjuntaketju: Täydellinen torjunta avaa vastaiskun ajaksi {time}. Vastatorjunta lyö aina takaisin, Peilitorjunta heijastaa jokaisen laukauksen ja Kilpimuuri kattaa {area}-kertaisen alueen."
 name = "Torjunta"
 icon = "🛡"
 description = "Kepit ja kivet eivät murskaa luitasi, mutta kilpi kyllä. Nosta tasoa torjumalla iskuja kilvellä."
@@ -6552,7 +6552,7 @@ counter = "Vastaiskut"
 gear = "Varusteet"
 
 [adapt.skill.crafting]
-masterwork_perk = "Avoin työpöytä lainaa ender-arkkusi ensimmäiset paikat vapaisiin tavaraluettelon paikkoihin. Jäljelle jäävät palaavat, kun pöytä suljetaan."
+masterwork_perk = "Työpaja: kun napsautat reseptiä reseptikirjassa työpöydän tai Kannettavan pöydän ääressä, puuttuvat tarvikkeet otetaan ender-arkustasi, mukanasi olevista Repuista ja enintään {range} lohkon päässä olevista säiliöistä."
 name = "Valmistus"
 icon = "⌂"
 description = "Kun asetettavia palasia ei ole enää jäljellä, miksi et tekisi lisää? Nosta tasoa valmistamalla esineitä."
@@ -6561,7 +6561,7 @@ unlock_quip_1 = "Vaatii hieman kokoamista"
 unlock_quip_2 = "Tällä kertaa jäi vähemmän osia yli"
 
 [adapt.skill.discovery]
-masterwork_perk = "Sinua kohteenaan pitävät viholliset hehkuvat sinulle punaisena seinien läpi, kunnes ne menettävät kiinnostuksensa."
+masterwork_perk = "Luonnontutkija: laji, jonka Kenttämuistiinpanot-bonus on enimmäisarvossaan, on Tutkittu. Oivallus lukee sen heti kokonaan, näet sen seinien läpi enintään {range} lohkon päästä, ja sen ensimmäinen osuma sinuun kussakin taistelussa ei tee mitään. Taistelu päättyy, kun olento ei ole osunut sinuun {fight} aikana."
 name = "Löytöretki"
 icon = "⚛"
 description = "Kun havaintokykysi laajenee, mielesi avautuu löytämään sen, mitä et ennen huomannut. Nosta tasoa tutkimalla ja keräämällä kokemusta."
@@ -6574,7 +6574,7 @@ exploring = "Tutkiminen"
 experience = "Kokemus"
 
 [adapt.skill.enchanting]
-masterwork_perk = "Lumouksen vahvistaminen nollaa pöydän jäähyajan, joten Tarjousten uudelleenarvonta on taas valmis."
+masterwork_perk = "Vakaa alasin: alasimet eivät koskaan hylkää työtäsi liian kalliina. Esineeseen aiemmin tehty työ ei lisää mitään, ja tasokustannus pysähtyy arvoon {cap}."
 name = "Lumoaminen"
 icon = "♰"
 description = "Taivuta hohtava tieto tahtoosi. Nosta tasoa lumoamalla varusteita lumouspöydällä."
@@ -6588,7 +6588,7 @@ anvil = "Alasin ja hiomakivi"
 books = "Kirjat"
 
 [adapt.skill.excavation]
-masterwork_perk = "Kun juokset lapio kädessä edessäsi olevien pehmeiden lohkojen läpi, juoksusi ja sen nopeus säilyvät."
+masterwork_perk = "Ladattu maa: jokainen lapiolla kaivamasi lohko antaa 1 Maata, enintään {max}. Maansiirtäjä ja Kolo käyttävät {cost} Maata jäähyaikansa sijaan."
 name = "Kaivaminen"
 icon = "ᛳ"
 description = "Kaiva kaiva koloa... Nosta tasoa kaivamalla multaa, hiekkaa, soraa ja muuta pehmeää maata lapioilla."
@@ -6597,7 +6597,7 @@ unlock_quip_1 = "Multa ei nähnyt tätä tulevan"
 unlock_quip_2 = "Syvemmälle, nopeammin, likaisemmin"
 
 [adapt.skill.herbalism]
-masterwork_perk = "Nälkä kuluu puolella nopeudella, kun seisot ruohon, sammaleen, mullan, sienirihmaston tai viljelysmaan päällä."
+masterwork_perk = "Sadonkorjuukuu: kun rikot kypsän viljelykasvin kuokalla, korjaat myös enintään {crops} siihen liittyvää samanlaista kypsää kasvia. Jokainen istutetaan uudelleen omista pudotuksistaan saadulla siemenellä ja maksaa kuokalle 1 kestävyyden, ja jokaiset {seeds} ylimääräistä siementä kasvattavat pellon vähiten kasvanutta kasvia yhden vaiheen."
 name = "Yrttitaito"
 icon = "⚘"
 description = "Hallitse vihreät ja kasvavat. Nosta tasoa viljelemällä, korjaamalla satoa ja keräämällä kasveja."
@@ -6611,7 +6611,7 @@ survival = "Selviytyminen"
 recipes = "Reseptit"
 
 [adapt.skill.hunter]
-masterwork_perk = "Osumasta saadut edut eivät kuluta nälkää eivätkä koskaan myrkytä sinua."
+masterwork_perk = "Verihurma: jokainen saamasi osuma nostaa osumasta saatuja etujasi yhden tason, enintään +{stacks}, ajaksi {time}; takaisin lyöminen uusii sen. Osumasta saadut edut eivät kuluta nälkää eivätkä koskaan myrkytä sinua."
 name = "Metsästäjä"
 icon = "☠"
 description = "Metsästyksessä on kyse matkasta, ei lopputuloksesta. Nosta tasoa surmaamalla olentoja; taidon hyödyt laukeavat, kun sinua lyödään, nälän hinnalla, ja taukoavat, kun sinulla on Nälkä-vaikutus."
@@ -6624,7 +6624,7 @@ struck = "Osuman saadessa"
 hunt = "Metsästys"
 
 [adapt.skill.nether]
-masterwork_perk = "Kun silmäsi ovat laavassa, näet selvästi oranssin sumun sijaan."
+masterwork_perk = "Laavasyntyinen: uit laavassa kuin vedessä, se ei koskaan polta sinua, ja näet siinä selvästi. Nälkä kuluu {hunger}-kertaisella nopeudella, kun olet pinnan alla."
 name = "Nether"
 icon = "₪"
 description = "Netherin syvyyksistä itsestään. Nosta tasoa uhmaamalla Netheriä ja sen hirviöitä."
@@ -6638,7 +6638,7 @@ wither = "Wither"
 exploring = "Tutkiminen"
 
 [adapt.skill.pickaxe]
-masterwork_perk = "Kun pidät mitä tahansa hakkua, louhit lohkoja {reach} lohkoa kauempaa."
+masterwork_perk = "Syvä ulottuvuus: hakulla louhit lohkoja {reach} lohkoa kauempaa. Suonilouhija ja Tunneliporaus alkavat kaukaisesta lohkosta, ja sen saaliit tulevat sinulle."
 name = "Hakku"
 icon = "⛏"
 description = "Kääpiöt ovat kaivosmiehiä, mutta olen oppinut pari juttua aikanani. Nosta tasoa louhimalla kiveä ja malmeja hakuilla."
@@ -6653,7 +6653,7 @@ senses = "Aistit"
 upkeep = "Huolto"
 
 [adapt.skill.ranged]
-masterwork_perk = "Nuolesi ohittavat kohteen vahinkosuoja-ajan, joten lävistävät laukaukset, kimmokkeet ja ryöpyt osuvat kaikki."
+masterwork_perk = "Tähdätty laukaus: pidä täysi veto ajan {time} keskittyäksesi. Laukaus naulitsee aina, lävistää {pierce} kohdetta lisää ja lukittuu kohteeseen kuten Sydäntenetsijä."
 name = "Kaukotaistelu"
 icon = "🏹"
 description = "Etäisyys on avain voittoon ja avain selviytymiseen. Nosta tasoa osumalla ammuksilla."
@@ -6662,7 +6662,7 @@ unlock_quip_1 = "Tähtää pieneen, ohita vähän"
 unlock_quip_2 = "Tarpeeksi lähellä on tarpeeksi kaukana"
 
 [adapt.skill.rift]
-masterwork_perk = "Heitetyillä ender-helmillä ei ole heiton jäähyaikaa."
+masterwork_perk = "Repeämänkulkija: Repeämävälähdyksessä on {charges} latausta, eikä se koskaan satuta sinua. Välähdyksen linjalla olevat olennot ottavat {damage} vahinkoa ja hehkuvat ajan {time}."
 name = "Repeämä"
 icon = "❍"
 description = "Valjasta Repeämän syövyttävä energia. Nosta tasoa teleporttaamalla ja käyttämällä ender-esineitä."
@@ -6671,7 +6671,7 @@ unlock_quip_1 = "Täällä, tuolla ja jossain muualla"
 unlock_quip_2 = "Endermenit haluavat sanan kanssasi"
 
 [adapt.skill.seaborne]
-masterwork_perk = "Lasket märäksi vielä 8 sekuntia vedestä tai sateesta poistumisen jälkeen."
+masterwork_perk = "Myräkkä: hiivi ja nosta atrain kutsuaksesi myräkän ajaksi {time}. {radius} lohkon säteellä sinusta se lasketaan sateeksi sinulle ja muille pelaajille. Jäähyaika {cooldown}."
 name = "Merenkulkija"
 icon = "🎣"
 description = "Tällä taidolla voit hallita veden ihmeitä. Nosta tasoa uimalla ja kalastamalla."
@@ -6685,7 +6685,7 @@ combat = "Taistelu"
 harvest = "Meren sato"
 
 [adapt.skill.stealth]
-masterwork_perk = "Kyykyssä tehty tappo nollaa Varjohoukuttimen ja Houkutinvaihdon jäähyajat."
+masterwork_perk = "Elävä varjo: Varjohoukuttimesi iskee houkuttelemaansa {share} asevahingostasi, ja Houkutinvaihto jättää Savupelletti-pilven molempiin päihin."
 name = "Hiipimistaito"
 icon = "☯"
 description = "Näkymättömyyden taide. Kulje varjoissa. Nosta tasoa hiipimällä ja iskemällä piilossa."
@@ -6699,7 +6699,7 @@ tricks = "Temput"
 ambush = "Väijytys"
 
 [adapt.skill.swords]
-masterwork_perk = "Miekalla tehty tappo virittää seuraavan heilautuksesi heti, joten jatkoisku osuu täysin latautuneena."
+masterwork_perk = "Miekkatorjunta: heilauta miekkaa enintään {window} ennen kuin lähitaisteluosuma osuu, niin se mitätöityy ja Vastaiskuikkuna virittyy. Jäähyaika {cooldown}."
 name = "Miekat"
 icon = "⚔"
 description = "GreyStonen voimalla! Nosta tasoa tekemällä vahinkoa miekoilla."
@@ -6713,7 +6713,7 @@ wounds = "Haavat"
 blades = "Terät"
 
 [adapt.skill.taming]
-masterwork_perk = "Omat lähitaisteluosumasi, pyyhkäisysi ja nuolesi eivät koskaan satuta omia lemmikkejäsi."
+masterwork_perk = "Laumamieli: Alfan komento lähettää jokaisen taistelulemmikin {range} lohkon säteellä loikkaamaan merkityn kimppuun, ja lauma pitää Taistelusiteen niin kauan kuin komento kestää."
 name = "Kesyttäminen"
 icon = "♥"
 description = "Papukaijat ja mehiläiset... entä sinä? Nosta tasoa kesyttämällä, kasvattamalla eläimiä ja taistelemalla lemmikkiesi rinnalla."
@@ -6726,7 +6726,7 @@ care = "Hoito"
 battle = "Taistelu"
 
 [adapt.skill.tragoul]
-masterwork_perk = "Kun selviät osumasta 4 sydämellä tai vähemmällä, saat muutamaksi sekunniksi Uudistuminen I:n, enintään kerran 30 sekunnissa."
+masterwork_perk = "Lichin hahmo: Viimeisen voitelun henki kestää {times}-kertaisesti, ja hengenä tehty tappo palauttaa sinut {health} terveydellä."
 name = "TragOul"
 icon = "🗡"
 description = "Veri virtaa maailmankaikkeuden suonissa käsiesi puristamana. Nosta tasoa ottamalla vahinkoa ja selviytymällä vähällä terveydellä."
@@ -6740,7 +6740,7 @@ corpses = "Ruumiit"
 blood = "Veri"
 
 [adapt.skill.chronos]
-masterwork_perk = "Chronos ei kuluta nälkää: Poikkeava kosketus ja Takaisinkelaus eivät vie ruokaa, ja Poikkeava kosketus toimii tyhjällä vatsalla."
+masterwork_perk = "Pysäytä kello: napsauta oikealla Aikaa pullossa ilmaan tai paina sen näppäintä jäädyttääksesi jokaisen olennon ja ammuksen {radius} lohkon säteellä ajaksi {time}. Maksaa {cost} varastoitua sekuntia, jäähyaika {cooldown}."
 masterwork_title = "Ajan mestari"
 name = "Chronos"
 icon = "🕒"
@@ -6750,7 +6750,7 @@ unlock_quip_1 = "Viisi minuuttia lisää, myönnetty"
 unlock_quip_2 = "Aika on kerrankin puolellasi"
 
 [adapt.skill.unarmed]
-masterwork_perk = "Paljain käsin vähintään {stacks} Komboketju-pinolla osumat eivät enää tönäise sinua taaksepäin."
+masterwork_perk = "Rautaruumis: hiipiessäsi paljain käsin torjut {block} edestä tulevasta vahingosta. Kun hiivit enintään {window} ennen ammuksen osumaa, se kimpoaa pois ja saat {stacks} Komboketju-pinoa."
 name = "Aseeton"
 icon = "»"
 description = "Ilman asetta ei tarkoita ilman voimaa. Nosta tasoa taistelemalla paljain käsin."
@@ -6759,7 +6759,7 @@ unlock_quip_1 = "Rystyset, nyt päivitettyinä"
 unlock_quip_2 = "Kuka miekkaa tarvitsee?"
 
 [adapt.skill.kinetics]
-masterwork_perk = "Nuija- tai keihäsosuma ei enää katkaise juoksuasi, joten ryntäykset ja syöksyt ketjuuntuvat."
+masterwork_perk = "Ikiliike: kun liikut nopeammin kuin {speed} lohkoa sekunnissa, keräät vauhtia, enintään {max}. Seuraava nuija- tai keihäsosumasi käyttää sen ja tekee enintään {bonus} enemmän vahinkoa ja tönäisyä."
 name = "Kinetiikka"
 icon = "⚒"
 description = "Liike on voimaa. Murskaa nuijilla, hyökkää keihäillä ja taivuta itse vauhtia: pomput, laukaisut, leijuminen ja tarkasti pudotetut alasimet kasvattavat kaikki mestaruuttasi."
@@ -6773,7 +6773,7 @@ mace = "Nuija"
 movement = "Liikkuminen"
 
 [adapt.skill.golemancy]
-masterwork_perk = "Laskeutuminen omalle golemillesi ponnauttaa sinut takaisin ylös ilman putoamisvahinkoa."
+masterwork_perk = "Taitajan läsnäolo: enintään {range} lohkon päässä sinusta olevat golemisi työskentelevät {bonus} nopeammin, lyövät {bonus} kovempaa ja jakavat hyödylliset juomavaikutuksesi niin kauan kuin sinulla on ne."
 name = "Golemantia"
 icon = "⚙"
 description = "Nouse tasoja rakentamalla, korjaamalla ja hoitamalla golemeja, ja herätä ne sitten henkiin taistelemaan ja työskentelemään rinnallasi."
@@ -6800,6 +6800,13 @@ golems = "Sitomasi huurre-, kupari- ja rautagolemit."
 gathering = "Ytimet golemeille, jotka viljelevät, kaatavat puita, louhivat, kalastavat ja hoitavat eläimiä."
 logistics = "Ytimet golemeille, jotka keräävät pudonneita esineitä ja lajittelevat säiliöitä."
 command = "Golemiesi komentaminen, parantaminen ja pakkaaminen."
+
+[adapt.skill.golemancy.masterwork_group_perk]
+binding = "Linkitetyt solmut: kun sen työsäteellä ei ole tehtävää, golem siirtyy lähimpään enintään {nodes} muusta samanlaisesta solmusta, jotka ovat enintään {range} lohkon päässä sen kodista."
+golems = "Huippumuodot: huurregolemit hidastavat vihamielisiä olentoja enintään {frost_radius} lohkon päässä, ja kuparigolemin oma osuma käynnistää Staattisen ylikierroksen, kerran {overdrive_cooldown} välein."
+gathering = "Laajat pellot: sadonkorjuu-, puunkaato-, louhinta-, laidun- ja kalastussolmut työstävät alueen, joka on jokaisella akselilla {size} suurempi."
+logistics = "Ylivuotolinjat: lasti, jolla ei ole muuta paikkaa, siirretään lähimpään säiliöön, jossa sitä jo on, ja Keräilijät tyhjentävät myös suppilot ja arkkukaivosvaunut alueellaan."
+command = "Kenttäkorjaus: enintään {radius} lohkon päässä sinusta oleva golem, jonka terveys laskee alle {threshold}, parannetaan heti {heal} enimmäisterveydestään mukanasi olevilla korjaustarvikkeilla, kerran {cooldown} välein golemia kohden."
 
 [adapt.snippets.gui]
 level = "Taso"

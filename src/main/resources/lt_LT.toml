@@ -6502,7 +6502,7 @@ lore2 = "Lieka sotus išdžiūvus"
 lore = ["Maistas ir sotumas per minutę", "Lieka sotus išdžiūvus"]
 
 [adapt.skill.agility]
-masterwork_perk = "Ore dar kartą paspauskite šuolį ir atliksite dvigubą šuolį; kiekvienas Šuolis nuo sienos jį sugrąžina."
+masterwork_perk = "Tėkmės būsena: kiekvienas kitoks Judrumo judesys per {time} nuo ankstesnio prideda Tėkmės krūvį, iki {stacks}, kiekvienas po {speed} judėjimo greičio; su {stacks} krūviais Judrumo judesiai neturi laukimo laiko. Tėkmė baigiasi praėjus {time} po to, kai sustojate. Taip pat ore išlaikote vieną dvigubą šuolį (ne tada, kai Plyšio teleportacijos aktyvatorius yra dvigubas šuolis), kurį sugrąžina kiekvienas Šuolio nuo sienos atsispyrimas."
 name = "Judrumas"
 icon = "⇉"
 description = "Judrumas – tai gebėjimas greitai ir sklandžiai judėti susidūrus su kliūtimis. Lygį keliate bėgdami sprintu, plaukdami, šokinėdami ir laipiodami."
@@ -6511,7 +6511,7 @@ unlock_quip_1 = "Tavo kojos išmoko naują triuką"
 unlock_quip_2 = "Gravitacija dabar tik pasiūlymas"
 
 [adapt.skill.architect]
-masterwork_perk = "Dešiniu pelės mygtuku spustelėkite orą ir rankoje laikomas blokas bus padėtas ant paviršiaus iki 10 blokų atstumu; blokas sunaudojamas."
+masterwork_perk = "Didysis planas: iki {side}x{side} Kreidos linijos stačiakampis tampa drobe. Sėlindami spustelėkite dešiniuoju su kreidos lazdele, laikydami bloką antroje rankoje, ir jis užpildomas iš jūsų inventoriaus, po vieną bloką kiekvienoje vietoje, o Išmanioji forma ant bet kurio bloko jame pasuka kiekvieną jo bloką."
 name = "Architektas"
 icon = "⬧"
 description = "Struktūros yra pasaulio statybiniai blokai. Realybė jūsų rankose, ją valdote jūs. Lygį keliate statydami blokus."
@@ -6520,7 +6520,7 @@ unlock_quip_1 = "Pamatuok kartą, padėk viską"
 unlock_quip_2 = "Brėžiniai nebūtini, ambicija būtina"
 
 [adapt.skill.axes]
-masterwork_perk = "Nužudžius padarą kirviu, mestu ar mostu, Metamo kirvio laukimo laikas panaikinamas."
+masterwork_perk = "Sunkus kirtis: {hits} kirvio smūgiai tam pačiam taikiniui per {window} baigiasi kirčiu, kuris jį nusviedžia ir padvigubina Plataus kirčio lanką."
 name = "Medkirtystė"
 icon = "🪓"
 description = "Keliate lygį kirsdami medieną ir kovodami kirviais. Kam kirsti medžius, jei vietoj jų galite kirsti &okitus dalykus&7? Rezultatas tas pats!"
@@ -6529,7 +6529,7 @@ unlock_quip_1 = "Pirma kirsk, niekada neklausk"
 unlock_quip_2 = "Dieną medkirtys, naktį grėsmė"
 
 [adapt.skill.brewing]
-masterwork_perk = "Jūsų virti tiškūs ir užsitęsę eliksyrai metami skrenda pusantro karto toliau."
+masterwork_perk = "Nepastovus mišinys: jūsų virtas tiškus ar užsitęsęs eliksyras, nukritęs ant padaro, kurį veikia kitas jūsų eliksyras, suaktyvina abu. Abu pasklinda {radius} blokų ir {time} veikia vienu lygiu stipriau."
 name = "Eliksyrų virimas"
 icon = "❦"
 description = "Lygį keliate virdami eliksyrus, o tada atrakinate receptus, kurių įprastas žaidimas niekada nesuteikė. Dvigubas burbulas, trigubas burbulas – eliksyro į katilą vis tiek įpilti negalima."
@@ -6538,7 +6538,7 @@ unlock_quip_1 = "Skonis baisus, veikia stebuklingai"
 unlock_quip_2 = "Gerai suplakti, nieko neklausti"
 
 [adapt.skill.blocking]
-masterwork_perk = "Pakeltas skydas nebelėtina, o už jo galite užlipti ant vieno bloko aukščio."
+masterwork_perk = "Gynybos grandinė: Tobula gynyba atveria atsakomąjį smūgį {time}. Kontratakos gynyba visada smogia atgal, Veidrodžio blokas atspindi kiekvieną šūvį, o Skydų siena dengia {area} karto didesnį plotą."
 name = "Blokavimas"
 icon = "🛡"
 description = "Lazdos ir akmenys jūsų kaulų nesulaužys, bet skydas – sulaužys. Lygį keliate blokuodami smūgius skydu."
@@ -6552,7 +6552,7 @@ counter = "Kontratakos"
 gear = "Įranga"
 
 [adapt.skill.crafting]
-masterwork_perk = "Atidarytas darbastalis paskolina pirmuosius Enderio skrynios langelius į laisvus inventoriaus langelius; tai, kas liko, grįžta jį uždarius."
+masterwork_perk = "Dirbtuvės: paspaudus receptą receptų knygoje prie darbastalio ar Nešiojamo stalo, tai, ko trūksta jūsų inventoriuje, paimama iš jūsų Enderio skrynios, jūsų nešamų Kuprinių ir talpyklų iki {range} blokų atstumu."
 name = "Gamyba"
 icon = "⌂"
 description = "Kai nebeliko ką dėti, kodėl gi nepasigaminus dar ko nors? Lygį keliate gamindami daiktus."
@@ -6561,7 +6561,7 @@ unlock_quip_1 = "Reikia šiek tiek surinkti"
 unlock_quip_2 = "Šįkart liko mažiau detalių"
 
 [adapt.skill.discovery]
-masterwork_perk = "Priešiški padarai, kurių taikinys esate jūs, jums švyti raudonai pro sienas, kol jūsų nepameta."
+masterwork_perk = "Gamtininkas: rūšis, kurios Lauko užrašų premija pasiekė ribą, tampa Ištirta. Įžvalga ją iškart perskaito visą, matote ją pro sienas iki {range} blokų atstumu, o pirmas jos smūgis jums kiekvienoje kovoje nieko nepadaro. Kova baigiasi, kai ta būtybė per {fight} nė karto jums nesmogia."
 name = "Aptikimas"
 icon = "⚛"
 description = "Plečiantis jūsų suvokimui, protas atsiveria ir atranda tai, ko nežinojote. Lygį keliate tyrinėdami ir rinkdami patirtį."
@@ -6574,7 +6574,7 @@ exploring = "Tyrinėjimas"
 experience = "Patirtis"
 
 [adapt.skill.enchanting]
-masterwork_perk = "Patvirtinus užkerėjimą, stalo laukimo laikas panaikinamas, tad Pasiūlymų perrinkimas vėl paruoštas."
+masterwork_perk = "Tvirtas priekalas: priekalai niekada neatmeta jūsų darbo kaip per brangaus. Ankstesnis darbas su daiktu nieko neprideda, o lygių kaina sustoja ties {cap}."
 name = "Kerėjimas"
 icon = "♰"
 description = "Palenkite žibančias žinias savo valiai. Lygį keliate užkerėdami įrangą prie kerėjimo stalo."
@@ -6588,7 +6588,7 @@ anvil = "Priekalas ir galąstuvas"
 books = "Knygos"
 
 [adapt.skill.excavation]
-masterwork_perk = "Bėgant su kastuvu per minkštus blokus priešais, bėgimas ir jo greitis išlieka."
+masterwork_perk = "Įkrauta žemė: kiekvienas kastuvu iškastas blokas prideda 1 Žemę, iki {max}. Žemių stūmiklis ir Urvas vietoj laukimo laiko išleidžia {cost} Žemės."
 name = "Kasinėjimas"
 icon = "ᛳ"
 description = "Kasam, kasam duobę... Lygį keliate kasdami žemę, smėlį, žvyrą ir kitą minkštą gruntą kastuvais."
@@ -6597,7 +6597,7 @@ unlock_quip_1 = "Žemė to nesitikėjo"
 unlock_quip_2 = "Giliau, greičiau, purviniau"
 
 [adapt.skill.herbalism]
-masterwork_perk = "Stovint ant žolės, samanų, žemių, grybienos ar dirbamos žemės, alkis senka perpus lėčiau."
+masterwork_perk = "Derliaus mėnulis: kapliu nuskynus prinokusį augalą, nuimama ir iki {crops} prie jo prisijungusių tos pačios rūšies prinokusių augalų. Kiekvienas atsodinamas sėkla iš jo paties grobio ir kainuoja kapliui 1 patvarumo vienetą, o kas {seeds} atliekamos sėklos paaugina mažiausiai išaugusį lauko augalą viena stadija."
 name = "Žolininkystė"
 icon = "⚘"
 description = "Įvaldykite žalius ir augančius dalykus. Lygį keliate ūkininkaudami, nuimdami derlių ir rinkdami augalus."
@@ -6611,7 +6611,7 @@ survival = "Išgyvenimas"
 recipes = "Receptai"
 
 [adapt.skill.hunter]
-masterwork_perk = "Smūgio palaimos nekainuoja alkio ir niekada jūsų neapnuodija."
+masterwork_perk = "Kraujo antplūdis: kiekvienas gautas smūgis vienu lygiu pakelia jūsų smūgio palaimas, iki +{stacks}, {time}; atsakomasis smūgis tai atnaujina. Smūgio palaimos nekainuoja alkio ir niekada jūsų neapnuodija."
 name = "Medžiotojas"
 icon = "☠"
 description = "Medžioklė – tai kelionė, o ne rezultatas. Lygį keliate žudydami padarus; jos privalumai suveikia, kai jus sužeidžia, alkio sąskaita, ir sustoja, kol turite Alkio poveikį."
@@ -6624,7 +6624,7 @@ struck = "Gavus smūgį"
 hunt = "Medžioklė"
 
 [adapt.skill.nether]
-masterwork_perk = "Akims esant lavoje matote aiškiai, be oranžinio rūko."
+masterwork_perk = "Gimęs lavoje: lavoje plaukiate kaip vandenyje, ji niekada jūsų nedegina, ir joje matote aiškiai. Kol esate panirę, alkis senka {hunger} karto greičiau."
 name = "Pragaras"
 icon = "₪"
 description = "Iš pačių Pragaro gelmių. Lygį keliate drąsiai tyrinėdami Pragarą ir kovodami su jo pabaisomis."
@@ -6638,7 +6638,7 @@ wither = "Wither"
 exploring = "Tyrinėjimas"
 
 [adapt.skill.pickaxe]
-masterwork_perk = "Laikydami bet kokį kirtiklį, blokus kasate {reach} bloko toliau."
+masterwork_perk = "Gilus siekis: kirtikliu kasate blokus {reach} bloko toliau. Gyslų kasėjas ir Tunelio grąžtas pradeda nuo tolimo bloko, o jo grobis atkeliauja pas jus."
 name = "Kirtiklis"
 icon = "⛏"
 description = "Nykštukai yra kalnakasiai, bet per savo gyvenimą ir aš išmokau vieną kitą dalyką. Lygį keliate kasdami akmenį ir rūdas kirtikliais."
@@ -6653,7 +6653,7 @@ senses = "Pojūčiai"
 upkeep = "Priežiūra"
 
 [adapt.skill.ranged]
-masterwork_perk = "Jūsų strėlės nepaiso taikinio sužeidimo pertraukos, tad pramušantys šūviai, rikošetai ir salvės pataiko visi."
+masterwork_perk = "Paskelbtas šūvis: laikykite visiškai įtemptą lanką {time}, kad susikauptumėte. Šūvis visada prisega, pramuša dar {pierce} taikinius ir nusitaiko kaip Širdžių ieškotojas."
 name = "Nuotolinė kova"
 icon = "🏹"
 description = "Atstumas – raktas į pergalę ir raktas į išlikimą. Lygį keliate pataikydami sviediniais."
@@ -6662,7 +6662,7 @@ unlock_quip_1 = "Taikyk mažai, nepataikyk mažai"
 unlock_quip_2 = "Pakankamai arti yra pakankamai toli"
 
 [adapt.skill.rift]
-masterwork_perk = "Mesti Enderio perlai neturi metimo laukimo laiko."
+masterwork_perk = "Plyšio klajūnas: Plyšio teleportacija turi {charges} užtaisus ir niekada jūsų nežeidžia. Padarai teleportacijos linijoje gauna {damage} žalos ir švyti {time}."
 name = "Plyšys"
 icon = "❍"
 description = "Pažabokite ėsdinančią Plyšio energiją. Lygį keliate teleportuodamiesi ir naudodami Enderio daiktus."
@@ -6671,7 +6671,7 @@ unlock_quip_1 = "Čia, ten ir kažkur kitur"
 unlock_quip_2 = "Endermenai nori pasikalbėti"
 
 [adapt.skill.seaborne]
-masterwork_perk = "Išlipus iš vandens ar pasitraukus nuo lietaus, dar 8 sekundes laikomi šlapiais."
+masterwork_perk = "Škvalas: pritūpkite ir pakelkite trišakį, kad {time} iškviestumėte škvalą. {radius} blokų spinduliu aplink jus tai laikoma lietumi jums ir kitiems žaidėjams. Laukimo laikas {cooldown}."
 name = "Jūrininkas"
 icon = "🎣"
 description = "Su šiuo įgūdžiu galite valdyti vandens stebuklus. Lygį keliate plaukdami ir žvejodami."
@@ -6685,7 +6685,7 @@ combat = "Kova"
 harvest = "Jūros derlius"
 
 [adapt.skill.stealth]
-masterwork_perk = "Nužudymas pritūpus panaikina Šešėlio masalo ir Masalo sukeitimo laukimo laiką."
+masterwork_perk = "Gyvas šešėlis: jūsų Šešėlio masalas puola tai, ką privilioja, su {share} jūsų ginklo žalos, o Masalo sukeitimas abiejuose galuose palieka Dūmų granulės debesį."
 name = "Slaptumas"
 icon = "☯"
 description = "Nematomybės menas. Vaikščiokite šešėliuose. Lygį keliate sėlindami ir smogdami pasislėpę."
@@ -6699,7 +6699,7 @@ tricks = "Gudrybės"
 ambush = "Pasala"
 
 [adapt.skill.swords]
-masterwork_perk = "Nužudymas kardu iškart įsuka kitą mostą, tad tolesnis smūgis būna visiškai įkrautas."
+masterwork_perk = "Atrėmimas: pamokite kardu likus iki {window} iki artimos kovos smūgio, kad jį panaikintumėte ir įjungtumėte Atsakomojo smūgio langą. Laukimo laikas {cooldown}."
 name = "Kardai"
 icon = "⚔"
 description = "Pilkojo Akmens galia! Lygį keliate darydami žalą kardais."
@@ -6713,7 +6713,7 @@ wounds = "Žaizdos"
 blades = "Ašmenys"
 
 [adapt.skill.taming]
-masterwork_perk = "Jūsų artimos kovos smūgiai, platūs mostai ir strėlės niekada nesužeidžia jūsų augintinių."
+masterwork_perk = "Gaujos protas: Alfos komanda visus kovos augintinius {range} blokų spinduliu pasiunčia šokti ant taikinio, o gauja išlaiko Kovos ryšį, kol trunka komanda."
 name = "Prisijaukinimas"
 icon = "♥"
 description = "Papūgos ir bitės... o jūs? Lygį keliate prijaukindami, veisdami ir kovodami kartu su savo augintiniais."
@@ -6726,7 +6726,7 @@ care = "Priežiūra"
 battle = "Mūšis"
 
 [adapt.skill.tragoul]
-masterwork_perk = "Išgyvenus smūgį su 4 ar mažiau širdžių, kelioms sekundėms gaunate Regeneraciją I, ne dažniau kaip kas 30 sekundžių."
+masterwork_perk = "Ličo pavidalas: Paskutinių apeigų dvasia trunka {times} karto ilgiau, o nužudymas dvasios pavidalu sugrąžina jus su {health} gyvybės."
 name = "TragOul"
 icon = "🗡"
 description = "Kraujas teka visatos gyslomis, suspaustas jūsų rankų. Lygį keliate gaudami žalą ir išgyvendami turėdami mažai sveikatos."
@@ -6740,7 +6740,7 @@ corpses = "Lavonai"
 blood = "Kraujas"
 
 [adapt.skill.chronos]
-masterwork_perk = "Chronos nekainuoja alkio: Iškrypęs prisilietimas ir Atsukimas neima maisto, o Iškrypęs prisilietimas veikia ir tuščiu skrandžiu."
+masterwork_perk = "Sustabdyti laikrodį: su Laikas butelyje spustelėkite dešiniuoju pelės mygtuku į orą arba paspauskite jo klavišą, kad {time} įšaldytumėte visus padarus ir sviedinius {radius} blokų spinduliu. Kainuoja {cost} sukauptas sekundes, laukimo laikas {cooldown}."
 masterwork_title = "Laiko valdovas"
 name = "Chronos"
 icon = "🕒"
@@ -6750,7 +6750,7 @@ unlock_quip_1 = "Dar penkios minutės, suteikta"
 unlock_quip_2 = "Šįkart laikas tavo pusėje"
 
 [adapt.skill.unarmed]
-masterwork_perk = "Plikomis rankomis su {stacks} ar daugiau Kombinacijų grandinės krūvių smūgiai jūsų nebeatmeta."
+masterwork_perk = "Geležinis kūnas: sėlindami plikomis rankomis blokuojate {block} žalos iš priekio. Pritūpus likus iki {window} iki sviedinio pataikymo, jis atmušamas ir gaunate {stacks} Kombinacijų grandinės krūvius."
 name = "Beginklis"
 icon = "»"
 description = "Be ginklo – dar ne be jėgos. Lygį keliate kovodami plikomis rankomis."
@@ -6759,7 +6759,7 @@ unlock_quip_1 = "Krumpliai, dabar patobulinti"
 unlock_quip_2 = "Kam reikia kardo?"
 
 [adapt.skill.kinetics]
-masterwork_perk = "Smūgis buože ar ietimi nebenutraukia bėgimo, tad puolimai ir išpuoliai jungiasi į grandinę."
+masterwork_perk = "Amžinasis variklis: judant greičiau nei {speed} blokų per sekundę kaupiasi inercija, iki {max}. Kitas jūsų smūgis buože ar ietimi ją išnaudoja ir padaro iki {bonus} daugiau žalos bei atmetimo."
 name = "Kinetika"
 icon = "⚒"
 description = "Judėjimas – tai galia. Daužykite kuokomis, puolkite ietimis ir valdykite pačią inerciją: atšokimai, paleidimai, levitacija ir taikliai krintantys priekalai – visa tai ugdo jūsų meistriškumą."
@@ -6773,7 +6773,7 @@ mace = "Kuoka"
 movement = "Judėjimas"
 
 [adapt.skill.golemancy]
-masterwork_perk = "Nusileidus ant savo golemo, atšokstate aukštyn be kritimo žalos."
+masterwork_perk = "Meistro buvimas: jūsų golemai iki {range} blokų nuo jūsų dirba {bonus} greičiau, smogia {bonus} stipriau ir dalijasi jūsų naudingais eliksyrų efektais tol, kol jie jus veikia."
 name = "Golemantija"
 icon = "⚙"
 description = "Lygį keliate statydami, taisydami ir prižiūrėdami golemus, o tada įkvėpkite jiems gyvybės, kad kovotų ir dirbtų šalia jūsų."
@@ -6800,6 +6800,13 @@ golems = "Šerkšno, vario ir geležies golemai, kuriuos pririši."
 gathering = "Šerdys golemams, kurie ūkininkauja, kerta medžius, kasa, žvejoja ir prižiūri gyvulius."
 logistics = "Šerdys golemams, kurie renka nukritusius daiktus ir rūšiuoja talpyklas."
 command = "Vadovavimas savo golemams, jų gydymas ir supakavimas."
+
+[adapt.skill.golemancy.masterwork_group_perk]
+binding = "Susieti mazgai: kai jo darbo spindulyje nėra darbo, golemas eina prie artimiausio iš iki {nodes} papildomų savo rūšies mazgų, esančių iki {range} blokų nuo jo namų."
+golems = "Viršūnės formos: šerkšno golemai sulėtina priešiškus padarus iki {frost_radius} blokų atstumu, o paties vario golemo smūgis paleidžia Statinę perkrovą, kartą per {overdrive_cooldown}."
+gathering = "Platūs laukai: derliaus, kirtimo, kasimo, ganyklos ir žvejybos mazgai dirba plotą, kuris kiekviena ašimi yra {size} didesnis."
+logistics = "Perpildymo linijos: krovinys, kuriam nėra kitos vietos, perkeliamas į artimiausią talpyklą, kurioje jo jau yra, o Rinkėjai taip pat ištuština piltuvus ir vagonėlius su skrynia savo plote."
+command = "Lauko remontas: golemas iki {radius} blokų nuo jūsų, kurio sveikata nukrenta žemiau {threshold}, iškart pagydomas {heal} didžiausios sveikatos jūsų nešamais remonto daiktais, kartą per {cooldown} kiekvienam golemui."
 
 [adapt.snippets.gui]
 level = "Lygis"

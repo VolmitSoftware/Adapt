@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.stealth;
 
+import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.MinionKind;
 import art.arcane.adapt.api.ability.Minions;
@@ -171,11 +172,6 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     }
 
     return state.anchor;
-  }
-
-  /** Ends the owner's decoy cooldown early. */
-  public void clearCooldown(UUID ownerId) {
-    decoyCooldowns.clear(ownerId);
   }
 
   public boolean hasActiveDecoy(UUID ownerId) {
@@ -571,6 +567,8 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     }
     double radius = state.radius;
     Loc decoyLocation = target.location();
+    SkillStealth stealth = getSkill() instanceof SkillStealth skill ? skill : null;
+    double strikeDamage = stealth == null ? 0D : stealth.decoyStrikeDamage(owner);
     int remaining = Math.max(1, getConfig().maxAggroEntitiesPerScan);
     for (EntityRef entity : target.nearbyEntities(radius, radius, radius)) {
       if (!(entity instanceof MobRef mob)) {
@@ -583,6 +581,9 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
         }
 
         LivingRef current = mob.target();
+        if (strikeDamage > 0D && current != null && current.uuid().equals(decoy.uuid())) {
+          strike(state, stealth, mob, decoy, strikeDamage);
+        }
         if ((current != null && current.uuid().equals(ownerId)) || hasClearPath(mob, ownerEyeLocation)) {
           boolean newlyDistracted = current == null || !current.uuid().equals(decoy.uuid());
           mob.setTarget(decoy);
@@ -600,6 +601,22 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
         return;
       }
     }
+  }
+
+  /** Masterwork perk: the decoy hits a mob it has drawn, once per strike interval for each mob in its reach. */
+  private void strike(DecoySession state, SkillStealth stealth, MobRef mob, LivingRef decoy, double damage) {
+    long now = System.currentTimeMillis();
+    Long last = state.strikes.get(mob.uuid());
+    double reach = stealth.decoyStrikeReach();
+    if ((last != null && now - last < stealth.decoyStrikeMillis())
+        || mob.location().distanceSquared(decoy.location()) > reach * reach || !canDamageTarget(state.owner, mob)) {
+      return;
+    }
+    state.strikes.put(mob.uuid(), now);
+    mob.damage(damage, decoy);
+    fx(mob.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, state.owner)
+        .particle(Particles.SMOKE, 6, 0, 0, 0, 0.25D, 0.02D)
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 0.7F);
   }
 
   private static boolean hasClearPath(LivingRef entity, Loc target) {
@@ -904,6 +921,7 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     private long ownerTrailNextAt;
     private long ownerAggroNextAt;
     private boolean ownerInvisibilityApplied;
+    private final Map<UUID, Long> strikes = new ConcurrentHashMap<>();
 
     private DecoySession(Adaptation<?> source, PlayerRef owner, EntityRef anchor, PacketPlayerDecoy packetDecoy,
                          Decoy registered, long expiresAt, double radius, Consumer<PlayerRef> onDistract) {

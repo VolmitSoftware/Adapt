@@ -11,9 +11,14 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsBreachwright;
@@ -134,6 +139,8 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
   private final Cooldowns fallCooldowns = cooldowns();
   private final Map<UUID, List<Loc>> recentLandings = playerState();
   private final Map<UUID, Long> lungeStamps = playerState();
+  /** Momentum each masterworked player has stored for their next mace or spear hit. */
+  private final Map<UUID, Double> momentum = playerState();
   private final Map<UUID, KineticsMotion.MotionState> motionStates = playerState();
   private final Map<UUID, MotionRewardState> motionRewards = playerState();
   private final KineticsAnvils anvils = new KineticsAnvils();
@@ -313,34 +320,74 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
       return;
     }
     shouldReturnForPlayer(p, e, () -> handleMeleeHit(p, e));
-    if (e.cause() == DamageCause.ENTITY_ATTACK && masterworked(p)) {
-      shouldReturnForPlayer(p, e, () -> keepRun(p));
-    }
   }
 
-  /**
-   * The masterwork perk: a mace or spear hit no longer costs the swing's run. The step taken before the hit is put
-   * back a tick later, once the attack has cut the player's speed, and a sprint the hit ended starts again.
-   */
-  private void keepRun(PlayerRef p) {
+  /** The masterwork perk: the next mace or spear hit spends the stored Momentum for more damage and knockback. */
+  @Handle(priority = EventPriority.NORMAL)
+  public void onMomentumHit(EntityDamageByEntityEvent e) {
+    if (e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef p)
+        || !(e.entity() instanceof LivingRef target)) {
+      return;
+    }
     ItemRef hand = p.inventory().mainHand();
     if (!ItemKinds.isMace(hand) && !ItemKinds.isSpear(hand)) {
       return;
     }
-    Vec3 step = p.movement();
-    if ((step.x() * step.x()) + (step.z() * step.z()) < getConfig().masterworkKeepRunMinSpeed * getConfig().masterworkKeepRunMinSpeed) {
+    Double stored = momentum.remove(p.uuid());
+    if (stored == null || stored <= 0D || !masterworked(p)) {
       return;
     }
-    boolean sprinting = p.isSprinting();
-    AdaptApi.scheduler().runEntity(p, () -> {
-      if (!p.isOnline() || !p.isValid() || p.isDead()) {
-        return;
-      }
-      p.setVelocity(new Vec3(step.x(), p.velocity().y(), step.z()));
-      if (sprinting && !p.isSprinting()) {
-        p.setSprinting(true);
+    double share = Math.min(1D, stored / getConfig().masterworkMomentumMax);
+    e.setDamage(e.damage() * (1D + (share * getConfig().masterworkMomentumDamage)));
+    Vec3 away = target.location().position().subtract(p.location().position()).withY(0D);
+    Vec3 push = away.lengthSquared() < 1.0E-6D ? Vec3.ZERO
+        : away.normalize().multiply(share * getConfig().masterworkMomentumKnockback);
+    AdaptApi.scheduler().runEntity(target, () -> {
+      if (target.isValid() && !target.isDead()) {
+        target.setVelocity(target.velocity().add(push));
       }
     }, 1L);
+    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
+        .particle(Particles.CLOUD, 4 + (int) Math.round(share * 10D), 0, 0, 0, 0.3D, 0.08D)
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.5F + (float) (share * 0.4D), 0.8F);
+  }
+
+  /** The masterwork perk: ground covered faster than the Momentum speed is stored, up to the cap. */
+  private void storeMomentum(PlayerRef p, Loc from, Loc to) {
+    Vec3 step = p.movement();
+    double pace = Math.sqrt((step.x() * step.x()) + (step.z() * step.z())) * 20D;
+    if (pace < getConfig().masterworkMomentumSpeed || !masterworked(p)) {
+      return;
+    }
+    double covered = Math.hypot(to.x() - from.x(), to.z() - from.z());
+    double cap = getConfig().masterworkMomentumMax;
+    double before = momentum.getOrDefault(p.uuid(), 0D);
+    double after = Math.min(cap, before + (covered * getConfig().masterworkMomentumPerBlock));
+    momentum.put(p.uuid(), after);
+    if (after >= cap && before < cap) {
+      fx(p.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+          .particle(Particles.CLOUD, 6, 0, 0, 0, 0.3D, 0.02D)
+          .sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.5F, 1.6F);
+    }
+  }
+
+  /** The Momentum the player holds for their next mace or spear hit. */
+  public double momentum(PlayerRef player) {
+    return momentum.getOrDefault(player.uuid(), 0D);
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("speed", Format.f(getConfig().masterworkMomentumSpeed, 1),
+        "max", Format.f(getConfig().masterworkMomentumMax, 0),
+        "bonus", Format.pc(getConfig().masterworkMomentumDamage, 0));
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      momentum.remove(player.uuid());
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
@@ -411,7 +458,10 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
       return;
     }
     PlayerRef p = e.player();
-    shouldReturnForPlayer(p, e, () -> handleMotion(p, from, to));
+    shouldReturnForPlayer(p, e, () -> {
+      handleMotion(p, from, to);
+      storeMomentum(p, from, to);
+    });
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -1001,8 +1051,16 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
     double anvilUseXpPerLevel = 15;
     @ConfigDoc(value = "XP per enchantment level a grindstone removes, curses excluded.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double grindstoneXpPerEnchantLevel = 10;
-    @ConfigDoc(value = "Masterwork perk: slowest horizontal speed in blocks per tick a mace or spear hit puts back after the swing.", impact = "Higher values only keep the run of faster players; lower values also restore slow walks.")
-    double masterworkKeepRunMinSpeed = 0.1;
+    @ConfigDoc(value = "Masterwork: horizontal speed in blocks per second above which movement stores Momentum.", impact = "Lower values store Momentum at a slower pace.")
+    double masterworkMomentumSpeed = 8D;
+    @ConfigDoc(value = "Masterwork: most Momentum a player can store.", impact = "Higher values take longer to fill.")
+    double masterworkMomentumMax = 100D;
+    @ConfigDoc(value = "Masterwork: Momentum stored per block covered above the Momentum speed.", impact = "Higher values fill Momentum over a shorter run.")
+    double masterworkMomentumPerBlock = 2.5D;
+    @ConfigDoc(value = "Masterwork: share of extra damage a mace or spear hit deals at full Momentum.", impact = "Higher values make a full-Momentum hit stronger.")
+    double masterworkMomentumDamage = 0.6D;
+    @ConfigDoc(value = "Masterwork: push in blocks per tick a full-Momentum hit adds to the target.", impact = "Higher values throw the target further.")
+    double masterworkMomentumKnockback = 0.6D;
 
     public Config() {
     }

@@ -456,6 +456,11 @@ public final class ModItemRef implements ItemRef {
     }
 
     @Override
+    public int priorWork() {
+        return stack.getBaseRepairCost();
+    }
+
+    @Override
     public void setMaxDamage(int maxDamage) {
     }
 

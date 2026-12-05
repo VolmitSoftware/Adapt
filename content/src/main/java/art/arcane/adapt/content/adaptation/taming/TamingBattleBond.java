@@ -164,6 +164,14 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
     bondPack(owner, amplifier, duration, radius, paysXp);
   }
 
+  /** Bonds the owner's pack within {@code radius} for {@code ticks} with no kill and no XP; nothing unless learned. */
+  public void hold(PlayerRef owner, int ticks, double radius) {
+    int level = getActiveLevel(owner);
+    if (level > 0) {
+      bondPack(owner, getBuffTier(level), ticks, Math.max(radius, getConfig().packRadius), false);
+    }
+  }
+
   private void bondPack(PlayerRef owner, int amplifier, int duration, double radius, boolean paysXp) {
     if (lifecycleCleanupStarted.get() || !owner.isOnline()) {
       return;

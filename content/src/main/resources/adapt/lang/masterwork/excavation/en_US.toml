@@ -1,7 +1,7 @@
 # Masterwork text of excavation: [skill.excavation] masterwork_perk, and [excavation.<adaptation>] masterwork
 
 [skill.excavation]
-masterwork_perk = "Sprinting through soft blocks in front of you with a shovel keeps your sprint and its speed."
+masterwork_perk = "Loaded Ground: each block you dig with a shovel adds 1 Earth, up to {max}. Earth Mover and Burrow spend {cost} Earth in place of their cooldown."
 
 [excavation.haste]
 masterwork = "Digging without a pause raises your break speed one tier per block, up to a cap."

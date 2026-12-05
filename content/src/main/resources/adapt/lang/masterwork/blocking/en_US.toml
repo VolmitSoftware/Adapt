@@ -1,7 +1,7 @@
 # Masterwork text of blocking: [skill.blocking] masterwork_perk, and [blocking.<adaptation>] masterwork
 
 [skill.blocking]
-masterwork_perk = "A raised shield no longer slows you, and you step up single blocks behind it."
+masterwork_perk = "Guard Chain: a Perfect Guard opens {time} of Riposte. Counter Guard always strikes back, Mirror Block reflects every shot, and Shield Wall covers {area}x the area."
 
 [blocking.multi_armor]
 masterwork = "Chestplate and elytra swap with no 3-second wait."

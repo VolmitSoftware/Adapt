@@ -18,7 +18,6 @@
 
 package art.arcane.adapt.content.skill;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -31,6 +30,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -70,6 +70,7 @@ import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -248,19 +249,31 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
       if (e.projectile().type().equals(ENDER_PEARL)) {
         thrown.award(p, getConfig().throwEnderpearlXP, "ender-pearl");
         addStat(p, "rift.ender.pearls", 1);
-        if (masterworked(p)) {
-          clearPearlCooldown(p);
-        }
       } else if (e.projectile().type().equals(EYE_OF_ENDER)) {
         thrown.award(p, getConfig().throwEnderEyeXP, "ender-eye");
       }
     });
   }
 
-  /** Some versions start the pearl cooldown after the launch event, so it is cleared again a tick later. */
-  private static void clearPearlCooldown(PlayerRef p) {
-    p.setCooldown(ENDER_PEARL, 0);
-    AdaptApi.scheduler().runEntity(p, () -> p.setCooldown(ENDER_PEARL, 0), 1L);
+  /** Masterwork perk: how many Rift Blink charges a masterworked player holds. */
+  public int blinkCharges() {
+    return Math.max(1, getConfig().masterworkBlinkCharges);
+  }
+
+  /** Masterwork perk: damage a blink deals to each creature on its line. */
+  public double blinkLineDamage() {
+    return Math.max(0D, getConfig().masterworkBlinkLineDamage);
+  }
+
+  /** Masterwork perk: ticks a creature on a blink's line glows. */
+  public int blinkGlowTicks() {
+    return Math.max(0, getConfig().masterworkBlinkGlowTicks);
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("charges", String.valueOf(blinkCharges()), "damage", Format.f(blinkLineDamage(), 1),
+        "time", Format.duration(blinkGlowTicks() * 50D, 0));
   }
 
   private void handleEntityDamageByEntity(PlayerRef p, EntityDamageByEntityEvent event) {
@@ -344,6 +357,12 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
 
 
   protected static class Config extends SkillConfig {
+    @ConfigDoc(value = "Masterwork: Rift Blink charges a masterworked player holds.", impact = "Higher values allow more blinks in a row before waiting.")
+    int masterworkBlinkCharges = 3;
+    @ConfigDoc(value = "Masterwork: damage a blink deals to each creature on its line.", impact = "Higher values make blinking through creatures hurt more.")
+    double masterworkBlinkLineDamage = 4D;
+    @ConfigDoc(value = "Masterwork: ticks a creature on a blink's line glows.", impact = "Higher values keep creatures marked longer.")
+    int masterworkBlinkGlowTicks = 60;
     @ConfigDoc(value = "Controls Destroy End Crystal XP for the Rift skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double destroyEndCrystalXP = 250;
     @ConfigDoc(value = "Controls Damage Enderman XPMultiplier for the Rift skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

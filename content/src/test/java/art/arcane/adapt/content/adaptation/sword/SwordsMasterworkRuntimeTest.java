@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.adaptation.sword;
 
-import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
@@ -14,6 +13,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
+import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareAnvilEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -57,7 +57,6 @@ class SwordsMasterworkRuntimeTest {
     world = platform.world();
     player = platform.player("Duelist", 0.5D, 61D, 0.5D);
     player.holding(FakeItem.tool("iron_sword", 250));
-    player.setAttributeBase(Attributes.ATTACK_SPEED, 4D);
     adapt = TestAdapt.start(platform, List.of(SkillSwords.class));
     profile = adapt.join(player);
     registry = adapt.core().getAdaptServer().getSkillRegistry();
@@ -70,24 +69,48 @@ class SwordsMasterworkRuntimeTest {
   }
 
   @Test
-  void aMasterworkedSwordKillSurgesAttackSpeedUntilTheNextHit() {
+  void aMasterworkedSwingJustBeforeAMeleeHitParriesIt() {
     masterwork();
-    double base = player.attributeValue(Attributes.ATTACK_SPEED);
 
-    kill(creeper(2.5D, 0.5D));
+    swing();
 
-    assertThat(player.attributeValue(Attributes.ATTACK_SPEED)).isGreaterThan(base);
-    hit(creeper(2.5D, 0.5D), 2D);
-    assertThat(player.attributeValue(Attributes.ATTACK_SPEED)).isCloseTo(base, within(1.0E-9D));
+    assertThat(struckBy(creeper(1.5D, 0.5D)).isCancelled()).isTrue();
   }
 
   @Test
-  void aSwordKillLeavesAttackSpeedAloneWithoutMasterwork() {
-    double base = player.attributeValue(Attributes.ATTACK_SPEED);
+  void aParryArmsRiposteWindowWithoutAShield() {
+    masterwork();
+    SwordsRiposteWindow riposte = learn(SwordsRiposteWindow.class, 1);
 
-    kill(creeper(2.5D, 0.5D));
+    swing();
+    struckBy(creeper(1.5D, 0.5D));
 
-    assertThat(player.attributeValue(Attributes.ATTACK_SPEED)).isCloseTo(base, within(1.0E-9D));
+    assertThat(riposte.riposteUntil.get(player.uuid())).isGreaterThan(System.currentTimeMillis());
+  }
+
+  @Test
+  void aSecondParryWaitsOutTheCooldown() {
+    masterwork();
+    swing();
+    struckBy(creeper(1.5D, 0.5D));
+
+    swing();
+
+    assertThat(struckBy(creeper(1.5D, 0.5D)).isCancelled()).isFalse();
+  }
+
+  @Test
+  void aSwingParriesNothingWithoutMasterwork() {
+    swing();
+
+    assertThat(struckBy(creeper(1.5D, 0.5D)).isCancelled()).isFalse();
+  }
+
+  @Test
+  void aHitWithNoSwingBeforeItLands() {
+    masterwork();
+
+    assertThat(struckBy(creeper(1.5D, 0.5D)).isCancelled()).isFalse();
   }
 
   @Test
@@ -258,6 +281,15 @@ class SwordsMasterworkRuntimeTest {
   private EntityDamageByEntityEvent hit(FakeLiving target, double damage) {
     return adapt.post(new EntityDamageByEntityEvent(target, player, player, DamageCause.ENTITY_ATTACK,
         Id.minecraft("player_attack"), damage, false, FinalDamage.IDENTITY));
+  }
+
+  private void swing() {
+    adapt.post(new PlayerAnimationEvent(player, PlayerAnimationEvent.Animation.ARM_SWING));
+  }
+
+  private EntityDamageByEntityEvent struckBy(FakeLiving attacker) {
+    return adapt.post(new EntityDamageByEntityEvent(player, attacker, attacker, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("mob_attack"), 4D, false, FinalDamage.IDENTITY));
   }
 
   private void kill(FakeLiving victim) {

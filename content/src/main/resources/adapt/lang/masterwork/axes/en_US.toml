@@ -1,7 +1,7 @@
 # Masterwork text of axes: [skill.axes] masterwork_perk, and [axes.<adaptation>] masterwork
 
 [skill.axes]
-masterwork_perk = "Killing a creature with an axe, thrown or swung, clears Throwing Axe's cooldown."
+masterwork_perk = "Heavy Blow: {hits} axe hits on one target within {window} end in a blow that launches it and doubles the Cleave arc."
 
 [axe.chop]
 masterwork = "Chop has no cooldown and costs only the normal wear of each log."

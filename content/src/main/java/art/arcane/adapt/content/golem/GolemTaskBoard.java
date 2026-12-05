@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.golem;
 
+import art.arcane.adapt.content.golem.node.NodeArea;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
 import art.arcane.adapt.content.golem.node.NodeStatus;
@@ -317,7 +318,7 @@ public final class GolemTaskBoard {
   }
 
   private void widenReach(NodeRecord record) {
-    reach.accumulateAndGet(record.area().horizontalReach() + 1, Math::max);
+    reach.accumulateAndGet(NodeArea.maxHorizontalReach(record) + 1, Math::max);
   }
 
   public enum Offer {

@@ -53,11 +53,11 @@ class ConfiguredAmountTextTest {
     Skill<?> unarmed = skill(SkillUnarmed.ID);
     Skill<?> pickaxe = skill(SkillPickaxes.ID);
 
-    reload(unarmed, "masterworkPerkMinStacks = 6\n");
+    reload(unarmed, "masterworkDeflectStacks = 3\n");
     reload(pickaxe, "masterworkReach = 2.25\n");
 
-    assertThat(C.stripColor(SkillHost.of(unarmed).masterworkPerk())).startsWith("Bare-handed with 6 or more Combo Chain stacks");
-    assertThat(C.stripColor(SkillHost.of(pickaxe).masterworkPerk())).contains("2.25 blocks farther away");
+    assertThat(C.stripColor(SkillHost.of(unarmed).masterworkPerk())).endsWith("adds 3 Combo Chain stacks.");
+    assertThat(C.stripColor(SkillHost.of(pickaxe).masterworkPerk())).contains("mines 2.25 blocks farther away");
   }
 
   private Skill<?> skill(Id id) {

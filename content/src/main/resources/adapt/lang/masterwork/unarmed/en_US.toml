@@ -1,7 +1,7 @@
 # Masterwork text of unarmed: [skill.unarmed] masterwork_perk, and [unarmed.<adaptation>] masterwork
 
 [skill.unarmed]
-masterwork_perk = "Bare-handed with {stacks} or more Combo Chain stacks, hits no longer knock you back. Needs Combo Chain."
+masterwork_perk = "Iron Body: sneaking bare-handed blocks {block} of damage from the front. A sneak within {window} before a projectile lands deflects it and adds {stacks} Combo Chain stacks."
 
 [unarmed.glass_cannon]
 masterwork = "A kill with no armor on shatters outward, hitting and pushing back every enemy nearby."

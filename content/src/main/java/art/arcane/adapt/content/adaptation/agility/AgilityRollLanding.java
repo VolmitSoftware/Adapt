@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -197,6 +198,7 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
         roll.roll(p, getProneTicks(level), absorbed);
       }
       addStat(p, "agility.roll-landing.damage-prevented", absorbed);
+      SkillAgility.flow(this, p, "roll-landing");
       if (p.fallDistance() >= 30) {
         Loc landed = p.location();
         cue(landed, new FxCue(AgilityMotionIds.CUE_FEARLESS_ROLL, FxArgs.builder()

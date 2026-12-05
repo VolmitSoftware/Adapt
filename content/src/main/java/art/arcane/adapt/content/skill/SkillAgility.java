@@ -19,6 +19,11 @@
 package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.api.ability.DoubleJump;
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.SimpleSkill;
@@ -80,6 +85,10 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
   private final DoubleJump airJump = DoubleJump.create();
   /** Masterworked players who spent their air jump since they last touched ground or kicked off a wall. */
   private final Map<UUID, Boolean> airJumpSpent = playerState();
+  private static final String FLOW_SLOT = "masterwork-flow";
+  private static final long FLOW_REFRESH_MILLIS = 500L;
+  /** Flow of each masterworked player. */
+  private final Map<UUID, Flow> flows = playerState();
 
   public SkillAgility() {
     super(ID);
@@ -238,6 +247,7 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
       }
       return;
     }
+    keepFlow(p, e);
     if (p.isOnGround()) {
       airJumpSpent.remove(id);
     }
@@ -246,11 +256,100 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
       return;
     }
     airJumpSpent.put(id, true);
+    flow(p, "air-jump");
     p.setVelocity(p.velocity().withY(AgilityHighJump.launchVelocity(getConfig().masterworkAirJumpHeight)));
     p.setFallDistance(0F);
     fx(p.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .burst(Particles.CLOUD, 6, 0.15D)
         .sound(Sounds.ENTITY_PHANTOM_FLAP, 0.5F, 1.4F);
+  }
+
+  /** Counts an Agility move toward the player's Flow; nothing unless the source's skill is masterworked. */
+  public static void flow(Adaptation<?> source, PlayerRef p, String move) {
+    if (source.getSkill() instanceof SkillAgility agility) {
+      agility.flow(p, move);
+    }
+  }
+
+  /** The cooldown an Agility move runs for the player: none at full Flow. */
+  public static long flowCooldown(Adaptation<?> source, PlayerRef p, long cooldownMillis) {
+    return source.getSkill() instanceof SkillAgility agility && agility.flowStacks(p) >= agility.getConfig().masterworkFlowStacks
+        ? 0L : cooldownMillis;
+  }
+
+  /**
+   * The masterwork perk: a move different from the last one, made within the Flow window, adds a stack. Each stack
+   * speeds the player up, and the same move again only keeps the Flow going.
+   */
+  public void flow(PlayerRef p, String move) {
+    if (!masterworked(p)) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    Flow before = flowStacks(p) > 0 ? flows.get(p.uuid()) : null;
+    int max = Math.max(1, getConfig().masterworkFlowStacks);
+    int stacks = before == null ? 1
+        : before.move().equals(move) || now - before.movedAt() > getConfig().masterworkFlowMillis ? before.stacks()
+        : Math.min(max, before.stacks() + 1);
+    flows.put(p.uuid(), new Flow(move, stacks, now, now, 0L));
+    refreshFlowSpeed(p, now);
+    if (before == null || stacks > before.stacks()) {
+      fx(p.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+          .particle(Particles.CLOUD, stacks, 0, 0, 0, 0.2D, 0.02D)
+          .sound(stacks >= max ? Sounds.BLOCK_AMETHYST_BLOCK_CHIME : Sounds.BLOCK_NOTE_BLOCK_HAT, 0.5F, 0.9F + (0.2F * stacks));
+    }
+  }
+
+  /** The player's live Flow stacks; 0 without Flow. */
+  public int flowStacks(PlayerRef player) {
+    Flow flow = flows.get(player.uuid());
+    return flow == null || System.currentTimeMillis() - flow.activeAt() > getConfig().masterworkFlowMillis ? 0 : flow.stacks();
+  }
+
+  /** Keeps a moving player's Flow alive, and ends the Flow of one who stood still past the window. */
+  private void keepFlow(PlayerRef p, PlayerMoveEvent e) {
+    Flow flow = flows.get(p.uuid());
+    if (flow == null) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    if (now - flow.activeAt() > getConfig().masterworkFlowMillis) {
+      endFlow(p);
+      return;
+    }
+    if (e.changedPosition()) {
+      flows.put(p.uuid(), new Flow(flow.move(), flow.stacks(), flow.movedAt(), now, flow.speedUntil()));
+      refreshFlowSpeed(p, now);
+    }
+  }
+
+  /** Renews the Flow speed so it lapses one window after the player's last step. */
+  private void refreshFlowSpeed(PlayerRef p, long now) {
+    Flow flow = flows.get(p.uuid());
+    long window = Math.max(50L, getConfig().masterworkFlowMillis);
+    if (flow == null || flow.speedUntil() - now > window - FLOW_REFRESH_MILLIS) {
+      return;
+    }
+    AdaptAttributeService.get().applyTimed(p, getId().toString(), FLOW_SLOT, Attributes.MOVEMENT_SPEED,
+        flow.stacks() * getConfig().masterworkFlowSpeedPerStack, AttributeOperation.ADD_MULTIPLIED_TOTAL, window / 50L);
+    flows.put(p.uuid(), new Flow(flow.move(), flow.stacks(), flow.movedAt(), flow.activeAt(), now + window));
+  }
+
+  private void endFlow(PlayerRef p) {
+    if (flows.remove(p.uuid()) != null) {
+      AdaptAttributeService.get().remove(p, getId().toString(), FLOW_SLOT, Attributes.MOVEMENT_SPEED);
+    }
+  }
+
+  /** A Flow: the last move, the stacks, when that move was made, when the player last stepped, when the speed lapses. */
+  private record Flow(String move, int stacks, long movedAt, long activeAt, long speedUntil) {
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("time", Format.duration((double) getConfig().masterworkFlowMillis, 0),
+        "stacks", String.valueOf(getConfig().masterworkFlowStacks),
+        "speed", Format.pc(getConfig().masterworkFlowSpeedPerStack, 0));
   }
 
   /** Gives the air jump back; Wall Jump calls it on each masterworked kick. */
@@ -262,6 +361,7 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     airJumpSpent.remove(player.uuid());
     airJump.reset(player.uuid());
+    endFlow(player);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -329,6 +429,12 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     double moveXpPassive = 0.15;
     @ConfigDoc(value = "Apex in blocks of the masterwork air jump, measured from where it is pressed.", impact = "Higher values make the mid-air jump rise further.")
     double masterworkAirJumpHeight = 1.25;
+    @ConfigDoc(value = "Masterwork: milliseconds a different Agility move has to follow the last to add a Flow stack, and how long Flow outlasts the player's last step.", impact = "Higher values make Flow easier to build and keep.")
+    long masterworkFlowMillis = 3000L;
+    @ConfigDoc(value = "Masterwork: most Flow stacks; at this many, Agility moves have no cooldown.", impact = "Higher values take more different moves to reach full Flow.")
+    int masterworkFlowStacks = 5;
+    @ConfigDoc(value = "Masterwork: share of move speed each Flow stack adds.", impact = "Higher values make Flow faster.")
+    double masterworkFlowSpeedPerStack = 0.06D;
 
     public Config() {
     }

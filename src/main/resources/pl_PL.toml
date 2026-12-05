@@ -6502,7 +6502,7 @@ lore2 = "Syty po wyschnięciu"
 lore = ["Jedzenie i nasycenie na minutę", "Syty po wyschnięciu"]
 
 [adapt.skill.agility]
-masterwork_perk = "Naciśnij skok ponownie w powietrzu, by wykonać podwójny skok; każde odbicie Skoku od Ściany go odnawia."
+masterwork_perk = "Stan Przepływu: każdy inny ruch Zwinności w ciągu {time} od poprzedniego dodaje kumulację Przepływu, do {stacks}, każda warta {speed} prędkości ruchu; przy {stacks} kumulacjach ruchy Zwinności nie mają czasu odnowienia. Przepływ kończy się {time} po tym, jak przestaniesz się ruszać. Zachowujesz też jeden podwójny skok w powietrzu (nie gdy wyzwalaczem Mignięcia Szczeliny jest podwójny skok), który odnawia każde odbicie Skoku od Ściany."
 name = "Zwinność"
 icon = "⇉"
 description = "Zwinność to umiejętność szybkiego i płynnego poruszania się w obliczu przeszkód. Zdobywaj poziomy, biegając sprintem, pływając, skacząc i wspinając się."
@@ -6511,7 +6511,7 @@ unlock_quip_1 = "Twoje nogi nauczyły się sztuczki"
 unlock_quip_2 = "Grawitacja to teraz tylko sugestia"
 
 [adapt.skill.architect]
-masterwork_perk = "Kliknij prawym w powietrze, by postawić blok z ręki na ścianie do 10 bloków dalej; blok nadal się zużywa."
+masterwork_perk = "Plan Mistrza: prostokąt Kredowej Linii do {side}x{side} jest płótnem. Skradanie + PPM kredową różdżką z blokiem w drugiej ręce wypełnia go z twojego ekwipunku, jeden blok na miejsce, a Inteligentny Kształt na dowolnym bloku w środku obraca każdy jego blok."
 name = "Architekt"
 icon = "⬧"
 description = "Struktury są budulcem świata. Rzeczywistość jest w twoich rękach i pod twoją kontrolą. Zdobywaj poziomy, stawiając bloki."
@@ -6520,7 +6520,7 @@ unlock_quip_1 = "Zmierz raz, postaw wszystko"
 unlock_quip_2 = "Plany opcjonalne, ambicja obowiązkowa"
 
 [adapt.skill.axes]
-masterwork_perk = "Zabicie stworzenia siekierą, rzuconą lub w ręce, resetuje czas odnowienia Rzutu Siekierą."
+masterwork_perk = "Ciężki Cios: {hits} trafienia siekierą w ten sam cel w ciągu {window} kończą się ciosem, który wyrzuca go w górę i podwaja łuk Rozpłatania."
 name = "Siekiery"
 icon = "🪓"
 description = "Zdobywaj poziomy, rąbiąc drewno i walcząc siekierami. Po co ścinać drzewa, skoro można rąbać &orzeczy&7? Ten sam efekt końcowy!"
@@ -6529,7 +6529,7 @@ unlock_quip_1 = "Najpierw rąb, nigdy nie pytaj"
 unlock_quip_2 = "Drwal za dnia, postrach nocą"
 
 [adapt.skill.brewing]
-masterwork_perk = "Uwarzone przez ciebie mikstury rzucane i długotrwałe lecą o połowę dalej."
+masterwork_perk = "Lotna Mieszanka: uwarzona przez ciebie mikstura rzucana lub długotrwała, która spadnie na stworzenie pod wpływem innego twojego wywaru, odpala oba. Oba rozchodzą się na {radius} bloków i działają o poziom mocniej przez {time}."
 name = "Warzenie"
 icon = "❦"
 description = "Zdobywaj poziomy, warząc mikstury, a potem odblokuj przepisy, których zwykła gra nigdy ci nie dała. Podwójny bąbelek, potrójny bąbelek - i nadal nie można wlać mikstury do kotła."
@@ -6538,7 +6538,7 @@ unlock_quip_1 = "Smakuje okropnie, działa cudownie"
 unlock_quip_2 = "Dobrze wstrząsnąć, nie pytać"
 
 [adapt.skill.blocking]
-masterwork_perk = "Uniesiona tarcza już cię nie spowalnia, a za nią wchodzisz na pojedyncze bloki."
+masterwork_perk = "Łańcuch Gardy: Idealna Garda otwiera {time} riposty. Kontrująca Garda zawsze oddaje cios, Lustrzany Blok odbija każdy strzał, a Mur Tarcz osłania {area} razy większy obszar."
 name = "Blokowanie"
 icon = "🛡"
 description = "Kije i kamienie nie złamią ci kości, ale tarcza owszem. Zdobywaj poziomy, blokując ciosy tarczą."
@@ -6552,7 +6552,7 @@ counter = "Kontry"
 gear = "Wyposażenie"
 
 [adapt.skill.crafting]
-masterwork_perk = "Otwarty stół rzemieślniczy pożycza pierwsze miejsca twojej skrzyni Endu do wolnych miejsc ekwipunku; reszta wraca po zamknięciu."
+masterwork_perk = "Warsztat: kliknięcie przepisu w księdze receptur przy stole rzemieślniczym lub Przenośnym Stole bierze to, czego brakuje w twoim ekwipunku, z twojej skrzyni Endu, noszonych Plecaków i pojemników w promieniu {range} bloków."
 name = "Rzemiosło"
 icon = "⌂"
 description = "Skoro nie ma już części do ułożenia, czemu nie zrobić kolejnej? Zdobywaj poziomy, wytwarzając przedmioty."
@@ -6561,7 +6561,7 @@ unlock_quip_1 = "Wymaga trochę składania"
 unlock_quip_2 = "Tym razem zostało mniej części"
 
 [adapt.skill.discovery]
-masterwork_perk = "Wrogie moby, które obrały cię za cel, świecą dla ciebie na czerwono przez ściany, dopóki nie stracą zainteresowania."
+masterwork_perk = "Przyrodnik: gatunek, którego premia z Notatek Terenowych osiągnęła limit, jest Zbadany. Wgląd od razu odczytuje go w całości, widzisz go przez ściany w promieniu {range} bloków, a jego pierwsze trafienie w ciebie w każdej walce nic nie robi. Walka kończy się po {fight} bez trafienia od tego stworzenia."
 name = "Odkrycie"
 icon = "⚛"
 description = "Gdy twoja percepcja się rozszerza, twój umysł się otwiera, by odkryć to, czego nie dostrzegałeś. Zdobywaj poziomy, eksplorując i zbierając doświadczenie."
@@ -6574,7 +6574,7 @@ exploring = "Eksploracja"
 experience = "Doświadczenie"
 
 [adapt.skill.enchanting]
-masterwork_perk = "Zatwierdzenie zaklęcia resetuje czas odnowienia stołu, więc Ponowne Losowanie Ofert jest znów gotowe."
+masterwork_perk = "Stabilne Kowadło: kowadła nigdy nie odrzucają twojej pracy jako zbyt drogiej. Wcześniejsza praca nad przedmiotem nic nie dodaje, a koszt w poziomach zatrzymuje się na {cap}."
 name = "Zaklinanie"
 icon = "♰"
 description = "Nagnij migoczącą wiedzę do swojej woli. Zdobywaj poziomy, zaklinając ekwipunek przy stole do zaklinania."
@@ -6588,7 +6588,7 @@ anvil = "Kowadło i szlifierka"
 books = "Książki"
 
 [adapt.skill.excavation]
-masterwork_perk = "Bieg z łopatą przez miękkie bloki przed tobą nie przerywa biegu ani nie odbiera prędkości."
+masterwork_perk = "Naładowany Grunt: każdy blok wykopany łopatą dodaje 1 Ziemi, do {max}. Przesuwacz Ziemi i Nora zużywają {cost} Ziemi zamiast czasu odnowienia."
 name = "Wykopywanie"
 icon = "ᛳ"
 description = "Kopie, kopie dołeczek... Zdobywaj poziomy, kopiąc łopatą ziemię, piasek, żwir i inne miękkie podłoże."
@@ -6597,7 +6597,7 @@ unlock_quip_1 = "Ziemia się tego nie spodziewała"
 unlock_quip_2 = "Głębiej, szybciej, brudniej"
 
 [adapt.skill.herbalism]
-masterwork_perk = "Głód spada o połowę wolniej, gdy stoisz na trawie, mchu, ziemi, grzybni lub polu uprawnym."
+masterwork_perk = "Księżyc Żniw: zniszczenie dojrzałej uprawy motyką zbiera też do {crops} połączonych z nią dojrzałych upraw tego samego rodzaju. Każda zostaje posadzona ponownie nasionem z własnego łupu i kosztuje motykę 1 punkt wytrzymałości, a każde {seeds} zbędnych nasion podnosi o jeden etap najmniej wyrośniętą uprawę pola."
 name = "Zielarstwo"
 icon = "⚘"
 description = "Opanuj wszystko, co zielone i rosnące. Zdobywaj poziomy, uprawiając ziemię, zbierając plony i rośliny."
@@ -6611,7 +6611,7 @@ survival = "Przetrwanie"
 recipes = "Receptury"
 
 [adapt.skill.hunter]
-masterwork_perk = "Premie po ciosie nie kosztują głodu i nigdy cię nie zatruwają."
+masterwork_perk = "Szał Krwi: każdy otrzymany cios podnosi twoje premie po ciosie o jeden poziom, do +{stacks}, na {time}; oddanie ciosu to odświeża. Premie po ciosie nie kosztują głodu i nigdy cię nie zatruwają."
 name = "Łowca"
 icon = "☠"
 description = "W polowaniu liczy się podróż, nie wynik. Zdobywaj poziomy, zabijając moby; premie tej umiejętności aktywują się, gdy zostaniesz trafiony, kosztem głodu, i są wstrzymane, gdy masz efekt Głodu."
@@ -6624,7 +6624,7 @@ struck = "Po trafieniu"
 hunt = "Polowanie"
 
 [adapt.skill.nether]
-masterwork_perk = "Z oczami w lawie widzisz wyraźnie zamiast przez pomarańczową mgłę."
+masterwork_perk = "Zrodzony z Lawy: pływasz w lawie jak w wodzie, nigdy cię nie pali i widzisz w niej wyraźnie. Głód spada {hunger} razy szybciej, gdy jesteś zanurzony."
 name = "Nether"
 icon = "₪"
 description = "Z głębin samego Netheru. Zdobywaj poziomy, stawiając czoła Netherowi i jego potworom."
@@ -6638,7 +6638,7 @@ wither = "Wither"
 exploring = "Eksploracja"
 
 [adapt.skill.pickaxe]
-masterwork_perk = "Z dowolnym kilofem w ręce kopiesz bloki {reach} bloku dalej."
+masterwork_perk = "Głęboki Zasięg: kilof kopie bloki {reach} bloku dalej. Górnik Żył i Wiertło Tunelowe zaczynają od dalekiego bloku, a jego łupy trafiają do ciebie."
 name = "Kilof"
 icon = "⛏"
 description = "Krasnoludy są górnikami, ale ja też się czegoś w życiu nauczyłem. Zdobywaj poziomy, wydobywając kamień i rudy kilofem."
@@ -6653,7 +6653,7 @@ senses = "Zmysły"
 upkeep = "Konserwacja"
 
 [adapt.skill.ranged]
-masterwork_perk = "Trafienia twoich strzał ignorują nietykalność celu po ciosie, więc strzały przeszywające, rykoszety i salwy trafiają wszystkie."
+masterwork_perk = "Zapowiedziany Strzał: trzymaj pełne naciągnięcie przez {time}, by się skupić. Strzał zawsze przyszpila, przebija {pierce} celów więcej i namierza jak Poszukiwacz serc."
 name = "Dystansowy"
 icon = "🏹"
 description = "Dystans to klucz do zwycięstwa i klucz do przetrwania. Zdobywaj poziomy, trafiając pociskami."
@@ -6662,7 +6662,7 @@ unlock_quip_1 = "Celuj mało, chybiaj mało"
 unlock_quip_2 = "Wystarczająco blisko to wystarczająco daleko"
 
 [adapt.skill.rift]
-masterwork_perk = "Rzucane perły Endu nie mają czasu odnowienia."
+masterwork_perk = "Wędrowiec Szczelin: Mignięcie Szczeliny ma {charges} ładunki i nigdy cię nie rani. Stworzenia na linii mignięcia otrzymują {damage} obrażeń i świecą przez {time}."
 name = "Szczelina"
 icon = "❍"
 description = "Okiełznaj żrącą energię Szczeliny. Zdobywaj poziomy, teleportując się i używając przedmiotów Endu."
@@ -6671,7 +6671,7 @@ unlock_quip_1 = "Tu, tam i gdzieś indziej"
 unlock_quip_2 = "Endermani chcą zamienić słowo"
 
 [adapt.skill.seaborne]
-masterwork_perk = "Przez 8 sekund po wyjściu z wody lub deszczu nadal liczysz się jako mokry."
+masterwork_perk = "Szkwał: skradaj się i unieś trójząb, by przywołać szkwał na {time}. W promieniu {radius} bloków od ciebie liczy się to jako deszcz dla ciebie i innych graczy. Czas odnowienia {cooldown}."
 name = "Morski"
 icon = "🎣"
 description = "Dzięki tej umiejętności możesz władać cudami wody. Zdobywaj poziomy, pływając i łowiąc ryby."
@@ -6685,7 +6685,7 @@ combat = "Walka"
 harvest = "Morskie zbiory"
 
 [adapt.skill.stealth]
-masterwork_perk = "Zabójstwo w przykucnięciu resetuje czasy odnowienia Cienistego Wabika i Zamiany z Wabikiem."
+masterwork_perk = "Żywy Cień: twój Cienisty Wabik atakuje to, co zwabił, za {share} obrażeń twojej broni, a Zamiana z Wabikiem zostawia chmurę Kulki Dymnej na obu końcach."
 name = "Skradanie"
 icon = "☯"
 description = "Sztuka niewidzialności. Krocz w cieniach. Zdobywaj poziomy, skradając się i atakując z ukrycia."
@@ -6699,7 +6699,7 @@ tricks = "Sztuczki"
 ambush = "Zasadzka"
 
 [adapt.skill.swords]
-masterwork_perk = "Zabójstwo mieczem od razu ładuje następny zamach, więc kolejny cios jest w pełni naładowany."
+masterwork_perk = "Parowanie: zamachnij się mieczem do {window} przed trafieniem wręcz, by je zniwelować i uzbroić Okno Riposty. Czas odnowienia {cooldown}."
 name = "Miecze"
 icon = "⚔"
 description = "Mocą Szarego Kamienia! Zdobywaj poziomy, zadając obrażenia mieczami."
@@ -6713,7 +6713,7 @@ wounds = "Rany"
 blades = "Ostrza"
 
 [adapt.skill.taming]
-masterwork_perk = "Twoje ciosy wręcz, zamachy i strzały nigdy nie ranią twoich zwierząt."
+masterwork_perk = "Umysł Stada: Rozkaz Alfy posyła każde bojowe zwierzę w promieniu {range} bloków do skoku na cel, a stado utrzymuje Więź Bojową, dopóki trwa rozkaz."
 name = "Oswajanie"
 icon = "♥"
 description = "Papugi i pszczoły... a ty? Zdobywaj poziomy, oswajając i rozmnażając zwierzęta oraz walcząc u boku swoich pupili."
@@ -6726,7 +6726,7 @@ care = "Opieka"
 battle = "Bitwa"
 
 [adapt.skill.tragoul]
-masterwork_perk = "Przetrwanie ciosu przy 4 sercach lub mniej daje kilka sekund Regeneracji I, najwyżej raz na 30 sekund."
+masterwork_perk = "Postać Licza: duch Ostatniego Namaszczenia trwa {times} razy dłużej, a zabójstwo w postaci ducha przywraca cię z {health} zdrowia."
 name = "TragOul"
 icon = "🗡"
 description = "Krew płynie żyłami wszechświata, ściśnięta przez twoje dłonie. Zdobywaj poziomy, otrzymując obrażenia i przetrwając z niskim zdrowiem."
@@ -6740,7 +6740,7 @@ corpses = "Zwłoki"
 blood = "Krew"
 
 [adapt.skill.chronos]
-masterwork_perk = "Chronos nie kosztuje głodu: Aberracyjny Dotyk i Przewinięcie nie zużywają jedzenia, a Aberracyjny Dotyk działa na pusty żołądek."
+masterwork_perk = "Zatrzymaj Zegar: kliknij prawym przyciskiem w powietrze z Czasem w Butelce lub naciśnij jego klawisz, by zamrozić każde stworzenie i pocisk w promieniu {radius} bloków na {time}. Kosztuje {cost} zgromadzonych sekund, czas odnowienia {cooldown}."
 masterwork_title = "Mistrz Czasu"
 name = "Chronos"
 icon = "🕒"
@@ -6750,7 +6750,7 @@ unlock_quip_1 = "Jeszcze pięć minut, przyznane"
 unlock_quip_2 = "Choć raz czas jest po twojej stronie"
 
 [adapt.skill.unarmed]
-masterwork_perk = "Gołymi rękami, przy {stacks} lub więcej kumulacjach Łańcucha Combo, ciosy już cię nie odrzucają."
+masterwork_perk = "Żelazne Ciało: skradając się gołymi rękami, blokujesz {block} obrażeń z przodu. Przykucnięcie do {window} przed trafieniem pocisku odbija go i dodaje {stacks} kumulacji Łańcucha Combo."
 name = "Walka Wręcz"
 icon = "»"
 description = "Bez broni nie znaczy bez siły. Zdobywaj poziomy, walcząc gołymi rękami."
@@ -6759,7 +6759,7 @@ unlock_quip_1 = "Knykcie, teraz ulepszone"
 unlock_quip_2 = "Komu potrzebny miecz?"
 
 [adapt.skill.kinetics]
-masterwork_perk = "Trafienie buzdyganem lub włócznią nie przerywa już biegu, więc szarże i wypady łączą się w serie."
+masterwork_perk = "Perpetuum Mobile: poruszanie się szybciej niż {speed} bloku na sekundę gromadzi pęd, do {max}. Twoje następne trafienie buzdyganem lub włócznią zużywa go, dając do {bonus} więcej obrażeń i odrzutu."
 name = "Kinetyka"
 icon = "⚒"
 description = "Ruch to siła. Miażdż buzdyganami, szarżuj z włóczniami i naginaj sam pęd: odbicia, wyrzuty, lewitacja i dobrze wymierzone spadające kowadła - wszystko to rozwija twoje mistrzostwo."
@@ -6773,7 +6773,7 @@ mace = "Buzdygan"
 movement = "Ruch"
 
 [adapt.skill.golemancy]
-masterwork_perk = "Lądowanie na własnym golemie wybija cię w górę bez obrażeń od upadku."
+masterwork_perk = "Obecność Artyfikera: twoje golemy w promieniu {range} bloków od ciebie pracują o {bonus} szybciej, biją o {bonus} mocniej i dzielą twoje korzystne efekty mikstur, dopóki je masz."
 name = "Golemancja"
 icon = "⚙"
 description = "Zdobywaj poziomy, budując, naprawiając i pielęgnując golemy, a potem ożyw je, by walczyły i pracowały u twojego boku."
@@ -6800,6 +6800,13 @@ golems = "Golemy mrozu, miedzi i żelaza, które wiążesz."
 gathering = "Rdzenie dla golemów, które uprawiają, ścinają drzewa, kopią, łowią ryby i hodują zwierzęta."
 logistics = "Rdzenie dla golemów, które zbierają upuszczone przedmioty i sortują pojemniki."
 command = "Rozkazywanie golemom, leczenie ich i pakowanie."
+
+[adapt.skill.golemancy.masterwork_group_perk]
+binding = "Połączone Węzły: gdy w jego promieniu pracy nie ma nic do zrobienia, golem idzie do najbliższego z maksymalnie {nodes} dodatkowych węzłów swojego rodzaju w promieniu {range} bloków od domu."
+golems = "Formy Szczytowe: szronowe golemy spowalniają wrogie moby w promieniu {frost_radius} bloków, a własne trafienie miedzianego golema uruchamia Przeciążenie statyczne, raz na {overdrive_cooldown}."
+gathering = "Szerokie Pola: węzły żniw, wyrębu, wydobycia, pastwiska i wędkowania obrabiają obszar większy o {size} na każdej osi."
+logistics = "Linie Przelewowe: ładunek bez innego celu trafia do najbliższego pojemnika, który już go zawiera, a Zbieracze opróżniają też leje i wagoniki ze skrzynią na swoim obszarze."
+command = "Naprawa Polowa: golem w promieniu {radius} bloków od ciebie, którego zdrowie spadnie poniżej {threshold}, od razu odzyskuje {heal} maksymalnego zdrowia z noszonych przez ciebie przedmiotów naprawczych, raz na {cooldown} na golema."
 
 [adapt.snippets.gui]
 level = "Poziom"

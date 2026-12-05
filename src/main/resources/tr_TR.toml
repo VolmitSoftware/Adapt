@@ -6508,7 +6508,7 @@ description = "Çeviklik, engeller karşısında hızlı ve akıcı hareket etme
 quip = "Yürümek vakti olanlar içindir"
 unlock_quip_1 = "Bacakların yeni bir numara öğrendi"
 unlock_quip_2 = "Yerçekimi artık sadece bir öneri"
-masterwork_perk = "Havadayken tekrar zıplayarak bir kez çift zıpla; her Duvar Zıplaması tekmesi bu hakkı geri verir."
+masterwork_perk = "Akış Hâli: Öncekinden sonraki {time} içinde yapılan her farklı Çeviklik hareketi bir Akış yığını ekler, en fazla {stacks}, her biri {speed} hareket hızı değerinde; {stacks} yığında Çeviklik hareketlerinin bekleme süresi olmaz. Akış, durduktan {time} sonra biter. Ayrıca havada bir çift zıplama hakkın kalır (Yarık Işınlanması'nın tetikleyicisi çift zıplama değilse), her Duvar Zıplaması tekmesi bunu geri verir."
 
 [adapt.skill.architect]
 name = "Mimar"
@@ -6517,7 +6517,7 @@ description = "Yapılar dünyanın yapı taşlarıdır. Gerçeklik senin elinde,
 quip = "Gerçeklik artık yapı malzemesi"
 unlock_quip_1 = "Bir kez ölç, hepsini yerleştir"
 unlock_quip_2 = "Plan isteğe bağlı, hırs zorunlu"
-masterwork_perk = "Havaya sağ tıklayarak elindeki bloğu 10 bloğa kadar uzaktaki bir yüzeye koy; blok yine harcanır."
+masterwork_perk = "Usta Planı: En fazla {side}x{side} boyutunda bir Tebeşir Çizgisi dikdörtgeni bir tuvaldir. Tebeşir asası elindeyken ve yedek elinde bir blok varken eğilip sağ tıkla; dikdörtgen envanterinden her noktaya bir blok olacak şekilde dolar. İçindeki herhangi bir bloğa Akıllı Şekil uygulamak içindeki her bloğu döndürür."
 
 [adapt.skill.axes]
 name = "Baltalar"
@@ -6526,7 +6526,7 @@ description = "Odun keserek ve baltayla savaşarak seviye atla. Bunun yerine &o�
 quip = "Ağaçlar senin adını duydu"
 unlock_quip_1 = "Önce kes, asla sorma"
 unlock_quip_2 = "Gündüz oduncu, gece bela"
-masterwork_perk = "Bir yaratığı fırlatılmış ya da sallanmış bir baltayla öldürmek Fırlatma Baltası'nın bekleme süresini sıfırlar."
+masterwork_perk = "Ağır Darbe: Aynı hedefe {window} içinde {hits} balta vuruşu, onu havaya fırlatan ve Yarma yayını ikiye katlayan bir darbeyle biter."
 
 [adapt.skill.brewing]
 name = "Demleme"
@@ -6535,7 +6535,7 @@ description = "İksir demleyerek seviye at, ardından vanilyanın sana hiç verm
 quip = "Çifte fokur, çifte dert"
 unlock_quip_1 = "Tadı berbat, etkisi harika"
 unlock_quip_2 = "İyice çalkala, hiç sorma"
-masterwork_perk = "Demlediğin atılabilir ve kalıcı iksirler fırlatıldığında yarı yarıya daha uzağa gider."
+masterwork_perk = "Uçucu Karışım: Demlediğin atılabilir ya da kalıcı bir iksir, senin başka bir demlemenin etkisindeki bir yaratığa isabet ederse ikisini de tetikler. İkisi de {radius} blok yayılır ve {time} boyunca bir seviye güçlü etki eder."
 
 [adapt.skill.blocking]
 name = "Engelleme"
@@ -6544,7 +6544,7 @@ description = "Sopalar ve taşlar kemiklerini kırmaz, ama bir kalkan kırar. Da
 quip = "Kalkan baştan beri silahmış"
 unlock_quip_1 = "Bugün olmaz, sivri şey"
 unlock_quip_2 = "Bir daha vur, hadi bakalım"
-masterwork_perk = "Kaldırılmış kalkan artık seni yavaşlatmaz ve arkasındayken tek blokları çıkabilirsin."
+masterwork_perk = "Savunma Zinciri: Kusursuz Savunma {time} boyunca karşı saldırı açar. Karşı Savunma her zaman geri vurur, Ayna Savunması her atışı yansıtır ve Kalkan Duvarı {area} kat alan kaplar."
 
 [adapt.skill.blocking.group]
 guard = "Savunma"
@@ -6558,7 +6558,7 @@ description = "Yerleştirecek parça kalmayınca neden bir tane daha yapmayasın
 quip = "Yapabilecekken neden satın alasın"
 unlock_quip_1 = "Biraz montaj gerekir"
 unlock_quip_2 = "Bu sefer daha az parça arttı"
-masterwork_perk = "Açık bir üretim masası Ender Sandığının ilk yuvalarını boş envanter yuvalarına ödünç verir; kalanlar kapanınca geri döner."
+masterwork_perk = "Atölye: Bir çalışma masasında veya Taşınabilir Masada tarif kitabındaki bir tarife tıklamak, envanterinde eksik olanı Ender Sandığından, taşıdığın Sırt çantalarından ve {range} blok içindeki kaplardan alır."
 
 [adapt.skill.discovery]
 name = "Keşif"
@@ -6567,7 +6567,7 @@ description = "Algın genişledikçe zihnin çözülür ve keşfetmediklerini ke
 quip = "Dünya sandığından büyük"
 unlock_quip_1 = "Merak yine işe yaradı"
 unlock_quip_2 = "Kimsenin bakmadığı yere baktın"
-masterwork_perk = "Seni hedef alan düşman yaratıklar ilgilerini kaybedene kadar duvarların ardından sana kırmızı parlar."
+masterwork_perk = "Doğa Bilimci: Saha Notları bonusu sınırına ulaşmış bir tür İncelenmiş olur. İçgörü onu anında tamamen okur, {range} blok içinde onu duvarların ardından görürsün ve her dövüşte sana ilk vuruşu hiçbir şey yapmaz. O yaratıktan {fight} boyunca vuruş gelmezse dövüş biter."
 
 [adapt.skill.discovery.group]
 exploring = "Keşif"
@@ -6580,7 +6580,7 @@ description = "Parıldayan bilgiyi iradene boyun eğdir. Efsun Masasında ekipma
 quip = "İnce yazıyı oku. Parlıyor."
 unlock_quip_1 = "Lapis bütçesi az önce arttı"
 unlock_quip_2 = "Daha çok ışıltı, aynı kazma"
-masterwork_perk = "Bir efsunu onaylamak masanın bekleme süresini sıfırlar, Teklif Yenileme yeniden hazır olur."
+masterwork_perk = "Sağlam Örs: Örsler işini asla çok pahalı diye reddetmez. Bir eşyaya önceden yapılan işler hiçbir şey eklemez ve seviye maliyeti {cap} değerinde durur."
 
 [adapt.skill.enchanting.group]
 table = "Masa"
@@ -6594,7 +6594,7 @@ description = "Kaz kaz çukur... Kürekle toprak, kum, çakıl ve diğer yumuşa
 quip = "Kaz kaz çukur, resmen"
 unlock_quip_1 = "Toprak bunu hiç beklemiyordu"
 unlock_quip_2 = "Daha derin, daha hızlı, daha kirli"
-masterwork_perk = "Önündeki yumuşak blokların içinden kürekle koşmak koşunu ve hızını korur."
+masterwork_perk = "Yüklü Toprak: Kürekle kazdığın her blok 1 Toprak ekler, en fazla {max}. Toprak Taşıyıcı ve Oyuk Kazma bekleme süreleri yerine {cost} Toprak harcar."
 
 [adapt.skill.herbalism]
 name = "Bitkicilik"
@@ -6603,7 +6603,7 @@ description = "Yeşil ve büyüyen şeylerde ustalaş. Tarım yaparak, ekin hasa
 quip = "Bitkilerinle konuş. Artık dinliyorlar."
 unlock_quip_1 = "Havuçların sana inanıyor"
 unlock_quip_2 = "Büyüyün minikler, büyüyün"
-masterwork_perk = "Çim, yosun, toprak, miselyum ya da tarım arazisi üzerinde dururken açlık yarı hızda azalır."
+masterwork_perk = "Hasat Ayı: Olgun bir ekini çapayla kırmak, ona bağlı aynı türden en fazla {crops} olgun ekini de hasat eder. Her biri kendi düşen eşyalarından bir tohumla yeniden ekilir ve çapaya 1 dayanıklılığa mal olur; her {seeds} artan tohum da tarladaki en az büyümüş ekini bir aşama büyütür."
 
 [adapt.skill.herbalism.group]
 farming = "Tarım"
@@ -6617,7 +6617,7 @@ description = "Avcılık sonuçla değil yolculukla ilgilidir. Yaratık öldüre
 quip = "Önemli olan yolculuk. Bir de ganimet."
 unlock_quip_1 = "Oralarda bir şey endişelenmeli"
 unlock_quip_2 = "Artık ekstra kinle avlanıyorsun"
-masterwork_perk = "Darbe lütufları açlık harcamaz ve seni asla zehirlemez."
+masterwork_perk = "Kan Hücumu: Aldığın her darbe Darbe lütuflarını bir seviye yükseltir, en fazla +{stacks}, {time} boyunca; karşılık vermek süreyi yeniler. Darbe lütufları açlık harcamaz ve seni asla zehirlemez."
 
 [adapt.skill.hunter.group]
 struck = "Vurulunca"
@@ -6630,7 +6630,7 @@ description = "Nether'ın ta derinliklerinden. Nether'a ve canavarlarına meydan
 quip = "Güneş kremi al. Bolca."
 unlock_quip_1 = "Ghastlar bunu duyacak"
 unlock_quip_2 = "Lavın dibinde ve keyifli"
-masterwork_perk = "Gözlerin lavın içindeyken turuncu sis yerine net görürsün."
+masterwork_perk = "Lavdan Doğan: Lavda suda gibi yüzersin, seni asla yakmaz ve içinde net görürsün. Altındayken açlık {hunger} kat hızlı azalır."
 
 [adapt.skill.nether.group]
 fire = "Ateş"
@@ -6644,7 +6644,7 @@ description = "Madenciler cücelerdir ama ben de zamanında bir iki şey öğren
 quip = "Cüceler gurur duyardı. Çoğunlukla."
 unlock_quip_1 = "Kaya ve taş, iliklerine kadar"
 unlock_quip_2 = "İyi ki kazmaya devam ettin"
-masterwork_perk = "Herhangi bir kazma tutmak blokları {reach} blok daha uzaktan kazmanı sağlar."
+masterwork_perk = "Derin Erişim: Kazma blokları {reach} blok daha uzaktan kazar. Damar Madencisi ve Tünel Delici uzaktaki bloktan başlar, ganimeti de sana gelir."
 
 [adapt.skill.pickaxe.group]
 mining = "Kazı"
@@ -6659,7 +6659,7 @@ description = "Mesafe zaferin de hayatta kalmanın da anahtarıdır. Mermi isabe
 quip = "Mesafe bir sevgi dilidir"
 unlock_quip_1 = "Küçük nişan al, az ıskala"
 unlock_quip_2 = "Yeterince yakın, yeterince uzaktır"
-masterwork_perk = "Ok vuruşların hedefin hasar bekleme süresini yok sayar, böylece delici atışlar, sekmeler ve yaylım atışları hep isabet eder."
+masterwork_perk = "İlan Edilmiş Atış: Odaklanmak için yayı {time} boyunca tam gerili tut. Atış her zaman çiviler, {pierce} hedefi daha deler ve Kalp Avcısı gibi kilitlenir."
 
 [adapt.skill.rift]
 name = "Yarık"
@@ -6668,7 +6668,7 @@ description = "Yarık'ın yakıcı enerjisini dizginle. Işınlanarak ve Ender e
 quip = "Gerçekliğin birkaç dikişi gevşek"
 unlock_quip_1 = "Burada, şurada ve başka bir yerde"
 unlock_quip_2 = "Endermanlar seninle konuşmak istiyor"
-masterwork_perk = "Fırlatılan ender incilerinin bekleme süresi yoktur."
+masterwork_perk = "Yarık Gezgini: Yarık Işınlanması {charges} yük tutar ve sana asla zarar vermez. Işınlanma hattındaki yaratıklar {damage} hasar alır ve {time} boyunca parlar."
 
 [adapt.skill.seaborne]
 name = "Denizci"
@@ -6677,7 +6677,7 @@ description = "Bu yetenekle suyun harikalarını iradene boyun eğdirebilirsin. 
 quip = "Gulu gulu, gemiye hoş geldin"
 unlock_quip_1 = "Balıklar kıskanıyor"
 unlock_quip_2 = "Yağmur ya da güneş, tercihen yağmur"
-masterwork_perk = "Sudan ya da yağmurdan çıktıktan sonra 8 saniye boyunca hâlâ ıslak sayılırsın."
+masterwork_perk = "Bora: Eğil ve bir üç dişli mızrak kaldırarak {time} boyunca bir bora çağır. Çevrendeki {radius} blok içinde bu, sen ve diğer oyuncular için yağmur sayılır. Bekleme süresi {cooldown}."
 
 [adapt.skill.seaborne.group]
 swimming = "Yüzme"
@@ -6691,7 +6691,7 @@ description = "Görünmeyenin sanatı. Gölgelerde yürü. Eğilerek ve gizliyke
 quip = "Sen hiç burada olmadın"
 unlock_quip_1 = "Şşt. Bunu görmedin."
 unlock_quip_2 = "Gölgeler iyi dostlardır"
-masterwork_perk = "Eğilirken öldürmek Gölge Yemi ve Yemle Yer Değiştirme bekleme sürelerini sıfırlar."
+masterwork_perk = "Canlı Gölge: Gölge Yemin çektiği şeye silah hasarının {share} kadarıyla saldırır ve Yemle Yer Değiştirme iki uçta da Duman Topu bulutu bırakır."
 
 [adapt.skill.stealth.group]
 concealment = "Gizlenme"
@@ -6705,7 +6705,7 @@ description = "GreyStone'un gücü adına! Kılıçla hasar vererek seviye atla.
 quip = "GreyStone'un gücü adına"
 unlock_quip_1 = "Sivri uç karşıdakine girer"
 unlock_quip_2 = "Dünden daha keskin"
-masterwork_perk = "Kılıçla öldürmek sonraki savuruşunu hemen doldurur, böylece takip vuruşu tam güçle iner."
+masterwork_perk = "Savuşturma: Yakın dövüş vuruşu inmeden en fazla {window} önce kılıcını savurursan onu boşa çıkarır ve Karşı Saldırı Fırsatı'nı kurarsın. Bekleme süresi {cooldown}."
 
 [adapt.skill.swords.group]
 technique = "Teknik"
@@ -6719,7 +6719,7 @@ description = "Papağanlar ve arılar... ya sen? Evcilleştirerek, çiftleştire
 quip = "Kim iyi çocuk? Artık herkes."
 unlock_quip_1 = "Evcil hayvanların mesajı aldı"
 unlock_quip_2 = "Daha çok ödül, daha çok diş"
-masterwork_perk = "Kendi yakın dövüş vuruşların, savurmaların ve okların asla kendi evcil hayvanlarına zarar vermez."
+masterwork_perk = "Sürü Zihni: Alfanın Komutu {range} blok içindeki her savaş evcil hayvanını hedefe atılmaya gönderir ve sürü, komut sürdükçe Savaş Bağı'nı korur."
 
 [adapt.skill.taming.group]
 care = "Bakım"
@@ -6732,7 +6732,7 @@ description = "Kan, evrenin damarlarında senin ellerinle daralarak akar. Hasar 
 quip = "Biraz kana, çok yaşa"
 unlock_quip_1 = "Acı sadece bir kaynak"
 unlock_quip_2 = "İyi harcanmış kan"
-masterwork_perk = "4 kalp ya da daha azken bir vuruştan sağ çıkmak sana birkaç saniye Yenilenme I verir, en fazla 30 saniyede bir."
+masterwork_perk = "Liç Formu: Son Ayinler ruhu {times} kat uzun sürer ve ruh hâlindeyken yaptığın bir öldürme seni {health} canla geri getirir."
 
 [adapt.skill.tragoul.group]
 pain = "Acı"
@@ -6747,7 +6747,7 @@ description = "Evrenin saatini kur, akışı deneyimle. Hareket ederek, uyuyarak
 quip = "Tik tak, saat işliyor"
 unlock_quip_1 = "Beş dakika daha, onaylandı"
 unlock_quip_2 = "Zaman bu sefer senden yana"
-masterwork_perk = "Chronos açlık harcamaz: Sapkın Dokunuş ve Geri Sarma yemek istemez, Sapkın Dokunuş aç karnına da çalışır."
+masterwork_perk = "Saati Durdur: Şişedeki Zaman ile havaya sağ tıkla ya da tuşuna bas; {radius} blok içindeki her yaratığı ve mermiyi {time} boyunca dondurur. {cost} saniyelik biriken zaman harcar, bekleme süresi {cooldown}."
 
 [adapt.skill.unarmed]
 name = "Silahsız"
@@ -6756,7 +6756,7 @@ description = "Silahsız olmak güçsüz olmak değildir. Çıplak elle savaşar
 quip = "Yumruklar: ilk silah"
 unlock_quip_1 = "Parmak eklemleri, artık yükseltilmiş"
 unlock_quip_2 = "Kimin kılıca ihtiyacı var?"
-masterwork_perk = "Çıplak elle ve {stacks} ya da daha fazla Kombo Zinciri yığınıyla vuruşlar artık seni geri savurmaz."
+masterwork_perk = "Demir Beden: Çıplak elle eğilirken önden gelen hasarın {block} kadarını engellersin. Bir mermi isabet etmeden en fazla {window} önce eğilmek onu saptırır ve {stacks} Kombo Zinciri yığını ekler."
 
 [adapt.skill.kinetics]
 name = "Kinetik"
@@ -6765,7 +6765,7 @@ description = "Hareket güçtür. Topuzlarla ez, mızraklarla hücum et ve momen
 quip = "Momentum bir yaşam tarzıdır"
 unlock_quip_1 = "Fizik bugün izinde"
 unlock_quip_2 = "Yükselen daha sert vurur"
-masterwork_perk = "Topuz ya da mızrak vuruşu artık koşunu bozmaz, böylece hücumlar ve atılmalar zincirlenir."
+masterwork_perk = "Sonsuz Hareket: Saniyede {speed} bloktan hızlı hareket etmek ivme biriktirir, en fazla {max}. Sonraki topuz ya da mızrak vuruşun bunu harcayarak en fazla {bonus} fazla hasar ve geri itme verir."
 
 [adapt.skill.kinetics.group]
 spear = "Mızrak"
@@ -6779,7 +6779,7 @@ description = "Golem inşa ederek, onararak ve onlara bakarak seviye atla, ardı
 quip = "Demir dostlar, boş laf yok"
 unlock_quip_1 = "Golemlerin biraz akıllandı"
 unlock_quip_2 = "Cıvatalar sıkı, sadakat daha sıkı"
-masterwork_perk = "Kendi golemlerinden birine inmek seni düşme hasarı olmadan yukarı sektirir."
+masterwork_perk = "Zanaatkârın Varlığı: Sana {range} blok mesafedeki golemlerin {bonus} daha hızlı çalışır, {bonus} daha sert vurur ve faydalı iksir etkilerini sende oldukları sürece paylaşır."
 
 [adapt.skill.golemancy.group]
 binding = "Bağlama"
@@ -6800,6 +6800,13 @@ golems = "Bağladığın buz, bakır ve demir golemleri."
 gathering = "Çiftçilik, ağaç kesme, kazı, balıkçılık ve hayvancılık yapan golemlerin çekirdekleri."
 logistics = "Düşen eşyaları toplayan ve kapları düzenleyen golemlerin çekirdekleri."
 command = "Golemlerine emir vermek, onları iyileştirmek ve paketlemek."
+
+[adapt.skill.golemancy.masterwork_group_perk]
+binding = "Bağlı Düğümler: Çalışma yarıçapında yapılacak iş kalmadığında golem, evine {range} blok mesafedeki kendi türünden en fazla {nodes} ek düğümün en yakınına gider."
+golems = "Zirve Formları: Ayaz golemleri {frost_radius} blok içindeki düşman yaratıkları yavaşlatır ve bir bakır golemin kendi vuruşu Statik Aşırı Yükü başlatır; {overdrive_cooldown} içinde bir kez."
+gathering = "Geniş Tarlalar: Hasat, kesim, kazı, mera ve balıkçılık düğümleri her eksende {size} daha büyük bir alanda çalışır."
+logistics = "Taşma Hatları: Gidecek başka yeri olmayan kargo, onu zaten içeren en yakın kaba taşınır ve Toplayıcılar kendi alanlarındaki hunileri ve sandıklı maden arabalarını da boşaltır."
+command = "Saha Onarımı: Sana {radius} blok mesafedeki, canı {threshold} altına düşen bir golem, taşıdığın onarım eşyalarıyla anında azami canının {heal} kadarını iyileştirir; golem başına {cooldown} içinde bir kez."
 
 [adapt.snippets.gui]
 level = "Seviye"

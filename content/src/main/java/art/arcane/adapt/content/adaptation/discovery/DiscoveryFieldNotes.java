@@ -56,6 +56,7 @@ import java.util.List;
 
 public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Config> {
   public static final Id ID = Id.adapt("discovery/field_notes");
+  private static final double CAP_EPSILON = 1.0E-6D;
   public static final PlayerPreference<CommonPreferences.Toggle> DAMAGE = CommonPreferences.toggle("species-damage", Text.key("adapt.discovery.preferences.discoveryfieldnotes.species-damage"), CommonPreferences.Toggle.ON);
 
   public DiscoveryFieldNotes() {
@@ -195,6 +196,16 @@ public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Co
         })
         .onComplete(() -> fx(where, FxPriority.GAMEPLAY, FxKind.AESTHETIC, killer).particle(Particles.TOTEM, 10, 0, 0, 0, 0.2, 0.08))
         .start());
+  }
+
+  /** Whether the player's banked bonus against the species has reached the cap of their Field Notes level. */
+  public boolean capped(PlayerRef player, Id species) {
+    int level = getActiveLevel(player);
+    if (level <= 0) {
+      return false;
+    }
+    double cap = perSpeciesCap(getLevelPercent(level), getConfig().perSpeciesCapBase, getConfig().perSpeciesCapFactor);
+    return cap > 0D && SpeciesNotes.bankedBonus(getPlayer(player), species, cap) >= cap - CAP_EPSILON;
   }
 
   public static double perSpeciesCap(double levelPercent, double base, double factor) {

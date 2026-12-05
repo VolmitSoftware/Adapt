@@ -1,7 +1,7 @@
 # Masterwork text of enchanting: [skill.enchanting] masterwork_perk, and [enchanting.<adaptation>] masterwork
 
 [skill.enchanting]
-masterwork_perk = "Committing an enchant clears the table cooldown, so Offer Reroll is ready again."
+masterwork_perk = "Steady Anvil: anvils never refuse your work as too expensive. Prior work on an item adds nothing, and the level cost stops at {cap}."
 
 [enchanting.quick_enchant]
 masterwork = "A book with the same enchantment at the same level raises it one level, up to the vanilla maximum."

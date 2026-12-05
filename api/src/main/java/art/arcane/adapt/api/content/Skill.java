@@ -5,6 +5,7 @@ import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.ApiStatus;
@@ -129,6 +130,14 @@ public interface Skill<T extends SkillConfig> extends ContentComponent {
 
   /** The configured amounts its masterwork perk text names by placeholder, such as {@code stacks} for {@code {stacks}}. */
   default Map<String, String> masterworkPerkValues() {
+    return Map.of();
+  }
+
+  /**
+   * The configured amounts the perk text of the masterwork group {@code group} names by placeholder, as
+   * {@link #masterworkPerkValues()} does for the skill's own perk.
+   */
+  default Map<String, String> masterworkGroupPerkValues(Id group) {
     return Map.of();
   }
 

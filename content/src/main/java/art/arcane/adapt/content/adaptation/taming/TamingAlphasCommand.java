@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.taming;
 
+import art.arcane.adapt.content.skill.SkillTaming;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -59,6 +60,9 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
   private final TamePackCommand pack = new TamePackCommand(this, cooldowns(), (PlayerRef p) -> {
     addStat(p, "taming.alphas-command.commands", 1);
     xp(p, getConfig().xpPerCommand);
+    if (masterworked(p) && getSkill() instanceof SkillTaming taming) {
+      taming.holdBattleBond(p, getFocusTicks(getActiveLevel(p)));
+    }
   });
 
   public TamingAlphasCommand() {
@@ -159,8 +163,13 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
 
   private TamePackCommand.Tuning tuning(int level, boolean masterwork) {
     int amplifier = getConfig().focusSpeedAmplifier + (masterwork ? getConfig().masterworkFocusAmplifierBonus : 0);
-    return new TamePackCommand.Tuning(getCommandRange(level), getFocusTicks(level), amplifier,
-        getConfig().commandCooldownMillis, TamePackCommand.petLimit(getConfig().maxPets), !masterwork);
+    SkillTaming taming = masterwork && getSkill() instanceof SkillTaming skill ? skill : null;
+    if (taming == null) {
+      return new TamePackCommand.Tuning(getCommandRange(level), getFocusTicks(level), amplifier,
+          getConfig().commandCooldownMillis, TamePackCommand.petLimit(getConfig().maxPets), !masterwork, 0D);
+    }
+    return new TamePackCommand.Tuning(Math.max(getCommandRange(level), taming.packMindRange()), getFocusTicks(level), amplifier,
+        getConfig().commandCooldownMillis, TamePackCommand.everyPet(), false, taming.packMindLeap());
   }
 
   private double getCommandRange(int level) {

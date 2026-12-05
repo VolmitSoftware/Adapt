@@ -310,7 +310,7 @@ final class GuardianTargetPolicy implements GolemTargetPolicy {
   }
 
   private static Box nodeBox(NodeIndex.Entry node) {
-    NodeCuboid area = node.record().area();
+    NodeCuboid area = NodeArea.area(node.record());
     int[] center = NodeArea.center(node.key());
     return new Box(center[0] + area.minX(), center[1] + area.minY(), center[2] + area.minZ(),
         center[0] + area.maxX() + 1D, center[1] + area.maxY() + 1D, center[2] + area.maxZ() + 1D);

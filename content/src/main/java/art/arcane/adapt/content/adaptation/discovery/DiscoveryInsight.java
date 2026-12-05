@@ -43,6 +43,7 @@ import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
+import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -376,9 +377,11 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
       clearHudIfCurrent(playerId, token);
       return;
     }
-    studyOwned(player, target);
+    boolean studiedSpecies = !(target instanceof PlayerRef) && getSkill() instanceof SkillDiscovery discovery
+        && discovery.studied(player, target.type());
+    studyOwned(player, target, studiedSpecies);
 
-    InsightTier tier = InsightTier.of(getLevelPercent(level), preferenceEnabled(player, FULL));
+    InsightTier tier = InsightTier.of(studiedSpecies ? 1D : getLevelPercent(level), preferenceEnabled(player, FULL));
     List<InsightMark> marks = tier.marks() && frames.capable(playerId)
         ? nearbyMarks(player, target, Math.min(getRange(level), MAX_MARK_RANGE)) : List.of();
     if (!AdaptApi.scheduler().runEntity(target, () -> inspectTargetOwned(playerId, player, target, tier, marks, token))) {
@@ -386,8 +389,11 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
     }
   }
 
-  /** Masterworked: a look held on one creature for the study time marks it, outlined for the viewer through walls. */
-  private void studyOwned(PlayerRef player, LivingRef target) {
+  /**
+   * Masterworked: a look held on one creature for the study time marks it, outlined for the viewer through walls. A
+   * creature of a species Discovery's masterwork counts as Studied is marked at once.
+   */
+  private void studyOwned(PlayerRef player, LivingRef target, boolean studiedSpecies) {
     UUID playerId = player.uuid();
     if (target instanceof PlayerRef || !masterworked(player)) {
       gazes.remove(playerId);
@@ -396,11 +402,14 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
     long now = System.currentTimeMillis();
     Study gaze = gazes.get(playerId);
     if (gaze == null || !gaze.target().equals(target.uuid())) {
-      gazes.put(playerId, new Study(target.uuid(), now));
-      return;
+      gaze = new Study(target.uuid(), now);
+      gazes.put(playerId, gaze);
+      if (!studiedSpecies) {
+        return;
+      }
     }
     Study mark = studied.get(playerId);
-    if (now - gaze.at() < getConfig().masterworkStudyMillis
+    if (!studiedSpecies && now - gaze.at() < getConfig().masterworkStudyMillis
         || mark != null && mark.target().equals(target.uuid()) && mark.at() > now) {
       return;
     }

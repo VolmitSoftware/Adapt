@@ -65,7 +65,7 @@ record GatherArea(UUID world, double x, double y, double z, double radius, List<
   record Box(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, NodeRecord record) {
     static Box of(NodeKey key, NodeRecord record) {
       int[] center = NodeArea.center(key);
-      NodeCuboid area = record.area();
+      NodeCuboid area = NodeArea.area(record);
       return new Box(center[0] + area.minX(), center[1] + area.minY(), center[2] + area.minZ(),
           center[0] + area.maxX(), center[1] + area.maxY(), center[2] + area.maxZ(), record);
     }

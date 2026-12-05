@@ -96,7 +96,7 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
       return;
     }
 
-    int level = getActiveLevel(p);
+    int level = HunterStruck.raised(this, p, getActiveLevel(p));
     if (level <= 0 || HunterStruck.suppressed(this, p)) {
       return;
     }

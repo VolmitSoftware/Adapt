@@ -16,9 +16,13 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 import java.util.List;
 
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
-class NetherMasterworkLavaSightTest {
+class NetherMasterworkLavabornTest {
   private static final Id FIRE_RESISTANCE = Id.minecraft("fire_resistance");
   private static final Id NIGHT_VISION = Id.minecraft("night_vision");
 
@@ -58,6 +62,65 @@ class NetherMasterworkLavaSightTest {
 
     world.set(0, 62, 0, "air");
     adapt.awaitTicks(() -> !player.hasEffect(FIRE_RESISTANCE), 5000L);
+  }
+
+  @Test
+  void leavingLavaPutsOutTheFireItSet() {
+    profile.getData().addMasterwork(SkillNether.ID);
+    world.set(0, 61, 0, "lava");
+    adapt.awaitTicks(() -> player.hasEffect(FIRE_RESISTANCE), 5000L);
+    player.setFireTicks(300);
+
+    world.set(0, 61, 0, "air");
+    adapt.awaitTicks(() -> player.fireTicks() == 0, 5000L);
+
+    assertThat(player.fireTicks()).isZero();
+  }
+
+  @Test
+  void feetInLavaAreWardedAndLavaDamageIsCancelled() {
+    profile.getData().addMasterwork(SkillNether.ID);
+    world.set(0, 61, 0, "lava");
+
+    adapt.awaitTicks(() -> player.hasEffect(FIRE_RESISTANCE), 5000L);
+    EntityDamageEvent burn = adapt.post(new EntityDamageEvent(player, DamageCause.LAVA, Id.minecraft("lava"), 4D, base -> base));
+
+    assertThat(burn.isCancelled()).isTrue();
+  }
+
+  @Test
+  void lavaStillBurnsWithoutMasterwork() {
+    world.set(0, 61, 0, "lava");
+
+    EntityDamageEvent burn = adapt.post(new EntityDamageEvent(player, DamageCause.LAVA, Id.minecraft("lava"), 4D, base -> base));
+
+    assertThat(burn.isCancelled()).isFalse();
+  }
+
+  @Test
+  void aMasterworkedPlayerUnderLavaSwimsTheWayTheyMove() {
+    profile.getData().addMasterwork(SkillNether.ID);
+    world.set(0, 61, 0, "lava");
+    world.set(0, 62, 0, "lava");
+    adapt.awaitTicks(() -> player.hasEffect(FIRE_RESISTANCE), 5000L);
+
+    adapt.post(new PlayerMoveEvent(player, player.location(), player.location().add(0.1D, 0D, 0D)));
+
+    assertThat(player.velocity().x()).isCloseTo(0.2D, within(1.0E-9D));
+  }
+
+  @Test
+  void hungerDrainsTwiceAsFastUnderLava() {
+    profile.getData().addMasterwork(SkillNether.ID);
+    world.set(0, 61, 0, "lava");
+    world.set(0, 62, 0, "lava");
+    adapt.awaitTicks(() -> player.hasEffect(FIRE_RESISTANCE), 5000L);
+    float start = player.exhaustion();
+
+    player.setExhaustion(start + 1F);
+    adapt.awaitTicks(() -> player.exhaustion() >= start + 2F, 5000L);
+
+    assertThat(player.exhaustion()).isEqualTo(start + 2F);
   }
 
   @Test

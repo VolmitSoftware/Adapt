@@ -287,7 +287,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
 
   private void performRewind(PlayerRef p, RewindSnapshot snapshot) {
     UUID id = p.uuid();
-    int hungerCost = hungerCost(p);
+    int hungerCost = Math.max(0, getConfig().hungerCost);
     if (hungerCost > 0 && p.foodLevel() < hungerCost) {
       reject(p);
       return;
@@ -433,7 +433,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   private void traceBack(PlayerRef p, int level) {
     UUID id = p.uuid();
     long now = System.currentTimeMillis();
-    int hungerCost = hungerCost(p);
+    int hungerCost = Math.max(0, getConfig().hungerCost);
     ChronosRewindTrail trail = trails.get(id);
     ChronosRewindTrail.Sample oldest = trail == null ? null : trail.oldest();
     if (cooldowns.getOrDefault(id, 0L) > now || tracing.containsKey(id) || oldest == null
@@ -484,11 +484,6 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     }
     addStat(p, "chronos.rewind.rewinds", 1);
     xp(p, destination, getConfig().xpOnRewind + (level * getConfig().xpPerLevel));
-  }
-
-  /** Food a rewind takes; none for a masterworked player. */
-  private int hungerCost(PlayerRef p) {
-    return masterworked(p) ? 0 : Math.max(0, getConfig().hungerCost);
   }
 
   /** Masterworked: landing back on the mark also wipes the Borrowed Time damage still owed. */

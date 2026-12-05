@@ -20,8 +20,6 @@ package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.attribute.AdaptAttributeService;
-import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -36,6 +34,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.adaptation.blocking.BlockingBastionStance;
@@ -52,20 +51,17 @@ import art.arcane.adapt.content.adaptation.blocking.BlockingSaddlecrafter;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShieldWall;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShieldbearersResolve;
 import art.arcane.adapt.content.adaptation.blocking.BlockingTemperedGuard;
-import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.blocking.blocks.BlockingFuel;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.LivingWall;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.MirrorGuard;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.TemperedAegis;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
-import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -75,7 +71,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class SkillBlocking extends SimpleSkill<SkillBlocking.Config> {
   public static final Id ID = Id.adapt("blocking");
@@ -85,12 +80,8 @@ public class SkillBlocking extends SimpleSkill<SkillBlocking.Config> {
   private static final Id IRON_BLOCK = Id.minecraft("iron_block");
   private final Cooldowns blockCooldowns = cooldowns();
   private final Map<UUID, Long> recentBlocks = playerState();
-  private static final double BLOCKING_PACE = 0.2D;
-  private static final long STRIDE_PULSE_MILLIS = 250L;
-  private static final String STRIDE_SPEED_SLOT = "masterwork-stride";
-  private static final String STRIDE_STEP_SLOT = "masterwork-step";
-  private final Set<UUID> strideGranted = ConcurrentHashMap.newKeySet();
-  private final Set<UUID> striding = ConcurrentHashMap.newKeySet();
+  /** When the Riposte opened by each masterworked player's last Perfect Guard ends, in milliseconds. */
+  private final Map<UUID, Long> ripostes = playerState();
 
 
   public SkillBlocking() {
@@ -201,7 +192,6 @@ public class SkillBlocking extends SimpleSkill<SkillBlocking.Config> {
     registerMilestone("challenge_block_heavy_50", "blocked.heavy", 50, () -> getConfig().challengeBlock1kReward);
     registerMilestone("challenge_block_heavy_500", "blocked.heavy", 500, () -> getConfig().challengeBlock1kReward * 3);
     pulseLearners(this::getInterval, this::pulseShieldXp);
-    pulseLearners(() -> STRIDE_PULSE_MILLIS, (PlayerRef player, long elapsedMillis) -> masterworkStride(player));
     registerGroup(Text.key("adapt.skill.blocking.group.guard"), List.of(Id.parseAdapt("adapt:blocking/bastion_stance"), Id.parseAdapt("adapt:blocking/shield_wall"), Id.parseAdapt("adapt:blocking/interpose"), Id.parseAdapt("adapt:blocking/tempered_guard"), Id.parseAdapt("adapt:blocking/shieldbearers_resolve"), Id.parseAdapt("adapt:blocking/perfect_guard")));
     registerGroup(Text.key("adapt.skill.blocking.group.counter"), List.of(Id.parseAdapt("adapt:blocking/counter_guard"), Id.parseAdapt("adapt:blocking/mirror_block"), Id.parseAdapt("adapt:blocking/bulwark_bash")));
     registerGroup(Text.key("adapt.skill.blocking.group.gear"), List.of(Id.parseAdapt("adapt:blocking/chainarmorer"), Id.parseAdapt("adapt:blocking/horsearmorer"), Id.parseAdapt("adapt:blocking/saddlecrafter"), Id.parseAdapt("adapt:blocking/phalanx_crafter"), Id.parseAdapt("adapt:blocking/multiarmor")));
@@ -287,65 +277,44 @@ public class SkillBlocking extends SimpleSkill<SkillBlocking.Config> {
   }
 
 
+  /** Masterwork perk: a landed Perfect Guard opens a Riposte for the defender. */
+  public void openRiposte(PlayerRef defender) {
+    if (!masterworked(defender)) {
+      return;
+    }
+    long millis = getConfig().masterworkRiposteMillis;
+    ripostes.put(defender.uuid(), System.currentTimeMillis() + millis);
+    fx(defender.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, defender)
+        .particle(Particles.CRIT, 10, 0, 0, 0, 0.4D, 0.1D)
+        .chord(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.6F, Sounds.BLOCK_ANVIL_PLACE, 0.4F, 1.8F);
+  }
+
+  /** Whether the player's Riposte is open: Counter Guard and Mirror Block always answer, Shield Wall reaches further. */
+  public boolean riposting(PlayerRef player) {
+    Long until = ripostes.get(player.uuid());
+    return until != null && until >= System.currentTimeMillis();
+  }
+
+  /** Shield Wall's range for the blocker: wider by the Riposte's area multiplier while it is open. */
+  public double wallRange(PlayerRef blocker, double range) {
+    return riposting(blocker) ? range * Math.sqrt(wallAreaMultiplier()) : range;
+  }
+
+  /** How many times more area Shield Wall covers during a Riposte. */
+  public double wallAreaMultiplier() {
+    return Math.max(1D, getConfig().masterworkWallAreaMultiplier);
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("time", Format.duration((double) getConfig().masterworkRiposteMillis, 0),
+        "area", Format.f(getConfig().masterworkWallAreaMultiplier, 1));
+  }
+
   @Override
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     if (!masterworked) {
-      endStride(player);
-    }
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerMoveEvent e) {
-    PlayerRef p = e.player();
-    if (!p.isBlocking() || !p.isOnGround() || strideGranted.contains(p.uuid()) || p.hasAttribute(Attributes.STEP_HEIGHT)
-        || !(BlockingShields.isShield(p.inventory().offHand()) || BlockingShields.isShield(p.inventory().mainHand()))
-        || !masterworked(p)) {
-      return;
-    }
-    Loc lifted = LedgeStep.destination(e.from(), e.to(), getConfig().masterworkStepHeight, p.boundingBox().height());
-    if (lifted != null) {
-      e.setTo(lifted);
-    }
-  }
-
-  /**
-   * Masterwork perk: a raised shield keeps full walking speed and steps up single blocks. Uses the Guarded Stride
-   * motion kernel where it runs, otherwise speed and step-height attributes while blocking, and where the server has
-   * no step height, a lift onto each ledge the player walks into.
-   */
-  private void masterworkStride(PlayerRef p) {
-    if (!masterworked(p)) {
-      endStride(p);
-      return;
-    }
-    if (GuardFx.grant(p, BlockingDeclarations.KERNEL_STRIDE, 1)) {
-      strideGranted.add(p.uuid());
-      return;
-    }
-    if (p.isBlocking() && (BlockingShields.isShield(p.inventory().offHand()) || BlockingShields.isShield(p.inventory().mainHand()))) {
-      AdaptAttributeService.get().apply(p, getId().toString(), STRIDE_SPEED_SLOT, Attributes.MOVEMENT_SPEED,
-          (1D / BLOCKING_PACE) - 1D, AttributeOperation.ADD_MULTIPLIED_TOTAL);
-      if (p.hasAttribute(Attributes.STEP_HEIGHT)) {
-        AdaptAttributeService.get().apply(p, getId().toString(), STRIDE_STEP_SLOT, Attributes.STEP_HEIGHT,
-            getConfig().masterworkStepHeight, AttributeOperation.ADD_VALUE);
-      }
-      striding.add(p.uuid());
-    } else {
-      endFallbackStride(p);
-    }
-  }
-
-  private void endStride(PlayerRef p) {
-    if (strideGranted.remove(p.uuid())) {
-      GuardFx.grant(p, BlockingDeclarations.KERNEL_STRIDE, 0);
-    }
-    endFallbackStride(p);
-  }
-
-  private void endFallbackStride(PlayerRef p) {
-    if (striding.remove(p.uuid())) {
-      AdaptAttributeService.get().remove(p, getId().toString(), STRIDE_SPEED_SLOT, Attributes.MOVEMENT_SPEED);
-      AdaptAttributeService.get().remove(p, getId().toString(), STRIDE_STEP_SLOT, Attributes.STEP_HEIGHT);
+      ripostes.remove(player.uuid());
     }
   }
 
@@ -368,8 +337,10 @@ public class SkillBlocking extends SimpleSkill<SkillBlocking.Config> {
     long cooldownDelay = 1500;
     @ConfigDoc(value = "Controls Passive Xp For Using Shield for the Blocking skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     long passiveXpForUsingShield = 0;
-    @ConfigDoc(value = "Extra step height behind a raised shield while Blocking is masterworked, in blocks, where the motion kernel does not run.", impact = "Higher values climb taller steps.")
-    double masterworkStepHeight = 0.45;
+    @ConfigDoc(value = "Masterwork: how long a Perfect Guard keeps the Riposte open, in milliseconds.", impact = "Higher values give more time to counter after a parry.")
+    long masterworkRiposteMillis = 3000L;
+    @ConfigDoc(value = "Masterwork: how many times more area Shield Wall covers during a Riposte.", impact = "Higher values shelter allies further away.")
+    double masterworkWallAreaMultiplier = 2D;
 
     public Config() {
     }

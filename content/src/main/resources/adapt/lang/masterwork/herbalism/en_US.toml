@@ -1,7 +1,7 @@
 # Masterwork text of herbalism: [skill.herbalism] masterwork_perk, and [herbalism.<adaptation>] masterwork
 
 [skill.herbalism]
-masterwork_perk = "Hunger drains at half speed while you stand on grass, moss, dirt, mycelium or farmland."
+masterwork_perk = "Harvest Moon: breaking a ripe crop with a hoe also harvests up to {crops} ripe crops of its kind joined to it. Each is replanted with a seed from its own drops and costs the hoe 1 durability, and every {seeds} spare seeds grow the least grown crop of the field one stage."
 
 [herbalism.growth_aura]
 masterwork = "The aura no longer costs hunger."

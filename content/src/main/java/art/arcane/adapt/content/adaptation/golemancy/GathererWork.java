@@ -22,12 +22,14 @@ import art.arcane.adapt.content.golem.node.NodeRecord;
 import art.arcane.adapt.content.golem.node.NodeService;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ExperienceOrbRef;
+import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
@@ -39,10 +41,12 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 final class GathererWork implements GolemCoreBehavior {
   static final String PICKUP = "pickup";
   static final String ABSORB = "absorb";
+  static final String DRAIN = "drain";
   static final long AREA_CACHE_MILLIS = 1_500L;
   static final int PICKUPS_PER_TICK = 4;
   static final int PULLS_PER_TICK = 8;
@@ -52,6 +56,10 @@ final class GathererWork implements GolemCoreBehavior {
   private static final double PULL_MIN_DISTANCE = 0.25D;
   private static final List<String> FOREIGN_MARKERS = List.of("NPC", "shopitem", "hologram");
   private static final Id BUNDLE = Id.minecraft("bundle");
+  private static final Id HOPPER = Id.minecraft("hopper");
+  private static final Id CHEST_MINECART = Id.minecraft("chest_minecart");
+  private static final int CHUNK_CENTER = 8;
+  private static final double BLOCK_CENTER = 0.5D;
 
   private final GolemGathererCore core;
   private final GatherDeathSites deathSites;
@@ -109,6 +117,9 @@ final class GathererWork implements GolemCoreBehavior {
         }
       }
     }
+    if (golem.room() > 0 && core.overflowLines(handle.owner())) {
+      drainCandidates(golem, area, here, found);
+    }
     if (absorbRoom(handle, handle.state().essencePoints(), level) > 0) {
       for (ExperienceOrbRef orb : orbs(world, area)) {
         Loc at = orb.location();
@@ -135,6 +146,9 @@ final class GathererWork implements GolemCoreBehavior {
     }
     if (ABSORB.equals(task.type()) && target instanceof ExperienceOrbRef orb) {
       return absorb(golem, orb, area(golem, level), level);
+    }
+    if (DRAIN.equals(task.type()) && core.overflowLines(golem.handle().owner())) {
+      return target == null ? drainHopper(golem, task, area(golem, level)) : drainCart(golem, target, area(golem, level));
     }
     return GolemActResult.FAILED;
   }
@@ -232,6 +246,119 @@ final class GathererWork implements GolemCoreBehavior {
     }
     golem.workXp(core.config().workXpPerStack);
     return GolemActResult.DONE;
+  }
+
+  /** Overflow Lines: with the Logistics group, hoppers and chest minecarts in the area holding collectable items are work too. */
+  private void drainCandidates(GolemContext golem, GatherArea area, Loc here, List<Candidate> found) {
+    WorldRef world = golem.world();
+    Loc home = golem.home();
+    int reach = (int) Math.ceil(golem.workRadius());
+    for (int chunkX = (home.blockX() - reach) >> 4; chunkX <= (home.blockX() + reach) >> 4; chunkX++) {
+      for (int chunkZ = (home.blockZ() - reach) >> 4; chunkZ <= (home.blockZ() + reach) >> 4; chunkZ++) {
+        if (!world.isChunkLoaded(chunkX, chunkZ) || (AdaptApi.scheduler().isRegionized()
+            && !AdaptApi.scheduler().owns(new Loc(world, (chunkX << 4) + CHUNK_CENTER, home.y(), (chunkZ << 4) + CHUNK_CENTER)))) {
+          continue;
+        }
+        for (BlockRef block : world.blockEntities(chunkX, chunkZ)) {
+          Loc at = new Loc(world, block.x() + BLOCK_CENTER, block.y() + BLOCK_CENTER, block.z() + BLOCK_CENTER);
+          if (!HOPPER.equals(block.type()) || !area.contains(at) || !golem.inWorkRadius(at)) {
+            continue;
+          }
+          InventoryRef inventory = block.container();
+          if (inventory != null && holdsCollectable(inventory, area, at)) {
+            found.add(new Candidate(GolemTask.builder(DRAIN, GolemTarget.block(block)).build(), at.distanceSquared(here)));
+          }
+        }
+      }
+    }
+    for (EntityRef cart : inArea(EntityRef.class, world, area)) {
+      Loc at = cart.location();
+      if (!CHEST_MINECART.equals(cart.type()) || !cart.isValid() || !area.contains(at) || !golem.inWorkRadius(at)) {
+        continue;
+      }
+      InventoryRef inventory = cart.storage();
+      if (inventory != null && holdsCollectable(inventory, area, at)) {
+        found.add(new Candidate(GolemTask.builder(DRAIN, GolemTarget.entity(cart)).build(), at.distanceSquared(here)));
+      }
+    }
+  }
+
+  private GolemActResult drainHopper(GolemContext golem, GolemTask task, GatherArea area) {
+    GolemTarget target = task.target();
+    BlockRef block = golem.world().blockAt(target.blockX(), target.blockY(), target.blockZ());
+    Loc at = target.location(golem.world());
+    if (!HOPPER.equals(block.type()) || !area.contains(at) || !golem.inWorkRadius(at) || golem.room() <= 0) {
+      return GolemActResult.FAILED;
+    }
+    InventoryRef inventory = golem.container(block).orElse(null);
+    if (inventory == null) {
+      return block.container() == null ? GolemActResult.FAILED : GolemActResult.BLOCKED;
+    }
+    return drained(golem, drain(golem, inventory, stack -> collects(area, at, stack)));
+  }
+
+  private GolemActResult drainCart(GolemContext golem, EntityRef cart, GatherArea area) {
+    Loc at = cart.location();
+    InventoryRef inventory = cart.storage();
+    if (!CHEST_MINECART.equals(cart.type()) || !cart.isValid() || inventory == null || !area.contains(at) || !golem.inWorkRadius(at)
+        || golem.room() <= 0) {
+      return GolemActResult.FAILED;
+    }
+    if (!claimAllows(golem, at) || !golem.canAccessChest(at)) {
+      return GolemActResult.BLOCKED;
+    }
+    return drained(golem, drain(golem, inventory, stack -> collects(area, at, stack)));
+  }
+
+  private GolemActResult drained(GolemContext golem, int moved) {
+    if (moved <= 0) {
+      return GolemActResult.FAILED;
+    }
+    golem.workXp(core.config().workXpPerStack);
+    return GolemActResult.DONE;
+  }
+
+  /**
+   * Moves collectable stacks {@code wanted} accepts from {@code source} into the golem's cargo. Each slot loses exactly
+   * what the cargo took, so a stack the cargo only partly fits keeps the rest in its slot. Returns the items moved.
+   */
+  static int drain(GolemContext golem, InventoryRef source, Predicate<ItemRef> wanted) {
+    int moved = 0;
+    for (int slot = 0; slot < source.size(); slot++) {
+      int room = golem.room();
+      if (room <= 0) {
+        break;
+      }
+      ItemRef held = source.item(slot);
+      if (!collectable(held) || !wanted.test(held)) {
+        continue;
+      }
+      ItemRef original = held.copy();
+      int taking = Math.min(original.amount(), room);
+      source.setItem(slot, taking >= original.amount() ? null : original.copyWithAmount(original.amount() - taking));
+      int left;
+      try {
+        left = golem.carry(original.copyWithAmount(taking)).map(ItemRef::amount).orElse(0);
+      } catch (RuntimeException failure) {
+        source.setItem(slot, original);
+        throw failure;
+      }
+      int carried = Math.max(0, taking - Math.max(0, left));
+      if (carried < taking) {
+        source.setItem(slot, original.copyWithAmount(original.amount() - carried));
+      }
+      moved += carried;
+    }
+    return moved;
+  }
+
+  private static boolean holdsCollectable(InventoryRef inventory, GatherArea area, Loc at) {
+    for (ItemRef stack : inventory.contents()) {
+      if (collectable(stack) && collects(area, at, stack)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   boolean eligible(ItemEntityRef item, UUID owner, long nowMillis) {
@@ -364,15 +491,19 @@ final class GathererWork implements GolemCoreBehavior {
   }
 
   private static List<ExperienceOrbRef> orbs(WorldRef world, GatherArea area) {
+    return inArea(ExperienceOrbRef.class, world, area);
+  }
+
+  private static <T extends EntityRef> List<T> inArea(Class<T> type, WorldRef world, GatherArea area) {
     if (!area.byNodes()) {
       Loc center = new Loc(world, area.x(), area.y(), area.z());
-      return nearby(ExperienceOrbRef.class, center, area.radius(), area.radius(), area.radius());
+      return nearby(type, center, area.radius(), area.radius(), area.radius());
     }
-    Map<UUID, ExperienceOrbRef> found = new LinkedHashMap<>();
+    Map<UUID, T> found = new LinkedHashMap<>();
     for (GatherArea.Box box : area.nodes()) {
       Loc center = new Loc(world, box.centerX(), box.centerY(), box.centerZ());
-      for (ExperienceOrbRef orb : nearby(ExperienceOrbRef.class, center, box.halfX(), box.halfY(), box.halfZ())) {
-        found.putIfAbsent(orb.uuid(), orb);
+      for (T entity : nearby(type, center, box.halfX(), box.halfY(), box.halfZ())) {
+        found.putIfAbsent(entity.uuid(), entity);
       }
     }
     return List.copyOf(found.values());

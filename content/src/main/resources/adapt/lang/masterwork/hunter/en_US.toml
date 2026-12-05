@@ -1,7 +1,7 @@
 # Masterwork text of hunter: [skill.hunter] masterwork_perk, and [hunter.<adaptation>] masterwork
 
 [skill.hunter]
-masterwork_perk = "Struck boons cost no hunger and never poison you."
+masterwork_perk = "Bloodrush: each hit you take raises your Struck boons one level, up to +{stacks}, for {time}; hitting back refreshes it. Struck boons cost no hunger and never poison you."
 
 [hunter.adrenaline]
 masterwork = "The low-health bonus also applies to your arrows and thrown hits."

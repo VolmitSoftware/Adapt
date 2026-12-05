@@ -8,6 +8,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationGroup;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.LearnerPulse;
+import art.arcane.adapt.api.content.MasterworkGroup;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.SkillConfig;
@@ -483,6 +484,16 @@ public final class SkillHost extends ComponentHost implements SkillRuntime {
   public String masterworkPerk() {
     MessageKey declared = AdaptLanguage.declared(textKey + ".masterwork_perk");
     return declared == null ? "" : AdaptLanguage.text(declared, AdaptLanguage.values(skill.masterworkPerkValues()));
+  }
+
+  /**
+   * The message {@code <skill key>.masterwork_group_perk.<group>}, {@code <group>} being the last segment of the group
+   * id's path, with the skill's values for that group; empty when no bundle declares it.
+   */
+  public String masterworkGroupPerk(MasterworkGroup group) {
+    String path = group.id().path();
+    MessageKey declared = AdaptLanguage.declared(textKey + ".masterwork_group_perk." + path.substring(path.lastIndexOf('/') + 1));
+    return declared == null ? "" : AdaptLanguage.text(declared, AdaptLanguage.values(skill.masterworkGroupPerkValues(group.id())));
   }
 
   @Override

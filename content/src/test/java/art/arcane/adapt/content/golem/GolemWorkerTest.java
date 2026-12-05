@@ -13,8 +13,10 @@ import art.arcane.adapt.content.golem.node.NodeBehavior;
 import art.arcane.adapt.content.golem.node.NodeBehaviors;
 import art.arcane.adapt.content.golem.node.NodeContext;
 import art.arcane.adapt.content.golem.node.NodeCuboid;
+import art.arcane.adapt.content.golem.node.NodeIndex;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
+import art.arcane.adapt.content.golem.node.NodeService;
 import art.arcane.adapt.content.golem.node.NodeStatus;
 import art.arcane.adapt.content.golem.node.RedstoneMode;
 import art.arcane.adapt.content.golem.node.ScanBudget;
@@ -49,6 +51,7 @@ import java.util.function.Function;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.contains;
@@ -84,6 +87,7 @@ class GolemWorkerTest extends AdaptTestBase {
   private final Adaptation<?> nodePolicy = mock(Adaptation.class);
   private final Adaptation<?> bindingPolicy = mock(Adaptation.class);
   private final AtomicReference<Loc> position = new AtomicReference<>();
+  private final GolemGroupPerks.Source logistics = (UUID owner, Id group) -> OWNER.equals(owner) && GolemGroupPerks.LOGISTICS.equals(group);
   private FakeGolemPlatform platform;
   private WorldRef world;
   private GolemTaskBoard board;
@@ -127,6 +131,7 @@ class GolemWorkerTest extends AdaptTestBase {
     for (GolemRunes.Augments registered : augments) {
       GolemRunes.unregister(registered);
     }
+    GolemGroupPerks.unregister(logistics);
   }
 
   @Test
@@ -159,6 +164,54 @@ class GolemWorkerTest extends AdaptTestBase {
     assertThat(preferred.isClosed()).isTrue();
     assertThat(brain.handle().state().stats().tasks()).isEqualTo(1L);
     assertThat(board.status(priority, platform.now)).isEqualTo(NodeStatus.WORKING);
+  }
+
+  @Test
+  void withLinkedNodesAnIdleGolemWorksANodeOfItsKindPastItsRadiusAndStaysOnLeashThere() {
+    List<GolemTask> acted = new ArrayList<>();
+    collector((golem, task) -> {
+      acted.add(task);
+      return GolemActResult.DONE;
+    });
+    NodeKey far = new NodeKey(WORLD, 60, 64, 0, BlockFace.UP);
+    NodeRecord record = NodeRecord.builder(OWNER, NodeType.COLLECTION, BlockFace.UP).build();
+    platform.nodes.put(far, record);
+    GolemTask task = GolemTask.builder(far, NodeType.COLLECTION, "pickup", GolemTarget.block(WORLD, 61, 64, 0)).build();
+    board.offer(task, 16);
+    NodeService nodes = mock(NodeService.class);
+    NodeIndex index = mock(NodeIndex.class);
+    lenient().when(nodes.index()).thenReturn(index);
+    lenient().when(index.near(eq(WORLD), anyDouble(), anyDouble(), anyDouble(), anyDouble())).thenReturn(List.of(new NodeIndex.Entry(far, record)));
+    GolemGroupPerks.Source linked = (UUID owner, Id group) -> OWNER.equals(owner) && GolemGroupPerks.BINDING.equals(group);
+    GolemGroupPerks.register(linked);
+    try (MockedStatic<GolemancyRuntime> runtime = mockStatic(GolemancyRuntime.class, CALLS_REAL_METHODS)) {
+      runtime.when(GolemancyRuntime::nodes).thenReturn(Optional.of(nodes));
+      brain.start();
+
+      platform.runDelayed();
+      assertThat(task.heldBy(brain.handle().id(), platform.now)).isTrue();
+      assertThat(controller.lastMove()).isEqualTo("61.5,64.5,0.5");
+
+      position.set(at(60, 64, 0));
+      pulse(250L);
+      assertThat(acted).containsExactly(task);
+    } finally {
+      GolemGroupPerks.unregister(linked);
+    }
+  }
+
+  @Test
+  void withoutLinkedNodesANodePastTheWorkRadiusGetsNoGolem() {
+    collector((golem, task) -> GolemActResult.DONE);
+    NodeKey far = new NodeKey(WORLD, 60, 64, 0, BlockFace.UP);
+    platform.nodes.put(far, NodeRecord.builder(OWNER, NodeType.COLLECTION, BlockFace.UP).build());
+    GolemTask task = GolemTask.builder(far, NodeType.COLLECTION, "pickup", GolemTarget.block(WORLD, 61, 64, 0)).build();
+    board.offer(task, 16);
+    brain.start();
+
+    platform.runDelayed();
+
+    assertThat(task.holder(platform.now)).isEmpty();
   }
 
   @Test
@@ -536,6 +589,47 @@ class GolemWorkerTest extends AdaptTestBase {
     assertThat(platform.fullSignals).isEqualTo(2);
     assertThat(carried(Id.minecraft("wheat"))).isEqualTo(64);
     assertThat(controller.calls).noneMatch(call -> call.startsWith("interact"));
+  }
+
+  @Test
+  void withOverflowLinesCargoNothingElseTakesGoesToTheNearestContainerHoldingItAndNoItemIsLostOrCopied() {
+    GolemGroupPerks.register(logistics);
+    homeChest(1).addItem(GolemTestItems.stack(Id.minecraft("stone"), 64));
+    InventoryRef overflow = overflowChest(3, 64, 0, GolemTestItems.stack(Id.minecraft("wheat"), 60), GolemTestItems.stack(Id.minecraft("stone"), 64));
+    carry(Id.minecraft("wheat"), 64);
+    brain.start();
+
+    platform.runDelayed();
+    assertThat(brain.state()).isEqualTo(GolemBrainState.DELIVER);
+    assertThat(controller.lastMove()).isEqualTo("3.5,64.5,0.5");
+    position.set(at(2, 64, 0));
+    pulse(250L);
+    pulse(1_000L);
+
+    assertThat(GolemTestItems.count(overflow, Id.minecraft("wheat"))).isEqualTo(64);
+    assertThat(carried(Id.minecraft("wheat"))).isEqualTo(60);
+    assertThat(GolemTestItems.count(overflow, Id.minecraft("wheat")) + carried(Id.minecraft("wheat"))).isEqualTo(124);
+  }
+
+  @Test
+  void overflowSkipsContainersWithoutTheItemOrThatTheOwnerMayNotOpenAndNeedsTheLogisticsGroup() {
+    homeChest(1).addItem(GolemTestItems.stack(Id.minecraft("stone"), 64));
+    InventoryRef carrots = overflowChest(3, 64, 0, GolemTestItems.stack(Id.minecraft("carrot"), 1));
+    carry(Id.minecraft("wheat"), 64);
+    brain.start();
+    platform.runDelayed();
+    assertThat(controller.calls).noneMatch(call -> call.startsWith("move"));
+
+    GolemGroupPerks.register(logistics);
+    pulse(3_000L);
+    assertThat(controller.calls).noneMatch(call -> call.startsWith("move"));
+    assertThat(GolemTestItems.count(carrots, Id.minecraft("wheat"))).isZero();
+
+    carrots.addItem(GolemTestItems.stack(Id.minecraft("wheat"), 1));
+    lenient().when(bindingPolicy.canAccessChest(any(PlayerRef.class), any(Loc.class))).thenReturn(false);
+    pulse(3_000L);
+    assertThat(controller.calls).noneMatch(call -> call.startsWith("move"));
+    assertThat(carried(Id.minecraft("wheat"))).isEqualTo(64);
   }
 
   @Test
@@ -2338,6 +2432,16 @@ class GolemWorkerTest extends AdaptTestBase {
   private InventoryRef homeChest(int slots) {
     brain.handle().setHomeChest(HOME_CHEST);
     return chest(HOME_CHEST.x(), HOME_CHEST.y(), HOME_CHEST.z(), slots);
+  }
+
+  private InventoryRef overflowChest(int x, int y, int z, ItemRef... contents) {
+    InventoryRef inventory = chest(x, y, z, contents.length);
+    for (ItemRef item : contents) {
+      inventory.addItem(item);
+    }
+    lenient().when(world.isChunkLoaded(x >> 4, z >> 4)).thenReturn(true);
+    lenient().when(world.blockEntities(x >> 4, z >> 4)).thenReturn(List.of(block(x, y, z)));
+    return inventory;
   }
 
   private InventoryRef chest(int x, int y, int z, int slots) {

@@ -39,6 +39,7 @@ import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.FireworkEffectMeta;
 import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.inventory.meta.Repairable;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -333,6 +334,11 @@ public final class BukkitItemRef implements ItemRef {
   @Override
   public int maxDamage() {
     return BukkitItem120Version.maxDamage(stack.getItemMeta(), stack.getType());
+  }
+
+  @Override
+  public int priorWork() {
+    return stack.getItemMeta() instanceof Repairable repairable && repairable.hasRepairCost() ? repairable.getRepairCost() : 0;
   }
 
   @Override

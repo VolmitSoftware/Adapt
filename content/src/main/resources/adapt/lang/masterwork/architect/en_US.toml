@@ -1,7 +1,7 @@
 # Masterwork text of architect: [skill.architect] masterwork_perk, and [architect.<adaptation>] masterwork
 
 [skill.architect]
-masterwork_perk = "Right-click the air to place the block in your hand on a face up to 10 blocks away; it still uses the block."
+masterwork_perk = "Master Plan: a Chalk Line rectangle up to {side}x{side} is a canvas. Sneak-right-click with the chalk wand and a block in your off hand to fill it from your inventory, one block per spot, and Smart Shape on any block inside turns every block in it."
 
 [architect.elevator]
 masterwork = "New Elevators link to another up to 96 blocks above or below instead of 32."

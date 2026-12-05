@@ -30,6 +30,8 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -265,9 +267,6 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
     if (p.isSneaking()) {
       shouldReturnForPlayer(p, () -> {
         addStat(p, "stealth.kills.sneaking", 1);
-        if (masterworked(p)) {
-          resetDecoyCooldowns(p.uuid());
-        }
         if (MobOrigin.paysKillReward(this, p, victim)) {
           kill.award(p, victim.location(), getConfig().sneakKillXP);
         }
@@ -279,14 +278,30 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
     }
   }
 
-  /** The masterwork perk: a crouched kill takes the Shadow Decoy and Decoy Swap cooldowns off. */
-  private void resetDecoyCooldowns(UUID playerId) {
-    if (shadowDecoy != null) {
-      shadowDecoy.clearCooldown(playerId);
+  /** The masterwork perk: the damage the player's Shadow Decoy deals a mob it drew; 0 without masterwork. */
+  public double decoyStrikeDamage(PlayerRef owner) {
+    return masterworked(owner) ? owner.attributeValue(Attributes.ATTACK_DAMAGE) * getConfig().masterworkDecoyStrikeShare : 0D;
+  }
+
+  public long decoyStrikeMillis() {
+    return Math.max(50L, getConfig().masterworkDecoyStrikeMillis);
+  }
+
+  public double decoyStrikeReach() {
+    return getConfig().masterworkDecoyStrikeReach;
+  }
+
+  /** The masterwork perk: a Decoy Swap leaves a Smoke Pellet cloud where the player was and where they arrive. */
+  public void swapSmoke(PlayerRef p, Loc origin, Loc destination) {
+    if (smokePellet != null && masterworked(p)) {
+      smokePellet.cloud(p, origin);
+      smokePellet.cloud(p, destination);
     }
-    if (decoySwap != null) {
-      decoySwap.clearCooldown(playerId);
-    }
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("share", Format.pc(getConfig().masterworkDecoyStrikeShare, 0));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -332,6 +347,12 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
 
 
   protected static class Config extends SkillConfig {
+    @ConfigDoc(value = "Masterwork: share of the owner's attack damage a Shadow Decoy strike deals.", impact = "Higher values make the decoy hit harder.")
+    double masterworkDecoyStrikeShare = 0.4D;
+    @ConfigDoc(value = "Masterwork: milliseconds between two decoy strikes on the same mob.", impact = "Lower values make the decoy hit more often.")
+    long masterworkDecoyStrikeMillis = 1000L;
+    @ConfigDoc(value = "Masterwork: blocks from the decoy a drawn mob can be struck.", impact = "Higher values let the decoy hit mobs further away.")
+    double masterworkDecoyStrikeReach = 3.5D;
     @ConfigDoc(value = "Controls Challenge Sneak1k Reward for the Stealth skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double challengeSneak1kReward = 1750;
     @ConfigDoc(value = "Controls Challenge Sneak5k Reward for the Stealth skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

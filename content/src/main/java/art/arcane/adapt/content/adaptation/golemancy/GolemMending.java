@@ -44,6 +44,7 @@ import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemFit;
+import art.arcane.adapt.content.golem.GolemGroupPerks;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMend;
 import art.arcane.adapt.content.golem.GolemRegistry;
@@ -67,6 +68,7 @@ import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityRegainHealthEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.fx.ParticleSpec;
@@ -95,9 +97,13 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
   private static final long REPAIR_WINDOW_MILLIS = 1_000L;
   private static final long MILLIS_PER_SECOND = 1_000L;
   private static final int TICKS_PER_SECOND = 20;
+  private static final int FIRST_ARMOR_SLOT = 36;
+  private static final int LAST_ARMOR_SLOT = 39;
+  private static final double MAX_FIELD_REPAIR_RADIUS = 64D;
 
   private volatile GolemMend.Mender mender;
   private final Map<UUID, PendingRepair> repairs = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> fieldRepairReady = new ConcurrentHashMap<>();
 
   public GolemMending() {
     super(ID);
@@ -115,6 +121,7 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
       GolemMend.unregister(registered);
     }
     repairs.clear();
+    fieldRepairReady.clear();
     super.unregister();
   }
 
@@ -145,13 +152,14 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
 
   @Override
   public boolean hasTickDemand() {
-    return !repairs.isEmpty();
+    return !repairs.isEmpty() || !fieldRepairReady.isEmpty();
   }
 
   @Override
   public void onTick() {
     long now = System.currentTimeMillis();
     repairs.values().removeIf(repair -> now >= repair.until());
+    fieldRepairReady.values().removeIf(ready -> now >= ready);
   }
 
 
@@ -216,6 +224,116 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     }
   }
 
+  /** Field Repair: with the Command group, a badly hurt golem near you is repaired at once from the repair items you carry. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageEvent e) {
+    if (e.isCancelled() || !(e.entity() instanceof MobRef golem)) {
+      return;
+    }
+    GolemHandle handle = GolemancyRuntime.handle(golem).orElse(null);
+    if (handle == null || !fieldRepair(handle.owner())) {
+      return;
+    }
+    PlayerProfile owner = AdaptApi.players().find(handle.owner()).orElse(null);
+    if (owner != null) {
+      AdaptApi.scheduler().runEntity(golem, () -> fieldRepair(owner.player(), golem, handle), 1);
+    }
+  }
+
+  boolean fieldRepair(UUID owner) {
+    return GolemGroupPerks.active(owner, GolemGroupPerks.COMMAND);
+  }
+
+  /** Heals {@code golem} by the Field Repair fraction of its health, paid with the owner's repair items at the usual rate. */
+  void fieldRepair(PlayerRef player, MobRef golem, GolemHandle handle) {
+    Config config = getConfig();
+    if (!golem.isValid() || golem.isDead() || !player.isOnline() || !AdaptApi.scheduler().owns(player)) {
+      return;
+    }
+    Loc at = golem.location();
+    Loc from = player.location();
+    double radius = config.masterworkFieldRepairRadius;
+    if (!at.sameWorld(from) || at.distanceSquared(from) > radius * radius) {
+      return;
+    }
+    double max = GolemVitals.maxHealth(golem);
+    double health = golem.health();
+    long now = System.currentTimeMillis();
+    Long ready = fieldRepairReady.get(handle.id());
+    if (health <= 0D || health >= max * config.masterworkFieldRepairThreshold || (ready != null && now < ready)) {
+      return;
+    }
+    double perItem = MendingRules.repairPerItem(handle.body(), config, ownerLevel(handle));
+    double wanted = Math.min(max - health, max * config.masterworkFieldRepairFraction);
+    Id item = MendingRules.repairItem(handle.body());
+    boolean creative = player.gameMode() == GameMode.CREATIVE;
+    int needed = MendingRules.itemsFor(wanted, perItem);
+    int using = creative ? needed : Math.min(needed, repairItems(player.inventory(), item));
+    if (using <= 0) {
+      return;
+    }
+    double healed = GolemVitals.heal(golem, Math.min(wanted, using * perItem), EntityRegainHealthEvent.Reason.CUSTOM);
+    if (healed <= 0D) {
+      return;
+    }
+    if (!creative) {
+      takeRepairItems(player.inventory(), item, Math.min(using, MendingRules.itemsFor(healed, perItem)));
+    }
+    fieldRepairReady.put(handle.id(), now + config.masterworkFieldRepairCooldownSeconds * MILLIS_PER_SECOND);
+    fieldRepairFx(player, golem, handle.body());
+    GolemRepairXp.repaired(player, golem, healed);
+  }
+
+  /** The numbers the Command group perk text names. */
+  public Map<String, String> fieldRepairValues() {
+    Config config = getConfig();
+    return Map.of(
+        "threshold", Format.pc(config.masterworkFieldRepairThreshold, 0),
+        "heal", Format.pc(config.masterworkFieldRepairFraction, 0),
+        "radius", Format.f(config.masterworkFieldRepairRadius, 0),
+        "cooldown", Format.duration(config.masterworkFieldRepairCooldownSeconds * MILLIS_PER_SECOND, 0));
+  }
+
+  void fieldRepairFx(PlayerRef player, MobRef golem, GolemBody body) {
+    MendingRules.Remedy.of(MendingRules.repairItem(body)).ifPresentOrElse((MendingRules.Remedy remedy) -> mendFx(player, golem, remedy),
+        () -> cue(golem, FxCue.of(GolemancyDeclarations.CUE_MEND), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+            .particle(Particles.HEART, 3, 0D, golem.height() * 0.6D, 0D, 0.35D, 0D)
+            .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.8F, 1.0F)));
+  }
+
+  /** Plain stacks of {@code type} in the storage and off-hand slots; golem items are never counted. */
+  static int repairItems(PlayerInventoryRef inventory, Id type) {
+    int total = 0;
+    for (int slot = 0; slot < inventory.size(); slot++) {
+      ItemRef stack = repairStack(inventory, slot, type);
+      if (stack != null) {
+        total += stack.amount();
+      }
+    }
+    return total;
+  }
+
+  static void takeRepairItems(PlayerInventoryRef inventory, Id type, int amount) {
+    int left = amount;
+    for (int slot = 0; slot < inventory.size() && left > 0; slot++) {
+      ItemRef stack = repairStack(inventory, slot, type);
+      if (stack == null) {
+        continue;
+      }
+      int taken = Math.min(left, stack.amount());
+      left -= taken;
+      inventory.setItem(slot, taken >= stack.amount() ? null : stack.copyWithAmount(stack.amount() - taken));
+    }
+  }
+
+  private static ItemRef repairStack(PlayerInventoryRef inventory, int slot, Id type) {
+    if (slot >= FIRST_ARMOR_SLOT && slot <= LAST_ARMOR_SLOT) {
+      return null;
+    }
+    ItemRef stack = inventory.item(slot);
+    return stack == null || stack.isEmpty() || !type.equals(stack.type()) || GolemItems.isGolemItem(stack) ? null : stack;
+  }
+
   @Override
   protected void onRuntimeActivated() {
     GolemMend.Mender next = new Mender();
@@ -235,6 +353,10 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     loadedConfig.regenIntervalSeconds = Math.max(1, loadedConfig.regenIntervalSeconds);
     loadedConfig.rebornResistanceSeconds = Math.max(0, loadedConfig.rebornResistanceSeconds);
     loadedConfig.rebornResistanceAmplifier = Math.max(0, Math.min(MendingRules.MAX_AMPLIFIER, loadedConfig.rebornResistanceAmplifier));
+    loadedConfig.masterworkFieldRepairRadius = Math.min(MAX_FIELD_REPAIR_RADIUS, GolemancyRules.nonNegative(loadedConfig.masterworkFieldRepairRadius));
+    loadedConfig.masterworkFieldRepairThreshold = Math.min(1D, GolemancyRules.nonNegative(loadedConfig.masterworkFieldRepairThreshold));
+    loadedConfig.masterworkFieldRepairFraction = Math.min(1D, GolemancyRules.nonNegative(loadedConfig.masterworkFieldRepairFraction));
+    loadedConfig.masterworkFieldRepairCooldownSeconds = Math.max(1, loadedConfig.masterworkFieldRepairCooldownSeconds);
   }
 
   int ownerLevel(GolemHandle handle) {
@@ -558,6 +680,14 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     int rebornResistanceSeconds = 10;
     @ConfigDoc(value = "Amplifier of the Resistance a reborn golem gains, where 0 is Resistance I and 1 is Resistance II. Values load between 0 and 255.", impact = "Higher values make reborn golems take less damage.")
     int rebornResistanceAmplifier = 1;
+    @ConfigDoc(value = "Masterwork: blocks from you within which a golem gets Field Repair while you have the Command masterwork group, from 0 to 64.", impact = "Higher values repair golems farther from you.")
+    double masterworkFieldRepairRadius = 16;
+    @ConfigDoc(value = "Masterwork: fraction of its maximum health a golem must drop below for Field Repair, from 0 to 1. 0.3 is 30%.", impact = "Higher values repair golems sooner in a fight.")
+    double masterworkFieldRepairThreshold = 0.30;
+    @ConfigDoc(value = "Masterwork: fraction of its maximum health Field Repair heals at once, from 0 to 1, paid with the repair items you carry at their usual heal per item. 0.4 is 40%.", impact = "Higher values heal more per repair and use more items.")
+    double masterworkFieldRepairFraction = 0.40;
+    @ConfigDoc(value = "Masterwork: seconds before the same golem can get Field Repair again. Values below 1 load as 1.", impact = "Lower values let one golem be repaired more often.")
+    int masterworkFieldRepairCooldownSeconds = 30;
 
     public Config() {
       costFactor = 0.5;

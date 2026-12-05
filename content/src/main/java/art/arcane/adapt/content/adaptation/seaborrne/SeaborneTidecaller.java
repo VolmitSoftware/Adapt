@@ -208,7 +208,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
     }
     boolean water = getConfig().allowWaterTrigger && preferenceEnabled(p, WATER);
     boolean rain = getConfig().allowRainTrigger && preferenceEnabled(p, RAIN)
-        && (SeaborneWet.isRainingOn(p) || SeaborneWet.lingers(p));
+        && SeaborneWet.isRainingOn(p);
     PredictedMotion.sync(p, SeaborneDeclarations.Kernels.TIDE_DASH, new MotionTuning(level, Map.of(
         "distance", getDashDistance(level), "ticks", (double) getConfig().dashTicks,
         "cooldown", (double) getCooldownTicks(level), "water", water ? 1D : 0D, "rain", rain ? 1D : 0D,
@@ -524,7 +524,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
     }
 
     return getConfig().allowRainTrigger && preferenceEnabled(p, RAIN)
-        && (SeaborneWet.isRainingOn(p) || SeaborneWet.lingers(p));
+        && SeaborneWet.isRainingOn(p);
   }
 
   private Loc findSafeDashTarget(PlayerRef p, double maxDistance) {

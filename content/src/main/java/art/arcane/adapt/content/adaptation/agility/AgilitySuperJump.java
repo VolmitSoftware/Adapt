@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -254,12 +255,14 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
       applyBoost(p);
 
       UUID id = p.uuid();
-      if (!cooldowns.isReady(id, 1000)) {
+      long cooldownMillis = SkillAgility.flowCooldown(this, p, 1000L);
+      if (!cooldowns.isReady(id, cooldownMillis)) {
         return;
       }
 
-      cooldowns.mark(id, 1000);
+      cooldowns.mark(id, cooldownMillis);
       addStat(p, "agility.super-jump.jumps", 1);
+      SkillAgility.flow(this, p, "super-jump");
 
       AgilityHighJump.burst(this, p, getJumpHeight(getActiveLevel(p)));
       if (masterworked(p)) {

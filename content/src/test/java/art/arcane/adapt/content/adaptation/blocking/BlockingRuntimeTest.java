@@ -60,6 +60,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 class BlockingRuntimeTest {
   private static final Id NETHERITE_SHIELD = Id.adapt("blocking-phalanx-netherite-shield");
@@ -355,6 +356,56 @@ class BlockingRuntimeTest {
     assertThat(hit(zombie).isCancelled()).isTrue();
     raise();
     assertThat(hit(zombie).isCancelled()).isFalse();
+  }
+
+  @Test
+  void aMasterworkedPerfectGuardOpensARiposte() {
+    learn(BlockingPerfectGuard.class, 5);
+    SkillBlocking blocking = (SkillBlocking) AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("blocking");
+    FakeLiving zombie = zombie();
+    zombie.moveTo(player.location().add(player.location().direction().multiply(2D)));
+    profile.getData().addMasterwork(SkillBlocking.ID);
+
+    raise();
+    hit(zombie);
+
+    assertThat(blocking.riposting(player)).isTrue();
+    assertThat(blocking.wallRange(player, 3D)).isCloseTo(3D * Math.sqrt(2D), within(1.0E-9D));
+  }
+
+  @Test
+  void aPerfectGuardOpensNoRiposteWithoutMasterwork() {
+    learn(BlockingPerfectGuard.class, 5);
+    SkillBlocking blocking = (SkillBlocking) AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("blocking");
+    FakeLiving zombie = zombie();
+    zombie.moveTo(player.location().add(player.location().direction().multiply(2D)));
+
+    raise();
+    hit(zombie);
+
+    assertThat(blocking.riposting(player)).isFalse();
+    assertThat(blocking.wallRange(player, 3D)).isEqualTo(3D);
+  }
+
+  @Test
+  void counterGuardAlwaysStrikesBackDuringARiposte() {
+    learn(BlockingPerfectGuard.class, 5);
+    BlockingCounterGuard counter = learn(BlockingCounterGuard.class, 1);
+    counter.getConfig().reflectChanceBase = 0D;
+    counter.getConfig().reflectChanceFactor = 0D;
+    FakeLiving zombie = zombie();
+    zombie.moveTo(player.location().add(player.location().direction().multiply(2D)));
+    profile.getData().addMasterwork(SkillBlocking.ID);
+    raise();
+    hit(zombie);
+    platform.scheduler().advance(2);
+    double afterParry = zombie.damageTaken();
+
+    player.setBlocking(true);
+    hit(zombie);
+    platform.scheduler().advance(2);
+
+    assertThat(zombie.damageTaken()).isGreaterThan(afterParry);
   }
 
   @Test

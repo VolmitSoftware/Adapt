@@ -1,7 +1,7 @@
 # Masterwork text of brewing: [skill.brewing] masterwork_perk, and [brewing.<adaptation>] masterwork
 
 [skill.brewing]
-masterwork_perk = "Splash and lingering potions you brewed fly half again as far when thrown."
+masterwork_perk = "Volatile Mix: a splash or lingering potion you brewed that lands on a creature under a different brew of yours sets both off. Both spread {radius} blocks and act one level stronger for {time}."
 
 [brewing.lingering]
 masterwork = "Drinking your own brew while its effect still runs adds the new time to what is left."

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -135,7 +136,7 @@ public class BlockingCounterGuard extends SimpleAdaptation<BlockingCounterGuard.
         stacks,
         reservedStackCosts.getOrDefault(defenderId, 0)
     );
-    if (availableStacks <= 0 || !(ThreadLocalRandom.current().nextDouble() < getReflectChance(level))) {
+    if (availableStacks <= 0 || !(riposting(defender) || ThreadLocalRandom.current().nextDouble() < getReflectChance(level))) {
       return;
     }
 
@@ -318,6 +319,10 @@ public class BlockingCounterGuard extends SimpleAdaptation<BlockingCounterGuard.
           .burst(Particles.END_ROD, 6, 0.2D)
           .chord(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 1.3F, Sounds.ENTITY_ARROW_HIT, 0.5F, 0.9F);
     });
+  }
+
+  private boolean riposting(PlayerRef defender) {
+    return getSkill() instanceof SkillBlocking blocking && blocking.riposting(defender);
   }
 
   private double getReflectChance(int level) {

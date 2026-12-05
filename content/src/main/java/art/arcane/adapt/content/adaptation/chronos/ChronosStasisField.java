@@ -276,6 +276,24 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     return true;
   }
 
+  /**
+   * Opens a field on the player for {@code millis} with no shard, cooldown or XP: the freeze of the Chronos masterwork
+   * perk. False when no field could open.
+   */
+  public boolean stop(PlayerRef player, double radius, long millis) {
+    if (!stasis.isAccepting()) {
+      return false;
+    }
+    long now = System.currentTimeMillis();
+    ChronosStasis.StasisBubble bubble = stasis.open(player, player.location().add(0D, getCenterYOffset(), 0D), radius, now,
+        now + millis);
+    if (bubble == null) {
+      return false;
+    }
+    stasis.castFx(bubble);
+    return true;
+  }
+
   @Override
   public void onTick() {
     stasis.tick();

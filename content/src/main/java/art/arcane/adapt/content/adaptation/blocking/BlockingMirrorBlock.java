@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -125,8 +126,9 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
     }
 
     long now = System.currentTimeMillis();
+    boolean riposting = getSkill() instanceof SkillBlocking blocking && blocking.riposting(defender);
     boolean timed = timedRaise(defender, now);
-    if (!timed && !isMirrorReady(defender)) {
+    if (!timed && !riposting && !isMirrorReady(defender)) {
       return;
     }
 
@@ -136,7 +138,7 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
     int level = getActiveLevel(defender);
     if (timed) {
       parry.consume(defender);
-    } else {
+    } else if (!riposting) {
       long next = getStorageLong(defender, "mirrorBlockNext", 0L);
       if (next > now) {
         onCooldownTell(defender);

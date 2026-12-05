@@ -2,7 +2,6 @@ package art.arcane.adapt.content.adaptation.unarmed;
 
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -13,7 +12,9 @@ import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -89,26 +90,75 @@ class UnarmedMasterworkTest {
   }
 
   @Test
-  void aHitTakenMidComboStopsKnockbackOnceMasterworked() {
+  void aMasterworkedBareHandedSneakHalvesAHitFromTheFront() {
     masterwork();
-    FakeLiving zombie = zombie();
-    fillCombo(zombie);
-    double before = player.attributeValue(Attributes.KNOCKBACK_RESISTANCE);
+    player.setSneaking(true);
 
-    adapt.post(new EntityDamageByEntityEvent(player, zombie, zombie, DamageCause.ENTITY_ATTACK, MOB_ATTACK, 1D, false, null));
+    EntityDamageByEntityEvent hit = adapt.post(struck(ahead(), DamageCause.ENTITY_ATTACK));
 
-    assertThat(player.attributeValue(Attributes.KNOCKBACK_RESISTANCE)).isEqualTo(before + 1D);
+    assertThat(hit.damage()).isEqualTo(4D);
   }
 
   @Test
-  void aHitTakenMidComboKeepsKnockbackWithoutMasterwork() {
-    FakeLiving zombie = zombie();
-    fillCombo(zombie);
-    double before = player.attributeValue(Attributes.KNOCKBACK_RESISTANCE);
+  void aHitFromBehindIsNotBlocked() {
+    masterwork();
+    player.setSneaking(true);
 
-    adapt.post(new EntityDamageByEntityEvent(player, zombie, zombie, DamageCause.ENTITY_ATTACK, MOB_ATTACK, 1D, false, null));
+    EntityDamageByEntityEvent hit = adapt.post(struck(behind(), DamageCause.ENTITY_ATTACK));
 
-    assertThat(player.attributeValue(Attributes.KNOCKBACK_RESISTANCE)).isEqualTo(before);
+    assertThat(hit.damage()).isEqualTo(8D);
+  }
+
+  @Test
+  void aSneakTimedBeforeAProjectileDeflectsItAndFeedsTheCombo() {
+    masterwork();
+    player.setSneaking(true);
+    adapt.post(new PlayerToggleSneakEvent(player, true));
+
+    EntityDamageByEntityEvent hit = adapt.post(struck(ahead(), DamageCause.PROJECTILE));
+
+    assertThat(hit.isCancelled()).isTrue();
+    assertThat(chain.stacks(player)).isEqualTo(2);
+  }
+
+  @Test
+  void aSneakBlocksNothingWithoutMasterwork() {
+    player.setSneaking(true);
+
+    EntityDamageByEntityEvent hit = adapt.post(struck(ahead(), DamageCause.ENTITY_ATTACK));
+
+    assertThat(hit.damage()).isEqualTo(8D);
+  }
+
+  @Test
+  void aWeaponInHandBlocksNothing() {
+    masterwork();
+    player.setSneaking(true);
+    player.holding(FakeItem.tool("iron_sword", 250));
+
+    EntityDamageByEntityEvent hit = adapt.post(struck(ahead(), DamageCause.ENTITY_ATTACK));
+
+    assertThat(hit.damage()).isEqualTo(8D);
+  }
+
+  private FakeLiving ahead() {
+    Vec3 facing = player.location().direction().withY(0D).normalize();
+    return at(player.location().position().add(facing.multiply(2D)));
+  }
+
+  private FakeLiving behind() {
+    Vec3 facing = player.location().direction().withY(0D).normalize();
+    return at(player.location().position().subtract(facing.multiply(2D)));
+  }
+
+  private FakeLiving at(Vec3 position) {
+    FakeLiving zombie = new FakeLiving(Id.minecraft("zombie"), new Loc(platform.world(), position.x(), position.y(), position.z()));
+    zombie.trait(EntityTrait.MONSTER);
+    return zombie;
+  }
+
+  private EntityDamageByEntityEvent struck(FakeLiving attacker, DamageCause cause) {
+    return new EntityDamageByEntityEvent(player, attacker, attacker, cause, MOB_ATTACK, 8D, false, null);
   }
 
   private void masterwork() {

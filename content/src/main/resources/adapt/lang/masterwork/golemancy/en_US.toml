@@ -2,7 +2,7 @@
 # ([skill.golemancy.masterwork_group_perk] <group> names a group's perk when it has one), and [golemancy.<adaptation>] masterwork
 
 [skill.golemancy]
-masterwork_perk = "Landing on one of your own golems bounces you back up with no fall damage."
+masterwork_perk = "Artificer's Presence: your golems within {range} blocks of you work {bonus} faster, hit {bonus} harder and share your beneficial potion effects for as long as you have them."
 
 [skill.golemancy.masterwork_group]
 binding = "Binding"
@@ -17,6 +17,13 @@ golems = "The frost, copper and iron golems you bind."
 gathering = "The cores for golems that farm, log, mine, fish and ranch."
 logistics = "The cores for golems that collect dropped items and sort containers."
 command = "Ordering, healing and packing up your golems."
+
+[skill.golemancy.masterwork_group_perk]
+binding = "Linked Nodes: when nothing within its work radius needs work, a golem goes on to the nearest of up to {nodes} more nodes of its kind within {range} blocks of its home."
+gathering = "Wide Fields: harvest, lumber, breaker, pasture and fishing nodes work an area {size} larger on each axis."
+golems = "Apex Forms: frost golems slow hostile mobs within {frost_radius} blocks, and a copper golem's own hit starts Static Overdrive, once every {overdrive_cooldown}."
+logistics = "Overflow Lines: cargo with nowhere else to go is moved to the nearest container that already holds it, and Gatherers also empty hoppers and chest minecarts in their area."
+command = "Field Repair: a golem within {radius} blocks of you that drops below {threshold} health is healed {heal} of its maximum health at once from the repair items you carry, once every {cooldown} per golem."
 
 [golemancy.masterwork]
 masterwork = "You can keep one more masterwork golem."

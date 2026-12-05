@@ -22,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -53,22 +54,40 @@ class TamingMasterworkTest {
   }
 
   @Test
-  void ownersHitOnTheirPetIsCancelledOnceMasterworked() {
+  void aMasterworkedCommandGathersEveryPetWithinThirtyTwoBlocksAndLeapsThem() throws Exception {
+    TamingAlphasCommand command = learn(TamingAlphasCommand.class);
+
+    TamePackCommand.Tuning tuning = tuning(command, true);
+
+    assertThat(tuning.range()).isEqualTo(32D);
+    assertThat(tuning.petLimit()).isEqualTo(TamePackCommand.everyPet());
+    assertThat(tuning.leap()).isEqualTo(0.9D);
+  }
+
+  @Test
+  void aCommandKeepsItsRangeAndDoesNotLeapWithoutMasterwork() throws Exception {
+    TamingAlphasCommand command = learn(TamingAlphasCommand.class);
+
+    TamePackCommand.Tuning tuning = tuning(command, false);
+
+    assertThat(tuning.range()).isLessThan(32D);
+    assertThat(tuning.leap()).isZero();
+  }
+
+  @Test
+  void ownersHitOnTheirPetLandsOnceMasterworked() {
     masterwork();
     FakeLiving wolf = pet();
 
     EntityDamageByEntityEvent hit = adapt.post(hit(wolf));
 
-    assertThat(hit.isCancelled()).isTrue();
+    assertThat(hit.isCancelled()).isFalse();
   }
 
-  @Test
-  void ownersHitOnTheirPetLandsWithoutMasterwork() {
-    FakeLiving wolf = pet();
-
-    EntityDamageByEntityEvent hit = adapt.post(hit(wolf));
-
-    assertThat(hit.isCancelled()).isFalse();
+  private static TamePackCommand.Tuning tuning(TamingAlphasCommand command, boolean masterwork) throws Exception {
+    Method tuning = TamingAlphasCommand.class.getDeclaredMethod("tuning", int.class, boolean.class);
+    tuning.setAccessible(true);
+    return (TamePackCommand.Tuning) tuning.invoke(command, command.getMaxLevel(), masterwork);
   }
 
   @Test

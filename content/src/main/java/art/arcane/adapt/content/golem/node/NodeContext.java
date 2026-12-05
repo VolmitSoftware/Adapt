@@ -27,6 +27,7 @@ public final class NodeContext {
   private Map<Long, Optional<InventoryRef>> blocks;
   private Map<Long, Optional<InventoryRef>> containers;
   private NodeStatus status;
+  private NodeCuboid area;
 
   NodeContext(NodePlatform platform, NodeScanPass pass, GolemTaskBoard board, ScanBudget budget, Adaptation<?> policy, long nowMillis) {
     this.platform = Objects.requireNonNull(platform);
@@ -67,9 +68,13 @@ public final class NodeContext {
   }
 
   public Optional<BlockRef> block(int areaIndex) {
-    int[] position = NodeArea.position(pass.key(), pass.record(), areaIndex);
+    if (area == null) {
+      area = NodeArea.area(pass.record());
+    }
+    int[] position = NodeArea.position(pass.key(), area, areaIndex);
     WorldRef world = pass.world();
-    if (!platform.chunkLoaded(world, position[0] >> 4, position[2] >> 4)
+    if (area != pass.record().area() && (position[1] < world.minHeight() || position[1] >= world.maxHeight())
+        || !platform.chunkLoaded(world, position[0] >> 4, position[2] >> 4)
         || !platform.owns(new Loc(world, position[0], position[1], position[2]))) {
       return Optional.empty();
     }

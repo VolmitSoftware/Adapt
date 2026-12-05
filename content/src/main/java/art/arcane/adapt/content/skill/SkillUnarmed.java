@@ -19,8 +19,6 @@
 package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
-import art.arcane.adapt.api.attribute.AdaptAttributeService;
-import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
@@ -34,6 +32,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -57,24 +56,29 @@ import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
-import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
   public static final Id ID = Id.adapt("unarmed");
-  private static final String MASTERWORK_BRACE = "masterwork_brace";
+  /** When each masterworked player last started sneaking, in milliseconds. */
+  private final Map<UUID, Long> crouched = playerState();
   private final XpSource combat = xpSource("combat", Text.key("adapt.xp_guide.unarmed.combat"));
   private final XpSource kill = xpSource("kill", Text.key("adapt.xp_guide.unarmed.kill"));
   private final Cooldowns cooldowns = cooldowns();
@@ -230,30 +234,61 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
     });
   }
 
-  /** The masterwork perk: a bare-handed player deep in a Combo Chain shrugs off the knockback of the hit. */
+  @Handle
+  public void on(PlayerToggleSneakEvent e) {
+    if (e.isSneaking() && masterworked(e.player())) {
+      crouched.put(e.player().uuid(), System.currentTimeMillis());
+    }
+  }
+
+  /**
+   * The masterwork perk: sneaking bare-handed halves damage from the front, and a sneak timed just before a projectile
+   * lands deflects it and feeds the Combo Chain.
+   */
   @Handle(priority = EventPriority.HIGH)
-  public void braced(EntityDamageByEntityEvent e) {
-    if (!(e.entity() instanceof PlayerRef p) || !masterworked(p)
-        || ItemKinds.isTool(p.inventory().mainHand()) || ItemKinds.isTool(p.inventory().offHand())) {
+  public void ironBody(EntityDamageByEntityEvent e) {
+    if (!(e.entity() instanceof PlayerRef p) || !p.isSneaking() || !masterworked(p)
+        || !p.inventory().mainHand().type().isAir() || !frontal(p, e.damager())) {
       return;
     }
-    UnarmedComboChain chain = UnarmedComboChain.learned(p);
-    if (chain != null && chain.stacks(p) >= getConfig().masterworkPerkMinStacks) {
-      AdaptAttributeService.get().applyTimed(p, getId().toString(), MASTERWORK_BRACE, Attributes.KNOCKBACK_RESISTANCE,
-          1D, AttributeOperation.ADD_VALUE, getConfig().masterworkPerkTicks);
-    }
+    shouldReturnForPlayer(p, () -> {
+      Long crouch = crouched.get(p.uuid());
+      if (e.cause() == DamageCause.PROJECTILE && crouch != null
+          && System.currentTimeMillis() - crouch <= getConfig().masterworkDeflectMillis) {
+        e.setCancelled(true);
+        UnarmedComboChain chain = UnarmedComboChain.learned(p);
+        if (chain != null) {
+          chain.grant(p, getConfig().masterworkDeflectStacks);
+        }
+        fx(p.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
+            .particle(Particles.CRIT, 8, 0, 0, 0, 0.3D, 0.1D)
+            .chord(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.5F, Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.5F, 1.2F);
+        return;
+      }
+      e.setDamage(e.damage() * (1D - getConfig().masterworkFrontalBlock));
+      fx(p.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
+          .sound(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 0.7F);
+    });
+  }
+
+  private static boolean frontal(PlayerRef p, EntityRef source) {
+    Vec3 toward = source.location().position().subtract(p.location().position()).withY(0D);
+    Vec3 facing = p.location().direction().withY(0D);
+    return toward.lengthSquared() < 1.0E-6D || facing.lengthSquared() < 1.0E-6D || toward.dot(facing) > 0D;
   }
 
   @Override
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     if (!masterworked) {
-      AdaptAttributeService.get().remove(player, getId().toString(), MASTERWORK_BRACE, Attributes.KNOCKBACK_RESISTANCE);
+      crouched.remove(player.uuid());
     }
   }
 
   @Override
   public Map<String, String> masterworkPerkValues() {
-    return Map.of("stacks", String.valueOf(getConfig().masterworkPerkMinStacks));
+    return Map.of("block", Format.pc(getConfig().masterworkFrontalBlock, 0),
+        "window", Format.duration((double) getConfig().masterworkDeflectMillis, 0),
+        "stacks", String.valueOf(getConfig().masterworkDeflectStacks));
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
@@ -301,10 +336,12 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
     double challengeUnarmedCritReward = 750;
     @ConfigDoc(value = "Controls Challenge Unarmed Heavy Reward for the Unarmed skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double challengeUnarmedHeavyReward = 750;
-    @ConfigDoc(value = "Combo Chain stacks a masterworked player needs for hits to stop knocking them back.", impact = "Lower values brace the player earlier in a combo.")
-    int masterworkPerkMinStacks = 3;
-    @ConfigDoc(value = "Ticks the masterwork knockback immunity lasts after each hit taken.", impact = "Higher values keep the player planted longer after a hit.")
-    long masterworkPerkTicks = 10;
+    @ConfigDoc(value = "Masterwork: share of frontal damage a bare-handed sneak blocks.", impact = "Higher values block more; 0.5 halves the hit.")
+    double masterworkFrontalBlock = 0.5D;
+    @ConfigDoc(value = "Masterwork: how long after starting a sneak a projectile is deflected, in milliseconds.", impact = "Higher values make the deflect easier to time.")
+    long masterworkDeflectMillis = 300L;
+    @ConfigDoc(value = "Masterwork: Combo Chain stacks a deflect adds.", impact = "Higher values build the combo faster from deflects.")
+    int masterworkDeflectStacks = 2;
 
     public Config() {
     }

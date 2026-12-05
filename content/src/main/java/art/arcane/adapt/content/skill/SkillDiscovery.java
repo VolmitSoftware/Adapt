@@ -19,6 +19,8 @@
 package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -69,10 +71,11 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
-import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
@@ -96,12 +99,15 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.Environment;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   public static final Id ID = Id.adapt("discovery");
@@ -115,16 +121,17 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   private static final double DISCOVERY_RARE_VALUE = 24.0D;
   private static final Id BIOME_FIND = Id.minecraft("compass");
   private static final long TARGET_CHECK_INTERVAL_MILLIS = 500L;
-  private static final long HUNTED_CHECK_INTERVAL_MILLIS = 500L;
-  private static final String HUNTED_CHANNEL = ID + "/hunted";
-  private static final Rgb HUNTED = new Rgb(230, 40, 40);
-  private static final GlowLayer HUNTED_LAYER = new GlowLayer(Id.adapt("glow/discovery_hunted"), 440);
+  private static final long STUDIED_CHECK_INTERVAL_MILLIS = 500L;
+  private static final String STUDIED_CHANNEL = ID + "/studied";
+  private static final Rgb STUDIED = new Rgb(85, 255, 255);
+  private static final GlowLayer STUDIED_LAYER = new GlowLayer(Id.adapt("glow/discovery_studied"), 440);
 
   private final Cooldowns targetCheckThrottle = cooldowns();
   private final Map<UUID, TargetObservation> lastTargetObservations = playerState();
   private final Map<UUID, ItemScans> itemScans = playerState();
   private final Map<UUID, OrbBurst> orbBursts = playerState();
-  private final Map<UUID, Map<UUID, Integer>> hunters = playerState();
+  private final Map<UUID, Map<UUID, Integer>> studiedGlows = playerState();
+  private final Map<UUID, Map<UUID, Long>> fightHits = playerState();
   private int targetCursor;
 
 
@@ -233,7 +240,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     registerMilestone("challenge_discover_foods_10", "discovery.foods", 10, 500);
     registerMilestone("challenge_discover_foods_30", "discovery.foods", 30, 1500);
     pulseLearners(this::getInterval, this::pulseItemScans);
-    pulseLearners(() -> HUNTED_CHECK_INTERVAL_MILLIS, this::markHunters);
+    pulseLearners(() -> STUDIED_CHECK_INTERVAL_MILLIS, this::markStudied);
     registerGroup(Text.key("adapt.skill.discovery.group.exploring"), List.of(Id.parseAdapt("adapt:discovery/insight"), Id.parseAdapt("adapt:discovery/keen_eye"), Id.parseAdapt("adapt:discovery/sixth_sense"), Id.parseAdapt("adapt:discovery/cartographer_pulse"), Id.parseAdapt("adapt:discovery/trailblazer"), Id.parseAdapt("adapt:discovery/archaeologist"), Id.parseAdapt("adapt:discovery/relic_appraiser"), Id.parseAdapt("adapt:discovery/world_armor")));
     registerGroup(Text.key("adapt.skill.discovery.group.experience"), List.of(Id.parseAdapt("adapt:discovery/field_notes"), Id.parseAdapt("adapt:discovery/villager_att"), Id.parseAdapt("adapt:discovery/better_mending"), Id.parseAdapt("adapt:discovery/xp_resist"), Id.parseAdapt("adapt:discovery/polymath"), Id.parseAdapt("adapt:discovery/unity")));
   }
@@ -291,47 +298,103 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     }
   }
 
-  /** The masterwork perk: mobs targeting the player glow red for them through walls until they lose interest. */
-  private void markHunters(PlayerRef p, long elapsedMillis) {
-    Map<UUID, Integer> marked = hunters.get(p.uuid());
-    if (!masterworked(p) || shouldReturnForPlayer(p)) {
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("range", Format.f(getConfig().masterworkStudiedRange, 0),
+        "fight", Format.duration((double) getConfig().masterworkFightGapMillis, 0));
+  }
+
+  /**
+   * The masterwork perk: a species whose Field Notes bonus has reached the player's cap is Studied. Never for players
+   * or for a player without the masterwork.
+   */
+  public boolean studied(PlayerRef p, Id species) {
+    if (species == null || !masterworked(p) || shouldReturnForPlayer(p)) {
+      return false;
+    }
+    DiscoveryFieldNotes notes = fieldNotes();
+    return notes != null && notes.capped(p, species);
+  }
+
+  private DiscoveryFieldNotes fieldNotes() {
+    for (Adaptation<?> adaptation : getAdaptations()) {
+      if (adaptation instanceof DiscoveryFieldNotes notes) {
+        return notes;
+      }
+    }
+    return null;
+  }
+
+  /** The masterwork perk: Studied creatures near the player glow for them alone, through walls. */
+  void markStudied(PlayerRef p, long elapsedMillis) {
+    Map<UUID, Integer> marked = studiedGlows.get(p.uuid());
+    DiscoveryFieldNotes notes = fieldNotes();
+    if (notes == null || !masterworked(p) || shouldReturnForPlayer(p)) {
       if (marked != null) {
-        hunters.remove(p.uuid());
-        marked.forEach((UUID mob, Integer entityId) -> unmarkHunter(p, mob, entityId));
+        studiedGlows.remove(p.uuid());
+        marked.forEach((UUID mob, Integer entityId) -> unmarkStudied(p, mob, entityId));
       }
       return;
     }
-    double reach = getConfig().masterworkHuntedRange;
-    Map<UUID, Integer> current = new HashMap<>();
+    double reach = getConfig().masterworkStudiedRange;
+    Vec3 eye = p.location().position();
+    List<LivingRef> seen = new ArrayList<>();
     for (EntityRef entity : p.nearbyEntities(reach, reach, reach)) {
-      if (current.size() >= getConfig().masterworkMaxHunted) {
-        break;
+      if (entity instanceof LivingRef living && !(living instanceof PlayerRef) && living.isValid() && !living.isDead()
+          && eye.distanceSquared(living.location().position()) <= reach * reach && notes.capped(p, living.type())) {
+        seen.add(living);
       }
-      if (entity instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(p.uuid())) {
-        current.put(mob.uuid(), mob.entityId());
-        if ((marked == null || !marked.containsKey(mob.uuid()))
-            && !MarkViews.entity(HUNTED_CHANNEL, mob.uuid().toString(), p, mob, HUNTED, 0)) {
-          ViewerGlowPort.current().set(HUNTED_LAYER, mob, p, GlowColor.RED);
-        }
+    }
+    seen.sort(Comparator.comparingDouble((LivingRef living) -> eye.distanceSquared(living.location().position())));
+    Map<UUID, Integer> current = new HashMap<>();
+    for (LivingRef living : seen.subList(0, Math.min(seen.size(), Math.max(0, getConfig().masterworkMaxStudiedGlows)))) {
+      current.put(living.uuid(), living.entityId());
+      if ((marked == null || !marked.containsKey(living.uuid()))
+          && !MarkViews.entity(STUDIED_CHANNEL, living.uuid().toString(), p, living, STUDIED, 0)) {
+        ViewerGlowPort.current().set(STUDIED_LAYER, living, p, GlowColor.AQUA);
       }
     }
     if (marked != null) {
       marked.forEach((UUID mob, Integer entityId) -> {
         if (!current.containsKey(mob)) {
-          unmarkHunter(p, mob, entityId);
+          unmarkStudied(p, mob, entityId);
         }
       });
     }
     if (current.isEmpty()) {
-      hunters.remove(p.uuid());
+      studiedGlows.remove(p.uuid());
     } else {
-      hunters.put(p.uuid(), current);
+      studiedGlows.put(p.uuid(), current);
     }
   }
 
-  private static void unmarkHunter(PlayerRef p, UUID mob, int entityId) {
-    MarkViews.clearViewerKey(HUNTED_CHANNEL, mob.toString(), p.uuid());
-    ViewerGlowPort.current().unset(HUNTED_LAYER, mob, entityId, p);
+  private static void unmarkStudied(PlayerRef p, UUID mob, int entityId) {
+    MarkViews.clearViewerKey(STUDIED_CHANNEL, mob.toString(), p.uuid());
+    ViewerGlowPort.current().unset(STUDIED_LAYER, mob, entityId, p);
+  }
+
+  /**
+   * The masterwork perk: a Studied creature's first hit on the player in each fight deals nothing. A fight with that
+   * creature ends once it has gone the fight gap without hitting the player.
+   */
+  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+  public void on(EntityDamageByEntityEvent e) {
+    if (!(e.entity() instanceof PlayerRef p) || AbilityDamage.fixed(e)) {
+      return;
+    }
+    EntityRef damager = e.damager() instanceof ProjectileRef projectile ? projectile.shooter() : e.damager();
+    if (!(damager instanceof LivingRef mob) || mob instanceof PlayerRef || !studied(p, mob.type())) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    long gap = Math.max(0L, getConfig().masterworkFightGapMillis);
+    Map<UUID, Long> fights = fightHits.computeIfAbsent(p.uuid(), (UUID ignored) -> new ConcurrentHashMap<>());
+    fights.values().removeIf((Long at) -> now - at > gap);
+    if (fights.put(mob.uuid(), now) == null) {
+      e.setDamage(0D);
+      fx(p.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+          .sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.4F);
+    }
   }
 
   private void pulseItemScans(PlayerRef p, long elapsedMillis) {
@@ -780,10 +843,12 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     int orbXpWindowSeconds = 60;
     @ConfigDoc(value = "Most vanilla experience points that pay Discovery XP per player within one orbXpWindowSeconds window; points past it pay nothing. 0 removes the limit.", impact = "Higher values let larger bursts such as furnace and farm dumps pay; lower values clamp them sooner.")
     int orbXpPerWindow = 250;
-    @ConfigDoc(value = "Masterwork: how far from you a mob targeting you glows red, in blocks.", impact = "Higher values warn of hunters farther away but check more entities.")
-    double masterworkHuntedRange = 32;
-    @ConfigDoc(value = "Masterwork: most hunting mobs marked at once per player.", impact = "Lower values bound the glow work.")
-    int masterworkMaxHunted = 16;
+    @ConfigDoc(value = "Masterwork: how far from you a Studied creature glows for you through walls, in blocks.", impact = "Higher values show Studied creatures farther away but check more entities.")
+    double masterworkStudiedRange = 24;
+    @ConfigDoc(value = "Masterwork: most Studied creatures glowing at once per player, nearest first.", impact = "Lower values bound the glow work.")
+    int masterworkMaxStudiedGlows = 16;
+    @ConfigDoc(value = "Masterwork: milliseconds a Studied creature must go without hitting you before its next hit opens a new fight and deals nothing.", impact = "Lower values void hits more often.")
+    long masterworkFightGapMillis = 30000;
 
     public Config() {
     }

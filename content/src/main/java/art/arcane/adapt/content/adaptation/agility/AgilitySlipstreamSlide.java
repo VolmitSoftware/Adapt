@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -112,7 +113,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
     kernel.sync(p, ID, new MotionTuning(level, Map.of(
         "speed", getSlideForce(level),
         "maxTicks", (double) Math.max(3, (int) (getSlideTicks(level) * preference(p, DURATION).multiplier())),
-        "cooldown", (double) Math.max(1L, getCooldownMillis(level) / 50L))));
+        "cooldown", (double) Math.max(1L, SkillAgility.flowCooldown(this, p, getCooldownMillis(level)) / 50L))));
   }
 
   private void slid(PlayerRef p, MotionResult result) {
@@ -127,8 +128,9 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
       AgilityStamina.spend(p, getConfig().hungerCost);
     }
     int maxTicks = Math.max(3, (int) (getSlideTicks(level) * preference(p, DURATION).multiplier()));
-    HudStatus.cooldown(p, this, (maxTicks * 50L) + getCooldownMillis(level));
+    HudStatus.cooldown(p, this, (maxTicks * 50L) + SkillAgility.flowCooldown(this, p, getCooldownMillis(level)));
     addStat(p, "agility.slipstream-slide.slides", 1);
+    SkillAgility.flow(this, p, "slipstream-slide");
     xp(p, getConfig().xpPerSlide);
     if (level >= getMaxLevel()) {
       slide.slowThroughKernel(p, getSlideTicks(level), getSlowDurationTicks(), slowAmount(getConfig().slowAmplifier));
@@ -222,7 +224,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
     }
 
     UUID id = p.uuid();
-    long cooldownMillis = getCooldownMillis(level);
+    long cooldownMillis = SkillAgility.flowCooldown(this, p, getCooldownMillis(level));
     if (!slideCooldown.isReady(id, cooldownMillis)) {
       return;
     }
@@ -246,6 +248,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
         Math.max(3, (int) (getSlideTicks(level) * preference(p, DURATION).multiplier())), getSlideFrictionReduction());
 
     addStat(p, "agility.slipstream-slide.slides", 1);
+    SkillAgility.flow(this, p, "slipstream-slide");
     xp(p, getConfig().xpPerSlide);
 
     if (level >= getMaxLevel()) {

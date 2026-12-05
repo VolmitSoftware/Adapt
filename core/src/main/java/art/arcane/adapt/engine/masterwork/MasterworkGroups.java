@@ -206,9 +206,9 @@ public final class MasterworkGroups {
     return SkillHost.optionalText(TextKeys.skill(skill.getId()) + ".masterwork_group_about." + key(group));
   }
 
-  /** The passive the group gives, from {@code <skill key>.masterwork_group_perk.<group>}; empty when no bundle declares it. */
+  /** The passive the group gives, with its values filled in; empty when no bundle declares it. */
   public static String perk(Skill<?> skill, MasterworkGroup group) {
-    return SkillHost.optionalText(TextKeys.skill(skill.getId()) + ".masterwork_group_perk." + key(group));
+    return SkillHost.of(skill).masterworkGroupPerk(group);
   }
 
   /** The group's perk under its label ("Perk: ..."); empty when it has none. */

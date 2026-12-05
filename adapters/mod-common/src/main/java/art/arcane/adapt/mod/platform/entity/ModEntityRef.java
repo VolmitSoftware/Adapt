@@ -32,6 +32,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.Container;
+import art.arcane.adapt.platform.entity.InventoryRef;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ambient.AmbientCreature;
@@ -454,6 +456,15 @@ public class ModEntityRef implements EntityRef {
             source = fangs.getOwner();
         }
         return source == null ? null : ModRefs.entity(source);
+    }
+
+    @Override
+    public InventoryRef storage() {
+        Entity handle = handle();
+        if (!(handle instanceof Container container) || handle instanceof LivingEntity) {
+            return null;
+        }
+        return new ModInventoryRef(() -> container);
     }
 
     @Override

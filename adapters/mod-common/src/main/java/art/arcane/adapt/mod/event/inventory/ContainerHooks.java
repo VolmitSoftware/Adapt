@@ -1,8 +1,10 @@
 package art.arcane.adapt.mod.event.inventory;
 
+import art.arcane.adapt.api.world.AnvilLimitPort;
 import art.arcane.adapt.mod.event.InventoryHooks;
 import art.arcane.adapt.mod.event.ModEventMaps;
 import art.arcane.adapt.mod.event.ModEvents;
+import art.arcane.adapt.mod.fidelity.world.ModAnvilLimitPort;
 import art.arcane.adapt.mod.mixin.gapblock.CompoundContainerAccess;
 import art.arcane.adapt.mod.mixin.gapblock.MerchantMenuAccess;
 import art.arcane.adapt.mod.platform.ModConversions;
@@ -262,9 +264,19 @@ public final class ContainerHooks {
         return event.result() == null ? ItemStack.EMPTY : ModRefs.item(event.result()).copy();
     }
 
+    /** The "Too Expensive!" limit AnvilMenu#createResult checks: lifted while an anvil limit hook lifts it for the viewer. */
+    public static int anvilLimit(AbstractContainerMenu menu, int limit) {
+        if (ModAnvilLimitPort.idle()) {
+            return limit;
+        }
+        ServerPlayer player = viewer(menu);
+        return player != null && ModAnvilLimitPort.lifts(ModRefs.player(player)) ? Integer.MAX_VALUE : limit;
+    }
+
     /** RETURN of AnvilMenu#createResult. */
     public static void preparedAnvil(AbstractContainerMenu menu, String renameText, int cost, IntConsumer costWriter) {
-        if (!ModEvents.listening(PrepareAnvilEvent.class)) {
+        boolean listening = ModEvents.listening(PrepareAnvilEvent.class);
+        if (!listening && ModAnvilLimitPort.idle()) {
             return;
         }
         ServerPlayer player = viewer(menu);
@@ -272,16 +284,25 @@ public final class ContainerHooks {
             return;
         }
         Slot resultSlot = menu.getSlot(2);
-        ItemRef before = resultSlot.getItem().isEmpty() ? null : ModRefs.item(resultSlot.getItem());
-        PrepareAnvilEvent event = ModEvents.post(new PrepareAnvilEvent(ModRefs.player(player), InventoryKind.ANVIL, inputs(menu, 2), before,
-            renameText, cost));
+        int settled = cost;
         boolean changed = false;
-        if (event.repairCost() != cost) {
-            costWriter.accept(event.repairCost());
-            changed = true;
+        if (listening) {
+            ItemRef before = resultSlot.getItem().isEmpty() ? null : ModRefs.item(resultSlot.getItem());
+            PrepareAnvilEvent event = ModEvents.post(new PrepareAnvilEvent(ModRefs.player(player), InventoryKind.ANVIL, inputs(menu, 2), before,
+                renameText, cost));
+            settled = event.repairCost();
+            if (settled != cost) {
+                costWriter.accept(settled);
+                changed = true;
+            }
+            if (event.result() != before) {
+                resultSlot.set(event.result() == null ? ItemStack.EMPTY : ModRefs.item(event.result()).copy());
+                changed = true;
+            }
         }
-        if (event.result() != before) {
-            resultSlot.set(event.result() == null ? ItemStack.EMPTY : ModRefs.item(event.result()).copy());
+        if (settled >= AnvilLimitPort.VANILLA_LIMIT && !resultSlot.getItem().isEmpty() && !player.getAbilities().instabuild
+                && !ModAnvilLimitPort.idle() && ModAnvilLimitPort.lifts(ModRefs.player(player))) {
+            resultSlot.set(ItemStack.EMPTY);
             changed = true;
         }
         if (changed) {

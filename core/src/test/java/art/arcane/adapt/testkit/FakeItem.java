@@ -34,6 +34,7 @@ public final class FakeItem implements ItemRef {
   private final Id type;
   private int amount;
   private int damage;
+  private int priorWork;
   private int maxDamage;
   private int maxStackSize;
   private String displayName;
@@ -228,6 +229,11 @@ public final class FakeItem implements ItemRef {
     return this;
   }
 
+  public FakeItem withPriorWork(int value) {
+    priorWork = value;
+    return this;
+  }
+
   @Override
   public Id type() {
     return type;
@@ -336,6 +342,7 @@ public final class FakeItem implements ItemRef {
     copy.fireworkStarColor = fireworkStarColor;
     copy.shieldDesign = shieldDesign;
     copy.damage = damage;
+    copy.priorWork = priorWork;
     copy.maxDamage = maxDamage;
     copy.maxStackSize = maxStackSize;
     copy.displayName = displayName;
@@ -555,6 +562,11 @@ public final class FakeItem implements ItemRef {
   @Override
   public int damage() {
     return damage;
+  }
+
+  @Override
+  public int priorWork() {
+    return priorWork;
   }
 
   @Override

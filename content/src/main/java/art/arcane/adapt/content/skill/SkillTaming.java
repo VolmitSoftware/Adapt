@@ -31,6 +31,8 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -223,14 +225,29 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
     }
   }
 
-  /** Masterwork perk: the owner's own hits and shots never hurt their pets. */
-  @Handle(priority = EventPriority.HIGH)
-  public void onOwnerHitsPet(EntityDamageByEntityEvent e) {
-    EntityRef pet = e.entity();
-    UUID ownerId = pet.has(EntityTrait.TAMEABLE) ? pet.tameOwner() : null;
-    if (ownerId != null && e.causingEntity() instanceof PlayerRef p && ownerId.equals(p.uuid()) && masterworked(p)) {
-      e.setCancelled(true);
+  /** Masterwork perk: blocks from the owner Alpha's Command gathers combat pets. */
+  public double packMindRange() {
+    return getConfig().masterworkPackRange;
+  }
+
+  /** Masterwork perk: speed in blocks per tick a commanded pet leaps at the mark with. */
+  public double packMindLeap() {
+    return getConfig().masterworkPackLeap;
+  }
+
+  /** Masterwork perk: the commanded pack holds Battle Bond for the command's duration. */
+  public void holdBattleBond(PlayerRef owner, int ticks) {
+    for (Adaptation<?> adaptation : getAdaptations()) {
+      if (adaptation instanceof TamingBattleBond bond) {
+        bond.hold(owner, ticks, getConfig().masterworkPackRange);
+        return;
+      }
     }
+  }
+
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("range", Format.f(getConfig().masterworkPackRange, 0));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -316,6 +333,10 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
 
 
   protected static class Config extends SkillConfig {
+    @ConfigDoc(value = "Masterwork: blocks from the owner Alpha's Command gathers every combat pet.", impact = "Higher values call pets from further away.")
+    double masterworkPackRange = 32D;
+    @ConfigDoc(value = "Masterwork: speed in blocks per tick a commanded pet leaps at the mark with.", impact = "Higher values throw pets at the mark faster.")
+    double masterworkPackLeap = 0.9D;
     @ConfigDoc(value = "XP for breeding two animals.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double breedXp = 40;
     @ConfigDoc(value = "Milliseconds before the same two parents can pay breeding XP again.", impact = "Higher values reduce repeated breeding XP from one pair.")

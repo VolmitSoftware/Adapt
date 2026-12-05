@@ -121,7 +121,7 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
     if (!masterwork && !preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())) {
       return;
     }
-    int level = getActiveLevel(p);
+    int level = HunterStruck.raised(this, p, getActiveLevel(p));
     if (level <= 0
         || (AdaptApi.settings().hungerEffectPausesHunterAdaptations()
         && p.hasEffect(HUNGER))) {

@@ -32,11 +32,15 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.world.BuildBatch;
+import art.arcane.adapt.api.world.BuildBatches;
+import art.arcane.adapt.api.world.BuildResult;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBrickbat;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
@@ -47,7 +51,6 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
 import art.arcane.adapt.content.adaptation.architect.ArchitectGlass;
 import art.arcane.adapt.content.adaptation.architect.ArchitectGravityShift;
 import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
-import art.arcane.adapt.content.adaptation.architect.ArchitectReach;
 import art.arcane.adapt.content.adaptation.architect.ArchitectScaffolder;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSmartShape;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSteadyHands;
@@ -58,6 +61,11 @@ import art.arcane.adapt.content.adaptation.architect.blocks.ArchitectFuel;
 import art.arcane.adapt.content.adaptation.architect.upgraded.MasterBuilder;
 import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
 import art.arcane.adapt.content.adaptation.architect.upgraded.WreckingHand;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.item.ChalkWandItem;
+import art.arcane.adapt.content.item.ChalkWandItem.Mode;
+import art.arcane.adapt.content.item.ChalkWandItem.Point;
+import art.arcane.adapt.content.item.ChalkWandItem.WandData;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -68,18 +76,23 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
-import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
   public static final Id ID = Id.adapt("architect");
   private final XpSource place = xpSource("place", Text.key("adapt.xp_guide.architect.place"));
+  private static final int MASTER_PLAN_PACE = 16;
   private final Cooldowns highBuildPing = cooldowns();
 
   public SkillArchitect() {
@@ -252,27 +265,104 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
 
 
 
+  @Override
+  public Map<String, String> masterworkPerkValues() {
+    return Map.of("side", String.valueOf(getConfig().masterworkPlanSide));
+  }
+
   /**
-   * The masterwork perk: right-clicking the air with a block places it on the face the player aims at past their
-   * normal reach, paid from the hand and checked like any Architect reach placement.
+   * Masterwork perk, Master Plan: sneak-right-clicking with a chalk wand holding a flat rectangle and a block in the off
+   * hand fills the rectangle as one Builder's Wand batch, one inventory block per spot.
    */
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
-  public void on(PlayerInteractEvent e) {
+  @Handle(priority = EventPriority.HIGH)
+  public void plan(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    if (e.action() != InteractAction.RIGHT_CLICK_AIR || (e.hand() != null && e.hand() != Hand.MAIN_HAND)
-        || e.useItem() == UseResult.DENY || !masterworked(p) || shouldReturnForPlayer(p)
-        || ArchitectBuilds.placedState(p.inventory().mainHand()) == null) {
+    if (e.hand() != Hand.MAIN_HAND
+        || (e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)
+        || !masterworked(p) || shouldReturnForPlayer(p)
+        || !(BindingRoute.vanilla(p, ArchitectDeclarations.BIND_CHALK_FILL) ? p.isSneaking()
+        : BindingRoute.down(p, ArchitectDeclarations.BIND_CHALK_FILL))) {
       return;
     }
-    ArchitectPlacement owner = ArchitectBuilds.find(ArchitectPlacement.ID, ArchitectPlacement.class);
-    BlockRef spot = owner == null ? null : ArchitectReach.aimed(p, getConfig().masterworkPlaceReach);
-    if (spot == null || spot.center().distanceSquared(p.eyeLocation()) <= ArchitectReach.VANILLA_REACH * ArchitectReach.VANILLA_REACH
-        || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(spot.location()))
-        || !ArchitectReach.placeHeld(owner, p, spot)) {
+    WandData wand = ChalkWandItem.read(p.inventory().mainHand());
+    ItemRef off = p.inventory().offHand();
+    BlockStateRef state = ArchitectBuilds.placedState(off);
+    if (wand == null || state == null || !isRectangle(wand)) {
       return;
     }
-    e.setUseItem(UseResult.DENY);
-    fx(spot.center(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(ArchitectBuilds.setSound(spot.state()), 0.6f, 1.0f);
+    e.setCancelled(true);
+    List<BlockRef> canvas = masterPlan(p, wand);
+    ArchitectPlacement wandOwner = ArchitectBuilds.find(ArchitectPlacement.ID, ArchitectPlacement.class);
+    List<BlockRef> open = canvas.isEmpty() || wandOwner == null || BuildBatches.isRunning(p) ? List.of()
+        : ArchitectBuilds.openSpots(p.world(), points(canvas));
+    if (open.isEmpty()) {
+      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_DISPENSER_FAIL, 0.4f, 1.0f);
+      return;
+    }
+    BuildBatch.Builder batch = BuildBatch.of(wandOwner, p)
+        .pace(MASTER_PLAN_PACE)
+        .undoable(WreckingHand.kept(p))
+        .onDone((BuildResult result) -> {
+          HudStatus.show(p, ArchitectBuilds.report(result));
+          WreckingHand.site(p, result.blocks());
+        });
+    ItemRef unit = off.copyWithAmount(1);
+    for (BlockRef spot : open) {
+      batch.place(spot, state, unit);
+    }
+    if (BuildBatches.start(batch.build())) {
+      fx(open.getFirst().center(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(ArchitectBuilds.setSound(state), 0.6f, 1.0f);
+    }
+  }
+
+  /**
+   * Every block of the wand's flat Chalk Line rectangle, in the player's world and inside the build height, when the
+   * player is masterworked and no side is longer than {@code masterworkPlanSide}; else none.
+   */
+  public List<BlockRef> masterPlan(PlayerRef p, @Nullable WandData wand) {
+    if (wand == null || !masterworked(p) || !isRectangle(wand) || !p.world().uid().equals(wand.plan().worldId())) {
+      return List.of();
+    }
+    Point first = wand.plan().points().getFirst();
+    Point second = wand.plan().points().get(1);
+    int side = getConfig().masterworkPlanSide;
+    int minX = Math.min(first.x(), second.x());
+    int minY = Math.min(first.y(), second.y());
+    int minZ = Math.min(first.z(), second.z());
+    int maxX = Math.max(first.x(), second.x());
+    int maxY = Math.max(first.y(), second.y());
+    int maxZ = Math.max(first.z(), second.z());
+    if (maxX - minX >= side || maxY - minY >= side || maxZ - minZ >= side
+        || minY < p.world().minHeight() || maxY >= p.world().maxHeight()) {
+      return List.of();
+    }
+    List<BlockRef> blocks = new ArrayList<>();
+    for (int y = minY; y <= maxY; y++) {
+      for (int x = minX; x <= maxX; x++) {
+        for (int z = minZ; z <= maxZ; z++) {
+          blocks.add(p.world().blockAt(x, y, z));
+        }
+      }
+    }
+    return blocks;
+  }
+
+  /** A finished box guide one block thick along some axis: a floor, a ceiling or an upright wall. */
+  private static boolean isRectangle(WandData wand) {
+    if (wand.mode() != Mode.CUBE || wand.plan() == null || wand.plan().points().size() != 2) {
+      return false;
+    }
+    Point first = wand.plan().points().getFirst();
+    Point second = wand.plan().points().get(1);
+    return first.x() == second.x() || first.y() == second.y() || first.z() == second.z();
+  }
+
+  private static List<Point> points(List<BlockRef> blocks) {
+    List<Point> points = new ArrayList<>(blocks.size());
+    for (BlockRef block : blocks) {
+      points.add(new Point(block.x(), block.y(), block.z()));
+    }
+    return points;
   }
 
   protected static class Config extends SkillConfig {
@@ -282,8 +372,8 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
     double xpValueMultiplier = 1.5;
     @ConfigDoc(value = "Controls Xp Base for the Architect skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpBase = 3;
-    @ConfigDoc(value = "Farthest a masterworked Architect places the held block by right-clicking the air, in blocks.", impact = "Higher values place blocks farther away.")
-    double masterworkPlaceReach = 10;
+    @ConfigDoc(value = "Masterwork: longest side, in blocks, of a Chalk Line rectangle Master Plan fills or turns.", impact = "Higher values allow larger canvases per click.")
+    int masterworkPlanSide = 16;
 
     public Config() {
     }
