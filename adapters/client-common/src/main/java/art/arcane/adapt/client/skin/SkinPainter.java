@@ -27,7 +27,8 @@ public final class SkinPainter {
     private static final int FIELD_RULE_ALPHA = 0x60;
 
     private final String title;
-    private final SkinPlan.Window window;
+    private final SkinPlan.Window container;
+    private SkinPlan.Window window;
     private SkinView view;
     private PageTone tone;
     private SkinPlan.Steps steps;
@@ -40,10 +41,14 @@ public final class SkinPainter {
         }
     }
 
-    /** Paints {@code view} over {@code window}, the container it was claimed by. */
-    public SkinPainter(SkinView view, SkinPlan.Window window, String title, PageTone tone) {
+    /**
+     * Paints {@code view} over {@code container}, the window it was claimed by, as the window the skin shows of it
+     * ({@link SkinPlan.Window#shown}).
+     */
+    public SkinPainter(SkinView view, SkinPlan.Window container, String title, PageTone tone) {
         this.view = Objects.requireNonNull(view, "view");
-        this.window = Objects.requireNonNull(window, "window");
+        this.container = Objects.requireNonNull(container, "container");
+        this.window = container.shown(view.skin());
         this.title = Objects.requireNonNull(title, "title");
         this.tone = Objects.requireNonNull(tone, "tone");
         replan();
@@ -53,6 +58,7 @@ public final class SkinPainter {
         return view;
     }
 
+    /** The window as the skin shows it: the claimed container less any trailing rows the skin leaves off. */
     public SkinPlan.Window window() {
         return window;
     }
@@ -71,6 +77,7 @@ public final class SkinPainter {
 
     public void apply(SkinView next) {
         view = Objects.requireNonNull(next, "next");
+        window = container.shown(next.skin());
         replan();
     }
 
@@ -99,7 +106,7 @@ public final class SkinPainter {
             return false;
         }
         MenuSkin.Cell cell = view.skin().cells().get(window.slot(row, column));
-        return cell != null && cell.role() == MenuSkin.Role.NONE;
+        return cell != null && SkinPlan.background(cell);
     }
 
     /** Every sprite of the plan; the button under {@code hoveredSlot} (a window slot, or -1) shows its hover art. */

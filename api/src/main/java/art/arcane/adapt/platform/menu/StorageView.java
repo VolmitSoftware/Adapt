@@ -4,6 +4,8 @@ import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import org.jetbrains.annotations.ApiStatus;
 
+import java.util.function.Consumer;
+
 /**
  * A plain container window Adapt opens for one viewer. Unlike {@link ChestMenu}s, players move items in and out of
  * it freely and its clicks and drags are posted as ordinary inventory events. Owning-thread only.
@@ -24,4 +26,13 @@ public interface StorageView {
 
   /** Closes the window for the viewer. */
   void close();
+
+  /**
+   * Replaces the skin a client that draws skins shows over this open window, as when it opened with
+   * {@link MenuHost#openStorage(PlayerRef, String, int, MenuSkin, Consumer)}; nothing for a window opened plain or a
+   * viewer whose client draws none.
+   */
+  @ApiStatus.AvailableSince("1.0.0")
+  default void reskin(MenuSkin skin) {
+  }
 }

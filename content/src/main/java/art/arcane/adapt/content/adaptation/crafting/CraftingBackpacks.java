@@ -68,7 +68,6 @@ import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
-import art.arcane.adapt.api.viewer.MenuPort;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
@@ -128,7 +127,6 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   private static final int CHEST_SLOT = 38;
 
   private final ConcurrentMap<UUID, BackpackView> views = new ConcurrentHashMap<>();
-  private final ConcurrentMap<UUID, String> menus = new ConcurrentHashMap<>();
   private final ConcurrentMap<StorageView, BackpackView> windows = new ConcurrentHashMap<>();
   /** The drops of a player dying with a backpack open, for the write-back to find the dropped backing stack. */
   private final ConcurrentMap<UUID, List<ItemRef>> dying = new ConcurrentHashMap<>();
@@ -243,9 +241,6 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   }
 
   private boolean opened(String id) {
-    if (menus.containsValue(id)) {
-      return true;
-    }
     for (BackpackView view : views.values()) {
       if (id.equals(view.backpackId)) {
         return true;
@@ -375,21 +370,23 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     BackpackItem.Mode mode = BackpackItem.Mode.parse(data.getMode());
     int capacity = capacity();
     String id = ensureIdentity(p, slot, hand, data, mode, capacity, stored);
-    if (mode == BackpackItem.Mode.SLOTS && openMenu(p, hand, id, capacity, stored)) {
-      return;
-    }
+    boolean live = AdaptApi.platform().menus().drawsSkins(p);
     BackpackView view = mode == BackpackItem.Mode.BUNDLE
-        ? openBundleView(id, capacity, stored)
-        : openSlotView(p, id, capacity, stored);
+        ? openBundleView(id, capacity, stored, live)
+        : openSlotView(p, id, capacity, stored, live);
 
     view.storedBytes = BackpackItem.storedBytes(hand);
     views.put(p.uuid(), view);
+    MenuSkin skin = live
+        ? liveSkin(view, view.mode == BackpackItem.Mode.BUNDLE ? BackpackItem.heapWeight(view.heap) : view.kept.length)
+        : skin(view.mode, view.size);
     StorageView window = AdaptApi.platform().menus().openStorage(p, Text.key("adapt.items.backpack.name").resolve(),
-        view.size, skin(view.mode, view.size), this::windowClosed);
+        view.size, skin, this::windowClosed);
     if (window == null) {
       views.remove(p.uuid(), view);
       return;
     }
+    view.window = window;
     view.inventory = window.inventory();
     windows.put(window, view);
     if (view.mode == BackpackItem.Mode.BUNDLE) {
@@ -409,115 +406,71 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   }
 
   /**
-   * Opens a slot-mode backpack as its own registered menu where the platform has one. The stored contents fill it and
-   * go back onto the backpack when it closes, through the same ceiling and identity checks as the chest view.
-   */
-  private boolean openMenu(PlayerRef p, ItemRef hand, String id, int capacity, ItemRef[] stored) {
-    MenuPort port = MenuPort.current();
-    if (!port.available() || capacity % ChestMenu.COLUMNS != 0) {
-      return false;
-    }
-    int rows = Math.max(1, Math.min(6, capacity / ChestMenu.COLUMNS));
-    List<ItemRef> contents = new ArrayList<>(capacity);
-    for (int index = 0; index < capacity; index++) {
-      ItemRef item = index < stored.length ? stored[index] : null;
-      contents.add(item == null ? items().empty() : item);
-    }
-    if (menus.putIfAbsent(p.uuid(), id) != null) {
-      return true;
-    }
-    if (!port.open(p, CraftingDeclarations.backpackMenu(rows), Text.key("adapt.items.backpack.name").resolve(),
-        contents, (List<ItemRef> closed) -> menuClosed(p, id, capacity, closed))) {
-      menus.remove(p.uuid(), id);
-      return false;
-    }
-    look(hand, BackpackItem.Mode.SLOTS, BackpackItem.countStored(stored), capacity, true);
-    cue(p.eyeLocation(), FxCue.of(CraftingDeclarations.CUE_BACKPACK_OPEN), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter emitter) -> emitter
-            .particle(Particles.CRIT, 4, 0, 0.2D, 0, 0.2D, 0.01D)
-            .chord(Sounds.ITEM_BUNDLE_INSERT, 0.5f, 1.2f, Sounds.BLOCK_WOOL_PLACE, 0.4f, 1.1f));
-    Mutations.landed(this, p);
-    return true;
-  }
-
-  private void menuClosed(PlayerRef p, String id, int capacity, List<ItemRef> closed) {
-    if (!menus.remove(p.uuid(), id)) {
-      return;
-    }
-    ItemRef[] contents = new ItemRef[capacity];
-    for (int index = 0; index < closed.size(); index++) {
-      ItemRef item = closed.get(index);
-      if (index < capacity) {
-        contents[index] = isEmpty(item) ? null : item;
-      } else if (!isEmpty(item)) {
-        deliver(p, item);
-      }
-    }
-    List<ItemRef> evicted = new ArrayList<>();
-    contents = trimToCeiling(contents, getConfig().maxStoredBytes, evicted);
-    int used = BackpackItem.countStored(contents);
-    ItemRef backing = backing(p, id);
-    if (backing == null) {
-      AdaptApi.log().warn("Backpack " + id + " left " + p.uuid() + " while open; returning its contents.");
-      for (ItemRef stack : contents) {
-        deliver(p, stack);
-      }
-    } else {
-      BackpackItem.write(backing, BackpackItem.Data.of(id, BackpackItem.Mode.SLOTS, capacity, used), contents);
-      look(backing, BackpackItem.Mode.SLOTS, used, capacity, false);
-    }
-    for (ItemRef stack : evicted) {
-      deliver(p, stack);
-    }
-    if (p.isOnline()) {
-      cue(p.eyeLocation(), FxCue.of(CraftingDeclarations.CUE_BACKPACK_CLOSE), FxPriority.TRANSITION, FxKind.AESTHETIC,
-          p, (FxEmitter emitter) -> {
-          });
-    }
-  }
-
-  /** Whether a click would move the backpack whose menu is open. */
-  private static boolean movesBacking(PlayerRef p, String id, InventoryClickEvent e) {
-    if (isBacking(e.currentItem(), id) || isBacking(e.cursor(), id)) {
-      return true;
-    }
-    if (e.click() == ClickKind.NUMBER_KEY && e.hotbarButton() >= 0
-        && isBacking(p.inventory().item(e.hotbarButton()), id)) {
-      return true;
-    }
-    return e.click() == ClickKind.SWAP_OFFHAND && isBacking(p.inventory().offHand(), id);
-  }
-
-  /**
    * How clients that can draw it dress the window: slots as stores in one panel, or the bundle's shown stacks as stores
    * over a nav row whose arrows are buttons, its count a readout and its filler page. A 9-slot window opens as a
    * dispenser and wears the slot skin on its 3 by 3 grid. Null for any other size.
    */
   static MenuSkin skin(BackpackItem.Mode mode, int size) {
+    MenuSkin.Builder skin = mode == BackpackItem.Mode.BUNDLE
+        ? bundleSkin(size, BackpackItem.BundleLayout.fixed(size))
+        : slotSkin(size);
+    return skin == null ? null : skin.build();
+  }
+
+  /**
+   * The skin a client that draws skins sees, redrawn on every change: the window's skin with the count on its title
+   * line, and a bundle view showing only the rows its layout uses.
+   */
+  private static MenuSkin liveSkin(BackpackView view, int used) {
+    boolean bundle = view.mode == BackpackItem.Mode.BUNDLE;
+    MenuSkin.Builder skin = bundle ? bundleSkin(view.size, view.layout) : slotSkin(view.size);
+    if (skin == null) {
+      return null;
+    }
+    int total = bundle ? BackpackItem.capacityWeight(view.capacity) : view.size;
+    return skin.note(used + "/" + total).build();
+  }
+
+  private static MenuSkin.Builder slotSkin(int size) {
     if (size == MenuSkin.DISPENSER_SIDE * MenuSkin.DISPENSER_SIDE) {
-      return mode == BackpackItem.Mode.BUNDLE ? null : MenuSkin.dispenserStorage(SKIN, KIT);
+      return stores(MenuSkin.builder(SKIN, KIT).panel(0, 0, MenuSkin.DISPENSER_SIDE, MenuSkin.DISPENSER_SIDE, ""), size);
     }
     int rows = size / ChestMenu.COLUMNS;
     if (size % ChestMenu.COLUMNS != 0 || rows < 2 || rows > ChestMenu.MAX_ROWS) {
       return null;
     }
-    if (mode != BackpackItem.Mode.BUNDLE) {
-      return MenuSkin.storage(SKIN, KIT, rows);
-    }
-    int display = BackpackItem.pageCapacity(size);
-    MenuSkin.Builder skin = MenuSkin.builder(SKIN, KIT).panel(0, 0, ChestMenu.COLUMNS, rows - 1, "");
-    for (int slot = 0; slot < display; slot++) {
-      skin.cell(slot, MenuSkin.Cell.of(MenuSkin.Role.STORE));
-    }
-    for (int index = 0; index < BackpackItem.NAV_ROW; index++) {
-      MenuSkin.Role role = index == NAV_PREV || index == NAV_NEXT ? MenuSkin.Role.BUTTON
-          : index == NAV_INFO ? MenuSkin.Role.SHOW : MenuSkin.Role.NONE;
-      skin.cell(display + index, MenuSkin.Cell.of(role));
-    }
-    return skin.build();
+    return stores(MenuSkin.builder(SKIN, KIT).panel(0, 0, ChestMenu.COLUMNS, rows, ""), size);
   }
 
-  private BackpackView openSlotView(PlayerRef p, String id, int capacity, ItemRef[] stored) {
+  private static MenuSkin.Builder bundleSkin(int size, BackpackItem.BundleLayout layout) {
+    int rows = size / ChestMenu.COLUMNS;
+    if (size % ChestMenu.COLUMNS != 0 || rows < 2 || rows > ChestMenu.MAX_ROWS) {
+      return null;
+    }
+    int display = layout.display();
+    MenuSkin.Builder skin = stores(MenuSkin.builder(SKIN, KIT).panel(0, 0, ChestMenu.COLUMNS, display / ChestMenu.COLUMNS, ""),
+        display);
+    if (layout.nav()) {
+      for (int index = 0; index < BackpackItem.NAV_ROW; index++) {
+        MenuSkin.Role role = index == NAV_PREV || index == NAV_NEXT ? MenuSkin.Role.BUTTON
+            : index == NAV_INFO ? MenuSkin.Role.SHOW : MenuSkin.Role.NONE;
+        skin.cell(display + index, MenuSkin.Cell.of(role));
+      }
+    }
+    for (int slot = layout.rows() * ChestMenu.COLUMNS; slot < size; slot++) {
+      skin.cell(slot, MenuSkin.Cell.of(MenuSkin.Role.ABSENT));
+    }
+    return skin;
+  }
+
+  private static MenuSkin.Builder stores(MenuSkin.Builder skin, int count) {
+    for (int slot = 0; slot < count; slot++) {
+      skin.cell(slot, MenuSkin.Cell.of(MenuSkin.Role.STORE));
+    }
+    return skin;
+  }
+
+  private BackpackView openSlotView(PlayerRef p, String id, int capacity, ItemRef[] stored, boolean live) {
     ItemRef[] kept = BackpackItem.compact(stored);
     int overflow = BackpackItem.slotOverflow(kept.length);
     if (overflow > 0) {
@@ -529,18 +482,28 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
       kept = trimmed;
     }
 
-    BackpackView view = new BackpackView(id, BackpackItem.Mode.SLOTS, capacity);
+    BackpackView view = new BackpackView(id, BackpackItem.Mode.SLOTS, capacity, live);
     view.size = BackpackItem.slotViewSize(kept.length, capacity);
     view.stored = stored;
     view.kept = kept;
     return view;
   }
 
-  private BackpackView openBundleView(String id, int capacity, ItemRef[] stored) {
-    BackpackView view = new BackpackView(id, BackpackItem.Mode.BUNDLE, capacity);
+  /**
+   * A client that draws skins gets a double chest window whose shown rows follow the heap ({@link #liveLayout}); any
+   * other client a window sized for the heap as it opened.
+   */
+  private BackpackView openBundleView(String id, int capacity, ItemRef[] stored, boolean live) {
+    BackpackView view = new BackpackView(id, BackpackItem.Mode.BUNDLE, capacity, live);
     view.heap = BackpackItem.readHeap(stored);
-    view.size = BackpackItem.bundleViewSize(view.heap.size());
+    view.size = live ? BackpackItem.MAX_CAPACITY : BackpackItem.bundleViewSize(view.heap.size());
+    view.layout = live ? liveLayout(view) : BackpackItem.BundleLayout.fixed(view.size);
     return view;
+  }
+
+  private static BackpackItem.BundleLayout liveLayout(BackpackView view) {
+    int free = BackpackItem.freeWeight(BackpackItem.heapWeight(view.heap), BackpackItem.capacityWeight(view.capacity));
+    return BackpackItem.liveBundleLayout(view.heap.size(), free <= 0);
   }
 
   /**
@@ -620,13 +583,6 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     PlayerRef p = e.player();
 
     BackpackView view = viewOf(p);
-    String menu = menus.get(p.uuid());
-    if (menu != null && view == null) {
-      if (movesBacking(p, menu, e)) {
-        e.setCancelled(true);
-      }
-      return;
-    }
     if (view == null) {
       if (suppressesVanillaBundling(
           BackpackItem.isBackpack(e.cursor()),
@@ -791,10 +747,12 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     }
 
     e.setCancelled(true);
-    int display = BackpackItem.pageCapacity(view.size);
+    int display = view.layout.display();
     int slot = e.slot();
     if (slot >= display) {
-      navigate(p, view, slot - display);
+      if (view.layout.nav()) {
+        navigate(p, view, slot - display);
+      }
       return;
     }
 
@@ -861,7 +819,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   }
 
   private void navigate(PlayerRef p, BackpackView view, int navSlot) {
-    int pages = BackpackItem.pageCount(view.heap.size(), BackpackItem.pageCapacity(view.size));
+    int pages = BackpackItem.pageCount(view.heap.size(), view.layout.display());
     if (navSlot == NAV_PREV && view.page > 0) {
       view.page--;
     } else if (navSlot == NAV_NEXT && view.page < pages - 1) {
@@ -891,7 +849,10 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
 
   private void render(BackpackView view) {
     InventoryRef inventory = view.inventory;
-    int display = BackpackItem.pageCapacity(view.size);
+    if (view.live) {
+      view.layout = liveLayout(view);
+    }
+    int display = view.layout.display();
     int pages = BackpackItem.pageCount(view.heap.size(), display);
     view.page = BackpackItem.clampPage(view.page, pages);
     int start = BackpackItem.pageStart(view.page, display);
@@ -908,6 +869,12 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
       inventory.setItem(index, shown);
     }
 
+    for (int index = display; index < view.size; index++) {
+      inventory.clear(index);
+    }
+    if (!view.layout.nav()) {
+      return;
+    }
     // The nav row reads as dead space: grey filler everywhere, counts on the
     // centre pane, and arrows only once there is actually something to page.
     for (int index = 0; index < BackpackItem.NAV_ROW; index++) {
@@ -1064,6 +1031,12 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     BackpackItem.write(backing, BackpackItem.Data.of(view.backpackId, view.mode, view.capacity, used), contents);
     look(backing, view.mode, used, view.capacity, views.get(p.uuid()) == view);
     view.storedBytes = BackpackItem.storedBytes(backing);
+    if (view.live) {
+      MenuSkin skin = liveSkin(view, used);
+      if (skin != null) {
+        view.window.reskin(skin);
+      }
+    }
     for (ItemRef stack : evicted) {
       deliver(p, stack);
     }
@@ -1188,7 +1161,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemHeldEvent e) {
-    if (views.containsKey(e.player().uuid()) || menus.containsKey(e.player().uuid())) {
+    if (views.containsKey(e.player().uuid())) {
       e.player().closeInventory();
     }
   }
@@ -1215,13 +1188,10 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
 
   private @Nullable String backingId(PlayerRef p) {
     BackpackView view = views.get(p.uuid());
-    return view != null ? view.backpackId : menus.get(p.uuid());
+    return view != null ? view.backpackId : null;
   }
 
   private void closeAndPersist(PlayerRef p) {
-    if (menus.containsKey(p.uuid())) {
-      p.closeInventory();
-    }
     BackpackView view = views.remove(p.uuid());
     if (view == null) {
       return;
@@ -1437,8 +1407,11 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     private final String backpackId;
     private final BackpackItem.Mode mode;
     private final int capacity;
+    private final boolean live;
     private final AtomicBoolean dirty = new AtomicBoolean();
+    private StorageView window;
     private InventoryRef inventory;
+    private BackpackItem.BundleLayout layout;
     private int size;
     private ItemRef[] stored;
     private ItemRef[] kept;
@@ -1446,10 +1419,11 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     private int page;
     private int storedBytes;
 
-    private BackpackView(String backpackId, BackpackItem.Mode mode, int capacity) {
+    private BackpackView(String backpackId, BackpackItem.Mode mode, int capacity, boolean live) {
       this.backpackId = backpackId;
       this.mode = mode;
       this.capacity = capacity;
+      this.live = live;
     }
   }
 

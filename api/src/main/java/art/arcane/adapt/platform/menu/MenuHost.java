@@ -51,4 +51,13 @@ public interface MenuHost {
 
   /** The viewer's open storage window, or null when their open container is anything else. */
   StorageView currentStorage(PlayerRef viewer);
+
+  /**
+   * Whether the viewer's client draws skins, so a skinned storage window may hold more slots than it shows: its
+   * trailing rows of {@link MenuSkin.Role#ABSENT} cells are left off the window as drawn.
+   */
+  @ApiStatus.AvailableSince("1.0.0")
+  default boolean drawsSkins(PlayerRef viewer) {
+    return false;
+  }
 }

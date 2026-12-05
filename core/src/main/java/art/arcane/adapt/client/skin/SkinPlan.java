@@ -135,6 +135,31 @@ public final class SkinPlan {
       return inventoryY + (3 * CELL) + 4;
     }
 
+    /**
+     * This window as {@code skin} draws it: a chest without its trailing rows of {@link MenuSkin.Role#ABSENT} cells,
+     * keeping at least one row. A dispenser keeps its grid.
+     */
+    public Window shown(MenuSkin skin) {
+      if (this.equals(DISPENSER)) {
+        return this;
+      }
+      int kept = rows;
+      while (kept > 1 && absentRow(skin, kept - 1)) {
+        kept--;
+      }
+      return kept == rows ? this : chest(kept);
+    }
+
+    private boolean absentRow(MenuSkin skin, int row) {
+      for (int column = 0; column < columns; column++) {
+        MenuSkin.Cell cell = skin.cells().get(slot(row, column));
+        if (cell == null || cell.role() != MenuSkin.Role.ABSENT) {
+          return false;
+        }
+      }
+      return true;
+    }
+
     /** Whether every panel, label and field of {@code skin} lies inside this window's grid. */
     public boolean fits(MenuSkin skin) {
       for (MenuSkin.Panel panel : skin.panels()) {
@@ -218,10 +243,10 @@ public final class SkinPlan {
       if (piece != null) {
         sprites.add(new Sprite(piece, x, y, CELL, CELL, -1));
       }
-      if (cell.tone() != MenuSkin.Tone.PLAIN && cell.role() != MenuSkin.Role.NONE) {
+      if (cell.tone() != MenuSkin.Tone.PLAIN && !background(cell)) {
         sprites.add(new Sprite(RIM, x, y, CELL, CELL, tint(cell.tone(), tone)));
       }
-      if (cell.role() == MenuSkin.Role.NONE) {
+      if (background(cell)) {
         hidden.add(slot);
         continue;
       }
@@ -246,6 +271,10 @@ public final class SkinPlan {
       texts.add(new Text(label.text(), window.cellX(label.column()) + 1, window.textY(label.row()), (label.width() * CELL) - 2,
           lines(skin, label, window, cells), label.align(),
           label.tone() == MenuSkin.Tone.PLAIN ? ink(Ink.TEXT, tone) : tint(label.tone(), tone), false));
+    }
+    if (!skin.note().isEmpty()) {
+      texts.addFirst(new Text(skin.note(), CHEST_X, TITLE_Y, width - (2 * CHEST_X), 1, MenuSkin.Align.RIGHT,
+          ink(Ink.TEXT, tone), false));
     }
     String plainTitle = plain(title);
     if (!plainTitle.isEmpty()) {
@@ -272,7 +301,7 @@ public final class SkinPlan {
     int to = label.column() + label.width();
     for (int column = from; column < to; column++) {
       MenuSkin.Cell cell = cells.get(window.slot(row, column));
-      if (cell != null && cell.role() != MenuSkin.Role.NONE) {
+      if (cell != null && !background(cell)) {
         return false;
       }
     }
@@ -290,6 +319,11 @@ public final class SkinPlan {
       }
     }
     return true;
+  }
+
+  /** Whether {@code cell} is drawn as page: background, or a slot that is not part of the window. */
+  public static boolean background(MenuSkin.Cell cell) {
+    return cell.role() == MenuSkin.Role.NONE || cell.role() == MenuSkin.Role.ABSENT;
   }
 
   /** {@code text} without section-sign colour codes: a chest title tinted for plain chests reads in the kit's ink here. */

@@ -196,6 +196,44 @@ class SkinPlanTest {
   }
 
   @Test
+  void aNoteSitsAtTheRightEndOfTheTitleLine() {
+    MenuSkin skin = MenuSkin.builder("test:bag", "crafting").note("3/9").build();
+
+    SkinPlan.Steps steps = SkinPlan.plan(skin, 1, "Backpack", Map.of(), PageTone.LIGHT);
+
+    assertThat(steps.texts()).extracting(SkinPlan.Text::text, SkinPlan.Text::y, SkinPlan.Text::align)
+        .containsExactly(tuple("Backpack", SkinPlan.TITLE_Y, MenuSkin.Align.LEFT), tuple("3/9", SkinPlan.TITLE_Y, MenuSkin.Align.RIGHT));
+  }
+
+  @Test
+  void trailingRowsOfAbsentCellsAreLeftOffTheWindowAsDrawn() {
+    MenuSkin.Builder grown = MenuSkin.builder("test:bag", "crafting");
+    MenuSkin.Builder gapped = MenuSkin.builder("test:bag", "crafting");
+    MenuSkin.Builder empty = MenuSkin.builder("test:bag", "crafting");
+    for (int slot = 0; slot < 54; slot++) {
+      grown.cell(slot, MenuSkin.Cell.of(slot < 18 ? MenuSkin.Role.STORE : MenuSkin.Role.ABSENT));
+      gapped.cell(slot, MenuSkin.Cell.of(slot >= 9 && slot < 18 ? MenuSkin.Role.ABSENT : MenuSkin.Role.STORE));
+      empty.cell(slot, MenuSkin.Cell.of(MenuSkin.Role.ABSENT));
+    }
+
+    assertThat(SkinPlan.Window.chest(6).shown(grown.build())).isEqualTo(SkinPlan.Window.chest(2));
+    assertThat(SkinPlan.Window.chest(6).shown(gapped.build())).isEqualTo(SkinPlan.Window.chest(6));
+    assertThat(SkinPlan.Window.chest(6).shown(empty.build())).isEqualTo(SkinPlan.Window.chest(1));
+    assertThat(SkinPlan.Window.DISPENSER.shown(MenuSkin.dispenserStorage("test:bag", "crafting"))).isEqualTo(SkinPlan.Window.DISPENSER);
+  }
+
+  @Test
+  void anAbsentCellInsideTheWindowIsPageLikeBackground() {
+    MenuSkin skin = MenuSkin.builder("test:bag", "crafting").cell(4, MenuSkin.Cell.of(MenuSkin.Role.ABSENT)).build();
+
+    SkinPlan.Steps steps = SkinPlan.plan(skin, 1, "", skin.cells(), PageTone.LIGHT);
+
+    assertThat(steps.hidden()).containsExactly(4);
+    assertThat(steps.sprites()).noneMatch((SkinPlan.Sprite sprite) -> sprite.y() == SkinPlan.Window.chest(1).cellY(0)
+        && sprite.x() == SkinPlan.Window.chest(1).cellX(4));
+  }
+
+  @Test
   void theTitleDropsItsChestColourCodes() {
     SkinPlan.Steps steps = SkinPlan.plan(MenuSkin.builder("test:confirm", "golemancy").build(), 1, "\u00A77Confirm", Map.of(),
         PageTone.LIGHT);

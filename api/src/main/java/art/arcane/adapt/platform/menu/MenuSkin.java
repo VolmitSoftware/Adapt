@@ -30,6 +30,7 @@ public final class MenuSkin {
   private final List<Label> labels;
   private final Map<Integer, Cell> cells;
   private final List<Field> fields;
+  private final String note;
 
   private MenuSkin(Builder builder) {
     this.id = builder.id;
@@ -38,6 +39,7 @@ public final class MenuSkin {
     this.labels = Collections.unmodifiableList(new ArrayList<>(builder.labels));
     this.cells = Collections.unmodifiableMap(new TreeMap<>(builder.cells));
     this.fields = Collections.unmodifiableList(new ArrayList<>(builder.fields));
+    this.note = builder.note;
   }
 
   /**
@@ -108,6 +110,11 @@ public final class MenuSkin {
     return fields;
   }
 
+  /** Plain text at the right end of the title line, such as a count; empty for none. */
+  public String note() {
+    return note;
+  }
+
   /** The cell for {@code slot}: the declared one, or the one its button implies, or null for an empty slot. */
   public Cell cell(int slot, MenuButton button) {
     Cell declared = cells.get(slot);
@@ -120,17 +127,18 @@ public final class MenuSkin {
   @Override
   public boolean equals(Object other) {
     return other instanceof MenuSkin skin && id.equals(skin.id) && kit.equals(skin.kit) && panels.equals(skin.panels)
-        && labels.equals(skin.labels) && cells.equals(skin.cells) && fields.equals(skin.fields);
+        && labels.equals(skin.labels) && cells.equals(skin.cells) && fields.equals(skin.fields)
+        && note.equals(skin.note);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, kit, panels, labels, cells, fields);
+    return Objects.hash(id, kit, panels, labels, cells, fields, note);
   }
 
   @Override
   public String toString() {
-    return "MenuSkin[id=" + id + ", kit=" + kit + ", panels=" + panels + ", labels=" + labels + ", cells=" + cells + ", fields=" + fields + "]";
+    return "MenuSkin[id=" + id + ", kit=" + kit + ", panels=" + panels + ", labels=" + labels + ", cells=" + cells + ", fields=" + fields + ", note=" + note + "]";
   }
 
   /**
@@ -146,7 +154,12 @@ public final class MenuSkin {
     /** Does something when clicked: drawn as a raised button. */
     BUTTON,
     /** Background: drawn as page, never as a slot. */
-    NONE
+    NONE,
+    /**
+     * Not part of the window as drawn: a run of rows at the bottom whose every cell is absent is left off, the player's
+     * inventory moving up under the last row kept. Anywhere else drawn as {@link #NONE}.
+     */
+    ABSENT
   }
 
   /** The state a cell or label shows. Same rule for {@code switch} as {@link Role}. */
@@ -244,6 +257,7 @@ public final class MenuSkin {
     private final List<Label> labels = new ArrayList<>();
     private final TreeMap<Integer, Cell> cells = new TreeMap<>();
     private final List<Field> fields = new ArrayList<>();
+    private String note = "";
 
     private Builder(String id, String kit) {
       this.id = checkId(id, "id");
@@ -278,6 +292,11 @@ public final class MenuSkin {
 
     public Builder field(int column, int row, int width) {
       fields.add(new Field(column, row, width));
+      return this;
+    }
+
+    public Builder note(String text) {
+      note = Objects.requireNonNull(text, "text");
       return this;
     }
 

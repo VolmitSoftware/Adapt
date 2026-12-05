@@ -38,7 +38,6 @@ import java.util.Set;
 
 /** Container clicks, closes, crafting and enchanting. */
 public final class InventoryHooks {
-    private static final String ADAPT_PACKAGE = "art.arcane.adapt.";
     private static final Set<InventoryAction> FREE_INVENTORY_ACTIONS = EnumSet.of(InventoryAction.PICKUP_ALL, InventoryAction.PICKUP_SOME,
         InventoryAction.PICKUP_HALF, InventoryAction.PICKUP_ONE, InventoryAction.PLACE_ALL, InventoryAction.PLACE_SOME, InventoryAction.PLACE_ONE,
         InventoryAction.SWAP_WITH_CURSOR);
@@ -48,9 +47,12 @@ public final class InventoryHooks {
     private InventoryHooks() {
     }
 
-    /** Adapt's own menus, which handle clicks on their slots themselves. */
+    /**
+     * Adapt's button menus, which handle clicks on their slots themselves. Any other menu, Adapt's item menus included,
+     * holds real items and gets ordinary container clicks.
+     */
     public static boolean adaptMenu(AbstractContainerMenu menu) {
-        return menu instanceof AdaptChestMenu || menu.getClass().getName().startsWith(ADAPT_PACKAGE);
+        return menu instanceof AdaptChestMenu;
     }
 
     /**

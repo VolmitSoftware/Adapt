@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.api.viewer.MenuPort;
+import art.arcane.adapt.client.skin.SkinPlan;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyLine;
 import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.content.skill.SkillArchitect;
@@ -25,6 +26,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuSession;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeContainer;
@@ -105,23 +107,83 @@ class CraftingBackpacksRuntimeTest {
   }
 
   @Test
-  void dyingWithAnOpenBackpackMenuWritesTheWindowIntoTheDroppedBackpack() {
+  void aSlotBackpackOpensAsItsStorageWindowEvenWhereARegisteredMenuExists() {
     Port port = new Port();
     AdaptPorts.install(MenuPort.class, port);
     player.holding(backpack(BackpackItem.Mode.SLOTS, new FakeItem(DIAMOND, 64)));
+
     open();
-    assertThat(port.contents).isNotNull();
-    port.contents.set(0, FakeItem.empty());
-    port.contents.set(1, new FakeItem(IRON, 32));
-    ItemRef dropped = player.inventory().mainHand();
-    player.inventory().clear(player.inventory().heldSlot());
-    List<ItemRef> drops = new ArrayList<>(List.of(dropped, new FakeItem(DIAMOND, 64)));
 
-    die(drops);
+    assertThat(port.opened).isFalse();
+    assertThat(menus.view).isNotNull();
+    assertThat(menus.view.size()).isEqualTo(9);
+    assertThat(menus.view.inventory().item(0).type()).isEqualTo(DIAMOND);
+  }
 
-    assertThat(stored(dropped, IRON)).isEqualTo(32);
-    assertThat(stored(dropped, DIAMOND)).isZero();
-    assertThat(carriedLoose(IRON)).isZero();
+  @Test
+  void aClientThatDrawsSkinsSeesTheSlotBackpacksCountFollowEveryChange() {
+    menus.skins = true;
+    player.holding(backpack(BackpackItem.Mode.SLOTS, new FakeItem(DIAMOND, 64)));
+    open();
+    assertThat(menus.skin.note()).isEqualTo("1/9");
+
+    menus.view.inventory().setItem(1, new FakeItem(IRON, 32));
+    clickView(1);
+
+    assertThat(menus.view.reskins).isNotEmpty();
+    assertThat(menus.view.reskins.getLast().note()).isEqualTo("2/9");
+    assertThat(menus.view.reskins.getLast().cells()).hasSize(9);
+  }
+
+  @Test
+  void aVanillaClientGetsTheFixedSkinWithoutACount() {
+    player.holding(backpack(BackpackItem.Mode.SLOTS, new FakeItem(DIAMOND, 64)));
+    open();
+
+    clickView(0);
+
+    assertThat(menus.skin).isEqualTo(CraftingBackpacks.skin(BackpackItem.Mode.SLOTS, 9));
+    assertThat(menus.view.reskins).isEmpty();
+  }
+
+  @Test
+  void aClientThatDrawsSkinsSeesTheBundleViewGrowAndShrinkWhileItStaysOpen() {
+    menus.skins = true;
+    player.holding(backpack(BackpackItem.Mode.BUNDLE, new FakeItem(DIAMOND, 1)));
+    open();
+    assertThat(menus.view.size()).isEqualTo(54);
+    assertThat(shownRows(menus.skin)).isEqualTo(1);
+    assertThat(menus.skin.note()).isEqualTo("1/576");
+
+    for (int index = 0; index < 9; index++) {
+      shiftIn(new FakeItem(Id.minecraft("test_item_" + index), 1));
+    }
+
+    assertThat(shownRows(menus.view.reskins.getLast())).isEqualTo(2);
+    assertThat(menus.view.reskins.getLast().note()).isEqualTo("10/576");
+    assertThat(menus.view.inventory().item(9).type()).isEqualTo(Id.minecraft("test_item_8"));
+
+    for (int index = 0; index < 9; index++) {
+      clickView(0);
+    }
+
+    assertThat(shownRows(menus.view.reskins.getLast())).isEqualTo(1);
+    assertThat(menus.view.reskins.getLast().note()).isEqualTo("1/576");
+  }
+
+  @Test
+  void aVanillaClientsBundleViewKeepsTheSizeItOpenedWith() {
+    player.holding(backpack(BackpackItem.Mode.BUNDLE, new FakeItem(DIAMOND, 1)));
+    open();
+    int size = menus.view.size();
+
+    for (int index = 0; index < 9; index++) {
+      shiftIn(new FakeItem(Id.minecraft("test_item_" + index), 1));
+    }
+
+    assertThat(size).isEqualTo(BackpackItem.bundleViewSize(1));
+    assertThat(menus.view.size()).isEqualTo(size);
+    assertThat(menus.view.reskins).isEmpty();
   }
 
   @Test
@@ -170,6 +232,19 @@ class CraftingBackpacksRuntimeTest {
     assertThat(carriedLoose(DIAMOND)).isEqualTo(64);
     assertThat(carriedLoose(IRON)).isEqualTo(32);
     assertThat(stored(player.inventory().mainHand(), IRON)).isZero();
+  }
+
+  private void shiftIn(ItemRef item) {
+    int slot = 9;
+    player.inventory().setItem(slot, item);
+    adapt.post(new InventoryClickEvent(player, InventoryKind.CHEST, InventoryKind.PLAYER, slot, menus.view.size() + slot,
+        SlotKind.CONTAINER, ClickKind.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY, -1, item, FakeItem.empty()));
+    player.inventory().clear(slot);
+    adapt.platform().scheduler().advance(2);
+  }
+
+  private static int shownRows(MenuSkin skin) {
+    return SkinPlan.Window.chest(6).shown(skin).rows();
   }
 
   private void clickView(int slot) {
@@ -221,10 +296,9 @@ class CraftingBackpacksRuntimeTest {
     return stack;
   }
 
-  /** The modded registered menu: the window holds copies, and the close hands them back. */
-  private final class Port implements MenuPort {
-    private List<ItemRef> contents;
-    private Consumer<List<ItemRef>> onClose;
+  /** A platform with a registered menu, which a backpack never uses. */
+  private static final class Port implements MenuPort {
+    private boolean opened;
 
     @Override
     public boolean available() {
@@ -232,35 +306,18 @@ class CraftingBackpacksRuntimeTest {
     }
 
     @Override
-    public boolean open(PlayerRef viewer, Id menu, String title, List<ItemRef> opened, Consumer<List<ItemRef>> closed) {
-      contents = new ArrayList<>();
-      for (ItemRef item : opened) {
-        contents.add(item == null ? FakeItem.empty() : item.copy());
-      }
-      onClose = closed;
-      menus.port = this;
+    public boolean open(PlayerRef viewer, Id menu, String title, List<ItemRef> contents, Consumer<List<ItemRef>> closed) {
+      opened = true;
       return true;
-    }
-
-    private void close() {
-      Consumer<List<ItemRef>> closing = onClose;
-      onClose = null;
-      if (closing != null) {
-        closing.accept(contents);
-      }
     }
   }
 
   private static final class Menus implements HostMenus {
     private View view;
-    private Port port;
+    private MenuSkin skin;
+    private boolean skins;
 
     void close() {
-      if (port != null) {
-        Port closing = port;
-        port = null;
-        closing.close();
-      }
       View closing = view;
       view = null;
       if (closing != null) {
@@ -290,12 +347,48 @@ class CraftingBackpacksRuntimeTest {
     }
 
     @Override
+    public StorageView openStorage(PlayerRef viewer, String title, int size, MenuSkin opened, Consumer<StorageView> onClose) {
+      skin = opened;
+      return openStorage(viewer, title, size, onClose);
+    }
+
+    @Override
+    public boolean drawsSkins(PlayerRef viewer) {
+      return skins;
+    }
+
+    @Override
     public StorageView currentStorage(PlayerRef viewer) {
       return view;
     }
   }
 
-  private record View(PlayerRef viewer, InventoryRef inventory, Consumer<StorageView> onClose) implements StorageView {
+  private static final class View implements StorageView {
+    private final PlayerRef viewer;
+    private final InventoryRef inventory;
+    private final Consumer<StorageView> onClose;
+    private final List<MenuSkin> reskins = new ArrayList<>();
+
+    private View(PlayerRef viewer, InventoryRef inventory, Consumer<StorageView> onClose) {
+      this.viewer = viewer;
+      this.inventory = inventory;
+      this.onClose = onClose;
+    }
+
+    Consumer<StorageView> onClose() {
+      return onClose;
+    }
+
+    @Override
+    public PlayerRef viewer() {
+      return viewer;
+    }
+
+    @Override
+    public InventoryRef inventory() {
+      return inventory;
+    }
+
     @Override
     public int size() {
       return inventory.size();
@@ -308,6 +401,11 @@ class CraftingBackpacksRuntimeTest {
 
     @Override
     public void close() {
+    }
+
+    @Override
+    public void reskin(MenuSkin skin) {
+      reskins.add(skin);
     }
   }
 }

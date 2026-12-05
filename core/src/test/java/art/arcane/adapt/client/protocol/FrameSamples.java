@@ -168,6 +168,8 @@ final class FrameSamples {
         catalog.preferences(), MasterworkView.NONE)));
     frames.put("server-player-v8", new ServerFrame.Player(new PlayerView(player.header(), hidden(player.skills()),
         player.adaptationLevels(), player.preferences(), player.access())));
+    frames.put("server-skin-open-v8", new ServerFrame.SkinOpen(skin(MenuSkin.builder("golemancy:golem", "golemancy"))));
+    frames.put("server-skin-update-v8", new ServerFrame.SkinUpdate(skin(MenuSkin.builder("golemancy:golem", "golemancy"))));
     frames.put("server-player-update-v8", new ServerFrame.PlayerUpdate(new PlayerDelta(delta.header(), hidden(delta.skills()),
         delta.adaptationLevels(), delta.preferences(), delta.clearedPreferences(), delta.access())));
     return frames;
@@ -308,7 +310,11 @@ final class FrameSamples {
   }
 
   static SkinView skin() {
-    MenuSkin skin = MenuSkin.builder("golemancy:golem", "golemancy")
+    return skin(MenuSkin.builder("golemancy:golem", "golemancy").note("3/9"));
+  }
+
+  private static SkinView skin(MenuSkin.Builder builder) {
+    MenuSkin skin = builder
         .panel(new MenuSkin.Panel(0, 2, 3, 1, "Cores", MenuSkin.Tone.WARNING))
         .label(1, 0, 3, "Working", MenuSkin.Tone.ACTIVE, MenuSkin.Align.LEFT)
         .cell(19, new MenuSkin.Cell(MenuSkin.Role.SOCKET, MenuSkin.Tone.WARNING, "core"))

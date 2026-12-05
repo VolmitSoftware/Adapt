@@ -461,6 +461,11 @@ final class ConsumerViews {
     public StorageView currentStorage(PlayerRef viewer) {
       return menus.currentStorage(viewer);
     }
+
+    @Override
+    public boolean drawsSkins(PlayerRef viewer) {
+      return menus.drawsSkins(viewer);
+    }
   }
 
   private static final class Permissions implements PermissionHost {

@@ -10,7 +10,10 @@ import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 
@@ -21,13 +24,15 @@ import java.util.function.IntFunction;
  * and a panel shows neither the player's inventory nor a cursor. A menu with a {@code MenuSkin} opens as a real chest
  * for viewers whose client negotiated skins, which draw the skin over it ({@link SkinnedChests}); so does a skinned
  * storage window or block container that opens as a plain chest or dispenser, whose skin frame goes out just before the delegate
- * opens it unskinned. Inbound panel and skin frames go to {@link #panels()}.
+ * opens it unskinned; such a storage window is handed out as a {@link SkinnedStorage}, which takes later skins. Inbound
+ * panel and skin frames go to {@link #panels()}.
  */
 public final class ClientAwareMenuHost implements HostMenus {
   private final HostMenus delegate;
   private final PanelLink link;
   private final PanelSessions panels;
   private final SkinnedChests skins;
+  private final Map<UUID, SkinnedStorage> storages = new ConcurrentHashMap<>();
 
   public ClientAwareMenuHost(HostMenus delegate, PanelLink link) {
     this(delegate, link, ViewerExecutor.tasks());
@@ -89,10 +94,26 @@ public final class ClientAwareMenuHost implements HostMenus {
     panels.closeNative(viewer);
     SkinPlan.Window window = SkinPlan.Window.storage(size);
     if (skin != null && window != null && window.fits(skin) && link.skins(viewer.uuid())) {
-      skins.announce(viewer, window.rows(), skin);
-      return delegate.openStorage(viewer, title, size, null, onClose);
+      SkinnedStorage storage = new SkinnedStorage(skins, viewer, skins.announce(viewer, window.rows(), skin), window.rows(), skin);
+      StorageView opened = delegate.openStorage(viewer, title, size, null, (StorageView closed) -> {
+        storages.remove(viewer.uuid(), storage);
+        if (onClose != null) {
+          onClose.accept(storage.wraps(closed) ? storage : closed);
+        }
+      });
+      if (opened == null) {
+        return null;
+      }
+      storage.bind(opened);
+      storages.put(viewer.uuid(), storage);
+      return storage;
     }
     return delegate.openStorage(viewer, title, size, skin, onClose);
+  }
+
+  @Override
+  public boolean drawsSkins(PlayerRef viewer) {
+    return link.skins(viewer.uuid());
   }
 
   @Override
@@ -115,6 +136,8 @@ public final class ClientAwareMenuHost implements HostMenus {
 
   @Override
   public StorageView currentStorage(PlayerRef viewer) {
-    return delegate.currentStorage(viewer);
+    StorageView current = delegate.currentStorage(viewer);
+    SkinnedStorage skinned = storages.get(viewer.uuid());
+    return skinned != null && current != null && skinned.wraps(current) ? skinned : current;
   }
 }

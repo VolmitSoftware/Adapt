@@ -397,6 +397,30 @@ public final class BackpackItem {
     return snapUp(display + NAV_ROW);
   }
 
+  /**
+   * How a bundle view uses its window: the first {@code rows} rows are shown, the first {@code display} slots hold
+   * stacks, and with {@code nav} the row after them pages.
+   */
+  public record BundleLayout(int rows, int display, boolean nav) {
+    /** A view that keeps the size it opened with: every row shown and the last one paging. */
+    public static BundleLayout fixed(int viewSize) {
+      return new BundleLayout(viewSize / CAPACITY_STEP, pageCapacity(viewSize), true);
+    }
+  }
+
+  /**
+   * A view that follows its contents in a double chest window: rows enough for every stack plus a free slot while
+   * weight is left, paging only once the stacks outgrow the whole window.
+   */
+  public static BundleLayout liveBundleLayout(int distinctStacks, boolean full) {
+    int needed = Math.max(1, Math.max(0, distinctStacks) + (full ? 0 : 1));
+    if (needed > MAX_CAPACITY) {
+      return new BundleLayout(MAX_CAPACITY / CAPACITY_STEP, MAX_CAPACITY - NAV_ROW, true);
+    }
+    int rows = (needed + CAPACITY_STEP - 1) / CAPACITY_STEP;
+    return new BundleLayout(rows, rows * CAPACITY_STEP, false);
+  }
+
   public static int pageCapacity(int viewSize) {
     return Math.max(1, viewSize - NAV_ROW);
   }

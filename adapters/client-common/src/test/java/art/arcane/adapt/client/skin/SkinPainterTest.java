@@ -49,6 +49,28 @@ class SkinPainterTest {
         return new KitDraw().withSprites(new UiSpriteCache(art()));
     }
 
+    private static SkinView grown(int rows) {
+        MenuSkin.Builder skin = MenuSkin.builder("crafting:backpack", "golemancy");
+        for (int slot = 0; slot < 54; slot++) {
+            skin.cell(slot, MenuSkin.Cell.of(slot < rows * 9 ? MenuSkin.Role.STORE : MenuSkin.Role.ABSENT));
+        }
+        return new SkinView(8, 6, skin.build(), List.of());
+    }
+
+    @Test
+    void aSixRowWindowIsDrawnAsTheRowsItsSkinShowsAndFollowsEachUpdate() {
+        SkinPainter painter = new SkinPainter(grown(1), SkinPlan.Window.chest(6), "Backpack", PageTone.LIGHT);
+        assertEquals(SkinPlan.Window.chest(1), painter.window());
+        assertEquals(SkinPlan.Window.chest(1).height(), painter.steps().height());
+
+        painter.apply(grown(3));
+        assertEquals(SkinPlan.Window.chest(3), painter.window());
+        assertFalse(painter.blankAt(SkinPlan.CHEST_X, SkinPlan.CHEST_Y + 36, 16, 16));
+
+        painter.apply(grown(2));
+        assertEquals(SkinPlan.Window.chest(2), painter.window());
+    }
+
     @Test
     void aDispenserSkinDrawsItsStoresOverTheThreeByThreeSlotsAndBlanksOnlyItsOwnCells() {
         MenuSkin skin = MenuSkin.builder("crafting:backpack", "golemancy").panel(0, 0, 3, 3, "")

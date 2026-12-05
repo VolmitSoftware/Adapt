@@ -66,10 +66,17 @@ final class SkinnedChests {
   /**
    * Sends {@code skin} for the plain chest window of {@code rows} about to open for {@code viewer} outside a menu: a
    * storage window or a block's container. The client draws it over that window; nothing else is tracked, so the window
-   * gets no updates and no text input.
+   * gets no text input; updates go out under the returned skin id ({@link #reannounce}).
    */
-  void announce(PlayerRef viewer, int rows, MenuSkin skin) {
-    link.send(viewer.uuid(), new ServerFrame.SkinOpen(new SkinView(nextId(), rows, skin, List.of())));
+  int announce(PlayerRef viewer, int rows, MenuSkin skin) {
+    int id = nextId();
+    link.send(viewer.uuid(), new ServerFrame.SkinOpen(new SkinView(id, rows, skin, List.of())));
+    return id;
+  }
+
+  /** Sends {@code skin} as the new look of the window {@link #announce} opened under {@code id}. */
+  void reannounce(PlayerRef viewer, int id, int rows, MenuSkin skin) {
+    link.send(viewer.uuid(), new ServerFrame.SkinUpdate(new SkinView(id, rows, skin, List.of())));
   }
 
   MenuSession current(PlayerRef viewer) {

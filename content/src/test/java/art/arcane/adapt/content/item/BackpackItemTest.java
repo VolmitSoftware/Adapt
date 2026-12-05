@@ -415,4 +415,15 @@ class BackpackItemTest {
     stack.setMaxStackSize(1);
     return stack.store(new FakeItem(Id.minecraft("air"), 0), inner);
   }
+
+  @Test
+  void aLiveBundleViewShowsRowsForItsStacksAndAFreeSlotAndPagesOnlyPastADoubleChest() {
+    assertThat(BackpackItem.liveBundleLayout(0, false)).isEqualTo(new BackpackItem.BundleLayout(1, 9, false));
+    assertThat(BackpackItem.liveBundleLayout(8, false)).isEqualTo(new BackpackItem.BundleLayout(1, 9, false));
+    assertThat(BackpackItem.liveBundleLayout(9, false)).isEqualTo(new BackpackItem.BundleLayout(2, 18, false));
+    assertThat(BackpackItem.liveBundleLayout(9, true)).isEqualTo(new BackpackItem.BundleLayout(1, 9, false));
+    assertThat(BackpackItem.liveBundleLayout(54, true)).isEqualTo(new BackpackItem.BundleLayout(6, 54, false));
+    assertThat(BackpackItem.liveBundleLayout(54, false)).isEqualTo(new BackpackItem.BundleLayout(6, 45, true));
+    assertThat(BackpackItem.BundleLayout.fixed(27)).isEqualTo(new BackpackItem.BundleLayout(3, 18, true));
+  }
 }

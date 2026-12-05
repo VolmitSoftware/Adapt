@@ -484,7 +484,8 @@ class ClientAwareMenuHostTest {
 
     StorageView storage = host.openStorage(player, "Backpack", 27, skin, null);
 
-    assertThat(storage).isSameAs(delegate.storage);
+    assertThat(storage.size()).isEqualTo(delegate.storage.size());
+    assertThat(host.currentStorage(player)).isSameAs(storage);
     assertThat(order).containsExactly("open after 1 frames");
     SkinView view = ((ServerFrame.SkinOpen) link.frames.get(0)).skin();
     assertThat(view.rows()).isEqualTo(3);
@@ -502,13 +503,46 @@ class ClientAwareMenuHostTest {
 
     StorageView storage = host.openStorage(player, "Backpack", 9, skin, null);
 
-    assertThat(storage).isSameAs(delegate.storage);
+    assertThat(host.currentStorage(player)).isSameAs(storage);
     assertThat(order).containsExactly("open after 1 frames");
     SkinView view = ((ServerFrame.SkinOpen) link.frames.get(0)).skin();
     assertThat(view.rows()).isEqualTo(3);
     assertThat(view.skin()).isEqualTo(skin);
     assertThat(delegate.passedSkins).containsExactly((Object) null);
     assertThat(delegate.storageSizes).containsExactly(9);
+  }
+
+  @Test
+  void aSkinnedStorageReskinsInPlaceUnderItsOwnSkinIdAndClosesAsItself() {
+    link.skins.add(player.uuid());
+    List<StorageView> closed = new ArrayList<>();
+    StorageView storage = host.openStorage(player, "Backpack", 27, MenuSkin.storage("test:bag", "crafting", 3), closed::add);
+    MenuSkin counted = MenuSkin.builder("test:bag", "crafting").note("1/27").build();
+
+    storage.reskin(counted);
+    storage.reskin(counted);
+    delegate.storageClose.accept(delegate.storage);
+
+    assertThat(host.drawsSkins(player)).isTrue();
+    assertThat(link.frames).hasSize(2);
+    SkinView opened = ((ServerFrame.SkinOpen) link.frames.get(0)).skin();
+    SkinView updated = ((ServerFrame.SkinUpdate) link.frames.get(1)).skin();
+    assertThat(updated.skinId()).isEqualTo(opened.skinId());
+    assertThat(updated.rows()).isEqualTo(3);
+    assertThat(updated.skin()).isEqualTo(counted);
+    assertThat(closed).containsExactly(storage);
+    assertThat(host.currentStorage(player)).isSameAs(delegate.storage);
+  }
+
+  @Test
+  void aPlainStorageNeitherReskinsNorDrawsSkins() {
+    StorageView storage = host.openStorage(player, "Backpack", 27, MenuSkin.storage("test:bag", "crafting", 3), null);
+
+    storage.reskin(MenuSkin.builder("test:bag", "crafting").note("1/27").build());
+
+    assertThat(host.drawsSkins(player)).isFalse();
+    assertThat(link.frames).isEmpty();
+    assertThat(storage).isSameAs(delegate.storage);
   }
 
   @Test
@@ -807,6 +841,7 @@ class ClientAwareMenuHostTest {
     private final List<Object> passedSkins = new ArrayList<>();
     private final List<Integer> storageSizes = new ArrayList<>();
     private ChestWindow chestWindow;
+    private Consumer<StorageView> storageClose;
 
     @Override
     public MenuSession open(PlayerRef viewer, ChestMenu menu) {
@@ -839,6 +874,7 @@ class ClientAwareMenuHostTest {
     public StorageView openStorage(PlayerRef viewer, String title, int size, Consumer<StorageView> onClose) {
       onOpen.run();
       storageSizes.add(size);
+      storageClose = onClose;
       return storage;
     }
 

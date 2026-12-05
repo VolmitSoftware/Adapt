@@ -3,7 +3,6 @@ package art.arcane.adapt.content.skill;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.ArtisansLedger;
 import art.arcane.adapt.content.mutation.signature.PrefabCrate;
 import art.arcane.adapt.api.viewer.LayerLook;
-import art.arcane.adapt.api.declare.CustomMenu;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.declare.CueSource;
 import art.arcane.adapt.api.declare.CustomBlock;
@@ -100,10 +99,6 @@ public final class CraftingDeclarations {
   }
 
   /** The backpack's own menu with {@code rows} rows of slots. */
-  public static Id backpackMenu(int rows) {
-    return Id.adapt("crafting/backpack_" + rows);
-  }
-
   public static void declare(Declarations declarations) {
     declarations.item(PrefabCrate.Crate.ITEM);
     declarations.item(ArtisansLedger.ITEM);
@@ -120,9 +115,6 @@ public final class CraftingDeclarations {
     declarations.sound(BACKPACK_CLOSE_SOUND);
     declarations.sound(BACKPACK_INSERT_SOUND);
     declarations.item(BackpackItem.ITEM);
-    for (int rows = 1; rows <= 6; rows++) {
-      declarations.menu(new CustomMenu(backpackMenu(rows), rows, (ItemRef item) -> !BackpackItem.isBackpack(item)));
-    }
     declarations.palette(new SkillPalette(SkillCrafting.ID, List.of(
         swap("crit", "forge_spark"),
         swap("lava", "forge_spark"),

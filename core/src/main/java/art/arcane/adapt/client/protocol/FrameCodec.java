@@ -1265,6 +1265,9 @@ public final class FrameCodec {
       writeArea(writer, field.field().column(), field.field().row(), field.field().width(), 1);
       writer.string(field.value(), FrameLimits.MAX_INPUT_BYTES);
     });
+    if (out.version() >= ClientProtocol.SKIN_NOTE_VERSION) {
+      out.string(skin.note(), TEXT);
+    }
   }
 
   private static SkinView readSkin(FrameReader in) {
@@ -1293,6 +1296,9 @@ public final class FrameCodec {
       skin.field(column, row, width);
       return new SkinView.SkinField(field, reader.string(FrameLimits.MAX_INPUT_BYTES));
     });
+    if (in.version() >= ClientProtocol.SKIN_NOTE_VERSION) {
+      skin.note(in.string(TEXT));
+    }
     return new SkinView(skinId, rows, skin.build(), fields);
   }
 
