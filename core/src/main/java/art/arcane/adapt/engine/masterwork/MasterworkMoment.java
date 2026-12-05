@@ -6,11 +6,17 @@ import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.fx.MasterworkCeremony;
+import art.arcane.adapt.api.mutation.MutationKit;
+import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.client.protocol.ToastKind;
 import art.arcane.adapt.client.server.hud.ClientToasts;
 import art.arcane.adapt.client.server.hud.ToastNotification;
 import art.arcane.adapt.client.view.IconRef;
+import art.arcane.adapt.engine.mutation.sound.MutationSoundPlayer;
+import art.arcane.adapt.engine.mutation.sound.SoundStage;
+import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
+import art.arcane.adapt.engine.notification.ActionBarNotification;
 import art.arcane.adapt.engine.notification.Notification;
 import art.arcane.adapt.engine.notification.TitleNotification;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -33,31 +39,45 @@ import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 import static art.arcane.volmlib.util.localization.MessageArgument.untrusted;
 
 /**
- * The moment a player masterworks a skill: the challenge-complete sound, the skill's ceremony round the player for everyone
- * near, a title naming the skill (and a masterwork toast on clients that draw toasts), and a chat line for other
- * players as {@code masterwork.announce} allows.
+ * The moment a player masterworks a skill: a fanfare made of the skill's own sounds, the skill's ceremony round the
+ * player for everyone near, a title naming the skill (and a masterwork toast on clients that draw toasts), and word to
+ * other players as {@code masterwork.announce} allows: a toast on clients that draw toasts, else an action bar line.
+ * Nothing is written to chat.
  */
 public final class MasterworkMoment {
   static final String ICON = "minecraft:netherite_upgrade_smithing_template";
   private static final String GROUP = "masterwork";
+  /** The fanfare's sounds for a skill that registers no mutation kit. */
+  private static final SoundPalette PLAIN = new SoundPalette(Sounds.ENTITY_PLAYER_ATTACK_STRONG, Sounds.BLOCK_ANVIL_USE,
+      Sounds.ENTITY_PLAYER_LEVELUP, Sounds.UI_BUTTON_CLICK);
 
   private MasterworkMoment() {
   }
 
   /**
-   * Plays the moment for {@code player}. A {@code preview} plays the sound, ceremony, title and toast only: no chat
-   * line to the player or the others.
+   * Plays the moment for {@code player}. A {@code preview} plays the sound, ceremony, title and toast only: nothing
+   * is told to the others.
    */
   public static void celebrate(PlayerRef player, Skill<?> skill, boolean preview) {
     if (player == null || skill == null || !player.isOnline()) {
       return;
     }
-    player.playSound(null, Sounds.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1F, 1F);
+    fanfare(player, skill);
     stage(player, skill);
     notifyPlayer(player, skill, preview);
     if (!preview) {
       announce(player, skill);
     }
+  }
+
+  /** The skill's fanfare for everyone near, with the challenge-complete sound for the player when the crown stands. */
+  private static void fanfare(PlayerRef player, Skill<?> skill) {
+    SkillUpgrades.SOUNDS.masterwork(skill.getMutationKit().map(MutationKit::sounds).orElse(PLAIN), SoundStage.following(skill, player));
+    Tasks.runEntity(player, () -> {
+      if (player.isOnline()) {
+        player.playSound(null, Sounds.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1F, 1F);
+      }
+    }, (int) (MutationSoundPlayer.MASTERWORK_CROWN_MILLIS / SoundStage.MILLIS_PER_TICK));
   }
 
   private static void stage(PlayerRef player, Skill<?> skill) {
@@ -104,18 +124,24 @@ public final class MasterworkMoment {
         notifications.add(MasterworkNotice.toast(skill));
       }
       adaptPlayer.getNot().queue(notifications.toArray(new Notification[0]));
-      if (!preview) {
-        MasterworkNotice.tell(player, skill);
-      }
     }
   }
 
   private static void announce(PlayerRef player, Skill<?> skill) {
     AdaptConfig.Masterwork config = AdaptConfig.get().getMasterwork();
     for (PlayerRef recipient : recipients(player, config, onlinePlayers())) {
+      AdaptPlayer told = adaptPlayer(recipient);
+      if (told == null) {
+        continue;
+      }
+      SkillHost host = SkillHost.of(skill);
       try (LanguageAudience.Scope audience = LanguageAudience.open(recipient.uuid())) {
-        recipient.sendMessage(C.GRAY + AdaptLanguage.text(MasterworkMessages.ANNOUNCE,
-            untrusted("player", player.name()), trusted("skill", SkillHost.of(skill).masterworkDisplayName(0) + C.GRAY)));
+        String line = AdaptLanguage.text(MasterworkMessages.ANNOUNCE, untrusted("player", player.name()),
+            trusted("skill", host.masterworkDisplayName(0) + C.GRAY));
+        told.getNot().queue(ToastNotification.shown(recipient)
+            ? new ToastNotification(ClientToasts.toast(ToastKind.MASTERWORK, IconRef.item(ICON), C.stripColor(line),
+                host.masterworkPerk(), SkillHost.lineKey(skill)), GROUP, List.of())
+            : ActionBarNotification.builder().duration(3000).displayDurationMillis(3000).group(GROUP).title(C.GRAY + line).build());
       }
     }
   }

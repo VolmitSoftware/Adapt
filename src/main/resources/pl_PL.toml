@@ -6794,6 +6794,13 @@ gathering = "Zbieranie"
 logistics = "Logistyka"
 command = "Dowodzenie"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "Wiązanie golemów ze sobą i stawianie węzłów, które kierują ich pracą."
+golems = "Golemy mrozu, miedzi i żelaza, które wiążesz."
+gathering = "Rdzenie dla golemów, które uprawiają, ścinają drzewa, kopią, łowią ryby i hodują zwierzęta."
+logistics = "Rdzenie dla golemów, które zbierają upuszczone przedmioty i sortują pojemniki."
+command = "Rozkazywanie golemom, leczenie ich i pakowanie."
+
 [adapt.snippets.gui]
 level = "Poziom"
 level_value = "Poziom {level}"
@@ -45022,6 +45029,10 @@ unmasterwork_confirm = "Potwierdź cofnięcie"
 progress = "Arcydzieło {level}/{required}"
 ready = "Arcydzieło gotowe"
 mutated = "Zmutowana"
+perk = "Atut"
+past_max = "Ponad maksimum"
+no_mutation = "Zamyka mutację"
+when_learned = "Po nauczeniu"
 announce = "{player} tworzy arcydzieło: {skill}"
 
 [adapt.crafting.refusal]

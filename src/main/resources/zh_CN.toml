@@ -6794,6 +6794,13 @@ gathering = "采集"
 logistics = "物流"
 command = "指挥"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "将傀儡与你绑定，并放置指挥它们工作的节点。"
+golems = "你绑定的霜、铜、铁傀儡。"
+gathering = "用于耕种、伐木、采掘、钓鱼和畜牧的傀儡核心。"
+logistics = "用于收集掉落物品和整理容器的傀儡核心。"
+command = "指挥、治疗和收纳你的傀儡。"
+
 [adapt.snippets.gui]
 level = "等级"
 level_value = "等级 {level}"
@@ -45022,6 +45029,10 @@ unmasterwork_confirm = "确认撤销"
 progress = "精工 {level}/{required}"
 ready = "可以精工"
 mutated = "已变异"
+perk = "特长"
+past_max = "超出上限"
+no_mutation = "无法再变异"
+when_learned = "习得后"
 announce = "{player} 精工了 {skill}"
 
 [adapt.crafting.refusal]

@@ -10,5 +10,7 @@
   "adapt.screen.masterwork_bonus": "הסתגלויות +%s",
   "adapt.screen.masterwork_grouped": "מקובצות: %s",
   "adapt.screen.masterwork_mutated": "עברה מוטציה",
+  "adapt.screen.masterwork_past_max": "מעבר למקסימום",
+  "adapt.screen.masterwork_no_mutation": "חוסם מוטציה",
   "adapt.screen.masterworked": "יצירת מופת הושלמה"
 }

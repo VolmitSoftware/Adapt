@@ -33,6 +33,7 @@ import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.KeptView;
+import art.arcane.adapt.client.view.MasterworkGains;
 import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.PlayerView;
@@ -206,7 +207,7 @@ public final class SkillScreen extends AdaptScreen {
             flow.add(unmutateRow);
         }
         if (masterwork.visible()) {
-            flow.add(masterwork);
+            flow.text(masterwork, masterwork.least(width, metrics));
         }
         detail.setVisible(spread && pointed != null);
         detailText.setVisible(spread && pointed != null && !LegacyText.isBlank(detailText.text()));
@@ -436,7 +437,7 @@ public final class SkillScreen extends AdaptScreen {
         if (!open) {
             groups.clear();
             point(null);
-            masterwork.update(MasterworkState.HIDDEN, 0, 0, "", "", false);
+            masterwork.update(MasterworkState.HIDDEN, 0, 0, "", "", MasterworkGains.NONE, false);
         }
         if (!ready) {
             notice.setText(catalog == null || player == null ? ScreenText.WAITING.text() : ScreenText.UNAVAILABLE.text());
@@ -470,7 +471,7 @@ public final class SkillScreen extends AdaptScreen {
         }
         MasterworkView rules = catalog.catalog().masterwork();
         masterwork.update(line == null ? MasterworkState.HIDDEN : line.masterwork(), rules.requiredLevel(), rules.bonusLevels(),
-                skill.masterworkGroupNames(), rules.perk(skillId), pending());
+                skill.masterworkGroupNames(), rules.perk(skillId), MasterworkGains.of(skill, rules, player.adaptationLevels()), pending());
         if (unmutate) {
             unmutateRow.hold().set(ScreenText.UNMUTATE.text(), parentAccent(catalog, parents.get(0)), parentAccent(catalog, parents.get(1)));
             unmutateRow.hold().setEnabled(unmutateGesture.fired() || !pending());

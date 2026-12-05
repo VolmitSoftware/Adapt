@@ -155,20 +155,55 @@ class MasterworkMenusTest {
 
     assertThat(menus.menu.theme()).isEqualTo(Id.adapt("swords"));
     assertThat(C.stripColor(menus.menu.title())).isEqualTo(C.stripColor(SkillHost.of(skill("swords")).masterworkDisplayName(0)));
-    assertThat(menus.menu.button(ChestMenu.slot(1, 1)).icon().type()).isEqualTo(Id.minecraft("light_gray_stained_glass_pane"));
     assertThat(menus.menu.button(ChestMenu.slot(1, 0)).icon().type()).isEqualTo(Id.minecraft("white_stained_glass_pane"));
-    assertThat(menus.menu.button(ChestMenu.slot(2, 2)).icon().type()).isEqualTo(Id.minecraft("iron_sword"));
-    assertThat(menus.menu.button(ChestMenu.slot(1, 1)).meta().role()).isEqualTo(MenuRole.DECORATION);
+    assertThat(menus.menu.button(ChestMenu.slot(1, 1)).icon().type()).isEqualTo(Id.minecraft("iron_sword"));
+    assertThat(menus.menu.button(ChestMenu.slot(4, 1)).icon().type()).isEqualTo(Id.minecraft("light_gray_stained_glass_pane"));
+    assertThat(menus.menu.button(ChestMenu.slot(4, 1)).meta().role()).isEqualTo(MenuRole.DECORATION);
     MenuButton confirm = menus.menu.button(MasterworkRitual.CONFIRM_SLOT);
     assertThat(confirm.icon().type()).isEqualTo(TEMPLATE);
-    assertThat(confirm.icon().lore()).map(C::stripColor).contains("This cannot be undone");
+    assertThat(joined(confirm)).isEqualTo(C.stripColor(SkillHost.of(skill("swords")).masterworkPerk())
+        + " Adaptations +1 Closes mutation This cannot be undone");
     assertThat(profile.getData().isMasterworked(Id.adapt("swords"))).isFalse();
 
     click(MasterworkRitual.CONFIRM_SLOT);
 
     assertThat(profile.getData().isMasterworked(Id.adapt("swords"))).isTrue();
-    assertThat(player.messages()).map(C::stripColor)
-        .anySatisfy((String line) -> assertThat(line).contains(C.stripColor(SkillHost.of(skill("swords")).masterworkTitle())));
+    assertThat(player.messages()).isEmpty();
+  }
+
+  @Test
+  void theRitualSaysWhatThisPlayerGets() {
+    level("swords", required);
+    Adaptation<?> learned = skill("swords").getAdaptations().getFirst();
+    profile.getData().getSkillLine("swords").setAdaptation(learned, 1);
+    MasterworkRitual.open(player, skill("swords"));
+    settle();
+
+    MenuButton perk = menus.menu.button(ChestMenu.slot(1, MasterworkRitual.PERK_COLUMN));
+    assertThat(C.stripColor(perk.icon().name())).isEqualTo("Perk");
+    assertThat(joined(perk)).isEqualTo(C.stripColor(SkillHost.of(skill("swords")).masterworkPerk()));
+    MenuButton levels = menus.menu.button(ChestMenu.slot(1, MasterworkRitual.LEVELS_COLUMN));
+    assertThat(C.stripColor(levels.icon().name())).isEqualTo("Adaptations +1");
+    assertThat(stripped(levels)).containsExactly(C.stripColor(learned.getDisplayName()) + " I \u2192 II");
+    assertThat(C.stripColor(menus.menu.button(ChestMenu.slot(1, MasterworkRitual.MUTATION_COLUMN)).icon().name())).isEqualTo("Closes mutation");
+    assertThat(C.stripColor(menus.menu.button(ChestMenu.slot(1, MasterworkRitual.PERMANENT_COLUMN)).icon().name()))
+        .isEqualTo("This cannot be undone");
+    MenuButton first = tile(C.stripColor(learned.getDisplayName()));
+    assertThat(stripped(first)).first().isEqualTo("I \u2192 II");
+    assertThat(first.clickable()).isFalse();
+  }
+
+  @Test
+  void aRefusedMasterworkIsToldOnTheActionBarAndNotInChat() {
+    level("swords", required);
+    MasterworkRitual.open(player, skill("swords"));
+    settle();
+    masterwork("swords");
+
+    click(MasterworkRitual.CONFIRM_SLOT);
+
+    assertThat(player.messages()).isEmpty();
+    assertThat(player.actionBars()).map(C::stripColor).anySatisfy((String line) -> assertThat(line).contains("already"));
   }
 
   @Test
@@ -178,7 +213,7 @@ class MasterworkMenusTest {
     settle();
 
     assertThat(menus.menu.theme()).isEqualTo(Id.adapt("stealth"));
-    assertThat(menus.menu.button(ChestMenu.slot(1, 1)).icon().type()).isEqualTo(Id.minecraft("black_stained_glass_pane"));
+    assertThat(menus.menu.button(ChestMenu.slot(4, 1)).icon().type()).isEqualTo(Id.minecraft("black_stained_glass_pane"));
   }
 
   @Test

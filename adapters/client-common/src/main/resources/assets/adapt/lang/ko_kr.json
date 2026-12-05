@@ -10,5 +10,7 @@
   "adapt.screen.masterwork_bonus": "적응 +%s",
   "adapt.screen.masterwork_grouped": "묶음: %s",
   "adapt.screen.masterwork_mutated": "변이됨",
+  "adapt.screen.masterwork_past_max": "최대 초과",
+  "adapt.screen.masterwork_no_mutation": "변이 불가",
   "adapt.screen.masterworked": "마스터워크 완료"
 }

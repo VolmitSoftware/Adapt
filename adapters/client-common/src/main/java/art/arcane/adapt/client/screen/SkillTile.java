@@ -3,6 +3,7 @@ package art.arcane.adapt.client.screen;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.client.ui.UiTexture;
 import art.arcane.adapt.client.ui.kit.Button;
+import art.arcane.adapt.client.ui.kit.Hallmark;
 import art.arcane.adapt.client.ui.kit.InfoMark;
 import art.arcane.adapt.client.ui.kit.LegacyText;
 import art.arcane.adapt.client.ui.kit.ProgressBar;
@@ -28,8 +29,8 @@ import java.util.function.Consumer;
  * knowledge beside its bottom, the experience bar across the card, and the name under it on up to two lines. The knowledge book is closed in muted ink,
  * or open in the skill's colour while that knowledge can buy an adaptation level. An (i) at the top right opens how the
  * skill earns XP. A skill the player has not started is washed out with an empty bar. A skill the player may not open
- * shows locked. A masterworked skill's card wears {@link MasterworkMark}'s frame in its colour and the emblem at its top
- * right, left of the (i). Which parts show is the page's {@link SkillsLayout} choice.
+ * shows locked. A masterworked skill's card wears {@link MasterworkMark}'s frame in its colour and the emblem after its
+ * level, or at the right of the knowledge line when the level line has no room. Which parts show is the page's {@link SkillsLayout} choice.
  */
 final class SkillTile extends RowTile {
     /** The card's height: the icon's row, the bar and two lines of name, {@link Card#PAD} apart. */
@@ -255,6 +256,24 @@ final class SkillTile extends RowTile {
         return Button.MARK;
     }
 
+    /**
+     * Where the masterwork emblem goes on a seat at {@code box}: on the upper line straight after the level text ending
+     * at {@code levelEnd} when it ends by {@code upperRight} (the info mark's side), else at the right end of the lower
+     * line, which the knowledge amount then leaves free.
+     */
+    static UiRect emblemBox(UiRect box, int levelEnd, int upperRight) {
+        if (levelEnd + Hallmark.SIZE <= upperRight) {
+            return new UiRect(levelEnd, box.y() + Card.UPPER_LINE, Hallmark.SIZE, Hallmark.SIZE);
+        }
+        return new UiRect(box.right() - Card.PAD - Hallmark.SIZE, box.y() + Card.LOWER_LINE, Hallmark.SIZE, Hallmark.SIZE);
+    }
+
+    /** The width the knowledge amount may take after a mark of {@code markWidth}, short of {@code emblem} on its line. */
+    static int knowledgeRoom(UiRect box, int markWidth, UiRect emblem) {
+        int right = emblem != null && emblem.y() == box.y() + Card.LOWER_LINE ? emblem.x() - GLYPH_GAP : box.right() - Card.PAD;
+        return right - (box.x() + Card.TEXT_LEFT + markWidth + GLYPH_GAP);
+    }
+
     @Override
     void paintCell(UiDraw draw, UiTheme theme, int backdrop) {
         UiRect box = bounds();
@@ -264,15 +283,20 @@ final class SkillTile extends RowTile {
             draw.fill(icon.x(), icon.y(), icon.right(), icon.bottom(), UiEase.fade(backdrop, UNSTARTED_WASH));
         }
         int textX = box.x() + Card.TEXT_LEFT;
+        int levelEnd = textX;
         if (layout.shows(SkillsLayout.Part.LEVEL)) {
-            draw.text(ScreenText.LEVEL_SHORT.text(level()), textX, box.y() + Card.UPPER_LINE,
+            String levelText = ScreenText.LEVEL_SHORT.text(level());
+            draw.text(levelText, textX, box.y() + Card.UPPER_LINE,
                     state == State.ACTIVE ? theme.text() : theme.textDisabled(), false);
+            levelEnd = textX + draw.textWidth(levelText) + GLYPH_GAP;
         }
+        UiRect emblem = masterworked() ? emblemBox(box, levelEnd,
+                info.visible() ? info.bounds().x() - GLYPH_GAP : box.right() - Card.PAD) : null;
         if (state == State.ACTIVE && openable && layout.shows(SkillsLayout.Part.KNOWLEDGE) && knowledge() > 0L) {
             int color = secondColor(theme);
             int markWidth = knowledgeMark(draw, textX, box.y() + Card.LOWER_LINE, color);
             String amount = ScreenText.number(knowledge());
-            int room = box.right() - Card.PAD - (textX + markWidth + GLYPH_GAP);
+            int room = knowledgeRoom(box, markWidth, emblem);
             if (draw.textWidth(amount) > room) {
                 amount = ScreenText.compact(knowledge());
             }
@@ -285,8 +309,7 @@ final class SkillTile extends RowTile {
         Card.name(draw, box, skill.name(), box.y() + NAME_TOP, nameColor(theme));
         if (masterworked()) {
             MasterworkMark.frame(draw, box, accent);
-            int right = info.visible() ? info.bounds().x() - GLYPH_GAP : box.right() - Card.PAD;
-            MasterworkMark.emblem(draw, right, box.y() + Card.UPPER_LINE);
+            Hallmark.draw(draw, emblem.x(), emblem.y(), MasterworkMark.gold());
         }
     }
 }

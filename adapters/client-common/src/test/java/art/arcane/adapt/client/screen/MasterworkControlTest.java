@@ -4,6 +4,7 @@ import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.ui.UiKey;
 import art.arcane.adapt.client.ui.kit.Button;
+import art.arcane.adapt.client.ui.kit.ScrollArea;
 import art.arcane.adapt.client.ui.kit.Label;
 import art.arcane.adapt.client.ui.kit.StatChip;
 import art.arcane.adapt.client.ui.kit.Tabs;
@@ -107,6 +108,95 @@ class MasterworkControlTest {
         assertEquals(ScreenText.MASTERWORK.text(), button.text());
         assertEquals("", text(fixture, MasterworkControl.PERK));
         assertEquals("", text(fixture, MasterworkControl.BONUS));
+    }
+
+    @Test
+    void theArmedControlSaysWhatThisPlayerGets() {
+        CatalogView base = PreviewSamples.catalog();
+        CatalogView catalog = new CatalogView(base.revision(), base.locale(), base.skills(), base.preferences(),
+                new MasterworkView(REQUIRED, BONUS, List.of(new MasterworkView.Entry("agility", "Windrunner", PERK,
+                        List.of(new MasterworkView.Gain("agility-wall-jump", "One more jump", true))))));
+        PlayerView player = PreviewSamples.player();
+        List<SkillLineView> lines = new ArrayList<>();
+        for (SkillLineView line : player.skills()) {
+            lines.add(line.skillId().equals("agility") ? new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(),
+                    line.xpToNext(), line.knowledge(), MasterworkState.AVAILABLE) : line);
+        }
+        Map<String, Integer> levels = new HashMap<>(player.adaptationLevels());
+        levels.put("agility-wall-jump", 1);
+        ScreenFixture fixture = new ScreenFixture(427, 240, 2.0, catalog,
+                new PlayerView(player.header(), lines, levels, player.preferences(), player.access()));
+        fixture.open(new Route.Skill("agility"));
+        assertEquals("", text(fixture, MasterworkControl.LEVELS));
+        assertEquals("", text(fixture, MasterworkControl.CLOSES));
+
+        fixture.click(button(fixture));
+
+        String wallJump = catalog.skills().stream().filter((SkillView skill) -> skill.id().equals("agility")).findFirst().orElseThrow()
+                .adaptations().stream().filter((AdaptationView view) -> view.id().equals("agility-wall-jump")).findFirst().orElseThrow().name();
+        assertTrue(text(fixture, MasterworkControl.LEVELS).contains(wallJump + " I \u00bb II"), text(fixture, MasterworkControl.LEVELS));
+        assertEquals(wallJump + ": One more jump", text(fixture, MasterworkControl.GAINS));
+        assertEquals(ScreenText.MASTERWORK_NO_MUTATION.text(), text(fixture, MasterworkControl.CLOSES));
+        assertEquals(ScreenText.PERMANENT.text(), text(fixture, MasterworkControl.PERMANENT));
+    }
+
+    /** Agility with {@code count} more adaptations, each learned at level 2 with a gain of its own, on a window of the given size. */
+    private static ScreenFixture crowded(int count, int width, int height, double scale) {
+        CatalogView base = PreviewSamples.catalog();
+        List<SkillView> skills = new ArrayList<>();
+        List<MasterworkView.Gain> gains = new ArrayList<>();
+        PlayerView player = PreviewSamples.player();
+        Map<String, Integer> levels = new HashMap<>(player.adaptationLevels());
+        for (SkillView skill : base.skills()) {
+            if (!skill.id().equals("agility")) {
+                skills.add(skill);
+                continue;
+            }
+            List<AdaptationView> adaptations = new ArrayList<>(skill.adaptations());
+            for (int index = 0; index < count; index++) {
+                String id = "agility-extra-" + index;
+                adaptations.add(new AdaptationView(id, "agility", "Extra " + index, "", "", skill.icon(), true, 3, false, List.of(1, 1, 1),
+                        List.of(1, 1, 1), List.of(0, 0, 0), List.of(), List.of(List.of(), List.of(), List.of()), List.of(), List.of()));
+                gains.add(new MasterworkView.Gain(id, "Gain number " + index + " that takes a line of its own", false));
+                levels.put(id, 2);
+            }
+            skills.add(new SkillView(skill.id(), skill.name(), skill.description(), skill.icon(), skill.color(), skill.enabled(),
+                    skill.rowGroups(), skill.preferences(), adaptations, skill.masterworkGroups()));
+        }
+        CatalogView catalog = new CatalogView(base.revision(), base.locale(), skills, base.preferences(),
+                new MasterworkView(REQUIRED, BONUS, List.of(new MasterworkView.Entry("agility", "Windrunner", PERK, gains))));
+        List<SkillLineView> lines = new ArrayList<>();
+        for (SkillLineView line : player.skills()) {
+            lines.add(line.skillId().equals("agility") ? new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(),
+                    line.xpToNext(), line.knowledge(), MasterworkState.AVAILABLE) : line);
+        }
+        ScreenFixture fixture = new ScreenFixture(width, height, scale, catalog,
+                new PlayerView(player.header(), lines, levels, player.preferences(), player.access()));
+        fixture.open(new Route.Skill("agility"));
+        return fixture;
+    }
+
+    @Test
+    void thirtyLearnedAdaptationsAtGuiScaleFourKeepTheWholeOfferOnScreen() {
+        int height = 270;
+        ScreenFixture fixture = crowded(30, 480, height, 4.0);
+
+        fixture.click(button(fixture));
+
+        for (String id : List.of(SkillScreen.MASTERWORK, MasterworkControl.PERK, MasterworkControl.BONUS, MasterworkControl.CLOSES,
+                MasterworkControl.PERMANENT)) {
+            UiNode node = fixture.find(id);
+            assertTrue(node.shown(), id);
+            assertTrue(node.bounds().height() > 0, id + " has no height");
+            assertTrue(node.bounds().y() >= 0 && node.bounds().bottom() <= height, id + " leaves the screen at " + node.bounds());
+        }
+        ScrollArea scroll = assertInstanceOf(ScrollArea.class, fixture.find(MasterworkControl.SCROLL));
+        assertTrue(scroll.maxScroll() > 0, "the lists scroll");
+        assertTrue(scroll.bounds().height() >= MasterworkControl.LEAST_LINES * 9, "the lists keep " + scroll.bounds());
+        assertTrue(scroll.bounds().bottom() <= fixture.find(MasterworkControl.CLOSES).bounds().y(), "the lists stop above the warnings");
+        assertTrue(scroll.bounds().y() >= fixture.find(MasterworkControl.BONUS).bounds().bottom(), "the lists start under the bonus");
+        assertTrue(text(fixture, MasterworkControl.LEVELS).contains("Extra 29 II \u00bb III"));
+        assertTrue(text(fixture, MasterworkControl.GAINS).contains("Extra 29: Gain number 29"));
     }
 
     @Test

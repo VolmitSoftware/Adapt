@@ -24,6 +24,12 @@ final class PackProgress {
   private static final double REACH = 48D;
   private static final double GONE = 0.02D;
   private static final Rgb GOLD = Rgb.of(0xFFD86B);
+  /** Ticks a masterwork runs. */
+  static final int MASTERWORK_LIFE = 84;
+  /** The tick the gathered ring strikes and the pillar opens. */
+  static final int MASTERWORK_STRIKE = 20;
+  /** The tick the gold hoop starts to climb. */
+  static final int MASTERWORK_CROWN = 36;
   private static final Quat LEAN_A = Quat.axisAngle(0.4F, 0F, -0.9F, 0.45F);
   private static final Quat LEAN_B = Quat.axisAngle(-0.8F, 0F, 0.57F, 0.55F);
 
@@ -39,6 +45,55 @@ final class PackProgress {
     } else {
       discover(owner, player, anchor, tint);
     }
+  }
+
+  /**
+   * A masterwork: a wide rune ring closes on the player while light gathers, the level-up figure opens at twice the
+   * height with two leaning hoops closing on the chest, then a gold hoop climbs to stand over the head under a gold
+   * star while a gold ring runs out along the ground.
+   */
+  static void masterwork(ContentComponent owner, PlayerRef player, Loc feet, @Nullable Rgb color) {
+    Rgb tint = color == null ? GOLD : color;
+    int life = MASTERWORK_LIFE;
+    DisplayRig rig = open(owner, player, feet, life);
+    if (rig == null) {
+      return;
+    }
+    Part gather = part(rig, PackLook.RUNE_RING_WIDE, tint, flat(0.04D, 3.6D, 0D), Billboard.FIXED);
+    Part ring = part(rig, PackLook.RUNE_RING, tint, flat(0.05D, GONE, 0D), Billboard.FIXED);
+    Part pillar = part(rig, PackLook.LIGHT_RISE, tint, hoop(0D, 0.8D, 0.2D, 0D), Billboard.FIXED);
+    Part outer = part(rig, PackLook.RUNE_HOOP, tint, leaning(LEAN_A, 2.4D, GONE, 0D), Billboard.FIXED);
+    Part inner = part(rig, PackLook.RUNE_HOOP, tint, leaning(LEAN_B, 2.1D, GONE, 0D), Billboard.FIXED);
+    Part crown = part(rig, PackLook.RUNE_HOOP, GOLD, hoop(0.2D, 0.7D, GONE, 0D), Billboard.FIXED);
+    Part wave = part(rig, PackLook.RUNE_RING_WIDE, GOLD, flat(0.06D, GONE, 0D), Billboard.FIXED);
+    Part star = part(rig, PackLook.STAR, GOLD, card(2.95D, GONE), Billboard.CENTER);
+    rig.reveal();
+    rig.later(2, () -> {
+      pose(rig, gather, flat(0.04D, 0.9D, 1.2D), MASTERWORK_STRIKE - 2);
+      pose(rig, pillar, hoop(0D, 0.8D, 1.2D, 0.3D), MASTERWORK_STRIKE - 2);
+    });
+    rig.later(MASTERWORK_STRIKE, () -> {
+      pose(rig, ring, flat(0.05D, 1.9D, 0.5D), 8);
+      pose(rig, pillar, hoop(0D, 0.9D, 5.2D, 0.8D), 12);
+      pose(rig, outer, leaning(LEAN_A, 0.75D, 0.3D, 2.1D), 16);
+      pose(rig, inner, leaning(LEAN_B, 0.64D, 0.26D, -2.6D), 16);
+    });
+    rig.later(MASTERWORK_CROWN, () -> {
+      pose(rig, gather, flat(0.04D, GONE, 1.6D), 6);
+      pose(rig, crown, hoop(0.3D, 0.7D, 0.3D, -0.4D), 4);
+      pose(rig, wave, flat(0.06D, 5.2D, 0.9D), life - MASTERWORK_CROWN);
+    });
+    rig.later(MASTERWORK_CROWN + 4, () -> pose(rig, crown, hoop(2.35D, 0.55D, 0.3D, -3D), 18));
+    rig.later(MASTERWORK_CROWN + 14, () -> pose(rig, star, card(2.95D, 1.5D), 8));
+    rig.later(MASTERWORK_CROWN + 24, () -> {
+      pose(rig, crown, hoop(2.35D, 0.55D, 0.3D, -6D), life - MASTERWORK_CROWN - 24);
+      pose(rig, outer, leaning(LEAN_A, 0.7D, 0.3D, 4D), life - MASTERWORK_CROWN - 24);
+      pose(rig, inner, leaning(LEAN_B, 0.6D, 0.26D, -5D), life - MASTERWORK_CROWN - 24);
+      pose(rig, ring, flat(0.05D, 2.3D, 1.6D), life - MASTERWORK_CROWN - 24);
+    });
+    fadeOut(rig, life, ring, pillar, outer, inner, crown, wave);
+    rig.later(life - 8, () -> pose(rig, star, card(2.95D, GONE), 8));
+    rig.later(life + 1, rig::close);
   }
 
   private static void levelUp(ContentComponent owner, PlayerRef player, Loc feet, Rgb tint) {

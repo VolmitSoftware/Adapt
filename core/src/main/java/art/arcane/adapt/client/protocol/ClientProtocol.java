@@ -14,7 +14,8 @@ public final class ClientProtocol {
    * accept, version 7 carries each adaptation's usage line, version 8 adds the INCOMPATIBLE and DENIED candidate
    * states and reads a candidate state it does not know as INCOMPATIBLE, version 9 carries each skill line's
    * masterwork state and the catalog's masterwork rules and takes {@link ClientFrame.Masterwork}, version 10 carries
-   * each skill's masterwork groups, version 11 carries a skin's title-line note.
+   * each skill's masterwork groups, version 11 carries a skin's title-line note and what a masterwork adds to each
+   * adaptation.
    */
   public static final int VERSION = 11;
   /**
@@ -28,6 +29,8 @@ public final class ClientProtocol {
   public static final int MASTERWORK_GROUPS_VERSION = 10;
   /** The first wire version that carries a skin's note; older sessions draw skins without it. */
   public static final int SKIN_NOTE_VERSION = 11;
+  /** The first wire version that carries what a masterwork adds to each adaptation of a skill. */
+  public static final int MASTERWORK_GAINS_VERSION = 11;
 
   public static final int SCREENS = 1;
   public static final int PANEL = 1 << 1;

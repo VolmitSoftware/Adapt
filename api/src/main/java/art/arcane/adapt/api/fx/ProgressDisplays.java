@@ -34,6 +34,13 @@ final class ProgressDisplays {
   static final Look LEVEL_UP = new Look(1.1D, 0.55D, 0.5D, 2.1D);
   static final Look LEARN = new Look(0.8D, 0.45D, 0.4D, 1.6D);
   static final Look DISCOVER = new Look(0.5D, 0.3D, 0.25D, 0.9D);
+  static final Look MASTERWORK_RISE = new Look(2.1D, 0.8D, 0.9D, 4.2D);
+  static final Look MASTERWORK_CROWN = new Look(3.6D, 0.6D, 0.5D, 2.9D);
+  /** The tick the second, taller figure of a masterwork opens. */
+  static final int MASTERWORK_RISE_TICK = 14;
+  /** The tick the widest, gold figure of a masterwork opens. */
+  static final int MASTERWORK_CROWN_TICK = 30;
+  private static final Rgb GOLD = Rgb.of(0xFFD86B);
   private static final Glass[] HUES = {
       new Glass("red", 4D),
       new Glass("orange", 27D),
@@ -72,17 +79,48 @@ final class ProgressDisplays {
     play(owner, player, at, color, DISCOVER);
   }
 
-  private static void play(ContentComponent owner, PlayerRef player, Loc anchor, Rgb color, Look look) {
-    DisplayRig rig = DisplayRig.open(owner, anchor, REACH, TICKS + 20, FxKind.AESTHETIC, player,
-        PackLook::plainViewer);
-    if (rig == null) {
+  /**
+   * The level-up figure three times over at the player's feet, each wider and taller than the last: the skill's
+   * colour, the skill's colour again reaching well past the head, then gold out to the edge.
+   */
+  static void masterwork(ContentComponent owner, PlayerRef player, Rgb color) {
+    Loc feet = player.location();
+    if (feet == null) {
       return;
     }
+    if (DisplayRig.anyViewer(feet, REACH, PackLook::viewer)) {
+      PackProgress.masterwork(owner, player, feet, color);
+    }
+    if (!DisplayRig.anyViewer(feet, REACH, PackLook::plainViewer)) {
+      return;
+    }
+    DisplayRig clock = DisplayRig.open(owner, feet, REACH, MASTERWORK_CROWN_TICK + 20, FxKind.AESTHETIC, player,
+        PackLook::plainViewer);
+    if (clock == null) {
+      return;
+    }
+    plain(owner, player, feet, color, LEVEL_UP);
+    clock.later(MASTERWORK_RISE_TICK, () -> plain(owner, player, feet, color, MASTERWORK_RISE));
+    clock.later(MASTERWORK_CROWN_TICK, () -> {
+      plain(owner, player, feet, GOLD, MASTERWORK_CROWN);
+      clock.close();
+    });
+  }
+
+  private static void play(ContentComponent owner, PlayerRef player, Loc anchor, Rgb color, Look look) {
     if (DisplayRig.anyViewer(anchor, REACH, PackLook::viewer)) {
       PackProgress.play(owner, player, anchor, color, look);
     }
+    plain(owner, player, anchor, color, look);
+  }
+
+  private static void plain(ContentComponent owner, PlayerRef player, Loc anchor, Rgb color, Look look) {
     if (!DisplayRig.anyViewer(anchor, REACH, PackLook::plainViewer)) {
-      rig.close();
+      return;
+    }
+    DisplayRig rig = DisplayRig.open(owner, anchor, REACH, TICKS + 20, FxKind.AESTHETIC, player,
+        PackLook::plainViewer);
+    if (rig == null) {
       return;
     }
     Id glass = glass(color);

@@ -23,6 +23,8 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.engine.world.AdaptDebugMode;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerData;
+import art.arcane.adapt.engine.mutation.sound.MutationSoundPlayer;
+import art.arcane.adapt.engine.mutation.sound.SoundStage;
 import art.arcane.adapt.platform.event.AdaptEvent;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.value.Id;
@@ -60,9 +62,11 @@ class SkillMasterworksTest {
   private SkillRegistry registry;
   private final List<AdaptEvent> events = new ArrayList<>();
 
+  private TestPlatform platform;
+
   @BeforeEach
   void start() {
-    TestPlatform platform = TestPlatform.builder(data).build();
+    platform = TestPlatform.builder(data).build();
     player = platform.player("Smith", 0.5D, 61D, 0.5D);
     adapt = TestAdapt.start(platform, List.of(SkillSwords.class, SkillStealth.class, SkillAxes.class));
     runtime = adapt.join(player);
@@ -113,13 +117,15 @@ class SkillMasterworksTest {
   }
 
   @Test
-  void aMasterworkPlaysTheChallengeSoundOnceAndARefusalPlaysNone() {
+  void aMasterworkPlaysTheChallengeSoundOnceWhenTheCrownStandsAndARefusalPlaysNone() {
     Id sound = Sounds.UI_TOAST_CHALLENGE_COMPLETE;
     assertThat(profile.masterwork(SWORDS).succeeded()).isFalse();
     assertThat(player.heardSounds()).doesNotContain(sound);
 
     level(SWORDS);
     assertThat(profile.masterwork(SWORDS).succeeded()).isTrue();
+    assertThat(player.heardSounds()).doesNotContain(sound);
+    platform.scheduler().advance((int) (MutationSoundPlayer.MASTERWORK_CROWN_MILLIS / SoundStage.MILLIS_PER_TICK));
 
     assertThat(player.heardSounds()).filteredOn(sound::equals).hasSize(1);
   }

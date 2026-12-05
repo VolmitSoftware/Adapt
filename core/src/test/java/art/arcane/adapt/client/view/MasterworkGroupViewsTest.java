@@ -84,7 +84,18 @@ class MasterworkGroupViewsTest {
     assertThat(golems.entry().knowledgeCosts()).isEqualTo(costs);
     assertThat(golems.entry().powerCosts().getFirst()).isEqualTo(1);
     assertThat(golems.entry().powerCosts().subList(1, golems.entry().powerCosts().size())).containsOnly(0);
-    assertThat(golems.entry().statLines().getFirst()).contains(adaptation(GolemCopperFrame.ID).getShortName(1));
+  }
+
+  @Test
+  void aGroupsEntrySaysWhatItIsAndEachLevelGivesAHeadingPerMemberOverItsStats() {
+    AdaptationView golems = catalog().adaptation(GOLEMS);
+
+    assertThat(golems.description()).isEqualTo("The frost, copper and iron golems you bind.");
+    assertThat(golems.statLines().getFirst().stream().filter(MasterworkGroupView::heading))
+        .containsExactly("Frost Frame I", "Copper Frame I", "Iron Frame I");
+    assertThat(golems.statLines().get(1).stream().filter(MasterworkGroupView::heading))
+        .containsExactly("Frost Frame I \u00bb II", "Copper Frame I \u00bb II", "Iron Frame I \u00bb II");
+    assertThat(golems.statLines().get(1).stream().filter((String line) -> !MasterworkGroupView.heading(line))).isNotEmpty();
   }
 
   @Test

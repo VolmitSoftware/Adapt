@@ -16,6 +16,10 @@ import art.arcane.adapt.pack.FakePackWindows;
 import art.arcane.adapt.pack.PackResources;
 import art.arcane.adapt.pack.PackSamples;
 import art.arcane.adapt.pack.layout.PackArt;
+import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.CatalogView;
+import art.arcane.adapt.pack.layout.TextSpec;
+import art.arcane.adapt.pack.layout.Card;
 import art.arcane.adapt.pack.layout.ScreenLayout;
 import art.arcane.adapt.pack.menu.PackMenuHost;
 import art.arcane.adapt.pack.surface.PackSlot;
@@ -33,6 +37,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +46,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class PackMasterworkTest {
+  private static final int LINE_HEIGHT = 9;
   private final FakePlayer player = new FakePlayer("Viewer", new Loc(new FakeWorld("world"), 0, 64, 0));
   private final FakePackWindows windows = new FakePackWindows();
   private final PackResources resources = PackSamples.resources();
@@ -86,6 +92,27 @@ class PackMasterworkTest {
     return player.actionBars().stream().anyMatch((String line) -> LegacyText.plain(line).contains(text));
   }
 
+  private PackSlot confirm() {
+    List<PackSlot> rows = layout(PackGuideScreen.SCREEN).slots(PackGuideScreen.ROWS);
+    return PackGuideScreen.column(rows.getLast(), PackMasterworkScreen.BUTTON_FROM);
+  }
+
+  private String page() {
+    return windows.window(player).surface.titleText();
+  }
+
+  /** Agility's masterwork with a gain on each of its adaptations, the player holding {@code superJump} levels of Super Jump. */
+  private void gains(int superJump) {
+    CatalogView view = server.catalog.catalog();
+    MasterworkView rules = new MasterworkView(10, 1, List.of(new MasterworkView.Entry("adapt:agility", "Windborne", "Falls never hurt",
+        List.of(new MasterworkView.Gain("adapt:agility/super_jump", "Jumps charge twice as fast", true),
+            new MasterworkView.Gain("adapt:agility/wall_jump", "One more wall jump", false)))));
+    server.catalog = new CatalogIndex(new CatalogView(view.revision(), view.locale(), view.skills(), view.preferences(), rules),
+        server.catalog.shortNames());
+    server.player = ScreenFixtures.player(superJump, 40L);
+    state(MasterworkState.AVAILABLE);
+  }
+
   @Test
   void anAvailableMasterworkShowsItsButtonWithThePerkAndTheBonus() {
     state(MasterworkState.AVAILABLE);
@@ -96,21 +123,114 @@ class PackMasterworkTest {
   }
 
   @Test
-  void theFirstClickArmsWithThePerkAndTheSecondMasterworksOnce() {
-    state(MasterworkState.AVAILABLE);
+  void theConfirmationSaysWhatThisPlayerGetsBeforeAnythingIsMasterworked() {
+    gains(3);
     screens.openSkill(player, "adapt:agility");
 
     click(PackSkillScreen.MUTATE);
-    assertThat(server.calls).isEmpty();
-    assertThat(noticeShown("Falls never hurt")).isTrue();
-    assertThat(noticeShown("Adaptations +1")).isTrue();
-    assertThat(LegacyText.plain(button(PackSkillScreen.MUTATE).icon().name())).isEqualTo("Confirm");
-    assertThat(windows.window(player).oneShots).containsExactly(layout(PackSkillScreen.SCREEN).slot(PackSkillScreen.MUTATE) + "/"
-        + PackScreens.SEAL_WINDOW_TICKS);
 
+    assertThat(server.calls).isEmpty();
+    assertThat(page()).contains("Perk", "Falls never hurt", "Adaptations +1", "Super Jump: III \u00bb IV Past max",
+        "Super Jump: Jumps charge", "When learned", "Wall Jump: One more wall jump", "Closes mutation", "This cannot be undone");
+    assertThat(LegacyText.plain(windows.window(player).button(confirm()).icon().name())).isEqualTo("Masterwork");
+    assertThat(windows.window(player).button(confirm()).icon().lore().stream().map(LegacyText::plain))
+        .containsExactly("Closes mutation", "This cannot be undone");
+  }
+
+  @Test
+  void theConfirmationsButtonMasterworksOnceAndReturnsToTheSkill() {
+    gains(3);
+    screens.openSkill(player, "adapt:agility");
     click(PackSkillScreen.MUTATE);
+
+    assertThat(windows.window(player).click(confirm(), ClickKind.LEFT)).isTrue();
+
     assertThat(server.calls).containsExactly("masterwork adapt:agility");
     assertThat(noticeShown("Agility masterworked")).isTrue();
+    assertThat(page()).doesNotContain("This cannot be undone");
+  }
+
+  @Test
+  void backFromTheConfirmationReturnsToTheSkillWithNothingMasterworked() {
+    gains(3);
+    screens.openSkill(player, "adapt:agility");
+    click(PackSkillScreen.MUTATE);
+
+    assertThat(windows.window(player).click(layout(PackGuideScreen.SCREEN).slot("foot.back"), ClickKind.LEFT)).isTrue();
+
+    assertThat(server.calls).isEmpty();
+    assertThat(server.routes).containsExactly(new Route.Skill("adapt:agility"));
+  }
+
+  @Test
+  void aLongConfirmationRunsOnToFurtherLeavesAndEveryLeafKeepsTheWarningsAndTheButton() {
+    CatalogView view = server.catalog.catalog();
+    SkillView agility = view.skills().getFirst();
+    List<AdaptationView> many = new ArrayList<>();
+    List<MasterworkView.Gain> gains = new ArrayList<>();
+    Map<String, Integer> levels = new HashMap<>();
+    for (int index = 0; index < 30; index++) {
+      String id = "adapt:agility/extra_" + index;
+      many.add(new AdaptationView(id, "adapt:agility", "Extra " + index, "", "", ScreenFixtures.JUMP_ICON, true, 3, false,
+          List.of(1, 1, 1), List.of(1, 1, 1), List.of(0, 0, 0), List.of(), List.of(List.of(), List.of(), List.of()), List.of(), List.of()));
+      gains.add(new MasterworkView.Gain(id, "Gain number " + index, false));
+      levels.put(id, 2);
+    }
+    SkillView crowded = new SkillView(agility.id(), agility.name(), agility.description(), agility.icon(), agility.color(), agility.enabled(),
+        agility.rowGroups(), agility.preferences(), many, List.of());
+    MasterworkView rules = new MasterworkView(10, 1, List.of(new MasterworkView.Entry("adapt:agility", "Windborne", "Falls never hurt", gains)));
+    server.catalog = new CatalogIndex(new CatalogView(view.revision(), view.locale(), List.of(crowded), view.preferences(), rules),
+        server.catalog.shortNames());
+    server.player = new PlayerView(server.player.header(), server.player.skills(), levels, server.player.preferences(), server.player.access());
+    state(MasterworkState.AVAILABLE);
+    screens.openSkill(player, "adapt:agility");
+    click(PackSkillScreen.MUTATE);
+
+    Set<String> seen = new HashSet<>();
+    int leaves = 0;
+    for (boolean more = true; more; leaves++) {
+      String text = page();
+      assertThat(text).as("leaf " + leaves).contains("Closes mutation", "This cannot be undone");
+      assertThat(windows.window(player).button(confirm())).as("button on leaf " + leaves).isNotNull();
+      for (int index = 0; index < 30; index++) {
+        if (text.contains("Extra " + index + ": II \u00bb III")) {
+          seen.add("level " + index);
+        }
+        if (text.contains("Gain number " + index)) {
+          seen.add("gain " + index);
+        }
+      }
+      PackSlot next = layout(PackGuideScreen.SCREEN).slot("foot.next");
+      more = windows.window(player).button(next) != null && windows.window(player).button(next).clickable()
+          && windows.window(player).click(next, ClickKind.LEFT) && !page().equals(text);
+    }
+
+    assertThat(leaves).isGreaterThan(1);
+    assertThat(seen).hasSize(60);
+  }
+
+  @Test
+  void theConfirmationAlsoFitsTheTopRowsAlone() {
+    windows.support = PackSupport.NONE;
+    gains(3);
+    screens.openSkill(player, "adapt:agility");
+    click(PackSkillScreen.MUTATE);
+
+    assertThat(page()).contains("Perk", "Closes mutation", "This cannot be undone");
+    assertThat(windows.window(player).click(confirm(), ClickKind.LEFT)).isTrue();
+    assertThat(server.calls).containsExactly("masterwork adapt:agility");
+  }
+
+  @Test
+  void theMasterworkEmblemOnASkillCardStaysClearOfItsLevelLabel() {
+    for (Card card : layout(PackSkillsScreen.SCREEN).cards()) {
+      TextSpec level = card.text("level");
+      int left = resources.layout().grid().x(card.icon()) + PackArt.EMBLEM_DX;
+      int top = resources.layout().grid().y(card.icon()) + PackArt.EMBLEM_DY;
+      boolean apart = left + PackArt.EMBLEM_SIZE <= level.x() || level.x() + level.width() <= left
+          || top + PackArt.EMBLEM_SIZE <= level.y() || level.y() + LINE_HEIGHT <= top;
+      assertThat(apart).as("emblem over the level of the card at " + card.icon()).isTrue();
+    }
   }
 
   @Test
@@ -120,6 +240,8 @@ class PackMasterworkTest {
     screens.openSkill(player, "adapt:agility");
 
     assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt");
+    click(PackSkillScreen.MUTATE);
+    assertThat(page()).doesNotContain("Adaptations +");
   }
 
   @Test
@@ -130,7 +252,7 @@ class PackMasterworkTest {
 
     click(PackSkillScreen.MUTATE);
     clock.now += 500L;
-    click(PackSkillScreen.MUTATE);
+    assertThat(windows.window(player).click(confirm(), ClickKind.LEFT)).isTrue();
 
     assertThat(server.calls).containsExactly("masterwork adapt:agility");
     assertThat(noticeShown("not available")).isTrue();
@@ -255,8 +377,19 @@ class PackMasterworkTest {
 
     assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt", "Grouped: Leaps");
     click(PackSkillScreen.MUTATE);
-    assertThat(noticeShown("Grouped: Leaps")).isTrue();
-    assertThat(noticeShown("Adaptations +1")).isFalse();
+    assertThat(page()).contains("Grouped: 1", "Leaps: Super Jump, Wall Jump", "Closes mutation").doesNotContain("Adaptations +1");
+  }
+
+  @Test
+  void aGroupsPageSaysWhatItIsItsPerkAndWhatTheNextLevelGivesEachMember() {
+    openLeaps(1, Map.of());
+    screens.openAdaptation(player, ScreenFixtures.LEAPS);
+    ScreenLayout levels = layout(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.LEVELS);
+
+    assertThat(page()).contains("Every way you leave", "Perk: Soft landings", "Super Jump I \u00bb II", "+2 blocks", "Walls I \u00bb II", "+2 jumps")
+        .doesNotContain("+ Super Jump", "+ Walls");
+    List<String> third = windows.window(player).button(levels.slots("pips").get(2)).icon().lore().stream().map(LegacyText::plain).toList();
+    assertThat(third).contains("Super Jump II \u00bb III", "+3 blocks", "Walls II").doesNotContain("+ Walls II");
   }
 
   @Test

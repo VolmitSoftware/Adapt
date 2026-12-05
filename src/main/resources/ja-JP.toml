@@ -6794,6 +6794,13 @@ gathering = "採集"
 logistics = "物流"
 command = "指揮"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "ゴーレムを自分に結びつけ、その仕事を指示するノードを設置する。"
+golems = "あなたが結びつける霜、銅、鉄のゴーレム。"
+gathering = "農作業、伐採、採掘、釣り、牧畜をするゴーレムのコア。"
+logistics = "落ちたアイテムを集め、コンテナを仕分けるゴーレムのコア。"
+command = "ゴーレムへの命令、回復、収納。"
+
 [adapt.snippets.gui]
 level = "レベル"
 level_value = "レベル {level}"
@@ -45022,6 +45029,10 @@ unmasterwork_confirm = "取り消しを確定"
 progress = "マスターワーク {level}/{required}"
 ready = "マスターワーク準備完了"
 mutated = "変異済み"
+perk = "特典"
+past_max = "上限超過"
+no_mutation = "変異不可になる"
+when_learned = "習得時"
 announce = "{player} が {skill} をマスターワークした"
 
 [adapt.crafting.refusal]

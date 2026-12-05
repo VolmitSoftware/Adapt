@@ -6794,6 +6794,13 @@ gathering = "Verzamelen"
 logistics = "Logistiek"
 command = "Bevel"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "Golems aan je binden en de knooppunten plaatsen die hun werk sturen."
+golems = "De vorst-, koper- en ijzergolems die je bindt."
+gathering = "De kernen voor golems die boeren, hakken, mijnen, vissen en dieren houden."
+logistics = "De kernen voor golems die gevallen voorwerpen verzamelen en containers sorteren."
+command = "Je golems bevelen, genezen en opbergen."
+
 [adapt.snippets.gui]
 level = "Niveau"
 level_value = "Niveau {level}"
@@ -45022,6 +45029,10 @@ unmasterwork_confirm = "Ongedaan maken bevestigen"
 progress = "Meesterwerk {level}/{required}"
 ready = "Meesterwerk klaar"
 mutated = "Gemuteerd"
+perk = "Voordeel"
+past_max = "Boven maximum"
+no_mutation = "Sluit mutatie af"
+when_learned = "Na het leren"
 announce = "{player} heeft van {skill} een meesterwerk gemaakt"
 
 [adapt.crafting.refusal]

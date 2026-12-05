@@ -25,6 +25,8 @@ import org.jetbrains.annotations.ApiStatus;
  * alchemist.skill.alchemy.fuel                what the skill's mutation Fuel costs
  * alchemist.skill.alchemy.masterwork_title    name once masterworked, optional (the name otherwise)
  * alchemist.skill.alchemy.masterwork_perk     the passive a masterworked skill gains, optional
+ * alchemist.skill.alchemy.masterwork_group_about.brewing   what the masterwork group alchemist:alchemy/brewing is, optional
+ * alchemist.skill.alchemy.masterwork_group_perk.brewing    the passive that group gives, optional
  * alchemist.adaptation.alchemy.transmute.name
  * alchemist.adaptation.alchemy.transmute.description
  * alchemist.adaptation.alchemy.transmute.short_name    optional

@@ -10,5 +10,7 @@
   "adapt.screen.masterwork_bonus": "适应 +%s",
   "adapt.screen.masterwork_grouped": "合并：%s",
   "adapt.screen.masterwork_mutated": "已变异",
+  "adapt.screen.masterwork_past_max": "超出上限",
+  "adapt.screen.masterwork_no_mutation": "无法再变异",
   "adapt.screen.masterworked": "已精工"
 }

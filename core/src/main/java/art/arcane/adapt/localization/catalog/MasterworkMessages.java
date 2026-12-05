@@ -10,6 +10,10 @@ public final class MasterworkMessages {
   public static final TextKey MASTERWORKED = AdaptKeys.text("gui.masterwork.masterworked", "Masterworked");
   public static final TextKey BONUS = AdaptKeys.text("gui.masterwork.bonus", "Adaptations +{levels}");
   public static final TextKey GROUPED = AdaptKeys.text("gui.masterwork.grouped", "Grouped: {groups}");
+  public static final TextKey PERK = AdaptKeys.text("gui.masterwork.perk", "Perk");
+  public static final TextKey PAST_MAX = AdaptKeys.text("gui.masterwork.past_max", "Past max");
+  public static final TextKey NO_MUTATION = AdaptKeys.text("gui.masterwork.no_mutation", "Closes mutation");
+  public static final TextKey WHEN_LEARNED = AdaptKeys.text("gui.masterwork.when_learned", "When learned");
   public static final TextKey PROGRESS = AdaptKeys.text("gui.masterwork.progress", "Masterwork {level}/{required}");
   public static final TextKey READY = AdaptKeys.text("gui.masterwork.ready", "Masterwork ready");
   public static final TextKey MUTATED = AdaptKeys.text("gui.masterwork.mutated", "Mutated");
@@ -25,6 +29,10 @@ public final class MasterworkMessages {
     builder.add(MASTERWORKED);
     builder.add(BONUS);
     builder.add(GROUPED);
+    builder.add(PERK);
+    builder.add(PAST_MAX);
+    builder.add(NO_MUTATION);
+    builder.add(WHEN_LEARNED);
     builder.add(PROGRESS);
     builder.add(READY);
     builder.add(MUTATED);

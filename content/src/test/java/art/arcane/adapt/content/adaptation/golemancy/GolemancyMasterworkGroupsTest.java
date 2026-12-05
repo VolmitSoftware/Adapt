@@ -68,6 +68,15 @@ class GolemancyMasterworkGroupsTest {
   }
 
   @Test
+  void eachGroupSoundsLikeWhatItDoes() {
+    assertThat(skill.getMasterworkGroups()).extracting(group -> group.id().path() + "=" + group.voice().sound().path()).containsExactly(
+        "golemancy/binding=block.respawn_anchor.charge", "golemancy/golems=entity.iron_golem.repair",
+        "golemancy/gathering=block.composter.ready", "golemancy/logistics=block.barrel.close",
+        "golemancy/command=block.beacon.power_select");
+    assertThat(skill.getMasterworkGroups()).extracting(group -> group.voice().key()).doesNotHaveDuplicates();
+  }
+
+  @Test
   void aMasterworkStartsEachGroupAtItsHighestLearnedLevelWithoutChargingOrRefunding() {
     set(GolemIronFrame.ID, 3);
     set(GolemCopperFrame.ID, 1);

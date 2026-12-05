@@ -19,6 +19,9 @@ final class ProgressCues {
     private static final int LEVEL_UP = 34;
     private static final int LEARN = 30;
     private static final int DISCOVER = 26;
+    private static final int MASTERWORK = 84;
+    private static final double MASTERWORK_STRIKE = 20.0D;
+    private static final double MASTERWORK_CROWN = 36.0D;
     private static final Vec3 LEAN_A = new Vec3(0.45D, 1.0D, 0.2D);
     private static final Vec3 LEAN_B = new Vec3(-0.35D, 1.0D, -0.5D);
 
@@ -29,6 +32,7 @@ final class ProgressCues {
         cues.cue("level_up", LEVEL_UP, ProgressCues::levelUp);
         cues.cue("learn", LEARN, ProgressCues::learn);
         cues.cue("discover", DISCOVER, ProgressCues::discover);
+        cues.cue("masterwork", MASTERWORK, ProgressCues::masterwork);
     }
 
     /**
@@ -87,6 +91,50 @@ final class ProgressCues {
                 .repeat(Math.max(2.0D, Math.round(radius * 2.5D))).turn(age * 0.03D).tint(tint).alpha(strength));
         k.mesh(1, WorldMeshes.band(LIGHT, feet, radius * 0.9D, 0.0D, 0.9D).segments(40).repeat(Math.max(3.0D, Math.round(radius * 3.0D)))
                 .tint(tint).alpha(0.6D * strength));
+    }
+
+    /**
+     * A masterwork, the level-up figure taken further in three beats. A wide rune ring closes on the player while light
+     * gathers at the feet; at the strike the ground ring opens, a pillar of light climbs to twice the level-up's height
+     * and two leaning hoops close on the chest; then a gold hoop climbs to stand over the head under a gold star while
+     * a gold ring runs out along the ground.
+     */
+    private static void masterwork(CueKit k) {
+        int age = k.age();
+        int tint = tint(k);
+        Vec3 feet = k.anchor();
+        Vec3 chest = k.at(0.0D, 1.0D, 0.0D);
+        double out = Shells.ease((MASTERWORK - age) / 12.0D);
+        double gather = Shells.ease((age + 1.0D) / MASTERWORK_STRIKE);
+        double gatherFade = Math.min(Shells.ease((age + 1.0D) / 4.0D), Shells.ease((MASTERWORK_CROWN - age) / 6.0D));
+        double closing = 3.6D - 2.7D * gather;
+        k.mesh(0, WorldMeshes.disc(RUNES, feet.add(0.0D, 0.04D, 0.0D), closing, closing + 0.4D).segments(56)
+                .repeat(Math.max(3.0D, Math.round(closing * 2.5D))).turn(age * 0.06D).tint(tint).alpha(gatherFade));
+        double struck = Shells.ease((age - MASTERWORK_STRIKE) / 8.0D);
+        k.mesh(1, WorldMeshes.disc(RUNES, feet.add(0.0D, 0.05D, 0.0D), 0.6D + 0.7D * struck, 1.0D + 1.1D * struck).segments(48)
+                .repeat(4.0D).turn(-age * 0.05D).tint(tint).alpha(struck * out));
+        double climb = Shells.ease((age - MASTERWORK_STRIKE) / 12.0D);
+        double pillar = 0.2D + 1.0D * gather + 4.0D * climb;
+        k.mesh(2, WorldMeshes.band(LIGHT, feet, 0.85D, 0.0D, pillar).segments(36).repeat(4.0D).scroll(age * 0.012D, 0.0D)
+                .tint(tint).alpha(0.85D * Math.min(Shells.ease((age + 1.0D) / 6.0D), out)));
+        double close = Shells.ease((age - MASTERWORK_STRIKE) / 16.0D);
+        double radius = 2.4D - 1.65D * close;
+        double hoops = Math.min(Shells.ease((age - MASTERWORK_STRIKE + 1.0D) / 4.0D), out);
+        k.mesh(3, WorldMeshes.band(RUNES, chest, radius, -0.15D, 0.15D).axis(LEAN_A).segments(40).repeat(3.0D)
+                .turn(age * 0.12D).tint(tint).alpha(hoops));
+        k.mesh(4, WorldMeshes.band(RUNES, chest, radius * 0.86D, -0.13D, 0.13D).axis(LEAN_B).segments(40).repeat(3.0D)
+                .turn(-age * 0.15D).tint(tint).alpha(hoops));
+        double lift = Shells.ease((age - MASTERWORK_CROWN - 4.0D) / 18.0D);
+        double crown = Math.min(Shells.ease((age - MASTERWORK_CROWN) / 4.0D), out);
+        k.mesh(5, WorldMeshes.band(RUNES, feet.add(0.0D, 0.3D + 2.05D * lift, 0.0D), 0.7D - 0.15D * lift, -0.15D, 0.15D)
+                .segments(36).repeat(2.0D).turn(-age * 0.09D).tint(GOLD).alpha(crown));
+        double run = Shells.ease((age - MASTERWORK_CROWN) / (MASTERWORK - MASTERWORK_CROWN));
+        double reach = 0.9D + 4.3D * run;
+        k.mesh(6, WorldMeshes.disc(RUNES, feet.add(0.0D, 0.06D, 0.0D), reach, reach + 0.45D).segments(64)
+                .repeat(Math.max(3.0D, Math.round(reach * 2.5D))).turn(age * 0.03D).tint(GOLD).alpha(crown));
+        double star = Shells.ease((age - MASTERWORK_CROWN - 14.0D) / 8.0D) * Shells.ease((MASTERWORK - age) / 8.0D);
+        k.mesh(7, WorldMeshes.sprite(STAR, feet.add(0.0D, 2.95D, 0.0D), 0.6D + 0.9D * star, 0.6D + 0.9D * star).turn(age * 0.04D)
+                .tint(GOLD).alpha(star));
     }
 
     /** The colour of the cue's skill, by its {@code skill} argument, the skill of its {@code adaptation} or its owner, else gold. */

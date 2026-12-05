@@ -47,12 +47,14 @@ public final class DisplayRig {
   private final Loc anchor;
   private final double reach;
   private final Predicate<PlayerRef> audience;
+  private final @Nullable UUID cause;
   private final List<DisplayRef> parts = new CopyOnWriteArrayList<>();
   private final Set<UUID> viewers = ConcurrentHashMap.newKeySet();
   private volatile boolean closed;
 
-  private DisplayRig(ContentComponent owner, Loc anchor, double reach, Predicate<PlayerRef> audience) {
+  private DisplayRig(ContentComponent owner, Loc anchor, double reach, Predicate<PlayerRef> audience, @Nullable UUID cause) {
     this.owner = owner;
+    this.cause = cause;
     this.anchor = anchor;
     this.reach = reach;
     this.audience = audience;
@@ -76,7 +78,8 @@ public final class DisplayRig {
     if (LIVE.size() >= MAX_LIVE || !Fx.particlesAllowed(owner, kind, cause)) {
       return null;
     }
-    DisplayRig rig = new DisplayRig(owner, anchor.withRotation(0F, 0F), Math.max(8D, reach), audience);
+    DisplayRig rig = new DisplayRig(owner, anchor.withRotation(0F, 0F), Math.max(8D, reach), audience,
+        cause == null ? null : cause.uuid());
     LIVE.add(rig);
     if (!AdaptApi.scheduler().runAt(anchor, rig::close, Math.max(1, lifetimeTicks))) {
       LIVE.remove(rig);
@@ -238,6 +241,15 @@ public final class DisplayRig {
   public static void closeAll(ContentComponent owner) {
     for (DisplayRig rig : List.copyOf(LIVE)) {
       if (rig.owner == owner) {
+        rig.close();
+      }
+    }
+  }
+
+  /** Closes every live rig {@code owner} opened for the player {@code cause}. */
+  public static void closeAll(ContentComponent owner, UUID cause) {
+    for (DisplayRig rig : List.copyOf(LIVE)) {
+      if (rig.owner == owner && cause.equals(rig.cause)) {
         rig.close();
       }
     }

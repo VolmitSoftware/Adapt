@@ -64,15 +64,15 @@ class MasterworkMomentTest {
   }
 
   @Test
-  void aMasterworkPlaysTheCeremonyOnceAndTellsOnlyThePlayersNear() {
+  void aMasterworkPlaysTheCeremonyOnceAndWritesNothingToChat() {
     profile.skill(SWORDS).setLevel(AdaptConfig.get().getMutations().getRequiredSkillLevel());
 
     assertThat(profile.masterwork(SWORDS).succeeded()).isTrue();
 
     assertThat(played).containsExactly("adapt:swords Smith");
-    assertThat(near.messages()).anyMatch((String line) -> line.contains("Smith masterworked"));
-    assertThat(far.messages()).noneMatch((String line) -> line.contains("Smith masterworked"));
-    assertThat(player.messages()).noneMatch((String line) -> line.contains("Smith masterworked"));
+    assertThat(near.messages()).isEmpty();
+    assertThat(far.messages()).isEmpty();
+    assertThat(player.messages()).isEmpty();
   }
 
   @Test
@@ -82,7 +82,6 @@ class MasterworkMomentTest {
     MasterworkMoment.celebrate(player, swords, true);
 
     assertThat(played).containsExactly("adapt:swords Smith");
-    assertThat(player.heardSounds()).contains(Sounds.UI_TOAST_CHALLENGE_COMPLETE);
     assertThat(profile.isMasterworked(SWORDS)).isFalse();
     assertThat(near.messages()).noneMatch((String line) -> line.contains("masterworked"));
     assertThat(player.messages()).noneMatch((String line) -> line.contains("Masterworked"));

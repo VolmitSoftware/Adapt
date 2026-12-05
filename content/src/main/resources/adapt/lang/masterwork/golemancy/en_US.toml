@@ -1,4 +1,5 @@
-# Masterwork text of golemancy: [skill.golemancy] masterwork_perk, and [golemancy.<adaptation>] masterwork
+# Masterwork text of golemancy: [skill.golemancy] masterwork_perk, the names of its groups and what each is
+# ([skill.golemancy.masterwork_group_perk] <group> names a group's perk when it has one), and [golemancy.<adaptation>] masterwork
 
 [skill.golemancy]
 masterwork_perk = "Landing on one of your own golems bounces you back up with no fall damage."
@@ -9,6 +10,13 @@ golems = "Golems"
 gathering = "Gathering"
 logistics = "Logistics"
 command = "Command"
+
+[skill.golemancy.masterwork_group_about]
+binding = "Binding golems to you and placing the nodes that direct their work."
+golems = "The frost, copper and iron golems you bind."
+gathering = "The cores for golems that farm, log, mine, fish and ranch."
+logistics = "The cores for golems that collect dropped items and sort containers."
+command = "Ordering, healing and packing up your golems."
 
 [golemancy.masterwork]
 masterwork = "You can keep one more masterwork golem."

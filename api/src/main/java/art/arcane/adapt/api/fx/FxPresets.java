@@ -118,8 +118,31 @@ public final class FxPresets {
   public static final Id LEARN_CUE = Id.adapt("progress/learn");
   /** The first-find cue where the thing was found; args: id {@code item} for an item or block, id {@code biome}. */
   public static final Id DISCOVER_CUE = Id.adapt("progress/discover");
+  /** The masterwork cue at the player; args: id {@code skill}. */
+  public static final Id MASTERWORK_CUE = Id.adapt("progress/masterwork");
   /** Every progression cue, for declaring them. */
-  public static final List<Id> PROGRESS_CUES = List.of(LEVEL_UP_CUE, LEARN_CUE, DISCOVER_CUE);
+  public static final List<Id> PROGRESS_CUES = List.of(LEVEL_UP_CUE, LEARN_CUE, DISCOVER_CUE, MASTERWORK_CUE);
+
+  /**
+   * The masterwork cue at the player, in the colour of {@code owner}: the level-up figure taken further, ending under
+   * a gold crown. A client that draws cues draws it; others see it as displays. Sounds are the caller's. Does nothing
+   * for null.
+   */
+  public static void masterworkBurst(ContentComponent owner, PlayerRef player) {
+    if (player == null) {
+      return;
+    }
+    FxArgs.Builder args = FxArgs.builder();
+    if (owner != null && owner.getId() != null) {
+      args.id("skill", owner.getId());
+    }
+    Fx.cue(owner, player, new FxCue(MASTERWORK_CUE, args.build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> {
+          if (!Declarations.registered()) {
+            ProgressDisplays.masterwork(owner, player, fx.color());
+          }
+        });
+  }
 
   /**
    * The level-up cue at the player when {@link art.arcane.adapt.api.AdaptSettings#progressionParticles()} allows: a

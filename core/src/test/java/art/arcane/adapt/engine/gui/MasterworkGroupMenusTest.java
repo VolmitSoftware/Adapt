@@ -1,9 +1,12 @@
 package art.arcane.adapt.engine.gui;
 
+import art.arcane.adapt.api.fx.MasterworkCeremony;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.service.ServiceRegistration;
 import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.client.view.RecipeViews;
 import art.arcane.adapt.content.adaptation.golemancy.GolemAnimusBinding;
@@ -33,13 +36,16 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
+import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.util.common.format.C;
+import art.arcane.volmlib.util.format.Form;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -126,6 +132,77 @@ class MasterworkGroupMenusTest {
     assertThat(line.getAdaptationLevel(GolemFrostFrame.ID.toString())).isEqualTo(1);
     assertThat(line.getAdaptationLevel(GolemCopperFrame.ID.toString())).isEqualTo(1);
     assertThat(line.getAdaptationLevel(GolemIronFrame.ID.toString())).isEqualTo(1);
+  }
+
+  @Test
+  void aGroupsEntrySaysWhatItIsAndListsItsMembersAndNoPerkWhenNoneIsDeclared() {
+    masterwork();
+    open();
+
+    assertThat(joined(button("Golems").orElseThrow()))
+        .contains("The frost, copper and iron golems you bind.", "Frost Frame", "Copper Frame", "Iron Frame")
+        .doesNotContain("Perk");
+    assertThat(joined(button("Logistics").orElseThrow())).contains("The cores for golems that collect dropped items", "Gatherer Core", "Sorter Core");
+  }
+
+  @Test
+  void aGroupLevelTileShowsEachMembersLevelChangeUnderItsCostAndStopsAtAMembersMaxLevel() {
+    masterwork();
+    open();
+    click(button("Golems").orElseThrow());
+    List<Adaptation<?>> members = List.of(adaptation(GolemFrostFrame.ID), adaptation(GolemCopperFrame.ID), adaptation(GolemIronFrame.ID));
+    int top = MasterworkGroups.maxLevel(members);
+
+    assertThat(joined(button("Golems II").orElseThrow())).contains("Learn II for", "Frost Frame I \u00bb II", "Copper Frame I \u00bb II",
+        "Iron Frame I \u00bb II");
+    for (Adaptation<?> member : members) {
+      String name = C.stripColor(member.getShortName());
+      String last = joined(button("Golems " + Form.toRoman(top)).orElseThrow());
+      if (member.getMaxLevel() < top) {
+        assertThat(last).contains(name + " " + Form.toRoman(member.getMaxLevel())).doesNotContain(name + " " + Form.toRoman(top - 1) + " \u00bb");
+      } else {
+        assertThat(last).contains(name + " " + Form.toRoman(top - 1) + " \u00bb " + Form.toRoman(top));
+      }
+    }
+  }
+
+  @Test
+  void aGroupsLevelLinesLeadEveryStatWithAMarkSoOnlyMemberNamesAreHeadings() {
+    List<Adaptation<?>> members = List.of(adaptation(GolemFrostFrame.ID), adaptation(GolemCopperFrame.ID), adaptation(GolemIronFrame.ID));
+
+    for (int level = 1; level <= MasterworkGroups.maxLevel(members); level++) {
+      List<String> headings = MasterworkGroups.levelLines(members, level).stream().filter(MasterworkGroups::heading).toList();
+      assertThat(headings).as("level " + level).hasSize(3);
+      assertThat(headings.get(0)).startsWith("Frost Frame");
+      assertThat(headings.get(2)).startsWith("Iron Frame");
+    }
+  }
+
+  @Test
+  void learningAGroupLevelRingsThePlayerWithItsMembersIcons() {
+    List<List<Id>> rings = new ArrayList<>();
+    ServiceRegistration registration = AdaptApi.services().provide("test", MasterworkCeremony.class, new MasterworkCeremony() {
+      @Override
+      public void play(Skill<?> skill, PlayerRef viewer) {
+      }
+
+      @Override
+      public void group(Skill<?> skill, List<Id> icons, PlayerRef viewer) {
+        rings.add(icons);
+      }
+    });
+    try {
+      masterwork();
+      open();
+      click(button("Golems").orElseThrow());
+
+      click(button("Golems I").orElseThrow());
+
+      assertThat(rings).containsExactly(List.of(adaptation(GolemFrostFrame.ID).getIcon().item(),
+          adaptation(GolemCopperFrame.ID).getIcon().item(), adaptation(GolemIronFrame.ID).getIcon().item()));
+    } finally {
+      registration.withdraw();
+    }
   }
 
   @Test

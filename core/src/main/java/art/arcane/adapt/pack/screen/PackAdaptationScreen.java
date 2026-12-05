@@ -7,6 +7,7 @@ import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.KeptView;
 import art.arcane.adapt.client.view.LearnRules;
+import art.arcane.adapt.client.view.MasterworkGroupView;
 import art.arcane.adapt.client.view.PreferenceChoiceView;
 import art.arcane.adapt.client.view.PreferenceOwner;
 import art.arcane.adapt.client.view.PreferenceView;
@@ -184,6 +185,8 @@ final class PackAdaptationScreen {
     int floor = LearnRules.floor(kept);
     int level = Math.max(floor, CatalogIndex.level(frame.player(), adaptation.id()));
     int target = target(frame, adaptation, level);
+    boolean grouped = catalog.masterworkGroup(adaptation.id()) != null;
+    int ink = SkillInk.of(skill.color());
     String rest = description(page, adaptation.description());
     String shown = rest.isEmpty() ? adaptation.description() : rest;
     List<String> iconLore = new ArrayList<>(shown.isEmpty() ? List.of() : PackLabels.described(shown));
@@ -205,7 +208,7 @@ final class PackAdaptationScreen {
         lore.add(PackLabels.coloured(PackLabels.GOLD_INK, AdaptLanguage.text(MasterworkMessages.MASTERWORKED)));
       }
       for (String stat : adaptation.statLines().get(index)) {
-        lore.add(PackLabels.GREEN + PackLabels.stat(stat));
+        lore.add(statLore(grouped, ink, stat));
       }
       lore.addAll(pip > level
           ? PackLabels.next(catalog, LearnRules.learn(catalog, frame.player(), adaptation, pip, kept))
@@ -219,7 +222,8 @@ final class PackAdaptationScreen {
               AdaptLanguage.text(GuiMessages.PACK_LEVEL, trusted("level", PackLabels.roman(pip)))), lore),
           (MenuClick click) -> screens.pick(viewer, pip), pipLook);
     }
-    List<String> unshown = adaptation.maxLevel() > 0 ? stats(page, adaptation.statLines().get(Math.max(1, target) - 1)) : List.of();
+    List<String> unshown = adaptation.maxLevel() > 0
+        ? stats(page, adaptation.statLines().get(Math.max(1, target) - 1), grouped ? ink : -1) : List.of();
     if (level < adaptation.maxLevel()) {
       int learnTo = Math.max(target, level + 1);
       LearnRules.LearnCheck check = LearnRules.learn(catalog, frame.player(), adaptation, learnTo, kept);
@@ -237,7 +241,7 @@ final class PackAdaptationScreen {
       boolean confirms = confirmsLearn(frame, adaptation);
       List<String> learnLore = new ArrayList<>(PackLabels.next(catalog, check));
       for (String stat : unshown) {
-        learnLore.add(PackLabels.GREEN + PackLabels.stat(stat));
+        learnLore.add(statLore(grouped, ink, stat));
       }
       page.button(LEARN, PackArt.BUTTON_PRIMARY, PageBuilder.named(label, learnLore), (MenuClick click) -> {
         if (check.allowed() && confirms) {
@@ -307,16 +311,27 @@ final class PackAdaptationScreen {
     return 0;
   }
 
+  /** Whether {@code line} of a masterwork group's stats is a member's heading. */
+  private static boolean heading(String line) {
+    return MasterworkGroupView.heading(LegacyText.plain(MarkupPort.current().legacy(line)));
+  }
+
+  /** A stat as a tooltip line: green, or in {@code ink} when it is a member's heading on a {@code grouped} page. */
+  private static String statLore(boolean grouped, int ink, String stat) {
+    return grouped && heading(stat) ? PackLabels.coloured(ink, stat) : PackLabels.GREEN + PackLabels.stat(stat);
+  }
+
   /**
    * The stat lines, each wrapped onto as many lines as it needs while the label has lines left; the stats that do not
-   * fit are returned whole for the Learn tooltip.
+   * fit are returned whole for the Learn tooltip. With {@code headingInk} not negative the lines are a masterwork
+   * group's, and each member's heading is set in that colour.
    */
-  static List<String> stats(PageBuilder page, List<String> lines) {
+  static List<String> stats(PageBuilder page, List<String> lines, int headingInk) {
     TextSpec stats = page.layout().text("stats");
     List<String> unshown = new ArrayList<>();
     int used = 0;
     for (String line : lines) {
-      String text = PackLabels.stat(line);
+      String text = headingInk >= 0 && heading(line) ? PackLabels.coloured(headingInk, line) : PackLabels.stat(line);
       if (stats == null || !unshown.isEmpty() || used >= stats.lines()) {
         unshown.add(line);
         continue;

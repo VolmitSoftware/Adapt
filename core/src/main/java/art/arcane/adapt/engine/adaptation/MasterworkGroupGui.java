@@ -57,7 +57,10 @@ public final class MasterworkGroupGui {
     return level > 0 ? name + " " + Form.toRoman(level) : name;
   }
 
-  /** The group's entry on the skill page: its name and level, its members at that level, opening its level page. */
+  /**
+   * The group's entry on the skill page: its name and level, what it is, its members at that level and its perk,
+   * opening its level page.
+   */
   public static GuiElement entry(Skill<?> skill, MasterworkGroup group, PlayerRef player, PlayerSkillLine line) {
     List<Adaptation<?>> members = MasterworkGroups.members(skill, group);
     int level = MasterworkGroups.level(line, members);
@@ -67,10 +70,7 @@ public final class MasterworkGroupGui {
         .addLore(levelLine(members, level))
         .setRole(MenuRole.NAVIGATION)
         .onLeftClick((MenuClick click) -> open(skill, group, player, 0));
-    for (Adaptation<?> member : members) {
-      element.addLore(C.GRAY + C.stripColor(member.getShortName(Math.min(level, member.getMaxLevel()))));
-    }
-    return element;
+    return about(element, skill, group, members, level);
   }
 
   /** The group's level page at {@code page}. */
@@ -115,7 +115,7 @@ public final class MasterworkGroupGui {
       }
       return element
           .addLore(" ")
-          .addLore(MasterworkGroups.levelLines(members, level))
+          .addLore(gains(skill, members, level))
           .onLeftClick((MenuClick click) -> clickLevel(skill, group, player, sounds, level, currentPage));
     });
     GuiFrame.back(window, () -> ComponentHost.of(skill).openGui(player));
@@ -177,9 +177,8 @@ public final class MasterworkGroupGui {
         .setEnchanted(current > 0)
         .addLore(levelLine(members, current))
         .addLore(C.AQUA + AdaptLanguage.text(GuiMessages.PACK_KNOWLEDGE, trusted("knowledge", line.getKnowledge())))
-        .addLore(" ")
-        .addLore(MasterworkGroups.levelLines(members, Math.max(1, current)))
         .setRole(MenuRole.HEADER);
+    about(element, skill, group, members, current);
     List<AdaptationRequirement> requirements = MasterworkGroups.requirements(members);
     if (!requirements.isEmpty()) {
       List<AdaptationRequirement> missing = new ArrayList<>();
@@ -194,6 +193,37 @@ public final class MasterworkGroupGui {
       }
     }
     return element;
+  }
+
+  /**
+   * Adds what the group is to {@code element}: its description, each member at the level it acts at (grey while the
+   * group is unlearned), and its perk when it has one.
+   */
+  private static GuiElement about(GuiElement element, Skill<?> skill, MasterworkGroup group, List<Adaptation<?>> members, int level) {
+    String about = MasterworkGroups.about(skill, group);
+    if (!about.isEmpty()) {
+      element.addLore(C.GRAY + about);
+    }
+    element.addLore(" ");
+    for (Adaptation<?> member : members) {
+      int acting = Math.min(level, member.getMaxLevel());
+      String name = C.stripColor(member.getShortName());
+      element.addLore(acting > 0 ? C.WHITE + name + " " + SkillHost.legacyColor(skill.getColor()) + Form.toRoman(acting) : C.DARK_GRAY + name);
+    }
+    String perk = MasterworkGroups.perkLine(skill, group);
+    if (!perk.isEmpty()) {
+      element.addLore(" ").addLore(C.GOLD + perk);
+    }
+    return element;
+  }
+
+  /** What level {@code level} gives each member: the member headings in the skill's colour over their stats. */
+  private static List<String> gains(Skill<?> skill, List<Adaptation<?>> members, int level) {
+    List<String> lines = new ArrayList<>();
+    for (String line : MasterworkGroups.levelLines(members, level)) {
+      lines.add(MasterworkGroups.heading(line) ? SkillHost.legacyColor(skill.getColor()) + line : line);
+    }
+    return lines;
   }
 
   private static String levelLine(List<Adaptation<?>> members, int level) {

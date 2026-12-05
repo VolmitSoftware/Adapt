@@ -148,6 +148,8 @@
   "adapt.screen.masterwork_bonus": "Adaptations +%s",
   "adapt.screen.masterwork_grouped": "Grouped: %s",
   "adapt.screen.masterwork_mutated": "Mutated",
+  "adapt.screen.masterwork_past_max": "Past max",
+  "adapt.screen.masterwork_no_mutation": "Closes mutation",
   "adapt.screen.masterworked": "Masterworked",
   "adapt.screen.book": "Book",
   "adapt.screen.keys": "Keys",

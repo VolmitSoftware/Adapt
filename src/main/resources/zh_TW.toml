@@ -6794,6 +6794,13 @@ gathering = "採集"
 logistics = "物流"
 command = "指揮"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "將魔像與你綁定，並放置指揮它們工作的節點。"
+golems = "你綁定的霜、銅、鐵魔像。"
+gathering = "用於耕種、伐木、採掘、釣魚和畜牧的魔像核心。"
+logistics = "用於收集掉落物品和整理容器的魔像核心。"
+command = "指揮、治療和收納你的魔像。"
+
 [adapt.snippets.gui]
 level = "等級"
 level_value = "等級 {level}"
@@ -45022,6 +45029,10 @@ unmasterwork_confirm = "確認撤銷"
 progress = "精工 {level}/{required}"
 ready = "精工就緒"
 mutated = "已變異"
+perk = "特長"
+past_max = "超出上限"
+no_mutation = "無法再變異"
+when_learned = "習得後"
 announce = "{player} 完成了 {skill} 的精工"
 
 [adapt.crafting.refusal]

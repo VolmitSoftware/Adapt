@@ -329,18 +329,31 @@ public final class PackScreens {
     }
   }
 
-  /** Masterwork, armed with {@code notice} shown, then masterworked on the second click. */
-  void masterwork(PlayerRef viewer, String skillId, PackSlot slot, String notice) {
-    armed(viewer, PackSkillScreen.MASTERWORK, slot, notice, () -> masterworkNow(viewer, skillId));
+  /** Opens what masterworking {@code skillId} gives the viewer, where they confirm it. */
+  void masterwork(PlayerRef viewer, String skillId) {
+    PackViewer state = viewers.get(viewer.uuid());
+    if (state == null) {
+      return;
+    }
+    sound(viewer, MenuSounds.Action.OPEN);
+    state.go(PackViewer.Screen.MASTERWORK);
+    state.skillId = skillId;
+    state.adaptationId = "";
+    show(viewer, state);
   }
 
-  private void masterworkNow(PlayerRef viewer, String skillId) {
+  /** Masterworks {@code skillId} from its confirmation and returns to the skill's page. */
+  void masterworkNow(PlayerRef viewer, String skillId) {
     PackActions.Masterwork masterwork = actions.masterwork(viewer, skillId);
     if (masterwork == null) {
       refuse(viewer, AdaptLanguage.text(GuiMessages.CLIENT_UNAVAILABLE));
       return;
     }
     if (masterwork.masterworked()) {
+      PackViewer state = viewers.get(viewer.uuid());
+      if (state != null) {
+        state.go(PackViewer.Screen.SKILL);
+      }
       quiet(viewer);
       notice(viewer, masterwork.text());
       return;
@@ -586,6 +599,7 @@ public final class PackScreens {
       case ADAPTATION -> PackAdaptationScreen.render(frame);
       case MUTATE -> PackMutateScreen.render(frame);
       case GUIDE -> PackGuideScreen.render(frame);
+      case MASTERWORK -> PackMasterworkScreen.render(frame);
     };
     if (page == null) {
       if (state.session != null && state.session == host.window(viewer)) {

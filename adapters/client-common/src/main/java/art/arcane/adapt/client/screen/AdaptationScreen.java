@@ -28,6 +28,7 @@ import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.KeptView;
+import art.arcane.adapt.client.view.MasterworkGroupView;
 import art.arcane.adapt.client.view.PlayerAccess;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.PreferenceOwner;
@@ -532,7 +533,7 @@ public final class AdaptationScreen extends AdaptScreen {
             states.add(new LevelTrack.LevelState(pip, offered));
         }
         track.update(states, shown, pending() ? pendingLevel : 0);
-        stats.show(adaptation.statLines(), shown);
+        stats.show(adaptation.statLines(), shown, catalog.masterworkGroup(adaptationId) != null);
         levelHeading.setText(ScreenText.LEVEL.text(ScreenText.roman(shown)));
         updateRequirements(catalog, player, adaptation);
         if (!lent) {
@@ -1022,9 +1023,22 @@ public final class AdaptationScreen extends AdaptScreen {
 
         private List<List<String>> levels = List.of();
         private int selected;
+        private boolean headings;
 
         private StatsBox() {
             super("detail.stats", "");
+        }
+
+        @Override
+        public void describe(Map<String, String> state) {
+            super.describe(state);
+            int count = 0;
+            if (headings && selected < levels.size()) {
+                for (String line : levels.get(selected)) {
+                    count += MasterworkGroupView.heading(line) ? 1 : 0;
+                }
+            }
+            state.put("headings", Integer.toString(count));
         }
 
         boolean any() {
@@ -1037,10 +1051,12 @@ public final class AdaptationScreen extends AdaptScreen {
         }
 
         void clear() {
-            show(List.of(), 1);
+            show(List.of(), 1, false);
         }
 
-        void show(List<List<String>> lines, int level) {
+        /** Shows {@code level} of {@code lines}; {@code grouped} lines are a masterwork group's, a heading per member over its stats. */
+        void show(List<List<String>> lines, int level, boolean grouped) {
+            headings = grouped;
             List<List<String>> plain = new ArrayList<>();
             for (List<String> each : lines) {
                 List<String> stripped = new ArrayList<>();
@@ -1090,7 +1106,8 @@ public final class AdaptationScreen extends AdaptScreen {
             for (String line : levels.get(selected)) {
                 String mark = mark(line);
                 int indent = mark.isEmpty() ? 0 : INDENT;
-                int color = mark.equals("*") ? Palette.muted() : frame.theme().text();
+                int color = mark.equals("*") ? Palette.muted()
+                        : headings && MasterworkGroupView.heading(line) ? frame.theme().accent() : frame.theme().text();
                 if (!mark.isEmpty()) {
                     draw.text(mark, x, top, color, false);
                 }

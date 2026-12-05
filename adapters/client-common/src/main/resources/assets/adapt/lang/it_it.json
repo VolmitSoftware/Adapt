@@ -10,5 +10,7 @@
   "adapt.screen.masterwork_bonus": "Adattamenti +%s",
   "adapt.screen.masterwork_grouped": "Raggruppati: %s",
   "adapt.screen.masterwork_mutated": "Mutata",
+  "adapt.screen.masterwork_past_max": "Oltre il massimo",
+  "adapt.screen.masterwork_no_mutation": "Chiude la mutazione",
   "adapt.screen.masterworked": "Capolavoro compiuto"
 }

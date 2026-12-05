@@ -102,10 +102,10 @@ class MasterworkCeremoniesTest {
     run(() -> {
       MasterworkCeremonies.INSTANCE.play(skill("tragoul"), player);
       assertThat(MasterworkCeremonies.INSTANCE.running()).isEqualTo(1);
-      runUntil(Stage.LENGTH + 30);
+      runUntil(EmblemOrbit.LENGTH + 30);
     });
 
-    assertThat(displays).hasSize(CeremonyScripts.of(Id.adapt("tragoul")).parts());
+    assertThat(displays).hasSizeGreaterThanOrEqualTo(EmblemOrbit.PARTS);
     for (DisplayRef display : displays) {
       verify(display).setVisibleByDefault(false);
       verify(display).setPersistent(false);
@@ -121,7 +121,7 @@ class MasterworkCeremoniesTest {
       displays.clear();
       run(() -> {
         MasterworkCeremonies.INSTANCE.play(skill(entry.id().path()), player);
-        runUntil(now + Stage.LENGTH + 30);
+        runUntil(now + EmblemOrbit.LENGTH + 30);
       });
       assertThat(displays).as(entry.id().toString()).isNotEmpty();
       for (DisplayRef display : displays) {
@@ -132,10 +132,35 @@ class MasterworkCeremoniesTest {
   }
 
   @Test
+  void aGroupRingShowsOneIconPerMemberAndRemovesThemWhenItEnds() throws Exception {
+    run(() -> {
+      MasterworkCeremonies.INSTANCE.group(skill("golemancy"),
+          List.of(Id.minecraft("iron_ingot"), Id.minecraft("carved_pumpkin"), Id.minecraft("poppy")), player);
+      assertThat(MasterworkCeremonies.INSTANCE.running()).isEqualTo(1);
+      runUntil(GroupRing.LENGTH + 30);
+    });
+
+    assertThat(displays).hasSize(3);
+    for (DisplayRef display : displays) {
+      verify(display, atLeastOnce()).remove();
+    }
+    assertThat(MasterworkCeremonies.INSTANCE.running()).isZero();
+  }
+
+  @Test
+  void theGroupRingStartsAndEndsTooSmallToSeeAndRisesPastTheHead() {
+    for (int part = 0; part < GroupRing.MOST; part++) {
+      assertThat(GroupRing.pose(part, GroupRing.MOST, 0).scale().x()).isLessThan(0.05D);
+      assertThat(GroupRing.pose(part, GroupRing.MOST, GroupRing.LENGTH).scale().x()).isLessThan(0.05D);
+      assertThat(GroupRing.pose(part, GroupRing.MOST, GroupRing.LENGTH).translation().y()).isGreaterThan(1.8D);
+    }
+  }
+
+  @Test
   void quittingEndsTheCeremonyAtOnce() throws Exception {
     run(() -> {
       MasterworkCeremonies.INSTANCE.play(skill("chronos"), player);
-      runUntil(Stage.STRIKE);
+      runUntil(EmblemOrbit.STRIKE);
       MasterworkCeremonies.INSTANCE.on(new PlayerQuitEvent(player));
     });
 
@@ -180,7 +205,7 @@ class MasterworkCeremoniesTest {
     run(() -> {
       for (BuiltinAddon.Entry entry : BuiltinAddon.skills()) {
         MasterworkCeremonies.INSTANCE.play(skill(entry.id().path()), player);
-        runUntil(now + Stage.LENGTH + 30);
+        runUntil(now + EmblemOrbit.LENGTH + 30);
       }
     });
 
@@ -197,6 +222,21 @@ class MasterworkCeremoniesTest {
 
     assertThat(displays).isEmpty();
     assertThat(MasterworkCeremonies.INSTANCE.running()).isZero();
+  }
+
+  @Test
+  void everySkillHasItsOwnEmblemsAndEachShrinksAwayByTheEnd() {
+    Set<List<Id>> seen = new java.util.HashSet<>();
+    for (BuiltinAddon.Entry entry : BuiltinAddon.skills()) {
+      List<Id> emblems = EmblemOrbit.emblems(entry.id());
+      assertThat(emblems).as(entry.id().toString()).hasSizeGreaterThanOrEqualTo(3);
+      assertThat(seen.add(emblems)).as(entry.id().toString()).isTrue();
+    }
+    for (int part = 0; part < EmblemOrbit.PARTS; part++) {
+      assertThat(EmblemOrbit.pose(part, 0).scale().x()).isLessThan(0.01D);
+      assertThat(EmblemOrbit.pose(part, EmblemOrbit.CROWN).translation().y()).isGreaterThan(2D);
+      assertThat(EmblemOrbit.pose(part, EmblemOrbit.LENGTH).scale().x()).isLessThan(0.01D);
+    }
   }
 
   private <T extends DisplayRef> T spawned(T display, Consumer<T> prepare) {

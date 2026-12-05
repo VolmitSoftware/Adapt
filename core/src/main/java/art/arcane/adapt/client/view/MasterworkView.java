@@ -42,12 +42,42 @@ public record MasterworkView(int requiredLevel, int bonusLevels, List<Entry> ski
     return learned <= 0 ? learned : Math.max(learned, Math.min(maxLevel, learned + bonusLevels));
   }
 
-  /** One skill's masterwork title (plain text) and perk line. */
-  public record Entry(String skillId, String title, String perk) {
+  /**
+   * One skill's masterwork title (plain text), perk line and what masterworking adds to each of its adaptations that
+   * declares something, in the skill's adaptation order.
+   */
+  public record Entry(String skillId, String title, String perk, List<Gain> gains) {
     public Entry {
       Objects.requireNonNull(skillId, "skillId");
       Objects.requireNonNull(title, "title");
       Objects.requireNonNull(perk, "perk");
+      gains = List.copyOf(gains);
+    }
+
+    /** An entry that names no adaptation gains. */
+    public Entry(String skillId, String title, String perk) {
+      this(skillId, title, perk, List.of());
+    }
+
+    /** What masterworking adds to {@code adaptationId}; null when it declares nothing. */
+    public Gain gain(String adaptationId) {
+      for (Gain gain : gains) {
+        if (gain.adaptationId().equals(adaptationId)) {
+          return gain;
+        }
+      }
+      return null;
+    }
+  }
+
+  /**
+   * What masterworking the skill adds to one adaptation: {@code text} in plain text, empty when it declares none, and
+   * whether its bonus levels count past its max level.
+   */
+  public record Gain(String adaptationId, String text, boolean pastMax) {
+    public Gain {
+      Objects.requireNonNull(adaptationId, "adaptationId");
+      Objects.requireNonNull(text, "text");
     }
   }
 }

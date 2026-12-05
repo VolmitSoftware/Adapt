@@ -6794,6 +6794,13 @@ gathering = "Toplama"
 logistics = "Lojistik"
 command = "Komuta"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "Golemleri kendine bağlamak ve işlerini yönlendiren düğümleri yerleştirmek."
+golems = "Bağladığın buz, bakır ve demir golemleri."
+gathering = "Çiftçilik, ağaç kesme, kazı, balıkçılık ve hayvancılık yapan golemlerin çekirdekleri."
+logistics = "Düşen eşyaları toplayan ve kapları düzenleyen golemlerin çekirdekleri."
+command = "Golemlerine emir vermek, onları iyileştirmek ve paketlemek."
+
 [adapt.snippets.gui]
 level = "Seviye"
 level_value = "Seviye {level}"
@@ -45022,6 +45029,10 @@ unmasterwork_confirm = "Geri almayı onayla"
 progress = "Başyapıt {level}/{required}"
 ready = "Başyapıt hazır"
 mutated = "Mutasyona uğradı"
+perk = "Avantaj"
+past_max = "Maksimumun üstü"
+no_mutation = "Mutasyonu kapatır"
+when_learned = "Öğrenildiğinde"
 announce = "{player}, {skill} başyapıtını tamamladı"
 
 [adapt.crafting.refusal]

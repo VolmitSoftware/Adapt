@@ -23,6 +23,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.content.MasterworkGroup;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
@@ -347,15 +348,15 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     registerGroup(Text.key("adapt.skill.golemancy.group.cores"), List.of(Id.parseAdapt("adapt:golem/guardian_core"), Id.parseAdapt("adapt:golem/gatherer_core"), Id.parseAdapt("adapt:golem/harvester_core"), Id.parseAdapt("adapt:golem/lumber_core"), Id.parseAdapt("adapt:golem/breaker_core"), Id.parseAdapt("adapt:golem/rancher_core"), Id.parseAdapt("adapt:golem/sorter_core"), Id.parseAdapt("adapt:golem/angler_core")));
     registerGroup(Text.key("adapt.skill.golemancy.group.command"), List.of(Id.parseAdapt("adapt:golem/runic_augments"), Id.parseAdapt("adapt:golem/masterwork"), Id.parseAdapt("adapt:golem/overseer"), Id.parseAdapt("adapt:golem/mending"), Id.parseAdapt("adapt:golem/stasis")));
     registerMasterworkGroup(Id.adapt("golemancy/binding"), Text.key("adapt.skill.golemancy.masterwork_group.binding"),
-        List.of(GolemAnimusBinding.ID, GolemNodeWeaving.ID));
+        List.of(GolemAnimusBinding.ID, GolemNodeWeaving.ID), new MasterworkGroup.Voice(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.63F));
     registerMasterworkGroup(Id.adapt("golemancy/golems"), Text.key("adapt.skill.golemancy.masterwork_group.golems"),
-        List.of(GolemFrostFrame.ID, GolemCopperFrame.ID, GolemIronFrame.ID));
+        List.of(GolemFrostFrame.ID, GolemCopperFrame.ID, GolemIronFrame.ID), new MasterworkGroup.Voice(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.75F));
     registerMasterworkGroup(Id.adapt("golemancy/gathering"), Text.key("adapt.skill.golemancy.masterwork_group.gathering"),
-        List.of(GolemHarvesterCore.ID, GolemLumberCore.ID, GolemBreakerCore.ID, GolemAnglerCore.ID, GolemRancherCore.ID));
+        List.of(GolemHarvesterCore.ID, GolemLumberCore.ID, GolemBreakerCore.ID, GolemAnglerCore.ID, GolemRancherCore.ID), new MasterworkGroup.Voice(Sounds.BLOCK_COMPOSTER_READY, 0.84F));
     registerMasterworkGroup(Id.adapt("golemancy/logistics"), Text.key("adapt.skill.golemancy.masterwork_group.logistics"),
-        List.of(GolemGathererCore.ID, GolemSorterCore.ID));
+        List.of(GolemGathererCore.ID, GolemSorterCore.ID), new MasterworkGroup.Voice(Sounds.BLOCK_BARREL_CLOSE, 0.94F));
     registerMasterworkGroup(Id.adapt("golemancy/command"), Text.key("adapt.skill.golemancy.masterwork_group.command"),
-        List.of(GolemOverseer.ID, GolemMending.ID, GolemStasis.ID));
+        List.of(GolemOverseer.ID, GolemMending.ID, GolemStasis.ID), new MasterworkGroup.Voice(Sounds.BLOCK_BEACON_POWER_SELECT, 1.06F));
   }
 
 

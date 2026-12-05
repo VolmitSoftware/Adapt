@@ -10,5 +10,7 @@
   "adapt.screen.masterwork_bonus": "Mukautukset +%s",
   "adapt.screen.masterwork_grouped": "Ryhmitelty: %s",
   "adapt.screen.masterwork_mutated": "Mutatoitu",
+  "adapt.screen.masterwork_past_max": "Yli maksimin",
+  "adapt.screen.masterwork_no_mutation": "Sulkee mutaation",
   "adapt.screen.masterworked": "Mestariteos valmis"
 }

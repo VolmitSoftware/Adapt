@@ -10,5 +10,7 @@
   "adapt.screen.masterwork_bonus": "Uyarlamalar +%s",
   "adapt.screen.masterwork_grouped": "Gruplanan: %s",
   "adapt.screen.masterwork_mutated": "Mutasyona uğradı",
+  "adapt.screen.masterwork_past_max": "Maksimumun üstü",
+  "adapt.screen.masterwork_no_mutation": "Mutasyonu kapatır",
   "adapt.screen.masterworked": "Başyapıt tamam"
 }

@@ -5,6 +5,10 @@ import art.arcane.adapt.api.content.AdaptationRequirement;
 import art.arcane.adapt.api.content.MasterworkGroup;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.text.TextKeys;
+import art.arcane.adapt.client.view.MasterworkGroupView;
+import art.arcane.adapt.localization.AdaptLanguage;
+import art.arcane.adapt.localization.catalog.MasterworkMessages;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -12,6 +16,8 @@ import art.arcane.adapt.engine.world.PlayerAdaptation;
 import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.util.common.format.C;
+import art.arcane.volmlib.util.format.Form;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -195,20 +201,55 @@ public final class MasterworkGroups {
     return requirements;
   }
 
+  /** What the group is, from {@code <skill key>.masterwork_group_about.<group>}; empty when no bundle declares it. */
+  public static String about(Skill<?> skill, MasterworkGroup group) {
+    return SkillHost.optionalText(TextKeys.skill(skill.getId()) + ".masterwork_group_about." + key(group));
+  }
+
+  /** The passive the group gives, from {@code <skill key>.masterwork_group_perk.<group>}; empty when no bundle declares it. */
+  public static String perk(Skill<?> skill, MasterworkGroup group) {
+    return SkillHost.optionalText(TextKeys.skill(skill.getId()) + ".masterwork_group_perk." + key(group));
+  }
+
+  /** The group's perk under its label ("Perk: ..."); empty when it has none. */
+  public static String perkLine(Skill<?> skill, MasterworkGroup group) {
+    String perk = perk(skill, group);
+    return perk.isEmpty() ? "" : AdaptLanguage.text(MasterworkMessages.PERK) + ": " + perk;
+  }
+
+  /** The last segment of the group's id, which names its texts. */
+  private static String key(MasterworkGroup group) {
+    String path = group.id().path();
+    return path.substring(path.lastIndexOf('/') + 1);
+  }
+
   /**
-   * What the group does at {@code level}: each member's short name at the level it acts at, then that level's stat
-   * lines, in the group's order.
+   * What level {@code level} of the group gives each member, in the group's order: a heading with the member's name
+   * and the level it moves from and to, then that level's stat lines, each led by its sign or note mark. A member
+   * already at its max level has only its heading, with the level it stays at.
    */
   public static List<String> levelLines(List<Adaptation<?>> members, int level) {
     List<String> lines = new ArrayList<>();
     for (Adaptation<?> member : members) {
-      int acting = Math.min(level, member.getMaxLevel());
+      String name = C.stripColor(member.getShortName());
+      int max = member.getMaxLevel();
+      if (level > max) {
+        lines.add(name + " " + Form.toRoman(max));
+        continue;
+      }
+      lines.add(level <= 1 ? name + " " + Form.toRoman(1) : name + " " + Form.toRoman(level - 1) + " \u00bb " + Form.toRoman(level));
       StatLines stats = new StatLines();
-      member.addLevelStats(acting, stats);
-      lines.add(member.getShortName(acting));
-      lines.addAll(stats.lines());
+      member.addLevelStats(level, stats);
+      for (String stat : stats.lines()) {
+        lines.add(heading(stat) ? "+ " + stat : stat);
+      }
     }
     return lines;
+  }
+
+  /** Whether {@code line} of {@link #levelLines} is a member's heading and not one of its stats. */
+  public static boolean heading(String line) {
+    return MasterworkGroupView.heading(C.stripColor(line));
   }
 
   /** The names of {@code skill}'s groups in the current language, comma separated. */

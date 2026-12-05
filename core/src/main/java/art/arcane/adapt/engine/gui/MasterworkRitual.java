@@ -1,6 +1,14 @@
 package art.arcane.adapt.engine.gui;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.client.view.MasterworkGains;
+import art.arcane.adapt.AdaptConfig;
+import art.arcane.adapt.engine.adaptation.AdaptationHost;
+import art.arcane.adapt.engine.masterwork.MasterworkSummary;
+import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.engine.component.ComponentHost;
@@ -15,23 +23,46 @@ import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.util.common.inventorygui.GuiConfig;
 import art.arcane.adapt.util.common.inventorygui.GuiElement;
 import art.arcane.adapt.util.common.inventorygui.GuiFrame;
 import art.arcane.adapt.util.common.inventorygui.GuiTheme;
 import art.arcane.adapt.util.common.inventorygui.GuiWindow;
+import art.arcane.adapt.util.common.misc.CustomModel;
 import art.arcane.adapt.util.common.misc.MenuSounds;
+import art.arcane.volmlib.util.format.Form;
 
 import java.util.Map;
 
+import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
+import static art.arcane.volmlib.util.localization.MessageArgument.untrusted;
+
 /**
- * The masterwork screen of one skill: the skill under its masterwork name in the header, a frame of panes in the
- * skill's colours around two of its tools and Masterwork at the centre, which masterworks on one click.
+ * The masterwork screen of one skill: the skill under its masterwork name in the header, then what the masterwork does
+ * for this player. The top row holds the perk, the levels the learned adaptations gain, that it closes mutation and
+ * that it is permanent, between two of the skill's tools; under it one cell for each adaptation that gains something,
+ * learned ones first; Masterwork sits at the centre of the bottom row, in a line of panes in the skill's colours, and
+ * masterworks on one click.
  */
 public final class MasterworkRitual {
-  private static final int BODY_ROWS = 3;
-  private static final int CENTRE_ROW = 1;
-  /** The chest slot of Masterwork: the centre of the body. */
-  public static final int CONFIRM_SLOT = ChestMenu.slot(CENTRE_ROW + 1, GuiFrame.SUBJECT_COLUMN);
+  private static final int BODY_ROWS = GuiFrame.MAX_BODY_ROWS;
+  private static final int SUMMARY_ROW = 0;
+  private static final int GAIN_ROWS = BODY_ROWS - 2;
+  private static final int GAIN_WIDTH = GuiFrame.COLUMNS - 2;
+  private static final int CONFIRM_ROW = BODY_ROWS - 1;
+  private static final int LEVEL_LINES = 10;
+  /** The chest slot of Masterwork: the centre of the bottom body row. */
+  public static final int CONFIRM_SLOT = ChestMenu.slot(CONFIRM_ROW + 1, GuiFrame.SUBJECT_COLUMN);
+  /** The body columns of the perk, the levels, the mutation notice and the permanence notice on the top row. */
+  public static final int PERK_COLUMN = 2;
+  public static final int LEVELS_COLUMN = 3;
+  public static final int MUTATION_COLUMN = 5;
+  public static final int PERMANENT_COLUMN = 6;
+  private static final Id PERK = Id.minecraft("nether_star");
+  private static final Id LEVELS = Id.minecraft("experience_bottle");
+  private static final Id NO_MUTATION = Id.minecraft("barrier");
+  private static final Id PERMANENT = Id.minecraft("bedrock");
+  private static final String ARROW = " \u2192 ";
   private static final Id TEMPLATE = Id.minecraft("netherite_upgrade_smithing_template");
   private static final Look FALLBACK = look("gray", "black", null, null);
   private static final Map<Id, Look> LOOKS = Map.ofEntries(
@@ -63,12 +94,23 @@ public final class MasterworkRitual {
   private MasterworkRitual() {
   }
 
-  /** Opens the skill's masterwork screen; Back returns to the skill's page. */
+  /** Opens the skill's masterwork screen on its first page of gains; Back returns to the skill's page. */
   public static void open(PlayerRef player, Skill<?> skill) {
+    open(player, skill, 0);
+  }
+
+  private static void open(PlayerRef player, Skill<?> skill, int page) {
     if (!AdaptApi.scheduler().isTickThread()) {
-      AdaptApi.scheduler().runEntity(player, () -> open(player, skill));
+      AdaptApi.scheduler().runEntity(player, () -> open(player, skill, page));
       return;
     }
+    AdaptCore core = AdaptCore.current();
+    AdaptPlayer adaptPlayer = core == null || core.getAdaptServer() == null ? null : core.getAdaptServer().getPlayer(player);
+    if (adaptPlayer == null) {
+      return;
+    }
+    PlayerData data = adaptPlayer.getData();
+    MasterworkGains gains = MasterworkSummary.of(skill, data);
     Look look = LOOKS.getOrDefault(skill.getId(), FALLBACK);
     MenuSounds.play(player, MenuSounds.Action.OPEN);
     GuiWindow window = new GuiWindow(player);
@@ -77,23 +119,45 @@ public final class MasterworkRitual {
     GuiFrame.subject(window, SkillCards.icon("masterwork-skill", skill)
         .setName(SkillHost.of(skill).masterworkDisplayName(0))
         .setEnchanted(true)
-        .addLore(MasterworkGui.perkLore(skill))
         .setRole(MenuRole.HEADER));
-    for (int row = 0; row < BODY_ROWS; row++) {
-      for (int column = 0; column < GuiFrame.COLUMNS; column++) {
-        Id pane = pane(look, row, column);
-        if (pane != null) {
-          GuiFrame.body(window, row, column, new GuiElement("masterwork-frame").setMaterial(pane).setName(" ").setRole(MenuRole.DECORATION));
-        }
+    for (int column = 0; column < GuiFrame.COLUMNS; column++) {
+      Id top = pane(look, SUMMARY_ROW, column);
+      if (top != null) {
+        GuiFrame.body(window, SUMMARY_ROW, column, decoration("masterwork-frame", top));
+      }
+      if (column != GuiFrame.SUBJECT_COLUMN) {
+        GuiFrame.body(window, CONFIRM_ROW, column, decoration("masterwork-frame", pane(look, CONFIRM_ROW, column)));
       }
     }
     if (look.left() != null) {
-      GuiFrame.body(window, CENTRE_ROW, 2, new GuiElement("masterwork-tool").setMaterial(look.left()).setName(" ").setRole(MenuRole.DECORATION));
-      GuiFrame.body(window, CENTRE_ROW, 6, new GuiElement("masterwork-tool").setMaterial(look.right()).setName(" ").setRole(MenuRole.DECORATION));
+      GuiFrame.body(window, SUMMARY_ROW, 1, decoration("masterwork-tool", look.left()));
+      GuiFrame.body(window, SUMMARY_ROW, 7, decoration("masterwork-tool", look.right()));
     }
-    GuiFrame.body(window, CENTRE_ROW, GuiFrame.SUBJECT_COLUMN, GuiTheme.element("masterwork-confirm", TEMPLATE, "gui", "masterwork", "masterwork")
+    GuiFrame.body(window, SUMMARY_ROW, PERK_COLUMN, GuiTheme.element("masterwork-perk", PERK, "gui", "masterwork", "perk")
+        .setName(TextFormat.GOLD + AdaptLanguage.text(MasterworkMessages.PERK))
+        .addLore(TextFormat.YELLOW + gains.perk())
+        .setRole(MenuRole.INFO));
+    GuiFrame.body(window, SUMMARY_ROW, LEVELS_COLUMN, levels(gains));
+    GuiFrame.body(window, SUMMARY_ROW, MUTATION_COLUMN, GuiTheme.element("masterwork-no-mutation", NO_MUTATION, "gui", "masterwork", "no_mutation")
+        .setName(TextFormat.RED + AdaptLanguage.text(MasterworkMessages.NO_MUTATION))
+        .setRole(MenuRole.INFO));
+    GuiFrame.body(window, SUMMARY_ROW, PERMANENT_COLUMN, GuiTheme.element("masterwork-permanent", PERMANENT, "gui", "masterwork", "permanent")
+        .setName(TextFormat.RED + AdaptLanguage.text(MutationMessages.PERMANENT))
+        .setRole(MenuRole.INFO));
+    GuiFrame.Layout<MasterworkGains.Row> layout = GuiFrame.grid(gains.rows(), GAIN_WIDTH, GAIN_ROWS);
+    int shown = Math.max(0, Math.min(page, layout.pages().size() - 1));
+    if (!layout.pages().isEmpty()) {
+      for (GuiFrame.Cell<MasterworkGains.Row> cell : layout.pages().get(shown).cells()) {
+        GuiFrame.body(window, cell.row() + 1, cell.column(), gain(skill, cell.item()));
+      }
+    }
+    GuiFrame.pager(window, shown, layout.pages().size(), gains.rows().size(), (int next) -> open(player, skill, next));
+    GuiFrame.body(window, CONFIRM_ROW, GuiFrame.SUBJECT_COLUMN, GuiTheme.element("masterwork-confirm", TEMPLATE, "gui", "masterwork", "masterwork")
         .setName(TextFormat.GOLD + SkillHost.MASTERWORK_EMBLEM + " " + AdaptLanguage.text(MasterworkMessages.MASTERWORK))
         .setEnchanted(true)
+        .addLore(TextFormat.YELLOW + gains.perk())
+        .addLore(levelsLine(gains))
+        .addLore(TextFormat.RED + AdaptLanguage.text(MasterworkMessages.NO_MUTATION))
         .addLore(TextFormat.RED + AdaptLanguage.text(MutationMessages.PERMANENT))
         .setHint(MenuHint.destructive(AdaptLanguage.text(MasterworkMessages.MASTERWORK)))
         .setRole(MenuRole.ACTION)
@@ -106,17 +170,84 @@ public final class MasterworkRitual {
     window.open();
   }
 
+  /** The one line that says what the skill's adaptations get: its groups, or the bonus levels. */
+  private static String levelsLine(MasterworkGains gains) {
+    if (!gains.groups().isEmpty()) {
+      return TextFormat.GRAY + AdaptLanguage.text(MasterworkMessages.GROUPED, untrusted("groups", gains.groupNames()));
+    }
+    return TextFormat.GRAY + AdaptLanguage.text(MasterworkMessages.BONUS,
+        trusted("levels", AdaptConfig.get().getMasterwork().getBonusLevels()));
+  }
+
+  /** The levels card: each learned adaptation's level before and after, or each of the skill's groups over its members. */
+  private static GuiElement levels(MasterworkGains gains) {
+    GuiElement element = GuiTheme.element("masterwork-levels", LEVELS, "gui", "masterwork", "levels");
+    if (!gains.groups().isEmpty()) {
+      element.setName(TextFormat.GOLD + AdaptLanguage.text(MasterworkMessages.GROUPED, untrusted("groups", gains.groups().size())));
+      for (MasterworkGains.Group group : gains.groups()) {
+        element.addLore(TextFormat.YELLOW + group.name());
+        element.addLore(TextFormat.GRAY + group.listed());
+      }
+      return element.setRole(MenuRole.INFO);
+    }
+    element.setName(TextFormat.GOLD + AdaptLanguage.text(MasterworkMessages.BONUS,
+        trusted("levels", AdaptConfig.get().getMasterwork().getBonusLevels())));
+    int listed = 0;
+    for (MasterworkGains.Row row : gains.rows()) {
+      if (row.raised() && listed++ < LEVEL_LINES) {
+        element.addLore(TextFormat.GRAY + row.name() + " " + change(row));
+      }
+    }
+    if (listed > LEVEL_LINES) {
+      element.addLore(TextFormat.DARK_GRAY + "+" + (listed - LEVEL_LINES));
+    }
+    return element.setCount(Math.max(1, Math.min(64, gains.raised()))).setRole(MenuRole.INFO);
+  }
+
+  /** One adaptation's cell: its level before and after when it rises, then what else it gains. */
+  private static GuiElement gain(Skill<?> skill, MasterworkGains.Row row) {
+    Adaptation<?> adaptation = null;
+    for (Adaptation<?> candidate : skill.getAdaptations()) {
+      if (candidate.getId().toString().equals(row.adaptationId())) {
+        adaptation = candidate;
+      }
+    }
+    CustomModel model = GuiConfig.adaptationModel(row.adaptationId(), adaptation.getIcon().item(),
+        AdaptationHost.of(adaptation).getModel(Math.max(1, row.from())));
+    GuiElement element = new GuiElement("masterwork-gain").setMaterial(model.material()).setModel(model)
+        .setName((row.learned() ? TextFormat.WHITE : TextFormat.GRAY) + row.name())
+        .setRole(MenuRole.INFO);
+    if (!row.learned()) {
+      element.addLore(TextFormat.DARK_GRAY + AdaptLanguage.text(MasterworkMessages.WHEN_LEARNED));
+    } else if (row.raised()) {
+      element.addLore(change(row));
+    }
+    if (!row.text().isEmpty()) {
+      element.addLore((row.learned() ? TextFormat.YELLOW : TextFormat.GRAY) + row.text());
+    }
+    return element;
+  }
+
+  /** A level before and after, in numerals, marked when the new one is past the adaptation's max. */
+  private static String change(MasterworkGains.Row row) {
+    String change = TextFormat.GREEN + Form.toRoman(row.from()) + TextFormat.DARK_GRAY + ARROW + TextFormat.GOLD + Form.toRoman(row.to());
+    return row.pastMax() ? change + TextFormat.DARK_GRAY + " " + AdaptLanguage.text(MasterworkMessages.PAST_MAX) : change;
+  }
+
+  private static GuiElement decoration(String id, Id material) {
+    return new GuiElement(id).setMaterial(material).setName(" ").setRole(MenuRole.DECORATION);
+  }
+
   /**
-   * The pane at a body cell: the frame colour along the top and bottom rows and the sides, the accent at the corners and
-   * at the centre column of the top and bottom rows; the inner cells stay open.
+   * The pane at a cell of the top or bottom row: the accent at the ends and, on the top row, the centre; the frame
+   * colour along the rest of the bottom row; the top row's other cells hold the cards.
    */
   private static Id pane(Look look, int row, int column) {
-    boolean edgeRow = row != CENTRE_ROW;
-    boolean edgeColumn = column == 0 || column == GuiFrame.COLUMNS - 1;
-    if (edgeRow && (edgeColumn || column == GuiFrame.SUBJECT_COLUMN)) {
+    boolean end = column == 0 || column == GuiFrame.COLUMNS - 1;
+    if (end || (row == SUMMARY_ROW && column == GuiFrame.SUBJECT_COLUMN)) {
       return look.accent();
     }
-    return edgeRow || edgeColumn ? look.frame() : null;
+    return row == CONFIRM_ROW ? look.frame() : null;
   }
 
   private static Look look(String frame, String accent, String left, String right) {

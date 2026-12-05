@@ -146,7 +146,7 @@ public final class PackArt {
   public static final int TRIM_REACH = 2;
   /** The masterwork emblem: its size, and its left edge and top relative to the slot's top left corner. */
   public static final int EMBLEM_SIZE = 9;
-  public static final int EMBLEM_DX = 12;
+  public static final int EMBLEM_DX = 9;
   public static final int EMBLEM_DY = -5;
 
   private PackArt() {

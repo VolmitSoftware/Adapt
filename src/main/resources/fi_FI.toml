@@ -6794,6 +6794,13 @@ gathering = "Keruu"
 logistics = "Logistiikka"
 command = "Komento"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "Golemien sitominen itseesi ja niiden työtä ohjaavien solmujen asettaminen."
+golems = "Sitomasi huurre-, kupari- ja rautagolemit."
+gathering = "Ytimet golemeille, jotka viljelevät, kaatavat puita, louhivat, kalastavat ja hoitavat eläimiä."
+logistics = "Ytimet golemeille, jotka keräävät pudonneita esineitä ja lajittelevat säiliöitä."
+command = "Golemiesi komentaminen, parantaminen ja pakkaaminen."
+
 [adapt.snippets.gui]
 level = "Taso"
 level_value = "Taso {level}"
@@ -45022,6 +45029,10 @@ unmasterwork_confirm = "Vahvista peruminen"
 progress = "Mestariteos {level}/{required}"
 ready = "Mestariteos valmiina"
 mutated = "Mutatoitu"
+perk = "Etu"
+past_max = "Yli maksimin"
+no_mutation = "Sulkee mutaation"
+when_learned = "Opittuna"
 announce = "{player} teki mestariteoksen taidosta {skill}"
 
 [adapt.crafting.refusal]

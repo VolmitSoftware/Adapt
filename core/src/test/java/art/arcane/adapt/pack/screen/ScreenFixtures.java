@@ -154,10 +154,12 @@ final class ScreenFixtures {
 
   /** The group Leaps: Super Jump and Wall Jump, each level costing what the dearer member charges. */
   static MasterworkGroupView leaps() {
-    AdaptationView entry = new AdaptationView(LEAPS, "adapt:agility", "Leaps", "", "", JUMP_ICON, true, 3, false,
+    AdaptationView entry = new AdaptationView(LEAPS, "adapt:agility", "Leaps", "Every way you leave the ground.\nPerk: Soft landings", "",
+        JUMP_ICON, true, 3, false,
         List.of(5, 7, 4), List.of(5, 7, 4), List.of(1, 0, 0), List.of(),
-        List.of(List.of("Super Jump I", "+1 block", "Walls I", "+1 jump"), List.of("Super Jump II", "+2 blocks", "Walls II", "+2 jumps"),
-            List.of("Super Jump III", "+3 blocks", "Walls II", "+2 jumps")), List.of(), List.of());
+        List.of(List.of("Super Jump I", "+1 block", "Walls I", "+1 jump"),
+            List.of("Super Jump I \u00bb II", "+2 blocks", "Walls I \u00bb II", "+2 jumps"),
+            List.of("Super Jump II \u00bb III", "+3 blocks", "Walls II")), List.of(), List.of());
     return new MasterworkGroupView(entry, List.of("adapt:agility/super_jump", "adapt:agility/wall_jump"));
   }
 

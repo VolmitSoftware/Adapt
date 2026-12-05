@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.preference;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.engine.adaptation.PlayerStateRegistry;
+import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.PreferenceMessages;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -40,7 +41,7 @@ public final class PreferenceConfirmation {
       return true;
     }
     PENDING.put(player.uuid(), new Pending(adaptation.getId().toString(), action, snapshot, now));
-    player.sendMessage(AdaptLanguage.text(PreferenceMessages.CONFIRM));
+    AdaptHud.actionBar(player, AdaptLanguage.text(PreferenceMessages.CONFIRM));
     return false;
   }
 

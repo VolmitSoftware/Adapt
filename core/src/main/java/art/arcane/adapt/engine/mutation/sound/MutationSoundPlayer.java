@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.mutation.sound;
 
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.platform.value.Id;
 
@@ -31,6 +32,10 @@ public final class MutationSoundPlayer {
   static final float[] MUTATION_RISE = {0.6F, 0.75F, 0.9F, 1.05F};
   static final float MUTATION_CHORD_LEAD = 1.2F;
   static final float MUTATION_CHORD_PARTNER = 1.5F;
+  public static final long MASTERWORK_STEP_MILLIS = 350L;
+  public static final long MASTERWORK_STRIKE_MILLIS = 1_000L;
+  public static final long MASTERWORK_CROWN_MILLIS = 1_800L;
+  static final float[] MASTERWORK_GATHER = {0.6F, 0.8F, 0.95F};
 
   private final LongSupplier clockMillis;
   private final Map<Key, Rotation> rotations = new ConcurrentHashMap<>();
@@ -83,6 +88,26 @@ public final class MutationSoundPlayer {
     stage.later(MUTATION_RISE.length * MUTATION_STEP_MILLIS, () -> {
       stage.sound(lead.boon(), LEAD_VOLUME, MUTATION_CHORD_LEAD);
       stage.sound(partner.boon(), PARTNER_VOLUME, MUTATION_CHORD_PARTNER);
+    });
+  }
+
+  /**
+   * The masterwork fanfare, made of the skill's own sounds: its work sound twice and its fight sound climbing while
+   * the figure gathers, its boon as a chord over a beacon at the strike, and a high boon over ringing amethyst when
+   * the crown stands.
+   */
+  public void masterwork(SoundPalette palette, SoundStage stage) {
+    stage.sound(palette.work(), LEAD_VOLUME, MASTERWORK_GATHER[0]);
+    stage.later(MASTERWORK_STEP_MILLIS, () -> stage.sound(palette.work(), LEAD_VOLUME, MASTERWORK_GATHER[1]));
+    stage.later(2L * MASTERWORK_STEP_MILLIS, () -> stage.sound(palette.fight(), LEAD_VOLUME, MASTERWORK_GATHER[2]));
+    stage.later(MASTERWORK_STRIKE_MILLIS, () -> {
+      stage.sound(Sounds.BLOCK_BEACON_ACTIVATE, PARTNER_VOLUME, 1.1F);
+      stage.sound(palette.boon(), 1F, 1F);
+      stage.sound(palette.boon(), LEAD_VOLUME, 1.5F);
+    });
+    stage.later(MASTERWORK_CROWN_MILLIS, () -> {
+      stage.sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 1F, 0.8F);
+      stage.sound(palette.boon(), PARTNER_VOLUME, 2F);
     });
   }
 

@@ -6794,6 +6794,13 @@ gathering = "Сбор"
 logistics = "Логистика"
 command = "Командование"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "Привязка големов к себе и установка узлов, которые направляют их работу."
+golems = "Морозные, медные и железные големы, которых вы привязываете."
+gathering = "Ядра для големов, которые выращивают урожай, рубят деревья, копают, рыбачат и разводят животных."
+logistics = "Ядра для големов, которые собирают выпавшие предметы и сортируют хранилища."
+command = "Управление големами, их лечение и упаковка."
+
 [adapt.snippets.gui]
 level = "Уровень"
 level_value = "Уровень {level}"
@@ -45022,6 +45029,10 @@ unmasterwork_confirm = "Подтвердить отмену"
 progress = "Шедевр {level}/{required}"
 ready = "Шедевр готов"
 mutated = "Мутирован"
+perk = "Преимущество"
+past_max = "Сверх максимума"
+no_mutation = "Закрывает мутацию"
+when_learned = "После изучения"
 announce = "{player} довёл {skill} до шедевра"
 
 [adapt.crafting.refusal]

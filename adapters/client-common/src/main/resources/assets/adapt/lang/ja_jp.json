@@ -10,5 +10,7 @@
   "adapt.screen.masterwork_bonus": "適応能力 +%s",
   "adapt.screen.masterwork_grouped": "グループ化: %s",
   "adapt.screen.masterwork_mutated": "変異済み",
+  "adapt.screen.masterwork_past_max": "上限超過",
+  "adapt.screen.masterwork_no_mutation": "変異不可になる",
   "adapt.screen.masterworked": "マスターワーク済み"
 }

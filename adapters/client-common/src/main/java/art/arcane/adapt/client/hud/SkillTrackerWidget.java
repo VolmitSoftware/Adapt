@@ -2,6 +2,7 @@ package art.arcane.adapt.client.hud;
 
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.theme.ToneRule;
+import art.arcane.adapt.client.ui.kit.Hallmark;
 import art.arcane.adapt.client.ui.UiDraw;
 
 import java.util.ArrayList;
@@ -110,7 +111,7 @@ final class SkillTrackerWidget implements HudWidget {
         if (options.showNames()) {
             String name = name(model, line.skillId);
             HudPaint.ink(draw, name, cursor + GAP, textY, HudPaint.inkMuted(), opacity);
-            cursor += GAP + draw.textWidth(name);
+            cursor += GAP + Hallmark.width(draw, name);
         }
         cursor += GAP;
         int barY = y + (height - BAR_HEIGHT) / 2;
@@ -142,7 +143,7 @@ final class SkillTrackerWidget implements HudWidget {
         if (options.showNames()) {
             String name = name(model, skillId);
             HudPaint.ink(draw, name, cursor, textY, ink, opacity);
-            cursor += draw.textWidth(name) + GAP;
+            cursor += Hallmark.width(draw, name) + GAP;
         }
         HudPaint.inkBar(draw, cursor, y + (height - BAR_HEIGHT) / 2, BAR_WIDTH, BAR_HEIGHT, state.progress(), ink, opacity);
         cursor += BAR_WIDTH + GAP;
@@ -182,7 +183,7 @@ final class SkillTrackerWidget implements HudWidget {
     private int lineWidth(UiDraw draw, Frame frame, HudOptions.Skills options, HudXpLine line) {
         int width = PAD + options.iconSize() + GAP + draw.textWidth(line.label) + GAP + BAR_WIDTH + PAD;
         if (options.showNames()) {
-            width += GAP + draw.textWidth(name(frame.model(), line.skillId));
+            width += GAP + Hallmark.width(draw, name(frame.model(), line.skillId));
         }
         if (showsLevel(frame, line.levelUpAt)) {
             width += GAP + draw.textWidth(levelLabel(frame, line.levelText));
@@ -194,7 +195,7 @@ final class SkillTrackerWidget implements HudWidget {
         HudSkillState state = frame.model().skillState(skillId);
         int width = PAD + options.iconSize() + GAP + BAR_WIDTH + GAP + draw.textWidth(state.levelText()) + PAD;
         if (options.showNames()) {
-            width += draw.textWidth(name(frame.model(), skillId)) + GAP;
+            width += Hallmark.width(draw, name(frame.model(), skillId)) + GAP;
         }
         return width;
     }

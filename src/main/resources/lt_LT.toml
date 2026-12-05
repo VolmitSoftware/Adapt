@@ -6794,6 +6794,13 @@ gathering = "Rinkimas"
 logistics = "Logistika"
 command = "Valdymas"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "Golemų pririšimas prie savęs ir mazgų, nukreipiančių jų darbą, statymas."
+golems = "Šerkšno, vario ir geležies golemai, kuriuos pririši."
+gathering = "Šerdys golemams, kurie ūkininkauja, kerta medžius, kasa, žvejoja ir prižiūri gyvulius."
+logistics = "Šerdys golemams, kurie renka nukritusius daiktus ir rūšiuoja talpyklas."
+command = "Vadovavimas savo golemams, jų gydymas ir supakavimas."
+
 [adapt.snippets.gui]
 level = "Lygis"
 level_value = "Lygis {level}"
@@ -45022,6 +45029,10 @@ unmasterwork_confirm = "Patvirtinti atšaukimą"
 progress = "Šedevras {level}/{required}"
 ready = "Šedevras paruoštas"
 mutated = "Mutavęs"
+perk = "Privalumas"
+past_max = "Virš maksimumo"
+no_mutation = "Užveria mutaciją"
+when_learned = "Išmokus"
 announce = "{player} pavertė {skill} šedevru"
 
 [adapt.crafting.refusal]

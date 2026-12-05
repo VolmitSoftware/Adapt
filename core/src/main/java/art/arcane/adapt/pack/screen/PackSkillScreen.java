@@ -1,6 +1,5 @@
 package art.arcane.adapt.pack.screen;
 
-import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.client.theme.SkillInk;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.view.AdaptationView;
@@ -15,7 +14,6 @@ import art.arcane.adapt.client.view.PreferenceView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.client.view.ToolView;
-import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.localization.catalog.GuideMessages;
@@ -65,7 +63,6 @@ final class PackSkillScreen {
   static final String MUTATE = "mutate";
   /** Mutate's place on the row under the identity row while Masterwork holds the action place. */
   static final String MUTATE_UNDER = "mutate.under";
-  static final String MASTERWORK = "masterwork";
   /** The control that opens the skill's guide, on pages of skills that have one. */
   static final String GUIDE = "guide";
   static final String LEARN = "learn:";
@@ -222,8 +219,8 @@ final class PackSkillScreen {
   }
 
   /**
-   * The Masterwork control in the action place: offered, armed by a first click (the perk and the bonus shown) and
-   * masterworking on the second; refused with its reason below the level or on a mutated skill; and once masterworked,
+   * The Masterwork control in the action place: offered, opening what it gives this player (see
+   * {@link PackMasterworkScreen}); refused with its reason below the level or on a mutated skill; and once masterworked,
    * the done mark with the masterwork title and perk, which nothing undoes here.
    */
   private static void masterwork(PackFrame frame, PageBuilder page, SkillView skill, MasterworkState state) {
@@ -234,13 +231,10 @@ final class PackSkillScreen {
     List<String> gains = gains(rules, skill);
     switch (state) {
       case AVAILABLE -> {
-        boolean armed = frame.state().armed(MASTERWORK, screens.now());
-        String label = AdaptLanguage.text(armed ? GuiMessages.CONFIRM : MasterworkMessages.MASTERWORK);
-        PackSlot slot = page.layout().slot(MUTATE);
-        String notice = notice(rules, skill);
+        String label = AdaptLanguage.text(MasterworkMessages.MASTERWORK);
         page.name(spec, label);
         page.button(MUTATE, PackArt.BUTTON_PRIMARY, PageBuilder.named(label, gains),
-            (MenuClick click) -> screens.masterwork(viewer, skill.id(), slot, notice), armed, PackMutateScreen.SEAL_COOLDOWN);
+            (MenuClick click) -> screens.masterwork(viewer, skill.id()), false, null);
       }
       case MASTERWORKED -> {
         page.name(spec == null ? null : spec.coloured(PackLabels.GOLD_INK), AdaptLanguage.text(MasterworkMessages.MASTERWORKED));
@@ -276,16 +270,6 @@ final class PackSkillScreen {
       lines.add(PackLabels.GREEN + AdaptLanguage.text(MasterworkMessages.BONUS, trusted("levels", rules.bonusLevels())));
     }
     return lines;
-  }
-
-  /** The armed Masterwork's action bar line: the emblem, the perk and the bonus, or the label when there is neither. */
-  private static String notice(MasterworkView rules, SkillView skill) {
-    List<String> parts = new ArrayList<>();
-    for (String line : gains(rules, skill)) {
-      parts.add(LegacyText.plain(line));
-    }
-    String said = parts.isEmpty() ? AdaptLanguage.text(MasterworkMessages.MASTERWORK) : String.join(" · ", parts);
-    return TextFormat.GOLD + SkillHost.MASTERWORK_EMBLEM + TextFormat.YELLOW + " " + said;
   }
 
   /** Where {@code line} stands on Masterwork; hidden without a line. */

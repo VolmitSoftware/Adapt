@@ -6794,6 +6794,13 @@ gathering = "Recolección"
 logistics = "Logística"
 command = "Mando"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "Vincular gólems a ti y colocar los nodos que dirigen su trabajo."
+golems = "Los gólems de escarcha, cobre y hierro que vinculas."
+gathering = "Los núcleos para gólems que cultivan, talan, minan, pescan y crían animales."
+logistics = "Los núcleos para gólems que recogen objetos caídos y ordenan contenedores."
+command = "Dar órdenes a tus gólems, curarlos y guardarlos."
+
 [adapt.snippets.gui]
 level = "Nivel"
 level_value = "Nivel {level}"
@@ -45022,6 +45029,10 @@ unmasterwork_confirm = "Confirmar deshacer"
 progress = "Obra maestra {level}/{required}"
 ready = "Obra maestra lista"
 mutated = "Mutada"
+perk = "Ventaja"
+past_max = "Sobre el máximo"
+no_mutation = "Cierra la mutación"
+when_learned = "Al aprenderla"
 announce = "{player} ha completado la obra maestra de {skill}"
 
 [adapt.crafting.refusal]

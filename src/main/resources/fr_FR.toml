@@ -6790,6 +6790,13 @@ gathering = "Récolte"
 logistics = "Logistique"
 command = "Ordres"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "Lier des golems à vous et poser les nœuds qui dirigent leur travail."
+golems = "Les golems de givre, de cuivre et de fer que vous liez."
+gathering = "Les noyaux des golems qui cultivent, abattent, minent, pêchent et élèvent des animaux."
+logistics = "Les noyaux des golems qui ramassent les objets au sol et trient les conteneurs."
+command = "Commander, soigner et ranger vos golems."
+
 [adapt.snippets.gui]
 level = "Niveau"
 level_value = "Niveau {level}"
@@ -45018,6 +45025,10 @@ unmasterwork_confirm = "Confirmer l'annulation"
 progress = "Chef-d'œuvre {level}/{required}"
 ready = "Chef-d'œuvre prêt"
 mutated = "Mutée"
+perk = "Atout"
+past_max = "Au-delà du max"
+no_mutation = "Ferme la mutation"
+when_learned = "Une fois apprise"
 announce = "{player} a achevé le chef-d'œuvre de {skill}"
 
 [adapt.crafting.refusal]

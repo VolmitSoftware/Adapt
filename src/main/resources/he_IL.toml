@@ -6794,6 +6794,13 @@ gathering = "איסוף"
 logistics = "לוגיסטיקה"
 command = "פיקוד"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "קשירת גולמים אליך והצבת הצמתים שמכוונים את עבודתם."
+golems = "גולמי הכפור, הנחושת והברזל שאתה קושר."
+gathering = "הליבות לגולמים שמגדלים יבולים, כורתים עצים, כורים, דגים ומטפלים בחיות."
+logistics = "הליבות לגולמים שאוספים פריטים שנפלו וממיינים מכלים."
+command = "פיקוד על הגולמים שלך, ריפוים ואריזתם."
+
 [adapt.snippets.gui]
 level = "רמה"
 level_value = "רמה {level}"
@@ -45022,6 +45029,10 @@ unmasterwork_confirm = "אישור ביטול"
 progress = "יצירת מופת {level}/{required}"
 ready = "יצירת המופת מוכנה"
 mutated = "עבר מוטציה"
+perk = "יתרון"
+past_max = "מעבר למקסימום"
+no_mutation = "חוסם מוטציה"
+when_learned = "לאחר למידה"
 announce = "{player} השלים יצירת מופת של {skill}"
 
 [adapt.crafting.refusal]

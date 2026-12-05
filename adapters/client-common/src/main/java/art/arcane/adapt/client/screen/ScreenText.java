@@ -44,6 +44,8 @@ public enum ScreenText {
     MASTERWORK_BONUS("masterwork_bonus", "Adaptations +%s"),
     MASTERWORK_GROUPED("masterwork_grouped", "Grouped: %s"),
     MASTERWORK_MUTATED("masterwork_mutated", "Mutated"),
+    MASTERWORK_PAST_MAX("masterwork_past_max", "Past max"),
+    MASTERWORK_NO_MUTATION("masterwork_no_mutation", "Closes mutation"),
     MASTERWORKED("masterworked", "Masterworked"),
     BOOK("book", "Book"),
     KEYS("keys", "Keys"),

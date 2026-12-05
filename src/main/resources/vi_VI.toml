@@ -6794,6 +6794,13 @@ gathering = "Thu thập"
 logistics = "Hậu cần"
 command = "Chỉ huy"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "Liên kết golem với bạn và đặt các nút điều hướng công việc của chúng."
+golems = "Những golem băng giá, đồng và sắt mà bạn liên kết."
+gathering = "Lõi cho golem làm nông, đốn cây, khai thác, câu cá và chăn nuôi."
+logistics = "Lõi cho golem nhặt vật phẩm rơi và sắp xếp thùng chứa."
+command = "Ra lệnh, chữa trị và đóng gói golem của bạn."
+
 [adapt.snippets.gui]
 level = "Cấp Độ"
 level_value = "Cấp {level}"
@@ -45022,6 +45029,10 @@ unmasterwork_confirm = "Xác nhận hủy"
 progress = "Kiệt tác {level}/{required}"
 ready = "Kiệt tác sẵn sàng"
 mutated = "Đã đột biến"
+perk = "Đặc quyền"
+past_max = "Vượt tối đa"
+no_mutation = "Khóa đột biến"
+when_learned = "Khi đã học"
 announce = "{player} đã hoàn thành kiệt tác {skill}"
 
 [adapt.crafting.refusal]

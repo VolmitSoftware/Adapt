@@ -55,6 +55,7 @@ final class PackViewer {
     SKILL,
     ADAPTATION,
     MUTATE,
-    GUIDE
+    GUIDE,
+    MASTERWORK
   }
 }

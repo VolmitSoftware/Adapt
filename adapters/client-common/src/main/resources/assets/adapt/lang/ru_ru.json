@@ -10,5 +10,7 @@
   "adapt.screen.masterwork_bonus": "Адаптации +%s",
   "adapt.screen.masterwork_grouped": "Объединены: %s",
   "adapt.screen.masterwork_mutated": "Мутировано",
+  "adapt.screen.masterwork_past_max": "Сверх максимума",
+  "adapt.screen.masterwork_no_mutation": "Закрывает мутацию",
   "adapt.screen.masterworked": "Шедевр создан"
 }

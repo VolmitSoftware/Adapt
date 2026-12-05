@@ -5,11 +5,11 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.player.MasterworkResult;
-import art.arcane.adapt.command.PlayerCommandSource;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
+import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptDebugMode;
@@ -27,7 +27,6 @@ import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.util.command.FConst;
 import art.arcane.adapt.util.common.inventorygui.GuiElement;
 import art.arcane.adapt.util.common.inventorygui.GuiFrame;
 import art.arcane.adapt.util.common.inventorygui.GuiTheme;
@@ -245,8 +244,8 @@ public final class MasterworkGui {
   }
 
   /**
-   * Masterworks the skill for the player and reopens its page; a refusal is told in chat, a success by
-   * {@link art.arcane.adapt.engine.masterwork.MasterworkNotice}.
+   * Masterworks the skill for the player and reopens its page; a refusal is told on the action bar, a success by
+   * {@link art.arcane.adapt.engine.masterwork.MasterworkMoment}.
    */
   static void complete(PlayerRef player, Skill<?> skill) {
     AdaptPlayer adaptPlayer = adaptPlayer(player);
@@ -255,7 +254,7 @@ public final class MasterworkGui {
     }
     MasterworkResult result = PlayerApi.profile(adaptPlayer).masterwork(skill.getId());
     if (!result.succeeded()) {
-      FConst.error(resultText(result.status(), skill.getLocalizedName(), player.name())).send(new PlayerCommandSource(player));
+      AdaptHud.actionBar(player, TextFormat.RED + resultText(result.status(), skill.getLocalizedName(), player.name()));
     }
     ComponentHost.of(skill).openGui(player);
   }
@@ -282,9 +281,8 @@ public final class MasterworkGui {
             return;
           }
           MasterworkResult result = PlayerApi.profile(adaptPlayer).unmasterwork(skill.getId());
-          String text = resultText(result.status(), skill.getLocalizedName(), player.name());
-          PlayerCommandSource source = new PlayerCommandSource(player);
-          (result.succeeded() ? FConst.success(text) : FConst.error(text)).send(source);
+          AdaptHud.actionBar(player, (result.succeeded() ? TextFormat.GREEN : TextFormat.RED)
+              + resultText(result.status(), skill.getLocalizedName(), player.name()));
           ComponentHost.of(skill).openGui(player);
         });
   }

@@ -891,12 +891,23 @@ public final class FrameCodec {
       writer.string(entry.skillId(), ID);
       writer.string(entry.title(), TEXT);
       writer.string(entry.perk(), TEXT);
+      if (writer.version() >= ClientProtocol.MASTERWORK_GAINS_VERSION) {
+        writer.list(entry.gains(), FrameLimits.MAX_ADAPTATIONS, (FrameWriter gains, MasterworkView.Gain gain) -> {
+          gains.string(gain.adaptationId(), ID);
+          gains.string(gain.text(), TEXT);
+          gains.bool(gain.pastMax());
+        });
+      }
     });
   }
 
   private static MasterworkView readMasterwork(FrameReader in) {
     return new MasterworkView(in.varInt(), in.varInt(), in.list(FrameLimits.MAX_SKILLS,
-        (FrameReader reader) -> new MasterworkView.Entry(reader.string(ID), reader.string(TEXT), reader.string(TEXT))));
+        (FrameReader reader) -> new MasterworkView.Entry(reader.string(ID), reader.string(TEXT), reader.string(TEXT),
+            reader.version() >= ClientProtocol.MASTERWORK_GAINS_VERSION
+                ? reader.list(FrameLimits.MAX_ADAPTATIONS,
+                    (FrameReader gains) -> new MasterworkView.Gain(gains.string(ID), gains.string(TEXT), gains.bool()))
+                : List.of())));
   }
 
   private static void writeSkill(FrameWriter out, SkillView skill) {

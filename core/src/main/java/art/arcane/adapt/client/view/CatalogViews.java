@@ -52,15 +52,22 @@ public final class CatalogViews {
   }
 
   /**
-   * The Masterwork rules from the config, and the masterwork title and perk of every registered skill in the current
-   * language. Mutated skills cannot be masterworked, so they are left out.
+   * The Masterwork rules from the config, and the masterwork title, perk and adaptation gains of every registered
+   * skill in the current language. Mutated skills cannot be masterworked, so they are left out.
    */
   static MasterworkView masterwork(SkillRegistry registry) {
     AdaptConfig config = AdaptConfig.get();
     List<MasterworkView.Entry> entries = new ArrayList<>();
     for (Skill<?> skill : registry.getSkills()) {
       SkillHost host = SkillHost.of(skill);
-      entries.add(new MasterworkView.Entry(SkillHost.lineKey(skill), plain(host.masterworkTitle()), plain(host.masterworkPerk())));
+      List<MasterworkView.Gain> gains = new ArrayList<>();
+      for (Adaptation<?> adaptation : skill.getAdaptations()) {
+        String text = plain(AdaptationHost.of(adaptation).masterworkText());
+        if (!text.isBlank() || adaptation.scalesPastMaxLevel()) {
+          gains.add(new MasterworkView.Gain(adaptation.getId().toString(), text, adaptation.scalesPastMaxLevel()));
+        }
+      }
+      entries.add(new MasterworkView.Entry(SkillHost.lineKey(skill), plain(host.masterworkTitle()), plain(host.masterworkPerk()), gains));
     }
     return new MasterworkView(Math.max(0, config.getMutations().getRequiredSkillLevel()),
         config.getMasterwork().getBonusLevels(), entries);
@@ -151,8 +158,11 @@ public final class CatalogViews {
       for (AdaptationRequirement requirement : MasterworkGroups.requirements(members)) {
         requirements.add(new RequirementView(requirement.adaptation().toString(), requirement.level()));
       }
+      String perk = MasterworkGroups.perkLine(skill, group);
+      String about = MasterworkGroups.about(skill, group);
       AdaptationView entry = new AdaptationView(group.id().toString(), SkillHost.lineKey(skill), plain(group.label().resolve()),
-          "", "", ViewIcons.adaptation(members.getFirst()), true, maxLevel, permanent, costs, costs, powerCosts,
+          plain(about.isEmpty() || perk.isEmpty() ? about + perk : about + "\n" + perk), "", ViewIcons.adaptation(members.getFirst()),
+          true, maxLevel, permanent, costs, costs, powerCosts,
           requirements, statLines, List.of(), List.of());
       groups.add(new MasterworkGroupView(entry, memberIds));
     }

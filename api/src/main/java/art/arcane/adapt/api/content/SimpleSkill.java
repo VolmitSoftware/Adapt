@@ -175,8 +175,8 @@ public abstract non-sealed class SimpleSkill<T extends SkillConfig> extends Simp
   }
 
   /** Adds a group a player who masterworked this skill learns as one; see {@link MasterworkGroup}. */
-  protected final void registerMasterworkGroup(Id id, Text label, List<Id> members) {
-    masterworkGroups.add(new MasterworkGroup(id, label, members));
+  protected final void registerMasterworkGroup(Id id, Text label, List<Id> members, MasterworkGroup.Voice voice) {
+    masterworkGroups.add(new MasterworkGroup(id, label, members, voice));
   }
 
   @Override

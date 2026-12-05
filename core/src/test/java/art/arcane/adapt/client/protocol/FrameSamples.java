@@ -275,7 +275,8 @@ final class FrameSamples {
         new PreferenceChoiceView("OFF", "Off", IconRef.item("minecraft:red_stained_glass_pane"), 1)
     ), false);
     return new CatalogView(42L, "en_US", List.of(agility), List.of(aesthetic), new MasterworkView(25, 1,
-        List.of(new MasterworkView.Entry("agility", "Windrunner", "Sprinting never tires you"))));
+        List.of(new MasterworkView.Entry("agility", "Windrunner", "Sprinting never tires you",
+            List.of(new MasterworkView.Gain("wall_jump", "One more jump", true))))));
   }
 
   static PlayerView player() {

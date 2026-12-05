@@ -6794,6 +6794,13 @@ gathering = "채집"
 logistics = "물류"
 command = "지휘"
 
+[adapt.skill.golemancy.masterwork_group_about]
+binding = "골렘을 자신에게 결속하고 작업을 지시하는 노드를 설치합니다."
+golems = "결속하는 서리, 구리, 철 골렘입니다."
+gathering = "농사, 벌목, 채굴, 낚시, 목축을 하는 골렘의 코어입니다."
+logistics = "떨어진 아이템을 모으고 보관함을 정리하는 골렘의 코어입니다."
+command = "골렘에게 명령하고, 치유하고, 보관합니다."
+
 [adapt.snippets.gui]
 level = "레벨"
 level_value = "레벨 {level}"
@@ -45022,6 +45029,10 @@ unmasterwork_confirm = "취소 확인"
 progress = "마스터워크 {level}/{required}"
 ready = "마스터워크 준비됨"
 mutated = "변이됨"
+perk = "특전"
+past_max = "최대 초과"
+no_mutation = "변이 불가"
+when_learned = "습득 시"
 announce = "{player} 님이 {skill} 마스터워크 달성"
 
 [adapt.crafting.refusal]

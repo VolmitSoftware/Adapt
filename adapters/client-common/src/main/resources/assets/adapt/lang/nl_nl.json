@@ -10,5 +10,7 @@
   "adapt.screen.masterwork_bonus": "Aanpassingen +%s",
   "adapt.screen.masterwork_grouped": "Gegroepeerd: %s",
   "adapt.screen.masterwork_mutated": "Gemuteerd",
+  "adapt.screen.masterwork_past_max": "Boven maximum",
+  "adapt.screen.masterwork_no_mutation": "Sluit mutatie af",
   "adapt.screen.masterworked": "Meesterwerk voltooid"
 }

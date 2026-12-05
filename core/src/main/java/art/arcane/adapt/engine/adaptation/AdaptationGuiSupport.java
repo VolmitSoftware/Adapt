@@ -31,6 +31,7 @@ import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.client.view.RecipeViews;
+import art.arcane.adapt.engine.masterwork.MasterworkGroupMoment;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -488,6 +489,10 @@ final class AdaptationGuiSupport {
 
   static void playLearned(Adaptation<?> adaptation, PlayerRef player, SoundPlayer spw) {
     FxPresets.learnCelebration(adaptation, player);
+    AdaptPlayer learner = AdaptCore.get().getAdaptServer().getPlayer(player);
+    if (learner != null && MasterworkGroupMoment.learned(adaptation, player, learner.getData())) {
+      return;
+    }
     if (!AdaptConfig.get().isProgressionSoundsEnabled() || !AestheticEffects.allows(player)) {
       return;
     }
@@ -761,8 +766,9 @@ final class AdaptationGuiSupport {
     };
   }
 
+  /** Tells {@code player} why a learn or unlearn was refused, on the action bar. */
   static void messagePlayer(PlayerRef player, String message) {
-    player.sendMessage(C.GRAY + "[" + C.DARK_RED + "Adapt" + C.GRAY + "]: " + message);
+    AdaptHud.actionBar(player, C.RED + C.stripColor(message));
   }
 
   /**
