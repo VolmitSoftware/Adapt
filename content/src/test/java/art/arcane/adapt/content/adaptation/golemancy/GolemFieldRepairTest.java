@@ -5,6 +5,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemRepairXp;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.platform.AdaptScheduler;
@@ -57,6 +58,7 @@ class GolemFieldRepairTest extends AdaptTestBase {
 
   @BeforeEach
   void construct() {
+    GolemRepairXp.setSink(GolemRepairXp.Sink.NONE);
     AdaptScheduler adaptScheduler = mock(AdaptScheduler.class);
     lenient().when(adaptScheduler.owns(any(EntityRef.class))).thenReturn(true);
     scheduling = mockStatic(AdaptApi.class, CALLS_REAL_METHODS);
@@ -87,6 +89,7 @@ class GolemFieldRepairTest extends AdaptTestBase {
   @AfterEach
   void close() {
     scheduling.close();
+    GolemRepairXp.setSink(GolemRepairXp.Sink.NONE);
   }
 
   @Test

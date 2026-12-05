@@ -216,8 +216,12 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void onDraw(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    boolean crossbow = CROSSBOW.equals(e.item().type());
-    if (!e.action().isRightClick() || !(crossbow || BOW.equals(e.item().type())) || !masterworked(p)
+    ItemRef item = e.item();
+    if (item == null) {
+      return;
+    }
+    boolean crossbow = CROSSBOW.equals(item.type());
+    if (!e.action().isRightClick() || !(crossbow || BOW.equals(item.type())) || !masterworked(p)
         || (crossbow && draws.containsKey(p.uuid()))) {
       return;
     }
