@@ -1,6 +1,11 @@
 package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.client.protocol.ClientProtocol;
+import art.arcane.adapt.client.protocol.HudGlyph;
+import art.arcane.adapt.client.protocol.ServerFrame;
+import art.arcane.adapt.client.server.hud.ClientHud;
+import art.arcane.adapt.client.server.hud.RecordingHudLink;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
@@ -104,6 +109,47 @@ class KineticsPerpetualMotionTest {
 
     assertThat(hit.damage()).isEqualTo(10D);
     assertThat(kinetics.momentum(player)).isEqualTo(100D);
+  }
+
+  @Test
+  void storedMomentumShowsOnTheNativeHud() {
+    RecordingHudLink link = new RecordingHudLink();
+    ClientHud.install(link);
+    link.grant(player.uuid(), ClientProtocol.HUD);
+    masterwork();
+
+    run(0.5D, 200);
+
+    assertThat(link.frames()).filteredOn((ServerFrame frame) -> frame instanceof ServerFrame.HudStatus)
+        .last().isInstanceOfSatisfying(ServerFrame.HudStatus.class, (ServerFrame.HudStatus status) -> {
+          assertThat(status.purpose()).isEqualTo("adapt:status:kinetics.masterwork.duration");
+          assertThat(status.glyph()).isEqualTo(HudGlyph.DURATION);
+          assertThat(status.stacks()).isEqualTo(100);
+          assertThat(status.maxStacks()).isEqualTo(100);
+        });
+    assertThat(player.actionBars()).noneMatch((String line) -> line.contains("Momentum"));
+  }
+
+  @Test
+  void spendingMomentumClearsItFromTheNativeHud() {
+    RecordingHudLink link = new RecordingHudLink();
+    ClientHud.install(link);
+    link.grant(player.uuid(), ClientProtocol.HUD);
+    masterwork();
+    run(0.5D, 200);
+
+    adapt.post(hit(10D));
+
+    assertThat(link.frames()).contains(new ServerFrame.HudClear("adapt:status:kinetics.masterwork.duration"));
+  }
+
+  @Test
+  void storedMomentumShowsAboveTheHotbarWithoutAClient() {
+    masterwork();
+
+    run(0.5D, 200);
+
+    assertThat(player.actionBars()).last().asString().contains("Momentum").contains("100");
   }
 
   private void run(double step, int moves) {

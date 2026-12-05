@@ -90,7 +90,7 @@ class MasterworkGroupViewsTest {
   void aGroupsEntrySaysWhatItIsAndEachLevelGivesAHeadingPerMemberOverItsStats() {
     AdaptationView golems = catalog().adaptation(GOLEMS);
 
-    assertThat(golems.description()).isEqualTo("The frost, copper and iron golems you bind.");
+    assertThat(golems.description()).startsWith("The frost, copper and iron golems you bind.\nPerk: Apex Forms: ").doesNotContain("{");
     assertThat(golems.statLines().getFirst().stream().filter(MasterworkGroupView::heading))
         .containsExactly("Frost Frame I", "Copper Frame I", "Iron Frame I");
     assertThat(golems.statLines().get(1).stream().filter(MasterworkGroupView::heading))

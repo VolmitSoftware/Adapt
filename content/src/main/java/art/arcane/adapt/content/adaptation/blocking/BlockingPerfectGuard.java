@@ -148,7 +148,7 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     int staggerTicks = getStaggerTicks(level);
     int staggerAmplifier = getStaggerAmplifier(level);
     double knockback = getConfig().staggerKnockback;
-    AdaptApi.scheduler().runEntity(staggered, () -> applyStagger(defender, staggered, origin, staggerTicks, staggerAmplifier, knockback));
+    AdaptApi.scheduler().runEntity(staggered, () -> applyStagger(defender, staggered, origin, staggerTicks, staggerAmplifier, knockback, !masterworked));
   }
 
   /** Masterwork: a landed parry opens the Riposte, readies Bulwark Bash and sets off Counter Guard's strike-back. */
@@ -165,12 +165,21 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     }
   }
 
-  private void applyStagger(PlayerRef defender, LivingRef attacker, Loc origin, int staggerTicks, int staggerAmplifier, double knockback) {
+  /**
+   * Staggers the parried attacker. A masterworked defender does not weaken it: Weakness takes a weak attacker's hits
+   * down to nothing, and the Riposte answers hits that land.
+   */
+  private void applyStagger(PlayerRef defender, LivingRef attacker, Loc origin, int staggerTicks, int staggerAmplifier, double knockback, boolean weaken) {
     if (!attacker.isValid()) {
       return;
     }
 
-    stagger(attacker, origin, staggerTicks, staggerAmplifier, knockback);
+    if (weaken) {
+      stagger(attacker, origin, staggerTicks, staggerAmplifier, knockback);
+    } else {
+      attacker.addEffect(EffectInstance.of(SLOWNESS, staggerTicks, staggerAmplifier).withParticles(false));
+      push(attacker, origin, knockback);
+    }
 
     cue(attacker.location().add(0, 1.0D, 0), new FxCue(BlockingDeclarations.CUE_STAGGER, FxArgs.builder().vector("direction", attacker.location().position().subtract(defender.location().position())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, defender, (FxEmitter fallback) -> fallback
         .burst(Particles.CRIT, 6, 0.3D)

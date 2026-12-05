@@ -6749,6 +6749,10 @@ quip = "Tic tac, l'orologio corre"
 unlock_quip_1 = "Altri cinque minuti, concessi"
 unlock_quip_2 = "Per una volta il tempo è dalla tua"
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "Ferma l'orologio pronto tra {time}"
+empty = "Ferma l'orologio richiede {cost} secondi accumulati"
+
 [adapt.skill.unarmed]
 masterwork_perk = "Corpo di ferro: accovacciato a mani nude blocchi {block} dei danni frontali. Accovacciarti fino a {window} prima che un proiettile arrivi lo devia e aggiunge {stacks} cumuli di Catena Combo."
 name = "Disarmato"
@@ -6766,6 +6770,7 @@ description = "Il movimento è potere. Colpisci con le mazze, carica con le lanc
 quip = "Lo slancio è uno stile di vita"
 unlock_quip_1 = "La fisica si è presa un giorno libero"
 unlock_quip_2 = "Ciò che sale colpisce più forte"
+masterwork_momentum = "Slancio {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "Lancia"

@@ -6749,6 +6749,10 @@ quip = "Tik tak, laikrodis eina"
 unlock_quip_1 = "Dar penkios minutės, suteikta"
 unlock_quip_2 = "Šįkart laikas tavo pusėje"
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "Sustabdyti laikrodį: paruošta po {time}"
+empty = "Sustabdyti laikrodį: reikia {cost} sukauptų sekundžių"
+
 [adapt.skill.unarmed]
 masterwork_perk = "Geležinis kūnas: sėlindami plikomis rankomis blokuojate {block} žalos iš priekio. Pritūpus likus iki {window} iki sviedinio pataikymo, jis atmušamas ir gaunate {stacks} Kombinacijų grandinės krūvius."
 name = "Beginklis"
@@ -6766,6 +6770,7 @@ description = "Judėjimas – tai galia. Daužykite kuokomis, puolkite ietimis i
 quip = "Inercija yra gyvenimo būdas"
 unlock_quip_1 = "Fizika pasiėmė laisvadienį"
 unlock_quip_2 = "Kas kyla, smogia stipriau"
+masterwork_momentum = "Inercija {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "Ietis"

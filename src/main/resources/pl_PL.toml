@@ -6749,6 +6749,10 @@ quip = "Tik tak, zegar tyka"
 unlock_quip_1 = "Jeszcze pięć minut, przyznane"
 unlock_quip_2 = "Choć raz czas jest po twojej stronie"
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "Zatrzymaj Zegar: gotowe za {time}"
+empty = "Zatrzymaj Zegar wymaga {cost} zgromadzonych sekund"
+
 [adapt.skill.unarmed]
 masterwork_perk = "Żelazne Ciało: skradając się gołymi rękami, blokujesz {block} obrażeń z przodu. Przykucnięcie do {window} przed trafieniem pocisku odbija go i dodaje {stacks} kumulacji Łańcucha Combo."
 name = "Walka Wręcz"
@@ -6766,6 +6770,7 @@ description = "Ruch to siła. Miażdż buzdyganami, szarżuj z włóczniami i na
 quip = "Pęd to styl życia"
 unlock_quip_1 = "Fizyka wzięła wolne"
 unlock_quip_2 = "Co wzlatuje, uderza mocniej"
+masterwork_momentum = "Pęd {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "Włócznia"

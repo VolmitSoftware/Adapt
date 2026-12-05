@@ -6749,6 +6749,10 @@ unlock_quip_1 = "Cinco minutos más, concedidos"
 unlock_quip_2 = "Por una vez el tiempo está de tu lado"
 masterwork_perk = "Detener el reloj: haz clic derecho al aire con Tiempo en una Botella, o pulsa su tecla, para congelar a toda criatura y proyectil en {radius} bloques durante {time}. Cuesta {cost} segundos almacenados y tiene {cooldown} de recarga."
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "Detener el reloj: listo en {time}"
+empty = "Detener el reloj necesita {cost} segundos almacenados"
+
 [adapt.skill.unarmed]
 name = "Desarmado"
 icon = "»"
@@ -6766,6 +6770,7 @@ quip = "El impulso es un estilo de vida"
 unlock_quip_1 = "La física se tomó el día libre"
 unlock_quip_2 = "Lo que sube golpea más fuerte"
 masterwork_perk = "Movimiento perpetuo: moverte a más de {speed} bloques por segundo acumula impulso, hasta {max}. Tu siguiente golpe de maza o lanza lo gasta para hasta un {bonus} más de daño y empuje."
+masterwork_momentum = "Impulso {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "Lanza"

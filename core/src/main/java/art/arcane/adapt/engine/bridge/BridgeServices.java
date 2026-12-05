@@ -228,6 +228,21 @@ final class BridgeServices {
     }
 
     @Override
+    public boolean perkGlyph(UUID player, Skill<?> source, HudGlyph glyph, int lit, int max, long startedAtMillis,
+                             long durationMillis) {
+      return switch (glyph) {
+        case COOLDOWN -> AbilityGlyphs.perkCooldown(player, source, startedAtMillis, durationMillis);
+        case DURATION -> AbilityGlyphs.perkStored(player, source, lit, max);
+        case CHARGES, TOGGLE -> false;
+      };
+    }
+
+    @Override
+    public void clearPerkGlyph(UUID player, Skill<?> source, HudGlyph glyph) {
+      AbilityGlyphs.clearPerk(player, source, art.arcane.adapt.client.protocol.HudGlyph.valueOf(glyph.name()));
+    }
+
+    @Override
     public boolean capable(UUID player) {
       return AbilityGlyphs.capable(player);
     }

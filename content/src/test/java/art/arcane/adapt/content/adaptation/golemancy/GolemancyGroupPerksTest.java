@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.api.content.MasterworkGroup;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
@@ -78,6 +79,14 @@ class GolemancyGroupPerksTest {
     assertThat(host.masterworkGroupPerk(MasterworkGroups.group(skill, GolemGroupPerks.BINDING))).contains("Linked Nodes").contains("3").contains("96");
     assertThat(host.masterworkGroupPerk(MasterworkGroups.group(skill, GolemGroupPerks.GATHERING))).contains("Wide Fields").contains("50%");
     assertThat(host.masterworkPerk()).contains("Artificer's Presence").contains("24").contains("25%");
+  }
+
+  @Test
+  void everyGroupPageLineCarriesItsPerkWithTheNumbersFilledIn() {
+    for (MasterworkGroup group : skill.getMasterworkGroups()) {
+      assertThat(MasterworkGroups.perkLine(skill, group)).as(group.id().toString()).contains(": ").doesNotContain("{");
+    }
+    assertThat(MasterworkGroups.perkLine(skill, MasterworkGroups.group(skill, GolemGroupPerks.COMMAND))).contains("Field Repair");
   }
 
   @Test

@@ -6745,6 +6745,10 @@ unlock_quip_1 = "Cinq minutes de plus, accordées"
 unlock_quip_2 = "Pour une fois, le temps est avec toi"
 masterwork_perk = "Arrêt du Temps : faites un clic droit en l'air avec Temps en Flacon, ou appuyez sur sa touche, pour figer chaque créature et projectile dans un rayon de {radius} blocs pendant {time}. Coûte {cost} secondes stockées, temps de recharge de {cooldown}."
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "Arrêt du Temps prêt dans {time}"
+empty = "Arrêt du Temps demande {cost} secondes stockées"
+
 [adapt.skill.unarmed]
 name = "Mains nues"
 icon = "»"
@@ -6762,6 +6766,7 @@ quip = "L'élan est un mode de vie"
 unlock_quip_1 = "La physique a pris sa journée"
 unlock_quip_2 = "Ce qui monte frappe plus fort"
 masterwork_perk = "Mouvement Perpétuel : vous déplacer à plus de {speed} blocs par seconde accumule de l'élan, jusqu'à {max}. Votre prochain coup de masse ou de lance le dépense pour jusqu'à {bonus} de dégâts et de recul en plus."
+masterwork_momentum = "Élan {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "Lance"

@@ -4,6 +4,12 @@ import art.arcane.adapt.content.golem.reveal.GolemLabel;
 import art.arcane.adapt.localization.MarkupPort;
 import art.arcane.adapt.platform.value.DyeColor;
 import org.junit.jupiter.api.Test;
+import java.nio.file.Path;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import art.arcane.adapt.testkit.TestPlatform;
+import art.arcane.adapt.testkit.TestAdapt;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +20,21 @@ import java.util.regex.Pattern;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class NodeLabelTest {
+  @TempDir
+  Path data;
+
+  private TestAdapt adapt;
+
+  @BeforeEach
+  void start() {
+    adapt = TestAdapt.start(TestPlatform.builder(data).build(), List.of());
+  }
+
+  @AfterEach
+  void stop() {
+    adapt.close();
+  }
+
   private static final Pattern RUN = Pattern.compile("<([^/<>]+)>([^<]*)</\\1>");
 
   @Test

@@ -6749,6 +6749,10 @@ unlock_quip_1 = "Beş dakika daha, onaylandı"
 unlock_quip_2 = "Zaman bu sefer senden yana"
 masterwork_perk = "Saati Durdur: Şişedeki Zaman ile havaya sağ tıkla ya da tuşuna bas; {radius} blok içindeki her yaratığı ve mermiyi {time} boyunca dondurur. {cost} saniyelik biriken zaman harcar, bekleme süresi {cooldown}."
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "Saati Durdur {time} sonra hazır"
+empty = "Saati Durdur için {cost} saniye depolanmış süre gerekir"
+
 [adapt.skill.unarmed]
 name = "Silahsız"
 icon = "»"
@@ -6766,6 +6770,7 @@ quip = "Momentum bir yaşam tarzıdır"
 unlock_quip_1 = "Fizik bugün izinde"
 unlock_quip_2 = "Yükselen daha sert vurur"
 masterwork_perk = "Sonsuz Hareket: Saniyede {speed} bloktan hızlı hareket etmek ivme biriktirir, en fazla {max}. Sonraki topuz ya da mızrak vuruşun bunu harcayarak en fazla {bonus} fazla hasar ve geri itme verir."
+masterwork_momentum = "İvme {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "Mızrak"

@@ -135,13 +135,13 @@ class MasterworkGroupMenusTest {
   }
 
   @Test
-  void aGroupsEntrySaysWhatItIsAndListsItsMembersAndNoPerkWhenNoneIsDeclared() {
+  void aGroupsEntrySaysWhatItIsAndListsItsMembersAndItsPerk() {
     masterwork();
     open();
 
     assertThat(joined(button("Golems").orElseThrow()))
         .contains("The frost, copper and iron golems you bind.", "Frost Frame", "Copper Frame", "Iron Frame")
-        .doesNotContain("Perk");
+        .contains("Perk: Apex Forms: frost golems slow hostile mobs within 4 blocks");
     assertThat(joined(button("Logistics").orElseThrow())).contains("The cores for golems that collect dropped items", "Gatherer Core", "Sorter Core");
   }
 

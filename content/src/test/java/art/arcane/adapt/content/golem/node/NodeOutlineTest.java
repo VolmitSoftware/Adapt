@@ -11,6 +11,13 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.junit.jupiter.api.Test;
+import java.util.List;
+import java.nio.file.Path;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import art.arcane.adapt.testkit.TestPlatform;
+import art.arcane.adapt.testkit.TestAdapt;
 
 import java.util.Map;
 import java.util.UUID;
@@ -28,6 +35,21 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class NodeOutlineTest {
+  @TempDir
+  Path data;
+
+  private TestAdapt adapt;
+
+  @BeforeEach
+  void start() {
+    adapt = TestAdapt.start(TestPlatform.builder(data).build(), List.of());
+  }
+
+  @AfterEach
+  void stop() {
+    adapt.close();
+  }
+
   private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
   private static final UUID WORLD = UUID.fromString("00000000-0000-0000-0000-0000000000c1");
 

@@ -1,6 +1,11 @@
 package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.client.protocol.ClientProtocol;
+import art.arcane.adapt.client.protocol.HudGlyph;
+import art.arcane.adapt.client.protocol.ServerFrame;
+import art.arcane.adapt.client.server.hud.ClientHud;
+import art.arcane.adapt.client.server.hud.RecordingHudLink;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -95,6 +100,46 @@ class ChronosStopTheClockTest {
     airClick();
 
     assertThat(ChronoTimeBottle.getStoredSeconds(player.inventory().mainHand())).isCloseTo(30D, within(1.0E-6D));
+  }
+
+  @Test
+  void aStopShowsItsCooldownOnTheNativeHud() {
+    RecordingHudLink link = new RecordingHudLink();
+    ClientHud.install(link);
+    link.grant(player.uuid(), ClientProtocol.HUD);
+    masterwork();
+    player.holding(ChronoTimeBottle.withStoredSeconds(30D));
+
+    airClick();
+
+    assertThat(link.frames()).filteredOn((ServerFrame frame) -> frame instanceof ServerFrame.HudStatus)
+        .last().isInstanceOfSatisfying(ServerFrame.HudStatus.class, (ServerFrame.HudStatus status) -> {
+          assertThat(status.purpose()).isEqualTo("adapt:status:chronos.masterwork.cooldown");
+          assertThat(status.glyph()).isEqualTo(HudGlyph.COOLDOWN);
+          assertThat(status.skillId()).isEqualTo("adapt:chronos");
+          assertThat(status.durationMillis()).isEqualTo(chronos.getConfig().masterworkStopCooldownMillis);
+        });
+  }
+
+  @Test
+  void aStopInsideTheCooldownSaysWhenItIsReady() {
+    masterwork();
+    player.holding(ChronoTimeBottle.withStoredSeconds(60D));
+
+    airClick();
+    airClick();
+
+    assertThat(player.actionBars()).last().asString().contains("Stop the Clock").contains("ready in");
+  }
+
+  @Test
+  void aStopWithNoBottleFullEnoughSaysWhatItCosts() {
+    masterwork();
+    player.holding(ChronoTimeBottle.withStoredSeconds(19D));
+
+    airClick();
+
+    assertThat(player.actionBars()).last().asString().contains("Stop the Clock").contains("20");
   }
 
   private void airClick() {

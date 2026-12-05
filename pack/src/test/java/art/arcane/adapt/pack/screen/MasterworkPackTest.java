@@ -113,6 +113,12 @@ class MasterworkPackTest {
     return windows.window(player).click(layout(PackSkillScreen.SCREEN).slot(role), ClickKind.LEFT);
   }
 
+  /** The Masterwork button of the confirmation page. */
+  private PackSlot confirm() {
+    List<PackSlot> rows = layout(PackGuideScreen.SCREEN).slots(PackGuideScreen.ROWS);
+    return PackGuideScreen.column(rows.getLast(), PackMasterworkScreen.BUTTON_FROM);
+  }
+
   private MasterworkState state() {
     return CatalogIndex.line(backend.player(player), PICKAXE).masterwork();
   }
@@ -130,7 +136,7 @@ class MasterworkPackTest {
   }
 
   @Test
-  void armingThenConfirmingMasterworksTheSkillOnceThroughTheServer() {
+  void confirmingOnItsPageMasterworksTheSkillOnceThroughTheServer() {
     player.grant(MasterworkGui.PERMISSION);
     reachMasterworkLevel();
     assertEquals(MasterworkState.AVAILABLE, state());
@@ -138,10 +144,10 @@ class MasterworkPackTest {
     assertEquals("Masterwork", LegacyText.plain(button(PackSkillScreen.MUTATE).icon().name()));
 
     assertTrue(click(PackSkillScreen.MUTATE));
-    assertTrue(profile.getData().getMasterworks().isEmpty(), "the first click only arms");
-    assertEquals("Confirm", LegacyText.plain(button(PackSkillScreen.MUTATE).icon().name()));
+    assertTrue(profile.getData().getMasterworks().isEmpty(), "the first click only opens the confirmation");
+    assertEquals("Masterwork", LegacyText.plain(windows.window(player).button(confirm()).icon().name()));
 
-    assertTrue(click(PackSkillScreen.MUTATE));
+    assertTrue(windows.window(player).click(confirm(), ClickKind.LEFT));
     assertEquals(Set.of(Id.adapt("pickaxe")), Set.copyOf(profile.getData().getMasterworks()));
     assertEquals(MasterworkState.MASTERWORKED, state());
     assertFalse(click(PackSkillScreen.MUTATE), "the done mark takes no click");
@@ -168,7 +174,7 @@ class MasterworkPackTest {
     assertTrue(click(PackSkillScreen.MUTATE));
 
     player.deny(MasterworkGui.PERMISSION);
-    assertTrue(click(PackSkillScreen.MUTATE));
+    assertTrue(windows.window(player).click(confirm(), ClickKind.LEFT));
 
     assertTrue(profile.getData().getMasterworks().isEmpty());
     assertTrue(player.actionBars().stream().anyMatch((String line) -> LegacyText.plain(line).contains("not available")));

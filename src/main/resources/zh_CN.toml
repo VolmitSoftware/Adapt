@@ -6749,6 +6749,10 @@ quip = "滴答滴答，时间在走"
 unlock_quip_1 = "再给五分钟，准了"
 unlock_quip_2 = "这次时间站在你这边"
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "停钟：{time}后可用"
+empty = "停钟：需要储存 {cost} 秒"
+
 [adapt.skill.unarmed]
 masterwork_perk = "铁躯：空手潜行时可格挡来自正面的 {block} 伤害。在弹射物命中前 {window} 内潜行可将其弹开，并获得 {stacks} 层连续重拳。"
 name = "搏击"
@@ -6766,6 +6770,7 @@ description = "运动即力量。挥动重锤、持矛冲锋，驾驭惯性：�
 quip = "动量是一种生活方式"
 unlock_quip_1 = "物理学今天休假"
 unlock_quip_2 = "飞得越高，砸得越狠"
+masterwork_momentum = "动量 {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "矛"

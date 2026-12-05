@@ -218,6 +218,11 @@ public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> 
     return Map.of("overdrive_cooldown", Format.duration(getConfig().masterworkApexHitCooldownSeconds * MILLIS_PER_SECOND, 0));
   }
 
+  /** The same numbers from the default config, for a game version that registers no copper frame. */
+  public static Map<String, String> apexFormsDefaults() {
+    return Map.of("overdrive_cooldown", Format.duration(new Config().masterworkApexHitCooldownSeconds * MILLIS_PER_SECOND, 0));
+  }
+
   private static List<MobRef> nearbyCopperGolems(Loc center, double radius) {
     List<MobRef> found = new ArrayList<>();
     WorldRef world = center.world();

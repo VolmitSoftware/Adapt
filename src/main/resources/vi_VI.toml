@@ -6749,6 +6749,10 @@ unlock_quip_1 = "Thêm năm phút, chấp thuận"
 unlock_quip_2 = "Lần này thời gian đứng về phía bạn"
 masterwork_perk = "Dừng Đồng Hồ: nhấp chuột phải vào không trung với Thời Gian Trong Chai, hoặc nhấn phím của nó, để đóng băng mọi sinh vật và vật phóng trong {radius} khối trong {time}. Tốn {cost} giây đã lưu, thời gian hồi {cooldown}."
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "Dừng Đồng Hồ sẵn sàng sau {time}"
+empty = "Dừng Đồng Hồ cần {cost} giây đã tích trữ"
+
 [adapt.skill.unarmed]
 name = "Tay Không"
 icon = "»"
@@ -6766,6 +6770,7 @@ quip = "Đà là một lối sống"
 unlock_quip_1 = "Vật lý nghỉ phép hôm nay"
 unlock_quip_2 = "Thứ gì bay lên sẽ đánh mạnh hơn"
 masterwork_perk = "Chuyển Động Vĩnh Cửu: di chuyển nhanh hơn {speed} khối mỗi giây tích trữ Đà, tối đa {max}. Đòn chùy hay giáo tiếp theo tiêu hao nó để gây thêm tối đa {bonus} sát thương và đẩy lùi."
+masterwork_momentum = "Đà {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "Giáo"

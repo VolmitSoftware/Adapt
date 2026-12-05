@@ -409,6 +409,34 @@ class BlockingRuntimeTest {
   }
 
   @Test
+  void aMasterworkedPerfectGuardSlowsItsAttackerWithoutWeakeningIt() {
+    learn(BlockingPerfectGuard.class, 5);
+    FakeLiving zombie = zombie();
+    zombie.moveTo(player.location().add(player.location().direction().multiply(2D)));
+    profile.getData().addMasterwork(SkillBlocking.ID);
+
+    raise();
+    hit(zombie);
+    platform.scheduler().advance(2);
+
+    assertThat(zombie.hasEffect(Id.minecraft("slowness"))).isTrue();
+    assertThat(zombie.hasEffect(Id.minecraft("weakness"))).isFalse();
+  }
+
+  @Test
+  void aPerfectGuardWeakensItsAttackerWithoutMasterwork() {
+    learn(BlockingPerfectGuard.class, 5);
+    FakeLiving zombie = zombie();
+    zombie.moveTo(player.location().add(player.location().direction().multiply(2D)));
+
+    raise();
+    hit(zombie);
+    platform.scheduler().advance(2);
+
+    assertThat(zombie.hasEffect(Id.minecraft("weakness"))).isTrue();
+  }
+
+  @Test
   void aMasterworkedTemperedGuardRepairsTheMostWornArmorPieceFirst() {
     BlockingTemperedGuard guard = learn(BlockingTemperedGuard.class, 5);
     guard.getConfig().repairChanceBase = 1D;

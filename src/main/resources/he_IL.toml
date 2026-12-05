@@ -6749,6 +6749,10 @@ quip = "טיק טק, השעון רץ"
 unlock_quip_1 = "עוד חמש דקות, אושר"
 unlock_quip_2 = "הפעם הזמן לצידך"
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "עצירת השעון תהיה מוכנה בעוד {time}"
+empty = "עצירת השעון דורשת {cost} שניות אגורות"
+
 [adapt.skill.unarmed]
 masterwork_perk = "גוף ברזל: התגנבות בידיים חשופות חוסמת {block} מהנזק מלפנים. התגנבות עד {window} לפני שקליע פוגע מסיטה אותו ומוסיפה {stacks} ערימות של שרשרת קומבו."
 name = "לא חמוש"
@@ -6766,6 +6770,7 @@ description = "תנועה היא כוח. הלום עם אלות, הסתער עם
 quip = "תנופה היא דרך חיים"
 unlock_quip_1 = "הפיזיקה לקחה יום חופש"
 unlock_quip_2 = "מה שעולה מכה חזק יותר"
+masterwork_momentum = "תנופה {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "חנית"

@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.internal;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.Toast;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,6 +24,12 @@ public interface HudRuntime {
                 long durationMillis, boolean on);
 
   void clearGlyph(UUID player, Adaptation<?> source, HudGlyph glyph);
+
+  /** A glyph for a skill's masterwork perk; fields a kind does not use are 0. Duration takes stacks as lit/max. */
+  boolean perkGlyph(UUID player, Skill<?> source, HudGlyph glyph, int lit, int max, long startedAtMillis,
+                    long durationMillis);
+
+  void clearPerkGlyph(UUID player, Skill<?> source, HudGlyph glyph);
 
   boolean capable(UUID player);
 

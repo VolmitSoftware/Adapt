@@ -6749,6 +6749,10 @@ unlock_quip_1 = "Fünf Minuten mehr, gewährt"
 unlock_quip_2 = "Die Zeit ist mal auf deiner Seite"
 masterwork_perk = "Die Uhr anhalten: Rechtsklicke mit Zeit in einer Flasche in die Luft oder drücke die zugehörige Taste, um jede Kreatur und jedes Projektil im Umkreis von {radius} Blöcken für {time} einzufrieren. Kostet {cost} gespeicherte Sekunden, Abklingzeit {cooldown}."
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "Die Uhr anhalten bereit in {time}"
+empty = "Die Uhr anhalten braucht {cost} gespeicherte Sekunden"
+
 [adapt.skill.unarmed]
 name = "Unbewaffnet"
 icon = "»"
@@ -6766,6 +6770,7 @@ quip = "Schwung ist ein Lebensstil"
 unlock_quip_1 = "Die Physik hat heute frei"
 unlock_quip_2 = "Was hochgeht, trifft härter"
 masterwork_perk = "Perpetuum mobile: Bewegst du dich schneller als {speed} Blöcke pro Sekunde, sammelst du Schwung, bis zu {max}. Dein nächster Treffer mit Streitkolben oder Speer verbraucht ihn für bis zu {bonus} mehr Schaden und Rückstoß."
+masterwork_momentum = "Schwung {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "Speer"

@@ -6749,6 +6749,10 @@ quip = "Tique-taque, o relógio corre"
 unlock_quip_1 = "Mais cinco minutos, concedidos"
 unlock_quip_2 = "Desta vez o tempo está do teu lado"
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "Parar o Relógio pronto em {time}"
+empty = "Parar o Relógio precisa de {cost} segundos armazenados"
+
 [adapt.skill.unarmed]
 masterwork_perk = "Corpo de Ferro: agachado de mãos nuas bloqueias {block} do dano frontal. Agachar-te até {window} antes de um projétil te atingir desvia-o e dá {stacks} cargas de Cadeia de Combos."
 name = "Desarmado"
@@ -6766,6 +6770,7 @@ description = "Movimento é poder. Esmaga com maças, investe com lanças e dobr
 quip = "O impulso é um estilo de vida"
 unlock_quip_1 = "A física tirou o dia de folga"
 unlock_quip_2 = "O que sobe bate com mais força"
+masterwork_momentum = "Impulso {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "Lança"

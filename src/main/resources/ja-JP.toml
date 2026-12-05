@@ -6749,6 +6749,10 @@ quip = "チクタク、時間は進む"
 unlock_quip_1 = "あと五分、許可された"
 unlock_quip_2 = "今回は時間が味方だ"
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "時よ止まれ：あと{time}で使用可能"
+empty = "時よ止まれ：蓄えた秒数が{cost}必要"
+
 [adapt.skill.unarmed]
 masterwork_perk = "鉄の体：素手でしゃがむと正面からのダメージを{block}防ぐ。飛び道具が当たる{window}前までにしゃがむと弾き返し、コンボ連鎖のスタックを{stacks}得る。"
 name = "素手"
@@ -6766,6 +6770,7 @@ description = "動きは力だ。メイスで叩きつけ、槍で突進し、�
 quip = "勢いこそ生き方"
 unlock_quip_1 = "物理法則は今日お休み"
 unlock_quip_2 = "上がったものは強く当たる"
+masterwork_momentum = "勢い {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "槍"

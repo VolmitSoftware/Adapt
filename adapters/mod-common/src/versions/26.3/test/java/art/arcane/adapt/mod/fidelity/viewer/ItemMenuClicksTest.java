@@ -14,16 +14,25 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * A registered item menu moves real items, so its clicks are ordinary container clicks: the click hook must not take it
  * for one of Adapt's button menus, whose every click is refused.
  */
 class ItemMenuClicksTest {
+    /** NeoForge's game classes refuse to load without its loader, which a unit test does not have; the test is skipped there. */
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        boolean booted;
+        try {
+            SharedConstants.tryDetectVersion();
+            Bootstrap.bootStrap();
+            booted = true;
+        } catch (ExceptionInInitializerError e) {
+            booted = false;
+        }
+        assumeTrue(booted, "Minecraft does not boot outside its loader on this platform");
     }
 
     @Test

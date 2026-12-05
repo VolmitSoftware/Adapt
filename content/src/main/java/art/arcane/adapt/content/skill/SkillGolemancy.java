@@ -427,6 +427,9 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
       return Map.of("size", Format.pc(config.masterworkWideFieldsScale - 1D, 0));
     }
     Map<String, String> values = new HashMap<>();
+    if (GolemGroupPerks.GOLEMS.equals(group)) {
+      values.putAll(GolemCopperFrame.apexFormsDefaults());
+    }
     for (Adaptation<?> adaptation : getAdaptations()) {
       if (GolemGroupPerks.GOLEMS.equals(group) && adaptation instanceof GolemFrostFrame frost) {
         values.putAll(frost.apexFormsValues());

@@ -18,8 +18,11 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
+import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsBreachwright;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
@@ -139,6 +142,9 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
   private final Cooldowns fallCooldowns = cooldowns();
   private final Map<UUID, List<Loc>> recentLandings = playerState();
   private final Map<UUID, Long> lungeStamps = playerState();
+  private static final String MOMENTUM_PURPOSE = "adapt:kinetics/momentum";
+  /** How many times the Momentum readout redraws between empty and full. */
+  private static final int MOMENTUM_STEPS = 20;
   /** Momentum each masterworked player has stored for their next mace or spear hit. */
   private final Map<UUID, Double> momentum = playerState();
   private final Map<UUID, KineticsMotion.MotionState> motionStates = playerState();
@@ -337,6 +343,7 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
     if (stored == null || stored <= 0D || !masterworked(p)) {
       return;
     }
+    hideMomentum(p);
     double share = Math.min(1D, stored / getConfig().masterworkMomentumMax);
     e.setDamage(e.damage() * (1D + (share * getConfig().masterworkMomentumDamage)));
     Vec3 away = target.location().position().subtract(p.location().position()).withY(0D);
@@ -364,11 +371,34 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
     double before = momentum.getOrDefault(p.uuid(), 0D);
     double after = Math.min(cap, before + (covered * getConfig().masterworkMomentumPerBlock));
     momentum.put(p.uuid(), after);
+    if (momentumStep(after, cap) != momentumStep(before, cap)) {
+      showMomentum(p, after, cap);
+    }
     if (after >= cap && before < cap) {
       fx(p.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
           .particle(Particles.CLOUD, 6, 0, 0, 0, 0.3D, 0.02D)
           .sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.5F, 1.6F);
     }
+  }
+
+  /** Which of the readout's steps {@code stored} is on, so a run redraws it only as it moves a step. */
+  private static int momentumStep(double stored, double cap) {
+    return cap <= 0D ? 0 : (int) Math.floor((stored / cap) * MOMENTUM_STEPS);
+  }
+
+  /** Shows stored Momentum as a glyph on the client and pack HUDs, and as a line above the hotbar otherwise. */
+  private void showMomentum(PlayerRef p, double stored, double cap) {
+    int held = (int) Math.floor(stored);
+    int most = (int) Math.floor(cap);
+    if (!HudStatus.perkStored(p.uuid(), this, held, most)) {
+      HudStatus.ambient(p, MOMENTUM_PURPOSE, TextFormat.AQUA + Text.key("adapt.skill.kinetics.masterwork_momentum")
+          .with("stored", held).with("max", most).resolve(p));
+    }
+  }
+
+  private void hideMomentum(PlayerRef p) {
+    HudStatus.clearPerk(p.uuid(), this, HudGlyph.DURATION);
+    HudStatus.clearAmbient(p, MOMENTUM_PURPOSE);
   }
 
   /** The Momentum the player holds for their next mace or spear hit. */
@@ -387,6 +417,7 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     if (!masterworked) {
       momentum.remove(player.uuid());
+      hideMomentum(player);
     }
   }
 

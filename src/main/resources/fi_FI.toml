@@ -6749,6 +6749,10 @@ quip = "Tik tak, kello käy"
 unlock_quip_1 = "Viisi minuuttia lisää, myönnetty"
 unlock_quip_2 = "Aika on kerrankin puolellasi"
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "Pysäytä kello valmis {time} kuluttua"
+empty = "Pysäytä kello vaatii {cost} varastoitua sekuntia"
+
 [adapt.skill.unarmed]
 masterwork_perk = "Rautaruumis: hiipiessäsi paljain käsin torjut {block} edestä tulevasta vahingosta. Kun hiivit enintään {window} ennen ammuksen osumaa, se kimpoaa pois ja saat {stacks} Komboketju-pinoa."
 name = "Aseeton"
@@ -6766,6 +6770,7 @@ description = "Liike on voimaa. Murskaa nuijilla, hyökkää keihäillä ja taiv
 quip = "Liike-energia on elämäntapa"
 unlock_quip_1 = "Fysiikka otti vapaapäivän"
 unlock_quip_2 = "Mikä nousee, iskee kovemmin"
+masterwork_momentum = "Vauhti {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "Keihäs"

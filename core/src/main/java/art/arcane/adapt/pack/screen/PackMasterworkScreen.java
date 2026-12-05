@@ -52,7 +52,9 @@ final class PackMasterworkScreen {
       return null;
     }
     if (PackSkillScreen.masterwork(CatalogIndex.line(frame.player(), skill.id())) != MasterworkState.AVAILABLE) {
+      String notice = state.notice;
       state.go(PackViewer.Screen.SKILL);
+      state.notice = notice;
       return PackSkillScreen.render(frame);
     }
     PackScreens screens = frame.screens();

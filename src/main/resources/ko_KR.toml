@@ -6749,6 +6749,10 @@ quip = "똑딱, 시간이 간다"
 unlock_quip_1 = "5분만 더, 허락됨"
 unlock_quip_2 = "이번만은 시간이 네 편"
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "시간 정지: {time} 후 사용 가능"
+empty = "시간 정지: 저장된 시간 {cost}초 필요"
+
 [adapt.skill.unarmed]
 masterwork_perk = "강철 육체: 맨손으로 웅크리면 정면 피해를 {block} 막습니다. 투사체가 닿기 {window} 전까지 웅크리면 튕겨 내고 콤보 체인 중첩을 {stacks} 얻습니다."
 name = "비무장"
@@ -6766,6 +6770,7 @@ description = "움직임이 곧 힘입니다. 철퇴로 내리찍고, 창으로 
 quip = "기세가 곧 삶의 방식"
 unlock_quip_1 = "물리학이 오늘 쉰다"
 unlock_quip_2 = "올라간 건 더 세게 내려친다"
+masterwork_momentum = "운동량 {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "창"

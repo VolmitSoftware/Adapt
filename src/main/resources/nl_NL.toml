@@ -6749,6 +6749,10 @@ quip = "Tik tak, de klok loopt"
 unlock_quip_1 = "Nog vijf minuutjes, toegestaan"
 unlock_quip_2 = "De tijd staat eens aan jouw kant"
 
+[adapt.skill.chronos.masterwork_stop]
+cooling = "Stop de Klok klaar over {time}"
+empty = "Stop de Klok heeft {cost} opgeslagen seconden nodig"
+
 [adapt.skill.unarmed]
 masterwork_perk = "IJzeren Lijf: sluipend met blote handen blokkeer je {block} van de schade van voren. Sluip je tot {window} voordat een projectiel inslaat, dan ketst het af en krijg je {stacks} Combo-keten-stapels."
 name = "Ongewapend"
@@ -6766,6 +6770,7 @@ description = "Beweging is kracht. Sla toe met knotsen, storm aan met speren en 
 quip = "Momentum is een levensstijl"
 unlock_quip_1 = "De natuurkunde heeft een vrije dag"
 unlock_quip_2 = "Wat omhoog gaat, slaat harder"
+masterwork_momentum = "Momentum {stored}/{max}"
 
 [adapt.skill.kinetics.group]
 spear = "Speer"

@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.server.hud;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.engine.mutation.engine.MutationEngine;
 import art.arcane.adapt.engine.skill.LegacyContentNames;
@@ -48,7 +49,7 @@ public final class AbilityGlyphs {
       return false;
     }
     String purpose = purpose(shown, HudGlyph.COOLDOWN);
-    Running entry = new Running(adaptation, startedAtMillis, durationMillis);
+    Running entry = new Running(adaptation, null, startedAtMillis, durationMillis);
     RUNNING.compute(playerId, (UUID ignored, Map<String, Running> running) -> {
       Map<String, Running> held = running == null ? new ConcurrentHashMap<>() : running;
       held.put(purpose, entry);
@@ -120,6 +121,44 @@ public final class AbilityGlyphs {
     AdaptHud.clearStatus(playerId, purpose);
   }
 
+  /** The cooldown of a skill's masterwork perk, under {@code adapt:status:<skill>.masterwork.cooldown}. */
+  public static boolean perkCooldown(UUID playerId, Skill<?> skill, long startedAtMillis, long durationMillis) {
+    if (durationMillis < MIN_COOLDOWN_MILLIS || playerId == null) {
+      return false;
+    }
+    String purpose = perkPurpose(skill, HudGlyph.COOLDOWN);
+    Running entry = new Running(null, skill, startedAtMillis, durationMillis);
+    RUNNING.compute(playerId, (UUID ignored, Map<String, Running> running) -> {
+      Map<String, Running> held = running == null ? new ConcurrentHashMap<>() : running;
+      held.put(purpose, entry);
+      return held;
+    });
+    if (!capable(playerId)) {
+      return false;
+    }
+    return AdaptHud.status(playerId, purpose, HudStatusSpec.cooldown(SkillHost.lineKey(skill), ViewIcons.skill(skill),
+        skill.getDisplayName(), startedAtMillis, durationMillis));
+  }
+
+  /** What a skill's masterwork perk has stored, {@code stacks} of {@code maxStacks}, until cleared. */
+  public static boolean perkStored(UUID playerId, Skill<?> skill, int stacks, int maxStacks) {
+    if (!capable(playerId)) {
+      return false;
+    }
+    return AdaptHud.status(playerId, perkPurpose(skill, HudGlyph.DURATION), HudStatusSpec.duration(SkillHost.lineKey(skill),
+        ViewIcons.skill(skill), skill.getDisplayName(), 0L, 0L, Math.max(0, stacks), Math.max(0, maxStacks)));
+  }
+
+  /** Removes the glyph of this kind that the skill's masterwork perk shows. */
+  public static void clearPerk(UUID playerId, Skill<?> skill, HudGlyph glyph) {
+    String purpose = perkPurpose(skill, glyph);
+    Map<String, Running> running = glyph == HudGlyph.COOLDOWN && playerId != null ? RUNNING.get(playerId) : null;
+    if (running != null) {
+      running.remove(purpose);
+    }
+    AdaptHud.clearStatus(playerId, purpose);
+  }
+
   /** Shows the player's cooldowns that are still running again, for a client that just connected. */
   public static void replay(UUID playerId) {
     Map<String, Running> running = playerId == null ? null : RUNNING.get(playerId);
@@ -128,7 +167,12 @@ public final class AbilityGlyphs {
     }
     long now = System.currentTimeMillis();
     for (Running entry : running.values()) {
-      if (!entry.over(now)) {
+      if (entry.over(now)) {
+        continue;
+      }
+      if (entry.skill() != null) {
+        perkCooldown(playerId, entry.skill(), entry.startedAtMillis(), entry.durationMillis());
+      } else {
         cooldown(playerId, entry.adaptation(), entry.startedAtMillis(), entry.durationMillis());
       }
     }
@@ -158,6 +202,11 @@ public final class AbilityGlyphs {
     return LegacyContentNames.of(adaptation.getId()) + "." + glyph.name().toLowerCase(Locale.ROOT);
   }
 
+  /** The status purpose of a skill's masterwork perk without the prefix: {@code <skill>.masterwork.<kind>}. */
+  public static String perkPurpose(Skill<?> skill, HudGlyph glyph) {
+    return LegacyContentNames.of(skill.getId()) + ".masterwork." + glyph.name().toLowerCase(Locale.ROOT);
+  }
+
   /** The adaptation a player sees for {@code adaptation}: a signature's holder, else itself. */
   static Adaptation<?> shown(Adaptation<?> adaptation) {
     if (adaptation instanceof Signature<?> signature) {
@@ -171,7 +220,8 @@ public final class AbilityGlyphs {
     return adaptation.getSkill() == null ? "" : SkillHost.lineKey(adaptation.getSkill());
   }
 
-  private record Running(Adaptation<?> adaptation, long startedAtMillis, long durationMillis) {
+  /** A running cooldown of an adaptation, or of a skill's masterwork perk when {@code skill} is set. */
+  private record Running(Adaptation<?> adaptation, Skill<?> skill, long startedAtMillis, long durationMillis) {
     boolean over(long now) {
       return now - startedAtMillis >= durationMillis;
     }

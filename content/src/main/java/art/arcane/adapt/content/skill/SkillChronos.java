@@ -32,7 +32,9 @@ import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.player.SkillProgress;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAccelerate;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
@@ -638,8 +640,18 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
     long cooldownMillis = Math.max(0L, getConfig().masterworkStopCooldownMillis);
     int slot = stopBottleSlot(p);
     ChronosStasisField field = stasisField();
-    if (!masterworked(p) || field == null || slot < 0 || !stopCooldowns.isReady(id, cooldownMillis)
-        || !field.stop(p, getConfig().masterworkStopRadius, Math.max(50L, getConfig().masterworkStopMillis))) {
+    if (!masterworked(p) || field == null) {
+      return false;
+    }
+    if (!stopCooldowns.isReady(id, cooldownMillis)) {
+      return refuseStop(p, Text.key("adapt.skill.chronos.masterwork_stop.cooling")
+          .with("time", Format.duration((double) stopCooldowns.remaining(id, cooldownMillis), 0)));
+    }
+    if (slot < 0) {
+      return refuseStop(p, Text.key("adapt.skill.chronos.masterwork_stop.empty")
+          .with("cost", Format.f(getConfig().masterworkStopCostSeconds, 0)));
+    }
+    if (!field.stop(p, getConfig().masterworkStopRadius, Math.max(50L, getConfig().masterworkStopMillis))) {
       fx(p.eyeLocation(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.6F, 0.6F);
       return false;
     }
@@ -649,10 +661,18 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
     ChronoTimeBottle.setStoredSeconds(bottle, left);
     inventory.setItem(slot, bottle);
     stopCooldowns.mark(id, cooldownMillis);
+    HudStatus.perkCooldown(id, this, System.currentTimeMillis(), cooldownMillis);
     fx(p.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .particle(Particles.END_ROD, 40, 0, 0, 0, getConfig().masterworkStopRadius * 0.5D, 0.01D)
         .chord(Sounds.BLOCK_BELL_RESONATE, 0.9F, 0.6F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 1F, 0.5F);
     return true;
+  }
+
+  /** Plays the clock's reject sound and says above the hotbar why the stop was refused. */
+  private boolean refuseStop(PlayerRef p, Text reason) {
+    fx(p.eyeLocation(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.6F, 0.6F);
+    HudStatus.show(p, TextFormat.RED + reason.resolve(p));
+    return false;
   }
 
   /** The inventory slot of the first carried bottle holding the stop's cost, held bottles first; -1 for none. */
