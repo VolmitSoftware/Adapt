@@ -141,6 +141,15 @@ class AdaptCommandTreeTest extends AdaptTestBase {
   }
 
   @Test
+  void unmasterworkAsksAPlayerForDebugModeAndNoOperatorNode() {
+    RecordingSource player = defaultPlayer();
+
+    new AdaptCommands().execute(player, "adapt", new String[]{"unmasterwork", "all"});
+
+    assertThat(player.sections).singleElement().satisfies(line -> assertThat(line).contains("debug mode"));
+  }
+
+  @Test
   void operatorCommandsStayRefusedToAPlayer() {
     Map<String, String> refusals = Map.ofEntries(
         Map.entry("boost 10 2", "adapt.boost"),
@@ -154,7 +163,6 @@ class AdaptCommandTreeTest extends AdaptTestBase {
         Map.entry("add xp swords 5", "adapt.determine"),
         Map.entry("add knowledge swords 5", "adapt.determine"),
         Map.entry("unmutate all", "adapt.mutate.reset"),
-        Map.entry("unmasterwork all", "adapt.masterwork.reset"),
         Map.entry("config edit", "adapt.configurator"),
         Map.entry("config reload", "adapt.configurator"),
         Map.entry("config reset all", "adapt.configurator"),

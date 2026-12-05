@@ -205,19 +205,44 @@ class GolemancyMasterworkGroupsTest {
   }
 
   @Test
-  void anUnmasterworkKeepsEveryStoredLevelAndCountsPowerPerAdaptationAgain() {
+  void anUnmasterworkTakesBackTheLevelsTheGroupsGaveAndCountsPowerPerAdaptationAgain() {
     set(GolemAnimusBinding.ID, 2);
     set(GolemIronFrame.ID, 2);
+    long knowledge = line().getKnowledge();
     masterwork();
+    assertThat(level(GolemFrostFrame.ID)).isEqualTo(2);
 
     assertThat(profile.unmasterwork(SkillGolemancy.ID).succeeded()).isTrue();
 
     assertThat(level(GolemAnimusBinding.ID)).isEqualTo(2);
-    assertThat(level(GolemNodeWeaving.ID)).isEqualTo(2);
-    assertThat(level(GolemFrostFrame.ID)).isEqualTo(2);
-    assertThat(level(GolemCopperFrame.ID)).isEqualTo(2);
+    assertThat(level(GolemNodeWeaving.ID)).isZero();
+    assertThat(level(GolemFrostFrame.ID)).isZero();
+    assertThat(level(GolemCopperFrame.ID)).isZero();
     assertThat(level(GolemIronFrame.ID)).isEqualTo(2);
-    assertThat(runtime.getData().getUsedPower()).isEqualTo(5);
+    assertThat(line().getKnowledge()).isEqualTo(knowledge);
+    assertThat(runtime.getData().getUsedPower()).isEqualTo(2);
+  }
+
+  @Test
+  void aGroupLevelBoughtWhileMasterworkedIsRefundedAndItsMembersFallBack() {
+    set(GolemAnimusBinding.ID, 5);
+    long before = line().getKnowledge();
+    masterwork();
+    assertThat(learn(GolemOverseer.ID, 1)).isEqualTo(AdaptationLearningTransaction.Result.LEARNED);
+    assertThat(line().getKnowledge()).isLessThan(before);
+
+    assertThat(profile.unmasterwork(SkillGolemancy.ID).succeeded()).isTrue();
+
+    long kept = 0L;
+    for (Id member : List.of(GolemOverseer.ID, GolemMending.ID, GolemStasis.ID)) {
+      for (int level = 1; level <= level(member); level++) {
+        kept += adaptation(member).getCostFor(level);
+      }
+    }
+    assertThat(List.of(level(GolemOverseer.ID), level(GolemMending.ID), level(GolemStasis.ID))).filteredOn((Integer level) -> level > 0)
+        .hasSizeLessThanOrEqualTo(1);
+    assertThat(before - line().getKnowledge()).isEqualTo(kept);
+    assertThat(level(GolemAnimusBinding.ID)).isEqualTo(5);
   }
 
   @Test

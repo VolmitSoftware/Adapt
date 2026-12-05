@@ -10,6 +10,7 @@ import art.arcane.adapt.client.view.MasterworkGroupView;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.MasterworkMessages;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
+import art.arcane.adapt.engine.adaptation.AdaptationLearningTransaction;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.PlayerAdaptation;
@@ -283,6 +284,41 @@ public final class MasterworkGroups {
         if (target > paid && (stored == null || !stored.isRegionGranted())) {
           line.setAdaptation(member, target);
           line.markGrantedLevels(member, paid, target, true);
+          line.markGroupLevels(member, paid, target);
+        }
+      }
+    }
+  }
+
+  /**
+   * Takes back what the groups of a skill gave a player whose masterwork of it is being undone: each member drops to
+   * the levels it held on its own, and the knowledge and the money it paid for levels above them come back in full.
+   */
+  public static void release(PlayerData data, Skill<?> skill) {
+    PlayerSkillLine line = skill == null ? null : data.getSkillLineNullable(SkillHost.lineKey(skill));
+    if (line == null) {
+      return;
+    }
+    for (MasterworkGroup group : skill.getMasterworkGroups()) {
+      for (Adaptation<?> member : members(skill, group)) {
+        PlayerAdaptation held = line.getAdaptation(member.getId().toString());
+        if (held == null || held.isRegionGranted()) {
+          continue;
+        }
+        int own = 0;
+        while (own < held.getLevel() && !held.isGroupLevel(own + 1)) {
+          own++;
+        }
+        long paid = 0L;
+        for (int level = own + 1; level <= held.getLevel(); level++) {
+          if (!held.isGroupLevel(level) && !held.isGrantedLevel(level)) {
+            paid += member.getCostFor(level);
+          }
+        }
+        if (own < held.getLevel()) {
+          AdaptationLearningTransaction.refundReceipts(member, line, own, held.getLevel(), data.ownerPlayer());
+          line.setAdaptation(member, own);
+          line.giveKnowledge(paid);
         }
       }
     }

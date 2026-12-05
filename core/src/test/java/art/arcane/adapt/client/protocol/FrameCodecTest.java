@@ -73,6 +73,25 @@ class FrameCodecTest {
   }
 
   @Test
+  void aSessionOlderThanTheMasterworkPageGetsTheSkillRouteAndNoneOfThePagesFields() throws ClientProtocolException {
+    int older = ClientProtocol.MASTERWORK_PAGE_VERSION - 1;
+    ServerFrame.OpenRoute page = new ServerFrame.OpenRoute(new Route.Masterwork("agility"));
+
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(page, ClientProtocol.VERSION), ClientProtocol.VERSION)).isEqualTo(page);
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(page, older), older))
+        .isEqualTo(new ServerFrame.OpenRoute(new Route.Skill("agility")));
+
+    ServerFrame.Catalog catalog = new ServerFrame.Catalog(FrameSamples.catalog());
+    ServerFrame.Catalog read = (ServerFrame.Catalog) FrameCodec.decodeServer(FrameCodec.encodeServer(catalog, older), older);
+    assertThat(read.catalog().masterwork().entry("agility").gains().getFirst().pastMaxLines()).isEmpty();
+    assertThat(read.catalog().skills().getFirst().masterworkGroups().getFirst().perk()).isEmpty();
+    ServerFrame.Catalog current = (ServerFrame.Catalog) FrameCodec.decodeServer(FrameCodec.encodeServer(catalog, ClientProtocol.VERSION),
+        ClientProtocol.VERSION);
+    assertThat(current.catalog().masterwork().entry("agility").gains().getFirst().pastMaxLines()).containsExactly(List.of("+3 jumps"));
+    assertThat(current.catalog().skills().getFirst().masterworkGroups().getFirst().perk()).isEqualTo("Soft landings");
+  }
+
+  @Test
   void samplesCoverEveryFrameType() {
     List<Class<?>> serverTypes = FrameSamples.server().values().stream().<Class<?>>map(Object::getClass).toList();
     List<Class<?>> clientTypes = FrameSamples.client().values().stream().<Class<?>>map(Object::getClass).toList();

@@ -38,8 +38,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import art.arcane.adapt.client.view.MasterworkGains;
+import art.arcane.adapt.engine.masterwork.MasterworkSummary;
+import art.arcane.adapt.engine.world.AdaptDebugMode;
+import art.arcane.adapt.platform.menu.MenuLayout;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -115,9 +121,14 @@ class MasterworkMenusTest {
     level("stealth", 3);
     open("stealth");
     MenuButton blocked = menus.menu.button(MasterworkGui.COLUMN);
-    assertThat(blocked.clickable()).isFalse();
     assertThat(blocked.icon().glint()).isFalse();
     assertThat(blocked.icon().lore()).map(C::stripColor).last().isEqualTo("Needs level " + required);
+
+    click(MasterworkGui.COLUMN);
+
+    MenuButton action = tile("Masterwork");
+    assertThat(action.clickable()).isFalse();
+    assertThat(stripped(action)).containsExactly("Needs level " + required);
   }
 
   @Test
@@ -142,8 +153,64 @@ class MasterworkMenusTest {
 
     MenuButton done = menus.menu.button(MasterworkGui.COLUMN);
     assertThat(C.stripColor(done.icon().name())).isEqualTo(SkillHost.MASTERWORK_EMBLEM + " Masterworked");
-    assertThat(done.clickable()).isFalse();
     assertThat(done.icon().glint()).isTrue();
+  }
+
+  @Test
+  void aMasterworkedSkillsBonusesPageShowsWhatItGaveAndOffersNoUndoOutsideDebugMode() {
+    level("swords", required);
+    Adaptation<?> learned = skill("swords").getAdaptations().getFirst();
+    profile.getData().getSkillLine("swords").setAdaptation(learned, 1);
+    masterwork("swords");
+    open("swords");
+
+    click(MasterworkGui.COLUMN);
+
+    assertThat(stripped(tile(C.stripColor(learned.getDisplayName())))).first().asString().startsWith("II  (I +1)");
+    assertThat(names()).contains(SkillHost.MASTERWORK_EMBLEM + " Masterworked").doesNotContain("Undo masterwork");
+  }
+
+  @Test
+  void inDebugModeTheBonusesPageUndoesTheMasterworkOnTheSecondClick() {
+    level("swords", required);
+    masterwork("swords");
+    AdaptDebugMode.setActive(player.uuid(), true);
+    try {
+      MasterworkBonuses.open(player, skill("swords"));
+      settle();
+
+      click(slotOf("Undo masterwork"));
+      assertThat(profile.getData().isMasterworked(Id.adapt("swords"))).isTrue();
+      click(slotOf("Confirm undo"));
+
+      assertThat(profile.getData().isMasterworked(Id.adapt("swords"))).isFalse();
+      assertThat(names()).contains("Masterwork").doesNotContain("Undo masterwork");
+      assertThat(player.messages()).isEmpty();
+    } finally {
+      AdaptDebugMode.setActive(player.uuid(), false);
+    }
+  }
+
+  @Test
+  void theBonusesPageListsEverySectionWithAdaptationsThatGainNothingMarked() {
+    level("swords", required);
+    List<Adaptation<?>> adaptations = new ArrayList<>(skill("swords").getAdaptations());
+    Adaptation<?> raised = adaptations.stream().filter((Adaptation<?> a) -> a.getMaxLevel() > 1).findFirst().orElseThrow();
+    profile.getData().getSkillLine("swords").setAdaptation(raised, 1);
+    MasterworkGains gains = MasterworkSummary.of(skill("swords"), profile.getData());
+    MasterworkBonuses.open(player, skill("swords"));
+    settle();
+
+    assertThat(menus.menu.layout()).isEqualTo(MenuLayout.LIST);
+    assertThat(names()).contains("Perk", "Adaptations +1", gains.perkName());
+    assertThat(stripped(tile("Masterwork"))).containsExactly("Closes mutation", "This cannot be undone");
+    MenuButton row = tile(C.stripColor(raised.getDisplayName()));
+    assertThat(stripped(row)).first().asString().startsWith("I \u00bb II");
+    for (MasterworkGains.Row still : gains.rows()) {
+      if (still.to() > 0 && !still.gains()) {
+        assertThat(stripped(tile(C.stripColor(still.name())))).containsExactly("No change");
+      }
+    }
   }
 
   @Test
@@ -152,6 +219,7 @@ class MasterworkMenusTest {
     open("swords");
 
     click(MasterworkGui.COLUMN);
+    click(slotOf("Masterwork"));
 
     assertThat(menus.menu.theme()).isEqualTo(Id.adapt("swords"));
     assertThat(C.stripColor(menus.menu.title())).isEqualTo(C.stripColor(SkillHost.of(skill("swords")).masterworkDisplayName(0)));
@@ -184,12 +252,12 @@ class MasterworkMenusTest {
     assertThat(joined(perk)).isEqualTo(C.stripColor(SkillHost.of(skill("swords")).masterworkPerk()));
     MenuButton levels = menus.menu.button(ChestMenu.slot(1, MasterworkRitual.LEVELS_COLUMN));
     assertThat(C.stripColor(levels.icon().name())).isEqualTo("Adaptations +1");
-    assertThat(stripped(levels)).containsExactly(C.stripColor(learned.getDisplayName()) + " I \u2192 II");
+    assertThat(stripped(levels)).containsExactly(C.stripColor(learned.getDisplayName()) + " I \u00bb II");
     assertThat(C.stripColor(menus.menu.button(ChestMenu.slot(1, MasterworkRitual.MUTATION_COLUMN)).icon().name())).isEqualTo("Closes mutation");
     assertThat(C.stripColor(menus.menu.button(ChestMenu.slot(1, MasterworkRitual.PERMANENT_COLUMN)).icon().name()))
         .isEqualTo("This cannot be undone");
     MenuButton first = tile(C.stripColor(learned.getDisplayName()));
-    assertThat(stripped(first)).first().isEqualTo("I \u2192 II");
+    assertThat(stripped(first)).first().isEqualTo("I \u00bb II");
     assertThat(first.clickable()).isFalse();
   }
 
@@ -264,6 +332,18 @@ class MasterworkMenusTest {
     return menus.menu.buttons().values().stream()
         .filter((MenuButton button) -> button.icon().name() != null && C.stripColor(button.icon().name()).contains(name))
         .findFirst().orElseThrow();
+  }
+
+  private List<String> names() {
+    return menus.menu.buttons().values().stream().filter((MenuButton button) -> button.icon().name() != null)
+        .map((MenuButton button) -> C.stripColor(button.icon().name())).toList();
+  }
+
+  private int slotOf(String name) {
+    return menus.menu.buttons().entrySet().stream()
+        .filter((Map.Entry<Integer, MenuButton> entry) -> entry.getValue().icon().name() != null
+            && C.stripColor(entry.getValue().icon().name()).equals(name))
+        .map(Map.Entry::getKey).findFirst().orElseThrow();
   }
 
   private static List<String> stripped(MenuButton button) {

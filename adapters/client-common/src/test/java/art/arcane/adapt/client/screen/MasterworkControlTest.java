@@ -4,7 +4,6 @@ import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.ui.UiKey;
 import art.arcane.adapt.client.ui.kit.Button;
-import art.arcane.adapt.client.ui.kit.ScrollArea;
 import art.arcane.adapt.client.ui.kit.Label;
 import art.arcane.adapt.client.ui.kit.StatChip;
 import art.arcane.adapt.client.ui.kit.Tabs;
@@ -33,13 +32,13 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MasterworkControlTest {
-    private static final String PERK = "Sprinting never costs hunger";
-    private static final int REQUIRED = 25;
-    private static final int BONUS = 1;
-    private static final String GROUP = "Leaps";
+    static final String PERK = "Sprinting never costs hunger";
+    static final int REQUIRED = 25;
+    static final int BONUS = 1;
+    static final String GROUP = "Leaps";
     private static final String LEAPS = "agility/leaps";
 
-    private static ScreenFixture fixture(MasterworkState state, String perk, int bonus) {
+    static ScreenFixture fixture(MasterworkState state, String perk, int bonus) {
         CatalogView base = PreviewSamples.catalog();
         CatalogView catalog = new CatalogView(base.revision(), base.locale(), base.skills(), base.preferences(),
                 new MasterworkView(REQUIRED, bonus, List.of(new MasterworkView.Entry("agility", "Windrunner", perk))));
@@ -53,7 +52,7 @@ class MasterworkControlTest {
                 new PlayerView(player.header(), lines, player.adaptationLevels(), player.preferences(), player.access()));
     }
 
-    private static ScreenFixture grouped(MasterworkState state) {
+    static ScreenFixture grouped(MasterworkState state) {
         CatalogView base = PreviewSamples.catalog();
         List<SkillView> skills = new ArrayList<>();
         for (SkillView skill : base.skills()) {
@@ -99,49 +98,8 @@ class MasterworkControlTest {
         return state;
     }
 
-    @Test
-    void anAvailableSkillShowsAnEnabledMasterworkButton() {
-        ScreenFixture fixture = skillPage(MasterworkState.AVAILABLE);
-        Button button = button(fixture);
-        assertTrue(button.shown());
-        assertTrue(button.enabled());
-        assertEquals(ScreenText.MASTERWORK.text(), button.text());
-        assertEquals("", text(fixture, MasterworkControl.PERK));
-        assertEquals("", text(fixture, MasterworkControl.BONUS));
-    }
-
-    @Test
-    void theArmedControlSaysWhatThisPlayerGets() {
-        CatalogView base = PreviewSamples.catalog();
-        CatalogView catalog = new CatalogView(base.revision(), base.locale(), base.skills(), base.preferences(),
-                new MasterworkView(REQUIRED, BONUS, List.of(new MasterworkView.Entry("agility", "Windrunner", PERK,
-                        List.of(new MasterworkView.Gain("agility-wall-jump", "One more jump", true))))));
-        PlayerView player = PreviewSamples.player();
-        List<SkillLineView> lines = new ArrayList<>();
-        for (SkillLineView line : player.skills()) {
-            lines.add(line.skillId().equals("agility") ? new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(),
-                    line.xpToNext(), line.knowledge(), MasterworkState.AVAILABLE) : line);
-        }
-        Map<String, Integer> levels = new HashMap<>(player.adaptationLevels());
-        levels.put("agility-wall-jump", 1);
-        ScreenFixture fixture = new ScreenFixture(427, 240, 2.0, catalog,
-                new PlayerView(player.header(), lines, levels, player.preferences(), player.access()));
-        fixture.open(new Route.Skill("agility"));
-        assertEquals("", text(fixture, MasterworkControl.LEVELS));
-        assertEquals("", text(fixture, MasterworkControl.CLOSES));
-
-        fixture.click(button(fixture));
-
-        String wallJump = catalog.skills().stream().filter((SkillView skill) -> skill.id().equals("agility")).findFirst().orElseThrow()
-                .adaptations().stream().filter((AdaptationView view) -> view.id().equals("agility-wall-jump")).findFirst().orElseThrow().name();
-        assertTrue(text(fixture, MasterworkControl.LEVELS).contains(wallJump + " I \u00bb II"), text(fixture, MasterworkControl.LEVELS));
-        assertEquals(wallJump + ": One more jump", text(fixture, MasterworkControl.GAINS));
-        assertEquals(ScreenText.MASTERWORK_NO_MUTATION.text(), text(fixture, MasterworkControl.CLOSES));
-        assertEquals(ScreenText.PERMANENT.text(), text(fixture, MasterworkControl.PERMANENT));
-    }
-
     /** Agility with {@code count} more adaptations, each learned at level 2 with a gain of its own, on a window of the given size. */
-    private static ScreenFixture crowded(int count, int width, int height, double scale) {
+    static ScreenFixture crowded(int count, int width, int height, double scale) {
         CatalogView base = PreviewSamples.catalog();
         List<SkillView> skills = new ArrayList<>();
         List<MasterworkView.Gain> gains = new ArrayList<>();
@@ -177,84 +135,41 @@ class MasterworkControlTest {
     }
 
     @Test
-    void thirtyLearnedAdaptationsAtGuiScaleFourKeepTheWholeOfferOnScreen() {
-        int height = 270;
-        ScreenFixture fixture = crowded(30, 480, height, 4.0);
-
-        fixture.click(button(fixture));
-
-        for (String id : List.of(SkillScreen.MASTERWORK, MasterworkControl.PERK, MasterworkControl.BONUS, MasterworkControl.CLOSES,
-                MasterworkControl.PERMANENT)) {
-            UiNode node = fixture.find(id);
-            assertTrue(node.shown(), id);
-            assertTrue(node.bounds().height() > 0, id + " has no height");
-            assertTrue(node.bounds().y() >= 0 && node.bounds().bottom() <= height, id + " leaves the screen at " + node.bounds());
-        }
-        ScrollArea scroll = assertInstanceOf(ScrollArea.class, fixture.find(MasterworkControl.SCROLL));
-        assertTrue(scroll.maxScroll() > 0, "the lists scroll");
-        assertTrue(scroll.bounds().height() >= MasterworkControl.LEAST_LINES * 9, "the lists keep " + scroll.bounds());
-        assertTrue(scroll.bounds().bottom() <= fixture.find(MasterworkControl.CLOSES).bounds().y(), "the lists stop above the warnings");
-        assertTrue(scroll.bounds().y() >= fixture.find(MasterworkControl.BONUS).bounds().bottom(), "the lists start under the bonus");
-        assertTrue(text(fixture, MasterworkControl.LEVELS).contains("Extra 29 II \u00bb III"));
-        assertTrue(text(fixture, MasterworkControl.GAINS).contains("Extra 29: Gain number 29"));
-    }
-
-    @Test
-    void theFirstClickArmsAndShowsThePerkAndBonusTheSecondSendsOneMasterwork() {
+    void anAvailableSkillShowsAnEnabledMasterworkButtonThatOpensThePageAndSendsNothing() {
         ScreenFixture fixture = skillPage(MasterworkState.AVAILABLE);
-        fixture.click(button(fixture));
-        assertTrue(fixture.sent.isEmpty());
-        assertEquals(ScreenText.MASTERWORK_CONFIRM.text(), button(fixture).text());
-        assertEquals(PERK, text(fixture, MasterworkControl.PERK));
-        assertEquals(ScreenText.MASTERWORK_BONUS.text(BONUS), text(fixture, MasterworkControl.BONUS));
+        Button button = button(fixture);
+        assertTrue(button.shown());
+        assertTrue(button.enabled());
+        assertEquals(Button.Style.PRIMARY, button.style());
+        assertEquals(ScreenText.MASTERWORK.text(), button.text());
+        assertEquals("", text(fixture, MasterworkControl.STATUS));
+        assertEquals("", text(fixture, MasterworkControl.PERK));
 
-        fixture.click(button(fixture));
-        assertEquals(List.of(new ClientFrame.Masterwork("agility")), fixture.sent);
-    }
+        fixture.click(button);
 
-    @Test
-    void anArmedControlLeavesOutAnEmptyPerkAndAZeroBonus() {
-        ScreenFixture fixture = fixture(MasterworkState.AVAILABLE, "", 0);
-        fixture.open(new Route.Skill("agility"));
-        fixture.click(button(fixture));
-        assertEquals(ScreenText.MASTERWORK_CONFIRM.text(), button(fixture).text());
-        assertFalse(fixture.shows(MasterworkControl.PERK));
-        assertFalse(fixture.shows(MasterworkControl.BONUS));
-    }
-
-    @Test
-    void escapeDisarmsAndStaysOnThePage() {
-        ScreenFixture fixture = skillPage(MasterworkState.AVAILABLE);
-        fixture.click(button(fixture));
-        assertTrue(fixture.key(UiKey.ESCAPE));
-        assertEquals(new Route.Skill("agility"), fixture.current().route());
-        assertEquals(ScreenText.MASTERWORK.text(), button(fixture).text());
-        assertFalse(fixture.shows(MasterworkControl.PERK));
-        fixture.click(button(fixture));
+        assertEquals(new Route.Masterwork("agility"), fixture.current().route());
         assertTrue(fixture.sent.isEmpty());
     }
 
     @Test
-    void theKeyboardArmsAndConfirms() {
+    void theKeyboardOpensThePage() {
         ScreenFixture fixture = skillPage(MasterworkState.AVAILABLE);
         fixture.current().focus(button(fixture));
         fixture.key(UiKey.ENTER);
-        assertTrue(fixture.sent.isEmpty());
-        assertEquals(ScreenText.MASTERWORK_CONFIRM.text(), button(fixture).text());
-        fixture.key(UiKey.SPACE);
-        assertEquals(List.of(new ClientFrame.Masterwork("agility")), fixture.sent);
+        assertEquals(new Route.Masterwork("agility"), fixture.current().route());
     }
 
     @Test
-    void aSkillBelowTheLevelShowsTheControlDisabledWithTheLevel() {
+    void aSkillBelowTheLevelShowsTheLevelAndStillOpensThePage() {
         ScreenFixture fixture = skillPage(MasterworkState.LEVEL_TOO_LOW);
         Button button = button(fixture);
         assertTrue(button.shown());
-        assertFalse(button.enabled());
+        assertTrue(button.enabled());
+        assertEquals(Button.Style.NORMAL, button.style());
         assertEquals(ScreenText.LEVEL.text(REQUIRED), text(fixture, MasterworkControl.STATUS));
         fixture.click(button);
+        assertEquals(new Route.Masterwork("agility"), fixture.current().route());
         assertTrue(fixture.sent.isEmpty());
-        assertEquals(ScreenText.MASTERWORK.text(), button(fixture).text());
     }
 
     @Test
@@ -262,15 +177,17 @@ class MasterworkControlTest {
         ScreenFixture fixture = skillPage(MasterworkState.MUTATED);
         assertFalse(button(fixture).enabled());
         assertEquals(ScreenText.MASTERWORK_MUTATED.text(), text(fixture, MasterworkControl.STATUS));
+        fixture.click(button(fixture));
+        assertEquals(new Route.Skill("agility"), fixture.current().route());
     }
 
     @Test
-    void aMasterworkedSkillShowsTheDoneStateWithItsPerkAndNoButton() {
+    void aMasterworkedSkillShowsTheDoneStateWithItsPerkAndOpensThePage() {
         ScreenFixture fixture = skillPage(MasterworkState.MASTERWORKED);
-        assertFalse(fixture.shows(SkillScreen.MASTERWORK));
-        assertTrue(text(fixture, MasterworkControl.STATUS).startsWith(ScreenText.MASTERWORKED.text()));
+        assertEquals(ScreenText.MASTERWORKED.text(), text(fixture, MasterworkControl.STATUS));
         assertEquals(PERK, text(fixture, MasterworkControl.PERK));
-        assertFalse(fixture.shows(MasterworkControl.BONUS));
+        fixture.click(button(fixture));
+        assertEquals(new Route.Masterwork("agility"), fixture.current().route());
         assertTrue(fixture.sent.isEmpty());
     }
 
@@ -389,12 +306,5 @@ class MasterworkControlTest {
         ScreenFixture fixture = leaps(Map.of(LEAPS, List.of(14, 9)));
         fixture.open(new Route.Adaptation(LEAPS));
         assertEquals("+9", assertInstanceOf(StatChip.class, fixture.find("stat:refund")).value());
-    }
-
-    @Test
-    void aSkillWithMasterworkGroupsNamesThemInPlaceOfTheBonus() {
-        ScreenFixture fixture = grouped(MasterworkState.AVAILABLE);
-        fixture.click(button(fixture));
-        assertEquals(ScreenText.MASTERWORK_GROUPED.text(GROUP), text(fixture, MasterworkControl.BONUS));
     }
 }

@@ -77,7 +77,11 @@ public final class AdaptationLearningTransaction {
       }
       for (Adaptation<?> member : members) {
         if (member != payer) {
-          learnOne(member, player, Math.min(level, member.getMaxLevel()), true);
+          int held = skillLine.getAdaptationLevel(member.getId().toString());
+          int raised = Math.min(level, member.getMaxLevel());
+          if (learnOne(member, player, raised, true) == Result.LEARNED) {
+            skillLine.markGroupLevels(member, held, raised);
+          }
         }
       }
       result = Result.LEARNED;
@@ -298,6 +302,16 @@ public final class AdaptationLearningTransaction {
     skillLine.giveKnowledge(AdaptationHost.refundCostFor(adaptation, held, floor, held.getLevel()));
     refundOrQueue(player, skillLine, refundReceiptAmount(skillLine, adaptationName, floor, held.getLevel()),
         adaptationName);
+  }
+
+  /**
+   * Pays back the Vault receipts {@code adaptation} holds for its levels above {@code floor} up to {@code level} and
+   * forgets them. The caller removes the levels. A null {@code player} queues the refund for the next learn or unlearn.
+   */
+  public static void refundReceipts(Adaptation<?> adaptation, PlayerSkillLine skillLine, int floor, int level, PlayerRef player) {
+    String adaptationName = adaptation.getId().toString();
+    refundOrQueue(player, skillLine, refundReceiptAmount(skillLine, adaptationName, floor, level), adaptationName);
+    clearRefundReceipts(skillLine, adaptationName, floor, level);
   }
 
   static String formattedLearnCost(int knowledgeCost) {

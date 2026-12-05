@@ -7613,6 +7613,7 @@ masterwork_cancelled = "Другой плагин остановил этот ш
 masterwork_removed = "Шедевр {skill} снят у игрока {player}."
 masterwork_not_held = "У игрока {player} нет шедевра {skill}."
 masterworks_reset = "Снято шедевров у игрока {player}: {count}."
+masterwork_debug_only = "Отменить шедевр: только в режиме отладки"
 mutation_level_too_low = "Обоим навыкам нужен уровень {level}."
 mutation_limit_reached = "На этом сервере можно иметь не более {limit} мутаций."
 mutations_reset = "Удалено мутаций у {player}: {count}. Оба исходных навыка каждой вернулись."
@@ -45045,6 +45046,9 @@ perk = "Преимущество"
 past_max = "Сверх максимума"
 no_mutation = "Закрывает мутацию"
 when_learned = "После изучения"
+no_gain = "Без изменений"
+cap = "Предел {level}"
+closes = "Закрывается"
 announce = "{player} довёл {skill} до шедевра"
 
 [adapt.crafting.refusal]

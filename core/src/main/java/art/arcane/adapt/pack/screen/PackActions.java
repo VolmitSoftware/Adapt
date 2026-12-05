@@ -26,6 +26,9 @@ public interface PackActions {
   /** Undoes the viewer's mutation {@code skillId}; the result text, or null when nothing was undone. */
   String unmutate(PlayerRef viewer, String skillId);
 
+  /** Undoes the viewer's masterwork of {@code skillId} in debug mode; the result text, or null when nothing was undone. */
+  String unmasterwork(PlayerRef viewer, String skillId);
+
   /** Masterworks the viewer's {@code skillId}; null when the viewer may not masterwork it from a skill page. */
   Masterwork masterwork(PlayerRef viewer, String skillId);
 

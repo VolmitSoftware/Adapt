@@ -220,8 +220,8 @@ final class PackSkillScreen {
 
   /**
    * The Masterwork control in the action place: offered, opening what it gives this player (see
-   * {@link PackMasterworkScreen}); refused with its reason below the level or on a mutated skill; and once masterworked,
-   * the done mark with the masterwork title and perk, which nothing undoes here.
+   * {@link PackMasterworkScreen}); below the level showing the level and opening the same page; refused on a mutated
+   * skill; and once masterworked, the done mark with the masterwork title and perk, which opens the page too.
    */
   private static void masterwork(PackFrame frame, PageBuilder page, SkillView skill, MasterworkState state) {
     PackScreens screens = frame.screens();
@@ -238,16 +238,16 @@ final class PackSkillScreen {
       }
       case MASTERWORKED -> {
         page.name(spec == null ? null : spec.coloured(PackLabels.GOLD_INK), AdaptLanguage.text(MasterworkMessages.MASTERWORKED));
-        page.group(page.layout().slots(MUTATE), PageBuilder.named(PackSkillsScreen.title(frame, skill), gains), null,
-            page.resources().invisible(page.kit()));
+        page.group(page.layout().slots(MUTATE), PageBuilder.named(PackSkillsScreen.title(frame, skill), gains),
+            (MenuClick click) -> screens.masterwork(viewer, skill.id()), page.resources().invisible(page.kit()));
       }
       case LEVEL_TOO_LOW, MUTATED -> {
         String reason = state == MasterworkState.MUTATED ? AdaptLanguage.text(MasterworkMessages.MUTATED)
             : AdaptLanguage.text(GuiMessages.PACK_LEVEL, trusted("level", rules.requiredLevel()));
         String label = AdaptLanguage.text(MasterworkMessages.MASTERWORK);
         page.name(spec == null ? null : spec.coloured(PackLabels.FAINT), label);
-        page.button(MUTATE, PackArt.BUTTON, PageBuilder.named(label, List.of(PackLabels.GREY + reason)),
-            (MenuClick click) -> screens.refuse(viewer, reason), false, null);
+        page.button(MUTATE, PackArt.BUTTON, PageBuilder.named(label, List.of(PackLabels.GREY + reason)), state == MasterworkState.MUTATED
+            ? (MenuClick click) -> screens.refuse(viewer, reason) : (MenuClick click) -> screens.masterwork(viewer, skill.id()), false, null);
       }
       case HIDDEN -> {
       }

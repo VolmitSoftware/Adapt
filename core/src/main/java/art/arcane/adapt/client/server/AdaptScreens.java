@@ -11,8 +11,10 @@ import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.protocol.ServerFrame;
 import art.arcane.adapt.engine.gui.GuideGui;
+import art.arcane.adapt.engine.gui.MasterworkBonuses;
 import art.arcane.adapt.engine.gui.MutationGui;
 import art.arcane.adapt.engine.gui.SkillsGui;
+import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.pack.link.PackDelivery;
 import art.arcane.adapt.pack.screen.PackScreens;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -106,7 +108,33 @@ public final class AdaptScreens {
         Skill<?> target = registry == null ? null : registry.getSkill(guide.skillId());
         openGuide(player, target, guide.pageId());
       }
+      case Route.Masterwork masterwork -> {
+        Skill<?> target = registry == null ? null : registry.getSkill(masterwork.skillId());
+        openMasterwork(player, target);
+      }
     }
+  }
+
+  /**
+   * Opens what masterworking {@code skill} gives: the client's own page when it speaks
+   * {@link ClientProtocol#MASTERWORK_PAGE_VERSION}, the pack page for pack viewers, otherwise the chest menu. False
+   * when the skill is disabled, mutated or one the player may not use.
+   */
+  public static boolean openMasterwork(PlayerRef player, Skill<?> skill) {
+    if (player == null || skill == null || skill instanceof MutatedSkill || !skill.isEnabled() || !skill.hasUsePermission(player)) {
+      return false;
+    }
+    ClientUiService service = ClientUiService.current();
+    boolean speaks = service != null && service.speaks(player.uuid(), ClientProtocol.MASTERWORK_PAGE_VERSION);
+    if (speaks && route(player, new Route.Masterwork(SkillHost.lineKey(skill)))) {
+      return true;
+    }
+    PackScreens pack = pack(player);
+    if (pack != null && pack.openMasterwork(player, SkillHost.lineKey(skill))) {
+      return true;
+    }
+    MasterworkBonuses.open(player, skill);
+    return true;
   }
 
   /**

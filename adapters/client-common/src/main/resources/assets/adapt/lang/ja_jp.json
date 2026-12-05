@@ -12,5 +12,13 @@
   "adapt.screen.masterwork_mutated": "変異済み",
   "adapt.screen.masterwork_past_max": "上限超過",
   "adapt.screen.masterwork_no_mutation": "変異不可になる",
+  "adapt.screen.masterwork_perk": "特典",
+  "adapt.screen.masterwork_adaptations": "適応",
+  "adapt.screen.masterwork_when_learned": "習得時",
+  "adapt.screen.masterwork_no_gain": "変化なし",
+  "adapt.screen.masterwork_cap": "上限 %s",
+  "adapt.screen.masterwork_closes": "閉ざされるもの",
+  "adapt.screen.unmasterwork": "マスターワークを取り消す",
+  "adapt.screen.unmasterwork_confirm": "取り消しを確定",
   "adapt.screen.masterworked": "マスターワーク済み"
 }

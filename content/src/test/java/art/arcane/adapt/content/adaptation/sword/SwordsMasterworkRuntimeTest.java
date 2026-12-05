@@ -242,6 +242,22 @@ class SwordsMasterworkRuntimeTest {
     assertThat(target.effect(SLOWNESS)).isNull();
   }
 
+  @Test
+  void anUnmasterworkForgetsTheParryCooldownSoARoundTripParriesAgain() {
+    masterwork();
+    swing();
+    struckBy(creeper(1.5D, 0.5D));
+
+    assertThat(SkillMasterworks.unmasterwork(profile.getData(), Id.adapt("swords"))).isEqualTo(SkillMasterworks.Removal.UNMASTERWORKED);
+    swing();
+    assertThat(struckBy(creeper(1.5D, 0.5D)).isCancelled()).isFalse();
+
+    masterwork();
+    swing();
+
+    assertThat(struckBy(creeper(1.5D, 0.5D)).isCancelled()).isTrue();
+  }
+
   private void masterwork() {
     PlayerSkillLine line = profile.getData().getSkillLine("swords");
     line.setXp(XP.getXpForLevel(20) + 1D);

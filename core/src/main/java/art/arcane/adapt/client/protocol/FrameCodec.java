@@ -105,6 +105,7 @@ public final class FrameCodec {
   public static final int S2C_PANEL_UPDATE_DRESSED = 51;
   public static final int S2C_SKILL_GUIDES = 52;
   public static final int C2S_MASTERWORK = 53;
+  public static final int C2S_UNMASTERWORK = 54;
   private static final int GUIDE_LINE = 0;
   private static final int GUIDE_RECIPE = 1;
   private static final int GUIDE_STEP = 2;
@@ -116,6 +117,7 @@ public final class FrameCodec {
   private static final int ROUTE_ADAPTATION = 2;
   private static final int ROUTE_MUTATE = 3;
   private static final int ROUTE_GUIDE = 4;
+  private static final int ROUTE_MASTERWORK = 5;
   private static final int ID = FrameLimits.MAX_ID_BYTES;
   private static final int TEXT = FrameLimits.MAX_TEXT_BYTES;
 
@@ -234,6 +236,10 @@ public final class FrameCodec {
           out.u8(C2S_MASTERWORK);
           out.string(masterwork.skillId(), ID);
         }
+        case ClientFrame.Unmasterwork unmasterwork -> {
+          out.u8(C2S_UNMASTERWORK);
+          out.string(unmasterwork.skillId(), ID);
+        }
         case ClientFrame.AssetRequest request -> {
           out.u8(C2S_ASSET_REQUEST);
           out.list(request.resources(), FrameLimits.MAX_ASSET_REQUEST, FrameCodec::writeId);
@@ -270,6 +276,7 @@ public final class FrameCodec {
         case C2S_MUTATION_REQUEST -> new ClientFrame.MutationRequest(in.string(ID), in.string(ID), in.bool());
         case C2S_UNMUTATE -> new ClientFrame.Unmutate(in.string(ID));
         case C2S_MASTERWORK -> new ClientFrame.Masterwork(in.string(ID));
+        case C2S_UNMASTERWORK -> new ClientFrame.Unmasterwork(in.string(ID));
         case C2S_ASSET_REQUEST -> new ClientFrame.AssetRequest(in.list(FrameLimits.MAX_ASSET_REQUEST, FrameCodec::readId));
         default -> throw new IllegalArgumentException("unknown client opcode " + opcode);
       };
@@ -556,6 +563,14 @@ public final class FrameCodec {
         out.string(guide.skillId(), ID);
         out.string(guide.pageId(), ID);
       }
+      case Route.Masterwork masterwork -> {
+        if (out.version() < ClientProtocol.MASTERWORK_PAGE_VERSION) {
+          out.u8(ROUTE_SKILL);
+        } else {
+          out.u8(ROUTE_MASTERWORK);
+        }
+        out.string(masterwork.skillId(), ID);
+      }
     }
   }
 
@@ -567,6 +582,7 @@ public final class FrameCodec {
       case ROUTE_ADAPTATION -> new Route.Adaptation(in.string(ID));
       case ROUTE_MUTATE -> new Route.Mutate(in.string(ID));
       case ROUTE_GUIDE -> new Route.Guide(in.string(ID), in.string(ID));
+      case ROUTE_MASTERWORK -> new Route.Masterwork(in.string(ID));
       default -> throw new IllegalArgumentException("unknown route " + kind);
     };
   }
@@ -896,6 +912,9 @@ public final class FrameCodec {
           gains.string(gain.adaptationId(), ID);
           gains.string(gain.text(), TEXT);
           gains.bool(gain.pastMax());
+          if (gains.version() >= ClientProtocol.MASTERWORK_PAGE_VERSION) {
+            gains.list(gain.pastMaxLines(), FrameLimits.MAX_LEVELS, FrameCodec::writeLines);
+          }
         });
       }
     });
@@ -906,7 +925,9 @@ public final class FrameCodec {
         (FrameReader reader) -> new MasterworkView.Entry(reader.string(ID), reader.string(TEXT), reader.string(TEXT),
             reader.version() >= ClientProtocol.MASTERWORK_GAINS_VERSION
                 ? reader.list(FrameLimits.MAX_ADAPTATIONS,
-                    (FrameReader gains) -> new MasterworkView.Gain(gains.string(ID), gains.string(TEXT), gains.bool()))
+                    (FrameReader gains) -> new MasterworkView.Gain(gains.string(ID), gains.string(TEXT), gains.bool(),
+                        gains.version() >= ClientProtocol.MASTERWORK_PAGE_VERSION
+                            ? gains.list(FrameLimits.MAX_LEVELS, FrameCodec::readLines) : List.of()))
                 : List.of())));
   }
 
@@ -925,6 +946,9 @@ public final class FrameCodec {
       out.list(skill.masterworkGroups(), FrameLimits.MAX_ROW_GROUPS, (FrameWriter writer, MasterworkGroupView group) -> {
         writeAdaptation(writer, group.entry());
         writer.list(group.members(), FrameLimits.MAX_ADAPTATIONS, FrameCodec::writeId);
+        if (writer.version() >= ClientProtocol.MASTERWORK_PAGE_VERSION) {
+          writer.string(group.perk(), TEXT);
+        }
       });
     }
   }
@@ -942,7 +966,8 @@ public final class FrameCodec {
         in.list(FrameLimits.MAX_ADAPTATIONS, FrameCodec::readAdaptation),
         in.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION
             ? in.list(FrameLimits.MAX_ROW_GROUPS, (FrameReader reader) -> new MasterworkGroupView(readAdaptation(reader),
-                reader.list(FrameLimits.MAX_ADAPTATIONS, FrameCodec::readId)))
+                reader.list(FrameLimits.MAX_ADAPTATIONS, FrameCodec::readId),
+                reader.version() >= ClientProtocol.MASTERWORK_PAGE_VERSION ? reader.string(TEXT) : ""))
             : List.of()
     );
   }

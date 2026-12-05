@@ -93,6 +93,7 @@ public final class CommandRuntimeMessages {
   public static final TextKey CONFIGS_ARCHIVED = AdaptKeys.text("command.runtime.configs_archived", "Archived {count} config files to config-archive/{timestamp}/.");
   public static final TextKey CONFIGS_RESET = AdaptKeys.text("command.runtime.configs_reset", "Reset {count} configs to defaults.");
   public static final TextKey UNKNOWN_TOGGLE_STATE = AdaptKeys.text("command.runtime.unknown_toggle_state", "Unknown state '{state}'. Use on, off, or omit to toggle.");
+  public static final TextKey MASTERWORK_DEBUG_ONLY = AdaptKeys.text("command.runtime.masterwork_debug_only", "Undoing a masterwork needs debug mode");
   public static final TextKey DEBUG_ENABLED = AdaptKeys.text("command.runtime.debug_enabled", "Debug mode enabled for {player}: all skills and adaptations are visible and learning is free and uncapped. The toggle resets on logout; adaptations learned while it is on persist.");
   public static final TextKey DEBUG_DISABLED = AdaptKeys.text("command.runtime.debug_mode_disabled", "Debug mode disabled for {player}. Adaptations learned in debug mode persist; use /adapt clear adaptations or /adapt set adaptation to remove them.");
   public static final TextKey VERBOSE_ENABLED = AdaptKeys.text("command.runtime.verbose_enabled", "Verbose is now enabled.");
@@ -235,6 +236,7 @@ public final class CommandRuntimeMessages {
     builder.add(CONFIGS_ARCHIVED);
     builder.add(CONFIGS_RESET);
     builder.add(UNKNOWN_TOGGLE_STATE);
+    builder.add(MASTERWORK_DEBUG_ONLY);
     builder.add(DEBUG_ENABLED);
     builder.add(DEBUG_DISABLED);
     builder.add(VERBOSE_ENABLED);

@@ -172,6 +172,7 @@ public final class ScreenRouter implements RouteSink, FeedbackSink {
                 yield view == null ? List.of(skills, adaptation) : List.of(skills, new Route.Skill(view.skillId()), adaptation);
             }
             case Route.Mutate mutate -> List.of(skills, new Route.Skill(mutate.skillId()), mutate);
+            case Route.Masterwork masterwork -> List.of(skills, new Route.Skill(masterwork.skillId()), masterwork);
             case Route.Guide guide -> {
                 Route.Guide index = new Route.Guide(guide.skillId(), "");
                 yield guide.pageId().isEmpty() ? List.of(skills, new Route.Skill(guide.skillId()), index)
@@ -205,6 +206,7 @@ public final class ScreenRouter implements RouteSink, FeedbackSink {
                 yield view == null ? adaptation.adaptationId() : view.name();
             }
             case Route.Mutate ignored -> ScreenText.MUTATE.text();
+            case Route.Masterwork ignored -> ScreenText.MASTERWORK.text();
             case Route.Guide guide -> guideLabel(guide);
         };
     }
@@ -261,6 +263,7 @@ public final class ScreenRouter implements RouteSink, FeedbackSink {
             case Route.Skill skill -> new SkillScreen(this, skill);
             case Route.Adaptation adaptation -> new AdaptationScreen(this, adaptation);
             case Route.Mutate mutate -> new MutateScreen(this, mutate);
+            case Route.Masterwork masterwork -> new MasterworkScreen(this, masterwork);
             case Route.Guide guide -> new GuideScreen(this, guide);
         };
     }

@@ -11,7 +11,6 @@ import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.MasterworkMessages;
@@ -62,7 +61,7 @@ public final class MasterworkRitual {
   private static final Id LEVELS = Id.minecraft("experience_bottle");
   private static final Id NO_MUTATION = Id.minecraft("barrier");
   private static final Id PERMANENT = Id.minecraft("bedrock");
-  private static final String ARROW = " \u2192 ";
+  private static final String ARROW = " \u00bb ";
   private static final Id TEMPLATE = Id.minecraft("netherite_upgrade_smithing_template");
   private static final Look FALLBACK = look("gray", "black", null, null);
   private static final Map<Id, Look> LOOKS = Map.ofEntries(
@@ -165,7 +164,7 @@ public final class MasterworkRitual {
           window.close();
           MasterworkGui.complete(player, skill);
         }));
-    GuiFrame.back(window, () -> ComponentHost.of(skill).openGui(player));
+    GuiFrame.back(window, () -> MasterworkBonuses.open(player, skill));
     window.setTitle(SkillHost.of(skill).masterworkDisplayName(0));
     window.open();
   }
@@ -215,22 +214,24 @@ public final class MasterworkRitual {
     CustomModel model = GuiConfig.adaptationModel(row.adaptationId(), adaptation.getIcon().item(),
         AdaptationHost.of(adaptation).getModel(Math.max(1, row.from())));
     GuiElement element = new GuiElement("masterwork-gain").setMaterial(model.material()).setModel(model)
-        .setName((row.learned() ? TextFormat.WHITE : TextFormat.GRAY) + row.name())
+        .setName((row.to() > 0 ? TextFormat.WHITE : TextFormat.GRAY) + row.name())
         .setRole(MenuRole.INFO);
-    if (!row.learned()) {
+    if (row.to() <= 0) {
       element.addLore(TextFormat.DARK_GRAY + AdaptLanguage.text(MasterworkMessages.WHEN_LEARNED));
     } else if (row.raised()) {
       element.addLore(change(row));
+    } else if (!row.gains()) {
+      element.addLore(TextFormat.DARK_GRAY + AdaptLanguage.text(MasterworkMessages.NO_GAIN));
     }
     if (!row.text().isEmpty()) {
-      element.addLore((row.learned() ? TextFormat.YELLOW : TextFormat.GRAY) + row.text());
+      element.addLore((row.to() > 0 ? TextFormat.YELLOW : TextFormat.GRAY) + row.text());
     }
     return element;
   }
 
   /** A level before and after, in numerals, marked when the new one is past the adaptation's max. */
   private static String change(MasterworkGains.Row row) {
-    String change = TextFormat.GREEN + Form.toRoman(row.from()) + TextFormat.DARK_GRAY + ARROW + TextFormat.GOLD + Form.toRoman(row.to());
+    String change = TextFormat.GREEN + MasterworkWords.INSTANCE.numeral(row.from()) + TextFormat.DARK_GRAY + ARROW + TextFormat.GOLD + Form.toRoman(row.to());
     return row.pastMax() ? change + TextFormat.DARK_GRAY + " " + AdaptLanguage.text(MasterworkMessages.PAST_MAX) : change;
   }
 

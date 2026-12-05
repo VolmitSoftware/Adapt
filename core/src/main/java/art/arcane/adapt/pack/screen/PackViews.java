@@ -56,6 +56,9 @@ public interface PackViews {
 
   boolean unmutateOffered(PlayerRef viewer, String skillId);
 
+  /** Whether the masterwork page of {@code skillId} offers the viewer its undo: a masterworked skill, in debug mode. */
+  boolean unmasterworkOffered(PlayerRef viewer, String skillId);
+
   /** The skills the viewer may lead a mutation with, in the order the chest lead menu lists them. */
   List<String> mutationLeads(PlayerRef viewer);
 

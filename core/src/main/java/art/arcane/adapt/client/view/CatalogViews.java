@@ -64,13 +64,36 @@ public final class CatalogViews {
       for (Adaptation<?> adaptation : skill.getAdaptations()) {
         String text = plain(AdaptationHost.of(adaptation).masterworkText());
         if (!text.isBlank() || adaptation.scalesPastMaxLevel()) {
-          gains.add(new MasterworkView.Gain(adaptation.getId().toString(), text, adaptation.scalesPastMaxLevel()));
+          gains.add(new MasterworkView.Gain(adaptation.getId().toString(), text, adaptation.scalesPastMaxLevel(),
+              pastMaxLines(adaptation, config.getMasterwork().getBonusLevels())));
         }
       }
       entries.add(new MasterworkView.Entry(SkillHost.lineKey(skill), plain(host.masterworkTitle()), plain(host.masterworkPerk()), gains));
     }
     return new MasterworkView(Math.max(0, config.getMutations().getRequiredSkillLevel()),
         config.getMasterwork().getBonusLevels(), entries);
+  }
+
+  /** The stat lines of each of the {@code bonus} levels past the max of an adaptation that scales past it; else none. */
+  public static List<List<String>> pastMaxLines(Adaptation<?> adaptation, int bonus) {
+    List<List<String>> levels = new ArrayList<>();
+    if (!adaptation.scalesPastMaxLevel()) {
+      return levels;
+    }
+    for (int level = adaptation.getMaxLevel() + 1; level <= adaptation.getMaxLevel() + bonus; level++) {
+      levels.add(statLines(adaptation, level));
+    }
+    return levels;
+  }
+
+  /** The stat lines of {@code adaptation} at {@code level}, as the catalog lists them; none below level 1. */
+  public static List<String> statLines(Adaptation<?> adaptation, int level) {
+    if (level <= 0) {
+      return List.of();
+    }
+    StatLines stats = new StatLines();
+    adaptation.addLevelStats(level, stats);
+    return stats.lines();
   }
 
   /**
@@ -164,7 +187,7 @@ public final class CatalogViews {
           plain(about.isEmpty() || perk.isEmpty() ? about + perk : about + "\n" + perk), "", ViewIcons.adaptation(members.getFirst()),
           true, maxLevel, permanent, costs, costs, powerCosts,
           requirements, statLines, List.of(), List.of());
-      groups.add(new MasterworkGroupView(entry, memberIds));
+      groups.add(new MasterworkGroupView(entry, memberIds, plain(MasterworkGroups.perk(skill, group))));
     }
     return groups;
   }

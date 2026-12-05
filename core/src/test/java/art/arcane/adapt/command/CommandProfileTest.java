@@ -11,6 +11,7 @@ import art.arcane.adapt.engine.item.ExperienceOrb;
 import art.arcane.adapt.engine.mutation.MutationOrigin;
 import art.arcane.adapt.engine.player.EnginePlayerProfile;
 import art.arcane.adapt.engine.player.PlayerApi;
+import art.arcane.adapt.engine.world.AdaptDebugMode;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerAdaptation;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
@@ -250,6 +251,34 @@ class CommandProfileTest {
   }
 
   @Test
+  void aPlayerUndoesAMasterworkOnlyInDebugModeAndTheConsoleAlways() {
+    profile.skill(SWORDS).setLevel(20);
+    assertThat(profile.masterwork(SWORDS).succeeded()).isTrue();
+    console.self = player;
+
+    new CommandAdapt().unmasterwork("swords", player);
+    assertThat(profile.masterworks()).containsExactly(SWORDS);
+    assertThat(console.last()).contains("debug mode");
+
+    AdaptDebugMode.setActive(player.uuid(), true);
+    console.denied = true;
+    try {
+      new CommandAdapt().unmasterwork("swords", player);
+    } finally {
+      AdaptDebugMode.setActive(player.uuid(), false);
+      console.denied = false;
+    }
+    assertThat(profile.masterworks()).isEmpty();
+
+    assertThat(profile.masterwork(SWORDS).succeeded()).isTrue();
+    console.self = null;
+    new CommandAdapt().unmasterwork("all", player);
+    assertThat(profile.masterworks()).isEmpty();
+    profile.skill(STEALTH).setLevel(20);
+    assertThat(profile.mutate(SWORDS, STEALTH).succeeded()).isTrue();
+  }
+
+  @Test
   void boostAddsAPlayerMultiplierAndAGlobalBoostAServerOne() {
     int before = runtime.getData().getMultipliers().size();
     new CommandAdapt().boost(30L, 2D, player, false);
@@ -385,6 +414,7 @@ class CommandProfileTest {
   private static final class Console implements CommandSource {
     private final List<String> messages = new ArrayList<>();
     private boolean denied;
+    private PlayerRef self;
 
     @Override
     public String name() {
@@ -393,7 +423,7 @@ class CommandProfileTest {
 
     @Override
     public Optional<PlayerRef> player() {
-      return Optional.empty();
+      return Optional.ofNullable(self);
     }
 
     @Override

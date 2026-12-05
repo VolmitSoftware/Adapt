@@ -12,5 +12,13 @@
   "adapt.screen.masterwork_mutated": "Đã đột biến",
   "adapt.screen.masterwork_past_max": "Vượt tối đa",
   "adapt.screen.masterwork_no_mutation": "Khóa đột biến",
+  "adapt.screen.masterwork_perk": "Đặc quyền",
+  "adapt.screen.masterwork_adaptations": "Thích nghi",
+  "adapt.screen.masterwork_when_learned": "Khi đã học",
+  "adapt.screen.masterwork_no_gain": "Không thay đổi",
+  "adapt.screen.masterwork_cap": "Giới hạn %s",
+  "adapt.screen.masterwork_closes": "Bị đóng lại",
+  "adapt.screen.unmasterwork": "Hủy kiệt tác",
+  "adapt.screen.unmasterwork_confirm": "Xác nhận hủy",
   "adapt.screen.masterworked": "Đã thành kiệt tác"
 }

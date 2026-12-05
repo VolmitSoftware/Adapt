@@ -15,9 +15,11 @@ public final class ClientProtocol {
    * states and reads a candidate state it does not know as INCOMPATIBLE, version 9 carries each skill line's
    * masterwork state and the catalog's masterwork rules and takes {@link ClientFrame.Masterwork}, version 10 carries
    * each skill's masterwork groups, version 12 carries a skin's title-line note and what a masterwork adds to each
-   * adaptation; version 11 was never released and is served as version 10.
+   * adaptation; version 11 was never released and is served as version 10. Version 13 carries each masterwork group's
+   * perk and the stat lines of an adaptation's levels past its max, and takes {@link Route.Masterwork} and
+   * {@link ClientFrame.Unmasterwork}.
    */
-  public static final int VERSION = 12;
+  public static final int VERSION = 13;
   /**
    * The oldest wire version this codec still serves: such a session gets every frame in that version's form and no
    * masterwork state.
@@ -31,6 +33,11 @@ public final class ClientProtocol {
   public static final int SKIN_NOTE_VERSION = 12;
   /** The first wire version that carries what a masterwork adds to each adaptation of a skill. */
   public static final int MASTERWORK_GAINS_VERSION = 12;
+  /**
+   * The first wire version with the masterwork page: {@link Route.Masterwork}, {@link ClientFrame.Unmasterwork}, each
+   * group's perk and the stat lines past an adaptation's max level.
+   */
+  public static final int MASTERWORK_PAGE_VERSION = 13;
 
   public static final int SCREENS = 1;
   public static final int PANEL = 1 << 1;

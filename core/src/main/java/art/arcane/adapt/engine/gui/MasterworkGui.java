@@ -52,7 +52,7 @@ public final class MasterworkGui {
   public static final int UNDO_COLUMN = 0;
   /** Lets a player masterwork their own skills. */
   public static final String PERMISSION = "adapt.masterwork";
-  /** Lets a player undo anyone's masterworks by command and masterwork for another player. */
+  /** Lets a player masterwork for another player and, in debug mode, undo another player's masterworks. */
   public static final String RESET_PERMISSION = "adapt.masterwork.reset";
   private static final Id MASTERWORK = Id.minecraft("netherite_upgrade_smithing_template");
   private static final Id ARMED = Id.minecraft("red_stained_glass_pane");
@@ -76,7 +76,7 @@ public final class MasterworkGui {
   public static void place(GuiWindow window, Skill<?> skill, PlayerRef player, PlayerData data) {
     Standing standing = standing(skill, data);
     if (standing == Standing.DONE) {
-      GuiFrame.header(window, COLUMN, perk(skill));
+      GuiFrame.header(window, COLUMN, perk(skill, player));
       if (AdaptDebugMode.isActive(player)) {
         GuiFrame.header(window, UNDO_COLUMN, undoButton(window, skill, player, false));
       }
@@ -87,9 +87,14 @@ public final class MasterworkGui {
     }
     GuiFrame.header(window, COLUMN, standing == Standing.READY
         ? masterworkButton(skill, player)
-        : blockedButton(skill, standing == Standing.MUTATED
+        : blockedButton(skill, player, standing == Standing.MUTATED, standing == Standing.MUTATED
             ? AdaptLanguage.text(MasterworkMessages.MUTATED)
             : AdaptLanguage.text(MutationMessages.NEEDS_LEVEL, trusted("level", required()))));
+  }
+
+  /** Whether a skill's menus offer to undo its masterwork to {@code player}: a masterworked skill, viewed in debug mode. */
+  public static boolean offersUnmasterwork(Skill<?> skill, PlayerData data, PlayerRef player) {
+    return skill != null && data != null && data.isMasterworked(skill.getId()) && AdaptDebugMode.isActive(player);
   }
 
   /** Where the skill stands for this player under the masterwork rules. */
@@ -198,12 +203,13 @@ public final class MasterworkGui {
     };
   }
 
-  private static GuiElement perk(Skill<?> skill) {
+  private static GuiElement perk(Skill<?> skill, PlayerRef player) {
     return GuiTheme.element("masterwork-perk", MASTERWORK, "gui", "masterwork", "perk")
         .setName(TextFormat.GOLD + SkillHost.MASTERWORK_EMBLEM + " " + AdaptLanguage.text(MasterworkMessages.MASTERWORKED))
         .setEnchanted(true)
         .addLore(perkLore(skill))
-        .setRole(MenuRole.INFO);
+        .setRole(MenuRole.ACTION)
+        .onLeftClick((MenuClick e) -> MasterworkBonuses.open(player, skill));
   }
 
   /** What masterworking the skill gives: its perk line, then its masterwork groups or the levels its adaptations gain. */
@@ -228,19 +234,20 @@ public final class MasterworkGui {
         .setEnchanted(true)
         .addLore(perkLore(skill))
         .setRole(MenuRole.ACTION)
-        .onLeftClick((MenuClick e) -> MasterworkRitual.open(player, skill));
+        .onLeftClick((MenuClick e) -> MasterworkBonuses.open(player, skill));
   }
 
-  private static GuiElement blockedButton(Skill<?> skill, String reason) {
+  private static GuiElement blockedButton(Skill<?> skill, PlayerRef player, boolean mutated, String reason) {
     List<String> lore = new ArrayList<>();
     for (String line : perkLore(skill)) {
       lore.add(TextFormat.DARK_GRAY + TextFormat.strip(line));
     }
     lore.add(TextFormat.RED + reason);
-    return GuiTheme.element("masterwork", MASTERWORK, "gui", "masterwork", "blocked")
+    GuiElement blocked = GuiTheme.element("masterwork", MASTERWORK, "gui", "masterwork", "blocked")
         .setName(TextFormat.DARK_GRAY + AdaptLanguage.text(MasterworkMessages.MASTERWORK))
-        .addLore(lore)
-        .setRole(MenuRole.INFO);
+        .addLore(lore);
+    return mutated ? blocked.setRole(MenuRole.INFO)
+        : blocked.setRole(MenuRole.ACTION).onLeftClick((MenuClick e) -> MasterworkBonuses.open(player, skill));
   }
 
   /**

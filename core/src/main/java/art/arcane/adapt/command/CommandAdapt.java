@@ -24,6 +24,7 @@ import art.arcane.adapt.engine.preference.DarkMode;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillMenus;
 import art.arcane.adapt.engine.skill.SkillRegistry;
+import art.arcane.adapt.engine.world.AdaptDebugMode;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.AdaptServer;
 import art.arcane.adapt.localization.AdaptLanguage;
@@ -452,7 +453,8 @@ public class CommandAdapt {
   }
 
   @Director(name = "unmasterwork", description = "Remove one or all of a player's masterworks", descriptionKey = "adapt.command.help.remove_masterworks")
-  @CommandPermission(MasterworkGui.RESET_PERMISSION)
+  @CommandPermission(MasterworkGui.PERMISSION)
+  @DebugModeCommand
   public void unmasterwork(
       @Param(description = "A masterworked skill, or all", descriptionKey = "adapt.command.help.masterwork_or_all")
       String skill,
@@ -460,8 +462,18 @@ public class CommandAdapt {
       PlayerRef player
   ) {
     CommandSource sender = CommandContext.source();
+    if (sender.player().map((PlayerRef own) -> !AdaptDebugMode.isActive(own)).orElse(false)) {
+      FConst.error(AdaptLanguage.text(CommandRuntimeMessages.MASTERWORK_DEBUG_ONLY)).send(sender);
+      return;
+    }
     PlayerRef targetPlayer = CommandSupport.targetPlayer(player, sender);
     if (targetPlayer == null) {
+      return;
+    }
+    boolean self = sender.player().map((PlayerRef own) -> own.uuid().equals(targetPlayer.uuid())).orElse(false);
+    if (!self && !sender.hasPermission(MasterworkGui.RESET_PERMISSION)) {
+      FConst.error(AdaptLanguage.text(CommandRuntimeMessages.MISSING_PERMISSION,
+          trusted("permission", MasterworkGui.RESET_PERMISSION))).send(sender);
       return;
     }
     CommandTargetExecutor.run(targetPlayer, () -> {
@@ -497,13 +509,13 @@ public class CommandAdapt {
 
   /**
    * What the skill argument of {@code /adapt unmasterwork} can name, starting with what {@code args} ends with: all,
-   * then the masterworked skills of the player a {@code player=} argument names, or of the sender. Empty without the
-   * permission.
+   * then the masterworked skills of the player a {@code player=} argument names, or of the sender. Empty for a
+   * player outside debug mode.
    */
   static List<String> masterworkSuggestions(CommandSource source, String[] args) {
     AdaptCore core = AdaptCore.current();
     AdaptServer server = core == null ? null : core.getAdaptServer();
-    if (server == null || !source.hasPermission(MasterworkGui.RESET_PERMISSION)) {
+    if (server == null || source.player().map((PlayerRef own) -> !AdaptDebugMode.isActive(own)).orElse(false)) {
       return List.of();
     }
     PlayerRef target = source.player().orElse(null);

@@ -220,6 +220,19 @@ public final class ScreenActions {
         MasterworkGui.resultText(result.status(), skill.getLocalizedName(), player.name()));
   }
 
+  /**
+   * Undoes the player's masterwork of {@code skillId} when they are in debug mode. Returns the result text, or null
+   * when nothing was undone.
+   */
+  public static String unmasterwork(SkillRegistry registry, PlayerRef player, AdaptPlayer adaptPlayer, String skillId) {
+    Skill<?> skill = registry == null || skillId == null ? null : registry.getSkill(skillId);
+    if (skill == null || adaptPlayer == null || !MasterworkGui.offersUnmasterwork(skill, adaptPlayer.getData(), player)) {
+      return null;
+    }
+    MasterworkResult result = PlayerApi.profile(adaptPlayer).unmasterwork(skill.getId());
+    return result.succeeded() ? MasterworkGui.resultText(result.status(), skill.getLocalizedName(), player.name()) : null;
+  }
+
   /** The names of every grouped skill's adaptation groups in the current language, grouped skills only. */
   public static List<GroupLabelView> groupLabels(SkillRegistry registry) {
     List<GroupLabelView> named = new ArrayList<>();

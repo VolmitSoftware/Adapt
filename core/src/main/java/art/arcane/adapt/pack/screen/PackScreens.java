@@ -13,6 +13,7 @@ import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.PreferenceOwner;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
+import art.arcane.adapt.localization.catalog.MasterworkMessages;
 import art.arcane.adapt.pack.PackResources;
 import art.arcane.adapt.pack.menu.PackMenuHost;
 import art.arcane.adapt.pack.surface.PackPrompts;
@@ -327,6 +328,31 @@ public final class PackScreens {
       state.notice = text;
       show(viewer, state);
     }
+  }
+
+  /** Opens what masterworking {@code skillId} gives the viewer when they see that skill's Masterwork control. */
+  public boolean openMasterwork(PlayerRef viewer, String skillId) {
+    if (!book(viewer)) {
+      return false;
+    }
+    PackViewer state = state(viewer);
+    state.go(PackViewer.Screen.MASTERWORK);
+    state.skillId = skillId;
+    state.adaptationId = "";
+    return show(viewer, state);
+  }
+
+  /** Undoes the masterwork of {@code skillId} on the second click of the debug-mode undo at {@code slot}. */
+  void unmasterwork(PlayerRef viewer, String skillId, PackSlot slot) {
+    armed(viewer, PackMasterworkScreen.UNDO, slot, MasterworkMessages.UNMASTERWORK_CONFIRM, () -> {
+      String text = actions.unmasterwork(viewer, skillId);
+      if (text == null) {
+        refuse(viewer, AdaptLanguage.text(GuiMessages.CLIENT_UNAVAILABLE));
+        return;
+      }
+      sound(viewer, MenuSounds.Action.BACK);
+      notice(viewer, text);
+    });
   }
 
   /** Opens what masterworking {@code skillId} gives the viewer, where they confirm it. */

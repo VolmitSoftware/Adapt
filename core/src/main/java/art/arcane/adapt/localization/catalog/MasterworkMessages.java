@@ -19,6 +19,9 @@ public final class MasterworkMessages {
   public static final TextKey MUTATED = AdaptKeys.text("gui.masterwork.mutated", "Mutated");
   public static final TextKey UNMASTERWORK = AdaptKeys.text("gui.masterwork.unmasterwork", "Undo masterwork");
   public static final TextKey UNMASTERWORK_CONFIRM = AdaptKeys.text("gui.masterwork.unmasterwork_confirm", "Confirm undo");
+  public static final TextKey NO_GAIN = AdaptKeys.text("gui.masterwork.no_gain", "No change");
+  public static final TextKey CAP = AdaptKeys.text("gui.masterwork.cap", "Cap {level}");
+  public static final TextKey CLOSES = AdaptKeys.text("gui.masterwork.closes", "Closed off");
   public static final TextKey ANNOUNCE = AdaptKeys.text("gui.masterwork.announce", "{player} masterworked {skill}");
 
   private MasterworkMessages() {
@@ -38,6 +41,9 @@ public final class MasterworkMessages {
     builder.add(MUTATED);
     builder.add(UNMASTERWORK);
     builder.add(UNMASTERWORK_CONFIRM);
+    builder.add(NO_GAIN);
+    builder.add(CAP);
+    builder.add(CLOSES);
     builder.add(ANNOUNCE);
   }
 }

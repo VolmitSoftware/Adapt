@@ -123,15 +123,18 @@ class PackMasterworkTest {
   }
 
   @Test
-  void theConfirmationSaysWhatThisPlayerGetsBeforeAnythingIsMasterworked() {
+  void thePageSaysWhatThisPlayerGetsBeforeAnythingIsMasterworked() {
     gains(3);
     screens.openSkill(player, "adapt:agility");
 
     click(PackSkillScreen.MUTATE);
 
     assertThat(server.calls).isEmpty();
-    assertThat(page()).contains("Perk", "Falls never hurt", "Adaptations +1", "Super Jump: III \u00bb IV Past max",
-        "Super Jump: Jumps charge", "When learned", "Wall Jump: One more wall jump", "Closes mutation", "This cannot be undone");
+    assertThat(page()).contains("Perk", "Falls never hurt", "Adaptations +1", "Super Jump:", "III \u00bb IV Past max",
+        "Jumps charge twice as fast", "When learned", "Wall Jump", "One more wall jump", "Closes mutation", "This cannot be undone");
+    MenuButton perk = windows.window(player).button(layout(PackGuideScreen.SCREEN).slots(PackGuideScreen.ROWS).get(1));
+    assertThat(LegacyText.plain(perk.icon().name())).isEqualTo("Falls never hurt");
+    assertThat(perk.clickable()).isFalse();
     assertThat(LegacyText.plain(windows.window(player).button(confirm()).icon().name())).isEqualTo("Masterwork");
     assertThat(windows.window(player).button(confirm()).icon().lore().stream().map(LegacyText::plain))
         .containsExactly("Closes mutation", "This cannot be undone");
@@ -260,17 +263,17 @@ class PackMasterworkTest {
   }
 
   @Test
-  void aSkillBelowTheLevelShowsMasterworkBlockedByTheLevel() {
+  void aSkillBelowTheLevelShowsTheLevelAndOpensThePageWithNothingToConfirm() {
     state(MasterworkState.LEVEL_TOO_LOW);
     screens.openSkill(player, "adapt:agility");
 
     assertThat(LegacyText.plain(button(PackSkillScreen.MUTATE).icon().name())).isEqualTo("Masterwork");
     assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Level 10");
     click(PackSkillScreen.MUTATE);
-    click(PackSkillScreen.MUTATE);
+
+    assertThat(page()).contains("Falls never hurt", "Adaptations +1", "Level 10", "Closes mutation");
+    assertThat(windows.window(player).button(confirm()).clickable()).isFalse();
     assertThat(server.calls).isEmpty();
-    assertThat(noticeShown("Level 10")).isTrue();
-    assertThat(speaker.heard).endsWith(MenuSounds.Action.REFUSE);
   }
 
   @Test
@@ -284,16 +287,63 @@ class PackMasterworkTest {
   }
 
   @Test
-  void aMasterworkedSkillShowsItsTitledDoneMarkWithThePerkAndNoUndo() {
+  void aMasterworkedSkillShowsItsTitledDoneMarkWithThePerk() {
     state(MasterworkState.MASTERWORKED);
     screens.openSkill(player, "adapt:agility");
 
     MenuButton done = button(PackSkillScreen.MUTATE);
     assertThat(LegacyText.plain(done.icon().name())).isEqualTo("Windborne ⚜");
     assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt", "Adaptations +1");
-    assertThat(done.clickable()).isFalse();
     assertThat(LegacyText.plain(button("icon").icon().name())).isEqualTo("Windborne ⚜");
     assertThat(windows.window(player).menu.title()).isEqualTo("Windborne");
+  }
+
+  @Test
+  void aMasterworkedSkillsPageShowsTheLevelInForceOverTheLevelHeld() {
+    gains(3);
+    state(MasterworkState.MASTERWORKED);
+
+    assertThat(screens.openMasterwork(player, "adapt:agility")).isTrue();
+
+    assertThat(page()).contains("IV (III +1) Past max").doesNotContain("III \u00bb IV");
+  }
+
+  @Test
+  void aMasterworkedSkillsPageShowsWhatItGaveAndNoActionOutsideDebugMode() {
+    state(MasterworkState.MASTERWORKED);
+    screens.openSkill(player, "adapt:agility");
+
+    click(PackSkillScreen.MUTATE);
+
+    assertThat(page()).contains("Falls never hurt", "Adaptations +1", "Masterworked").doesNotContain("Undo masterwork");
+    assertThat(windows.window(player).button(confirm()).clickable()).isFalse();
+  }
+
+  @Test
+  void inDebugModeAMasterworkedSkillsPageUndoesItOnTheSecondClick() {
+    state(MasterworkState.MASTERWORKED);
+    server.unmasterworkOffered = true;
+    screens.openSkill(player, "adapt:agility");
+    click(PackSkillScreen.MUTATE);
+
+    assertThat(LegacyText.plain(windows.window(player).button(confirm()).icon().name())).isEqualTo("Undo masterwork");
+    assertThat(windows.window(player).click(confirm(), ClickKind.LEFT)).isTrue();
+    assertThat(server.calls).isEmpty();
+    assertThat(LegacyText.plain(windows.window(player).button(confirm()).icon().name())).isEqualTo("Confirm undo");
+
+    assertThat(windows.window(player).click(confirm(), ClickKind.LEFT)).isTrue();
+
+    assertThat(server.calls).containsExactly("unmasterwork adapt:agility");
+    assertThat(noticeShown("Undone")).isTrue();
+  }
+
+  @Test
+  void theRouteOpensThePageDirectly() {
+    gains(3);
+
+    assertThat(screens.openMasterwork(player, "adapt:agility")).isTrue();
+
+    assertThat(page()).contains("III \u00bb IV Past max", "This cannot be undone");
   }
 
   @Test
@@ -377,7 +427,7 @@ class PackMasterworkTest {
 
     assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt", "Grouped: Leaps");
     click(PackSkillScreen.MUTATE);
-    assertThat(page()).contains("Grouped: 1", "Leaps: Super Jump, Wall Jump", "Closes mutation").doesNotContain("Adaptations +1");
+    assertThat(page()).contains("Grouped: 1", "Leaps", "Super Jump, Wall Jump", "Closes mutation").doesNotContain("Adaptations +1");
   }
 
   @Test

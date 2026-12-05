@@ -89,7 +89,7 @@ permissions:
     description: Allows masterworking your own skills
     default: true
   adapt.masterwork.reset:
-    description: Allows removing a player's masterworks and masterworking for others
+    description: Allows masterworking for others and, in debug mode, removing their masterworks
     default: op
   adapt.clear:
     description: Allows clearing player progression data

@@ -28,28 +28,38 @@ class MasterworkGainsTest {
         List.of(new MasterworkView.Gain("dash", "Dash twice", false), new MasterworkView.Gain("roll", "", true)))));
   }
 
-  @Test
-  void learnedAdaptationsComeFirstWithTheirLevelBeforeAndAfter() {
-    MasterworkGains gains = MasterworkGains.of(skill(List.of()), rules(), Map.of("jump", 1, "roll", 2, "vault", 2));
-
-    assertThat(gains.perk()).isEqualTo("Falls never hurt");
-    assertThat(gains.rows()).containsExactly(
-        new MasterworkGains.Row("jump", "Jump", 1, 2, false, ""),
-        new MasterworkGains.Row("roll", "Roll", 2, 3, true, ""),
-        new MasterworkGains.Row("dash", "Dash", 0, 0, false, "Dash twice"));
-    assertThat(gains.raised()).isEqualTo(2);
+  private static MasterworkGains.Row row(String id, String name, int from, int to, int cap, boolean pastMax, String text) {
+    return new MasterworkGains.Row(id, name, ICON, from, to, cap, pastMax, text, List.of());
   }
 
   @Test
-  void aSkillWithGroupsRaisesNoLevelsAndNamesItsGroups() {
-    MasterworkGroupView leaps = new MasterworkGroupView(adaptation("leaps", "Leaps", 3), List.of("dash", "jump"));
+  void rowsRunFromGainingToUnchangedToUnlearnedWithTheLevelBeforeAndAfter() {
+    MasterworkGains gains = MasterworkGains.of(skill(List.of()), rules(), Map.of("jump", 1, "roll", 2, "vault", 2));
 
-    MasterworkGains gains = MasterworkGains.of(skill(List.of(leaps)), rules(), Map.of("dash", 1, "jump", 1));
+    assertThat(gains.perk()).isEqualTo("Falls never hurt");
+    assertThat(gains.bonusLevels()).isEqualTo(1);
+    assertThat(gains.rows()).containsExactly(
+        row("jump", "Jump", 1, 2, 3, false, ""),
+        row("roll", "Roll", 2, 3, 3, true, ""),
+        row("vault", "Vault", 2, 2, 2, false, ""),
+        row("dash", "Dash", 0, 0, 3, false, "Dash twice"));
+    assertThat(gains.raised()).isEqualTo(2);
+    assertThat(gains.rows().get(2).gains()).isFalse();
+  }
 
-    assertThat(gains.groups()).containsExactly(new MasterworkGains.Group("Leaps", List.of("Dash", "Jump")));
+  @Test
+  void aSkillWithGroupsRaisesMembersToTheGroupsLevelAndNamesItsGroups() {
+    MasterworkGroupView leaps = new MasterworkGroupView(adaptation("leaps", "Leaps", 3), List.of("dash", "jump"), "Leap farther");
+
+    MasterworkGains gains = MasterworkGains.of(skill(List.of(leaps)), rules(), Map.of("dash", 3, "jump", 1));
+
+    assertThat(gains.groups()).containsExactly(new MasterworkGains.Group("Leaps", ICON, "Leap farther", List.of("Dash", "Jump")));
     assertThat(gains.groupNames()).isEqualTo("Leaps");
-    assertThat(gains.rows()).containsExactly(new MasterworkGains.Row("dash", "Dash", 1, 1, false, "Dash twice"));
-    assertThat(gains.raised()).isZero();
+    assertThat(gains.bonusLevels()).isZero();
+    assertThat(gains.rows()).containsExactly(
+        row("dash", "Dash", 3, 3, 3, false, "Dash twice"),
+        row("jump", "Jump", 1, 3, 3, false, ""));
+    assertThat(gains.raised()).isEqualTo(1);
   }
 
   @Test
@@ -57,6 +67,35 @@ class MasterworkGainsTest {
     MasterworkGains gains = MasterworkGains.of(skill(List.of()), new MasterworkView(25, 1, List.of()), Map.of("dash", 3, "jump", 2));
 
     assertThat(gains.perk()).isEmpty();
-    assertThat(gains.rows()).containsExactly(new MasterworkGains.Row("jump", "Jump", 2, 3, false, ""));
+    assertThat(gains.rows()).containsExactly(row("jump", "Jump", 2, 3, 3, false, ""), row("dash", "Dash", 3, 3, 3, false, ""));
+  }
+
+  @Test
+  void aRaisedRowCarriesTheStatLinesThatChangeIncludingThosePastTheMax() {
+    List<MasterworkGains.Source> sources = List.of(
+        new MasterworkGains.Source("jump", "Jump", ICON, 1, 3, false, true, "",
+            (int level) -> List.of("Height " + level, "Cooldown 5s")),
+        new MasterworkGains.Source("roll", "Roll", ICON, 2, 2, true, true, "", (int level) -> List.of("Distance " + level)));
+
+    MasterworkGains gains = MasterworkGains.of(ICON, "Windrunner: Falls never hurt", 2, List.of(), sources);
+
+    assertThat(gains.rows().get(0).to()).isEqualTo(3);
+    assertThat(gains.rows().get(0).stats()).containsExactly("Height 1 » 3");
+    assertThat(gains.rows().get(1).to()).isEqualTo(4);
+    assertThat(gains.rows().get(1).cap()).isEqualTo(4);
+    assertThat(gains.rows().get(1).stats()).containsExactly("Distance 2 » 4");
+    assertThat(gains.perkName()).isEqualTo("Windrunner");
+    assertThat(gains.perkText()).isEqualTo("Falls never hurt");
+  }
+
+  @Test
+  void aMemberTheRegionGrantsIsNotRaisedByItsGroup() {
+    List<MasterworkGains.Source> sources = List.of(
+        new MasterworkGains.Source("dash", "Dash", ICON, 3, 3, false, true, "", (int level) -> List.of()),
+        new MasterworkGains.Source("jump", "Jump", ICON, 1, 3, false, false, "", (int level) -> List.of()));
+
+    MasterworkGains gains = MasterworkGains.of(ICON, "", 1, List.of(new MasterworkGains.Set("Leaps", ICON, "", List.of("dash", "jump"))), sources);
+
+    assertThat(gains.rows()).extracting(MasterworkGains.Row::to).containsExactly(3, 1);
   }
 }

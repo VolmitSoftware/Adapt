@@ -224,6 +224,11 @@ public final class ClientUiService implements ClientFrameHandler {
     return !viewers.isEmpty() && sessions.has(playerId, capabilityBit);
   }
 
+  /** Whether the player's session speaks wire version {@code version} or newer. */
+  public boolean speaks(UUID playerId, int version) {
+    return sessions.capability(playerId).map((ClientCapability capability) -> capability.version() >= version).orElse(false);
+  }
+
   public Optional<ClientCapability> capability(UUID playerId) {
     return sessions.capability(playerId);
   }
@@ -378,6 +383,7 @@ public final class ClientUiService implements ClientFrameHandler {
       case ClientFrame.MutationRequest request -> mutation(player, viewer, request);
       case ClientFrame.Unmutate unmutate -> unmutate(player, viewer, unmutate.skillId());
       case ClientFrame.Masterwork masterwork -> masterwork(player, viewer, masterwork.skillId());
+      case ClientFrame.Unmasterwork unmasterwork -> unmasterwork(player, viewer, unmasterwork.skillId());
       case ClientFrame.AssetRequest request -> assetRequest(player.uuid(), viewer, request);
       default -> {
       }
@@ -748,6 +754,20 @@ public final class ClientUiService implements ClientFrameHandler {
     }
     sync(player, viewer);
     feedback(player, outcome.masterworked() ? FeedbackKind.SUCCESS : FeedbackKind.FAILURE, outcome.text());
+  }
+
+  /**
+   * Undoes the masterwork a client's Unmasterwork names for a player in debug mode, then sends the new state and the
+   * result as feedback. Refused from a session older than {@link ClientProtocol#MASTERWORK_PAGE_VERSION}.
+   */
+  private void unmasterwork(PlayerRef player, Viewer viewer, String skillId) {
+    String text = speaks(player.uuid(), ClientProtocol.MASTERWORK_PAGE_VERSION) ? ScreenActions.unmasterwork(registry(), player, adaptPlayer(player), skillId) : null;
+    if (text == null) {
+      feedback(player, FeedbackKind.FAILURE, AdaptLanguage.text(GuiMessages.CLIENT_UNAVAILABLE));
+      return;
+    }
+    sync(player, viewer);
+    feedback(player, FeedbackKind.SUCCESS, text);
   }
 
   /** Sends the recipe viewer items when the client negotiated ITEMS and the list changed since its last copy. */

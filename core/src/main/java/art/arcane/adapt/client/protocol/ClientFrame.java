@@ -113,6 +113,16 @@ public sealed interface ClientFrame {
     }
   }
 
+  /**
+   * Asks the server to undo the masterwork of {@code skillId}; the server accepts it only from a player in debug mode.
+   * Only from version {@link ClientProtocol#MASTERWORK_PAGE_VERSION}.
+   */
+  record Unmasterwork(String skillId) implements ClientFrame {
+    public Unmasterwork {
+      Objects.requireNonNull(skillId, "skillId");
+    }
+  }
+
   /** The jump key went down or up, for servers before 1.21.2 that receive no player input packet. */
   record JumpKey(boolean down) implements ClientFrame {
   }

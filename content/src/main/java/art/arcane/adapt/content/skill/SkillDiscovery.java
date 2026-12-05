@@ -299,6 +299,14 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   }
 
   @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      fightHits.remove(player.uuid());
+      markStudied(player, 0L);
+    }
+  }
+
+  @Override
   public Map<String, String> masterworkPerkValues() {
     return Map.of("range", Format.f(getConfig().masterworkStudiedRange, 0),
         "fight", Format.duration((double) getConfig().masterworkFightGapMillis, 0));

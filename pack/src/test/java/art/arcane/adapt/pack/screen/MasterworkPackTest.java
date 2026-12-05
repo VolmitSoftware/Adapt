@@ -7,6 +7,7 @@ import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.engine.gui.MasterworkGui;
+import art.arcane.adapt.engine.world.AdaptDebugMode;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
@@ -150,9 +151,34 @@ class MasterworkPackTest {
     assertTrue(windows.window(player).click(confirm(), ClickKind.LEFT));
     assertEquals(Set.of(Id.adapt("pickaxe")), Set.copyOf(profile.getData().getMasterworks()));
     assertEquals(MasterworkState.MASTERWORKED, state());
-    assertFalse(click(PackSkillScreen.MUTATE), "the done mark takes no click");
-    assertEquals(1, profile.getData().getMasterworks().size());
     assertTrue(LegacyText.plain(button("icon").icon().name()).endsWith("⚜"), "the masterwork title carries the emblem");
+    assertTrue(click(PackSkillScreen.MUTATE), "the done mark opens what the masterwork gave");
+    assertEquals(1, profile.getData().getMasterworks().size());
+    assertFalse(windows.window(player).button(confirm()).clickable(), "nothing undoes it outside debug mode");
+  }
+
+  @Test
+  void inDebugModeItsPageUndoesTheMasterworkThroughTheServerOnTheSecondClick() {
+    player.grant(MasterworkGui.PERMISSION);
+    reachMasterworkLevel();
+    assertTrue(screens.openMasterwork(player, PICKAXE));
+    assertTrue(windows.window(player).click(confirm(), ClickKind.LEFT));
+    assertEquals(MasterworkState.MASTERWORKED, state());
+    AdaptDebugMode.setActive(player.uuid(), true);
+    try {
+      assertTrue(screens.openMasterwork(player, PICKAXE));
+      assertEquals("Undo masterwork", LegacyText.plain(windows.window(player).button(confirm()).icon().name()));
+
+      assertTrue(windows.window(player).click(confirm(), ClickKind.LEFT));
+      assertEquals(1, profile.getData().getMasterworks().size(), "the first click only arms the undo");
+      assertTrue(windows.window(player).click(confirm(), ClickKind.LEFT));
+    } finally {
+      AdaptDebugMode.setActive(player.uuid(), false);
+    }
+
+    assertTrue(profile.getData().getMasterworks().isEmpty());
+    assertEquals(MasterworkState.AVAILABLE, state());
+    assertEquals("Masterwork", LegacyText.plain(windows.window(player).button(confirm()).icon().name()));
   }
 
   @Test

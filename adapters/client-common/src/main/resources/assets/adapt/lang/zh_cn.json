@@ -12,5 +12,13 @@
   "adapt.screen.masterwork_mutated": "已变异",
   "adapt.screen.masterwork_past_max": "超出上限",
   "adapt.screen.masterwork_no_mutation": "无法再变异",
+  "adapt.screen.masterwork_perk": "特长",
+  "adapt.screen.masterwork_adaptations": "适应能力",
+  "adapt.screen.masterwork_when_learned": "习得后",
+  "adapt.screen.masterwork_no_gain": "无变化",
+  "adapt.screen.masterwork_cap": "上限 %s",
+  "adapt.screen.masterwork_closes": "关闭项",
+  "adapt.screen.unmasterwork": "撤销精工",
+  "adapt.screen.unmasterwork_confirm": "确认撤销",
   "adapt.screen.masterworked": "已精工"
 }

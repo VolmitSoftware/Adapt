@@ -71,13 +71,20 @@ public record MasterworkView(int requiredLevel, int bonusLevels, List<Entry> ski
   }
 
   /**
-   * What masterworking the skill adds to one adaptation: {@code text} in plain text, empty when it declares none, and
-   * whether its bonus levels count past its max level.
+   * What masterworking the skill adds to one adaptation: {@code text} in plain text, empty when it declares none,
+   * whether its bonus levels count past its max level, and for one that does its stat lines at each level past the max,
+   * index 0 being the first.
    */
-  public record Gain(String adaptationId, String text, boolean pastMax) {
+  public record Gain(String adaptationId, String text, boolean pastMax, List<List<String>> pastMaxLines) {
     public Gain {
       Objects.requireNonNull(adaptationId, "adaptationId");
       Objects.requireNonNull(text, "text");
+      pastMaxLines = AdaptationView.copyLines(pastMaxLines);
+    }
+
+    /** A gain without stat lines past the max level. */
+    public Gain(String adaptationId, String text, boolean pastMax) {
+      this(adaptationId, text, pastMax, List.of());
     }
   }
 }

@@ -1,54 +1,59 @@
 package art.arcane.adapt.engine.masterwork;
 
+import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.MasterworkGroup;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.client.view.CatalogViews;
 import art.arcane.adapt.client.view.MasterworkGains;
-import art.arcane.adapt.AdaptConfig;
+import art.arcane.adapt.client.view.ViewIcons;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.skill.SkillHost;
+import art.arcane.adapt.engine.world.PlayerAdaptation;
 import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
+import art.arcane.adapt.platform.value.Id;
+
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * What masterworking a skill gives a player, read from the skill itself: its perk, its masterwork groups and a row for
- * every adaptation that gains a level or declares a masterwork line. Whatever perk and lines the skill declares are
- * what the row list holds, so the menus that show it need no change when those change.
+ * every adaptation the player learned or that declares a masterwork line. Whatever perk and lines the skill declares
+ * are what the row list holds, so the menus that show it need no change when those change.
  */
 public final class MasterworkSummary {
   private MasterworkSummary() {
   }
 
-  /** The gains of {@code skill} for the player of {@code data}, learned adaptations first in the skill's order. */
+  /** The gains of {@code skill} for the player of {@code data}, as {@link MasterworkGains#of(String, int, List, List)} orders them. */
   public static MasterworkGains of(Skill<?> skill, PlayerData data) {
     PlayerSkillLine line = data.getSkillLineNullable(SkillHost.lineKey(skill));
-    List<MasterworkGains.Group> groups = new ArrayList<>(skill.getMasterworkGroups().size());
+    List<MasterworkGains.Set> sets = new ArrayList<>(skill.getMasterworkGroups().size());
     for (MasterworkGroup group : skill.getMasterworkGroups()) {
       List<String> members = new ArrayList<>();
-      for (Adaptation<?> member : MasterworkGroups.members(skill, group)) {
-        members.add(CatalogViews.plain(member.getDisplayName()));
+      for (Id member : group.members()) {
+        members.add(member.toString());
       }
-      groups.add(new MasterworkGains.Group(CatalogViews.plain(group.label().resolve()), members));
+      List<Adaptation<?>> held = MasterworkGroups.members(skill, group);
+      if (!held.isEmpty()) {
+        sets.add(new MasterworkGains.Set(CatalogViews.plain(group.label().resolve()), ViewIcons.adaptation(held.getFirst()),
+            CatalogViews.plain(MasterworkGroups.perk(skill, group)), members));
+      }
     }
-    int bonus = groups.isEmpty() ? Math.max(0, AdaptConfig.get().getMasterwork().getBonusLevels()) : 0;
-    List<MasterworkGains.Row> learned = new ArrayList<>();
-    List<MasterworkGains.Row> unlearned = new ArrayList<>();
+    List<MasterworkGains.Source> sources = new ArrayList<>(skill.getAdaptations().size());
     for (Adaptation<?> adaptation : skill.getAdaptations()) {
-      String id = adaptation.getId().toString();
-      int level = line == null ? 0 : Math.max(0, line.getAdaptationLevel(id));
-      int raised = level <= 0 ? 0
-          : adaptation.scalesPastMaxLevel() ? bonus : Math.max(0, Math.min(bonus, adaptation.getMaxLevel() - level));
-      String text = CatalogViews.plain(AdaptationHost.of(adaptation).masterworkText());
-      if (text.isEmpty() && raised == 0) {
+      if (!adaptation.isEnabled()) {
         continue;
       }
-      (level > 0 ? learned : unlearned).add(new MasterworkGains.Row(id, CatalogViews.plain(adaptation.getDisplayName()), level,
-          level + raised, level + raised > adaptation.getMaxLevel(), text));
+      String id = adaptation.getId().toString();
+      PlayerAdaptation held = line == null ? null : line.getAdaptation(id);
+      sources.add(new MasterworkGains.Source(id, CatalogViews.plain(adaptation.getDisplayName()), ViewIcons.adaptation(adaptation),
+          held == null ? 0 : Math.max(0, held.getLevel()), adaptation.getMaxLevel(), adaptation.scalesPastMaxLevel(),
+          held == null || !held.isRegionGranted(), CatalogViews.plain(AdaptationHost.of(adaptation).masterworkText()),
+          (int level) -> CatalogViews.statLines(adaptation, level)));
     }
-    learned.addAll(unlearned);
-    return new MasterworkGains(CatalogViews.plain(SkillHost.of(skill).masterworkPerk()), groups, learned);
+    return MasterworkGains.of(ViewIcons.skill(skill), CatalogViews.plain(SkillHost.of(skill).masterworkPerk()),
+        AdaptConfig.get().getMasterwork().getBonusLevels(), sets, sources);
   }
 }

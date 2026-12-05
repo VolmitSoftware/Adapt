@@ -961,6 +961,37 @@ class ClientUiServiceTest {
   }
 
   @Test
+  void anUnmasterworkIsRefusedOutsideDebugModeAndInItSendsTheStateBackBeforeItsAnswer() throws ClientProtocolException {
+    player.setOp(false);
+    player.grant(MasterworkGui.PERMISSION);
+    masterworkLevel();
+    hello(ClientProtocol.ALL);
+    client(new ClientFrame.Masterwork("rift"));
+    link.clear();
+
+    client(new ClientFrame.Unmasterwork("rift"));
+    assertThat(only(ServerFrame.Feedback.class).kind()).isEqualTo(FeedbackKind.FAILURE);
+    assertThat(profile.getData().getMasterworks()).containsExactly(Id.adapt("rift"));
+
+    AdaptDebugMode.setActive(player.uuid(), true);
+    try {
+      link.clear();
+      client(new ClientFrame.Unmasterwork("rift"));
+    } finally {
+      AdaptDebugMode.setActive(player.uuid(), false);
+    }
+
+    assertThat(profile.getData().getMasterworks()).isEmpty();
+    ServerFrame.Feedback answer = only(ServerFrame.Feedback.class);
+    assertThat(answer.kind()).isEqualTo(FeedbackKind.SUCCESS);
+    List<ServerFrame> frames = link.frames(player.uuid());
+    ServerFrame.PlayerUpdate update = only(ServerFrame.PlayerUpdate.class);
+    assertThat(update.delta().skills()).filteredOn((SkillLineView line) -> line.skillId().equals("adapt:rift"))
+        .singleElement().extracting(SkillLineView::masterwork).isEqualTo(MasterworkState.AVAILABLE);
+    assertThat(frames.indexOf(update)).isLessThan(frames.indexOf(answer));
+  }
+
+  @Test
   void aMasterworkWithoutThePermissionIsRefused() throws ClientProtocolException {
     player.setOp(false);
     masterworkLevel();

@@ -12,5 +12,13 @@
   "adapt.screen.masterwork_mutated": "Mutasyona uğradı",
   "adapt.screen.masterwork_past_max": "Maksimumun üstü",
   "adapt.screen.masterwork_no_mutation": "Mutasyonu kapatır",
+  "adapt.screen.masterwork_perk": "Avantaj",
+  "adapt.screen.masterwork_adaptations": "Adaptasyonlar",
+  "adapt.screen.masterwork_when_learned": "Öğrenildiğinde",
+  "adapt.screen.masterwork_no_gain": "Değişiklik yok",
+  "adapt.screen.masterwork_cap": "Sınır %s",
+  "adapt.screen.masterwork_closes": "Kapanır",
+  "adapt.screen.unmasterwork": "Başyapıtı geri al",
+  "adapt.screen.unmasterwork_confirm": "Geri almayı onayla",
   "adapt.screen.masterworked": "Başyapıt tamam"
 }

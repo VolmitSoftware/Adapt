@@ -12,5 +12,13 @@
   "adapt.screen.masterwork_mutated": "Mutata",
   "adapt.screen.masterwork_past_max": "Oltre il massimo",
   "adapt.screen.masterwork_no_mutation": "Chiude la mutazione",
+  "adapt.screen.masterwork_perk": "Vantaggio",
+  "adapt.screen.masterwork_adaptations": "Adattamenti",
+  "adapt.screen.masterwork_when_learned": "Una volta appreso",
+  "adapt.screen.masterwork_no_gain": "Nessuna modifica",
+  "adapt.screen.masterwork_cap": "Massimo %s",
+  "adapt.screen.masterwork_closes": "Precluso",
+  "adapt.screen.unmasterwork": "Annulla capolavoro",
+  "adapt.screen.unmasterwork_confirm": "Conferma annullamento",
   "adapt.screen.masterworked": "Capolavoro compiuto"
 }

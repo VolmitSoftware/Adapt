@@ -225,6 +225,7 @@ final class ScreenFixtures {
     boolean mutateOffered = true;
     boolean inactive = true;
     boolean unmutateOffered;
+    boolean unmasterworkOffered;
     List<KeptView> kept = List.of();
     Map<String, List<String>> owners = Map.of();
     Map<String, List<String>> labels = Map.of();
@@ -311,6 +312,11 @@ final class ScreenFixtures {
     }
 
     @Override
+    public boolean unmasterworkOffered(PlayerRef viewer, String skillId) {
+      return unmasterworkOffered;
+    }
+
+    @Override
     public List<String> mutationLeads(PlayerRef viewer) {
       return List.of("adapt:agility");
     }
@@ -360,6 +366,12 @@ final class ScreenFixtures {
     }
 
     @Override
+    public String unmasterwork(PlayerRef viewer, String skillId) {
+      calls.add("unmasterwork " + skillId);
+      return "Undone";
+    }
+
+    @Override
     public Masterwork masterwork(PlayerRef viewer, String skillId) {
       calls.add("masterwork " + skillId);
       fingerprint++;
@@ -374,6 +386,7 @@ final class ScreenFixtures {
         case Route.Skill skill -> screens.openSkill(viewer, skill.skillId());
         case Route.Adaptation adaptation -> screens.openAdaptation(viewer, adaptation.adaptationId());
         case Route.Mutate mutate -> screens.openMutate(viewer, mutate.skillId());
+        case Route.Masterwork masterwork -> screens.openMasterwork(viewer, masterwork.skillId());
         case Route.Guide ignored -> {
         }
       }

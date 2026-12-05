@@ -4,11 +4,14 @@ import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.theme.SkillInk;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.MasterworkGains;
+import art.arcane.adapt.client.view.MasterworkPage;
 import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.localization.AdaptLanguage;
+import art.arcane.adapt.engine.gui.MasterworkWords;
 import art.arcane.adapt.localization.MarkupPort;
+import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.localization.catalog.MasterworkMessages;
 import art.arcane.adapt.localization.catalog.MutationMessages;
 import art.arcane.adapt.pack.layout.PackArt;
@@ -24,23 +27,27 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
-import static art.arcane.volmlib.util.localization.MessageArgument.untrusted;
 
 /**
- * What masterworking a skill gives this viewer, before they confirm it: the perk, the levels each learned adaptation
- * moves from and to or the groups its adaptations level in, each adaptation's own gain, then what an unlearned one
- * gains once learned. It reads top to bottom on the guide page's rows and runs on to further leaves. Every leaf keeps
- * its last two rows: that it closes mutation and cannot be undone, over the Masterwork button, which masterworks on one
- * click. Back returns to the skill. A skill that cannot be masterworked right now shows its own page instead.
+ * What masterworking a skill gives this viewer, before and after they do: the sections of {@link MasterworkPage} top to
+ * bottom on the guide page's rows. A section is a heading over its entries; an entry is its icon on a tile at the head
+ * of a row, as the mutation page shows what a skill brings, with its name and value beside it and its lines under
+ * them, and everything it says in the icon's tooltip. It runs on to further leaves. Every leaf keeps its last two
+ * rows: that it closes mutation and cannot be undone, over the action. The action is Masterwork while the skill is
+ * offered, which masterworks on one click; the level it needs below that; Masterworked once done, and in debug mode
+ * the undo, which takes a second click. Back returns to the skill. A mutated skill shows its own page instead.
  */
 final class PackMasterworkScreen {
-  /** The columns of the Masterwork button on its row. */
+  /** The columns of the action button on its row. */
   static final int BUTTON_FROM = 3;
   static final int BUTTON_SLOTS = 3;
+  /** The control name of the armed undo. */
+  static final String UNDO = "unmasterwork";
   /** The rows every leaf keeps under its lines: the two warnings, and the button. */
   private static final int KEPT_ROWS = 2;
   private static final int ROW_LINES = 2;
-  private static final String ARROW = " \u00bb ";
+  /** Pixels between an entry's icon tile and its text. */
+  private static final int ICON_GAP = 2;
 
   private PackMasterworkScreen() {
   }
@@ -51,7 +58,8 @@ final class PackMasterworkScreen {
     if (skill == null || !frame.player().access().canOpen(skill.id())) {
       return null;
     }
-    if (PackSkillScreen.masterwork(CatalogIndex.line(frame.player(), skill.id())) != MasterworkState.AVAILABLE) {
+    MasterworkState standing = PackSkillScreen.masterwork(CatalogIndex.line(frame.player(), skill.id()));
+    if (standing == MasterworkState.HIDDEN || standing == MasterworkState.MUTATED) {
       String notice = state.notice;
       state.go(PackViewer.Screen.SKILL);
       state.notice = notice;
@@ -61,6 +69,7 @@ final class PackMasterworkScreen {
     PlayerRef viewer = frame.viewer();
     MasterworkView rules = frame.catalog().catalog().masterwork();
     MasterworkGains gains = MasterworkGains.of(skill, rules, frame.player().adaptationLevels());
+    List<MasterworkPage.Section> sections = MasterworkPage.of(gains, MasterworkWords.INSTANCE, standing == MasterworkState.MASTERWORKED);
     String title = AdaptLanguage.text(MasterworkMessages.MASTERWORK);
     PageBuilder page = frame.page(PackGuideScreen.SCREEN, skill.id(), 0, List.of(skill.name(), title));
     int ink = SkillInk.of(skill.color());
@@ -72,79 +81,78 @@ final class PackMasterworkScreen {
     if (line == null || rows.size() <= KEPT_ROWS) {
       return null;
     }
-    List<List<String>> leaves = leaves(lines(page, line, rules, gains, ink), (rows.size() - KEPT_ROWS) * ROW_LINES);
+    List<List<Placed>> leaves = leaves(blocks(page, line, sections, ink), (rows.size() - KEPT_ROWS) * ROW_LINES);
     int leaf = Math.min(state.page, leaves.size() - 1);
-    for (int index = 0; index < leaves.get(leaf).size(); index++) {
-      write(page, rows, line, index, leaves.get(leaf).get(index));
+    for (Placed placed : leaves.get(leaf)) {
+      draw(page, rows, line, placed, ink);
     }
     int kept = (rows.size() - KEPT_ROWS) * ROW_LINES;
-    write(page, rows, line, kept, PackLabels.coloured(PackLabels.WINE, AdaptLanguage.text(MasterworkMessages.NO_MUTATION)));
-    write(page, rows, line, kept + 1, PackLabels.coloured(PackLabels.WINE, AdaptLanguage.text(MutationMessages.PERMANENT)));
-    button(frame, page, rows.get(rows.size() - 1), skill, title);
+    for (MasterworkPage.Section section : sections) {
+      if (section.kind() == MasterworkPage.Kind.CLOSES) {
+        for (int index = 0; index < Math.min(ROW_LINES, section.entries().size()); index++) {
+          write(page, rows, line, kept + index, PackLabels.coloured(PackLabels.WINE, section.entries().get(index).name()));
+        }
+      }
+    }
+    action(frame, page, rows.get(rows.size() - 1), skill, standing, rules);
     page.foot((MenuClick click) -> screens.back(viewer, new Route.Skill(skill.id())), leaf, leaves.size(),
         (int target) -> screens.page(viewer, target), List.of());
     return page.build();
   }
 
+  /** A heading, or an entry with the text lines beside and under its icon: at least the two of its icon's row. */
+  record Block(MasterworkPage.Entry entry, List<String> lines) {
+    Block {
+      lines = List.copyOf(lines);
+    }
+
+    boolean heading() {
+      return entry == null;
+    }
+  }
+
+  /** One text line of a leaf at body line {@code line}; {@code entry} is set on the line an entry's icon heads. */
+  record Placed(int line, String markup, MasterworkPage.Entry entry, boolean indented) {
+  }
+
   /**
-   * Everything the masterwork gives, one text line each, already wrapped to the page: a heading in gold over each part,
-   * an empty line between parts.
+   * Every section but what the masterwork closes off: its heading in gold, then each entry's name and value over its
+   * lines, wrapped to the width beside the icon.
    */
-  static List<String> lines(PageBuilder page, TextSpec spec, MasterworkView rules, MasterworkGains gains, int ink) {
-    List<String> lines = new ArrayList<>();
-    if (!gains.perk().isEmpty()) {
-      lines.add(heading(AdaptLanguage.text(MasterworkMessages.PERK)));
-      lines.addAll(wrap(page, spec, gains.perk()));
-    }
-    List<String> levels = new ArrayList<>();
-    if (!gains.groups().isEmpty()) {
-      levels.add(heading(AdaptLanguage.text(MasterworkMessages.GROUPED, untrusted("groups", gains.groups().size()))));
-      for (MasterworkGains.Group group : gains.groups()) {
-        levels.addAll(named(page, spec, ink, group.name(), group.listed()));
+  static List<Block> blocks(PageBuilder page, TextSpec spec, List<MasterworkPage.Section> sections, int ink) {
+    int width = Math.max(1, spec.width() - page.resources().layout().grid().pitch() - ICON_GAP);
+    List<Block> blocks = new ArrayList<>();
+    for (MasterworkPage.Section section : sections) {
+      if (section.kind() == MasterworkPage.Kind.CLOSES) {
+        continue;
       }
-    } else if (gains.raised() > 0) {
-      levels.add(heading(AdaptLanguage.text(MasterworkMessages.BONUS, trusted("levels", rules.bonusLevels()))));
-      for (MasterworkGains.Row row : gains.rows()) {
-        if (row.raised()) {
-          String change = PackLabels.roman(row.from()) + ARROW + PackLabels.roman(row.to());
-          levels.addAll(named(page, spec, ink, row.name(), row.pastMax() ? change + " " + AdaptLanguage.text(MasterworkMessages.PAST_MAX) : change));
+      blocks.add(new Block(null, List.of(PackLabels.coloured(PackLabels.GOLD_INK, section.heading()))));
+      for (MasterworkPage.Entry entry : section.entries()) {
+        List<String> lines = new ArrayList<>(named(page, width, entry.tone() == MasterworkPage.Tone.GAIN ? ink : PackLabels.FAINT,
+            entry.name(), entry.value()));
+        for (String text : entry.lines()) {
+          lines.addAll(wrap(page, width, text));
         }
+        while (lines.size() < ROW_LINES) {
+          lines.add("");
+        }
+        blocks.add(new Block(entry, lines));
       }
     }
-    part(lines, levels);
-    List<String> learned = new ArrayList<>();
-    List<String> unlearned = new ArrayList<>();
-    for (MasterworkGains.Row row : gains.rows()) {
-      if (!row.text().isEmpty()) {
-        (row.learned() ? learned : unlearned).addAll(named(page, spec, ink, row.name(), row.text()));
-      }
-    }
-    part(lines, learned);
-    if (!unlearned.isEmpty()) {
-      unlearned.add(0, heading(AdaptLanguage.text(MasterworkMessages.WHEN_LEARNED)));
-    }
-    part(lines, unlearned);
-    return lines;
+    return blocks;
   }
 
-  private static void part(List<String> lines, List<String> part) {
-    if (part.isEmpty()) {
-      return;
+  /**
+   * "{@code name}: {@code text}", or the name alone without a text, wrapped to {@code width}, the name in {@code ink}
+   * where it leads the first line. A text that fits a line of its own goes whole under the name when both do not fit one.
+   */
+  private static List<String> named(PageBuilder page, int width, int ink, String name, String text) {
+    String lead = text.isEmpty() ? name : name + ":";
+    List<String> wrapped = wrap(page, width, text.isEmpty() ? lead : lead + " " + text);
+    List<String> own = wrapped.size() > 1 && !text.isEmpty() ? wrap(page, width, text) : List.of();
+    if (own.size() == 1 && wrap(page, width, lead).size() == 1) {
+      wrapped = List.of(lead, own.get(0));
     }
-    if (!lines.isEmpty()) {
-      lines.add("");
-    }
-    lines.addAll(part);
-  }
-
-  private static String heading(String text) {
-    return PackLabels.coloured(PackLabels.GOLD_INK, text);
-  }
-
-  /** "{@code name}: {@code text}" wrapped to the page, the name in {@code ink} where it leads the first line. */
-  private static List<String> named(PageBuilder page, TextSpec spec, int ink, String name, String text) {
-    String lead = name + ":";
-    List<String> wrapped = wrap(page, spec, lead + " " + text);
     List<String> lines = new ArrayList<>(wrapped.size());
     for (int index = 0; index < wrapped.size(); index++) {
       String line = wrapped.get(index);
@@ -154,31 +162,75 @@ final class PackMasterworkScreen {
     return lines;
   }
 
-  private static List<String> wrap(PageBuilder page, TextSpec spec, String text) {
+  private static List<String> wrap(PageBuilder page, int width, String text) {
     String plain = LegacyText.plain(MarkupPort.current().legacy(text)).replaceAll("\\s+", " ").trim();
-    return plain.isEmpty() ? List.of() : page.resources().metrics().wrapWords(plain, spec.width());
+    return plain.isEmpty() ? List.of() : page.resources().metrics().wrapWords(plain, width);
   }
 
   /**
-   * {@code lines} on leaves of {@code size} lines. A leaf never opens on an empty line, and a heading never takes a
-   * leaf's last line, so it always sits over its first entry. Always one leaf at least.
+   * {@code blocks} on leaves of {@code size} body lines, two lines to a row. An entry opens a row, so its icon heads
+   * it, and stays whole on its leaf; one longer than a leaf is cut to it, its tooltip keeping the rest. A heading
+   * takes the half row above its first entry and never ends a leaf. Always one leaf at least.
    */
-  static List<List<String>> leaves(List<String> lines, int size) {
-    List<List<String>> leaves = new ArrayList<>();
-    List<String> leaf = new ArrayList<>();
-    for (int index = 0; index < lines.size(); index++) {
-      String line = lines.get(index);
-      boolean opens = index == 0 || lines.get(index - 1).isEmpty();
-      if (leaf.size() >= size || (opens && !line.isEmpty() && leaf.size() == size - 1 && index + 1 < lines.size())) {
+  static List<List<Placed>> leaves(List<Block> blocks, int size) {
+    List<List<Placed>> leaves = new ArrayList<>();
+    List<Placed> leaf = new ArrayList<>();
+    int cursor = 0;
+    for (int index = 0; index < blocks.size(); index++) {
+      Block block = blocks.get(index);
+      if (block.heading()) {
+        int at = cursor % ROW_LINES == 0 ? cursor + ROW_LINES - 1 : cursor;
+        int next = index + 1 < blocks.size() && !blocks.get(index + 1).heading() ? Math.min(size, blocks.get(index + 1).lines().size()) : 0;
+        if (!leaf.isEmpty() && at + 1 + next > size) {
+          leaves.add(leaf);
+          leaf = new ArrayList<>();
+          at = ROW_LINES - 1;
+        }
+        leaf.add(new Placed(at, block.lines().get(0), null, false));
+        cursor = at + 1;
+        continue;
+      }
+      int start = cursor + (cursor % ROW_LINES);
+      int count = Math.min(size, block.lines().size());
+      if (!leaf.isEmpty() && start + count > size) {
         leaves.add(leaf);
         leaf = new ArrayList<>();
+        start = 0;
       }
-      if (!line.isEmpty() || !leaf.isEmpty()) {
-        leaf.add(line);
+      for (int line = 0; line < count; line++) {
+        leaf.add(new Placed(start + line, block.lines().get(line), line == 0 ? block.entry() : null, true));
       }
+      cursor = start + count;
     }
     leaves.add(leaf);
     return leaves;
+  }
+
+  /** One placed line: its text, beside the icon column when indented, and on an entry's first line its icon on a tile. */
+  private static void draw(PageBuilder page, List<PackSlot> rows, TextSpec spec, Placed placed, int ink) {
+    PackGrid grid = page.resources().layout().grid();
+    PackSlot row = rows.get(placed.line() / ROW_LINES);
+    MasterworkPage.Entry entry = placed.entry();
+    if (entry != null) {
+      List<String> lore = new ArrayList<>();
+      if (!entry.value().isEmpty()) {
+        lore.add(PackLabels.coloured(entry.tone() == MasterworkPage.Tone.GAIN ? PackLabels.GOLD_INK : PackLabels.FAINT, entry.value()));
+      }
+      for (String line : entry.lines()) {
+        lore.addAll(PackLabels.described(line));
+      }
+      page.face(PackArt.TILE, row);
+      page.put(row, PageBuilder.icon(entry.icon(), PackLabels.coloured(entry.tone() == MasterworkPage.Tone.GAIN ? ink : PackLabels.FAINT, entry.name()), lore),
+          null, page.resources().icon(entry.icon(), page.kit(), entry.tone() != MasterworkPage.Tone.GAIN));
+    }
+    if (placed.markup().isEmpty()) {
+      return;
+    }
+    int indent = placed.indented() ? grid.pitch() + ICON_GAP : 0;
+    TextSpec at = new TextSpec(spec.x() + grid.x(row) + indent,
+        spec.y() + grid.y(row) + ((placed.line() % ROW_LINES) * spec.pitch(page.resources().metrics().lineHeight())),
+        Math.max(1, spec.width() - indent), spec.align(), spec.colour(), spec.lines(), spec.pitch(), spec.top(), spec.breaks());
+    page.text(at, placed.markup());
   }
 
   /** Text line {@code index} of the body, two to a row. */
@@ -191,8 +243,9 @@ final class PackMasterworkScreen {
     page.text(spec.moved(grid.x(row), grid.y(row) + ((index % ROW_LINES) * spec.pitch(page.resources().metrics().lineHeight()))), markup);
   }
 
-  /** The Masterwork button on {@code row}: one click masterworks the skill. */
-  private static void button(PackFrame frame, PageBuilder page, PackSlot row, SkillView skill, String label) {
+  /** The action on {@code row}: Masterwork, the level it needs, Masterworked, or in debug mode the undo. */
+  private static void action(PackFrame frame, PageBuilder page, PackSlot row, SkillView skill, MasterworkState standing,
+                             MasterworkView rules) {
     PackScreens screens = frame.screens();
     PlayerRef viewer = frame.viewer();
     PackGrid grid = page.resources().layout().grid();
@@ -200,14 +253,28 @@ final class PackMasterworkScreen {
     for (int column = 0; column < BUTTON_SLOTS; column++) {
       slots.add(PackGuideScreen.column(row, BUTTON_FROM + column));
     }
-    page.face(PackArt.BUTTON_PRIMARY, slots.get(0));
-    TextSpec spec = page.layout().text(PackGuideScreen.LABEL);
-    if (spec != null) {
-      page.name(new TextSpec(grid.x(slots.get(0)) + 1, grid.y(row) + spec.y(), (BUTTON_SLOTS * grid.pitch()) - 2, Align.CENTRE,
-          PackLabels.MOSS), label);
+    TextSpec label = page.layout().text(PackGuideScreen.LABEL);
+    TextSpec spec = label == null ? null
+        : new TextSpec(grid.x(slots.get(0)) + 1, grid.y(row) + label.y(), (BUTTON_SLOTS * grid.pitch()) - 2, Align.CENTRE, PackLabels.MOSS);
+    boolean undo = standing == MasterworkState.MASTERWORKED && screens.views().unmasterworkOffered(viewer, skill.id());
+    if (standing == MasterworkState.AVAILABLE || undo) {
+      boolean armed = undo && frame.state().armed(UNDO, screens.now());
+      String text = AdaptLanguage.text(!undo ? MasterworkMessages.MASTERWORK
+          : armed ? MasterworkMessages.UNMASTERWORK_CONFIRM : MasterworkMessages.UNMASTERWORK);
+      page.face(undo ? PackArt.BUTTON : PackArt.BUTTON_PRIMARY, slots.get(0));
+      if (spec != null) {
+        page.name(spec, text);
+      }
+      page.group(slots, PageBuilder.named(PackLabels.coloured(undo ? PackLabels.WINE : PackLabels.GOLD_INK, text), undo ? List.of() : List.of(
+              PackLabels.RED + AdaptLanguage.text(MasterworkMessages.NO_MUTATION), PackLabels.RED + AdaptLanguage.text(MutationMessages.PERMANENT))),
+          undo ? (MenuClick click) -> screens.unmasterwork(viewer, skill.id(), slots.get(0))
+              : (MenuClick click) -> screens.masterworkNow(viewer, skill.id()), page.resources().invisible(page.kit()));
+      return;
     }
-    page.group(slots, PageBuilder.named(PackLabels.coloured(PackLabels.GOLD_INK, label), List.of(
-            PackLabels.RED + AdaptLanguage.text(MasterworkMessages.NO_MUTATION), PackLabels.RED + AdaptLanguage.text(MutationMessages.PERMANENT))),
-        (MenuClick click) -> screens.masterworkNow(viewer, skill.id()), page.resources().invisible(page.kit()));
+    if (spec != null) {
+      page.name(standing == MasterworkState.MASTERWORKED ? spec.coloured(PackLabels.GOLD_INK) : spec.coloured(PackLabels.FAINT),
+          standing == MasterworkState.MASTERWORKED ? AdaptLanguage.text(MasterworkMessages.MASTERWORKED)
+              : AdaptLanguage.text(GuiMessages.PACK_LEVEL, trusted("level", rules.requiredLevel())));
+    }
   }
 }

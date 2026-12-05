@@ -12,6 +12,12 @@ import art.arcane.adapt.api.player.LearnOptions;
 import art.arcane.adapt.api.player.LearnResult;
 import art.arcane.adapt.api.player.MasterworkResult;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.client.protocol.ClientProtocol;
+import art.arcane.adapt.client.protocol.HudGlyph;
+import art.arcane.adapt.client.protocol.ServerFrame;
+import art.arcane.adapt.client.server.hud.AbilityGlyphs;
+import art.arcane.adapt.client.server.hud.ClientHud;
+import art.arcane.adapt.client.server.hud.RecordingHudLink;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -80,6 +86,36 @@ class MasterworkHooksTest {
     assertThat(skill.changes).containsExactly(true, false);
     assertThat(hammer.changes).containsExactly(true, false);
     assertThat(hammer.masterworked(player)).isFalse();
+  }
+
+  @Test
+  void undoingAMasterworkTakesThePerksGlyphsOffTheHud() {
+    profile.skill(FORGE).setLevel(20);
+    profile.masterwork(FORGE);
+    RecordingHudLink link = new RecordingHudLink();
+    ClientHud.install(link);
+    try {
+      link.grant(player.uuid(), ClientProtocol.HUD);
+      assertThat(AbilityGlyphs.perkCooldown(player.uuid(), skill, System.currentTimeMillis(), 60_000L)).isTrue();
+      assertThat(AbilityGlyphs.perkStored(player.uuid(), skill, 2, 3)).isTrue();
+      int shown = link.frames().size();
+
+      assertThat(profile.unmasterwork(FORGE).succeeded()).isTrue();
+
+      List<String> cleared = new ArrayList<>();
+      for (ServerFrame frame : link.frames().subList(shown, link.frames().size())) {
+        if (frame instanceof ServerFrame.HudClear clear) {
+          cleared.add(clear.purpose());
+        }
+      }
+      assertThat(cleared).anyMatch((String purpose) -> purpose.endsWith(AbilityGlyphs.perkPurpose(skill, HudGlyph.COOLDOWN)))
+          .anyMatch((String purpose) -> purpose.endsWith(AbilityGlyphs.perkPurpose(skill, HudGlyph.DURATION)));
+      int sent = link.frames().size();
+      AbilityGlyphs.replay(player.uuid());
+      assertThat(link.frames()).hasSize(sent);
+    } finally {
+      ClientHud.uninstall();
+    }
   }
 
   @Test

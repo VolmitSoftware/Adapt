@@ -26,6 +26,13 @@ public sealed interface Route {
     }
   }
 
+  /** What masterworking {@code skillId} gives; only from version {@link ClientProtocol#MASTERWORK_PAGE_VERSION}. */
+  record Masterwork(String skillId) implements Route {
+    public Masterwork {
+      Objects.requireNonNull(skillId, "skillId");
+    }
+  }
+
   /** The guide of {@code skillId}: its index when {@code pageId} is empty, else that page; only under {@link ClientProtocol#GUIDES}. */
   record Guide(String skillId, String pageId) implements Route {
     public Guide {

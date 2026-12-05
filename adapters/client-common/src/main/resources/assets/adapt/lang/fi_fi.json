@@ -12,5 +12,13 @@
   "adapt.screen.masterwork_mutated": "Mutatoitu",
   "adapt.screen.masterwork_past_max": "Yli maksimin",
   "adapt.screen.masterwork_no_mutation": "Sulkee mutaation",
+  "adapt.screen.masterwork_perk": "Etu",
+  "adapt.screen.masterwork_adaptations": "Mukautukset",
+  "adapt.screen.masterwork_when_learned": "Opittuna",
+  "adapt.screen.masterwork_no_gain": "Ei muutosta",
+  "adapt.screen.masterwork_cap": "Yläraja %s",
+  "adapt.screen.masterwork_closes": "Sulkeutuu",
+  "adapt.screen.unmasterwork": "Peru mestariteos",
+  "adapt.screen.unmasterwork_confirm": "Vahvista peruminen",
   "adapt.screen.masterworked": "Mestariteos valmis"
 }

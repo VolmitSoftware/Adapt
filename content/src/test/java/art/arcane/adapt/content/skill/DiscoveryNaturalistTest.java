@@ -146,6 +146,21 @@ class DiscoveryNaturalistTest {
         Id.minecraft("mob_attack"), damage, false, FinalDamage.IDENTITY));
   }
 
+  @Test
+  void anUnmasterworkForgetsTheFightSoARoundTripOpensANewOne() {
+    masterwork();
+    study(ZOMBIE);
+    FakeLiving zombie = MutationKit.zombie(platform.world(), 2.5D, 61D, 0.5D);
+    assertThat(hitBy(zombie, 5D).damage()).isZero();
+
+    assertThat(SkillMasterworks.unmasterwork(profile.getData(), Id.adapt("discovery"))).isEqualTo(SkillMasterworks.Removal.UNMASTERWORKED);
+    assertThat(hitBy(zombie, 5D).damage()).isPositive();
+
+    masterwork();
+
+    assertThat(hitBy(zombie, 5D).damage()).isZero();
+  }
+
   private void masterwork() {
     PlayerSkillLine line = profile.getData().getSkillLine("discovery");
     line.setXp(XP.getXpForLevel(20) + 1D);

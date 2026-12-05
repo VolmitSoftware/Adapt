@@ -639,6 +639,11 @@ final class ScreenSamples implements PackViews, PackActions {
   }
 
   @Override
+  public boolean unmasterworkOffered(PlayerRef ignored, String skillId) {
+    return false;
+  }
+
+  @Override
   public List<String> mutationLeads(PlayerRef ignored) {
     List<String> leads = new ArrayList<>();
     for (Object[] seat : SEATS) {
@@ -681,6 +686,11 @@ final class ScreenSamples implements PackViews, PackActions {
 
   @Override
   public String unmutate(PlayerRef ignored, String skillId) {
+    return null;
+  }
+
+  @Override
+  public String unmasterwork(PlayerRef ignored, String skillId) {
     return null;
   }
 

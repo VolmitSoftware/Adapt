@@ -12,5 +12,13 @@
   "adapt.screen.masterwork_mutated": "변이됨",
   "adapt.screen.masterwork_past_max": "최대 초과",
   "adapt.screen.masterwork_no_mutation": "변이 불가",
+  "adapt.screen.masterwork_perk": "특전",
+  "adapt.screen.masterwork_adaptations": "적응",
+  "adapt.screen.masterwork_when_learned": "습득 시",
+  "adapt.screen.masterwork_no_gain": "변화 없음",
+  "adapt.screen.masterwork_cap": "상한 %s",
+  "adapt.screen.masterwork_closes": "닫히는 것",
+  "adapt.screen.unmasterwork": "마스터워크 취소",
+  "adapt.screen.unmasterwork_confirm": "취소 확인",
   "adapt.screen.masterworked": "마스터워크 완료"
 }

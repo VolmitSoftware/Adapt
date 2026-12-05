@@ -265,6 +265,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     if (!masterworked) {
       SeaborneWet.forget(player.uuid());
+      squallCooldowns.clear(player.uuid());
     }
   }
 

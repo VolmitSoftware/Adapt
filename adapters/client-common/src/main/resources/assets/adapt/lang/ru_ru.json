@@ -12,5 +12,13 @@
   "adapt.screen.masterwork_mutated": "Мутировано",
   "adapt.screen.masterwork_past_max": "Сверх максимума",
   "adapt.screen.masterwork_no_mutation": "Закрывает мутацию",
+  "adapt.screen.masterwork_perk": "Преимущество",
+  "adapt.screen.masterwork_adaptations": "Адаптации",
+  "adapt.screen.masterwork_when_learned": "После изучения",
+  "adapt.screen.masterwork_no_gain": "Без изменений",
+  "adapt.screen.masterwork_cap": "Предел %s",
+  "adapt.screen.masterwork_closes": "Закрывается",
+  "adapt.screen.unmasterwork": "Отменить шедевр",
+  "adapt.screen.unmasterwork_confirm": "Подтвердить отмену",
   "adapt.screen.masterworked": "Шедевр создан"
 }

@@ -7613,6 +7613,7 @@ masterwork_cancelled = "다른 플러그인이 이 마스터워크를 막았습�
 masterwork_removed = "{player}의 {skill} 마스터워크를 제거했습니다."
 masterwork_not_held = "{player}에게는 {skill} 마스터워크가 없습니다."
 masterworks_reset = "{player}의 마스터워크 {count}개를 제거했습니다."
+masterwork_debug_only = "마스터워크 취소: 디버그 모드에서만 가능"
 mutation_level_too_low = "두 스킬 모두 레벨 {level}이 필요합니다."
 mutation_limit_reached = "이 서버에서는 변이를 최대 {limit}개까지 가질 수 있습니다."
 mutations_reset = "{player}의 변이 {count}개를 제거했습니다. 각 변이의 원래 두 스킬이 돌아왔습니다."
@@ -45045,6 +45046,9 @@ perk = "특전"
 past_max = "최대 초과"
 no_mutation = "변이 불가"
 when_learned = "습득 시"
+no_gain = "변화 없음"
+cap = "상한 {level}"
+closes = "닫히는 것"
 announce = "{player} 님이 {skill} 마스터워크 달성"
 
 [adapt.crafting.refusal]

@@ -311,6 +311,7 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     if (!masterworked) {
       swings.remove(player.uuid());
+      parries.clear(player.uuid());
     }
   }
 

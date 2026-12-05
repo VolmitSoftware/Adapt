@@ -12,5 +12,13 @@
   "adapt.screen.masterwork_mutated": "Gemuteerd",
   "adapt.screen.masterwork_past_max": "Boven maximum",
   "adapt.screen.masterwork_no_mutation": "Sluit mutatie af",
+  "adapt.screen.masterwork_perk": "Voordeel",
+  "adapt.screen.masterwork_adaptations": "Aanpassingen",
+  "adapt.screen.masterwork_when_learned": "Na het leren",
+  "adapt.screen.masterwork_no_gain": "Geen wijziging",
+  "adapt.screen.masterwork_cap": "Maximum %s",
+  "adapt.screen.masterwork_closes": "Afgesloten",
+  "adapt.screen.unmasterwork": "Meesterwerk ongedaan maken",
+  "adapt.screen.unmasterwork_confirm": "Ongedaan maken bevestigen",
   "adapt.screen.masterworked": "Meesterwerk voltooid"
 }

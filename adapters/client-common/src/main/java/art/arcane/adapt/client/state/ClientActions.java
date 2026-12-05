@@ -75,6 +75,14 @@ public final class ClientActions {
         return state.version() >= ClientProtocol.MASTERWORK_VERSION && send(new ClientFrame.Masterwork(skillId));
     }
 
+    /**
+     * Asks the server to undo the masterwork of {@code skillId}; it answers only for a player in debug mode. Sends
+     * nothing to a server older than {@link ClientProtocol#MASTERWORK_PAGE_VERSION}.
+     */
+    public boolean unmasterwork(String skillId) {
+        return state.version() >= ClientProtocol.MASTERWORK_PAGE_VERSION && send(new ClientFrame.Unmasterwork(skillId));
+    }
+
     public boolean panelClick(int sessionId, int revision, int slot, ClickKind click) {
         return send(new ClientFrame.PanelClick(sessionId, revision, slot, click));
     }

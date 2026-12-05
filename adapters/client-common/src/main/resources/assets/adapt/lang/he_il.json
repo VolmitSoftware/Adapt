@@ -12,5 +12,13 @@
   "adapt.screen.masterwork_mutated": "עברה מוטציה",
   "adapt.screen.masterwork_past_max": "מעבר למקסימום",
   "adapt.screen.masterwork_no_mutation": "חוסם מוטציה",
+  "adapt.screen.masterwork_perk": "יתרון",
+  "adapt.screen.masterwork_adaptations": "הסתגלויות",
+  "adapt.screen.masterwork_when_learned": "לאחר למידה",
+  "adapt.screen.masterwork_no_gain": "ללא שינוי",
+  "adapt.screen.masterwork_cap": "מקסימום %s",
+  "adapt.screen.masterwork_closes": "נסגר",
+  "adapt.screen.unmasterwork": "ביטול יצירת המופת",
+  "adapt.screen.unmasterwork_confirm": "אישור ביטול",
   "adapt.screen.masterworked": "יצירת מופת הושלמה"
 }

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.seaborrne;
 
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
@@ -93,6 +94,22 @@ class SeaborneSquallTest {
     caller.setSneaking(sneaking);
     adapt.post(new PlayerInteractEvent(caller, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, caller.inventory().mainHand(),
         null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+  }
+
+  @Test
+  void anUnmasterworkEndsTheSquallAndItsCooldown() {
+    masterwork();
+    raise(true);
+
+    assertThat(SkillMasterworks.unmasterwork(profile.getData(), Id.adapt("seaborne"))).isEqualTo(SkillMasterworks.Removal.UNMASTERWORKED);
+    assertThat(SeaborneWet.isWet(caller)).isFalse();
+    raise(true);
+    assertThat(SeaborneWet.isWet(caller)).isFalse();
+
+    masterwork();
+    raise(true);
+
+    assertThat(SeaborneWet.isRainingOn(caller)).isTrue();
   }
 
   private void masterwork() {

@@ -7613,6 +7613,7 @@ masterwork_cancelled = "תוסף אחר עצר את יצירת המופת הזו
 masterwork_removed = "יצירת המופת של {skill} הוסרה מ-{player}."
 masterwork_not_held = "ל-{player} אין יצירת מופת של {skill}."
 masterworks_reset = "הוסרו {count} יצירות מופת מ-{player}."
+masterwork_debug_only = "ביטול יצירת המופת: רק במצב ניפוי באגים"
 mutation_level_too_low = "שתי המיומנויות צריכות רמה {level}."
 mutation_limit_reached = "שרת זה מתיר עד {limit} מוטציות."
 mutations_reset = "הוסרו {count} מוטציות מ-{player}. שתי מיומנויות המקור של כל אחת חזרו."
@@ -45045,6 +45046,9 @@ perk = "יתרון"
 past_max = "מעבר למקסימום"
 no_mutation = "חוסם מוטציה"
 when_learned = "לאחר למידה"
+no_gain = "ללא שינוי"
+cap = "מקסימום {level}"
+closes = "נסגר"
 announce = "{player} השלים יצירת מופת של {skill}"
 
 [adapt.crafting.refusal]

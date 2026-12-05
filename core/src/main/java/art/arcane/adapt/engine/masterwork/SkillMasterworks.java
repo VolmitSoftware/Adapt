@@ -5,6 +5,8 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.player.ProgressEvents;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -85,7 +87,12 @@ public final class SkillMasterworks {
     return Result.MASTERWORKED;
   }
 
-  /** Removes the masterwork of {@code skill}, registered or not, and tells the skill when it is registered. */
+  /**
+   * Removes the masterwork of {@code skill}, registered or not. For a registered skill its groups give back what they
+   * gave ({@link MasterworkGroups#release}), the perk's glyphs leave the player's HUD, and the skill and each of its
+   * adaptations are told so they drop what the perk held. The bonus levels go with the masterwork, and the skill can
+   * be mutated again.
+   */
   public static Removal unmasterwork(PlayerData data, Id skill) {
     if (skill == null || !data.isMasterworked(skill)) {
       return Removal.NOT_MASTERWORKED;
@@ -94,7 +101,17 @@ public final class SkillMasterworks {
       return Removal.CANCELLED;
     }
     data.removeMasterwork(skill);
-    changed(data.ownerPlayer(), registered(skill), false);
+    Skill<?> found = registered(skill);
+    PlayerRef player = data.ownerPlayer();
+    if (found != null) {
+      MasterworkGroups.release(data, found);
+      if (player != null) {
+        for (HudGlyph glyph : HudGlyph.values()) {
+          HudStatus.clearPerk(player.uuid(), found, glyph);
+        }
+      }
+    }
+    changed(player, found, false);
     return Removal.UNMASTERWORKED;
   }
 

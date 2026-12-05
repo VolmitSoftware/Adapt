@@ -126,6 +126,19 @@ class BrewingVolatileMixTest {
     adapt.post(new PotionSplashEvent(thrown, potion, Brews.effects(potion), affected));
   }
 
+  @Test
+  void anUnmasterworkForgetsTheBrewWaitingToBeSetOff() {
+    masterwork();
+    splash(EffectInstance.of(POISON, 900, 0));
+
+    assertThat(SkillMasterworks.unmasterwork(profile.getData(), Id.adapt("brewing"))).isEqualTo(SkillMasterworks.Removal.UNMASTERWORKED);
+    masterwork();
+    splash(EffectInstance.of(SLOWNESS, 1800, 0));
+    platform.scheduler().advance(2);
+
+    assertThat(bystander.effect(POISON)).isNull();
+  }
+
   private void masterwork() {
     PlayerSkillLine line = profile.getData().getSkillLine("brewing");
     line.setXp(XP.getXpForLevel(20) + 1D);

@@ -202,6 +202,8 @@ final class FrameSamples {
     frames.put("client-mutation-request", new ClientFrame.MutationRequest("swords", "stealth", true));
     frames.put("client-open-mutate", new ClientFrame.Open(new Route.Mutate("swords")));
     frames.put("client-unmutate", new ClientFrame.Unmutate("swords"));
+    frames.put("client-open-masterwork", new ClientFrame.Open(new Route.Masterwork("swords")));
+    frames.put("client-unmasterwork", new ClientFrame.Unmasterwork("swords"));
     frames.put("client-masterwork", new ClientFrame.Masterwork("agility"));
     frames.put("client-asset-request", new ClientFrame.AssetRequest(List.of("alchemist:textures/gui/skill/alchemy.png",
         "alchemist:themes/alchemy.json")));
@@ -268,7 +270,7 @@ final class FrameSamples {
         List.of(wallJump),
         List.of(new MasterworkGroupView(new AdaptationView("adapt:agility/leaps", "agility", "Leaps", "", "", ICON, true, 2,
             false, List.of(5, 7), List.of(5, 7), List.of(1, 0), List.of(), List.of(List.of("Wall Jump I", "+1 jump"),
-            List.of("Wall Jump II", "+2 jumps")), List.of(), List.of()), List.of("adapt:agility/wall_jump")))
+            List.of("Wall Jump II", "+2 jumps")), List.of(), List.of()), List.of("adapt:agility/wall_jump"), "Soft landings"))
     );
     PreferenceView aesthetic = new PreferenceView("aesthetic-effects", "Aesthetic effects", "ON", List.of(
         new PreferenceChoiceView("ON", "On", IconRef.item("minecraft:lime_stained_glass_pane"), 1),
@@ -276,7 +278,7 @@ final class FrameSamples {
     ), false);
     return new CatalogView(42L, "en_US", List.of(agility), List.of(aesthetic), new MasterworkView(25, 1,
         List.of(new MasterworkView.Entry("agility", "Windrunner", "Sprinting never tires you",
-            List.of(new MasterworkView.Gain("wall_jump", "One more jump", true))))));
+            List.of(new MasterworkView.Gain("wall_jump", "One more jump", true, List.of(List.of("+3 jumps"))))))));
   }
 
   static PlayerView player() {

@@ -33,7 +33,6 @@ import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.KeptView;
-import art.arcane.adapt.client.view.MasterworkGains;
 import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.PlayerView;
@@ -136,8 +135,7 @@ public final class SkillScreen extends AdaptScreen {
         guideButton = new Button(GUIDE, "", () -> router.open(new Route.Guide(route.skillId(), "")));
         buttonRow = new ButtonRow(mutateButton, guideButton);
         unmutateRow = new UnmutateRow(new SpreadSeal.Hold(UNMUTATE, unmutateGesture, () -> motion().now()));
-        masterwork = new MasterworkControl(MASTERWORK, () -> send("masterwork", ScreenText.MASTERWORK.text(),
-                () -> router.actions().masterwork(route.skillId())));
+        masterwork = new MasterworkControl(MASTERWORK, () -> router.open(new Route.Masterwork(route.skillId())));
         settingsHeading = new SectionHeading("heading:settings", ScreenText.SETTINGS.text());
         adaptationsHeading = new SectionHeading("heading:adaptations", ScreenText.ADAPTATIONS.text());
         detail = new Detail();
@@ -207,7 +205,7 @@ public final class SkillScreen extends AdaptScreen {
             flow.add(unmutateRow);
         }
         if (masterwork.visible()) {
-            flow.text(masterwork, masterwork.least(width, metrics));
+            flow.add(masterwork);
         }
         detail.setVisible(spread && pointed != null);
         detailText.setVisible(spread && pointed != null && !LegacyText.isBlank(detailText.text()));
@@ -246,10 +244,6 @@ public final class SkillScreen extends AdaptScreen {
 
     @Override
     public boolean keyPressed(UiKeyEvent event) {
-        if (event.key() == UiKey.ESCAPE && masterwork.armed() && overlays().isEmpty()) {
-            masterwork.disarm();
-            return true;
-        }
         boolean free = grid != null && grid.maxScroll() > 0 && grid.shown() && event.modifiers().equals(UiModifiers.NONE)
                 && overlays().isEmpty() && !editingText();
         if (free && (event.key() == UiKey.PAGE_UP || event.key() == UiKey.PAGE_DOWN)) {
@@ -437,7 +431,7 @@ public final class SkillScreen extends AdaptScreen {
         if (!open) {
             groups.clear();
             point(null);
-            masterwork.update(MasterworkState.HIDDEN, 0, 0, "", "", MasterworkGains.NONE, false);
+            masterwork.update(MasterworkState.HIDDEN, 0, "");
         }
         if (!ready) {
             notice.setText(catalog == null || player == null ? ScreenText.WAITING.text() : ScreenText.UNAVAILABLE.text());
@@ -470,8 +464,7 @@ public final class SkillScreen extends AdaptScreen {
             return;
         }
         MasterworkView rules = catalog.catalog().masterwork();
-        masterwork.update(line == null ? MasterworkState.HIDDEN : line.masterwork(), rules.requiredLevel(), rules.bonusLevels(),
-                skill.masterworkGroupNames(), rules.perk(skillId), MasterworkGains.of(skill, rules, player.adaptationLevels()), pending());
+        masterwork.update(line == null ? MasterworkState.HIDDEN : line.masterwork(), rules.requiredLevel(), rules.perk(skillId));
         if (unmutate) {
             unmutateRow.hold().set(ScreenText.UNMUTATE.text(), parentAccent(catalog, parents.get(0)), parentAccent(catalog, parents.get(1)));
             unmutateRow.hold().setEnabled(unmutateGesture.fired() || !pending());

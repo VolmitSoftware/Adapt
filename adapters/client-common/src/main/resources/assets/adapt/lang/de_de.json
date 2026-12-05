@@ -12,5 +12,13 @@
   "adapt.screen.masterwork_mutated": "Mutiert",
   "adapt.screen.masterwork_past_max": "Über Maximum",
   "adapt.screen.masterwork_no_mutation": "Schließt Mutation aus",
+  "adapt.screen.masterwork_perk": "Vorteil",
+  "adapt.screen.masterwork_adaptations": "Anpassungen",
+  "adapt.screen.masterwork_when_learned": "Wenn erlernt",
+  "adapt.screen.masterwork_no_gain": "Keine Änderung",
+  "adapt.screen.masterwork_cap": "Maximum %s",
+  "adapt.screen.masterwork_closes": "Ausgeschlossen",
+  "adapt.screen.unmasterwork": "Meisterwerk aufheben",
+  "adapt.screen.unmasterwork_confirm": "Aufheben bestätigen",
   "adapt.screen.masterworked": "Meisterwerk vollendet"
 }

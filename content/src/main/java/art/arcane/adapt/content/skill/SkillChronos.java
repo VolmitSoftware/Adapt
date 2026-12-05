@@ -705,6 +705,13 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
   }
 
   @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      stopCooldowns.clear(player.uuid());
+    }
+  }
+
+  @Override
   public Map<String, String> masterworkPerkValues() {
     return Map.of("radius", Format.f(getConfig().masterworkStopRadius, 0),
         "time", Format.duration((double) getConfig().masterworkStopMillis, 0),

@@ -12,5 +12,13 @@
   "adapt.screen.masterwork_mutated": "Zmutowana",
   "adapt.screen.masterwork_past_max": "Ponad maksimum",
   "adapt.screen.masterwork_no_mutation": "Zamyka mutację",
+  "adapt.screen.masterwork_perk": "Atut",
+  "adapt.screen.masterwork_adaptations": "Adaptacje",
+  "adapt.screen.masterwork_when_learned": "Po nauczeniu",
+  "adapt.screen.masterwork_no_gain": "Bez zmian",
+  "adapt.screen.masterwork_cap": "Limit %s",
+  "adapt.screen.masterwork_closes": "Zamknięte",
+  "adapt.screen.unmasterwork": "Cofnij arcydzieło",
+  "adapt.screen.unmasterwork_confirm": "Potwierdź cofnięcie",
   "adapt.screen.masterworked": "Arcydzieło ukończone"
 }

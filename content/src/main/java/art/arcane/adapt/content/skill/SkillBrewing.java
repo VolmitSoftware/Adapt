@@ -400,6 +400,13 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
   }
 
   @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      mixes.values().removeIf((Mix mix) -> mix.brewer().equals(player.uuid()));
+    }
+  }
+
+  @Override
   public Map<String, String> masterworkPerkValues() {
     return Map.of("radius", Format.f(getConfig().masterworkMixRadius, 0),
         "time", Format.duration((double) getConfig().masterworkMixMillis, 0));

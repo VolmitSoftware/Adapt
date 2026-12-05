@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.skill;
 
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.HudGlyph;
@@ -146,6 +147,22 @@ class ChronosStopTheClockTest {
     ItemRef bottle = player.inventory().mainHand();
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bottle, null, null, null,
         UseResult.DEFAULT, UseResult.DEFAULT));
+  }
+
+  @Test
+  void anUnmasterworkForgetsTheStopsCooldownSoARoundTripStopsAgain() {
+    masterwork();
+    player.holding(ChronoTimeBottle.withStoredSeconds(60D));
+    airClick();
+
+    assertThat(SkillMasterworks.unmasterwork(profile.getData(), Id.adapt("chronos"))).isEqualTo(SkillMasterworks.Removal.UNMASTERWORKED);
+    airClick();
+    assertThat(ChronoTimeBottle.getStoredSeconds(player.inventory().mainHand())).isCloseTo(40D, within(1.0E-6D));
+
+    masterwork();
+    airClick();
+
+    assertThat(ChronoTimeBottle.getStoredSeconds(player.inventory().mainHand())).isCloseTo(20D, within(1.0E-6D));
   }
 
   private void masterwork() {

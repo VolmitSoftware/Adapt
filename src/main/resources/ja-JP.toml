@@ -7613,6 +7613,7 @@ masterwork_cancelled = "別のプラグインがこのマスターワークを�
 masterwork_removed = "{player}の{skill}のマスターワークを取り消しました。"
 masterwork_not_held = "{player}は{skill}をマスターワークしていません。"
 masterworks_reset = "{player}のマスターワークを{count}件取り消しました。"
+masterwork_debug_only = "マスターワークを取り消す: デバッグモードのみ"
 mutation_level_too_low = "両方のスキルがレベル{level}に達している必要があります。"
 mutation_limit_reached = "このサーバーで持てる変異は最大{limit}個です。"
 mutations_reset = "{player}の変異を{count}件削除しました。各変異の元の2スキルが戻りました。"
@@ -45045,6 +45046,9 @@ perk = "特典"
 past_max = "上限超過"
 no_mutation = "変異不可になる"
 when_learned = "習得時"
+no_gain = "変化なし"
+cap = "上限 {level}"
+closes = "閉ざされるもの"
 announce = "{player} が {skill} をマスターワークした"
 
 [adapt.crafting.refusal]

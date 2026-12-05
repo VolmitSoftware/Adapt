@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.engine.gui.MasterworkGui;
+import art.arcane.adapt.engine.world.AdaptDebugMode;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.LanguageSwitcherPort;
 import art.arcane.adapt.localization.catalog.CommandRuntimeMessages;
@@ -96,7 +97,7 @@ public final class AdaptCommands implements DirectorInvocationHook {
     permissions.register("adapt.mutate", "Allows merging two of your own skills into a mutated skill", PermissionDefault.TRUE);
     permissions.register("adapt.mutate.reset", "Allows removing a player's skill mutations", PermissionDefault.OP);
     permissions.register(MasterworkGui.PERMISSION, "Allows masterworking your own skills", PermissionDefault.TRUE);
-    permissions.register(MasterworkGui.RESET_PERMISSION, "Allows removing a player's masterworks and masterworking for others", PermissionDefault.OP);
+    permissions.register(MasterworkGui.RESET_PERMISSION, "Allows masterworking for others and, in debug mode, removing their masterworks", PermissionDefault.OP);
     permissions.register("adapt.clear", "Allows clearing player progression data", PermissionDefault.OP);
     permissions.register(CommandOrphans.PERMISSION, "Allows listing, refunding and deleting progress of missing addons", PermissionDefault.OP);
   }
@@ -307,10 +308,17 @@ public final class AdaptCommands implements DirectorInvocationHook {
     return source.hasPermission(needed) ? Optional.empty() : Optional.of(needed);
   }
 
+  /** True when {@code node} is a {@link DebugModeCommand} and {@code source} is a player outside debug mode. */
+  private static boolean outsideDebugMode(CommandSource source, DirectorRuntimeNode node) {
+    Method method = node.getMethod();
+    return method != null && method.isAnnotationPresent(DebugModeCommand.class)
+        && source.player().map((PlayerRef player) -> !AdaptDebugMode.isActive(player)).orElse(false);
+  }
+
   /** True when {@code source} may run the command {@code node}, or {@code node} is a group holding one it may run. */
   static boolean permitted(CommandSource source, DirectorRuntimeNode node) {
     if (node.isInvocable()) {
-      return deniedPermission(source, node).isEmpty();
+      return deniedPermission(source, node).isEmpty() && !outsideDebugMode(source, node);
     }
     if (AddonCommandRunner.isGraft(node) && AddonCommandRunner.deniedPermission(source, node).isPresent()) {
       return false;

@@ -151,6 +151,23 @@ class AdaptationLearningTransactionTest {
   }
 
   @Test
+  void refundingReceiptsPaysBackTheLevelsAboveTheFloorAndForgetsThem() {
+    harness.level.set(3);
+    harness.storage.put("vault-learning-refund-adapt:test-adaptation-level-1", 3D);
+    harness.storage.put("vault-learning-refund-adapt:test-adaptation-level-2", 4D);
+    harness.storage.put("vault-learning-refund-adapt:test-adaptation-level-3", 5D);
+    when(harness.economy.deposit(harness.player.uuid(), 9D, "Adapt unlearning refund for adapt:test-adaptation and " + PLAYER_ID))
+        .thenReturn(true);
+
+    AdaptationLearningTransaction.refundReceipts(harness.adaptation, harness.skillLine, 1, 3, harness.player);
+
+    verify(harness.economy).deposit(harness.player.uuid(), 9D, "Adapt unlearning refund for adapt:test-adaptation and " + PLAYER_ID);
+    assertThat(harness.storage.get("vault-learning-refund-adapt:test-adaptation-level-1")).isEqualTo(3D);
+    assertThat(harness.storage).doesNotContainKeys("vault-learning-refund-adapt:test-adaptation-level-2",
+        "vault-learning-refund-adapt:test-adaptation-level-3");
+  }
+
+  @Test
   void upgradingPreservesEarlierPaidLevelReceipts() {
     harness.level.set(1);
     harness.storage.put("vault-learning-refund-adapt:test-adaptation-level-1", 3D);

@@ -303,7 +303,7 @@ public final class MutationGui {
     return heading;
   }
 
-  private static GuiElement entryElement(MutationEntry entry) {
+  static GuiElement entryElement(MutationEntry entry) {
     Id item = Id.tryParse(entry.icon().itemId());
     Id model = entry.icon().itemModelId() == null ? null : Id.tryParse(entry.icon().itemModelId());
     GuiElement element = new GuiElement("entry-" + entry.id())

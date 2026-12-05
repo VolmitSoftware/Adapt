@@ -12,5 +12,13 @@
   "adapt.screen.masterwork_mutated": "Mutavęs",
   "adapt.screen.masterwork_past_max": "Virš maksimumo",
   "adapt.screen.masterwork_no_mutation": "Užveria mutaciją",
+  "adapt.screen.masterwork_perk": "Privalumas",
+  "adapt.screen.masterwork_adaptations": "Adaptacijos",
+  "adapt.screen.masterwork_when_learned": "Išmokus",
+  "adapt.screen.masterwork_no_gain": "Be pokyčių",
+  "adapt.screen.masterwork_cap": "Riba %s",
+  "adapt.screen.masterwork_closes": "Užveriama",
+  "adapt.screen.unmasterwork": "Atšaukti šedevrą",
+  "adapt.screen.unmasterwork_confirm": "Patvirtinti atšaukimą",
   "adapt.screen.masterworked": "Paverstas šedevru"
 }
