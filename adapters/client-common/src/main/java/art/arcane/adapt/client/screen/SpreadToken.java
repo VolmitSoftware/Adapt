@@ -2,6 +2,8 @@ package art.arcane.adapt.client.screen;
 
 import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.ui.UiDraw;
+import art.arcane.adapt.client.ui.UiMouseButton;
+import art.arcane.adapt.client.ui.UiMouseEvent;
 import art.arcane.adapt.client.ui.kit.LegacyText;
 import art.arcane.adapt.client.ui.kit.Tooltip;
 import art.arcane.adapt.client.ui.kit.UiControl;
@@ -49,9 +51,30 @@ final class SpreadToken extends UiNode {
     private IconRef icon;
     private int level;
     private String count = "";
+    private Runnable opener;
 
     SpreadToken(String id) {
         super(id);
+    }
+
+    /** What a press or Enter on the medallion opens; null for a medallion that opens nothing. */
+    SpreadToken opens(Runnable open) {
+        opener = open;
+        return this;
+    }
+
+    @Override
+    public boolean mousePressed(UiMouseEvent event) {
+        return event.button() == UiMouseButton.LEFT && activate();
+    }
+
+    @Override
+    public boolean activate() {
+        if (opener == null) {
+            return false;
+        }
+        opener.run();
+        return true;
     }
 
     /** Shows {@code entry}; its detail becomes the tooltip's lines, one per line break. */

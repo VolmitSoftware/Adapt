@@ -30,12 +30,12 @@ public final class CommandRuntimeMessages {
   public static final TextKey ORPHANS_REFUNDED = AdaptKeys.text("command.runtime.orphans_refunded", "Refunded {knowledge} knowledge of {namespace} adaptations to {player}.");
   public static final TextKey ORPHANS_PURGED = AdaptKeys.text("command.runtime.orphans_purged", "Deleted {count} orphaned entries of {namespace} from {player}.");
   public static final TextKey ORPHAN_NAMESPACE_REQUIRED = AdaptKeys.text("command.runtime.orphan_namespace_required", "Name one namespace, such as alchemist.");
-  public static final TextKey MUTATION_MASTERWORKED = AdaptKeys.text("command.runtime.mutation_masterworked", "A masterworked skill cannot be mutated.");
+  public static final TextKey MUTATION_MASTERWORKED = AdaptKeys.text("command.runtime.mutation_masterworked", "A masterworked skill can never be mutated. Masterwork is permanent.");
   public static final TextKey MASTERWORK_CREATED = AdaptKeys.text("command.runtime.masterwork_created", "Masterworked {skill}.");
   public static final TextKey MASTERWORK_PREVIEWED = AdaptKeys.text("command.runtime.masterwork_previewed", "Played the {skill} masterwork for {player}.");
   public static final TextKey MASTERWORK_UNKNOWN_SKILL = AdaptKeys.text("command.runtime.masterwork_unknown_skill", "Unknown skill. Use a skill name, such as swords.");
   public static final TextKey MASTERWORK_UNAVAILABLE_SKILL = AdaptKeys.text("command.runtime.masterwork_unavailable_skill", "That skill cannot be masterworked on this server.");
-  public static final TextKey MASTERWORK_MUTATED = AdaptKeys.text("command.runtime.masterwork_mutated", "A skill in a mutation cannot be masterworked.");
+  public static final TextKey MASTERWORK_MUTATED = AdaptKeys.text("command.runtime.masterwork_mutated", "A mutated skill can never be masterworked. Mutation is permanent.");
   public static final TextKey MASTERWORK_ALREADY = AdaptKeys.text("command.runtime.masterwork_already", "{skill} is already masterworked.");
   public static final TextKey MASTERWORK_LEVEL_TOO_LOW = AdaptKeys.text("command.runtime.masterwork_level_too_low", "The skill needs level {level}.");
   public static final TextKey MASTERWORK_CANCELLED = AdaptKeys.text("command.runtime.masterwork_cancelled", "Another plugin stopped this masterwork.");

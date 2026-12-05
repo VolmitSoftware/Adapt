@@ -12,6 +12,7 @@ import art.arcane.adapt.engine.masterwork.MasterworkNotice;
 import art.arcane.adapt.engine.mutation.PairKeys;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.notification.AdvancementNotification;
+import art.arcane.adapt.engine.adaptation.AdaptationLearningTransaction;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -116,13 +117,14 @@ class MasterworkMenusTest {
     assertThat(C.stripColor(ready.icon().name())).isEqualTo("Masterwork");
     assertThat(ready.icon().glint()).isTrue();
     assertThat(ready.clickable()).isTrue();
-    assertThat(joined(ready)).isEqualTo(C.stripColor(SkillHost.of(skill("swords")).masterworkPerk()) + " Adaptations +1");
+    assertThat(joined(ready)).isEqualTo(C.stripColor(SkillHost.of(skill("swords")).masterworkPerk())
+        + " Adaptations +1 Masterwork or mutate, never both. Permanent.");
 
     level("stealth", 3);
     open("stealth");
     MenuButton blocked = menus.menu.button(MasterworkGui.COLUMN);
     assertThat(blocked.icon().glint()).isFalse();
-    assertThat(blocked.icon().lore()).map(C::stripColor).last().isEqualTo("Needs level " + required);
+    assertThat(joined(blocked)).endsWith("Needs level " + required + " Masterwork or mutate, never both. Permanent.");
 
     click(MasterworkGui.COLUMN);
 
@@ -142,7 +144,7 @@ class MasterworkMenusTest {
 
     MenuButton blocked = menus.menu.button(MasterworkGui.COLUMN);
     assertThat(blocked.clickable()).isFalse();
-    assertThat(blocked.icon().lore()).map(C::stripColor).last().isEqualTo("Mutated");
+    assertThat(blocked.icon().lore()).map(C::stripColor).last().isEqualTo("Closed by mutation");
   }
 
   @Test
@@ -203,7 +205,7 @@ class MasterworkMenusTest {
 
     assertThat(menus.menu.layout()).isEqualTo(MenuLayout.LIST);
     assertThat(names()).contains("Perk", "Adaptations +1", gains.perkName());
-    assertThat(stripped(tile("Masterwork"))).containsExactly("Closes mutation", "This cannot be undone");
+    assertThat(stripped(tile("Masterwork"))).containsExactly("Skill level 15", "Knowledge 0", "Can never be mutated", "This cannot be undone");
     MenuButton row = tile(C.stripColor(raised.getDisplayName()));
     assertThat(stripped(row)).first().asString().startsWith("I \u00bb II");
     for (MasterworkGains.Row still : gains.rows()) {
@@ -230,7 +232,7 @@ class MasterworkMenusTest {
     MenuButton confirm = menus.menu.button(MasterworkRitual.CONFIRM_SLOT);
     assertThat(confirm.icon().type()).isEqualTo(TEMPLATE);
     assertThat(joined(confirm)).isEqualTo(C.stripColor(SkillHost.of(skill("swords")).masterworkPerk())
-        + " Adaptations +1 Closes mutation This cannot be undone");
+        + " Adaptations +1 Skill level 15 Knowledge 0 Can never be mutated This cannot be undone");
     assertThat(profile.getData().isMasterworked(Id.adapt("swords"))).isFalse();
 
     click(MasterworkRitual.CONFIRM_SLOT);
@@ -253,7 +255,7 @@ class MasterworkMenusTest {
     MenuButton levels = menus.menu.button(ChestMenu.slot(1, MasterworkRitual.LEVELS_COLUMN));
     assertThat(C.stripColor(levels.icon().name())).isEqualTo("Adaptations +1");
     assertThat(stripped(levels)).containsExactly(C.stripColor(learned.getDisplayName()) + " I \u00bb II");
-    assertThat(C.stripColor(menus.menu.button(ChestMenu.slot(1, MasterworkRitual.MUTATION_COLUMN)).icon().name())).isEqualTo("Closes mutation");
+    assertThat(C.stripColor(menus.menu.button(ChestMenu.slot(1, MasterworkRitual.MUTATION_COLUMN)).icon().name())).isEqualTo("Can never be mutated");
     assertThat(C.stripColor(menus.menu.button(ChestMenu.slot(1, MasterworkRitual.PERMANENT_COLUMN)).icon().name()))
         .isEqualTo("This cannot be undone");
     MenuButton first = tile(C.stripColor(learned.getDisplayName()));
@@ -326,6 +328,46 @@ class MasterworkMenusTest {
         C.stripColor(skill("stealth").getDisplayName()) + " " + SkillHost.MASTERWORK_EMBLEM + " Masterwork 3/" + required,
         C.stripColor(SkillHost.of(skill("axes")).masterworkDisplayName(0)) + " "
             + C.stripColor(SkillHost.of(skill("axes")).masterworkPerk()));
+  }
+
+  @Test
+  void aBonusesRowOpensItsAdaptation() {
+    level("swords", required);
+    Adaptation<?> raised = skill("swords").getAdaptations().stream().filter((Adaptation<?> a) -> a.getMaxLevel() > 1).findFirst().orElseThrow();
+    profile.getData().getSkillLine("swords").setAdaptation(raised, 1);
+    masterwork("swords");
+    MasterworkBonuses.open(player, skill("swords"));
+    settle();
+
+    MenuButton row = tile(C.stripColor(raised.getDisplayName()));
+    assertThat(row.clickable()).isTrue();
+    row.action().click(new MenuClick(player, menus.session, 0, ClickKind.LEFT));
+    settle();
+
+    assertThat(C.stripColor(menus.menu.title())).contains(C.stripColor(raised.getDisplayName()));
+  }
+
+  @Test
+  void aMasterworkedSkillsTreeStillOpensLearnsAndUnlearns() {
+    PlayerSkillLine line = level("swords", required);
+    line.setKnowledge(500L);
+    Adaptation<?> raised = skill("swords").getAdaptations().stream().filter((Adaptation<?> a) -> a.getMaxLevel() > 2).findFirst().orElseThrow();
+    String id = raised.getId().toString();
+    line.setAdaptation(raised, 1);
+    masterwork("swords");
+
+    open("swords");
+    MenuButton tile = tile(C.stripColor(raised.getShortName(1)));
+    assertThat(tile.clickable()).isTrue();
+    tile.action().click(new MenuClick(player, menus.session, 0, ClickKind.LEFT));
+    settle();
+    assertThat(C.stripColor(menus.menu.title())).contains(C.stripColor(raised.getDisplayName()));
+
+    assertThat(AdaptationLearningTransaction.learn(raised, player, 2, false)).isEqualTo(AdaptationLearningTransaction.Result.LEARNED);
+    assertThat(line.getAdaptationLevel(id)).isEqualTo(2);
+    assertThat(AdaptationLearningTransaction.unlearn(raised, player, 1, false)).isEqualTo(AdaptationLearningTransaction.Result.UNLEARNED);
+    assertThat(line.getAdaptationLevel(id)).isEqualTo(1);
+    assertThat(profile.getData().isMasterworked(Id.adapt("swords"))).isTrue();
   }
 
   private MenuButton tile(String name) {

@@ -3,7 +3,9 @@ package art.arcane.adapt.engine.gui;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.api.player.MasterworkResult;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.client.view.MasterworkGains;
@@ -49,6 +51,7 @@ public final class MasterworkBonuses {
   private static final Id LEVELS = Id.minecraft("experience_bottle");
   private static final Id GROUPS = Id.minecraft("chain");
   private static final Id WHEN_LEARNED = Id.minecraft("book");
+  private static final Id COST = Id.minecraft("gold_nugget");
   private static final Id CLOSES = Id.minecraft("barrier");
   private static final Id UNDO = Id.minecraft("grindstone");
   private static final Id ARMED = Id.minecraft("red_stained_glass_pane");
@@ -73,7 +76,7 @@ public final class MasterworkBonuses {
     PlayerData data = adaptPlayer.getData();
     MasterworkGains gains = MasterworkSummary.of(skill, data);
     List<MasterworkPage.Section> sections = MasterworkPage.of(gains, MasterworkWords.INSTANCE,
-        MasterworkGui.standing(skill, data) == MasterworkGui.Standing.DONE);
+        MasterworkGui.standing(skill, data) == MasterworkGui.Standing.DONE, AdaptConfig.get().getMutations().getRequiredSkillLevel());
     List<List<MasterworkPage.Entry>> groups = new ArrayList<>(sections.size());
     int total = 0;
     for (MasterworkPage.Section section : sections) {
@@ -94,11 +97,12 @@ public final class MasterworkBonuses {
         .setRole(MenuRole.HEADER));
     GuiFrame.body(window, layout.page(shown), (GuiFrame.Cell<MasterworkPage.Entry> cell) -> cell.heading()
         ? heading(sections.get(cell.group()))
-        : entry(cell.item()).setSection(sections.get(cell.group()).heading()));
+        : entry(cell.item(), opener(player, skill, sections.get(cell.group()).kind(), cell.item()))
+            .setSection(sections.get(cell.group()).heading()));
     GuiFrame.back(window, () -> ComponentHost.of(skill).openGui(player));
     GuiFrame.pager(window, shown, layout.pageCount(), total, (int target) -> open(player, skill, target, false));
     MasterworkGui.Standing standing = MasterworkGui.standing(skill, data);
-    GuiElement action = action(player, skill, standing);
+    GuiElement action = action(player, skill, standing, sections);
     if (action != null) {
       GuiFrame.footer(window, GuiFrame.Slot.ACTION, action);
     }
@@ -110,7 +114,8 @@ public final class MasterworkBonuses {
   }
 
   /** The action slot: Masterwork for a player who may, what blocks it otherwise, or Masterworked once done. */
-  private static GuiElement action(PlayerRef player, Skill<?> skill, MasterworkGui.Standing standing) {
+  private static GuiElement action(PlayerRef player, Skill<?> skill, MasterworkGui.Standing standing,
+                                   List<MasterworkPage.Section> sections) {
     if (standing == MasterworkGui.Standing.DONE) {
       return GuiTheme.element("masterwork-done", MASTERWORK, "gui", "masterwork", "perk")
           .setName(TextFormat.GOLD + SkillHost.MASTERWORK_EMBLEM + " " + AdaptLanguage.text(MasterworkMessages.MASTERWORKED))
@@ -124,8 +129,7 @@ public final class MasterworkBonuses {
       return GuiTheme.element("masterwork", MASTERWORK, "gui", "masterwork", "masterwork")
           .setName(TextFormat.GOLD + AdaptLanguage.text(MasterworkMessages.MASTERWORK))
           .setEnchanted(true)
-          .addLore(TextFormat.RED + AdaptLanguage.text(MasterworkMessages.NO_MUTATION))
-          .addLore(TextFormat.RED + AdaptLanguage.text(MutationMessages.PERMANENT))
+          .addLore(terms(sections))
           .setRole(MenuRole.ACTION)
           .onLeftClick((MenuClick e) -> MasterworkRitual.open(player, skill));
     }
@@ -136,6 +140,21 @@ public final class MasterworkBonuses {
             : AdaptLanguage.text(MutationMessages.NEEDS_LEVEL,
                 trusted("level", AdaptConfig.get().getMutations().getRequiredSkillLevel()))))
         .setRole(MenuRole.INFO);
+  }
+
+  /** What masterworking costs, each as its label and value, then what it closes off in red: the lines the action carries. */
+  static List<String> terms(List<MasterworkPage.Section> sections) {
+    List<String> lines = new ArrayList<>(4);
+    for (MasterworkPage.Section section : sections) {
+      for (MasterworkPage.Entry entry : section.entries()) {
+        if (section.kind() == MasterworkPage.Kind.COST) {
+          lines.add(TextFormat.GRAY + entry.name() + " " + TextFormat.WHITE + entry.value());
+        } else if (section.kind() == MasterworkPage.Kind.CLOSES) {
+          lines.add(TextFormat.RED + entry.name());
+        }
+      }
+    }
+    return lines;
   }
 
   /** The debug-mode undo: the first click arms it, the second undoes the masterwork and reopens the page. */
@@ -171,6 +190,7 @@ public final class MasterworkBonuses {
       case LEVELS -> LEVELS;
       case GROUPS -> GROUPS;
       case WHEN_LEARNED -> WHEN_LEARNED;
+      case COST -> COST;
       case CLOSES -> CLOSES;
     };
     return new GuiElement("section-" + section.kind().name().toLowerCase(Locale.ROOT)).setMaterial(material)
@@ -179,7 +199,7 @@ public final class MasterworkBonuses {
   }
 
   /** One entry as the mutation lists show theirs, with its value and lines in the colours of how it reads. */
-  private static GuiElement entry(MasterworkPage.Entry entry) {
+  private static GuiElement entry(MasterworkPage.Entry entry, Runnable open) {
     TextFormat name = switch (entry.tone()) {
       case GAIN -> TextFormat.WHITE;
       case STILL -> TextFormat.GRAY;
@@ -187,7 +207,10 @@ public final class MasterworkBonuses {
     };
     GuiElement element = MutationGui.entryElement(new MutationEntry(entry.id(), entry.icon(), entry.name(), "", entry.level()))
         .setName(name + entry.name())
-        .setRole(MenuRole.INFO);
+        .setRole(open == null ? MenuRole.INFO : MenuRole.ENTRY);
+    if (open != null) {
+      element.onLeftClick((MenuClick e) -> open.run());
+    }
     if (!entry.value().isEmpty()) {
       element.addLore((entry.tone() == MasterworkPage.Tone.GAIN ? TextFormat.GOLD : TextFormat.DARK_GRAY) + entry.value());
     }
@@ -195,6 +218,15 @@ public final class MasterworkBonuses {
       element.addLore(TextFormat.YELLOW + line);
     }
     return element;
+  }
+
+  /** What a click on {@code entry} opens: its adaptation's page for an entry of the skill's adaptations, else nothing. */
+  private static Runnable opener(PlayerRef player, Skill<?> skill, MasterworkPage.Kind kind, MasterworkPage.Entry entry) {
+    if (kind != MasterworkPage.Kind.LEVELS && kind != MasterworkPage.Kind.WHEN_LEARNED) {
+      return null;
+    }
+    Adaptation<?> adaptation = SkillMutations.find(skill, entry.id());
+    return adaptation == null ? null : () -> ComponentHost.of(adaptation).openGui(player);
   }
 
   private static AdaptPlayer adaptPlayer(PlayerRef player) {

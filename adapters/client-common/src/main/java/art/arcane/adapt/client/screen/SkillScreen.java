@@ -71,6 +71,10 @@ public final class SkillScreen extends AdaptScreen {
     static final String GUIDE = "guide:open";
     /** The id of the Unmutate hold control, shown on a mutation's page while the player is in debug mode. */
     static final String UNMUTATE = "action:unmutate";
+    /** The id of the reason beside a Mutate button a masterwork closed. */
+    static final String MUTATE_CLOSED = "mutate:closed";
+    /** The id of the line saying a skill takes one path, shown until it takes one. */
+    static final String ONE_PATH = "path:one";
     /** The id of the Masterwork button, shown while the server offers or refuses masterworking this skill. */
     static final String MASTERWORK = "action:masterwork";
     /** The columns of adaptation cards on a page, three so a parent's three upgrades make one row. */
@@ -104,6 +108,8 @@ public final class SkillScreen extends AdaptScreen {
     private final Toggle switchAll;
     private final Button mutateButton;
     private final Button guideButton;
+    private final Label mutateClosed = new Label(MUTATE_CLOSED, ScreenText.MUTATE_CLOSED.text()).setColor(Palette.muted());
+    private final Label onePath = new Label(ONE_PATH, ScreenText.ONE_PATH.text()).setWrap(true).setColor(Palette.lock());
     private final ButtonRow buttonRow;
     private final HoldToConfirm unmutateGesture = new HoldToConfirm();
     private final UnmutateRow unmutateRow;
@@ -117,6 +123,7 @@ public final class SkillScreen extends AdaptScreen {
     private UiNode pointed;
     private boolean settings;
     private boolean mutate;
+    private boolean closedByMasterwork;
     private boolean unmutate;
 
     SkillScreen(ScreenRouter router, Route.Skill route) {
@@ -133,7 +140,7 @@ public final class SkillScreen extends AdaptScreen {
             }
         });
         guideButton = new Button(GUIDE, "", () -> router.open(new Route.Guide(route.skillId(), "")));
-        buttonRow = new ButtonRow(mutateButton, guideButton);
+        buttonRow = new ButtonRow(mutateButton, mutateClosed, guideButton);
         unmutateRow = new UnmutateRow(new SpreadSeal.Hold(UNMUTATE, unmutateGesture, () -> motion().now()));
         masterwork = new MasterworkControl(MASTERWORK, () -> router.open(new Route.Masterwork(route.skillId())));
         settingsHeading = new SectionHeading("heading:settings", ScreenText.SETTINGS.text());
@@ -197,8 +204,10 @@ public final class SkillScreen extends AdaptScreen {
         flow.add(identity);
         flow.add(notice);
         flow.add(hint);
-        mutateButton.setVisible(mutate);
-        if (mutate || guideButton.visible()) {
+        mutateButton.setVisible(mutate || closedByMasterwork);
+        mutateButton.setEnabled(!closedByMasterwork);
+        mutateClosed.setVisible(closedByMasterwork);
+        if (mutate || closedByMasterwork || guideButton.visible()) {
             flow.add(buttonRow);
         }
         if (unmutate) {
@@ -206,6 +215,9 @@ public final class SkillScreen extends AdaptScreen {
         }
         if (masterwork.visible()) {
             flow.add(masterwork);
+        }
+        if (onePath.visible()) {
+            flow.add(onePath, 1);
         }
         detail.setVisible(spread && pointed != null);
         detailText.setVisible(spread && pointed != null && !LegacyText.isBlank(detailText.text()));
@@ -368,7 +380,7 @@ public final class SkillScreen extends AdaptScreen {
         if (tile instanceof AdaptationTile card) {
             int level = card.level();
             String words = level == 0 ? ScreenText.NOT_LEARNED.text()
-                    : ScreenText.LEVEL_OF.text(ScreenText.roman(level), ScreenText.roman(card.adaptation().maxLevel()));
+                    : MasterworkMark.levelWords(level, card.bonus(), card.adaptation().maxLevel());
             return new Shown(card.adaptation(), words, card.statusText(), card::statusColor);
         }
         if (tile instanceof KeptTile kept && kept.adaptation() != null) {
@@ -428,6 +440,9 @@ public final class SkillScreen extends AdaptScreen {
         hint.setVisible(ready && !open);
         chip("stat:knowledge").setVisible(ready);
         chip("stat:power").setVisible(ready);
+        MasterworkState path = open && player != null ? pathState(player) : MasterworkState.HIDDEN;
+        closedByMasterwork = path.masterworked() && router().state().has(ClientProtocol.MUTATE);
+        onePath.setVisible(path == MasterworkState.AVAILABLE || path == MasterworkState.LEVEL_TOO_LOW);
         if (!open) {
             groups.clear();
             point(null);
@@ -672,6 +687,12 @@ public final class SkillScreen extends AdaptScreen {
         }
     }
 
+    /** Where this skill stands on Masterwork for {@code player}; hidden without a line. */
+    private MasterworkState pathState(PlayerView player) {
+        SkillLineView line = CatalogIndex.line(player, skillId);
+        return line == null ? MasterworkState.HIDDEN : line.masterwork();
+    }
+
     /**
      * The Mutate and Guide buttons, those showing, each at its own width from the left of the page, like the adaptation
      * page's Learn button.
@@ -679,9 +700,9 @@ public final class SkillScreen extends AdaptScreen {
     private static final class ButtonRow extends UiGroup {
         private static final int GAP = 4;
 
-        private ButtonRow(Button... buttons) {
+        private ButtonRow(UiNode... buttons) {
             super("mutate");
-            for (Button button : buttons) {
+            for (UiNode button : buttons) {
                 add(button);
             }
         }
@@ -705,7 +726,7 @@ public final class SkillScreen extends AdaptScreen {
                     continue;
                 }
                 int width = Math.min(box.right() - x, button.preferredWidth(metrics));
-                button.place(new UiRect(x, box.y(), Math.max(0, width), button.preferredHeight(box.width(), metrics)), metrics);
+                button.place(new UiRect(x, box.y(), Math.max(0, width), box.height()), metrics);
                 x += width + GAP;
             }
         }

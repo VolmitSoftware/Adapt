@@ -119,7 +119,7 @@ class PackMasterworkTest {
     screens.openSkill(player, "adapt:agility");
 
     assertThat(LegacyText.plain(button(PackSkillScreen.MUTATE).icon().name())).isEqualTo("Masterwork");
-    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt", "Adaptations +1");
+    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt", "Adaptations +1", "Masterwork or mutate, never both. Permanent.");
   }
 
   @Test
@@ -131,13 +131,13 @@ class PackMasterworkTest {
 
     assertThat(server.calls).isEmpty();
     assertThat(page()).contains("Perk", "Falls never hurt", "Adaptations +1", "Super Jump:", "III \u00bb IV Past max",
-        "Jumps charge twice as fast", "When learned", "Wall Jump", "One more wall jump", "Closes mutation", "This cannot be undone");
+        "Jumps charge twice as fast", "Cost: Skill level 10, Knowledge 0", "Can never be mutated", "This cannot be undone");
     MenuButton perk = windows.window(player).button(layout(PackGuideScreen.SCREEN).slots(PackGuideScreen.ROWS).get(1));
     assertThat(LegacyText.plain(perk.icon().name())).isEqualTo("Falls never hurt");
     assertThat(perk.clickable()).isFalse();
     assertThat(LegacyText.plain(windows.window(player).button(confirm()).icon().name())).isEqualTo("Masterwork");
     assertThat(windows.window(player).button(confirm()).icon().lore().stream().map(LegacyText::plain))
-        .containsExactly("Closes mutation", "This cannot be undone");
+        .containsExactly("Can never be mutated", "This cannot be undone");
   }
 
   @Test
@@ -193,7 +193,7 @@ class PackMasterworkTest {
     int leaves = 0;
     for (boolean more = true; more; leaves++) {
       String text = page();
-      assertThat(text).as("leaf " + leaves).contains("Closes mutation", "This cannot be undone");
+      assertThat(text).as("leaf " + leaves).contains("Cost: Skill level 10, Knowledge 0", "Can never be mutated", "This cannot be undone");
       assertThat(windows.window(player).button(confirm())).as("button on leaf " + leaves).isNotNull();
       for (int index = 0; index < 30; index++) {
         if (text.contains("Extra " + index + ": II \u00bb III")) {
@@ -219,7 +219,7 @@ class PackMasterworkTest {
     screens.openSkill(player, "adapt:agility");
     click(PackSkillScreen.MUTATE);
 
-    assertThat(page()).contains("Perk", "Closes mutation", "This cannot be undone");
+    assertThat(page()).contains("Perk", "Can never be mutated", "This cannot be undone");
     assertThat(windows.window(player).click(confirm(), ClickKind.LEFT)).isTrue();
     assertThat(server.calls).containsExactly("masterwork adapt:agility");
   }
@@ -242,7 +242,7 @@ class PackMasterworkTest {
     state(MasterworkState.AVAILABLE);
     screens.openSkill(player, "adapt:agility");
 
-    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt");
+    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt", "Masterwork or mutate, never both. Permanent.");
     click(PackSkillScreen.MUTATE);
     assertThat(page()).doesNotContain("Adaptations +");
   }
@@ -268,10 +268,10 @@ class PackMasterworkTest {
     screens.openSkill(player, "adapt:agility");
 
     assertThat(LegacyText.plain(button(PackSkillScreen.MUTATE).icon().name())).isEqualTo("Masterwork");
-    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Level 10");
+    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Level 10", "Masterwork or mutate, never both. Permanent.");
     click(PackSkillScreen.MUTATE);
 
-    assertThat(page()).contains("Falls never hurt", "Adaptations +1", "Level 10", "Closes mutation");
+    assertThat(page()).contains("Falls never hurt", "Adaptations +1", "Level 10", "Can never be mutated");
     assertThat(windows.window(player).button(confirm()).clickable()).isFalse();
     assertThat(server.calls).isEmpty();
   }
@@ -281,7 +281,7 @@ class PackMasterworkTest {
     state(MasterworkState.MUTATED);
     screens.openSkill(player, "adapt:agility");
 
-    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Mutated");
+    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Closed by mutation");
     click(PackSkillScreen.MUTATE);
     assertThat(server.calls).isEmpty();
   }
@@ -296,6 +296,59 @@ class PackMasterworkTest {
     assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt", "Adaptations +1");
     assertThat(LegacyText.plain(button("icon").icon().name())).isEqualTo("Windborne ⚜");
     assertThat(windows.window(player).menu.title()).isEqualTo("Windborne");
+  }
+
+  @Test
+  void whatIsNotLearnedYetTurnsOverWithTheCostAndClosureStillBesideTheButton() {
+    gains(3);
+    screens.openSkill(player, "adapt:agility");
+    click(PackSkillScreen.MUTATE);
+
+    assertThat(windows.window(player).click(layout(PackGuideScreen.SCREEN).slot("foot.next"), ClickKind.LEFT)).isTrue();
+
+    assertThat(page()).contains("When learned", "Wall Jump", "One more wall jump", "Cost: Skill level 10, Knowledge 0",
+        "Can never be mutated", "This cannot be undone");
+  }
+
+  @Test
+  void aMasterworkedSkillShowsMutateClosedWithTheReason() {
+    state(MasterworkState.MASTERWORKED);
+    screens.openSkill(player, "adapt:agility");
+
+    assertThat(LegacyText.plain(button(PackSkillScreen.MUTATE_UNDER).icon().name())).isEqualTo("Mutate");
+    assertThat(lore(PackSkillScreen.MUTATE_UNDER)).containsExactly("Closed by masterwork");
+    click(PackSkillScreen.MUTATE_UNDER);
+
+    assertThat(noticeShown("Closed by masterwork")).isTrue();
+    assertThat(server.calls).isEmpty();
+  }
+
+  @Test
+  void anAdaptationRowOfThePageOpensThatAdaptation() {
+    gains(3);
+    state(MasterworkState.MASTERWORKED);
+    assertThat(screens.openMasterwork(player, "adapt:agility")).isTrue();
+
+    PackSlot row = layout(PackGuideScreen.SCREEN).slots(PackGuideScreen.ROWS).stream()
+        .filter((PackSlot slot) -> windows.window(player).button(slot) != null
+            && LegacyText.plain(windows.window(player).button(slot).icon().name()).equals("Super Jump"))
+        .findFirst().orElseThrow();
+    assertThat(windows.window(player).click(row, ClickKind.LEFT)).isTrue();
+
+    assertThat(name(layout(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.LEVELS).slot("icon"))).isEqualTo("Super Jump");
+  }
+
+  @Test
+  void aMasterworkedSkillsCardsStillLearnAndUnlearn() {
+    server.player = ScreenFixtures.player(1, 40L);
+    state(MasterworkState.MASTERWORKED);
+    screens.openSkill(player, "adapt:agility");
+
+    ScreenLayout skill = layout(PackSkillScreen.SCREEN);
+    assertThat(windows.window(player).click(skill.cards().get(1).icon(), ClickKind.SHIFT_LEFT)).isTrue();
+    assertThat(windows.window(player).click(skill.cards().get(1).icon(), ClickKind.SHIFT_RIGHT)).isTrue();
+
+    assertThat(server.calls).containsExactly("learn adapt:agility/super_jump 2", "unlearn adapt:agility/super_jump 0");
   }
 
   @Test
@@ -425,9 +478,9 @@ class PackMasterworkTest {
     state(MasterworkState.AVAILABLE);
     screens.openSkill(player, "adapt:agility");
 
-    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt", "Grouped: Leaps");
+    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt", "Grouped: Leaps", "Masterwork or mutate, never both. Permanent.");
     click(PackSkillScreen.MUTATE);
-    assertThat(page()).contains("Grouped: 1", "Leaps", "Super Jump, Wall Jump", "Closes mutation").doesNotContain("Adaptations +1");
+    assertThat(page()).contains("Grouped: 1", "Leaps", "Super Jump, Wall Jump", "Can never be mutated").doesNotContain("Adaptations +1");
   }
 
   @Test

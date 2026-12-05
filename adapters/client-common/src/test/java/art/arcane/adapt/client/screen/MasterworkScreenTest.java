@@ -37,6 +37,10 @@ class MasterworkScreenTest {
     private static final Route.Masterwork ROUTE = new Route.Masterwork("agility");
 
     /** Agility with a gain on Wall Jump, learned at level 1, in {@code state}; {@code debug} puts the player in debug mode. */
+    private static final String AGILITY_PERK = "Flow State: each different Agility move within 3s of the last adds a Flow stack, up to 5, "
+            + "each worth 4% move speed; at 5 stacks Agility moves have no cooldown. Flow ends 3s after you stop moving. You also keep one "
+            + "double jump in mid-air (not while Rift Blink's trigger is Double-jump), given back by every Wall Jump kick.";
+
     private static ScreenFixture page(MasterworkState state, boolean debug) {
         CatalogView base = PreviewSamples.catalog();
         CatalogView catalog = new CatalogView(base.revision(), base.locale(), base.skills(), base.preferences(),
@@ -66,6 +70,11 @@ class MasterworkScreenTest {
         return assertInstanceOf(MasterworkScreen.EntryRow.class, fixture.find("masterwork:" + kind.name().toLowerCase() + ":" + id));
     }
 
+    private static String text(ScreenFixture fixture, String id) {
+        UiNode node = fixture.find(id);
+        return node instanceof Label label && node.shown() ? label.text() : "";
+    }
+
     private static String status(ScreenFixture fixture) {
         UiNode node = fixture.find(MasterworkScreen.STATUS);
         return node instanceof Label label && node.shown() ? label.text() : "";
@@ -85,8 +94,9 @@ class MasterworkScreenTest {
         assertTrue(wallJump.value().startsWith("I \u00bb II"), wallJump.value());
         assertTrue(wallJump.lines().contains("One more jump"), wallJump.lines().toString());
         assertEquals(MasterworkPage.Tone.GAIN, wallJump.tone());
-        assertEquals(ScreenText.MASTERWORK_NO_MUTATION.text(), row(fixture, MasterworkPage.Kind.CLOSES, MasterworkPage.NO_MUTATION).entry().name());
-        assertEquals(ScreenText.PERMANENT.text(), row(fixture, MasterworkPage.Kind.CLOSES, MasterworkPage.PERMANENT).entry().name());
+        assertEquals(ScreenText.MASTERWORK_COST.text() + ": " + ScreenText.MASTERWORK_COST_LEVEL.text() + " " + MasterworkControlTest.REQUIRED
+                + " \u00b7 " + ScreenText.MASTERWORK_COST_KNOWLEDGE.text() + " 0", text(fixture, MasterworkScreen.COST));
+        assertEquals(ScreenText.MASTERWORK_NO_MUTATION.text() + " \u00b7 " + ScreenText.PERMANENT.text(), text(fixture, MasterworkScreen.CLOSES));
         assertTrue(fixture.sent.isEmpty());
     }
 
@@ -196,25 +206,63 @@ class MasterworkScreenTest {
     }
 
     @Test
-    void aPerkTooLongToShareItsPageSendsWhatClosesOffToTheTurningPages() {
-        String perk = "Flow State: " + "each different move within three seconds of the last adds a stack, ".repeat(6) + "and so on.";
-        ScreenFixture fixture = MasterworkControlTest.fixture(MasterworkState.AVAILABLE, perk, MasterworkControlTest.BONUS);
+    void theLongestPerkAtTheLargestScaleKeepsCostAndClosureBesideTheAction() {
+        CatalogView base = PreviewSamples.catalog();
+        CatalogView catalog = new CatalogView(base.revision(), base.locale(), base.skills(), base.preferences(),
+                new MasterworkView(MasterworkControlTest.REQUIRED, MasterworkControlTest.BONUS,
+                        List.of(new MasterworkView.Entry("agility", "Windrunner", AGILITY_PERK))));
+        PlayerView player = PreviewSamples.player();
+        List<SkillLineView> lines = new ArrayList<>();
+        for (SkillLineView line : player.skills()) {
+            lines.add(line.skillId().equals("agility") ? new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(),
+                    line.xpToNext(), line.knowledge(), MasterworkState.AVAILABLE) : line);
+        }
+        ScreenFixture fixture = new ScreenFixture(480, 270, 4.0, catalog,
+                new PlayerView(player.header(), lines, player.adaptationLevels(), player.preferences(), player.access()));
         fixture.open(ROUTE);
+        fixture.render();
 
         Button action = button(fixture, MasterworkScreen.MASTERWORK);
-        assertTrue(action.shown());
-        boolean found = false;
-        for (int leaf = 0; leaf < 6 && !found; leaf++) {
-            UiNode closes = fixture.find("masterwork:closes:" + MasterworkPage.PERMANENT);
-            if (closes != null && closes.shown() && closes.bounds().height() > 0) {
-                found = true;
-                assertFalse(button(fixture, MasterworkScreen.MASTERWORK).shown() && closes.bounds().intersects(action.bounds()),
-                        closes.bounds() + " over " + action.bounds());
-            } else {
+        UiNode cost = fixture.find(MasterworkScreen.COST);
+        UiNode closes = fixture.find(MasterworkScreen.CLOSES);
+        for (UiNode node : List.of(action, cost, closes)) {
+            assertTrue(node.shown() && node.bounds().height() > 0, node.id() + " is not on the first view");
+            assertTrue(node.bounds().y() >= 0 && node.bounds().bottom() <= 270, node.id() + " " + node.bounds());
+        }
+        assertTrue(cost.bounds().bottom() <= closes.bounds().y() && closes.bounds().bottom() <= action.bounds().y(),
+                cost.bounds() + " " + closes.bounds() + " " + action.bounds());
+        assertTrue(action.bounds().y() - closes.bounds().bottom() <= 8, "closure is away from the action");
+        boolean perk = false;
+        for (int leaf = 0; leaf < 6 && !perk; leaf++) {
+            UiNode row = fixture.find("masterwork:perk:perk");
+            perk = row != null && row.shown() && row.bounds().height() > 0;
+            if (!perk) {
                 fixture.key(UiKey.PAGE_DOWN);
             }
+            UiNode still = fixture.find(MasterworkScreen.CLOSES);
+            assertTrue(still.shown() && still.bounds().height() > 0, "closure left the view on leaf " + leaf);
         }
-        assertTrue(found, "what the masterwork closes off is still on the page");
+        assertTrue(perk, "the perk is still on the page");
+    }
+
+    @Test
+    void anAdaptationRowOpensThatAdaptation() {
+        ScreenFixture fixture = page(MasterworkState.MASTERWORKED, false);
+
+        fixture.click(row(fixture, MasterworkPage.Kind.LEVELS, WALL_JUMP).token());
+        assertEquals(new Route.Adaptation(WALL_JUMP), fixture.router.current().route());
+
+        fixture.open(ROUTE);
+        fixture.click(row(fixture, MasterworkPage.Kind.LEVELS, WALL_JUMP));
+        assertEquals(new Route.Adaptation(WALL_JUMP), fixture.router.current().route());
+    }
+
+    @Test
+    void theCostLeavesOnceTheSkillIsMasterworked() {
+        ScreenFixture fixture = page(MasterworkState.MASTERWORKED, false);
+
+        assertEquals("", text(fixture, MasterworkScreen.COST));
+        assertEquals(ScreenText.MASTERWORK_NO_MUTATION.text() + " \u00b7 " + ScreenText.PERMANENT.text(), text(fixture, MasterworkScreen.CLOSES));
     }
 
     @Test

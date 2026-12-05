@@ -27,6 +27,7 @@ import art.arcane.adapt.client.server.AdaptScreens;
 import art.arcane.adapt.command.PlayerCommandSource;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.CommandRuntimeMessages;
+import art.arcane.adapt.localization.catalog.MasterworkMessages;
 import art.arcane.adapt.localization.catalog.MutationMessages;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.MenuClick;
@@ -81,10 +82,23 @@ public final class MutationGui {
   /** The Mutate button for a skill page, or null when the page does not offer it to this player. */
   public static GuiElement entry(Skill<?> skill, PlayerRef player, PlayerData data) {
     SkillRegistry registry = registry();
+    if (registry != null && closedByMasterwork(skill, data)) {
+      return GuiTheme.element("mutate", MUTATE, "gui", "mutation", "closed")
+          .setName(TextFormat.DARK_GRAY + AdaptLanguage.text(MutationMessages.MUTATE))
+          .addLore(TextFormat.RED + AdaptLanguage.text(MutationMessages.CLOSED))
+          .setRole(MenuRole.INFO);
+    }
     if (registry == null || !MutationOffers.offered(data, skill, registry.getSkills(), config())) {
       return null;
     }
-    return mutateButton("mutate").onLeftClick((MenuClick e) -> AdaptScreens.openMutation(player, skill));
+    return mutateButton("mutate")
+        .addLore(TextFormat.RED + AdaptLanguage.text(MasterworkMessages.ONE_PATH))
+        .onLeftClick((MenuClick e) -> AdaptScreens.openMutation(player, skill));
+  }
+
+  /** Whether the skill could have been mutated and its masterwork closed that: a masterworked skill with a kit. */
+  public static boolean closedByMasterwork(Skill<?> skill, PlayerData data) {
+    return skill != null && data != null && data.isMasterworked(skill.getId()) && Kits.mergeable(skill);
   }
 
   /** The Mutate button for the skills menu, opening the skills that can lead; null while none can. */
@@ -205,6 +219,7 @@ public final class MutationGui {
         MutationSummary.losses(spread, registry), registry)
         .addLore(" ")
         .addLore(TextFormat.RED + AdaptLanguage.text(MutationMessages.PERMANENT))
+        .addLore(TextFormat.RED + AdaptLanguage.text(MutationMessages.NO_MASTERWORK))
         .onLeftClick((MenuClick e) -> openDetails(player, lead, partner, false)));
     GuiFrame.body(window, 0, 7, summaryItem("mutation-gain", GAIN, TextFormat.GREEN + AdaptLanguage.text(MutationMessages.YOU_GAIN),
         MutationSummary.gains(spread, registry), registry)
@@ -214,6 +229,7 @@ public final class MutationGui {
         ? GuiTheme.element("mutation-confirm", ARMED, "gui", "mutation", "armed")
             .setName(TextFormat.RED + AdaptLanguage.text(MutationMessages.CONFIRM_AGAIN))
             .addLore(TextFormat.RED + AdaptLanguage.text(MutationMessages.PERMANENT))
+            .addLore(TextFormat.RED + AdaptLanguage.text(MutationMessages.NO_MASTERWORK))
             .setHint(MenuHint.destructive(AdaptLanguage.text(MutationMessages.CONFIRM_AGAIN)))
             .setRole(MenuRole.ACTION)
             .onLeftClick((MenuClick e) -> {
@@ -222,6 +238,7 @@ public final class MutationGui {
             })
         : mutateButton("mutation-confirm")
             .addLore(TextFormat.RED + AdaptLanguage.text(MutationMessages.PERMANENT))
+            .addLore(TextFormat.RED + AdaptLanguage.text(MutationMessages.NO_MASTERWORK))
             .onLeftClick((MenuClick e) -> open(player, lead, partner, true)));
     window.setTitle(preview.name());
     window.open();

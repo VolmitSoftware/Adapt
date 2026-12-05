@@ -212,7 +212,7 @@ class MasterworkPackTest {
     assertTrue(screens.openSkill(player, PICKAXE));
 
     int required = AdaptConfig.get().getMutations().getRequiredSkillLevel();
-    assertEquals(List.of("Level " + required), button(PackSkillScreen.MUTATE).icon().lore().stream().map(LegacyText::plain).toList());
+    assertEquals(List.of("Level " + required, "Masterwork or mutate, never both. Permanent."), button(PackSkillScreen.MUTATE).icon().lore().stream().map(LegacyText::plain).toList());
     click(PackSkillScreen.MUTATE);
     assertTrue(profile.getData().getMasterworks().isEmpty());
   }

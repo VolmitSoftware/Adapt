@@ -84,13 +84,13 @@ lower:15 minecraft:bookx1 "" @adapt:adapt_ui/art/blank hidden
 lower:16 minecraft:bookx1 "" @adapt:adapt_ui/art/blank hidden
 lower:17 minecraft:bookx1 "" @adapt:adapt_ui/art/blank hidden
 lower:18 minecraft:bookx1 "" @adapt:adapt_ui/art/blank hidden
-lower:19 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone @adapt:adapt_ui/art/seal/track_l adapt:agility cooldown=adapt:seal
-lower:20 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone @adapt:adapt_ui/art/seal/track_m adapt:agility cooldown=adapt:seal
-lower:21 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone @adapt:adapt_ui/art/seal/track_m adapt:agility cooldown=adapt:seal
-lower:22 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone @adapt:adapt_ui/art/seal/mark_idle adapt:agility sprite=seal/mark_idle cooldown=adapt:seal
-lower:23 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone @adapt:adapt_ui/art/seal/track_m adapt:agility cooldown=adapt:seal
-lower:24 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone @adapt:adapt_ui/art/seal/track_m adapt:agility cooldown=adapt:seal
-lower:25 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone @adapt:adapt_ui/art/seal/track_r adapt:agility cooldown=adapt:seal
+lower:19 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dNeither skill can be masterworked @adapt:adapt_ui/art/seal/track_l adapt:agility cooldown=adapt:seal
+lower:20 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dNeither skill can be masterworked @adapt:adapt_ui/art/seal/track_m adapt:agility cooldown=adapt:seal
+lower:21 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dNeither skill can be masterworked @adapt:adapt_ui/art/seal/track_m adapt:agility cooldown=adapt:seal
+lower:22 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dNeither skill can be masterworked @adapt:adapt_ui/art/seal/mark_idle adapt:agility sprite=seal/mark_idle cooldown=adapt:seal
+lower:23 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dNeither skill can be masterworked @adapt:adapt_ui/art/seal/track_m adapt:agility cooldown=adapt:seal
+lower:24 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dNeither skill can be masterworked @adapt:adapt_ui/art/seal/track_m adapt:agility cooldown=adapt:seal
+lower:25 minecraft:bookx1 click "Mutate" | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dThis cannot be undone | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dNeither skill can be masterworked @adapt:adapt_ui/art/seal/track_r adapt:agility cooldown=adapt:seal
 lower:26 minecraft:bookx1 "" @adapt:adapt_ui/art/blank hidden
 lower:27 minecraft:bookx1 click "" | Back @adapt:adapt_ui/art/blank adapt:agility
 lower:28 minecraft:bookx1 "" @adapt:adapt_ui/art/blank hidden

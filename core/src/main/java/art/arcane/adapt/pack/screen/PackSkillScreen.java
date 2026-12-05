@@ -19,6 +19,7 @@ import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.localization.catalog.GuideMessages;
 import art.arcane.adapt.localization.catalog.MasterworkMessages;
 import art.arcane.adapt.localization.catalog.MutatedMessages;
+import art.arcane.adapt.localization.catalog.MutationMessages;
 import art.arcane.adapt.pack.layout.BarSpec;
 import art.arcane.adapt.pack.layout.Card;
 import art.arcane.adapt.pack.layout.PackArt;
@@ -213,8 +214,16 @@ final class PackSkillScreen {
   /** Mutate in place {@code role}, opening the skill's Mutate spread. */
   private static void mutate(PackFrame frame, PageBuilder page, SkillView skill, String role) {
     String label = AdaptLanguage.text(GuiMessages.PACK_MUTATE);
+    if (masterwork(CatalogIndex.line(frame.player(), skill.id())).masterworked()) {
+      String reason = AdaptLanguage.text(MutationMessages.CLOSED);
+      TextSpec spec = page.layout().text(role);
+      page.name(spec == null ? null : spec.coloured(PackLabels.FAINT), label);
+      page.button(role, PackArt.BUTTON, PageBuilder.named(label, List.of(PackLabels.RED + reason)),
+          (MenuClick click) -> frame.screens().refuse(frame.viewer(), reason), false, null);
+      return;
+    }
     page.text(role, label);
-    page.button(role, mutateFace(page, role), PageBuilder.named(label),
+    page.button(role, mutateFace(page, role), PageBuilder.named(label, List.of(PackLabels.RED + AdaptLanguage.text(MasterworkMessages.ONE_PATH))),
         (MenuClick click) -> frame.screens().route(frame.viewer(), new Route.Mutate(skill.id())), false, null);
   }
 
@@ -228,7 +237,10 @@ final class PackSkillScreen {
     PlayerRef viewer = frame.viewer();
     MasterworkView rules = frame.catalog().catalog().masterwork();
     TextSpec spec = page.layout().text(MUTATE);
-    List<String> gains = gains(rules, skill);
+    List<String> gains = new ArrayList<>(gains(rules, skill));
+    if (state == MasterworkState.AVAILABLE || state == MasterworkState.LEVEL_TOO_LOW) {
+      gains.add(PackLabels.RED + AdaptLanguage.text(MasterworkMessages.ONE_PATH));
+    }
     switch (state) {
       case AVAILABLE -> {
         String label = AdaptLanguage.text(MasterworkMessages.MASTERWORK);
@@ -246,7 +258,8 @@ final class PackSkillScreen {
             : AdaptLanguage.text(GuiMessages.PACK_LEVEL, trusted("level", rules.requiredLevel()));
         String label = AdaptLanguage.text(MasterworkMessages.MASTERWORK);
         page.name(spec == null ? null : spec.coloured(PackLabels.FAINT), label);
-        page.button(MUTATE, PackArt.BUTTON, PageBuilder.named(label, List.of(PackLabels.GREY + reason)), state == MasterworkState.MUTATED
+        page.button(MUTATE, PackArt.BUTTON, PageBuilder.named(label, state == MasterworkState.MUTATED
+            ? List.of(PackLabels.RED + reason) : List.of(PackLabels.GREY + reason, PackLabels.RED + AdaptLanguage.text(MasterworkMessages.ONE_PATH))), state == MasterworkState.MUTATED
             ? (MenuClick click) -> screens.refuse(viewer, reason) : (MenuClick click) -> screens.masterwork(viewer, skill.id()), false, null);
       }
       case HIDDEN -> {
@@ -280,8 +293,9 @@ final class PackSkillScreen {
   /** What the identity row's action place holds for this viewer, and whether Mutate takes the row under it. */
   private static Header header(PackFrame frame, SkillView skill) {
     PackViews views = frame.screens().views();
-    return header(views.unmutateOffered(frame.viewer(), skill.id()), views.mutateOffered(frame.viewer(), skill.id()),
-        masterwork(CatalogIndex.line(frame.player(), skill.id())));
+    MasterworkState masterwork = masterwork(CatalogIndex.line(frame.player(), skill.id()));
+    return header(views.unmutateOffered(frame.viewer(), skill.id()),
+        views.mutateOffered(frame.viewer(), skill.id()) || masterwork.masterworked(), masterwork);
   }
 
   /**

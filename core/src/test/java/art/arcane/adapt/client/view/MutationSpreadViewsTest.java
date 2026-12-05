@@ -101,7 +101,7 @@ class MutationSpreadViewsTest {
         .containsExactlyElementsOf(SkillHost.of(skill("adapt:swords")).getUpgrades().stream().map((Adaptation<?> adaptation) -> adaptation.getId().toString()).toList());
     assertThat(swords.kept()).extracting(MutationEntry::id)
         .containsExactlyElementsOf(SkillUpgrades.kept(skill("adapt:swords")).stream().map((Adaptation<?> adaptation) -> adaptation.getId().toString()).toList());
-    assertThat(swords.surplus()).isEqualTo("5 levels · 9 knowledge");
+    assertThat(swords.surplus()).isEqualTo("Cost: 5 levels · 9 knowledge");
     assertThat(stealth.surplus()).isEmpty();
     assertThat(stealth.lost().getFirst().id()).isEqualTo(learned.getId().toString());
     assertThat(stealth.lost().getFirst().level()).isEqualTo(2);

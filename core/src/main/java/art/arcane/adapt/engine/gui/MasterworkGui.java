@@ -233,6 +233,7 @@ public final class MasterworkGui {
         .setName(TextFormat.GOLD + AdaptLanguage.text(MasterworkMessages.MASTERWORK))
         .setEnchanted(true)
         .addLore(perkLore(skill))
+        .addLore(TextFormat.RED + AdaptLanguage.text(MasterworkMessages.ONE_PATH))
         .setRole(MenuRole.ACTION)
         .onLeftClick((MenuClick e) -> MasterworkBonuses.open(player, skill));
   }
@@ -243,6 +244,9 @@ public final class MasterworkGui {
       lore.add(TextFormat.DARK_GRAY + TextFormat.strip(line));
     }
     lore.add(TextFormat.RED + reason);
+    if (!mutated) {
+      lore.add(TextFormat.RED + AdaptLanguage.text(MasterworkMessages.ONE_PATH));
+    }
     GuiElement blocked = GuiTheme.element("masterwork", MASTERWORK, "gui", "masterwork", "blocked")
         .setName(TextFormat.DARK_GRAY + AdaptLanguage.text(MasterworkMessages.MASTERWORK))
         .addLore(lore);

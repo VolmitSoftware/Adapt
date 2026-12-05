@@ -20,6 +20,11 @@ class MasterworkPageTest {
     }
 
     @Override
+    public String cost(String id) {
+      return "cost " + id;
+    }
+
+    @Override
     public String noChange() {
       return "No change";
     }
@@ -52,10 +57,10 @@ class MasterworkPageTest {
         row("vault", 2, 2, 2, false, "", List.of()),
         row("dash", 0, 0, 3, false, "Dash twice", List.of())));
 
-    List<MasterworkPage.Section> sections = MasterworkPage.of(gains, WORDS, false);
+    List<MasterworkPage.Section> sections = MasterworkPage.of(gains, WORDS, false, 15);
 
     assertThat(sections).extracting(MasterworkPage.Section::kind).containsExactly(MasterworkPage.Kind.PERK,
-        MasterworkPage.Kind.LEVELS, MasterworkPage.Kind.WHEN_LEARNED, MasterworkPage.Kind.CLOSES);
+        MasterworkPage.Kind.LEVELS, MasterworkPage.Kind.WHEN_LEARNED, MasterworkPage.Kind.COST, MasterworkPage.Kind.CLOSES);
     MasterworkPage.Entry perk = sections.get(0).entries().get(0);
     assertThat(perk.name()).isEqualTo("Windrunner");
     assertThat(perk.lines()).containsExactly("Falls never hurt");
@@ -68,8 +73,11 @@ class MasterworkPageTest {
     assertThat(levels.get(0).level()).isEqualTo(2);
     assertThat(sections.get(2).entries()).extracting(MasterworkPage.Entry::id).containsExactly("dash");
     assertThat(sections.get(3).entries()).extracting(MasterworkPage.Entry::name)
+        .containsExactly("cost cost_level", "cost cost_knowledge");
+    assertThat(sections.get(3).entries()).extracting(MasterworkPage.Entry::value).containsExactly("15", "0");
+    assertThat(sections.get(4).entries()).extracting(MasterworkPage.Entry::name)
         .containsExactly("closes no_mutation", "closes permanent");
-    assertThat(sections.get(3).entries()).allMatch((MasterworkPage.Entry entry) -> entry.tone() == MasterworkPage.Tone.CLOSED);
+    assertThat(sections.get(4).entries()).allMatch((MasterworkPage.Entry entry) -> entry.tone() == MasterworkPage.Tone.CLOSED);
   }
 
   @Test
@@ -79,7 +87,7 @@ class MasterworkPageTest {
         row("roll", 2, 3, 3, true, "", List.of()),
         row("vault", 2, 2, 2, false, "", List.of())));
 
-    List<MasterworkPage.Entry> levels = MasterworkPage.of(gains, WORDS, true).get(0).entries();
+    List<MasterworkPage.Entry> levels = MasterworkPage.of(gains, WORDS, true, 15).get(0).entries();
 
     assertThat(levels).extracting(MasterworkPage.Entry::value).containsExactly("2  (1 +1)  Cap 3", "3  (2 +1)  Past max", "No change");
   }
@@ -88,7 +96,7 @@ class MasterworkPageTest {
   void aPerkWrittenAfterItsNameOpensOnACapital() {
     MasterworkGains gains = new MasterworkGains(ICON, "Bloodrush: each hit you take raises your boons", 0, List.of(), List.of());
 
-    MasterworkPage.Entry perk = MasterworkPage.of(gains, WORDS, false).get(0).entries().get(0);
+    MasterworkPage.Entry perk = MasterworkPage.of(gains, WORDS, false, 15).get(0).entries().get(0);
 
     assertThat(perk.name()).isEqualTo("Bloodrush");
     assertThat(perk.lines()).containsExactly("Each hit you take raises your boons");
@@ -99,9 +107,10 @@ class MasterworkPageTest {
     MasterworkGains gains = new MasterworkGains(ICON, "", 0,
         List.of(new MasterworkGains.Group("Leaps", ICON, "Leap farther", List.of("Dash", "Jump"))), List.of());
 
-    List<MasterworkPage.Section> sections = MasterworkPage.of(gains, WORDS, false);
+    List<MasterworkPage.Section> sections = MasterworkPage.of(gains, WORDS, false, 15);
 
-    assertThat(sections).extracting(MasterworkPage.Section::kind).containsExactly(MasterworkPage.Kind.GROUPS, MasterworkPage.Kind.CLOSES);
+    assertThat(sections).extracting(MasterworkPage.Section::kind).containsExactly(MasterworkPage.Kind.GROUPS, MasterworkPage.Kind.COST,
+        MasterworkPage.Kind.CLOSES);
     assertThat(sections.get(0).entries().get(0).lines()).containsExactly("Leap farther", "Dash, Jump");
   }
 

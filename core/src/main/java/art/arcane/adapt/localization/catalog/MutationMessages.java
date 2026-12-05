@@ -27,6 +27,10 @@ public final class MutationMessages {
   public static final TextKey LOSES = AdaptKeys.text("gui.mutation.loses", "Loses");
   public static final TextKey HOLD = AdaptKeys.text("gui.mutation.hold", "Hold to mutate");
   public static final TextKey PERMANENT = AdaptKeys.text("gui.mutation.permanent", "This cannot be undone");
+  public static final TextKey NO_MASTERWORK = AdaptKeys.text("gui.mutation.no_masterwork", "Neither skill can be masterworked");
+  public static final TextKey COST = AdaptKeys.text("gui.mutation.cost", "Cost: {cost}");
+  public static final TextKey SEAL_SHORT = AdaptKeys.text("gui.mutation.seal_short", "Permanent. No masterwork.");
+  public static final TextKey CLOSED = AdaptKeys.text("gui.mutation.closed", "Closed by masterwork");
   public static final TextKey LEVELS = AdaptKeys.text("gui.mutation.levels", "{count} levels");
   public static final TextKey TOOL = AdaptKeys.text("gui.mutation.tool", "Tool");
   public static final TextKey FUEL = AdaptKeys.text("gui.mutation.fuel", "{fuel}: {cost}");
@@ -69,6 +73,10 @@ public final class MutationMessages {
     builder.add(LOSES);
     builder.add(HOLD);
     builder.add(PERMANENT);
+    builder.add(NO_MASTERWORK);
+    builder.add(COST);
+    builder.add(SEAL_SHORT);
+    builder.add(CLOSED);
     builder.add(LEVELS);
     builder.add(TOOL);
     builder.add(FUEL);

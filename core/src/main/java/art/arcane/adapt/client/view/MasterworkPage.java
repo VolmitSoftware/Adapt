@@ -8,13 +8,19 @@ import java.util.Objects;
  * A skill's masterwork page as every menu lists it: sections of entries, built from {@link MasterworkGains} alone. A
  * menu draws each section's heading and its entries the same way whatever the section holds, so a new kind of section
  * needs a heading and nothing else. The perk comes first, then what the skill's adaptations gain (their levels, or
- * the groups they level in), then what unlearned adaptations gain once learned, then what the masterwork closes off.
+ * the groups they level in), then what unlearned adaptations gain once learned, then what it costs and what the masterwork closes off.
  */
 public final class MasterworkPage {
   /** The entry that says the masterwork rules out mutating the skill. */
   public static final String NO_MUTATION = "no_mutation";
   /** The entry that says the masterwork cannot be undone. */
   public static final String PERMANENT = "permanent";
+  /** The entry that gives the skill level masterworking needs. */
+  public static final String COST_LEVEL = "cost_level";
+  /** The entry that gives the knowledge masterworking spends. */
+  public static final String COST_KNOWLEDGE = "cost_knowledge";
+  private static final IconRef COST_LEVEL_ICON = IconRef.item("minecraft:experience_bottle");
+  private static final IconRef COST_KNOWLEDGE_ICON = IconRef.item("minecraft:book");
   private static final IconRef NO_MUTATION_ICON = IconRef.item("minecraft:barrier");
   private static final IconRef PERMANENT_ICON = IconRef.item("minecraft:bedrock");
   private static final String ARROW = " » ";
@@ -28,6 +34,7 @@ public final class MasterworkPage {
     LEVELS,
     GROUPS,
     WHEN_LEARNED,
+    COST,
     CLOSES
   }
 
@@ -45,6 +52,9 @@ public final class MasterworkPage {
 
     /** The name of the {@link Kind#CLOSES} entry {@code id}: {@link #NO_MUTATION} or {@link #PERMANENT}. */
     String closes(String id);
+
+    /** The label of the {@link Kind#COST} entry {@code id}: {@link #COST_LEVEL} or {@link #COST_KNOWLEDGE}. */
+    String cost(String id);
 
     /** What a learned adaptation that gains nothing shows for its value. */
     String noChange();
@@ -96,8 +106,9 @@ public final class MasterworkPage {
   /**
    * The sections of {@code gains} in {@code words}; a section without entries is left out. With {@code owned} the
    * skill is masterworked: a raised adaptation shows the level it acts at, then the level it holds and what was added.
+   * The cost is the skill level masterworking needs, {@code requiredLevel}, and the knowledge it spends, which is none.
    */
-  public static List<Section> of(MasterworkGains gains, Words words, boolean owned) {
+  public static List<Section> of(MasterworkGains gains, Words words, boolean owned, int requiredLevel) {
     List<Section> sections = new ArrayList<>(Kind.values().length);
     if (!gains.perk().isEmpty()) {
       String name = gains.perkName();
@@ -122,6 +133,10 @@ public final class MasterworkPage {
     }
     sections.add(section(Kind.LEVELS, gains, words, levels));
     sections.add(section(Kind.WHEN_LEARNED, gains, words, unlearned));
+    sections.add(section(Kind.COST, gains, words, List.of(
+        new Entry(COST_LEVEL, COST_LEVEL_ICON, words.cost(COST_LEVEL), Integer.toString(Math.max(0, requiredLevel)), List.of(),
+            Tone.STILL, 0),
+        new Entry(COST_KNOWLEDGE, COST_KNOWLEDGE_ICON, words.cost(COST_KNOWLEDGE), "0", List.of(), Tone.STILL, 0))));
     sections.add(section(Kind.CLOSES, gains, words, List.of(
         new Entry(NO_MUTATION, NO_MUTATION_ICON, words.closes(NO_MUTATION), "", List.of(), Tone.CLOSED, 0),
         new Entry(PERMANENT, PERMANENT_ICON, words.closes(PERMANENT), "", List.of(), Tone.CLOSED, 0))));

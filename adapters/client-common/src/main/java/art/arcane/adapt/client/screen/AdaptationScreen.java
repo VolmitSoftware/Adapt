@@ -588,7 +588,8 @@ public final class AdaptationScreen extends AdaptScreen {
     private void updateSummary(PlayerView player, AdaptationView adaptation, int level) {
         CatalogIndex catalog = router().index();
         String state = held != null && catalog != null ? heldState(catalog, level) : level == 0 ? ScreenText.NOT_LEARNED.text()
-                : ScreenText.LEVEL_OF.text(ScreenText.roman(level), ScreenText.roman(adaptation.maxLevel()));
+                : MasterworkMark.levelWords(level, MasterworkMark.bonus(catalog, player, adaptation.skillId(), level, adaptation.maxLevel()),
+                        adaptation.maxLevel());
         summary.set(UiIcons.adaptation(adaptation), adaptation.name(), state);
         description.setText(LegacyText.strip(adaptation.description()));
         summary.setTooltip(new Tooltip(adaptation.name(), List.of("§8" + state)));

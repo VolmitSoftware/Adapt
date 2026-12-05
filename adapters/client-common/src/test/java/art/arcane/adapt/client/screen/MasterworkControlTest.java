@@ -1,7 +1,11 @@
 package art.arcane.adapt.client.screen;
 
+import art.arcane.adapt.client.protocol.BuildStamp;
 import art.arcane.adapt.client.protocol.ClientFrame;
+import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.Route;
+import art.arcane.adapt.client.protocol.ServerInfo;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.ui.UiKey;
 import art.arcane.adapt.client.ui.kit.Button;
 import art.arcane.adapt.client.ui.kit.Label;
@@ -235,6 +239,62 @@ class MasterworkControlTest {
         ScreenFixture open = fixture(MasterworkState.AVAILABLE, PERK, 2);
         AdaptationScreen plain = open.open(new Route.Adaptation("agility-wall-jump"));
         assertEquals("EMPTY", described(plain.levelNode(3)).get("pip"));
+    }
+
+    @Test
+    void aMasterworkedSkillsTreeStillOpensLevelsAndUnlearns() {
+        ScreenFixture done = skillPage(MasterworkState.MASTERWORKED);
+        done.click(done.find("adaptation:agility-wall-jump"));
+        assertEquals(new Route.Adaptation("agility-wall-jump"), done.current().route());
+        assertTrue(done.find(AdaptationScreen.LEARN).enabled());
+        assertTrue(done.find(AdaptationScreen.UNLEARN).enabled());
+        done.click(done.find(AdaptationScreen.LEARN));
+        assertEquals(List.of(new ClientFrame.Learn("agility-wall-jump", 3, PreviewSamples.REVISION)), done.sent);
+
+        ScreenFixture fresh = skillPage(MasterworkState.MASTERWORKED);
+        fresh.click(fresh.find("adaptation:agility-super-jump"));
+        fresh.click(fresh.find(AdaptationScreen.LEARN));
+        assertEquals(List.of(new ClientFrame.Learn("agility-super-jump", 1, PreviewSamples.REVISION)), fresh.sent);
+    }
+
+    @Test
+    void aMasterworkedAdaptationNamesTheLevelInForceOverTheLevelHeld() {
+        ScreenFixture done = fixture(MasterworkState.MASTERWORKED, PERK, 2);
+        done.open(new Route.Adaptation("agility-wall-jump"));
+        assertEquals(ScreenText.LEVEL_OF.text("IV (II +2)", "V"), done.find("summary").tooltip().lines().get(0).substring(2));
+
+        ScreenFixture open = fixture(MasterworkState.AVAILABLE, PERK, 2);
+        open.open(new Route.Adaptation("agility-wall-jump"));
+        assertEquals(ScreenText.LEVEL_OF.text("II", "V"), open.find("summary").tooltip().lines().get(0).substring(2));
+    }
+
+    @Test
+    void theSkillPageSaysOnePathOnlyUntilAPathIsTaken() {
+        for (MasterworkState state : List.of(MasterworkState.AVAILABLE, MasterworkState.LEVEL_TOO_LOW)) {
+            ScreenFixture fixture = skillPage(state);
+            fixture.render();
+            UiNode notice = fixture.find(SkillScreen.ONE_PATH);
+            assertTrue(notice.shown() && notice.bounds().height() > 0, state.name());
+            assertEquals(ScreenText.ONE_PATH.text(), text(fixture, SkillScreen.ONE_PATH));
+            assertTrue(notice.bounds().bottom() <= 240, notice.bounds().toString());
+        }
+        assertEquals("", text(skillPage(MasterworkState.MASTERWORKED), SkillScreen.ONE_PATH));
+        assertEquals("", text(skillPage(MasterworkState.MUTATED), SkillScreen.ONE_PATH));
+    }
+
+    @Test
+    void aMasterworkedSkillShowsMutateClosedWithTheReason() {
+        ScreenFixture fixture = fixture(MasterworkState.MASTERWORKED, PERK, BONUS);
+        fixture.state.negotiated(ClientProtocol.VERSION, new ServerInfo(ServerTier.BUKKIT,
+                new BuildStamp("3.0.0", "test", "test", "26.3", Map.of()), ClientProtocol.SCREENS | ClientProtocol.PANEL | ClientProtocol.MUTATE));
+        fixture.open(new Route.Skill("agility"));
+        fixture.render();
+
+        Button mutate = assertInstanceOf(Button.class, fixture.find(SkillScreen.MUTATE));
+        assertTrue(mutate.shown());
+        assertFalse(mutate.enabled());
+        assertEquals(ScreenText.MUTATE_CLOSED.text(), text(fixture, SkillScreen.MUTATE_CLOSED));
+        assertTrue(fixture.sent.isEmpty());
     }
 
     /** Agility masterworked with Wall Jump (which has a preference) and Super Jump learned as Leaps, at level 2. */

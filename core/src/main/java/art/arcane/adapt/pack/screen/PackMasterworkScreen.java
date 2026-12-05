@@ -21,10 +21,13 @@ import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.text.Align;
 import art.arcane.adapt.pack.text.LegacyText;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.menu.MenuAction;
 import art.arcane.adapt.platform.menu.MenuClick;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 
@@ -43,8 +46,10 @@ final class PackMasterworkScreen {
   static final int BUTTON_SLOTS = 3;
   /** The control name of the armed undo. */
   static final String UNDO = "unmasterwork";
-  /** The rows every leaf keeps under its lines: the two warnings, and the button. */
-  private static final int KEPT_ROWS = 2;
+  /** The rows every leaf keeps under its lines: the cost, the two warnings, and the button. */
+  private static final int KEPT_ROWS = 3;
+  /** The body lines the cost and the warnings take over the button. */
+  private static final int KEPT_LINES = 3;
   private static final int ROW_LINES = 2;
   /** Pixels between an entry's icon tile and its text. */
   private static final int ICON_GAP = 2;
@@ -69,7 +74,8 @@ final class PackMasterworkScreen {
     PlayerRef viewer = frame.viewer();
     MasterworkView rules = frame.catalog().catalog().masterwork();
     MasterworkGains gains = MasterworkGains.of(skill, rules, frame.player().adaptationLevels());
-    List<MasterworkPage.Section> sections = MasterworkPage.of(gains, MasterworkWords.INSTANCE, standing == MasterworkState.MASTERWORKED);
+    List<MasterworkPage.Section> sections = MasterworkPage.of(gains, MasterworkWords.INSTANCE, standing == MasterworkState.MASTERWORKED,
+        rules.requiredLevel());
     String title = AdaptLanguage.text(MasterworkMessages.MASTERWORK);
     PageBuilder page = frame.page(PackGuideScreen.SCREEN, skill.id(), 0, List.of(skill.name(), title));
     int ink = SkillInk.of(skill.color());
@@ -83,21 +89,49 @@ final class PackMasterworkScreen {
     }
     List<List<Placed>> leaves = leaves(blocks(page, line, sections, ink), (rows.size() - KEPT_ROWS) * ROW_LINES);
     int leaf = Math.min(state.page, leaves.size() - 1);
-    for (Placed placed : leaves.get(leaf)) {
-      draw(page, rows, line, placed, ink);
-    }
-    int kept = (rows.size() - KEPT_ROWS) * ROW_LINES;
+    Set<String> adaptations = new HashSet<>();
     for (MasterworkPage.Section section : sections) {
-      if (section.kind() == MasterworkPage.Kind.CLOSES) {
-        for (int index = 0; index < Math.min(ROW_LINES, section.entries().size()); index++) {
-          write(page, rows, line, kept + index, PackLabels.coloured(PackLabels.WINE, section.entries().get(index).name()));
+      if (section.kind() == MasterworkPage.Kind.LEVELS || section.kind() == MasterworkPage.Kind.WHEN_LEARNED) {
+        for (MasterworkPage.Entry entry : section.entries()) {
+          adaptations.add(entry.id());
         }
       }
+    }
+    for (Placed placed : leaves.get(leaf)) {
+      MasterworkPage.Entry entry = placed.entry();
+      draw(page, rows, line, placed, ink, entry == null || !adaptations.contains(entry.id()) ? null
+          : (MenuClick click) -> screens.route(viewer, new Route.Adaptation(entry.id())));
+    }
+    int kept = ((rows.size() - 1) * ROW_LINES) - KEPT_LINES;
+    for (String term : terms(sections, standing != MasterworkState.MASTERWORKED)) {
+      write(page, rows, line, kept++, term);
     }
     action(frame, page, rows.get(rows.size() - 1), skill, standing, rules);
     page.foot((MenuClick click) -> screens.back(viewer, new Route.Skill(skill.id())), leaf, leaves.size(),
         (int target) -> screens.page(viewer, target), List.of());
     return page.build();
+  }
+
+  /**
+   * The lines over the button, {@link #KEPT_LINES} at most: with {@code priced} what masterworking costs on one line,
+   * then each thing it closes off.
+   */
+  static List<String> terms(List<MasterworkPage.Section> sections, boolean priced) {
+    List<String> lines = new ArrayList<>(KEPT_LINES);
+    for (MasterworkPage.Section section : sections) {
+      if (section.kind() == MasterworkPage.Kind.COST && priced) {
+        List<String> parts = new ArrayList<>(section.entries().size());
+        for (MasterworkPage.Entry entry : section.entries()) {
+          parts.add(entry.name() + " " + entry.value());
+        }
+        lines.add(PackLabels.coloured(PackLabels.FAINT, section.heading() + ": " + String.join(", ", parts)));
+      } else if (section.kind() == MasterworkPage.Kind.CLOSES) {
+        for (MasterworkPage.Entry entry : section.entries()) {
+          lines.add(PackLabels.coloured(PackLabels.WINE, entry.name()));
+        }
+      }
+    }
+    return lines.size() > KEPT_LINES ? lines.subList(0, KEPT_LINES) : lines;
   }
 
   /** A heading, or an entry with the text lines beside and under its icon: at least the two of its icon's row. */
@@ -123,7 +157,7 @@ final class PackMasterworkScreen {
     int width = Math.max(1, spec.width() - page.resources().layout().grid().pitch() - ICON_GAP);
     List<Block> blocks = new ArrayList<>();
     for (MasterworkPage.Section section : sections) {
-      if (section.kind() == MasterworkPage.Kind.CLOSES) {
+      if (section.kind() == MasterworkPage.Kind.CLOSES || section.kind() == MasterworkPage.Kind.COST) {
         continue;
       }
       blocks.add(new Block(null, List.of(PackLabels.coloured(PackLabels.GOLD_INK, section.heading()))));
@@ -207,7 +241,7 @@ final class PackMasterworkScreen {
   }
 
   /** One placed line: its text, beside the icon column when indented, and on an entry's first line its icon on a tile. */
-  private static void draw(PageBuilder page, List<PackSlot> rows, TextSpec spec, Placed placed, int ink) {
+  private static void draw(PageBuilder page, List<PackSlot> rows, TextSpec spec, Placed placed, int ink, MenuAction open) {
     PackGrid grid = page.resources().layout().grid();
     PackSlot row = rows.get(placed.line() / ROW_LINES);
     MasterworkPage.Entry entry = placed.entry();
@@ -221,7 +255,7 @@ final class PackMasterworkScreen {
       }
       page.face(PackArt.TILE, row);
       page.put(row, PageBuilder.icon(entry.icon(), PackLabels.coloured(entry.tone() == MasterworkPage.Tone.GAIN ? ink : PackLabels.FAINT, entry.name()), lore),
-          null, page.resources().icon(entry.icon(), page.kit(), entry.tone() != MasterworkPage.Tone.GAIN));
+          open, page.resources().icon(entry.icon(), page.kit(), entry.tone() != MasterworkPage.Tone.GAIN));
     }
     if (placed.markup().isEmpty()) {
       return;

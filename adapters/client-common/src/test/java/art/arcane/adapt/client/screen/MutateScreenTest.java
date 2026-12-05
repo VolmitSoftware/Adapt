@@ -341,11 +341,12 @@ class MutateScreenTest {
     }
 
     @Test
-    void theHoldSaysItCannotBeUndoneAndKeepsSayingItWhileHeld() {
+    void theHoldSaysItIsPermanentAndClosesMasterworkAndKeepsSayingItWhileHeld() {
         ScreenFixture fixture = fixture();
         paired(fixture);
         UiNode hold = fixture.find("hold");
-        assertEquals("This cannot be undone", described(hold).get("warning"));
+        assertEquals(ScreenText.MUTATE_WARNING.text(), described(hold).get("warning"));
+        assertTrue(fixture.draw.textWidth(ScreenText.MUTATE_WARNING.text()) <= hold.bounds().width(), "the warning is cut short");
         assertEquals(1, warnings(fixture, () -> renderOver(fixture, hold)));
 
         press(fixture, hold);
@@ -360,7 +361,7 @@ class MutateScreenTest {
         int before = fixture.draw.calls().size();
         render.run();
         return fixture.draw.calls().subList(before, fixture.draw.calls().size()).stream()
-                .filter((String call) -> call.startsWith("text ") && call.endsWith(" This cannot be undone"))
+                .filter((String call) -> call.startsWith("text ") && call.endsWith(" " + ScreenText.MUTATE_WARNING.text()))
                 .count();
     }
 

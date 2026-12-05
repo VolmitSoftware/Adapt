@@ -113,6 +113,11 @@ final class AdaptationTile extends RowTile {
         return level;
     }
 
+    /** The levels a masterwork puts over the learned ones. */
+    int bonus() {
+        return bonus;
+    }
+
     String statusText() {
         return statusText;
     }

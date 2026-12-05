@@ -26,7 +26,7 @@ import java.util.Map;
 /**
  * The mutation spread: the lead on the left page and the partner on the right, each under the name of what they become
  * (large, across the fold, with everything the mutation gives under it) and above the hold control, centred on the
- * fold at the foot and saying the mutation cannot be undone. The lead swap sits on the spine just above it, between the
+ * fold at the foot and saying the mutation is permanent and closes masterwork for both skills. The lead swap sits on the spine just above it, between the
  * two parents; on a single page it sits beside the hold. The book wears the mutated skill's blended theme once a partner is picked. Each page lists
  * what its parent brings (the originals it keeps, and before a partner is picked its upgrades and tools) and what it
  * loses (adaptations unlearned and originals that go away, and for the higher parent its
@@ -353,7 +353,7 @@ public final class MutateScreen extends AdaptScreen {
         swap.setName(words.swap());
         swap.setEnabled(draft.paired() && !veil.merging());
         seal.hold().set(words.hold(), leadAccent, partnerAccent);
-        seal.hold().setWarning(words.permanent());
+        seal.hold().setWarning(ScreenText.MUTATE_WARNING.text());
         seal.hold().setEnabled(gesture.fired() || draft.confirmable() && !veil.merging() && !pending());
         veil.colors(leadAccent, partnerAccent, theme().backdrop());
     }

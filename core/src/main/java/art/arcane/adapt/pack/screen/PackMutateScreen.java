@@ -11,6 +11,7 @@ import art.arcane.adapt.client.view.MutationSpreadView;
 import art.arcane.adapt.client.view.MutationWords;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
+import art.arcane.adapt.pack.text.LegacyText;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.localization.catalog.MutationMessages;
@@ -192,7 +193,8 @@ final class PackMutateScreen {
     PlayerRef viewer = frame.viewer();
     boolean armed = frame.state().armed(SEAL, screens.now());
     int fill = screens.sealFill(frame.state());
-    List<String> lore = List.of(PackLabels.RED + words.permanent());
+    String closes = AdaptLanguage.text(MutationMessages.NO_MASTERWORK);
+    List<String> lore = List.of(PackLabels.RED + words.permanent(), PackLabels.RED + closes);
     String label = armed ? AdaptLanguage.text(GuiMessages.PACK_CONFIRM_MUTATE) : words.title();
     PackSlot mark = page.layout().slot("seal.mark");
     List<PackSlot> segments = page.layout().slots("seal");
@@ -214,7 +216,9 @@ final class PackMutateScreen {
       page.put(slot, PageBuilder.named(label, lore), (MenuClick click) -> screens.seal(viewer, mark), look.withCooldownGroup(SEAL_COOLDOWN));
     }
     page.text("seal.label", label);
-    page.text("seal.warning", words.permanent());
+    String brief = AdaptLanguage.text(MutationMessages.SEAL_SHORT);
+    TextSpec warning = page.layout().text("seal.warning");
+    page.text("seal.warning", warning != null && page.resources().metrics().fits(LegacyText.plain(brief), warning.width()) ? brief : words.permanent());
   }
 
   private static void side(PageBuilder page, String role, SkillView skill, MutationSide side, String title, MutationWords words) {

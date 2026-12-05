@@ -41,6 +41,16 @@ final class MasterworkMark {
         return catalog.catalog().masterwork().boostedLevel(learned, maxLevel) - learned;
     }
 
+    /**
+     * "Level II of V" for a learned adaptation, or "Level III (II +1) of V" when a masterwork puts {@code bonus} levels
+     * over the {@code learned} ones: the level in force first, then the level held and what the masterwork adds.
+     */
+    static String levelWords(int learned, int bonus, int maxLevel) {
+        String level = bonus > 0 ? ScreenText.roman(learned + bonus) + " (" + ScreenText.roman(learned) + " +" + bonus + ")"
+                : ScreenText.roman(learned);
+        return ScreenText.LEVEL_OF.text(level, ScreenText.roman(maxLevel));
+    }
+
     /** The emblem's gold. */
     static int gold() {
         return UiRamp.gold(1);

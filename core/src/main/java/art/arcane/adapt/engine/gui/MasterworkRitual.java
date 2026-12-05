@@ -156,6 +156,9 @@ public final class MasterworkRitual {
         .setEnchanted(true)
         .addLore(TextFormat.YELLOW + gains.perk())
         .addLore(levelsLine(gains))
+        .addLore(TextFormat.GRAY + AdaptLanguage.text(MasterworkMessages.COST_LEVEL) + " " + TextFormat.WHITE
+            + AdaptConfig.get().getMutations().getRequiredSkillLevel())
+        .addLore(TextFormat.GRAY + AdaptLanguage.text(MasterworkMessages.COST_KNOWLEDGE) + " " + TextFormat.WHITE + "0")
         .addLore(TextFormat.RED + AdaptLanguage.text(MasterworkMessages.NO_MUTATION))
         .addLore(TextFormat.RED + AdaptLanguage.text(MutationMessages.PERMANENT))
         .setHint(MenuHint.destructive(AdaptLanguage.text(MasterworkMessages.MASTERWORK)))

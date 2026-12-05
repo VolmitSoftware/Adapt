@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.engine.mutation.PairKeys;
+import art.arcane.adapt.engine.player.PlayerApi;
 
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
@@ -138,7 +139,7 @@ class MutationGuiTest {
     List<MutationSummary.Section> losses = MutationSummary.losses(
         MutationSpreadViews.build(registry, playerData, skill("swords"), skill("stealth"), AdaptConfig.get().getMutations(), ""), registry);
     assertThat(losses).extracting(MutationSummary.Section::skillId).containsExactly("adapt:swords", "adapt:stealth");
-    assertThat(losses.get(0).detail()).isEqualTo("5 levels · " + preview.lostKnowledge() + " knowledge");
+    assertThat(losses.get(0).detail()).isEqualTo("Cost: 5 levels · " + preview.lostKnowledge() + " knowledge");
     assertThat(losses.get(0).entries()).extracting(MutationEntry::name).contains(C.stripColor(swordsHeld.getShortName()) + " I");
     assertThat(losses.get(1).detail()).isEmpty();
     assertThat(losses.get(1).entries()).extracting(MutationEntry::name).contains(C.stripColor(stealthHeld.getShortName()) + " II");
@@ -380,6 +381,36 @@ class MutationGuiTest {
     try (MockedStatic<MutationOffers> offers = mockStatic(MutationOffers.class, CALLS_REAL_METHODS)) {
       assertThat(MutationNotice.available(profile.getData(), registry.getSkills(), config)).isFalse();
       offers.verify(() -> MutationOffers.leads(any(), any(), any()), never());
+    }
+  }
+
+  @Test
+  void aMasterworkedSkillShowsMutateClosedWithTheReason() {
+    level("swords", 20, 0);
+    level("stealth", 20, 0);
+    ComponentHost.of(skill("swords")).openGui(player);
+    settle();
+    assertThat(String.join(" ", mutateButton().icon().lore().stream().map(C::stripColor).toList()))
+        .isEqualTo("Masterwork or mutate, never both. Permanent.");
+
+    PlayerApi.directory().require(player).masterwork(Id.adapt("swords"));
+    ComponentHost.of(skill("swords")).openGui(player);
+    settle();
+
+    MenuButton closed = mutateButton();
+    assertThat(closed).isNotNull();
+    assertThat(closed.clickable()).isFalse();
+    assertThat(closed.icon().lore()).map(C::stripColor).containsExactly("Closed by masterwork");
+  }
+
+  @Test
+  void theConfirmSaysNeitherSkillCanBeMasterworked() {
+    level("swords", 20, 0);
+    level("stealth", 20, 0);
+    for (boolean armed : List.of(false, true)) {
+      MutationGui.open(player, skill("swords"), skill("stealth"), armed);
+      settle();
+      assertThat(menus.menu.button(ChestMenu.slot(2, 7)).icon().lore()).map(C::stripColor).contains("Neither skill can be masterworked");
     }
   }
 

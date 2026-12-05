@@ -183,7 +183,7 @@ public final class MutationSpreadViews {
     if (preview.lostKnowledge() > 0) {
       parts.add(C.stripColor(AdaptLanguage.text(MutationMessages.KNOWLEDGE, trusted("knowledge", preview.lostKnowledge()))));
     }
-    return String.join(SEPARATOR, parts);
+    return parts.isEmpty() ? "" : C.stripColor(AdaptLanguage.text(MutationMessages.COST, trusted("cost", String.join(SEPARATOR, parts))));
   }
 
   private static void tools(Adaptation<?> owner, List<MutationEntry> tools) {
