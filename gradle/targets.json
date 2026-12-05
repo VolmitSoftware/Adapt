@@ -1,8 +1,8 @@
 {
   "1.20.1": {
     "dataPackFormat": 15,
-    "fabricLoader": "0.16.14",
-    "fabricApi": "0.92.12+1.20.1",
+    "fabricLoader": "0.20.1",
+    "fabricApi": "0.92.13+1.20.1",
     "fabricModules": [
       "fabric-api-base",
       "fabric-blockrenderlayer-v1",
@@ -16,7 +16,7 @@
       "fabric-transitive-access-wideners-v1"
     ],
     "sourceFamily": "mapped",
-    "forge": "1.20.1-47.4.5",
+    "forge": "1.20.1-47.4.28",
     "forgeRuntimeMappings": "srg",
     "forgeLoaderRange": "[47,48)",
     "neoforgeUsesForge": true,
@@ -51,8 +51,8 @@
   },
   "1.21.1": {
     "dataPackFormat": 48,
-    "fabricLoader": "0.19.5",
-    "fabricApi": "0.116.18+1.21.1",
+    "fabricLoader": "0.20.1",
+    "fabricApi": "0.116.19+1.21.1",
     "fabricModules": [
       "fabric-api-base",
       "fabric-blockrenderlayer-v1",
@@ -69,7 +69,7 @@
     "forge": "1.21.1-52.1.20",
     "forgeRuntimeMappings": "official",
     "forgeLoaderRange": "[52,53)",
-    "neoforge": "21.1.262",
+    "neoforge": "21.1.268",
     "javaVersion": 21,
     "obfuscated": true,
     "recipeViewers": {
@@ -106,8 +106,8 @@
   },
   "26.1.2": {
     "dataPackFormat": 101,
-    "fabricLoader": "0.19.5",
-    "fabricApi": "0.155.3+26.1.2",
+    "fabricLoader": "0.20.1",
+    "fabricApi": "0.155.4+26.1.2",
     "fabricModules": [
       "fabric-api-base",
       "fabric-command-api-v2",
@@ -122,10 +122,10 @@
       "fabric-transitive-access-wideners-v1"
     ],
     "sourceFamily": "position-rotation",
-    "forge": "26.1.2-64.1.4",
+    "forge": "26.1.2-64.1.5",
     "forgeRuntimeMappings": "official",
     "forgeLoaderRange": "[64,65)",
-    "neoforge": "26.1.2.116",
+    "neoforge": "26.1.2.130",
     "javaVersion": 25,
     "obfuscated": false,
     "recipeViewers": {
@@ -162,8 +162,8 @@
   },
   "26.2": {
     "dataPackFormat": 107,
-    "fabricLoader": "0.19.5",
-    "fabricApi": "0.161.0+26.2",
+    "fabricLoader": "0.20.1",
+    "fabricApi": "0.161.1+26.2",
     "fabricModules": [
       "fabric-api-base",
       "fabric-command-api-v2",
@@ -178,10 +178,10 @@
       "fabric-transitive-access-wideners-v1"
     ],
     "sourceFamily": "position-rotation",
-    "forge": "26.2-65.1.3",
+    "forge": "26.2-65.1.5",
     "forgeRuntimeMappings": "official",
     "forgeLoaderRange": "[65,66)",
-    "neoforge": "26.2.0.89",
+    "neoforge": "26.2.0.95",
     "javaVersion": 25,
     "obfuscated": false,
     "recipeViewers": {
@@ -218,8 +218,8 @@
   },
   "26.3": {
     "dataPackFormat": 121,
-    "fabricLoader": "0.19.5",
-    "fabricApi": "0.166.2+26.3",
+    "fabricLoader": "0.20.1",
+    "fabricApi": "0.168.0+26.3",
     "fabricModules": [
       "fabric-api-base",
       "fabric-command-api-v2",
@@ -231,12 +231,13 @@
       "fabric-recipe-api-v1",
       "fabric-registry-sync-v0", "fabric-rendering-v1",
       "fabric-resource-loader-v1",
+      "fabric-screen-api-v1",
       "fabric-transitive-access-wideners-v1"
     ],
-    "forge": "26.3-66.0.8",
+    "forge": "26.3-66.1.9",
     "forgeRuntimeMappings": "official",
     "forgeLoaderRange": "[66,67)",
-    "neoforge": "26.3.0.33-beta",
+    "neoforge": "26.3.0.119",
     "javaVersion": 25,
     "obfuscated": false,
     "recipeViewers": {

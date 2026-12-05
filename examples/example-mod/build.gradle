@@ -34,7 +34,7 @@ repositories {
 
 Map<String, String> loaders = [
     fabric  : 'net.fabricmc:fabric-loader:0.20.1',
-    forge   : 'net.minecraftforge:javafmllanguage:1.20.1-47.4.5',
+    forge   : 'net.minecraftforge:javafmllanguage:1.20.1-47.4.28',
     neoforge: 'net.neoforged.fancymodloader:loader:12.0.12',
 ]
 

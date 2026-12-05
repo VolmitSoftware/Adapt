@@ -15,7 +15,7 @@ project = source.parents[3]
 output = project / 'build' / 'client-qa'
 libraries = pathlib.Path(os.environ.get('PRISM_LIBRARIES', str(pathlib.Path.home() / 'Library/Application Support/PrismLauncher/libraries')))
 metadata = pathlib.Path(os.environ.get('PRISM_META', str(libraries.parent / 'meta')))
-components = [('net.minecraft', '26.2'), ('net.fabricmc.fabric-loader', '0.19.5'), ('org.lwjgl3', '3.4.1')]
+components = [('net.minecraft', '26.2'), ('net.fabricmc.fabric-loader', '0.20.1'), ('org.lwjgl3', '3.4.1')]
 dependencies = {}
 for component, version in components:
     document = metadata / component / f'{version}.json'

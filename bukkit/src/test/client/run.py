@@ -215,7 +215,7 @@ DEFAULT_OPTIONS: str = ('autoJump:false\npauseOnLostFocus:false\ntutorialStep:no
                         'particles:0\nrenderDistance:6\nsimulationDistance:5\nmaxFps:30\nenableVsync:false\n')
 PACK_COMPONENTS: list[dict[str, str]] = [{'uid': 'org.lwjgl3', 'version': '3.4.1'}, {'uid': 'net.minecraft', 'version': '26.2'},
                                          {'uid': 'net.fabricmc.intermediary', 'version': '26.2'},
-                                         {'uid': 'net.fabricmc.fabric-loader', 'version': '0.19.5'}]
+                                         {'uid': 'net.fabricmc.fabric-loader', 'version': '0.20.1'}]
 BRIDGE_JAR: str = 'AdaptClientQa.jar'
 PINNED_EXACT: frozenset[str] = frozenset({'flashback'})
 

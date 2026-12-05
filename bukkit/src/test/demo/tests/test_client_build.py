@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT: Path = Path(__file__).resolve().parents[5]
 SCRIPT: Path = ROOT / 'bukkit' / 'src' / 'test' / 'client' / 'build.sh'
-COMPONENTS: list[tuple[str, str]] = [('net.minecraft', '26.2'), ('net.fabricmc.fabric-loader', '0.19.5'), ('org.lwjgl3', '3.4.1')]
+COMPONENTS: list[tuple[str, str]] = [('net.minecraft', '26.2'), ('net.fabricmc.fabric-loader', '0.20.1'), ('org.lwjgl3', '3.4.1')]
 JAVAC: str = ('#!/bin/bash\n'
               'while [ $# -gt 0 ]; do\n'
               '  if [ "$1" = -d ]; then target="$2"; shift; fi\n'
