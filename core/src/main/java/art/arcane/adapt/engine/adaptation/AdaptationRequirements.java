@@ -24,7 +24,9 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -68,6 +70,30 @@ public final class AdaptationRequirements {
       if (required == null || heldLevel(required, data) < requirement.level()) {
         missing.add(requirement);
       }
+    }
+    return missing;
+  }
+
+  /**
+   * What the player lacks to learn {@code adaptation}. When the player learns it in a masterwork group the whole group
+   * rises with it, so that is what any member lacks.
+   */
+  public static List<AdaptationRequirement> missingToLearn(Adaptation<?> adaptation, PlayerData data) {
+    List<Adaptation<?>> members = MasterworkGroups.activeMembers(data, adaptation);
+    return members.isEmpty() ? missing(adaptation, data) : missing(members, data);
+  }
+
+  /** What any of {@code members} lacks, at the highest level asked per adaptation, in the order first seen. */
+  public static List<AdaptationRequirement> missing(List<Adaptation<?>> members, PlayerData data) {
+    Map<Id, Integer> levels = new LinkedHashMap<>();
+    for (Adaptation<?> member : members) {
+      for (AdaptationRequirement requirement : missing(member, data)) {
+        levels.merge(requirement.adaptation(), requirement.level(), Math::max);
+      }
+    }
+    List<AdaptationRequirement> missing = new ArrayList<>(levels.size());
+    for (Map.Entry<Id, Integer> entry : levels.entrySet()) {
+      missing.add(new AdaptationRequirement(entry.getKey(), entry.getValue()));
     }
     return missing;
   }

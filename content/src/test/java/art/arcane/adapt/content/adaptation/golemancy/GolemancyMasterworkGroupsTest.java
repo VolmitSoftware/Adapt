@@ -5,23 +5,32 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.command.CommandContext;
+import art.arcane.adapt.command.CommandSet;
+import art.arcane.adapt.command.CommandSource;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.engine.adaptation.AdaptationLearningTransaction;
+import art.arcane.adapt.engine.adaptation.AdaptationLevelActions;
 import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
+import art.arcane.adapt.util.common.format.C;
+import art.arcane.adapt.util.director.context.AdaptationListingHandler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -154,6 +163,34 @@ class GolemancyMasterworkGroupsTest {
   }
 
   @Test
+  void theCommandNamesTheRequirementAnotherGroupMemberLacks() {
+    set(GolemAnimusBinding.ID, 1);
+    masterwork();
+    Console console = new Console();
+    CommandContext.touch(console);
+    try {
+      new CommandSet().adaptation(new AdaptationListingHandler.AdaptationProvider(GolemMending.ID.toString()), 1, false, player);
+    } finally {
+      CommandContext.remove();
+    }
+
+    assertThat(level(GolemMending.ID)).isZero();
+    assertThat(console.messages.getLast()).contains("Golemancer needs Animus Binding Lv 2 before learning " + GolemMending.ID + ".");
+  }
+
+  @Test
+  void theScreensNameTheRequirementAnotherGroupMemberLacks() {
+    set(GolemAnimusBinding.ID, 1);
+    masterwork();
+
+    AdaptationLevelActions.Outcome outcome = AdaptationLevelActions.learn(adaptation(GolemMending.ID), player, 1);
+
+    assertThat(outcome.result()).isEqualTo(AdaptationLearningTransaction.Result.REQUIREMENTS_MISSING);
+    assertThat(outcome.message()).contains("Learn Animus Binding Lv 2 before learning");
+    assertThat(level(GolemMending.ID)).isZero();
+  }
+
+  @Test
   void aGroupTakesOnePowerSlotAndAMasterworkRecountsPower() {
     set(GolemAnimusBinding.ID, 1);
     set(GolemFrostFrame.ID, 1);
@@ -233,5 +270,44 @@ class GolemancyMasterworkGroupsTest {
       }
     }
     throw new AssertionError("No adaptation " + id);
+  }
+
+  private static final class Console implements CommandSource {
+    private final List<String> messages = new ArrayList<>();
+
+    @Override
+    public String name() {
+      return "Console";
+    }
+
+    @Override
+    public Optional<PlayerRef> player() {
+      return Optional.empty();
+    }
+
+    @Override
+    public boolean hasPermission(String node) {
+      return true;
+    }
+
+    @Override
+    public boolean isOp() {
+      return true;
+    }
+
+    @Override
+    public void sendSection(String sectionText) {
+      messages.add(C.stripColor(sectionText));
+    }
+
+    @Override
+    public void sendLiteral(String plainText) {
+      messages.add(plainText);
+    }
+
+    @Override
+    public void sendMarkup(String markup) {
+      messages.add(C.stripColor(markup));
+    }
   }
 }

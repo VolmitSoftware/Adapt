@@ -97,14 +97,7 @@ final class LevelLore {
       return new State(true, lines);
     }
     long knowledge = line == null ? 0L : line.getKnowledge();
-    List<AdaptationRequirement> missing = new ArrayList<>();
-    for (Adaptation<?> member : members) {
-      for (AdaptationRequirement requirement : AdaptationRequirements.missing(member, player.getData())) {
-        if (!missing.contains(requirement)) {
-          missing.add(requirement);
-        }
-      }
-    }
+    List<AdaptationRequirement> missing = AdaptationRequirements.missing(members, player.getData());
     boolean powered = powerCost <= 0 || player.getData().hasPowerAvailable(powerCost);
     boolean reachable = debug || (knowledge >= cost && powered && missing.isEmpty());
     for (AdaptationRequirement requirement : missing) {

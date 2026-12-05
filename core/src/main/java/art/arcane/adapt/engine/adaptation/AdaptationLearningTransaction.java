@@ -65,10 +65,8 @@ public final class AdaptationLearningTransaction {
     if (target <= current) {
       return Result.NO_CHANGE;
     }
-    for (Adaptation<?> member : members) {
-      if (!AdaptationRequirements.missing(member, adaptPlayer.getData()).isEmpty()) {
-        return Result.REQUIREMENTS_MISSING;
-      }
+    if (!AdaptationRequirements.missing(members, adaptPlayer.getData()).isEmpty()) {
+      return Result.REQUIREMENTS_MISSING;
     }
     Result result = Result.NO_CHANGE;
     for (int level = current + 1; level <= target; level++) {

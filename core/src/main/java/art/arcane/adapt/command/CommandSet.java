@@ -140,7 +140,7 @@ public class CommandSet {
     return switch (status) {
       case REQUIREMENTS_MISSING -> AdaptLanguage.text(CommandRuntimeMessages.REQUIREMENTS_MISSING,
           untrusted("player", targetPlayer.name()),
-          untrusted("requirements", AdaptationRequirements.describe(AdaptationRequirements.missing(adaptation, data))),
+          untrusted("requirements", AdaptationRequirements.describe(AdaptationRequirements.missingToLearn(adaptation, data))),
           untrusted("adaptation", id));
       case REQUIRED_BY_DEPENDENTS -> AdaptLanguage.text(CommandRuntimeMessages.REQUIRED_BY_DEPENDENTS,
           untrusted("adaptation", id),

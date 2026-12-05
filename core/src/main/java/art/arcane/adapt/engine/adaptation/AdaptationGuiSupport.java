@@ -574,7 +574,7 @@ final class AdaptationGuiSupport {
       boolean debugLearning,
       boolean confirmed
   ) {
-    if (!AdaptationRequirements.missing(adaptation, adaptPlayer.getData()).isEmpty()) {
+    if (!AdaptationRequirements.missingToLearn(adaptation, adaptPlayer.getData()).isEmpty()) {
       return LearnGate.REQUIREMENTS_MISSING;
     }
     if (learnsPermanently(adaptation, adaptPlayer) && !debugLearning && !confirmed
@@ -756,7 +756,7 @@ final class AdaptationGuiSupport {
       case REQUIREMENTS_MISSING -> AdaptLanguage.text(
           GuiMessages.REQUIREMENTS_MISSING,
           trusted("requirements", AdaptationRequirements.describe(
-              AdaptationRequirements.missing(adaptation, adaptPlayer.getData())
+              AdaptationRequirements.missingToLearn(adaptation, adaptPlayer.getData())
           )),
           trusted("adaptation", AdaptationRequirements.plainName(adaptation))
       );

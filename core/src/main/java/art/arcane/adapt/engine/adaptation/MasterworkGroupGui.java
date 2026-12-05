@@ -181,10 +181,7 @@ public final class MasterworkGroupGui {
     about(element, skill, group, members, current);
     List<AdaptationRequirement> requirements = MasterworkGroups.requirements(members);
     if (!requirements.isEmpty()) {
-      List<AdaptationRequirement> missing = new ArrayList<>();
-      for (Adaptation<?> member : members) {
-        missing.addAll(AdaptationRequirements.missing(member, adaptPlayer.getData()));
-      }
+      List<AdaptationRequirement> missing = AdaptationRequirements.missing(members, adaptPlayer.getData());
       element.addLore(" ");
       for (AdaptationRequirement requirement : requirements) {
         boolean met = missing.stream().noneMatch((AdaptationRequirement absent) -> absent.adaptation().equals(requirement.adaptation()));
@@ -296,16 +293,8 @@ public final class MasterworkGroupGui {
   }
 
   private static String missingText(Skill<?> skill, MasterworkGroup group, List<Adaptation<?>> members, AdaptPlayer adaptPlayer) {
-    List<AdaptationRequirement> missing = new ArrayList<>();
-    for (Adaptation<?> member : members) {
-      for (AdaptationRequirement requirement : AdaptationRequirements.missing(member, adaptPlayer.getData())) {
-        if (!missing.contains(requirement)) {
-          missing.add(requirement);
-        }
-      }
-    }
     return AdaptLanguage.text(GuiMessages.REQUIREMENTS_MISSING,
-        trusted("requirements", AdaptationRequirements.describe(missing)),
+        trusted("requirements", AdaptationRequirements.describe(AdaptationRequirements.missing(members, adaptPlayer.getData()))),
         trusted("adaptation", C.stripColor(name(skill, group, 0))));
   }
 
