@@ -1,0 +1,127 @@
+package art.arcane.adapt.client.skin;
+
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ShownSlotsTest {
+    private static final int CHEST = 54;
+    private static final int PLAYER = 36;
+
+    @Test
+    void rowsTheSkinLeavesOffGoInactiveAndThePlayersRowsMoveUpUnderTheLastRowKept() {
+        Menu menu = new Menu();
+        ShownSlots slots = new ShownSlots(menu, SkinPlan.Window.chest(6));
+        Slot kept = menu.slots.get(17);
+        int lift = SkinPlan.Window.chest(6).inventoryY() - SkinPlan.Window.chest(2).inventoryY();
+
+        slots.show(SkinPlan.Window.chest(2));
+
+        assertSame(kept, menu.slots.get(17));
+        assertFalse(menu.slots.get(18).isActive());
+        assertFalse(menu.slots.get(CHEST - 1).isActive());
+        Slot hotbar = menu.slots.get(CHEST + PLAYER - 1);
+        assertTrue(hotbar.isActive());
+        assertEquals(menu.original(CHEST + PLAYER - 1).y - lift, hotbar.y);
+        for (int index = 0; index < CHEST + PLAYER; index++) {
+            assertEquals(index, menu.slots.get(index).index);
+            assertEquals(menu.original(index).getContainerSlot(), menu.slots.get(index).getContainerSlot());
+        }
+    }
+
+    @Test
+    void showingTheWholeWindowAgainPutsBackEverySlotTheContainerOpenedWith() {
+        Menu menu = new Menu();
+        ShownSlots slots = new ShownSlots(menu, SkinPlan.Window.chest(6));
+        slots.show(SkinPlan.Window.chest(1));
+
+        slots.show(SkinPlan.Window.chest(6));
+
+        for (int index = 0; index < CHEST + PLAYER; index++) {
+            assertSame(menu.original(index), menu.slots.get(index));
+        }
+    }
+
+    private static final class Menu extends AbstractContainerMenu {
+        private final Slot[] original = new Slot[CHEST + PLAYER];
+
+        Menu() {
+            super(null, 1);
+            Container container = new Empty();
+            for (int index = 0; index < CHEST; index++) {
+                original[index] = addSlot(new Slot(container, index, 8 + (index % 9) * 18, 18 + (index / 9) * 18));
+            }
+            int inventoryY = SkinPlan.Window.chest(6).inventoryY();
+            for (int index = 0; index < PLAYER; index++) {
+                original[CHEST + index] = addSlot(new Slot(container, CHEST + index, 8 + (index % 9) * 18, inventoryY + (index / 9) * 18));
+            }
+        }
+
+        Slot original(int index) {
+            return original[index];
+        }
+
+        @Override
+        public ItemStack quickMoveStack(Player player, int index) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean stillValid(Player player) {
+            return true;
+        }
+    }
+
+    private static final class Empty implements Container {
+        @Override
+        public int getContainerSize() {
+            return CHEST + PLAYER;
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return true;
+        }
+
+        @Override
+        public ItemStack getItem(int slot) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public ItemStack removeItem(int slot, int count) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public ItemStack removeItemNoUpdate(int slot) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void setItem(int slot, ItemStack stack) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void setChanged() {
+        }
+
+        @Override
+        public boolean stillValid(Player player) {
+            return true;
+        }
+
+        @Override
+        public void clearContent() {
+        }
+    }
+}

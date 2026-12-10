@@ -191,6 +191,11 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     stasis.extendHolding(killer.uuid(), e.entity().location(), getConfig().masterworkKillExtendTicks);
   }
 
+  /** When the live field {@code ownerId} cast around {@code target} ends; 0 when none holds it. */
+  long holdsUntil(UUID ownerId, LivingRef target) {
+    return stasis.holdingUntil(ownerId, target.location());
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
     InteractAction action = e.action();

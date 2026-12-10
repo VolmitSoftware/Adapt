@@ -11,7 +11,6 @@ import art.arcane.adapt.client.ui.kit.Button;
 import art.arcane.adapt.client.ui.kit.Label;
 import art.arcane.adapt.client.ui.kit.LegacyText;
 import art.arcane.adapt.client.ui.kit.StatChip;
-import art.arcane.adapt.client.ui.kit.Tabs;
 import art.arcane.adapt.client.ui.kit.Tag;
 import art.arcane.adapt.client.ui.kit.TextBox;
 import art.arcane.adapt.client.ui.kit.Tooltip;
@@ -28,7 +27,6 @@ import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.KeptView;
-import art.arcane.adapt.client.view.MasterworkGroupView;
 import art.arcane.adapt.client.view.PlayerAccess;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.PreferenceOwner;
@@ -75,8 +73,6 @@ public final class AdaptationScreen extends AdaptScreen {
     static final String CONFIRM = "confirm";
     static final String CANCEL = "cancel";
     static final String PREFERENCE = "preference";
-    /** A masterwork group's page: the tabs naming its members that have preferences, the picked one's shown under them. */
-    static final String MEMBERS = "settings:members";
     /** The least lines a long description keeps before its box scrolls. */
     private static final int DESCRIPTION_LINES = 3;
     /** The least lines the stat lines keep before their box scrolls. */
@@ -108,9 +104,6 @@ public final class AdaptationScreen extends AdaptScreen {
     private final SectionHeading settingsHeading;
     private final Reason reason;
     private final PreferencePanel preferences;
-    private final Tabs memberTabs;
-    private List<AdaptationView> members = List.of();
-    private String settingsOwner;
     private final ToolsSection tools = new ToolsSection();
     private final RecipesSection recipes = new RecipesSection();
     private final SectionHeading lentHeading = new SectionHeading("heading:lent", ScreenText.LENDS.text());
@@ -163,25 +156,18 @@ public final class AdaptationScreen extends AdaptScreen {
         cancelButton = actionRow.add(new Button(CANCEL, ScreenText.CANCEL.text(), Button.Style.NORMAL, this::cancel));
         permanentTag = actionRow.add(new Tag("tag:permanent", ScreenText.PERMANENT.text(), Palette.lock()));
         permanentTag.setTooltip(new Tooltip(ScreenText.PERMANENT.text(), List.of("§7" + ScreenText.PERMANENT_TIP.text())));
-        settingsOwner = adaptationId;
         preferences = new PreferencePanel("preferences", new PreferencePanel.Actions() {
             @Override
             public void set(String preferenceId, String value) {
-                String owner = settingsOwner;
                 send(PREFERENCE, ScreenText.SAVING.text(),
-                        () -> router.actions().setPreference(PreferenceOwner.ADAPTATION, owner, preferenceId, value));
+                        () -> router.actions().setPreference(PreferenceOwner.ADAPTATION, adaptationId, preferenceId, value));
             }
 
             @Override
             public void reset() {
-                String owner = settingsOwner;
                 send(PREFERENCE, ScreenText.SAVING.text(),
-                        () -> router.actions().resetPreference(PreferenceOwner.ADAPTATION, owner));
+                        () -> router.actions().resetPreference(PreferenceOwner.ADAPTATION, adaptationId));
             }
-        });
-        memberTabs = new Tabs(MEMBERS, List.of(), 0, (int picked) -> {
-            refresh();
-            requestLayout();
         });
         refresh();
     }
@@ -310,9 +296,6 @@ public final class AdaptationScreen extends AdaptScreen {
             settingsHeading.setAction(preferences.reset());
             Flow part = pinned ? new Flow(true, flow.height(), density) : flow;
             part.heading(settingsHeading);
-            if (!members.isEmpty()) {
-                part.add(memberTabs, PAGE_GAP);
-            }
             preferences.compose(part, metrics, width, density >= 3);
             if (pinned) {
                 for (Block block : part.blocks()) {
@@ -464,17 +447,8 @@ public final class AdaptationScreen extends AdaptScreen {
         boolean open = ready && (held != null || catalog.shows(player, adaptation));
         boolean lent = held != null && kept == 0;
         rebuildLent(catalog);
-        members = ready ? catalog.configurableMembers(adaptation) : List.of();
-        memberTabs.setLabels(members.stream().map(AdaptationView::name).toList());
-        AdaptationView owner = members.isEmpty() ? adaptation : members.get(Math.max(0, memberTabs.selected()));
-        settingsOwner = owner == null ? adaptationId : owner.id();
-        settings = open && player.access().preferences() && !owner.preferences().isEmpty();
-        List<RecipeView> unlocked = new ArrayList<>();
-        if (open) {
-            for (String page : catalog.recipePages(adaptation)) {
-                unlocked.addAll(router().state().recipes(page));
-            }
-        }
+        settings = open && player.access().preferences() && !adaptation.preferences().isEmpty();
+        List<RecipeView> unlocked = open ? router().state().recipes(adaptationId) : List.of();
         recipes.update(unlocked, 1);
         tools.update(catalog, player, open && unlocked.isEmpty() ? router().state().tools(adaptationId) : List.of());
         summary.setVisible(ready);
@@ -533,7 +507,7 @@ public final class AdaptationScreen extends AdaptScreen {
             states.add(new LevelTrack.LevelState(pip, offered));
         }
         track.update(states, shown, pending() ? pendingLevel : 0);
-        stats.show(adaptation.statLines(), shown, catalog.masterworkGroup(adaptationId) != null);
+        stats.show(adaptation.statLines(), shown);
         levelHeading.setText(ScreenText.LEVEL.text(ScreenText.roman(shown)));
         updateRequirements(catalog, player, adaptation);
         if (!lent) {
@@ -541,11 +515,9 @@ public final class AdaptationScreen extends AdaptScreen {
             updateActions(catalog, player, adaptation, level);
         }
         if (settings) {
-            int ownerLevel = owner == adaptation ? level : CatalogIndex.level(player, owner.id());
-            preferences.update(PreferenceOwner.ADAPTATION, settingsOwner, owner.preferences(), owner.preferenceGroups(), player,
-                    ownerLevel, ownerLevel < 1 ? ScreenText.LEARN_FIRST.text() : null);
+            preferences.update(PreferenceOwner.ADAPTATION, adaptationId, adaptation.preferences(), adaptation.preferenceGroups(), player,
+                    level, level < 1 ? ScreenText.LEARN_FIRST.text() : null);
             preferences.setEnabled(!pending());
-            memberTabs.setEnabled(!pending());
         }
     }
 
@@ -727,12 +699,6 @@ public final class AdaptationScreen extends AdaptScreen {
                 }
             }
         }
-        if (refunds) {
-            for (int paid : player.groupRefunds().getOrDefault(adaptation.id(), List.of())) {
-                costs.add(refundText(paid));
-                refunded.add(refundText(paid));
-            }
-        }
         actionRow.reserve(primary, costs, powers, refunded, freed, secondary);
     }
 
@@ -758,7 +724,7 @@ public final class AdaptationScreen extends AdaptScreen {
         refund.setVisible(unlearnButton.visible() && top.allowed() && top.refunded());
         refund.set(SkillsScreen.KNOWLEDGE_ICON, refundText(top.refund()), "");
         refund.setTooltip(Tooltip.of(LearnText.refund(top)));
-        int freedPower = level > kept ? LearnRules.powerCost(adaptation, level - 1 - kept, level - kept) : 0;
+        int freedPower = level > kept ? LearnRules.powerCost(catalog, player, adaptation, level - 1 - kept, level - kept) : 0;
         powerRefund.setVisible(unlearnButton.visible() && top.allowed() && freedPower > 0);
         powerRefund.set(SkillsScreen.POWER_ICON, refundText(freedPower), "");
         powerRefund.setTooltip(Tooltip.of(ScreenText.POWER_FREED.text(freedPower)));
@@ -1024,22 +990,9 @@ public final class AdaptationScreen extends AdaptScreen {
 
         private List<List<String>> levels = List.of();
         private int selected;
-        private boolean headings;
 
         private StatsBox() {
             super("detail.stats", "");
-        }
-
-        @Override
-        public void describe(Map<String, String> state) {
-            super.describe(state);
-            int count = 0;
-            if (headings && selected < levels.size()) {
-                for (String line : levels.get(selected)) {
-                    count += MasterworkGroupView.heading(line) ? 1 : 0;
-                }
-            }
-            state.put("headings", Integer.toString(count));
         }
 
         boolean any() {
@@ -1052,12 +1005,11 @@ public final class AdaptationScreen extends AdaptScreen {
         }
 
         void clear() {
-            show(List.of(), 1, false);
+            show(List.of(), 1);
         }
 
-        /** Shows {@code level} of {@code lines}; {@code grouped} lines are a masterwork group's, a heading per member over its stats. */
-        void show(List<List<String>> lines, int level, boolean grouped) {
-            headings = grouped;
+        /** Shows {@code level} of {@code lines}. */
+        void show(List<List<String>> lines, int level) {
             List<List<String>> plain = new ArrayList<>();
             for (List<String> each : lines) {
                 List<String> stripped = new ArrayList<>();
@@ -1107,8 +1059,7 @@ public final class AdaptationScreen extends AdaptScreen {
             for (String line : levels.get(selected)) {
                 String mark = mark(line);
                 int indent = mark.isEmpty() ? 0 : INDENT;
-                int color = mark.equals("*") ? Palette.muted()
-                        : headings && MasterworkGroupView.heading(line) ? frame.theme().accent() : frame.theme().text();
+                int color = mark.equals("*") ? Palette.muted() : frame.theme().text();
                 if (!mark.isEmpty()) {
                     draw.text(mark, x, top, color, false);
                 }

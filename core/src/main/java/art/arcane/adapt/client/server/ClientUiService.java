@@ -6,6 +6,9 @@ import art.arcane.adapt.api.content.AdaptationGroup;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.engine.gui.MasterworkWords;
+import art.arcane.adapt.client.view.MasterworkGains;
+import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.platform.value.Id;
@@ -384,6 +387,7 @@ public final class ClientUiService implements ClientFrameHandler {
       case ClientFrame.Unmutate unmutate -> unmutate(player, viewer, unmutate.skillId());
       case ClientFrame.Masterwork masterwork -> masterwork(player, viewer, masterwork.skillId());
       case ClientFrame.Unmasterwork unmasterwork -> unmasterwork(player, viewer, unmasterwork.skillId());
+      case ClientFrame.BuyMastery buy -> buyMastery(player, viewer, buy);
       case ClientFrame.AssetRequest request -> assetRequest(player.uuid(), viewer, request);
       default -> {
       }
@@ -768,6 +772,25 @@ public final class ClientUiService implements ClientFrameHandler {
     }
     sync(player, viewer);
     feedback(player, FeedbackKind.SUCCESS, text);
+  }
+
+  /**
+   * Buys the Mastery or capstone a client's BuyMastery names, then sends the new state and the result as feedback: what
+   * blocks a refused one.
+   */
+  private void buyMastery(PlayerRef player, Viewer viewer, ClientFrame.BuyMastery buy) {
+    Masteries.Purchase purchase = speaks(player.uuid(), ClientProtocol.MASTERIES_VERSION)
+        ? ScreenActions.buyMastery(registry(), player, adaptPlayer(player), buy.skillId(), buy.masteryId().isEmpty() ? null : buy.masteryId())
+        : null;
+    if (purchase == null) {
+      feedback(player, FeedbackKind.FAILURE, AdaptLanguage.text(GuiMessages.CLIENT_UNAVAILABLE));
+      return;
+    }
+    sync(player, viewer);
+    boolean bought = purchase == Masteries.Purchase.BOUGHT;
+    feedback(player, bought ? FeedbackKind.SUCCESS : FeedbackKind.FAILURE,
+        MasterworkWords.INSTANCE.state(bought ? MasterworkGains.State.BOUGHT : Masteries.state(purchase),
+            buy.masteryId().isEmpty() ? Masteries.capstoneCost() : Masteries.masteryCost()));
   }
 
   /** Sends the recipe viewer items when the client negotiated ITEMS and the list changed since its last copy. */

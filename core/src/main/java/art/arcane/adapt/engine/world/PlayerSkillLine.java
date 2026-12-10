@@ -533,7 +533,6 @@ public class PlayerSkillLine {
     if (replaced != null) {
       for (int kept = 1; kept <= Math.min(previous, clamped); kept++) {
         v.markGranted(kept - 1, kept, replaced.isGrantedLevel(kept));
-        v.markGroup(kept - 1, kept, replaced.isGroupLevel(kept));
       }
     }
     v.setKnowledge(paidKnowledge(a, v));
@@ -553,14 +552,6 @@ public class PlayerSkillLine {
     }
     held.markGranted(fromLevel, toLevel, granted);
     held.setKnowledge(paidKnowledge(a, held));
-  }
-
-  /** Records levels {@code fromLevel + 1} to {@code toLevel} of a held adaptation as given by its masterwork group. */
-  public void markGroupLevels(Adaptation<?> a, int fromLevel, int toLevel) {
-    PlayerAdaptation held = adaptations.get(a.getId().toString());
-    if (held != null) {
-      held.markGroup(fromLevel, toLevel, true);
-    }
   }
 
   private static long paidKnowledge(Adaptation<?> a, PlayerAdaptation held) {

@@ -57,6 +57,13 @@ public final class PickaxeVein {
 
   /** The blocks of {@code origin}'s vein within {@code radius}, without {@code origin} itself. */
   public static List<BlockRef> siblings(Adaptation<?> owner, PlayerRef player, BlockRef origin, int radius, int maxBlocks) {
+    return siblings(owner, player, origin, radius, maxBlocks, 0);
+  }
+
+  /** As {@link #siblings(Adaptation, PlayerRef, BlockRef, int, int)}, joining ores up to {@code gap} blocks apart. */
+  public static List<BlockRef> siblings(Adaptation<?> owner, PlayerRef player, BlockRef origin, int radius, int maxBlocks,
+                                        int gap) {
+    int step = 1 + Math.max(0, gap);
     Id targetFamily = veinFamily(origin.type());
     Set<BlockRef> blockMap = new HashSet<>();
     Set<BlockRef> queued = new HashSet<>();
@@ -82,9 +89,9 @@ public final class PickaxeVein {
       }
 
       blockMap.add(current);
-      for (int x = -1; x <= 1; x++) {
-        for (int y = -1; y <= 1; y++) {
-          for (int z = -1; z <= 1; z++) {
+      for (int x = -step; x <= step; x++) {
+        for (int y = -step; y <= step; y++) {
+          for (int z = -step; z <= step; z++) {
             if (x == 0 && y == 0 && z == 0) {
               continue;
             }

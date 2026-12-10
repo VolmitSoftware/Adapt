@@ -33,7 +33,8 @@ class DurationStatLinesTest {
 
   @BeforeEach
   void start() {
-    adapt = TestAdapt.start(TestPlatform.builder(dataFolder).build(), List.of());
+    adapt = TestAdapt.start(TestPlatform.builder(dataFolder).build(),
+        List.of(SkillAgility.class, SkillBlocking.class, SkillBrewing.class, SkillChronos.class, SkillSwords.class));
   }
 
   @AfterEach
@@ -50,9 +51,9 @@ class DurationStatLinesTest {
   }
 
   @Test
-  void durationsBelowASecondAndWholeMillisecondCooldownsKeepTheirForms() {
+  void durationsBelowASecondReadAsFractionsOfASecondAndWholeMillisecondCooldownsKeepTheirForm() {
     assertThat(lines(TestContent.adaptation(SkillChronos.ID, ChronosTemporalEcho::new), 1)).containsExactly(
-        "\u00a7a+ 800ms\u00a77 Echo Delay",
+        "\u00a7a+ 0.8s\u00a77 Echo Delay",
         "\u00a7a+ 54%\u00a77 Echo Speed",
         "\u00a7e* 4.5 seconds\u00a77 Echo Cooldown");
   }

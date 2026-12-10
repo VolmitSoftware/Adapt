@@ -1,7 +1,17 @@
-# Masterwork text of nether: [skill.nether] masterwork_perk, and [nether.<adaptation>] masterwork
+# Masterwork text of nether: [skill.nether] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.nether.mastery_perk] <mastery> is a Mastery's joint effect), and [nether.<adaptation>] masterwork
 
 [skill.nether]
 masterwork_perk = "Lavaborn: you swim in lava as in water, it never burns you, and you see clearly in it. Hunger drains {hunger}x as fast while you are under."
+masterwork_capstone = "Swimming in lava no longer makes your hunger drain {hunger}x as fast."
+
+[skill.nether.mastery]
+fireproof = "Fireproof"
+witherbound = "Witherbound"
+
+[skill.nether.mastery_perk]
+fireproof = "Ghast Ward fireballs leave no fire and {knockback} of the knockback."
+witherbound = "A mob that dies while withered by you spreads Wither to mobs within {radius} blocks."
 
 [nether.skull_toss]
 masterwork = "The thrown skull curves gently toward the nearest hostile in front of you."

@@ -6,10 +6,13 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,9 +45,15 @@ public final class ExcavationPlane {
 
   /** Schedules the plane around {@code origin}; false when no neighbour qualifies. */
   public boolean carve(PlayerRef p, BlockRef origin, int bonus, int durabilityCost, Predicate<Id> allowed) {
+    return carve(p, origin, bonus, durabilityCost, allowed, null);
+  }
+
+  /** {@link #carve}, with the plane laid across {@code face} of the dug block when it is given. */
+  public boolean carve(PlayerRef p, BlockRef origin, int bonus, int durabilityCost, Predicate<Id> allowed,
+                       @Nullable BlockFace face) {
     Id originType = origin.type();
     List<int[]> targetOffsets = new ArrayList<>(cells.size());
-    for (int[] offset : ring(p)) {
+    for (int[] offset : ring(p, face)) {
       int dx = offset[0];
       int dy = offset[1];
       int dz = offset[2];
@@ -159,11 +168,14 @@ public final class ExcavationPlane {
     });
   }
 
-  /** The {dx, dy, dz} offsets of this plane's rings around a block, in the plane the player faces. */
-  private List<int[]> ring(PlayerRef p) {
+  /**
+   * The {dx, dy, dz} offsets of this plane's rings around a block: across {@code face} when given, else in the plane
+   * the player faces.
+   */
+  private List<int[]> ring(PlayerRef p, @Nullable BlockFace face) {
     float pitch = p.location().pitch();
-    boolean horizontal = pitch >= 50 || pitch <= -50;
-    boolean facingX = !horizontal && isFacingX(p.location().yaw());
+    boolean horizontal = face == null ? pitch >= 50 || pitch <= -50 : face.dy() != 0;
+    boolean facingX = !horizontal && (face == null ? isFacingX(p.location().yaw()) : face.dx() != 0);
     List<int[]> ring = new ArrayList<>(cells.size());
     for (int[] offset : cells) {
       if (horizontal) {

@@ -181,6 +181,23 @@ class HerbalismHarvestMoonTest {
     assertThat(block(1, 0).state().age()).isEqualTo(7);
   }
 
+  @Test
+  void theSweepFollowsItsKindOneBlockUpOrDownAndStopsAtAnotherCrop() {
+    masterwork();
+    config().masterworkSeedsPerStage = 100;
+    crop(0, 0, 7);
+    platform.world().set(new BlockPos(0, 62, 1), FakeBlockState.of("wheat").with("age", "7"));
+    platform.world().set(new BlockPos(1, 61, 0), FakeBlockState.of("carrots").with("age", "7"));
+    crop(2, 0, 7);
+
+    breakCrop(0, 0);
+
+    assertThat(platform.world().blockAt(0, 62, 1).state().age()).isZero();
+    assertThat(block(1, 0).state().age()).isEqualTo(7);
+    assertThat(block(2, 0).state().age()).isEqualTo(7);
+    assertThat(dropped(WHEAT)).isEqualTo(2);
+  }
+
   private void breakCrop(int x, int z) {
     BlockRef origin = block(x, z);
     adapt.post(new BlockBreakEvent(player, origin, true, 0));

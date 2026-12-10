@@ -25,6 +25,11 @@ class MasterworkPageTest {
     }
 
     @Override
+    public String state(MasterworkGains.State state, int cost) {
+      return state.name() + " " + cost;
+    }
+
+    @Override
     public String noChange() {
       return "No change";
     }
@@ -51,7 +56,7 @@ class MasterworkPageTest {
 
   @Test
   void aBonusSkillShowsItsPerkItsLevelsWhatWaitsAndWhatItCloses() {
-    MasterworkGains gains = new MasterworkGains(ICON, "Windrunner: Falls never hurt", 1, List.of(), List.of(
+    MasterworkGains gains = new MasterworkGains(ICON, "Windrunner: Falls never hurt", 1, List.of(), null, List.of(
         row("jump", 1, 2, 3, false, "", List.of("Height 2")),
         row("roll", 2, 3, 3, true, "Rolls farther", List.of()),
         row("vault", 2, 2, 2, false, "", List.of()),
@@ -82,7 +87,7 @@ class MasterworkPageTest {
 
   @Test
   void anOwnedMasterworkShowsTheLevelInForceWithTheLevelHeldAndWhatWasAdded() {
-    MasterworkGains gains = new MasterworkGains(ICON, "", 1, List.of(), List.of(
+    MasterworkGains gains = new MasterworkGains(ICON, "", 1, List.of(), null, List.of(
         row("jump", 1, 2, 3, false, "", List.of()),
         row("roll", 2, 3, 3, true, "", List.of()),
         row("vault", 2, 2, 2, false, "", List.of())));
@@ -94,7 +99,7 @@ class MasterworkPageTest {
 
   @Test
   void aPerkWrittenAfterItsNameOpensOnACapital() {
-    MasterworkGains gains = new MasterworkGains(ICON, "Bloodrush: each hit you take raises your boons", 0, List.of(), List.of());
+    MasterworkGains gains = new MasterworkGains(ICON, "Bloodrush: each hit you take raises your boons", 0, List.of(), null, List.of());
 
     MasterworkPage.Entry perk = MasterworkPage.of(gains, WORDS, false, 15).get(0).entries().get(0);
 
@@ -103,15 +108,53 @@ class MasterworkPageTest {
   }
 
   @Test
-  void groupsComeAfterThePerkWithTheirPerkOverTheirMembers() {
+  void aMasteryIsASectionOfWhatBuysItThenItsMembersAndTheCapstoneFollowsTheMasteries() {
+    MasterworkGains gains = new MasterworkGains(ICON, "Windrunner: Falls never hurt", 0,
+        List.of(new MasterworkGains.Mastery("agility/leaps", "Leaps", ICON, "Leap farther",
+            List.of(new MasterworkGains.Member("dash", "Dash", ICON, 3), new MasterworkGains.Member("jump", "Jump", ICON, 0)),
+            MasterworkGains.State.AVAILABLE, 20)),
+        new MasterworkGains.Capstone("Falls heal", MasterworkGains.State.MASTERIES, 30), List.of());
+
+    List<MasterworkPage.Section> sections = MasterworkPage.of(gains, WORDS, true, 15);
+
+    assertThat(sections).extracting(MasterworkPage.Section::kind).containsExactly(MasterworkPage.Kind.PERK, MasterworkPage.Kind.MASTERY,
+        MasterworkPage.Kind.CAPSTONE, MasterworkPage.Kind.COST, MasterworkPage.Kind.CLOSES);
+    assertThat(sections.get(1).entries()).containsExactly(
+        new MasterworkPage.Entry("mastery:agility/leaps", ICON, "Leaps", "AVAILABLE 20", List.of("Leap farther"), MasterworkPage.Tone.OFFER, 0),
+        new MasterworkPage.Entry("dash", ICON, "Dash", "", List.of(), MasterworkPage.Tone.GAIN, 3),
+        new MasterworkPage.Entry("jump", ICON, "Jump", "", List.of(), MasterworkPage.Tone.STILL, 0));
+    MasterworkPage.Entry capstone = sections.get(2).entries().get(0);
+    assertThat(capstone.id()).isEqualTo(MasterworkPage.CAPSTONE);
+    assertThat(capstone.name()).isEqualTo("Windrunner");
+    assertThat(capstone.value()).isEqualTo("MASTERIES 30");
+    assertThat(capstone.lines()).containsExactly("Falls heal");
+    assertThat(capstone.tone()).isEqualTo(MasterworkPage.Tone.STILL);
+  }
+
+  @Test
+  void aCapstoneWrittenAfterItsOwnNameTakesThatNameOverThePerks() {
+    MasterworkGains gains = new MasterworkGains(ICON, "Parry: swing within 0.2s to negate a hit", 0, List.of(),
+        new MasterworkGains.Capstone("Perfect Parry: parry timing widens to 0.35s", MasterworkGains.State.AVAILABLE, 30), List.of());
+
+    List<MasterworkPage.Section> sections = MasterworkPage.of(gains, WORDS, true, 15);
+    MasterworkPage.Entry perk = sections.get(0).entries().get(0);
+    MasterworkPage.Entry capstone = sections.get(1).entries().get(0);
+
+    assertThat(perk.name()).isEqualTo("Parry");
+    assertThat(capstone.id()).isEqualTo(MasterworkPage.CAPSTONE);
+    assertThat(capstone.name()).isEqualTo("Perfect Parry");
+    assertThat(capstone.lines()).containsExactly("Parry timing widens to 0.35s");
+  }
+
+  @Test
+  void aBoughtMasteryReadsAsGained() {
     MasterworkGains gains = new MasterworkGains(ICON, "", 0,
-        List.of(new MasterworkGains.Group("Leaps", ICON, "Leap farther", List.of("Dash", "Jump"))), List.of());
+        List.of(new MasterworkGains.Mastery("agility/leaps", "Leaps", ICON, "", List.of(), MasterworkGains.State.BOUGHT, 20)), null, List.of());
 
-    List<MasterworkPage.Section> sections = MasterworkPage.of(gains, WORDS, false, 15);
+    MasterworkPage.Entry entry = MasterworkPage.of(gains, WORDS, true, 15).get(0).entries().get(0);
 
-    assertThat(sections).extracting(MasterworkPage.Section::kind).containsExactly(MasterworkPage.Kind.GROUPS, MasterworkPage.Kind.COST,
-        MasterworkPage.Kind.CLOSES);
-    assertThat(sections.get(0).entries().get(0).lines()).containsExactly("Leap farther", "Dash, Jump");
+    assertThat(entry.tone()).isEqualTo(MasterworkPage.Tone.GAIN);
+    assertThat(entry.lines()).isEmpty();
   }
 
   @Test

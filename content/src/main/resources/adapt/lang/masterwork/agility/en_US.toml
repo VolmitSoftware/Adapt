@@ -1,7 +1,19 @@
-# Masterwork text of agility: [skill.agility] masterwork_perk, and [agility.<adaptation>] masterwork
+# Masterwork text of agility: [skill.agility] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.agility.mastery_perk] <mastery> is a Mastery's joint effect), and [agility.<adaptation>] masterwork
 
 [skill.agility]
 masterwork_perk = "Flow State: each different Agility move within {time} of the last adds a Flow stack, up to {stacks}, each worth {speed} move speed; at {stacks} stacks Agility moves have no cooldown. Flow ends {time} after you stop moving. You also keep one double jump in mid-air (not while Rift Blink's trigger is Double-jump), given back by every Wall Jump kick."
+masterwork_capstone = "Flow State stacks to {stacks} (was {base_stacks}) and lasts {time} (was {base_time})."
+
+[skill.agility.mastery]
+long_stride = "Long Stride"
+freerunner = "Freerunner"
+momentum_line = "Momentum Line"
+
+[skill.agility.mastery_perk]
+long_stride = "Stop sprinting up to {time} without losing built-up sprint speed and armor."
+freerunner = "Wall Jump: {grabs} more wall grabs before you must land."
+momentum_line = "Air Dash holds {dashes} dashes. Sliding gives {refund} back."
 
 [agility.armor_up]
 masterwork = "Plating stops draining while you are in the air."

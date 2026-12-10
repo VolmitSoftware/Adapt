@@ -153,7 +153,8 @@ public class SeaborneRainFed extends SimpleAdaptation<SeaborneRainFed.Config> {
       return true;
     }
     long grace = getGraceMillis(getActiveLevel(player));
-    boolean lingering = grace > 0L && feed.wetAt > 0L && now - feed.wetAt <= grace;
+    boolean lingering = (grace > 0L && feed.wetAt > 0L && now - feed.wetAt <= grace)
+        || Tideguard.lingers(this, player, feed.wetAt, now);
     if (!lingering) {
       feed.shown = false;
     }

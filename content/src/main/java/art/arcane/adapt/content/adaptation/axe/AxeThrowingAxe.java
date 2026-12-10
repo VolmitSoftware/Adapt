@@ -63,6 +63,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import java.util.List;
+import java.util.Map;
 import org.jetbrains.annotations.Nullable;
 
 public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {

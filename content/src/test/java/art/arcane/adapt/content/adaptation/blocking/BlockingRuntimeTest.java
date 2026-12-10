@@ -23,6 +23,7 @@ import art.arcane.adapt.testkit.FakeProjectile;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillBlocking;
@@ -44,6 +45,7 @@ import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.DyeColor;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -437,6 +439,155 @@ class BlockingRuntimeTest {
   }
 
   @Test
+  void theRiposteClosesThreeSecondsAfterTheParryAndCounterGuardGoesBackToItsChance() throws InterruptedException {
+    learn(BlockingPerfectGuard.class, 5);
+    BlockingCounterGuard counter = learn(BlockingCounterGuard.class, 1);
+    counter.getConfig().reflectChanceBase = 0D;
+    counter.getConfig().reflectChanceFactor = 0D;
+    SkillBlocking blocking = (SkillBlocking) AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("blocking");
+    FakeLiving zombie = zombie();
+    zombie.moveTo(player.location().add(player.location().direction().multiply(2D)));
+    profile.getData().addMasterwork(SkillBlocking.ID);
+    long parriedAt = System.currentTimeMillis();
+    raise();
+    hit(zombie);
+    platform.scheduler().advance(2);
+    assertThat(blocking.riposting(player)).isTrue();
+
+    long deadline = System.currentTimeMillis() + 6000L;
+    while (blocking.riposting(player)) {
+      assertThat(System.currentTimeMillis()).as("Riposte still open").isLessThan(deadline);
+      Thread.sleep(10L);
+    }
+    assertThat(System.currentTimeMillis() - parriedAt).isGreaterThan(3000L);
+    double afterRiposte = zombie.damageTaken();
+    player.setBlocking(true);
+    hit(zombie);
+    platform.scheduler().advance(2);
+
+    assertThat(zombie.damageTaken()).isEqualTo(afterRiposte);
+  }
+
+  @Test
+  void anUnmasterworkClosesAnOpenRiposte() {
+    learn(BlockingPerfectGuard.class, 5);
+    SkillBlocking blocking = (SkillBlocking) AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("blocking");
+    FakeLiving zombie = zombie();
+    zombie.moveTo(player.location().add(player.location().direction().multiply(2D)));
+    profile.getData().addMasterwork(SkillBlocking.ID);
+    raise();
+    hit(zombie);
+    assertThat(blocking.riposting(player)).isTrue();
+
+    assertThat(SkillMasterworks.unmasterwork(profile.getData(), SkillBlocking.ID)).isEqualTo(SkillMasterworks.Removal.UNMASTERWORKED);
+
+    assertThat(blocking.riposting(player)).isFalse();
+  }
+
+  @Test
+  void mirrorBlockReflectsEveryShotDuringARiposte() {
+    learn(BlockingPerfectGuard.class, 5);
+    FakeLiving zombie = zombie();
+    zombie.moveTo(player.location().add(player.location().direction().multiply(2D)));
+    profile.getData().addMasterwork(SkillBlocking.ID);
+    raise();
+    hit(zombie);
+    // Learned after the raise, so no timed raise of Mirror Block's own counts for these shots.
+    BlockingMirrorBlock mirror = learn(BlockingMirrorBlock.class, 1);
+    mirror.getConfig().reflectChanceBase = 0D;
+    mirror.getConfig().reflectChanceFactor = 0D;
+    Vec3 facing = player.location().direction();
+
+    FakeProjectile first = arrowAt(player);
+    assertThat(shoot(player, first).isCancelled()).isTrue();
+    platform.scheduler().advance(2);
+    FakeProjectile second = arrowAt(player);
+    assertThat(shoot(player, second).isCancelled()).isTrue();
+    platform.scheduler().advance(2);
+
+    assertThat(BlockingMirror.reflected(first)).isTrue();
+    assertThat(BlockingMirror.reflected(second)).isTrue();
+    assertThat(second.velocity().dot(facing)).isPositive();
+    assertThat(profile.getData().getStat("blocking.mirror-block.projectiles-reflected")).isEqualTo(2D);
+  }
+
+  @Test
+  void mirrorBlockWithNoChanceReflectsNothingOutsideARiposte() {
+    BlockingMirrorBlock mirror = learn(BlockingMirrorBlock.class, 1);
+    mirror.getConfig().reflectChanceBase = 0D;
+    mirror.getConfig().reflectChanceFactor = 0D;
+    profile.getData().addMasterwork(SkillBlocking.ID);
+    player.setBlocking(true);
+
+    FakeProjectile arrow = arrowAt(player);
+    assertThat(shoot(player, arrow).isCancelled()).isFalse();
+    platform.scheduler().advance(2);
+
+    assertThat(BlockingMirror.reflected(arrow)).isFalse();
+  }
+
+  @Test
+  void aRiposteReflectsNothingForAPlayerWithoutMirrorBlock() {
+    learn(BlockingPerfectGuard.class, 5);
+    FakeLiving zombie = zombie();
+    zombie.moveTo(player.location().add(player.location().direction().multiply(2D)));
+    profile.getData().addMasterwork(SkillBlocking.ID);
+    raise();
+    hit(zombie);
+
+    FakeProjectile arrow = arrowAt(player);
+    assertThat(shoot(player, arrow).isCancelled()).isFalse();
+    platform.scheduler().advance(2);
+
+    assertThat(BlockingMirror.reflected(arrow)).isFalse();
+  }
+
+  @Test
+  void aRiposteReflectsNothingOnceTheShieldIsPutAway() {
+    learn(BlockingPerfectGuard.class, 5);
+    FakeLiving zombie = zombie();
+    zombie.moveTo(player.location().add(player.location().direction().multiply(2D)));
+    profile.getData().addMasterwork(SkillBlocking.ID);
+    raise();
+    hit(zombie);
+    BlockingMirrorBlock mirror = learn(BlockingMirrorBlock.class, 1);
+    mirror.getConfig().reflectChanceBase = 0D;
+    mirror.getConfig().reflectChanceFactor = 0D;
+    SkillBlocking blocking = (SkillBlocking) AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("blocking");
+    assertThat(blocking.riposting(player)).isTrue();
+    player.inventory().setOffHand(FakeItem.empty());
+
+    FakeProjectile arrow = arrowAt(player);
+    assertThat(shoot(player, arrow).isCancelled()).isFalse();
+    platform.scheduler().advance(2);
+
+    assertThat(BlockingMirror.reflected(arrow)).isFalse();
+  }
+
+  @Test
+  void duringARiposteShieldWallSheltersAnAllyOnlyTheWiderAreaReaches() {
+    learn(BlockingPerfectGuard.class, 5);
+    BlockingShieldWall wall = learn(BlockingShieldWall.class, 1);
+    profile.getData().addMasterwork(SkillBlocking.ID);
+    double range = wall.getConfig().rangeBase + wall.getLevelPercent(wall.getActiveLevel(player)) * wall.getConfig().rangeFactor;
+    Vec3 facing = player.location().direction();
+    Loc behind = player.location().add(facing.multiply(-range * 1.2D));
+    FakePlayer ally = platform.player("Ally", behind.x(), behind.y(), behind.z());
+    adapt.join(ally);
+    FakeLiving zombie = zombie();
+    zombie.moveTo(player.location().add(facing.multiply(2D)));
+    player.setBlocking(true);
+
+    assertThat(shoot(ally, arrowAt(ally)).damage()).isEqualTo(4D);
+
+    raise();
+    hit(zombie);
+    player.setBlocking(true);
+
+    assertThat(shoot(ally, arrowAt(ally)).damage()).isLessThan(4D);
+  }
+
+  @Test
   void aMasterworkedTemperedGuardRepairsTheMostWornArmorPieceFirst() {
     BlockingTemperedGuard guard = learn(BlockingTemperedGuard.class, 5);
     guard.getConfig().repairChanceBase = 1D;
@@ -598,6 +749,20 @@ class BlockingRuntimeTest {
   private EntityDamageByEntityEvent hit(FakeLiving attacker) {
     return adapt.post(new EntityDamageByEntityEvent(player, attacker, attacker, DamageCause.ENTITY_ATTACK,
         Id.minecraft("mob_attack"), 4D, false, FinalDamage.IDENTITY));
+  }
+
+  /** An arrow just in front of {@code target}, flying at it along the guard's line of sight. */
+  private FakeProjectile arrowAt(PlayerRef target) {
+    Vec3 facing = player.location().direction();
+    FakeProjectile arrow = platform.world().add(new FakeProjectile(Id.minecraft("arrow"),
+        target.location().add(facing.multiply(1.5D)).add(0D, 1D, 0D)));
+    arrow.setVelocity(facing.multiply(-1.5D));
+    return arrow;
+  }
+
+  private EntityDamageByEntityEvent shoot(PlayerRef target, FakeProjectile arrow) {
+    return adapt.post(new EntityDamageByEntityEvent(target, arrow, null, DamageCause.PROJECTILE, Id.minecraft("arrow"), 4D,
+        false, FinalDamage.IDENTITY));
   }
 
   private void wear() {

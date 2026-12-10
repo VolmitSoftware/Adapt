@@ -115,7 +115,7 @@ class DiscoverySixthSenseCueTest extends AdaptTestBase {
   }
 
   private StructureSense.Sensed candidate(UUID worldId, double x) {
-    return new StructureSense.Sensed(worldId, x, 0D, "Synthetic Structure", "",
+    return new StructureSense.Sensed(worldId, x, 0D, Id.minecraft("village_plains"), "Synthetic Structure", "",
         new Box(x - 1D, 0D, -1D, x + 1D, 70D, 1D));
   }
 

@@ -6503,6 +6503,7 @@ lore = ["Ruokaa ja kylläisyyttä minuutissa", "Pysyt kylläisenä kuivuttua"]
 
 [adapt.skill.agility]
 masterwork_perk = "Flow-tila: jokainen eri Ketteryys-liike {time} sisällä edellisestä antaa Flow-pinon, enintään {stacks}, kukin {speed} liikenopeutta; {stacks} pinolla Ketteryys-liikkeillä ei ole jäähyaikaa. Flow päättyy {time} sen jälkeen, kun lakkaat liikkumasta. Lisäksi säilytät yhden tuplahypyn ilmassa (ei, jos Repeämävälähdyksen laukaisin on tuplahyppy), ja jokainen Seinähypyn potku palauttaa sen."
+masterwork_capstone = "Flow-tila kertyy {stacks} pinoon asti (ennen {base_stacks}) ja kestää {time} (ennen {base_time})."
 name = "Ketteryys"
 icon = "⇉"
 description = "Ketteryys on kykyä liikkua nopeasti ja sujuvasti esteiden edessä. Nosta tasoa juoksemalla, uimalla, hyppimällä ja kiipeämällä."
@@ -6518,15 +6519,29 @@ description = "Rakenteet ovat maailman rakennuspalikoita. Todellisuus on käsiss
 quip = "Todellisuus on nyt rakennusainetta"
 unlock_quip_1 = "Mittaa kerran, aseta kaikki"
 unlock_quip_2 = "Piirustukset valinnaisia, kunnianhimo pakollista"
+masterwork_capstone = "Mestarisuunnitelma täyttää enintään {side} x {side} kokoisen Liituviiva-suorakulmion."
 
 [adapt.skill.axes]
 masterwork_perk = "Raskas isku: {hits} kirvesosumaa samaan kohteeseen {window} sisällä päättyy iskuun, joka sinkoaa sen ilmaan ja tuplaa Halkaisun kaaren."
+masterwork_capstone = "{hits} osuman välillä saa olla jopa {window}. Heitto jättää panssarin täysin murretuksi."
 name = "Kirveet"
 icon = "🪓"
 description = "Nosta tasoa hakkaamalla puuta ja taistelemalla kirveillä. Miksi kaataa puita, kun voit kaataa &oasioita&7 sen sijaan? Sama lopputulos!"
 quip = "Puut ovat kuulleet sinusta"
 unlock_quip_1 = "Ensin hakataan, kysytään ei koskaan"
 unlock_quip_2 = "Päivällä metsuri, yöllä riesa"
+
+[adapt.skill.axes.mastery]
+woodsman = "Metsämies"
+armor_breaker = "Panssarinmurtaja"
+hurler = "Heittäjä"
+ironbark = "Rautakaarna"
+
+[adapt.skill.axes.mastery_perk]
+woodsman = "Hiivi ja riko runko: koko puu kaatuu lehtineen. Ulottuvuus +{reach} kuutiota."
+armor_breaker = "Halkaisun lisäosumat murtavat myös panssaria. Täydellä murrolla: +{bonus} kirvesvahinkoa {time} ajan."
+hurler = "Heitetty kirves, joka halkaisee kilven, tekee myös Kilvenhalkaisijan lisävahingon."
+ironbark = "Maaisku kuluttaa puunhakkuusta saamasi absorptiosydämet: +{boost} sädettä ja vahinkoa jokaisesta."
 
 [adapt.skill.brewing]
 masterwork_perk = "Räjähtävä seos: hauduttamasi roiske- tai viipyvä taikajuoma, joka osuu toisen haudukkeesi vaikutuksen alaiseen olentoon, laukaisee molemmat. Molemmat leviävät {radius} lohkoa ja vaikuttavat tasoa voimakkaampina ajan {time}."
@@ -6536,9 +6551,11 @@ description = "Nosta tasoa hauduttamalla taikajuomia ja avaa reseptejä, joita v
 quip = "Kupla kuplan päälle, lisää harmia"
 unlock_quip_1 = "Maistuu kamalalta, toimii ihmeesti"
 unlock_quip_2 = "Ravista hyvin, älä kysy"
+masterwork_capstone = "Kaksi samaa juomaa yhteen kohteeseen räjähtää myös: {radius} kuutiota, {levels} tasoa vahvempana."
 
 [adapt.skill.blocking]
 masterwork_perk = "Torjuntaketju: Täydellinen torjunta avaa vastaiskun ajaksi {time}. Vastatorjunta lyö aina takaisin, Peilitorjunta heijastaa jokaisen laukauksen ja Kilpimuuri kattaa {area}-kertaisen alueen."
+masterwork_capstone = "Vastaisku kestää {time}, +{step} jokaisesta vastaiskusta, enintään {max}."
 name = "Torjunta"
 icon = "🛡"
 description = "Kepit ja kivet eivät murskaa luitasi, mutta kilpi kyllä. Nosta tasoa torjumalla iskuja kilvellä."
@@ -6551,6 +6568,18 @@ guard = "Torjunta"
 counter = "Vastaiskut"
 gear = "Varusteet"
 
+[adapt.skill.blocking.mastery]
+armorer = "Asemestari"
+turnabout = "Käänne"
+shield_line = "Kilpirivi"
+shieldsmith = "Kilpiseppä"
+
+[adapt.skill.blocking.mastery_perk]
+armorer = "Kun ratsastat kilpi nostettuna, ratsusi ottaa {reduction} vähemmän vahinkoa."
+turnabout = "Täydellinen torjunta on {window} helpompi ajoittaa ja lähettää nuolet takaisin ampujalle."
+shield_line = "Linnakeasento toimii myös hiipien kävellessä, ja kilpesi takana olevat liittolaiset vastustavat myös tönäisyä."
+shieldsmith = "Kilpitönäisy päättää kilpesi jäähyajan ja antaa Kestävyyden ajaksi {time}."
+
 [adapt.skill.crafting]
 masterwork_perk = "Työpaja: kun napsautat reseptiä reseptikirjassa työpöydän tai Kannettavan pöydän ääressä, puuttuvat tarvikkeet otetaan ender-arkustasi, mukanasi olevista Repuista ja enintään {range} lohkon päässä olevista säiliöistä."
 name = "Valmistus"
@@ -6559,6 +6588,7 @@ description = "Kun asetettavia palasia ei ole enää jäljellä, miksi et tekisi
 quip = "Miksi ostaa, kun voit tehdä itse"
 unlock_quip_1 = "Vaatii hieman kokoamista"
 unlock_quip_2 = "Tällä kertaa jäi vähemmän osia yli"
+masterwork_capstone = "Työpaja ottaa tarvikkeita säiliöistä enintään {range} kuution päästä."
 
 [adapt.skill.discovery]
 masterwork_perk = "Luonnontutkija: laji, jonka Kenttämuistiinpanot-bonus on enimmäisarvossaan, on Tutkittu. Oivallus lukee sen heti kokonaan, näet sen seinien läpi enintään {range} lohkon päästä, ja sen ensimmäinen osuma sinuun kussakin taistelussa ei tee mitään. Taistelu päättyy, kun olento ei ole osunut sinuun {fight} aikana."
@@ -6568,6 +6598,8 @@ description = "Kun havaintokykysi laajenee, mielesi avautuu löytämään sen, m
 quip = "Maailma on luultua suurempi"
 unlock_quip_1 = "Uteliaisuus palkittiin taas"
 unlock_quip_2 = "Katsoit sinne, minne kukaan ei katso"
+masterwork_capstone = "Näet Tutkitut olennot seinien läpi {range} korttelin säteellä, ja ensimmäinen osumasi sellaiseen jokaisessa taistelussa on kriittinen osuma."
+scholar_skip = "Oppinut: ohitettu taito {n}"
 
 [adapt.skill.discovery.group]
 exploring = "Tutkiminen"
@@ -6581,6 +6613,7 @@ description = "Taivuta hohtava tieto tahtoosi. Nosta tasoa lumoamalla varusteita
 quip = "Lue pienellä präntätty. Se hehkuu."
 unlock_quip_1 = "Lapis-budjetti kasvoi juuri"
 unlock_quip_2 = "Enemmän kimallusta, sama hakku"
+masterwork_capstone = "Alasimen kustannus ei koskaan nouse yli {cap} tason (ennen {was})."
 
 [adapt.skill.enchanting.group]
 table = "Pöytä"
@@ -6589,6 +6622,7 @@ books = "Kirjat"
 
 [adapt.skill.excavation]
 masterwork_perk = "Ladattu maa: jokainen lapiolla kaivamasi lohko antaa 1 Maata, enintään {max}. Maansiirtäjä ja Kolo käyttävät {cost} Maata jäähyaikansa sijaan."
+masterwork_capstone = "Lähitaisteluosumat sinkoavat 1 multa- tai mukulakivikuution tavaraluettelostasi: {damage} vahinkoa, kuutio kuluu."
 name = "Kaivaminen"
 icon = "ᛳ"
 description = "Kaiva kaiva koloa... Nosta tasoa kaivamalla multaa, hiekkaa, soraa ja muuta pehmeää maata lapioilla."
@@ -6596,8 +6630,21 @@ quip = "Diggy diggy hole, virallisesti"
 unlock_quip_1 = "Multa ei nähnyt tätä tulevan"
 unlock_quip_2 = "Syvemmälle, nopeammin, likaisemmin"
 
+[adapt.skill.excavation.mastery]
+groundbreaker = "Maanmurtaja"
+dowser = "Kaivonkatsoja"
+earthshaper = "Maanmuovaaja"
+gravediggers_lot = "Haudankaivajan osa"
+
+[adapt.skill.excavation.mastery_perk]
+groundbreaker = "Tunneloijan taso asettuu lyömäsi kuution pinnan suuntaan."
+dowser = "Seisminen pulssi piirtää koko malmisuonen ääriviivat {time} ajaksi."
+earthshaper = "Maansiirtäjän aalto heittää myös multapaakun jokaiseen olentoon, johon se osuu."
+gravediggers_lot = "Kaivetut aarteet menevät tavaraluetteloosi. Haudan häiritseminen antaa Kestävyyden {time} ajaksi."
+
 [adapt.skill.herbalism]
 masterwork_perk = "Sadonkorjuukuu: kun rikot kypsän viljelykasvin kuokalla, korjaat myös enintään {crops} siihen liittyvää samanlaista kypsää kasvia. Jokainen istutetaan uudelleen omista pudotuksistaan saadulla siemenellä ja maksaa kuokalle 1 kestävyyden, ja jokaiset {seeds} ylimääräistä siementä kasvattavat pellon vähiten kasvanutta kasvia yhden vaiheen."
+masterwork_capstone = "Yksi kuokkasato kerää jopa {crops} kasvia (ennen {was}), hornapahkat ja kaakao mukaan lukien."
 name = "Yrttitaito"
 icon = "⚘"
 description = "Hallitse vihreät ja kasvavat. Nosta tasoa viljelemällä, korjaamalla satoa ja keräämällä kasveja."
@@ -6610,8 +6657,19 @@ farming = "Viljely"
 survival = "Selviytyminen"
 recipes = "Reseptit"
 
+[adapt.skill.herbalism.mastery]
+tended_ground = "Hoidettu maa"
+field_hand = "Pellon käsi"
+foragers_table = "Keräilijän pöytä"
+
+[adapt.skill.herbalism.mastery_perk]
+tended_ground = "Kun pidät kukkaa, Kasvuaura toimii siellä, minne katsot, enintään {blocks} kuution päässä."
+field_hand = "Jokainen uudelleenistutuskierros nollaa Siementen kylväjän jäähyajan. Kompostikaskadi ulottuu {blocks} kuutiota kauemmas."
+foragers_table = "Kylläisenä syöminen säästää jopa {food} ruokaa. Nälkäkilpi käyttää säästön ensin."
+
 [adapt.skill.hunter]
 masterwork_perk = "Verihurma: jokainen saamasi osuma nostaa osumasta saatuja etujasi yhden tason, enintään +{stacks}, ajaksi {time}; takaisin lyöminen uusii sen. Osumasta saadut edut eivät kuluta nälkää eivätkä koskaan myrkytä sinua."
+masterwork_capstone = "Kun Verihurma-pinoja on {stacks}, osumasi työntävät hyökkääjiä {factor} kertaa kauemmas."
 name = "Metsästäjä"
 icon = "☠"
 description = "Metsästyksessä on kyse matkasta, ei lopputuloksesta. Nosta tasoa surmaamalla olentoja; taidon hyödyt laukeavat, kun sinua lyödään, nälän hinnalla, ja taukoavat, kun sinulla on Nälkä-vaikutus."
@@ -6623,8 +6681,19 @@ unlock_quip_2 = "Nyt metsästetään lisäkiusalla"
 struck = "Osuman saadessa"
 hunt = "Metsästys"
 
+[adapt.skill.hunter.mastery]
+cornered = "Ahdistettu"
+stalker = "Vaanija"
+trophy_hunter = "Pokaalinmetsästäjä"
+
+[adapt.skill.hunter.mastery_perk]
+cornered = "Alle {health} terveydellä myös omat osumasi laukaisevat osumasta saatavat etusi."
+stalker = "Ansaan jäänyt olento jättää veriuran ja pitää vahinkosi kasvun niin kauan kuin se on ansassa."
+trophy_hunter = "Suurriistan metsästäjän lisävahinko osuu myös jokaiseen olentoon, jolla on vähintään {health} maksimiterveyttä."
+
 [adapt.skill.nether]
 masterwork_perk = "Laavasyntyinen: uit laavassa kuin vedessä, se ei koskaan polta sinua, ja näet siinä selvästi. Nälkä kuluu {hunger}-kertaisella nopeudella, kun olet pinnan alla."
+masterwork_capstone = "Laavassa uiminen ei enää kuluta nälkääsi {hunger}-kertaisella nopeudella."
 name = "Nether"
 icon = "₪"
 description = "Netherin syvyyksistä itsestään. Nosta tasoa uhmaamalla Netheriä ja sen hirviöitä."
@@ -6639,6 +6708,7 @@ exploring = "Tutkiminen"
 
 [adapt.skill.pickaxe]
 masterwork_perk = "Syvä ulottuvuus: hakulla louhit lohkoja {reach} lohkoa kauempaa. Suonilouhija ja Tunneliporaus alkavat kaukaisesta lohkosta, ja sen saaliit tulevat sinulle."
+masterwork_capstone = "Modeilla: hakut ulottuvat todella {reach} lohkoa kauemmas. Vanillassa: Suonilouhijan kantama kasvaa sen sijaan +{range} lohkoa."
 name = "Hakku"
 icon = "⛏"
 description = "Kääpiöt ovat kaivosmiehiä, mutta olen oppinut pari juttua aikanani. Nosta tasoa louhimalla kiveä ja malmeja hakuilla."
@@ -6652,8 +6722,19 @@ yield = "Saalis"
 senses = "Aistit"
 upkeep = "Huolto"
 
+[adapt.skill.pickaxe.mastery]
+veinbreaker = "Suonenmurtaja"
+borer = "Poraaja"
+ore_reader = "Malmintulkitsija"
+
+[adapt.skill.pickaxe.mastery_perk]
+veinbreaker = "Suonilouhija hyppää {gap} lohkon kivivälin yli samaan malmiin."
+borer = "Syväliuskeen ja obsidiaanin nopeusbuustit kestävät {seconds} sekuntia pidempään."
+ore_reader = "Louhosvaiston skannauksen jälkeen Hehkukaivajan kantama on {factor}-kertainen {seconds} sekunnin ajan."
+
 [adapt.skill.ranged]
 masterwork_perk = "Tähdätty laukaus: pidä täysi veto ajan {time} keskittyäksesi. Laukaus naulitsee aina, lävistää {pierce} kohdetta lisää ja lukittuu kohteeseen kuten Sydäntenetsijä."
+masterwork_capstone = "Tähdätty laukaus ohittaa Raskaan vedon hidastuksen."
 name = "Kaukotaistelu"
 icon = "🏹"
 description = "Etäisyys on avain voittoon ja avain selviytymiseen. Nosta tasoa osumalla ammuksilla."
@@ -6661,8 +6742,21 @@ quip = "Etäisyys on rakkauden kieli"
 unlock_quip_1 = "Tähtää pieneen, ohita vähän"
 unlock_quip_2 = "Tarpeeksi lähellä on tarpeeksi kaukana"
 
+[adapt.skill.ranged.mastery]
+long_draw = "Pitkä veto"
+trickshot = "Temppulaukaus"
+hobbling_shots = "Hidastavat laukaukset"
+skirmisher = "Kahakoija"
+
+[adapt.skill.ranged.mastery_perk]
+long_draw = "Pidä täysi veto {time}: ei hajontaa, ja raskaat nuolet lentävät täydellä nopeudella."
+trickshot = "Jokainen kimmoke tai lävistys lisää Naulitsevan laukauksen hidastuksen seuraavaan osuttuun olentoon."
+hobbling_shots = "Hiipiessä ammutut laukaukset sitovat aina; ilmassa ammutut nostavat aina leijumaan. Kummallakin {cooldown} viive."
+skirmisher = "Syöksylaukauksen takapotku kumoaa putoamisvahinkosi."
+
 [adapt.skill.rift]
 masterwork_perk = "Repeämänkulkija: Repeämävälähdyksessä on {charges} latausta, eikä se koskaan satuta sinua. Välähdyksen linjalla olevat olennot ottavat {damage} vahinkoa ja hehkuvat ajan {time}."
+masterwork_capstone = "Kun tapat olennon, jonka läpi välähdit, saat yhden Repeämävälähdyksen takaisin."
 name = "Repeämä"
 icon = "❍"
 description = "Valjasta Repeämän syövyttävä energia. Nosta tasoa teleporttaamalla ja käyttämällä ender-esineitä."
@@ -6672,6 +6766,7 @@ unlock_quip_2 = "Endermenit haluavat sanan kanssasi"
 
 [adapt.skill.seaborne]
 masterwork_perk = "Myräkkä: hiivi ja nosta atrain kutsuaksesi myräkän ajaksi {time}. {radius} lohkon säteellä sinusta se lasketaan sateeksi sinulle ja muille pelaajille. Jäähyaika {cooldown}."
+masterwork_capstone = "Jokainen salamanisku lisää {step} sadetta, enintään {max}. Latausaika {cooldown}."
 name = "Merenkulkija"
 icon = "🎣"
 description = "Tällä taidolla voit hallita veden ihmeitä. Nosta tasoa uimalla ja kalastamalla."
@@ -6684,8 +6779,19 @@ swimming = "Uiminen"
 combat = "Taistelu"
 harvest = "Meren sato"
 
+[adapt.skill.seaborne.mastery]
+deepdiver = "Syväsukeltaja"
+tideguard = "Vuorovesivartija"
+stormlord = "Myrskyn herra"
+
+[adapt.skill.seaborne.mastery_perk]
+deepdiver = "Olet märkä vielä {time} vedestä noustuasi."
+tideguard = "Märkänä saatu uusiutuminen ja nälättömyys kestävät {time} kuivumisen jälkeen."
+stormlord = "Vuorovesikutsujan aalto kastelee olennot {time} ajaksi. Salamaniskut toimivat kastuneisiin olentoihin."
+
 [adapt.skill.stealth]
 masterwork_perk = "Elävä varjo: Varjohoukuttimesi iskee houkuttelemaansa {share} asevahingostasi, ja Houkutinvaihto jättää Savupelletti-pilven molempiin päihin."
+masterwork_capstone = "Pidä {decoys} houkutinta. Houkutinvaihto vie ensin ensimmäiseen, sitten toiseen, vuorotellen."
 name = "Hiipimistaito"
 icon = "☯"
 description = "Näkymättömyyden taide. Kulje varjoissa. Nosta tasoa hiipimällä ja iskemällä piilossa."
@@ -6698,8 +6804,19 @@ concealment = "Piiloutuminen"
 tricks = "Temput"
 ambush = "Väijytys"
 
+[adapt.skill.stealth.mastery]
+nightcloak = "Yöviitta"
+second_self = "Toinen minä"
+knife_work = "Veitsityö"
+
+[adapt.skill.stealth.mastery_perk]
+nightcloak = "Hyökkäyksesi jälkeen näkymättömyys palaa kaksi kertaa nopeammin."
+second_self = "Heitä Savupelletti hiipiessäsi: houkuttimesi ilmestyy sinne, mihin se osuu."
+knife_work = "Salamurhalla tehty tappo piilottaa sinut {time} ajaksi ja täyttää haamupanssarisi."
+
 [adapt.skill.swords]
 masterwork_perk = "Miekkatorjunta: heilauta miekkaa enintään {window} ennen kuin lähitaisteluosuma osuu, niin se mitätöityy ja Vastaiskuikkuna virittyy. Jäähyaika {cooldown}."
+masterwork_capstone = "Täydellinen miekkatorjunta: torjunnan ajoitus pitenee {window} mittaiseksi, ja torjunta lyö myös nuolet ilmasta."
 name = "Miekat"
 icon = "⚔"
 description = "GreyStonen voimalla! Nosta tasoa tekemällä vahinkoa miekoilla."
@@ -6714,6 +6831,7 @@ blades = "Terät"
 
 [adapt.skill.taming]
 masterwork_perk = "Laumamieli: Alfan komento lähettää jokaisen taistelulemmikin {range} lohkon säteellä loikkaamaan merkityn kimppuun, ja lauma pitää Taistelusiteen niin kauan kuin komento kestää."
+masterwork_capstone = "Kun merkitty kohteesi kuolee, jokainen lauman lemmikki parantuu {hearts} sydäntä."
 name = "Kesyttäminen"
 icon = "♥"
 description = "Papukaijat ja mehiläiset... entä sinä? Nosta tasoa kesyttämällä, kasvattamalla eläimiä ja taistelemalla lemmikkiesi rinnalla."
@@ -6725,8 +6843,19 @@ unlock_quip_2 = "Enemmän herkkuja, enemmän hampaita"
 care = "Hoito"
 battle = "Taistelu"
 
+[adapt.skill.taming.mastery]
+pack_strength = "Laumavoima"
+whistle_call = "Vihellys"
+oathbound = "Valan sitoma"
+
+[adapt.skill.taming.mastery_perk]
+pack_strength = "Laumanjohtajan aura siirtyy lemmikiltä toiselle, kun ne ovat enintään {reach} kuution päässä toisistaan."
+whistle_call = "Pedon kutsu tuo jopa {pets} lemmikkiä, ja jokainen saa {seconds} sekunniksi Taistelusiteen vahvistukset."
+oathbound = "Lemmikki, joka ottaa osuutesi, saa Kestävyyden {level} {seconds} sekunniksi."
+
 [adapt.skill.tragoul]
 masterwork_perk = "Lichin hahmo: Viimeisen voitelun henki kestää {times}-kertaisesti, ja hengenä tehty tappo palauttaa sinut {health} terveydellä."
+masterwork_capstone = "Tappo henkenä nollaa Viimeisen voitelun jäähyajan."
 name = "TragOul"
 icon = "🗡"
 description = "Veri virtaa maailmankaikkeuden suonissa käsiesi puristamana. Nosta tasoa ottamalla vahinkoa ja selviytymällä vähällä terveydellä."
@@ -6739,8 +6868,21 @@ pain = "Kipu"
 corpses = "Ruumiit"
 blood = "Veri"
 
+[adapt.skill.tragoul.mastery]
+blood_reserve = "Veren varanto"
+hexed_hide = "Noiduttu nahka"
+charnel = "Luuhuone"
+bonecaller = "Luiden kutsuja"
+
+[adapt.skill.tragoul.mastery_perk]
+blood_reserve = "Täyden terveyden ylittävä elämänimu muuttuu absorptioksi, enintään yhden täyden sydänrivin verran."
+hexed_hide = "Ydinpanssari imee {factor} kertaa enemmän vahinkoa kirouksesi alaisilta hyökkääjiltä."
+charnel = "Ruumiskeihäät tekevät {factor}-kertaisen vahingon olentoihin, joihin ruumiin räjähdys on jo osunut."
+bonecaller = "Luustopalvelijasi hyökkäävät haavoittuneiden olentojen kimppuun, jotka näet seinien läpi."
+
 [adapt.skill.chronos]
 masterwork_perk = "Pysäytä kello: napsauta oikealla Aikaa pullossa ilmaan tai paina sen näppäintä jäädyttääksesi jokaisen olennon ja ammuksen {radius} lohkon säteellä ajaksi {time}. Maksaa {cost} varastoitua sekuntia, jäähyaika {cooldown}."
+masterwork_capstone = "Pysäytä kello jäädyttää {radius} lohkon alueen ajaksi {time} (ennen {was_radius} ja {was_time})."
 masterwork_title = "Ajan mestari"
 name = "Chronos"
 icon = "🕒"
@@ -6755,6 +6897,7 @@ empty = "Pysäytä kello vaatii {cost} varastoitua sekuntia"
 
 [adapt.skill.unarmed]
 masterwork_perk = "Rautaruumis: hiipiessäsi paljain käsin torjut {block} edestä tulevasta vahingosta. Kun hiivit enintään {window} ennen ammuksen osumaa, se kimpoaa pois ja saat {stacks} Komboketju-pinoa."
+masterwork_capstone = "Torjumasi ammus lentää takaisin ampujaansa."
 name = "Aseeton"
 icon = "»"
 description = "Ilman asetta ei tarkoita ilman voimaa. Nosta tasoa taistelemalla paljain käsin."
@@ -6762,8 +6905,19 @@ quip = "Nyrkit: alkuperäinen ase"
 unlock_quip_1 = "Rystyset, nyt päivitettyinä"
 unlock_quip_2 = "Kuka miekkaa tarvitsee?"
 
+[adapt.skill.unarmed.mastery]
+heavy_hands = "Raskaat kädet"
+rushdown = "Rynnäkkö"
+wrestler = "Painija"
+
+[adapt.skill.unarmed.mastery_perk]
+heavy_hands = "Lasitykki ei välitä nahka- ja rengaspanssarista eikä liitosiivistä."
+rushdown = "Juoksusta lyöty ensimmäinen isku aloittaa kombosi {stacks} pinosta."
+wrestler = "Napatuilla pelaajilla on Heikkous niin kauan kuin pidät heitä; napatut olennot riisutaan aseista. Heitot laskeutuvat paineaallon kera."
+
 [adapt.skill.kinetics]
 masterwork_perk = "Ikiliike: kun liikut nopeammin kuin {speed} lohkoa sekunnissa, keräät vauhtia, enintään {max}. Seuraava nuija- tai keihäsosumasi käyttää sen ja tekee enintään {bonus} enemmän vahinkoa ja tönäisyä."
+masterwork_capstone = "Myös putoaminen kerää vauhtia. Se hiipuu vasta, kun olet seissyt paikallasi {time}."
 name = "Kinetiikka"
 icon = "⚒"
 description = "Liike on voimaa. Murskaa nuijilla, hyökkää keihäillä ja taivuta itse vauhtia: pomput, laukaisut, leijuminen ja tarkasti pudotetut alasimet kasvattavat kaikki mestaruuttasi."
@@ -6779,6 +6933,7 @@ movement = "Liikkuminen"
 
 [adapt.skill.golemancy]
 masterwork_perk = "Taitajan läsnäolo: enintään {range} lohkon päässä sinusta olevat golemisi työskentelevät {bonus} nopeammin, lyövät {bonus} kovempaa ja jakavat hyödylliset juomavaikutuksesi niin kauan kuin sinulla on ne."
+masterwork_capstone = "Läsnäolo ulottuu golemeihin {range} lohkon päähän (ennen {was})."
 name = "Golemantia"
 icon = "⚙"
 description = "Nouse tasoja rakentamalla, korjaamalla ja hoitamalla golemeja, ja herätä ne sitten henkiin taistelemaan ja työskentelemään rinnallasi."
@@ -6792,26 +6947,121 @@ frames = "Rungot"
 cores = "Ytimet"
 command = "Komento ja hoito"
 
-[adapt.skill.golemancy.masterwork_group]
+[adapt.skill.swords.mastery]
+venomed_edge = "Myrkytetty terä"
+bladedance = "Terätanssi"
+single_combat = "Kaksintaistelu"
+
+[adapt.skill.swords.mastery_perk]
+venomed_edge = "Myrkytetty ja verta vuotava kohde hidastuu, vaikka se seisoisi paikallaan."
+bladedance = "Syöksy- ja pyörreosumat lisäävät 2 hyökkäysnopeuden pinoa. Osuman saaminen poistaa vain 1."
+single_combat = "Kaksinkamppailussa torjunnan jälkeinen iskusi saa vähäisen terveyden bonuksen millä tahansa terveydellä."
+
+[adapt.skill.agility.mastery]
+long_stride = "Pitkä askel"
+freerunner = "Vapaajuoksija"
+momentum_line = "Vauhtilinja"
+
+[adapt.skill.agility.mastery_perk]
+long_stride = "Lopeta juokseminen enintään {time} ajaksi menettämättä kertynyttä juoksunopeutta ja panssaria."
+freerunner = "Seinähyppy: {grabs} seinäotetta lisää ennen kuin sinun on laskeuduttava."
+momentum_line = "Ilmasyöksyssä on {dashes} syöksyä. Liukuminen palauttaa {refund}."
+
+[adapt.skill.rift.mastery]
+blinkstrider = "Välähdysaskel"
+last_door = "Viimeinen ovi"
+
+[adapt.skill.rift.mastery_perk]
+blinkstrider = "Hiivi helmesi lentäessä, niin saavut perille heti. Jokainen teleporttaus antaa Kestävyyttä ajaksi {time}."
+last_door = "Kun Tyhjyysnahka pelastaa henkesi, muutut näkymättömäksi ajaksi {time}."
+
+[adapt.skill.nether.mastery]
+fireproof = "Tulenkestävä"
+witherbound = "Witherin sitoma"
+
+[adapt.skill.nether.mastery_perk]
+fireproof = "Ghast-suojan torjumat tulipallot eivät jätä tulta ja työntävät vain {knockback} tavallisesta."
+witherbound = "Kun mob kuolee sinun Witherisi alaisena, se levittää Witheriä mobeihin {radius} lohkon säteellä."
+
+[adapt.skill.chronos.mastery]
+backstep = "Askel taakse"
+borrowed_hours = "Lainatunnit"
+still_point = "Hiljainen piste"
+
+[adapt.skill.chronos.mastery_perk]
+backstep = "Paina Takaisinkelauksen jälkeen uudelleen {time} sisällä palataksesi sinne, missä olit."
+borrowed_hours = "Kun Tiimalasisuoja pelastaa sinut, Déjà vu muistaa jokaisen vahinkotyypin {time} ajan."
+still_point = "Osumat olentoihin Staasikentässäsi lisäävät {stacks} Poikkeavan kosketuksen pinoa."
+
+[adapt.skill.kinetics.mastery]
+skyfall = "Taivaanpudotus"
+pikeman = "Keihäsmies"
+charger = "Rynnäkkö"
+
+[adapt.skill.kinetics.mastery_perk]
+skyfall = "Nuijaisku pomppauksen aikana säilyttää pudotuskorkeutesi. Ketjuuntuu enintään {chains} kertaa."
+pikeman = "Keihääsi kuolleella alueella oleva naulittu vihollinen työnnetään taaksepäin {interval} välein."
+charger = "Keihässyöksysi syöksynopeus lasketaan kokonaan nopeusvahinkoon."
+
+[adapt.skill.crafting.mastery]
+production_line = "Tuotantolinja"
+field_kit = "Kenttävarustus"
+
+[adapt.skill.crafting.mastery_perk]
+production_line = "Vaihto-napsauta pino uuniin: se jaetaan enintään {furnaces} toisiinsa koskevan uunin kesken."
+field_kit = "Kun valmistat jotain täydellä tavaraluettelolla, tulos menee Reppuusi."
+
+[adapt.skill.enchanting.mastery]
+grinders_art = "Tahkoajan taito"
+soulwright = "Sielunseppä"
+
+[adapt.skill.enchanting.mastery_perk]
+grinders_art = "Tahkokiven talteenotto pelastaa korkeimman tason lumouksen eikä satunnaista."
+soulwright = "Lumottujen olentojen tappamisesta saatu lisäkokemus lataa myös lumouksia nostavan kirjasi, missä tahansa se on."
+
+[adapt.skill.brewing.mastery]
+poisoners_rack = "Myrkyttäjän hylly"
+tonic_rack = "Vahvikehylly"
+
+[adapt.skill.brewing.mastery_perk]
+poisoners_rack = "Kuuden haitallisen juoman heittojuomat jättävät {radius} kuution pilven ajaksi {time}."
+tonic_rack = "Yhden viidestä vahvikkeesta juominen palauttaa muiden käynnissä olevien vahvikkeidesi keston sen kestoon."
+
+[adapt.skill.architect.mastery]
+high_steel = "Korkea teräs"
+site_stores = "Työmaavarasto"
+
+[adapt.skill.architect.mastery_perk]
+high_steel = "Väliaikaiset rakennustelineesi ja perustuksesi eivät koskaan hajoa, kun pysyt enintään {range} kuution päässä."
+site_stores = "Muurarin pyyhekumi ottaa kerralla takaisin kokonaisen yhtenäisen rivin asettamiasi kuutioita, enintään {blocks} kuutiota."
+
+[adapt.skill.discovery.mastery]
+field_guide = "Kenttäopas"
+long_road = "Pitkä tie"
+scholar = "Oppinut"
+survivor = "Selviytyjä"
+
+[adapt.skill.discovery.mastery_perk]
+field_guide = "Kenttämuistiinpanojen tapot lajista, jota Oivallus lukee, kerryttävät {factor}-kertaisesti edistymistä."
+long_road = "Kuudes aisti ohittaa rakennetyypit, jotka Polunraivaaja on jo kirjannut."
+scholar = "Valitse {picks} taitoa, joita Kokeellinen yhtenäisyys ei koskaan ruoki. XP:si menee muille."
+survivor = "Maailman haarniska antaa {armor} lisää panssaria ja pysyy {time} sen jälkeen, kun poistut suojasta."
+
+[adapt.skill.golemancy.mastery]
 binding = "Sitominen"
 golems = "Golemit"
 gathering = "Keruu"
 logistics = "Logistiikka"
 command = "Komento"
+wardens = "Henkivartijat"
 
-[adapt.skill.golemancy.masterwork_group_about]
-binding = "Golemien sitominen itseesi ja niiden työtä ohjaavien solmujen asettaminen."
-golems = "Sitomasi huurre-, kupari- ja rautagolemit."
-gathering = "Ytimet golemeille, jotka viljelevät, kaatavat puita, louhivat, kalastavat ja hoitavat eläimiä."
-logistics = "Ytimet golemeille, jotka keräävät pudonneita esineitä ja lajittelevat säiliöitä."
-command = "Golemiesi komentaminen, parantaminen ja pakkaaminen."
-
-[adapt.skill.golemancy.masterwork_group_perk]
+[adapt.skill.golemancy.mastery_perk]
 binding = "Linkitetyt solmut: kun sen työsäteellä ei ole tehtävää, golem siirtyy lähimpään enintään {nodes} muusta samanlaisesta solmusta, jotka ovat enintään {range} lohkon päässä sen kodista."
 golems = "Huippumuodot: huurregolemit hidastavat vihamielisiä olentoja enintään {frost_radius} lohkon päässä, ja kuparigolemin oma osuma käynnistää Staattisen ylikierroksen, kerran {overdrive_cooldown} välein."
 gathering = "Laajat pellot: sadonkorjuu-, puunkaato-, louhinta-, laidun- ja kalastussolmut työstävät alueen, joka on jokaisella akselilla {size} suurempi."
 logistics = "Ylivuotolinjat: lasti, jolla ei ole muuta paikkaa, siirretään lähimpään säiliöön, jossa sitä jo on, ja Keräilijät tyhjentävät myös suppilot ja arkkukaivosvaunut alueellaan."
 command = "Kenttäkorjaus: enintään {radius} lohkon päässä sinusta oleva golem, jonka terveys laskee alle {threshold}, parannetaan heti {heal} enimmäisterveydestään mukanasi olevilla korjaustarvikkeilla, kerran {cooldown} välein golemia kohden."
+wardens = "Lyö olentoa vartijagolemisi tai luurankosi lähellä: se hidastuu {slow}, ja ne hyökkäävät sen kimppuun."
 
 [adapt.snippets.gui]
 level = "Taso"
@@ -45040,7 +45290,13 @@ moving = "Liikkuminen"
 masterwork = "Mestariteos"
 masterworked = "Mestariteos valmis"
 bonus = "Sopeutumat +{levels}"
-grouped = "Ryhmitetty: {groups}"
+masteries = "Mestaruudet"
+capstone = "Huipentuma"
+owned = "Omistettu"
+price = "{cost} tietoa"
+need_knowledge = "Vaatii {cost} tietoa"
+need_masteries = "Vaatii jokaisen mestaruuden"
+locked = "Lukittu · {cost} tietoa"
 unmasterwork = "Peru mestariteos"
 unmasterwork_confirm = "Vahvista peruminen"
 progress = "Mestariteos {level}/{required}"

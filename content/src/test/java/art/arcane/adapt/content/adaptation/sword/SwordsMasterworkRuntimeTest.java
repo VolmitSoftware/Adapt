@@ -114,6 +114,61 @@ class SwordsMasterworkRuntimeTest {
   }
 
   @Test
+  void aSwingOlderThanTheParryWindowParriesNothing() throws InterruptedException {
+    masterwork();
+    swing();
+
+    Thread.sleep(280L);
+
+    assertThat(struckBy(creeper(1.5D, 0.5D)).isCancelled()).isFalse();
+  }
+
+  @Test
+  void aSwingWithoutASwordInHandArmsNoParry() {
+    masterwork();
+    player.holding(FakeItem.of("stick"));
+    swing();
+
+    player.holding(FakeItem.tool("iron_sword", 250));
+
+    assertThat(struckBy(creeper(1.5D, 0.5D)).isCancelled()).isFalse();
+  }
+
+  @Test
+  void aParryNeedsTheSwordStillInHandWhenTheHitLands() {
+    masterwork();
+    swing();
+
+    player.holding(FakeItem.of("stick"));
+
+    assertThat(struckBy(creeper(1.5D, 0.5D)).isCancelled()).isFalse();
+  }
+
+  @Test
+  void aSwingParriesNoExplosion() {
+    masterwork();
+    swing();
+    FakeLiving creeper = creeper(1.5D, 0.5D);
+
+    EntityDamageByEntityEvent blast = adapt.post(new EntityDamageByEntityEvent(player, creeper, creeper,
+        DamageCause.ENTITY_EXPLOSION, Id.minecraft("explosion"), 4D, false, FinalDamage.IDENTITY));
+
+    assertThat(blast.isCancelled()).isFalse();
+  }
+
+  @Test
+  void theParryCooldownEndsAfterItsLength() throws InterruptedException {
+    masterwork();
+    swing();
+    assertThat(struckBy(creeper(1.5D, 0.5D)).isCancelled()).isTrue();
+
+    Thread.sleep(2050L);
+    swing();
+
+    assertThat(struckBy(creeper(1.5D, 0.5D)).isCancelled()).isTrue();
+  }
+
+  @Test
   void aMasterworkedPoisonedKillPassesThePoisonToNearbyHostiles() {
     masterwork();
     learn(SwordsPoisonedBlade.class, 2);

@@ -1,6 +1,6 @@
 package art.arcane.adapt.client.screen;
 
-import art.arcane.adapt.client.view.MasterworkGroupView;
+import art.arcane.adapt.client.view.MasteryView;
 import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.LearnRules;
@@ -161,51 +161,35 @@ class LearnRulesTest {
     private static CatalogIndex withRiftPaths(CatalogView base) {
         List<SkillView> skills = new ArrayList<>();
         for (SkillView skill : base.skills()) {
-            if (!skill.id().equals("rift")) {
-                skills.add(skill);
-                continue;
-            }
-            AdaptationView gate = skill.adaptations().stream().filter((AdaptationView a) -> a.id().equals("rift-gate")).findFirst().orElseThrow();
-            AdaptationView entry = new AdaptationView("rift-paths", "rift", "Paths", "", "", gate.icon(), true, gate.maxLevel(), false,
-                    gate.knowledgeCosts(), gate.refunds(), gate.powerCosts(), List.of(), gate.statLines(), List.of(), List.of());
-            skills.add(new SkillView(skill.id(), skill.name(), skill.description(), skill.icon(), skill.color(), skill.enabled(),
-                    skill.rowGroups(), skill.preferences(), skill.adaptations(),
-                    List.of(new MasterworkGroupView(entry, List.of("rift-gate", "rift-resistance")))));
+            skills.add(skill.id().equals("rift") ? new SkillView(skill.id(), skill.name(), skill.description(), skill.icon(), skill.color(),
+                    skill.enabled(), skill.rowGroups(), skill.preferences(), skill.adaptations(),
+                    List.of(new MasteryView("rift-paths", "Paths", skill.icon(), List.of("rift-gate", "rift-resistance"), "")))
+                    : skill);
         }
         return new CatalogIndex(new CatalogView(base.revision(), base.locale(), skills, base.preferences(), base.masterwork()), Map.of());
     }
 
-    private static PlayerView masterworked(PlayerView base, String skillId) {
+    private static PlayerView paths(PlayerView base, boolean bought) {
         List<SkillLineView> lines = new ArrayList<>();
         for (SkillLineView line : base.skills()) {
-            lines.add(line.skillId().equals(skillId) ? new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(),
+            lines.add(line.skillId().equals("rift") ? new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(),
                     line.xpToNext(), line.knowledge(), MasterworkState.MASTERWORKED) : line);
         }
-        return new PlayerView(base.header(), lines, base.adaptationLevels(), base.preferences(), base.access());
+        return new PlayerView(base.header(), lines, base.adaptationLevels(), base.preferences(), base.access(),
+                bought ? List.of("rift-paths") : List.of(), List.of());
     }
 
     @Test
-    void aMasterworkedGroupIsOneEntryBlockedByDependentsOutsideIt() {
+    void theSecondMemberOfABoughtMasteryCostsNoPowerAndTheMasteryCountsOneSlot() {
         CatalogIndex grouped = withRiftPaths(PreviewSamples.catalog());
-        PlayerView learned = masterworked(withLevels(player, Map.of("rift-gate", 3, "rift-resistance", 3, "rift-paths", 3, "rift-blink", 1)), "rift");
-        AdaptationView paths = grouped.adaptation("rift-paths");
+        AdaptationView resistance = grouped.adaptation("rift-resistance");
+        PlayerView unbought = paths(withLevels(player, Map.of("rift-gate", 1)), false);
+        PlayerView bought = paths(withLevels(player, Map.of("rift-gate", 1)), true);
 
-        assertEquals(List.of("rift-paths", "rift-blink", "rift-access"),
-                grouped.entries(learned, grouped.skill("rift")).stream().map(AdaptationView::id).toList());
-        LearnRules.UnlearnCheck below = LearnRules.unlearn(grouped, learned, paths, 1);
-        assertEquals(LearnRules.UnlearnBlock.DEPENDENTS, below.block());
-        assertEquals("Needed by Rift Blink", LearnText.unlearnBlock(below));
-        assertTrue(LearnRules.unlearn(grouped, learned, paths, 2).allowed());
-    }
-
-    @Test
-    void aGroupStaysHiddenUntilTheSkillIsMasterworked() {
-        CatalogIndex grouped = withRiftPaths(PreviewSamples.catalog());
-        AdaptationView paths = grouped.adaptation("rift-paths");
-
-        assertFalse(grouped.shows(player, paths));
-        assertEquals(LearnRules.LearnBlock.DENIED, LearnRules.learn(grouped, player, paths, 1).block());
-        assertEquals(LearnRules.affordable(catalog, player, catalog.skill("rift")), LearnRules.affordable(grouped, player, grouped.skill("rift")));
-        assertTrue(grouped.shows(masterworked(player, "rift"), paths));
+        assertEquals(resistance.powerCosts().getFirst(), LearnRules.powerCost(grouped, unbought, resistance, 0, 1));
+        assertEquals(0, LearnRules.powerCost(grouped, bought, resistance, 0, 1));
+        PlayerView both = paths(withLevels(player, Map.of("rift-gate", 1, "rift-resistance", 1)), true);
+        assertEquals(CatalogIndex.powerUsed(paths(withLevels(player, Map.of("rift-gate", 1, "rift-resistance", 1)), false), grouped.skill("rift")) - 1,
+                CatalogIndex.powerUsed(both, grouped.skill("rift")));
     }
 }

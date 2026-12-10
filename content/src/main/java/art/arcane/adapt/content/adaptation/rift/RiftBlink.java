@@ -20,6 +20,8 @@ package art.arcane.adapt.content.adaptation.rift;
 
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import java.util.concurrent.CopyOnWriteArrayList;
 import art.arcane.adapt.api.AdaptApi;
@@ -63,6 +65,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
@@ -71,6 +74,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -125,6 +129,8 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   private static final Id GLOWING = Id.minecraft("glowing");
   private static final long CHARGE_GAP_TICKS = 4L;
   private static final double LINE_WIDTH = 1.25D;
+  /** The capstone player whose blink last crossed a creature. */
+  private static final DataKey<String> BLINKED_BY = DataKey.adapt("rift_blinked_by", DataCodecs.STRING);
   private final Cooldowns lastBlink = cooldowns();
   /** When each spent blink charge of a masterworked player returns, in milliseconds. */
   private final Map<UUID, List<Long>> recharging = playerState();
@@ -491,6 +497,30 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
     HudStatus.charges(p.uuid(), this, Math.max(0, rift.blinkCharges() - spent.size()), rift.blinkCharges(), now, cooldownMillis);
   }
 
+  /** Capstone: killing a creature your blink crossed gives one charge back. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDeathEvent e) {
+    PlayerRef killer = e.killer();
+    String blinker = e.entity().data().get(BLINKED_BY);
+    if (killer == null || blinker == null || !blinker.equals(killer.uuid().toString()) || !capstone(killer)) {
+      return;
+    }
+    e.entity().data().remove(BLINKED_BY);
+    SkillRift rift = riftwalker(killer);
+    List<Long> spent = recharging.get(killer.uuid());
+    if (rift == null || spent == null) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    spent.removeIf((Long readyAt) -> readyAt <= now);
+    if (spent.isEmpty()) {
+      return;
+    }
+    spent.remove(Collections.max(spent));
+    HudStatus.charges(killer.uuid(), this, Math.max(0, rift.blinkCharges() - spent.size()), rift.blinkCharges(), now,
+        Math.max(0L, getConfig().cooldownMillis));
+  }
+
   /** Ticks the predicted blink waits after a blink: a short gap while charges remain, else until one returns. */
   private double kernelCooldownTicks(PlayerRef p) {
     long cooldownTicks = Math.max(0L, getConfig().cooldownMillis / 50L);
@@ -532,6 +562,9 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
       AdaptApi.scheduler().runEntity(living, () -> {
         if (!living.isValid() || living.isDead()) {
           return;
+        }
+        if (capstone(p)) {
+          living.data().set(BLINKED_BY, p.uuid().toString());
         }
         living.damage(rift.blinkLineDamage(), p);
         living.addEffect(EffectInstance.of(GLOWING, rift.blinkGlowTicks(), 0).withAmbient(true).withParticles(false));

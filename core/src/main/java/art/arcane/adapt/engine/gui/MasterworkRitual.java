@@ -34,7 +34,6 @@ import art.arcane.volmlib.util.format.Form;
 import java.util.Map;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
-import static art.arcane.volmlib.util.localization.MessageArgument.untrusted;
 
 /**
  * The masterwork screen of one skill: the skill under its masterwork name in the header, then what the masterwork does
@@ -172,26 +171,15 @@ public final class MasterworkRitual {
     window.open();
   }
 
-  /** The one line that says what the skill's adaptations get: its groups, or the bonus levels. */
+  /** The one line that says what the skill's adaptations get: the bonus levels. */
   private static String levelsLine(MasterworkGains gains) {
-    if (!gains.groups().isEmpty()) {
-      return TextFormat.GRAY + AdaptLanguage.text(MasterworkMessages.GROUPED, untrusted("groups", gains.groupNames()));
-    }
     return TextFormat.GRAY + AdaptLanguage.text(MasterworkMessages.BONUS,
         trusted("levels", AdaptConfig.get().getMasterwork().getBonusLevels()));
   }
 
-  /** The levels card: each learned adaptation's level before and after, or each of the skill's groups over its members. */
+  /** The levels card: each learned adaptation's level before and after. */
   private static GuiElement levels(MasterworkGains gains) {
     GuiElement element = GuiTheme.element("masterwork-levels", LEVELS, "gui", "masterwork", "levels");
-    if (!gains.groups().isEmpty()) {
-      element.setName(TextFormat.GOLD + AdaptLanguage.text(MasterworkMessages.GROUPED, untrusted("groups", gains.groups().size())));
-      for (MasterworkGains.Group group : gains.groups()) {
-        element.addLore(TextFormat.YELLOW + group.name());
-        element.addLore(TextFormat.GRAY + group.listed());
-      }
-      return element.setRole(MenuRole.INFO);
-    }
     element.setName(TextFormat.GOLD + AdaptLanguage.text(MasterworkMessages.BONUS,
         trusted("levels", AdaptConfig.get().getMasterwork().getBonusLevels())));
     int listed = 0;

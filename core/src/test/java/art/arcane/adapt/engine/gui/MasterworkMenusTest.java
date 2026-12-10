@@ -18,7 +18,10 @@ import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
+import art.arcane.adapt.localization.catalog.GuiMessages;
+import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.engine.xp.XP;
+import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
@@ -29,6 +32,7 @@ import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeGameContent;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
@@ -45,8 +49,11 @@ import art.arcane.adapt.engine.world.AdaptDebugMode;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -168,8 +175,8 @@ class MasterworkMenusTest {
 
     click(MasterworkGui.COLUMN);
 
-    assertThat(stripped(tile(C.stripColor(learned.getDisplayName())))).first().asString().startsWith("II  (I +1)");
     assertThat(names()).contains(SkillHost.MASTERWORK_EMBLEM + " Masterworked").doesNotContain("Undo masterwork");
+    assertThat(stripped(seek(C.stripColor(learned.getDisplayName())))).first().asString().startsWith("II  (I +1)");
   }
 
   @Test
@@ -204,13 +211,14 @@ class MasterworkMenusTest {
     settle();
 
     assertThat(menus.menu.layout()).isEqualTo(MenuLayout.LIST);
-    assertThat(names()).contains("Perk", "Adaptations +1", gains.perkName());
+    assertThat(names()).contains("Perk", gains.perkName());
     assertThat(stripped(tile("Masterwork"))).containsExactly("Skill level 15", "Knowledge 0", "Can never be mutated", "This cannot be undone");
-    MenuButton row = tile(C.stripColor(raised.getDisplayName()));
+    seek("Adaptations +1");
+    MenuButton row = seek(C.stripColor(raised.getDisplayName()));
     assertThat(stripped(row)).first().asString().startsWith("I \u00bb II");
     for (MasterworkGains.Row still : gains.rows()) {
       if (still.to() > 0 && !still.gains()) {
-        assertThat(stripped(tile(C.stripColor(still.name())))).containsExactly("No change");
+        assertThat(stripped(seek(C.stripColor(still.name())))).containsExactly("No change");
       }
     }
   }
@@ -331,6 +339,74 @@ class MasterworkMenusTest {
   }
 
   @Test
+  void thePageListsEachMasteryLockedWithItsJointEffectOverItsMembersBeforeTheMasterwork() {
+    level("swords", required);
+    MasterworkBonuses.open(player, skill("swords"));
+    settle();
+
+    MenuButton mastery = seek("Venomed Edge");
+    assertThat(joined(mastery)).contains("Locked \u00b7 20 knowledge", "poisoned and bleeding");
+    assertThat(mastery.clickable()).isFalse();
+    assertThat(names()).contains("Masteries", "Poisoned Blade", "Bloody Blade", "Hamstring");
+  }
+
+  @Test
+  void everyIconOnTheMasterworkPageIsAnItemOnEverySupportedVersion() {
+    level("swords", required);
+    MasterworkBonuses.open(player, skill("swords"));
+    settle();
+
+    Set<Id> icons = new LinkedHashSet<>();
+    String next = C.stripColor(AdaptLanguage.text(GuiMessages.NEXT));
+    for (int turns = 0; turns < 8; turns++) {
+      for (MenuButton button : menus.menu.buttons().values()) {
+        if (button.icon().type().isMinecraft()) {
+          icons.add(button.icon().type());
+        }
+      }
+      Optional<MenuButton> more = menus.menu.buttons().values().stream()
+          .filter((MenuButton button) -> button.icon().name() != null && C.stripColor(button.icon().name()).equals(next)).findFirst();
+      if (more.isEmpty() || !more.get().clickable()) {
+        break;
+      }
+      click(slotOf(next));
+    }
+
+    assertThat(icons).contains(Id.minecraft("iron_chain"));
+    for (FakeGameContent game : List.of(FakeGameContent.v1_20_1(), FakeGameContent.v1_21_1(), FakeGameContent.v26_1_2(),
+        FakeGameContent.v26_3())) {
+      assertThat(icons).allSatisfy((Id icon) -> assertThat(game.exists(RegistryKind.ITEM, icon)).as(icon + " on " + game.version()).isTrue());
+    }
+  }
+
+  @Test
+  void aMasterworkedPlayerBuysAMasteryFromItsTileAndTheCapstoneAfterEveryMastery() {
+    PlayerSkillLine line = level("swords", required);
+    masterwork("swords");
+    line.setKnowledge(90L);
+    MasterworkBonuses.open(player, skill("swords"));
+    settle();
+    assertThat(seek("Parry", "Needs every Mastery").clickable()).isFalse();
+
+    for (String name : List.of("Venomed Edge", "Bladedance", "Single Combat")) {
+      MasterworkBonuses.open(player, skill("swords"));
+      settle();
+      MenuButton tile = seek(name, "20 knowledge");
+      tile.action().click(new MenuClick(player, menus.session, 0, ClickKind.LEFT));
+      settle();
+    }
+    assertThat(line.getKnowledge()).isEqualTo(30L);
+    MasterworkBonuses.open(player, skill("swords"));
+    settle();
+    seek("Venomed Edge", "Owned");
+    seek("Parry", "30 knowledge").action().click(new MenuClick(player, menus.session, 0, ClickKind.LEFT));
+    settle();
+
+    assertThat(line.getKnowledge()).isZero();
+    assertThat(profile.getData().hasCapstone(Id.adapt("swords"))).isTrue();
+  }
+
+  @Test
   void aBonusesRowOpensItsAdaptation() {
     level("swords", required);
     Adaptation<?> raised = skill("swords").getAdaptations().stream().filter((Adaptation<?> a) -> a.getMaxLevel() > 1).findFirst().orElseThrow();
@@ -339,7 +415,7 @@ class MasterworkMenusTest {
     MasterworkBonuses.open(player, skill("swords"));
     settle();
 
-    MenuButton row = tile(C.stripColor(raised.getDisplayName()));
+    MenuButton row = seek(C.stripColor(raised.getDisplayName()));
     assertThat(row.clickable()).isTrue();
     row.action().click(new MenuClick(player, menus.session, 0, ClickKind.LEFT));
     settle();
@@ -374,6 +450,26 @@ class MasterworkMenusTest {
     return menus.menu.buttons().values().stream()
         .filter((MenuButton button) -> button.icon().name() != null && C.stripColor(button.icon().name()).contains(name))
         .findFirst().orElseThrow();
+  }
+
+  /** The first tile named {@code name} on the open page or a later one. */
+  private MenuButton seek(String name) {
+    return seek(name, "");
+  }
+
+  /** The first tile named {@code name} whose lines hold {@code line}, on the open page or a later one. */
+  private MenuButton seek(String name, String line) {
+    String next = C.stripColor(AdaptLanguage.text(GuiMessages.NEXT));
+    for (int turns = 0; turns < 8; turns++) {
+      Optional<MenuButton> found = menus.menu.buttons().values().stream()
+          .filter((MenuButton button) -> button.icon().name() != null && C.stripColor(button.icon().name()).contains(name)
+              && joined(button).contains(line)).findFirst();
+      if (found.isPresent()) {
+        return found.get();
+      }
+      click(slotOf(next));
+    }
+    throw new AssertionError("No tile " + name);
   }
 
   private List<String> names() {

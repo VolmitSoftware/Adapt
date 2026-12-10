@@ -25,10 +25,9 @@ import java.util.regex.Pattern;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * A masterwork lifts an adaptation's active level past its max level by the configured bonus. Every adaptation of a
- * skill without masterwork groups either renders sound values at its max level plus the default bonus and plus the
- * largest bonus the config allows, or is listed here as holding at its max level, with the reason. Skills with
- * masterwork groups, such as Golemancy, take no bonus levels.
+ * A masterwork lifts an adaptation's active level past its max level by the configured bonus. Every adaptation either
+ * renders sound values at its max level plus the default bonus and plus the largest bonus the config allows, or is
+ * listed here as holding at its max level, with the reason.
  */
 class MasterworkHeadroomTest {
   private static final int LARGEST_BONUS = 10;
@@ -188,9 +187,7 @@ class MasterworkHeadroomTest {
   private List<Adaptation<?>> adaptations() {
     List<Adaptation<?>> adaptations = new ArrayList<>();
     for (Skill<?> skill : adapt.core().getAdaptServer().getSkillRegistry().getSkills()) {
-      if (skill.getMasterworkGroups().isEmpty()) {
-        adaptations.addAll(skill.getAdaptations());
-      }
+      adaptations.addAll(skill.getAdaptations());
     }
     return adaptations;
   }

@@ -6503,6 +6503,7 @@ lore = ["מזון ושובע לדקה", "נשאר שבע אחרי ההתייבש
 
 [adapt.skill.agility]
 masterwork_perk = "מצב זרימה: כל תנועת זריזות שונה בתוך {time} מהקודמת מוסיפה ערימת זרימה, עד {stacks}, כל אחת שווה {speed} מהירות תנועה; ב-{stacks} ערימות לתנועות זריזות אין זמן המתנה. הזרימה נגמרת {time} אחרי שאתה מפסיק לזוז. בנוסף נשמרת לך קפיצה כפולה אחת באוויר (לא כשהמפעיל של הבזק קרע הוא קפיצה כפולה), וכל בעיטה של קפיצת קיר מחזירה אותה."
+masterwork_capstone = "מצב זרימה נערם עד {stacks} (קודם {base_stacks}) ונמשך {time} (קודם {base_time})."
 name = "זריזות"
 icon = "⇉"
 description = "זריזות היא היכולת לנוע במהירות ובגמישות מול מכשולים. עלה ברמה על ידי ריצה, שחייה, קפיצה וטיפוס."
@@ -6518,15 +6519,29 @@ description = "מבנים הם אבני הבניין של העולם. המציא
 quip = "המציאות היא עכשיו חומר בנייה"
 unlock_quip_1 = "למדוד פעם אחת, להניח הכול"
 unlock_quip_2 = "תוכניות לא חובה, שאפתנות חובה"
+masterwork_capstone = "תוכנית אב ממלאת מלבן של קו גיר עד {side} על {side}."
 
 [adapt.skill.axes]
 masterwork_perk = "מכה כבדה: {hits} מכות גרזן במטרה אחת בתוך {window} מסתיימות במכה שמעיפה אותה ומכפילה את קשת הבתירה."
+masterwork_capstone = "בין {hits} המכות יכולות לעבור עד {window}. ההעפה משאירה את השריון מבוקע לגמרי."
 name = "גרזנים"
 icon = "🪓"
 description = "עלה ברמה על ידי כריתת עצים ולחימה עם גרזנים. למה לכרות עצים כשאפשר לכרות &oדברים&7 במקום? אותה תוצאה סופית!"
 quip = "העצים כבר שמעו עליך"
 unlock_quip_1 = "קודם לחטוב, לא לשאול אף פעם"
 unlock_quip_2 = "חוטב עצים ביום, מטרד בלילה"
+
+[adapt.skill.axes.mastery]
+woodsman = "חוטב עצים"
+armor_breaker = "שובר שריון"
+hurler = "משליך"
+ironbark = "קליפת ברזל"
+
+[adapt.skill.axes.mastery_perk]
+woodsman = "שבור גזע בהתגנבות: כל העץ נופל, כולל העלים. טווח +{reach} בלוקים."
+armor_breaker = "המכות הנוספות של בתירה מבקעות גם שריון. בביקוע מלא: +{bonus} נזק גרזן למשך {time}."
+hurler = "גרזן מושלך שמפצל מגן גורם גם את נזק הבונוס של מפצל מגנים."
+ironbark = "מעיכת קרקע מוציאה את לבבות הספיגה שצברת מחטיבת עצים: +{boost} רדיוס ונזק לכל לב."
 
 [adapt.skill.brewing]
 masterwork_perk = "תערובת נדיפה: שיקוי התזה או שיקוי מתמשך שבישלת שנוחת על יצור תחת שיקוי אחר שלך מפעיל את שניהם. שניהם מתפשטים {radius} בלוקים ופועלים חזק יותר ברמה אחת למשך {time}."
@@ -6536,9 +6551,11 @@ description = "עלה ברמה על ידי רקיחת שיקויים, ופתח �
 quip = "בועה כפולה, צרה כפולה"
 unlock_quip_1 = "טעם נורא, עובד נפלא"
 unlock_quip_2 = "לנער היטב ולא לשאול"
+masterwork_capstone = "שתי מנות מאותו שיקוי על מטרה אחת מתפוצצות גם הן: {radius} בלוקים, חזק יותר ב-{levels} רמה."
 
 [adapt.skill.blocking]
 masterwork_perk = "שרשרת הגנה: הגנה מושלמת פותחת {time} של תגובת נגד. הגנת נגד תמיד מכה בחזרה, חסימת מראה מחזירה כל ירייה, וחומת מגן מכסה פי {area} שטח."
+masterwork_capstone = "תגובת הנגד נמשכת {time}, ועוד {step} על כל מכת נגד, עד {max}."
 name = "חסימה"
 icon = "🛡"
 description = "מקלות ואבנים לא ישברו לך עצמות, אבל מגן כן. עלה ברמה על ידי חסימת מכות עם מגן."
@@ -6551,6 +6568,18 @@ guard = "הגנה"
 counter = "התקפות נגד"
 gear = "ציוד"
 
+[adapt.skill.blocking.mastery]
+armorer = "שריונר"
+turnabout = "היפוך"
+shield_line = "שורת מגנים"
+shieldsmith = "נפח מגנים"
+
+[adapt.skill.blocking.mastery_perk]
+armorer = "כשאתה רוכב עם מגן מורם, הבהמה שלך סופגת {reduction} פחות נזק."
+turnabout = "קל יותר בתזמון של {window} לבצע הגנה מושלמת, והיא שולחת חצים בחזרה אל היורה."
+shield_line = "עמדת מבצר עובדת גם בהליכה שפופה, ובעלי ברית מאחורי המגן שלך עמידים גם הם להדיפה."
+shieldsmith = "מכת מגן מסיימת את זמן הצינון של המגן ונותנת עמידות למשך {time}."
+
 [adapt.skill.crafting]
 masterwork_perk = "סדנה: לחיצה על מתכון בספר המתכונים ליד שולחן עבודה או שולחן נייד לוקחת את מה שחסר במלאי שלך מתיבת האנדר שלך, מהתרמילים שאתה נושא וממכלים בטווח {range} בלוקים."
 name = "יצירה"
@@ -6559,6 +6588,7 @@ description = "כשלא נותרו עוד חלקים להניח, למה לא ל�
 quip = "למה לקנות כשאפשר להכין"
 unlock_quip_1 = "נדרשת מעט הרכבה"
 unlock_quip_2 = "הפעם נשארו פחות חלקים"
+masterwork_capstone = "הסדנה לוקחת מרכיבים ממכלים בטווח {range} בלוקים."
 
 [adapt.skill.discovery]
 masterwork_perk = "חוקר טבע: מין שבונוס רשימות השטח שלו בתקרה הוא נחקר. תובנה קוראת אותו במלואו מיד, אתה רואה אותו דרך קירות בטווח {range} בלוקים, והמכה הראשונה שלו בך בכל קרב לא גורמת דבר. קרב מסתיים אחרי {fight} בלי מכה מאותו יצור."
@@ -6568,6 +6598,8 @@ description = "ככל שהתפיסה שלך מתרחבת, מוחך נפתח לג
 quip = "העולם גדול ממה שחשבת"
 unlock_quip_1 = "הסקרנות השתלמה שוב"
 unlock_quip_2 = "הסתכלת איפה שאף אחד לא מסתכל"
+masterwork_capstone = "אתה רואה יצורים נחקרים דרך קירות בטווח {range} בלוקים, והפגיעה הראשונה שלך באחד מהם בכל קרב היא פגיעה קריטית."
+scholar_skip = "מלומד: מיומנות מדולגת {n}"
 
 [adapt.skill.discovery.group]
 exploring = "חקירה"
@@ -6581,6 +6613,7 @@ description = "כופף את הידע הנוצץ לרצונך. עלה ברמה �
 quip = "קרא את האותיות הקטנות. הן זוהרות."
 unlock_quip_1 = "תקציב הלאפיס עלה"
 unlock_quip_2 = "יותר נצנוץ, אותו מכוש"
+masterwork_capstone = "עלות הסדן לעולם לא עולה על {cap} רמות (קודם {was})."
 
 [adapt.skill.enchanting.group]
 table = "שולחן"
@@ -6589,6 +6622,7 @@ books = "ספרים"
 
 [adapt.skill.excavation]
 masterwork_perk = "אדמה טעונה: כל בלוק שאתה חופר עם את חפירה מוסיף 1 אדמה, עד {max}. מזיז אדמה ומחילה מוציאים {cost} אדמה במקום זמן ההמתנה שלהם."
+masterwork_capstone = "מכות קפא מעיפות גוש עפר או אבן מרוצפת אחד מהמלאי שלך: {damage} נזק, הגוש מתכלה."
 name = "חפירה"
 icon = "ᛳ"
 description = "חפור חפור חור... עלה ברמה על ידי חפירת אדמה, חול, חצץ וקרקע רכה אחרת עם אתים."
@@ -6596,8 +6630,21 @@ quip = "חפור חפור בור, רשמית"
 unlock_quip_1 = "האדמה לא ראתה את זה בא"
 unlock_quip_2 = "עמוק יותר, מהר יותר, מלוכלך יותר"
 
+[adapt.skill.excavation.mastery]
+groundbreaker = "פורץ קרקע"
+dowser = "מנחש מים"
+earthshaper = "מעצב אדמה"
+gravediggers_lot = "גורל הקברן"
+
+[adapt.skill.excavation.mastery_perk]
+groundbreaker = "המישור של חופר מנהרות מתיישר לפי פאת הגוש שפגעת בה."
+dowser = "פינג סייסמי מסמן את כל עורק העפרה למשך {time}."
+earthshaper = "הגל של מזיז אדמה גם זורק רגב עפר על כל יצור שהוא פוגע בו."
+gravediggers_lot = "אוצרות שנחפרו נכנסים למלאי שלך. הפרעה לקבר נותנת התנגדות למשך {time}."
+
 [adapt.skill.herbalism]
 masterwork_perk = "ירח הקציר: שבירת יבול בשל במעדר קוצרת גם עד {crops} יבולים בשלים מאותו סוג המחוברים אליו. כל אחד נשתל מחדש בזרע מהשלל שלו ועולה למעדר 1 עמידות, וכל {seeds} זרעים עודפים מגדלים בשלב אחד את היבול הפחות מפותח בשדה."
+masterwork_capstone = "קציר אחד במעדר אוסף עד {crops} גידולים (קודם {was}), כולל יבלות נֶתֶר וקקאו."
 name = "צמחי מרפא"
 icon = "⚘"
 description = "שלוט בכל מה שירוק וצומח. עלה ברמה על ידי חקלאות, קציר יבולים ואיסוף צמחים."
@@ -6610,8 +6657,19 @@ farming = "חקלאות"
 survival = "הישרדות"
 recipes = "מתכונים"
 
+[adapt.skill.herbalism.mastery]
+tended_ground = "אדמה מטופחת"
+field_hand = "פועל שדה"
+foragers_table = "שולחן המלקט"
+
+[adapt.skill.herbalism.mastery_perk]
+tended_ground = "כשאתה מחזיק פרח, הילת הצמיחה פועלת היכן שאתה מביט, עד {blocks} בלוקים משם."
+field_hand = "כל סבב שתילה מחדש מאפס את זמן הצינון של זורע. מפל הקומפוסט מגיע {blocks} בלוקים רחוק יותר."
+foragers_table = "אכילה כשאתה שבע חוסכת עד {food} מזון. מגן הרעב מנצל קודם את החיסכון."
+
 [adapt.skill.hunter]
 masterwork_perk = "אחוזת דם: כל מכה שאתה סופג מעלה את הברכות שמתקבלות מפגיעה ברמה אחת, עד +{stacks}, למשך {time}; מכה בחזרה מחדשת את זה. הברכות שמתקבלות מפגיעה לא עולות רעב ולעולם לא מרעילות אותך."
+masterwork_capstone = "ב-{stacks} ערימות של אחוזת דם, הפגיעות שלך הודפות תוקפים פי {factor} רחוק יותר."
 name = "צייד"
 icon = "☠"
 description = "ציד זה המסע ולא התוצאה. עלה ברמה על ידי הריגת יצורים; היתרונות שלה מופעלים כשפוגעים בך, במחיר של רעב, ומושהים כשיש לך את אפקט הרעב."
@@ -6623,8 +6681,19 @@ unlock_quip_2 = "עכשיו צדים עם עוד קצת טינה"
 struck = "כשנפגעים"
 hunt = "הציד"
 
+[adapt.skill.hunter.mastery]
+cornered = "לחוץ לפינה"
+stalker = "עוקב"
+trophy_hunter = "צייד גביעים"
+
+[adapt.skill.hunter.mastery_perk]
+cornered = "מתחת ל-{health} חיים, גם הפגיעות שלך מפעילות את הבונוסים שלך בעת פגיעה."
+stalker = "יצור לכוד משאיר שובל דם ושומר על עליית הנזק שלך כל עוד הוא לכוד."
+trophy_hunter = "הנזק הנוסף של צייד ציד גדול פוגע גם בכל יצור עם {health}+ חיים מרביים."
+
 [adapt.skill.nether]
 masterwork_perk = "יליד הלבה: אתה שוחה בלבה כמו במים, היא לעולם לא שורפת אותך, ואתה רואה בה בבירור. הרעב יורד פי {hunger} מהר יותר כשאתה מתחת לפני הלבה."
+masterwork_capstone = "שחייה בלבה כבר לא גורמת לרעב שלך לרדת פי {hunger} מהר יותר."
 name = "נתר"
 icon = "₪"
 description = "ממעמקי הנתר עצמו. עלה ברמה על ידי התמודדות עם הנתר והמפלצות שלו."
@@ -6639,6 +6708,7 @@ exploring = "חקירה"
 
 [adapt.skill.pickaxe]
 masterwork_perk = "טווח עמוק: מכוש כורה בלוקים רחוקים ב-{reach} בלוקים יותר. כורה ורידים וקידוח מנהרה מתחילים מהבלוק הרחוק, והשלל שלו מגיע אליך."
+masterwork_capstone = "עם מודים: מכושים מגיעים באמת {reach} בלוקים רחוק יותר. בוונילה: טווח כורה ורידים גדל במקום זאת ב-{range}+ בלוקים."
 name = "מכוש"
 icon = "⛏"
 description = "גמדים הם הכורים, אבל למדתי דבר או שניים בזמני. עלה ברמה על ידי כריית אבן ועפרות עם מכושים."
@@ -6652,8 +6722,19 @@ yield = "תפוקה"
 senses = "חושים"
 upkeep = "תחזוקה"
 
+[adapt.skill.pickaxe.mastery]
+veinbreaker = "שובר ורידים"
+borer = "קודח"
+ore_reader = "קורא עפרות"
+
+[adapt.skill.pickaxe.mastery_perk]
+veinbreaker = "כורה ורידים מדלג על פער אבן של {gap} בלוק אל אותה עפרה."
+borer = "האצות המהירות בצפחה עמוקה ובאובסידיאן נמשכות {seconds} שניות יותר."
+ore_reader = "אחרי סריקה של חוש המחצבה, הטווח של כורה זוהר מוכפל ב-{factor} למשך {seconds} שניות."
+
 [adapt.skill.ranged]
 masterwork_perk = "ירייה מוכרזת: החזק מתיחה מלאה למשך {time} כדי להתרכז. הירייה תמיד מצמידה, חודרת עוד {pierce} מטרות וננעלת כמו מחפש לבבות."
+masterwork_capstone = "ירייה מוכרזת מתעלמת מההאטה של מתיחה כבדה."
 name = "טווח"
 icon = "🏹"
 description = "מרחק הוא המפתח לניצחון, והמפתח להישרדות. עלה ברמה על ידי פגיעות בקליעים."
@@ -6661,8 +6742,21 @@ quip = "מרחק הוא שפת אהבה"
 unlock_quip_1 = "לכוון קטן, להחטיא קטן"
 unlock_quip_2 = "קרוב מספיק זה רחוק מספיק"
 
+[adapt.skill.ranged.mastery]
+long_draw = "מתיחה ארוכה"
+trickshot = "יריית תעלול"
+hobbling_shots = "יריות משתקות"
+skirmisher = "מתכתש"
+
+[adapt.skill.ranged.mastery_perk]
+long_draw = "החזק מתיחה מלאה {time}: בלי פיזור, וחצים כבדים טסים במהירות מלאה."
+trickshot = "כל ניתור או חדירה מוסיפים את ההאטה של יריית הצמדה ליצור הבא שנפגע."
+hobbling_shots = "יריות בזמן התגנבות תמיד מצמידות; יריות באוויר תמיד מרחפות. {cooldown} המתנה לכל אחת."
+skirmisher = "הרתע של יריית זינוק מבטל את נזק הנפילה שלך."
+
 [adapt.skill.rift]
 masterwork_perk = "הולך הקרע: הבזק קרע מחזיק {charges} טעינות ולעולם לא פוגע בך. יצורים על קו ההבזק סופגים {damage} נזק וזוהרים למשך {time}."
+masterwork_capstone = "הריגת יצור שהבזקת דרכו מחזירה לך הבזק קרע אחד."
 name = "קרע"
 icon = "❍"
 description = "רתום את האנרגיה הצורבת של הקרע. עלה ברמה על ידי שיגור ושימוש בפריטי אנדר."
@@ -6672,6 +6766,7 @@ unlock_quip_2 = "האנדרמנים רוצים מילה איתך"
 
 [adapt.skill.seaborne]
 masterwork_perk = "סערה: התגנב והרם קלשון כדי לזמן סערה למשך {time}. ברדיוס {radius} בלוקים ממך זה נחשב גשם עבורך ועבור שחקנים אחרים. זמן המתנה {cooldown}."
+masterwork_capstone = "כל פגיעת ברק מוסיפה {step} של גשם, עד {max}. זמן המתנה {cooldown}."
 name = "ימי"
 icon = "🎣"
 description = "עם מיומנות זו, תוכל לשלוט בפלאות המים. עלה ברמה על ידי שחייה ודיג."
@@ -6684,8 +6779,19 @@ swimming = "שחייה"
 combat = "קרב"
 harvest = "קציר ימי"
 
+[adapt.skill.seaborne.mastery]
+deepdiver = "צולל מעמקים"
+tideguard = "שומר הגאות"
+stormlord = "אדון הסערה"
+
+[adapt.skill.seaborne.mastery_perk]
+deepdiver = "אתה נחשב רטוב במשך {time} אחרי שיצאת מהמים."
+tideguard = "התחדשות והשפעות ללא רעב של רטיבות נמשכות {time} אחרי שהתייבשת."
+stormlord = "הגל של קורא הגאות מרטיב יצורים במשך {time}. פגיעות ברק פועלות על יצורים רטובים."
+
 [adapt.skill.stealth]
 masterwork_perk = "צל חי: פיתיון הצל שלך תוקף את מי שמשך עם {share} מנזק הנשק שלך, והחלפת פיתיון משאירה ענן של רימון עשן בשני הקצוות."
+masterwork_capstone = "שמור {decoys} פיתיונות. החלפת פיתיון עוברת לראשון, אחר כך לשני, לסירוגין."
 name = "התגנבות"
 icon = "☯"
 description = "אומנות הבלתי נראה. לך בצללים. עלה ברמה על ידי התגנבות ותקיפה כשאתה מוסתר."
@@ -6698,8 +6804,19 @@ concealment = "הסתתרות"
 tricks = "תעלולים"
 ambush = "מארב"
 
+[adapt.skill.stealth.mastery]
+nightcloak = "גלימת לילה"
+second_self = "עצמי שני"
+knife_work = "עבודת סכין"
+
+[adapt.skill.stealth.mastery_perk]
+nightcloak = "אחרי שאתה תוקף, ההיעלמות חוזרת מהר פי שניים."
+second_self = "זרוק רימון עשן בזמן התגנבות: הפיתיון שלך מופיע איפה שהוא נוחת."
+knife_work = "הריגה בהתנקשות מסתירה אותך למשך {time} וממלאת את שריון הרוח שלך."
+
 [adapt.skill.swords]
 masterwork_perk = "הדיפה: הנף את החרב עד {window} לפני שמכת קרב מגע נוחתת כדי לבטל אותה ולדרוך את חלון תגובת נגד. זמן המתנה {cooldown}."
+masterwork_capstone = "הדיפה מושלמת: חלון ההדיפה מתרחב ל-{window} וההדיפה גם מפילה חצים מהאוויר."
 name = "חרבות"
 icon = "⚔"
 description = "בכוחו של גריי-סטון! עלה ברמה על ידי גרימת נזק עם חרבות."
@@ -6714,6 +6831,7 @@ blades = "להבים"
 
 [adapt.skill.taming]
 masterwork_perk = "תודעת להקה: פקודת האלפא שולחת כל חיית קרב בטווח {range} בלוקים לזנק על המטרה, והלהקה מחזיקה בקשר קרב כל עוד הפקודה נמשכת."
+masterwork_capstone = "כשהמטרה המסומנת שלך מתה, כל חיית מחמד בלהקה מחלימה {hearts} לבבות."
 name = "אילוף"
 icon = "♥"
 description = "התוכים והדבורים... ואתה? עלה ברמה על ידי אילוף, הרבעה ולחימה לצד חיות המחמד שלך."
@@ -6725,8 +6843,19 @@ unlock_quip_2 = "יותר חטיפים, יותר שיניים"
 care = "טיפול"
 battle = "קרב"
 
+[adapt.skill.taming.mastery]
+pack_strength = "כוח הלהקה"
+whistle_call = "שריקה"
+oathbound = "כבול בשבועה"
+
+[adapt.skill.taming.mastery_perk]
+pack_strength = "הילת מנהיג הלהקה עוברת מחיית מחמד אחת לאחרת כשהן במרחק של עד {reach} בלוקים זו מזו."
+whistle_call = "קריאת חיה מחזירה עד {pets} חיות מחמד, כל אחת עם {seconds} שניות של חיזוקי קשר הקרב."
+oathbound = "חיית מחמד שסופגת את החלק שלך מקבלת עמידות {level} למשך {seconds} שניות."
+
 [adapt.skill.tragoul]
 masterwork_perk = "צורת ליץ': רוח הטקסים האחרונים נמשכת פי {times}, והריגה כרוח מחזירה אותך עם {health} חיים."
+masterwork_capstone = "הרג כרוח מאפס את זמן הצינון של טקסים אחרונים."
 name = "TragOul"
 icon = "🗡"
 description = "הדם זורם בעורקי היקום, מכווץ בידיך. עלה ברמה על ידי ספיגת נזק והישרדות בבריאות נמוכה."
@@ -6739,9 +6868,22 @@ pain = "כאב"
 corpses = "גוויות"
 blood = "דם"
 
+[adapt.skill.tragoul.mastery]
+blood_reserve = "מאגר דם"
+hexed_hide = "עור מכושף"
+charnel = "בית עצמות"
+bonecaller = "קורא העצמות"
+
+[adapt.skill.tragoul.mastery_perk]
+blood_reserve = "גניבת חיים מעבר לבריאות מלאה הופכת לספיגה, עד שורה מלאה נוספת של לבבות."
+hexed_hide = "שריון מח עצם סופג פי {factor} מתוקפים שתחת הקללה שלך."
+charnel = "חניתות גופות גורמות פי {factor} נזק למובים שפיצוץ גופה כבר פגע בהם."
+bonecaller = "משרתי השלד שלך תוקפים את היצורים הפצועים שאתה רואה דרך קירות."
+
 [adapt.skill.chronos]
 masterwork_title = "אדון הזמן"
 masterwork_perk = "עצירת השעון: לחץ לחיצה ימנית עם זמן בבקבוק לעבר האוויר, או לחץ על המקש שלו, כדי להקפיא כל יצור וקליע ברדיוס {radius} בלוקים למשך {time}. עולה {cost} שניות שמורות, זמן המתנה {cooldown}."
+masterwork_capstone = "עצירת השעון מקפיאה {radius} בלוקים למשך {time} (קודם {was_radius} ו-{was_time})."
 name = "Chronos"
 icon = "🕒"
 description = "כוון את שעון היקום, חווה את הזרימה. עלה ברמה על ידי תנועה, שינה, הישרדות לאורך הזמן ושיתוף מהירות. שא שעון כדי לקבל יותר ניסיון Chronos, עם הבונוס החזק ביותר ביד המשנית."
@@ -6755,6 +6897,7 @@ empty = "עצירת השעון דורשת {cost} שניות אגורות"
 
 [adapt.skill.unarmed]
 masterwork_perk = "גוף ברזל: התגנבות בידיים חשופות חוסמת {block} מהנזק מלפנים. התגנבות עד {window} לפני שקליע פוגע מסיטה אותו ומוסיפה {stacks} ערימות של שרשרת קומבו."
+masterwork_capstone = "קליע שאתה מסיט עף בחזרה אל היורה."
 name = "לא חמוש"
 icon = "»"
 description = "בלי נשק לא אומר בלי כוח. עלה ברמה על ידי לחימה בידיים חשופות."
@@ -6762,8 +6905,19 @@ quip = "אגרופים: הנשק המקורי"
 unlock_quip_1 = "פרקי אצבעות, עכשיו משודרגים"
 unlock_quip_2 = "מי צריך חרב בכלל?"
 
+[adapt.skill.unarmed.mastery]
+heavy_hands = "ידיים כבדות"
+rushdown = "הסתערות"
+wrestler = "מתאבק"
+
+[adapt.skill.unarmed.mastery_perk]
+heavy_hands = "תותח זכוכית מתעלם משריון עור ושריון שרשראות ומכנפי אליטרה."
+rushdown = "אגרוף ראשון בריצה מתחיל את הקומבו שלך עם {stacks} ערימות."
+wrestler = "שחקנים שנתפסו סובלים מחולשה כל עוד אתה מחזיק בהם; יצורים שנתפסו מאבדים את נשקם. הטלות נוחתות עם גל הדף."
+
 [adapt.skill.kinetics]
 masterwork_perk = "תנועה נצחית: תנועה מהירה מ-{speed} בלוקים בשנייה אוגרת תנופה, עד {max}. המכה הבאה שלך באלה או בחנית מנצלת אותה לעד {bonus} יותר נזק והדיפה."
+masterwork_capstone = "גם נפילה אוגרת תנופה. היא דועכת רק אחרי {time} של עמידה במקום."
 name = "קינטיקה"
 icon = "⚒"
 description = "תנועה היא כוח. הלום עם אלות, הסתער עם חניתות וכופף את התנופה עצמה: קפיצות, שיגורים, ריחוף וסדנים נופלים מכוונים היטב מזינים את השליטה שלך."
@@ -6779,6 +6933,7 @@ movement = "תנועה"
 
 [adapt.skill.golemancy]
 masterwork_perk = "נוכחות האומן: הגולמים שלך בטווח {range} בלוקים ממך עובדים מהר יותר ב-{bonus}, מכים חזק יותר ב-{bonus} וחולקים את אפקטי השיקוי המועילים שלך כל עוד הם עליך."
+masterwork_capstone = "נוכחות מגיעה לגולמים בטווח {range} בלוקים (קודם {was})."
 name = "כישוף גולמים"
 icon = "⚙"
 description = "עלה ברמה על ידי בנייה, תיקון וטיפול בגולמים, ואז הפח בהם חיים כדי שילחמו ויעבדו לצדך."
@@ -6792,26 +6947,121 @@ frames = "שלדות"
 cores = "ליבות"
 command = "פיקוד וטיפול"
 
-[adapt.skill.golemancy.masterwork_group]
+[adapt.skill.swords.mastery]
+venomed_edge = "להב ארסי"
+bladedance = "מחול הלהבים"
+single_combat = "דו-קרב"
+
+[adapt.skill.swords.mastery_perk]
+venomed_edge = "מטרה מורעלת ומדממת מואטת גם כשהיא עומדת במקום."
+bladedance = "פגיעות הסתערות וציקלון מוסיפות 2 ערימות מהירות תקיפה. ספיגת פגיעה מסירה רק 1."
+single_combat = "באחד על אחד, המכה שלך אחרי חסימה מקבלת את בונוס החיים הנמוכים בכל כמות חיים."
+
+[adapt.skill.agility.mastery]
+long_stride = "צעד ארוך"
+freerunner = "רץ חופשי"
+momentum_line = "קו תנופה"
+
+[adapt.skill.agility.mastery_perk]
+long_stride = "הפסק לרוץ עד {time} בלי לאבד את מהירות הריצה והשריון שצברת."
+freerunner = "קפיצת קיר: עוד {grabs} אחיזות בקיר לפני שאתה חייב לנחות."
+momentum_line = "זינוק אוויר מחזיק {dashes} זינוקים. החלקה מחזירה {refund}."
+
+[adapt.skill.rift.mastery]
+blinkstrider = "צועד ההבזק"
+last_door = "הדלת האחרונה"
+
+[adapt.skill.rift.mastery_perk]
+blinkstrider = "התגנב בזמן שהפנינה שלך עפה כדי להגיע מיד. כל שיגור נותן עמידות למשך {time}."
+last_door = "כשעור הריק מציל את חייך, אתה הופך לבלתי נראה למשך {time}."
+
+[adapt.skill.nether.mastery]
+fireproof = "חסין אש"
+witherbound = "כבול לכמישה"
+
+[adapt.skill.nether.mastery_perk]
+fireproof = "כדורי אש שמגן גאסט בולם לא משאירים אש ומשאירים רק {knockback} מההדיפה."
+witherbound = "מוב שמת בזמן שהוא תחת הכמישה שלך מפיץ כמישה למובים ברדיוס {radius} בלוקים."
+
+[adapt.skill.chronos.mastery]
+backstep = "צעד אחורה"
+borrowed_hours = "שעות שאולות"
+still_point = "נקודת דממה"
+
+[adapt.skill.chronos.mastery_perk]
+backstep = "אחרי הרצה לאחור, לחץ שוב בתוך {time} כדי לחזור למקום שבו היית."
+borrowed_hours = "כשמשמר שעון החול מציל אותך, דז'ה וו זוכר כל סוג נזק למשך {time}."
+still_point = "פגיעות במובים בתוך שדה הקיפאון שלך מוסיפות {stacks} ערימות של מגע סוטה."
+
+[adapt.skill.kinetics.mastery]
+skyfall = "נפילת שמיים"
+pikeman = "נושא רומח"
+charger = "מסתער"
+
+[adapt.skill.kinetics.mastery_perk]
+skyfall = "מכת אלה בזמן הקפיצה שומרת את גובה הנפילה שלך. נשרשרת עד {chains} פעמים."
+pikeman = "אויב משופד בתוך האזור המת של החנית שלך נהדף לאחור כל {interval}."
+charger = "מהירות הזינוק של החנית שלך נחשבת במלואה לנזק המהירות."
+
+[adapt.skill.crafting.mastery]
+production_line = "פס ייצור"
+field_kit = "ערכת שטח"
+
+[adapt.skill.crafting.mastery_perk]
+production_line = "לחיצת Shift על ערימה אל כבשן מחלקת אותה בין עד {furnaces} כבשנים צמודים."
+field_kit = "יצירה עם מלאי מלא מכניסה את התוצאה לתרמיל שלך."
+
+[adapt.skill.enchanting.mastery]
+grinders_art = "אמנות המשחיז"
+soulwright = "נפח הנשמות"
+
+[adapt.skill.enchanting.mastery_perk]
+grinders_art = "שחזור באבן המשחזת שומר את הקסם ברמה הגבוהה ביותר, לא קסם אקראי."
+soulwright = "XP בונוס מהריגת יצורים מכושפים טוען גם את ספר שדרוג הקסמים שלך, בכל מקום שהוא נמצא."
+
+[adapt.skill.brewing.mastery]
+poisoners_rack = "מדף המרעיל"
+tonic_rack = "מדף החיזוקים"
+
+[adapt.skill.brewing.mastery_perk]
+poisoners_rack = "שיקויי ההתזה של ששת השיקויים המזיקים משאירים ענן של {radius} בלוקים למשך {time}."
+tonic_rack = "שתיית אחד מחמשת החיזוקים מחדשת את שאר החיזוקים הפעילים שלך למשך שלו."
+
+[adapt.skill.architect.mastery]
+high_steel = "פלדה בגובה"
+site_stores = "מחסן אתר"
+
+[adapt.skill.architect.mastery_perk]
+high_steel = "הפיגומים והיסודות הזמניים שלך לעולם לא מתפוררים כל עוד אתה נשאר בטווח {range} בלוקים."
+site_stores = "המחק של הבנאי מחזיר בבת אחת שורה מחוברת שלמה של בלוקים שהנחת, עד {blocks} בלוקים."
+
+[adapt.skill.discovery.mastery]
+field_guide = "מדריך שדה"
+long_road = "הדרך הארוכה"
+scholar = "מלומד"
+survivor = "שורד"
+
+[adapt.skill.discovery.mastery_perk]
+field_guide = "הריגות של רשימות שטח במין שתובנה קוראת כרגע צוברות פי {factor} התקדמות."
+long_road = "החוש השישי מדלג על סוגי מבנים שפורץ דרך כבר רשם."
+scholar = "בחר {picks} מיומנויות שאחדות ניסיונית לעולם לא מזינה. ה־XP שלך הולך לשאר."
+survivor = "שריון העולם נותן {armor} שריון נוסף ונשאר {time} אחרי שאתה עוזב מחסה."
+
+[adapt.skill.golemancy.mastery]
 binding = "קשירה"
 golems = "גולמים"
 gathering = "איסוף"
 logistics = "לוגיסטיקה"
 command = "פיקוד"
+wardens = "שומרי ראש"
 
-[adapt.skill.golemancy.masterwork_group_about]
-binding = "קשירת גולמים אליך והצבת הצמתים שמכוונים את עבודתם."
-golems = "גולמי הכפור, הנחושת והברזל שאתה קושר."
-gathering = "הליבות לגולמים שמגדלים יבולים, כורתים עצים, כורים, דגים ומטפלים בחיות."
-logistics = "הליבות לגולמים שאוספים פריטים שנפלו וממיינים מכלים."
-command = "פיקוד על הגולמים שלך, ריפוים ואריזתם."
-
-[adapt.skill.golemancy.masterwork_group_perk]
+[adapt.skill.golemancy.mastery_perk]
 binding = "צמתים מקושרים: כשאין עבודה ברדיוס העבודה שלו, גולם עובר לקרוב ביותר מבין עד {nodes} צמתים נוספים מסוגו בטווח {range} בלוקים מהבית שלו."
 golems = "צורות שיא: גולמי כפור מאטים יצורים עוינים בטווח {frost_radius} בלוקים, והמכה של גולם נחושת עצמו מפעילה האצה סטטית, פעם אחת בכל {overdrive_cooldown}."
 gathering = "שדות רחבים: צמתי קציר, כריתה, כרייה, מרעה ודיג עובדים על שטח גדול ב-{size} בכל ציר."
 logistics = "קווי גלישה: מטען שאין לו לאן ללכת מועבר למכל הקרוב ביותר שכבר מחזיק אותו, והאוספים מרוקנים גם משפכים ועגלות תיבה באזור שלהם."
 command = "תיקון שטח: גולם בטווח {radius} בלוקים ממך שיורד מתחת ל-{threshold} בריאות מרפא מיד {heal} מהבריאות המרבית שלו מפריטי התיקון שאתה נושא, פעם אחת בכל {cooldown} לכל גולם."
+wardens = "הכה יצור ליד גולם השומר או השלד שלך: הוא מואט {slow}, והם תוקפים אותו."
 
 [adapt.snippets.gui]
 level = "רמה"
@@ -45040,7 +45290,13 @@ moving = "תנועה"
 masterwork = "יצירת מופת"
 masterworked = "יצירת מופת הושלמה"
 bonus = "הסתגלויות +{levels}"
-grouped = "מקובצות: {groups}"
+masteries = "שליטות"
+capstone = "אבן ראשה"
+owned = "בבעלותך"
+price = "{cost} ידע"
+need_knowledge = "דורש {cost} ידע"
+need_masteries = "דורש את כל השליטות"
+locked = "נעול · {cost} ידע"
 unmasterwork = "ביטול יצירת המופת"
 unmasterwork_confirm = "אישור ביטול"
 progress = "יצירת מופת {level}/{required}"

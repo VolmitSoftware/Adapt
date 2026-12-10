@@ -9,6 +9,7 @@ import art.arcane.adapt.client.ui.UiKey;
 import art.arcane.adapt.client.ui.UiKeyEvent;
 import art.arcane.adapt.client.ui.kit.Button;
 import art.arcane.adapt.client.ui.kit.Label;
+import art.arcane.adapt.client.ui.kit.LegacyText;
 import art.arcane.adapt.client.ui.kit.Tag;
 import art.arcane.adapt.client.ui.kit.UiFrame;
 import art.arcane.adapt.client.ui.kit.UiGroup;
@@ -32,8 +33,9 @@ import java.util.Map;
 /**
  * What masterworking a skill gives this player, before and after they do, in the skill's book: the sections of
  * {@link MasterworkPage}, each a heading over its entries, an entry the medallion the mutation spread uses with its
- * name and value beside it and its lines under them. The perk and what the masterwork closes off keep to the first
- * page, over the action at its foot, while the levels and groups turn beside them. The action is Masterwork while the
+ * name and value beside it and its lines under them. The Masteries share one heading, each a {@link MasteryCard} over
+ * the adaptations it binds, and the capstone is a card under its own. The perk and what the masterwork closes off keep
+ * to the first page, over the action at its foot, while the rest turns beside them. The action is Masterwork while the
  * skill is offered, which asks again on the first press and masterworks on the second; the level it needs below that;
  * Masterworked once done, and in debug mode the undo, which takes two presses too.
  */
@@ -127,9 +129,14 @@ public final class MasterworkScreen extends AdaptScreen {
     private static int tall(List<UiNode> blocks, int width, UiDraw metrics) {
         int height = 0;
         for (UiNode block : blocks) {
-            height += (block instanceof SectionHeading ? SECTION_GAP : ENTRY_GAP) + block.preferredHeight(width, metrics);
+            height += (block instanceof SectionHeading ? SECTION_GAP : gap(block)) + block.preferredHeight(width, metrics);
         }
         return height;
+    }
+
+    /** The space above {@code block}, a row or a card. */
+    private static int gap(UiNode block) {
+        return block instanceof MasteryCard ? Card.GAP : ENTRY_GAP;
     }
 
     private static void pour(Flow flow, List<UiNode> blocks) {
@@ -137,7 +144,7 @@ public final class MasterworkScreen extends AdaptScreen {
             if (block instanceof SectionHeading) {
                 flow.heading(block);
             } else {
-                flow.add(block, ENTRY_GAP);
+                flow.add(block, gap(block));
             }
         }
     }
@@ -206,7 +213,7 @@ public final class MasterworkScreen extends AdaptScreen {
         MasterworkView rules = catalog.catalog().masterwork();
         MasterworkView.Entry entry = rules.entry(skillId);
         setPageTitle(entry == null || entry.title().isEmpty() ? skill.name() : entry.title());
-        List<MasterworkPage.Section> sections = MasterworkPage.of(MasterworkGains.of(skill, rules, player.adaptationLevels()), WORDS,
+        List<MasterworkPage.Section> sections = MasterworkPage.of(MasterworkGains.of(skill, rules, player), WORDS,
                 state == MasterworkState.MASTERWORKED, rules.requiredLevel());
         if (!sections.equals(shown)) {
             shown = sections;
@@ -235,15 +242,17 @@ public final class MasterworkScreen extends AdaptScreen {
     }
 
     /**
-     * One heading and one row per entry for every section showing, the perk on the first page and the rest turning
-     * beside it. What the masterwork costs and closes off are not rows: each is one line over the action, so they stay
-     * where the player presses Masterwork.
+     * One heading and one row per entry for every section showing, one heading over all the Masteries, and a card for
+     * each Mastery and the capstone; the perk on the first page and the rest turning beside it. What the masterwork
+     * costs and closes off are not rows: each is one line over the action, so they stay where the player presses
+     * Masterwork.
      */
     private void rebuild() {
         kept.clear();
         turning.clear();
         cost.setText("");
         closes.setText("");
+        boolean masteries = false;
         for (MasterworkPage.Section section : shown) {
             if (section.kind() == MasterworkPage.Kind.COST) {
                 cost.setText(section.heading() + ": " + joined(section, true));
@@ -255,13 +264,43 @@ public final class MasterworkScreen extends AdaptScreen {
             }
             String key = section.kind().name().toLowerCase(Locale.ROOT);
             List<UiNode> blocks = section.kind() == MasterworkPage.Kind.PERK ? kept : turning;
-            blocks.add(new SectionHeading("masterwork:section:" + key, section.heading()));
+            boolean mastery = section.kind() == MasterworkPage.Kind.MASTERY;
+            if (!mastery || !masteries) {
+                blocks.add(new SectionHeading("masterwork:section:" + key, section.heading()));
+            }
+            masteries |= mastery;
+            if (mastery || section.kind() == MasterworkPage.Kind.CAPSTONE) {
+                MasterworkPage.Entry head = section.entries().get(0);
+                MasteryCard card = new MasteryCard("masterwork:" + key + ":" + head.id(), head, buy(head));
+                for (MasterworkPage.Entry member : section.entries().subList(1, section.entries().size())) {
+                    card.member("masterwork:" + key + ":" + member.id(), member, open(member));
+                }
+                blocks.add(card);
+                continue;
+            }
             for (MasterworkPage.Entry entry : section.entries()) {
-                boolean adaptation = section.kind() == MasterworkPage.Kind.LEVELS || section.kind() == MasterworkPage.Kind.WHEN_LEARNED;
-                blocks.add(new EntryRow("masterwork:" + key + ":" + entry.id(), entry,
-                        adaptation ? () -> router().open(new Route.Adaptation(entry.id())) : null));
+                blocks.add(new EntryRow("masterwork:" + key + ":" + entry.id(), entry, open(entry)));
             }
         }
+    }
+
+    /** What Buy does on {@code entry}, a Mastery or the capstone, while it is for sale; null otherwise. */
+    private Runnable buy(MasterworkPage.Entry entry) {
+        if (entry.tone() != MasterworkPage.Tone.OFFER) {
+            return null;
+        }
+        String mastery = MasterworkPage.CAPSTONE.equals(entry.id()) ? "" : entry.id().substring(MasterworkPage.MASTERY.length());
+        return () -> {
+            if (!pending()) {
+                send("mastery", entry.name(), () -> router().actions().buyMastery(skillId, mastery));
+            }
+        };
+    }
+
+    /** What a click on {@code entry} does: opens the adaptation it names, if the catalog holds it. */
+    private Runnable open(MasterworkPage.Entry entry) {
+        CatalogIndex catalog = router().index();
+        return catalog == null || catalog.adaptation(entry.id()) == null ? null : () -> router().open(new Route.Adaptation(entry.id()));
     }
 
     /** A section's entries on one line, each name with its value after it when {@code valued}. */
@@ -281,7 +320,8 @@ public final class MasterworkScreen extends AdaptScreen {
                 case PERK -> ScreenText.MASTERWORK_PERK.text();
                 case LEVELS -> gains.bonusLevels() > 0 ? ScreenText.MASTERWORK_BONUS.text(gains.bonusLevels())
                         : ScreenText.MASTERWORK_ADAPTATIONS.text();
-                case GROUPS -> ScreenText.MASTERWORK_GROUPED.text(gains.groups().size());
+                case MASTERY -> ScreenText.MASTERWORK_MASTERIES.text();
+                case CAPSTONE -> ScreenText.MASTERWORK_CAPSTONE.text();
                 case WHEN_LEARNED -> ScreenText.MASTERWORK_WHEN_LEARNED.text();
                 case COST -> ScreenText.MASTERWORK_COST.text();
                 case CLOSES -> ScreenText.MASTERWORK_CLOSES.text();
@@ -296,6 +336,17 @@ public final class MasterworkScreen extends AdaptScreen {
         @Override
         public String closes(String id) {
             return MasterworkPage.NO_MUTATION.equals(id) ? ScreenText.MASTERWORK_NO_MUTATION.text() : ScreenText.PERMANENT.text();
+        }
+
+        @Override
+        public String state(MasterworkGains.State state, int cost) {
+            return switch (state) {
+                case BOUGHT -> ScreenText.MASTERWORK_OWNED.text();
+                case AVAILABLE -> ScreenText.MASTERWORK_PRICE.text(cost);
+                case KNOWLEDGE -> ScreenText.MASTERWORK_NEED_KNOWLEDGE.text(cost);
+                case MASTERIES -> ScreenText.MASTERWORK_NEED_MASTERIES.text();
+                case LOCKED -> ScreenText.MASTERWORK_LOCKED.text(cost);
+            };
         }
 
         @Override
@@ -320,8 +371,8 @@ public final class MasterworkScreen extends AdaptScreen {
     };
 
     /**
-     * One entry: its medallion, its name and value on the line beside it, and its lines wrapped under them at the
-     * name's left edge.
+     * One entry: its medallion, its name and value on the line beside it, or the value on a line of its own under the
+     * name when both do not fit one, and its lines wrapped under them at the name's left edge.
      */
     static final class EntryRow extends UiGroup {
         private static final int GAP = 4;
@@ -331,8 +382,10 @@ public final class MasterworkScreen extends AdaptScreen {
 
         private final MasterworkPage.Entry entry;
         private final SpreadToken token;
+        private final Label value;
         private final Label lines;
         private final Runnable open;
+        private int nameTop;
 
         EntryRow(String id, MasterworkPage.Entry entry, Runnable open) {
             super(id);
@@ -340,9 +393,13 @@ public final class MasterworkScreen extends AdaptScreen {
             this.open = open;
             token = add(new SpreadToken(id + ":token").show(entry.token(), switch (entry.tone()) {
                 case GAIN -> SpreadToken.Look.GAIN;
+                case OFFER -> SpreadToken.Look.MUTATED;
                 case STILL -> SpreadToken.Look.TOOL;
                 case CLOSED -> SpreadToken.Look.LOST;
             }).opens(open));
+            value = add(new Label(id + ":value", entry.value())
+                    .setColor(entry.tone() == MasterworkPage.Tone.GAIN ? MasterworkMark.gold() : Palette.muted()));
+            value.setVisible(!entry.value().isEmpty());
             lines = add(new Label(id + ":lines", String.join("\n" + LINE_START, entry.lines())).setWrap(true));
             lines.setColor(Palette.muted());
             lines.setVisible(!entry.lines().isEmpty());
@@ -390,9 +447,14 @@ public final class MasterworkScreen extends AdaptScreen {
             return Math.max(1, width - UiTome.TOKEN - GAP);
         }
 
+        /** Whether the value needs a line of its own under the name, the text being {@code width} wide. */
+        private boolean valueBelow(int width, UiDraw metrics) {
+            return value.visible() && metrics.textWidth(entry.name()) + GAP * 2 + metrics.textWidth(entry.value()) > width;
+        }
+
         @Override
         public int preferredHeight(int width, UiDraw metrics) {
-            int text = metrics.lineHeight();
+            int text = metrics.lineHeight() * (valueBelow(textWidth(width), metrics) ? 2 : 1);
             if (lines.visible()) {
                 text += LINE_GAP + lines.preferredHeight(textWidth(width), metrics);
             }
@@ -403,13 +465,26 @@ public final class MasterworkScreen extends AdaptScreen {
         protected void layout(UiDraw metrics) {
             UiRect box = bounds();
             token.place(new UiRect(box.x(), box.y(), UiTome.TOKEN, UiTome.TOKEN), metrics);
+            int x = box.x() + UiTome.TOKEN + GAP;
+            int width = textWidth(box.width());
+            int line = metrics.lineHeight();
+            boolean below = valueBelow(width, metrics);
+            int text = line * (below ? 2 : 1);
+            nameTop = lines.visible() ? box.y() : box.y() + (UiTome.TOKEN - text) / 2;
+            if (!value.visible()) {
+                value.place(UiRect.EMPTY, metrics);
+            } else if (below) {
+                value.place(new UiRect(x, nameTop + line, width, line), metrics);
+            } else {
+                int after = metrics.textWidth(entry.name()) + GAP * 2;
+                value.place(new UiRect(x + after, nameTop, Math.max(1, width - after), line), metrics);
+            }
             if (!lines.visible()) {
                 lines.place(UiRect.EMPTY, metrics);
                 return;
             }
-            int x = box.x() + UiTome.TOKEN + GAP;
-            int y = box.y() + metrics.lineHeight() + LINE_GAP;
-            lines.place(new UiRect(x, y, textWidth(box.width()), Math.max(0, box.bottom() - y)), metrics);
+            int y = nameTop + text + LINE_GAP;
+            lines.place(new UiRect(x, y, width, Math.max(0, box.bottom() - y)), metrics);
         }
 
         @Override
@@ -417,17 +492,13 @@ public final class MasterworkScreen extends AdaptScreen {
             UiDraw draw = frame.draw();
             UiRect box = bounds();
             int x = box.x() + UiTome.TOKEN + GAP;
-            int y = lines.visible() ? box.y() : box.y() + (UiTome.TOKEN - draw.lineHeight()) / 2 + 1;
             int ink = switch (entry.tone()) {
                 case GAIN -> frame.theme().text();
+                case OFFER -> frame.theme().accent();
                 case STILL -> Palette.muted();
                 case CLOSED -> Palette.bad();
             };
-            draw.text(entry.name(), x, y, ink, false);
-            if (!entry.value().isEmpty()) {
-                draw.text(entry.value(), x + draw.textWidth(entry.name()) + GAP * 2, y,
-                        entry.tone() == MasterworkPage.Tone.GAIN ? MasterworkMark.gold() : Palette.muted(), false);
-            }
+            draw.text(LegacyText.truncate(draw, entry.name(), textWidth(box.width())), x, nameTop + 1, ink, false);
         }
     }
 

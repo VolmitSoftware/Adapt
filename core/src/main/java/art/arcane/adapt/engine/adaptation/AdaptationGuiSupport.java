@@ -24,18 +24,16 @@ import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.AdaptationRequirement;
-import art.arcane.adapt.api.content.MasterworkGroup;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.client.view.RecipeViews;
-import art.arcane.adapt.engine.masterwork.MasterworkGroupMoment;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
-import art.arcane.adapt.engine.masterwork.MasterworkGroups;
+import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.mutation.upgrade.FuelLines;
 import art.arcane.adapt.engine.mutation.upgrade.Lending;
@@ -245,11 +243,6 @@ final class AdaptationGuiSupport {
     if (adaptPlayer == null) {
       return;
     }
-    MasterworkGroup group = MasterworkGroups.activeGroupOf(adaptPlayer.getData(), adaptation);
-    if (group != null) {
-      MasterworkGroupGui.open(adaptation.getSkill(), group, player, 0);
-      return;
-    }
     PlayerSkillLine line = adaptPlayer.getSkillLine(SkillHost.lineKey(adaptation.getSkill()));
     if (line == null) {
       return;
@@ -290,7 +283,7 @@ final class AdaptationGuiSupport {
         }
       } else {
         int c = adaptation.getCostFor(lvl, mylevel);
-        int pc = debugLearning ? 0 : adaptation.getPowerCostFor(lvl - keptFloor, mylevel - keptFloor);
+        int pc = debugLearning ? 0 : Masteries.powerCost(adaptPlayer.getData(), adaptation, lvl - keptFloor, mylevel - keptFloor);
         LevelLore.State state = LevelLore.state(adaptation, adaptPlayer, mylevel, lvl, c, pc, debugLearning, keptFloor);
         element.setName(state.reachable() ? adaptation.getShortName(lvl) : C.DARK_GRAY + C.stripColor(adaptation.getShortName(lvl)))
             .setEnchanted(ownsLevel(mylevel, lvl))
@@ -489,10 +482,6 @@ final class AdaptationGuiSupport {
 
   static void playLearned(Adaptation<?> adaptation, PlayerRef player, SoundPlayer spw) {
     FxPresets.learnCelebration(adaptation, player);
-    AdaptPlayer learner = AdaptCore.get().getAdaptServer().getPlayer(player);
-    if (learner != null && MasterworkGroupMoment.learned(adaptation, player, learner.getData())) {
-      return;
-    }
     if (!AdaptConfig.get().isProgressionSoundsEnabled() || !AestheticEffects.allows(player)) {
       return;
     }
@@ -574,21 +563,16 @@ final class AdaptationGuiSupport {
       boolean debugLearning,
       boolean confirmed
   ) {
-    if (!AdaptationRequirements.missingToLearn(adaptation, adaptPlayer.getData()).isEmpty()) {
+    if (!AdaptationRequirements.missing(adaptation, adaptPlayer.getData()).isEmpty()) {
       return LearnGate.REQUIREMENTS_MISSING;
     }
-    if (learnsPermanently(adaptation, adaptPlayer) && !debugLearning && !confirmed
+    if (adaptation.isPermanent() && !debugLearning && !confirmed
         && !consumePermanentLearnConfirmation(player, adaptation, level)) {
       return LearnGate.CONFIRM_PERMANENT;
     }
     return LearnGate.READY;
   }
 
-  /** Whether learning {@code adaptation} cannot be undone: it is permanent, or a member of the group it is learned in is. */
-  static boolean learnsPermanently(Adaptation<?> adaptation, AdaptPlayer adaptPlayer) {
-    List<Adaptation<?>> group = MasterworkGroups.activeMembers(adaptPlayer.getData(), adaptation);
-    return group.isEmpty() ? adaptation.isPermanent() : MasterworkGroups.permanent(group);
-  }
 
   static AdaptationLearningTransaction.Result unlearn(Adaptation<?> adaptation, PlayerRef player, int lvl, boolean force) {
     boolean debugLearning = AdaptDebugMode.isActive(player);
@@ -756,7 +740,7 @@ final class AdaptationGuiSupport {
       case REQUIREMENTS_MISSING -> AdaptLanguage.text(
           GuiMessages.REQUIREMENTS_MISSING,
           trusted("requirements", AdaptationRequirements.describe(
-              AdaptationRequirements.missingToLearn(adaptation, adaptPlayer.getData())
+              AdaptationRequirements.missing(adaptation, adaptPlayer.getData())
           )),
           trusted("adaptation", AdaptationRequirements.plainName(adaptation))
       );
@@ -784,7 +768,7 @@ final class AdaptationGuiSupport {
       int keptFloor
   ) {
     if (currentLevel >= targetLevel) {
-      int freed = -adaptation.getPowerCostFor(targetLevel - 1 - keptFloor, currentLevel - keptFloor);
+      int freed = -Masteries.powerCost(adaptPlayer.getData(), adaptation, targetLevel - 1 - keptFloor, currentLevel - keptFloor);
       if (freed <= 0 || adaptation.isPermanent() || AdaptConfig.get().isHardcoreNoRefunds()) {
         return "";
       }

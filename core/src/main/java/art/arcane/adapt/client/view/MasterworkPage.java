@@ -7,8 +7,9 @@ import java.util.Objects;
 /**
  * A skill's masterwork page as every menu lists it: sections of entries, built from {@link MasterworkGains} alone. A
  * menu draws each section's heading and its entries the same way whatever the section holds, so a new kind of section
- * needs a heading and nothing else. The perk comes first, then what the skill's adaptations gain (their levels, or
- * the groups they level in), then what unlearned adaptations gain once learned, then what it costs and what the masterwork closes off.
+ * needs a heading and nothing else. The perk comes first, then one section per Mastery (what buying it does, then the
+ * adaptations it binds), the capstone, the levels the skill's adaptations gain, what unlearned adaptations gain once
+ * learned, then what it costs and what the masterwork closes off.
  */
 public final class MasterworkPage {
   /** The entry that says the masterwork rules out mutating the skill. */
@@ -23,6 +24,11 @@ public final class MasterworkPage {
   private static final IconRef COST_KNOWLEDGE_ICON = IconRef.item("minecraft:book");
   private static final IconRef NO_MUTATION_ICON = IconRef.item("minecraft:barrier");
   private static final IconRef PERMANENT_ICON = IconRef.item("minecraft:bedrock");
+  /** The id of the entry that buys a Mastery starts with this, then the Mastery's id. */
+  public static final String MASTERY = "mastery:";
+  /** The entry that buys the capstone. */
+  public static final String CAPSTONE = "capstone";
+  private static final IconRef CAPSTONE_ICON = IconRef.item("minecraft:beacon");
   private static final String ARROW = " » ";
 
   private MasterworkPage() {
@@ -31,16 +37,18 @@ public final class MasterworkPage {
   /** What a section holds. */
   public enum Kind {
     PERK,
+    MASTERY,
+    CAPSTONE,
     LEVELS,
-    GROUPS,
     WHEN_LEARNED,
     COST,
     CLOSES
   }
 
-  /** How an entry reads: something gained, something unchanged, or something given up. */
+  /** How an entry reads: something gained, something for sale, something unchanged, or something given up. */
   public enum Tone {
     GAIN,
+    OFFER,
     STILL,
     CLOSED
   }
@@ -55,6 +63,9 @@ public final class MasterworkPage {
 
     /** The label of the {@link Kind#COST} entry {@code id}: {@link #COST_LEVEL} or {@link #COST_KNOWLEDGE}. */
     String cost(String id);
+
+    /** Where a Mastery or capstone stands, {@code cost} being its price in knowledge. */
+    String state(MasterworkGains.State state, int cost);
 
     /** What a learned adaptation that gains nothing shows for its value. */
     String noChange();
@@ -115,17 +126,23 @@ public final class MasterworkPage {
       sections.add(section(Kind.PERK, gains, words, List.of(new Entry("perk", gains.icon(),
           name.isEmpty() ? gains.perk() : name, "", name.isEmpty() ? List.of() : List.of(gains.perkText()), Tone.GAIN, 0))));
     }
-    List<Entry> groups = new ArrayList<>(gains.groups().size());
-    for (int index = 0; index < gains.groups().size(); index++) {
-      MasterworkGains.Group group = gains.groups().get(index);
-      List<String> lines = new ArrayList<>(2);
-      if (!group.perk().isEmpty()) {
-        lines.add(group.perk());
+    for (MasterworkGains.Mastery mastery : gains.masteries()) {
+      List<Entry> entries = new ArrayList<>(mastery.members().size() + 1);
+      entries.add(new Entry(MASTERY + mastery.id(), mastery.icon(), mastery.name(), words.state(mastery.state(), mastery.cost()),
+          mastery.perk().isEmpty() ? List.of() : List.of(mastery.perk()), tone(mastery.state()), 0));
+      for (MasterworkGains.Member member : mastery.members()) {
+        entries.add(new Entry(member.id(), member.icon(), member.name(), "", List.of(), member.level() > 0 ? Tone.GAIN : Tone.STILL,
+            member.level()));
       }
-      lines.add(group.listed());
-      groups.add(new Entry("group:" + index, group.icon(), group.name(), "", lines, Tone.GAIN, 0));
+      sections.add(section(Kind.MASTERY, gains, words, entries));
     }
-    sections.add(section(Kind.GROUPS, gains, words, groups));
+    MasterworkGains.Capstone capstone = gains.capstone();
+    if (capstone != null) {
+      String name = capstone.name().isEmpty() ? gains.perkName() : capstone.name();
+      sections.add(section(Kind.CAPSTONE, gains, words, List.of(new Entry(CAPSTONE, CAPSTONE_ICON,
+          name.isEmpty() ? words.heading(Kind.CAPSTONE, gains) : name,
+          words.state(capstone.state(), capstone.cost()), List.of(capstone.effect()), tone(capstone.state()), 0))));
+    }
     List<Entry> levels = new ArrayList<>();
     List<Entry> unlearned = new ArrayList<>();
     for (MasterworkGains.Row row : gains.rows()) {
@@ -142,6 +159,14 @@ public final class MasterworkPage {
         new Entry(PERMANENT, PERMANENT_ICON, words.closes(PERMANENT), "", List.of(), Tone.CLOSED, 0))));
     sections.removeIf((Section section) -> section.entries().isEmpty());
     return sections;
+  }
+
+  private static Tone tone(MasterworkGains.State state) {
+    return switch (state) {
+      case BOUGHT -> Tone.GAIN;
+      case AVAILABLE -> Tone.OFFER;
+      case KNOWLEDGE, MASTERIES, LOCKED -> Tone.STILL;
+    };
   }
 
   private static Section section(Kind kind, MasterworkGains gains, Words words, List<Entry> entries) {

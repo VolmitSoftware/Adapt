@@ -111,6 +111,11 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     return dispatch != null && dispatch == hit.dispatchId();
   }
 
+  /** The Shieldsmith joint effect's values. */
+  public Map<String, String> shieldsmithValues() {
+    return Map.of("time", Format.duration(getConfig().masteryShieldsmithResistanceTicks * 50D, 0));
+  }
+
   /** Masterwork: a landed Perfect Guard makes the next bash ready at once. */
   public void readyBash(PlayerRef p) {
     if (hasActiveAdaptation(p)) {
@@ -139,7 +144,7 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
 
     PlayerRef p = combat.attacker();
     LivingRef target = combat.target();
-    if (!BlockingShields.isShield(p.inventory().offHand()) || p.hasCooldown(SHIELD)) {
+    if (!BlockingShields.isShield(p.inventory().offHand()) || (p.hasCooldown(SHIELD) && !Shieldsmith.bashesThrough(this, p))) {
       return;
     }
 
@@ -167,6 +172,7 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     e.setDamage(e.damage() + getBaseDamage(level));
     bashCooldowns.mark(p.uuid(), cooldownMillis);
     LANDED.put(p.uuid(), e.dispatchId());
+    Shieldsmith.steel(this, p);
     GuardFx.fire(p, BlockingDeclarations.KERNEL_BASH, level);
 
     List<LivingRef> candidates = collectCandidates(p, target, center, radius);
@@ -378,6 +384,8 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
 
   @ConfigDescription("Sprint, jump, and land a shielded crit to unleash a bash shockwave.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = "Mastery Shieldsmith: how long a shield bash gives Resistance, in ticks.", impact = "Higher values keep Resistance up longer after a bash.")
+    int masteryShieldsmithResistanceTicks = 60;
     @ConfigDoc(value = "Controls Base Damage for the Blocking Bulwark Bash adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double baseDamage = 1.0;
     @ConfigDoc(value = "Controls Damage Bonus Base for the Blocking Bulwark Bash adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

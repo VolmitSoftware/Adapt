@@ -84,11 +84,32 @@ class FrameCodecTest {
     ServerFrame.Catalog catalog = new ServerFrame.Catalog(FrameSamples.catalog());
     ServerFrame.Catalog read = (ServerFrame.Catalog) FrameCodec.decodeServer(FrameCodec.encodeServer(catalog, older), older);
     assertThat(read.catalog().masterwork().entry("agility").gains().getFirst().pastMaxLines()).isEmpty();
-    assertThat(read.catalog().skills().getFirst().masterworkGroups().getFirst().perk()).isEmpty();
+    assertThat(read.catalog().skills().getFirst().masteries()).isEmpty();
     ServerFrame.Catalog current = (ServerFrame.Catalog) FrameCodec.decodeServer(FrameCodec.encodeServer(catalog, ClientProtocol.VERSION),
         ClientProtocol.VERSION);
     assertThat(current.catalog().masterwork().entry("agility").gains().getFirst().pastMaxLines()).containsExactly(List.of("+3 jumps"));
-    assertThat(current.catalog().skills().getFirst().masterworkGroups().getFirst().perk()).isEqualTo("Soft landings");
+    assertThat(current.catalog().skills().getFirst().masteries().getFirst().perk()).isEqualTo("Soft landings");
+  }
+
+  @Test
+  void aSessionBeforeMasteriesReadsPastTheGroupsAndRefundsAnOlderServerSends() throws ClientProtocolException {
+    int older = ClientProtocol.MASTERIES_VERSION - 1;
+    FrameWriter groups = new FrameWriter(64, older);
+    groups.varInt(1);
+    groups.string("adapt:agility/leaps", 256);
+    groups.varInt(2);
+    groups.varInt(9);
+    groups.varInt(4);
+    byte[] refunds = groups.toByteArray();
+    byte[] player = FrameCodec.encodeServer(new ServerFrame.Player(FrameSamples.player()), older);
+    byte[] sent = new byte[player.length - 1 + refunds.length];
+    System.arraycopy(player, 0, sent, 0, player.length - 1);
+    System.arraycopy(refunds, 0, sent, player.length - 1, refunds.length);
+
+    ServerFrame.Player read = (ServerFrame.Player) FrameCodec.decodeServer(sent, older);
+
+    assertThat(read.player().masteries()).isEmpty();
+    assertThat(read.player().adaptationLevels()).isEqualTo(FrameSamples.player().adaptationLevels());
   }
 
   @Test

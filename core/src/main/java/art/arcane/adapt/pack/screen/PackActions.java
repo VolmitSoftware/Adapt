@@ -29,6 +29,9 @@ public interface PackActions {
   /** Undoes the viewer's masterwork of {@code skillId} in debug mode; the result text, or null when nothing was undone. */
   String unmasterwork(PlayerRef viewer, String skillId);
 
+  /** Buys the Mastery {@code masteryId} of the viewer's {@code skillId}, or with a null id its capstone; whether it was bought. */
+  boolean buyMastery(PlayerRef viewer, String skillId, String masteryId);
+
   /** Masterworks the viewer's {@code skillId}; null when the viewer may not masterwork it from a skill page. */
   Masterwork masterwork(PlayerRef viewer, String skillId);
 

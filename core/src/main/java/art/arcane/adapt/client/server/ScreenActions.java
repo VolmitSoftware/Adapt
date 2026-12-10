@@ -2,16 +2,15 @@ package art.arcane.adapt.client.server;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationGroup;
-import art.arcane.adapt.api.content.MasterworkGroup;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.player.MasterworkResult;
 import art.arcane.adapt.api.player.MutationResult;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.AdaptConfig;
-import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.engine.adaptation.AdaptationLevelActions;
-import art.arcane.adapt.engine.masterwork.MasterworkGroups;
+import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.MutationOffers;
 import art.arcane.adapt.api.mutation.SkillPair;
@@ -58,31 +57,7 @@ public final class ScreenActions {
       return null;
     }
     Adaptation<?> adaptation = ClientUiService.adaptation(registry, adaptationId);
-    if (adaptation == null) {
-      adaptation = groupLead(registry, player, adaptationId);
-    }
     return adaptation != null && AdaptationLevelActions.available(adaptation, player) ? adaptation : null;
-  }
-
-  private static Adaptation<?> groupLead(SkillRegistry registry, PlayerRef player, String groupId) {
-    Id id = Id.tryParse(groupId);
-    AdaptPlayer adaptPlayer = player == null ? null : AdaptCore.get().getAdaptServer().getPlayer(player);
-    if (id == null || adaptPlayer == null) {
-      return null;
-    }
-    for (Skill<?> skill : registry.getSkills()) {
-      MasterworkGroup group = MasterworkGroups.group(skill, id);
-      if (group != null && MasterworkGroups.grouped(adaptPlayer.getData(), skill)) {
-        List<Adaptation<?>> members = MasterworkGroups.members(skill, group);
-        int max = MasterworkGroups.maxLevel(members);
-        for (Adaptation<?> member : members) {
-          if (member.getMaxLevel() == max) {
-            return member;
-          }
-        }
-      }
-    }
-    return null;
   }
 
   /** Sets a skill's, adaptation's or the player's own preference to {@code value}; false when it refuses it. */
@@ -218,6 +193,24 @@ public final class ScreenActions {
     MasterworkResult result = PlayerApi.profile(adaptPlayer).masterwork(skill.getId());
     return new MasterworkOutcome(result.succeeded(),
         MasterworkGui.resultText(result.status(), skill.getLocalizedName(), player.name()));
+  }
+
+  /**
+   * Buys the Mastery {@code masteryId}, or with a null id the capstone, of {@code skillId} for the player. Null when
+   * the skill is not one the player may masterwork from a skill page or names no such Mastery.
+   */
+  public static Masteries.Purchase buyMastery(SkillRegistry registry, PlayerRef player, AdaptPlayer adaptPlayer, String skillId, String masteryId) {
+    Skill<?> skill = registry == null || skillId == null ? null : registry.getSkill(skillId);
+    if (skill == null || adaptPlayer == null || player == null
+        || !player.hasPermission(MasterworkGui.PERMISSION) || !skill.hasUsePermission(player)) {
+      return null;
+    }
+    if (masteryId == null) {
+      return Masteries.buyCapstone(adaptPlayer.getData(), skill);
+    }
+    Id id = Id.tryParse(masteryId);
+    Mastery mastery = id == null ? null : Masteries.group(skill, id);
+    return mastery == null ? null : Masteries.buy(adaptPlayer.getData(), skill, mastery);
   }
 
   /**

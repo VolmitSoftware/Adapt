@@ -21,6 +21,7 @@ package art.arcane.adapt.content.adaptation.blocking;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -31,11 +32,14 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.recipe.Ingredient;
@@ -96,14 +100,31 @@ public class BlockingHorseArmorer extends SimpleAdaptation<BlockingHorseArmorer.
     }
   }
 
+  /** Armorer: a mount whose rider holds a raised shield takes less damage. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageEvent e) {
+    double reduction = Armorer.reduction(this, e.entity());
+    if (reduction > 0D) {
+      e.setDamage(e.damage() * (1D - reduction));
+    }
+  }
+
   @Override
   public void addStats(int level, StatLines v) {
+  }
+
+  /** The Armorer joint effect's values. */
+  public Map<String, String> armorerValues() {
+    return Map.of("reduction", Format.pc(getConfig().masteryArmorerReduction, 0));
   }
 
 
 
   @ConfigDescription("Craft Horse Armor by surrounding a saddle with material.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = "Mastery Armorer: share of damage a mount no longer takes while its rider holds a raised shield.", impact = "Higher values protect the mount more; 1 makes it immune.")
+    double masteryArmorerReduction = 0.45;
+
     public Config() {
       enabled = true;
       permanent = true;

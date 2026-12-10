@@ -143,6 +143,7 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
       p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
     }
     cooldowns.mark(playerId, cooldownTicks * 50L);
+    Bladedance.surge(this, p);
 
     e.setDamage(e.damage() + damage);
     int candidateLimit = getCandidateLimit();

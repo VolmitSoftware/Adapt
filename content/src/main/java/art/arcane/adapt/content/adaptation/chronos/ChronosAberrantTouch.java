@@ -158,7 +158,8 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     int currentAmplifier = existing == null ? -1 : existing.amplifier();
     int currentDuration = existing == null ? 0 : existing.durationTicks();
 
-    int newAmplifier = Math.min(amplifierCap, currentAmplifier + 1);
+    int gained = StillPoint.stacks(this, attacker, target);
+    int newAmplifier = Math.min(amplifierCap, currentAmplifier + gained);
     int newDuration = Math.min(durationCap, currentDuration + getDurationAddedTicks(level));
 
     if (!ChronosTime.slow(target, Math.max(20, newDuration), Math.max(0, newAmplifier))) {
@@ -167,7 +168,7 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     addStat(attacker, "chronos.aberrant-touch.slowness-stacks-applied", 1);
 
     StackState state = targetStacks.getOrDefault(target.uuid(), new StackState(0, 0L));
-    int stacks = (now - state.lastHitMillis() > getConfig().stackResetMillis) ? 1 : state.stacks() + 1;
+    int stacks = (now - state.lastHitMillis() > getConfig().stackResetMillis) ? gained : state.stacks() + gained;
     boolean rooted = stacks >= getConfig().rootAtStacks;
     int chargeStacks = stacks;
     if (rooted) {
@@ -192,6 +193,11 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     emitTouchFx(target, Math.max(0, newAmplifier), rooted, chargeStacks);
     xp(attacker, attacker.location(), getConfig().xpPerProc + (getConfig().xpPerLevel * level));
     cooldowns.mark(attacker.uuid());
+  }
+
+  /** The values the Still Point text names. */
+  public Map<String, String> stillPointValues() {
+    return Map.of("stacks", String.valueOf(Math.max(1, getConfig().masteryStillPointStacks)));
   }
 
   /** Masterworked: a root gives every other hostile near {@code rooted} one stack of slowed time. */
@@ -287,6 +293,8 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     int minimumFoodLevel = 4;
     @ConfigDoc(value = "Controls Root At Stacks for the Chronos Aberrant Touch adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int rootAtStacks = 5;
+    @ConfigDoc(value = "Mastery Still Point: stacks one hit adds to a mob inside your own Stasis Field.", impact = "Higher values slow and root mobs in the field in fewer hits.")
+    int masteryStillPointStacks = 2;
     @ConfigDoc(value = "Controls Root Duration Ticks for the Chronos Aberrant Touch adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int rootDurationTicks = 20;
     @ConfigDoc(value = "Controls Root Amplifier for the Chronos Aberrant Touch adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

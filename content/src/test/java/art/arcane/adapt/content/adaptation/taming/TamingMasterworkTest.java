@@ -5,6 +5,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.content.adaptation.tragoul.ServantTestRaise.ServantTestMob;
 import art.arcane.adapt.content.skill.SkillTaming;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -13,6 +14,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -30,6 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class TamingMasterworkTest {
   private static final Id PLAYER_ATTACK = Id.minecraft("player_attack");
+  private static final Id STRENGTH = Id.minecraft("strength");
 
   @TempDir
   Path data;
@@ -82,6 +85,86 @@ class TamingMasterworkTest {
     EntityDamageByEntityEvent hit = adapt.post(hit(wolf));
 
     assertThat(hit.isCancelled()).isFalse();
+  }
+
+  @Test
+  void aMasterworkedCommandSendsEveryPetWithinThirtyTwoBlocksLeapingAtTheMark() {
+    learn(TamingAlphasCommand.class);
+    masterwork();
+    FakeLiving mark = mark();
+    ServantTestMob near = wolf(25.5D);
+    ServantTestMob far = wolf(40.5D);
+
+    command(mark);
+
+    assertThat(near.target()).isSameAs(mark);
+    assertThat(near.velocity().x()).isNegative();
+    assertThat(far.target()).isNull();
+  }
+
+  @Test
+  void anUnmasterworkedCommandLeavesPetsPastItsRangeAndDoesNotLeap() {
+    learn(TamingAlphasCommand.class);
+    FakeLiving mark = mark();
+    ServantTestMob close = wolf(6.5D);
+    ServantTestMob outside = wolf(25.5D);
+
+    command(mark);
+
+    assertThat(close.target()).isSameAs(mark);
+    assertThat(close.velocity()).isEqualTo(new Vec3(0D, 0D, 0D));
+    assertThat(outside.target()).isNull();
+  }
+
+  @Test
+  void aMasterworkedCommandHoldsBattleBondOnThePackForTheCommandsLength() throws Exception {
+    TamingAlphasCommand command = learn(TamingAlphasCommand.class);
+    learn(TamingBattleBond.class);
+    masterwork();
+    ServantTestMob pet = wolf(25.5D);
+
+    command(mark());
+
+    assertThat(pet.effect(STRENGTH).durationTicks()).isEqualTo(focusTicks(command));
+  }
+
+  @Test
+  void aCommandHoldsNoBattleBondWithoutMasterwork() {
+    learn(TamingAlphasCommand.class);
+    learn(TamingBattleBond.class);
+    ServantTestMob pet = wolf(6.5D);
+
+    command(mark());
+
+    assertThat(pet.hasEffect(STRENGTH)).isFalse();
+  }
+
+  private FakeLiving mark() {
+    FakeLiving zombie = new FakeLiving(Id.minecraft("zombie"), new Loc(platform.world(), 3.5D, 61D, 0.5D));
+    zombie.trait(EntityTrait.MONSTER);
+    zombie.trait(EntityTrait.ENEMY);
+    return platform.world().add(zombie);
+  }
+
+  private ServantTestMob wolf(double x) {
+    ServantTestMob wolf = platform.world().add(new ServantTestMob(Id.minecraft("wolf"), new Loc(platform.world(), x, 61D, 0.5D)));
+    wolf.trait(EntityTrait.TAMEABLE);
+    wolf.setTameOwner(player.uuid());
+    return wolf;
+  }
+
+  /** The owner sneak-hits {@code mark} with a stack of bones in hand, then the pets act on the next tick. */
+  private void command(FakeLiving mark) {
+    player.setSneaking(true);
+    player.holding(platform.host().items().create(Id.minecraft("bone")).copyWithAmount(4));
+    adapt.post(new EntityDamageByEntityEvent(mark, player, player, DamageCause.ENTITY_ATTACK, PLAYER_ATTACK, 2D, false, null));
+    platform.scheduler().advance(2);
+  }
+
+  private int focusTicks(TamingAlphasCommand command) throws Exception {
+    Method ticks = TamingAlphasCommand.class.getDeclaredMethod("getFocusTicks", int.class);
+    ticks.setAccessible(true);
+    return (int) ticks.invoke(command, command.getActiveLevel(player));
   }
 
   private static TamePackCommand.Tuning tuning(TamingAlphasCommand command, boolean masterwork) throws Exception {

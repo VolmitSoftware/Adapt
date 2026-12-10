@@ -40,7 +40,8 @@ public final class HerbalismHungerShield {
       return;
     }
 
-    double available = p.foodLevel() + p.saturation();
+    double banked = ForagersTable.banked(owner, p);
+    double available = p.foodLevel() + p.saturation() + banked;
     double absorbed = absorbedDamage(e.damage(), effectiveness, available, MIN_FOOD);
     if (absorbed <= 0) {
       shieldBreak(p, e.damage());
@@ -50,14 +51,17 @@ public final class HerbalismHungerShield {
     if (keepReserve && available - absorbed < 8) {
       return;
     }
+    double fromBank = Math.min(banked, absorbed);
+    double fromFood = absorbed - fromBank;
     PlayerProfile profile = AdaptApi.players().find(p).orElse(null);
-    if (profile == null || !owner.payHungerCost(p, "hunger", (int) Math.ceil(absorbed), () -> {
-      profile.chargeFood(absorbed);
+    if (fromFood > 0D && (profile == null || !owner.payHungerCost(p, "hunger", (int) Math.ceil(fromFood), () -> {
+      profile.chargeFood(fromFood);
       return true;
-    })) {
+    }))) {
       shieldBreak(p, e.damage());
       return;
     }
+    ForagersTable.spend(owner, p, fromBank);
 
     if (overTime) {
       dotChargeCooldown.mark(p.uuid());

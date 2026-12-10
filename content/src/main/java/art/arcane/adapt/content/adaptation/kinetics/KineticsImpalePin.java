@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.kinetics;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -18,6 +19,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.fx.MotionRigs;
+import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -28,6 +30,12 @@ import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config> {
   public static final Id ID = Id.adapt("kinetics/impale_pin");
@@ -35,6 +43,9 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
 
   private final Cooldowns targetCooldowns = cooldowns();
   private final KineticsPin pin = new KineticsPin(this);
+  /** Pikeman: how often a pinned enemy is checked for standing inside the dead zone, in ticks. */
+  private static final long GUARD_CHECK_TICKS = 5L;
+  private final Map<UUID, TaskHandle> guards = new ConcurrentHashMap<>();
 
   public KineticsImpalePin() {
     super(ID);
@@ -78,12 +89,76 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
     int duration = getDurationTicks(combat.level());
     int tier = getSlowTier(combat.level());
     pin.pin(p, target, duration, tier);
+    Pikeman.pinned(this, p, target, duration);
     if (masterworked(p)) {
       LivingRef neighbour = nearestNeighbour(p, target);
       if (neighbour != null) {
         pin.pin(p, neighbour, duration, tier);
+        Pikeman.pinned(this, p, neighbour, duration);
       }
     }
+  }
+
+  @Override
+  public void unregister() {
+    for (TaskHandle guard : guards.values()) {
+      guard.cancel();
+    }
+    guards.clear();
+    super.unregister();
+  }
+
+  /**
+   * Pikeman: until the pin of {@code durationTicks} ends, {@code target} is shoved out whenever it stands inside the dead
+   * zone of {@code p}'s spear, at most once per interval.
+   */
+  void guard(PlayerRef p, LivingRef target, int durationTicks) {
+    long ends = AdaptApi.clock().tick() + durationTicks;
+    long interval = Math.max(1L, getPikemanShoveMillis() / 50L);
+    AtomicLong nextShove = new AtomicLong(0L);
+    UUID id = target.uuid();
+    TaskHandle task = AdaptApi.scheduler().repeatEntity(target, () -> {
+      long now = AdaptApi.clock().tick();
+      if (!isRuntimeRegistered() || !target.isValid() || target.isDead() || !p.isOnline() || now > ends) {
+        unguard(id);
+        return;
+      }
+      if (now >= nextShove.get() && shoveOut(p, target)) {
+        nextShove.set(now + interval);
+      }
+    }, GUARD_CHECK_TICKS, GUARD_CHECK_TICKS, () -> unguard(id));
+    TaskHandle previous = guards.put(id, task);
+    if (previous != null) {
+      previous.cancel();
+    }
+  }
+
+  private void unguard(UUID target) {
+    TaskHandle task = guards.remove(target);
+    if (task != null) {
+      task.cancel();
+    }
+  }
+
+  /** Shoves {@code target} away from {@code p} when it stands inside the dead zone of the spear in hand. */
+  private boolean shoveOut(PlayerRef p, LivingRef target) {
+    if (!ItemKinds.isSpear(p.inventory().mainHand())
+        || !(AdaptApi.content().adaptation(KineticsDeadZone.ID).orElse(null) instanceof KineticsDeadZone zone)) {
+      return false;
+    }
+    int level = zone.getActiveLevel(p);
+    Loc center = p.location();
+    Loc at = target.location();
+    if (level <= 0 || !center.sameWorld(at) || !KineticsDeadZone.inDeadZone(center.distance(at), zone.getDeadZoneRange(level))) {
+      return false;
+    }
+    boolean allowed = target instanceof PlayerRef ? canPVP(p, at) : canPVE(p, at);
+    if (!allowed) {
+      return false;
+    }
+    Vec3 shove = KineticsDeadZone.shoveVector(center.position(), at.position(), zone.getShoveForce(level));
+    target.setVelocity(target.velocity().multiply(KineticsDeadZone.SHOVE_DAMPING).add(shove));
+    return true;
   }
 
   /** Masterwork: the closest other mob beside a pinned target, which the pin catches too; null for none. */
@@ -111,6 +186,14 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
       }
     }
     return nearest;
+  }
+
+  /** Pikeman: the default gap between shoves, which the Mastery text names on servers without spears. */
+  public static final long PIKEMAN_SHOVE_MILLIS = 2500L;
+
+  /** Pikeman: milliseconds between shoves of one pinned enemy inside the dead zone. */
+  public long getPikemanShoveMillis() {
+    return Math.max(50L, getConfig().pikemanShoveMillis);
   }
 
   public double getSweetMax(int level) {
@@ -185,6 +268,8 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
     long targetCooldownMs = 2500;
     @ConfigDoc(value = "Masterwork: radius in blocks around a pinned target in which the pin catches one more mob.", impact = "Higher values let the pin reach a second mob standing farther away.")
     double masterworkNeighbourRadius = 1.5;
+    @ConfigDoc(value = "Pikeman Mastery: milliseconds between shoves of a pinned enemy inside your spear's dead zone.", impact = "Lower values shove pinned enemies out more often.")
+    long pikemanShoveMillis = PIKEMAN_SHOVE_MILLIS;
 
     public Config() {
       baseCost = 2;

@@ -136,6 +136,7 @@ public class KineticsLungeConductor extends SimpleAdaptation<KineticsLungeConduc
       if (hasActiveAdaptation(p) && preferenceEnabled(p, TRAVEL) && !MotionGrant.live()) {
         p.setVelocity(assistVelocity(p.velocity(), direction, boost, lift));
       }
+      Charger.dashed(this, p, MotionGrant.live() ? boost : 0D);
       cue(p.location().add(0, 1, 0), new FxCue(KineticsMotionIds.CUE_CONDUCTOR_SURGE,
               FxArgs.builder().vector("direction", direction).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
           (FxEmitter fallback) -> fallback

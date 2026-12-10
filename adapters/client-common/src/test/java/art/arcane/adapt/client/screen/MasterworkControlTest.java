@@ -9,18 +9,13 @@ import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.ui.UiKey;
 import art.arcane.adapt.client.ui.kit.Button;
 import art.arcane.adapt.client.ui.kit.Label;
-import art.arcane.adapt.client.ui.kit.StatChip;
-import art.arcane.adapt.client.ui.kit.Tabs;
 import art.arcane.adapt.client.ui.kit.UiNode;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogView;
-import art.arcane.adapt.client.view.IconRef;
-import art.arcane.adapt.client.view.MasterworkGroupView;
+import art.arcane.adapt.client.view.MasteryView;
 import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.PlayerView;
-import art.arcane.adapt.client.view.PreferenceOwner;
-import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
 import org.junit.jupiter.api.Test;
@@ -40,12 +35,15 @@ class MasterworkControlTest {
     static final int REQUIRED = 25;
     static final int BONUS = 1;
     static final String GROUP = "Leaps";
-    private static final String LEAPS = "agility/leaps";
+    static final String LEAPS = "agility/leaps";
+    static final String JOINT = "Soft landings";
+    static final String CAPSTONE = "Sprint heals";
+    static final String STRIDES = "agility/strides";
 
     static ScreenFixture fixture(MasterworkState state, String perk, int bonus) {
         CatalogView base = PreviewSamples.catalog();
         CatalogView catalog = new CatalogView(base.revision(), base.locale(), base.skills(), base.preferences(),
-                new MasterworkView(REQUIRED, bonus, List.of(new MasterworkView.Entry("agility", "Windrunner", perk))));
+                new MasterworkView(REQUIRED, bonus, 20, 30, List.of(new MasterworkView.Entry("agility", "Windrunner", perk))));
         PlayerView player = PreviewSamples.player();
         List<SkillLineView> lines = new ArrayList<>();
         for (SkillLineView line : player.skills()) {
@@ -56,29 +54,35 @@ class MasterworkControlTest {
                 new PlayerView(player.header(), lines, player.adaptationLevels(), player.preferences(), player.access()));
     }
 
-    static ScreenFixture grouped(MasterworkState state) {
+    /**
+     * Agility with the Mastery Leaps over Wall Jump and Super Jump, the Mastery Strides over Ladder Slide and Armor Up, and a
+     * capstone, the player holding {@code bought}.
+     */
+    static ScreenFixture masteries(MasterworkState state, List<String> bought) {
+        return masteries(state, bought, 427, 240, 2.0, false);
+    }
+
+    /** {@link #masteries(MasterworkState, List)} in a window {@code width} by {@code height} at {@code scale}, measured as vanilla when {@code vanilla}. */
+    static ScreenFixture masteries(MasterworkState state, List<String> bought, int width, int height, double scale, boolean vanilla) {
         CatalogView base = PreviewSamples.catalog();
         List<SkillView> skills = new ArrayList<>();
         for (SkillView skill : base.skills()) {
-            AdaptationView first = skill.adaptations().isEmpty() ? null : skill.adaptations().getFirst();
             skills.add(skill.id().equals("agility") ? new SkillView(skill.id(), skill.name(), skill.description(), skill.icon(), skill.color(),
                     skill.enabled(), skill.rowGroups(), skill.preferences(), skill.adaptations(),
-                    List.of(new MasterworkGroupView(new AdaptationView("agility/leaps", "agility", GROUP, "", "", first.icon(), true,
-                            first.maxLevel(), false, first.knowledgeCosts(), first.refunds(), first.powerCosts(), List.of(), first.statLines(),
-                            List.of(), List.of()), List.of(first.id())))) : skill);
+                    List.of(new MasteryView(LEAPS, GROUP, skill.icon(), List.of("agility-wall-jump", "agility-super-jump"), JOINT),
+                            new MasteryView(STRIDES, "Strides", skill.icon(), List.of("agility-ladder-slide", "agility-armor-up"),
+                                    "Ladders and sprints never slow you"))) : skill);
         }
         CatalogView catalog = new CatalogView(base.revision(), base.locale(), skills, base.preferences(),
-                new MasterworkView(REQUIRED, BONUS, List.of(new MasterworkView.Entry("agility", "Windrunner", PERK))));
+                new MasterworkView(REQUIRED, BONUS, 20, 30, List.of(new MasterworkView.Entry("agility", "Windrunner", PERK, List.of(), CAPSTONE))));
         PlayerView player = PreviewSamples.player();
         List<SkillLineView> lines = new ArrayList<>();
         for (SkillLineView line : player.skills()) {
             lines.add(line.skillId().equals("agility") ? new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(),
                     line.xpToNext(), line.knowledge(), state) : line);
         }
-        ScreenFixture fixture = new ScreenFixture(427, 240, 2.0, catalog,
-                new PlayerView(player.header(), lines, player.adaptationLevels(), player.preferences(), player.access()));
-        fixture.open(new Route.Skill("agility"));
-        return fixture;
+        return new ScreenFixture(width, height, scale, catalog, new PlayerView(player.header(), lines, player.adaptationLevels(),
+                player.preferences(), player.access(), bought, List.of()), vanilla);
     }
 
     private static ScreenFixture skillPage(MasterworkState state) {
@@ -123,10 +127,10 @@ class MasterworkControlTest {
                 levels.put(id, 2);
             }
             skills.add(new SkillView(skill.id(), skill.name(), skill.description(), skill.icon(), skill.color(), skill.enabled(),
-                    skill.rowGroups(), skill.preferences(), adaptations, skill.masterworkGroups()));
+                    skill.rowGroups(), skill.preferences(), adaptations, skill.masteries()));
         }
         CatalogView catalog = new CatalogView(base.revision(), base.locale(), skills, base.preferences(),
-                new MasterworkView(REQUIRED, BONUS, List.of(new MasterworkView.Entry("agility", "Windrunner", PERK, gains))));
+                new MasterworkView(REQUIRED, BONUS, 20, 30, List.of(new MasterworkView.Entry("agility", "Windrunner", PERK, gains))));
         List<SkillLineView> lines = new ArrayList<>();
         for (SkillLineView line : player.skills()) {
             lines.add(line.skillId().equals("agility") ? new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(),
@@ -295,76 +299,5 @@ class MasterworkControlTest {
         assertFalse(mutate.enabled());
         assertEquals(ScreenText.MUTATE_CLOSED.text(), text(fixture, SkillScreen.MUTATE_CLOSED));
         assertTrue(fixture.sent.isEmpty());
-    }
-
-    /** Agility masterworked with Wall Jump (which has a preference) and Super Jump learned as Leaps, at level 2. */
-    private static ScreenFixture leaps(Map<String, List<Integer>> refunds) {
-        CatalogView base = PreviewSamples.catalog();
-        List<SkillView> skills = new ArrayList<>();
-        for (SkillView skill : base.skills()) {
-            AdaptationView wall = skill.adaptations().isEmpty() ? null : skill.adaptations().getFirst();
-            skills.add(skill.id().equals("agility") ? new SkillView(skill.id(), skill.name(), skill.description(), skill.icon(), skill.color(),
-                    skill.enabled(), skill.rowGroups(), skill.preferences(), skill.adaptations(),
-                    List.of(new MasterworkGroupView(new AdaptationView(LEAPS, "agility", GROUP, "", "", wall.icon(), true,
-                            wall.maxLevel(), false, wall.knowledgeCosts(), wall.refunds(), wall.powerCosts(), List.of(), wall.statLines(),
-                            List.of(), List.of()), List.of("agility-wall-jump", "agility-super-jump")))) : skill);
-        }
-        CatalogView catalog = new CatalogView(base.revision(), base.locale(), skills, base.preferences(),
-                new MasterworkView(REQUIRED, BONUS, List.of(new MasterworkView.Entry("agility", "Windrunner", PERK))));
-        PlayerView player = PreviewSamples.player();
-        List<SkillLineView> lines = new ArrayList<>();
-        for (SkillLineView line : player.skills()) {
-            lines.add(line.skillId().equals("agility") ? new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(),
-                    line.xpToNext(), line.knowledge(), MasterworkState.MASTERWORKED) : line);
-        }
-        Map<String, Integer> levels = new HashMap<>(player.adaptationLevels());
-        levels.put("agility-super-jump", 2);
-        levels.put(LEAPS, 2);
-        return new ScreenFixture(427, 240, 2.0, catalog,
-                new PlayerView(player.header(), lines, levels, player.preferences(), player.access(), refunds));
-    }
-
-    @Test
-    void aMemberOpenedDirectlyLandsOnItsGroupsPage() {
-        ScreenFixture fixture = leaps(Map.of());
-        fixture.open(new Route.Adaptation("agility-wall-jump"));
-        assertEquals(new Route.Adaptation(LEAPS), fixture.current().route());
-    }
-
-    @Test
-    void aGroupPageOffersTheSettingsOfEachMemberThatHasThem() {
-        ScreenFixture fixture = leaps(Map.of());
-        fixture.open(new Route.Adaptation(LEAPS));
-        Tabs members = assertInstanceOf(Tabs.class, fixture.find(AdaptationScreen.MEMBERS));
-        assertEquals(List.of("Wall Jump"), members.labels());
-        fixture.click(fixture.find("pref:jump-sound"));
-        assertEquals(List.of(new ClientFrame.SetPreference(PreferenceOwner.ADAPTATION, "agility-wall-jump", "jump-sound", "OFF")),
-                fixture.sent);
-    }
-
-    @Test
-    void aGroupPageShowsTheRecipesOfEveryMember() {
-        ScreenFixture fixture = leaps(Map.of());
-        RecipeView.Item feather = new RecipeView.Item(IconRef.item("minecraft:feather"), "", "item.minecraft.feather", 1, List.of());
-        fixture.state.acceptRecipes(List.of(
-                new RecipeView("agility-wall-jump", RecipeView.Kind.SHAPELESS, 1, "grip", 0, List.of(feather),
-                        new RecipeView.Item(IconRef.item("minecraft:tripwire_hook"), "Grip", "", 1, List.of())),
-                new RecipeView("agility-super-jump", RecipeView.Kind.SHAPELESS, 1, "spring", 0, List.of(feather, feather),
-                        new RecipeView.Item(IconRef.item("minecraft:leather_boots"), "Springs", "", 1, List.of()))));
-        AdaptationScreen page = fixture.open(new Route.Adaptation(LEAPS));
-        while (!fixture.shows("heading:recipes") && page.leaf() < page.leaves() - 1) {
-            fixture.click(fixture.find("leaf:next"));
-        }
-
-        assertTrue(fixture.shows("heading:recipes"));
-        long frames = fixture.find("recipes").children().stream().filter((UiNode child) -> child.kind().equals("recipe-frame")).count();
-        assertEquals(2, frames);
-    }
-
-    @Test
-    void aGroupsUnlearnShowsTheRefundTheServerReported() {
-        ScreenFixture fixture = leaps(Map.of(LEAPS, List.of(14, 9)));
-        fixture.open(new Route.Adaptation(LEAPS));
-        assertEquals("+9", assertInstanceOf(StatChip.class, fixture.find("stat:refund")).value());
     }
 }

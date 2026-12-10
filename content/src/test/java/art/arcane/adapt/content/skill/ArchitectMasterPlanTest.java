@@ -39,6 +39,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ArchitectMasterPlanTest {
   private static final Id STONE = Id.minecraft("stone");
   private static final Id SIGN = Id.minecraft("oak_sign");
+  private static final Id DIRT = Id.minecraft("dirt");
+  private static final Id GRASS = Id.minecraft("short_grass");
   private static final int Y = 61;
 
   @TempDir
@@ -125,6 +127,64 @@ class ArchitectMasterPlanTest {
   }
 
   @Test
+  void aRectangleAsWideAsTheLimitFills() {
+    profile.getData().addMasterwork(SkillArchitect.ID);
+    config().masterworkPlanSide = 3;
+    holdGuide(rectangle(2, 4, 2, 4, Y));
+    player.inventory().setOffHand(new FakeItem(STONE, 64));
+
+    fill();
+    platform.scheduler().advance(20);
+
+    assertThat(placed(area(2, 4, 2, 4, Y))).isEqualTo(9);
+    assertThat(count(STONE)).isEqualTo(55);
+  }
+
+  @Test
+  void nothingIsFilledWithoutSneaking() {
+    profile.getData().addMasterwork(SkillArchitect.ID);
+    holdGuide(rectangle(2, 4, 2, 4, Y));
+    player.setSneaking(false);
+    player.inventory().setOffHand(new FakeItem(STONE, 64));
+
+    fill();
+    platform.scheduler().advance(20);
+
+    assertThat(placed(area(2, 4, 2, 4, Y))).isZero();
+    assertThat(count(STONE)).isEqualTo(64);
+  }
+
+  @Test
+  void nothingIsFilledWithoutABlockInTheOffHand() {
+    profile.getData().addMasterwork(SkillArchitect.ID);
+    holdGuide(rectangle(2, 4, 2, 4, Y));
+    player.inventory().setItem(20, new FakeItem(STONE, 64));
+
+    fill();
+    platform.scheduler().advance(20);
+
+    assertThat(placed(area(2, 4, 2, 4, Y))).isZero();
+    assertThat(count(STONE)).isEqualTo(64);
+  }
+
+  @Test
+  void aFillTakesOneBlockForEachOpenSpotAndKeepsWhatAlreadyStands() {
+    profile.getData().addMasterwork(SkillArchitect.ID);
+    holdGuide(rectangle(2, 4, 2, 4, Y));
+    player.inventory().setOffHand(new FakeItem(STONE, 64));
+    world.set(new BlockPos(3, Y, 3), new FakeBlockState(DIRT));
+    world.set(new BlockPos(2, Y, 4), new FakeBlockState(GRASS));
+
+    fill();
+    platform.scheduler().advance(20);
+
+    assertThat(world.blockAt(3, Y, 3).type()).isEqualTo(DIRT);
+    assertThat(world.blockAt(2, Y, 4).type()).isEqualTo(STONE);
+    assertThat(placed(area(2, 4, 2, 4, Y))).isEqualTo(9);
+    assertThat(count(STONE)).isEqualTo(56);
+  }
+
+  @Test
   void aSolidBoxIsNoCanvas() {
     profile.getData().addMasterwork(SkillArchitect.ID);
     holdGuide(new Plan(world.uid(), List.of(new Point(2, Y, 2), new Point(4, Y + 2, 4)), Plane.XZ));
@@ -194,6 +254,25 @@ class ArchitectMasterPlanTest {
 
     assertThat(world.blockAt(8, Y, 8).state().property("rotation")).isEqualTo("1");
     assertThat(world.blockAt(2, Y, 2).state().property("rotation")).isEqualTo("0");
+  }
+
+  @Test
+  void smartShapeTurnsOnlyItsBlockInARectangleWiderThanTheLimit() throws ReflectiveOperationException {
+    ArchitectSmartShape shape = learnSmartShape();
+    profile.getData().addMasterwork(SkillArchitect.ID);
+    config().masterworkPlanSide = 2;
+    carryGuide(rectangle(2, 4, 2, 4, Y));
+    for (BlockRef block : area(2, 4, 2, 4, Y)) {
+      world.set(block.pos(), new FakeBlockState(SIGN, Map.of("rotation", "8")));
+    }
+    world.set(new BlockPos(2, Y, 2), new FakeBlockState(SIGN, Map.of("rotation", "0")));
+
+    assertThat(rotate(shape, world.blockAt(2, Y, 2))).isTrue();
+
+    for (BlockRef block : area(2, 4, 2, 4, Y)) {
+      boolean target = block.x() == 2 && block.z() == 2;
+      assertThat(block.state().property("rotation")).isEqualTo(target ? "1" : "8");
+    }
   }
 
   @Test

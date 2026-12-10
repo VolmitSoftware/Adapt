@@ -6,13 +6,14 @@ import java.util.Objects;
 
 /**
  * The catalog's Masterwork rules: the skill level masterworking needs, the levels a masterworked skill's adaptations
- * act above their learned level (never past their max), and the title and perk line of each skill that declares one.
+ * act above their learned level (never past their max), the knowledge a Mastery and a capstone cost, and the title,
+ * perk line and capstone line of each skill that declares one.
  */
-public record MasterworkView(int requiredLevel, int bonusLevels, List<Entry> skills) {
-  public static final MasterworkView NONE = new MasterworkView(0, 0, List.of());
+public record MasterworkView(int requiredLevel, int bonusLevels, int masteryCost, int capstoneCost, List<Entry> skills) {
+  public static final MasterworkView NONE = new MasterworkView(0, 0, 0, 0, List.of());
 
   public MasterworkView {
-    if (requiredLevel < 0 || bonusLevels < 0) {
+    if (requiredLevel < 0 || bonusLevels < 0 || masteryCost < 0 || capstoneCost < 0) {
       throw new IllegalArgumentException("negative masterwork level");
     }
     skills = skills.stream().sorted(Comparator.comparing(Entry::skillId)).toList();
@@ -43,20 +44,26 @@ public record MasterworkView(int requiredLevel, int bonusLevels, List<Entry> ski
   }
 
   /**
-   * One skill's masterwork title (plain text), perk line and what masterworking adds to each of its adaptations that
-   * declares something, in the skill's adaptation order.
+   * One skill's masterwork title (plain text), perk line, what masterworking adds to each of its adaptations that
+   * declares something, in the skill's adaptation order, and what its capstone adds to the perk (empty for none).
    */
-  public record Entry(String skillId, String title, String perk, List<Gain> gains) {
+  public record Entry(String skillId, String title, String perk, List<Gain> gains, String capstone) {
     public Entry {
       Objects.requireNonNull(skillId, "skillId");
       Objects.requireNonNull(title, "title");
       Objects.requireNonNull(perk, "perk");
+      Objects.requireNonNull(capstone, "capstone");
       gains = List.copyOf(gains);
+    }
+
+    /** An entry without a capstone. */
+    public Entry(String skillId, String title, String perk, List<Gain> gains) {
+      this(skillId, title, perk, gains, "");
     }
 
     /** An entry that names no adaptation gains. */
     public Entry(String skillId, String title, String perk) {
-      this(skillId, title, perk, List.of());
+      this(skillId, title, perk, List.of(), "");
     }
 
     /** What masterworking adds to {@code adaptationId}; null when it declares nothing. */

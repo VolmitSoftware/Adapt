@@ -203,6 +203,10 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
         && masterworked(player)) {
       return;
     }
+    MeldSession session = coordinator.get(player.uuid());
+    if (session != null) {
+      session.struck = true;
+    }
     resetSession(player, true);
   }
 
@@ -275,7 +279,8 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
       session.eligibleSince = now;
     }
     if (!session.melded) {
-      if (now - session.eligibleSince >= getMeldDelay(getActiveLevel(player))) {
+      long delay = getMeldDelay(getActiveLevel(player));
+      if (now - session.eligibleSince >= (session.struck ? Nightcloak.delay(this, player, delay) : delay)) {
         enterMeld(session);
       }
       return;
@@ -295,6 +300,7 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
   private void enterMeld(MeldSession session) {
     PlayerRef player = session.player;
     session.melded = true;
+    session.struck = false;
     MELDED.add(session.id);
     HudStatus.toggle(session.id, this, true);
     applyInvisibility(session);
@@ -401,6 +407,8 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
     private volatile long eligibleSince;
     private volatile boolean melded;
     private volatile boolean appliedInvisibility;
+    /** Whether the player's own attack broke the meld this session last formed. */
+    private volatile boolean struck;
 
     private MeldSession(PlayerRef player, UUID id) {
       this.player = player;

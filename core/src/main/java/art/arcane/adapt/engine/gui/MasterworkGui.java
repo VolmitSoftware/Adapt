@@ -7,7 +7,6 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.player.MasterworkResult;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.component.ComponentHost;
-import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.engine.player.PlayerApi;
@@ -212,7 +211,7 @@ public final class MasterworkGui {
         .onLeftClick((MenuClick e) -> MasterworkBonuses.open(player, skill));
   }
 
-  /** What masterworking the skill gives: its perk line, then its masterwork groups or the levels its adaptations gain. */
+  /** What masterworking the skill gives: its perk line, then the levels its adaptations gain. */
   static List<String> perkLore(Skill<?> skill) {
     List<String> lore = new ArrayList<>(2);
     String perk = SkillHost.of(skill).masterworkPerk();
@@ -220,9 +219,7 @@ public final class MasterworkGui {
       lore.add(TextFormat.YELLOW + perk);
     }
     int bonus = AdaptConfig.get().getMasterwork().getBonusLevels();
-    if (!skill.getMasterworkGroups().isEmpty()) {
-      lore.add(TextFormat.GRAY + AdaptLanguage.text(MasterworkMessages.GROUPED, untrusted("groups", MasterworkGroups.names(skill))));
-    } else if (bonus > 0) {
+    if (bonus > 0) {
       lore.add(TextFormat.GRAY + AdaptLanguage.text(MasterworkMessages.BONUS, trusted("levels", bonus)));
     }
     return lore;

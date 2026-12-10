@@ -1,7 +1,16 @@
 package art.arcane.adapt.content.skill;
 
+import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.client.ClientFeature;
+import art.arcane.adapt.api.internal.ClientFeatures;
+import art.arcane.adapt.api.internal.DeclaredContent;
 import art.arcane.adapt.content.adaptation.nether.NetherLavaSwim;
+import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.engine.world.PlayerSkillLine;
+import art.arcane.adapt.engine.xp.XP;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -45,6 +54,8 @@ class NetherMasterworkLavabornTest {
 
   @AfterEach
   void stop() {
+    AdaptPorts.uninstall(DeclaredContent.class);
+    AdaptPorts.uninstall(ClientFeatures.class);
     adapt.close();
     assertThat(adapt.handlerFailures()).isEmpty();
   }
@@ -145,5 +156,76 @@ class NetherMasterworkLavabornTest {
     player.addEffect(potion);
     NetherLavaSwim.clearLavaWard(player, 60);
     assertThat(player.effect(FIRE_RESISTANCE)).isEqualTo(potion);
+  }
+
+  @Test
+  void withTheClientModEyesInLavaGetLavaSightUntilTheyLeave() {
+    AdaptPorts.install(DeclaredContent.class, new DeclaredContent() {
+      @Override
+      public boolean registered() {
+        return true;
+      }
+    });
+    AdaptPorts.install(ClientFeatures.class, new ClientFeatures() {
+      @Override
+      public boolean renders(PlayerRef viewer, ClientFeature feature) {
+        return feature == ClientFeature.FX_CUES;
+      }
+    });
+    profile.getData().addMasterwork(SkillNether.ID);
+    world.set(0, 62, 0, "lava");
+
+    adapt.awaitTicks(() -> player.hasEffect(NetherDeclarations.LAVA_SIGHT.id()), 5000L);
+    assertThat(player.hasEffect(NIGHT_VISION)).isFalse();
+
+    world.set(0, 62, 0, "air");
+    adapt.awaitTicks(() -> !player.hasEffect(NetherDeclarations.LAVA_SIGHT.id()), 5000L);
+  }
+
+  @Test
+  void fireTicksFromLavaAreCancelledAndPutOut() {
+    profile.getData().addMasterwork(SkillNether.ID);
+    world.set(0, 61, 0, "lava");
+    player.setFireTicks(200);
+
+    EntityDamageEvent burn = adapt.post(new EntityDamageEvent(player, DamageCause.FIRE_TICK, Id.minecraft("on_fire"), 1D, base -> base));
+
+    assertThat(burn.isCancelled()).isTrue();
+    assertThat(player.fireTicks()).isZero();
+  }
+
+  @Test
+  void hungerDrainsAtTheUsualRateWithOnlyFeetInLava() {
+    profile.getData().addMasterwork(SkillNether.ID);
+    world.set(0, 61, 0, "lava");
+    adapt.awaitTicks(() -> player.hasEffect(FIRE_RESISTANCE), 5000L);
+    float start = player.exhaustion();
+
+    player.setExhaustion(start + 1F);
+    long settled = System.currentTimeMillis() + 1500L;
+    adapt.awaitTicks(() -> System.currentTimeMillis() > settled, 5000L);
+
+    assertThat(player.exhaustion()).isEqualTo(start + 1F);
+  }
+
+  @Test
+  void anUnmasterworkTakesTheLavaWardAwayAtOnce() {
+    masterwork();
+    world.set(0, 61, 0, "lava");
+    adapt.awaitTicks(() -> player.hasEffect(FIRE_RESISTANCE), 5000L);
+
+    assertThat(SkillMasterworks.unmasterwork(profile.getData(), SkillNether.ID)).isEqualTo(SkillMasterworks.Removal.UNMASTERWORKED);
+
+    assertThat(player.hasEffect(FIRE_RESISTANCE)).isFalse();
+    EntityDamageEvent burn = adapt.post(new EntityDamageEvent(player, DamageCause.LAVA, Id.minecraft("lava"), 4D, base -> base));
+    assertThat(burn.isCancelled()).isFalse();
+  }
+
+  private void masterwork() {
+    PlayerSkillLine line = profile.getData().getSkillLine("nether");
+    line.setXp(XP.getXpForLevel(20) + 1D);
+    line.settleWithoutRewards();
+    assertThat(SkillMasterworks.masterwork(profile.getData(),
+        AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("nether"))).isEqualTo(SkillMasterworks.Result.MASTERWORKED);
   }
 }

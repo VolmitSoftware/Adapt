@@ -19,6 +19,7 @@
 package art.arcane.adapt.content.adaptation.taming;
 
 import art.arcane.adapt.content.skill.SkillTaming;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -46,6 +47,7 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -147,6 +149,26 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
     TamePackCommand.Result result = pack.command(p, target, (int commandLevel) -> tuning(commandLevel, masterworked(p)));
     result.explain(p);
     return result == TamePackCommand.Result.COMMANDED;
+  }
+
+  /** Capstone: the death of an owner's mark heals every pet of their pack. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDeathEvent e) {
+    for (PlayerRef owner : pack.commanders(e.entity().uuid())) {
+      if (capstone(owner) && getSkill() instanceof SkillTaming taming) {
+        AdaptApi.scheduler().runEntity(owner, () -> healPack(owner, taming.packMindRange(), taming.packMindHeal()));
+      }
+    }
+  }
+
+  private void healPack(PlayerRef owner, double range, double heal) {
+    for (LivingRef pet : TamePets.near(owner, range)) {
+      AdaptApi.scheduler().runEntity(pet, () -> {
+        if (pet.isValid() && !pet.isDead()) {
+          pet.setHealth(Math.min(pet.maxHealth(), pet.health() + heal));
+        }
+      });
+    }
   }
 
   @Handle

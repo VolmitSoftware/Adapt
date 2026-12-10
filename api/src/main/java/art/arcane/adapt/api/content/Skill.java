@@ -67,8 +67,8 @@ public interface Skill<T extends SkillConfig> extends ContentComponent {
   /** The labelled rows the skill's pages show its adaptations in; empty for one plain list. */
   List<AdaptationGroup> getAdaptationGroups();
 
-  /** The groups a player who masterworked this skill learns as one; empty when the masterwork gives bonus levels. */
-  default List<MasterworkGroup> getMasterworkGroups() {
+  /** The Masteries a player who masterworked this skill can buy; empty when it has none. */
+  default List<Mastery> getMasteries() {
     return List.of();
   }
 
@@ -121,8 +121,20 @@ public interface Skill<T extends SkillConfig> extends ContentComponent {
   boolean masterworked(PlayerRef player);
 
   /**
-   * Called on the player's thread after the player masterworked this skill ({@code masterworked} true) or an admin
-   * removed the masterwork (false). Clear per-player state that depends on {@link #masterworked} here.
+   * Whether {@code player} masterworked this skill and bought its Mastery {@code mastery}: the gate of that Mastery's
+   * joint effect. As cheap as {@link #masterworked}.
+   */
+  @ApiStatus.Experimental
+  boolean mastery(PlayerRef player, Id mastery);
+
+  /** Whether {@code player} masterworked this skill and bought its capstone. As cheap as {@link #masterworked}. */
+  @ApiStatus.Experimental
+  boolean capstone(PlayerRef player);
+
+  /**
+   * Called on the player's thread after the player masterworked this skill or bought one of its Masteries or its
+   * capstone ({@code masterworked} true), or the masterwork was removed (false). Clear per-player state that depends
+   * on {@link #masterworked}, {@link #mastery} or {@link #capstone} here.
    */
   @ApiStatus.Experimental
   default void onMasterworkChanged(PlayerRef player, boolean masterworked) {
@@ -134,10 +146,15 @@ public interface Skill<T extends SkillConfig> extends ContentComponent {
   }
 
   /**
-   * The configured amounts the perk text of the masterwork group {@code group} names by placeholder, as
+   * The configured amounts the joint-effect text of the Mastery {@code mastery} names by placeholder, as
    * {@link #masterworkPerkValues()} does for the skill's own perk.
    */
-  default Map<String, String> masterworkGroupPerkValues(Id group) {
+  default Map<String, String> masteryPerkValues(Id mastery) {
+    return Map.of();
+  }
+
+  /** The configured amounts the capstone text names by placeholder, as {@link #masterworkPerkValues()} does. */
+  default Map<String, String> masterworkCapstoneValues() {
     return Map.of();
   }
 

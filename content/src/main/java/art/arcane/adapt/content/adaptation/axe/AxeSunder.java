@@ -50,11 +50,15 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
+import java.util.UUID;
+
 public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
   public static final Id ID = Id.adapt("axe/sunder");
   private static final Rgb SUNDER_ORANGE = new Rgb(200, 120, 40);
   private final AxeSunderMarks marks = new AxeSunderMarks(this, Id.of("adapt", "axe-sunder"), this::shredFx,
       this::rewardApplication);
+  private final Map<UUID, Long> armorBreak = playerState();
 
   public AxeSunder() {
     super(ID);
@@ -99,6 +103,16 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
     int added = e.isCritical() && masterworked(combat.attacker()) ? maxStacks : 1;
     marks.apply(combat.attacker(), combat.target(), maxStacks, getShredPerStack(level),
         getConfig().toughnessShredPerStackRatio, getConfig().durationTicks, added);
+    ArmorBreaker.shredded(this, armorBreak, combat.attacker(), marks.stacks(combat.target()), maxStacks);
+  }
+
+  /** Armor Breaker: axe hits land harder while the bonus of a full shred lasts. */
+  @Handle(priority = EventPriority.HIGH)
+  public void onArmorBreak(EntityDamageByEntityEvent e) {
+    Adaptation.MeleeContext combat = resolveMeleeContext(e, ItemKinds::isAxe);
+    if (combat != null) {
+      e.setDamage(e.damage() * ArmorBreaker.multiplier(this, armorBreak, combat.attacker()));
+    }
   }
 
   /** Adds one stack at the attacker's Sunder level, on the target's thread; nothing when they have not learned Sunder. */
@@ -107,6 +121,33 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
     if (level > 0) {
       marks.apply(attacker, target, getMaxStacks(level), getShredPerStack(level), getConfig().toughnessShredPerStackRatio,
           getConfig().durationTicks);
+      ArmorBreaker.shredded(this, armorBreak, attacker, marks.stacks(target), getMaxStacks(level));
+    }
+  }
+
+  /** Puts every Sunder stack of {@code attacker} on {@code target} at once, at its Sunder level and at least level 1. */
+  public static void shredFully(Skill<?> skill, PlayerRef attacker, LivingRef target) {
+    AxeSunder sunder = of(skill);
+    if (sunder == null) {
+      return;
+    }
+    int level = Math.max(1, sunder.getActiveLevel(attacker));
+    int maxStacks = sunder.getMaxStacks(level);
+    sunder.marks.apply(attacker, target, maxStacks, sunder.getShredPerStack(level), sunder.getConfig().toughnessShredPerStackRatio,
+        sunder.getConfig().durationTicks, maxStacks);
+    ArmorBreaker.shredded(sunder, sunder.armorBreak, attacker, sunder.marks.stacks(target), maxStacks);
+  }
+
+  /** The Armor Breaker amounts its joint-effect text names. */
+  public Map<String, String> armorBreakerValues() {
+    return Map.of("bonus", Format.pc(getConfig().masteryArmorBreakerDamageBonus, 0),
+        "time", Format.duration((double) getConfig().masteryArmorBreakerMillis, 0));
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    if (!masterworked) {
+      armorBreak.remove(player.uuid());
     }
   }
 
@@ -167,6 +208,10 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
     int durationTicks = 120;
     @ConfigDoc(value = "XP granted per Sunder stack applied.", impact = "Higher values accelerate skill progression from shredding armor.")
     double xpPerStack = 3;
+    @ConfigDoc(value = "Mastery Armor Breaker: extra axe damage while a full shred's bonus lasts, as a fraction.", impact = "Higher values make axe hits after a full shred hit harder.")
+    double masteryArmorBreakerDamageBonus = 0.15;
+    @ConfigDoc(value = "Mastery Armor Breaker: how long the bonus of a full shred lasts, in milliseconds.", impact = "Higher values keep the bonus up longer.")
+    long masteryArmorBreakerMillis = 4000L;
 
     public Config() {
       baseCost = 3;

@@ -101,8 +101,19 @@ public class SwordsBladeFlow extends SimpleAdaptation<SwordsBladeFlow.Config> {
       return;
     }
 
-    PlayerRef p = combat.attacker();
-    int cap = getStackCap(combat.level());
+    build(combat.attacker(), combat.level());
+  }
+
+  /** Bladedance: one more stack for the hit. */
+  void surge(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level > 0) {
+      build(p, level);
+    }
+  }
+
+  private void build(PlayerRef p, int level) {
+    int cap = getStackCap(level);
     SwordFlow.Step step = flow.build(p, cap, (long) getConfig().windowMillis, System.currentTimeMillis());
     int current = step.previous();
     int next = step.stacks();
@@ -139,7 +150,7 @@ public class SwordsBladeFlow extends SimpleAdaptation<SwordsBladeFlow.Config> {
     long now = System.currentTimeMillis();
     boolean expired = flow.expired(id, now);
     if (!expired && masterworked(p)) {
-      int kept = flow.halve(p, getStackCap(getActiveLevel(p)), now);
+      int kept = flow.keep(p, getStackCap(getActiveLevel(p)), now, Bladedance.kept(this, p, flow.stacks(id, now)));
       if (kept > 0) {
         showTrail(p, kept, flow.remaining(id, now));
         return;

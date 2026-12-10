@@ -1,7 +1,17 @@
-# Masterwork text of enchanting: [skill.enchanting] masterwork_perk, and [enchanting.<adaptation>] masterwork
+# Masterwork text of enchanting: [skill.enchanting] masterwork_perk and masterwork_capstone, the names of its
+# Masteries ([skill.enchanting.mastery_perk] <mastery> is a Mastery's joint effect), and [enchanting.<adaptation>] masterwork
 
 [skill.enchanting]
 masterwork_perk = "Steady Anvil: anvils never refuse your work as too expensive. Prior work on an item adds nothing, and the level cost stops at {cap}."
+masterwork_capstone = "Anvil cost never goes above {cap} levels (was {was})."
+
+[skill.enchanting.mastery]
+grinders_art = "Grinder's Art"
+soulwright = "Soulwright"
+
+[skill.enchanting.mastery_perk]
+grinders_art = "Grindstone Recovery saves the highest-level enchantment, not a random one."
+soulwright = "Bonus XP from killing enchanted mobs also charges your enchant-upgrade book, wherever it sits."
 
 [enchanting.quick_enchant]
 masterwork = "A book with the same enchantment at the same level raises it one level, up to the vanilla maximum."

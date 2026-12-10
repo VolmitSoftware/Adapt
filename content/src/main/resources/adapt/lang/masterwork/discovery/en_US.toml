@@ -1,7 +1,22 @@
-# Masterwork text of discovery: [skill.discovery] masterwork_perk, and [discovery.<adaptation>] masterwork
+# Masterwork text of discovery: [skill.discovery] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.discovery.mastery_perk] <mastery> is a Mastery's joint effect), and [discovery.<adaptation>] masterwork
 
 [skill.discovery]
 masterwork_perk = "Naturalist: a species whose Field Notes bonus is at its cap is Studied. Insight reads it in full at once, you see it through walls within {range} blocks, and its first hit on you in each fight deals nothing. A fight ends after {fight} without a hit from that creature."
+masterwork_capstone = "You see Studied creatures through walls within {range} blocks, and your first hit on one in each fight is a critical hit."
+scholar_skip = "Scholar: skipped skill {n}"
+
+[skill.discovery.mastery]
+field_guide = "Field Guide"
+long_road = "Long Road"
+scholar = "Scholar"
+survivor = "Survivor"
+
+[skill.discovery.mastery_perk]
+field_guide = "Field Notes kills of a species Insight is reading bank {factor}x progress."
+long_road = "Sixth Sense skips structure types Trailblazer already logged."
+scholar = "Pick {picks} skills that Experimental Unity never feeds. Your XP goes to the rest."
+survivor = "World Armor gives {armor} more armor and stays {time} after you leave cover."
 
 [discovery.armor]
 masterwork = "Taking a hit pushes World Armor up for a few seconds."

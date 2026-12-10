@@ -1137,6 +1137,7 @@
       },
       "triggers": [
         "CraftItemEvent",
+        "EntityDamageEvent",
         "recipe"
       ],
       "expectation": "Craft Horse Armor by surrounding a saddle with material.",
@@ -1325,7 +1326,8 @@
       },
       "triggers": [
         "EntityDamageByEntityEvent",
-        "PlayerInteractEvent"
+        "PlayerInteractEvent",
+        "PlayerVelocityEvent"
       ],
       "expectation": "While blocking, allies sheltered behind your shield take reduced projectile damage.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/blocking/BlockingShieldWall.java",
@@ -4404,6 +4406,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageByEntityEvent",
         "EntityDamageEvent"
       ],
       "expectation": "Gain regeneration when struck, at the cost of hunger.",
@@ -4428,6 +4431,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageByEntityEvent",
         "EntityDamageEvent"
       ],
       "expectation": "Gain resistance when struck, at the cost of hunger.",
@@ -5038,7 +5042,8 @@
       },
       "triggers": [
         "EntityDamageByEntityEvent",
-        "EntityDamageEvent"
+        "EntityDamageEvent",
+        "EntityKnockbackEvent"
       ],
       "expectation": "Cuts damage from ghast fireballs, explosions and the arrows of bow-carrying wither skeletons.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherGhastWard.java",
@@ -5768,9 +5773,11 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageEvent",
         "PlayerInventorySlotChangeEvent",
         "PlayerItemHeldEvent",
         "PlayerJoinEvent",
+        "PlayerMoveEvent",
         "PlayerSwapHandItemsEvent",
         "ProjectileLaunchEvent"
       ],
@@ -6006,6 +6013,7 @@
       },
       "triggers": [
         "EntityDamageByEntityEvent",
+        "EntityDeathEvent",
         "PlayerMoveEvent",
         "PlayerQuitEvent",
         "PlayerTeleportEvent"
@@ -6213,6 +6221,7 @@
       },
       "triggers": [
         "EntityDamageEvent",
+        "PlayerToggleSneakEvent",
         "ProjectileHitEvent",
         "ProjectileLaunchEvent"
       ],
@@ -6238,7 +6247,8 @@
       },
       "triggers": [
         "EntityDamageEvent",
-        "PlayerInteractEvent"
+        "PlayerInteractEvent",
+        "PlayerTeleportEvent"
       ],
       "expectation": "Gain resistance when using Ender items and abilities.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/rift/RiftResist.java",
@@ -7438,6 +7448,7 @@
       },
       "triggers": [
         "EntityDamageByEntityEvent",
+        "EntityDeathEvent",
         "PlayerInteractEvent",
         "PlayerQuitEvent"
       ],

@@ -77,6 +77,7 @@ public class RiftVoidSkin extends SimpleAdaptation<RiftVoidSkin.Config> implemen
     addStat(p, "rift.void-skin.escapes", 1);
     addStat(p, "rift.teleports", 1);
     xp(p, getConfig().xpOnEscape, "rift:void-skin:escape");
+    LastDoor.vanish(this, p);
   });
 
   public RiftVoidSkin() {
@@ -176,6 +177,11 @@ public class RiftVoidSkin extends SimpleAdaptation<RiftVoidSkin.Config> implemen
     escape.restoreStrandedReservation(e.player());
   }
 
+  /** Last Door: ticks of Invisibility an escape gives. */
+  public int lastDoorInvisibleTicks() {
+    return Math.max(0, getConfig().lastDoorInvisibleTicks);
+  }
+
   private long getCooldownMillis(int level) {
     long value = getConfig().cooldownBaseMillis - ((long) Math.max(0, level - 1) * getConfig().cooldownReductionPerLevelMillis);
     return Math.max(getConfig().minimumCooldownMillis, value);
@@ -262,6 +268,8 @@ public class RiftVoidSkin extends SimpleAdaptation<RiftVoidSkin.Config> implemen
     double minRadius = 4;
     @ConfigDoc(value = "Skill XP granted when an escape triggers.", impact = "Higher values grant more skill XP per escape.")
     double xpOnEscape = 40;
+    @ConfigDoc(value = "Last Door Mastery: ticks of Invisibility an escape gives.", impact = "Higher values keep you hidden longer after Void Skin saves you.")
+    int lastDoorInvisibleTicks = 200;
 
     public Config() {
       baseCost = 7;

@@ -79,7 +79,7 @@ public abstract non-sealed class SimpleSkill<T extends SkillConfig> extends Simp
   private final SkillRuntime runtime;
   private final Map<Id, AdaptationEntry> declaredAdaptations = new LinkedHashMap<>();
   private final List<AdaptationGroup> groups = new ArrayList<>();
-  private final List<MasterworkGroup> masterworkGroups = new ArrayList<>();
+  private final List<Mastery> masteries = new ArrayList<>();
   private Supplier<List<GuidePage>> guide = List::of;
   private final List<XpSource> xpSources = new ArrayList<>();
   private final List<Text> xpGuide = new ArrayList<>();
@@ -174,14 +174,19 @@ public abstract non-sealed class SimpleSkill<T extends SkillConfig> extends Simp
     return Collections.unmodifiableList(groups);
   }
 
-  /** Adds a group a player who masterworked this skill learns as one; see {@link MasterworkGroup}. */
-  protected final void registerMasterworkGroup(Id id, Text label, List<Id> members, MasterworkGroup.Voice voice) {
-    masterworkGroups.add(new MasterworkGroup(id, label, members, voice));
+  /** Adds a Mastery a player who masterworked this skill can buy; see {@link Mastery}. */
+  protected final void registerMastery(Id id, Text label, List<Id> members, Mastery.Voice voice) {
+    masteries.add(new Mastery(id, label, members, voice, false));
+  }
+
+  /** Adds a Mastery that players who masterworked this skill before Masteries were bought hold at no cost. */
+  protected final void registerInheritedMastery(Id id, Text label, List<Id> members, Mastery.Voice voice) {
+    masteries.add(new Mastery(id, label, members, voice, true));
   }
 
   @Override
-  public final List<MasterworkGroup> getMasterworkGroups() {
-    return Collections.unmodifiableList(masterworkGroups);
+  public final List<Mastery> getMasteries() {
+    return Collections.unmodifiableList(masteries);
   }
 
   /**
@@ -368,6 +373,16 @@ public abstract non-sealed class SimpleSkill<T extends SkillConfig> extends Simp
   @Override
   public final boolean masterworked(PlayerRef player) {
     return runtime.masterworked(player);
+  }
+
+  @Override
+  public final boolean mastery(PlayerRef player, Id mastery) {
+    return runtime.mastery(player, mastery);
+  }
+
+  @Override
+  public final boolean capstone(PlayerRef player) {
+    return runtime.capstone(player);
   }
 
   @Override

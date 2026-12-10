@@ -19,6 +19,13 @@
 package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.platform.world.BlockStateRef;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -26,6 +33,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -37,6 +45,8 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.excavation.Dowser;
+import art.arcane.adapt.content.adaptation.excavation.Earthshaper;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBurrow;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationClodHurler;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationDropToInventory;
@@ -50,6 +60,8 @@ import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSpelunker;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationTreasureHunter;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationTunneler;
+import art.arcane.adapt.content.adaptation.excavation.GravediggersLot;
+import art.arcane.adapt.content.adaptation.excavation.Groundbreaker;
 import art.arcane.adapt.content.adaptation.excavation.blocks.ExcavationFuel;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.DeepSight;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.Gravekeeper;
@@ -80,6 +92,9 @@ public class SkillExcavation extends SimpleSkill<SkillExcavation.Config> {
   public static final Id ID = Id.adapt("excavation");
   private final XpSource combat = xpSource("combat", Text.key("adapt.xp_guide.excavation.combat"));
   private final XpSource dig = xpSource("dig", Text.key("adapt.xp_guide.excavation.dig"));
+  private static final Id DIRT = Id.minecraft("dirt");
+  private static final Id COBBLESTONE = Id.minecraft("cobblestone");
+  private static final Id RESISTANCE = Id.minecraft("resistance");
   private static final Set<String> LOOSE_GROUND = Set.of("gravel", "sand", "red_sand", "clay", "soul_sand", "soul_soil");
   private final Cooldowns cooldowns = cooldowns();
   /** Earth each masterworked player has loaded by digging. */
@@ -178,6 +193,14 @@ public class SkillExcavation extends SimpleSkill<SkillExcavation.Config> {
         .build());
     registerMilestone("challenge_dig_gravel_500", "excavation.gravel", 500, () -> getConfig().challengeExcavationReward);
     registerMilestone("challenge_dig_gravel_5k", "excavation.gravel", 5000, () -> getConfig().challengeExcavationReward * 2);
+    registerMastery(Groundbreaker.ID, Text.key("adapt.skill.excavation.mastery.groundbreaker"), Groundbreaker.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_SHOVEL_FLATTEN, 0.6F));
+    registerMastery(Dowser.ID, Text.key("adapt.skill.excavation.mastery.dowser"), Dowser.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.75F));
+    registerMastery(Earthshaper.ID, Text.key("adapt.skill.excavation.mastery.earthshaper"), Earthshaper.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.9F));
+    registerMastery(GravediggersLot.ID, Text.key("adapt.skill.excavation.mastery.gravediggers_lot"),
+        GravediggersLot.MEMBERS, new Mastery.Voice(Sounds.BLOCK_BONE_BLOCK_BREAK, 1.05F));
   }
 
 
@@ -272,6 +295,66 @@ public class SkillExcavation extends SimpleSkill<SkillExcavation.Config> {
   }
 
   @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    if (mastery.equals(Dowser.ID)) {
+      return Map.of("time", Format.duration((double) getConfig().dowserOutlineMillis, 0));
+    }
+    if (mastery.equals(GravediggersLot.ID)) {
+      return Map.of("time", Format.duration((double) getConfig().gravediggersLotResistanceMillis, 0));
+    }
+    return Map.of();
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("damage", Format.f(getConfig().capstoneDamage, 1));
+  }
+
+  /** Dowser Mastery: ticks Seismic Ping keeps a vein outlined. */
+  public int dowserOutlineTicks() {
+    return (int) Math.max(1L, getConfig().dowserOutlineMillis / 50L);
+  }
+
+  /** Dowser Mastery: most blocks of one vein Seismic Ping outlines. */
+  public int dowserVeinBlocks() {
+    return Math.max(1, getConfig().dowserVeinBlocks);
+  }
+
+  /** Gravedigger's Lot Mastery: the Resistance a disturbed grave gives. */
+  public EffectInstance gravediggersLotResistance() {
+    return EffectInstance.of(RESISTANCE, (int) Math.max(1L, getConfig().gravediggersLotResistanceMillis / 50L),
+        Math.max(0, getConfig().gravediggersLotResistanceAmplifier));
+  }
+
+  /**
+   * The capstone: a melee hit flings one dirt, else one cobblestone, from the attacker's inventory into the target for
+   * extra damage. Ability damage and fixed strikes are not melee hits.
+   */
+  @Handle(priority = EventPriority.HIGH)
+  public void onCapstoneHit(EntityDamageByEntityEvent e) {
+    if (e.cause() != DamageCause.ENTITY_ATTACK
+        || !(e.damager() instanceof PlayerRef p)
+        || !(e.entity() instanceof LivingRef target)
+        || AbilityDamage.dealing()
+        || AbilityDamage.fixed(e)
+        || !checkValidEntity(target)
+        || !capstone(p)) {
+      return;
+    }
+    Id flung = p.inventory().removeItem(DIRT, 1) == 1 ? DIRT : p.inventory().removeItem(COBBLESTONE, 1) == 1 ? COBBLESTONE : null;
+    if (flung == null) {
+      return;
+    }
+    e.setDamage(e.damage() + getConfig().capstoneDamage);
+    BlockStateRef block = AdaptApi.platform().host().items().blockState(flung);
+    FxEmitter fx = fx(target.location().add(0D, target.height() / 2D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, p);
+    if (block != null) {
+      fx.particle(Particles.blockCrack(block), 8, 0, 0, 0, 0.25D, 0.05D);
+    }
+    fx.sound(flung.equals(DIRT) ? Sounds.BLOCK_ROOTED_DIRT_BREAK : Sounds.BLOCK_STONE_BREAK, 0.8F, 1.1F);
+  }
+
+  @Override
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     if (!masterworked) {
       earth.remove(player.uuid());
@@ -344,6 +427,16 @@ public class SkillExcavation extends SimpleSkill<SkillExcavation.Config> {
     int masterworkEarthMax = 64;
     @ConfigDoc(value = "Masterwork: Earth one Earth Mover or Burrow spends in place of its cooldown.", impact = "Higher values need more digging per extra use.")
     int masterworkEarthCost = 16;
+    @ConfigDoc(value = "Dowser Mastery: how long Seismic Ping outlines the nearest ore's whole vein, in milliseconds.", impact = "Higher values keep the vein visible longer.")
+    long dowserOutlineMillis = 20000L;
+    @ConfigDoc(value = "Dowser Mastery: most blocks of one vein Seismic Ping outlines.", impact = "Higher values outline more of a large vein.")
+    int dowserVeinBlocks = 64;
+    @ConfigDoc(value = "Gravedigger's Lot Mastery: how long Resistance lasts after you disturb a grave, in milliseconds.", impact = "Higher values protect longer against the risen mob.")
+    long gravediggersLotResistanceMillis = 4000L;
+    @ConfigDoc(value = "Gravedigger's Lot Mastery: Resistance amplifier; 0 is Resistance I.", impact = "Higher values block more damage.")
+    int gravediggersLotResistanceAmplifier = 0;
+    @ConfigDoc(value = "Capstone: damage the dirt or cobblestone a melee hit flings adds to the hit.", impact = "Higher values make each flung block hit harder.")
+    double capstoneDamage = 4;
 
     @ConfigDoc(value = "Item ids or #tags that also count as a shovel for this skill and all its adaptations, such as mekanismtools:osmium_paxel or #forge:tools/hammers.", impact = "Listed tools earn Excavation XP and trigger its adaptations; a tag covers every item in it.")
     public List<String> extraTools = new ArrayList<>();

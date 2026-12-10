@@ -21,6 +21,7 @@ package art.arcane.adapt.content.skill;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -35,6 +36,8 @@ import art.arcane.adapt.api.player.SkillProgress;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.chronos.Backstep;
+import art.arcane.adapt.content.adaptation.chronos.BorrowedHours;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAccelerate;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
@@ -48,6 +51,7 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTemporalEcho;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeBomb;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
+import art.arcane.adapt.content.adaptation.chronos.StillPoint;
 import art.arcane.adapt.content.adaptation.chronos.blocks.ChronosFuel;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.SecondChance;
@@ -147,6 +151,12 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
     registerAdaptation(ChronosHourglassGuard.ID, ChronosHourglassGuard::new);
     registerAdaptation(ChronosPocketWatch.ID, ChronosPocketWatch::new);
     registerAdaptation(ChronosDejaVu.ID, ChronosDejaVu::new);
+    registerMastery(Backstep.ID, Text.key("adapt.skill.chronos.mastery.backstep"), Backstep.MEMBERS,
+        new Mastery.Voice(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7F));
+    registerMastery(BorrowedHours.ID, Text.key("adapt.skill.chronos.mastery.borrowed_hours"), BorrowedHours.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_SOUL_SAND_BREAK, 0.84F));
+    registerMastery(StillPoint.ID, Text.key("adapt.skill.chronos.mastery.still_point"), StillPoint.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.94F));
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.chronos"), Text.key("adapt.mutated.adjective.chronos"))
         .fuel(ChronosFuel::new)
@@ -632,8 +642,9 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
   }
 
   /**
-   * Freezes every creature and projectile around the player, paid from the first carried bottle that holds the cost.
-   * Refused with the clock's reject sound while on cooldown or with no bottle full enough.
+   * Freezes every creature and projectile around the player, paid from the first carried bottle that holds the cost;
+   * the capstone widens the freeze and holds it longer. Refused with the clock's reject sound while on cooldown or with
+   * no bottle full enough.
    */
   public boolean stopTheClock(PlayerRef p) {
     UUID id = p.uuid();
@@ -651,7 +662,10 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
       return refuseStop(p, Text.key("adapt.skill.chronos.masterwork_stop.empty")
           .with("cost", Format.f(getConfig().masterworkStopCostSeconds, 0)));
     }
-    if (!field.stop(p, getConfig().masterworkStopRadius, Math.max(50L, getConfig().masterworkStopMillis))) {
+    boolean capstone = capstone(p);
+    double radius = capstone ? getConfig().capstoneStopRadius : getConfig().masterworkStopRadius;
+    long millis = capstone ? getConfig().capstoneStopMillis : getConfig().masterworkStopMillis;
+    if (!field.stop(p, radius, Math.max(50L, millis))) {
       fx(p.eyeLocation(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.6F, 0.6F);
       return false;
     }
@@ -663,7 +677,7 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
     stopCooldowns.mark(id, cooldownMillis);
     HudStatus.perkCooldown(id, this, System.currentTimeMillis(), cooldownMillis);
     fx(p.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
-        .particle(Particles.END_ROD, 40, 0, 0, 0, getConfig().masterworkStopRadius * 0.5D, 0.01D)
+        .particle(Particles.END_ROD, 40, 0, 0, 0, radius * 0.5D, 0.01D)
         .chord(Sounds.BLOCK_BELL_RESONATE, 0.9F, 0.6F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 1F, 0.5F);
     return true;
   }
@@ -696,9 +710,13 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
   }
 
   private ChronosStasisField stasisField() {
+    return member(ChronosStasisField.class);
+  }
+
+  private <A extends Adaptation<?>> A member(Class<A> type) {
     for (Adaptation<?> adaptation : getAdaptations()) {
-      if (adaptation instanceof ChronosStasisField field) {
-        return field;
+      if (type.isInstance(adaptation)) {
+        return type.cast(adaptation);
       }
     }
     return null;
@@ -717,6 +735,31 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
         "time", Format.duration((double) getConfig().masterworkStopMillis, 0),
         "cost", Format.f(getConfig().masterworkStopCostSeconds, 0),
         "cooldown", Format.duration((double) getConfig().masterworkStopCooldownMillis, 0));
+  }
+
+  @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    ChronosRewind rewind = member(ChronosRewind.class);
+    if (Backstep.ID.equals(mastery) && rewind != null) {
+      return Map.of("time", Format.duration((double) rewind.getBackstepWindowMillis(), 0));
+    }
+    ChronosDejaVu dejaVu = member(ChronosDejaVu.class);
+    if (BorrowedHours.ID.equals(mastery) && dejaVu != null) {
+      return dejaVu.borrowedHoursValues();
+    }
+    ChronosAberrantTouch touch = member(ChronosAberrantTouch.class);
+    if (StillPoint.ID.equals(mastery) && touch != null) {
+      return touch.stillPointValues();
+    }
+    return Map.of();
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("radius", Format.f(getConfig().capstoneStopRadius, 0),
+        "time", Format.duration((double) getConfig().capstoneStopMillis, 0),
+        "was_radius", Format.f(getConfig().masterworkStopRadius, 0),
+        "was_time", Format.duration((double) getConfig().masterworkStopMillis, 0));
   }
 
   @Override
@@ -767,6 +810,10 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
     double masterworkStopCostSeconds = 20D;
     @ConfigDoc(value = "Masterwork: milliseconds between two uses of Stop the Clock.", impact = "Lower values let the clock be stopped more often.")
     long masterworkStopCooldownMillis = 45000L;
+    @ConfigDoc(value = "Capstone: blocks around the player Stop the Clock freezes once the Capstone is bought.", impact = "Higher values freeze a wider area.")
+    double capstoneStopRadius = 10D;
+    @ConfigDoc(value = "Capstone: milliseconds Stop the Clock holds its freeze once the Capstone is bought.", impact = "Higher values freeze for longer.")
+    long capstoneStopMillis = 4000L;
     // Existing
     @ConfigDoc(value = "Controls Minimum Movement For Active Check for the Chronos skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double minimumMovementForActiveCheck = 0.35;

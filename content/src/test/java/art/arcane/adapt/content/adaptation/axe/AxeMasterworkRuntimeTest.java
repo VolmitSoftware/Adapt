@@ -14,6 +14,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -173,6 +175,90 @@ class AxeMasterworkRuntimeTest {
   }
 
   @Test
+  void aHeavyBlowPushesItsTargetAwayFromThePlayer() throws ReflectiveOperationException {
+    masterwork();
+    FakeLiving target = zombie(2.5D, 0.5D);
+
+    hit(target, 2D, false);
+    hit(target, 2D, false);
+    hit(target, 2D, false);
+    platform.scheduler().advance(2);
+
+    double push = axesConfig("masterworkLaunchPush").getDouble(registry.getSkill("axes").getConfig());
+    assertThat(target.velocity().x()).isCloseTo(push, within(1.0E-9D));
+    assertThat(target.velocity().z()).isCloseTo(0D, within(1.0E-9D));
+  }
+
+  @Test
+  void theChainStartsOverAfterAHeavyBlow() {
+    masterwork();
+    FakeLiving target = zombie(0.5D, 2.5D);
+    hit(target, 2D, false);
+    hit(target, 2D, false);
+    hit(target, 2D, false);
+    platform.scheduler().advance(2);
+    assertThat(target.velocity().y()).isGreaterThan(0.4D);
+    target.setVelocity(Vec3.ZERO);
+
+    hit(target, 2D, false);
+    hit(target, 2D, false);
+    platform.scheduler().advance(2);
+    assertThat(target.velocity().y()).isZero();
+
+    hit(target, 2D, false);
+    platform.scheduler().advance(2);
+    assertThat(target.velocity().y()).isGreaterThan(0.4D);
+  }
+
+  @Test
+  void aSwingAfterTheHeavyBlowCleavesOnlyTheNormalArc() {
+    masterwork();
+    learn(AxeCleave.class, 1);
+    FakeLiving target = zombie(0.5D, 2.5D);
+    FakeLiving wide = zombie(1.8D, 2.0D);
+    hit(target, 10D, false);
+    hit(target, 10D, false);
+    hit(target, 10D, false);
+    platform.scheduler().advance(4);
+    double afterBlow = wide.damageTaken();
+
+    hit(target, 10D, false);
+    platform.scheduler().advance(4);
+
+    assertThat(afterBlow).isGreaterThan(0D);
+    assertThat(wide.damageTaken()).isEqualTo(afterBlow);
+  }
+
+  @Test
+  void aHitAfterTheChainWindowStartsANewChain() throws ReflectiveOperationException, InterruptedException {
+    masterwork();
+    FakeLiving target = zombie(0.5D, 2.5D);
+    hit(target, 2D, false);
+    hit(target, 2D, false);
+    axesConfig("masterworkChainMillis").setLong(registry.getSkill("axes").getConfig(), 1L);
+    Thread.sleep(5L);
+
+    hit(target, 2D, false);
+    platform.scheduler().advance(2);
+
+    assertThat(target.velocity().y()).isZero();
+  }
+
+  @Test
+  void hitsWithAnotherWeaponBuildNoHeavyBlow() {
+    masterwork();
+    player.holding(FakeItem.tool("iron_sword", 250));
+    FakeLiving target = zombie(0.5D, 2.5D);
+
+    hit(target, 2D, false);
+    hit(target, 2D, false);
+    hit(target, 2D, false);
+    platform.scheduler().advance(2);
+
+    assertThat(target.velocity().y()).isZero();
+  }
+
+  @Test
   void threeAxeHitsLaunchNothingWithoutMasterwork() {
     FakeLiving target = zombie(0.5D, 2.5D);
 
@@ -197,6 +283,13 @@ class AxeMasterworkRuntimeTest {
         .findFirst().orElseThrow();
     profile.getData().getSkillLine("axes").setAdaptation(adaptation, level);
     return adaptation;
+  }
+
+  /** A field of the Axes config, whose type this package cannot name. */
+  private Field axesConfig(String name) throws ReflectiveOperationException {
+    Field field = registry.getSkill("axes").getConfig().getClass().getDeclaredField(name);
+    field.setAccessible(true);
+    return field;
   }
 
   private FakeLiving zombie(double x, double z) {

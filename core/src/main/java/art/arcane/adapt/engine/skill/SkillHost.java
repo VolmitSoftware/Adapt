@@ -8,7 +8,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationGroup;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.LearnerPulse;
-import art.arcane.adapt.api.content.MasterworkGroup;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.SkillConfig;
@@ -26,6 +26,7 @@ import art.arcane.adapt.engine.advancement.AdaptAdvancement;
 import art.arcane.adapt.engine.advancement.AdvancementTrees;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.engine.fx.Fx;
+import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
@@ -387,6 +388,16 @@ public final class SkillHost extends ComponentHost implements SkillRuntime {
   }
 
   @Override
+  public boolean mastery(PlayerRef player, Id mastery) {
+    return !(skill instanceof MutatedSkill) && Masteries.active(player, getId(), mastery);
+  }
+
+  @Override
+  public boolean capstone(PlayerRef player) {
+    return !(skill instanceof MutatedSkill) && Masteries.capstone(player, getId());
+  }
+
+  @Override
   public boolean shouldSkipPlayer(PlayerRef player) {
     return SkillRuntimeGuards.shouldSkipPlayer(skill, player);
   }
@@ -487,13 +498,19 @@ public final class SkillHost extends ComponentHost implements SkillRuntime {
   }
 
   /**
-   * The message {@code <skill key>.masterwork_group_perk.<group>}, {@code <group>} being the last segment of the group
-   * id's path, with the skill's values for that group; empty when no bundle declares it.
+   * The message {@code <skill key>.mastery_perk.<mastery>}, {@code <mastery>} being the last segment of the Mastery
+   * id's path, with the skill's values for that Mastery; empty when no bundle declares it.
    */
-  public String masterworkGroupPerk(MasterworkGroup group) {
-    String path = group.id().path();
-    MessageKey declared = AdaptLanguage.declared(textKey + ".masterwork_group_perk." + path.substring(path.lastIndexOf('/') + 1));
-    return declared == null ? "" : AdaptLanguage.text(declared, AdaptLanguage.values(skill.masterworkGroupPerkValues(group.id())));
+  public String masteryPerk(Mastery mastery) {
+    String path = mastery.id().path();
+    MessageKey declared = AdaptLanguage.declared(textKey + ".mastery_perk." + path.substring(path.lastIndexOf('/') + 1));
+    return declared == null ? "" : AdaptLanguage.text(declared, AdaptLanguage.values(skill.masteryPerkValues(mastery.id())));
+  }
+
+  /** The message {@code <skill key>.masterwork_capstone} with the skill's capstone values; empty when no bundle declares it. */
+  public String masterworkCapstone() {
+    MessageKey declared = AdaptLanguage.declared(textKey + ".masterwork_capstone");
+    return declared == null ? "" : AdaptLanguage.text(declared, AdaptLanguage.values(skill.masterworkCapstoneValues()));
   }
 
   @Override

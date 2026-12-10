@@ -22,6 +22,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -33,8 +34,11 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.mutation.SoundPalette;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.herbalism.FieldHand;
+import art.arcane.adapt.content.adaptation.herbalism.ForagersTable;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismBeeShepherd;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismCompostCascade;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismCraftableCobweb;
@@ -52,6 +56,7 @@ import art.arcane.adapt.content.adaptation.herbalism.HerbalismRootedFooting;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismSeedSower;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismSporeBloom;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismTerralid;
+import art.arcane.adapt.content.adaptation.herbalism.TendedGround;
 import art.arcane.adapt.content.adaptation.herbalism.blocks.HerbalismFuel;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.IronStomach;
@@ -98,6 +103,9 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
       {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1},
       {1, 1, 0}, {-1, 1, 0}, {0, 1, 1}, {0, 1, -1},
       {1, -1, 0}, {-1, -1, 0}, {0, -1, 1}, {0, -1, -1}};
+  /** Long Rows' steps for cocoa: every block around a pod, so a sweep climbs and circles its trunk. */
+  private static final int[][] POD_STEPS = podSteps();
+  private static final Id COCOA = Id.minecraft("cocoa");
   private final Cooldowns cooldown = cooldowns();
 
 
@@ -222,6 +230,12 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
         .build());
     registerMilestone("challenge_shear_50", "herbalism.sheared", 50, () -> getConfig().challengeShear50Reward);
     registerMilestone("challenge_shear_250", "herbalism.sheared", 250, () -> getConfig().challengeShear250Reward);
+    registerMastery(TendedGround.ID, Text.key("adapt.skill.herbalism.mastery.tended_ground"), TendedGround.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_BONE_MEAL_USE, 0.75F));
+    registerMastery(FieldHand.ID, Text.key("adapt.skill.herbalism.mastery.field_hand"), FieldHand.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_CROP_PLANT, 0.89F));
+    registerMastery(ForagersTable.ID, Text.key("adapt.skill.herbalism.mastery.foragers_table"), ForagersTable.MEMBERS,
+        new Mastery.Voice(Sounds.ENTITY_PLAYER_BURP, 1.0F));
     registerGroup(Text.key("adapt.skill.herbalism.group.farming"), List.of(Id.parseAdapt("adapt:herbalism/replant"), Id.parseAdapt("adapt:herbalism/seed_sower"), Id.parseAdapt("adapt:herbalism/compost_cascade"), Id.parseAdapt("adapt:herbalism/bee_shepherd"), Id.parseAdapt("adapt:herbalism/growth_aura"), Id.parseAdapt("adapt:herbalism/spore_bloom"), Id.parseAdapt("adapt:herbalism/drop_to_inventory")));
     registerGroup(Text.key("adapt.skill.herbalism.group.survival"), List.of(Id.parseAdapt("adapt:herbalism/hippo"), Id.parseAdapt("adapt:herbalism/luck"), Id.parseAdapt("adapt:herbalism/rooted_footing"), Id.parseAdapt("adapt:herbalism/hungry_shield")));
     registerGroup(Text.key("adapt.skill.herbalism.group.recipes"), List.of(Id.parseAdapt("adapt:herbalism/myconid"), Id.parseAdapt("adapt:herbalism/terralid"), Id.parseAdapt("adapt:herbalism/mushroom_blocks"), Id.parseAdapt("adapt:herbalism/cobweb")));
@@ -252,6 +266,27 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
         "seeds", String.valueOf(getConfig().masterworkSeedsPerStage));
   }
 
+  @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    Config config = getConfig();
+    if (TendedGround.ID.equals(mastery)) {
+      return Map.of("blocks", Format.f(config.tendedGroundReach, 0));
+    }
+    if (FieldHand.ID.equals(mastery)) {
+      return Map.of("blocks", Format.f(config.fieldHandCascadeReach, 0));
+    }
+    if (ForagersTable.ID.equals(mastery)) {
+      return Map.of("food", Format.f(config.foragersTableBank, 0));
+    }
+    return Map.of();
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("crops", String.valueOf(getConfig().capstoneSweepCrops),
+        "was", String.valueOf(getConfig().masterworkSweepCrops));
+  }
+
   /**
    * Masterwork perk, Harvest Moon: breaking a ripe crop with a hoe harvests it and the ripe crops of its kind joined to it,
    * each replanted with one seed from its own drops and costing the hoe one durability. Every
@@ -269,11 +304,13 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
       return;
     }
     int durability = hoe.maxDamage() > 0 && !hoe.isUnbreakable() ? hoe.maxDamage() - hoe.damage() - 1 : Integer.MAX_VALUE;
-    int budget = Math.min(getConfig().masterworkSweepCrops, durability);
+    boolean capstone = capstone(p);
+    int crops = capstone ? getConfig().capstoneSweepCrops : getConfig().masterworkSweepCrops;
+    int budget = Math.min(crops, durability);
     if (budget <= 0) {
       return;
     }
-    List<BlockRef> field = field(p, origin);
+    List<BlockRef> field = field(p, origin, capstone);
     List<BlockRef> swept = new ArrayList<>();
     List<ItemRef> produce = new ArrayList<>();
     List<BlockRef> producedAt = new ArrayList<>();
@@ -282,7 +319,7 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
       e.setCancelled(true);
       swept.add(origin);
       field.add(0, origin);
-      budget = 1 + Math.min(getConfig().masterworkSweepCrops, durability - 1);
+      budget = 1 + Math.min(crops, durability - 1);
     }
     for (BlockRef crop : field) {
       if (swept.size() >= budget) {
@@ -332,8 +369,9 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
    * The crops of the origin's kind joined to it side by side, one block up or down allowed, nearest first and without
    * the origin; only crops the player may break and, on Folia, this thread owns.
    */
-  private List<BlockRef> field(PlayerRef p, BlockRef origin) {
+  private List<BlockRef> field(PlayerRef p, BlockRef origin, boolean capstone) {
     Id type = origin.type();
+    int[][] steps = capstone && type.equals(COCOA) ? POD_STEPS : FIELD_STEPS;
     int limit = Math.max(0, getConfig().masterworkFieldScanLimit);
     List<BlockRef> found = new ArrayList<>();
     Set<BlockPos> seen = new HashSet<>();
@@ -343,7 +381,7 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
     boolean regionized = AdaptApi.scheduler().isRegionized();
     while (!frontier.isEmpty() && found.size() < limit) {
       BlockRef from = frontier.poll();
-      for (int[] step : FIELD_STEPS) {
+      for (int[] step : steps) {
         BlockRef next = from.relative(step[0], step[1], step[2]);
         if (!seen.add(next.pos()) || !next.type().equals(type)
             || (regionized && !AdaptApi.scheduler().owns(next.location()))
@@ -529,6 +567,20 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
 
 
 
+  private static int[][] podSteps() {
+    List<int[]> steps = new ArrayList<>(26);
+    for (int x = -1; x <= 1; x++) {
+      for (int y = -1; y <= 1; y++) {
+        for (int z = -1; z <= 1; z++) {
+          if (x != 0 || y != 0 || z != 0) {
+            steps.add(new int[]{x, y, z});
+          }
+        }
+      }
+    }
+    return steps.toArray(new int[0][]);
+  }
+
   public static class Config extends SkillConfig {
     @ConfigDoc(value = "Milliseconds between Herbalism XP awards for eating.", impact = "Higher values reduce how often eating pays; harvesting crops has no cooldown.")
     public double harvestXpCooldown = 3500;
@@ -576,6 +628,14 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
     public int masterworkFieldScanLimit = 512;
     @ConfigDoc(value = "Masterwork: spare seeds a Harvest Moon sweep composts to grow the least grown crop of the field one stage.", impact = "Lower values grow the field more from the same seeds; 0 turns composting off.")
     public int masterworkSeedsPerStage = 7;
+    @ConfigDoc(value = "Tended Ground: farthest block, in blocks, a flower holder's Growth Aura can work where they look.", impact = "Higher values let the aura reach crops farther away.")
+    public double tendedGroundReach = 5;
+    @ConfigDoc(value = "Field Hand: blocks added to the Compost Cascade radius.", impact = "Higher values gather drops and crops from farther away.")
+    public double fieldHandCascadeReach = 4;
+    @ConfigDoc(value = "Forager's Table: most food banked from Hungry Hippo food eaten past full.", impact = "Higher values let Hungry Shield absorb more before it spends hunger.")
+    public double foragersTableBank = 6;
+    @ConfigDoc(value = "Capstone Long Rows: most ripe crops one Harvest Moon sweep harvests and replants, besides the one broken.", impact = "Higher values sweep larger fields in one break.")
+    public int capstoneSweepCrops = 192;
 
     public Config() {
     }

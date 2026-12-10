@@ -21,7 +21,9 @@ package art.arcane.adapt.content.skill;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -31,6 +33,8 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
@@ -38,6 +42,10 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.player.SkillProgress;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
+import art.arcane.adapt.content.adaptation.tragoul.BloodReserve;
+import art.arcane.adapt.content.adaptation.tragoul.Bonecaller;
+import art.arcane.adapt.content.adaptation.tragoul.Charnel;
+import art.arcane.adapt.content.adaptation.tragoul.HexedHide;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBloodPact;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCorpseExplosion;
@@ -154,6 +162,14 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
         .build());
     registerMilestone("challenge_trag_hits_500", "trag.hitsrecieved", 500, () -> getConfig().challengeTragReward);
     registerMilestone("challenge_trag_hits_5k", "trag.hitsrecieved", 5000, () -> getConfig().challengeTragReward * 3);
+    registerMastery(BloodReserve.ID, Text.key("adapt.skill.tragoul.mastery.blood_reserve"), BloodReserve.MEMBERS,
+        new Mastery.Voice(Sounds.PARTICLE_SOUL_ESCAPE, 0.63F));
+    registerMastery(HexedHide.ID, Text.key("adapt.skill.tragoul.mastery.hexed_hide"), HexedHide.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_BONE_BLOCK_HIT, 0.75F));
+    registerMastery(Charnel.ID, Text.key("adapt.skill.tragoul.mastery.charnel"), Charnel.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_SCULK_CATALYST_BLOOM, 0.84F));
+    registerMastery(Bonecaller.ID, Text.key("adapt.skill.tragoul.mastery.bonecaller"), Bonecaller.MEMBERS,
+        new Mastery.Voice(Sounds.ENTITY_SKELETON_AMBIENT, 0.94F));
     registerGroup(Text.key("adapt.skill.tragoul.group.pain"), List.of(Id.parseAdapt("adapt:tragoul/thorns"), Id.parseAdapt("adapt:tragoul/curse_of_frailty"), Id.parseAdapt("adapt:tragoul/blood_pact"), Id.parseAdapt("adapt:tragoul/marrow_armor"), Id.parseAdapt("adapt:tragoul/healing"), Id.parseAdapt("adapt:tragoul/last_rites")));
     registerGroup(Text.key("adapt.skill.tragoul.group.corpses"), List.of(Id.parseAdapt("adapt:tragoul/corpse_explosion"), Id.parseAdapt("adapt:tragoul/lance"), Id.parseAdapt("adapt:tragoul/bone_harvest"), Id.parseAdapt("adapt:tragoul/plague_bearer"), Id.parseAdapt("adapt:tragoul/skeletal_servant")));
     registerGroup(Text.key("adapt.skill.tragoul.group.blood"), List.of(Id.parseAdapt("adapt:tragoul/death_sense"), Id.parseAdapt("adapt:tragoul/globe"), Id.parseAdapt("adapt:tragoul/soul_siphon")));
@@ -222,9 +238,34 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
       return;
     }
     p.setHealth(Math.max(p.health(), p.maxHealth() * getConfig().masterworkKillHealthFraction));
+    if (capstone(p)) {
+      readyLastRites(p);
+    }
     fx(p.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .particle(Particles.SOUL, 12, 0, 0, 0, 0.4D, 0.04D)
         .chord(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.6F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 0.7F);
+  }
+
+  /** Capstone: makes Last Rites ready again for {@code p}. */
+  private void readyLastRites(PlayerRef p) {
+    p.data().remove(TragoulLastRites.DEATH_SAVE.deadlineKey());
+    for (Adaptation<?> adaptation : getAdaptations()) {
+      if (adaptation instanceof TragoulLastRites rites) {
+        HudStatus.clear(p.uuid(), rites, HudGlyph.COOLDOWN);
+      }
+    }
+  }
+
+  @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    for (Adaptation<?> adaptation : getAdaptations()) {
+      if (HexedHide.ID.equals(mastery) && adaptation instanceof TragoulMarrowArmor marrow) {
+        return marrow.hexedHideValues();
+      } else if (Charnel.ID.equals(mastery) && adaptation instanceof TragoulLance lance) {
+        return lance.charnelValues();
+      }
+    }
+    return Map.of();
   }
 
   @Override

@@ -281,6 +281,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
       p.setCooldown(pickaxeType, cooldownTicks);
       scanCooldowns.mark(playerId, cooldownTicks * 50L);
       showSuccessfulScan(p, scanRadius, ores.size());
+      OreReader.scanned(this, p);
     });
     if (!scheduled) {
       activeScans.remove(playerId, result.scan());

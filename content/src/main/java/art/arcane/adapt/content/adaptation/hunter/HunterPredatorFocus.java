@@ -102,10 +102,11 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
     long now = System.currentTimeMillis();
 
     boolean masterwork = masterworked(p);
+    boolean held = Stalker.holds(this, p, target);
     if (masterwork) {
-      restoreKept(p.uuid(), target.uuid(), now);
+      restoreKept(p.uuid(), target.uuid(), now, held);
     }
-    int stacks = ramps.hit(p.uuid(), target.uuid(), cap, 1, getConfig().decayMillis, now);
+    int stacks = ramps.hit(p.uuid(), target.uuid(), cap, 1, held ? Long.MAX_VALUE : getConfig().decayMillis, now);
     if (masterwork) {
       keep(p.uuid(), target.uuid(), stacks, now);
     }
@@ -139,8 +140,11 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
     }
   }
 
-  /** Masterwork: picks the ramp back up at the stacks this mob held when the player last struck it. */
-  private void restoreKept(UUID playerId, UUID targetId, long now) {
+  /**
+   * Masterwork: picks the ramp back up at the stacks this mob held when the player last struck it; a mob Stalker
+   * {@code held} keeps them for as long as it stays snared.
+   */
+  private void restoreKept(UUID playerId, UUID targetId, long now, boolean held) {
     Map<UUID, Kept> memory = kept.get(playerId);
     if (memory == null) {
       return;
@@ -149,7 +153,7 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
     synchronized (memory) {
       stored = memory.get(targetId);
     }
-    if (stored != null && now - stored.at() <= getConfig().masterworkKeptMillis
+    if (stored != null && (held || now - stored.at() <= getConfig().masterworkKeptMillis)
         && ramps.stacks(playerId, targetId, getConfig().decayMillis, now) < stored.stacks()) {
       ramps.set(playerId, targetId, stored.stacks(), now);
     }

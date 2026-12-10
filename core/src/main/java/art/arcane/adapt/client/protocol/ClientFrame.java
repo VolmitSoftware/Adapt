@@ -123,6 +123,17 @@ public sealed interface ClientFrame {
     }
   }
 
+  /**
+   * Asks the server to buy the Mastery {@code masteryId} of {@code skillId}, or its capstone when {@code masteryId} is
+   * empty; the server checks every rule. Only from version {@link ClientProtocol#MASTERIES_VERSION}.
+   */
+  record BuyMastery(String skillId, String masteryId) implements ClientFrame {
+    public BuyMastery {
+      Objects.requireNonNull(skillId, "skillId");
+      Objects.requireNonNull(masteryId, "masteryId");
+    }
+  }
+
   /** The jump key went down or up, for servers before 1.21.2 that receive no player input packet. */
   record JumpKey(boolean down) implements ClientFrame {
   }

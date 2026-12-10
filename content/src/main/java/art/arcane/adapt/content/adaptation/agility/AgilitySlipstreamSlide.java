@@ -131,6 +131,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
     HudStatus.cooldown(p, this, (maxTicks * 50L) + SkillAgility.flowCooldown(this, p, getCooldownMillis(level)));
     addStat(p, "agility.slipstream-slide.slides", 1);
     SkillAgility.flow(this, p, "slipstream-slide");
+    MomentumLine.slid(this, p);
     xp(p, getConfig().xpPerSlide);
     if (level >= getMaxLevel()) {
       slide.slowThroughKernel(p, getSlideTicks(level), getSlowDurationTicks(), slowAmount(getConfig().slowAmplifier));
@@ -249,6 +250,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
 
     addStat(p, "agility.slipstream-slide.slides", 1);
     SkillAgility.flow(this, p, "slipstream-slide");
+    MomentumLine.slid(this, p);
     xp(p, getConfig().xpPerSlide);
 
     if (level >= getMaxLevel()) {

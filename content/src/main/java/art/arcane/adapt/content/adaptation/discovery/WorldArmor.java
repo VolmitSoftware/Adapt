@@ -37,9 +37,19 @@ public final class WorldArmor {
 
   /** Moves the player's armor a step towards what the blocks around them give at {@code level} and applies it. */
   public Change update(PlayerRef player, int level) {
+    return toward(player, armorAt(player.location(), level));
+  }
+
+  /** The armor this owner last applied to the player; 0 when none. */
+  public double applied(PlayerRef player) {
+    return lerpSeed(applied.get(player.uuid()));
+  }
+
+  /** Moves the player's armor a step towards {@code target} and applies it. */
+  public Change toward(PlayerRef player, double target) {
     UUID playerId = player.uuid();
     double before = lerpSeed(applied.get(playerId));
-    double lerped = (before + 0.3D * (armorAt(player.location(), level) - before));
+    double lerped = (before + 0.3D * (target - before));
     lerped = Double.isFinite(lerped) ? lerped : 0D;
     AdaptAttributeService.get().apply(player, owner.getId().toString(), SLOT, Attributes.ARMOR, lerped, AttributeOperation.ADD_VALUE);
     applied.put(playerId, lerped);

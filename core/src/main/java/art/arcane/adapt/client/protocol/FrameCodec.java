@@ -30,7 +30,7 @@ import art.arcane.adapt.client.view.RequirementView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.ShortNameView;
 import art.arcane.adapt.client.view.SkillView;
-import art.arcane.adapt.client.view.MasterworkGroupView;
+import art.arcane.adapt.client.view.MasteryView;
 import art.arcane.adapt.client.view.ToolView;
 import art.arcane.adapt.client.view.SpendView;
 import art.arcane.adapt.client.view.GroupLabelView;
@@ -106,6 +106,7 @@ public final class FrameCodec {
   public static final int S2C_SKILL_GUIDES = 52;
   public static final int C2S_MASTERWORK = 53;
   public static final int C2S_UNMASTERWORK = 54;
+  public static final int C2S_BUY_MASTERY = 55;
   private static final int GUIDE_LINE = 0;
   private static final int GUIDE_RECIPE = 1;
   private static final int GUIDE_STEP = 2;
@@ -240,6 +241,11 @@ public final class FrameCodec {
           out.u8(C2S_UNMASTERWORK);
           out.string(unmasterwork.skillId(), ID);
         }
+        case ClientFrame.BuyMastery buy -> {
+          out.u8(C2S_BUY_MASTERY);
+          out.string(buy.skillId(), ID);
+          out.string(buy.masteryId(), ID);
+        }
         case ClientFrame.AssetRequest request -> {
           out.u8(C2S_ASSET_REQUEST);
           out.list(request.resources(), FrameLimits.MAX_ASSET_REQUEST, FrameCodec::writeId);
@@ -277,6 +283,7 @@ public final class FrameCodec {
         case C2S_UNMUTATE -> new ClientFrame.Unmutate(in.string(ID));
         case C2S_MASTERWORK -> new ClientFrame.Masterwork(in.string(ID));
         case C2S_UNMASTERWORK -> new ClientFrame.Unmasterwork(in.string(ID));
+        case C2S_BUY_MASTERY -> new ClientFrame.BuyMastery(in.string(ID), in.string(ID));
         case C2S_ASSET_REQUEST -> new ClientFrame.AssetRequest(in.list(FrameLimits.MAX_ASSET_REQUEST, FrameCodec::readId));
         default -> throw new IllegalArgumentException("unknown client opcode " + opcode);
       };
@@ -903,6 +910,10 @@ public final class FrameCodec {
   private static void writeMasterwork(FrameWriter out, MasterworkView masterwork) {
     out.varInt(masterwork.requiredLevel());
     out.varInt(masterwork.bonusLevels());
+    if (out.version() >= ClientProtocol.MASTERIES_VERSION) {
+      out.varInt(masterwork.masteryCost());
+      out.varInt(masterwork.capstoneCost());
+    }
     out.list(masterwork.skills(), FrameLimits.MAX_SKILLS, (FrameWriter writer, MasterworkView.Entry entry) -> {
       writer.string(entry.skillId(), ID);
       writer.string(entry.title(), TEXT);
@@ -917,18 +928,23 @@ public final class FrameCodec {
           }
         });
       }
+      if (writer.version() >= ClientProtocol.MASTERIES_VERSION) {
+        writer.string(entry.capstone(), TEXT);
+      }
     });
   }
 
   private static MasterworkView readMasterwork(FrameReader in) {
-    return new MasterworkView(in.varInt(), in.varInt(), in.list(FrameLimits.MAX_SKILLS,
+    boolean masteries = in.version() >= ClientProtocol.MASTERIES_VERSION;
+    return new MasterworkView(in.varInt(), in.varInt(), masteries ? in.varInt() : 0, masteries ? in.varInt() : 0, in.list(FrameLimits.MAX_SKILLS,
         (FrameReader reader) -> new MasterworkView.Entry(reader.string(ID), reader.string(TEXT), reader.string(TEXT),
             reader.version() >= ClientProtocol.MASTERWORK_GAINS_VERSION
                 ? reader.list(FrameLimits.MAX_ADAPTATIONS,
                     (FrameReader gains) -> new MasterworkView.Gain(gains.string(ID), gains.string(TEXT), gains.bool(),
                         gains.version() >= ClientProtocol.MASTERWORK_PAGE_VERSION
                             ? gains.list(FrameLimits.MAX_LEVELS, FrameCodec::readLines) : List.of()))
-                : List.of())));
+                : List.of(),
+            reader.version() >= ClientProtocol.MASTERIES_VERSION ? reader.string(TEXT) : "")));
   }
 
   private static void writeSkill(FrameWriter out, SkillView skill) {
@@ -942,14 +958,16 @@ public final class FrameCodec {
         (FrameWriter writer, List<String> row) -> writer.list(row, FrameLimits.MAX_ADAPTATIONS, FrameCodec::writeId));
     out.list(skill.preferences(), FrameLimits.MAX_PREFERENCES, FrameCodec::writePreference);
     out.list(skill.adaptations(), FrameLimits.MAX_ADAPTATIONS, FrameCodec::writeAdaptation);
-    if (out.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION) {
-      out.list(skill.masterworkGroups(), FrameLimits.MAX_ROW_GROUPS, (FrameWriter writer, MasterworkGroupView group) -> {
-        writeAdaptation(writer, group.entry());
-        writer.list(group.members(), FrameLimits.MAX_ADAPTATIONS, FrameCodec::writeId);
-        if (writer.version() >= ClientProtocol.MASTERWORK_PAGE_VERSION) {
-          writer.string(group.perk(), TEXT);
-        }
+    if (out.version() >= ClientProtocol.MASTERIES_VERSION) {
+      out.list(skill.masteries(), FrameLimits.MAX_ROW_GROUPS, (FrameWriter writer, MasteryView mastery) -> {
+        writer.string(mastery.id(), ID);
+        writer.string(mastery.name(), TEXT);
+        writeIcon(writer, mastery.icon());
+        writer.list(mastery.members(), FrameLimits.MAX_ADAPTATIONS, FrameCodec::writeId);
+        writer.string(mastery.perk(), TEXT);
       });
+    } else if (out.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION) {
+      out.varInt(0);
     }
   }
 
@@ -964,12 +982,24 @@ public final class FrameCodec {
         in.list(FrameLimits.MAX_ROW_GROUPS, (FrameReader reader) -> reader.list(FrameLimits.MAX_ADAPTATIONS, FrameCodec::readId)),
         in.list(FrameLimits.MAX_PREFERENCES, FrameCodec::readPreference),
         in.list(FrameLimits.MAX_ADAPTATIONS, FrameCodec::readAdaptation),
-        in.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION
-            ? in.list(FrameLimits.MAX_ROW_GROUPS, (FrameReader reader) -> new MasterworkGroupView(readAdaptation(reader),
-                reader.list(FrameLimits.MAX_ADAPTATIONS, FrameCodec::readId),
-                reader.version() >= ClientProtocol.MASTERWORK_PAGE_VERSION ? reader.string(TEXT) : ""))
-            : List.of()
+        readMasteries(in)
     );
+  }
+
+  /** A skill's Masteries; none from a server before {@link ClientProtocol#MASTERIES_VERSION}, whose grouped entries are read past. */
+  private static List<MasteryView> readMasteries(FrameReader in) {
+    if (in.version() >= ClientProtocol.MASTERIES_VERSION) {
+      return in.list(FrameLimits.MAX_ROW_GROUPS, (FrameReader reader) -> new MasteryView(reader.string(ID), reader.string(TEXT),
+          readIcon(reader), reader.list(FrameLimits.MAX_ADAPTATIONS, FrameCodec::readId), reader.string(TEXT)));
+    }
+    if (in.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION) {
+      in.list(FrameLimits.MAX_ROW_GROUPS, (FrameReader reader) -> {
+        readAdaptation(reader);
+        reader.list(FrameLimits.MAX_ADAPTATIONS, FrameCodec::readId);
+        return reader.version() >= ClientProtocol.MASTERWORK_PAGE_VERSION ? reader.string(TEXT) : "";
+      });
+    }
+    return List.of();
   }
 
   private static void writeAdaptation(FrameWriter out, AdaptationView adaptation) {
@@ -1133,38 +1163,41 @@ public final class FrameCodec {
     writeLevels(out, player.adaptationLevels());
     out.list(player.preferences(), FrameLimits.MAX_PLAYER_ENTRIES, FrameCodec::writePreferenceValue);
     writeAccess(out, player.access());
-    if (out.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION) {
-      writeRefunds(out, player.groupRefunds());
-    }
+    writeBought(out, player.masteries(), player.capstones());
   }
 
   private static PlayerView readPlayer(FrameReader in) {
     return new PlayerView(readHeader(in), in.list(FrameLimits.MAX_SKILLS, FrameCodec::readSkillLine), readLevels(in),
         in.list(FrameLimits.MAX_PLAYER_ENTRIES, FrameCodec::readPreferenceValue), readAccess(in),
-        in.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION ? readRefunds(in) : Map.of());
+        readBought(in), readCapstones(in));
   }
 
-  private static void writeRefunds(FrameWriter out, Map<String, List<Integer>> refunds) {
-    out.list(List.copyOf(new TreeMap<>(refunds).entrySet()), FrameLimits.MAX_ADAPTATIONS,
-        (FrameWriter writer, Map.Entry<String, List<Integer>> entry) -> {
-          writer.string(entry.getKey(), ID);
-          writer.list(entry.getValue(), FrameLimits.MAX_LEVELS, FrameWriter::varInt);
-        });
+  /** The bought Masteries and capstones; a session before {@link ClientProtocol#MASTERIES_VERSION} gets an empty group refund map in their place. */
+  private static void writeBought(FrameWriter out, List<String> masteries, List<String> capstones) {
+    if (out.version() >= ClientProtocol.MASTERIES_VERSION) {
+      out.list(masteries, FrameLimits.MAX_ADAPTATIONS, FrameCodec::writeId);
+      out.list(capstones, FrameLimits.MAX_SKILLS, FrameCodec::writeId);
+    } else if (out.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION) {
+      out.varInt(0);
+    }
   }
 
-  private static Map<String, List<Integer>> readRefunds(FrameReader in) {
-    int count = in.varInt();
-    if (count > FrameLimits.MAX_ADAPTATIONS) {
-      throw new IllegalArgumentException("refund map of " + count + " exceeds " + FrameLimits.MAX_ADAPTATIONS);
+  /** The bought Masteries; none from a server before {@link ClientProtocol#MASTERIES_VERSION}, whose group refunds are read past. */
+  private static List<String> readBought(FrameReader in) {
+    if (in.version() >= ClientProtocol.MASTERIES_VERSION) {
+      return in.list(FrameLimits.MAX_ADAPTATIONS, FrameCodec::readId);
     }
-    Map<String, List<Integer>> refunds = new HashMap<>();
-    for (int index = 0; index < count; index++) {
-      String id = in.string(ID);
-      if (refunds.put(id, in.list(FrameLimits.MAX_LEVELS, FrameReader::varInt)) != null) {
-        throw new IllegalArgumentException("duplicate refunds for " + id);
-      }
+    if (in.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION) {
+      in.list(FrameLimits.MAX_ADAPTATIONS, (FrameReader reader) -> {
+        reader.string(ID);
+        return reader.list(FrameLimits.MAX_LEVELS, FrameReader::varInt);
+      });
     }
-    return refunds;
+    return List.of();
+  }
+
+  private static List<String> readCapstones(FrameReader in) {
+    return in.version() >= ClientProtocol.MASTERIES_VERSION ? in.list(FrameLimits.MAX_SKILLS, FrameCodec::readId) : List.of();
   }
 
   private static void writeAccess(FrameWriter out, PlayerAccess access) {
@@ -1215,17 +1248,33 @@ public final class FrameCodec {
     if (delta.access() != null) {
       writeAccess(out, delta.access());
     }
-    if (out.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION) {
-      writeRefunds(out, delta.groupRefunds());
+    if (out.version() >= ClientProtocol.MASTERIES_VERSION) {
+      out.bool(delta.masteries() != null);
+      if (delta.masteries() != null) {
+        out.list(delta.masteries(), FrameLimits.MAX_ADAPTATIONS, FrameCodec::writeId);
+      }
+      out.bool(delta.capstones() != null);
+      if (delta.capstones() != null) {
+        out.list(delta.capstones(), FrameLimits.MAX_SKILLS, FrameCodec::writeId);
+      }
+    } else if (out.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION) {
+      out.varInt(0);
     }
   }
 
   private static PlayerDelta readDelta(FrameReader in) {
     PlayerHeader header = in.bool() ? readHeader(in) : null;
-    return new PlayerDelta(header, in.list(FrameLimits.MAX_SKILLS, FrameCodec::readSkillLine), readLevels(in),
-        in.list(FrameLimits.MAX_PLAYER_ENTRIES, FrameCodec::readPreferenceValue),
-        in.list(FrameLimits.MAX_PLAYER_ENTRIES, FrameCodec::readPreferenceKey), in.bool() ? readAccess(in) : null,
-        in.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION ? readRefunds(in) : Map.of());
+    List<SkillLineView> skills = in.list(FrameLimits.MAX_SKILLS, FrameCodec::readSkillLine);
+    Map<String, Integer> levels = readLevels(in);
+    List<PreferenceValue> preferences = in.list(FrameLimits.MAX_PLAYER_ENTRIES, FrameCodec::readPreferenceValue);
+    List<PreferenceKey> cleared = in.list(FrameLimits.MAX_PLAYER_ENTRIES, FrameCodec::readPreferenceKey);
+    PlayerAccess access = in.bool() ? readAccess(in) : null;
+    if (in.version() < ClientProtocol.MASTERIES_VERSION) {
+      readBought(in);
+      return new PlayerDelta(header, skills, levels, preferences, cleared, access, null, null);
+    }
+    return new PlayerDelta(header, skills, levels, preferences, cleared, access, in.bool() ? readBought(in) : null,
+        in.bool() ? readCapstones(in) : null);
   }
 
   private static void writePanel(FrameWriter out, PanelView panel) {

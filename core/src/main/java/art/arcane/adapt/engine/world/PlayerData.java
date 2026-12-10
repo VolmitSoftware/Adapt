@@ -19,7 +19,7 @@
 package art.arcane.adapt.engine.world;
 
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.content.MasterworkGroup;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.player.PlayerSection;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -44,7 +44,7 @@ import art.arcane.adapt.client.server.hud.ToastNotification;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.engine.adaptation.AdaptationLearningTransaction;
 import art.arcane.adapt.engine.adaptation.AdaptationRequirements;
-import art.arcane.adapt.engine.masterwork.MasterworkGroups;
+import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.MutationNotice;
 import art.arcane.adapt.engine.mutation.MutationOrigin;
@@ -91,6 +91,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 
@@ -124,6 +125,24 @@ public class PlayerData {
   @EqualsAndHashCode.Exclude
   @ToString.Exclude
   private transient volatile Set<Id> masterworkIds;
+  /** Knowledge paid for each bought Mastery, by Mastery id. Saved even when empty: a file without it predates Masteries. */
+  @Getter(AccessLevel.NONE)
+  @Setter(AccessLevel.NONE)
+  private Map<String, Integer> masteries = new TreeMap<>();
+  /** Knowledge paid for each bought capstone, by skill id. */
+  @Getter(AccessLevel.NONE)
+  @Setter(AccessLevel.NONE)
+  private Map<String, Integer> capstones = new TreeMap<>();
+  @Getter(AccessLevel.NONE)
+  @Setter(AccessLevel.NONE)
+  @EqualsAndHashCode.Exclude
+  @ToString.Exclude
+  private transient volatile Set<Id> masteryIds;
+  @Getter(AccessLevel.NONE)
+  @Setter(AccessLevel.NONE)
+  @EqualsAndHashCode.Exclude
+  @ToString.Exclude
+  private transient volatile Set<Id> capstoneIds;
   private KMap<String, Double> stats = new KMap<>();
   private String last = "none";
   private KSet<String> advancements = new KSet<>();
@@ -205,6 +224,9 @@ public class PlayerData {
     data.normalizeInspiredAssignment();
     data.normalizeSeenBlocks();
     data.stripRegionGrantedAdaptations();
+    if (!tree.getAsJsonObject().has("masteries")) {
+      Masteries.inherit(data);
+    }
     return data;
   }
 
@@ -583,11 +605,11 @@ public class PlayerData {
     return owner != null && owner.getPlayer() != null && AdaptDebugMode.isActive(owner.getPlayer().uuid());
   }
 
-  /** The power slots taken: one per held adaptation, and one per masterwork group however many of its members are held. */
+  /** The power slots taken: one per held adaptation, and one per bought Mastery however many of its members are held. */
   public int getUsedPower() {
     Set<Object> slots = new HashSet<>();
     for (HeldAdaptation held : heldAdaptations()) {
-      MasterworkGroup group = MasterworkGroups.activeGroupOf(this, held.adaptation());
+      Mastery group = Masteries.boughtOf(this, held.adaptation());
       slots.add(group == null ? held.adaptation() : group);
     }
     return slots.size();
@@ -878,6 +900,80 @@ public class PlayerData {
     masterworkIds = Set.copyOf(ids);
   }
 
+  /** Whether the player bought the Mastery; as cheap and as thread-safe as {@link #isMasterworked}. */
+  public boolean hasMastery(Id mastery) {
+    Set<Id> ids = masteryIds;
+    if (ids == null) {
+      ids = parseMasterworks(List.copyOf(masteries.keySet()));
+      masteryIds = ids;
+    }
+    return mastery != null && ids.contains(mastery);
+  }
+
+  /** Whether the player bought the capstone of the skill; as cheap and as thread-safe as {@link #isMasterworked}. */
+  public boolean hasCapstone(Id skill) {
+    Set<Id> ids = capstoneIds;
+    if (ids == null) {
+      ids = parseMasterworks(List.copyOf(capstones.keySet()));
+      capstoneIds = ids;
+    }
+    return skill != null && ids.contains(skill);
+  }
+
+  /** The Masteries the player bought, sorted by id. */
+  public List<Id> getMasteries() {
+    List<Id> sorted = new ArrayList<>(parseMasterworks(List.copyOf(masteries.keySet())));
+    sorted.sort(Comparator.naturalOrder());
+    return List.copyOf(sorted);
+  }
+
+  /** The skills whose capstone the player bought, sorted by id. */
+  public List<Id> getCapstones() {
+    List<Id> sorted = new ArrayList<>(parseMasterworks(List.copyOf(capstones.keySet())));
+    sorted.sort(Comparator.naturalOrder());
+    return List.copyOf(sorted);
+  }
+
+  /** Records a bought Mastery and the knowledge paid for it. */
+  public void addMastery(Id mastery, int paid) {
+    Map<String, Integer> updated = new TreeMap<>(masteries);
+    updated.put(mastery.toString(), Math.max(0, paid));
+    masteries = updated;
+    masteryIds = null;
+  }
+
+  /** Forgets a bought Mastery; returns the knowledge paid for it, 0 when it was not bought. */
+  public int removeMastery(Id mastery) {
+    if (!masteries.containsKey(mastery.toString())) {
+      return 0;
+    }
+    Map<String, Integer> updated = new TreeMap<>(masteries);
+    Integer paid = updated.remove(mastery.toString());
+    masteries = updated;
+    masteryIds = null;
+    return paid == null ? 0 : Math.max(0, paid);
+  }
+
+  /** Records a bought capstone and the knowledge paid for it. */
+  public void addCapstone(Id skill, int paid) {
+    Map<String, Integer> updated = new TreeMap<>(capstones);
+    updated.put(skill.toString(), Math.max(0, paid));
+    capstones = updated;
+    capstoneIds = null;
+  }
+
+  /** Forgets a bought capstone; returns the knowledge paid for it, 0 when it was not bought. */
+  public int removeCapstone(Id skill) {
+    if (!capstones.containsKey(skill.toString())) {
+      return 0;
+    }
+    Map<String, Integer> updated = new TreeMap<>(capstones);
+    Integer paid = updated.remove(skill.toString());
+    capstones = updated;
+    capstoneIds = null;
+    return paid == null ? 0 : Math.max(0, paid);
+  }
+
   /** The saved masterworks as ids; entries that are not an id are dropped. */
   private static Set<Id> parseMasterworks(List<String> saved) {
     if (saved == null || saved.isEmpty()) {
@@ -1091,7 +1187,7 @@ public class PlayerData {
       }
 
       PlayerSkillLine line = skillLines.get(candidate.line());
-      List<Adaptation<?>> group = MasterworkGroups.activeMembers(this, candidate.adaptation());
+      List<Adaptation<?>> group = Masteries.slotMembers(this, candidate.adaptation());
       for (Adaptation<?> adaptation : group.isEmpty() ? List.<Adaptation<?>>of(candidate.adaptation()) : group) {
         int level = adaptation == candidate.adaptation() ? candidate.level() : line.getAdaptationLevel(adaptation.getId().toString());
         if (level <= 0) {

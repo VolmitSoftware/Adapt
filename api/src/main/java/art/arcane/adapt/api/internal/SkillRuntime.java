@@ -1,5 +1,6 @@
 package art.arcane.adapt.api.internal;
 
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.LearnerPulse;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +25,10 @@ public interface SkillRuntime extends ComponentRuntime {
 
   /** Whether the player masterworked the skill; no allocation. */
   boolean masterworked(PlayerRef player);
+
+  boolean mastery(PlayerRef player, Id mastery);
+
+  boolean capstone(PlayerRef player);
 
   boolean shouldSkipPlayer(PlayerRef player);
 

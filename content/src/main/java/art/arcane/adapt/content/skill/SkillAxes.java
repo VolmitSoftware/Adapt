@@ -21,7 +21,9 @@ package art.arcane.adapt.content.skill;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -39,6 +41,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.axe.ArmorBreaker;
 import art.arcane.adapt.content.adaptation.axe.AxeBarkHide;
 import art.arcane.adapt.content.adaptation.axe.AxeChop;
 import art.arcane.adapt.content.adaptation.axe.AxeCleave;
@@ -51,6 +54,9 @@ import art.arcane.adapt.content.adaptation.axe.AxeShieldSplitter;
 import art.arcane.adapt.content.adaptation.axe.AxeSunder;
 import art.arcane.adapt.content.adaptation.axe.AxeThrowingAxe;
 import art.arcane.adapt.content.adaptation.axe.AxeWoodVeinminer;
+import art.arcane.adapt.content.adaptation.axe.Hurler;
+import art.arcane.adapt.content.adaptation.axe.Ironbark;
+import art.arcane.adapt.content.adaptation.axe.Woodsman;
 import art.arcane.adapt.content.adaptation.axe.blocks.AxesFuel;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Timberfall;
@@ -183,6 +189,14 @@ public class SkillAxes extends SimpleSkill<SkillAxes.Config> {
         .build());
     registerMilestone("challenge_leaves_500", "axes.leaves", 500, () -> getConfig().challengeChopReward);
     registerMilestone("challenge_leaves_5k", "axes.leaves", 5000, () -> getConfig().challengeChopReward * 2);
+    registerMastery(Woodsman.ID, Text.key("adapt.skill.axes.mastery.woodsman"), Woodsman.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_AXE_STRIP, 0.63F));
+    registerMastery(ArmorBreaker.ID, Text.key("adapt.skill.axes.mastery.armor_breaker"), ArmorBreaker.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_SHIELD_BREAK, 0.75F));
+    registerMastery(Hurler.ID, Text.key("adapt.skill.axes.mastery.hurler"), Hurler.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_TRIDENT_THROW, 0.94F));
+    registerMastery(Ironbark.ID, Text.key("adapt.skill.axes.mastery.ironbark"), Ironbark.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_WOOD_PLACE, 0.56F));
   }
 
   /**
@@ -198,8 +212,9 @@ public class SkillAxes extends SimpleSkill<SkillAxes.Config> {
     shouldReturnForPlayer(p, () -> {
       long now = System.currentTimeMillis();
       HitChain chain = chains.get(p.uuid());
-      int hits = chain != null && chain.target().equals(target.uuid()) && now - chain.at() <= getConfig().masterworkChainMillis
-          ? chain.hits() + 1 : 1;
+      boolean capstone = capstone(p);
+      long window = capstone ? getConfig().capstoneChainMillis : getConfig().masterworkChainMillis;
+      int hits = chain != null && chain.target().equals(target.uuid()) && now - chain.at() <= window ? chain.hits() + 1 : 1;
       if (hits < getConfig().masterworkChainHits) {
         chains.put(p.uuid(), new HitChain(target.uuid(), hits, now, false));
         return;
@@ -208,6 +223,9 @@ public class SkillAxes extends SimpleSkill<SkillAxes.Config> {
       Vec3 away = target.location().position().subtract(p.location().position()).withY(0D);
       Vec3 push = away.lengthSquared() < 1.0E-6D ? Vec3.ZERO : away.normalize().multiply(getConfig().masterworkLaunchPush);
       AdaptApi.scheduler().runEntity(target, () -> target.setVelocity(push.withY(getConfig().masterworkLaunchLift)), 1L);
+      if (capstone) {
+        AxeSunder.shredFully(this, p, target);
+      }
       fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
           .particle(Particles.CRIT, 12, 0, 0, 0, 0.35D, 0.12D)
           .chord(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.9F, 0.7F, Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.4F);
@@ -229,6 +247,26 @@ public class SkillAxes extends SimpleSkill<SkillAxes.Config> {
   public Map<String, String> masterworkPerkValues() {
     return Map.of("hits", String.valueOf(getConfig().masterworkChainHits),
         "window", Format.duration((double) getConfig().masterworkChainMillis, 0));
+  }
+
+  @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    for (Adaptation<?> adaptation : getAdaptations()) {
+      if (Woodsman.ID.equals(mastery) && adaptation instanceof AxeWoodVeinminer wood) {
+        return wood.woodsmanValues();
+      } else if (ArmorBreaker.ID.equals(mastery) && adaptation instanceof AxeSunder sunder) {
+        return sunder.armorBreakerValues();
+      } else if (Ironbark.ID.equals(mastery) && adaptation instanceof AxeGroundSmash smash) {
+        return smash.ironbarkValues();
+      }
+    }
+    return Map.of();
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("hits", String.valueOf(getConfig().masterworkChainHits),
+        "window", Format.duration((double) getConfig().capstoneChainMillis, 0));
   }
 
   @Override
@@ -355,6 +393,8 @@ public class SkillAxes extends SimpleSkill<SkillAxes.Config> {
     double masterworkLaunchPush = 0.35D;
     @ConfigDoc(value = "Masterwork: multiple of the Cleave arc a Heavy Blow swings.", impact = "Higher values widen the Heavy Blow arc, up to a full circle.")
     double masterworkArcMultiplier = 2D;
+    @ConfigDoc(value = "Capstone: longest gap between hits of a Heavy Blow chain, in milliseconds.", impact = "Higher values make the chain easier to keep.")
+    long capstoneChainMillis = 6000L;
     @ConfigDoc(value = "Controls Get Xp For Attacking With Tools for the Axes skill.", impact = "True enables this behavior and false disables it.")
     boolean getXpForAttackingWithTools = true;
 

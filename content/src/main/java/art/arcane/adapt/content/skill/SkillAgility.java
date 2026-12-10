@@ -22,6 +22,7 @@ import art.arcane.adapt.api.ability.DoubleJump;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -52,6 +53,9 @@ import art.arcane.adapt.content.adaptation.agility.AgilitySuperJump;
 import art.arcane.adapt.content.adaptation.agility.AgilityVault;
 import art.arcane.adapt.content.adaptation.agility.AgilityWallJump;
 import art.arcane.adapt.content.adaptation.agility.AgilityWindUp;
+import art.arcane.adapt.content.adaptation.agility.Freerunner;
+import art.arcane.adapt.content.adaptation.agility.LongStride;
+import art.arcane.adapt.content.adaptation.agility.MomentumLine;
 import art.arcane.adapt.content.adaptation.agility.blocks.AgilityFuel;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
@@ -109,6 +113,12 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     registerAdaptation(AgilityVault.ID, AgilityVault::new);
     registerAdaptation(AgilityMarathoner.ID, AgilityMarathoner::new);
     registerAdaptation(AgilityKipUp.ID, AgilityKipUp::new);
+    registerMastery(LongStride.ID, Text.key("adapt.skill.agility.mastery.long_stride"), LongStride.MEMBERS,
+        new Mastery.Voice(Sounds.ENTITY_HORSE_GALLOP, 0.7F));
+    registerMastery(Freerunner.ID, Text.key("adapt.skill.agility.mastery.freerunner"), Freerunner.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_LADDER_STEP, 0.84F));
+    registerMastery(MomentumLine.ID, Text.key("adapt.skill.agility.mastery.momentum_line"), MomentumLine.MEMBERS,
+        new Mastery.Voice(Sounds.ENTITY_PHANTOM_FLAP, 0.94F));
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.agility"), Text.key("adapt.mutated.adjective.agility"))
         .fuel(AgilityFuel::new)
@@ -273,7 +283,7 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
 
   /** The cooldown an Agility move runs for the player: none at full Flow. */
   public static long flowCooldown(Adaptation<?> source, PlayerRef p, long cooldownMillis) {
-    return source.getSkill() instanceof SkillAgility agility && agility.flowStacks(p) >= agility.getConfig().masterworkFlowStacks
+    return source.getSkill() instanceof SkillAgility agility && agility.flowStacks(p) >= agility.flowCap(p)
         ? 0L : cooldownMillis;
   }
 
@@ -287,9 +297,9 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     }
     long now = System.currentTimeMillis();
     Flow before = flowStacks(p) > 0 ? flows.get(p.uuid()) : null;
-    int max = Math.max(1, getConfig().masterworkFlowStacks);
+    int max = Math.max(1, flowCap(p));
     int stacks = before == null ? 1
-        : before.move().equals(move) || now - before.movedAt() > getConfig().masterworkFlowMillis ? before.stacks()
+        : before.move().equals(move) || now - before.movedAt() > flowMillis(p) ? before.stacks()
         : Math.min(max, before.stacks() + 1);
     flows.put(p.uuid(), new Flow(move, stacks, now, now, 0L));
     refreshFlowSpeed(p, now);
@@ -303,7 +313,7 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
   /** The player's live Flow stacks; 0 without Flow. */
   public int flowStacks(PlayerRef player) {
     Flow flow = flows.get(player.uuid());
-    return flow == null || System.currentTimeMillis() - flow.activeAt() > getConfig().masterworkFlowMillis ? 0 : flow.stacks();
+    return flow == null || System.currentTimeMillis() - flow.activeAt() > flowMillis(player) ? 0 : flow.stacks();
   }
 
   /** Keeps a moving player's Flow alive, and ends the Flow of one who stood still past the window. */
@@ -313,7 +323,7 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
       return;
     }
     long now = System.currentTimeMillis();
-    if (now - flow.activeAt() > getConfig().masterworkFlowMillis) {
+    if (now - flow.activeAt() > flowMillis(p)) {
       endFlow(p);
       return;
     }
@@ -326,13 +336,23 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
   /** Renews the Flow speed so it lapses one window after the player's last step. */
   private void refreshFlowSpeed(PlayerRef p, long now) {
     Flow flow = flows.get(p.uuid());
-    long window = Math.max(50L, getConfig().masterworkFlowMillis);
+    long window = Math.max(50L, flowMillis(p));
     if (flow == null || flow.speedUntil() - now > window - FLOW_REFRESH_MILLIS) {
       return;
     }
     AdaptAttributeService.get().applyTimed(p, getId().toString(), FLOW_SLOT, Attributes.MOVEMENT_SPEED,
         flow.stacks() * getConfig().masterworkFlowSpeedPerStack, AttributeOperation.ADD_MULTIPLIED_TOTAL, window / 50L);
     flows.put(p.uuid(), new Flow(flow.move(), flow.stacks(), flow.movedAt(), flow.activeAt(), now + window));
+  }
+
+  /** Most Flow stacks the player can hold: more with the capstone. */
+  private int flowCap(PlayerRef p) {
+    return capstone(p) ? getConfig().capstoneFlowStacks : getConfig().masterworkFlowStacks;
+  }
+
+  /** The player's Flow window: longer with the capstone. */
+  private long flowMillis(PlayerRef p) {
+    return capstone(p) ? getConfig().capstoneFlowMillis : getConfig().masterworkFlowMillis;
   }
 
   private void endFlow(PlayerRef p) {
@@ -350,6 +370,36 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     return Map.of("time", Format.duration((double) getConfig().masterworkFlowMillis, 0),
         "stacks", String.valueOf(getConfig().masterworkFlowStacks),
         "speed", Format.pc(getConfig().masterworkFlowSpeedPerStack, 0));
+  }
+
+  @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    if (LongStride.ID.equals(mastery)) {
+      return Map.of("time", Format.duration((double) getConfig().masteryLongStrideMillis, 0));
+    }
+    for (Adaptation<?> adaptation : getAdaptations()) {
+      if (Freerunner.ID.equals(mastery) && adaptation instanceof AgilityWallJump wallJump) {
+        return Map.of("grabs", String.valueOf(wallJump.getFreerunnerGrabs()));
+      }
+      if (MomentumLine.ID.equals(mastery) && adaptation instanceof AgilityAirDash dash) {
+        return Map.of("dashes", String.valueOf(dash.getMomentumLineCharges()),
+            "refund", String.valueOf(dash.getMomentumLineRefund()));
+      }
+    }
+    return Map.of();
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("stacks", String.valueOf(getConfig().capstoneFlowStacks),
+        "base_stacks", String.valueOf(getConfig().masterworkFlowStacks),
+        "time", Format.duration((double) getConfig().capstoneFlowMillis, 0),
+        "base_time", Format.duration((double) getConfig().masterworkFlowMillis, 0));
+  }
+
+  /** Milliseconds Long Stride keeps a run's speed and plating after the sprint stops. */
+  public long getLongStrideMillis() {
+    return getConfig().masteryLongStrideMillis;
   }
 
   /** Gives the air jump back; Wall Jump calls it on each masterworked kick. */
@@ -435,6 +485,12 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     int masterworkFlowStacks = 5;
     @ConfigDoc(value = "Masterwork: share of move speed each Flow stack adds.", impact = "Higher values make Flow faster.")
     double masterworkFlowSpeedPerStack = 0.06D;
+    @ConfigDoc(value = "Long Stride Mastery: milliseconds Wind Up's built-up speed and Armor-Up's plating outlast a stopped sprint.", impact = "Higher values forgive longer pauses in a run.")
+    long masteryLongStrideMillis = 2000L;
+    @ConfigDoc(value = "Capstone: most Flow stacks; at this many, Agility moves have no cooldown.", impact = "Higher values take more different moves to reach full Flow and give more speed at full Flow.")
+    int capstoneFlowStacks = 7;
+    @ConfigDoc(value = "Capstone: milliseconds a different Agility move has to follow the last to add a Flow stack, and how long Flow outlasts the player's last step.", impact = "Higher values make Flow easier to build and keep.")
+    long capstoneFlowMillis = 5000L;
 
     public Config() {
     }

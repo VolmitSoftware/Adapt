@@ -45,6 +45,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -109,8 +110,18 @@ public class RiftPearlRebound extends SimpleAdaptation<RiftPearlRebound.Config> 
     }
 
     int level = getActiveLevel(p);
+    if (level > 0) {
+      Blinkstrider.thrown(this, p, pearl);
+    }
     if (level > 0 && preferenceEnabled(p, REBOUND) && (!preferenceEnabled(p, SNEAK) || p.isSneaking())) {
       bounce.tag(this, pearl, p, level, masterworked(p) ? Math.max(1, getConfig().masterworkBanks) : 1);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerToggleSneakEvent e) {
+    if (e.isSneaking() && getActiveLevel(e.player()) > 0) {
+      Blinkstrider.arrive(this, e.player());
     }
   }
 

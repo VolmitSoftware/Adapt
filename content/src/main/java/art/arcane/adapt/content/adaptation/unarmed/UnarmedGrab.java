@@ -125,6 +125,7 @@ public final class UnarmedGrab {
     grabs.put(p.uuid(), new Grab(victim, now));
     HudStatus.duration(p.uuid(), owner, now, grabTimeoutMillis.getAsLong());
     UnarmedGrapple.grabFx(owner, p, victim);
+    Wrestler.grabbed(owner, p, victim, grabTimeoutMillis.getAsLong());
   }
 
   /**
@@ -277,11 +278,12 @@ public final class UnarmedGrab {
     }
     Throw tuning = throwAtLevel.apply(level);
     int maxTicks = (int) Math.max(20L, grabTimeoutMillis.getAsLong() / 50L);
+    int victimTicks = victim instanceof PlayerRef ? maxTicks / 2 : maxTicks;
     HoldSpec spec = HoldSpec.builder(tuning.maxMass())
         .handOffset(HAND_OFFSET.multiply(p.hasAttribute(Attributes.SCALE) ? p.attributeValue(Attributes.SCALE) : 1D))
         .breakFree(victim instanceof PlayerRef ? HoldSpec.BreakFree.JUMP_TAPS : HoldSpec.BreakFree.BY_MASS)
         .holderSlow(HOLDER_SLOW)
-        .maxTicks(victim instanceof PlayerRef ? maxTicks / 2 : maxTicks)
+        .maxTicks(victimTicks)
         .onEnd((HoldEnd end) -> AdaptApi.scheduler().runEntity(p, () -> ended(p, end)))
         .onImpact((HoldImpact impact) -> {
           UnarmedHolds.impacted(impact);
@@ -298,6 +300,7 @@ public final class UnarmedGrab {
     grabs.put(p.uuid(), new Grab(victim, now));
     HudStatus.duration(p.uuid(), owner, now, UnarmedHolds.holdTicks(hold.get().mass(), maxTicks) * 50L);
     UnarmedGrapple.grabFx(owner, p, victim);
+    Wrestler.grabbed(owner, p, victim, UnarmedHolds.holdTicks(hold.get().mass(), victimTicks) * 50L);
   }
 
   private void releaseHeld(PlayerRef p) {

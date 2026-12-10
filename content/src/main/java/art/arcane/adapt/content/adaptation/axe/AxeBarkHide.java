@@ -40,6 +40,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -156,6 +157,25 @@ public class AxeBarkHide extends SimpleAdaptation<AxeBarkHide.Config> {
     if (refill) {
       p.setAbsorption(Math.max(p.absorption(), points));
     }
+  }
+
+  /** Ironbark: takes the bark absorption of {@code p} away and returns the whole hearts it still held. */
+  int spendHearts(PlayerRef p) {
+    UUID id = p.uuid();
+    int level = Math.max(1, getActiveLevel(p));
+    int stacks = currentStacks(states.get(id), System.currentTimeMillis(), getGracePeriodTicks(level) * 50L);
+    int hearts = (int) Math.floor(Math.min(p.absorption(), absorptionPoints(stacks)) / 2D);
+    if (hearts <= 0) {
+      return 0;
+    }
+    states.remove(id);
+    p.setAbsorption(Math.max(0D, p.absorption() - hearts * 2D));
+    if (!AxeFidelity.barkHide(p, 0, 0)) {
+      AdaptAttributeService.get().removeAll(p, getId().toString());
+    }
+    HudStatus.clear(id, this, HudGlyph.DURATION);
+    AxeFidelity.layer(p, AxesDeclarations.LAYER_BARK, 0, 1);
+    return hearts;
   }
 
   @Handle(priority = EventPriority.MONITOR)

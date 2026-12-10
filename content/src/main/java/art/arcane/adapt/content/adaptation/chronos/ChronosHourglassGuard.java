@@ -197,6 +197,7 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
     }
     ChronosFidelity.hourglass(p, "guard", 0D, true, ChronosFidelity.CHRONO,
         (int) Math.min(Integer.MAX_VALUE, cooldownMillis / 50L));
+    BorrowedHours.saved(this, p);
 
     if (!rewound && clockSounds(p)) {
       ChronosSoundFX.playRewindFinish(this, p);

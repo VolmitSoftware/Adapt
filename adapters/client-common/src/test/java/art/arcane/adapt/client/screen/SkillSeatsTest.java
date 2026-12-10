@@ -237,11 +237,20 @@ class SkillSeatsTest {
     }
 
     @Test
-    void theInfoMarkOpensHowAMutatedSkillEarnsXp() {
-        String lead = roster().get(1);
-        String partner = roster().get(4);
+    void seatsCarryNoInfoMarkAndTheSkillPageOpensHowAMutatedSkillEarnsXp() {
+        List<String> roster = roster();
+        String lead = roster.get(1);
+        String partner = roster.get(4);
+        String mutation = "mutated-" + lead + "-" + partner;
         ScreenFixture fixture = fixture(SIZES[0], List.<String[]>of(new String[] {lead, partner}), Set.of());
-        InfoMark mark = (InfoMark) fixture.find("info:" + lead);
+        assertNull(fixture.find("info:" + mutation));
+        for (String id : roster) {
+            assertNull(fixture.find("info:" + id), id);
+        }
+
+        fixture.open(new Route.Skill(mutation));
+        assertTrue(fixture.shows("info:" + mutation));
+        InfoMark mark = (InfoMark) fixture.find("info:" + mutation);
         assertTrue(mark.focusable());
         fixture.click(mark);
         assertEquals(name(lead), ((Label) fixture.find("guide.title:0")).text());

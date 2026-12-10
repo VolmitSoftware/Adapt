@@ -40,10 +40,13 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.player.PlayerInventorySlotChangeEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -56,6 +59,8 @@ import java.util.UUID;
 public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
   public static final Id ID = Id.adapt("ranged/lunge_shot");
   private final Map<UUID, Long> kickedAt = playerState();
+  /** Players kicked with Skirmisher whose next landing takes no fall damage. */
+  private final Map<UUID, Boolean> skirmishing = playerState();
   public RangedLungeShot() {
     super(ID);
     MotionLedger.onReset(this, (RangedLungeShot self, PlayerRef player) -> RangedFidelity.resyncHands(player, () -> {
@@ -157,11 +162,31 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
           if (masterworked(p)) {
             p.setFallDistance(0F);
           }
+          if (mastery(p, Skirmisher.ID)) {
+            skirmishing.put(p.uuid(), true);
+          }
         }
       }
     }
   }
 
+
+  /** Skirmisher: the landing after a kick takes no fall damage. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageEvent e) {
+    if (e.cause() == DamageCause.FALL && e.entity() instanceof PlayerRef p && skirmishing.remove(p.uuid()) != null) {
+      e.setCancelled(true);
+    }
+  }
+
+  /** A kicked player who touched down without a damaging fall keeps no protection for a later one. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    PlayerRef p = e.player();
+    if (!skirmishing.isEmpty() && p.isOnGround() && p.fallDistance() <= 0F) {
+      skirmishing.remove(p.uuid());
+    }
+  }
 
   /** One kick per shot: a Multishot volley launches all its arrows in the same tick. */
   private boolean firstThisTick(PlayerRef p) {

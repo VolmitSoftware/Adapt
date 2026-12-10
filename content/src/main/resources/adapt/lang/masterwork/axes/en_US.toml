@@ -1,7 +1,21 @@
-# Masterwork text of axes: [skill.axes] masterwork_perk, and [axes.<adaptation>] masterwork
+# Masterwork text of axes: [skill.axes] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.axes.mastery_perk] <mastery> is a Mastery's joint effect), and [axe.<adaptation>] masterwork
 
 [skill.axes]
 masterwork_perk = "Heavy Blow: {hits} axe hits on one target within {window} end in a blow that launches it and doubles the Cleave arc."
+masterwork_capstone = "The {hits} hits may be {window} apart. The launch leaves armor fully shredded."
+
+[skill.axes.mastery]
+woodsman = "Woodsman"
+armor_breaker = "Armor Breaker"
+hurler = "Hurler"
+ironbark = "Ironbark"
+
+[skill.axes.mastery_perk]
+woodsman = "Sneak-break a log: the whole tree falls, leaves included. Reach +{reach} blocks."
+armor_breaker = "Cleave's extra hits also shred armor. At full shred: +{bonus} axe damage, {time}."
+hurler = "A thrown axe that splits a shield also deals Shield Splitter's bonus damage."
+ironbark = "Ground Smash spends your wood-chopping absorption hearts: +{boost} radius and damage each."
 
 [axe.chop]
 masterwork = "Chop has no cooldown and costs only the normal wear of each log."

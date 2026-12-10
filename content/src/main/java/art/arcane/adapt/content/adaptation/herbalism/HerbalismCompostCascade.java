@@ -206,7 +206,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     boolean lent = ownActiveLevel(p) <= 0;
     double fillChance = getFillChance(level);
     int maxItems = getMaxItems(level);
-    double radius = getRadius(level);
+    double radius = getRadius(level) + FieldHand.cascadeReach(this, p);
     Loc center = composter.center();
     WorldRef world = center.world();
     if (world == null) {

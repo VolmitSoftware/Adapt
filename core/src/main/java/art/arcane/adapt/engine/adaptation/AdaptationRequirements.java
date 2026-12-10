@@ -2,9 +2,7 @@ package art.arcane.adapt.engine.adaptation;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationRequirement;
-import art.arcane.adapt.api.content.MasterworkGroup;
 import art.arcane.adapt.api.content.Skill;
-import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.platform.value.Id;
@@ -24,9 +22,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -60,40 +56,12 @@ public final class AdaptationRequirements {
       return List.of();
     }
 
-    MasterworkGroup own = MasterworkGroups.activeGroupOf(data, adaptation);
     List<AdaptationRequirement> missing = new ArrayList<>(requirements.size());
     for (AdaptationRequirement requirement : requirements) {
-      if (own != null && own.members().contains(requirement.adaptation())) {
-        continue;
-      }
       Adaptation<?> required = find(requirement.adaptation());
-      if (required == null || heldLevel(required, data) < requirement.level()) {
+      if (required == null || learnedLevel(required, data) < requirement.level()) {
         missing.add(requirement);
       }
-    }
-    return missing;
-  }
-
-  /**
-   * What the player lacks to learn {@code adaptation}. When the player learns it in a masterwork group the whole group
-   * rises with it, so that is what any member lacks.
-   */
-  public static List<AdaptationRequirement> missingToLearn(Adaptation<?> adaptation, PlayerData data) {
-    List<Adaptation<?>> members = MasterworkGroups.activeMembers(data, adaptation);
-    return members.isEmpty() ? missing(adaptation, data) : missing(members, data);
-  }
-
-  /** What any of {@code members} lacks, at the highest level asked per adaptation, in the order first seen. */
-  public static List<AdaptationRequirement> missing(List<Adaptation<?>> members, PlayerData data) {
-    Map<Id, Integer> levels = new LinkedHashMap<>();
-    for (Adaptation<?> member : members) {
-      for (AdaptationRequirement requirement : missing(member, data)) {
-        levels.merge(requirement.adaptation(), requirement.level(), Math::max);
-      }
-    }
-    List<AdaptationRequirement> missing = new ArrayList<>(levels.size());
-    for (Map.Entry<Id, Integer> entry : levels.entrySet()) {
-      missing.add(new AdaptationRequirement(entry.getKey(), entry.getValue()));
     }
     return missing;
   }
@@ -167,12 +135,6 @@ public final class AdaptationRequirements {
     return displayName == null ? adaptation.getId().toString() : C.stripColor(displayName);
   }
 
-  /** The level a requirement on {@code adaptation} reads: its group's level when the player learns it in a group. */
-  private static int heldLevel(Adaptation<?> adaptation, PlayerData data) {
-    MasterworkGroup group = MasterworkGroups.activeGroupOf(data, adaptation);
-    return group == null ? learnedLevel(adaptation, data) : MasterworkGroups.level(data, adaptation.getSkill(), group);
-  }
-
   private static int learnedLevel(Adaptation<?> adaptation, PlayerData data) {
     PlayerSkillLine line = data.getSkillLineNullable(SkillHost.lineKey(adaptation.getSkill()));
     PlayerAdaptation stored = line == null ? null : line.getAdaptation(adaptation.getId().toString());
@@ -189,11 +151,9 @@ public final class AdaptationRequirements {
     if (toLevel >= fromLevel) {
       return dependents;
     }
-    MasterworkGroup own = MasterworkGroups.activeGroupOf(data, adaptation);
     for (Skill<?> skill : registeredSkills()) {
       for (Adaptation<?> candidate : skill.getAdaptations()) {
         if (candidate != adaptation
-            && (own == null || !own.members().contains(candidate.getId()))
             && breaksRequirement(candidate, adaptation.getId(), fromLevel, toLevel)
             && learnedLevel(candidate, data) > 0) {
           dependents.add(candidate);

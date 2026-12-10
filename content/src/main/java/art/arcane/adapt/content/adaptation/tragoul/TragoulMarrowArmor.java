@@ -55,6 +55,7 @@ import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Config> {
@@ -122,7 +123,7 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
         return;
       }
 
-      if (marrow.absorb(p, e, getAbsorbPercent(level), (double absorbed) -> {
+      if (marrow.absorb(p, e, HexedHide.fraction(this, p, attacker, getAbsorbPercent(level)), (double absorbed) -> {
         addStat(p, "tragoul.marrow-armor.damage-absorbed", absorbed);
         xp(p, getConfig().xpPerAbsorb);
         if (attacker != null && masterworked(p)) {
@@ -142,6 +143,11 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
       return;
     }
     AdaptApi.scheduler().runEntity(p, () -> marrow.showPlates(p), 1L);
+  }
+
+  /** The values the Hexed Hide text names. */
+  public Map<String, String> hexedHideValues() {
+    return Map.of("factor", Format.f(Math.max(1D, getConfig().masteryHexedHideAbsorbFactor), 1));
   }
 
   public double getAbsorbPercent(int level) {
@@ -200,6 +206,8 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
     double absorbPercentFactor = 0.30;
     @ConfigDoc(value = "Hard cap on the absorbed fraction of a hit.", impact = "Prevents full damage immunity at high levels.")
     double maxAbsorbPercent = 0.6;
+    @ConfigDoc(value = "Mastery Hexed Hide: what the absorbed share of a hit is multiplied by when the attacker is under the curse.", impact = "Higher values let a bone absorb more of a cursed attacker's hit.")
+    double masteryHexedHideAbsorbFactor = 2D;
     @ConfigDoc(value = "Internal cooldown in milliseconds before level scaling.", impact = "Higher values stop damage bursts from draining the bone supply.")
     double internalCooldownMillisBase = 4000;
     @ConfigDoc(value = "Cooldown reduction in milliseconds granted at max level.", impact = "Higher values let high levels absorb hits more often.")

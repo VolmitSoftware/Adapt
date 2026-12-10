@@ -450,6 +450,16 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
   }
 
   @Override
+  public final boolean mastery(PlayerRef player, Id mastery) {
+    return runtime.mastery(player, mastery);
+  }
+
+  @Override
+  public final boolean capstone(PlayerRef player) {
+    return runtime.capstone(player);
+  }
+
+  @Override
   public final int getLevel(@Nullable PlayerRef player) {
     return runtime.level(player);
   }

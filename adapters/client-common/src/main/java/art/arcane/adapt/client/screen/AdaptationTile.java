@@ -42,7 +42,8 @@ final class AdaptationTile extends RowTile {
     private static final int PIP = 3;
     private static final int PIP_PITCH = PIP + 1;
     private static final int GLYPH_GAP = 2;
-    private static final float UNLEARNED_WASH = 0.35F;
+    /** How far an unlearned adaptation's icon fades into the page. */
+    static final float UNLEARNED_WASH = 0.35F;
 
     private final BooleanSupplier described;
     private AdaptationView adaptation;

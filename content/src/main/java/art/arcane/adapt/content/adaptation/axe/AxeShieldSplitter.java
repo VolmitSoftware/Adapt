@@ -86,15 +86,18 @@ public class AxeShieldSplitter extends SimpleAdaptation<AxeShieldSplitter.Config
     }
 
     if (isActivelyBlocking(combat.target())) {
-      split(e, combat.attacker(), combat.target(), combat.level());
+      split(e, combat.attacker(), combat.target(), combat.level(), true);
     }
   }
 
-  /** Splits the shield of a blocking {@code target} that a thrown axe of {@code p} is striking in {@code e}. */
+  /**
+   * Splits the shield of a blocking {@code target} that a thrown axe of {@code p} is striking in {@code e}. The throw
+   * deals the bonus damage only with the Hurler Mastery.
+   */
   void splitThrown(EntityDamageByEntityEvent e, PlayerRef p, LivingRef target) {
     int level = getActiveDamageLevel(p, target);
     if (level > 0 && isActivelyBlocking(target)) {
-      split(e, p, target, level);
+      split(e, p, target, level, Hurler.bonus(this, p));
     }
   }
 
@@ -108,8 +111,10 @@ public class AxeShieldSplitter extends SimpleAdaptation<AxeShieldSplitter.Config
     return null;
   }
 
-  private void split(EntityDamageByEntityEvent e, PlayerRef p, LivingRef target, int level) {
-    e.setDamage(e.damage() * (1D + getBonusDamagePct(level)));
+  private void split(EntityDamageByEntityEvent e, PlayerRef p, LivingRef target, int level, boolean bonus) {
+    if (bonus) {
+      e.setDamage(e.damage() * (1D + getBonusDamagePct(level)));
+    }
 
     if (target instanceof PlayerRef blocker) {
       int ticks = getDisableTicks(level);

@@ -126,7 +126,7 @@ final class GeneratedStructureSearch {
         double z = bounds.minZ() + bounds.widthZ() * 0.5D;
         if (sweep.withinRange(x, z)) {
           sweep.request.found().accept(new Candidate(sweep.request.id(), sweep.request.worldId(), x, z,
-              DiscoverySixthSense.structureName(generated.structure(), type),
+              generated.structure(), DiscoverySixthSense.structureName(generated.structure(), type),
               DiscoverySixthSense.structureSymbol(type), bounds));
         }
       }
@@ -161,7 +161,7 @@ final class GeneratedStructureSearch {
                  Consumer<Candidate> found) {
   }
 
-  record Candidate(UUID sweepId, UUID worldId, double x, double z, String name, String symbol, Box bounds) {
+  record Candidate(UUID sweepId, UUID worldId, double x, double z, Id structure, String name, String symbol, Box bounds) {
   }
 
   static final class Sweep {

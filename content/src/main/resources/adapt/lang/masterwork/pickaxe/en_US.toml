@@ -1,7 +1,19 @@
-# Masterwork text of pickaxe: [skill.pickaxe] masterwork_perk, and [pickaxe.<adaptation>] masterwork
+# Masterwork text of pickaxe: [skill.pickaxe] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.pickaxe.mastery_perk] <mastery> is a Mastery's joint effect), and [pickaxe.<adaptation>] masterwork
 
 [skill.pickaxe]
 masterwork_perk = "Deep Reach: a pickaxe mines {reach} blocks farther away. Veinminer and Tunnel Bore start from the far block, and its drops come to you."
+masterwork_capstone = "Modded: pickaxes really reach {reach} blocks farther. Vanilla: Veinminer range +{range} blocks instead."
+
+[skill.pickaxe.mastery]
+veinbreaker = "Veinbreaker"
+borer = "Borer"
+ore_reader = "Ore Reader"
+
+[skill.pickaxe.mastery_perk]
+veinbreaker = "Veinminer jumps a {gap}-block stone gap to the same ore."
+borer = "Deepslate and obsidian speed boosts last {seconds} seconds longer."
+ore_reader = "Glow Miner's range is multiplied by {factor} for {seconds} seconds after a Quarry Sense scan."
 
 [pickaxe.auto_smelt]
 masterwork = "Ancient debris also smelts into netherite scrap, one for one with no extra roll."

@@ -22,6 +22,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -37,6 +38,9 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
+import art.arcane.adapt.content.adaptation.sword.Bladedance;
+import art.arcane.adapt.content.adaptation.sword.SingleCombat;
 import art.arcane.adapt.content.adaptation.sword.SwordsBladeFlow;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
 import art.arcane.adapt.content.adaptation.sword.SwordsCrescentGuard;
@@ -51,6 +55,7 @@ import art.arcane.adapt.content.adaptation.sword.SwordsMachete;
 import art.arcane.adapt.content.adaptation.sword.SwordsPoisonedBlade;
 import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.adaptation.sword.SwordsWhetstoneRitual;
+import art.arcane.adapt.content.adaptation.sword.VenomedEdge;
 import art.arcane.adapt.content.adaptation.sword.blocks.SwordsFuel;
 import art.arcane.adapt.content.adaptation.sword.upgraded.DuelistsVerdict;
 import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
@@ -60,6 +65,7 @@ import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
@@ -79,6 +85,7 @@ import art.arcane.adapt.api.fx.FxArgs;
 
 public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
   public static final Id ID = Id.adapt("swords");
+  private static final Id TRIDENT = Id.minecraft("trident");
   private final XpSource combat = xpSource("combat", Text.key("adapt.xp_guide.swords.combat"));
   private final XpSource kill = xpSource("kill", Text.key("adapt.xp_guide.swords.kill"));
   private final Cooldowns cooldowns = cooldowns();
@@ -202,6 +209,12 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
         .build());
     registerMilestone("challenge_sword_heavy_25", "sword.heavy.hits", 25, () -> getConfig().challengeSwordHeavyReward);
     registerMilestone("challenge_sword_heavy_250", "sword.heavy.hits", 250, () -> getConfig().challengeSwordHeavyReward * 3);
+    registerMastery(VenomedEdge.ID, Text.key("adapt.skill.swords.mastery.venomed_edge"), VenomedEdge.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.7F));
+    registerMastery(Bladedance.ID, Text.key("adapt.skill.swords.mastery.bladedance"), Bladedance.MEMBERS,
+        new Mastery.Voice(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.84F));
+    registerMastery(SingleCombat.ID, Text.key("adapt.skill.swords.mastery.single_combat"), SingleCombat.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_SHIELD_BLOCK, 0.94F));
     registerGroup(Text.key("adapt.skill.swords.group.technique"), List.of(Id.parseAdapt("adapt:sword/lunge_strike"), Id.parseAdapt("adapt:sword/riposte_window"), Id.parseAdapt("adapt:sword/blade_flow"), Id.parseAdapt("adapt:sword/duelists_focus"), Id.parseAdapt("adapt:sword/hamstring"), Id.parseAdapt("adapt:sword/executioners_edge"), Id.parseAdapt("adapt:sword/crescent_guard")));
     registerGroup(Text.key("adapt.skill.swords.group.wounds"), List.of(Id.parseAdapt("adapt:sword/bloody_blade"), Id.parseAdapt("adapt:sword/poison_blade"), Id.parseAdapt("adapt:sword/crimson_cyclone")));
     registerGroup(Text.key("adapt.skill.swords.group.blades"), List.of(Id.parseAdapt("adapt:sword/machete"), Id.parseAdapt("adapt:sword/whetstone_ritual"), Id.parseAdapt("adapt:sword/dual_wield"), Id.parseAdapt("adapt:sword/heirloom_edge")));
@@ -216,16 +229,27 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
     }
   }
 
-  /** Masterwork perk: a sword swing just before a melee hit lands negates the hit and arms Riposte Window. */
+  /**
+   * Masterwork perk: a sword swing just before a melee hit lands negates the hit and arms Riposte Window. The capstone
+   * widens the timing and parries arrows too.
+   */
   @Handle(priority = EventPriority.LOW)
   public void onParry(EntityDamageByEntityEvent e) {
-    if (!(e.entity() instanceof PlayerRef defender) || !(e.damager() instanceof LivingRef)
-        || (e.cause() != DamageCause.ENTITY_ATTACK && e.cause() != DamageCause.ENTITY_SWEEP_ATTACK)) {
+    if (!(e.entity() instanceof PlayerRef defender)) {
+      return;
+    }
+    boolean capstone = capstone(defender);
+    boolean melee = e.damager() instanceof LivingRef
+        && (e.cause() == DamageCause.ENTITY_ATTACK || e.cause() == DamageCause.ENTITY_SWEEP_ATTACK);
+    boolean arrow = capstone && e.cause() == DamageCause.PROJECTILE && e.damager() instanceof ProjectileRef projectile
+        && !projectile.type().equals(TRIDENT) && RangedProjectiles.isArrowLike(projectile);
+    if (!melee && !arrow) {
       return;
     }
     Long swung = swings.get(defender.uuid());
     long now = System.currentTimeMillis();
-    if (swung == null || now - swung > getConfig().masterworkParryWindowMillis || !masterworked(defender)
+    long window = capstone ? getConfig().capstoneParryWindowMillis : getConfig().masterworkParryWindowMillis;
+    if (swung == null || now - swung > window || !masterworked(defender)
         || !ItemKinds.isSword(defender.inventory().mainHand()) || !parries.isReady(defender.uuid(), getConfig().masterworkParryCooldownMillis)) {
       return;
     }
@@ -308,6 +332,11 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
   }
 
   @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("window", Format.duration((double) getConfig().capstoneParryWindowMillis, 0));
+  }
+
+  @Override
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     if (!masterworked) {
       swings.remove(player.uuid());
@@ -346,6 +375,8 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
     long masterworkParryWindowMillis = 250L;
     @ConfigDoc(value = "Masterwork: wait between two parries, in milliseconds.", impact = "Higher values space parries out.")
     long masterworkParryCooldownMillis = 2000L;
+    @ConfigDoc(value = "Capstone: how long before a hit lands a sword swing parries it, in milliseconds.", impact = "Higher values make the parry easier to time.")
+    long capstoneParryWindowMillis = 350L;
 
     public Config() {
     }

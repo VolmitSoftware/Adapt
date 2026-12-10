@@ -93,7 +93,7 @@ public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
     }
 
     LivingRef target = combat.target();
-    if (!isFleeing(target)) {
+    if (!isFleeing(target) && !VenomedEdge.slows(this, combat.attacker(), target)) {
       return;
     }
 

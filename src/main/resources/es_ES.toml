@@ -6509,6 +6509,7 @@ quip = "Caminar es para quien tiene tiempo"
 unlock_quip_1 = "Tus piernas aprendieron un truco"
 unlock_quip_2 = "La gravedad ya es solo una sugerencia"
 masterwork_perk = "Estado de flujo: cada movimiento de Agilidad distinto dentro de {time} desde el anterior suma una acumulación de Flujo, hasta {stacks}, cada una con {speed} de velocidad; con {stacks} acumulaciones los movimientos de Agilidad no tienen recarga. El Flujo termina {time} después de que dejas de moverte. Además conservas un doble salto en el aire (no si el activador de Parpadeo de Grieta es doble salto), que cada impulso de Salto de Pared te devuelve."
+masterwork_capstone = "Estado de flujo se acumula hasta {stacks} (antes {base_stacks}) y dura {time} (antes {base_time})."
 
 [adapt.skill.architect]
 name = "Arquitecto"
@@ -6518,6 +6519,7 @@ quip = "La realidad ya es material de obra"
 unlock_quip_1 = "Mide una vez, colócalo todo"
 unlock_quip_2 = "Planos opcionales, ambición obligatoria"
 masterwork_perk = "Plan maestro: un rectángulo de Línea de tiza de hasta {side}x{side} es un lienzo. Agáchate y haz clic derecho con la varita de tiza y un bloque en la mano secundaria para rellenarlo desde tu inventario, un bloque por hueco, y Forma inteligente sobre cualquier bloque de dentro gira todos sus bloques."
+masterwork_capstone = "Plan maestro rellena un rectángulo de Línea de tiza de hasta {side} por {side}."
 
 [adapt.skill.axes]
 name = "Hachas"
@@ -6527,6 +6529,19 @@ quip = "Los árboles ya saben de ti"
 unlock_quip_1 = "Primero talar, nunca preguntar"
 unlock_quip_2 = "Leñador de día, amenaza de noche"
 masterwork_perk = "Golpe pesado: {hits} golpes de hacha a un mismo objetivo en {window} terminan en un golpe que lo lanza por los aires y duplica el arco de Hendidura."
+masterwork_capstone = "Los {hits} golpes pueden estar separados hasta {window}. El lanzamiento deja la armadura totalmente fracturada."
+
+[adapt.skill.axes.mastery]
+woodsman = "Leñador"
+armor_breaker = "Rompearmaduras"
+hurler = "Lanzador"
+ironbark = "Corteza de hierro"
+
+[adapt.skill.axes.mastery_perk]
+woodsman = "Rompe un tronco agachado: cae el árbol entero, hojas incluidas. Alcance +{reach} bloques."
+armor_breaker = "Los golpes extra de Hendidura también fracturan la armadura. Con la fractura al máximo: +{bonus} de daño con hacha durante {time}."
+hurler = "Un hacha lanzada que parte un escudo también inflige el daño adicional de Rompeescudos."
+ironbark = "Golpe al suelo gasta tus corazones de absorción de talar: +{boost} de radio y daño por cada uno."
 
 [adapt.skill.brewing]
 name = "Alquimia"
@@ -6536,6 +6551,7 @@ quip = "Burbuja doble, lío doble"
 unlock_quip_1 = "Sabe fatal, funciona de maravilla"
 unlock_quip_2 = "Agita bien y no preguntes"
 masterwork_perk = "Mezcla volátil: una poción arrojadiza o persistente que preparaste y que cae sobre una criatura bajo otro brebaje tuyo hace estallar ambos. Los dos se extienden {radius} bloques y actúan un nivel más fuerte durante {time}."
+masterwork_capstone = "Dos dosis del mismo brebaje en un objetivo también estallan: {radius} bloques, {levels} nivel más fuerte."
 
 [adapt.skill.blocking]
 name = "Bloqueo"
@@ -6545,11 +6561,24 @@ quip = "El escudo siempre fue el arma"
 unlock_quip_1 = "Hoy no, cosa puntiaguda"
 unlock_quip_2 = "Pégame otra vez, te reto"
 masterwork_perk = "Cadena de guardia: una Guardia perfecta abre {time} de contraataque. Guardia de contraataque siempre devuelve el golpe, Bloqueo reflejo refleja cada disparo y Muro de escudo cubre {area} veces el área."
+masterwork_capstone = "El contraataque dura {time}, +{step} por cada contragolpe, hasta {max}."
 
 [adapt.skill.blocking.group]
 guard = "Defensa"
 counter = "Contraataques"
 gear = "Equipo"
+
+[adapt.skill.blocking.mastery]
+armorer = "Armero"
+turnabout = "Revés"
+shield_line = "Línea de escudos"
+shieldsmith = "Forjador de escudos"
+
+[adapt.skill.blocking.mastery_perk]
+armorer = "Mientras montas con el escudo alzado, tu montura recibe un {reduction} menos de daño."
+turnabout = "La Guardia perfecta es {window} más fácil de cronometrar y devuelve las flechas al tirador."
+shield_line = "La Postura de bastión funciona al caminar agachado y los aliados tras tu escudo también resisten el retroceso."
+shieldsmith = "Un golpe de escudo termina la recarga de tu escudo y te da Resistencia durante {time}."
 
 [adapt.skill.crafting]
 name = "Fabricación"
@@ -6559,6 +6588,7 @@ quip = "¿Para qué comprarlo si puedes hacerlo?"
 unlock_quip_1 = "Requiere algo de montaje"
 unlock_quip_2 = "Esta vez sobran menos piezas"
 masterwork_perk = "Taller: hacer clic en una receta del libro de recetas en una mesa de trabajo o una Mesa portátil toma lo que le falta a tu inventario de tu cofre de Ender, las Mochilas que llevas y los contenedores a {range} bloques o menos."
+masterwork_capstone = "Taller toma ingredientes de los contenedores a {range} bloques o menos."
 
 [adapt.skill.discovery]
 name = "Descubrimiento"
@@ -6568,6 +6598,8 @@ quip = "El mundo es más grande de lo que creías"
 unlock_quip_1 = "La curiosidad volvió a dar frutos"
 unlock_quip_2 = "Miraste donde nadie mira"
 masterwork_perk = "Naturalista: una especie cuya bonificación de Notas sobre el terreno está en su tope queda Estudiada. Perspicacia la lee entera al instante, la ves a través de las paredes a {range} bloques o menos, y su primer golpe contra ti en cada combate no hace nada. Un combate termina tras {fight} sin un golpe de esa criatura."
+masterwork_capstone = "Ves a las criaturas Estudiadas a través de las paredes a menos de {range} bloques, y tu primer golpe a una en cada combate es un golpe crítico."
+scholar_skip = "Erudito: habilidad omitida {n}"
 
 [adapt.skill.discovery.group]
 exploring = "Exploración"
@@ -6581,6 +6613,7 @@ quip = "Lee la letra pequeña. Brilla."
 unlock_quip_1 = "El presupuesto de lapislázuli subió"
 unlock_quip_2 = "Más brillo, el mismo pico"
 masterwork_perk = "Yunque firme: los yunques nunca rechazan tu trabajo por ser demasiado caro. El trabajo previo en un objeto no suma nada, y el coste en niveles se detiene en {cap}."
+masterwork_capstone = "El coste del yunque nunca pasa de {cap} niveles (antes {was})."
 
 [adapt.skill.enchanting.group]
 table = "Mesa"
@@ -6595,6 +6628,19 @@ quip = "A cavar se ha dicho, y es oficial"
 unlock_quip_1 = "La tierra no lo vio venir"
 unlock_quip_2 = "Más hondo, más rápido, más sucio"
 masterwork_perk = "Tierra cargada: cada bloque que cavas con una pala suma 1 de Tierra, hasta {max}. Muevetierras y Madriguera gastan {cost} de Tierra en lugar de su recarga."
+masterwork_capstone = "Los golpes cuerpo a cuerpo lanzan 1 bloque de tierra o roca de tu inventario: {damage} de daño, el bloque se gasta."
+
+[adapt.skill.excavation.mastery]
+groundbreaker = "Rompesuelos"
+dowser = "Zahorí"
+earthshaper = "Moldeador de Tierra"
+gravediggers_lot = "Suerte del Sepulturero"
+
+[adapt.skill.excavation.mastery_perk]
+groundbreaker = "El plano de Tunelador se alinea con la cara del bloque que golpeas."
+dowser = "Pulso sísmico perfila toda la veta de mineral durante {time}."
+earthshaper = "La onda de Muevetierras también lanza un terrón de tierra a cada criatura que alcanza."
+gravediggers_lot = "Los tesoros desenterrados van a tu inventario. Perturbar una tumba te da Resistencia durante {time}."
 
 [adapt.skill.herbalism]
 name = "Herbalismo"
@@ -6604,11 +6650,22 @@ quip = "Habla con tus plantas. Ahora escuchan."
 unlock_quip_1 = "Tus zanahorias creen en ti"
 unlock_quip_2 = "Creced, pequeñas, creced"
 masterwork_perk = "Luna de cosecha: romper un cultivo maduro con una azada también cosecha hasta {crops} cultivos maduros de su tipo unidos a él. Cada uno se replanta con una semilla de sus propios drops y le cuesta 1 de durabilidad a la azada, y cada {seeds} semillas sobrantes hacen crecer una etapa el cultivo menos crecido del campo."
+masterwork_capstone = "Una cosecha con azada barre hasta {crops} cultivos (antes {was}), verrugas del Nether y cacao incluidos."
 
 [adapt.skill.herbalism.group]
 farming = "Cultivo"
 survival = "Supervivencia"
 recipes = "Recetas"
+
+[adapt.skill.herbalism.mastery]
+tended_ground = "Tierra cuidada"
+field_hand = "Peón de campo"
+foragers_table = "Mesa del recolector"
+
+[adapt.skill.herbalism.mastery_perk]
+tended_ground = "Con una flor en la mano, el Aura de Crecimiento actúa donde miras, hasta a {blocks} bloques."
+field_hand = "Cada barrido de replantado reinicia la recarga de Sembrador. La Cascada de compost llega {blocks} bloques más lejos."
+foragers_table = "Comer estando lleno guarda hasta {food} de comida. El Escudo Hambriento gasta primero esa reserva."
 
 [adapt.skill.hunter]
 name = "Cazador"
@@ -6618,10 +6675,21 @@ quip = "Lo importante es el viaje. Y el botín."
 unlock_quip_1 = "Algo ahí fuera debería preocuparse"
 unlock_quip_2 = "Ahora cazas con más rencor"
 masterwork_perk = "Furia de sangre: cada golpe que recibes sube un nivel tus bendiciones al recibir golpes, hasta +{stacks}, durante {time}; devolver el golpe lo renueva. Las bendiciones al recibir golpes no gastan hambre y nunca te envenenan."
+masterwork_capstone = "Con {stacks} acumulaciones de Furia de sangre, tus golpes empujan a los atacantes {factor} veces más lejos."
 
 [adapt.skill.hunter.group]
 struck = "Al ser golpeado"
 hunt = "La caza"
+
+[adapt.skill.hunter.mastery]
+cornered = "Acorralado"
+stalker = "Acechador"
+trophy_hunter = "Cazador de trofeos"
+
+[adapt.skill.hunter.mastery_perk]
+cornered = "Por debajo del {health} de vida, tus propios golpes también activan tus mejoras al ser golpeado."
+stalker = "Una criatura atrapada deja un rastro de sangre y conserva tu aumento de daño mientras siga atrapada."
+trophy_hunter = "El daño extra de Cazador de caza mayor también alcanza a cualquier criatura con {health}+ de vida máxima."
 
 [adapt.skill.nether]
 name = "Nether"
@@ -6631,6 +6699,7 @@ quip = "Lleva protector solar. Mucho."
 unlock_quip_1 = "Los ghasts se enterarán de esto"
 unlock_quip_2 = "Cerca de la lava y encantado"
 masterwork_perk = "Nacido de la lava: nadas en la lava como en el agua, nunca te quema y ves con claridad en ella. El hambre baja {hunger} veces más rápido mientras estás sumergido."
+masterwork_capstone = "Nadar en lava ya no hace que tu hambre baje {hunger} veces más rápido."
 
 [adapt.skill.nether.group]
 fire = "Fuego"
@@ -6645,12 +6714,23 @@ quip = "Los enanos estarían orgullosos. Casi."
 unlock_quip_1 = "Roca y piedra, hasta la médula"
 unlock_quip_2 = "Menos mal que seguiste cavando"
 masterwork_perk = "Alcance profundo: un pico mina bloques {reach} bloques más lejos. Minero de Vetas y Perforador de túneles empiezan desde el bloque lejano, y sus objetos llegan a ti."
+masterwork_capstone = "Con mods: los picos alcanzan de verdad {reach} bloques más lejos. Vanilla: Minero de Vetas gana +{range} bloques de alcance en su lugar."
 
 [adapt.skill.pickaxe.group]
 mining = "Minería"
 yield = "Botín"
 senses = "Sentidos"
 upkeep = "Mantenimiento"
+
+[adapt.skill.pickaxe.mastery]
+veinbreaker = "Rompevetas"
+borer = "Perforador"
+ore_reader = "Lector de menas"
+
+[adapt.skill.pickaxe.mastery_perk]
+veinbreaker = "Minero de Vetas salta un hueco de piedra de {gap} bloque hasta la misma mena."
+borer = "Los impulsos de velocidad en pizarra profunda y obsidiana duran {seconds} segundos más."
+ore_reader = "Tras un escaneo de Sentido de cantera, el alcance de Minero luminoso se multiplica por {factor} durante {seconds} segundos."
 
 [adapt.skill.ranged]
 name = "A distancia"
@@ -6660,6 +6740,19 @@ quip = "La distancia es un lenguaje de amor"
 unlock_quip_1 = "Apunta fino, falla fino"
 unlock_quip_2 = "Bastante cerca es bastante lejos"
 masterwork_perk = "Disparo cantado: mantén la tensión completa durante {time} para concentrarte. El disparo siempre clava, atraviesa {pierce} objetivos más y se fija como Buscacorazones."
+masterwork_capstone = "Un Disparo cantado ignora la ralentización de Tensado pesado."
+
+[adapt.skill.ranged.mastery]
+long_draw = "Tensión larga"
+trickshot = "Tiro de truco"
+hobbling_shots = "Disparos entorpecedores"
+skirmisher = "Hostigador"
+
+[adapt.skill.ranged.mastery_perk]
+long_draw = "Mantén la tensión completa {time}: sin dispersión, y las flechas pesadas vuelan a toda velocidad."
+trickshot = "Cada rebote o perforación añade la ralentización de Disparo inmovilizador a la siguiente criatura alcanzada."
+hobbling_shots = "Los disparos agachado siempre inmovilizan; los disparos en el aire siempre hacen levitar. {cooldown} de espera cada uno."
+skirmisher = "El retroceso del Tiro de Embestida anula tu daño por caída."
 
 [adapt.skill.rift]
 name = "Grieta"
@@ -6669,6 +6762,7 @@ quip = "La realidad tiene costuras sueltas"
 unlock_quip_1 = "Aquí, allí y en otra parte"
 unlock_quip_2 = "Los Endermen quieren hablar contigo"
 masterwork_perk = "Caminante de grietas: Parpadeo de Grieta guarda {charges} cargas y nunca te hiere. Las criaturas en la línea de un parpadeo reciben {damage} de daño y brillan durante {time}."
+masterwork_capstone = "Matar a una criatura que atravesaste con un parpadeo te devuelve un Parpadeo de Grieta."
 
 [adapt.skill.seaborne]
 name = "Marítimo"
@@ -6678,11 +6772,22 @@ quip = "Glub glub, bienvenido a bordo"
 unlock_quip_1 = "Los peces tienen envidia"
 unlock_quip_2 = "Con lluvia o sol, mejor lluvia"
 masterwork_perk = "Turbonada: agáchate y alza un tridente para invocar una turbonada durante {time}. A {radius} bloques de ti cuenta como lluvia para ti y para otros jugadores. Recarga de {cooldown}."
+masterwork_capstone = "Cada rayo añade {step} de lluvia, hasta {max}. Tiempo de recarga: {cooldown}."
 
 [adapt.skill.seaborne.group]
 swimming = "Natación"
 combat = "Combate"
 harvest = "Cosecha marina"
+
+[adapt.skill.seaborne.mastery]
+deepdiver = "Buceador profundo"
+tideguard = "Guardia de marea"
+stormlord = "Señor de la tormenta"
+
+[adapt.skill.seaborne.mastery_perk]
+deepdiver = "Cuentas como mojado durante {time} después de salir del agua."
+tideguard = "La regeneración y los efectos sin hambre por estar mojado duran {time} después de secarte."
+stormlord = "La oleada de Llamamareas empapa a las criaturas durante {time}. Los rayos funcionan con criaturas empapadas."
 
 [adapt.skill.stealth]
 name = "Sigilo"
@@ -6692,11 +6797,22 @@ quip = "Nunca estuviste aquí"
 unlock_quip_1 = "Chis. No has visto nada."
 unlock_quip_2 = "Las sombras son buenas amigas"
 masterwork_perk = "Sombra viviente: tu Señuelo sombrío ataca a lo que ha atraído con {share} del daño de tu arma, y un Intercambio de señuelo deja una nube de Bolita de humo en ambos extremos."
+masterwork_capstone = "Mantén {decoys} señuelos. Intercambio de señuelo va al primero, luego al segundo, alternando."
 
 [adapt.skill.stealth.group]
 concealment = "Ocultación"
 tricks = "Trucos"
 ambush = "Emboscada"
+
+[adapt.skill.stealth.mastery]
+nightcloak = "Manto nocturno"
+second_self = "Segundo yo"
+knife_work = "Trabajo de cuchillo"
+
+[adapt.skill.stealth.mastery_perk]
+nightcloak = "Después de atacar, la invisibilidad vuelve el doble de rápido."
+second_self = "Lanza una Bolita de humo agachado: tu señuelo aparece donde cae."
+knife_work = "Una muerte por Asesinato te oculta {time} y rellena tu Armadura Fantasma."
 
 [adapt.skill.swords]
 name = "Espadas"
@@ -6706,6 +6822,7 @@ quip = "Por el poder de GreyStone"
 unlock_quip_1 = "La punta va en el otro"
 unlock_quip_2 = "Más afilado que ayer"
 masterwork_perk = "Parada: blande tu espada hasta {window} antes de que te alcance un golpe cuerpo a cuerpo para anularlo y activar Ventana de contraataque. Recarga de {cooldown}."
+masterwork_capstone = "Parada perfecta: el margen de la parada sube a {window} y también derriba flechas en el aire."
 
 [adapt.skill.swords.group]
 technique = "Técnica"
@@ -6720,10 +6837,21 @@ quip = "¿Quién es un buen chico? Todos."
 unlock_quip_1 = "Tus mascotas captaron el mensaje"
 unlock_quip_2 = "Más premios, más dientes"
 masterwork_perk = "Mente de manada: Orden del alfa hace que cada mascota de combate a {range} bloques salte sobre el objetivo, y la manada mantiene Vínculo de batalla mientras dure la orden."
+masterwork_capstone = "Cuando muere tu objetivo marcado, cada mascota de la manada se cura {hearts} corazones."
 
 [adapt.skill.taming.group]
 care = "Cuidado"
 battle = "Batalla"
+
+[adapt.skill.taming.mastery]
+pack_strength = "Fuerza de manada"
+whistle_call = "Silbido"
+oathbound = "Juramentado"
+
+[adapt.skill.taming.mastery_perk]
+pack_strength = "El aura de líder salta de mascota en mascota si están a {reach} bloques o menos entre sí."
+whistle_call = "Llamada de bestia trae hasta {pets} mascotas, cada una con {seconds} segundos de los efectos de Vínculo de batalla."
+oathbound = "Una mascota que recibe tu parte gana Resistencia {level} durante {seconds} segundos."
 
 [adapt.skill.tragoul]
 name = "TragOul"
@@ -6733,11 +6861,24 @@ quip = "Sangra un poco, vive mucho"
 unlock_quip_1 = "El dolor es solo un recurso"
 unlock_quip_2 = "Sangre bien invertida"
 masterwork_perk = "Forma de liche: el espíritu de Últimos Ritos dura {times} veces lo habitual, y una muerte lograda como espíritu te devuelve con {health} de vida."
+masterwork_capstone = "Una muerte como espíritu reinicia la recarga de Últimos Ritos."
 
 [adapt.skill.tragoul.group]
 pain = "Dolor"
 corpses = "Cadáveres"
 blood = "Sangre"
+
+[adapt.skill.tragoul.mastery]
+blood_reserve = "Reserva de Sangre"
+hexed_hide = "Piel Embrujada"
+charnel = "Osario"
+bonecaller = "Llamahuesos"
+
+[adapt.skill.tragoul.mastery_perk]
+blood_reserve = "El robo de vida por encima de la salud completa se convierte en absorción, hasta una fila más de corazones."
+hexed_hide = "Armadura de tuétano absorbe {factor} veces más de los atacantes bajo tu maldición."
+charnel = "Lanzas de cadáver infligen {factor} veces más daño a las criaturas que ya alcanzó una explosión de cadáver."
+bonecaller = "Tus sirvientes esqueléticos atacan a las criaturas heridas que ves a través de las paredes."
 
 [adapt.skill.chronos]
 masterwork_title = "Maestro del Tiempo"
@@ -6748,6 +6889,7 @@ quip = "Tic tac, el reloj corre"
 unlock_quip_1 = "Cinco minutos más, concedidos"
 unlock_quip_2 = "Por una vez el tiempo está de tu lado"
 masterwork_perk = "Detener el reloj: haz clic derecho al aire con Tiempo en una Botella, o pulsa su tecla, para congelar a toda criatura y proyectil en {radius} bloques durante {time}. Cuesta {cost} segundos almacenados y tiene {cooldown} de recarga."
+masterwork_capstone = "Detener el reloj congela {radius} bloques durante {time} (antes {was_radius} y {was_time})."
 
 [adapt.skill.chronos.masterwork_stop]
 cooling = "Detener el reloj: listo en {time}"
@@ -6761,6 +6903,17 @@ quip = "Puños: el arma original"
 unlock_quip_1 = "Nudillos, ahora mejorados"
 unlock_quip_2 = "¿Quién necesita una espada?"
 masterwork_perk = "Cuerpo de hierro: agachado y desarmado bloqueas {block} del daño frontal. Agacharte hasta {window} antes de que impacte un proyectil lo desvía y suma {stacks} acumulaciones de Cadena de combos."
+masterwork_capstone = "Un proyectil que desvías vuelve volando hacia quien lo disparó."
+
+[adapt.skill.unarmed.mastery]
+heavy_hands = "Manos pesadas"
+rushdown = "Embestida"
+wrestler = "Luchador"
+
+[adapt.skill.unarmed.mastery_perk]
+heavy_hands = "Cañón de cristal ignora la armadura de cuero y de cota de malla y los élitros."
+rushdown = "Un primer puñetazo a la carrera empieza tu combo con {stacks} acumulaciones."
+wrestler = "Los jugadores agarrados sufren Debilidad mientras los sujetas; los mobs agarrados quedan desarmados. Los lanzamientos aterrizan con una onda expansiva."
 
 [adapt.skill.kinetics]
 name = "Cinética"
@@ -6770,6 +6923,7 @@ quip = "El impulso es un estilo de vida"
 unlock_quip_1 = "La física se tomó el día libre"
 unlock_quip_2 = "Lo que sube golpea más fuerte"
 masterwork_perk = "Movimiento perpetuo: moverte a más de {speed} bloques por segundo acumula impulso, hasta {max}. Tu siguiente golpe de maza o lanza lo gasta para hasta un {bonus} más de daño y empuje."
+masterwork_capstone = "Caer también acumula impulso. Solo se pierde tras {time} quieto."
 masterwork_momentum = "Impulso {stored}/{max}"
 
 [adapt.skill.kinetics.group]
@@ -6785,6 +6939,7 @@ quip = "Amigos de hierro, sin charla"
 unlock_quip_1 = "Tus gólems son un poco más listos"
 unlock_quip_2 = "Tornillos firmes, lealtad más firme"
 masterwork_perk = "Presencia del artífice: tus gólems a {range} bloques o menos de ti trabajan {bonus} más rápido, golpean {bonus} más fuerte y comparten tus efectos de poción beneficiosos mientras los tengas."
+masterwork_capstone = "Presencia alcanza a los gólems a {range} bloques o menos (antes {was})."
 
 [adapt.skill.golemancy.group]
 binding = "Vínculo"
@@ -6792,26 +6947,121 @@ frames = "Armazones"
 cores = "Núcleos"
 command = "Mando y cuidado"
 
-[adapt.skill.golemancy.masterwork_group]
+[adapt.skill.swords.mastery]
+venomed_edge = "Filo envenenado"
+bladedance = "Danza de espadas"
+single_combat = "Combate singular"
+
+[adapt.skill.swords.mastery_perk]
+venomed_edge = "Un objetivo envenenado y sangrando queda ralentizado aunque esté quieto."
+bladedance = "Los golpes de estocada y de ciclón añaden 2 acumulaciones de velocidad de ataque. Recibir un golpe quita solo 1."
+single_combat = "En un uno contra uno, tu golpe tras bloquear recibe la bonificación de vida baja con cualquier vida."
+
+[adapt.skill.agility.mastery]
+long_stride = "Zancada larga"
+freerunner = "Corredor libre"
+momentum_line = "Línea de impulso"
+
+[adapt.skill.agility.mastery_perk]
+long_stride = "Deja de esprintar hasta {time} sin perder la velocidad de sprint ni la armadura acumuladas."
+freerunner = "Salto de Pared: {grabs} agarres a la pared más antes de tener que aterrizar."
+momentum_line = "Impulso aéreo guarda {dashes} impulsos. Deslizarte te devuelve {refund}."
+
+[adapt.skill.rift.mastery]
+blinkstrider = "Paso fugaz"
+last_door = "Última puerta"
+
+[adapt.skill.rift.mastery_perk]
+blinkstrider = "Agáchate mientras tu perla vuela para llegar al instante. Cada teletransporte da {time} de Resistencia."
+last_door = "Cuando Piel del vacío te salva la vida, te vuelves invisible durante {time}."
+
+[adapt.skill.nether.mastery]
+fireproof = "Ignífugo"
+witherbound = "Ligado al Wither"
+
+[adapt.skill.nether.mastery_perk]
+fireproof = "Las bolas de fuego que detiene Protección contra ghasts no dejan fuego y solo el {knockback} del empuje."
+witherbound = "Un mob que muere con tu efecto Wither lo contagia a los mobs a {radius} bloques o menos."
+
+[adapt.skill.chronos.mastery]
+backstep = "Paso atrás"
+borrowed_hours = "Horas prestadas"
+still_point = "Punto quieto"
+
+[adapt.skill.chronos.mastery_perk]
+backstep = "Tras un Rebobinar, pulsa otra vez en menos de {time} para volver a donde estabas."
+borrowed_hours = "Cuando Guardia del reloj de arena te salva, Déjà vu recuerda todos los tipos de daño durante {time}."
+still_point = "Los golpes a criaturas dentro de tu Campo de estasis añaden {stacks} acumulaciones de Toque Aberrante."
+
+[adapt.skill.kinetics.mastery]
+skyfall = "Caída celeste"
+pikeman = "Piquero"
+charger = "Cargador"
+
+[adapt.skill.kinetics.mastery_perk]
+skyfall = "Un golpe de maza durante el rebote conserva tu altura de caída. Se encadena hasta {chains} veces."
+pikeman = "Un enemigo empalado dentro de la zona muerta de tu lanza es empujado hacia atrás cada {interval}."
+charger = "La velocidad del impulso de tu embestida con lanza cuenta por completo para el daño por velocidad."
+
+[adapt.skill.crafting.mastery]
+production_line = "Cadena de producción"
+field_kit = "Equipo de campo"
+
+[adapt.skill.crafting.mastery_perk]
+production_line = "Haz Mayús+clic con una pila en un horno: se reparte entre hasta {furnaces} hornos contiguos."
+field_kit = "Fabricar con el inventario lleno pone el resultado en tu Mochila."
+
+[adapt.skill.enchanting.mastery]
+grinders_art = "Arte del afilador"
+soulwright = "Forjador de almas"
+
+[adapt.skill.enchanting.mastery_perk]
+grinders_art = "La Recuperación en la afiladora salva el encantamiento de mayor nivel, no uno al azar."
+soulwright = "La XP extra por matar criaturas encantadas también carga tu libro de mejora de encantamientos, esté donde esté."
+
+[adapt.skill.brewing.mastery]
+poisoners_rack = "Estante del envenenador"
+tonic_rack = "Estante de tónicos"
+
+[adapt.skill.brewing.mastery_perk]
+poisoners_rack = "Las pociones arrojadizas de los seis brebajes dañinos dejan una nube de {radius} bloques durante {time}."
+tonic_rack = "Beber uno de los cinco tónicos renueva tus otros tónicos activos a su duración."
+
+[adapt.skill.architect.mastery]
+high_steel = "Acero en altura"
+site_stores = "Almacén de obra"
+
+[adapt.skill.architect.mastery_perk]
+high_steel = "Tus andamios y cimientos temporales nunca se deshacen mientras estés a {range} bloques o menos."
+site_stores = "Borrador del cantero recupera de una vez toda una fila conectada de tus colocaciones, hasta {blocks} bloques."
+
+[adapt.skill.discovery.mastery]
+field_guide = "Guía de Campo"
+long_road = "Camino Largo"
+scholar = "Erudito"
+survivor = "Superviviente"
+
+[adapt.skill.discovery.mastery_perk]
+field_guide = "Las muertes de Notas sobre el terreno de una especie que Perspicacia está leyendo dan {factor} veces más progreso."
+long_road = "Sexto sentido omite los tipos de estructura que Pionero ya registró."
+scholar = "Elige {picks} habilidades que la Unidad Experimental nunca alimenta. Tu XP va a las demás."
+survivor = "La Armadura del Mundo da {armor} de armadura más y dura {time} después de salir de la cobertura."
+
+[adapt.skill.golemancy.mastery]
 binding = "Vínculo"
 golems = "Gólems"
 gathering = "Recolección"
 logistics = "Logística"
 command = "Mando"
+wardens = "Escoltas"
 
-[adapt.skill.golemancy.masterwork_group_about]
-binding = "Vincular gólems a ti y colocar los nodos que dirigen su trabajo."
-golems = "Los gólems de escarcha, cobre y hierro que vinculas."
-gathering = "Los núcleos para gólems que cultivan, talan, minan, pescan y crían animales."
-logistics = "Los núcleos para gólems que recogen objetos caídos y ordenan contenedores."
-command = "Dar órdenes a tus gólems, curarlos y guardarlos."
-
-[adapt.skill.golemancy.masterwork_group_perk]
+[adapt.skill.golemancy.mastery_perk]
 binding = "Nodos enlazados: cuando nada en su radio de trabajo necesita trabajo, un gólem pasa al más cercano de hasta {nodes} nodos más de su tipo a {range} bloques o menos de su hogar."
 golems = "Formas cumbre: los gólems de escarcha ralentizan a los mobs hostiles a {frost_radius} bloques o menos, y el propio golpe de un gólem de cobre activa Sobrecarga estática, una vez cada {overdrive_cooldown}."
 gathering = "Campos amplios: los nodos de cosecha, tala, minería, pasto y pesca trabajan un área {size} mayor en cada eje."
 logistics = "Líneas de desborde: la carga que no tiene otro destino va al contenedor más cercano que ya la guarda, y los Recolectores también vacían tolvas y vagonetas con cofre de su zona."
 command = "Reparación de campo: un gólem a {radius} bloques o menos de ti que baja de {threshold} de vida se cura de golpe {heal} de su vida máxima con los objetos de reparación que llevas, una vez cada {cooldown} por gólem."
+wardens = "Golpea a una criatura cerca de tu gólem guardián o esqueleto: queda ralentizada {slow} y ellos la atacan."
 
 [adapt.snippets.gui]
 level = "Nivel"
@@ -45040,7 +45290,13 @@ moving = "Movimiento"
 masterwork = "Obra maestra"
 masterworked = "Obra maestra lograda"
 bonus = "Adaptaciones +{levels}"
-grouped = "Agrupadas: {groups}"
+masteries = "Maestrías"
+capstone = "Culminación"
+owned = "Obtenida"
+price = "{cost} de conocimiento"
+need_knowledge = "Requiere {cost} de conocimiento"
+need_masteries = "Requiere todas las maestrías"
+locked = "Bloqueada · {cost} de conocimiento"
 unmasterwork = "Deshacer obra maestra"
 unmasterwork_confirm = "Confirmar deshacer"
 progress = "Obra maestra {level}/{required}"

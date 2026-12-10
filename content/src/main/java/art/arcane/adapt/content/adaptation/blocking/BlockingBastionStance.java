@@ -286,10 +286,11 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
   }
 
   private boolean isBastionStance(PlayerRef p, int level) {
-    return level > 0 && p.isBlocking() && (!preferenceEnabled(p, BlockingPreferences.SNEAK_STANCE) || p.isSneaking()) && BlockingShields.held(this, p);
+    return level > 0 && (p.isBlocking() || ShieldLine.sneakStance(this, p)) && (!preferenceEnabled(p, BlockingPreferences.SNEAK_STANCE) || p.isSneaking())
+        && BlockingShields.held(this, p);
   }
 
-  private double getKnockbackReduction(int level) {
+  double getKnockbackReduction(int level) {
     return Math.min(getConfig().maxKnockbackReduction, getConfig().knockbackReductionBase + (getLevelPercent(level) * getConfig().knockbackReductionFactor));
   }
 

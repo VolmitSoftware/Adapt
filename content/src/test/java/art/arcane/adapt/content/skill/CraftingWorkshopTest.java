@@ -249,6 +249,34 @@ class CraftingWorkshopTest {
     assertThat(count(player.inventory(), PLANKS)).isZero();
   }
 
+  @Test
+  void theNearestChestIsDrainedFirst() {
+    masterwork();
+    player.inventory().setItem(0, new FakeItem(PLANKS, 1));
+    InventoryRef near = chest(2, 0, new FakeItem(PLANKS, 10));
+    InventoryRef far = chest(6, 0, new FakeItem(PLANKS, 10));
+
+    click(player, STICKS, false);
+
+    assertThat(count(player.inventory(), PLANKS)).isEqualTo(2);
+    assertThat(count(near, PLANKS)).isEqualTo(9);
+    assertThat(count(far, PLANKS)).isEqualTo(10);
+  }
+
+  @Test
+  void aClickBringsOneCraftMoreThanTheGridAlreadyHolds() {
+    masterwork();
+    InventoryRef chest = chest(3, 0, new FakeItem(PLANKS, 10));
+    FakeContainer table = new FakeContainer(10);
+    table.setItem(1, new FakeItem(PLANKS, 1));
+    table.setItem(2, new FakeItem(PLANKS, 1));
+
+    click(player, table, STICKS, false);
+
+    assertThat(count(player.inventory(), PLANKS)).isEqualTo(2);
+    assertThat(count(chest, PLANKS)).isEqualTo(8);
+  }
+
   private InventoryRef chest(int x, int z, ItemRef... stacks) {
     platform.world().set(x, 61, z, "chest");
     InventoryRef chest = platform.world().blockAt(x, 61, z).container();
@@ -259,7 +287,10 @@ class CraftingWorkshopTest {
   }
 
   private void click(FakePlayer who, Id recipe, boolean makeAll) {
-    FakeContainer table = new FakeContainer(10);
+    click(who, new FakeContainer(10), recipe, makeAll);
+  }
+
+  private void click(FakePlayer who, FakeContainer table, Id recipe, boolean makeAll) {
     who.openMenu(table, new Loc(platform.world(), 0, 61, 1));
     adapt.post(new InventoryOpenEvent(who, InventoryKind.WORKBENCH, table, null, null));
     adapt.post(new PlayerRecipeBookClickEvent(who, recipe, makeAll));

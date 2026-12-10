@@ -22,6 +22,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -54,6 +55,8 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingRuneSight;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulLink;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingTomeRebinding;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingXPReturn;
+import art.arcane.adapt.content.adaptation.enchanting.GrindersArt;
+import art.arcane.adapt.content.adaptation.enchanting.Soulwright;
 import art.arcane.adapt.content.adaptation.enchanting.blocks.EnchantingFuel;
 import art.arcane.adapt.content.adaptation.enchanting.upgraded.ArcaneHand;
 import art.arcane.adapt.content.adaptation.enchanting.upgraded.FateWeaver;
@@ -173,6 +176,10 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
         .build());
     registerMilestone("challenge_enchant_total_500", "enchanting.total.levels", 500, () -> getConfig().challengeEnchantReward);
     registerMilestone("challenge_enchant_total_5k", "enchanting.total.levels", 5000, () -> getConfig().challengeEnchantReward * 2);
+    registerMastery(GrindersArt.ID, Text.key("adapt.skill.enchanting.mastery.grinders_art"), GrindersArt.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_GRINDSTONE_USE, 0.75F));
+    registerMastery(Soulwright.ID, Text.key("adapt.skill.enchanting.mastery.soulwright"), Soulwright.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.9F));
     registerGroup(Text.key("adapt.skill.enchanting.group.table"), List.of(Id.parseAdapt("adapt:enchanting/lapis_return"), Id.parseAdapt("adapt:enchanting/rune_sight"), Id.parseAdapt("adapt:enchanting/bookshelf_attunement"), Id.parseAdapt("adapt:enchanting/offer_reroll"), Id.parseAdapt("adapt:enchanting/xp_return")));
     registerGroup(Text.key("adapt.skill.enchanting.group.anvil"), List.of(Id.parseAdapt("adapt:enchanting/anvil_savant"), Id.parseAdapt("adapt:enchanting/grindstone_recovery"), Id.parseAdapt("adapt:enchanting/curse_cleansing"), Id.parseAdapt("adapt:enchanting/tome_rebinding"), Id.parseAdapt("adapt:enchanting/infusion_transfer"), Id.parseAdapt("adapt:enchanting/soul_link")));
     registerGroup(Text.key("adapt.skill.enchanting.group.books"), List.of(Id.parseAdapt("adapt:enchanting/arcane_siphon"), Id.parseAdapt("adapt:enchanting/echo_of_knowledge"), Id.parseAdapt("adapt:enchanting/quick_enchant")));
@@ -182,6 +189,11 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
   @Override
   public Map<String, String> masterworkPerkValues() {
     return Map.of("cap", Format.f(getConfig().masterworkAnvilCostCap, 0));
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("cap", Format.f(getConfig().capstoneAnvilCostCap, 0), "was", Format.f(getConfig().masterworkAnvilCostCap, 0));
   }
 
   @Override
@@ -214,7 +226,7 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
       ItemRef input = present(inputs.get(slot));
       priorWork += input == null ? 0 : Math.max(0, input.priorWork());
     }
-    int steadied = steadyCost(cost, priorWork, getConfig().masterworkAnvilCostCap);
+    int steadied = steadyCost(cost, priorWork, capstone(p) ? getConfig().capstoneAnvilCostCap : getConfig().masterworkAnvilCostCap);
     if (steadied < cost) {
       e.setRepairCost(steadied);
       AnvilCostPort.current().show(p, cost, steadied);
@@ -312,6 +324,8 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
     double challengeEnchantReward = 2500;
     @ConfigDoc(value = "Masterwork: highest level cost your anvil jobs can reach, after prior work is taken off.", impact = "Lower values make heavy anvil jobs cheaper; values of 40 or more let the vanilla refusal return for jobs that reach 40.")
     int masterworkAnvilCostCap = 30;
+    @ConfigDoc(value = "Capstone: highest level cost your anvil jobs can reach once the Capstone is bought.", impact = "Lower values make heavy anvil jobs cheaper.")
+    int capstoneAnvilCostCap = 20;
 
     public Config() {
     }

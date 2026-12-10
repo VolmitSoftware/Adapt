@@ -1,6 +1,6 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
-import art.arcane.volmlib.util.format.Form;
+import art.arcane.adapt.api.text.Format;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -45,8 +45,8 @@ class ChronosTimeInABottleMaxStoredTest {
   @Test
   void storedSecondsAreFormattedWithTheSameDurationFormatAsTheBottleItem() {
     assertThat(ChronosTimeInABottle.formatStoredSeconds(1800))
-        .isEqualTo(Form.duration(1_800_000L, 1));
+        .isEqualTo(Format.duration(1_800_000L, 1));
     assertThat(ChronosTimeInABottle.formatStoredSeconds(-5))
-        .isEqualTo(Form.duration(0L, 1));
+        .isEqualTo(Format.duration(0L, 1));
   }
 }

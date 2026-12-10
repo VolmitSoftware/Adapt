@@ -35,7 +35,7 @@ final class MasterworkMark {
      */
     static int bonus(CatalogIndex catalog, PlayerView player, String skillId, int learned, int maxLevel) {
         SkillView skill = catalog == null ? null : catalog.skill(skillId);
-        if (skill == null || !skill.masterworkGroups().isEmpty() || !masterworked(player, skillId)) {
+        if (skill == null || !skill.masteries().isEmpty() || !masterworked(player, skillId)) {
             return 0;
         }
         return catalog.catalog().masterwork().boostedLevel(learned, maxLevel) - learned;

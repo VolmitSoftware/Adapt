@@ -138,7 +138,8 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
   public void on(EntityDamageByEntityEvent e) {
     AttackContext attack = resolveAttackContext(e);
     if (attack == null || !(isBigGame(attack.target().type())
-        || (masterworked(attack.attacker()) && isLargeQuarry(attack.target())))) {
+        || (masterworked(attack.attacker()) && isLargeQuarry(attack.target()))
+        || TrophyHunter.quarry(this, attack.attacker(), attack.target()))) {
       return;
     }
 

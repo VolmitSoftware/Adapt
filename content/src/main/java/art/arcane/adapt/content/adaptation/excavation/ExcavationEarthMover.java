@@ -273,6 +273,7 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     }
 
     batch.markAffected();
+    Earthshaper.clod(this, batch.player, enemy);
     if (batch.claimTargetFx() && batch.dirtData != null) {
       ExcavationFidelity.cue(this, enemy.location(), "earth_pillar", FxArgs.builder().vector("push", direction)
               .id("block", DIRT).build(), FxPriority.COMBAT, FxKind.AESTHETIC, batch.player,

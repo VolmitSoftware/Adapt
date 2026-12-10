@@ -48,6 +48,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.Iterator;
@@ -76,6 +77,8 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
   private final Map<UUID, Long> nextOwnerRefreshAt = new ConcurrentHashMap<>();
   private final Map<UUID, Long> nextPetRefreshAt = new ConcurrentHashMap<>();
   private final Map<UUID, Long> lastPetBuffAt = new ConcurrentHashMap<>();
+  private final Map<UUID, Map<UUID, PackSpot>> holders = new ConcurrentHashMap<>();
+  private final Map<UUID, Map<UUID, PackSpot>> outliers = new ConcurrentHashMap<>();
   private final Map<UUID, Double> pendingBuffedTicks = new ConcurrentHashMap<>();
   private final Set<UUID> pendingOwnerRefreshes = ConcurrentHashMap.newKeySet();
   private final Set<UUID> pendingPetRefreshes = ConcurrentHashMap.newKeySet();
@@ -149,6 +152,8 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
   public void unregister() {
     if (lifecycleCleanupStarted.compareAndSet(false, true)) {
       ownerSnapshots.clear();
+      holders.clear();
+      outliers.clear();
       nextOwnerRefreshAt.clear();
       nextPetRefreshAt.clear();
       lastPetBuffAt.clear();
@@ -239,7 +244,7 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
           amplifier,
           Math.max(1, getConfig().effectTicks),
           System.currentTimeMillis(), preferenceEnabled(owner, TamingPreferences.SPEED), preferenceEnabled(owner, TamingPreferences.REGEN),
-          masterworked(owner)));
+          masterworked(owner), PackStrength.reachSquared(this, owner)));
 
       beam.hold(owner, radius);
       if (PetFx.ring(rings, owner, radius, TamingDeclarations.CUE_AURA)) {
@@ -295,26 +300,104 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
       }
 
       Loc petLocation = tameable.location();
-      if (!snapshot.worldId().equals(petLocation.world().uid())
-          || snapshot.distanceSquared(petLocation) > snapshot.radiusSquared()) {
+      if (!snapshot.worldId().equals(petLocation.world().uid())) {
         lastPetBuffAt.remove(entityId);
+        release(ownerId, entityId);
+        return;
+      }
+      if (snapshot.distanceSquared(petLocation) > snapshot.radiusSquared() && !linked(ownerId, entityId, snapshot, petLocation, now)) {
+        lastPetBuffAt.remove(entityId);
+        release(ownerId, entityId);
+        if (snapshot.linkReachSquared() > 0D) {
+          outliers.computeIfAbsent(ownerId, (UUID ignored) -> new ConcurrentHashMap<>()).put(entityId, PackSpot.of(tameable, petLocation, now));
+        }
         return;
       }
 
-      TamePackBuff.apply(this, tameable, snapshot.amplifier(), snapshot.effectTicks(), snapshot.speed(), snapshot.regeneration());
-      if (snapshot.masterwork()) {
-        AdaptAttributeService.get().applyTimed(tameable, getId().toString(), "masterwork-damage", Attributes.ATTACK_DAMAGE,
-            getConfig().masterworkDamageBonus, AttributeOperation.ADD_MULTIPLIED_BASE, snapshot.effectTicks());
-      }
-      Long previous = lastPetBuffAt.put(entityId, now);
-      double elapsedTicks = PackLeaderCadence.elapsedTicks(previous, now, 250L, snapshot.effectTicks() * 50L);
-      pendingBuffedTicks.merge(ownerId, elapsedTicks, Double::sum);
+      buff(ownerId, tameable, snapshot, petLocation, now);
     } finally {
       pendingPetRefreshes.remove(entityId);
     }
   }
 
+  private void buff(UUID ownerId, LivingRef tameable, OwnerAuraSnapshot snapshot, Loc petLocation, long now) {
+    UUID entityId = tameable.uuid();
+    TamePackBuff.apply(this, tameable, snapshot.amplifier(), snapshot.effectTicks(), snapshot.speed(), snapshot.regeneration());
+    if (snapshot.masterwork()) {
+      AdaptAttributeService.get().applyTimed(tameable, getId().toString(), "masterwork-damage", Attributes.ATTACK_DAMAGE,
+          getConfig().masterworkDamageBonus, AttributeOperation.ADD_MULTIPLIED_BASE, snapshot.effectTicks());
+    }
+    Long previous = lastPetBuffAt.put(entityId, now);
+    double elapsedTicks = PackLeaderCadence.elapsedTicks(previous, now, 250L, snapshot.effectTicks() * 50L);
+    pendingBuffedTicks.merge(ownerId, elapsedTicks, Double::sum);
+    if (snapshot.linkReachSquared() > 0D) {
+      Map<UUID, PackSpot> waiting = outliers.get(ownerId);
+      if (waiting != null) {
+        waiting.remove(entityId);
+      }
+      PackSpot spot = PackSpot.of(tameable, petLocation, now);
+      holders.computeIfAbsent(ownerId, (UUID ignored) -> new ConcurrentHashMap<>()).put(entityId, spot);
+      passOn(ownerId, spot, snapshot, now);
+    }
+  }
+
+  /** Pack Strength: hands the aura from a pet that just took it to the pets left outside it within reach. */
+  private void passOn(UUID ownerId, PackSpot from, OwnerAuraSnapshot snapshot, long now) {
+    Map<UUID, PackSpot> waiting = outliers.get(ownerId);
+    if (waiting == null) {
+      return;
+    }
+    long fresh = snapshot.effectTicks() * 50L;
+    for (Map.Entry<UUID, PackSpot> entry : waiting.entrySet()) {
+      PackSpot outlier = entry.getValue();
+      if (now - outlier.at() <= fresh && outlier.worldId().equals(from.worldId())
+          && outlier.distanceSquared(from) <= snapshot.linkReachSquared() && waiting.remove(entry.getKey(), outlier)) {
+        LivingRef pet = outlier.pet();
+        AdaptApi.scheduler().runEntity(pet, () -> linkOwned(ownerId, pet));
+      }
+    }
+  }
+
+  private void linkOwned(UUID ownerId, LivingRef pet) {
+    OwnerAuraSnapshot snapshot = ownerSnapshots.get(ownerId);
+    long now = System.currentTimeMillis();
+    if (lifecycleCleanupStarted.get() || snapshot == null || !pet.isValid() || pet.isDead() || !ownerId.equals(pet.tameOwner())) {
+      return;
+    }
+    Loc petLocation = pet.location();
+    if (snapshot.worldId().equals(petLocation.world().uid()) && linked(ownerId, pet.uuid(), snapshot, petLocation, now)) {
+      buff(ownerId, pet, snapshot, petLocation, now);
+    }
+  }
+
+  /** Pack Strength: whether a pet of the same owner that holds the aura stands within reach of {@code petLocation}. */
+  private boolean linked(UUID ownerId, UUID entityId, OwnerAuraSnapshot snapshot, Loc petLocation, long now) {
+    Map<UUID, PackSpot> pack = holders.get(ownerId);
+    if (snapshot.linkReachSquared() <= 0D || pack == null) {
+      return false;
+    }
+    long fresh = snapshot.effectTicks() * 50L;
+    PackSpot here = PackSpot.of(null, petLocation, now);
+    for (Map.Entry<UUID, PackSpot> entry : pack.entrySet()) {
+      PackSpot holder = entry.getValue();
+      if (!entry.getKey().equals(entityId) && now - holder.at() <= fresh && holder.worldId().equals(snapshot.worldId())
+          && holder.distanceSquared(here) <= snapshot.linkReachSquared()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private void release(UUID ownerId, UUID entityId) {
+    Map<UUID, PackSpot> pack = holders.get(ownerId);
+    if (pack != null) {
+      pack.remove(entityId);
+    }
+  }
+
   private void removeOwner(UUID ownerId) {
+    holders.remove(ownerId);
+    outliers.remove(ownerId);
     beam.release(ownerId);
     PetFx.closeRing(rings, ownerId);
     ownerSnapshots.remove(ownerId);
@@ -329,6 +412,8 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
     ownerSnapshots.entrySet().removeIf(entry -> now - entry.getValue().capturedAt() > OWNER_SNAPSHOT_MAX_AGE_MILLIS);
     nextPetRefreshAt.keySet().removeIf(entityId -> !ownershipIndex.contains(entityId));
     lastPetBuffAt.keySet().removeIf(entityId -> !ownershipIndex.contains(entityId));
+    holders.values().forEach((Map<UUID, PackSpot> pack) -> pack.keySet().removeIf(entityId -> !ownershipIndex.contains(entityId)));
+    outliers.values().forEach((Map<UUID, PackSpot> pack) -> pack.keySet().removeIf(entityId -> !ownershipIndex.contains(entityId)));
     nextStatePruneAt = now + STATE_PRUNE_MILLIS;
   }
 
@@ -342,11 +427,25 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
 
   private record OwnerAuraSnapshot(UUID worldId, double x, double y, double z, double radiusSquared,
                                    int amplifier, int effectTicks, long capturedAt, boolean speed, boolean regeneration,
-                                   boolean masterwork) {
+                                   boolean masterwork, double linkReachSquared) {
     private double distanceSquared(Loc location) {
       double dx = x - location.x();
       double dy = y - location.y();
       double dz = z - location.z();
+      return (dx * dx) + (dy * dy) + (dz * dz);
+    }
+  }
+
+  /** Where a pet of a Pack Strength owner stood at {@code at}; {@code pet} is null for a bare position. */
+  private record PackSpot(@Nullable LivingRef pet, UUID worldId, double x, double y, double z, long at) {
+    private static PackSpot of(@Nullable LivingRef pet, Loc location, long at) {
+      return new PackSpot(pet, location.world().uid(), location.x(), location.y(), location.z(), at);
+    }
+
+    private double distanceSquared(PackSpot other) {
+      double dx = x - other.x();
+      double dy = y - other.y();
+      double dz = z - other.z();
       return (dx * dx) + (dy * dy) + (dz * dz);
     }
   }

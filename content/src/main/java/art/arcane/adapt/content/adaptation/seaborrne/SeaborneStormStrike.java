@@ -89,7 +89,7 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     }
     PlayerRef attacker = strike.attacker();
     LivingRef target = strike.target();
-    if (!SeaborneWet.isWet(attacker) || attacker.uuid().equals(target.tameOwner()) || Minions.isMinion(target)
+    if ((!SeaborneWet.isWet(attacker) && !Stormlord.soaked(this, attacker, target)) || attacker.uuid().equals(target.tameOwner()) || Minions.isMinion(target)
         || !strikes(target)) {
       return;
     }
@@ -105,6 +105,9 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     double damage = getDamage(strike.level(), thunder);
     e.setDamage(e.damage() + damage);
     bolt(attacker, target, thunder);
+    if (capstone(attacker)) {
+      SeaborneWet.thunder(attacker.uuid());
+    }
     if (masterworked(attacker)) {
       arc(attacker, target, damage, thunder);
     }

@@ -4,8 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentIds;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleSkill;
@@ -24,6 +26,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.MobOrigin;
+import art.arcane.adapt.content.adaptation.kinetics.Charger;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsBreachwright;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsDeadZone;
@@ -42,6 +45,8 @@ import art.arcane.adapt.content.adaptation.kinetics.KineticsSoftCatch;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsSurfaceSkate;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsTerminalToggle;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
+import art.arcane.adapt.content.adaptation.kinetics.Pikeman;
+import art.arcane.adapt.content.adaptation.kinetics.Skyfall;
 import art.arcane.adapt.content.adaptation.kinetics.blocks.KineticsFuel;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Comet;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Featherweight;
@@ -147,6 +152,9 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
   private static final int MOMENTUM_STEPS = 20;
   /** Momentum each masterworked player has stored for their next mace or spear hit. */
   private final Map<UUID, Double> momentum = playerState();
+  /** Capstone: the tick each player last moved, for fading Momentum after standing still. */
+  private final Map<UUID, Long> movedAt = playerState();
+  private final Set<UUID> fadeWatched = ConcurrentHashMap.newKeySet();
   private final Map<UUID, KineticsMotion.MotionState> motionStates = playerState();
   private final Map<UUID, MotionRewardState> motionRewards = playerState();
   private final KineticsAnvils anvils = new KineticsAnvils();
@@ -205,6 +213,12 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
         .build());
     registerMilestone("challenge_kinetics_anvil_drop", "kinetics.anvil.deep-kills", 1, () -> getConfig().anvilDropReward);
     pulseLearners(this::getInterval, this::pulseKinetics);
+    registerMastery(Skyfall.ID, Text.key("adapt.skill.kinetics.mastery.skyfall"), Skyfall.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_ANVIL_LAND, 0.7F));
+    registerMastery(Pikeman.ID, Text.key("adapt.skill.kinetics.mastery.pikeman"), Pikeman.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_CHAIN_PLACE, 0.84F));
+    registerMastery(Charger.ID, Text.key("adapt.skill.kinetics.mastery.charger"), Charger.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.94F));
     registerGroup(Text.key("adapt.skill.kinetics.group.spear"), List.of(Id.parseAdapt("adapt:kinetics/phalanx_reach"), Id.parseAdapt("adapt:kinetics/charge_lance"), Id.parseAdapt("adapt:kinetics/lunge_conductor"), Id.parseAdapt("adapt:kinetics/impale_pin"), Id.parseAdapt("adapt:kinetics/mounted_shock"), Id.parseAdapt("adapt:kinetics/dead_zone")));
     registerGroup(Text.key("adapt.skill.kinetics.group.mace"), List.of(Id.parseAdapt("adapt:kinetics/meteor_cadence"), Id.parseAdapt("adapt:kinetics/breachwright"), Id.parseAdapt("adapt:kinetics/windburst"), Id.parseAdapt("adapt:kinetics/quake_guard"), Id.parseAdapt("adapt:kinetics/rebound_anvil"), Id.parseAdapt("adapt:kinetics/heavy_frame")));
     registerGroup(Text.key("adapt.skill.kinetics.group.movement"), List.of(Id.parseAdapt("adapt:kinetics/moon_jump"), Id.parseAdapt("adapt:kinetics/rubber_soul"), Id.parseAdapt("adapt:kinetics/soft_catch"), Id.parseAdapt("adapt:kinetics/surface_skate"), Id.parseAdapt("adapt:kinetics/terminal_toggle"), Id.parseAdapt("adapt:kinetics/mass_shift")));
@@ -359,18 +373,30 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
         .sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.5F + (float) (share * 0.4D), 0.8F);
   }
 
-  /** The masterwork perk: ground covered faster than the Momentum speed is stored, up to the cap. */
+  /**
+   * The masterwork perk: ground covered faster than the Momentum speed is stored, up to the cap. The capstone counts
+   * falling too, and fades Momentum once the player stands still long enough.
+   */
   private void storeMomentum(PlayerRef p, Loc from, Loc to) {
+    boolean capstone = capstone(p);
+    if (capstone) {
+      movedAt.put(p.uuid(), AdaptApi.clock().tick());
+    }
     Vec3 step = p.movement();
-    double pace = Math.sqrt((step.x() * step.x()) + (step.z() * step.z())) * 20D;
+    double fall = capstone ? Math.min(0D, step.y()) : 0D;
+    double pace = Math.sqrt((step.x() * step.x()) + (step.z() * step.z()) + (fall * fall)) * 20D;
     if (pace < getConfig().masterworkMomentumSpeed || !masterworked(p)) {
       return;
     }
-    double covered = Math.hypot(to.x() - from.x(), to.z() - from.z());
+    double dropped = capstone ? Math.max(0D, from.y() - to.y()) : 0D;
+    double covered = Math.sqrt(Math.pow(to.x() - from.x(), 2) + Math.pow(to.z() - from.z(), 2) + (dropped * dropped));
     double cap = getConfig().masterworkMomentumMax;
     double before = momentum.getOrDefault(p.uuid(), 0D);
     double after = Math.min(cap, before + (covered * getConfig().masterworkMomentumPerBlock));
     momentum.put(p.uuid(), after);
+    if (capstone && fadeWatched.add(p.uuid())) {
+      watchFade(p, fadeTicks());
+    }
     if (momentumStep(after, cap) != momentumStep(before, cap)) {
       showMomentum(p, after, cap);
     }
@@ -379,6 +405,30 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
           .particle(Particles.CLOUD, 6, 0, 0, 0, 0.3D, 0.02D)
           .sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.5F, 1.6F);
     }
+  }
+
+  /** Capstone: checks after {@code delayTicks} whether the player stood still long enough for Momentum to fade. */
+  private void watchFade(PlayerRef p, long delayTicks) {
+    UUID id = p.uuid();
+    boolean scheduled = AdaptApi.scheduler().runEntity(p, () -> {
+      long still = AdaptApi.clock().tick() - movedAt.getOrDefault(id, 0L);
+      if (!momentum.containsKey(id) || !p.isOnline() || !capstone(p)) {
+        fadeWatched.remove(id);
+      } else if (still >= fadeTicks()) {
+        fadeWatched.remove(id);
+        momentum.remove(id);
+        hideMomentum(p);
+      } else {
+        watchFade(p, fadeTicks() - still);
+      }
+    }, Math.max(1L, delayTicks), () -> fadeWatched.remove(id));
+    if (!scheduled) {
+      fadeWatched.remove(id);
+    }
+  }
+
+  private long fadeTicks() {
+    return Math.max(1L, getConfig().capstoneMomentumFadeMillis / 50L);
   }
 
   /** Which of the readout's steps {@code stored} is on, so a run redraws it only as it moves a step. */
@@ -414,11 +464,33 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
   }
 
   @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    for (Adaptation<?> adaptation : getAdaptations()) {
+      if (Skyfall.ID.equals(mastery) && adaptation instanceof KineticsReboundAnvil anvil) {
+        return Map.of("chains", String.valueOf(anvil.getSkyfallChains()));
+      }
+      if (Pikeman.ID.equals(mastery) && adaptation instanceof KineticsImpalePin pin) {
+        return Map.of("interval", Format.duration((double) pin.getPikemanShoveMillis(), 1));
+      }
+    }
+    if (Pikeman.ID.equals(mastery)) {
+      return Map.of("interval", Format.duration((double) KineticsImpalePin.PIKEMAN_SHOVE_MILLIS, 1));
+    }
+    return Map.of();
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("time", Format.duration((double) getConfig().capstoneMomentumFadeMillis, 0));
+  }
+
+  @Override
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     if (!masterworked) {
       momentum.remove(player.uuid());
       hideMomentum(player);
     }
+    movedAt.remove(player.uuid());
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
@@ -1092,6 +1164,8 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
     double masterworkMomentumDamage = 0.6D;
     @ConfigDoc(value = "Masterwork: push in blocks per tick a full-Momentum hit adds to the target.", impact = "Higher values throw the target further.")
     double masterworkMomentumKnockback = 0.6D;
+    @ConfigDoc(value = "Capstone: milliseconds of standing still after which stored Momentum fades.", impact = "Higher values keep Momentum through longer pauses.")
+    long capstoneMomentumFadeMillis = 4000L;
 
     public Config() {
     }

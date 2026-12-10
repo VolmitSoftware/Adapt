@@ -185,7 +185,9 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
 
     int enchantCount = gearEnchants.size();
     if (preferenceEnabled(killer, BONUS_XP)) {
-      xp(killer, getConfig().bonusXpPerEnchant * enchantCount);
+      double bonus = getConfig().bonusXpPerEnchant * enchantCount;
+      xp(killer, bonus);
+      Soulwright.charge(this, killer, bonus);
     }
 
     Loc corpse = victim.location().add(0, 1.0D, 0);

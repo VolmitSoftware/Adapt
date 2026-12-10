@@ -23,9 +23,11 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.item.Tools;
 import art.arcane.adapt.api.mutation.MutationKit;
@@ -36,6 +38,8 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.pickaxe.Borer;
+import art.arcane.adapt.content.adaptation.pickaxe.OreReader;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeDeepCore;
@@ -50,6 +54,7 @@ import art.arcane.adapt.content.adaptation.pickaxe.PickaxeStoneSkin;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeTunnelBore;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeUnbreakablePact;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVeinminer;
+import art.arcane.adapt.content.adaptation.pickaxe.Veinbreaker;
 import art.arcane.adapt.content.adaptation.pickaxe.blocks.PickaxesFuel;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.Earthshaker;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
@@ -196,6 +201,12 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
         .build());
     registerMilestone("challenge_pick_ores_500", "pickaxe.ores", 500, () -> getConfig().emeraldBonus);
     registerMilestone("challenge_pick_ores_5k", "pickaxe.ores", 5000, () -> getConfig().emeraldBonus * 2);
+    registerMastery(Veinbreaker.ID, Text.key("adapt.skill.pickaxe.mastery.veinbreaker"), Veinbreaker.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_DEEPSLATE_BREAK, 0.7F));
+    registerMastery(Borer.ID, Text.key("adapt.skill.pickaxe.mastery.borer"), Borer.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.84F));
+    registerMastery(OreReader.ID, Text.key("adapt.skill.pickaxe.mastery.ore_reader"), OreReader.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.94F));
     registerGroup(Text.key("adapt.skill.pickaxe.group.mining"), List.of(Id.parseAdapt("adapt:pickaxe/veinminer"), Id.parseAdapt("adapt:pickaxe/tunnel_bore"), Id.parseAdapt("adapt:pickaxe/deep_core"), Id.parseAdapt("adapt:pickaxe/obsidian_rush"), Id.parseAdapt("adapt:pickaxe/stone_skin")));
     registerGroup(Text.key("adapt.skill.pickaxe.group.yield"), List.of(Id.parseAdapt("adapt:pickaxe/autosmelt"), Id.parseAdapt("adapt:pickaxe/chisel"), Id.parseAdapt("adapt:pickaxe/drop_to_inventory"), Id.parseAdapt("adapt:pickaxe/silk_spawner"), Id.parseAdapt("adapt:pickaxe/gem_polish")));
     registerGroup(Text.key("adapt.skill.pickaxe.group.senses"), List.of(Id.parseAdapt("adapt:pickaxe/quarry_sense"), Id.parseAdapt("adapt:pickaxe/glow_miner")));
@@ -331,6 +342,56 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
     return Map.of("reach", Format.f(getConfig().masterworkReach, 2));
   }
 
+  @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    Config config = getConfig();
+    if (Veinbreaker.ID.equals(mastery)) {
+      return Map.of("gap", Integer.toString(config.veinbreakerGap));
+    }
+    if (Borer.ID.equals(mastery)) {
+      return Map.of("seconds", Format.f(config.borerBonusTicks / 20D, 1));
+    }
+    if (OreReader.ID.equals(mastery)) {
+      return Map.of("seconds", Format.f(config.oreReaderGlowMillis / 1000D, 1), "factor", Format.f(config.oreReaderRangeFactor, 1));
+    }
+    return Map.of();
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("reach", Format.f(getConfig().capstoneReach, 2), "range", Integer.toString(getConfig().capstoneVeinminerRange));
+  }
+
+  /** Veinbreaker: blocks of stone a vein jumps. */
+  public int veinbreakerGap() {
+    return Math.max(0, getConfig().veinbreakerGap);
+  }
+
+  /** Borer: ticks added to the deepslate and obsidian speed boosts. */
+  public int borerBonusTicks() {
+    return Math.max(0, getConfig().borerBonusTicks);
+  }
+
+  /** Ore Reader: how long a scan widens Glow Miner, in milliseconds. */
+  public long oreReaderGlowMillis() {
+    return Math.max(0L, getConfig().oreReaderGlowMillis);
+  }
+
+  /** Ore Reader: what a scan multiplies Glow Miner's range by. */
+  public double oreReaderRangeFactor() {
+    return Math.max(1D, getConfig().oreReaderRangeFactor);
+  }
+
+  /** Capstone on Bukkit servers: blocks added to {@code player}'s Veinminer range, 0 without the capstone. */
+  public int veinminerBonusRange(PlayerRef player) {
+    return !AdaptApi.platform().host().family().isModded() && capstone(player) ? Math.max(0, getConfig().capstoneVeinminerRange) : 0;
+  }
+
+  /** The extra reach of {@code player}'s pickaxe: the capstone's on mod loaders, else the masterwork's. */
+  private double reachBlocks(PlayerRef player) {
+    return AdaptApi.platform().host().family().isModded() && capstone(player) ? getConfig().capstoneReach : getConfig().masterworkReach;
+  }
+
   /**
    * Masterwork perk on versions without block reach: a swing with a pickaxe at a block past vanilla reach mines it at
    * vanilla speed, and the player breaks it as their own.
@@ -343,7 +404,7 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
         || p.hasAttribute(Attributes.BLOCK_INTERACTION_RANGE) || !masterworked(p)) {
       return;
     }
-    ReachMining.Swing swing = reachMining.swing(p, held, getConfig().masterworkReach, AdaptApi.platform().host().currentTick());
+    ReachMining.Swing swing = reachMining.swing(p, held, reachBlocks(p), AdaptApi.platform().host().currentTick());
     if (swing == null) {
       return;
     }
@@ -357,8 +418,8 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
   }
 
   /**
-   * Masterwork perk: a pickaxe in hand reaches farther; anything else, or no masterwork, takes the reach away. Versions
-   * without block reach mine past it through the swing handler instead.
+   * Masterwork perk: a pickaxe in hand reaches farther, as far as the capstone's reach on mod loaders; anything else, or
+   * no masterwork, takes the reach away. Versions without block reach mine past it through the swing handler instead.
    */
   private void reach(PlayerRef player, ItemRef held) {
     if (!player.hasAttribute(Attributes.BLOCK_INTERACTION_RANGE)) {
@@ -371,7 +432,7 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
       return;
     }
     AttributeMod current = player.modifier(Attributes.BLOCK_INTERACTION_RANGE, MASTERWORK_REACH);
-    double amount = getConfig().masterworkReach;
+    double amount = reachBlocks(player);
     if (current == null || current.amount() != amount) {
       player.setTransientModifier(Attributes.BLOCK_INTERACTION_RANGE,
           new AttributeMod(MASTERWORK_REACH, amount, AttributeOperation.ADD_VALUE));
@@ -489,6 +550,18 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
     public boolean toolBehaviourRule = true;
     @ConfigDoc(value = "Blocks of extra reach a masterworked player gets while holding a pickaxe.", impact = "Higher values let masterworked miners break and place blocks from farther away.")
     double masterworkReach = 3D;
+    @ConfigDoc(value = "Veinbreaker Mastery: blocks of stone between two ores of the same vein that Veinminer jumps.", impact = "Higher values join ores farther apart into one vein.")
+    int veinbreakerGap = 1;
+    @ConfigDoc(value = "Borer Mastery: ticks the Deep Core and Obsidian Rush speed boosts last longer.", impact = "Higher values keep the boosts running longer between swings.")
+    int borerBonusTicks = 100;
+    @ConfigDoc(value = "Ore Reader Mastery: how long a Quarry Sense scan widens Glow Miner's range, in milliseconds.", impact = "Higher values keep the wider range longer after each scan.")
+    long oreReaderGlowMillis = 60000L;
+    @ConfigDoc(value = "Ore Reader Mastery: what a Quarry Sense scan multiplies Glow Miner's range by.", impact = "Higher values light ores farther away after each scan.")
+    double oreReaderRangeFactor = 2D;
+    @ConfigDoc(value = "Capstone on mod loaders: blocks of extra reach while holding a pickaxe, in place of the masterwork reach.", impact = "Higher values let miners break and place blocks from farther away.")
+    double capstoneReach = 5D;
+    @ConfigDoc(value = "Capstone on Bukkit servers: blocks added to the Veinminer range.", impact = "Higher values let Veinminer follow a vein farther.")
+    int capstoneVeinminerRange = 2;
 
     public Config() {
     }

@@ -102,7 +102,7 @@ public class ExcavationTreasureHunter extends SimpleAdaptation<ExcavationTreasur
       return;
     }
 
-    ExcavationFinds.unearthTreasure(this, p, e.block().center(), roll);
+    ExcavationFinds.unearthTreasure(this, p, e.block().center(), roll, mastery(p, GravediggersLot.ID));
     addStat(p, "excavation.treasure-hunter.treasures-found", 1);
     xp(p, getConfig().xpPerTreasure);
   }

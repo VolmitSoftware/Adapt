@@ -124,7 +124,7 @@ final class ScreenSamples implements PackViews, PackActions {
       "recovery", "ricochet-bolt", "webshot"};
 
   /** Masterwork at skill level 20 adding one level; Hunter is masterworked as Apex Hunter. */
-  static final MasterworkView MASTERWORK = new MasterworkView(20, 1, List.of(
+  static final MasterworkView MASTERWORK = new MasterworkView(20, 1, 20, 30, List.of(
       new MasterworkView.Entry(skill("hunter"), "Apex Hunter", "Wounded prey cannot outrun you"),
       new MasterworkView.Entry(skill("herbalism"), "Verdant Hand", "Crops you plant never trample")));
 
@@ -692,6 +692,11 @@ final class ScreenSamples implements PackViews, PackActions {
   @Override
   public String unmasterwork(PlayerRef ignored, String skillId) {
     return null;
+  }
+
+  @Override
+  public boolean buyMastery(PlayerRef ignored, String skillId, String masteryId) {
+    return false;
   }
 
   @Override

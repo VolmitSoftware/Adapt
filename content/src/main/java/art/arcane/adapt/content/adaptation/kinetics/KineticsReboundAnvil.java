@@ -43,6 +43,8 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
   private static final String SLOT_CUSHION = "cushion";
 
   private final Map<UUID, Long> coiledUntil = playerState();
+  private final Map<UUID, Integer> skyfallChains = playerState();
+  private final Map<UUID, Float> keptFalls = playerState();
   private final KineticsLandingWatch landings = new KineticsLandingWatch(playerState(), playerState());
 
   public KineticsReboundAnvil() {
@@ -84,6 +86,7 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
       return;
     }
 
+    Skyfall.smash(this, p, bouncing(p));
     coil(p, level);
     addStat(p, "kinetics.rebound.windows", 1);
   }
@@ -93,6 +96,10 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
   public void on(PlayerMoveEvent e) {
     if (coiledUntil.isEmpty()) {
       return;
+    }
+    Float kept = keptFalls.isEmpty() ? null : keptFalls.remove(e.player().uuid());
+    if (kept != null && !e.player().isOnGround() && e.player().fallDistance() < kept) {
+      e.player().setFallDistance(kept);
     }
     Long until = coiledUntil.get(e.player().uuid());
     if (until == null) {
@@ -118,6 +125,8 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
   @Override
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     coiledUntil.remove(player.uuid());
+    skyfallChains.remove(player.uuid());
+    keptFalls.remove(player.uuid());
     landings.forget(player.uuid());
   }
 
@@ -125,6 +134,30 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
   public void unregister() {
     landings.clear();
     super.unregister();
+  }
+
+  private boolean bouncing(PlayerRef p) {
+    Long until = coiledUntil.get(p.uuid());
+    return until != null && System.currentTimeMillis() < until;
+  }
+
+  /** Skyfall: the smash keeps {@code height}, restored after vanilla resets the fall on the smash. */
+  void keepFall(PlayerRef p, float height) {
+    keptFalls.put(p.uuid(), height);
+  }
+
+  /** Skyfall: smashes in a row during the bounce so far. */
+  int chain(PlayerRef p) {
+    return skyfallChains.getOrDefault(p.uuid(), 0);
+  }
+
+  /** Skyfall: sets the smashes in a row so far; 0 ends the chain. */
+  void chain(PlayerRef p, int chained) {
+    if (chained <= 0) {
+      skyfallChains.remove(p.uuid());
+    } else {
+      skyfallChains.put(p.uuid(), chained);
+    }
   }
 
   private void coil(PlayerRef p, int level) {
@@ -150,6 +183,11 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
       case DENY -> false;
       case DEFAULT -> originalResult;
     };
+  }
+
+  /** Skyfall: how many smashes in a row during the bounce keep their fall height. */
+  public int getSkyfallChains() {
+    return Math.max(0, getConfig().skyfallChains);
   }
 
   private double getBounciness(int level) {
@@ -182,6 +220,8 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
     double windowTicksBase = 40;
     @ConfigDoc(value = "Additional rebound window duration in ticks at maximum level progression.", impact = "Higher values give max-level players longer to land the springy bounce.")
     double windowTicksFactor = 30;
+    @ConfigDoc(value = "Skyfall Mastery: smashes in a row during the bounce that keep your fall height.", impact = "Higher values let longer smash chains keep their full height.")
+    int skyfallChains = 3;
 
     public Config() {
       baseCost = 2;

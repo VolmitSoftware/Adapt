@@ -190,7 +190,7 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
     if (delayTicks > 30) {
       AdaptApi.scheduler().runAt(block.location(), () -> warnScaffold(block), delayTicks - 20);
     }
-    AdaptApi.scheduler().runAt(block.location(), () -> removeScaffold(block), delayTicks);
+    AdaptApi.scheduler().runAt(block.location(), () -> expireScaffold(block), delayTicks);
   }
 
   private boolean buildingArmed(PlayerRef player) {
@@ -198,7 +198,8 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
   }
 
   private void warnScaffold(BlockRef block) {
-    if (!scaffolds.containsKey(ArchitectDemolition.BlockKey.of(block))) {
+    ScaffoldMark mark = scaffolds.get(ArchitectDemolition.BlockKey.of(block));
+    if (mark == null || HighSteel.heldTicks(this, mark.owner(), block) > 0) {
       return;
     }
     cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.SCAFFOLD_WARN), FxPriority.AMBIENT,
@@ -283,6 +284,19 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
     if (mine != null) {
       mine.remove(key);
     }
+  }
+
+  /** The scaffold's timer: High Steel keeps it while its owner stays near, checking again later; else it dissolves. */
+  private void expireScaffold(BlockRef block) {
+    ScaffoldMark mark = scaffolds.get(ArchitectDemolition.BlockKey.of(block));
+    if (mark == null) {
+      return;
+    }
+    int held = HighSteel.heldTicks(this, mark.owner(), block);
+    if (held > 0 && AdaptApi.scheduler().runAt(block.location(), () -> expireScaffold(block), held)) {
+      return;
+    }
+    removeScaffold(block);
   }
 
   private void removeScaffold(BlockRef block) {

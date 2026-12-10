@@ -69,9 +69,21 @@ public final class ExcavationFinds {
 
   /** Drops a treasure roll at {@code drop} with a sparkle, brighter for rare entries. */
   public static void unearthTreasure(Adaptation<?> owner, PlayerRef cause, Loc drop, ExcavationLoot.Roll roll) {
+    unearthTreasure(owner, cause, drop, roll, false);
+  }
+
+  /** {@link #unearthTreasure}, with the roll put straight into {@code cause}'s inventory when {@code pocketed}. */
+  static void unearthTreasure(Adaptation<?> owner, PlayerRef cause, Loc drop, ExcavationLoot.Roll roll,
+                              boolean pocketed) {
     ItemOps items = AdaptApi.platform().host().items();
     boolean rare = roll.weight() <= 6.0D;
-    surface(cause, drop, items.create(roll.material(), roll.amount()), rare ? AdaptIds.Sounds.EXCAVATION_TREASURE : null);
+    ItemRef find = items.create(roll.material(), roll.amount());
+    Id arriveSound = rare ? AdaptIds.Sounds.EXCAVATION_TREASURE : null;
+    if (pocketed) {
+      pocket(cause, drop, find, arriveSound);
+    } else {
+      surface(cause, drop, find, arriveSound);
+    }
     ExcavationTreasureHunter.unearthFx(owner, drop, items.create(roll.material()), rare, cause);
   }
 
@@ -88,6 +100,19 @@ public final class ExcavationFinds {
     ItemOps items = AdaptApi.platform().host().items();
     surface(cause, drop, items.create(bonus, 1), null);
     ExcavationMudlark.bonusFx(owner, drop, items.create(bonus), cause);
+  }
+
+  /**
+   * A find that goes to {@code player}'s inventory, flying there where sprites are drawn; what does not fit drops at
+   * their feet.
+   */
+  private static void pocket(PlayerRef player, Loc at, ItemRef item, @Nullable Id arriveSound) {
+    if (ExcavationFidelity.pocket(player, item, at, arriveSound)) {
+      return;
+    }
+    for (ItemRef left : player.inventory().addItem(item.copy())) {
+      player.world().dropItemNaturally(player.location().position(), left);
+    }
   }
 
   /** A find flies from the ground to {@code player}'s inventory where sprites are drawn, and drops there elsewhere. */

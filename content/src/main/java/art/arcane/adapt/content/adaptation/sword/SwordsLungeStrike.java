@@ -127,6 +127,7 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
     }
 
     lungeCooldown.mark(p.uuid(), (long) getConfig().cooldownMillis);
+    Bladedance.surge(this, p);
     LivingRef target = combat.target();
     if (!lunges.granted(p)) {
       surge(p, getSurge(combat.level()), getConfig().verticalBoost);

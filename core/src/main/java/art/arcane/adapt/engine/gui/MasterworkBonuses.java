@@ -12,6 +12,8 @@ import art.arcane.adapt.client.view.MasterworkGains;
 import art.arcane.adapt.client.view.MasterworkPage;
 import art.arcane.adapt.client.view.MutationEntry;
 import art.arcane.adapt.engine.component.ComponentHost;
+import art.arcane.adapt.api.content.Mastery;
+import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.masterwork.MasterworkSummary;
 import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.engine.player.PlayerApi;
@@ -41,7 +43,8 @@ import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 
 /**
  * What masterworking a skill gives this player, before and after they do: the sections of {@link MasterworkPage} as a
- * list, one row per section with its heading in the first column, laid out as the mutation's gains are. The action
+ * list, one row per section with its heading in the first column, laid out as the mutation's gains are. A Mastery's
+ * row holds what buys it, then the adaptations it binds; a click buys it, or opens the adaptation. The action
  * slot holds Masterwork, which opens the {@link MasterworkRitual}, or what blocks it, or Masterworked; in debug mode a
  * masterworked skill's tools slot undoes it on a second click.
  */
@@ -49,7 +52,8 @@ public final class MasterworkBonuses {
   private static final Id MASTERWORK = Id.minecraft("netherite_upgrade_smithing_template");
   private static final Id PERK = Id.minecraft("nether_star");
   private static final Id LEVELS = Id.minecraft("experience_bottle");
-  private static final Id GROUPS = Id.minecraft("chain");
+  private static final Id MASTERY = Id.minecraft("iron_chain");
+  private static final Id CAPSTONE = Id.minecraft("beacon");
   private static final Id WHEN_LEARNED = Id.minecraft("book");
   private static final Id COST = Id.minecraft("gold_nugget");
   private static final Id CLOSES = Id.minecraft("barrier");
@@ -97,7 +101,7 @@ public final class MasterworkBonuses {
         .setRole(MenuRole.HEADER));
     GuiFrame.body(window, layout.page(shown), (GuiFrame.Cell<MasterworkPage.Entry> cell) -> cell.heading()
         ? heading(sections.get(cell.group()))
-        : entry(cell.item(), opener(player, skill, sections.get(cell.group()).kind(), cell.item()))
+        : entry(cell.item(), opener(player, skill, cell.item(), shown))
             .setSection(sections.get(cell.group()).heading()));
     GuiFrame.back(window, () -> ComponentHost.of(skill).openGui(player));
     GuiFrame.pager(window, shown, layout.pageCount(), total, (int target) -> open(player, skill, target, false));
@@ -188,7 +192,8 @@ public final class MasterworkBonuses {
     Id material = switch (section.kind()) {
       case PERK -> PERK;
       case LEVELS -> LEVELS;
-      case GROUPS -> GROUPS;
+      case MASTERY -> MASTERY;
+      case CAPSTONE -> CAPSTONE;
       case WHEN_LEARNED -> WHEN_LEARNED;
       case COST -> COST;
       case CLOSES -> CLOSES;
@@ -202,6 +207,7 @@ public final class MasterworkBonuses {
   private static GuiElement entry(MasterworkPage.Entry entry, Runnable open) {
     TextFormat name = switch (entry.tone()) {
       case GAIN -> TextFormat.WHITE;
+      case OFFER -> TextFormat.GREEN;
       case STILL -> TextFormat.GRAY;
       case CLOSED -> TextFormat.RED;
     };
@@ -212,7 +218,11 @@ public final class MasterworkBonuses {
       element.onLeftClick((MenuClick e) -> open.run());
     }
     if (!entry.value().isEmpty()) {
-      element.addLore((entry.tone() == MasterworkPage.Tone.GAIN ? TextFormat.GOLD : TextFormat.DARK_GRAY) + entry.value());
+      element.addLore(switch (entry.tone()) {
+        case GAIN -> TextFormat.GOLD;
+        case OFFER -> TextFormat.GREEN;
+        case STILL, CLOSED -> TextFormat.DARK_GRAY;
+      } + entry.value());
     }
     for (String line : entry.lines()) {
       element.addLore(TextFormat.YELLOW + line);
@@ -220,10 +230,26 @@ public final class MasterworkBonuses {
     return element;
   }
 
-  /** What a click on {@code entry} opens: its adaptation's page for an entry of the skill's adaptations, else nothing. */
-  private static Runnable opener(PlayerRef player, Skill<?> skill, MasterworkPage.Kind kind, MasterworkPage.Entry entry) {
-    if (kind != MasterworkPage.Kind.LEVELS && kind != MasterworkPage.Kind.WHEN_LEARNED) {
-      return null;
+  /**
+   * What a click on {@code entry} does: buys the Mastery or capstone it offers, opens its adaptation's page for an
+   * entry of the skill's adaptations, else nothing.
+   */
+  private static Runnable opener(PlayerRef player, Skill<?> skill, MasterworkPage.Entry entry, int page) {
+    boolean capstone = MasterworkPage.CAPSTONE.equals(entry.id());
+    if (capstone || entry.id().startsWith(MasterworkPage.MASTERY)) {
+      return entry.tone() != MasterworkPage.Tone.OFFER ? null : () -> {
+        AdaptPlayer adaptPlayer = adaptPlayer(player);
+        Id id = capstone ? null : Id.tryParse(entry.id().substring(MasterworkPage.MASTERY.length()));
+        Mastery mastery = id == null ? null : Masteries.group(skill, id);
+        if (adaptPlayer != null && (capstone || mastery != null)) {
+          Masteries.Purchase purchase = capstone ? Masteries.buyCapstone(adaptPlayer.getData(), skill)
+              : Masteries.buy(adaptPlayer.getData(), skill, mastery);
+          if (purchase != Masteries.Purchase.BOUGHT) {
+            MenuSounds.play(player, MenuSounds.Action.REFUSE);
+          }
+        }
+        open(player, skill, page, false);
+      };
     }
     Adaptation<?> adaptation = SkillMutations.find(skill, entry.id());
     return adaptation == null ? null : () -> ComponentHost.of(adaptation).openGui(player);

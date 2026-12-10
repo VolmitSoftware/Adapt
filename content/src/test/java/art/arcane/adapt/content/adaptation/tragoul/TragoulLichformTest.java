@@ -105,6 +105,29 @@ class TragoulLichformTest {
     assertThat(player.health()).isEqualTo(1D);
   }
 
+  @Test
+  void aKillAfterTheSpiritEndsHealsNothing() throws Exception {
+    rites.getConfig().spiritDurationTicks = 1;
+    masterwork();
+    adapt.post(killingBlow());
+
+    Thread.sleep(200L);
+    adapt.post(kill());
+
+    assertThat(player.health()).isEqualTo(1D);
+  }
+
+  @Test
+  void anUnmasterworkEndsTheLichform() {
+    masterwork();
+    adapt.post(killingBlow());
+
+    assertThat(SkillMasterworks.unmasterwork(profile.getData(), SkillTragOul.ID)).isEqualTo(SkillMasterworks.Removal.UNMASTERWORKED);
+    adapt.post(kill());
+
+    assertThat(player.health()).isEqualTo(1D);
+  }
+
   private void masterwork() {
     PlayerSkillLine line = profile.getData().getSkillLine("tragoul");
     line.setXp(XP.getXpForLevel(20) + 1D);

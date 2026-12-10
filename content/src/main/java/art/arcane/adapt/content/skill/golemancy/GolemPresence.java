@@ -34,11 +34,13 @@ public final class GolemPresence implements GolemWorkSpeed.Source {
   private static final int SHARE_GRACE_TICKS = 10;
 
   private final Predicate<PlayerRef> masterworked;
+  private final Predicate<PlayerRef> capstone;
   private final Supplier<Tuning> tuning;
   private final Map<UUID, TaskHandle> pulses = new ConcurrentHashMap<>();
 
-  public GolemPresence(Predicate<PlayerRef> masterworked, Supplier<Tuning> tuning) {
+  public GolemPresence(Predicate<PlayerRef> masterworked, Predicate<PlayerRef> capstone, Supplier<Tuning> tuning) {
     this.masterworked = masterworked;
+    this.capstone = capstone;
     this.tuning = tuning;
   }
 
@@ -64,7 +66,7 @@ public final class GolemPresence implements GolemWorkSpeed.Source {
     }
     PlayerRef owner = AdaptApi.players().find(handle.owner()).map(PlayerProfile::player).orElse(null);
     MobRef golem = handle.entity();
-    return owner != null && golem != null && masterworked.test(owner) && within(owner.location(), golem.location(), tuning.get().range())
+    return owner != null && golem != null && masterworked.test(owner) && within(owner.location(), golem.location(), range(owner, tuning.get()))
         ? Optional.of(owner) : Optional.empty();
   }
 
@@ -110,13 +112,14 @@ public final class GolemPresence implements GolemWorkSpeed.Source {
       return;
     }
     Loc at = player.location();
+    double range = range(player, current);
     for (GolemHandle handle : registry.get().loadedOf(player.uuid())) {
       MobRef golem = handle.entity();
       if (golem == null || handle.isRetired() || handle.isDormant()) {
         continue;
       }
       AdaptApi.scheduler().runEntity(golem, () -> {
-        if (golem.isValid() && !golem.isDead() && within(at, golem.location(), current.range())) {
+        if (golem.isValid() && !golem.isDead() && within(at, golem.location(), range)) {
           for (EffectInstance effect : shared) {
             golem.addEffect(effect);
           }
@@ -143,6 +146,11 @@ public final class GolemPresence implements GolemWorkSpeed.Source {
     return shared;
   }
 
+  /** How far {@code owner}'s presence reaches: the capstone range once they bought the capstone. */
+  private double range(PlayerRef owner, Tuning current) {
+    return capstone.test(owner) ? current.capstoneRange() : current.range();
+  }
+
   private static boolean within(Loc owner, Loc golem, double range) {
     WorldRef ownerWorld = owner == null ? null : owner.world();
     WorldRef golemWorld = golem == null ? null : golem.world();
@@ -151,10 +159,11 @@ public final class GolemPresence implements GolemWorkSpeed.Source {
   }
 
   /**
-   * @param range      blocks from the owner within which golems are present
-   * @param speedBonus how much faster present golems work, and how much harder they hit, as a fraction
-   * @param pulseTicks ticks between effect shares
+   * @param range         blocks from the owner within which golems are present
+   * @param capstoneRange the range once the owner bought the capstone
+   * @param speedBonus    how much faster present golems work, and how much harder they hit, as a fraction
+   * @param pulseTicks    ticks between effect shares
    */
-  public record Tuning(double range, double speedBonus, int pulseTicks) {
+  public record Tuning(double range, double capstoneRange, double speedBonus, int pulseTicks) {
   }
 }

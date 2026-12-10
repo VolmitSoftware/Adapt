@@ -121,7 +121,7 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
     }
 
     attacker = combat.attacker();
-    e.setDamage(e.damage() * (1D + getDamageBonus(combat.level())));
+    e.setDamage(e.damage() * (1D + getDamageBonus(combat.level())) * SingleCombat.riposte(this, attacker, combat.target()));
     if (masterworked(attacker)) {
       throwBack(attacker, combat.target());
     }

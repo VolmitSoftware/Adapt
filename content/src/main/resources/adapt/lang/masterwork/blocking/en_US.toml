@@ -1,7 +1,21 @@
-# Masterwork text of blocking: [skill.blocking] masterwork_perk, and [blocking.<adaptation>] masterwork
+# Masterwork text of blocking: [skill.blocking] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.blocking.mastery_perk] <mastery> is a Mastery's joint effect), and [blocking.<adaptation>] masterwork
 
 [skill.blocking]
 masterwork_perk = "Guard Chain: a Perfect Guard opens {time} of Riposte. Counter Guard always strikes back, Mirror Block reflects every shot, and Shield Wall covers {area}x the area."
+masterwork_capstone = "The riposte window lasts {time}, +{step} per counter, up to {max}."
+
+[skill.blocking.mastery]
+armorer = "Armorer"
+turnabout = "Turnabout"
+shield_line = "Shield Line"
+shieldsmith = "Shieldsmith"
+
+[skill.blocking.mastery_perk]
+armorer = "While you ride with your shield raised, your mount takes {reduction} less damage."
+turnabout = "Perfect Guard timing is {window} easier and sends arrows back at the shooter."
+shield_line = "Bastion Stance works while sneak-walking. Allies behind your shield also resist knockback."
+shieldsmith = "A shield bash ends your shield's cooldown and gives Resistance for {time}."
 
 [blocking.multi_armor]
 masterwork = "Chestplate and elytra swap with no 3-second wait."

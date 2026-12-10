@@ -123,7 +123,7 @@ public class EnchantingGrindstoneRecovery extends SimpleAdaptation<EnchantingGri
     Map<Id, Integer> recoverable = new LinkedHashMap<>(pull.source().enchantments());
     recoverable.keySet().removeAll(EnchantingGrindstones.libraryEnchants(pull.source()));
     recoverable.keySet().removeIf(EnchantingCurseCleansing::isCurse);
-    ItemRef recovered = makeBook(recoverable);
+    ItemRef recovered = makeBook(p, recoverable);
     if (recovered != null) {
       grindstones.commitNextTick(p, pull, (EnchantingGrindstones.Pull done) -> commitRecovery(p, done, recovered));
     }
@@ -190,13 +190,12 @@ public class EnchantingGrindstoneRecovery extends SimpleAdaptation<EnchantingGri
         .start();
   }
 
-  private ItemRef makeBook(Map<Id, Integer> source) {
+  private ItemRef makeBook(PlayerRef p, Map<Id, Integer> source) {
     if (source.isEmpty()) {
       return null;
     }
 
-    List<Map.Entry<Id, Integer>> entries = new ArrayList<>(source.entrySet());
-    Map.Entry<Id, Integer> picked = entries.get(ThreadLocalRandom.current().nextInt(entries.size()));
+    Map.Entry<Id, Integer> picked = GrindersArt.pick(this, p, new ArrayList<>(source.entrySet()));
     return EnchantingGrindstones.book(picked.getKey(), picked.getValue());
   }
 

@@ -6509,6 +6509,7 @@ quip = "Đi bộ là dành cho người rảnh"
 unlock_quip_1 = "Đôi chân vừa học mẹo mới"
 unlock_quip_2 = "Trọng lực giờ chỉ là gợi ý"
 masterwork_perk = "Trạng Thái Dòng Chảy: mỗi động tác Nhanh Nhẹn khác nhau trong vòng {time} kể từ động tác trước cộng một tầng Dòng Chảy, tối đa {stacks}, mỗi tầng tăng {speed} tốc độ di chuyển; ở {stacks} tầng, các động tác Nhanh Nhẹn không có thời gian hồi. Dòng Chảy kết thúc {time} sau khi bạn ngừng di chuyển. Bạn cũng giữ được một lần nhảy đôi giữa không trung (trừ khi kích hoạt của Chớp Nhoáng là nhảy đôi), và mỗi cú đạp Nhảy Tường trả lại lượt đó."
+masterwork_capstone = "Trạng Thái Dòng Chảy cộng dồn tới {stacks} tầng (trước là {base_stacks}) và kéo dài {time} (trước là {base_time})."
 
 [adapt.skill.architect]
 name = "Kiến Trúc Sư"
@@ -6518,6 +6519,7 @@ quip = "Thực tại giờ là vật liệu xây dựng"
 unlock_quip_1 = "Đo một lần, đặt mọi thứ"
 unlock_quip_2 = "Bản vẽ tùy chọn, tham vọng bắt buộc"
 masterwork_perk = "Bản Thiết Kế Bậc Thầy: một hình chữ nhật Đường Phấn tối đa {side}x{side} là một khung vẽ. Cúi người nhấp chuột phải bằng gậy phấn với một khối trong tay phụ để lấp đầy nó từ túi đồ, mỗi ô một khối, và dùng Tạo Hình Thông Minh lên bất kỳ khối nào bên trong sẽ xoay mọi khối trong đó."
+masterwork_capstone = "Bản Thiết Kế Bậc Thầy lấp đầy một hình chữ nhật Đường Phấn tối đa {side} x {side}."
 
 [adapt.skill.axes]
 name = "Rìu"
@@ -6527,6 +6529,19 @@ quip = "Cây cối đã nghe danh bạn"
 unlock_quip_1 = "Chặt trước, không bao giờ hỏi"
 unlock_quip_2 = "Ngày tiều phu, đêm hung thần"
 masterwork_perk = "Đòn Nặng: {hits} đòn rìu vào cùng một mục tiêu trong {window} kết thúc bằng một cú hất tung nó lên và nhân đôi cung của Chém Quét."
+masterwork_capstone = "{hits} đòn có thể cách nhau tới {window}. Cú hất tung khiến giáp của mục tiêu bị phá hoàn toàn."
+
+[adapt.skill.axes.mastery]
+woodsman = "Tiều Phu"
+armor_breaker = "Kẻ Phá Giáp"
+hurler = "Kẻ Ném Rìu"
+ironbark = "Vỏ Sắt"
+
+[adapt.skill.axes.mastery_perk]
+woodsman = "Lén phá một khúc gỗ: cả cây đổ xuống, kể cả lá. Tầm với +{reach} khối."
+armor_breaker = "Các đòn thêm của Chém Quét cũng phá giáp. Khi phá giáp tối đa: +{bonus} sát thương rìu trong {time}."
+hurler = "Rìu ném chẻ được khiên cũng gây sát thương cộng thêm của Kẻ Phá Khiên."
+ironbark = "Đập Đất tiêu hao các tim hấp thụ từ việc chặt gỗ: mỗi tim +{boost} bán kính và sát thương."
 
 [adapt.skill.brewing]
 name = "Pha Chế"
@@ -6536,6 +6551,7 @@ quip = "Sủi gấp đôi, rắc rối gấp đôi"
 unlock_quip_1 = "Vị kinh khủng, hiệu quả tuyệt vời"
 unlock_quip_2 = "Lắc đều, đừng hỏi"
 masterwork_perk = "Hỗn Hợp Bất Ổn: thuốc ném hoặc thuốc lưu lại do bạn pha rơi trúng sinh vật đang chịu một loại thuốc khác của bạn sẽ kích nổ cả hai. Cả hai lan ra {radius} khối và mạnh hơn một cấp trong {time}."
+masterwork_capstone = "Hai lần cùng một loại thuốc trên một mục tiêu cũng phát nổ: {radius} khối, mạnh hơn {levels} cấp."
 
 [adapt.skill.blocking]
 name = "Phòng Thủ"
@@ -6545,11 +6561,24 @@ quip = "Cái khiên vốn là vũ khí từ đầu"
 unlock_quip_1 = "Hôm nay thì không, đồ nhọn hoắt"
 unlock_quip_2 = "Đánh nữa đi, thử xem"
 masterwork_perk = "Chuỗi Thủ: Đỡ Đòn Hoàn Hảo mở Phản Kích trong {time}. Thế Thủ Phản Đòn luôn đánh trả, Đỡ Phản Chiếu phản lại mọi phát bắn, và Tường Khiên che phủ diện tích gấp {area} lần."
+masterwork_capstone = "Phản Kích kéo dài {time}, thêm {step} mỗi lần phản đòn, tối đa {max}."
 
 [adapt.skill.blocking.group]
 guard = "Phòng thủ"
 counter = "Phản đòn"
 gear = "Trang bị"
+
+[adapt.skill.blocking.mastery]
+armorer = "Thợ Giáp"
+turnabout = "Quay Ngược"
+shield_line = "Hàng Khiên"
+shieldsmith = "Thợ Rèn Khiên"
+
+[adapt.skill.blocking.mastery_perk]
+armorer = "Khi bạn cưỡi thú và giơ khiên, thú cưỡi nhận ít hơn {reduction} sát thương."
+turnabout = "Đỡ Đòn Hoàn Hảo dễ canh thời điểm hơn {window} và bắn trả mũi tên về phía kẻ bắn."
+shield_line = "Thế Pháo Đài hoạt động cả khi đi lén, và đồng minh sau khiên của bạn cũng chống được hất lùi."
+shieldsmith = "Một cú đập khiên kết thúc thời gian hồi của khiên và cho Kháng Cự trong {time}."
 
 [adapt.skill.crafting]
 name = "Chế Tạo"
@@ -6559,6 +6588,7 @@ quip = "Sao phải mua khi tự làm được"
 unlock_quip_1 = "Cần lắp ráp đôi chút"
 unlock_quip_2 = "Lần này thừa ít linh kiện hơn"
 masterwork_perk = "Xưởng: nhấp vào một công thức trong sách công thức tại bàn chế tạo hoặc Bàn Di Động sẽ lấy những gì túi đồ còn thiếu từ rương Ender, các Ba lô bạn mang theo và các vật chứa trong vòng {range} khối."
+masterwork_capstone = "Xưởng lấy nguyên liệu từ các vật chứa trong vòng {range} khối."
 
 [adapt.skill.discovery]
 name = "Khám Phá"
@@ -6568,6 +6598,8 @@ quip = "Thế giới rộng hơn bạn tưởng"
 unlock_quip_1 = "Tò mò lại được đền đáp"
 unlock_quip_2 = "Bạn nhìn nơi chẳng ai nhìn"
 masterwork_perk = "Nhà Tự Nhiên Học: một loài có phần thưởng Ghi Chép Thực Địa đã đạt mức trần sẽ thành Đã Nghiên Cứu. Thấu Hiểu đọc toàn bộ về nó ngay lập tức, bạn thấy nó xuyên tường trong vòng {range} khối, và đòn đánh đầu tiên của nó vào bạn trong mỗi trận không gây tác dụng gì. Một trận kết thúc sau {fight} không bị sinh vật đó đánh trúng."
+masterwork_capstone = "Bạn thấy các sinh vật Đã Nghiên Cứu xuyên tường trong vòng {range} khối, và đòn đánh đầu tiên của bạn lên một con trong mỗi trận là đòn chí mạng."
+scholar_skip = "Học Giả: kỹ năng bỏ qua {n}"
 
 [adapt.skill.discovery.group]
 exploring = "Khám phá"
@@ -6581,6 +6613,7 @@ quip = "Đọc chữ nhỏ đi. Nó phát sáng."
 unlock_quip_1 = "Ngân sách lapis vừa tăng"
 unlock_quip_2 = "Lấp lánh hơn, vẫn cây cuốc đó"
 masterwork_perk = "Đe Vững Chãi: đe không bao giờ từ chối việc của bạn vì quá đắt. Lần làm trước trên một vật phẩm không cộng thêm gì, và chi phí cấp dừng ở {cap}."
+masterwork_capstone = "Chi phí đe không bao giờ vượt quá {cap} cấp (trước đây {was})."
 
 [adapt.skill.enchanting.group]
 table = "Bàn"
@@ -6595,6 +6628,19 @@ quip = "Đào đào cái hố, chính thức"
 unlock_quip_1 = "Đất không ngờ tới chuyện này"
 unlock_quip_2 = "Sâu hơn, nhanh hơn, bẩn hơn"
 masterwork_perk = "Đất Tích Tụ: mỗi khối bạn đào bằng xẻng cộng 1 Đất, tối đa {max}. Kẻ Chuyển Đất và Đào Hang tiêu {cost} Đất thay cho thời gian hồi."
+masterwork_capstone = "Đòn cận chiến ném 1 khối đất hoặc đá cuội từ túi đồ của bạn: {damage} sát thương, khối bị tiêu hao."
+
+[adapt.skill.excavation.mastery]
+groundbreaker = "Kẻ Phá Đất"
+dowser = "Người Dò Mạch"
+earthshaper = "Kẻ Nặn Đất"
+gravediggers_lot = "Phần Của Kẻ Đào Mộ"
+
+[adapt.skill.excavation.mastery_perk]
+groundbreaker = "Mặt phẳng của Thợ Đào Hầm khớp theo mặt khối bạn đánh vào."
+dowser = "Xung Địa Chấn vẽ viền toàn bộ mạch quặng trong {time}."
+earthshaper = "Sóng của Kẻ Chuyển Đất cũng ném một cục đất vào mỗi sinh vật nó trúng."
+gravediggers_lot = "Kho báu đào được vào thẳng túi đồ. Quấy rầy một ngôi mộ cho Kháng Cự trong {time}."
 
 [adapt.skill.herbalism]
 name = "Thảo Dược Học"
@@ -6604,11 +6650,22 @@ quip = "Hãy nói chuyện với cây. Giờ chúng nghe."
 unlock_quip_1 = "Cà rốt của bạn tin bạn"
 unlock_quip_2 = "Lớn lên nào, các bé"
 masterwork_perk = "Trăng Mùa Gặt: phá một cây trồng đã chín bằng cuốc cũng thu hoạch tối đa {crops} cây chín cùng loại nối liền với nó. Mỗi cây được trồng lại bằng một hạt giống từ chính vật phẩm rơi của nó và tốn 1 độ bền của cuốc, và cứ mỗi {seeds} hạt giống thừa sẽ làm cây kém phát triển nhất của cánh đồng lớn thêm một giai đoạn."
+masterwork_capstone = "Một lần thu hoạch bằng cuốc quét tới {crops} cây trồng (trước là {was}), kể cả mụn cóc Nether và ca cao."
 
 [adapt.skill.herbalism.group]
 farming = "Trồng trọt"
 survival = "Sinh tồn"
 recipes = "Công thức"
+
+[adapt.skill.herbalism.mastery]
+tended_ground = "Đất Được Chăm"
+field_hand = "Tay Nhà Nông"
+foragers_table = "Bàn Của Người Hái Lượm"
+
+[adapt.skill.herbalism.mastery_perk]
+tended_ground = "Khi cầm hoa, Hào Quang Tăng Trưởng hoạt động nơi bạn nhìn, xa tới {blocks} khối."
+field_hand = "Mỗi lượt trồng lại đặt lại thời gian hồi của Người gieo hạt. Ủ Phân Dây Chuyền vươn xa thêm {blocks} khối."
+foragers_table = "Ăn khi đã no sẽ tích trữ tới {food} thức ăn. Khiên Đói dùng phần tích trữ trước."
 
 [adapt.skill.hunter]
 name = "Thợ Săn"
@@ -6618,10 +6675,21 @@ quip = "Quan trọng là hành trình. Và chiến lợi phẩm."
 unlock_quip_1 = "Có thứ ngoài kia nên lo lắng"
 unlock_quip_2 = "Giờ săn với thêm chút hận thù"
 masterwork_perk = "Cuồng Huyết: mỗi đòn bạn nhận tăng lợi ích khi trúng đòn thêm một cấp, tối đa +{stacks}, trong {time}; đánh trả sẽ làm mới. Lợi ích khi trúng đòn không tốn thanh đói và không bao giờ làm bạn trúng độc."
+masterwork_capstone = "Khi có {stacks} cộng dồn Cuồng Huyết, đòn đánh của bạn đẩy lùi kẻ tấn công xa gấp {factor} lần."
 
 [adapt.skill.hunter.group]
 struck = "Khi bị đánh"
 hunt = "Cuộc săn"
+
+[adapt.skill.hunter.mastery]
+cornered = "Bị dồn vào đường cùng"
+stalker = "Kẻ rình rập"
+trophy_hunter = "Thợ săn chiến lợi phẩm"
+
+[adapt.skill.hunter.mastery_perk]
+cornered = "Khi máu dưới {health}, đòn đánh của chính bạn cũng kích hoạt các hiệu ứng khi bị đánh."
+stalker = "Sinh vật bị mắc bẫy để lại vệt máu và giữ mức tăng sát thương của bạn khi còn mắc bẫy."
+trophy_hunter = "Sát thương thêm của Thợ Săn Đại Thú cũng trúng mọi sinh vật có từ {health} máu tối đa trở lên."
 
 [adapt.skill.nether]
 name = "Địa Ngục"
@@ -6631,6 +6699,7 @@ quip = "Mang kem chống nắng. Thật nhiều."
 unlock_quip_1 = "Bọn ghast sẽ nghe chuyện này"
 unlock_quip_2 = "Sát bên dung nham và vui vẻ"
 masterwork_perk = "Sinh Ra Từ Dung Nham: bạn bơi trong dung nham như trong nước, nó không bao giờ đốt bạn, và bạn nhìn rõ trong đó. Thanh đói giảm nhanh gấp {hunger} lần khi bạn ở dưới."
+masterwork_capstone = "Bơi trong dung nham không còn khiến thanh đói giảm nhanh gấp {hunger} lần."
 
 [adapt.skill.nether.group]
 fire = "Lửa"
@@ -6645,12 +6714,23 @@ quip = "Người lùn sẽ tự hào. Phần lớn."
 unlock_quip_1 = "Đá và đá, tận xương tủy"
 unlock_quip_2 = "May mà bạn cứ đào tiếp"
 masterwork_perk = "Tầm Với Sâu: cuốc chim đào khối xa hơn {reach} khối. Đào Mạch Quặng và Khoan Hầm bắt đầu từ khối ở xa, và vật phẩm rơi ra sẽ đến chỗ bạn."
+masterwork_capstone = "Có mod: cuốc chim thực sự với xa hơn {reach} khối. Vanilla: thay vào đó Đào Mạch Quặng được thêm +{range} khối tầm."
 
 [adapt.skill.pickaxe.group]
 mining = "Khai thác"
 yield = "Thu hoạch"
 senses = "Giác quan"
 upkeep = "Bảo dưỡng"
+
+[adapt.skill.pickaxe.mastery]
+veinbreaker = "Phá Mạch"
+borer = "Mũi Khoan"
+ore_reader = "Đọc Quặng"
+
+[adapt.skill.pickaxe.mastery_perk]
+veinbreaker = "Đào Mạch Quặng nhảy qua khe đá {gap} khối tới cùng loại quặng."
+borer = "Hiệu ứng tăng tốc khi đào đá phiến sâu và hắc diện thạch kéo dài thêm {seconds} giây."
+ore_reader = "Sau một lần quét Cảm Nhận Mỏ Đá, tầm của Thợ Mỏ Phát Sáng được nhân {factor} trong {seconds} giây."
 
 [adapt.skill.ranged]
 name = "Tầm Xa"
@@ -6660,6 +6740,19 @@ quip = "Khoảng cách là ngôn ngữ tình yêu"
 unlock_quip_1 = "Ngắm nhỏ, trượt nhỏ"
 unlock_quip_2 = "Đủ gần là đủ xa"
 masterwork_perk = "Phát Bắn Định Sẵn: giữ dây căng tối đa trong {time} để Tập Trung. Phát bắn đó luôn ghim chặt, xuyên thêm {pierce} mục tiêu, và tự khóa mục tiêu như Tên Tầm Tâm."
+masterwork_capstone = "Phát Bắn Định Sẵn bỏ qua hiệu ứng làm chậm của Kéo Cung Nặng."
+
+[adapt.skill.ranged.mastery]
+long_draw = "Kéo Dài"
+trickshot = "Phát Bắn Ảo Diệu"
+hobbling_shots = "Phát Bắn Cản Bước"
+skirmisher = "Du Kích"
+
+[adapt.skill.ranged.mastery_perk]
+long_draw = "Giữ dây căng tối đa {time}: không lệch hướng, và mũi tên nặng bay với tốc độ tối đa."
+trickshot = "Mỗi lần nảy hoặc xuyên thêm hiệu ứng làm chậm của Phát Bắn Ghim lên sinh vật trúng tiếp theo."
+hobbling_shots = "Bắn khi đang lén luôn ghim chặt; bắn khi đang ở trên không luôn làm bay lơ lửng. Mỗi loại hồi {cooldown}."
+skirmisher = "Lực giật lùi của Phát Bắn Lao xóa sát thương rơi của bạn."
 
 [adapt.skill.rift]
 name = "Khe Nứt"
@@ -6669,6 +6762,7 @@ quip = "Thực tại có vài đường may lỏng"
 unlock_quip_1 = "Đây, đó và một nơi khác"
 unlock_quip_2 = "Bọn Endermen muốn nói chuyện"
 masterwork_perk = "Lữ Khách Khe Nứt: Chớp Nhoáng giữ {charges} lượt và không bao giờ làm bạn bị thương. Sinh vật trên đường chớp nhận {damage} sát thương và phát sáng trong {time}."
+masterwork_capstone = "Hạ gục sinh vật mà bạn đã chớp xuyên qua sẽ trả lại một lượt Chớp Nhoáng."
 
 [adapt.skill.seaborne]
 name = "Hải Sinh"
@@ -6678,11 +6772,22 @@ quip = "Lục bục, chào mừng lên tàu"
 unlock_quip_1 = "Cá đang ghen tị"
 unlock_quip_2 = "Mưa hay nắng, tốt nhất là mưa"
 masterwork_perk = "Cơn Giông: cúi người và giơ đinh ba để gọi một cơn giông trong {time}. Trong bán kính {radius} khối quanh bạn, nơi đó được tính là có mưa với bạn và người chơi khác. Thời gian hồi {cooldown}."
+masterwork_capstone = "Mỗi tia sét thêm {step} mưa, tối đa {max}. Thời gian hồi {cooldown}."
 
 [adapt.skill.seaborne.group]
 swimming = "Bơi lội"
 combat = "Chiến đấu"
 harvest = "Thu hoạch biển"
+
+[adapt.skill.seaborne.mastery]
+deepdiver = "Thợ lặn sâu"
+tideguard = "Hộ vệ thủy triều"
+stormlord = "Chúa tể bão tố"
+
+[adapt.skill.seaborne.mastery_perk]
+deepdiver = "Bạn vẫn được tính là ướt trong {time} sau khi rời khỏi nước."
+tideguard = "Hồi máu và hiệu ứng không đói khi ướt kéo dài thêm {time} sau khi bạn khô."
+stormlord = "Đợt sóng của Gọi Thủy Triều làm sinh vật ướt sũng trong {time}. Sét đánh có tác dụng với sinh vật ướt sũng."
 
 [adapt.skill.stealth]
 name = "Tàng Hình"
@@ -6692,11 +6797,22 @@ quip = "Bạn chưa từng ở đây"
 unlock_quip_1 = "Suỵt. Bạn không thấy gì cả."
 unlock_quip_2 = "Bóng tối là bạn tốt"
 masterwork_perk = "Bóng Tối Sống: Mồi Nhử Bóng Tối của bạn tấn công thứ nó đã dụ với {share} sát thương vũ khí của bạn, và Đổi Chỗ Mồi Nhử để lại một đám Viên Khói ở cả hai đầu."
+masterwork_capstone = "Giữ {decoys} mồi nhử. Đổi Chỗ Mồi Nhử đến mồi thứ nhất, rồi mồi thứ hai, luân phiên."
 
 [adapt.skill.stealth.group]
 concealment = "Ẩn mình"
 tricks = "Mánh khóe"
 ambush = "Phục kích"
+
+[adapt.skill.stealth.mastery]
+nightcloak = "Áo Choàng Đêm"
+second_self = "Bản Thể Thứ Hai"
+knife_work = "Nghề Dao"
+
+[adapt.skill.stealth.mastery_perk]
+nightcloak = "Sau khi bạn tấn công, tàng hình quay lại nhanh gấp đôi."
+second_self = "Ném Viên Khói khi đang lén: mồi nhử của bạn xuất hiện nơi nó rơi xuống."
+knife_work = "Một cú hạ gục bằng Ám Sát giấu bạn trong {time} và nạp đầy Giáp Ma."
 
 [adapt.skill.swords]
 name = "Kiếm"
@@ -6706,6 +6822,7 @@ quip = "Nhân danh sức mạnh GreyStone"
 unlock_quip_1 = "Đầu nhọn đâm vào kẻ kia"
 unlock_quip_2 = "Sắc hơn hôm qua"
 masterwork_perk = "Gạt Đỡ: vung kiếm trong vòng {window} trước khi đòn cận chiến trúng để vô hiệu hóa nó và kích hoạt Khoảnh Khắc Phản Kích. Thời gian hồi {cooldown}."
+masterwork_capstone = "Gạt Đỡ Hoàn Hảo: thời gian đỡ đòn tăng lên {window} và đỡ đòn còn đánh rơi mũi tên đang bay."
 
 [adapt.skill.swords.group]
 technique = "Kỹ thuật"
@@ -6720,10 +6837,21 @@ quip = "Ai là bé ngoan? Giờ tất cả."
 unlock_quip_1 = "Thú cưng đã hiểu ý"
 unlock_quip_2 = "Thêm đồ ăn vặt, thêm răng nanh"
 masterwork_perk = "Tâm Trí Bầy Đàn: Mệnh Lệnh Đầu Đàn khiến mọi thú chiến đấu trong {range} khối lao vào mục tiêu, và cả bầy giữ Gắn Kết Chiến Đấu chừng nào mệnh lệnh còn kéo dài."
+masterwork_capstone = "Khi mục tiêu bạn đánh dấu chết, mọi thú cưng trong bầy hồi {hearts} trái tim."
 
 [adapt.skill.taming.group]
 care = "Chăm sóc"
 battle = "Chiến đấu"
+
+[adapt.skill.taming.mastery]
+pack_strength = "Sức mạnh bầy đàn"
+whistle_call = "Tiếng huýt gọi"
+oathbound = "Lời thề ràng buộc"
+
+[adapt.skill.taming.mastery_perk]
+pack_strength = "Hào quang thủ lĩnh truyền từ thú cưng này sang thú cưng khác khi chúng cách nhau không quá {reach} khối."
+whistle_call = "Triệu hồi thú đưa về tối đa {pets} thú cưng, mỗi con nhận {seconds} giây hiệu ứng của Liên kết chiến đấu."
+oathbound = "Thú cưng nhận phần sát thương của bạn được Kháng Cự {level} trong {seconds} giây."
 
 [adapt.skill.tragoul]
 name = "TragOul"
@@ -6733,11 +6861,24 @@ quip = "Đổ chút máu, sống thật nhiều"
 unlock_quip_1 = "Đau chỉ là một tài nguyên"
 unlock_quip_2 = "Máu đổ đáng giá"
 masterwork_perk = "Hình Hài Lich: linh hồn của Nghi Thức Cuối kéo dài gấp {times} lần, và hạ gục khi đang là linh hồn đưa bạn trở lại với {health} máu."
+masterwork_capstone = "Một lần hạ gục khi là linh hồn đặt lại thời gian hồi của Nghi Thức Cuối."
 
 [adapt.skill.tragoul.group]
 pain = "Đau đớn"
 corpses = "Xác chết"
 blood = "Máu"
+
+[adapt.skill.tragoul.mastery]
+blood_reserve = "Dự Trữ Máu"
+hexed_hide = "Da Bị Yểm"
+charnel = "Nhà Hài Cốt"
+bonecaller = "Kẻ Gọi Xương"
+
+[adapt.skill.tragoul.mastery_perk]
+blood_reserve = "Hút máu vượt quá máu tối đa trở thành hấp thụ, tối đa thêm một hàng tim đầy."
+hexed_hide = "Giáp Tủy Xương hấp thụ gấp {factor} lần từ kẻ tấn công đang chịu lời nguyền của bạn."
+charnel = "Thương Xác Chết gây sát thương gấp {factor} lần lên quái đã trúng một vụ nổ xác."
+bonecaller = "Tôi tớ xương của bạn tấn công những sinh vật bị thương mà bạn thấy xuyên tường."
 
 [adapt.skill.chronos]
 masterwork_title = "Bậc Thầy Thời Gian"
@@ -6748,6 +6889,7 @@ quip = "Tích tắc, đồng hồ đang chạy"
 unlock_quip_1 = "Thêm năm phút, chấp thuận"
 unlock_quip_2 = "Lần này thời gian đứng về phía bạn"
 masterwork_perk = "Dừng Đồng Hồ: nhấp chuột phải vào không trung với Thời Gian Trong Chai, hoặc nhấn phím của nó, để đóng băng mọi sinh vật và vật phóng trong {radius} khối trong {time}. Tốn {cost} giây đã lưu, thời gian hồi {cooldown}."
+masterwork_capstone = "Dừng Đồng Hồ đóng băng {radius} khối trong {time} (trước là {was_radius} và {was_time})."
 
 [adapt.skill.chronos.masterwork_stop]
 cooling = "Dừng Đồng Hồ sẵn sàng sau {time}"
@@ -6761,6 +6903,17 @@ quip = "Nắm đấm: vũ khí nguyên bản"
 unlock_quip_1 = "Khớp tay, giờ đã nâng cấp"
 unlock_quip_2 = "Ai cần kiếm chứ?"
 masterwork_perk = "Thân Thép: cúi người khi tay không chặn {block} sát thương từ phía trước. Cúi người trong vòng {window} trước khi vật phóng trúng sẽ làm nó chệch hướng và cộng {stacks} tầng Chuỗi Liên Hoàn."
+masterwork_capstone = "Vật phóng bạn làm chệch hướng bay ngược về kẻ bắn."
+
+[adapt.skill.unarmed.mastery]
+heavy_hands = "Tay Nặng"
+rushdown = "Áp Đảo"
+wrestler = "Đô Vật"
+
+[adapt.skill.unarmed.mastery_perk]
+heavy_hands = "Pháo Kính bỏ qua giáp da, giáp xích và cánh cứng."
+rushdown = "Cú đấm đầu tiên khi chạy nước rút bắt đầu chuỗi liên hoàn từ {stacks} tầng."
+wrestler = "Người chơi bị túm chịu Suy Yếu khi đang bị giữ; quái bị túm bị tước vũ khí. Cú ném tiếp đất kèm sóng chấn động."
 
 [adapt.skill.kinetics]
 name = "Kinetics"
@@ -6770,6 +6923,7 @@ quip = "Đà là một lối sống"
 unlock_quip_1 = "Vật lý nghỉ phép hôm nay"
 unlock_quip_2 = "Thứ gì bay lên sẽ đánh mạnh hơn"
 masterwork_perk = "Chuyển Động Vĩnh Cửu: di chuyển nhanh hơn {speed} khối mỗi giây tích trữ Đà, tối đa {max}. Đòn chùy hay giáo tiếp theo tiêu hao nó để gây thêm tối đa {bonus} sát thương và đẩy lùi."
+masterwork_capstone = "Rơi cũng tích trữ Đà. Đà chỉ tan sau khi đứng yên {time}."
 masterwork_momentum = "Đà {stored}/{max}"
 
 [adapt.skill.kinetics.group]
@@ -6785,6 +6939,7 @@ quip = "Bạn sắt, không tán gẫu"
 unlock_quip_1 = "Golem của bạn khôn hơn chút"
 unlock_quip_2 = "Bu lông chặt, lòng trung thành chặt hơn"
 masterwork_perk = "Sự Hiện Diện Của Thợ Cả: golem của bạn trong vòng {range} khối quanh bạn làm việc nhanh hơn {bonus}, đánh mạnh hơn {bonus} và chia sẻ các hiệu ứng thuốc có lợi của bạn chừng nào bạn còn có chúng."
+masterwork_capstone = "Sự Hiện Diện Của Thợ Cả ảnh hưởng tới golem trong vòng {range} khối (trước là {was})."
 
 [adapt.skill.golemancy.group]
 binding = "Ràng buộc"
@@ -6792,26 +6947,121 @@ frames = "Khung"
 cores = "Lõi"
 command = "Chỉ huy và chăm sóc"
 
-[adapt.skill.golemancy.masterwork_group]
+[adapt.skill.swords.mastery]
+venomed_edge = "Lưỡi kiếm tẩm độc"
+bladedance = "Vũ điệu kiếm"
+single_combat = "Đấu tay đôi"
+
+[adapt.skill.swords.mastery_perk]
+venomed_edge = "Mục tiêu vừa trúng độc vừa chảy máu bị làm chậm ngay cả khi đứng yên."
+bladedance = "Đòn lao tới và đòn lốc xoáy thêm 2 cộng dồn tốc độ đánh. Bị đánh trúng chỉ mất 1."
+single_combat = "Khi một chọi một, đòn đánh sau khi chặn nhận phần thưởng máu thấp ở mọi mức máu."
+
+[adapt.skill.agility.mastery]
+long_stride = "Sải Bước Dài"
+freerunner = "Người Chạy Tự Do"
+momentum_line = "Đường Đà"
+
+[adapt.skill.agility.mastery_perk]
+long_stride = "Ngừng chạy nước rút tối đa {time} mà không mất tốc độ chạy và giáp đã tích lũy."
+freerunner = "Nhảy Tường: bám tường thêm {grabs} lần trước khi phải tiếp đất."
+momentum_line = "Lướt Trên Không giữ {dashes} lượt lướt. Trượt trả lại {refund}."
+
+[adapt.skill.rift.mastery]
+blinkstrider = "Bước Chớp"
+last_door = "Cánh Cửa Cuối"
+
+[adapt.skill.rift.mastery_perk]
+blinkstrider = "Ngồi xuống khi ngọc đang bay để đến nơi ngay lập tức. Mỗi lần dịch chuyển cho {time} Kháng Cự."
+last_door = "Khi Da Hư Không cứu mạng bạn, bạn tàng hình trong {time}."
+
+[adapt.skill.nether.mastery]
+fireproof = "Chống Lửa"
+witherbound = "Gắn Kết Wither"
+
+[adapt.skill.nether.mastery_perk]
+fireproof = "Cầu lửa bị Hộ Vệ Khỏi Ghast chặn không để lại lửa và chỉ còn {knockback} lực đẩy lùi."
+witherbound = "Quái chết khi đang bị bạn gây Wither sẽ lan Wither sang quái trong vòng {radius} khối."
+
+[adapt.skill.chronos.mastery]
+backstep = "Lùi Bước"
+borrowed_hours = "Giờ Vay Mượn"
+still_point = "Điểm Lặng"
+
+[adapt.skill.chronos.mastery_perk]
+backstep = "Sau khi Tua Ngược, nhấn lại trong vòng {time} để quay về chỗ cũ."
+borrowed_hours = "Khi Hộ Vệ Đồng Hồ Cát cứu bạn, Déjà Vu ghi nhớ mọi loại sát thương trong {time}."
+still_point = "Đòn đánh lên quái trong Trường Ngưng Đọng của bạn cộng thêm {stacks} cộng dồn Chạm Dị Thường."
+
+[adapt.skill.kinetics.mastery]
+skyfall = "Rơi Từ Trời"
+pikeman = "Lính Giáo"
+charger = "Kẻ Xung Phong"
+
+[adapt.skill.kinetics.mastery_perk]
+skyfall = "Đòn đập chùy khi đang nảy giữ nguyên độ cao rơi. Nối tiếp tối đa {chains} lần."
+pikeman = "Kẻ địch bị ghim trong vùng chết của giáo bị đẩy lùi mỗi {interval}."
+charger = "Tốc độ lướt của cú lao giáo được tính đủ vào sát thương tốc độ."
+
+[adapt.skill.crafting.mastery]
+production_line = "Dây chuyền sản xuất"
+field_kit = "Bộ dã chiến"
+
+[adapt.skill.crafting.mastery_perk]
+production_line = "Shift-nhấp một chồng vào lò nung: chồng đó được chia cho tối đa {furnaces} lò nung liền kề."
+field_kit = "Chế tạo khi túi đồ đã đầy sẽ đưa thành phẩm vào Ba lô của bạn."
+
+[adapt.skill.enchanting.mastery]
+grinders_art = "Nghệ Thuật Thợ Mài"
+soulwright = "Thợ Rèn Linh Hồn"
+
+[adapt.skill.enchanting.mastery_perk]
+grinders_art = "Thu Hồi Từ Đá Mài giữ lại phù phép có cấp cao nhất thay vì một phù phép ngẫu nhiên."
+soulwright = "XP thưởng khi giết sinh vật được phù phép cũng nạp vào sách nâng cấp phù phép của bạn, dù nó nằm ở đâu."
+
+[adapt.skill.brewing.mastery]
+poisoners_rack = "Kệ của kẻ đầu độc"
+tonic_rack = "Kệ thuốc bổ"
+
+[adapt.skill.brewing.mastery_perk]
+poisoners_rack = "Thuốc ném của sáu loại thuốc có hại để lại một đám mây {radius} khối trong {time}."
+tonic_rack = "Uống một trong năm loại thuốc bổ sẽ làm mới các thuốc bổ khác đang có hiệu lực theo thời lượng của nó."
+
+[adapt.skill.architect.mastery]
+high_steel = "Thép Trên Cao"
+site_stores = "Kho Công Trường"
+
+[adapt.skill.architect.mastery_perk]
+high_steel = "Giàn giáo và nền móng tạm thời của bạn không bao giờ tan biến khi bạn ở trong vòng {range} khối."
+site_stores = "Tẩy Của Thợ Xây thu lại cùng lúc cả một hàng khối liền nhau bạn đã đặt, tối đa {blocks} khối."
+
+[adapt.skill.discovery.mastery]
+field_guide = "Sổ Tay Thực Địa"
+long_road = "Đường Dài"
+scholar = "Học Giả"
+survivor = "Người Sống Sót"
+
+[adapt.skill.discovery.mastery_perk]
+field_guide = "Hạ gục cho Ghi Chép Thực Địa một loài mà Thấu Hiểu đang đọc cho gấp {factor} lần tiến độ."
+long_road = "Giác Quan Thứ Sáu bỏ qua các loại công trình mà Người Mở Lối đã ghi lại."
+scholar = "Chọn {picks} kỹ năng mà Hợp Nhất Thử Nghiệm không bao giờ nuôi. XP của bạn đi đến các kỹ năng còn lại."
+survivor = "Giáp Thế Giới cho thêm {armor} giáp và giữ {time} sau khi bạn rời chỗ che chắn."
+
+[adapt.skill.golemancy.mastery]
 binding = "Ràng buộc"
 golems = "Golem"
 gathering = "Thu thập"
 logistics = "Hậu cần"
 command = "Chỉ huy"
+wardens = "Vệ Sĩ"
 
-[adapt.skill.golemancy.masterwork_group_about]
-binding = "Liên kết golem với bạn và đặt các nút điều hướng công việc của chúng."
-golems = "Những golem băng giá, đồng và sắt mà bạn liên kết."
-gathering = "Lõi cho golem làm nông, đốn cây, khai thác, câu cá và chăn nuôi."
-logistics = "Lõi cho golem nhặt vật phẩm rơi và sắp xếp thùng chứa."
-command = "Ra lệnh, chữa trị và đóng gói golem của bạn."
-
-[adapt.skill.golemancy.masterwork_group_perk]
+[adapt.skill.golemancy.mastery_perk]
 binding = "Nút Liên Kết: khi không còn việc gì trong bán kính làm việc, golem đi tới nút gần nhất trong tối đa {nodes} nút cùng loại khác nằm trong vòng {range} khối quanh nhà của nó."
 golems = "Hình Thái Đỉnh Cao: golem băng giá làm chậm quái thù địch trong vòng {frost_radius} khối, và chính đòn đánh của golem đồng sẽ kích hoạt Quá Tải Tĩnh Điện, mỗi {overdrive_cooldown} một lần."
 gathering = "Cánh Đồng Rộng: các nút thu hoạch, đốn gỗ, khai thác, đồng cỏ và câu cá làm việc trên một vùng lớn hơn {size} theo mỗi trục."
 logistics = "Đường Tràn: hàng hóa không còn chỗ nào khác để đi sẽ được chuyển tới vật chứa gần nhất đã có sẵn món đó, và Người Thu Gom cũng dọn sạch phễu và xe mỏ chở rương trong khu vực của chúng."
 command = "Sửa Chữa Tại Chỗ: golem trong vòng {radius} khối quanh bạn bị tụt máu dưới {threshold} sẽ được hồi ngay {heal} máu tối đa bằng vật phẩm sửa chữa bạn mang theo, mỗi golem {cooldown} một lần."
+wardens = "Đánh một sinh vật gần golem hộ vệ hoặc bộ xương của bạn: nó bị làm chậm {slow}, và chúng tấn công nó."
 
 [adapt.snippets.gui]
 level = "Cấp Độ"
@@ -45040,7 +45290,13 @@ moving = "Di chuyển"
 masterwork = "Kiệt tác"
 masterworked = "Đã thành kiệt tác"
 bonus = "Thích nghi +{levels}"
-grouped = "Gộp nhóm: {groups}"
+masteries = "Tinh thông"
+capstone = "Đỉnh cao"
+owned = "Đã sở hữu"
+price = "{cost} tri thức"
+need_knowledge = "Cần {cost} tri thức"
+need_masteries = "Cần mọi tinh thông"
+locked = "Đã khóa · {cost} tri thức"
 unmasterwork = "Hủy kiệt tác"
 unmasterwork_confirm = "Xác nhận hủy"
 progress = "Kiệt tác {level}/{required}"

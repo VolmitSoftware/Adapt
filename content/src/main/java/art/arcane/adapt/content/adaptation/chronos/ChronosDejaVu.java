@@ -59,6 +59,9 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
   private final Map<UUID, DamageMemory> memory = playerState();
   private final Cooldowns fxCooldown = cooldowns();
 
+  /** Borrowed Hours: until when every damage type counts as familiar for each player. */
+  private final Map<UUID, Long> everything = playerState();
+
   public ChronosDejaVu() {
     super(ID);
     registerConfiguration(Config.class);
@@ -85,6 +88,16 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
         getConfig().baseReductionFraction + (Math.max(1, level) * getConfig().reductionFractionPerLevel));
   }
 
+  /** Borrowed Hours: every damage type counts as familiar for {@code p} for the configured time. */
+  void rememberEverything(PlayerRef p) {
+    everything.put(p.uuid(), System.currentTimeMillis() + Math.max(0L, getConfig().masteryBorrowedHoursMemoryMillis));
+  }
+
+  /** The values the Borrowed Hours text names. */
+  public Map<String, String> borrowedHoursValues() {
+    return Map.of("time", Format.duration((double) Math.max(0L, getConfig().masteryBorrowedHoursMemoryMillis), 0));
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef p)) {
@@ -99,7 +112,8 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
     DamageCause cause = e.cause();
     long now = System.currentTimeMillis();
     DamageMemory previous = memory.put(p.uuid(), new DamageMemory(cause, now));
-    boolean familiar = previous != null && previous.cause() == cause && now - previous.timestamp() <= getConfig().memoryWindowMillis;
+    boolean familiar = previous != null && previous.cause() == cause && now - previous.timestamp() <= getConfig().memoryWindowMillis
+        || everything.getOrDefault(p.uuid(), 0L) > now;
     if (!familiar) {
       if (previous == null || previous.cause() != cause) {
         cue(p, FxCue.of(ChronosCues.DEJAVU), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
@@ -175,6 +189,8 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
     int masterworkSlowAmplifier = 1;
     @ConfigDoc(value = "Window in milliseconds during which a repeated damage cause counts as familiar.", impact = "Higher values keep the damage memory alive longer between hits.")
     long memoryWindowMillis = 8000;
+    @ConfigDoc(value = "Mastery Borrowed Hours: milliseconds after an Hourglass Guard save during which every damage type counts as familiar.", impact = "Higher values keep the wider protection longer after a save.")
+    long masteryBorrowedHoursMemoryMillis = 10000;
     @ConfigDoc(value = "Base fraction of repeated damage that is absorbed.", impact = "Higher values reduce familiar damage more before level scaling.")
     double baseReductionFraction = 0.15;
     @ConfigDoc(value = "Extra absorbed fraction per adaptation level.", impact = "Higher values make leveling reduce familiar damage faster.")

@@ -1,7 +1,17 @@
-# Masterwork text of rift: [skill.rift] masterwork_perk, and [rift.<adaptation>] masterwork
+# Masterwork text of rift: [skill.rift] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.rift.mastery_perk] <mastery> is a Mastery's joint effect), and [rift.<adaptation>] masterwork
 
 [skill.rift]
 masterwork_perk = "Riftwalker: Rift Blink holds {charges} charges and never hurts you. Creatures on a blink's line take {damage} damage and glow for {time}."
+masterwork_capstone = "Killing a creature you blinked through gives one Rift Blink back."
+
+[skill.rift.mastery]
+blinkstrider = "Blinkstrider"
+last_door = "Last Door"
+
+[skill.rift.mastery_perk]
+blinkstrider = "Sneak while your pearl flies to arrive instantly. Every teleport gives {time} of Resistance."
+last_door = "When Void Skin saves your life, you turn invisible for {time}."
 
 [rift.blink]
 masterwork = "A sneak hit tags a creature, and your next blink swaps places with it."

@@ -1,7 +1,19 @@
-# Masterwork text of unarmed: [skill.unarmed] masterwork_perk, and [unarmed.<adaptation>] masterwork
+# Masterwork text of unarmed: [skill.unarmed] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.unarmed.mastery_perk] <mastery> is a Mastery's joint effect), and [unarmed.<adaptation>] masterwork
 
 [skill.unarmed]
 masterwork_perk = "Iron Body: sneaking bare-handed blocks {block} of damage from the front. A sneak within {window} before a projectile lands deflects it and adds {stacks} Combo Chain stacks."
+masterwork_capstone = "A projectile you deflect flies back at the shooter."
+
+[skill.unarmed.mastery]
+heavy_hands = "Heavy Hands"
+rushdown = "Rushdown"
+wrestler = "Wrestler"
+
+[skill.unarmed.mastery_perk]
+heavy_hands = "Glass Cannon ignores leather and chainmail armor and an elytra."
+rushdown = "A sprinting first punch starts your combo at {stacks} stacks."
+wrestler = "Grabbed players have Weakness while held; grabbed mobs are disarmed. Throws land with a shockwave."
 
 [unarmed.glass_cannon]
 masterwork = "A kill with no armor on shatters outward, hitting and pushing back every enemy nearby."

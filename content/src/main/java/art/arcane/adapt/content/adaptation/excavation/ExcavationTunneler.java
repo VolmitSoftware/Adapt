@@ -121,7 +121,7 @@ public class ExcavationTunneler extends SimpleAdaptation<ExcavationTunneler.Conf
     int blocks = masterworked ? getMasterworkBonusBlocks(level) : getBonusBlocks(level);
     int bonus = Math.max(1, (int) Math.floor(blocks * preference(p, BLOCKS).multiplier()));
     (masterworked ? widePlane : plane).carve(p, e.block(), bonus, getConfig().durabilityCostPerBonusBlock,
-        (Id type) -> preference(p, MATERIALS).allows(type));
+        (Id type) -> preference(p, MATERIALS).allows(type), Groundbreaker.struckFace(this, p, e.block()));
   }
 
   private boolean isShovelable(Id type) {

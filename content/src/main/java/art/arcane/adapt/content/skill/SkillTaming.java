@@ -22,6 +22,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -36,6 +37,8 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
+import art.arcane.adapt.content.adaptation.taming.Oathbound;
+import art.arcane.adapt.content.adaptation.taming.PackStrength;
 import art.arcane.adapt.content.adaptation.taming.TamingAlphasCommand;
 import art.arcane.adapt.content.adaptation.taming.TamingBattleBond;
 import art.arcane.adapt.content.adaptation.taming.TamingBeastRecall;
@@ -50,6 +53,7 @@ import art.arcane.adapt.content.adaptation.taming.TamingPackLeaderAura;
 import art.arcane.adapt.content.adaptation.taming.TamingSharedPain;
 import art.arcane.adapt.content.adaptation.taming.TamingStableHand;
 import art.arcane.adapt.content.adaptation.taming.TamingWildEmpathy;
+import art.arcane.adapt.content.adaptation.taming.WhistleCall;
 import art.arcane.adapt.content.adaptation.taming.blocks.TamingFuel;
 import art.arcane.adapt.content.adaptation.taming.upgraded.Alpha;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
@@ -185,6 +189,12 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
     registerMilestone("challenge_tamed_100", "taming.tamed", 100, () -> getConfig().challengeTamedReward * 3);
     registerMilestone("challenge_pet_kills_25", "taming.pet.kills", 25, () -> getConfig().challengePetKillsReward);
     registerMilestone("challenge_pet_kills_250", "taming.pet.kills", 250, () -> getConfig().challengePetKillsReward * 3);
+    registerMastery(PackStrength.ID, Text.key("adapt.skill.taming.mastery.pack_strength"), PackStrength.MEMBERS,
+        new Mastery.Voice(Sounds.ENTITY_WOLF_PANT, 0.72F));
+    registerMastery(WhistleCall.ID, Text.key("adapt.skill.taming.mastery.whistle_call"), WhistleCall.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_LEAD_TIED, 0.9F));
+    registerMastery(Oathbound.ID, Text.key("adapt.skill.taming.mastery.oathbound"), Oathbound.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_CONDUIT_ACTIVATE, 1.0F));
     registerGroup(Text.key("adapt.skill.taming.group.care"), List.of(Id.parseAdapt("adapt:tame/wild_empathy"), Id.parseAdapt("adapt:tame/fetch"), Id.parseAdapt("adapt:tame/stable_hand"), Id.parseAdapt("adapt:tame/health"), Id.parseAdapt("adapt:tame/health_regeneration"), Id.parseAdapt("adapt:tame/pack_leader_aura"), Id.parseAdapt("adapt:tame/beast_recall")));
     registerGroup(Text.key("adapt.skill.taming.group.battle"), List.of(Id.parseAdapt("adapt:tame/damage"), Id.parseAdapt("adapt:tame/battle_bond"), Id.parseAdapt("adapt:tame/alphas_command"), Id.parseAdapt("adapt:tame/guardian_instinct"), Id.parseAdapt("adapt:tame/shared_pain"), Id.parseAdapt("adapt:tame/mounted_tactics"), Id.parseAdapt("adapt:tame/last_breath")));
   }
@@ -245,9 +255,60 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
     }
   }
 
+  /** Pack Strength: blocks between two pets that the leader aura passes across. */
+  public double packStrengthReach() {
+    return getConfig().masteryPackStrengthReach;
+  }
+
+  /** Whistle Call: most pets one Beast Recall brings. */
+  public int whistleCallPets() {
+    return getConfig().masteryWhistleCallPets;
+  }
+
+  /** Oathbound: ticks a pet that took a share holds Resistance. */
+  public int oathboundResistanceTicks() {
+    return (int) Math.max(0L, getConfig().masteryOathboundResistanceMillis / 50L);
+  }
+
+  /** Oathbound: amplifier of that Resistance, 0 for Resistance I. */
+  public int oathboundResistanceAmplifier() {
+    return Math.max(0, Math.min(3, getConfig().masteryOathboundResistanceAmplifier));
+  }
+
+  /** Whistle Call: ticks each recalled pet holds Battle Bond's buffs. */
+  public int whistleCallBondTicks() {
+    return (int) Math.max(1L, getConfig().masteryWhistleCallBondMillis / 50L);
+  }
+
+  /** Capstone: health every pet of the pack regains when the owner's marked target dies. */
+  public double packMindHeal() {
+    return getConfig().capstonePackHeal;
+  }
+
   @Override
   public Map<String, String> masterworkPerkValues() {
     return Map.of("range", Format.f(getConfig().masterworkPackRange, 0));
+  }
+
+  @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    if (PackStrength.ID.equals(mastery)) {
+      return Map.of("reach", Format.f(getConfig().masteryPackStrengthReach, 1));
+    }
+    if (WhistleCall.ID.equals(mastery)) {
+      return Map.of("pets", Format.f(getConfig().masteryWhistleCallPets),
+          "seconds", Format.f(getConfig().masteryWhistleCallBondMillis / 1000D, 1));
+    }
+    if (Oathbound.ID.equals(mastery)) {
+      return Map.of("level", Format.toRoman(oathboundResistanceAmplifier() + 1),
+          "seconds", Format.f(getConfig().masteryOathboundResistanceMillis / 1000D, 1));
+    }
+    return Map.of();
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("hearts", Format.f(getConfig().capstonePackHeal / 2D, 1));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -337,6 +398,18 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
     double masterworkPackRange = 32D;
     @ConfigDoc(value = "Masterwork: speed in blocks per tick a commanded pet leaps at the mark with.", impact = "Higher values throw pets at the mark faster.")
     double masterworkPackLeap = 0.9D;
+    @ConfigDoc(value = "Pack Strength Mastery: blocks between two pets that the leader aura passes across.", impact = "Higher values carry the aura to pets spread further apart.")
+    double masteryPackStrengthReach = 8D;
+    @ConfigDoc(value = "Whistle Call Mastery: most pets one Beast Recall brings.", impact = "Higher values recall more of the pack at once.")
+    int masteryWhistleCallPets = 6;
+    @ConfigDoc(value = "Whistle Call Mastery: how long each recalled pet holds Battle Bond's buffs, in milliseconds.", impact = "Higher values keep the recalled pack buffed longer.")
+    long masteryWhistleCallBondMillis = 5000L;
+    @ConfigDoc(value = "Oathbound Mastery: how long a pet that took your share of a hit holds Resistance, in milliseconds.", impact = "Higher values keep sharing pets hardened longer.")
+    long masteryOathboundResistanceMillis = 3000L;
+    @ConfigDoc(value = "Oathbound Mastery: amplifier of that Resistance; 0 is Resistance I, and values above 3 count as 3.", impact = "Higher values make sharing pets take less damage.")
+    int masteryOathboundResistanceAmplifier = 0;
+    @ConfigDoc(value = "Capstone: health every pet of the pack regains when your Alpha's Command mark dies; 2 is one heart.", impact = "Higher values heal the pack more for each marked kill.")
+    double capstonePackHeal = 8D;
     @ConfigDoc(value = "XP for breeding two animals.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double breedXp = 40;
     @ConfigDoc(value = "Milliseconds before the same two parents can pay breeding XP again.", impact = "Higher values reduce repeated breeding XP from one pair.")

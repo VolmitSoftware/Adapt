@@ -1,10 +1,16 @@
 package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -13,6 +19,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -89,6 +96,96 @@ class RangedCalledShotTest {
     assertThat(arrow.pierceLevel()).isZero();
   }
 
+  @Test
+  void aFocusedShotAlwaysPinsTheCreatureItHits() throws Exception {
+    masterwork();
+    FakeLiving zombie = zombie(0.5D, 6.5D);
+    draw();
+    heldFor(2600L);
+    FakeProjectile arrow = loose();
+
+    adapt.post(arrowHit(arrow, zombie));
+
+    assertThat(zombie.attributeValue(Attributes.MOVEMENT_SPEED)).isLessThan(0.25D);
+  }
+
+  @Test
+  void anUnfocusedShotDoesNotPin() {
+    masterwork();
+    FakeLiving zombie = zombie(0.5D, 6.5D);
+    draw();
+    FakeProjectile arrow = loose();
+
+    adapt.post(arrowHit(arrow, zombie));
+
+    assertThat(zombie.attributeValue(Attributes.MOVEMENT_SPEED)).isEqualTo(0.25D);
+  }
+
+  @Test
+  void aDrawHeldUntilFocusedLocksHeartseekerOnTheAimedCreature() {
+    RangedHeartseeker seeker = learnHeartseeker();
+    masterwork();
+    player.setHandRaised(true);
+
+    draw();
+    // Heartseeker locks what is aimed at on the draw click itself, so the creature steps in after it.
+    platform.scheduler().advance(2);
+    FakeLiving zombie = zombie(0.5D, 5.5D);
+    platform.scheduler().advance(56);
+
+    assertThat(seeker.getLockedTarget(player)).isSameAs(zombie);
+  }
+
+  @Test
+  void aDrawReleasedBeforeFocusLocksNothing() {
+    RangedHeartseeker seeker = learnHeartseeker();
+    masterwork();
+    player.setHandRaised(true);
+
+    draw();
+    platform.scheduler().advance(2);
+    zombie(0.5D, 5.5D);
+    player.setHandRaised(false);
+    platform.scheduler().advance(56);
+
+    assertThat(seeker.getLockedTarget(player)).isNull();
+  }
+
+  @Test
+  void aClickWithNothingInHandStartsNoFocus() {
+    masterwork();
+
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, null, null, null, null,
+        UseResult.DEFAULT, UseResult.DEFAULT));
+    FakeProjectile arrow = loose();
+    platform.scheduler().advance(2);
+
+    assertThat(arrow.pierceLevel()).isZero();
+    assertThat(adapt.handlerFailures()).isEmpty();
+  }
+
+  private FakeLiving zombie(double x, double z) {
+    FakeLiving zombie = new FakeLiving(Id.minecraft("zombie"), new Loc(platform.world(), x, 61D, z));
+    zombie.trait(EntityTrait.MONSTER);
+    zombie.trait(EntityTrait.ENEMY);
+    zombie.setAttributeBase(Attributes.MOVEMENT_SPEED, 0.25D);
+    return platform.world().add(zombie);
+  }
+
+  private EntityDamageByEntityEvent arrowHit(FakeProjectile arrow, FakeLiving victim) {
+    return new EntityDamageByEntityEvent(victim, arrow, player, DamageCause.PROJECTILE, Id.minecraft("arrow"), 4D, false, null);
+  }
+
+  private RangedHeartseeker learnHeartseeker() {
+    for (Adaptation<?> adaptation : ranged.getAdaptations()) {
+      if (adaptation instanceof RangedHeartseeker seeker) {
+        profile.getData().getSkillLine("ranged").setAdaptation(seeker, 1);
+        return seeker;
+      }
+    }
+    throw new AssertionError("No Heartseeker");
+  }
+
   private void draw() {
     FakeItem bow = FakeItem.tool(Id.minecraft("bow"), 384);
     player.holding(bow);
@@ -110,10 +207,10 @@ class RangedCalledShotTest {
     field.setAccessible(true);
     Map<UUID, Object> draws = (Map<UUID, Object>) field.get(ranged);
     Class<?> type = Class.forName(SkillRanged.class.getName() + "$Draw");
-    Constructor<?> constructor = type.getDeclaredConstructor(long.class, long.class);
+    Constructor<?> constructor = type.getDeclaredConstructor(long.class, long.class, long.class);
     constructor.setAccessible(true);
     assertThat(draws).containsKey(player.uuid());
-    draws.put(player.uuid(), constructor.newInstance(System.currentTimeMillis() - millis, 2500L));
+    draws.put(player.uuid(), constructor.newInstance(System.currentTimeMillis() - millis, 1000L, 2500L));
   }
 
   private void masterwork() {

@@ -44,6 +44,7 @@ import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -92,10 +93,20 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
 
   @Handle
   public void on(EntityDamageEvent e) {
-    if (!(e.entity() instanceof PlayerRef p) || !isAdaptableDamageCause(e)) {
-      return;
+    if (e.entity() instanceof PlayerRef p && isAdaptableDamageCause(e)) {
+      boon(p);
     }
+  }
 
+  @Handle
+  public void onCornered(EntityDamageByEntityEvent e) {
+    PlayerRef p = Cornered.striker(this, e);
+    if (p != null) {
+      boon(p);
+    }
+  }
+
+  private void boon(PlayerRef p) {
     int level = HunterStruck.raised(this, p, getActiveLevel(p));
     if (level <= 0 || HunterStruck.suppressed(this, p)) {
       return;

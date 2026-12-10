@@ -39,32 +39,6 @@ public class PlayerAdaptation {
   private long knowledge;
   /** Levels given without paying (admin, API or debug-mode learns); unlearning them refunds nothing. Null when none. */
   private TreeSet<Integer> grantedLevels;
-  /**
-   * Levels a masterwork group gave: the ones its masterwork raised the adaptation to and the ones another member paid
-   * for. Undoing the masterwork takes them back. Null when none.
-   */
-  private TreeSet<Integer> groupLevels;
-
-  public boolean isGroupLevel(int level) {
-    return groupLevels != null && groupLevels.contains(level);
-  }
-
-  /** Marks levels {@code fromLevel + 1} to {@code toLevel} as given by a masterwork group, or as the adaptation's own. */
-  public void markGroup(int fromLevel, int toLevel, boolean group) {
-    for (int level = fromLevel + 1; level <= toLevel; level++) {
-      if (group) {
-        if (groupLevels == null) {
-          groupLevels = new TreeSet<>();
-        }
-        groupLevels.add(level);
-      } else if (groupLevels != null) {
-        groupLevels.remove(level);
-      }
-    }
-    if (groupLevels != null && groupLevels.isEmpty()) {
-      groupLevels = null;
-    }
-  }
 
   public boolean isGrantedLevel(int level) {
     return grantedLevels != null && grantedLevels.contains(level);

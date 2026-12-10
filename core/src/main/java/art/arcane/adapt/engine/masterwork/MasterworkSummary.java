@@ -2,7 +2,7 @@ package art.arcane.adapt.engine.masterwork;
 
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.content.MasterworkGroup;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.client.view.CatalogViews;
 import art.arcane.adapt.client.view.MasterworkGains;
@@ -26,21 +26,25 @@ public final class MasterworkSummary {
   private MasterworkSummary() {
   }
 
-  /** The gains of {@code skill} for the player of {@code data}, as {@link MasterworkGains#of(String, int, List, List)} orders them. */
+  /** The gains of {@code skill} for the player of {@code data}, as {@link MasterworkGains#of(IconRef, String, int, List, MasterworkGains.Capstone, List)} orders them. */
   public static MasterworkGains of(Skill<?> skill, PlayerData data) {
     PlayerSkillLine line = data.getSkillLineNullable(SkillHost.lineKey(skill));
-    List<MasterworkGains.Set> sets = new ArrayList<>(skill.getMasterworkGroups().size());
-    for (MasterworkGroup group : skill.getMasterworkGroups()) {
+    List<MasterworkGains.Set> sets = new ArrayList<>(skill.getMasteries().size());
+    for (Mastery mastery : skill.getMasteries()) {
       List<String> members = new ArrayList<>();
-      for (Id member : group.members()) {
+      for (Id member : mastery.members()) {
         members.add(member.toString());
       }
-      List<Adaptation<?>> held = MasterworkGroups.members(skill, group);
+      List<Adaptation<?>> held = Masteries.members(skill, mastery);
       if (!held.isEmpty()) {
-        sets.add(new MasterworkGains.Set(CatalogViews.plain(group.label().resolve()), ViewIcons.adaptation(held.getFirst()),
-            CatalogViews.plain(MasterworkGroups.perk(skill, group)), members));
+        sets.add(new MasterworkGains.Set(mastery.id().toString(), CatalogViews.plain(mastery.label().resolve()),
+            ViewIcons.adaptation(held.getFirst()), CatalogViews.plain(Masteries.perk(skill, mastery)), members,
+            Masteries.state(Masteries.check(data, skill, mastery)), Masteries.masteryCost()));
       }
     }
+    MasterworkGains.Capstone capstone = Masteries.hasCapstone(skill) ? new MasterworkGains.Capstone(
+        CatalogViews.plain(Masteries.capstoneText(skill)), Masteries.state(Masteries.checkCapstone(data, skill)), Masteries.capstoneCost())
+        : null;
     List<MasterworkGains.Source> sources = new ArrayList<>(skill.getAdaptations().size());
     for (Adaptation<?> adaptation : skill.getAdaptations()) {
       if (!adaptation.isEnabled()) {
@@ -50,10 +54,10 @@ public final class MasterworkSummary {
       PlayerAdaptation held = line == null ? null : line.getAdaptation(id);
       sources.add(new MasterworkGains.Source(id, CatalogViews.plain(adaptation.getDisplayName()), ViewIcons.adaptation(adaptation),
           held == null ? 0 : Math.max(0, held.getLevel()), adaptation.getMaxLevel(), adaptation.scalesPastMaxLevel(),
-          held == null || !held.isRegionGranted(), CatalogViews.plain(AdaptationHost.of(adaptation).masterworkText()),
+          CatalogViews.plain(AdaptationHost.of(adaptation).masterworkText()),
           (int level) -> CatalogViews.statLines(adaptation, level)));
     }
     return MasterworkGains.of(ViewIcons.skill(skill), CatalogViews.plain(SkillHost.of(skill).masterworkPerk()),
-        AdaptConfig.get().getMasterwork().getBonusLevels(), sets, sources);
+        AdaptConfig.get().getMasterwork().getBonusLevels(), sets, capstone, sources);
   }
 }

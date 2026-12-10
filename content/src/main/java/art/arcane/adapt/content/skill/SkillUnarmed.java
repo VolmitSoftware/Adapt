@@ -18,9 +18,12 @@
 
 package art.arcane.adapt.content.skill;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -36,6 +39,8 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
+import art.arcane.adapt.content.adaptation.unarmed.HeavyHands;
+import art.arcane.adapt.content.adaptation.unarmed.Rushdown;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedBatteringCharge;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedComboChain;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedDisarm;
@@ -48,6 +53,7 @@ import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressurePoint;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedShockwaveClap;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSuckerPunch;
+import art.arcane.adapt.content.adaptation.unarmed.Wrestler;
 import art.arcane.adapt.content.adaptation.unarmed.blocks.UnarmedFuel;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.SeismicThrow;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.TitanFists;
@@ -60,6 +66,7 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
@@ -198,6 +205,12 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
         .build());
     registerMilestone("challenge_unarmed_heavy_25", "unarmed.heavy", 25, () -> getConfig().challengeUnarmedHeavyReward);
     registerMilestone("challenge_unarmed_heavy_250", "unarmed.heavy", 250, () -> getConfig().challengeUnarmedHeavyReward * 3);
+    registerMastery(HeavyHands.ID, Text.key("adapt.skill.unarmed.mastery.heavy_hands"), HeavyHands.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_GLASS_BREAK, 0.7F));
+    registerMastery(Rushdown.ID, Text.key("adapt.skill.unarmed.mastery.rushdown"), Rushdown.MEMBERS,
+        new Mastery.Voice(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.84F));
+    registerMastery(Wrestler.ID, Text.key("adapt.skill.unarmed.mastery.wrestler"), Wrestler.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.94F));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -256,6 +269,9 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
       if (e.cause() == DamageCause.PROJECTILE && crouch != null
           && System.currentTimeMillis() - crouch <= getConfig().masterworkDeflectMillis) {
         e.setCancelled(true);
+        if (capstone(p) && e.damager() instanceof ProjectileRef projectile) {
+          returnToShooter(p, projectile);
+        }
         UnarmedComboChain chain = UnarmedComboChain.learned(p);
         if (chain != null) {
           chain.grant(p, getConfig().masterworkDeflectStacks);
@@ -271,6 +287,26 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
     });
   }
 
+  /** The capstone: a deflected projectile turns back at its shooter at its own speed, as the player's shot. */
+  private static void returnToShooter(PlayerRef p, ProjectileRef projectile) {
+    if (!(projectile.shooter() instanceof LivingRef shooter) || shooter.uuid().equals(p.uuid())) {
+      return;
+    }
+    double speed = projectile.velocity().length();
+    AdaptApi.scheduler().runEntity(projectile, () -> {
+      if (!projectile.isValid() || !shooter.isValid() || shooter.isDead()
+          || !shooter.location().sameWorld(projectile.location())) {
+        return;
+      }
+      Vec3 aim = shooter.location().add(0D, shooter.height() * 0.5D, 0D).position().subtract(projectile.location().position());
+      if (aim.lengthSquared() < 1.0E-6D) {
+        return;
+      }
+      projectile.setShooter(p);
+      projectile.setVelocity(aim.normalize().multiply(speed));
+    }, 1L);
+  }
+
   private static boolean frontal(PlayerRef p, EntityRef source) {
     Vec3 toward = source.location().position().subtract(p.location().position()).withY(0D);
     Vec3 facing = p.location().direction().withY(0D);
@@ -282,6 +318,18 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
     if (!masterworked) {
       crouched.remove(player.uuid());
     }
+  }
+
+  @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    if (Rushdown.ID.equals(mastery)) {
+      for (Adaptation<?> adaptation : getAdaptations()) {
+        if (adaptation instanceof UnarmedComboChain chain) {
+          return Map.of("stacks", String.valueOf(chain.rushdownOpeningStacks()));
+        }
+      }
+    }
+    return Map.of();
   }
 
   @Override

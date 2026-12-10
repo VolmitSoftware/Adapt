@@ -127,7 +127,7 @@ public class TamingBeastRecall extends SimpleAdaptation<TamingBeastRecall.Config
     TameRecall.Tuning tuning = new TameRecall.Tuning(LEAD, getSearchRadius(level), getConfig().minRecallDistanceSquared,
         cooldownTicks, masterwork ? 0 : getConfig().hungerCost,
         TameRecall.candidateLimit(getConfig().maxCandidatesPerActivation),
-        TameRecall.affectedLimit(getConfig().maxAffectedPerActivation));
+        WhistleCall.pets(this, p, TameRecall.affectedLimit(getConfig().maxAffectedPerActivation)), WhistleCall.onPet(this, p));
     return recall.recall(p, level, tuning);
   }
 

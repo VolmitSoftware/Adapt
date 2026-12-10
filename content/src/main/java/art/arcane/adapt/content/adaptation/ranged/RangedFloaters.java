@@ -24,6 +24,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
@@ -58,6 +59,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class RangedFloaters extends SimpleAdaptation<RangedFloaters.Config> {
   public static final Id ID = Id.adapt("ranged/floaters");
   private static final Id LEVITATION = Id.minecraft("levitation");
+  private final Cooldowns hobbled = cooldowns();
   private final DataKey<Integer> shotLevelKey;
   private final DataKey<String> shotOwnerKey;
   private final DataKey<String> shotTargetsKey;
@@ -102,7 +104,8 @@ public class RangedFloaters extends SimpleAdaptation<RangedFloaters.Config> {
     }
 
     int level = getActiveLevel(player);
-    if (level <= 0 || (preferenceEnabled(player, RangedPreferences.SNEAK) && !player.isSneaking())) {
+    if (level <= 0 || (preferenceEnabled(player, RangedPreferences.SNEAK) && !player.isSneaking()
+        && !HobblingShots.midAir(this, player))) {
       return;
     }
 
@@ -110,6 +113,7 @@ public class RangedFloaters extends SimpleAdaptation<RangedFloaters.Config> {
     data.set(shotLevelKey, level);
     data.set(shotOwnerKey, player.uuid().toString());
     data.set(shotTargetsKey, preference(player, RangedPreferences.TARGETS).name());
+    HobblingShots.fired(this, player, projectile);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -132,7 +136,8 @@ public class RangedFloaters extends SimpleAdaptation<RangedFloaters.Config> {
     int level = authorization.level();
     PlayerRef owner = AdaptApi.platform().host().player(authorization.ownerId());
     boolean juggled = owner != null && target.hasEffect(LEVITATION) && masterworked(owner);
-    if (!juggled && ThreadLocalRandom.current().nextDouble() > getProcChance(level)) {
+    if (!juggled && !HobblingShots.sure(this, hobbled, owner, projectile)
+        && ThreadLocalRandom.current().nextDouble() > getProcChance(level)) {
       return;
     }
 

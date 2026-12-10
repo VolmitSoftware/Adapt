@@ -1040,6 +1040,15 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     assignPackTarget(owner, victim);
   }
 
+  /** Bonecaller: sends the pack after {@code target} unless it is already fighting for its owner. */
+  void hunt(PlayerRef owner, LivingRef target) {
+    Threat threat = threats.get(owner.uuid());
+    if (preference(owner, TragoulPreferences.STANCE) != TragoulPreferences.Stance.PASSIVE
+        && (threat == null || System.currentTimeMillis() - threat.stamp() >= getThreatWindowMillis())) {
+      assignPackTarget(owner, target);
+    }
+  }
+
   private void assignPackTarget(PlayerRef owner, LivingRef target) {
     UUID ownerId = owner.uuid();
     CopyOnWriteArrayList<MobRef> pack = servants.get(ownerId);

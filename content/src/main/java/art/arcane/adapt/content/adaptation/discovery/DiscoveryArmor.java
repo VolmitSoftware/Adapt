@@ -75,6 +75,7 @@ public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
   private final WorldArmor armor = new WorldArmor(this, appliedArmor);
   private final Map<UUID, Long> bonusStatAt = playerState();
   private final Map<UUID, Boolean> legacyPurged = playerState();
+  private final Map<UUID, Long> coverAt = playerState();
   private Iterator<UUID> cleanupCursor = Map.<UUID, Double>of().keySet().iterator();
   private int playerCursor;
 
@@ -197,7 +198,8 @@ public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
     }
 
     UUID playerId = player.uuid();
-    WorldArmor.Change change = armor.update(player, getActiveLevel(player));
+    WorldArmor.Change change = mastery(player, Survivor.ID) ? armor.toward(player, survivorTarget(player))
+        : armor.update(player, getActiveLevel(player));
     double oldArmor = change.before();
     double lerpedArmor = change.after();
     if (lerpedArmor > 0D) {
@@ -220,6 +222,24 @@ public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
           FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
               .particle(Particles.CRIT, 2, 0, 0, 0, 0.05D, 0.01D));
     }
+  }
+
+  /** Survivor: the cover's armor plus the extra, held at the last applied armor for the hold time after leaving cover. */
+  double survivorTarget(PlayerRef player) {
+    long now = System.currentTimeMillis();
+    double cover = armor.armorAt(player.location(), getActiveLevel(player));
+    if (cover > 0D) {
+      coverAt.put(player.uuid(), now);
+    }
+    Long left = coverAt.get(player.uuid());
+    return Survivor.target(cover, armor.applied(player), left == null ? Long.MAX_VALUE : now - left,
+        getConfig().survivorArmor, getConfig().survivorHoldMillis);
+  }
+
+  /** The joint-effect values of Survivor, by placeholder. */
+  public Map<String, String> survivorValues() {
+    return Map.of("armor", Format.f(getConfig().survivorArmor, 0),
+        "time", Format.duration((double) getConfig().survivorHoldMillis, 0));
   }
 
   private void cleanupInactivePlayers() {
@@ -292,6 +312,10 @@ public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
     public double masterworkHitArmor = 3D;
     @ConfigDoc(value = "Masterwork: how long the extra armor after a hit lasts, in ticks.", impact = "Higher values keep it up longer.")
     public int masterworkHitArmorTicks = 120;
+    @ConfigDoc(value = "Survivor Mastery: armor points World Armor adds while you are in cover.", impact = "Higher values make you harder to hurt near blocks.")
+    public double survivorArmor = 3D;
+    @ConfigDoc(value = "Survivor Mastery: how long World Armor holds after you leave cover, in milliseconds.", impact = "Higher values keep the armor up longer in the open.")
+    public long survivorHoldMillis = 7000L;
 
     public Config() {
       baseCost = 2;

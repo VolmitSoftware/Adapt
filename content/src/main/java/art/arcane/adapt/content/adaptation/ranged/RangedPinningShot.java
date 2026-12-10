@@ -25,6 +25,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -65,6 +66,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config> {
   public static final Id ID = Id.adapt("ranged/pinning_shot");
   private final Map<UUID, Long> targetProcTimes = playerState();
+  private final Cooldowns hobbled = cooldowns();
   private final DataKey<Integer> shotLevelKey;
   private final DataKey<String> shotOwnerKey;
   private final DataKey<String> shotDampenKey;
@@ -117,6 +119,7 @@ public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config
     data.set(shotLevelKey, level);
     data.set(shotOwnerKey, player.uuid().toString());
     data.set(shotDampenKey, Boolean.toString(preferenceEnabled(player, RangedPreferences.DAMPEN)));
+    HobblingShots.fired(this, player, projectile);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -139,11 +142,12 @@ public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config
     long reapply = getReapplyCooldownMillis(level);
     Long last = targetProcTimes.get(target.uuid());
     PlayerRef owner = AdaptApi.platform().host().player(authorization.ownerId());
-    if (last != null && last + reapply > now && (owner == null || !masterworked(owner))) {
+    boolean sure = HobblingShots.sure(this, hobbled, owner, projectile);
+    if (!sure && last != null && last + reapply > now && (owner == null || !masterworked(owner))) {
       return;
     }
 
-    if (ThreadLocalRandom.current().nextDouble() > getProcChance(level)) {
+    if (!sure && ThreadLocalRandom.current().nextDouble() > getProcChance(level)) {
       return;
     }
 

@@ -50,6 +50,10 @@ public interface AdaptationRuntime extends ComponentRuntime {
   /** Whether the player masterworked the skill the adaptation is registered under; no allocation. */
   boolean masterworked(PlayerRef player);
 
+  boolean mastery(PlayerRef player, Id mastery);
+
+  boolean capstone(PlayerRef player);
+
   int level(@Nullable PlayerProfile profile);
 
   /**

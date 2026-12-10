@@ -67,6 +67,9 @@ import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 
 public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
@@ -76,6 +79,8 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
   private final NetherSkullToss toss = new NetherSkullToss(this)
       .sparing(() -> getConfig().isIgnorePassiveMobs())
       .onKill((PlayerRef thrower, LivingRef dead) -> withAdaptedPlayer(thrower, () -> skullKill(thrower, dead)));
+  /** Witherbound: the player whose skull struck each mob, by mob. */
+  private final Map<UUID, UUID> witheredBy = new ConcurrentHashMap<>();
 
   public NetherSkullYeet() {
     super(ID);
@@ -103,6 +108,11 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
     registerMilestone("challenge_nether_skull_100", "nether.skull-yeet.skulls-thrown", 100, 300);
     registerMilestone("challenge_nether_skull_kills_50", "nether.skull-yeet.skull-kills", 50, 500);
     NetherSkullToss.onThrow(getClass().getName(), (PlayerRef player, Thrown skull) -> seek(player, skull.entity()));
+    NetherSkullToss.onImpact(getClass().getName(), (NetherSkullToss.Impact impact) -> {
+      if (impact.owner() == this && impact.entity() instanceof LivingRef struck) {
+        Witherbound.mark(this, impact.thrower(), struck, witheredBy);
+      }
+    });
   }
 
   @Override
@@ -186,6 +196,14 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void markWithered(EntityDamageByEntityEvent e) {
+    if (e.damager() instanceof ProjectileRef skull && skull.type().equals(NetherSkullToss.WITHER_SKULL)
+        && skull.shooter() instanceof PlayerRef p && e.entity() instanceof LivingRef struck) {
+      Witherbound.mark(this, p, struck, witheredBy);
+    }
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void protectBlocks(EntityExplodeEvent e) {
     NetherSkullToss.protectBlocks(this, e);
@@ -194,6 +212,7 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void forgetSkull(EntityRemoveEvent e) {
     NetherSkullToss.forget(e);
+    witheredBy.remove(e.entity().uuid());
   }
 
   @Handle(ignoreCancelled = false)
@@ -202,6 +221,7 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
       return;
     }
     LivingRef dead = e.entity();
+    Witherbound.spread(this, dead, witheredBy);
     LastDamage last = dead.lastDamage();
     if (last != null
         && last.damager() != null
@@ -287,6 +307,8 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
     private double masterworkSeekTurn = 0.1;
     @ConfigDoc(value = "How long a seeking skull keeps turning, in ticks.", impact = "Higher values follow targets further.")
     private int masterworkSeekTicks = 60;
+    @ConfigDoc(value = "Witherbound Mastery: blocks around a mob that dies withered by you that its Wither spreads to.", impact = "Higher values spread the Wither to mobs further away.")
+    private double witherboundRadius = 8;
 
     public Config() {
       baseCost = 5;
@@ -325,6 +347,10 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
 
     public int getMasterworkSeekTicks() {
       return masterworkSeekTicks;
+    }
+
+    public double getWitherboundRadius() {
+      return Math.max(0D, witherboundRadius);
     }
   }
 }

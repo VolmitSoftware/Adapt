@@ -1,6 +1,19 @@
-# Masterwork text of taming: [skill.taming] masterwork_perk, and [taming.<adaptation>] masterwork
+# Masterwork text of taming: [skill.taming] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.taming.mastery_perk] <mastery> is a Mastery's joint effect), and [taming.<adaptation>] masterwork
+
 [skill.taming]
 masterwork_perk = "Pack Mind: Alpha's Command sends every combat pet within {range} blocks leaping at the mark, and the pack holds Battle Bond for as long as the command lasts."
+masterwork_capstone = "When your marked target dies, every pet in the pack heals {hearts} hearts."
+
+[skill.taming.mastery]
+pack_strength = "Pack Strength"
+whistle_call = "Whistle Call"
+oathbound = "Oathbound"
+
+[skill.taming.mastery_perk]
+pack_strength = "The leader aura passes from pet to pet within {reach} blocks of each other."
+whistle_call = "Beast Recall brings up to {pets} pets, each with {seconds} seconds of Battle Bond buffs."
+oathbound = "A pet that takes your share gains Resistance {level} for {seconds} seconds."
 
 [taming.damage]
 masterwork = "A pet that lands a kill hits harder for a few seconds."

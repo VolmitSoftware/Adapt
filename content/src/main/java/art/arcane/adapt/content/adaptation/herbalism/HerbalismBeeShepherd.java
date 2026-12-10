@@ -633,11 +633,11 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     return Math.min(Math.max(0, queued), Math.max(0, limit));
   }
 
-  private boolean isHoldingFlower(PlayerRef p) {
+  static boolean isHoldingFlower(PlayerRef p) {
     return isFlower(p.inventory().mainHand()) || isFlower(p.inventory().offHand());
   }
 
-  private boolean isFlower(ItemRef item) {
+  private static boolean isFlower(ItemRef item) {
     return ItemKinds.isItem(item) && isFlower(item.type());
   }
 

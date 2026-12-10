@@ -2,7 +2,7 @@ package art.arcane.adapt.engine.adaptation;
 
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.engine.masterwork.MasterworkGroups;
+import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.AdaptPorts;
@@ -26,102 +26,14 @@ public final class AdaptationLearningTransaction {
   private AdaptationLearningTransaction() {
   }
 
-  /**
-   * Learns {@code adaptation} up to {@code targetLevel}. For a player who learns it in a masterwork group, the whole
-   * group goes up: each level is paid by its dearest member and the other members rise with it for free.
-   */
+  /** Learns {@code adaptation} up to {@code targetLevel}. */
   public static Result learn(Adaptation<?> adaptation, PlayerRef player, int targetLevel, boolean bypassCosts) {
-    List<Adaptation<?>> group = groupMembers(adaptation, player);
-    return group.isEmpty() ? learnOne(adaptation, player, targetLevel, bypassCosts)
-        : learnGroup(group, player, targetLevel, bypassCosts);
+    return learnOne(adaptation, player, targetLevel, bypassCosts);
   }
 
-  /**
-   * Unlearns {@code adaptation} down to {@code targetLevel}. For a player who learns it in a masterwork group, the whole
-   * group comes down, and each member refunds only the levels it paid for.
-   */
+  /** Unlearns {@code adaptation} down to {@code targetLevel}. */
   public static Result unlearn(Adaptation<?> adaptation, PlayerRef player, int targetLevel, boolean bypassCosts) {
-    List<Adaptation<?>> group = groupMembers(adaptation, player);
-    return group.isEmpty() ? unlearnOne(adaptation, player, targetLevel, bypassCosts)
-        : unlearnGroup(group, player, targetLevel, bypassCosts);
-  }
-
-  private static List<Adaptation<?>> groupMembers(Adaptation<?> adaptation, PlayerRef player) {
-    if (adaptation == null || player == null) {
-      return List.of();
-    }
-    AdaptPlayer adaptPlayer = AdaptCore.get().getAdaptServer().getPlayer(player);
-    return adaptPlayer == null ? List.of() : MasterworkGroups.activeMembers(adaptPlayer.getData(), adaptation);
-  }
-
-  private static Result learnGroup(List<Adaptation<?>> members, PlayerRef player, int targetLevel, boolean bypassCosts) {
-    AdaptPlayer adaptPlayer = AdaptCore.get().getAdaptServer().getPlayer(player);
-    PlayerSkillLine skillLine = adaptPlayer.getSkillLine(SkillHost.lineKey(members.getFirst().getSkill()));
-    if (skillLine == null) {
-      return Result.SKILL_LINE_UNAVAILABLE;
-    }
-    int current = MasterworkGroups.level(skillLine, members);
-    int target = Math.min(targetLevel, MasterworkGroups.maxLevel(members));
-    if (target <= current) {
-      return Result.NO_CHANGE;
-    }
-    if (!AdaptationRequirements.missing(members, adaptPlayer.getData()).isEmpty()) {
-      return Result.REQUIREMENTS_MISSING;
-    }
-    Result result = Result.NO_CHANGE;
-    for (int level = current + 1; level <= target; level++) {
-      Adaptation<?> payer = MasterworkGroups.payer(members, level);
-      Result paid = learnOne(payer, player, level, bypassCosts);
-      if (paid != Result.LEARNED) {
-        return result == Result.LEARNED ? result : paid;
-      }
-      for (Adaptation<?> member : members) {
-        if (member != payer) {
-          int held = skillLine.getAdaptationLevel(member.getId().toString());
-          int raised = Math.min(level, member.getMaxLevel());
-          if (learnOne(member, player, raised, true) == Result.LEARNED) {
-            skillLine.markGroupLevels(member, held, raised);
-          }
-        }
-      }
-      result = Result.LEARNED;
-    }
-    return result;
-  }
-
-  private static Result unlearnGroup(List<Adaptation<?>> members, PlayerRef player, int targetLevel, boolean bypassCosts) {
-    AdaptPlayer adaptPlayer = AdaptCore.get().getAdaptServer().getPlayer(player);
-    PlayerSkillLine skillLine = adaptPlayer.getSkillLine(SkillHost.lineKey(members.getFirst().getSkill()));
-    if (skillLine == null) {
-      return Result.SKILL_LINE_UNAVAILABLE;
-    }
-    int target = Math.max(0, targetLevel);
-    if (target >= MasterworkGroups.level(skillLine, members)) {
-      return Result.NO_CHANGE;
-    }
-    if (!bypassCosts) {
-      for (Adaptation<?> member : members) {
-        if (skillLine.getAdaptationLevel(member.getId().toString()) <= target) {
-          continue;
-        }
-        if (member.isPermanent()) {
-          return Result.PERMANENT;
-        }
-        if (!AdaptationRequirements.dependents(member, adaptPlayer.getData(), target).isEmpty()) {
-          return Result.REQUIRED_BY_DEPENDENTS;
-        }
-      }
-    }
-    Result result = Result.NO_CHANGE;
-    for (Adaptation<?> member : members.reversed()) {
-      if (skillLine.getAdaptationLevel(member.getId().toString()) > target) {
-        Result lowered = unlearnOne(member, player, target, bypassCosts);
-        if (lowered == Result.UNLEARNED || result == Result.NO_CHANGE) {
-          result = lowered;
-        }
-      }
-    }
-    return result;
+    return unlearnOne(adaptation, player, targetLevel, bypassCosts);
   }
 
   private static Result learnOne(Adaptation<?> adaptation, PlayerRef player, int targetLevel, boolean bypassCosts) {
@@ -152,7 +64,7 @@ public final class AdaptationLearningTransaction {
       return Result.REQUIREMENTS_MISSING;
     }
     int knowledgeCost = adaptation.getCostFor(normalizedTarget, paidLevel);
-    int powerCost = adaptation.getPowerCostFor(normalizedTarget - floor, paidLevel - floor);
+    int powerCost = Masteries.powerCost(adaptPlayer.getData(), adaptation, normalizedTarget - floor, paidLevel - floor);
     if (!bypassCosts && powerCost > 0 && !adaptPlayer.getData().hasPowerAvailable(powerCost)) {
       return Result.INSUFFICIENT_POWER;
     }
@@ -302,16 +214,6 @@ public final class AdaptationLearningTransaction {
     skillLine.giveKnowledge(AdaptationHost.refundCostFor(adaptation, held, floor, held.getLevel()));
     refundOrQueue(player, skillLine, refundReceiptAmount(skillLine, adaptationName, floor, held.getLevel()),
         adaptationName);
-  }
-
-  /**
-   * Pays back the Vault receipts {@code adaptation} holds for its levels above {@code floor} up to {@code level} and
-   * forgets them. The caller removes the levels. A null {@code player} queues the refund for the next learn or unlearn.
-   */
-  public static void refundReceipts(Adaptation<?> adaptation, PlayerSkillLine skillLine, int floor, int level, PlayerRef player) {
-    String adaptationName = adaptation.getId().toString();
-    refundOrQueue(player, skillLine, refundReceiptAmount(skillLine, adaptationName, floor, level), adaptationName);
-    clearRefundReceipts(skillLine, adaptationName, floor, level);
   }
 
   static String formattedLearnCost(int knowledgeCost) {

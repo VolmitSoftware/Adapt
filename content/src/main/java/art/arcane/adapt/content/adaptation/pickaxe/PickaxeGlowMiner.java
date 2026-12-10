@@ -73,6 +73,7 @@ public class PickaxeGlowMiner extends SimpleAdaptation<PickaxeGlowMiner.Config> 
   private final Map<UUID, Viewer> viewers = new ConcurrentHashMap<>();
   private final Map<Id, Integer> tiers = new ConcurrentHashMap<>();
   private final Map<Integer, BlockStateRef> lightStates = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> readUntil = playerState();
 
   public PickaxeGlowMiner() {
     super(ID);
@@ -161,6 +162,21 @@ public class PickaxeGlowMiner extends SimpleAdaptation<PickaxeGlowMiner.Config> 
         && isPlayerEnabled(player) && getActiveLevel(player) > 0;
   }
 
+  /** Ore Reader: widens {@code player}'s glow range until {@code until}. */
+  void read(PlayerRef player, long until) {
+    readUntil.put(player.uuid(), until);
+  }
+
+  /** The glow range of {@code player}: the skill's range, times Ore Reader's factor while a scan is fresh. */
+  private int reach(PlayerRef player, Config config) {
+    int range = range(skillLevel(player), config);
+    if (readUntil.getOrDefault(player.uuid(), 0L) <= System.currentTimeMillis()
+        || !(getSkill() instanceof SkillPickaxes pickaxes)) {
+      return range;
+    }
+    return Math.max(range, Math.min(HARD_MAX_RANGE, (int) Math.floor(range * pickaxes.oreReaderRangeFactor())));
+  }
+
   void pulse(PlayerRef player) {
     UUID id = player.uuid();
     if (!active(player)) {
@@ -178,7 +194,7 @@ public class PickaxeGlowMiner extends SimpleAdaptation<PickaxeGlowMiner.Config> 
     }
     Config config = getConfig();
     viewer.field().request(world.uid(), location.blockX(), location.blockY(), location.blockZ(),
-        range(skillLevel(player), config), world.minHeight(), world.maxHeight());
+        reach(player, config), world.minHeight(), world.maxHeight());
     int budget = Math.max(64, Math.min(HARD_MAX_READS_PER_TICK, config.blockReadsPerTick));
     int maxLights = Math.max(1, Math.min(HARD_MAX_LIGHTS, config.maxLights));
     viewer.field().step(budget, blocks(world), (Id type) -> light(type), lights(player), maxLights);

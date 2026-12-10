@@ -179,9 +179,10 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
 
   private void smash(PlayerRef p, int level) {
     double f = getLevelPercent(level);
-    double radius = getRadius(f);
+    double boost = Ironbark.boost(this, p);
+    double radius = getRadius(f) * boost;
     Loc center = p.location();
-    boolean rippled = smasher.smash(p, center, radius, getDamage(f), getFalloffDamage(f), getForce(f),
+    boolean rippled = smasher.smash(p, center, radius, getDamage(f) * boost, getFalloffDamage(f) * boost, getForce(f),
         getConfig().ignorePassiveMobs || preferenceEnabled(p, AxePreferences.IGNORE_PASSIVE));
     if (rippled) {
       fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
@@ -218,6 +219,11 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
           }
         })
         .start();
+  }
+
+  /** The Ironbark amounts its joint-effect text names. */
+  public Map<String, String> ironbarkValues() {
+    return Map.of("boost", Format.pc(getConfig().masteryIronbarkBoostPerHeart, 0));
   }
 
   public int getCooldownTime(double factor) {
@@ -258,6 +264,8 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
     double cooldownTicksBase = 80;
     @ConfigDoc(value = "Controls Cooldown Ticks Inverse Level Multiplier for the Axe Ground Smash adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double cooldownTicksInverseLevelMultiplier = 225;
+    @ConfigDoc(value = "Mastery Ironbark: extra smash radius and damage for each Bark Hide heart spent, as a fraction.", impact = "Higher values make a bark-fed smash wider and harder.")
+    double masteryIronbarkBoostPerHeart = 0.2;
 
     public Config() {
       baseCost = 5;

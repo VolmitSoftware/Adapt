@@ -1,7 +1,19 @@
-# Masterwork text of swords: [skill.swords] masterwork_perk, and [swords.<adaptation>] masterwork
+# Masterwork text of swords: [skill.swords] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.swords.mastery_perk] <mastery> is a Mastery's joint effect), and [sword.<adaptation>] masterwork
 
 [skill.swords]
 masterwork_perk = "Parry: swing your sword within {window} before a melee hit lands to negate it and arm Riposte Window. {cooldown} cooldown."
+masterwork_capstone = "Perfect Parry: parry timing widens to {window} and also knocks arrows out of the air."
+
+[skill.swords.mastery]
+venomed_edge = "Venomed Edge"
+bladedance = "Bladedance"
+single_combat = "Single Combat"
+
+[skill.swords.mastery_perk]
+venomed_edge = "A target both poisoned and bleeding is slowed even when it stands still."
+bladedance = "Lunge and cyclone hits add 2 attack-speed stacks. Getting hit removes only 1."
+single_combat = "One-on-one, your after-block strike gets the low-health bonus at any health."
 
 [sword.machete]
 masterwork = "Machete no longer wears down the sword and cuts every allowed plant in its reach."

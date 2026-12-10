@@ -152,6 +152,75 @@ class KineticsPerpetualMotionTest {
     assertThat(player.actionBars()).last().asString().contains("Momentum").contains("100");
   }
 
+  @Test
+  void aSpearHitSpendsTheMomentumToo() {
+    masterwork();
+    run(0.5D, 200);
+    player.holding(FakeItem.tool("iron_spear", 250));
+
+    EntityDamageByEntityEvent hit = adapt.post(hit(10D));
+
+    assertThat(hit.damage()).isCloseTo(16D, within(1.0E-6D));
+    assertThat(kinetics.momentum(player)).isZero();
+  }
+
+  @Test
+  void aPartlyFilledStoreAddsItsShareOfTheBonus() {
+    masterwork();
+    run(0.5D, 10);
+
+    EntityDamageByEntityEvent hit = adapt.post(hit(10D));
+
+    assertThat(hit.damage()).isCloseTo(10.75D, within(1.0E-6D));
+  }
+
+  @Test
+  void aFullMomentumHitPushesTheTargetAwayFromThePlayer() {
+    masterwork();
+    run(0.5D, 200);
+    FakeLiving zombie = zombie();
+
+    adapt.post(hit(zombie, 10D));
+    platform.scheduler().advance(2);
+
+    assertThat(zombie.velocity().x()).isCloseTo(0.6D, within(1.0E-6D));
+    assertThat(zombie.velocity().z()).isCloseTo(0D, within(1.0E-6D));
+  }
+
+  @Test
+  void aHitWithoutStoredMomentumPushesNothing() {
+    masterwork();
+    FakeLiving zombie = zombie();
+
+    adapt.post(hit(zombie, 10D));
+    platform.scheduler().advance(2);
+
+    assertThat(zombie.velocity().x()).isZero();
+  }
+
+  @Test
+  void anUnmasterworkDropsTheStoreAndItsReadout() {
+    RecordingHudLink link = new RecordingHudLink();
+    ClientHud.install(link);
+    link.grant(player.uuid(), ClientProtocol.HUD);
+    masterwork();
+    run(0.5D, 200);
+
+    assertThat(SkillMasterworks.unmasterwork(profile.getData(), Id.adapt("kinetics"))).isEqualTo(SkillMasterworks.Removal.UNMASTERWORKED);
+
+    assertThat(kinetics.momentum(player)).isZero();
+    assertThat(link.frames()).contains(new ServerFrame.HudClear("adapt:status:kinetics.masterwork.duration"));
+  }
+
+  @Test
+  void theReadoutRedrawsOnlyAsTheStoreMovesAStep() {
+    masterwork();
+
+    run(0.5D, 10);
+
+    assertThat(player.actionBars()).filteredOn((String line) -> line.contains("Momentum")).hasSize(2);
+  }
+
   private void run(double step, int moves) {
     player.setMovement(new Vec3(step, 0D, 0D));
     for (int move = 0; move < moves; move++) {
@@ -163,10 +232,18 @@ class KineticsPerpetualMotionTest {
   }
 
   private EntityDamageByEntityEvent hit(double damage) {
+    return hit(zombie(), damage);
+  }
+
+  private EntityDamageByEntityEvent hit(FakeLiving target, double damage) {
+    return new EntityDamageByEntityEvent(target, player, player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("player_attack"), damage, false, FinalDamage.IDENTITY);
+  }
+
+  private FakeLiving zombie() {
     FakeLiving zombie = platform.world().add(new FakeLiving(Id.minecraft("zombie"), player.location().add(2D, 0D, 0D)));
     zombie.trait(EntityTrait.MONSTER);
-    return new EntityDamageByEntityEvent(zombie, player, player, DamageCause.ENTITY_ATTACK,
-        Id.minecraft("player_attack"), damage, false, FinalDamage.IDENTITY);
+    return zombie;
   }
 
   private void masterwork() {

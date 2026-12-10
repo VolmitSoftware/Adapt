@@ -1,12 +1,24 @@
-# Masterwork text of chronos: [skill.chronos] masterwork_perk, and [chronos.<adaptation>] masterwork
+# Masterwork text of chronos: [skill.chronos] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.chronos.mastery_perk] <mastery> is a Mastery's joint effect), and [chronos.<adaptation>] masterwork
 
 [skill.chronos]
 masterwork_title = "Master of Time"
 masterwork_perk = "Stop the Clock: right-click Time in a Bottle at the air, or press its key, to freeze every creature and projectile within {radius} blocks for {time}. Costs {cost} stored seconds, {cooldown} cooldown."
+masterwork_capstone = "Stop the Clock freezes {radius} blocks for {time} (was {was_radius} and {was_time})."
 
 [skill.chronos.masterwork_stop]
 cooling = "Stop the Clock ready in {time}"
 empty = "Stop the Clock needs {cost} stored seconds"
+
+[skill.chronos.mastery]
+backstep = "Backstep"
+borrowed_hours = "Borrowed Hours"
+still_point = "Still Point"
+
+[skill.chronos.mastery_perk]
+backstep = "After a Rewind, press again within {time} to go back where you were."
+borrowed_hours = "An Hourglass Guard save makes Deja Vu remember every damage type for {time}."
+still_point = "Hits on mobs in your Stasis Field add {stacks} Aberrant Touch stacks."
 
 [chronos.time_in_a_bottle]
 masterwork = "Right-click a slowed mob with the bottle to spend stored seconds and stop it dead for a moment."

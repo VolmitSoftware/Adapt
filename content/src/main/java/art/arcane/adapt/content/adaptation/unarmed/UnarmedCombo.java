@@ -33,6 +33,16 @@ public final class UnarmedCombo {
     return state.stacks;
   }
 
+  /** Starts a new combo at {@code stacks}, capped at {@code maxStacks}, as one landed hit. Returns the new stack count. */
+  public int open(PlayerRef p, int stacks, int maxStacks, long windowMillis, long now) {
+    State state = combos.computeIfAbsent(p.uuid(), (UUID id) -> new State());
+    state.lastHitMillis = now;
+    state.stacks = Math.max(1, Math.min(maxStacks, stacks));
+    state.hits = 1;
+    HudStatus.duration(p.uuid(), owner, now, windowMillis, state.stacks, maxStacks);
+    return state.stacks;
+  }
+
   /** Live stacks: 0 when there is no combo or its last hit is older than {@code windowMillis}. */
   public int stacks(PlayerRef p, long windowMillis, long now) {
     State state = combos.get(p.uuid());

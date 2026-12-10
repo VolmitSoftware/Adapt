@@ -390,6 +390,12 @@ public abstract class AdaptScreen extends KitScreen {
      * single page the screen heads that content itself.
      */
     protected final void setPageTitle(String text) {
+        if (pageTitle != null) {
+            if (pageTitle.label().equals(text)) {
+                return;
+            }
+            frame.remove(pageTitle);
+        }
         pageTitle = frame.add(new SectionHeading("page-title", text).unruled());
     }
 

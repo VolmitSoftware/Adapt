@@ -22,6 +22,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -50,6 +51,8 @@ import art.arcane.adapt.content.adaptation.brewing.BrewingNausea;
 import art.arcane.adapt.content.adaptation.brewing.BrewingResistance;
 import art.arcane.adapt.content.adaptation.brewing.BrewingSaturation;
 import art.arcane.adapt.content.adaptation.brewing.BrewingSuperHeated;
+import art.arcane.adapt.content.adaptation.brewing.PoisonersRack;
+import art.arcane.adapt.content.adaptation.brewing.TonicRack;
 import art.arcane.adapt.content.adaptation.brewing.blocks.BrewingFuel;
 import art.arcane.adapt.content.adaptation.brewing.upgraded.Apothecary;
 import art.arcane.adapt.content.adaptation.brewing.upgraded.MasterDistiller;
@@ -84,6 +87,7 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.event.entity.AreaEffectCloudApplyEvent;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
@@ -103,6 +107,8 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
   private static final Set<Id> EXCLUDED_BASE_POTIONS = Set.of(Id.minecraft("water"), Id.minecraft("mundane"),
       Id.minecraft("thick"), Id.minecraft("awkward"));
   private final Cooldowns cooldowns = cooldowns();
+  /** The tonics each Tonic Rack holder drank, so a later tonic refreshes only those. */
+  private final Map<UUID, Set<Id>> tonics = playerState();
 
   public SkillBrewing() {
     super(ID);
@@ -204,6 +210,10 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
         .build());
     registerMilestone("challenge_brew_splash_hits_50", "brewing.splash.hits", 50, () -> getConfig().challengeBrewSplash1k);
     registerMilestone("challenge_brew_splash_hits_500", "brewing.splash.hits", 500, () -> getConfig().challengeBrewSplash1k * 2);
+    registerMastery(PoisonersRack.ID, Text.key("adapt.skill.brewing.mastery.poisoners_rack"), PoisonersRack.MEMBERS,
+        new Mastery.Voice(Id.minecraft("entity.splash_potion.break"), 0.7F));
+    registerMastery(TonicRack.ID, Text.key("adapt.skill.brewing.mastery.tonic_rack"), TonicRack.MEMBERS,
+        new Mastery.Voice(Id.minecraft("entity.generic.drink"), 1.1F));
   }
 
   private void handleCooldown(PlayerRef p, Runnable runnable) {
@@ -300,6 +310,33 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     }
   }
 
+  /** Tonic Rack: drinking a tonic refreshes the drinker's other running tonics to its duration. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void onTonic(PlayerItemConsumeEvent e) {
+    PlayerRef p = e.player();
+    if (mastery(p, TonicRack.ID)) {
+      TonicRack.drink(p, Brews.effects(e.item()), tonics.computeIfAbsent(p.uuid(), (UUID ignored) -> new HashSet<>()));
+    }
+  }
+
+  /** Poisoner's Rack: a splash of one of the six harmful brews leaves a cloud behind. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void onPoisonersSplash(PotionSplashEvent e) {
+    if (!(e.potion().shooter() instanceof PlayerRef p) || !mastery(p, PoisonersRack.ID) || getAdaptations().isEmpty()) {
+      return;
+    }
+    List<EffectInstance> cloud = PoisonersRack.cloudEffects(Brews.effects(e.item()), getConfig().poisonersRackDoseFraction);
+    if (cloud.isEmpty()) {
+      return;
+    }
+    Loc center = e.potion().location();
+    double radius = getConfig().poisonersRackCloudRadius;
+    Rgb tint = e.item().potionContents().map(PotionContents::color).orElse(Rgb.of(0x4a2a5a));
+    PoisonersRack.leave(getAdaptations().getFirst(), p, center, cloud, radius,
+        Math.max(1, (int) (getConfig().poisonersRackCloudMillis / 50L)),
+        () -> fx(center.add(0D, 0.2D, 0D), FxPriority.AMBIENT, FxKind.FUNCTIONAL, p).dustRing(tint, radius, 12, 1.0F));
+  }
+
   /** The masterwork perk: a splash of the thrower's own brew marks each creature it lands on, or sets off the brew already there. */
   @Handle(priority = EventPriority.MONITOR)
   public void onVolatileSplash(PotionSplashEvent e) {
@@ -308,7 +345,7 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     }
     List<EffectInstance> effects = Brews.effects(e.item());
     for (LivingRef target : e.affected().keySet()) {
-      mix(p, target, effects);
+      mix(p, target, effects, e.potion().uuid());
     }
   }
 
@@ -321,26 +358,29 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     PotionContents contents = e.basePotion() == null ? PotionContents.EMPTY : PotionContents.of(e.basePotion());
     List<EffectInstance> effects = Brews.effects(contents.withCustomEffects(e.customEffects()));
     for (LivingRef target : e.affected()) {
-      mix(p, target, effects);
+      mix(p, target, effects, e.cloud().uuid());
     }
   }
 
   /**
    * Marks {@code target} as under this brew, or, when it is still under a different brew of the same brewer, sets both
-   * off: every creature within reach gets both brews one level stronger for the burst time.
+   * off: every creature within reach gets both brews one level stronger for the burst time. With the capstone the same
+   * brew from another bottle or cloud ({@code source}) sets itself off too, wider and stronger by its own numbers.
    */
-  private void mix(PlayerRef brewer, LivingRef target, List<EffectInstance> effects) {
+  private void mix(PlayerRef brewer, LivingRef target, List<EffectInstance> effects, UUID source) {
     if (effects.isEmpty() || target.uuid().equals(brewer.uuid())) {
       return;
     }
     long now = System.currentTimeMillis();
     String brew = brewKey(effects);
     Mix prior = mixes.get(target.uuid());
-    if (prior == null || prior.until() < now || !prior.brewer().equals(brewer.uuid()) || prior.brew().equals(brew)) {
+    boolean same = prior != null && prior.brew().equals(brew);
+    boolean twice = same && !prior.source().equals(source) && capstone(brewer);
+    if (prior == null || prior.until() < now || !prior.brewer().equals(brewer.uuid()) || same && !twice) {
       if (mixes.size() > MIX_PRUNE_SIZE) {
         mixes.values().removeIf((Mix mix) -> mix.until() < now);
       }
-      mixes.put(target.uuid(), new Mix(brewer.uuid(), brew, List.copyOf(effects), now + lastingMillis(effects)));
+      mixes.put(target.uuid(), new Mix(brewer.uuid(), brew, List.copyOf(effects), now + lastingMillis(effects), source));
       return;
     }
     mixes.remove(target.uuid());
@@ -350,13 +390,16 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     }
     List<EffectInstance> burst = new ArrayList<>(prior.effects().size() + effects.size());
     int burstTicks = Math.max(1, (int) (getConfig().masterworkMixMillis / 50L));
-    for (EffectInstance effect : prior.effects()) {
-      burst.add(volatileEffect(effect, burstTicks));
+    int levels = twice ? getConfig().capstoneSameBrewLevels : 1;
+    if (!twice) {
+      for (EffectInstance effect : prior.effects()) {
+        burst.add(volatileEffect(effect, burstTicks, levels));
+      }
     }
     for (EffectInstance effect : effects) {
-      burst.add(volatileEffect(effect, burstTicks));
+      burst.add(volatileEffect(effect, burstTicks, levels));
     }
-    double radius = getConfig().masterworkMixRadius;
+    double radius = twice ? getConfig().capstoneSameBrewRadius : getConfig().masterworkMixRadius;
     Loc center = target.location();
     Brews.dose(gate, brewer, target, burst);
     for (EntityRef near : target.nearbyEntities(radius, radius, radius)) {
@@ -369,10 +412,10 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
         .chord(Sounds.BLOCK_GLASS_BREAK, 1F, 0.6F, Sounds.BLOCK_BREWING_STAND_BREW, 1F, 1.6F);
   }
 
-  /** A brew's effect one level stronger for the burst; one that acts at once keeps acting at once. */
-  private static EffectInstance volatileEffect(EffectInstance effect, int burstTicks) {
+  /** A brew's effect {@code levels} stronger for the burst; one that acts at once keeps acting at once. */
+  private static EffectInstance volatileEffect(EffectInstance effect, int burstTicks, int levels) {
     int ticks = Brews.instant(effect.type()) ? effect.durationTicks() : burstTicks;
-    return EffectInstance.of(effect.type(), ticks, effect.amplifier() + 1);
+    return EffectInstance.of(effect.type(), ticks, effect.amplifier() + levels);
   }
 
   /** How long a creature counts as under a brew: its longest effect, and the mix window for one that acts at once. */
@@ -396,14 +439,30 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     return String.join(",", types);
   }
 
-  private record Mix(UUID brewer, String brew, List<EffectInstance> effects, long until) {
+  /** A brew on a creature; {@code source} is the bottle or cloud that put it there. */
+  private record Mix(UUID brewer, String brew, List<EffectInstance> effects, long until, UUID source) {
   }
 
   @Override
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     if (!masterworked) {
       mixes.values().removeIf((Mix mix) -> mix.brewer().equals(player.uuid()));
+      tonics.remove(player.uuid());
     }
+  }
+
+  @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    if (PoisonersRack.ID.equals(mastery)) {
+      return Map.of("radius", Format.f(getConfig().poisonersRackCloudRadius, 0),
+          "time", Format.duration((double) getConfig().poisonersRackCloudMillis, 0));
+    }
+    return Map.of();
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("radius", Format.f(getConfig().capstoneSameBrewRadius, 0), "levels", Format.f(getConfig().capstoneSameBrewLevels));
   }
 
   @Override
@@ -503,6 +562,16 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     long masterworkMixMillis = 5000L;
     @ConfigDoc(value = "Masterwork: milliseconds a creature counts as under a brew that acts at once, such as Harming.", impact = "Higher values give more time to land the second brew.")
     long masterworkMixWindowMillis = 3000L;
+    @ConfigDoc(value = "Poisoner's Rack: blocks around a harmful brew's splash its cloud reaches.", impact = "Higher values dose creatures farther from the splash.")
+    double poisonersRackCloudRadius = 3D;
+    @ConfigDoc(value = "Poisoner's Rack: milliseconds a harmful brew's cloud stays.", impact = "Higher values catch creatures that walk in later.")
+    long poisonersRackCloudMillis = 4000L;
+    @ConfigDoc(value = "Poisoner's Rack: share of the brew's time a creature walking into the cloud gets.", impact = "Higher values make the cloud's effects last longer.")
+    double poisonersRackDoseFraction = 0.25D;
+    @ConfigDoc(value = "Capstone: blocks around the creature the same brew twice spreads.", impact = "Higher values reach more creatures.")
+    double capstoneSameBrewRadius = 6D;
+    @ConfigDoc(value = "Capstone: levels the same brew twice adds to its effects.", impact = "Higher values make the burst stronger.")
+    int capstoneSameBrewLevels = 1;
 
     public Config() {
     }

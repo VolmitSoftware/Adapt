@@ -9,7 +9,6 @@ import art.arcane.adapt.localization.catalog.MutationMessages;
 import art.arcane.volmlib.util.format.Form;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
-import static art.arcane.volmlib.util.localization.MessageArgument.untrusted;
 
 /** The masterwork page's words in the current viewer's language, for the chest and pack menus. */
 public final class MasterworkWords implements MasterworkPage.Words {
@@ -25,7 +24,8 @@ public final class MasterworkWords implements MasterworkPage.Words {
       case LEVELS -> gains.bonusLevels() > 0
           ? AdaptLanguage.text(MasterworkMessages.BONUS, trusted("levels", gains.bonusLevels()))
           : AdaptLanguage.text(ConfigMessages.ADAPTATIONS);
-      case GROUPS -> AdaptLanguage.text(MasterworkMessages.GROUPED, untrusted("groups", gains.groups().size()));
+      case MASTERY -> AdaptLanguage.text(MasterworkMessages.MASTERIES);
+      case CAPSTONE -> AdaptLanguage.text(MasterworkMessages.CAPSTONE);
       case WHEN_LEARNED -> AdaptLanguage.text(MasterworkMessages.WHEN_LEARNED);
       case COST -> AdaptLanguage.text(MasterworkMessages.COST);
       case CLOSES -> AdaptLanguage.text(MasterworkMessages.CLOSES);
@@ -41,6 +41,17 @@ public final class MasterworkWords implements MasterworkPage.Words {
   @Override
   public String cost(String id) {
     return AdaptLanguage.text(MasterworkPage.COST_LEVEL.equals(id) ? MasterworkMessages.COST_LEVEL : MasterworkMessages.COST_KNOWLEDGE);
+  }
+
+  @Override
+  public String state(MasterworkGains.State state, int cost) {
+    return switch (state) {
+      case BOUGHT -> AdaptLanguage.text(MasterworkMessages.OWNED);
+      case AVAILABLE -> AdaptLanguage.text(MasterworkMessages.PRICE, trusted("cost", cost));
+      case KNOWLEDGE -> AdaptLanguage.text(MasterworkMessages.NEED_KNOWLEDGE, trusted("cost", cost));
+      case MASTERIES -> AdaptLanguage.text(MasterworkMessages.NEED_MASTERIES);
+      case LOCKED -> AdaptLanguage.text(MasterworkMessages.LOCKED, trusted("cost", cost));
+    };
   }
 
   @Override

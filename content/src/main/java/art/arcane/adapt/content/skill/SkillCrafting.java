@@ -23,6 +23,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -48,6 +49,8 @@ import art.arcane.adapt.content.adaptation.crafting.CraftingStations;
 import art.arcane.adapt.content.adaptation.crafting.CraftingThriftyHands;
 import art.arcane.adapt.content.adaptation.crafting.CraftingTinkerer;
 import art.arcane.adapt.content.adaptation.crafting.CraftingXP;
+import art.arcane.adapt.content.adaptation.crafting.FieldKit;
+import art.arcane.adapt.content.adaptation.crafting.ProductionLine;
 import art.arcane.adapt.content.adaptation.crafting.Workshop;
 import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 import art.arcane.adapt.content.adaptation.crafting.blocks.CraftingFuel;
@@ -61,12 +64,15 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.FurnaceSmeltEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.InventoryOpenEvent;
 import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerRecipeBookClickEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.RecipeView;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -185,6 +191,10 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
         .build());
     registerMilestone("challenge_craft_armor_25", "crafting.armor", 25, () -> getConfig().challengeCraft1kReward);
     registerMilestone("challenge_craft_armor_250", "crafting.armor", 250, () -> getConfig().challengeCraft1kReward * 2);
+    registerMastery(ProductionLine.ID, Text.key("adapt.skill.crafting.mastery.production_line"), ProductionLine.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.8F));
+    registerMastery(FieldKit.ID, Text.key("adapt.skill.crafting.mastery.field_kit"), FieldKit.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_BUNDLE_INSERT, 1.0F));
 
   }
 
@@ -295,7 +305,7 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
   /**
    * The masterwork perk, Workshop: a recipe book click at a crafting table, placed or portable, moves what the
    * inventory lacks for it from carried Backpacks, the ender chest and nearby containers into the inventory, before
-   * the table fills its grid from there.
+   * the table fills its grid from there. The capstone reaches containers farther away.
    */
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerRecipeBookClickEvent e) {
@@ -308,7 +318,8 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
       return;
     }
     List<Adaptation<?>> adaptations = getAdaptations();
-    List<Workshop.Move> moves = Workshop.supply(p, recipe, e.makeAll(), getConfig().masterworkWorkshopRange,
+    double range = capstone(p) ? getConfig().capstoneWorkshopRange : getConfig().masterworkWorkshopRange;
+    List<Workshop.Move> moves = Workshop.supply(p, recipe, e.makeAll(), range,
         adaptations.isEmpty() ? null : adaptations.getFirst());
     if (moves.isEmpty()) {
       return;
@@ -321,9 +332,50 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
     fx(p.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(Sounds.ENTITY_ITEM_PICKUP, 0.4F, 1.3F);
   }
 
+  /** Field Kit: a table shift-craft the full inventory cannot take goes into the Backpack. */
+  @Handle(priority = EventPriority.HIGH)
+  public void onFieldKit(CraftItemEvent e) {
+    if (!shouldReturnForPlayer(e.player())) {
+      FieldKit.craft(this, e);
+    }
+  }
+
+  /** Production Line: a stack shift-clicked into a furnace splits across the furnaces of its kind touching it. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(InventoryClickEvent e) {
+    PlayerRef p = e.player();
+    if (!ProductionLine.loads(e) || !mastery(p, ProductionLine.ID) || shouldReturnForPlayer(p)) {
+      return;
+    }
+    BlockRef furnace = p.openContainerBlock().orElse(null);
+    InventoryRef slots = furnace == null ? null : furnace.blockInventory();
+    if (slots == null) {
+      return;
+    }
+    ItemRef[] before = ProductionLine.before(slots);
+    List<Adaptation<?>> adaptations = getAdaptations();
+    Adaptation<?> guard = adaptations.isEmpty() ? null : adaptations.getFirst();
+    AdaptApi.scheduler().runAt(furnace.location(), () -> {
+      if (ProductionLine.split(p, furnace, before, getConfig().productionLineFurnaces, guard) > 0) {
+        fx(furnace.location().add(0.5D, 0.5D, 0.5D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+            .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.5F, 1.2F);
+      }
+    }, 1);
+  }
+
   @Override
   public Map<String, String> masterworkPerkValues() {
     return Map.of("range", Format.f(getConfig().masterworkWorkshopRange, 0));
+  }
+
+  @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    return ProductionLine.ID.equals(mastery) ? Map.of("furnaces", Format.f((long) getConfig().productionLineFurnaces)) : Map.of();
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("range", Format.f(getConfig().capstoneWorkshopRange, 0));
   }
 
   @Override
@@ -355,6 +407,10 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
     double challengeCraft1kReward = 1200;
     @ConfigDoc(value = "Masterwork: blocks from the player within which a recipe book click at a crafting table takes ingredients from containers.", impact = "Higher values reach containers farther away.")
     double masterworkWorkshopRange = 8;
+    @ConfigDoc(value = "Production Line Mastery: how many touching furnaces, the opened one included, a stack shift-clicked into a furnace splits across.", impact = "Higher values spread one stack over more furnaces.")
+    int productionLineFurnaces = 3;
+    @ConfigDoc(value = "Capstone: blocks from the player within which a recipe book click at a crafting table takes ingredients from containers.", impact = "Higher values reach containers farther away.")
+    double capstoneWorkshopRange = 16;
 
     public Config() {
     }

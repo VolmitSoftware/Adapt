@@ -52,7 +52,8 @@ public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
   private static final Rgb HEAL_CRIMSON = new Rgb(150, 0, 10);
   private static final Rgb HEAL_PINK = new Rgb(210, 40, 40);
   private final TragoulDrain drain = new TragoulDrain(this, this::getDrainDamage,
-      (PlayerRef defender, double healed) -> addStat(defender, "tragoul.healing.health-stolen", healed));
+      (PlayerRef defender, double healed) -> addStat(defender, "tragoul.healing.health-stolen", healed),
+      (PlayerRef defender, double overflow) -> BloodReserve.bank(this, defender, overflow));
 
   public TragoulHealing() {
     super(ID);

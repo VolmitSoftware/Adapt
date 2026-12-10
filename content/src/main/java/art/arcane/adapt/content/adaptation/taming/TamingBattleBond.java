@@ -172,6 +172,14 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
     }
   }
 
+  /** Whistle Call: Battle Bond's buffs on one pet of {@code owner} for {@code ticks}, on the pet's thread; nothing unless learned. */
+  void bondPet(PlayerRef owner, LivingRef pet, int ticks) {
+    int level = getActiveLevel(owner);
+    if (level > 0 && !lifecycleCleanupStarted.get()) {
+      applyBuffs(pet, getBuffTier(level), ticks, preferenceEnabled(owner, TamingPreferences.SPEED), preferenceEnabled(owner, TamingPreferences.VISUALS));
+    }
+  }
+
   private void bondPack(PlayerRef owner, int amplifier, int duration, double radius, boolean paysXp) {
     if (lifecycleCleanupStarted.get() || !owner.isOnline()) {
       return;

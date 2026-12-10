@@ -115,7 +115,7 @@ class MasterworkViewsTest {
 
   @Test
   void theBonusRaisesALearnedLevelUpToTheMaxAndLeavesAnUnlearnedOne() {
-    MasterworkView masterwork = new MasterworkView(25, 2, List.of());
+    MasterworkView masterwork = new MasterworkView(25, 2, 20, 30, List.of());
 
     assertThat(masterwork.boostedLevel(1, 5)).isEqualTo(3);
     assertThat(masterwork.boostedLevel(4, 5)).isEqualTo(5);

@@ -80,7 +80,6 @@ public final class SkillMasterworks {
       return Result.CANCELLED;
     }
     data.addMasterwork(skill.getId());
-    MasterworkGroups.align(data, skill);
     PlayerRef player = data.ownerPlayer();
     changed(player, skill, true);
     MasterworkMoment.celebrate(player, skill, false);
@@ -88,9 +87,9 @@ public final class SkillMasterworks {
   }
 
   /**
-   * Removes the masterwork of {@code skill}, registered or not. For a registered skill its groups give back what they
-   * gave ({@link MasterworkGroups#release}), the perk's glyphs leave the player's HUD, and the skill and each of its
-   * adaptations are told so they drop what the perk held. The bonus levels go with the masterwork, and the skill can
+   * Removes the masterwork of {@code skill}, registered or not. For a registered skill its Masteries and capstone go
+   * and their knowledge comes back ({@link Masteries#release}), the perk's glyphs leave the player's HUD, and the skill
+   * and each of its adaptations are told so they drop what the perk held. The bonus levels go with the masterwork, and the skill can
    * be mutated again.
    */
   public static Removal unmasterwork(PlayerData data, Id skill) {
@@ -104,7 +103,7 @@ public final class SkillMasterworks {
     Skill<?> found = registered(skill);
     PlayerRef player = data.ownerPlayer();
     if (found != null) {
-      MasterworkGroups.release(data, found);
+      Masteries.release(data, found);
       if (player != null) {
         for (HudGlyph glyph : HudGlyph.values()) {
           HudStatus.clearPerk(player.uuid(), found, glyph);
@@ -137,20 +136,24 @@ public final class SkillMasterworks {
    * any thread. False while the player's data is not loaded.
    */
   public static boolean masterworked(PlayerRef player, Id skill) {
+    PlayerData data = loaded(player);
+    return data != null && data.isMasterworked(skill);
+  }
+
+  /** The online player's loaded data; null while it is not loaded. One map lookup, safe on any thread. */
+  static PlayerData loaded(PlayerRef player) {
     AdaptCore core = player == null ? null : AdaptCore.current();
     AdaptServer server = core == null ? null : core.getAdaptServer();
     AdaptPlayer adaptPlayer = server == null ? null : server.getOnlineAdaptPlayer(player.uuid());
-    return adaptPlayer != null && adaptPlayer.getData() != null && adaptPlayer.getData().isMasterworked(skill);
+    return adaptPlayer == null ? null : adaptPlayer.getData();
   }
 
   /**
    * The levels a learned adaptation acts above its learned level for this player: the configured bonus when its skill
-   * is masterworked and declares no {@link MasterworkGroups masterwork groups}, else 0.
+   * is masterworked, else 0.
    */
   public static int bonusLevels(PlayerData data, Adaptation<?> adaptation) {
-    Skill<?> skill = adaptation.getSkill();
-    boolean grouped = skill != null && !skill.getMasterworkGroups().isEmpty();
-    return !grouped && data.isMasterworked(adaptation.getSkillId()) ? AdaptConfig.get().getMasterwork().getBonusLevels() : 0;
+    return data.isMasterworked(adaptation.getSkillId()) ? AdaptConfig.get().getMasterwork().getBonusLevels() : 0;
   }
 
   /**
@@ -162,7 +165,8 @@ public final class SkillMasterworks {
     return adaptation.scalesPastMaxLevel() ? bonus : Math.max(0, Math.min(bonus, adaptation.getMaxLevel() - level));
   }
 
-  private static void changed(PlayerRef player, Skill<?> skill, boolean masterworked) {
+  /** Tells the skill and each of its adaptations that what the player holds of its masterwork changed. */
+  static void changed(PlayerRef player, Skill<?> skill, boolean masterworked) {
     if (player == null || skill == null) {
       return;
     }
@@ -181,7 +185,7 @@ public final class SkillMasterworks {
     }
   }
 
-  private static Skill<?> registered(Id skill) {
+  static Skill<?> registered(Id skill) {
     AdaptCore core = AdaptCore.current();
     AdaptServer server = core == null ? null : core.getAdaptServer();
     return server == null ? null : server.getSkillRegistry().getSkill(skill);

@@ -57,7 +57,7 @@ public class TragoulSoulSiphon extends SimpleAdaptation<TragoulSoulSiphon.Config
       this::getHealCapPerSecond, (PlayerRef owner, double healed) -> {
         addStat(owner, "tragoul.soul-siphon.health-siphoned", healed);
         xp(owner, getConfig().xpPerHeal);
-      }, this::overflowToAbsorption, this::masterworked);
+      }, this::bank, this::masterworked);
 
   public TragoulSoulSiphon() {
     super(ID);
@@ -104,9 +104,13 @@ public class TragoulSoulSiphon extends SimpleAdaptation<TragoulSoulSiphon.Config
     }
   }
 
-  /** Masterwork: siphon healing past full health tops up absorption, raising the ceiling the game clamps it to. */
-  private void overflowToAbsorption(PlayerRef owner, double overflow) {
-    double cap = Math.max(0D, getConfig().masterworkMaxAbsorption);
+  /**
+   * Masterwork: healing past full health tops up absorption, raising the ceiling the game clamps it to; Blood Reserve
+   * raises that ceiling to its own.
+   */
+  void bank(PlayerRef owner, double overflow) {
+    double cap = Math.max(0D, mastery(owner, BloodReserve.ID) ? getConfig().masteryBloodReserveMaxAbsorption
+        : getConfig().masterworkMaxAbsorption);
     double current = owner.absorption();
     if (current >= cap) {
       return;
@@ -162,6 +166,8 @@ public class TragoulSoulSiphon extends SimpleAdaptation<TragoulSoulSiphon.Config
     double masterworkMaxAbsorption = 4.0;
     @ConfigDoc(value = "Masterwork: ticks the raised absorption ceiling lasts after the last overflow.", impact = "Higher values keep banked absorption longer before it is clamped away.")
     long masterworkAbsorptionTicks = 600;
+    @ConfigDoc(value = "Mastery Blood Reserve: most absorption points overflow lifesteal can build up.", impact = "Higher values let a player with Blood Reserve bank more overflow healing as absorption.")
+    double masteryBloodReserveMaxAbsorption = 20.0;
 
     public Config() {
       baseCost = 5;

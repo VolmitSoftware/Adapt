@@ -157,6 +157,7 @@ public final class TamePainShare {
       }
 
       transferred += actual;
+      Oathbound.guard(owner, player, pet);
       UUID petId = pet.uuid();
       if (redirectFx.isReady(petId, 500L)) {
         redirectFx.mark(petId);

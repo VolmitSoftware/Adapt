@@ -1,7 +1,19 @@
-# Masterwork text of herbalism: [skill.herbalism] masterwork_perk, and [herbalism.<adaptation>] masterwork
+# Masterwork text of herbalism: [skill.herbalism] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.herbalism.mastery_perk] <mastery> is a Mastery's joint effect), and [herbalism.<adaptation>] masterwork
 
 [skill.herbalism]
 masterwork_perk = "Harvest Moon: breaking a ripe crop with a hoe also harvests up to {crops} ripe crops of its kind joined to it. Each is replanted with a seed from its own drops and costs the hoe 1 durability, and every {seeds} spare seeds grow the least grown crop of the field one stage."
+masterwork_capstone = "One hoe harvest sweeps up to {crops} crops (was {was}), nether wart and cocoa included."
+
+[skill.herbalism.mastery]
+tended_ground = "Tended Ground"
+field_hand = "Field Hand"
+foragers_table = "Forager's Table"
+
+[skill.herbalism.mastery_perk]
+tended_ground = "Hold a flower: Growth Aura works where you look, up to {blocks} blocks away."
+field_hand = "Each replant sweep resets Seed Sower's cooldown. Compost Cascade reaches {blocks} blocks farther."
+foragers_table = "Eating while full banks up to {food} food. Hungry Shield spends the bank first."
 
 [herbalism.growth_aura]
 masterwork = "The aura no longer costs hunger."

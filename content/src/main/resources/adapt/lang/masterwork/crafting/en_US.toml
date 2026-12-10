@@ -1,7 +1,17 @@
-# Masterwork text of crafting: [skill.crafting] masterwork_perk, and [crafting.<adaptation>] masterwork
+# Masterwork text of crafting: [skill.crafting] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.crafting.mastery_perk] <mastery> is a Mastery's joint effect), and [crafting.<adaptation>] masterwork
 
 [skill.crafting]
 masterwork_perk = "Workshop: clicking a recipe in the recipe book at a crafting table or Portable Table takes what your inventory lacks from your ender chest, the Backpacks you carry and containers within {range} blocks."
+masterwork_capstone = "Workshop pulls ingredients from containers within {range} blocks."
+
+[skill.crafting.mastery]
+production_line = "Production Line"
+field_kit = "Field Kit"
+
+[skill.crafting.mastery_perk]
+production_line = "Shift-click a stack into a furnace: it splits across up to {furnaces} touching furnaces."
+field_kit = "Crafting with a full inventory puts the result in your backpack."
 
 [crafting.deconstruction]
 masterwork = "A snip also takes apart every salvageable drop within 2 blocks, at the same yield and shear wear per item."

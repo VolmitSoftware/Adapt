@@ -36,14 +36,22 @@ public final class FirstVisits {
     }
 
     for (GeneratedStructure structure : structuresAround(loc)) {
-      String structureKey = "discovery.trailblazer.structure." + structure.structure();
-      if (data.stat(structureKey) > 0) {
+      if (logged(data, structure.structure())) {
         continue;
       }
-      data.addStat(structureKey, 1);
+      data.addStat(structureKey(structure.structure()), 1);
       return Visit.STRUCTURE;
     }
     return Visit.NONE;
+  }
+
+  /** Whether the player has been to a structure of this type. */
+  public static boolean logged(PlayerProfile data, Id structure) {
+    return data.stat(structureKey(structure)) > 0;
+  }
+
+  private static String structureKey(Id structure) {
+    return "discovery.trailblazer.structure." + structure;
   }
 
   /** The structures whose bounds hold {@code loc}, from the pieces reaching into its chunk. Owning thread of the chunk. */

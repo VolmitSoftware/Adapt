@@ -26,6 +26,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class HunterBloodrushTest {
   private static final Id RESISTANCE = Id.minecraft("resistance");
+  private static final Id HUNGER = Id.minecraft("hunger");
+  private static final Id POISON = Id.minecraft("poison");
 
   @TempDir
   Path data;
@@ -80,6 +82,41 @@ class HunterBloodrushTest {
     adapt.post(hurt());
 
     assertThat(player.effect(RESISTANCE).amplifier()).isZero();
+    assertThat(((SkillHunter) hunter).bloodrush(player)).isZero();
+  }
+
+  @Test
+  void aMasterworkedStruckBoonCostsNoHunger() {
+    masterwork();
+    learn(HunterResistance.class, 1);
+
+    adapt.post(hurt());
+    platform.scheduler().advance(2);
+
+    assertThat(player.hasEffect(RESISTANCE)).isTrue();
+    assertThat(player.hasEffect(HUNGER)).isFalse();
+  }
+
+  @Test
+  void aMasterworkedStruckBoonNeverPoisonsAStarvingHunter() {
+    masterwork();
+    learn(HunterResistance.class, 1);
+    player.setFoodLevel(0);
+
+    adapt.post(hurt());
+    platform.scheduler().advance(2);
+
+    assertThat(player.hasEffect(RESISTANCE)).isTrue();
+    assertThat(player.hasEffect(POISON)).isFalse();
+  }
+
+  @Test
+  void anUnmasterworkEndsTheBloodrush() {
+    masterwork();
+    adapt.post(hurt());
+
+    assertThat(SkillMasterworks.unmasterwork(profile.getData(), SkillHunter.ID)).isEqualTo(SkillMasterworks.Removal.UNMASTERWORKED);
+
     assertThat(((SkillHunter) hunter).bloodrush(player)).isZero();
   }
 

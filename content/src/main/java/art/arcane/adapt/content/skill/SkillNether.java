@@ -20,7 +20,9 @@ package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -35,6 +37,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.nether.Fireproof;
 import art.arcane.adapt.content.adaptation.nether.NetherAshwalker;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.adaptation.nether.NetherCrimsonFeast;
@@ -50,6 +53,7 @@ import art.arcane.adapt.content.adaptation.nether.NetherSoulStrider;
 import art.arcane.adapt.content.adaptation.nether.NetherStriderBond;
 import art.arcane.adapt.content.adaptation.nether.NetherWitherHarvest;
 import art.arcane.adapt.content.adaptation.nether.NetherWitherResist;
+import art.arcane.adapt.content.adaptation.nether.Witherbound;
 import art.arcane.adapt.content.adaptation.nether.blocks.NetherFuel;
 import art.arcane.adapt.content.adaptation.nether.upgraded.Brimstone;
 import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
@@ -204,6 +208,10 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
     registerMilestone("challenge_roses_10", "nether.roses.broken", 10, () -> getConfig().getChallengeRosesReward());
     registerMilestone("challenge_roses_100", "nether.roses.broken", 100, () -> getConfig().getChallengeRosesReward() * 3);
     pulseLearners(() -> getConfig().masterworkLavaSightPulseMillis, this::pulseLavaborn);
+    registerMastery(Fireproof.ID, Text.key("adapt.skill.nether.mastery.fireproof"), Fireproof.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_FIRE_EXTINGUISH, 0.7F));
+    registerMastery(Witherbound.ID, Text.key("adapt.skill.nether.mastery.witherbound"), Witherbound.MEMBERS,
+        new Mastery.Voice(Sounds.ENTITY_WITHER_SHOOT, 0.9F));
     registerGroup(Text.key("adapt.skill.nether.group.fire"), List.of(Id.parseAdapt("adapt:nether/fire_resist"), Id.parseAdapt("adapt:nether/ashwalker"), Id.parseAdapt("adapt:nether/magma_skin"), Id.parseAdapt("adapt:nether/blaze_leech"), Id.parseAdapt("adapt:nether/lava_walker"), Id.parseAdapt("adapt:nether/crimson_feast")));
     registerGroup(Text.key("adapt.skill.nether.group.wither"), List.of(Id.parseAdapt("adapt:nether/wither_resist"), Id.parseAdapt("adapt:nether/ghast_ward"), Id.parseAdapt("adapt:nether/wither_harvest"), Id.parseAdapt("adapt:nether/skull_toss")));
     registerGroup(Text.key("adapt.skill.nether.group.exploring"), List.of(Id.parseAdapt("adapt:nether/strider_bond"), Id.parseAdapt("adapt:nether/soul_strider"), Id.parseAdapt("adapt:nether/netherrack_mason"), Id.parseAdapt("adapt:nether/piglin_broker")));
@@ -346,7 +354,8 @@ Particles.END_ROD, 8, 2.4D)
 
   /**
    * The perk: lava neither burns nor blinds. Fire Resistance holds while any of the player is in lava and is taken
-   * back once they leave, the client mod clears the fog while their eyes are under, and being under costs more hunger.
+   * back once they leave, the client mod clears the fog while their eyes are under, and being under costs more hunger
+   * unless the capstone is bought.
    */
   private void pulseLavaborn(PlayerRef p, long elapsedMillis) {
     if (!masterworked(p) || shouldReturnForPlayer(p) || !NetherLavaSwim.inLava(p)) {
@@ -358,7 +367,7 @@ Particles.END_ROD, 8, 2.4D)
     boolean warded = NetherLavaSwim.lavaWard(p, lavaWardTicks()) || (before != null && before.warded());
     boolean sighted = (under && NetherLavaSwim.clientSight(p) && NetherLavaSwim.sight(p)) || (before != null && before.sighted());
     float exhaustion = p.exhaustion();
-    if (under && before != null && before.under() && exhaustion > before.exhaustion()) {
+    if (under && before != null && before.under() && exhaustion > before.exhaustion() && !capstone(p)) {
       exhaustion += (float) ((exhaustion - before.exhaustion()) * (Math.max(1D, getConfig().masterworkLavaHungerMultiplier) - 1D));
       p.setExhaustion(exhaustion);
     }
@@ -418,6 +427,24 @@ Particles.END_ROD, 8, 2.4D)
   @Override
   public Map<String, String> masterworkPerkValues() {
     return Map.of("hunger", Format.f(getConfig().masterworkLavaHungerMultiplier, 1));
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return masterworkPerkValues();
+  }
+
+  @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    for (Adaptation<?> adaptation : getAdaptations()) {
+      if (Fireproof.ID.equals(mastery) && adaptation instanceof NetherGhastWard ward) {
+        return Map.of("knockback", Format.pc(ward.fireproofKnockbackFactor(), 0));
+      }
+      if (Witherbound.ID.equals(mastery) && adaptation instanceof NetherSkullYeet skull) {
+        return Map.of("radius", Format.f(skull.getConfig().getWitherboundRadius(), 0));
+      }
+    }
+    return Map.of();
   }
 
   @Override

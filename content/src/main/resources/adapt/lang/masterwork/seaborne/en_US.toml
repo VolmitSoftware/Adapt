@@ -1,7 +1,19 @@
-# Masterwork text of seaborne: [skill.seaborne] masterwork_perk, and [seaborne.<adaptation>] masterwork
+# Masterwork text of seaborne: [skill.seaborne] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.seaborne.mastery_perk] <mastery> is a Mastery's joint effect), and [seaborn.<adaptation>] masterwork
 
 [skill.seaborne]
 masterwork_perk = "Squall: sneak and raise a trident to call a squall for {time}. Within {radius} blocks of you it counts as rain for you and other players. {cooldown} cooldown."
+masterwork_capstone = "Each lightning strike adds {step} of rain, up to {max}. Cooldown {cooldown}."
+
+[skill.seaborne.mastery]
+deepdiver = "Deepdiver"
+tideguard = "Tideguard"
+stormlord = "Stormlord"
+
+[skill.seaborne.mastery_perk]
+deepdiver = "You count as wet for {time} after leaving water."
+tideguard = "Wet regeneration and free-hunger effects last {time} after you dry."
+stormlord = "Tidecaller's surge soaks creatures for {time}. Lightning strikes work on soaked creatures."
 
 [seaborn.oxygen]
 masterwork = "Night Vision stays for 30 seconds after you surface."

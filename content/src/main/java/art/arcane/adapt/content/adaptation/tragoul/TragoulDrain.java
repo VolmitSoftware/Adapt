@@ -27,13 +27,22 @@ public final class TragoulDrain {
   private final Adaptation<?> owner;
   private final IntToDoubleFunction drainDamage;
   private final ObjDoubleConsumer<PlayerRef> onHeal;
+  private final ObjDoubleConsumer<PlayerRef> onOverflow;
   private final AtomicBoolean acceptingWork = new AtomicBoolean(true);
 
   /** {@code onHeal} runs on the defender's thread with the health each drain restored. */
   public TragoulDrain(Adaptation<?> owner, IntToDoubleFunction drainDamage, ObjDoubleConsumer<PlayerRef> onHeal) {
+    this(owner, drainDamage, onHeal, (PlayerRef ignored, double overflow) -> {
+    });
+  }
+
+  /** As the main constructor; {@code onOverflow} also runs on the defender's thread with what a drain took past full health. */
+  public TragoulDrain(Adaptation<?> owner, IntToDoubleFunction drainDamage, ObjDoubleConsumer<PlayerRef> onHeal,
+                      ObjDoubleConsumer<PlayerRef> onOverflow) {
     this.owner = owner;
     this.drainDamage = drainDamage;
     this.onHeal = onHeal;
+    this.onOverflow = onOverflow;
   }
 
   /** A drain that only runs through {@link #drain}; {@code onHeal} as in the main constructor. */
@@ -145,14 +154,15 @@ public final class TragoulDrain {
     double attributeMaximum = defender.attributeValue(Attributes.MAX_HEALTH);
     double maximumHealth = Double.isNaN(attributeMaximum) ? 20D : attributeMaximum;
     double currentHealth = defender.health();
-    double healed = restoredHealth(currentHealth, maximumHealth, drained) - currentHealth;
-    if (healed <= 0D) {
-      return;
+    double healed = Math.max(0D, restoredHealth(currentHealth, maximumHealth, drained) - currentHealth);
+    if (healed > 0D) {
+      defender.setHealth(currentHealth + healed);
+      onHeal.accept(defender, healed);
+      TragoulHealing.drainFx(owner, drainOrigin, defender, healed);
     }
-
-    defender.setHealth(currentHealth + healed);
-    onHeal.accept(defender, healed);
-    TragoulHealing.drainFx(owner, drainOrigin, defender, healed);
+    if (drained > healed) {
+      onOverflow.accept(defender, drained - healed);
+    }
   }
 
   public static LivingRef resolveAttacker(EntityDamageEvent event) {

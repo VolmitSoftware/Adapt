@@ -7,7 +7,6 @@ import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.KeptView;
 import art.arcane.adapt.client.view.LearnRules;
-import art.arcane.adapt.client.view.MasterworkGroupView;
 import art.arcane.adapt.client.view.PreferenceChoiceView;
 import art.arcane.adapt.client.view.PreferenceOwner;
 import art.arcane.adapt.client.view.PreferenceView;
@@ -71,32 +70,23 @@ final class PackAdaptationScreen {
   static PackPage render(PackFrame frame) {
     PackViewer state = frame.state();
     CatalogIndex catalog = frame.catalog();
-    AdaptationView adaptation = catalog.adaptation(catalog.page(frame.player(), state.adaptationId));
+    AdaptationView adaptation = catalog.adaptation(state.adaptationId);
     SkillView skill = adaptation == null ? null : catalog.skill(adaptation.skillId());
     if (skill == null || !catalog.shows(frame.player(), adaptation)) {
       return null;
     }
     PackScreens screens = frame.screens();
     PlayerRef viewer = frame.viewer();
-    List<List<RecipeView>> recipes = new ArrayList<>();
-    for (String page : catalog.recipePages(adaptation)) {
-      recipes.addAll(groups(screens.views().recipes(viewer, page)));
-    }
-    List<AdaptationView> members = catalog.configurableMembers(adaptation);
-    AdaptationView member = members.stream().filter((AdaptationView each) -> each.id().equals(state.member)).findFirst().orElse(null);
+    List<List<RecipeView>> recipes = groups(screens.views().recipes(viewer, adaptation.id()));
     List<String> tabs = new ArrayList<>(List.of(LEVELS));
     if (!recipes.isEmpty()) {
       tabs.add(RECIPES);
     }
-    if ((!adaptation.preferences().isEmpty() || !members.isEmpty()) && frame.player().access().preferences()) {
+    if (!adaptation.preferences().isEmpty() && frame.player().access().preferences()) {
       tabs.add(SETTINGS);
     }
     String tab = tabs.get(Math.min(state.tab, tabs.size() - 1));
-    List<String> crumbs = new ArrayList<>(List.of(PackSkillsScreen.name(frame, skill), adaptation.name()));
-    if (tab.equals(SETTINGS) && member != null) {
-      crumbs.add(member.name());
-    }
-    PageBuilder page = frame.page(SCREEN + "." + tab, skill.id(), 0, crumbs);
+    PageBuilder page = frame.page(SCREEN + "." + tab, skill.id(), 0, List.of(PackSkillsScreen.name(frame, skill), adaptation.name()));
     frame.stats(page, skill.id());
     int leaf = 0;
     int leaves = 1;
@@ -104,21 +94,11 @@ final class PackAdaptationScreen {
       case RECIPES -> recipes(frame, page, skill, adaptation, recipes);
       case SETTINGS -> {
         int rows = page.layout().slots(PREF_ROWS).size();
-        AdaptationView owner = member != null ? member : adaptation;
-        leaves = settingsLeaves(members.isEmpty() || member != null ? owner.preferences().size() : members.size(), rows);
+        leaves = settingsLeaves(adaptation.preferences().size(), rows);
         leaf = Math.min(state.page, leaves - 1);
-        if (members.isEmpty() || member != null) {
-          settings(frame, page, owner, leaf);
-        } else {
-          members(frame, page, skill, members, leaf);
-        }
+        settings(frame, page, adaptation, leaf);
       }
       default -> levels(frame, page, skill, adaptation);
-    }
-    if (tab.equals(SETTINGS) && member != null) {
-      page.foot((MenuClick click) -> screens.member(viewer, ""), leaf, leaves, (int target) -> screens.page(viewer, target),
-          foot(screens, viewer, tabs, tab));
-      return page.build();
     }
     page.foot((MenuClick click) -> screens.back(viewer, new Route.Skill(skill.id())), leaf, leaves,
         (int target) -> screens.page(viewer, target), foot(screens, viewer, tabs, tab));
@@ -135,29 +115,6 @@ final class PackAdaptationScreen {
       }
     }
     return foot;
-  }
-
-  /** A group page's Settings list: one row per member with preferences, its name and icon, opening its settings. */
-  private static void members(PackFrame frame, PageBuilder page, SkillView skill, List<AdaptationView> members, int leaf) {
-    PackScreens screens = frame.screens();
-    PlayerRef viewer = frame.viewer();
-    List<PackSlot> rows = page.layout().slots(PREF_ROWS);
-    List<AdaptationView> shown = members.subList(Math.min(members.size(), leaf * rows.size()),
-        Math.min(members.size(), (leaf + 1) * rows.size()));
-    for (int row = 0; row < shown.size(); row++) {
-      AdaptationView member = shown.get(row);
-      PackSlot control = rows.get(row);
-      int x = page.resources().layout().grid().x(control);
-      int y = page.resources().layout().grid().y(control);
-      String name = PackLabels.coloured(SkillInk.of(skill.color()), member.name());
-      page.name(page.layout().text("pref.label.single").moved(x, y), name);
-      if (row < shown.size() - 1) {
-        BarSpec rule = page.layout().bar(PREF_RULE);
-        page.rule(rule == null ? null : rule.moved(x, y));
-      }
-      page.put(control, PageBuilder.icon(member.icon(), name, List.of()), (MenuClick click) -> screens.member(viewer, member.id()),
-          page.resources().icon(member.icon(), page.kit(), CatalogIndex.level(frame.player(), member.id()) == 0));
-    }
   }
 
   private static String tabName(String tab) {
@@ -185,7 +142,6 @@ final class PackAdaptationScreen {
     int floor = LearnRules.floor(kept);
     int level = Math.max(floor, CatalogIndex.level(frame.player(), adaptation.id()));
     int target = target(frame, adaptation, level);
-    boolean grouped = catalog.masterworkGroup(adaptation.id()) != null;
     int ink = SkillInk.of(skill.color());
     String rest = description(page, adaptation.description());
     String shown = rest.isEmpty() ? adaptation.description() : rest;
@@ -208,7 +164,7 @@ final class PackAdaptationScreen {
         lore.add(PackLabels.coloured(PackLabels.GOLD_INK, AdaptLanguage.text(MasterworkMessages.MASTERWORKED)));
       }
       for (String stat : adaptation.statLines().get(index)) {
-        lore.add(statLore(grouped, ink, stat));
+        lore.add(PackLabels.GREEN + PackLabels.stat(stat));
       }
       lore.addAll(pip > level
           ? PackLabels.next(catalog, LearnRules.learn(catalog, frame.player(), adaptation, pip, kept))
@@ -223,7 +179,7 @@ final class PackAdaptationScreen {
           (MenuClick click) -> screens.pick(viewer, pip), pipLook);
     }
     List<String> unshown = adaptation.maxLevel() > 0
-        ? stats(page, adaptation.statLines().get(Math.max(1, target) - 1), grouped ? ink : -1) : List.of();
+        ? stats(page, adaptation.statLines().get(Math.max(1, target) - 1)) : List.of();
     if (level < adaptation.maxLevel()) {
       int learnTo = Math.max(target, level + 1);
       LearnRules.LearnCheck check = LearnRules.learn(catalog, frame.player(), adaptation, learnTo, kept);
@@ -241,7 +197,7 @@ final class PackAdaptationScreen {
       boolean confirms = confirmsLearn(frame, adaptation);
       List<String> learnLore = new ArrayList<>(PackLabels.next(catalog, check));
       for (String stat : unshown) {
-        learnLore.add(statLore(grouped, ink, stat));
+        learnLore.add(PackLabels.GREEN + PackLabels.stat(stat));
       }
       page.button(LEARN, PackArt.BUTTON_PRIMARY, PageBuilder.named(label, learnLore), (MenuClick click) -> {
         if (check.allowed() && confirms) {
@@ -311,27 +267,16 @@ final class PackAdaptationScreen {
     return 0;
   }
 
-  /** Whether {@code line} of a masterwork group's stats is a member's heading. */
-  private static boolean heading(String line) {
-    return MasterworkGroupView.heading(LegacyText.plain(MarkupPort.current().legacy(line)));
-  }
-
-  /** A stat as a tooltip line: green, or in {@code ink} when it is a member's heading on a {@code grouped} page. */
-  private static String statLore(boolean grouped, int ink, String stat) {
-    return grouped && heading(stat) ? PackLabels.coloured(ink, stat) : PackLabels.GREEN + PackLabels.stat(stat);
-  }
-
   /**
    * The stat lines, each wrapped onto as many lines as it needs while the label has lines left; the stats that do not
-   * fit are returned whole for the Learn tooltip. With {@code headingInk} not negative the lines are a masterwork
-   * group's, and each member's heading is set in that colour.
+   * fit are returned whole for the Learn tooltip.
    */
-  static List<String> stats(PageBuilder page, List<String> lines, int headingInk) {
+  static List<String> stats(PageBuilder page, List<String> lines) {
     TextSpec stats = page.layout().text("stats");
     List<String> unshown = new ArrayList<>();
     int used = 0;
     for (String line : lines) {
-      String text = headingInk >= 0 && heading(line) ? PackLabels.coloured(headingInk, line) : PackLabels.stat(line);
+      String text = PackLabels.stat(line);
       if (stats == null || !unshown.isEmpty() || used >= stats.lines()) {
         unshown.add(line);
         continue;

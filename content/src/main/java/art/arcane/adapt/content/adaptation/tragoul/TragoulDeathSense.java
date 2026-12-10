@@ -366,6 +366,9 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
       clearGlowOwned(owner, target.entityId());
       return;
     }
+    if (!target.player()) {
+      Bonecaller.hunt(this, owner, target.entity());
+    }
     boolean firstSense = applyGlowOwned(owner, target, System.currentTimeMillis() + GLOW_LEASE_MILLIS);
     if (firstSense) {
       queueOwnerFeedback(runtime, 1);

@@ -83,6 +83,14 @@ public final class ClientActions {
         return state.version() >= ClientProtocol.MASTERWORK_PAGE_VERSION && send(new ClientFrame.Unmasterwork(skillId));
     }
 
+    /**
+     * Asks the server to buy the Mastery {@code masteryId} of {@code skillId}, or its capstone for an empty id. Sends
+     * nothing to a server older than {@link ClientProtocol#MASTERIES_VERSION}.
+     */
+    public boolean buyMastery(String skillId, String masteryId) {
+        return state.version() >= ClientProtocol.MASTERIES_VERSION && send(new ClientFrame.BuyMastery(skillId, masteryId));
+    }
+
     public boolean panelClick(int sessionId, int revision, int slot, ClickKind click) {
         return send(new ClientFrame.PanelClick(sessionId, revision, slot, click));
     }

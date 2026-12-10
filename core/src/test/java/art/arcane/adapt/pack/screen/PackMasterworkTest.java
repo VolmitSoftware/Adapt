@@ -9,14 +9,13 @@ import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.client.view.LearnRules;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.AdaptationView;
-import art.arcane.adapt.client.view.IconRef;
-import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.pack.FakeMenuHost;
 import art.arcane.adapt.pack.FakePackWindows;
 import art.arcane.adapt.pack.PackResources;
 import art.arcane.adapt.pack.PackSamples;
 import art.arcane.adapt.pack.layout.PackArt;
 import art.arcane.adapt.client.view.MasterworkView;
+import art.arcane.adapt.client.view.MasteryView;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.pack.layout.TextSpec;
 import art.arcane.adapt.pack.layout.Card;
@@ -40,6 +39,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 import java.util.Set;
 
@@ -104,7 +104,7 @@ class PackMasterworkTest {
   /** Agility's masterwork with a gain on each of its adaptations, the player holding {@code superJump} levels of Super Jump. */
   private void gains(int superJump) {
     CatalogView view = server.catalog.catalog();
-    MasterworkView rules = new MasterworkView(10, 1, List.of(new MasterworkView.Entry("adapt:agility", "Windborne", "Falls never hurt",
+    MasterworkView rules = new MasterworkView(10, 1, 20, 30, List.of(new MasterworkView.Entry("adapt:agility", "Windborne", "Falls never hurt",
         List.of(new MasterworkView.Gain("adapt:agility/super_jump", "Jumps charge twice as fast", true),
             new MasterworkView.Gain("adapt:agility/wall_jump", "One more wall jump", false)))));
     server.catalog = new CatalogIndex(new CatalogView(view.revision(), view.locale(), view.skills(), view.preferences(), rules),
@@ -131,7 +131,8 @@ class PackMasterworkTest {
 
     assertThat(server.calls).isEmpty();
     assertThat(page()).contains("Perk", "Falls never hurt", "Adaptations +1", "Super Jump:", "III \u00bb IV Past max",
-        "Jumps charge twice as fast", "Cost: Skill level 10, Knowledge 0", "Can never be mutated", "This cannot be undone");
+        "Cost: Skill level 10, Knowledge 0", "Can never be mutated", "This cannot be undone");
+    assertThat(rowLore("Super Jump")).contains("Jumps charge twice as fast");
     MenuButton perk = windows.window(player).button(layout(PackGuideScreen.SCREEN).slots(PackGuideScreen.ROWS).get(1));
     assertThat(LegacyText.plain(perk.icon().name())).isEqualTo("Falls never hurt");
     assertThat(perk.clickable()).isFalse();
@@ -181,7 +182,7 @@ class PackMasterworkTest {
     }
     SkillView crowded = new SkillView(agility.id(), agility.name(), agility.description(), agility.icon(), agility.color(), agility.enabled(),
         agility.rowGroups(), agility.preferences(), many, List.of());
-    MasterworkView rules = new MasterworkView(10, 1, List.of(new MasterworkView.Entry("adapt:agility", "Windborne", "Falls never hurt", gains)));
+    MasterworkView rules = new MasterworkView(10, 1, 20, 30, List.of(new MasterworkView.Entry("adapt:agility", "Windborne", "Falls never hurt", gains)));
     server.catalog = new CatalogIndex(new CatalogView(view.revision(), view.locale(), List.of(crowded), view.preferences(), rules),
         server.catalog.shortNames());
     server.player = new PlayerView(server.player.header(), server.player.skills(), levels, server.player.preferences(), server.player.access());
@@ -210,6 +211,110 @@ class PackMasterworkTest {
 
     assertThat(leaves).isGreaterThan(1);
     assertThat(seen).hasSize(60);
+  }
+
+  /** Agility with twelve learned adaptations in three Masteries of four, a long perk and a long capstone, not yet masterworked. */
+  private void crowded() {
+    CatalogView view = server.catalog.catalog();
+    SkillView agility = view.skills().getFirst();
+    List<AdaptationView> many = new ArrayList<>();
+    List<MasterworkView.Gain> gains = new ArrayList<>();
+    List<String> ids = new ArrayList<>();
+    Map<String, Integer> levels = new HashMap<>();
+    for (int index = 0; index < 12; index++) {
+      String id = "adapt:agility/extra_" + index;
+      ids.add(id);
+      many.add(new AdaptationView(id, "adapt:agility", "Extra " + index, "", "", ScreenFixtures.JUMP_ICON, true, 3, false,
+          List.of(1, 1, 1), List.of(1, 1, 1), List.of(0, 0, 0), List.of(), List.of(List.of(), List.of(), List.of()), List.of(), List.of()));
+      gains.add(new MasterworkView.Gain(id, "Gain number " + index + " reaches twice as far and lasts twice as long as it used to", false));
+      levels.put(id, 2);
+    }
+    List<MasteryView> masteries = new ArrayList<>();
+    for (int index = 0; index < 3; index++) {
+      masteries.add(new MasteryView("adapt:agility/set_" + index, "Set " + index, ScreenFixtures.JUMP_ICON, ids.subList(index * 4, index * 4 + 4),
+          "Every member of set " + index + " shares a joint effect far too long for one line of the page"));
+    }
+    SkillView crowded = new SkillView(agility.id(), agility.name(), agility.description(), agility.icon(), agility.color(), agility.enabled(),
+        agility.rowGroups(), agility.preferences(), many, masteries);
+    MasterworkView rules = new MasterworkView(10, 1, 20, 30, List.of(new MasterworkView.Entry("adapt:agility", "Windborne",
+        "Windborne: swing within 0.25s before a hit lands to negate it and arm the next strike, on a 2s cooldown", gains,
+        "Windborne also knocks arrows out of the air and widens its timing to 0.35s")));
+    server.catalog = new CatalogIndex(new CatalogView(view.revision(), view.locale(), List.of(crowded), view.preferences(), rules),
+        server.catalog.shortNames());
+    server.player = new PlayerView(server.player.header(), server.player.skills(), levels, server.player.preferences(), server.player.access());
+    state(MasterworkState.AVAILABLE);
+  }
+
+  /** The letters, digits and punctuation of every leaf of the open page, and the entries named on each. */
+  private List<List<String>> leafNames(StringBuilder text) {
+    List<List<String>> leaves = new ArrayList<>();
+    for (boolean more = true; more; ) {
+      String shown = page();
+      text.append(shown.replaceAll("[^\\p{Alnum}\\p{Punct}]", "")).append('|');
+      leaves.add(cells().stream().map(this::name).filter((String name) -> name != null && !name.isBlank()).toList());
+      PackSlot next = layout(PackGuideScreen.SCREEN).slot("foot.next");
+      more = windows.window(player).button(next) != null && windows.window(player).button(next).clickable()
+          && windows.window(player).click(next, ClickKind.LEFT) && !page().equals(shown);
+    }
+    return leaves;
+  }
+
+  @Test
+  void aMasterysJointEffectThePerkAndTheCapstoneAreWrittenWholeOnThePage() {
+    crowded();
+    screens.openSkill(player, "adapt:agility");
+    click(PackSkillScreen.MUTATE);
+
+    StringBuilder text = new StringBuilder();
+    leafNames(text);
+
+    assertThat(text.toString()).contains("Everymemberofset1sharesajointeffectfartoolongforonelineofthepage",
+        "Swingwithin0.25sbeforeahitlandstonegateitandarmthenextstrike,ona2scooldown",
+        "alsoknocksarrowsoutoftheairandwidensitstimingto0.35s");
+  }
+
+  @Test
+  void aMasteryThatFitsALeafStaysOnOneLeafWithItsMembers() {
+    crowded();
+    screens.openSkill(player, "adapt:agility");
+    click(PackSkillScreen.MUTATE);
+
+    List<List<String>> leaves = leafNames(new StringBuilder());
+
+    for (int set = 1; set < 3; set++) {
+      String head = "Set " + set;
+      List<String> leaf = leaves.stream().filter((List<String> names) -> names.contains(head)).findFirst().orElseThrow();
+      for (int member = set * 4; member < set * 4 + 4; member++) {
+        assertThat(leaf).as("%s in %s", head, leaves).contains("Extra " + member);
+      }
+    }
+  }
+
+  @Test
+  void aSkillWithManyMasteriesAndGainsFillsItsLeavesUnderOneMasteriesHeading() {
+    crowded();
+    screens.openSkill(player, "adapt:agility");
+    click(PackSkillScreen.MUTATE);
+
+    List<PackSlot> rows = layout(PackGuideScreen.SCREEN).slots(PackGuideScreen.ROWS);
+    List<Integer> entries = new ArrayList<>();
+    int headings = 0;
+    for (boolean more = true; more; ) {
+      String text = page();
+      assertThat(text).as("leaf " + entries.size()).contains("Cost: Skill level 10, Knowledge 0", "Can never be mutated", "This cannot be undone");
+      assertThat(windows.window(player).button(confirm())).as("button on leaf " + entries.size()).isNotNull();
+      entries.add((int) cells().stream().map(this::name).filter((String name) -> name != null && !name.isBlank()).count());
+      headings += text.split("Masteries", -1).length - 1;
+      PackSlot next = layout(PackGuideScreen.SCREEN).slot("foot.next");
+      more = windows.window(player).button(next) != null && windows.window(player).button(next).clickable()
+          && windows.window(player).click(next, ClickKind.LEFT) && !page().equals(text);
+    }
+
+    assertThat(entries.stream().mapToInt(Integer::intValue).sum()).as("entries per leaf %s", entries).isEqualTo(29);
+    assertThat(entries.size()).as("entries per leaf %s", entries).isLessThanOrEqualTo(9);
+    assertThat(entries).allSatisfy((Integer count) -> assertThat(count).isPositive());
+    assertThat(entries).filteredOn((Integer count) -> count >= 4).hasSizeGreaterThanOrEqualTo(5);
+    assertThat(headings).isEqualTo(1);
   }
 
   @Test
@@ -304,7 +409,9 @@ class PackMasterworkTest {
     screens.openSkill(player, "adapt:agility");
     click(PackSkillScreen.MUTATE);
 
-    assertThat(windows.window(player).click(layout(PackGuideScreen.SCREEN).slot("foot.next"), ClickKind.LEFT)).isTrue();
+    for (int turns = 0; turns < 6 && !page().contains("When learned"); turns++) {
+      assertThat(windows.window(player).click(layout(PackGuideScreen.SCREEN).slot("foot.next"), ClickKind.LEFT)).isTrue();
+    }
 
     assertThat(page()).contains("When learned", "Wall Jump", "One more wall jump", "Cost: Skill level 10, Knowledge 0",
         "Can never be mutated", "This cannot be undone");
@@ -472,141 +579,116 @@ class PackMasterworkTest {
     assertThat(windows.window(player).surface.look(pips.get(2)).colours()).doesNotContain(ToneRule.toned(PackArt.MASTERWORK_GOLD));
   }
 
-  @Test
-  void aSkillWithMasterworkGroupsOffersTheGroupsInPlaceOfTheBonus() {
-    server.catalog = ScreenFixtures.withLeaps(server.catalog);
-    state(MasterworkState.AVAILABLE);
-    screens.openSkill(player, "adapt:agility");
-
-    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt", "Grouped: Leaps", "Masterwork or mutate, never both. Permanent.");
-    click(PackSkillScreen.MUTATE);
-    assertThat(page()).contains("Grouped: 1", "Leaps", "Super Jump, Wall Jump", "Can never be mutated").doesNotContain("Adaptations +1");
-  }
-
-  @Test
-  void aGroupsPageSaysWhatItIsItsPerkAndWhatTheNextLevelGivesEachMember() {
-    openLeaps(1, Map.of());
-    screens.openAdaptation(player, ScreenFixtures.LEAPS);
-    ScreenLayout levels = layout(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.LEVELS);
-
-    assertThat(page()).contains("Every way you leave", "Perk: Soft landings", "Super Jump I \u00bb II", "+2 blocks", "Walls I \u00bb II", "+2 jumps")
-        .doesNotContain("+ Super Jump", "+ Walls");
-    List<String> third = windows.window(player).button(levels.slots("pips").get(2)).icon().lore().stream().map(LegacyText::plain).toList();
-    assertThat(third).contains("Super Jump II \u00bb III", "+3 blocks", "Walls II").doesNotContain("+ Walls II");
-  }
-
-  @Test
-  void aMasterworkedPlayerSeesEachGroupAsOneEntryInOnePowerSlot() {
-    server.catalog = ScreenFixtures.withLeaps(server.catalog);
-    state(MasterworkState.MASTERWORKED);
-    server.player = ScreenFixtures.leaping(server.player, 1);
-    CatalogIndex catalog = server.catalog;
-    SkillView agility = catalog.skill("adapt:agility");
-
-    assertThat(catalog.groups(server.player, "adapt:agility")).singleElement()
-        .satisfies((List<AdaptationView> row) -> assertThat(row).extracting(AdaptationView::id).containsExactly(ScreenFixtures.LEAPS));
-    assertThat(catalog.entries(server.player, agility)).extracting(AdaptationView::id).containsExactly(ScreenFixtures.LEAPS);
-    assertThat(CatalogIndex.powerUsed(server.player, agility)).isEqualTo(1);
-    AdaptationView leaps = catalog.adaptation(ScreenFixtures.LEAPS);
-    assertThat(LearnRules.learn(catalog, server.player, leaps, 2, null).knowledgeCost()).isEqualTo(7);
-    assertThat(screens.openAdaptation(player, ScreenFixtures.LEAPS)).isTrue();
-  }
-
-  @Test
-  void aMasterworkedGroupShowsNoBonusPips() {
-    server.catalog = ScreenFixtures.withLeaps(server.catalog);
-    state(MasterworkState.MASTERWORKED);
-    server.player = ScreenFixtures.leaping(server.player, 1);
-    screens.openAdaptation(player, ScreenFixtures.LEAPS);
-    List<PackSlot> pips = resources.layout().screen(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.LEVELS,
-        windows.support.lowerSlots()).slots("pips");
-
-    assertThat(windows.window(player).surface.look(pips.get(1)).colours()).doesNotContain(ToneRule.toned(PackArt.MASTERWORK_GOLD));
-  }
-
-  private void openLeaps(int level, Map<String, List<Integer>> refunds) {
-    server.catalog = ScreenFixtures.withLeaps(server.catalog);
-    state(MasterworkState.MASTERWORKED);
-    PlayerView leaping = ScreenFixtures.leaping(server.player, level);
-    server.player = new PlayerView(leaping.header(), leaping.skills(), leaping.adaptationLevels(), leaping.preferences(),
-        leaping.access(), refunds);
-  }
-
   private String name(PackSlot slot) {
     MenuButton button = windows.window(player).button(slot);
     return button == null ? null : LegacyText.plain(button.icon().name());
   }
 
-  @Test
-  void aMemberOpenedDirectlyLandsOnItsGroupsPage() {
-    openLeaps(1, Map.of());
-
-    assertThat(screens.openAdaptation(player, "adapt:agility/super_jump")).isTrue();
-
-    assertThat(name(layout(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.LEVELS).slot("icon"))).isEqualTo("Leaps");
+  /** Every slot of the page's rows but the button's, each row from its first slot to the right edge. */
+  private List<PackSlot> cells() {
+    List<PackSlot> rows = layout(PackGuideScreen.SCREEN).slots(PackGuideScreen.ROWS);
+    List<PackSlot> cells = new ArrayList<>();
+    for (PackSlot row : rows.subList(0, rows.size() - 1)) {
+      for (int column = 0; column < 9 - (row.index() % 9); column++) {
+        cells.add(PackGuideScreen.column(row, column));
+      }
+    }
+    return cells;
   }
 
-  @Test
-  void aGroupsUnlearnOffersTheRefundTheServerReported() {
-    openLeaps(1, Map.of(ScreenFixtures.LEAPS, List.of(9)));
-    screens.openAdaptation(player, ScreenFixtures.LEAPS);
-
-    MenuButton unlearn = windows.window(player).button(layout(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.LEVELS)
-        .slot(PackAdaptationScreen.UNLEARN));
-    assertThat(unlearn.icon().lore().stream().map(LegacyText::plain).toList()).contains("Refund 9 Knowledge");
+  /** The slot of the entry named {@code name} on the open leaf or a later one. */
+  private PackSlot row(String name) {
+    for (int turns = 0; turns < 6; turns++) {
+      Optional<PackSlot> found = cells().stream().filter((PackSlot slot) -> name.equals(name(slot))).findFirst();
+      if (found.isPresent()) {
+        return found.get();
+      }
+      assertThat(windows.window(player).click(layout(PackGuideScreen.SCREEN).slot("foot.next"), ClickKind.LEFT)).as(name).isTrue();
+    }
+    throw new AssertionError("No row " + name);
   }
 
-  @Test
-  void aGroupPagesSettingsListTheMembersWithPreferencesEachOpeningItsOwnAndBackReturnsToTheList() {
-    openLeaps(3, Map.of());
-    screens.openAdaptation(player, ScreenFixtures.LEAPS);
-    List<PackSlot> tabs = layout(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.LEVELS).slots("foot.tabs");
-    windows.window(player).click(tabs.get(tabs.size() - 1), ClickKind.LEFT);
-    ScreenLayout settings = layout(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.SETTINGS);
-    List<PackSlot> rows = settings.slots(PackAdaptationScreen.PREF_ROWS);
-
-    assertThat(name(rows.get(0))).isEqualTo("Super Jump");
-    assertThat(name(rows.get(1))).isNull();
-
-    windows.window(player).click(rows.get(0), ClickKind.LEFT);
-    assertThat(name(rows.get(0))).isEqualTo("Mode");
-    windows.window(player).click(rows.get(0), ClickKind.LEFT);
-    assertThat(server.calls).containsExactly("set ADAPTATION adapt:agility/super_jump mode HARD");
-
-    windows.window(player).click(settings.slot("foot.back"), ClickKind.LEFT);
-    assertThat(name(rows.get(0))).isEqualTo("Super Jump");
-    assertThat(server.routes).isEmpty();
+  /** The tooltip lines of the entry named {@code name} on the open leaf or a later one. */
+  private List<String> rowLore(String name) {
+    return windows.window(player).button(row(name)).icon().lore().stream().map(LegacyText::plain).toList();
   }
 
-  @Test
-  void aGroupPagesRecipesListEveryMembersRecipesInMemberOrder() {
-    openLeaps(3, Map.of());
-    RecipeView.Item string = new RecipeView.Item(IconRef.item("minecraft:string"), "", "item.minecraft.string", 1, List.of());
-    RecipeView.Item hook = new RecipeView.Item(IconRef.item("minecraft:tripwire_hook"), "Hook", "", 1, List.of());
-    List<RecipeView> recipes = new ArrayList<>(List.of(new RecipeView("adapt:agility/wall_jump", RecipeView.Kind.SHAPELESS, 1, "", 0,
-        List.of(string, string), hook)));
-    recipes.addAll(ScreenFixtures.recipes());
-    server.recipes = recipes;
-    screens.openAdaptation(player, ScreenFixtures.LEAPS);
-    List<PackSlot> tabs = layout(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.LEVELS).slots("foot.tabs");
-
-    PackSlot recipesTab = tabs.stream().filter((PackSlot tab) -> "Recipes".equals(name(tab))).findFirst().orElseThrow();
-    windows.window(player).click(recipesTab, ClickKind.LEFT);
-    List<PackSlot> picks = layout(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.RECIPES).slots("recipe.pick");
-
-    assertThat(List.of(name(picks.get(0)), name(picks.get(1)), name(picks.get(2)))).containsExactly("Springs", "Pads", "Hook");
-  }
-
-  @Test
-  void anUnmasterworkedPlayerSeesTheMembersOfAGroup() {
+  private void leaps(MasterworkState state, long knowledge) {
     server.catalog = ScreenFixtures.withLeaps(server.catalog);
-    state(MasterworkState.AVAILABLE);
+    server.player = ScreenFixtures.player(1, knowledge);
+    state(state);
+  }
+
+  @Test
+  void aSkillWithMasteriesKeepsItsBonusAndListsEachMasteryAndTheCapstoneLockedBeforeTheMasterwork() {
+    leaps(MasterworkState.AVAILABLE, 40L);
+    screens.openSkill(player, "adapt:agility");
+
+    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt", "Adaptations +1", "Masterwork or mutate, never both. Permanent.");
+    click(PackSkillScreen.MUTATE);
+
+    assertThat(page()).contains("Masteries", "Leaps", "Locked \u00b7 20 knowledge");
+    assertThat(windows.window(player).button(row("Leaps")).clickable()).isFalse();
+    assertThat(rowLore("Leaps")).contains("Soft landings");
+    row("Wall Jump");
+    row("Capstone");
+    assertThat(page()).contains("Capstone", "Locked \u00b7 30 knowledge");
+    assertThat(rowLore("Capstone")).contains("Falls heal");
+  }
+
+  @Test
+  void aMasterworkedPlayerBuysAMasteryFromItsRow() {
+    leaps(MasterworkState.MASTERWORKED, 40L);
+    assertThat(screens.openMasterwork(player, "adapt:agility")).isTrue();
+
+    assertThat(page()).contains("Leaps", "20 knowledge").doesNotContain("Needs 20 knowledge");
+    assertThat(windows.window(player).click(row("Leaps"), ClickKind.LEFT)).isTrue();
+
+    assertThat(server.calls).containsExactly("buyMastery adapt:agility " + ScreenFixtures.LEAPS);
+  }
+
+  @Test
+  void aMasteryThePlayerCannotPayForSaysWhatItNeedsAndDoesNotClick() {
+    leaps(MasterworkState.MASTERWORKED, 19L);
+    assertThat(screens.openMasterwork(player, "adapt:agility")).isTrue();
+
+    assertThat(page()).contains("Leaps", "Needs 20 knowledge");
+    assertThat(windows.window(player).button(row("Leaps")).clickable()).isFalse();
+  }
+
+  @Test
+  void aBoughtMasteryTakesOnePowerSlotAndOpensTheCapstone() {
+    leaps(MasterworkState.MASTERWORKED, 40L);
+    Map<String, Integer> levels = new HashMap<>(server.player.adaptationLevels());
+    levels.put("adapt:agility/wall_jump", 1);
+    server.player = ScreenFixtures.leaping(new PlayerView(server.player.header(), server.player.skills(), levels,
+        server.player.preferences(), server.player.access()));
     SkillView agility = server.catalog.skill("adapt:agility");
 
-    assertThat(server.catalog.groups(server.player, "adapt:agility")).singleElement()
-        .satisfies((List<AdaptationView> row) -> assertThat(row).extracting(AdaptationView::id)
-            .containsExactly("adapt:agility/super_jump", "adapt:agility/wall_jump"));
-    assertThat(server.catalog.entries(server.player, agility)).hasSize(2);
-    assertThat(screens.openAdaptation(player, ScreenFixtures.LEAPS)).isFalse();
+    assertThat(CatalogIndex.powerUsed(server.player, agility)).isEqualTo(1);
+    assertThat(screens.openMasterwork(player, "adapt:agility")).isTrue();
+    assertThat(page()).contains("Leaps: Owned");
+
+    assertThat(windows.window(player).click(row("Capstone"), ClickKind.LEFT)).isTrue();
+    assertThat(server.calls).containsExactly("buyMastery adapt:agility null");
+  }
+
+  @Test
+  void aMemberRowOfAMasteryOpensThatAdaptation() {
+    leaps(MasterworkState.MASTERWORKED, 40L);
+    assertThat(screens.openMasterwork(player, "adapt:agility")).isTrue();
+
+    assertThat(windows.window(player).click(row("Wall Jump"), ClickKind.LEFT)).isTrue();
+
+    assertThat(name(layout(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.LEVELS).slot("icon"))).isEqualTo("Wall Jump");
+  }
+
+  @Test
+  void theSecondMemberOfABoughtMasteryCostsNoPower() {
+    leaps(MasterworkState.MASTERWORKED, 40L);
+    AdaptationView wallJump = server.catalog.adaptation("adapt:agility/wall_jump");
+
+    assertThat(LearnRules.learn(server.catalog, server.player, wallJump, 1, null).powerCost()).isEqualTo(1);
+    assertThat(LearnRules.learn(server.catalog, ScreenFixtures.leaping(server.player), wallJump, 1, null).powerCost()).isZero();
   }
 }

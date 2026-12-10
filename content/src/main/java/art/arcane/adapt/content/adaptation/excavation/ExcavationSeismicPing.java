@@ -46,6 +46,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -208,6 +209,7 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
       activeRevealWindows.put(playerId, revealId);
       List<BlockScan.Match> shown = matches.subList(0, Math.min(matches.size(), oresPerPing(p)));
       AtomicInteger markersLeft = new AtomicInteger(shown.size());
+      int glowTicks = Dowser.glowTicks(this, p);
       for (BlockScan.Match match : shown) {
         Loc matchCenter = match.center(result.world());
         double reach = blockLocation.position().distance(matchCenter.position());
@@ -218,9 +220,10 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
                 .color("color", preference(p, COLOR).color(oreTint(match.block()))).build(),
             FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter ignored) -> {
             });
+        boolean nearest = match == target;
         if (delay <= 0 || !AdaptApi.scheduler().runEntity(p,
-            () -> showOreMarker(p, result.world(), match, revealId, markersLeft), delay)) {
-          showOreMarker(p, result.world(), match, revealId, markersLeft);
+            () -> showOreMarker(p, result.world(), match, nearest, glowTicks, revealId, markersLeft), delay)) {
+          showOreMarker(p, result.world(), match, nearest, glowTicks, revealId, markersLeft);
         }
       }
       playPingSound(p, playerOrigin.position().distance(targetCenter.position()), scanRange);
@@ -256,18 +259,20 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
     return new Rgb(110, 230, 255);
   }
 
-  private void showOreMarker(PlayerRef player, WorldRef world, BlockScan.Match target, UUID revealId,
-                             AtomicInteger markersLeft) {
+  /** Lights one found ore for {@code glowTicks}; with Dowser the {@code nearest} one also outlines its vein. */
+  private void showOreMarker(PlayerRef player, WorldRef world, BlockScan.Match target, boolean nearest, int glowTicks,
+                             UUID revealId, AtomicInteger markersLeft) {
     Loc location = new Loc(world, target.x(), target.y(), target.z(), 0F, 0F);
-    String markerKey = markerKey(target);
-    if (!AdaptApi.scheduler().runAt(location,
-        () -> showOreMarkerAtRegion(player, world, target, location, revealId, markerKey, markersLeft))) {
+    String markerKey = markerKey(target.x(), target.y(), target.z());
+    if (!AdaptApi.scheduler().runAt(location, () -> showOreMarkerAtRegion(player, world, target, location, nearest,
+        glowTicks, revealId, markerKey, markersLeft))) {
       completeRevealWindow(player, revealId, markerKey, markersLeft);
     }
   }
 
-  private void showOreMarkerAtRegion(PlayerRef player, WorldRef world, BlockScan.Match target,
-                                     Loc location, UUID revealId, String markerKey, AtomicInteger markersLeft) {
+  private void showOreMarkerAtRegion(PlayerRef player, WorldRef world, BlockScan.Match target, Loc location,
+                                     boolean nearest, int glowTicks, UUID revealId, String markerKey,
+                                     AtomicInteger markersLeft) {
     if (!world.isChunkLoaded(target.x() >> 4, target.z() >> 4)) {
       completeRevealWindow(player, revealId, markerKey, markersLeft);
       return;
@@ -285,29 +290,30 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
         return;
       }
       BlockStateRef block = AdaptApi.platform().host().items().blockState(target.block());
-      boolean shown = block != null && displays().showBlock(
-          getId().toString(),
-          markerKey,
-          player,
-          location,
-          block,
-          preference(player, COLOR).color(oreTint(target.block())),
-          GLOW_DURATION_TICKS
-      );
+      Rgb color = preference(player, COLOR).color(oreTint(target.block()));
+      boolean shown = block != null && displays().showBlock(getId().toString(), markerKey, player, location, block,
+          color, glowTicks);
       if (!shown) {
         completeRevealWindow(player, revealId, markerKey, markersLeft);
         return;
       }
+      if (nearest) {
+        for (BlockPos vein : Dowser.vein(this, player, world, new BlockPos(target.x(), target.y(), target.z()),
+            target.block())) {
+          displays().showBlock(getId().toString(), markerKey(vein.x(), vein.y(), vein.z()), player,
+              new Loc(world, vein.x(), vein.y(), vein.z(), 0F, 0F), block, color, glowTicks);
+        }
+      }
       if (!AdaptApi.scheduler().runEntity(player,
-          () -> completeRevealWindow(player, revealId, markerKey, markersLeft), GLOW_DURATION_TICKS)) {
+          () -> completeRevealWindow(player, revealId, markerKey, markersLeft), glowTicks)) {
         displays().clearViewerKey(getId().toString(), markerKey, playerId);
         completeRevealWindow(player, revealId, markerKey, markersLeft);
       }
     }
   }
 
-  private static String markerKey(BlockScan.Match target) {
-    return "ore-" + target.x() + ":" + target.y() + ":" + target.z();
+  private static String markerKey(int x, int y, int z) {
+    return "ore-" + x + ":" + y + ":" + z;
   }
 
   /** Ends one marker of a reveal; the window closes and the cooldown starts once its last marker is done. */

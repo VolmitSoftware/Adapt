@@ -20,7 +20,9 @@ package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -35,6 +37,8 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.adaptation.chronos.ChronosInstantRecall;
+import art.arcane.adapt.content.adaptation.rift.Blinkstrider;
+import art.arcane.adapt.content.adaptation.rift.LastDoor;
 import art.arcane.adapt.content.adaptation.rift.RiftAccess;
 import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.adaptation.rift.RiftConduit;
@@ -212,6 +216,10 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
         .build());
     registerMilestone("challenge_rift_crystal_10", "rift.crystals.destroyed", 10, () -> getConfig().challengeRiftReward);
     registerMilestone("challenge_rift_crystal_100", "rift.crystals.destroyed", 100, () -> getConfig().challengeRiftReward * 3);
+    registerMastery(Blinkstrider.ID, Text.key("adapt.skill.rift.mastery.blinkstrider"), Blinkstrider.MEMBERS,
+        new Mastery.Voice(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7F));
+    registerMastery(LastDoor.ID, Text.key("adapt.skill.rift.mastery.last_door"), LastDoor.MEMBERS,
+        new Mastery.Voice(Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.9F));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -274,6 +282,19 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
   public Map<String, String> masterworkPerkValues() {
     return Map.of("charges", String.valueOf(blinkCharges()), "damage", Format.f(blinkLineDamage(), 1),
         "time", Format.duration(blinkGlowTicks() * 50D, 0));
+  }
+
+  @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    for (Adaptation<?> adaptation : getAdaptations()) {
+      if (Blinkstrider.ID.equals(mastery) && adaptation instanceof RiftResist resist) {
+        return Map.of("time", Format.duration(resist.blinkstriderResistanceTicks() * 50D, 0));
+      }
+      if (LastDoor.ID.equals(mastery) && adaptation instanceof RiftVoidSkin skin) {
+        return Map.of("time", Format.duration(skin.lastDoorInvisibleTicks() * 50D, 0));
+      }
+    }
+    return Map.of();
   }
 
   private void handleEntityDamageByEntity(PlayerRef p, EntityDamageByEntityEvent event) {

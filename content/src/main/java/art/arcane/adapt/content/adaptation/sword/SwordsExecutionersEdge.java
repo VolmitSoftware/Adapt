@@ -99,14 +99,7 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
     PlayerRef p = combat.attacker();
     LivingRef target = combat.target();
 
-    double maxHealth = SwordDuels.maxHealth(target);
-    if (maxHealth <= 0) {
-      return;
-    }
-
-    double hpPercent = Math.max(0, target.health() / maxHealth);
-    double threshold = getThreshold(combat.level());
-    if (hpPercent > threshold) {
+    if (!executes(target, combat.level())) {
       return;
     }
 
@@ -177,6 +170,12 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
     if (SwordsKit.armRiposte(p, millis)) {
       HudStatus.duration(p.uuid(), riposte, System.currentTimeMillis(), millis);
     }
+  }
+
+  /** Whether {@code target} is low enough for an execution at {@code level}. */
+  boolean executes(LivingRef target, int level) {
+    double maxHealth = SwordDuels.maxHealth(target);
+    return maxHealth > 0 && Math.max(0, target.health() / maxHealth) <= getThreshold(level);
   }
 
   /** The execute cue: a short hit-stop, a slash across the target, and on a kill the collapsing soul ring. */

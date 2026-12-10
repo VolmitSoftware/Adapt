@@ -247,7 +247,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     xp(p, getConfig().xpPerDemolish);
     if (masterworked(p)) {
       pendingChains.put(e.dispatchId(), new Chain(demolished,
-          (long) (getWindowMillis(getLevelPercent(level)) * Mutations.strength(this, p))));
+          (long) (getWindowMillis(getLevelPercent(level)) * Mutations.strength(this, p)), SiteStores.wholeRow(this, p)));
     }
   }
 
@@ -265,7 +265,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     PlayerRef p = e.player();
     UUID id = p.uuid();
     long now = System.currentTimeMillis();
-    List<BlockRef> touching = ArchitectBuilds.connected(e.block(), getConfig().masterworkChainBlocks,
+    List<BlockRef> touching = ArchitectBuilds.connected(e.block(), chain.whole() ? siteStoresRowBlocks() : getConfig().masterworkChainBlocks,
         (BlockRef candidate) -> chained(candidate, id, chain, now) != null);
     for (BlockRef block : touching) {
       BlockKey key = BlockKey.of(block);
@@ -285,14 +285,19 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     }
   }
 
+  /** Site Stores: the most placements one erase takes with it. */
+  public int siteStoresRowBlocks() {
+    return Math.max(getConfig().masterworkChainBlocks, getConfig().siteStoresRowBlocks);
+  }
+
   /**
-   * The player's mark on a plain block of the chain's type placed inside the chain's window, or null. A block holding
+   * The player's mark on a plain block placed inside the chain's window, of the chain's type unless it takes the whole run, or null. A block holding
    * anything beyond its item, such as a container, is left for a direct erase.
    */
   private @Nullable DemolitionMark chained(BlockRef block, UUID owner, Chain chain, long now) {
     DemolitionMark mark = placed.get(BlockKey.of(block));
     if (mark == null || !mark.owner().equals(owner) || now - mark.at() > chain.windowMillis()
-        || !chain.type().equals(block.type()) || !stillPlaced(block, mark)) {
+        || (!chain.whole() && !chain.type().equals(block.type())) || !stillPlaced(block, mark)) {
       return null;
     }
     return block.blockEntityData() == null && !block.hasData() && block.container() == null
@@ -462,7 +467,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
   private record DemolitionMark(UUID owner, long at, ItemRef placed) {
   }
 
-  private record Chain(Id type, long windowMillis) {
+  private record Chain(Id type, long windowMillis, boolean whole) {
   }
 
   record BlockKey(UUID worldId, BlockPos pos) {
@@ -483,6 +488,8 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     double xpPerDemolish = 1;
     @ConfigDoc(value = "Most touching fresh placements of the same block a masterworked erase takes with the one erased.", impact = "Higher values clear more at once.")
     int masterworkChainBlocks = 16;
+    @ConfigDoc(value = "Site Stores Mastery: most touching fresh placements, of any block, an erase takes with the one erased.", impact = "Higher values clear longer runs at once.")
+    int siteStoresRowBlocks = 64;
 
     public Config() {
       baseCost = 2;

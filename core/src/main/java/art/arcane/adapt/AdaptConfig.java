@@ -550,15 +550,21 @@ public class AdaptConfig {
 
   @Getter
   public static class Masterwork {
-    @ConfigDoc(value = "Levels every learned adaptation of a masterworked skill acts above its learned level, at no knowledge or power cost; 0 turns the bonus off. Skills with masterwork groups, such as Golemancy, get no bonus levels.", impact = "Adaptations that would make more items, XP or durability stop at their max level; the others act past it. Skills reach masterwork at mutations.requiredSkillLevel.")
+    @ConfigDoc(value = "Levels every learned adaptation of a masterworked skill acts above its learned level, at no knowledge or power cost; 0 turns the bonus off.", impact = "Adaptations that would make more items, XP or durability stop at their max level; the others act past it. Skills reach masterwork at mutations.requiredSkillLevel.")
     private int bonusLevels = 1;
     @ConfigDoc(value = "Who is told in chat when a player masterworks a skill: OFF, NEARBY (players within announceRadius blocks) or SERVER (everyone online).", impact = "The player who masterworked always sees the title and the ceremony; this only adds the chat line for others. /adapt masterwork preview never announces.")
     private Announce announce = Announce.NEARBY;
     @ConfigDoc(value = "Blocks from the player within which NEARBY announces a masterwork.", impact = "Clamped to 8 through 256. Players in other worlds are never told under NEARBY.")
     private int announceRadius = 48;
+    @ConfigDoc(value = "Knowledge of the skill one Mastery of a masterworked skill costs.", impact = "A bought Mastery holds its learned adaptations in one power slot and turns on its joint effect. Undoing the masterwork returns what was paid.")
+    private int masteryCost = 20;
+    @ConfigDoc(value = "Knowledge of the skill the capstone of a masterworked skill costs.", impact = "The capstone upgrades the skill's masterwork perk and needs every Mastery of the skill first.")
+    private int capstoneCost = 30;
 
     private void normalize() {
       bonusLevels = Math.max(0, Math.min(10, bonusLevels));
+      masteryCost = Math.max(0, masteryCost);
+      capstoneCost = Math.max(0, capstoneCost);
       announce = announce == null ? Announce.NEARBY : announce;
       announceRadius = Math.max(8, Math.min(256, announceRadius));
     }

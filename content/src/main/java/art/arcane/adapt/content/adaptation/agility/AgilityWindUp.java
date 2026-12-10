@@ -186,7 +186,7 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
   private boolean carried(PlayerRef p) {
     UUID id = p.uuid();
     return (sneakCarry.remaining(id, getConfig().masterworkSneakCarryMillis) > 0
-        || sprintDrop.remaining(id, SPRINT_DROP_GRACE_MILLIS) > 0) && masterworked(p);
+        || sprintDrop.remaining(id, Math.max(SPRINT_DROP_GRACE_MILLIS, LongStride.hold(this, p))) > 0) && masterworked(p);
   }
 
   @Handle

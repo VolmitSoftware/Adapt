@@ -126,28 +126,31 @@ class FormatTest {
   }
 
   @Test
-  void durationsMatchTheOldHelper() {
-    assertThat(Format.duration(0.0D, 0)).isEqualTo("0ms");
-    assertThat(Format.duration(0L, 0)).isEqualTo("0ms");
-    assertThat(Format.duration(0.0D, 1)).isEqualTo("0ms");
-    assertThat(Format.duration(0L, 1)).isEqualTo("0ms");
-    assertThat(Format.duration(0.0D, 2)).isEqualTo("0ms");
-    assertThat(Format.duration(0L, 2)).isEqualTo("0ms");
-    assertThat(Format.duration(250.0D, 0)).isEqualTo("250ms");
-    assertThat(Format.duration(250L, 0)).isEqualTo("250ms");
-    assertThat(Format.duration(250.0D, 1)).isEqualTo("250ms");
-    assertThat(Format.duration(250L, 1)).isEqualTo("250ms");
-    assertThat(Format.duration(250.0D, 2)).isEqualTo("250ms");
-    assertThat(Format.duration(250L, 2)).isEqualTo("250ms");
-    assertThat(Format.duration(999.4D, 0)).isEqualTo("999ms");
-    assertThat(Format.duration(999L, 0)).isEqualTo("999ms");
-    assertThat(Format.duration(999.4D, 1)).isEqualTo("999.4ms");
-    assertThat(Format.duration(999L, 1)).isEqualTo("999ms");
-    assertThat(Format.duration(999.4D, 2)).isEqualTo("999.4ms");
-    assertThat(Format.duration(999L, 2)).isEqualTo("999ms");
-    assertThat(Format.duration(999.6D, 0)).isEqualTo("1000ms");
-    assertThat(Format.duration(999.6D, 1)).isEqualTo("999.6ms");
-    assertThat(Format.duration(999.6D, 2)).isEqualTo("999.6ms");
+  void durationsBelowASecondReadAsFractionsOfASecondAndLongerOnesMatchTheOldHelper() {
+    assertThat(Format.duration(0.0D, 0)).isEqualTo("0s");
+    assertThat(Format.duration(0L, 0)).isEqualTo("0 seconds");
+    assertThat(Format.duration(0.0D, 1)).isEqualTo("0s");
+    assertThat(Format.duration(0L, 1)).isEqualTo("0 seconds");
+    assertThat(Format.duration(0.0D, 2)).isEqualTo("0s");
+    assertThat(Format.duration(0L, 2)).isEqualTo("0 seconds");
+    assertThat(Format.duration(250.0D, 0)).isEqualTo("0.25s");
+    assertThat(Format.duration(250L, 0)).isEqualTo("0.25 seconds");
+    assertThat(Format.duration(250.0D, 1)).isEqualTo("0.25s");
+    assertThat(Format.duration(250L, 1)).isEqualTo("0.25 seconds");
+    assertThat(Format.duration(250.0D, 2)).isEqualTo("0.25s");
+    assertThat(Format.duration(250L, 2)).isEqualTo("0.25 seconds");
+    assertThat(Format.duration(350.0D, 0)).isEqualTo("0.35s");
+    assertThat(Format.duration(800.0D, 0)).isEqualTo("0.8s");
+    assertThat(Format.duration(125L, 0)).isEqualTo("0.125 seconds");
+    assertThat(Format.duration(999.4D, 0)).isEqualTo("0.999s");
+    assertThat(Format.duration(999L, 0)).isEqualTo("0.999 seconds");
+    assertThat(Format.duration(999.4D, 1)).isEqualTo("0.9994s");
+    assertThat(Format.duration(999L, 1)).isEqualTo("0.999 seconds");
+    assertThat(Format.duration(999.4D, 2)).isEqualTo("0.9994s");
+    assertThat(Format.duration(999L, 2)).isEqualTo("0.999 seconds");
+    assertThat(Format.duration(999.6D, 0)).isEqualTo("1s");
+    assertThat(Format.duration(999.6D, 1)).isEqualTo("0.9996s");
+    assertThat(Format.duration(999.6D, 2)).isEqualTo("0.9996s");
     assertThat(Format.duration(1000.0D, 0)).isEqualTo("1s");
     assertThat(Format.duration(1000L, 0)).isEqualTo("1 seconds");
     assertThat(Format.duration(1000.0D, 1)).isEqualTo("1s");
@@ -238,9 +241,9 @@ class FormatTest {
     assertThat(Format.duration(10000000000L, 1)).isEqualTo("10000000000ms");
     assertThat(Format.duration(1.0E10D, 2)).isEqualTo("10000000000ms");
     assertThat(Format.duration(10000000000L, 2)).isEqualTo("10000000000ms");
-    assertThat(Format.duration(0L)).isEqualTo("0ms");
-    assertThat(Format.duration(250L)).isEqualTo("250ms");
-    assertThat(Format.duration(999L)).isEqualTo("999ms");
+    assertThat(Format.duration(0L)).isEqualTo("0 seconds");
+    assertThat(Format.duration(250L)).isEqualTo("0.25 seconds");
+    assertThat(Format.duration(999L)).isEqualTo("0.999 seconds");
     assertThat(Format.duration(1000L)).isEqualTo("1 seconds");
     assertThat(Format.duration(1500L)).isEqualTo("2 seconds");
     assertThat(Format.duration(4250L)).isEqualTo("4 seconds");

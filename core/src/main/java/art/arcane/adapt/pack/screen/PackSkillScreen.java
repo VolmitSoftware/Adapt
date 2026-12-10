@@ -39,7 +39,6 @@ import java.util.Collections;
 import java.util.List;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
-import static art.arcane.volmlib.util.localization.MessageArgument.untrusted;
 
 /**
  * A skill's page for pack viewers, in the skill's kit. The identity row holds the icon, the name in the default font with
@@ -268,8 +267,8 @@ final class PackSkillScreen {
   }
 
   /**
-   * What masterworking {@code skill} gives, as tooltip lines: its perk, then its masterwork groups or else the levels its
-   * adaptations gain, each when there is one.
+   * What masterworking {@code skill} gives, as tooltip lines: its perk, then the levels its adaptations
+   * gain, each when there is one.
    */
   static List<String> gains(MasterworkView rules, SkillView skill) {
     List<String> lines = new ArrayList<>();
@@ -277,9 +276,7 @@ final class PackSkillScreen {
     if (!perk.isEmpty()) {
       lines.add(PackLabels.coloured(PackLabels.GOLD_INK, perk));
     }
-    if (!skill.masterworkGroups().isEmpty()) {
-      lines.add(PackLabels.GREEN + AdaptLanguage.text(MasterworkMessages.GROUPED, untrusted("groups", skill.masterworkGroupNames())));
-    } else if (rules.bonusLevels() > 0) {
+    if (rules.bonusLevels() > 0) {
       lines.add(PackLabels.GREEN + AdaptLanguage.text(MasterworkMessages.BONUS, trusted("levels", rules.bonusLevels())));
     }
     return lines;
@@ -690,7 +687,7 @@ final class PackSkillScreen {
    * and for a skill with masterwork groups, which gain no levels.
    */
   static int boosted(PackFrame frame, SkillView skill, int level, int max) {
-    return skill.masterworkGroups().isEmpty() && masterwork(CatalogIndex.line(frame.player(), skill.id())).masterworked()
+    return skill.masteries().isEmpty() && masterwork(CatalogIndex.line(frame.player(), skill.id())).masterworked()
         ? frame.catalog().catalog().masterwork().boostedLevel(level, max) : level;
   }
 

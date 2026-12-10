@@ -456,6 +456,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
     if (masterworked(p)) {
       SeaborneSwim.grantGrace(p, getConfig().masterworkGraceTicks);
     }
+    Stormlord.surge(this, p);
     xp(p, getConfig().xpPerBurst);
     addStat(p, "seaborne.tidecaller.dashes", 1);
   }

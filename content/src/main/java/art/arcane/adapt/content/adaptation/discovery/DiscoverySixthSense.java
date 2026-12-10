@@ -232,9 +232,9 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
     setInterval(50);
   }
 
-  private void acceptCandidateOwned(PlayerRef player, StructureSense.Sensed candidate) {
+  void acceptCandidateOwned(PlayerRef player, StructureSense.Sensed candidate) {
     UUID playerId = player.uuid();
-    if (getActiveLevel(player) <= 0) {
+    if (getActiveLevel(player) <= 0 || LongRoad.skips(this, player, candidate.structure())) {
       return;
     }
     Loc origin = player.location();

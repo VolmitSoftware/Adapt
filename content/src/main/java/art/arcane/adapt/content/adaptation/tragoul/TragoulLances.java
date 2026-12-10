@@ -69,6 +69,11 @@ public final class TragoulLances {
     double maxDamage();
 
     double selfDamage(int level);
+
+    /** The damage a lance of {@code owner}'s deals {@code target} from its own {@code damage}; called on the target's thread. */
+    default double hitDamage(PlayerRef owner, LivingRef target, double damage) {
+      return damage;
+    }
   }
 
   /** Runs on the player's thread after each lance that hurt its target. */
@@ -339,7 +344,7 @@ public final class TragoulLances {
     int previousNoDamageTicks = target.noDamageTicks();
     double healthBefore = target.health() + target.absorption();
     target.setNoDamageTicks(0);
-    AbilityDamage.deal(target, pass.damage(), chain.owner());
+    AbilityDamage.deal(target, settings.hitDamage(chain.owner(), target, pass.damage()), chain.owner());
     double healthAfter = target.isDead() ? 0D : target.health() + target.absorption();
     boolean successful = healthAfter < healthBefore;
     if (!successful) {

@@ -55,6 +55,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
+import java.util.Map;
 
 public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.Config> {
   public static final Id ID = Id.adapt("blocking/perfect_guard");
@@ -111,7 +112,7 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     }
 
     long now = System.currentTimeMillis();
-    if (!parry.timed(defender, getWindowMillis(level), now)) {
+    if (!parry.timed(defender, getWindowMillis(level) + Turnabout.easing(this, defender), now)) {
       return;
     }
 
@@ -135,6 +136,7 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     xp(defender, getConfig().xpOnNegate);
     addStat(defender, "blocking.perfect-guard.hits-negated", 1);
     parryFlash(this, defender);
+    Turnabout.sendBack(this, defender, e.damager());
     if (masterworked) {
       masterworkFollowUps(defender, attacker);
     }
@@ -218,6 +220,11 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     });
   }
 
+  /** The Turnabout joint effect's values. */
+  public Map<String, String> turnaboutValues() {
+    return Map.of("window", Format.duration((double) getConfig().masteryTurnaboutWindowMillis, 1));
+  }
+
   public long getWindowMillis(int level) {
     return Math.round(getConfig().windowMillisBase + (getLevelPercent(level) * getConfig().windowMillisFactor));
   }
@@ -255,6 +262,8 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     long masterworkCooldownMillis = 0;
     @ConfigDoc(value = "Controls Xp On Negate for the Blocking Perfect Guard adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpOnNegate = 14;
+    @ConfigDoc(value = "Mastery Turnabout: how much longer the Perfect Guard timing window is, in milliseconds.", impact = "Higher values make a Perfect Guard easier to time.")
+    long masteryTurnaboutWindowMillis = 100L;
 
     public Config() {
       baseCost = 5;

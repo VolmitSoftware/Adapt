@@ -17,9 +17,10 @@ public final class ClientProtocol {
    * each skill's masterwork groups, version 12 carries a skin's title-line note and what a masterwork adds to each
    * adaptation; version 11 was never released and is served as version 10. Version 13 carries each masterwork group's
    * perk and the stat lines of an adaptation's levels past its max, and takes {@link Route.Masterwork} and
-   * {@link ClientFrame.Unmasterwork}.
+   * {@link ClientFrame.Unmasterwork}. Version 14 carries each skill's Masteries and capstone, their costs and the ones
+   * a player bought, and takes {@link ClientFrame.BuyMastery}; it no longer carries masterwork groups.
    */
-  public static final int VERSION = 13;
+  public static final int VERSION = 14;
   /**
    * The oldest wire version this codec still serves: such a session gets every frame in that version's form and no
    * masterwork state.
@@ -27,7 +28,7 @@ public final class ClientProtocol {
   public static final int MIN_VERSION = 8;
   /** The first wire version that carries masterwork state and takes {@link ClientFrame.Masterwork}. */
   public static final int MASTERWORK_VERSION = 9;
-  /** The first wire version that carries each skill's masterwork groups; older sessions see those skills ungrouped. */
+  /** The first wire version with a masterwork group list and group refunds; both are sent empty before {@link #MASTERIES_VERSION}. */
   public static final int MASTERWORK_GROUPS_VERSION = 10;
   /** The first wire version that carries a skin's note; older sessions draw skins without it. */
   public static final int SKIN_NOTE_VERSION = 12;
@@ -38,6 +39,8 @@ public final class ClientProtocol {
    * group's perk and the stat lines past an adaptation's max level.
    */
   public static final int MASTERWORK_PAGE_VERSION = 13;
+  /** The first wire version with Masteries and capstones: older sessions see none and cannot buy them. */
+  public static final int MASTERIES_VERSION = 14;
 
   public static final int SCREENS = 1;
   public static final int PANEL = 1 << 1;

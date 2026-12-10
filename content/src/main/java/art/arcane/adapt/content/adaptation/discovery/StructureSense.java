@@ -59,7 +59,7 @@ public final class StructureSense {
         (GeneratedStructureSearch.Candidate candidate) -> AdaptApi.scheduler().runEntity(player, () -> {
           GeneratedStructureSearch.Sweep current = sweeps.get(playerId);
           if (current != null && current.owns(candidate)) {
-            found.accept(new Sensed(candidate.worldId(), candidate.x(), candidate.z(), candidate.name(),
+            found.accept(new Sensed(candidate.worldId(), candidate.x(), candidate.z(), candidate.structure(), candidate.name(),
                 candidate.symbol(), candidate.bounds()));
           }
         })));
@@ -81,6 +81,6 @@ public final class StructureSense {
     sweeps.clear();
   }
 
-  public record Sensed(UUID worldId, double x, double z, String name, String symbol, Box bounds) {
+  public record Sensed(UUID worldId, double x, double z, Id structure, String name, String symbol, Box bounds) {
   }
 }

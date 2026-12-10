@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -86,6 +87,33 @@ class SeaborneSquallTest {
     raise(true);
 
     SeaborneWet.forget(caller.uuid());
+
+    assertThat(SeaborneWet.isWet(caller)).isFalse();
+  }
+
+  @Test
+  void aSecondSquallWaitsForTheCooldown() {
+    masterwork();
+    raise(true);
+    SeaborneWet.forget(caller.uuid());
+
+    raise(true);
+
+    assertThat(SeaborneWet.isWet(caller)).isFalse();
+  }
+
+  @Test
+  void aSquallEndsWhenItsTimeRunsOut() throws Exception {
+    SkillSeaborne seaborne = (SkillSeaborne) AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("seaborne");
+    Object config = seaborne.getConfig();
+    Field millis = config.getClass().getDeclaredField("masterworkSquallMillis");
+    millis.setAccessible(true);
+    millis.setLong(config, 1000L);
+    masterwork();
+    raise(true);
+    assertThat(SeaborneWet.isRainingOn(caller)).isTrue();
+
+    Thread.sleep(1100L);
 
     assertThat(SeaborneWet.isWet(caller)).isFalse();
   }

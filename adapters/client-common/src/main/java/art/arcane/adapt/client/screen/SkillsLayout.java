@@ -62,7 +62,6 @@ record SkillsLayout(int columns, int rows, int tileWidth, int tileHeight, int ga
     enum Part {
         LEVEL,
         KNOWLEDGE,
-        PROGRESS,
-        INFO
+        PROGRESS
     }
 }

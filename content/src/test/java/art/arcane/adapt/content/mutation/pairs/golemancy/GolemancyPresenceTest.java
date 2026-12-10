@@ -14,6 +14,7 @@ import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakeWorld;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.Mockito.when;
 
 class GolemancyPresenceTest {
   private static final Id SPEED = Id.minecraft("speed");
@@ -108,6 +110,56 @@ class GolemancyPresenceTest {
     EffectInstance shared = near.mob().effect(SPEED);
     assertThat(shared).isNotNull();
     assertThat(shared.durationTicks()).isLessThanOrEqualTo(bench.player.effect(SPEED).durationTicks());
+  }
+
+  @Test
+  void anEffectTheOwnerLosesIsNoLongerRenewedOnTheirGolems() {
+    GolemRig.Golem near = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 10.5D, 0.5D);
+    bench.player.addEffect(EffectInstance.of(SPEED, 600, 0));
+    masterwork();
+    bench.advance(21);
+    assertThat(near.mob().effect(SPEED)).isNotNull();
+
+    bench.player.removeEffect(SPEED);
+    near.mob().removeEffect(SPEED);
+    bench.advance(41);
+
+    assertThat(near.mob().effect(SPEED)).isNull();
+  }
+
+  @Test
+  void aGolemInAnotherWorldOrDormantIsNotPresent() {
+    GolemRig.Golem away = rig.golem(GolemBody.IRON, GolemCoreType.HARVESTER, 10.5D, 0.5D);
+    GolemRig.Golem dormant = rig.golem(GolemBody.IRON, GolemCoreType.HARVESTER, 12.5D, 0.5D);
+    FakeWorld nether = bench.platform.host().world("world_nether", true);
+    away.mob().moveTo(new Loc(nether, 10.5D, SignatureBench.Y, 0.5D));
+    when(dormant.handle().isDormant()).thenReturn(true);
+    bench.player.addEffect(EffectInstance.of(SPEED, 600, 0));
+    masterwork();
+
+    bench.advance(21);
+
+    assertThat(GolemWorkSpeed.intervalMultiplier(away.handle())).isEqualTo(1D);
+    assertThat(GolemWorkSpeed.intervalMultiplier(dormant.handle())).isEqualTo(1D);
+    assertThat(away.mob().effect(SPEED)).isNull();
+    assertThat(dormant.mob().effect(SPEED)).isNull();
+  }
+
+  @Test
+  void undoingTheMasterworkEndsTheBonusesAndTheSharing() {
+    GolemRig.Golem near = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 10.5D, 0.5D);
+    bench.player.addEffect(EffectInstance.of(SPEED, 600, 0));
+    masterwork();
+    bench.advance(21);
+    assertThat(near.mob().effect(SPEED)).isNotNull();
+
+    assertThat(SkillMasterworks.unmasterwork(bench.profile.getData(), SkillGolemancy.ID)).isEqualTo(SkillMasterworks.Removal.UNMASTERWORKED);
+    near.mob().removeEffect(SPEED);
+    bench.advance(41);
+
+    assertThat(near.mob().effect(SPEED)).isNull();
+    assertThat(GolemWorkSpeed.intervalMultiplier(near.handle())).isEqualTo(1D);
+    assertThat(rig.hit(mob(12.5D), near.mob(), 8D).damage()).isCloseTo(8D, within(1.0E-9));
   }
 
   private FakeLiving mob(double x) {

@@ -1,7 +1,17 @@
-# Masterwork text of architect: [skill.architect] masterwork_perk, and [architect.<adaptation>] masterwork
+# Masterwork text of architect: [skill.architect] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.architect.mastery_perk] <mastery> is a Mastery's joint effect), and [architect.<adaptation>] masterwork
 
 [skill.architect]
 masterwork_perk = "Master Plan: a Chalk Line rectangle up to {side}x{side} is a canvas. Sneak-right-click with the chalk wand and a block in your off hand to fill it from your inventory, one block per spot, and Smart Shape on any block inside turns every block in it."
+masterwork_capstone = "Master Plan fills a Chalk Wand rectangle up to {side} by {side}."
+
+[skill.architect.mastery]
+high_steel = "High Steel"
+site_stores = "Site Stores"
+
+[skill.architect.mastery_perk]
+high_steel = "Your temporary scaffolds and foundations never dissolve while you stay within {range} blocks."
+site_stores = "Mason's Eraser takes back a whole connected row of your placements at once, up to {blocks} blocks."
 
 [architect.elevator]
 masterwork = "New Elevators link to another up to 96 blocks above or below instead of 32."

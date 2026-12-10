@@ -259,8 +259,10 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
       StealthSmoke.shakeOff(p, radius);
     }
     ItemRef pellet = AdaptApi.platform().host().items().create(GUNPOWDER_ITEM, 1);
+    boolean sneaking = p.isSneaking();
     if (StealthSmoke.lob(p, pellet, direction, (Loc landed) -> {
       smoke.release(p, landed, radius, pulses);
+      SecondSelf.land(this, p, sneaking, landed);
       HudStatus.duration(p.uuid(), this, System.currentTimeMillis(), pulses * StealthSmoke.PULSE_INTERVAL_TICKS * 50L);
     })) {
       fx(eye, FxPriority.TRANSITION, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_WITCH_THROW, 0.4F, 1.4F);
@@ -271,6 +273,7 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
         .burst(Particles.SMOKE, 4, 0.15D)
         .sound(Sounds.ENTITY_WITCH_THROW, 0.4F, 1.4F);
     smoke.release(p, impact, radius, pulses);
+    SecondSelf.land(this, p, sneaking, impact);
     HudStatus.duration(p.uuid(), this, System.currentTimeMillis(), pulses * StealthSmoke.PULSE_INTERVAL_TICKS * 50L);
   }
 

@@ -1,29 +1,25 @@
-# Masterwork text of golemancy: [skill.golemancy] masterwork_perk, the names of its groups and what each is
-# ([skill.golemancy.masterwork_group_perk] <group> names a group's perk when it has one), and [golemancy.<adaptation>] masterwork
+# Masterwork text of golemancy: [skill.golemancy] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.golemancy.mastery_perk] <mastery> is a Mastery's joint effect), and [golemancy.<adaptation>] masterwork
 
 [skill.golemancy]
 masterwork_perk = "Artificer's Presence: your golems within {range} blocks of you work {bonus} faster, hit {bonus} harder and share your beneficial potion effects for as long as you have them."
+masterwork_capstone = "Presence reaches golems within {range} blocks (was {was})."
 
-[skill.golemancy.masterwork_group]
+[skill.golemancy.mastery]
 binding = "Binding"
 golems = "Golems"
 gathering = "Gathering"
 logistics = "Logistics"
 command = "Command"
+wardens = "Bodyguards"
 
-[skill.golemancy.masterwork_group_about]
-binding = "Binding golems to you and placing the nodes that direct their work."
-golems = "The frost, copper and iron golems you bind."
-gathering = "The cores for golems that farm, log, mine, fish and ranch."
-logistics = "The cores for golems that collect dropped items and sort containers."
-command = "Ordering, healing and packing up your golems."
-
-[skill.golemancy.masterwork_group_perk]
+[skill.golemancy.mastery_perk]
 binding = "Linked Nodes: when nothing within its work radius needs work, a golem goes on to the nearest of up to {nodes} more nodes of its kind within {range} blocks of its home."
 gathering = "Wide Fields: harvest, lumber, breaker, pasture and fishing nodes work an area {size} larger on each axis."
 golems = "Apex Forms: frost golems slow hostile mobs within {frost_radius} blocks, and a copper golem's own hit starts Static Overdrive, once every {overdrive_cooldown}."
 logistics = "Overflow Lines: cargo with nowhere else to go is moved to the nearest container that already holds it, and Gatherers also empty hoppers and chest minecarts in their area."
 command = "Field Repair: a golem within {radius} blocks of you that drops below {threshold} health is healed {heal} of its maximum health at once from the repair items you carry, once every {cooldown} per golem."
+wardens = "Hit a creature near your guard golem or skeleton: it is slowed {slow}, and they attack it."
 
 [golemancy.masterwork]
 masterwork = "You can keep one more masterwork golem."

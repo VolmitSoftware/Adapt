@@ -57,15 +57,16 @@ public final class Format {
   }
 
   /**
-   * Milliseconds in short units, the form adaptation descriptions use: {@code 850ms}, {@code 4.5s}, {@code 3m},
-   * then {@code 2 hours}. From one day the value printed is the number of days times 60, and from seven days it is
-   * the milliseconds again ({@code 604800000ms}); descriptions never reach either.
+   * Milliseconds in short units, the form adaptation descriptions use: {@code 0.85s}, {@code 4.5s}, {@code 3m},
+   * then {@code 2 hours}. Below one second the seconds keep three more decimals, so no millisecond is lost. From one
+   * day the value printed is the number of days times 60, and from seven days it is the milliseconds again
+   * ({@code 604800000ms}); descriptions never reach either.
    */
   public static String duration(double millis, int places) {
-    if (millis < 1000.0D) {
-      return f(millis, places) + "ms";
-    }
     double seconds = millis / 1000.0D;
+    if (millis < 1000.0D) {
+      return f(seconds, places + 3) + "s";
+    }
     if (seconds < 60.0D) {
       return f(seconds, places) + "s";
     }
@@ -82,16 +83,14 @@ public final class Format {
   }
 
   /**
-   * Milliseconds in long units: {@code 850ms}, {@code 4.5 seconds}, {@code 3 minutes}, {@code 2 hours},
-   * {@code 3 days}; from seven days the milliseconds again ({@code 604800000ms}).
+   * Milliseconds in long units: {@code 0.85 seconds}, {@code 4.5 seconds}, {@code 3 minutes}, {@code 2 hours},
+   * {@code 3 days}; from seven days the milliseconds again ({@code 604800000ms}). Below one second the seconds keep
+   * three more decimals.
    */
   public static String duration(long millis, int places) {
-    if (millis < 1000L) {
-      return f(millis, places) + "ms";
-    }
     double seconds = millis / 1000.0D;
     if (seconds < 60.0D) {
-      return f(seconds, places) + " seconds";
+      return f(seconds, millis < 1000L ? places + 3 : places) + " seconds";
     }
     if (seconds / 60.0D < 60.0D) {
       return f(seconds / 60.0D, places) + " minutes";

@@ -7,6 +7,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
+import java.util.Map;
 import java.util.UUID;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -31,6 +32,7 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
   private final Cooldowns cooldowns = cooldowns();
   private final KineticsStride stride = new KineticsStride(playerState());
   private final KineticsPin pin = new KineticsPin(this);
+  private final Map<UUID, Dash> dashes = playerState();
 
   public KineticsChargeLance() {
     super(ID);
@@ -83,7 +85,8 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
       return;
     }
 
-    double bonus = chargeBonus(KineticsLanceSpeed.speed(p, stride.speed(p)), getConfig().minSpeed, getSpeedDamageFactor(combat.level()), getBonusCap(combat.level()));
+    double speed = Math.max(KineticsLanceSpeed.speed(p, stride.speed(p)), Charger.dashSpeed(this, p));
+    double bonus = chargeBonus(speed, getConfig().minSpeed, getSpeedDamageFactor(combat.level()), getBonusCap(combat.level()));
     if (bonus <= 0D) {
       return;
     }
@@ -96,6 +99,25 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
     }
     cue(p, new FxCue(KineticsMotionIds.CUE_CHARGE, FxArgs.builder().number("bonus", bonus).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
         });
+  }
+
+  @Override
+  public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
+    dashes.remove(player.uuid());
+  }
+
+  /** Charger: {@code speed} in blocks per tick, the horizontal speed of the lunge {@code p} just dashed. */
+  void dashed(PlayerRef p, double speed) {
+    dashes.put(p.uuid(), new Dash(speed, System.currentTimeMillis()));
+  }
+
+  /** Charger: the speed of {@code p}'s latest lunge while it is fresh enough to score, else 0. */
+  double dash(PlayerRef p) {
+    Dash dash = dashes.get(p.uuid());
+    return dash != null && System.currentTimeMillis() - dash.at() <= getConfig().chargerDashMillis ? dash.speed() : 0D;
+  }
+
+  private record Dash(double speed, long at) {
   }
 
   private double getSpeedDamageFactor(int level) {
@@ -136,6 +158,8 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
     int masterworkPinTicks = 40;
     @ConfigDoc(value = "Masterwork: slowness amplifier of the pin a capped charge hit applies.", impact = "Higher values slow capped charge targets more.")
     int masterworkPinTier = 1;
+    @ConfigDoc(value = "Charger Mastery: milliseconds after a lunge in which spear hits are scored at the lunge's dash speed.", impact = "Higher values let a later hit still use the dash speed.")
+    long chargerDashMillis = 1200;
 
     public Config() {
       baseCost = 3;

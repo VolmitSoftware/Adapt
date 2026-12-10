@@ -107,6 +107,8 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
   private final AtomicBoolean lifecycleCleanupStarted = new AtomicBoolean();
   private final Map<UUID, Study> gazes = playerState();
   private final Map<UUID, Study> studied = playerState();
+  /** The species each player's Insight last read, and until when it still counts as being read. */
+  private final Map<UUID, Reading> readings = playerState();
   private Iterator<UUID> hudCleanupCursor = Collections.emptyIterator();
   private int playerCursor;
   private long nextHudCleanupAt;
@@ -377,6 +379,7 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
       clearHudIfCurrent(playerId, token);
       return;
     }
+    read(playerId, target.type());
     boolean studiedSpecies = !(target instanceof PlayerRef) && getSkill() instanceof SkillDiscovery discovery
         && discovery.studied(player, target.type());
     studyOwned(player, target, studiedSpecies);
@@ -425,6 +428,17 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
   }
 
   /** Field Notes bonus multiplier on {@code targetId} for the player: the masterwork study multiplier while marked, else 1. */
+  /** Notes that Insight is showing the player a creature of {@code species}. */
+  void read(UUID playerId, Id species) {
+    readings.put(playerId, new Reading(species, System.currentTimeMillis() + Math.max(0L, getConfig().readingLingerMillis)));
+  }
+
+  /** Whether Insight is reading {@code species} for the player, or was a moment ago. */
+  boolean reading(UUID playerId, Id species) {
+    Reading reading = readings.get(playerId);
+    return reading != null && reading.species().equals(species) && reading.until() > System.currentTimeMillis();
+  }
+
   public double studyMultiplier(UUID playerId, UUID targetId) {
     Study mark = studied.get(playerId);
     return mark != null && mark.target().equals(targetId) && mark.at() > System.currentTimeMillis()
@@ -634,6 +648,9 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
   }
 
   /** A creature a player looked at or studied, and when the look began or the mark ends. */
+  private record Reading(Id species, long until) {
+  }
+
   private record Study(UUID target, long at) {
   }
 
@@ -642,6 +659,8 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
 
   @ConfigDescription("Inspect creatures and reveal their live attributes, through the Adapt client, Gloss entity overlays or the action bar.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = "Milliseconds a species still counts as being read after Insight last showed one of its creatures.", impact = "Higher values give the Field Guide Mastery longer to land the kill after you look away.")
+    long readingLingerMillis = 3000L;
     @ConfigDoc(value = "Base inspection range in blocks.", impact = "Higher values allow inspection from farther away.")
     double rangeBase = 6;
     @ConfigDoc(value = "Additional inspection range across the adaptation's level range.", impact = "Higher values increase the range earned from levels.")

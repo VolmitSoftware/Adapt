@@ -189,6 +189,12 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
     });
   }
 
+  /** Whether {@code target} still bleeds from this adaptation. */
+  boolean bleeding(LivingRef target) {
+    BleedMark mark = bleedSource.get(target.uuid());
+    return mark != null && mark.expiresAt() - KILL_CREDIT_GRACE_MS > System.currentTimeMillis();
+  }
+
   static void pulseFx(Adaptation<?> owner, PlayerRef cause, LivingRef target) {
     if (Declarations.registered() && target.hasEffect(AdaptIds.Effects.BLEED)) {
       return;

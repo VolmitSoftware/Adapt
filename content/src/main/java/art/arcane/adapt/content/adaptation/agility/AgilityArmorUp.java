@@ -244,6 +244,7 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
 
   private void buildPlating(PlayerRef p, RuntimeState state, double factor, double elapsedTicks) {
     state.decaying = false;
+    state.heldUntil = 0L;
     double ticksToMax = Math.max(1D, getWindupTicks(factor));
     state.plating = Math.min(1.0D, state.plating + (elapsedTicks / ticksToMax));
     emitPlatingFeedback(p, state, state.plating);
@@ -260,6 +261,12 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
       return;
     }
     if (holdsAirborne(p)) {
+      return;
+    }
+    if (!state.decaying && state.heldUntil == 0L) {
+      state.heldUntil = System.currentTimeMillis() + LongStride.hold(this, p);
+    }
+    if (System.currentTimeMillis() < state.heldUntil) {
       return;
     }
 
@@ -440,6 +447,7 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
     private boolean fullyArmored;
     private volatile boolean decaying;
     private double decayPerTick;
+    private long heldUntil;
   }
 
 }

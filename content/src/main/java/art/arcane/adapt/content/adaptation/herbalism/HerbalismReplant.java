@@ -182,6 +182,7 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
     int cooldownTicks = getCooldown(getLevelPercent(p), lvl);
     p.setCooldown(hoe.material(), cooldownTicks);
     HudStatus.cooldown(p, this, cooldownTicks * 50L);
+    FieldHand.swept(this, p);
 
     if (lvl > 1) {
       int vertical = (int) Math.floor(getRadius(lvl));

@@ -2,7 +2,7 @@ package art.arcane.adapt.pack.screen;
 
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.theme.PageTone;
-import art.arcane.adapt.client.view.MasterworkGroupView;
+import art.arcane.adapt.client.view.MasteryView;
 import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.AdaptationView;
@@ -136,12 +136,12 @@ final class ScreenFixtures {
   /** {@code catalog} with masterwork at skill level {@code requiredLevel} adding {@code bonusLevels}, Agility titled Windborne. */
   static CatalogIndex withMasterwork(CatalogIndex catalog, int requiredLevel, int bonusLevels) {
     CatalogView view = catalog.catalog();
-    MasterworkView masterwork = new MasterworkView(requiredLevel, bonusLevels,
+    MasterworkView masterwork = new MasterworkView(requiredLevel, bonusLevels, 20, 30,
         List.of(new MasterworkView.Entry("adapt:agility", "Windborne", "Falls never hurt")));
     return new CatalogIndex(new CatalogView(view.revision(), view.locale(), view.skills(), view.preferences(), masterwork), catalog.shortNames());
   }
 
-  /** {@code catalog} with Agility's two adaptations in the masterwork group Leaps. */
+  /** {@code catalog} with Agility's two adaptations in the Mastery Leaps and the capstone Falls heal. */
   static CatalogIndex withLeaps(CatalogIndex catalog) {
     CatalogView view = catalog.catalog();
     List<SkillView> skills = new ArrayList<>();
@@ -149,27 +149,25 @@ final class ScreenFixtures {
       skills.add(skill.id().equals("adapt:agility") ? new SkillView(skill.id(), skill.name(), skill.description(), skill.icon(), skill.color(),
           skill.enabled(), skill.rowGroups(), skill.preferences(), skill.adaptations(), List.of(leaps())) : skill);
     }
-    return new CatalogIndex(new CatalogView(view.revision(), view.locale(), skills, view.preferences(), view.masterwork()), catalog.shortNames());
+    List<MasterworkView.Entry> entries = new ArrayList<>();
+    for (MasterworkView.Entry entry : view.masterwork().skills()) {
+      entries.add(entry.skillId().equals("adapt:agility")
+          ? new MasterworkView.Entry(entry.skillId(), entry.title(), entry.perk(), entry.gains(), "Falls heal") : entry);
+    }
+    MasterworkView masterwork = new MasterworkView(view.masterwork().requiredLevel(), view.masterwork().bonusLevels(),
+        view.masterwork().masteryCost(), view.masterwork().capstoneCost(), entries);
+    return new CatalogIndex(new CatalogView(view.revision(), view.locale(), skills, view.preferences(), masterwork), catalog.shortNames());
   }
 
-  /** The group Leaps: Super Jump and Wall Jump, each level costing what the dearer member charges. */
-  static MasterworkGroupView leaps() {
-    AdaptationView entry = new AdaptationView(LEAPS, "adapt:agility", "Leaps", "Every way you leave the ground.\nPerk: Soft landings", "",
-        JUMP_ICON, true, 3, false,
-        List.of(5, 7, 4), List.of(5, 7, 4), List.of(1, 0, 0), List.of(),
-        List.of(List.of("Super Jump I", "+1 block", "Walls I", "+1 jump"),
-            List.of("Super Jump I \u00bb II", "+2 blocks", "Walls I \u00bb II", "+2 jumps"),
-            List.of("Super Jump II \u00bb III", "+3 blocks", "Walls II")), List.of(), List.of());
-    return new MasterworkGroupView(entry, List.of("adapt:agility/super_jump", "adapt:agility/wall_jump"));
+  /** The Mastery Leaps: Super Jump and Wall Jump. */
+  static MasteryView leaps() {
+    return new MasteryView(LEAPS, "Leaps", JUMP_ICON, List.of("adapt:agility/super_jump", "adapt:agility/wall_jump"), "Soft landings");
   }
 
-  /** {@code player} with Super Jump and Wall Jump at {@code level}, and Leaps at it too. */
-  static PlayerView leaping(PlayerView player, int level) {
-    Map<String, Integer> levels = new HashMap<>(player.adaptationLevels());
-    levels.put("adapt:agility/super_jump", level);
-    levels.put("adapt:agility/wall_jump", level);
-    levels.put(LEAPS, level);
-    return new PlayerView(player.header(), player.skills(), levels, player.preferences(), player.access());
+  /** {@code player} holding the Mastery Leaps. */
+  static PlayerView leaping(PlayerView player) {
+    return new PlayerView(player.header(), player.skills(), player.adaptationLevels(), player.preferences(), player.access(),
+        List.of(LEAPS), player.capstones());
   }
 
   /** {@code player} with Agility at masterwork state {@code state}. */
@@ -179,14 +177,16 @@ final class ScreenFixtures {
       lines.add(line.skillId().equals("adapt:agility")
           ? new SkillLineView(line.skillId(), line.xp(), line.level(), line.progress(), line.xpToNext(), line.knowledge(), state) : line);
     }
-    return new PlayerView(player.header(), lines, player.adaptationLevels(), player.preferences(), player.access());
+    return new PlayerView(player.header(), lines, player.adaptationLevels(), player.preferences(), player.access(), player.masteries(),
+        player.capstones());
   }
 
   /** {@code player} reading on dark paper. */
   static PlayerView dark(PlayerView player) {
     List<PreferenceValue> preferences = new ArrayList<>(player.preferences());
     preferences.add(new PreferenceValue(PlayerView.DARK_MODE, PageTone.DARK.name()));
-    return new PlayerView(player.header(), player.skills(), player.adaptationLevels(), preferences, player.access());
+    return new PlayerView(player.header(), player.skills(), player.adaptationLevels(), preferences, player.access(), player.masteries(),
+        player.capstones());
   }
 
   static List<RecipeView> recipes() {
@@ -369,6 +369,13 @@ final class ScreenFixtures {
     public String unmasterwork(PlayerRef viewer, String skillId) {
       calls.add("unmasterwork " + skillId);
       return "Undone";
+    }
+
+    @Override
+    public boolean buyMastery(PlayerRef viewer, String skillId, String masteryId) {
+      calls.add("buyMastery " + skillId + " " + masteryId);
+      fingerprint++;
+      return true;
     }
 
     @Override

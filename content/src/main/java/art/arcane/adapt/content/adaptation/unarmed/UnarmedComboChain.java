@@ -111,7 +111,10 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     long now = System.currentTimeMillis();
     int level = attack.level();
     int maxStacks = getMaxStacks(level);
-    int stacks = combo.build(p, maxStacks, getComboWindowMillis(level), now);
+    long window = getComboWindowMillis(level);
+    int stacks = Rushdown.opens(this, p, window, now)
+        ? combo.open(p, getConfig().masteryRushdownOpeningStacks, maxStacks, window, now)
+        : combo.build(p, maxStacks, window, now);
 
     double bonus = stacks * getDamagePerStack(level);
     e.setDamage(e.damage() + bonus);
@@ -178,6 +181,11 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
   public void hold(PlayerRef p) {
     int level = getActiveLevel(p);
     combo.hold(p, getMaxStacks(level), getComboWindowMillis(level), System.currentTimeMillis());
+  }
+
+  /** The combo stacks Rushdown opens with, for its perk text. */
+  public int rushdownOpeningStacks() {
+    return getConfig().masteryRushdownOpeningStacks;
   }
 
   public int getMaxStacks(int level) {
@@ -262,6 +270,8 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     long missResetGraceMillis = 280;
     @ConfigDoc(value = "Controls Xp Per Bonus Damage for the Unarmed Combo Chain adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerBonusDamage = 4.1;
+    @ConfigDoc(value = "Mastery Rushdown: combo stacks a sprinting first punch starts at.", impact = "Higher values open the combo stronger.")
+    int masteryRushdownOpeningStacks = 3;
 
     public Config() {
       baseCost = 3;

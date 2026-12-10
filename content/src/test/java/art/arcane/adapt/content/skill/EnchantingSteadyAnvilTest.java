@@ -102,6 +102,32 @@ class EnchantingSteadyAnvilTest {
   }
 
   @Test
+  void anUnmasterworkedPlayerIsNoLongerLiftedOrSteadied() {
+    masterwork();
+
+    assertThat(SkillMasterworks.unmasterwork(profile.getData(), Id.adapt("enchanting"))).isEqualTo(SkillMasterworks.Removal.UNMASTERWORKED);
+
+    assertThat(hooks.get(0).lifts(player)).isFalse();
+    assertThat(prepare(sword(0), book(0), 52).repairCost()).isEqualTo(52);
+  }
+
+  @Test
+  void theCostStopsAtTheConfiguredCap() {
+    masterwork();
+    enchanting.getConfig().masterworkAnvilCostCap = 40;
+
+    assertThat(prepare(sword(0), book(0), 52).repairCost()).isEqualTo(40);
+    assertThat(prepare(sword(0), book(0), 25).repairCost()).isEqualTo(25);
+  }
+
+  @Test
+  void closingTheSkillCancelsItsLiftHook() {
+    enchanting.unregister();
+
+    assertThat(hooks).isEmpty();
+  }
+
+  @Test
   void theSteadiedCostNeverRises() {
     assertThat(SkillEnchanting.steadyCost(3, 0, 30)).isEqualTo(3);
     assertThat(SkillEnchanting.steadyCost(5, 7, 30)).isEqualTo(1);

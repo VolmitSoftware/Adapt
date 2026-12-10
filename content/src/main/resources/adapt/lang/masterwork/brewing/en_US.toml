@@ -1,7 +1,17 @@
-# Masterwork text of brewing: [skill.brewing] masterwork_perk, and [brewing.<adaptation>] masterwork
+# Masterwork text of brewing: [skill.brewing] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.brewing.mastery_perk] <mastery> is a Mastery's joint effect), and [brewing.<adaptation>] masterwork
 
 [skill.brewing]
 masterwork_perk = "Volatile Mix: a splash or lingering potion you brewed that lands on a creature under a different brew of yours sets both off. Both spread {radius} blocks and act one level stronger for {time}."
+masterwork_capstone = "Two of the same brew on one target also burst: {radius} blocks, {levels} level stronger."
+
+[skill.brewing.mastery]
+poisoners_rack = "Poisoner's Rack"
+tonic_rack = "Tonic Rack"
+
+[skill.brewing.mastery_perk]
+poisoners_rack = "Splash potions of the six harmful brews leave a {radius}-block cloud for {time}."
+tonic_rack = "Drinking one of the five tonics refreshes your other running tonics to its duration."
 
 [brewing.lingering]
 masterwork = "Drinking your own brew while its effect still runs adds the new time to what is left."

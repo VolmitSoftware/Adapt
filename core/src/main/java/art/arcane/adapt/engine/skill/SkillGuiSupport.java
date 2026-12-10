@@ -36,9 +36,7 @@ import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.engine.mutation.upgrade.PairNeeds;
 import art.arcane.adapt.util.common.inventorygui.GuiFrame;
 import art.arcane.adapt.util.common.misc.MenuSounds;
-import art.arcane.adapt.engine.adaptation.MasterworkGroupGui;
 import art.arcane.adapt.engine.gui.MasterworkGui;
-import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.engine.gui.MutationGui;
 import art.arcane.adapt.engine.gui.SkillsGui;
 import art.arcane.adapt.engine.component.ComponentHost;
@@ -138,8 +136,7 @@ final class SkillGuiSupport {
     for (List<Adaptation<?>> group : rows) {
       shown.addAll(group);
     }
-    boolean grouped = MasterworkGroups.grouped(adaptPlayer.getData(), skill);
-    List<List<Adaptation<?>>> groups = grouped ? SkillMenus.masterworkRows(skill, rows) : rows;
+    List<List<Adaptation<?>>> groups = rows;
     boolean labelled = skill instanceof MutatedSkill || !skill.getAdaptationGroups().isEmpty();
     GuiFrame.Layout<Adaptation<?>> layout = GuiFrame.groups(groups, labelled);
     int currentPage = layout.clampedPage(page);
@@ -158,9 +155,7 @@ final class SkillGuiSupport {
     }
     GuiFrame.body(window, layout.page(currentPage), (GuiFrame.Cell<Adaptation<?>> cell) -> cell.heading()
         ? heading(skill, groups.get(cell.group()))
-        : grouped && MasterworkGroups.groupOf(skill, cell.item().getId()) != null
-            ? MasterworkGroupGui.entry(skill, MasterworkGroups.groupOf(skill, cell.item().getId()), player, line)
-            : adaptationElement(cell.item(), line, player, adaptPlayer.getData()));
+        : adaptationElement(cell.item(), line, player, adaptPlayer.getData()));
 
     GuiFrame.back(window, () -> SkillsGui.open(player));
     GuiFrame.pager(window, currentPage, layout.pageCount(), shown.size(), (int target) -> openGui(skill, player, target));

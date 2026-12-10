@@ -79,6 +79,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
   private final Map<UUID, Boolean> sprintJumpActive = playerState();
   private final Map<UUID, Boolean> wasOnGround = playerState();
   public final Map<UUID, Integer> chargesUsed = playerState();
+  private final Map<UUID, Integer> banked = playerState();
   private static final Map<Id, ToDoubleFunction<PlayerRef>> SPEED_FACTORS = new ConcurrentHashMap<>();
   private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_AIR_DASH);
 
@@ -130,7 +131,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     if (!kernel.granted(p.uuid())) {
       return false;
     }
-    int max = getMaxCharges(kernel.level(p.uuid()));
+    int max = MomentumLine.charges(this, p, kernel.level(p.uuid()));
     int charges = kernel.state(p).charges();
     if (charges >= max) {
       return false;
@@ -152,9 +153,20 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     if (used == null || used <= 0 || level <= 0) {
       return;
     }
-    int max = getMaxCharges(level);
+    int max = MomentumLine.charges(this, p, level);
     chargesUsed.put(id, used - 1);
     HudStatus.charges(id, this, Math.max(0, max - used + 1), max);
+  }
+
+  /** Holds {@code count} extra dashes for the player's next take-off; Momentum Line calls it on a slide. */
+  void bank(PlayerRef p, int count) {
+    if (count <= 0 || getActiveLevel(p) <= 0) {
+      return;
+    }
+    banked.put(p.uuid(), count);
+    if (MotionGrant.live()) {
+      refillKernel(p);
+    }
   }
 
   private static double speedFactor(PlayerRef p) {
@@ -181,7 +193,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     if (!p.isOnGround() || !kernel.granted(p.uuid())) {
       return;
     }
-    int max = p.foodLevel() > 0 || masterworked(p) ? getMaxCharges(kernel.level(p.uuid())) : 0;
+    int max = p.foodLevel() > 0 || masterworked(p) ? MomentumLine.charges(this, p, kernel.level(p.uuid())) + banked.getOrDefault(p.uuid(), 0) : 0;
     if (kernel.state(p).charges() != max) {
       kernel.charge(p, max, 0);
       HudStatus.clear(p.uuid(), this, HudGlyph.CHARGES);
@@ -196,7 +208,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     if (level <= 0) {
       return;
     }
-    int max = getMaxCharges(level);
+    int max = MomentumLine.charges(this, p, level);
     HudStatus.charges(p.uuid(), this, Math.max(0, result.state().charges() - result.chargeSpend()), max);
     if (!masterworked(p)) {
       AgilityStamina.spend(p, getConfig().hungerCost);
@@ -222,6 +234,9 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     PlayerRef p = e.player();
     if (MotionGrant.live()) {
       refillKernel(p);
+      if (!p.isOnGround() && !banked.isEmpty()) {
+        banked.remove(p.uuid());
+      }
       return;
     }
     UUID id = p.uuid();
@@ -241,7 +256,8 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
 
     if (groundBefore && (p.isSprinting() || masterworked(p))) {
       sprintJumpActive.put(id, true);
-      chargesUsed.put(id, 0);
+      Integer bank = banked.remove(id);
+      chargesUsed.put(id, bank == null ? 0 : -bank);
     }
   }
 
@@ -265,6 +281,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     sprintJumpActive.remove(id);
     wasOnGround.remove(id);
     chargesUsed.remove(id);
+    banked.remove(id);
   }
 
   private boolean triggered(PlayerRef p) {
@@ -299,7 +316,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
       return;
     }
 
-    int maxCharges = getMaxCharges(level);
+    int maxCharges = MomentumLine.charges(this, p, level);
     if (chargesUsed.getOrDefault(id, 0) >= maxCharges) {
       return;
     }
@@ -341,6 +358,16 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     return level >= getMaxLevel() ? Math.max(2, getConfig().maxLevelCharges) : 1;
   }
 
+  /** Dash charges the Momentum Line Mastery holds at any level. */
+  public int getMomentumLineCharges() {
+    return getConfig().momentumLineCharges;
+  }
+
+  /** Dashes a slide gives back for the next take-off under the Momentum Line Mastery. */
+  public int getMomentumLineRefund() {
+    return getConfig().momentumLineRefund;
+  }
+
   @ConfigDescription("Left-click air after a sprint-jump to dash forward with pure horizontal velocity.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Base dash velocity in blocks per tick before level scaling.", impact = "Higher values throw the dash further; lower values keep it tame.")
@@ -357,6 +384,10 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     double hungerCost = 2;
     @ConfigDoc(value = "Experience granted per successful dash.", impact = "Higher values reward dashing with more skill xp.")
     double xpPerDash = 3;
+    @ConfigDoc(value = "Momentum Line Mastery: dash charges held at any level.", impact = "Higher values allow more mid-air dashes before landing.")
+    int momentumLineCharges = 2;
+    @ConfigDoc(value = "Momentum Line Mastery: dashes a Slipstream Slide gives back for the next take-off.", impact = "Higher values give more extra dashes per slide.")
+    int momentumLineRefund = 1;
 
     public Config() {
       baseCost = 3;

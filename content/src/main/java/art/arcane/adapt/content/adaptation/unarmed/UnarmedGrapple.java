@@ -211,6 +211,10 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
         .start();
   }
 
+  int wrestlerWeaknessAmplifier() {
+    return Math.max(0, getConfig().masteryWrestlerWeaknessAmplifier);
+  }
+
   private UnarmedGrab.Throw getThrow(int level) {
     return new UnarmedGrab.Throw(getForce(level), getConfig().upwardBoost + (getLevelPercent(level) * getConfig().upwardBoostFactor),
         getConfig().maxHurlRange, getCooldownMillis(level), getConfig().exhaustionPerThrow,
@@ -261,6 +265,8 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
     int masterworkLandingMaxTargets = 8;
     @ConfigDoc(value = "Longest a masterwork hurl is followed for its landing, in ticks.", impact = "Higher values catch landings after longer flights.")
     int masterworkMaxFlightTicks = 60;
+    @ConfigDoc(value = "Mastery Wrestler: Weakness amplifier on a grabbed player while held; 0 is Weakness I.", impact = "Higher values weaken held players more.")
+    int masteryWrestlerWeaknessAmplifier = 0;
 
     public Config() {
       baseCost = 3;

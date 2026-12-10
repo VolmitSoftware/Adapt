@@ -53,6 +53,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
+import java.util.Map;
 
 public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
   public static final Id ID = Id.adapt("tragoul/lance");
@@ -88,6 +89,11 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
     public double selfDamage(int level) {
       return TragoulLances.selfDamageForLevel(level, getMaxLevel(), getConfig().selfDamageAtFirstLevel,
           getConfig().selfDamageAtMaxLevel);
+    }
+
+    @Override
+    public double hitDamage(PlayerRef owner, LivingRef target, double damage) {
+      return Charnel.lance(TragoulLance.this, owner, target, damage);
     }
   }, cooldowns(), (PlayerRef owner, boolean killed) -> {
     if (killed) {
@@ -180,6 +186,11 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
         .start();
   }
 
+  /** The values the Charnel text names. */
+  public Map<String, String> charnelValues() {
+    return Map.of("factor", Format.f(Math.max(1D, getConfig().masteryCharnelBlastedFactor), 1));
+  }
+
   /** Most damage one lance deals; the pair lances start from this cap too. */
   public double getMaxLanceDamage() {
     return Math.max(0D, getConfig().maxLanceDamage);
@@ -209,6 +220,8 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
     double unarmoredDamageMultiplier = 3.0;
     @ConfigDoc(value = "Most damage one lance deals, after every multiplier.", impact = "Higher values let lances from heavy killing blows hit harder; pair lances start from this cap too.")
     double maxLanceDamage = 24.0;
+    @ConfigDoc(value = "Mastery Charnel: what a lance's damage is multiplied by on a mob a corpse blast already hit.", impact = "Higher values make lances finish blasted mobs faster.")
+    double masteryCharnelBlastedFactor = 2D;
 
     public Config() {
       baseCost = 3;

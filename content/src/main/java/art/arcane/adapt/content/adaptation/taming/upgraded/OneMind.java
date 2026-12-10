@@ -274,7 +274,9 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
       return;
     }
     TameRecall.Tuning tuning = new TameRecall.Tuning(BeastmastersWhistle.MATERIAL, getRecallRadius(level), MIN_RECALL_DISTANCE_SQUARED,
-        getRecallCooldownTicks(level), getConfig().recallHungerCost, TameRecall.candidateLimit(RECALL_CANDIDATES), TameRecall.affectedLimit(1));
+        getRecallCooldownTicks(level), getConfig().recallHungerCost, TameRecall.candidateLimit(RECALL_CANDIDATES), TameRecall.affectedLimit(1),
+        (LivingRef pet) -> {
+        });
     TameRecall.Result result = recall.recall(p, level, tuning);
     boolean pets = result == TameRecall.Result.RECALLED;
     int hunger = Math.max(0, getConfig().recallHungerCost);

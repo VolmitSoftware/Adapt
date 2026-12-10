@@ -23,7 +23,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentComponent;
-import art.arcane.adapt.api.content.MasterworkGroup;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
@@ -44,6 +44,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.xp.MobOrigin;
+import art.arcane.adapt.content.adaptation.golemancy.Bodyguards;
 import art.arcane.adapt.content.adaptation.golemancy.GolemAnglerCore;
 import art.arcane.adapt.content.adaptation.golemancy.GolemAnimusBinding;
 import art.arcane.adapt.content.adaptation.golemancy.GolemBoneFrame;
@@ -183,7 +184,7 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
   private final GolemXpCooldowns<UUID> tankCooldowns = new GolemXpCooldowns<>();
   private final GolemXpCooldowns<BindCooldownKey> bindCooldowns = new GolemXpCooldowns<>();
   private final ConcurrentHashMap<UUID, Long> careChecks = new ConcurrentHashMap<>();
-  private final GolemPresence presence = new GolemPresence(this::masterworked, this::presenceTuning);
+  private final GolemPresence presence = new GolemPresence(this::masterworked, this::capstone, this::presenceTuning);
   private final GolemGroupPerks.Source groupPerks = this::groupPerkActive;
 
 
@@ -343,21 +344,23 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     registerGroup(Text.key("adapt.skill.golemancy.group.frames"), List.of(Id.parseAdapt("adapt:golem/frost_frame"), Id.parseAdapt("adapt:golem/copper_frame"), Id.parseAdapt("adapt:golem/iron_frame"), Id.parseAdapt("adapt:golem/bone_frame")));
     registerGroup(Text.key("adapt.skill.golemancy.group.cores"), List.of(Id.parseAdapt("adapt:golem/guardian_core"), Id.parseAdapt("adapt:golem/gatherer_core"), Id.parseAdapt("adapt:golem/harvester_core"), Id.parseAdapt("adapt:golem/lumber_core"), Id.parseAdapt("adapt:golem/breaker_core"), Id.parseAdapt("adapt:golem/rancher_core"), Id.parseAdapt("adapt:golem/sorter_core"), Id.parseAdapt("adapt:golem/angler_core")));
     registerGroup(Text.key("adapt.skill.golemancy.group.command"), List.of(Id.parseAdapt("adapt:golem/runic_augments"), Id.parseAdapt("adapt:golem/masterwork"), Id.parseAdapt("adapt:golem/overseer"), Id.parseAdapt("adapt:golem/mending"), Id.parseAdapt("adapt:golem/stasis")));
-    registerMasterworkGroup(GolemGroupPerks.BINDING, Text.key("adapt.skill.golemancy.masterwork_group.binding"),
+    registerInheritedMastery(GolemGroupPerks.BINDING, Text.key("adapt.skill.golemancy.mastery.binding"),
         List.of(GolemAnimusBinding.ID, GolemNodeWeaving.ID),
-        new MasterworkGroup.Voice(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.63F));
-    registerMasterworkGroup(GolemGroupPerks.GOLEMS, Text.key("adapt.skill.golemancy.masterwork_group.golems"),
+        new Mastery.Voice(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.63F));
+    registerInheritedMastery(GolemGroupPerks.GOLEMS, Text.key("adapt.skill.golemancy.mastery.golems"),
         List.of(GolemFrostFrame.ID, GolemCopperFrame.ID, GolemIronFrame.ID),
-        new MasterworkGroup.Voice(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.75F));
-    registerMasterworkGroup(GolemGroupPerks.GATHERING, Text.key("adapt.skill.golemancy.masterwork_group.gathering"),
+        new Mastery.Voice(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.75F));
+    registerInheritedMastery(GolemGroupPerks.GATHERING, Text.key("adapt.skill.golemancy.mastery.gathering"),
         List.of(GolemHarvesterCore.ID, GolemLumberCore.ID, GolemBreakerCore.ID, GolemAnglerCore.ID, GolemRancherCore.ID),
-        new MasterworkGroup.Voice(Sounds.BLOCK_COMPOSTER_READY, 0.84F));
-    registerMasterworkGroup(GolemGroupPerks.LOGISTICS, Text.key("adapt.skill.golemancy.masterwork_group.logistics"),
+        new Mastery.Voice(Sounds.BLOCK_COMPOSTER_READY, 0.84F));
+    registerInheritedMastery(GolemGroupPerks.LOGISTICS, Text.key("adapt.skill.golemancy.mastery.logistics"),
         List.of(GolemGathererCore.ID, GolemSorterCore.ID),
-        new MasterworkGroup.Voice(Sounds.BLOCK_BARREL_CLOSE, 0.94F));
-    registerMasterworkGroup(GolemGroupPerks.COMMAND, Text.key("adapt.skill.golemancy.masterwork_group.command"),
+        new Mastery.Voice(Sounds.BLOCK_BARREL_CLOSE, 0.94F));
+    registerInheritedMastery(GolemGroupPerks.COMMAND, Text.key("adapt.skill.golemancy.mastery.command"),
         List.of(GolemOverseer.ID, GolemMending.ID, GolemStasis.ID),
-        new MasterworkGroup.Voice(Sounds.BLOCK_BEACON_POWER_SELECT, 1.06F));
+        new Mastery.Voice(Sounds.BLOCK_BEACON_POWER_SELECT, 1.06F));
+    registerMastery(Bodyguards.ID, Text.key("adapt.skill.golemancy.mastery.wardens"), Bodyguards.MEMBERS,
+        new Mastery.Voice(Sounds.ENTITY_IRON_GOLEM_ATTACK, 1.18F));
     GolemGroupPerks.configure(groupPerkSettings(getConfig()));
   }
 
@@ -418,7 +421,13 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
   }
 
   @Override
-  public Map<String, String> masterworkGroupPerkValues(Id group) {
+  public Map<String, String> masterworkCapstoneValues() {
+    Config config = getConfig();
+    return Map.of("range", Format.f(config.capstonePresenceRange, 0), "was", Format.f(config.masterworkPresenceRange, 0));
+  }
+
+  @Override
+  public Map<String, String> masteryPerkValues(Id group) {
     Config config = getConfig();
     if (GolemGroupPerks.BINDING.equals(group)) {
       return Map.of("nodes", Format.f(Math.max(0, config.masterworkLinkedNodesCount), 0), "range", Format.f(config.masterworkLinkedNodesRange, 0));
@@ -437,6 +446,8 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
         values.putAll(copper.apexFormsValues());
       } else if (GolemGroupPerks.COMMAND.equals(group) && adaptation instanceof GolemMending mending) {
         values.putAll(mending.fieldRepairValues());
+      } else if (Bodyguards.ID.equals(group) && adaptation instanceof GolemGuardianCore guardian) {
+        values.putAll(guardian.bodyguardsValues());
       }
     }
     return values;
@@ -444,20 +455,20 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
 
   GolemPresence.Tuning presenceTuning() {
     Config config = getConfig();
-    return new GolemPresence.Tuning(config.masterworkPresenceRange, Math.max(0D, config.masterworkPresenceBonus), config.masterworkPresencePulseTicks);
+    return new GolemPresence.Tuning(config.masterworkPresenceRange, config.capstonePresenceRange, Math.max(0D, config.masterworkPresenceBonus), config.masterworkPresencePulseTicks);
   }
 
   static GolemGroupPerks.Settings groupPerkSettings(Config config) {
     return new GolemGroupPerks.Settings(config.masterworkLinkedNodesCount, config.masterworkLinkedNodesRange, config.masterworkWideFieldsScale);
   }
 
-  /** Whether {@code owner} is online, masterworked Golemancy and learned a member of the masterwork group {@code group}. */
+  /** Whether {@code owner} is online, bought the Mastery {@code group} and learned one of its members. */
   private boolean groupPerkActive(UUID owner, Id group) {
     PlayerRef player = AdaptApi.players().find(owner).map(PlayerProfile::player).orElse(null);
-    if (player == null || !masterworked(player)) {
+    if (player == null || !mastery(player, group)) {
       return false;
     }
-    for (MasterworkGroup declared : getMasterworkGroups()) {
+    for (Mastery declared : getMasteries()) {
       if (declared.id().equals(group)) {
         for (Adaptation<?> adaptation : getAdaptations()) {
           if (declared.members().contains(adaptation.getId()) && adaptation.getLevel(player) > 0) {
@@ -1301,6 +1312,8 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     double masterworkPresenceBonus = 0.25;
     @ConfigDoc(value = "Masterwork: ticks between shares of your beneficial potion effects with golems near you. A shared effect lasts this long plus half a second, never longer than you have it.", impact = "Lower values add and drop shared effects sooner but cost more server time.")
     int masterworkPresencePulseTicks = 20;
+    @ConfigDoc(value = "Capstone: blocks from you within which Artificer's Presence reaches your golems once the Capstone is bought.", impact = "Higher values reach golems farther away.")
+    double capstonePresenceRange = 48;
     @ConfigDoc(value = "Binding group, Linked Nodes: nodes of its kind past its work radius a golem also works when nothing within its radius needs work. Values below 0 count as 0.", impact = "Higher values let one golem serve more distant nodes; 0 turns the perk off.")
     int masterworkLinkedNodesCount = 3;
     @ConfigDoc(value = "Binding group, Linked Nodes: farthest a linked node may be from the golem's home, in blocks. While working a linked node, a golem's leash is measured from that node.", impact = "Higher values link nodes farther from home.")

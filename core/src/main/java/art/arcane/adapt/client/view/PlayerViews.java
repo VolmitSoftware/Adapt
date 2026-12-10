@@ -1,7 +1,6 @@
 package art.arcane.adapt.client.view;
 
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.content.MasterworkGroup;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -25,9 +24,9 @@ import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.engine.gui.MasterworkGui;
 import art.arcane.adapt.engine.gui.SkillsGui;
-import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.volmlib.util.localization.LanguageAudience;
 
 import java.util.ArrayList;
@@ -45,7 +44,6 @@ public final class PlayerViews {
     PlayerData data = player.getData();
     List<SkillLineView> skills = new ArrayList<>();
     Map<String, Integer> levels = new HashMap<>();
-    Map<String, List<Integer>> refunds = new HashMap<>();
     List<PreferenceValue> preferences = new ArrayList<>();
     PlayerRef ref = player.getPlayer();
     boolean masterworkPermitted = ref != null && ref.hasPermission(MasterworkGui.PERMISSION);
@@ -69,16 +67,6 @@ public final class PlayerViews {
         levels.put(adaptation.getId().toString(), level);
         addPreferences(preferences, adaptation, data, level);
       }
-      if (MasterworkGroups.grouped(data, skill)) {
-        for (MasterworkGroup group : skill.getMasterworkGroups()) {
-          List<Adaptation<?>> members = MasterworkGroups.members(skill, group);
-          int level = MasterworkGroups.level(stored, members);
-          if (level > 0) {
-            levels.put(group.id().toString(), level);
-            refunds.put(group.id().toString(), MasterworkGroups.refunds(stored, members));
-          }
-        }
-      }
       if (skill instanceof MutatedSkill mutated) {
         for (Adaptation<?> kept : mutated.getKept()) {
           int raised = SkillUpgrades.raisedLevel(kept, data);
@@ -101,7 +89,18 @@ public final class PlayerViews {
     preferences.sort(Comparator.comparing(PreferenceValue::key));
     PlayerAccess access = ref == null ? PlayerAccess.NONE
         : LanguageAudience.call(ref.uuid(), () -> access(registry, player, ref));
-    return new PlayerView(header(data), skills, levels, preferences, access, refunds);
+    return new PlayerView(header(data), skills, levels, preferences, access, data.getMasteries().stream().map(Id::toString).toList(),
+        capstones(registry, data));
+  }
+
+  private static List<String> capstones(SkillRegistry registry, PlayerData data) {
+    List<String> capstones = new ArrayList<>();
+    for (Skill<?> skill : registry.getSkills()) {
+      if (data.hasCapstone(skill.getId())) {
+        capstones.add(SkillHost.lineKey(skill));
+      }
+    }
+    return capstones;
   }
 
   /**

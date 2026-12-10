@@ -35,6 +35,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
@@ -46,6 +47,10 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.viewer.GlowLayer;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArchaeologist;
+import art.arcane.adapt.content.adaptation.discovery.FieldGuide;
+import art.arcane.adapt.content.adaptation.discovery.LongRoad;
+import art.arcane.adapt.content.adaptation.discovery.Scholar;
+import art.arcane.adapt.content.adaptation.discovery.Survivor;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryBetterMending;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
@@ -105,6 +110,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -132,6 +138,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   private final Map<UUID, OrbBurst> orbBursts = playerState();
   private final Map<UUID, Map<UUID, Integer>> studiedGlows = playerState();
   private final Map<UUID, Map<UUID, Long>> fightHits = playerState();
+  private final Map<UUID, Map<UUID, Long>> fightStrikes = playerState();
   private int targetCursor;
 
 
@@ -156,6 +163,14 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     registerAdaptation(DiscoveryRelicAppraiser.ID, DiscoveryRelicAppraiser::new);
     registerAdaptation(DiscoverySixthSense.ID, DiscoverySixthSense::new);
     registerAdaptation(DiscoveryKeenEye.ID, DiscoveryKeenEye::new);
+    registerMastery(FieldGuide.ID, Text.key("adapt.skill.discovery.mastery.field_guide"), FieldGuide.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F));
+    registerMastery(LongRoad.ID, Text.key("adapt.skill.discovery.mastery.long_road"), LongRoad.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.9F));
+    registerMastery(Scholar.ID, Text.key("adapt.skill.discovery.mastery.scholar"), Scholar.MEMBERS,
+        new Mastery.Voice(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 1.1F));
+    registerMastery(Survivor.ID, Text.key("adapt.skill.discovery.mastery.survivor"), Survivor.MEMBERS,
+        new Mastery.Voice(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.7F));
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.discovery"), Text.key("adapt.mutated.adjective.discovery"))
         .fuel(DiscoveryFuel::new)
@@ -304,6 +319,37 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
       fightHits.remove(player.uuid());
       markStudied(player, 0L);
     }
+    if (!capstone(player)) {
+      fightStrikes.remove(player.uuid());
+    }
+  }
+
+  @Override
+  public Map<String, String> masteryPerkValues(Id mastery) {
+    if (FieldGuide.ID.equals(mastery)) {
+      return adaptation(DiscoveryFieldNotes.class).map(DiscoveryFieldNotes::fieldGuideValues).orElse(Map.of());
+    }
+    if (Scholar.ID.equals(mastery)) {
+      return adaptation(DiscoveryUnity.class).map(DiscoveryUnity::scholarValues).orElse(Map.of());
+    }
+    if (Survivor.ID.equals(mastery)) {
+      return adaptation(DiscoveryArmor.class).map(DiscoveryArmor::survivorValues).orElse(Map.of());
+    }
+    return Map.of();
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("range", Format.f(getConfig().capstoneStudiedRange, 0));
+  }
+
+  private <A extends Adaptation<?>> Optional<A> adaptation(Class<A> type) {
+    for (Adaptation<?> adaptation : getAdaptations()) {
+      if (type.isInstance(adaptation)) {
+        return Optional.of(type.cast(adaptation));
+      }
+    }
+    return Optional.empty();
   }
 
   @Override
@@ -325,15 +371,10 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   }
 
   private DiscoveryFieldNotes fieldNotes() {
-    for (Adaptation<?> adaptation : getAdaptations()) {
-      if (adaptation instanceof DiscoveryFieldNotes notes) {
-        return notes;
-      }
-    }
-    return null;
+    return adaptation(DiscoveryFieldNotes.class).orElse(null);
   }
 
-  /** The masterwork perk: Studied creatures near the player glow for them alone, through walls. */
+  /** The masterwork perk: Studied creatures near the player glow for them alone, through walls; farther with the Capstone. */
   void markStudied(PlayerRef p, long elapsedMillis) {
     Map<UUID, Integer> marked = studiedGlows.get(p.uuid());
     DiscoveryFieldNotes notes = fieldNotes();
@@ -344,7 +385,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
       }
       return;
     }
-    double reach = getConfig().masterworkStudiedRange;
+    double reach = capstone(p) ? getConfig().capstoneStudiedRange : getConfig().masterworkStudiedRange;
     Vec3 eye = p.location().position();
     List<LivingRef> seen = new ArrayList<>();
     for (EntityRef entity : p.nearbyEntities(reach, reach, reach)) {
@@ -402,6 +443,28 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
       e.setDamage(0D);
       fx(p.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
           .sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.4F);
+    }
+  }
+
+  /**
+   * The Capstone: the player's first hit on a Studied creature in each fight is a critical hit, the vanilla critical
+   * multiplier on a hit that was not one already. A fight ends once the player has gone the fight gap without hitting it.
+   */
+  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+  public void onStrike(EntityDamageByEntityEvent e) {
+    EntityRef damager = e.damager() instanceof ProjectileRef projectile ? projectile.shooter() : e.damager();
+    if (!(damager instanceof PlayerRef p) || !(e.entity() instanceof LivingRef mob) || mob instanceof PlayerRef
+        || AbilityDamage.fixed(e) || !capstone(p) || !studied(p, mob.type())) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    long gap = Math.max(0L, getConfig().masterworkFightGapMillis);
+    Map<UUID, Long> fights = fightStrikes.computeIfAbsent(p.uuid(), (UUID ignored) -> new ConcurrentHashMap<>());
+    fights.values().removeIf((Long at) -> now - at > gap);
+    if (fights.put(mob.uuid(), now) == null && !e.isCritical()) {
+      e.setDamage(e.damage() * getConfig().capstoneCritMultiplier);
+      fx(mob.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+          .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 1.0F);
     }
   }
 
@@ -857,6 +920,10 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     int masterworkMaxStudiedGlows = 16;
     @ConfigDoc(value = "Masterwork: milliseconds a Studied creature must go without hitting you before its next hit opens a new fight and deals nothing.", impact = "Lower values void hits more often.")
     long masterworkFightGapMillis = 30000;
+    @ConfigDoc(value = "Capstone: how far from you a Studied creature glows for you through walls, in blocks.", impact = "Higher values show Studied creatures farther away but check more entities.")
+    double capstoneStudiedRange = 32;
+    @ConfigDoc(value = "Capstone: damage multiplier of your first hit on a Studied creature in each fight; 1.5 is the vanilla critical hit.", impact = "Higher values open fights harder.")
+    double capstoneCritMultiplier = 1.5D;
 
     public Config() {
     }

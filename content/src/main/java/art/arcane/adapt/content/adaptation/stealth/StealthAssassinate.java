@@ -184,7 +184,11 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
 
     cooldowns.mark(id, cooldown);
     AbilityDamage.fix(e, computeStrike(weaponDamage(attacker), getMultiplier(combat.level()), getConfig().maxDamage));
-    if (e.finalDamage() >= target.health() && masterworked(attacker)) {
+    boolean kill = e.finalDamage() >= target.health();
+    if (kill) {
+      KnifeWork.kill(this, attacker);
+    }
+    if (kill && masterworked(attacker)) {
       long left = Math.max(0L, getConfig().masterworkKillCooldownMillis);
       if (left == 0L) {
         cooldowns.clear(id);

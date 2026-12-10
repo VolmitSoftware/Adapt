@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.discovery;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.platform.value.ChunkPos;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.ChunkStructures;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -111,7 +112,7 @@ class GeneratedStructureSearchTest extends AdaptTestBase {
 
       verifyNoInteractions(structures);
       GeneratedStructureSearch.Candidate stale = new GeneratedStructureSearch.Candidate(
-          request.id(), worldId, 0D, 0D, "Old", "", null);
+          request.id(), worldId, 0D, 0D, Id.minecraft("village_plains"), "Old", "", null);
       assertThat(old.owns(stale)).isFalse();
       assertThat(replacement.owns(stale)).isFalse();
     }

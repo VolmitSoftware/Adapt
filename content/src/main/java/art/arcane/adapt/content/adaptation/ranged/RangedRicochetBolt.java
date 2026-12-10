@@ -228,6 +228,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
             carried.apply(target);
             applyRicochetProfile(target, profile);
             applyRicochetState(target, count, maxRicochets, bonusDamage);
+            Trickshot.bounced(this, p, target);
           });
       if (ricochet == null) {
         return;
@@ -478,6 +479,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
     template.carried().apply(target);
     applyRicochetProfile(target, template.profile());
     applyRicochetState(target, template.count(), template.maximum(), template.bonusDamage());
+    Trickshot.bounced(this, template.shooter(), target);
   }
 
   private Loc resolveTransferFallbackOwned(Loc impact, BlockRef block, Vec3 incoming) {

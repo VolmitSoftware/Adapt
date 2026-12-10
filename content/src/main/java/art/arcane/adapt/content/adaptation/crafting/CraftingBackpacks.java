@@ -77,6 +77,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -949,6 +950,78 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     declineCd.mark(p.uuid());
     HudStatus.show(p, TextFormat.RED + message.resolve());
     sfx(p.location(), Sounds.BLOCK_DISPENSER_FAIL, 0.4f, 0.9f, FxKind.FUNCTIONAL, p);
+  }
+
+  /**
+   * Puts as many whole lots of {@code lot} items of {@code stack} as fit into the closed Backpack the player wears or
+   * carries on the hotbar, and returns how many items went in.
+   */
+  public int stow(PlayerRef p, ItemRef stack, int lot) {
+    int slot = carriedSlot(p);
+    ItemRef pack = slot < 0 ? null : p.inventory().item(slot);
+    if (pack == null || lot <= 0 || isOpen(pack) || BackpackItem.dataOf(pack) == null
+        || BackpackItem.deniesDeposit(stack, getConfig().denyNestedContainers)) {
+      return 0;
+    }
+    ItemRef[] contents;
+    try {
+      contents = BackpackItem.readContents(pack);
+    } catch (IllegalStateException unreadable) {
+      return 0;
+    }
+    boolean bundle = BackpackItem.modeOf(pack) == BackpackItem.Mode.BUNDLE;
+    List<BackpackItem.HeapSlot> heap = bundle ? BackpackItem.readHeap(contents) : List.of();
+    int room = bundle
+        ? BackpackItem.acceptableAmount(BackpackItem.unitWeightOf(stack), stack.amount(),
+            BackpackItem.freeWeight(BackpackItem.heapWeight(heap), BackpackItem.capacityWeight(capacity())))
+        : slotRoom(contents, stack);
+    int amount = Math.min(stack.amount(), room) / lot * lot;
+    if (amount <= 0) {
+      return 0;
+    }
+    ItemRef[] stored = bundle ? BackpackItem.writeHeap(BackpackItem.deposit(heap, stack, amount)) : slotDeposit(contents, stack, amount);
+    if (BackpackItem.exceedsCeiling(0, BackpackItem.serializedSize(stored), getConfig().maxStoredBytes)) {
+      return 0;
+    }
+    CraftingBulkArtisan.writePack(pack, stored);
+    cue(p.eyeLocation(), FxCue.of(CraftingDeclarations.CUE_BACKPACK_INSERT), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter.sound(Sounds.ITEM_BUNDLE_INSERT, 0.5f, 1.1f));
+    return amount;
+  }
+
+  private int slotRoom(ItemRef[] contents, ItemRef stack) {
+    int room = 0;
+    for (int index = 0; index < capacity(); index++) {
+      ItemRef held = index < contents.length ? contents[index] : null;
+      if (held == null) {
+        room += stack.maxStackSize();
+      } else if (held.isSimilar(stack)) {
+        room += Math.max(0, stack.maxStackSize() - held.amount());
+      }
+    }
+    return room;
+  }
+
+  /** The slot contents with {@code amount} of {@code stack} topping up its partial stacks first, then empty slots. */
+  private ItemRef[] slotDeposit(ItemRef[] contents, ItemRef stack, int amount) {
+    ItemRef[] stored = Arrays.copyOf(contents, Math.max(contents.length, capacity()));
+    int left = amount;
+    for (int index = 0; index < capacity() && left > 0; index++) {
+      ItemRef held = stored[index];
+      if (held != null && held.isSimilar(stack) && held.amount() < stack.maxStackSize()) {
+        int moved = Math.min(left, stack.maxStackSize() - held.amount());
+        stored[index] = held.copyWithAmount(held.amount() + moved);
+        left -= moved;
+      }
+    }
+    for (int index = 0; index < capacity() && left > 0; index++) {
+      if (stored[index] == null) {
+        int moved = Math.min(left, stack.maxStackSize());
+        stored[index] = stack.copyWithAmount(moved);
+        left -= moved;
+      }
+    }
+    return stored;
   }
 
   // --------------------------------------------------------------- persistence

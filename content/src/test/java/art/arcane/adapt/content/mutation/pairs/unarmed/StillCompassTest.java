@@ -5,6 +5,7 @@ import art.arcane.adapt.content.adaptation.discovery.StructureSense;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.content.skill.SkillUnarmed;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -52,7 +53,7 @@ class StillCompassTest {
     learn(1);
 
     String line = StillCompass.line(new Loc(bench.world, 0D, SignatureBench.Y, 0D),
-        new StructureSense.Sensed(bench.world.uid(), 0D, 100D, "Village", "*", null));
+        new StructureSense.Sensed(bench.world.uid(), 0D, 100D, Id.minecraft("village_plains"), "Village", "*", null));
 
     assertThat(line).isEqualTo("* Village S 100");
   }

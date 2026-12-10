@@ -133,6 +133,7 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
       e.setDamage(e.damage() * (1D + getConfig().masterworkDamagePerPierce * (hits - 1)));
     }
 
+    Trickshot.hit(player, arrow, target, mastery(player, Trickshot.ID));
     if (hits > 1) {
       AdaptApi.scheduler().runEntity(player, () -> rewardPiercingHitOwned(player, hits));
       emitPierceSpark(player, target, arrow, hits);

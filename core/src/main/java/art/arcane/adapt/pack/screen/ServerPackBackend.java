@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.adaptation.AdaptationLevelActions;
 import art.arcane.adapt.engine.adaptation.AdaptationUsage;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
@@ -318,6 +319,11 @@ public final class ServerPackBackend implements PackViews, PackActions {
   @Override
   public String unmutate(PlayerRef viewer, String skillId) {
     return ScreenActions.unmutate(viewer, adaptPlayer(viewer), skillId);
+  }
+
+  @Override
+  public boolean buyMastery(PlayerRef viewer, String skillId, String masteryId) {
+    return ScreenActions.buyMastery(registry(), viewer, adaptPlayer(viewer), skillId, masteryId) == Masteries.Purchase.BOUGHT;
   }
 
   @Override

@@ -45,6 +45,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -71,6 +72,11 @@ public class HerbalismGrowthAura extends SimpleAdaptation<HerbalismGrowthAura.Co
         @Override
         public boolean grows(PlayerRef player, Id block) {
           return HerbalismGrowthAura.this.grows(player, block);
+        }
+
+        @Override
+        public Loc center(PlayerRef player) {
+          return TendedGround.center(HerbalismGrowthAura.this, player);
         }
 
         @Override

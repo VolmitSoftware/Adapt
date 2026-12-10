@@ -44,6 +44,7 @@ import art.arcane.adapt.api.world.BlockScan;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
+import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -127,7 +128,8 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
       return;
     }
     Id targetFamily = PickaxeVein.veinFamily(block.type());
-    List<BlockRef> siblings = PickaxeVein.siblings(this, p, block, getRadius(level), getConfig().maxBlocks);
+    int range = getRadius(level) + (getSkill() instanceof SkillPickaxes pickaxes ? pickaxes.veinminerBonusRange(p) : 0);
+    List<BlockRef> siblings = PickaxeVein.siblings(this, p, block, range, getConfig().maxBlocks, Veinbreaker.gap(this, p));
     AdaptApi.scheduler().runEntity(p, () -> mineConnectedVein(p, block, targetFamily, siblings), 1);
   }
 

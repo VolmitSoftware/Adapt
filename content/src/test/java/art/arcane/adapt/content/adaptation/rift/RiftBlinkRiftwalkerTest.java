@@ -4,10 +4,12 @@ import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.server.ResourcesReloadedEvent;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -111,6 +113,71 @@ class RiftBlinkRiftwalkerTest {
     platform.scheduler().advance(2);
 
     assertThat(crossed.damageTaken()).isZero();
+  }
+
+  @Test
+  void aCreatureOnTheLineGlowsForThreeSeconds() throws Exception {
+    profile.getData().addMasterwork(SkillRift.ID);
+    FakeLiving crossed = zombie(4.5D, 0.5D);
+
+    strike(new Loc(platform.world(), 8.5D, 64D, 0.5D));
+    platform.scheduler().advance(2);
+
+    assertThat(crossed.effect(Id.minecraft("glowing")).durationTicks()).isEqualTo(60);
+  }
+
+  @Test
+  void aSpentChargeComesBackOneCooldownLater() throws Exception {
+    blink.getConfig().cooldownMillis = 100;
+    profile.getData().addMasterwork(SkillRift.ID);
+    spend();
+    spend();
+    spend();
+    assertThat(onCooldown()).isTrue();
+
+    Thread.sleep(200L);
+
+    assertThat(onCooldown()).isFalse();
+  }
+
+  @Test
+  void aMasterworkedBlinkLandsUnhurtAndStrikesWhatItCrossed() throws Exception {
+    profile.getData().addMasterwork(SkillRift.ID);
+    floor();
+    FakeLiving crossed = zombie(4.5D, 0.5D);
+
+    blinkEast();
+
+    assertThat(player.location().x()).isGreaterThan(6D);
+    assertThat(player.damageTaken()).isZero();
+    assertThat(crossed.damageTaken()).isEqualTo(4D);
+  }
+
+  @Test
+  void anUnmasterworkedBlinkCostsHealthAndStrikesNothing() throws Exception {
+    floor();
+    FakeLiving crossed = zombie(4.5D, 0.5D);
+
+    blinkEast();
+
+    assertThat(player.location().x()).isGreaterThan(6D);
+    assertThat(player.damageTaken()).isPositive();
+    assertThat(crossed.damageTaken()).isZero();
+  }
+
+  private void floor() {
+    for (int x = -2; x <= 48; x++) {
+      for (int z = -3; z <= 3; z++) {
+        platform.world().set(x, 63, z, "stone");
+      }
+    }
+  }
+
+  private void blinkEast() throws Exception {
+    Method attempt = RiftBlink.class.getDeclaredMethod("attemptBlink", PlayerRef.class, Vec3.class, EntityDamageByEntityEvent.class);
+    attempt.setAccessible(true);
+    attempt.invoke(blink, player, new Vec3(1D, 0D, 0D), null);
+    platform.scheduler().advance(3);
   }
 
   private FakeLiving zombie(double x, double z) {

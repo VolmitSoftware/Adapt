@@ -117,7 +117,7 @@ public class AxeLeafVeinminer extends SimpleAdaptation<AxeLeafVeinminer.Config> 
     BlockRef block = e.block();
     BlockStateRef leafData = block.state();
     double scale = masterworked(p) ? getConfig().masterworkReachMultiplier : 1D;
-    int radius = (int) Math.round(getRadius(getLevel(p)) * scale);
+    int radius = (int) Math.round(getRadius(getLevel(p)) * scale) + Woodsman.reach(this, p);
     int maxBlocks = Math.max(1, (int) Math.floor(getConfig().maxBlocks * scale * preference(p, AxePreferences.WORK).multiplier()));
     Set<BlockRef> blockMap = AxeFelling.floodFoliage(this, p, block, radius, maxBlocks);
 
@@ -205,6 +205,11 @@ public class AxeLeafVeinminer extends SimpleAdaptation<AxeLeafVeinminer.Config> 
   }
 
 
+
+  /** The most leaves a masterworked break takes, before the player's work preference. */
+  int masterworkCap() {
+    return Math.max(1, (int) Math.floor(getConfig().maxBlocks * getConfig().masterworkReachMultiplier));
+  }
 
   @ConfigDescription("Break bulk leaves at once while sneaking.")
   protected static class Config extends AdaptationConfig {

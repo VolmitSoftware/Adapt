@@ -43,7 +43,9 @@ import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 public class HerbalismHungryHippo extends SimpleAdaptation<HerbalismHungryHippo.Config> {
   public static final Id ID = Id.adapt("herbalism/hippo");
@@ -93,6 +95,8 @@ public class HerbalismHungryHippo extends SimpleAdaptation<HerbalismHungryHippo.
       Id.minecraft("sweet_berries"),
       Id.minecraft("tropical_fish")
   );
+  /** Forager's Table: food each player banked by eating past full. */
+  final Map<UUID, Double> bank = playerState();
 
   public HerbalismHungryHippo() {
     super(ID);
@@ -132,6 +136,7 @@ public class HerbalismHungryHippo extends SimpleAdaptation<HerbalismHungryHippo.
 
     int level = getLevel(p);
     int bonus = 2 + level;
+    ForagersTable.bank(this, p, p.foodLevel() + bonus - 20);
     feed(p, bonus);
     addStat(p, "herbalism.hungry-hippo.bonus-saturation", bonus);
     xp(p, 5);

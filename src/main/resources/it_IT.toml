@@ -6503,6 +6503,7 @@ lore = ["Cibo e saturazione al minuto", "Resti sazio dopo esserti asciugato"]
 
 [adapt.skill.agility]
 masterwork_perk = "Stato di flusso: ogni mossa di Agilità diversa entro {time} dalla precedente aggiunge un cumulo di Flusso, fino a {stacks}, ciascuno pari a {speed} di velocità; a {stacks} cumuli le mosse di Agilità non hanno tempo di recupero. Il Flusso termina {time} dopo che smetti di muoverti. Mantieni anche un doppio salto a mezz'aria (non se l'attivazione di Lampo del Varco è il doppio salto), restituito da ogni spinta di Salto dal Muro."
+masterwork_capstone = "Stato di flusso si accumula fino a {stacks} (prima {base_stacks}) e dura {time} (prima {base_time})."
 name = "Agilità"
 icon = "⇉"
 description = "L'agilità è la capacità di muoversi in modo rapido e fluido di fronte agli ostacoli. Sali di livello correndo, nuotando, saltando e arrampicandoti."
@@ -6518,15 +6519,29 @@ description = "Le strutture sono i mattoni del mondo. La realtà è nelle tue ma
 quip = "La realtà ora è materiale da costruzione"
 unlock_quip_1 = "Misura una volta, piazza tutto"
 unlock_quip_2 = "Progetti facoltativi, ambizione obbligatoria"
+masterwork_capstone = "Piano maestro riempie un rettangolo di Linea di gesso fino a {side} per {side}."
 
 [adapt.skill.axes]
 masterwork_perk = "Colpo pesante: {hits} colpi d'ascia sullo stesso bersaglio entro {window} finiscono in un colpo che lo scaglia in aria e raddoppia l'arco di Fendente."
+masterwork_capstone = "I {hits} colpi possono distare fino a {window}. Il lancio lascia l'armatura completamente squarciata."
 name = "Asce"
 icon = "🪓"
 description = "Sali di livello tagliando legna e combattendo con le asce. Perché abbattere alberi quando puoi abbattere &ocose&7? Stesso risultato!"
 quip = "Gli alberi hanno sentito parlare di te"
 unlock_quip_1 = "Prima taglia, non chiedere mai"
 unlock_quip_2 = "Boscaiolo di giorno, flagello di notte"
+
+[adapt.skill.axes.mastery]
+woodsman = "Boscaiolo"
+armor_breaker = "Spezzarmature"
+hurler = "Lanciatore"
+ironbark = "Corteccia di ferro"
+
+[adapt.skill.axes.mastery_perk]
+woodsman = "Rompi un tronco da accovacciato: cade l'intero albero, foglie comprese. Portata +{reach} blocchi."
+armor_breaker = "I colpi extra di Fendente squarciano anche l'armatura. A squarcio pieno: +{bonus} di danno con l'ascia per {time}."
+hurler = "Un'ascia lanciata che spacca uno scudo infligge anche il danno bonus di Spaccascudi."
+ironbark = "Schianto a Terra consuma i cuori di assorbimento ottenuti tagliando legna: +{boost} di raggio e danno per ciascuno."
 
 [adapt.skill.brewing]
 masterwork_perk = "Miscela volatile: una pozione da lancio o persistente che hai distillato e che colpisce una creatura sotto un'altra tua pozione le fa scattare entrambe. Entrambe si espandono di {radius} blocchi e agiscono un livello più forti per {time}."
@@ -6536,9 +6551,11 @@ description = "Sali di livello preparando pozioni, poi sblocca ricette che il gi
 quip = "Doppia bolla, doppio guaio"
 unlock_quip_1 = "Sapore orribile, effetto meraviglioso"
 unlock_quip_2 = "Agitare bene, non chiedere"
+masterwork_capstone = "Due dosi della stessa pozione su un bersaglio esplodono anch'esse: {radius} blocchi, {levels} livello più forte."
 
 [adapt.skill.blocking]
 masterwork_perk = "Catena di guardia: una Guardia perfetta apre {time} di risposta. Guardia di contrattacco colpisce sempre di rimando, Blocco a specchio riflette ogni tiro e Muro di scudi copre {area} volte l'area."
+masterwork_capstone = "La risposta dura {time}, +{step} per ogni contrattacco, fino a {max}."
 name = "Difesa"
 icon = "🛡"
 description = "Bastoni e pietre non ti spezzeranno le ossa, ma uno scudo sì. Sali di livello parando i colpi con uno scudo."
@@ -6551,6 +6568,18 @@ guard = "Difesa"
 counter = "Contrattacchi"
 gear = "Equipaggiamento"
 
+[adapt.skill.blocking.mastery]
+armorer = "Armaiolo"
+turnabout = "Rovescio"
+shield_line = "Linea di scudi"
+shieldsmith = "Fabbro di scudi"
+
+[adapt.skill.blocking.mastery_perk]
+armorer = "Mentre cavalchi con lo scudo alzato, la tua cavalcatura subisce il {reduction} di danni in meno."
+turnabout = "La Guardia perfetta è più facile da cronometrare di {window} e rimanda le frecce al tiratore."
+shield_line = "La Posizione del bastione funziona anche camminando accovacciato, e gli alleati dietro il tuo scudo resistono anche al contraccolpo."
+shieldsmith = "Un colpo di scudo azzera la ricarica del tuo scudo e dà Resistenza per {time}."
+
 [adapt.skill.crafting]
 masterwork_perk = "Bottega: cliccare una ricetta nel ricettario a un banco da lavoro o a un Banco portatile prende ciò che manca al tuo inventario dal tuo baule dell'Ender, dagli Zaini che porti e dai contenitori entro {range} blocchi."
 name = "Artigianato"
@@ -6559,6 +6588,7 @@ description = "Non essendoci più pezzi da piazzare, perché non crearne un altr
 quip = "Perché comprarlo se puoi farlo"
 unlock_quip_1 = "Richiede un po' di montaggio"
 unlock_quip_2 = "Stavolta avanzano meno pezzi"
+masterwork_capstone = "Bottega prende gli ingredienti dai contenitori entro {range} blocchi."
 
 [adapt.skill.discovery]
 masterwork_perk = "Naturalista: una specie il cui bonus di Appunti sul campo è al limite è Studiata. Intuito la legge subito per intero, la vedi attraverso i muri entro {range} blocchi, e il suo primo colpo su di te in ogni scontro non fa nulla. Uno scontro finisce dopo {fight} senza un colpo da quella creatura."
@@ -6568,6 +6598,8 @@ description = "Mentre la tua percezione si espande, la tua mente si dischiude pe
 quip = "Il mondo è più grande di quanto pensavi"
 unlock_quip_1 = "La curiosità ha pagato di nuovo"
 unlock_quip_2 = "Hai guardato dove nessuno guarda"
+masterwork_capstone = "Vedi le creature Studiate attraverso i muri entro {range} blocchi, e il tuo primo colpo su una di esse in ogni combattimento è un colpo critico."
+scholar_skip = "Erudito: abilità esclusa {n}"
 
 [adapt.skill.discovery.group]
 exploring = "Esplorazione"
@@ -6581,6 +6613,7 @@ description = "Piega al tuo volere una conoscenza scintillante. Sali di livello 
 quip = "Leggi le clausole. Brillano."
 unlock_quip_1 = "Il budget di lapislazzuli è salito"
 unlock_quip_2 = "Più scintille, stesso piccone"
+masterwork_capstone = "Il costo dell'incudine non supera mai {cap} livelli (prima {was})."
 
 [adapt.skill.enchanting.group]
 table = "Tavolo"
@@ -6589,6 +6622,7 @@ books = "Libri"
 
 [adapt.skill.excavation]
 masterwork_perk = "Terreno carico: ogni blocco che scavi con una pala aggiunge 1 Terra, fino a {max}. Smuovi-terra e Cunicolo spendono {cost} Terra al posto del loro tempo di recupero."
+masterwork_capstone = "I colpi corpo a corpo scagliano 1 blocco di terra o pietrisco dal tuo inventario: {damage} danni, blocco consumato."
 name = "Scavo"
 icon = "ᛳ"
 description = "Scava scava un buco... Sali di livello scavando terra, sabbia, ghiaia e altri terreni morbidi con le pale."
@@ -6596,8 +6630,21 @@ quip = "Scava scava buca, ufficialmente"
 unlock_quip_1 = "La terra non se l'aspettava"
 unlock_quip_2 = "Più a fondo, più veloce, più sporco"
 
+[adapt.skill.excavation.mastery]
+groundbreaker = "Spaccasuolo"
+dowser = "Rabdomante"
+earthshaper = "Plasmaterra"
+gravediggers_lot = "Sorte del Becchino"
+
+[adapt.skill.excavation.mastery_perk]
+groundbreaker = "Il piano di Scavagallerie si allinea alla faccia del blocco che colpisci."
+dowser = "Ping sismico traccia il contorno dell'intera vena di minerale per {time}."
+earthshaper = "L'onda di Smuovi-terra lancia anche una zolla di terra contro ogni creatura che colpisce."
+gravediggers_lot = "I tesori dissotterrati finiscono nel tuo inventario. Disturbare una tomba dà Resistenza per {time}."
+
 [adapt.skill.herbalism]
 masterwork_perk = "Luna del raccolto: rompere un raccolto maturo con una zappa raccoglie anche fino a {crops} raccolti maturi dello stesso tipo collegati a esso. Ognuno viene ripiantato con un seme preso dai suoi drop e costa alla zappa 1 di durabilità, e ogni {seeds} semi in avanzo fanno crescere di uno stadio il raccolto meno cresciuto del campo."
+masterwork_capstone = "Un raccolto con la zappa spazza fino a {crops} colture (prima {was}), verruche del Nether e cacao inclusi."
 name = "Erboristeria"
 icon = "⚘"
 description = "Padroneggia ciò che è verde e cresce. Sali di livello coltivando, raccogliendo colture e piante."
@@ -6610,8 +6657,19 @@ farming = "Coltivazione"
 survival = "Sopravvivenza"
 recipes = "Ricette"
 
+[adapt.skill.herbalism.mastery]
+tended_ground = "Terra curata"
+field_hand = "Bracciante"
+foragers_table = "Tavola del raccoglitore"
+
+[adapt.skill.herbalism.mastery_perk]
+tended_ground = "Tenendo un fiore, l'Aura di Crescita agisce dove guardi, fino a {blocks} blocchi di distanza."
+field_hand = "Ogni passata di ripiantatura azzera la ricarica di Seminatore. La Cascata di compost arriva {blocks} blocchi più lontano."
+foragers_table = "Mangiare da sazio mette da parte fino a {food} di cibo. Lo Scudo della Fame usa prima questa riserva."
+
 [adapt.skill.hunter]
 masterwork_perk = "Furia di sangue: ogni colpo subito alza di un livello i tuoi benefici da colpo subito, fino a +{stacks}, per {time}; contrattaccare lo rinnova. I benefici da colpo subito non consumano fame e non ti avvelenano mai."
+masterwork_capstone = "Con {stacks} cariche di Furia di sangue, i tuoi colpi respingono gli attaccanti {factor} volte più lontano."
 name = "Cacciatore"
 icon = "☠"
 description = "La caccia riguarda il viaggio, non il risultato. Sali di livello uccidendo mob; i suoi vantaggi si attivano quando vieni colpito, al costo della fame, e si fermano mentre hai l'effetto Fame."
@@ -6623,8 +6681,19 @@ unlock_quip_2 = "Ora cacci con più rancore"
 struck = "Quando colpito"
 hunt = "La caccia"
 
+[adapt.skill.hunter.mastery]
+cornered = "Messo alle strette"
+stalker = "Inseguitore"
+trophy_hunter = "Cacciatore di trofei"
+
+[adapt.skill.hunter.mastery_perk]
+cornered = "Sotto il {health} di salute, anche i tuoi colpi attivano i tuoi bonus da colpito."
+stalker = "Una creatura intrappolata lascia una scia di sangue e mantiene il tuo aumento di danno finché resta intrappolata."
+trophy_hunter = "Il danno bonus di Cacciatore di grossa selvaggina colpisce anche ogni creatura con {health}+ salute massima."
+
 [adapt.skill.nether]
 masterwork_perk = "Nato dalla lava: nuoti nella lava come nell'acqua, non ti brucia mai e ci vedi chiaramente. La fame cala {hunger} volte più in fretta mentre sei immerso."
+masterwork_capstone = "Nuotare nella lava non fa più calare la fame {hunger} volte più in fretta."
 name = "Nether"
 icon = "₪"
 description = "Dalle profondità del Nether stesso. Sali di livello sfidando il Nether e i suoi mostri."
@@ -6639,6 +6708,7 @@ exploring = "Esplorazione"
 
 [adapt.skill.pickaxe]
 masterwork_perk = "Portata profonda: un piccone scava blocchi {reach} blocchi più lontano. Minatore di Vene e Trivella da tunnel partono dal blocco lontano, e il suo bottino arriva a te."
+masterwork_capstone = "Con mod: i picconi arrivano davvero {reach} blocchi più lontano. Vanilla: Minatore di Vene ottiene invece +{range} blocchi di portata."
 name = "Piccone"
 icon = "⛏"
 description = "I nani sono i minatori, ma ho imparato un paio di cose col tempo. Sali di livello scavando pietra e minerali con i picconi."
@@ -6652,8 +6722,19 @@ yield = "Resa"
 senses = "Sensi"
 upkeep = "Manutenzione"
 
+[adapt.skill.pickaxe.mastery]
+veinbreaker = "Spezzavene"
+borer = "Trivella"
+ore_reader = "Lettore di minerali"
+
+[adapt.skill.pickaxe.mastery_perk]
+veinbreaker = "Minatore di Vene salta un vuoto di pietra di {gap} blocco fino allo stesso minerale."
+borer = "Gli scatti di velocità su ardesia profonda e ossidiana durano {seconds} secondi in più."
+ore_reader = "Dopo una scansione di Senso di cava, la portata di Minatore luminoso è moltiplicata per {factor} per {seconds} secondi."
+
 [adapt.skill.ranged]
 masterwork_perk = "Tiro dichiarato: tieni la corda tesa al massimo per {time} per concentrarti. Il tiro inchioda sempre, trafigge {pierce} bersagli in più e si aggancia come Cercacuori."
+masterwork_capstone = "Un Tiro dichiarato ignora il rallentamento di Tensione pesante."
 name = "A distanza"
 icon = "🏹"
 description = "La distanza è la chiave della vittoria e della sopravvivenza. Sali di livello mettendo a segno colpi con i proiettili."
@@ -6661,8 +6742,21 @@ quip = "La distanza è un linguaggio d'amore"
 unlock_quip_1 = "Mira piccolo, sbaglia piccolo"
 unlock_quip_2 = "Abbastanza vicino è abbastanza lontano"
 
+[adapt.skill.ranged.mastery]
+long_draw = "Tensione lunga"
+trickshot = "Tiro d'abilità"
+hobbling_shots = "Colpi azzoppanti"
+skirmisher = "Schermagliatore"
+
+[adapt.skill.ranged.mastery_perk]
+long_draw = "Tieni la tensione piena {time}: nessuna dispersione, e le frecce pesanti volano a piena velocità."
+trickshot = "Ogni rimbalzo o perforazione aggiunge il rallentamento di Colpo inchiodante alla prossima creatura colpita."
+hobbling_shots = "I tiri da accovacciato immobilizzano sempre; i tiri a mezz'aria fanno sempre levitare. {cooldown} di attesa ciascuno."
+skirmisher = "Il rinculo del Colpo d'Affondo annulla il tuo danno da caduta."
+
 [adapt.skill.rift]
 masterwork_perk = "Viandante del varco: Lampo del Varco ha {charges} cariche e non ti ferisce mai. Le creature sulla linea di un lampo subiscono {damage} danni e brillano per {time}."
+masterwork_capstone = "Uccidere una creatura che hai attraversato con un lampo ti restituisce un Lampo del Varco."
 name = "Varco"
 icon = "❍"
 description = "Imbriglia l'energia caustica del Varco. Sali di livello teletrasportandoti e usando oggetti dell'Ender."
@@ -6672,6 +6766,7 @@ unlock_quip_2 = "Gli Endermen vogliono parlarti"
 
 [adapt.skill.seaborne]
 masterwork_perk = "Burrasca: accovacciati e alza un tridente per evocare una burrasca per {time}. Entro {radius} blocchi da te conta come pioggia per te e per gli altri giocatori. Tempo di recupero di {cooldown}."
+masterwork_capstone = "Ogni fulmine aggiunge {step} di pioggia, fino a {max}. Ricarica di {cooldown}."
 name = "Marittimo"
 icon = "🎣"
 description = "Con questa abilità puoi piegare al tuo volere le meraviglie dell'acqua. Sali di livello nuotando e pescando."
@@ -6684,8 +6779,19 @@ swimming = "Nuoto"
 combat = "Combattimento"
 harvest = "Raccolto marino"
 
+[adapt.skill.seaborne.mastery]
+deepdiver = "Sommozzatore"
+tideguard = "Guardia delle maree"
+stormlord = "Signore della tempesta"
+
+[adapt.skill.seaborne.mastery_perk]
+deepdiver = "Conti come bagnato per {time} dopo essere uscito dall'acqua."
+tideguard = "La rigenerazione e gli effetti senza fame da bagnato durano {time} dopo che ti sei asciugato."
+stormlord = "L'ondata di Richiamo delle maree inzuppa le creature per {time}. I fulmini funzionano sulle creature inzuppate."
+
 [adapt.skill.stealth]
 masterwork_perk = "Ombra vivente: la tua Esca d'ombra colpisce ciò che ha attirato con {share} dei danni della tua arma, e uno Scambio con l'esca lascia una nube di Pallina fumogena a entrambi i capi."
+masterwork_capstone = "Tieni {decoys} esche. Scambio con l'esca va alla prima, poi alla seconda, alternando."
 name = "Furtività"
 icon = "☯"
 description = "L'arte dell'invisibile. Cammina nelle ombre. Sali di livello muovendoti accovacciato e colpendo mentre sei nascosto."
@@ -6698,8 +6804,19 @@ concealment = "Occultamento"
 tricks = "Trucchi"
 ambush = "Imboscata"
 
+[adapt.skill.stealth.mastery]
+nightcloak = "Manto notturno"
+second_self = "Secondo io"
+knife_work = "Lavoro di coltello"
+
+[adapt.skill.stealth.mastery_perk]
+nightcloak = "Dopo un attacco, l'invisibilità torna due volte più in fretta."
+second_self = "Lancia una Pallina fumogena da accovacciato: la tua esca appare dove atterra."
+knife_work = "Un'uccisione con Assassinio ti nasconde per {time} e ricarica la tua Armatura Fantasma."
+
 [adapt.skill.swords]
 masterwork_perk = "Parata: fendi con la spada fino a {window} prima che un colpo in mischia arrivi per annullarlo e attivare Finestra di risposta. Tempo di recupero di {cooldown}."
+masterwork_capstone = "Parata perfetta: il tempo utile per la parata sale a {window} e la parata abbatte anche le frecce in volo."
 name = "Spade"
 icon = "⚔"
 description = "Per il potere della Pietra Grigia! Sali di livello infliggendo danni con le spade."
@@ -6714,6 +6831,7 @@ blades = "Lame"
 
 [adapt.skill.taming]
 masterwork_perk = "Mente del branco: Comando dell'alfa fa balzare sul bersaglio ogni animale da combattimento entro {range} blocchi, e il branco mantiene Legame di battaglia finché dura il comando."
+masterwork_capstone = "Quando il tuo bersaglio marcato muore, ogni animale del branco recupera {hearts} cuori."
 name = "Addomesticamento"
 icon = "♥"
 description = "I pappagalli e le api... e tu? Sali di livello addomesticando, facendo riprodurre e combattendo al fianco dei tuoi animali."
@@ -6725,8 +6843,19 @@ unlock_quip_2 = "Più premi, più denti"
 care = "Cura"
 battle = "Battaglia"
 
+[adapt.skill.taming.mastery]
+pack_strength = "Forza del branco"
+whistle_call = "Fischio"
+oathbound = "Vincolato dal giuramento"
+
+[adapt.skill.taming.mastery_perk]
+pack_strength = "L'aura del capobranco passa da un animale all'altro quando sono entro {reach} blocchi l'uno dall'altro."
+whistle_call = "Richiamo della bestia riporta fino a {pets} animali, ognuno con {seconds} secondi dei potenziamenti di Legame di battaglia."
+oathbound = "Un animale che prende la tua parte ottiene Resistenza {level} per {seconds} secondi."
+
 [adapt.skill.tragoul]
 masterwork_perk = "Forma di lich: lo spirito di Ultimi riti dura {times} volte tanto, e un'uccisione da spirito ti riporta in vita con {health} di salute."
+masterwork_capstone = "Un'uccisione da spirito azzera la ricarica di Ultimi riti."
 name = "TragOul"
 icon = "🗡"
 description = "Il sangue scorre nelle vene dell'universo, costretto dalle tue mani. Sali di livello subendo danni e sopravvivendo con poca salute."
@@ -6739,8 +6868,21 @@ pain = "Dolore"
 corpses = "Cadaveri"
 blood = "Sangue"
 
+[adapt.skill.tragoul.mastery]
+blood_reserve = "Riserva di Sangue"
+hexed_hide = "Pelle Stregata"
+charnel = "Ossario"
+bonecaller = "Richiamo delle Ossa"
+
+[adapt.skill.tragoul.mastery_perk]
+blood_reserve = "Il furto di vita oltre la salute piena diventa assorbimento, fino a un'altra fila intera di cuori."
+hexed_hide = "Armatura di midollo assorbe {factor} volte tanto dagli attaccanti sotto la tua maledizione."
+charnel = "Lance di cadavere infliggono {factor} volte il danno ai mob già colpiti da un'esplosione di cadavere."
+bonecaller = "I tuoi servi scheletro attaccano le creature ferite che vedi attraverso i muri."
+
 [adapt.skill.chronos]
 masterwork_perk = "Ferma l'orologio: fai clic destro verso l'aria con Tempo in Bottiglia, o premi il suo tasto, per congelare ogni creatura e proiettile entro {radius} blocchi per {time}. Costa {cost} secondi accumulati, tempo di recupero di {cooldown}."
+masterwork_capstone = "Ferma l'orologio congela {radius} blocchi per {time} (prima {was_radius} e {was_time})."
 masterwork_title = "Maestro del Tempo"
 name = "Chronos"
 icon = "🕒"
@@ -6755,6 +6897,7 @@ empty = "Ferma l'orologio richiede {cost} secondi accumulati"
 
 [adapt.skill.unarmed]
 masterwork_perk = "Corpo di ferro: accovacciato a mani nude blocchi {block} dei danni frontali. Accovacciarti fino a {window} prima che un proiettile arrivi lo devia e aggiunge {stacks} cumuli di Catena Combo."
+masterwork_capstone = "Un proiettile che devii torna indietro verso chi l'ha scagliato."
 name = "Disarmato"
 icon = "»"
 description = "Senza un'arma non significa senza forza. Sali di livello combattendo a mani nude."
@@ -6762,8 +6905,19 @@ quip = "Pugni: l'arma originale"
 unlock_quip_1 = "Nocche, ora potenziate"
 unlock_quip_2 = "Chi ha bisogno di una spada?"
 
+[adapt.skill.unarmed.mastery]
+heavy_hands = "Mani pesanti"
+rushdown = "Assalto"
+wrestler = "Lottatore"
+
+[adapt.skill.unarmed.mastery_perk]
+heavy_hands = "Cannone di Vetro ignora l'armatura di cuoio e di maglia e le elitre."
+rushdown = "Un primo pugno in corsa avvia la tua combo a {stacks} cariche."
+wrestler = "I giocatori afferrati hanno Debolezza finché li tieni; i mob afferrati vengono disarmati. I lanci atterrano con un'onda d'urto."
+
 [adapt.skill.kinetics]
 masterwork_perk = "Moto perpetuo: muoverti a più di {speed} blocchi al secondo accumula slancio, fino a {max}. Il tuo prossimo colpo di mazza o di lancia lo spende per un massimo di {bonus} di danno e contraccolpo in più."
+masterwork_capstone = "Anche cadere accumula slancio. Svanisce solo dopo {time} da fermo."
 name = "Cinetica"
 icon = "⚒"
 description = "Il movimento è potere. Colpisci con le mazze, carica con le lance e piega lo slancio stesso: rimbalzi, lanci, levitazione e incudini lasciate cadere con buona mira alimentano tutti la tua maestria."
@@ -6779,6 +6933,7 @@ movement = "Movimento"
 
 [adapt.skill.golemancy]
 masterwork_perk = "Presenza dell'artefice: i tuoi golem entro {range} blocchi da te lavorano il {bonus} più in fretta, colpiscono il {bonus} più forte e condividono i tuoi effetti di pozione benefici finché li hai."
+masterwork_capstone = "Presenza raggiunge i golem entro {range} blocchi (prima {was})."
 name = "Golemanzia"
 icon = "⚙"
 description = "Sali di livello costruendo, riparando e curando i golem, poi dai loro vita perché combattano e lavorino al tuo fianco."
@@ -6792,26 +6947,121 @@ frames = "Telai"
 cores = "Nuclei"
 command = "Comando e cura"
 
-[adapt.skill.golemancy.masterwork_group]
+[adapt.skill.swords.mastery]
+venomed_edge = "Filo velenoso"
+bladedance = "Danza delle lame"
+single_combat = "Singolar tenzone"
+
+[adapt.skill.swords.mastery_perk]
+venomed_edge = "Un bersaglio avvelenato e sanguinante viene rallentato anche da fermo."
+bladedance = "I colpi di affondo e di ciclone aggiungono 2 cariche di velocità d'attacco. Subire un colpo ne toglie solo 1."
+single_combat = "Nell'uno contro uno, il tuo colpo dopo la parata con lo scudo riceve il bonus per la vita bassa a qualsiasi vita."
+
+[adapt.skill.agility.mastery]
+long_stride = "Passo lungo"
+freerunner = "Corridore libero"
+momentum_line = "Linea di slancio"
+
+[adapt.skill.agility.mastery_perk]
+long_stride = "Smetti di scattare fino a {time} senza perdere la velocità di corsa e l'armatura accumulate."
+freerunner = "Salto dal Muro: {grabs} prese al muro in più prima di dover atterrare."
+momentum_line = "Scatto aereo tiene {dashes} scatti. Scivolare te ne restituisce {refund}."
+
+[adapt.skill.rift.mastery]
+blinkstrider = "Passo lampo"
+last_door = "Ultima porta"
+
+[adapt.skill.rift.mastery_perk]
+blinkstrider = "Accovacciati mentre la tua perla vola per arrivare all'istante. Ogni teletrasporto dà {time} di Resistenza."
+last_door = "Quando Pelle del vuoto ti salva la vita, diventi invisibile per {time}."
+
+[adapt.skill.nether.mastery]
+fireproof = "Ignifugo"
+witherbound = "Legato al Wither"
+
+[adapt.skill.nether.mastery_perk]
+fireproof = "Le palle di fuoco fermate da Protezione dai ghast non lasciano fuoco e solo il {knockback} del contraccolpo."
+witherbound = "Un mob che muore sotto il tuo Avvizzimento lo diffonde ai mob entro {radius} blocchi."
+
+[adapt.skill.chronos.mastery]
+backstep = "Passo indietro"
+borrowed_hours = "Ore in prestito"
+still_point = "Punto fermo"
+
+[adapt.skill.chronos.mastery_perk]
+backstep = "Dopo un Riavvolgimento, premi di nuovo entro {time} per tornare dove eri."
+borrowed_hours = "Quando Guardia della clessidra ti salva, Déjà vu ricorda ogni tipo di danno per {time}."
+still_point = "I colpi sui mob nel tuo Campo di stasi aggiungono {stacks} cariche di Tocco Aberrante."
+
+[adapt.skill.kinetics.mastery]
+skyfall = "Caduta celeste"
+pikeman = "Picchiere"
+charger = "Caricatore"
+
+[adapt.skill.kinetics.mastery_perk]
+skyfall = "Un colpo di mazza durante il rimbalzo conserva la tua altezza di caduta. Si concatena fino a {chains} volte."
+pikeman = "Un nemico inchiodato nella zona morta della tua lancia viene respinto ogni {interval}."
+charger = "La velocità di scatto del tuo affondo con la lancia conta per intero nel danno da velocità."
+
+[adapt.skill.crafting.mastery]
+production_line = "Catena di montaggio"
+field_kit = "Kit da campo"
+
+[adapt.skill.crafting.mastery_perk]
+production_line = "Maiusc-clic su una pila in una fornace: si divide tra un massimo di {furnaces} fornaci a contatto."
+field_kit = "Fabbricare con l'inventario pieno mette il risultato nel tuo Zaino."
+
+[adapt.skill.enchanting.mastery]
+grinders_art = "Arte dell'arrotino"
+soulwright = "Forgiatore d'anime"
+
+[adapt.skill.enchanting.mastery_perk]
+grinders_art = "Il Recupero alla mola salva l'incantesimo di livello più alto, non uno a caso."
+soulwright = "Gli XP bonus per l'uccisione di creature incantate caricano anche il tuo libro di potenziamento degli incantesimi, ovunque si trovi."
+
+[adapt.skill.brewing.mastery]
+poisoners_rack = "Scaffale dell'avvelenatore"
+tonic_rack = "Scaffale dei tonici"
+
+[adapt.skill.brewing.mastery_perk]
+poisoners_rack = "Le pozioni da lancio dei sei intrugli dannosi lasciano una nube di {radius} blocchi per {time}."
+tonic_rack = "Bere uno dei cinque tonici riporta gli altri tonici attivi alla sua durata."
+
+[adapt.skill.architect.mastery]
+high_steel = "Acciaio in quota"
+site_stores = "Scorte di cantiere"
+
+[adapt.skill.architect.mastery_perk]
+high_steel = "I tuoi ponteggi e fondamenta temporanei non si dissolvono mai finché resti entro {range} blocchi."
+site_stores = "Gomma del muratore riprende in una volta un'intera fila collegata dei tuoi piazzamenti, fino a {blocks} blocchi."
+
+[adapt.skill.discovery.mastery]
+field_guide = "Guida da Campo"
+long_road = "Lunga Strada"
+scholar = "Erudito"
+survivor = "Sopravvissuto"
+
+[adapt.skill.discovery.mastery_perk]
+field_guide = "Le uccisioni di Appunti sul campo di una specie che Intuito sta leggendo valgono {factor} volte il progresso."
+long_road = "Sesto senso salta i tipi di struttura che Apripista ha già registrato."
+scholar = "Scegli {picks} abilità che l'Unità Sperimentale non alimenta mai. La tua XP va alle altre."
+survivor = "L'Armatura del Mondo dà {armor} punti armatura in più e resta {time} dopo che lasci il riparo."
+
+[adapt.skill.golemancy.mastery]
 binding = "Legame"
 golems = "Golem"
 gathering = "Raccolta"
 logistics = "Logistica"
 command = "Comando"
+wardens = "Guardie del corpo"
 
-[adapt.skill.golemancy.masterwork_group_about]
-binding = "Legare i golem a te e piazzare i nodi che ne dirigono il lavoro."
-golems = "I golem di brina, di rame e di ferro che leghi."
-gathering = "I nuclei per i golem che coltivano, tagliano alberi, scavano, pescano e allevano animali."
-logistics = "I nuclei per i golem che raccolgono gli oggetti caduti e ordinano i contenitori."
-command = "Comandare, curare e riporre i tuoi golem."
-
-[adapt.skill.golemancy.masterwork_group_perk]
+[adapt.skill.golemancy.mastery_perk]
 binding = "Nodi collegati: quando nel suo raggio di lavoro non c'è nulla da fare, un golem passa al più vicino di altri {nodes} nodi al massimo del suo tipo entro {range} blocchi dalla sua casa."
 golems = "Forme apice: i golem di brina rallentano i mob ostili entro {frost_radius} blocchi, e il colpo stesso di un golem di rame avvia Sovraccarico statico, una volta ogni {overdrive_cooldown}."
 gathering = "Campi ampi: i nodi di mietitura, taglio, scavo, pascolo e pesca lavorano un'area più grande del {size} su ogni asse."
 logistics = "Linee di troppopieno: il carico che non ha altra destinazione va al contenitore più vicino che lo contiene già, e i Raccoglitori svuotano anche tramogge e carrelli da miniera con baule nella loro area."
 command = "Riparazione sul campo: un golem entro {radius} blocchi da te che scende sotto il {threshold} di salute viene curato subito del {heal} della sua salute massima con gli oggetti di riparazione che porti, una volta ogni {cooldown} per golem."
+wardens = "Colpisci una creatura vicino al tuo golem guardiano o scheletro: viene rallentata {slow} e loro la attaccano."
 
 [adapt.snippets.gui]
 level = "Livello"
@@ -45040,7 +45290,13 @@ moving = "Movimento"
 masterwork = "Capolavoro"
 masterworked = "Capolavoro compiuto"
 bonus = "Adattamenti +{levels}"
-grouped = "Raggruppati: {groups}"
+masteries = "Maestrie"
+capstone = "Coronamento"
+owned = "Posseduta"
+price = "{cost} di conoscenza"
+need_knowledge = "Richiede {cost} di conoscenza"
+need_masteries = "Richiede ogni maestria"
+locked = "Bloccata · {cost} di conoscenza"
 unmasterwork = "Annulla capolavoro"
 unmasterwork_confirm = "Conferma annullamento"
 progress = "Capolavoro {level}/{required}"

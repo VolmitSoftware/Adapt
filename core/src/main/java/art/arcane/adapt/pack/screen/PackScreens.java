@@ -118,7 +118,7 @@ public final class PackScreens {
     }
     CatalogIndex catalog = views.catalog(viewer);
     PlayerView player = views.player(viewer);
-    AdaptationView adaptation = catalog == null || player == null ? null : catalog.adaptation(catalog.page(player, adaptationId));
+    AdaptationView adaptation = catalog == null || player == null ? null : catalog.adaptation(adaptationId);
     if (adaptation == null || !catalog.shows(player, adaptation)) {
       return false;
     }
@@ -243,21 +243,6 @@ public final class PackScreens {
       state.tab = Math.max(0, tab);
       state.page = 0;
       state.pickedLevel = -1;
-      state.member = "";
-      state.notice = "";
-      show(viewer, state);
-    }
-  }
-
-  /** Opens the settings of masterwork group member {@code memberId} on the group's page; empty goes back to the members. */
-  void member(PlayerRef viewer, String memberId) {
-    PackViewer state = viewers.get(viewer.uuid());
-    if (state != null) {
-      sound(viewer, memberId.isEmpty() ? MenuSounds.Action.BACK : MenuSounds.Action.OPEN);
-      state.member = memberId;
-      state.page = 0;
-      state.armedUntil = 0L;
-      state.armedControl = "";
       state.notice = "";
       show(viewer, state);
     }
@@ -353,6 +338,15 @@ public final class PackScreens {
       sound(viewer, MenuSounds.Action.BACK);
       notice(viewer, text);
     });
+  }
+
+  /** Buys the Mastery {@code masteryId} of {@code skillId}, or with a null id its capstone, and shows the page again. */
+  void buyMastery(PlayerRef viewer, String skillId, String masteryId) {
+    if (actions.buyMastery(viewer, skillId, masteryId)) {
+      notice(viewer, "");
+    } else {
+      refuse(viewer, AdaptLanguage.text(GuiMessages.CLIENT_UNAVAILABLE));
+    }
   }
 
   /** Opens what masterworking {@code skillId} gives the viewer, where they confirm it. */

@@ -53,6 +53,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
+import java.util.Map;
 
 public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Config> {
   public static final Id ID = Id.adapt("discovery/field_notes");
@@ -170,6 +171,11 @@ public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Co
     }
   }
 
+  /** The joint-effect values of Field Guide, by placeholder. */
+  public Map<String, String> fieldGuideValues() {
+    return Map.of("factor", Format.f(Math.max(1D, getConfig().fieldGuideProgressFactor), 1));
+  }
+
   public void recordKillOwned(PlayerRef killer, Id species, Loc where) {
     int level = getActiveLevel(killer);
     if (level <= 0) {
@@ -178,7 +184,7 @@ public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Co
 
     PlayerProfile data = getPlayer(killer);
     double cap = perSpeciesCap(getLevelPercent(level), getConfig().perSpeciesCapBase, getConfig().perSpeciesCapFactor);
-    if (!SpeciesNotes.record(data, species, getConfig().bonusPerKill, cap)) {
+    if (!SpeciesNotes.record(data, species, FieldGuide.banked(this, killer, species, getConfig().bonusPerKill), cap)) {
       return;
     }
 
@@ -229,6 +235,8 @@ public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Co
     double firstKillXpFactor = 240;
     @ConfigDoc(value = "Damage bonus banked against a species per kill until the cap is reached.", impact = "Higher values reach the per-species cap in fewer kills.")
     double bonusPerKill = 0.15;
+    @ConfigDoc(value = "Field Guide Mastery: what a kill banks is multiplied by this while Insight is reading that species.", impact = "Higher values fill a species' notes in fewer kills; the cap does not move.")
+    double fieldGuideProgressFactor = 2D;
     @ConfigDoc(value = "Controls Per Species Cap Base for the Discovery Field Notes adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double perSpeciesCapBase = 0.5;
     @ConfigDoc(value = "Controls Per Species Cap Factor for the Discovery Field Notes adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

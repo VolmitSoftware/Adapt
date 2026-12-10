@@ -6503,6 +6503,7 @@ lore = ["毎分の満腹度と隠し満腹度の回復量", "乾いた後も満�
 
 [adapt.skill.agility]
 masterwork_perk = "フロー状態：前の動きから{time}以内に別の敏捷性の動きをするとフローのスタックが1増え（最大{stacks}）、1スタックごとに移動速度が{speed}上がる。{stacks}スタックで敏捷性の動きのクールダウンがなくなる。動きを止めて{time}経つとフローは終わる。さらに空中で二段ジャンプが1回使え（リフトブリンクの発動方法が二段ジャンプの場合を除く）、壁ジャンプで蹴るたびに回数が戻る。"
+masterwork_capstone = "フロー状態のスタック上限が{stacks}（元は{base_stacks}）になり、持続が{time}（元は{base_time}）になる。"
 name = "敏捷性"
 icon = "⇉"
 description = "敏捷性とは、障害物に直面しても素早くしなやかに動く能力である。ダッシュ、水泳、ジャンプ、登攀でレベルが上がる。"
@@ -6518,15 +6519,29 @@ description = "構造は世界の基盤である。現実はあなたの手の�
 quip = "現実はもう建材だ"
 unlock_quip_1 = "一度測って全部置く"
 unlock_quip_2 = "設計図は任意、野心は必須"
+masterwork_capstone = "マスタープランで最大{side}x{side}のチョーク線の長方形を埋められる。"
 
 [adapt.skill.axes]
 masterwork_perk = "重撃：同じ相手に{window}以内に斧を{hits}回当てると、相手を打ち上げる一撃になり、薙ぎ払いの範囲が2倍になる。"
+masterwork_capstone = "{hits}回の命中は最大{window}空けてもよい。打ち上げは相手の防具を完全に破砕した状態にする。"
 name = "斧"
 icon = "🪓"
 description = "木を伐採し、斧で戦うとレベルが上がる。なぜ木を切り倒すのか、&oモノ&7を切っても結果は同じだろう！"
 quip = "木々は君の噂を聞いている"
 unlock_quip_1 = "まず切る、質問はしない"
 unlock_quip_2 = "昼は木こり、夜は脅威"
+
+[adapt.skill.axes.mastery]
+woodsman = "木こり"
+armor_breaker = "鎧砕き"
+hurler = "投擲手"
+ironbark = "鉄樹皮"
+
+[adapt.skill.axes.mastery_perk]
+woodsman = "スニークしながら原木を壊すと、葉も含めて木全体が倒れる。届く範囲+{reach}ブロック。"
+armor_breaker = "薙ぎ払いの追加ヒットも防具を破砕する。破砕が最大になると、斧のダメージ+{bonus}が{time}続く。"
+hurler = "投げた斧が盾を割ると、盾割りの追加ダメージも与える。"
+ironbark = "グラウンドスマッシュは木こりで得た衝撃吸収のハートを消費し、1つごとに範囲とダメージ+{boost}。"
 
 [adapt.skill.brewing]
 masterwork_perk = "不安定な調合：自分で醸造したスプラッシュポーションか残留ポーションが、自分の別の醸造品の効果を受けている生き物に当たると両方が誘発する。どちらも{radius}ブロックに広がり、{time}間1段階強くなる。"
@@ -6536,9 +6551,11 @@ description = "ポーションを醸造するとレベルが上がり、バニ�
 quip = "ぶくぶく倍増、トラブルも倍増"
 unlock_quip_1 = "味は最悪、効果は最高"
 unlock_quip_2 = "よく振って、中身は聞かない"
+masterwork_capstone = "同じ醸造薬を同じ相手に2回当てても破裂する：{radius}ブロック、{levels}段階強化。"
 
 [adapt.skill.blocking]
 masterwork_perk = "防御の連鎖：完全防御が決まると{time}間の反撃状態になる。反撃防御は必ず反撃し、反射防御はすべての射撃を跳ね返し、盾の壁の範囲は{area}倍になる。"
+masterwork_capstone = "反撃状態は{time}続き、反撃するたびに{step}延び、最大{max}になる。"
 name = "防御"
 icon = "🛡"
 description = "棒や石では骨は折れない、だが盾なら折れる。盾で攻撃を防ぐとレベルが上がる。"
@@ -6551,6 +6568,18 @@ guard = "防御"
 counter = "反撃"
 gear = "装備"
 
+[adapt.skill.blocking.mastery]
+armorer = "具足師"
+turnabout = "返し矢"
+shield_line = "盾の列"
+shieldsmith = "盾鍛冶"
+
+[adapt.skill.blocking.mastery_perk]
+armorer = "盾を構えて騎乗している間、乗り物が受けるダメージが{reduction}減る。"
+turnabout = "完全防御のタイミングが{window}ゆるくなり、矢を射手へ撃ち返す。"
+shield_line = "要塞の構えはスニーク歩き中も働き、盾の後ろの味方もノックバックに耐える。"
+shieldsmith = "盾で殴るとその盾のクールダウンが終わり、{time}間の耐性を得る。"
+
 [adapt.skill.crafting]
 masterwork_perk = "工房：作業台かポータブルテーブルでレシピブックのレシピをクリックすると、インベントリに足りない材料をエンダーチェスト、持っているバックパック、{range}ブロック以内のコンテナから取り出す。"
 name = "クラフト"
@@ -6559,6 +6588,7 @@ description = "置くピースがもう無いなら、新しく作ればいい�
 quip = "作れるなら買う必要はない"
 unlock_quip_1 = "多少の組み立てが必要です"
 unlock_quip_2 = "今回は余る部品が少ない"
+masterwork_capstone = "工房は{range}ブロック以内のコンテナから材料を取り出す。"
 
 [adapt.skill.discovery]
 masterwork_perk = "博物学者：野外記録のボーナスが上限に達した種は研究済みになる。洞察はその種を即座にすべて読み取り、{range}ブロック以内なら壁越しに見え、各戦闘でその種から受ける最初の一撃は無効になる。その生き物から{fight}の間攻撃を受けなければ戦闘は終わる。"
@@ -6568,6 +6598,8 @@ description = "知覚が広がるにつれ、あなたの心は解き放たれ�
 quip = "世界は思ったより広い"
 unlock_quip_1 = "好奇心がまた報われた"
 unlock_quip_2 = "誰も見ない所を見た"
+masterwork_capstone = "{range}ブロック以内の研究済みの生物が壁越しに見え、各戦闘でその生物への最初の攻撃はクリティカルヒットになる。"
+scholar_skip = "学者：除外スキル {n}"
 
 [adapt.skill.discovery.group]
 exploring = "探索"
@@ -6581,6 +6613,7 @@ description = "きらめく知識を意のままに操れ。エンチャント�
 quip = "細則を読め。光っている。"
 unlock_quip_1 = "ラピスの予算が増えた"
 unlock_quip_2 = "輝きは増えた、ツルハシは同じ"
+masterwork_capstone = "金床のコストは{cap}レベルを超えない（以前は{was}）。"
 
 [adapt.skill.enchanting.group]
 table = "エンチャント台"
@@ -6589,6 +6622,7 @@ books = "本"
 
 [adapt.skill.excavation]
 masterwork_perk = "大地の蓄え：シャベルでブロックを1つ掘るごとに大地が1溜まる（最大{max}）。大地移動と穴掘りはクールダウンの代わりに大地を{cost}消費する。"
+masterwork_capstone = "近接攻撃でインベントリの土か丸石を1個投げつける: {damage}ダメージ、ブロックは消費される。"
 name = "発掘"
 icon = "ᛳ"
 description = "掘って掘って穴を掘る…シャベルで土、砂、砂利などの柔らかい地面を掘るとレベルが上がる。"
@@ -6596,8 +6630,21 @@ quip = "掘れ掘れ穴を、正式に"
 unlock_quip_1 = "土は不意を突かれた"
 unlock_quip_2 = "もっと深く、速く、泥まみれに"
 
+[adapt.skill.excavation.mastery]
+groundbreaker = "地割り"
+dowser = "ダウザー"
+earthshaper = "大地造形"
+gravediggers_lot = "墓掘りの取り分"
+
+[adapt.skill.excavation.mastery_perk]
+groundbreaker = "坑道掘りの面が、叩いたブロックの面に揃う。"
+dowser = "地震探知が鉱脈全体の輪郭を{time}表示する。"
+earthshaper = "大地移動の波が、当たったモブそれぞれに土塊も投げつける。"
+gravediggers_lot = "掘り出した宝はインベントリに入る。墓を荒らすと{time}耐性を得る。"
+
 [adapt.skill.herbalism]
 masterwork_perk = "収穫の月：クワで熟した作物を壊すと、つながっている同じ種類の熟した作物も最大{crops}個収穫する。それぞれ自身のドロップの種で植え直され、クワの耐久値を1消費する。さらに余った種{seeds}個ごとに、畑で最も育っていない作物が1段階育つ。"
+masterwork_capstone = "クワでの収穫1回で最大{crops}個の作物を刈り取る（以前は{was}個）。ネザーウォートとカカオも対象。"
 name = "薬草学"
 icon = "⚘"
 description = "緑あふれる生命を極めよ。農作業、作物の収穫、植物の採集でレベルが上がる。"
@@ -6610,8 +6657,19 @@ farming = "農業"
 survival = "生存"
 recipes = "レシピ"
 
+[adapt.skill.herbalism.mastery]
+tended_ground = "手入れの地"
+field_hand = "畑の働き手"
+foragers_table = "採集者の食卓"
+
+[adapt.skill.herbalism.mastery_perk]
+tended_ground = "花を持っていると、成長のオーラが視線の先、最大{blocks}ブロック先まで届く。"
+field_hand = "植え直しのたびに種まき人のクールダウンがリセットされる。連鎖コンポストの範囲が{blocks}ブロック広がる。"
+foragers_table = "満腹で食べると最大{food}の食料を蓄える。ハングリーシールドはまず蓄えを使う。"
+
 [adapt.skill.hunter]
 masterwork_perk = "血の奔流：攻撃を受けるたびに、攻撃を受けて得る恩恵が1段階上がる（最大+{stacks}、{time}間）。反撃すると時間が更新される。攻撃を受けて得る恩恵は満腹度を消費せず、毒にもならない。"
+masterwork_capstone = "血の奔流が{stacks}スタックになると、攻撃で相手を{factor}倍遠くへノックバックする。"
 name = "ハンター"
 icon = "☠"
 description = "狩りとは結果ではなく、その道のりにある。モブを倒すとレベルが上がる。恩恵は攻撃を受けたときに満腹度と引き換えに発動し、空腹の効果がある間は止まる。"
@@ -6623,8 +6681,19 @@ unlock_quip_2 = "執念増し増しで狩りへ"
 struck = "被弾時"
 hunt = "狩り"
 
+[adapt.skill.hunter.mastery]
+cornered = "追い詰められた獣"
+stalker = "追跡者"
+trophy_hunter = "トロフィーハンター"
+
+[adapt.skill.hunter.mastery_perk]
+cornered = "体力が{health}未満のとき、自分の攻撃でも被弾時の強化が発動する。"
+stalker = "罠にかかったモブは血の跡を残し、罠にかかっている間はダメージ上昇が維持される。"
+trophy_hunter = "大物狩りの追加ダメージが、最大体力{health}以上のすべてのモブにも入る。"
+
 [adapt.skill.nether]
 masterwork_perk = "溶岩生まれ：溶岩の中を水中のように泳げ、焼かれることもなく、はっきりと見える。潜っている間は満腹度が{hunger}倍の速さで減る。"
+masterwork_capstone = "溶岩の中を泳いでも、満腹度が{hunger}倍の速さで減らなくなる。"
 name = "ネザー"
 icon = "₪"
 description = "ネザーの深淵そのものより。ネザーとそのモンスターに立ち向かうとレベルが上がる。"
@@ -6639,6 +6708,7 @@ exploring = "探索"
 
 [adapt.skill.pickaxe]
 masterwork_perk = "深き間合い：ツルハシで{reach}ブロック遠くまで掘れる。ヴェインマイナーと坑道掘削は遠くのブロックから始まり、ドロップは手元に届く。"
+masterwork_capstone = "MOD環境：ツルハシの届く距離が本当に{reach}ブロック伸びる。バニラ：代わりにヴェインマイナーの範囲が+{range}ブロック。"
 name = "ツルハシ"
 icon = "⛏"
 description = "鉱夫といえばドワーフだが、私も長年でそれなりに学んできた。ツルハシで石や鉱石を採掘するとレベルが上がる。"
@@ -6652,8 +6722,19 @@ yield = "収穫"
 senses = "感知"
 upkeep = "手入れ"
 
+[adapt.skill.pickaxe.mastery]
+veinbreaker = "鉱脈砕き"
+borer = "掘削者"
+ore_reader = "鉱石読み"
+
+[adapt.skill.pickaxe.mastery_perk]
+veinbreaker = "ヴェインマイナーが{gap}ブロックの石の隙間を越えて同じ鉱石へ跳ぶ。"
+borer = "深層岩と黒曜石の採掘速度ブーストが{seconds}秒長く続く。"
+ore_reader = "採石感知のスキャン後{seconds}秒間、光の採掘者の範囲が{factor}倍になる。"
+
 [adapt.skill.ranged]
 masterwork_perk = "狙い撃ち：最大まで引いたまま{time}保つと集中状態になる。その一射は必ず縫い止め、さらに{pierce}体を貫通し、ハートシーカーのように追尾する。"
+masterwork_capstone = "狙い撃ちは強弓の鈍化を受けない。"
 name = "遠距離"
 icon = "🏹"
 description = "距離こそが勝利の鍵であり、生存の鍵である。飛び道具を命中させるとレベルが上がる。"
@@ -6661,8 +6742,21 @@ quip = "距離は愛の言語"
 unlock_quip_1 = "小さく狙い、小さく外す"
 unlock_quip_2 = "近すぎないのがちょうどいい"
 
+[adapt.skill.ranged.mastery]
+long_draw = "ロングドロー"
+trickshot = "トリックショット"
+hobbling_shots = "足止め射撃"
+skirmisher = "遊撃手"
+
+[adapt.skill.ranged.mastery_perk]
+long_draw = "最大まで引いて{time}保つと、ブレがなくなり、重い矢も全速で飛ぶ。"
+trickshot = "跳弾や貫通のたびに、次に当たった生物へ拘束射撃の鈍化を与える。"
+hobbling_shots = "スニーク中の射撃は必ず縫い止め、空中での射撃は必ず浮遊させる。それぞれ{cooldown}のクールダウン。"
+skirmisher = "ランジショットの後ろへの反動で落下ダメージがなくなる。"
+
 [adapt.skill.rift]
 masterwork_perk = "リフトウォーカー：リフトブリンクのチャージが{charges}回になり、自分は傷つかない。ブリンクの軌道上の生き物は{damage}ダメージを受け、{time}間発光する。"
+masterwork_capstone = "ブリンクで通り抜けた生き物を倒すと、リフトブリンクが1回分戻る。"
 name = "リフト"
 icon = "❍"
 description = "リフトの腐食性のエネルギーを使いこなせ。テレポートやエンダーアイテムの使用でレベルが上がる。"
@@ -6672,6 +6766,7 @@ unlock_quip_2 = "エンダーマンが話をしたいそうだ"
 
 [adapt.skill.seaborne]
 masterwork_perk = "スコール：しゃがんでトライデントを構えると{time}間スコールを呼ぶ。自分から{radius}ブロック以内は、自分にも他のプレイヤーにも雨が降っている扱いになる。クールダウン{cooldown}。"
+masterwork_capstone = "落雷ごとに雨が{step}延び、最大{max}まで。クールダウン{cooldown}。"
 name = "海の民"
 icon = "🎣"
 description = "このスキルで、水の奇跡を自在に操ることができる。泳いだり釣りをしたりするとレベルが上がる。"
@@ -6684,8 +6779,19 @@ swimming = "水泳"
 combat = "戦闘"
 harvest = "海の収穫"
 
+[adapt.skill.seaborne.mastery]
+deepdiver = "ディープダイバー"
+tideguard = "タイドガード"
+stormlord = "ストームロード"
+
+[adapt.skill.seaborne.mastery_perk]
+deepdiver = "水から出たあとも{time}のあいだ濡れている扱いになる。"
+tideguard = "濡れているときの再生と空腹なし効果が、乾いたあと{time}続く。"
+stormlord = "タイドコーラーの波が生き物を{time}のあいだずぶ濡れにする。落雷はずぶ濡れの生き物にも効く。"
+
 [adapt.skill.stealth]
 masterwork_perk = "生ける影：影の囮が引きつけた相手を武器ダメージの{share}で攻撃し、囮交換の両端に煙玉の煙が残る。"
+masterwork_capstone = "囮を{decoys}体まで残せる。囮交換は1体目、次に2体目と交互に移動する。"
 name = "隠密"
 icon = "☯"
 description = "見えざる者の技。影の中を歩け。スニークし、隠れた状態で攻撃するとレベルが上がる。"
@@ -6698,8 +6804,19 @@ concealment = "隠密"
 tricks = "小技"
 ambush = "奇襲"
 
+[adapt.skill.stealth.mastery]
+nightcloak = "夜の外套"
+second_self = "もう一人の自分"
+knife_work = "ナイフ捌き"
+
+[adapt.skill.stealth.mastery_perk]
+nightcloak = "攻撃した後、透明化が2倍の速さで戻る。"
+second_self = "スニーク中に煙玉を投げると、着地した場所に囮が現れる。"
+knife_work = "暗殺でとどめを刺すと{time}姿を隠し、ゴーストアーマーが満タンになる。"
+
 [adapt.skill.swords]
 masterwork_perk = "パリィ：近接攻撃が当たる{window}前までに剣を振ると攻撃を無効にし、反撃の間を発動する。クールダウン{cooldown}。"
+masterwork_capstone = "完璧なパリィ：パリィの受付時間が{window}に延び、矢も叩き落とせる。"
 name = "剣術"
 icon = "⚔"
 description = "グレイストーンの力をもって！剣でダメージを与えるとレベルが上がる。"
@@ -6714,6 +6831,7 @@ blades = "刃"
 
 [adapt.skill.taming]
 masterwork_perk = "群れの意志：アルファの命令で{range}ブロック以内の戦闘ペット全員が目標に飛びかかり、命令が続く間は群れ全体が戦いの絆を保つ。"
+masterwork_capstone = "マークした標的が倒れると、群れのすべてのペットがハート{hearts}個分回復する。"
 name = "飼育"
 icon = "♥"
 description = "オウムとミツバチ…それと、あなたは？動物を飼いならし、繁殖させ、ペットと共に戦うとレベルが上がる。"
@@ -6725,8 +6843,19 @@ unlock_quip_2 = "おやつが増えれば牙も増える"
 care = "世話"
 battle = "戦闘"
 
+[adapt.skill.taming.mastery]
+pack_strength = "群れの力"
+whistle_call = "呼び笛"
+oathbound = "誓約の絆"
+
+[adapt.skill.taming.mastery_perk]
+pack_strength = "群れのリーダーのオーラが、互いに{reach}ブロック以内にいるペットからペットへ伝わる。"
+whistle_call = "ビーストリコールで最大{pets}匹のペットを呼び戻し、それぞれ{seconds}秒間バトルボンドの強化を得る。"
+oathbound = "肩代わりしたペットは{seconds}秒間、耐性{level}を得る。"
+
 [adapt.skill.tragoul]
 masterwork_perk = "リッチ化：最後の儀式の霊体が{times}倍長く続き、霊体のまま敵を倒すと体力{health}で復活する。"
+masterwork_capstone = "霊体でのキルで最後の儀式のクールダウンがリセットされる。"
 name = "TragOul"
 icon = "🗡"
 description = "血は宇宙の血管を流れる。あなたの手で締め付けられながら。ダメージを受け、低い体力で生き延びるとレベルが上がる。"
@@ -6739,9 +6868,22 @@ pain = "苦痛"
 corpses = "死体"
 blood = "血"
 
+[adapt.skill.tragoul.mastery]
+blood_reserve = "血の蓄え"
+hexed_hide = "呪われた皮膚"
+charnel = "納骨堂"
+bonecaller = "骨呼び"
+
+[adapt.skill.tragoul.mastery_perk]
+blood_reserve = "体力が満タンを超えた分の吸収回復は衝撃吸収になり、最大でハートもう1列分まで溜まる。"
+hexed_hide = "骨髄の鎧は、自分の呪いを受けた攻撃者からのダメージを{factor}倍吸収する。"
+charnel = "屍槍は、すでに死体爆発を受けたモブに{factor}倍のダメージを与える。"
+bonecaller = "骸骨の従者が、壁越しに見えている負傷した生き物を攻撃する。"
+
 [adapt.skill.chronos]
 masterwork_title = "時の支配者"
 masterwork_perk = "時よ止まれ：時のボトルを持って空中を右クリックするか専用キーを押すと、{radius}ブロック以内の生き物と飛び道具をすべて{time}間凍結する。蓄えた時間を{cost}秒消費し、クールダウン{cooldown}。"
+masterwork_capstone = "時よ止まれの範囲が{radius}ブロック、持続が{time}になる（元は{was_radius}と{was_time}）。"
 name = "Chronos"
 icon = "🕒"
 description = "宇宙の時計を巻き、時の流れを体感せよ。移動、睡眠、時の経過を生き延びること、移動速度上昇の共有でレベルが上がる。時計を持ち歩くとChronosの経験値が増え、オフハンドに持つとボーナスが最大になる。"
@@ -6755,6 +6897,7 @@ empty = "時よ止まれ：蓄えた秒数が{cost}必要"
 
 [adapt.skill.unarmed]
 masterwork_perk = "鉄の体：素手でしゃがむと正面からのダメージを{block}防ぐ。飛び道具が当たる{window}前までにしゃがむと弾き返し、コンボ連鎖のスタックを{stacks}得る。"
+masterwork_capstone = "弾いた飛び道具は撃った相手へ飛んで戻る。"
 name = "素手"
 icon = "»"
 description = "武器が無くとも、力が無いわけではない。"
@@ -6762,8 +6905,19 @@ quip = "拳こそ元祖の武器"
 unlock_quip_1 = "拳、アップグレード済み"
 unlock_quip_2 = "剣なんて要る？"
 
+[adapt.skill.unarmed.mastery]
+heavy_hands = "重い拳"
+rushdown = "猛襲"
+wrestler = "レスラー"
+
+[adapt.skill.unarmed.mastery_perk]
+heavy_hands = "ガラスの大砲は革とチェーンの防具、そしてエリトラを無視する。"
+rushdown = "ダッシュ中の最初のパンチでコンボが{stacks}スタックから始まる。"
+wrestler = "掴んだプレイヤーは掴んでいる間弱体化し、掴んだモブは武器を落とす。投げは衝撃波を伴って着地する。"
+
 [adapt.skill.kinetics]
 masterwork_perk = "永久機関：毎秒{speed}ブロックより速く動くと勢いが溜まる（最大{max}）。次のメイスか槍の一撃で消費し、ダメージとノックバックが最大{bonus}増える。"
+masterwork_capstone = "落下でも勢いが溜まる。勢いは{time}立ち止まったときだけ消える。"
 name = "キネティックス"
 icon = "⚒"
 description = "動きは力だ。メイスで叩きつけ、槍で突進し、勢いそのものを操れ。跳ね返り、打ち上げ、浮遊、狙い澄ました金床の落下、そのすべてが熟練につながる。"
@@ -6779,6 +6933,7 @@ movement = "移動"
 
 [adapt.skill.golemancy]
 masterwork_perk = "工匠の存在：{range}ブロック以内にいる自分のゴーレムは作業が{bonus}速く、攻撃が{bonus}強くなり、自分の有益なポーション効果を自分が持っている間だけ共有する。"
+masterwork_capstone = "存在が{range}ブロック以内のゴーレムに届く（元は{was}）。"
 name = "ゴーレム術"
 icon = "⚙"
 description = "ゴーレムを作り、修理し、世話をしてレベルを上げ、やがて命を吹き込んで共に戦い、働かせましょう。"
@@ -6792,26 +6947,121 @@ frames = "フレーム"
 cores = "コア"
 command = "指揮と手入れ"
 
-[adapt.skill.golemancy.masterwork_group]
+[adapt.skill.swords.mastery]
+venomed_edge = "毒刃"
+bladedance = "剣の舞"
+single_combat = "一騎打ち"
+
+[adapt.skill.swords.mastery_perk]
+venomed_edge = "毒と出血の両方を受けた相手は、立ち止まっていても鈍化する。"
+bladedance = "突進と旋風の命中で攻撃速度スタックが2増える。被弾で失うのは1だけ。"
+single_combat = "一対一では、防御後の一撃が相手の体力に関係なく低体力ボーナスを得る。"
+
+[adapt.skill.agility.mastery]
+long_stride = "大股"
+freerunner = "フリーランナー"
+momentum_line = "勢いの軌跡"
+
+[adapt.skill.agility.mastery_perk]
+long_stride = "ダッシュをやめても最大{time}の間、溜めたダッシュ速度と防具が失われない。"
+freerunner = "壁ジャンプ：着地するまでに壁をつかめる回数が{grabs}回増える。"
+momentum_line = "空中ダッシュを{dashes}回までためられる。スライディングで{refund}回分戻る。"
+
+[adapt.skill.rift.mastery]
+blinkstrider = "ブリンク走者"
+last_door = "最後の扉"
+
+[adapt.skill.rift.mastery_perk]
+blinkstrider = "パールが飛んでいる間にスニークすると即座に到着する。テレポートするたびに{time}の耐性を得る。"
+last_door = "虚空の皮膚で命が助かったとき、{time}間透明になる。"
+
+[adapt.skill.nether.mastery]
+fireproof = "耐火の身"
+witherbound = "ウィザーの絆"
+
+[adapt.skill.nether.mastery_perk]
+fireproof = "ガスト防護が防いだ火の玉は炎を残さず、ノックバックも{knockback}になる。"
+witherbound = "自分の衰弱を受けたまま死んだモブは、{radius}ブロック以内のモブに衰弱を広げる。"
+
+[adapt.skill.chronos.mastery]
+backstep = "一歩戻り"
+borrowed_hours = "借りた刻"
+still_point = "静止点"
+
+[adapt.skill.chronos.mastery_perk]
+backstep = "巻き戻しの後、{time}以内にもう一度押すと元いた場所に戻る。"
+borrowed_hours = "砂時計の守護に救われると、デジャヴが{time}間すべてのダメージ種を記憶する。"
+still_point = "自分の停滞領域内のモブへの攻撃は、異常な接触を{stacks}スタック追加する。"
+
+[adapt.skill.kinetics.mastery]
+skyfall = "天墜"
+pikeman = "槍兵"
+charger = "突撃兵"
+
+[adapt.skill.kinetics.mastery_perk]
+skyfall = "跳ね返り中のメイスの叩きつけは落下の高さを保つ。最大{chains}回まで連続できる。"
+pikeman = "槍の死角圏で拘束された敵は、{interval}ごとに押し返される。"
+charger = "槍の突進のダッシュ速度が、速度ダメージにすべて反映される。"
+
+[adapt.skill.crafting.mastery]
+production_line = "生産ライン"
+field_kit = "野外キット"
+
+[adapt.skill.crafting.mastery_perk]
+production_line = "スタックをシフトクリックでかまどに入れると、隣接する最大{furnaces}台のかまどに分けて入る。"
+field_kit = "インベントリが満杯のときにクラフトすると、完成品がバックパックに入る。"
+
+[adapt.skill.enchanting.mastery]
+grinders_art = "研ぎ師の技"
+soulwright = "魂の鍛冶師"
+
+[adapt.skill.enchanting.mastery_perk]
+grinders_art = "砥石回収はランダムではなく、最もレベルの高いエンチャントを回収する。"
+soulwright = "エンチャントされたモブを倒して得た追加の経験値は、どこにあってもエンチャント強化用の本もチャージする。"
+
+[adapt.skill.brewing.mastery]
+poisoners_rack = "毒使いの棚"
+tonic_rack = "強壮薬の棚"
+
+[adapt.skill.brewing.mastery_perk]
+poisoners_rack = "6種の有害な醸造薬のスプラッシュは、{radius}ブロックの雲を{time}残す。"
+tonic_rack = "5種の強壮薬のどれかを飲むと、効果中の他の強壮薬がその効果時間まで延びる。"
+
+[adapt.skill.architect.mastery]
+high_steel = "高所鉄骨"
+site_stores = "現場倉庫"
+
+[adapt.skill.architect.mastery_perk]
+high_steel = "{range}ブロック以内にいる間、一時的な足場と基礎は消えない。"
+site_stores = "石工の消しゴムは、つながった自分の設置ブロックの列を最大{blocks}ブロックまで一度に回収する。"
+
+[adapt.skill.discovery.mastery]
+field_guide = "フィールドガイド"
+long_road = "ロングロード"
+scholar = "学者"
+survivor = "サバイバー"
+
+[adapt.skill.discovery.mastery_perk]
+field_guide = "洞察が読んでいる種を野外記録の対象として倒すと、進行が{factor}倍たまる。"
+long_road = "第六感は、開拓者が記録済みの構造物の種類を飛ばす。"
+scholar = "実験的統合が経験値を与えないスキルを{picks}つ選ぶ。経験値は残りのスキルに行く。"
+survivor = "ワールドアーマーの防御力が{armor}上がり、遮蔽物を離れてから{time}持続する。"
+
+[adapt.skill.golemancy.mastery]
 binding = "結束"
 golems = "ゴーレム"
 gathering = "採集"
 logistics = "物流"
 command = "指揮"
+wardens = "護衛"
 
-[adapt.skill.golemancy.masterwork_group_about]
-binding = "ゴーレムを自分に結びつけ、その仕事を指示するノードを設置する。"
-golems = "あなたが結びつける霜、銅、鉄のゴーレム。"
-gathering = "農作業、伐採、採掘、釣り、牧畜をするゴーレムのコア。"
-logistics = "落ちたアイテムを集め、コンテナを仕分けるゴーレムのコア。"
-command = "ゴーレムへの命令、回復、収納。"
-
-[adapt.skill.golemancy.masterwork_group_perk]
+[adapt.skill.golemancy.mastery_perk]
 binding = "連結ノード：作業範囲内に仕事がないとき、ゴーレムは拠点から{range}ブロック以内にある同じ種類の追加ノード最大{nodes}個のうち最も近いものへ向かう。"
 golems = "極致の姿：霜のゴーレムは{frost_radius}ブロック以内の敵対モブを減速させ、銅のゴーレム自身の攻撃で静電オーバードライブが発動する（{overdrive_cooldown}に1回）。"
 gathering = "広い畑：収穫、伐採、採掘、牧草地、釣りのノードの作業範囲が各軸で{size}広がる。"
 logistics = "あふれ線：行き場のない荷物は、すでに同じ物が入っている最寄りのコンテナへ運ばれ、採集者は範囲内のホッパーとチェスト付きトロッコも空にする。"
 command = "応急修理：自分から{radius}ブロック以内のゴーレムの体力が{threshold}を下回ると、持っている修理アイテムで最大体力の{heal}を即座に回復する（ゴーレムごとに{cooldown}に1回）。"
+wardens = "護衛のゴーレムかスケルトンの近くで生き物を殴ると、その生き物は{slow}鈍化し、護衛たちが攻撃する。"
 
 [adapt.snippets.gui]
 level = "レベル"
@@ -45040,7 +45290,13 @@ moving = "移動"
 masterwork = "マスターワーク"
 masterworked = "マスターワーク済み"
 bonus = "適応 +{levels}"
-grouped = "グループ化: {groups}"
+masteries = "マスタリー"
+capstone = "キャップストーン"
+owned = "所持"
+price = "知識 {cost}"
+need_knowledge = "知識 {cost} が必要"
+need_masteries = "すべてのマスタリーが必要"
+locked = "ロック中 · 知識 {cost}"
 unmasterwork = "マスターワークを取り消す"
 unmasterwork_confirm = "取り消しを確定"
 progress = "マスターワーク {level}/{required}"

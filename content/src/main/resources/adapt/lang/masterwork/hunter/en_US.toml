@@ -1,7 +1,19 @@
-# Masterwork text of hunter: [skill.hunter] masterwork_perk, and [hunter.<adaptation>] masterwork
+# Masterwork text of hunter: [skill.hunter] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.hunter.mastery_perk] <mastery> is a Mastery's joint effect), and [hunter.<adaptation>] masterwork
 
 [skill.hunter]
 masterwork_perk = "Bloodrush: each hit you take raises your Struck boons one level, up to +{stacks}, for {time}; hitting back refreshes it. Struck boons cost no hunger and never poison you."
+masterwork_capstone = "At {stacks} Bloodrush stacks, your hits knock attackers back {factor}x as far."
+
+[skill.hunter.mastery]
+cornered = "Cornered"
+stalker = "Stalker"
+trophy_hunter = "Trophy Hunter"
+
+[skill.hunter.mastery_perk]
+cornered = "Below {health} health, your own hits also trigger your when-struck boons."
+stalker = "A snared mob leaves a blood trail and keeps your damage ramp while snared."
+trophy_hunter = "Big Game Hunter's bonus damage also hits any mob with {health}+ max health."
 
 [hunter.adrenaline]
 masterwork = "The low-health bonus also applies to your arrows and thrown hits."

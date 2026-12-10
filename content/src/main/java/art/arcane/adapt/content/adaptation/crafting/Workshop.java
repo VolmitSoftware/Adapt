@@ -258,7 +258,7 @@ public final class Workshop {
     return sources;
   }
 
-  private static boolean mayOpen(PlayerRef player, List<BlockRef> halves, @Nullable Adaptation<?> guard) {
+  static boolean mayOpen(PlayerRef player, List<BlockRef> halves, @Nullable Adaptation<?> guard) {
     for (BlockRef half : halves) {
       if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(half.location())) {
         return false;

@@ -2,7 +2,7 @@ package art.arcane.adapt.client.view;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationRequirement;
-import art.arcane.adapt.api.content.MasterworkGroup;
+import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -11,7 +11,7 @@ import art.arcane.adapt.api.preference.PreferencePolicy;
 import art.arcane.adapt.api.preference.PreferenceToggleGroup;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.adaptation.AdaptationUsage;
-import art.arcane.adapt.engine.masterwork.MasterworkGroups;
+import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.AdaptConfig;
@@ -68,10 +68,11 @@ public final class CatalogViews {
               pastMaxLines(adaptation, config.getMasterwork().getBonusLevels())));
         }
       }
-      entries.add(new MasterworkView.Entry(SkillHost.lineKey(skill), plain(host.masterworkTitle()), plain(host.masterworkPerk()), gains));
+      entries.add(new MasterworkView.Entry(SkillHost.lineKey(skill), plain(host.masterworkTitle()), plain(host.masterworkPerk()), gains,
+          Masteries.hasCapstone(skill) ? plain(Masteries.capstoneText(skill)) : ""));
     }
     return new MasterworkView(Math.max(0, config.getMutations().getRequiredSkillLevel()),
-        config.getMasterwork().getBonusLevels(), entries);
+        config.getMasterwork().getBonusLevels(), Masteries.masteryCost(), Masteries.capstoneCost(), entries);
   }
 
   /** The stat lines of each of the {@code bonus} levels past the max of an adaptation that scales past it; else none. */
@@ -152,14 +153,14 @@ public final class CatalogViews {
         SkillHost.adaptationRowGroups(skill),
         List.of(enabled),
         adaptations,
-        skill instanceof MutatedSkill ? List.of() : masterworkGroups(skill)
+        skill instanceof MutatedSkill ? List.of() : masteries(skill)
     );
   }
 
-  private static List<MasterworkGroupView> masterworkGroups(Skill<?> skill) {
-    List<MasterworkGroupView> groups = new ArrayList<>();
-    for (MasterworkGroup group : skill.getMasterworkGroups()) {
-      List<Adaptation<?>> members = MasterworkGroups.members(skill, group);
+  private static List<MasteryView> masteries(Skill<?> skill) {
+    List<MasteryView> masteries = new ArrayList<>();
+    for (Mastery mastery : skill.getMasteries()) {
+      List<Adaptation<?>> members = Masteries.members(skill, mastery);
       if (members.isEmpty()) {
         continue;
       }
@@ -167,29 +168,10 @@ public final class CatalogViews {
       for (Adaptation<?> member : members) {
         memberIds.add(member.getId().toString());
       }
-      boolean permanent = MasterworkGroups.permanent(members);
-      int maxLevel = MasterworkGroups.maxLevel(members);
-      List<Integer> costs = new ArrayList<>(maxLevel);
-      List<Integer> powerCosts = new ArrayList<>(maxLevel);
-      List<List<String>> statLines = new ArrayList<>(maxLevel);
-      for (int level = 1; level <= maxLevel; level++) {
-        costs.add(MasterworkGroups.costFor(members, level));
-        powerCosts.add(level == 1 ? 1 : 0);
-        statLines.add(MasterworkGroups.levelLines(members, level));
-      }
-      List<RequirementView> requirements = new ArrayList<>();
-      for (AdaptationRequirement requirement : MasterworkGroups.requirements(members)) {
-        requirements.add(new RequirementView(requirement.adaptation().toString(), requirement.level()));
-      }
-      String perk = MasterworkGroups.perkLine(skill, group);
-      String about = MasterworkGroups.about(skill, group);
-      AdaptationView entry = new AdaptationView(group.id().toString(), SkillHost.lineKey(skill), plain(group.label().resolve()),
-          plain(about.isEmpty() || perk.isEmpty() ? about + perk : about + "\n" + perk), "", ViewIcons.adaptation(members.getFirst()),
-          true, maxLevel, permanent, costs, costs, powerCosts,
-          requirements, statLines, List.of(), List.of());
-      groups.add(new MasterworkGroupView(entry, memberIds, plain(MasterworkGroups.perk(skill, group))));
+      masteries.add(new MasteryView(mastery.id().toString(), plain(mastery.label().resolve()), ViewIcons.adaptation(members.getFirst()),
+          memberIds, plain(Masteries.perk(skill, mastery))));
     }
-    return groups;
+    return masteries;
   }
 
   private static AdaptationView adaptation(Skill<?> skill, Adaptation<?> adaptation) {

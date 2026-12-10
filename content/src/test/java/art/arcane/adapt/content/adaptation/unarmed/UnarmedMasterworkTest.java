@@ -122,6 +122,44 @@ class UnarmedMasterworkTest {
   }
 
   @Test
+  void aProjectileWithoutAFreshSneakIsOnlyHalved() {
+    masterwork();
+    player.setSneaking(true);
+
+    EntityDamageByEntityEvent hit = adapt.post(struck(ahead(), DamageCause.PROJECTILE));
+
+    assertThat(hit.isCancelled()).isFalse();
+    assertThat(hit.damage()).isEqualTo(4D);
+    assertThat(chain.stacks(player)).isZero();
+  }
+
+  @Test
+  void aProjectileLandingAfterTheDeflectWindowIsOnlyHalved() throws Exception {
+    masterwork();
+    player.setSneaking(true);
+    adapt.post(new PlayerToggleSneakEvent(player, true));
+
+    Thread.sleep(400L);
+    EntityDamageByEntityEvent hit = adapt.post(struck(ahead(), DamageCause.PROJECTILE));
+
+    assertThat(hit.isCancelled()).isFalse();
+    assertThat(hit.damage()).isEqualTo(4D);
+  }
+
+  @Test
+  void aProjectileFromBehindIsNotDeflected() {
+    masterwork();
+    player.setSneaking(true);
+    adapt.post(new PlayerToggleSneakEvent(player, true));
+
+    EntityDamageByEntityEvent hit = adapt.post(struck(behind(), DamageCause.PROJECTILE));
+
+    assertThat(hit.isCancelled()).isFalse();
+    assertThat(hit.damage()).isEqualTo(8D);
+    assertThat(chain.stacks(player)).isZero();
+  }
+
+  @Test
   void aSneakBlocksNothingWithoutMasterwork() {
     player.setSneaking(true);
 

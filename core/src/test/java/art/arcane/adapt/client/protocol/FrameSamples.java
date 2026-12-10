@@ -3,7 +3,7 @@ package art.arcane.adapt.client.protocol;
 import art.arcane.adapt.testkit.TestBuilds;
 import art.arcane.adapt.engine.notification.HudSlot;
 import art.arcane.adapt.platform.menu.MenuSkin;
-import art.arcane.adapt.client.view.MasterworkGroupView;
+import art.arcane.adapt.client.view.MasteryView;
 import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.AdaptationView;
@@ -63,7 +63,7 @@ final class FrameSamples {
         List.of(new PreferenceValue(new PreferenceKey(PreferenceOwner.SKILL, "agility", "enabled"), "OFF")),
         List.of(new PreferenceKey(PreferenceOwner.ADAPTATION, "adapt:agility/wall_jump", "enabled")),
         new PlayerAccess(false, false, true, List.of("agility"), Map.of("agility", List.of(List.of("adapt:agility/wall_jump")))),
-        Map.of("adapt:agility/leaps", List.of(), "adapt:agility/strides", List.of(9, 4))
+        List.of("adapt:agility/leaps"), null
     )));
     frames.put("server-open-route", new ServerFrame.OpenRoute(new Route.Adaptation("adapt:agility/wall_jump")));
     frames.put("server-open-route-guide", new ServerFrame.OpenRoute(new Route.Guide("golemancy", "crook")));
@@ -204,6 +204,7 @@ final class FrameSamples {
     frames.put("client-unmutate", new ClientFrame.Unmutate("swords"));
     frames.put("client-open-masterwork", new ClientFrame.Open(new Route.Masterwork("swords")));
     frames.put("client-unmasterwork", new ClientFrame.Unmasterwork("swords"));
+    frames.put("client-buy-mastery", new ClientFrame.BuyMastery("swords", "adapt:swords/bladedance"));
     frames.put("client-masterwork", new ClientFrame.Masterwork("agility"));
     frames.put("client-asset-request", new ClientFrame.AssetRequest(List.of("alchemist:textures/gui/skill/alchemy.png",
         "alchemist:themes/alchemy.json")));
@@ -268,17 +269,15 @@ final class FrameSamples {
         List.of(List.of("adapt:agility/wall_jump")),
         List.of(enabled),
         List.of(wallJump),
-        List.of(new MasterworkGroupView(new AdaptationView("adapt:agility/leaps", "agility", "Leaps", "", "", ICON, true, 2,
-            false, List.of(5, 7), List.of(5, 7), List.of(1, 0), List.of(), List.of(List.of("Wall Jump I", "+1 jump"),
-            List.of("Wall Jump II", "+2 jumps")), List.of(), List.of()), List.of("adapt:agility/wall_jump"), "Soft landings"))
+        List.of(new MasteryView("adapt:agility/leaps", "Leaps", ICON, List.of("adapt:agility/wall_jump"), "Soft landings"))
     );
     PreferenceView aesthetic = new PreferenceView("aesthetic-effects", "Aesthetic effects", "ON", List.of(
         new PreferenceChoiceView("ON", "On", IconRef.item("minecraft:lime_stained_glass_pane"), 1),
         new PreferenceChoiceView("OFF", "Off", IconRef.item("minecraft:red_stained_glass_pane"), 1)
     ), false);
-    return new CatalogView(42L, "en_US", List.of(agility), List.of(aesthetic), new MasterworkView(25, 1,
+    return new CatalogView(42L, "en_US", List.of(agility), List.of(aesthetic), new MasterworkView(25, 1, 20, 30,
         List.of(new MasterworkView.Entry("agility", "Windrunner", "Sprinting never tires you",
-            List.of(new MasterworkView.Gain("wall_jump", "One more jump", true, List.of(List.of("+3 jumps"))))))));
+            List.of(new MasterworkView.Gain("wall_jump", "One more jump", true, List.of(List.of("+3 jumps")))), "Sprinting also heals"))));
   }
 
   static PlayerView player() {
@@ -293,7 +292,7 @@ final class FrameSamples {
         ),
         new PlayerAccess(true, true, false, List.of("agility"),
             Map.of("agility", List.of(List.of("adapt:agility/wall_jump"), List.of("adapt:agility/super_jump")), "rift", List.of())),
-        Map.of("adapt:agility/leaps", List.of(11, 6))
+        List.of("adapt:agility/leaps"), List.of("agility")
     );
   }
 

@@ -252,6 +252,9 @@ public class BlockingCounterGuard extends SimpleAdaptation<BlockingCounterGuard.
       grantOnce(defender, "challenge_blocking_counter_max");
     }
     reflectDischarge(this, defender, attackerLocation);
+    if (getSkill() instanceof SkillBlocking blocking) {
+      blocking.countered(defender);
+    }
     xp(defender, operation.reflectedDamage() * getConfig().xpPerReflectedDamage);
     addStat(
         defender,

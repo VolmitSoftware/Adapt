@@ -15,6 +15,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -105,7 +106,8 @@ public final class ArchitectTemporaryBlocks {
         || !ProtectionProbes.attemptBlockPlaceProbe(player, block)) {
       return false;
     }
-    if (foundation && raiseRegistered(player, block, durationTicks)) {
+    boolean held = HighSteel.owns(owner, player);
+    if (foundation && !held && raiseRegistered(player, block, durationTicks)) {
       return true;
     }
     if (!AdaptApi.scheduler().owns(location)
@@ -121,7 +123,8 @@ public final class ArchitectTemporaryBlocks {
       block.setType(material, false);
       activeBlocks.add(block);
       raisedGenerations.put(spot, generation);
-      cleanupScheduled = AdaptApi.scheduler().runAt(location, () -> expire(block, spot, generation), Math.max(1, durationTicks));
+      UUID raiser = held ? player.uuid() : null;
+      cleanupScheduled = AdaptApi.scheduler().runAt(location, () -> expire(block, spot, generation, raiser), Math.max(1, durationTicks));
       return cleanupScheduled;
     } finally {
       if (!cleanupScheduled) {
@@ -181,8 +184,19 @@ public final class ArchitectTemporaryBlocks {
     return false;
   }
 
-  /** Runs when a raise's timer ends; a block taken down early and raised again since belongs to the newer raise. */
-  private void expire(BlockRef block, Spot spot, long generation) {
+  /**
+   * Runs when a raise's timer ends; a block taken down early and raised again since belongs to the newer raise. While
+   * High Steel holds a block for {@code raiser}, the timer is checked again later instead.
+   */
+  private void expire(BlockRef block, Spot spot, long generation, @Nullable UUID raiser) {
+    Long current = raisedGenerations.get(spot);
+    if (current == null || current != generation) {
+      return;
+    }
+    int held = HighSteel.heldTicks(owner, raiser, block);
+    if (held > 0 && AdaptApi.scheduler().runAt(block.location(), () -> expire(block, spot, generation, raiser), held)) {
+      return;
+    }
     if (raisedGenerations.remove(spot, generation)) {
       remove(block, true);
     }

@@ -17,7 +17,7 @@ SLOT_KEYS: tuple[str, ...] = ('first', 'second', 'third')
 SLUG_DROP: re.Pattern[str] = re.compile(r"[^a-z0-9]+")
 PAIR_LANG: str = 'en_US.toml'
 UI_FLOWS: tuple[tuple[str, str], ...] = (
-    ('skills-tour', 'Skills page tour: groups, tiles, XP guide popover'),
+    ('skills-tour', 'Skills page tour: groups, tiles, then the skill page XP guide popover'),
     ('skill-page', 'Skill page: grid, level track, pagination'),
     ('learn', 'Learn flow: spending popover, hold to confirm, level up'),
     ('unlearn-refund', 'Unlearn and refund'),

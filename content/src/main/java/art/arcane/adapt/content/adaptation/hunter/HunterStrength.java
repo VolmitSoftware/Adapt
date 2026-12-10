@@ -104,10 +104,20 @@ public class HunterStrength extends SimpleAdaptation<HunterStrength.Config> {
 
   @Handle
   public void on(EntityDamageEvent e) {
-    if (!(e.entity() instanceof PlayerRef p) || !isAdaptableDamageCause(e)) {
-      return;
+    if (e.entity() instanceof PlayerRef p && isAdaptableDamageCause(e)) {
+      boon(p);
     }
+  }
 
+  @Handle
+  public void onCornered(EntityDamageByEntityEvent e) {
+    PlayerRef p = Cornered.striker(this, e);
+    if (p != null) {
+      boon(p);
+    }
+  }
+
+  private void boon(PlayerRef p) {
     int level = HunterStruck.raised(this, p, getActiveLevel(p));
     if (level <= 0 || HunterStruck.suppressed(this, p)) {
       return;

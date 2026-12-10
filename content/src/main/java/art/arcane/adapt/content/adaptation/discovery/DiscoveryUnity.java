@@ -34,6 +34,8 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.player.SkillProgress;
+import art.arcane.adapt.api.preference.CommonPreferences;
+import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
@@ -47,7 +49,10 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerExpChangeEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -82,6 +87,19 @@ public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
   }
 
   @Override
+  public List<PlayerPreference<?>> getPlayerPreferences() {
+    List<PlayerPreference<?>> preferences = new ArrayList<>();
+    preferences.add(CommonPreferences.ENABLED);
+    preferences.addAll(Scholar.SKIPS.subList(0, Math.max(0, Math.min(getConfig().scholarPicks, Scholar.SKIPS.size()))));
+    return preferences;
+  }
+
+  /** The joint-effect values of Scholar, by placeholder. */
+  public Map<String, String> scholarValues() {
+    return Map.of("picks", Format.f((long) getConfig().scholarPicks));
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GREEN + Text.key("adapt.discovery.unity.per_orb").withMarkup("xp", Format.f(getXPGained(getLevelPercent(level), 1), 0)).resolve());
   }
@@ -99,13 +117,13 @@ public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
     if (ap == null) {
       return;
     }
-    List<SkillProgress> skills = ap.skills();
+    List<SkillProgress> skills = Scholar.fed(this, p, ap.skills(), getConfig().scholarPicks);
     if (skills.isEmpty()) {
       return;
     }
 
     ThreadLocalRandom random = ThreadLocalRandom.current();
-    SkillProgress skill = masterworked(p) ? UnityPrime.lowestSkills(ap, 1).get(0) : skills.get(random.nextInt(skills.size()));
+    SkillProgress skill = masterworked(p) ? Collections.min(skills, UnityPrime.LOWEST_FIRST) : skills.get(random.nextInt(skills.size()));
     DiscoveryXpShare.feed(skill, getXPGained(getLevelPercent(getLevel(p)), random.nextInt(3) + 1), getId() + ":distribution");
     double distributed = ap.stat("discovery.unity.orbs-distributed");
     ap.addStat("discovery.unity.orbs-distributed", 1);
@@ -135,6 +153,8 @@ public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Xp Gained Multiplier for the Discovery Unity adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpGainedMultiplier = 8;
+    @ConfigDoc(value = "Scholar Mastery: how many skills you can pick that Experimental Unity never feeds, at most 5.", impact = "Higher values let you steer more of Unity's XP.")
+    int scholarPicks = 5;
 
     public Config() {
       baseCost = 7;

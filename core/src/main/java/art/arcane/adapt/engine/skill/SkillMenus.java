@@ -1,9 +1,7 @@
 package art.arcane.adapt.engine.skill;
 
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.content.MasterworkGroup;
 import art.arcane.adapt.api.content.Skill;
-import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.util.common.inventorygui.GuiConfig;
 import art.arcane.adapt.util.common.inventorygui.GuiGroupLayout;
@@ -11,12 +9,10 @@ import art.arcane.volmlib.util.format.ColorFormatter;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Pattern;
 
 /** What a skill's menu shows a player, shared by the chest menu and the client screens. */
@@ -57,28 +53,6 @@ public final class SkillMenus {
         defaultOrder,
         SkillHost.adaptationRowGroups(skill)
     );
-  }
-
-  /**
-   * {@code rows} as a masterworked page shows them: the first member of each masterwork group stands for the group
-   * where it appears, its other members leave the rows, and rows left empty go.
-   */
-  public static List<List<Adaptation<?>>> masterworkRows(Skill<?> skill, List<List<Adaptation<?>>> rows) {
-    List<List<Adaptation<?>>> collapsed = new ArrayList<>(rows.size());
-    Set<MasterworkGroup> placed = new HashSet<>();
-    for (List<Adaptation<?>> row : rows) {
-      List<Adaptation<?>> kept = new ArrayList<>(row.size());
-      for (Adaptation<?> adaptation : row) {
-        MasterworkGroup group = MasterworkGroups.groupOf(skill, adaptation.getId());
-        if (group == null || placed.add(group)) {
-          kept.add(adaptation);
-        }
-      }
-      if (!kept.isEmpty()) {
-        collapsed.add(kept);
-      }
-    }
-    return collapsed;
   }
 
   /** Lower-case plain text without leading symbols, the menus' sort key. */

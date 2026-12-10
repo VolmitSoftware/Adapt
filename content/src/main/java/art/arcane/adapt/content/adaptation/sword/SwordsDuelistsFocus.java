@@ -98,7 +98,7 @@ public class SwordsDuelistsFocus extends SimpleAdaptation<SwordsDuelistsFocus.Co
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
-    if (combat != null && countEngaged(combat.attacker(), combat.target()) == 1) {
+    if (combat != null && duel(combat.attacker(), combat.target())) {
       PlayerRef attacker = combat.attacker();
       e.setDamage(e.damage() * (1D + getBonusDamage(combat.level())));
       xp(attacker, getConfig().xpPerFocusedHit);
@@ -108,7 +108,7 @@ public class SwordsDuelistsFocus extends SimpleAdaptation<SwordsDuelistsFocus.Co
 
     if (e.entity() instanceof PlayerRef victim) {
       int level = getActiveLevel(victim);
-      if (level > 0 && ItemKinds.isSword(victim.inventory().mainHand()) && countEngaged(victim, resolveThreat(e.damager())) == 1) {
+      if (level > 0 && ItemKinds.isSword(victim.inventory().mainHand()) && duel(victim, resolveThreat(e.damager()))) {
         e.setDamage(Math.max(0D, e.damage() * (1D - getDamageReduction(level))));
         focusFx(victim, false);
         if (preferenceEnabled(victim, SwordPreferences.GLOW)) {
@@ -116,6 +116,11 @@ public class SwordsDuelistsFocus extends SimpleAdaptation<SwordsDuelistsFocus.Co
         }
       }
     }
+  }
+
+  /** Whether {@code p} fights {@code opponent} one-on-one. */
+  boolean duel(PlayerRef p, @Nullable LivingRef opponent) {
+    return countEngaged(p, opponent) == 1;
   }
 
   /** Masterworked, only monsters targeting the player count against the duel with {@code opponent}. */

@@ -28,6 +28,7 @@ import art.arcane.adapt.engine.advancement.AdvancementTrees;
 import art.arcane.adapt.engine.advancement.ToastQuips;
 import art.arcane.adapt.engine.attribute.AdaptAttributeService;
 import art.arcane.adapt.engine.component.ComponentHost;
+import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.mutation.upgrade.Lending;
@@ -263,6 +264,16 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
   @Override
   public boolean masterworked(PlayerRef player) {
     return SkillMasterworks.masterworked(player, skillId);
+  }
+
+  @Override
+  public boolean mastery(PlayerRef player, Id mastery) {
+    return Masteries.active(player, skillId, mastery);
+  }
+
+  @Override
+  public boolean capstone(PlayerRef player) {
+    return Masteries.capstone(player, skillId);
   }
 
   @Override

@@ -137,7 +137,7 @@ public class PickaxeObsidianRush extends SimpleAdaptation<PickaxeObsidianRush.Co
       return;
     }
 
-    if (rush.surge(p, rushSpeedBonus(getAmplifier(context.level())), durationTicks)) {
+    if (rush.surge(p, rushSpeedBonus(getAmplifier(context.level())), Borer.duration(this, p, durationTicks))) {
       Rgb surge = CRYING_OBSIDIAN.equals(e.block().type()) ? Rgb.of(0x8A2BE2) : Rgb.of(0x3B2E5A);
       BlockRef struck = e.block();
       AxeFidelity.cue(this, struck.center(), PickaxesDeclarations.CUE_FRACTURE, FxArgs.builder().color("color", surge)

@@ -53,6 +53,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerVelocityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -67,6 +68,7 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
   private static final double COVER_HEIGHT = 2.5D;
   private static final long WATCH_TICKS = 2L;
   private final Map<UUID, Field> covers = new ConcurrentHashMap<>();
+  private final Map<UUID, ShieldLine.Brace> braces = playerState();
 
   public BlockingShieldWall() {
     super(ID);
@@ -222,10 +224,21 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
       return;
     }
     e.setDamage(Math.max(0, before - shielded));
+    ShieldLine.brace(this, bestBlocker, ally, braces);
 
     impactCue(ally, bestBlocker);
     PlayerRef blocker = bestBlocker;
     AdaptApi.scheduler().runEntity(blocker, () -> rewardBlocker(blocker, shielded));
+  }
+
+  /** Shield Line: knockback from a hit the blocker sheltered is braced as the blocker's Bastion Stance would brace it. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(PlayerVelocityEvent e) {
+    double reduction = ShieldLine.braced(braces, e.player());
+    if (reduction > 0D) {
+      Vec3 v = e.velocity();
+      e.setVelocity(new Vec3(v.x() * (1D - reduction), v.y(), v.z() * (1D - reduction)));
+    }
   }
 
   private void rewardBlocker(PlayerRef blocker, double shielded) {

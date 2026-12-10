@@ -165,11 +165,12 @@ final class GuardianTargetPolicy implements GolemTargetPolicy {
     };
     List<NodeIndex.Entry> nodes = mode == GolemMode.WORK && home != null ? guard.nodesFor(golem, world, home, now) : List.of();
     boolean retaliate = online != null && GolemancyRules.unlocked(level, config.retaliateLevel);
-    LivingRef attacker = retaliate ? core.recentAttacker(online.uuid(), now) : null;
+    LivingRef marked = online == null ? null : core.bodyguardsMark(golem.id(), now);
+    LivingRef attacker = marked != null ? marked : retaliate ? core.recentAttacker(online.uuid(), now) : null;
     double sentry = golem.body() == GolemBody.FROST ? config.sentryRange : 0D;
     double leash = GolemancyRuntime.brainSettings().leashRadius();
     boolean retaliatePlayers = retaliate && core.retaliatesAgainstPlayers(online.uuid());
-    GuardianRules.Options options = new GuardianRules.Options(online != null, retaliate, retaliatePlayers, config.targetCreepers, config.ignoreNamedMobs);
+    GuardianRules.Options options = new GuardianRules.Options(online != null, retaliate || marked != null, retaliatePlayers, config.targetCreepers, config.ignoreNamedMobs);
     double perception = GuardianRules.perception(config.perceptionByLevel, level, GolemRunes.effects(golem).radiusBonus(), leash);
     return new Watch(body, here, golem.owner(), online, anchor, perception, sentry, home, leash, nodes, attacker, options, now);
   }

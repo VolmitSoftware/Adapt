@@ -41,6 +41,9 @@ import java.util.UUID;
  */
 public class UnityPrime extends SkillUpgrade<UnityPrime.Config> {
   public static final Id ID = Id.adapt("discovery/upgrade/unity_prime");
+  /** Skill lines by level, then XP, lowest first. */
+  public static final Comparator<SkillProgress> LOWEST_FIRST = Comparator.comparingInt(SkillProgress::level)
+      .thenComparingDouble(SkillProgress::xp);
 
   private static final long REFRESH_INTERVAL_MILLIS = 2000L;
   private static final long MULTIPLIER_DURATION_MILLIS = 2600L;
@@ -221,7 +224,7 @@ public class UnityPrime extends SkillUpgrade<UnityPrime.Config> {
 
   public static List<SkillProgress> lowestSkills(PlayerProfile data, int count) {
     List<SkillProgress> lines = new ArrayList<>(data.skills());
-    lines.sort(Comparator.comparingInt(SkillProgress::level).thenComparingDouble(SkillProgress::xp));
+    lines.sort(LOWEST_FIRST);
     return lines.subList(0, Math.min(Math.max(0, count), lines.size()));
   }
 

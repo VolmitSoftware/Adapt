@@ -165,6 +165,7 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
     if (grave == null) {
       return;
     }
+    GravediggersLot.shield(this, p);
 
     BlockStateRef soilData = AdaptApi.platform().host().items().blockState(Id.minecraft("dirt"));
     if (masterworked(p)) {

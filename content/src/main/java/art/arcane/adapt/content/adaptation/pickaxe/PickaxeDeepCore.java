@@ -123,7 +123,7 @@ public class PickaxeDeepCore extends SimpleAdaptation<PickaxeDeepCore.Config> {
     }
 
     int amplifier = getAmplifier(context.level());
-    if (haste.surge(p, hasteMultiplier(amplifier), durationTicks)) {
+    if (haste.surge(p, hasteMultiplier(amplifier), Borer.duration(this, p, durationTicks))) {
       boolean peak = amplifier >= getConfig().maxAmplifier;
       AxeFidelity.cue(this, p, PickaxesDeclarations.CUE_DEEP_CORE, FxArgs.builder().flag("peak", peak).build(),
           FxPriority.TRANSITION, FxKind.AESTHETIC, p, () -> {

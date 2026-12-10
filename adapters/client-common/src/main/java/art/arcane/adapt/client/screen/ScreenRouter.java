@@ -73,23 +73,15 @@ public final class ScreenRouter implements RouteSink, FeedbackSink {
         return themes;
     }
 
-    /**
-     * Opens the page for {@code route}, a masterwork group member's as its group's page when the player learns the group
-     * as one; the page already open stays as it is.
-     */
+    /** Opens the page for {@code route}; the page already open stays as it is. */
     @Override
     public void open(Route route) {
         Objects.requireNonNull(route, "route");
-        Route shown = route;
-        CatalogIndex catalog = index();
-        if (route instanceof Route.Adaptation adaptation && catalog != null) {
-            shown = new Route.Adaptation(catalog.page(state.player(), adaptation.adaptationId()));
-        }
         AdaptScreen current = current();
-        if (current != null && shown.equals(current.route())) {
+        if (current != null && route.equals(current.route())) {
             return;
         }
-        host.open(create(shown));
+        host.open(create(route));
     }
 
     /** Gives the book its key page; until a loader's key mappings exist the page is not offered. */

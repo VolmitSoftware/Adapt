@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.rift;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.SimpleAdaptation;
+import art.arcane.adapt.api.projectile.Bolt;
 import art.arcane.adapt.api.projectile.BoltHit;
 import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
@@ -21,6 +22,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -42,6 +44,8 @@ public final class RiftPearlBounce {
   private static final double PEARL_DAMAGE = 5D;
   private static final Map<Id, PearlLanding> LANDINGS = new ConcurrentHashMap<>();
   private static final Map<Id, ToIntFunction<PlayerRef>> EXTRA_BOUNCES = new ConcurrentHashMap<>();
+  /** The pearl each Blinkstrider thrower has in the air: the thrown pearl, its rebound or the bolt it became. */
+  private static final Map<UUID, EntityRef> IN_FLIGHT = new ConcurrentHashMap<>();
 
   private final IntToDoubleFunction aimBias;
   private final DoubleSupplier speed;
@@ -112,7 +116,34 @@ public final class RiftPearlBounce {
         .lifetimeTicks(400)
         .onHit((BoltHit hit) -> boltHit(owner, thrower, level, hit))
         .build();
-    return BoltPort.current().adopt(pearl, spec).isPresent();
+    Optional<Bolt> adopted = BoltPort.current().adopt(pearl, spec);
+    adopted.ifPresent((Bolt bolt) -> IN_FLIGHT.computeIfPresent(thrower,
+        (UUID id, EntityRef held) -> held.uuid().equals(pearl.uuid()) ? bolt.entity() : held));
+    return adopted.isPresent();
+  }
+
+  /** Remembers {@code pearl} as the pearl {@code thrower} has in the air. */
+  static void flying(UUID thrower, EntityRef pearl) {
+    IN_FLIGHT.values().removeIf((EntityRef held) -> !held.isValid() || held.isDead());
+    IN_FLIGHT.put(thrower, pearl);
+  }
+
+  /** Takes the pearl {@code thrower} has in the air; null once it landed or when none flies. */
+  static @Nullable EntityRef takeFlying(UUID thrower) {
+    EntityRef pearl = IN_FLIGHT.remove(thrower);
+    return pearl != null && pearl.isValid() && !pearl.isDead() ? pearl : null;
+  }
+
+  /** Teleports {@code p} to {@code arrival} as a landing pearl does, with the pearl's landing damage. */
+  static void arrive(PlayerRef p, Loc arrival) {
+    p.teleport(arrival, TeleportCause.ENDER_PEARL).thenAccept((Boolean moved) -> {
+      if (Boolean.TRUE.equals(moved)) {
+        AdaptApi.scheduler().runEntity(p, () -> {
+          p.setFallDistance(0F);
+          p.damage(PEARL_DAMAGE, ENDER_PEARL_DAMAGE);
+        });
+      }
+    });
   }
 
   private void boltHit(SimpleAdaptation<?> owner, UUID throwerId, int level, BoltHit hit) {
@@ -152,14 +183,7 @@ public final class RiftPearlBounce {
       if (!p.isOnline() || p.isDead() || !arrival.sameWorld(p.location())) {
         return;
       }
-      p.teleport(arrival, TeleportCause.ENDER_PEARL).thenAccept((Boolean moved) -> {
-        if (Boolean.TRUE.equals(moved)) {
-          AdaptApi.scheduler().runEntity(p, () -> {
-            p.setFallDistance(0F);
-            p.damage(PEARL_DAMAGE, ENDER_PEARL_DAMAGE);
-          });
-        }
-      });
+      arrive(p, arrival);
     });
   }
 
@@ -249,6 +273,7 @@ public final class RiftPearlBounce {
         projectile.data().set(reboundedKey, (byte) 1);
       }
       projectile.setVelocity(velocity);
+      IN_FLIGHT.computeIfPresent(playerId, (UUID id, EntityRef held) -> projectile);
       RiftPearlRebound.bounceFx(owner, p, spawnAt);
       return true;
     } catch (RuntimeException error) {

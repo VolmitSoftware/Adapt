@@ -467,6 +467,51 @@ class ExcavationRuntimeTest {
   }
 
   @Test
+  void aDigWithoutAShovelOrForAProtectionProbeLoadsNoEarth() {
+    masterworkExcavation();
+    player.holding(FakeItem.of("stick"));
+    dig(5);
+    assertThat(excavation().earth(player)).isZero();
+
+    player.holding(FakeItem.tool("iron_shovel", 250));
+    BlockBreakEvent probe = new BlockBreakEvent(player, world.set(3, 60, 3, "gravel").blockAt(3, 60, 3), true, 0);
+    probe.markProtectionProbe();
+    adapt.post(probe);
+
+    assertThat(excavation().earth(player)).isZero();
+  }
+
+  @Test
+  void anUnmasterworkDropsTheLoadedEarth() {
+    masterworkExcavation();
+    dig(20);
+
+    AdaptApi.players().require(player).unmasterwork(SkillExcavation.ID);
+
+    assertThat(excavation().earth(player)).isZero();
+    assertThat(excavation().spendEarth(player)).isFalse();
+  }
+
+  @Test
+  void anEarthMoverWaveOnCooldownSpendsSixteenEarthInstead() {
+    learn(ExcavationEarthMover.class, 1);
+    masterworkExcavation();
+    dig(20);
+
+    sneakRightClick(InteractAction.RIGHT_CLICK_AIR, null);
+    assertThat(stat("excavation.earth-mover.waves-unleashed")).isEqualTo(1D);
+    assertThat(excavation().earth(player)).isEqualTo(20);
+
+    sneakRightClick(InteractAction.RIGHT_CLICK_AIR, null);
+    assertThat(stat("excavation.earth-mover.waves-unleashed")).isEqualTo(2D);
+    assertThat(excavation().earth(player)).isEqualTo(4);
+
+    sneakRightClick(InteractAction.RIGHT_CLICK_AIR, null);
+    assertThat(stat("excavation.earth-mover.waves-unleashed")).isEqualTo(2D);
+    assertThat(excavation().earth(player)).isEqualTo(4);
+  }
+
+  @Test
   void aBurrowOnCooldownSpendsSixteenEarthInstead() {
     learn(ExcavationBurrow.class, 1);
     masterworkExcavation();

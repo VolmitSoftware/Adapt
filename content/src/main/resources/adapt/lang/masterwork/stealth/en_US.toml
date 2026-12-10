@@ -1,7 +1,19 @@
-# Masterwork text of stealth: [skill.stealth] masterwork_perk, and [stealth.<adaptation>] masterwork
+# Masterwork text of stealth: [skill.stealth] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.stealth.mastery_perk] <mastery> is a Mastery's joint effect), and [stealth.<adaptation>] masterwork
 
 [skill.stealth]
 masterwork_perk = "Living Shadow: your Shadow Decoy strikes what it has drawn for {share} of your weapon damage, and a Decoy Swap leaves a Smoke Pellet cloud at both ends."
+masterwork_capstone = "Keep {decoys} decoys. Decoy Swap goes to the first, then the second, alternating."
+
+[skill.stealth.mastery]
+nightcloak = "Nightcloak"
+second_self = "Second Self"
+knife_work = "Knife Work"
+
+[skill.stealth.mastery_perk]
+nightcloak = "After you attack, invisibility returns twice as fast."
+second_self = "Throw a Smoke Pellet while sneaking: your decoy appears where it lands."
+knife_work = "An Assassinate kill hides you {time} and refills your ghost armor."
 
 [stealth.ghost_armor]
 masterwork = "When the armor breaks, the mob that broke it loses track of you."

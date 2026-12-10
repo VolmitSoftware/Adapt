@@ -68,12 +68,11 @@ public final class SwordFlow {
   }
 
   /**
-   * Drops half the stacks, rounded down, keeping the current window and reapplying the matching attack speed for what
+   * Cuts the flow to {@code kept} stacks, keeping the current window and reapplying the matching attack speed for what
    * is left of it; clears the flow when no stack is left. Returns the stacks kept.
    */
-  public int halve(PlayerRef player, int cap, long now) {
+  public int keep(PlayerRef player, int cap, long now, int kept) {
     UUID id = player.uuid();
-    int kept = stacks(id, now) / 2;
     if (kept <= 0) {
       clear(player);
       return 0;

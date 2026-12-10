@@ -66,6 +66,11 @@ public final class HerbalismGrowthPulses {
 
     boolean grows(PlayerRef player, Id block);
 
+    /** Where a pulse for the player is centred. */
+    default Loc center(PlayerRef player) {
+      return player.location();
+    }
+
     /** Food level the hunger cost never takes the player under. */
     int foodFloor(PlayerRef player);
 
@@ -204,7 +209,7 @@ public final class HerbalismGrowthPulses {
     }
 
     ThreadLocalRandom random = ThreadLocalRandom.current();
-    Loc center = p.location();
+    Loc center = planner.center(p);
     GrowthPulse pulse = new GrowthPulse(p, sampleCount);
     for (int i = 0; i < sampleCount; i++) {
       double angle = Math.toRadians(random.nextDouble(360D));

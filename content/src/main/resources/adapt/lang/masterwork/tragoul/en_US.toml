@@ -1,7 +1,21 @@
-# Masterwork text of tragoul: [skill.tragoul] masterwork_perk, and [tragoul.<adaptation>] masterwork
+# Masterwork text of tragoul: [skill.tragoul] masterwork_perk and masterwork_capstone, the names of its Masteries
+# ([skill.tragoul.mastery_perk] <mastery> is a Mastery's joint effect), and [tragoul.<adaptation>] masterwork
 
 [skill.tragoul]
 masterwork_perk = "Lichform: the Last Rites spirit lasts {times}x as long, and a kill made as a spirit returns you at {health} health."
+masterwork_capstone = "A kill as a spirit resets Last Rites' cooldown."
+
+[skill.tragoul.mastery]
+blood_reserve = "Blood Reserve"
+hexed_hide = "Hexed Hide"
+charnel = "Charnel"
+bonecaller = "Bonecaller"
+
+[skill.tragoul.mastery_perk]
+blood_reserve = "Lifesteal past full health becomes absorption, up to one more full row of hearts."
+hexed_hide = "Marrow Armor absorbs {factor}x as much from attackers under your curse."
+charnel = "Corpse Lances deal {factor}x damage to mobs a corpse blast already hit."
+bonecaller = "Your skeleton servants attack the wounded creatures you see through walls."
 
 [tragoul.thorns]
 masterwork = "The wait between reflections is tracked per attacker, so every mob hitting you gets hit back."

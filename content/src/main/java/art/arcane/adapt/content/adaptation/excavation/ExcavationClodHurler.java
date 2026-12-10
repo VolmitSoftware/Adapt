@@ -71,6 +71,7 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
   public static final PlayerPreference<ExcavationPreferences.Trigger> TRIGGER = ExcavationPreferences.trigger("trigger",
       Text.key("adapt.excavation.preferences.excavationclodhurler.trigger"), ExcavationPreferences.Trigger.ALWAYS);
   private static final Id ENCHANT_SHARPNESS = Id.minecraft("sharpness");
+  private static final Id DIRT = Id.minecraft("dirt");
   private static final Map<String, Double> HEFT = Map.ofEntries(
       Map.entry("snow", 0.4D), Map.entry("snow_block", 0.5D),
       Map.entry("sand", 0.7D), Map.entry("red_sand", 0.7D),
@@ -338,6 +339,27 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
   public void on(PlayerQuitEvent event) {
     aims.remove(event.player().uuid());
     throwing.quit(event.player());
+  }
+
+  /**
+   * Earthshaper: throws a dirt clod made from nothing at {@code target}. It hits like a dug dirt block and is spent
+   * wherever it lands, so it never becomes an item.
+   */
+  void hurlConjuredDirt(PlayerRef p, LivingRef target) {
+    int level = getActiveLevel(p);
+    BlockStateRef state = AdaptApi.platform().host().items().blockState(DIRT);
+    if (level <= 0 || state == null || !p.isOnline() || !isQuarry(target) || !target.world().equals(p.world())) {
+      return;
+    }
+    ItemRef dirt = AdaptApi.platform().host().items().create(DIRT);
+    Loc spawn = p.eyeLocation();
+    double distance = spawn.position().distance(BlockFling.aimPoint(target, 0));
+    int ticks = BlockFling.flightTicks(distance, getConfig().throwSpeed);
+    Vec3 velocity = BlockFling.launch(spawn.position(), BlockFling.aimPoint(target, ticks), ticks);
+    double damage = damage(heldDamage(p, p.inventory().mainHand()), heft(DIRT), distance, getLevelPercent(level),
+        getConfig());
+    throwing.fling(p, spawn, new AxeThrow.Fling(dirt, state, lookOf(state, dirt), velocity, damage, false, false,
+        ticks + getConfig().flightGraceTicks), getConfig().maxInFlight);
   }
 
   private @Nullable LivingRef nearestQuarry(PlayerRef p, Vec3 from, double range, @Nullable LivingRef except) {

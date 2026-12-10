@@ -8,6 +8,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.skill.SkillPickaxes;
+import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.fx.ViewerDisplayPort;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -642,6 +643,50 @@ class PickaxeRuntimeTest {
     assertThat(player.attributeValue(Attributes.BLOCK_INTERACTION_RANGE)).isEqualTo(base + 3D);
 
     adapt.post(new PlayerItemHeldEvent(player, held, held + 1));
+    assertThat(player.attributeValue(Attributes.BLOCK_INTERACTION_RANGE)).isEqualTo(base);
+  }
+
+  @Test
+  void masterworkedVeinminerStartsFromAnOreMinedPastVanillaReach() {
+    masterwork();
+    learn(PickaxeVeinminer.class, 1);
+    player.setSneaking(true);
+    world.set(0, 61, 7, "iron_ore").set(1, 61, 7, "iron_ore").set(1, 62, 7, "iron_ore");
+    BlockRef far = world.blockAt(0, 61, 7);
+
+    breakBlock(far);
+    far.setType(Id.minecraft("air"), false);
+    platform.scheduler().advance(1);
+
+    assertThat(world.blockAt(1, 61, 7).isAir()).isTrue();
+    assertThat(world.blockAt(1, 62, 7).isAir()).isTrue();
+  }
+
+  @Test
+  void masterworkedTunnelBoreBoresAroundStoneMinedPastVanillaReach() {
+    masterwork();
+    learn(PickaxeTunnelBore.class, 1);
+    player.setSneaking(true);
+    world.set(0, 61, 7, "stone").set(0, 62, 7, "stone");
+    BlockRef far = world.blockAt(0, 61, 7);
+
+    breakBlock(far);
+    far.setType(Id.minecraft("air"), false);
+    platform.scheduler().advance(1);
+
+    assertThat(world.blockAt(0, 62, 7).isAir()).isTrue();
+  }
+
+  @Test
+  void anUnmasterworkTakesTheExtraReachAwayAtOnce() {
+    masterwork();
+    double base = player.attributeValue(Attributes.BLOCK_INTERACTION_RANGE);
+    int held = player.inventory().heldSlot();
+    adapt.post(new PlayerItemHeldEvent(player, held, held));
+    assertThat(player.attributeValue(Attributes.BLOCK_INTERACTION_RANGE)).isEqualTo(base + 3D);
+
+    assertThat(SkillMasterworks.unmasterwork(profile.getData(), SkillPickaxes.ID)).isEqualTo(SkillMasterworks.Removal.UNMASTERWORKED);
+
     assertThat(player.attributeValue(Attributes.BLOCK_INTERACTION_RANGE)).isEqualTo(base);
   }
 }

@@ -252,6 +252,18 @@ public class StealthGhostArmor extends SimpleAdaptation<StealthGhostArmor.Config
         .chord(Sounds.ITEM_SHIELD_BREAK, 0.7F, 1.2F, Sounds.BLOCK_GLASS_BREAK, 0.5F, 0.8F, Sounds.BLOCK_ANVIL_LAND, 0.2F, 1.8F));
   }
 
+  /** Knife Work: charges the armor to full at once. */
+  void refill(PlayerRef player) {
+    if (!hasActiveAdaptation(player)) {
+      return;
+    }
+    ArmorSession session = sessions.computeIfAbsent(player.uuid(), key -> new ArmorSession(player));
+    double maximum = getMaxArmorPoints(getLevelPercent(player));
+    session.armorAmount = StealthArmorLayer.charge(this, player, session.armorAmount, maximum, maximum);
+    updateChargeFeedback(player, session, maximum, session.armorAmount);
+    startScheduledRefresh(session, refreshDelayTicks());
+  }
+
   private void startSessionIfEligible(PlayerRef player) {
     if (!player.isOnline() || !hasActiveAdaptation(player)) {
       return;

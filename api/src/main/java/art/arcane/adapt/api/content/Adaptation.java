@@ -236,9 +236,21 @@ public interface Adaptation<T extends AdaptationConfig> extends ContentComponent
   boolean masterworked(PlayerRef player);
 
   /**
-   * Called on the player's thread after the player masterworked this adaptation's skill ({@code masterworked} true)
-   * or an admin removed the masterwork (false), whether or not the player learned the adaptation. Clear per-player
-   * state that depends on {@link #masterworked} here.
+   * Whether {@code player} masterworked this adaptation's skill and bought its Mastery {@code mastery}: the gate of
+   * that Mastery's joint effect. As cheap as {@link #masterworked}.
+   */
+  @ApiStatus.Experimental
+  boolean mastery(PlayerRef player, Id mastery);
+
+  /** Whether {@code player} masterworked this adaptation's skill and bought its capstone. As cheap as {@link #masterworked}. */
+  @ApiStatus.Experimental
+  boolean capstone(PlayerRef player);
+
+  /**
+   * Called on the player's thread after the player masterworked this adaptation's skill or bought one of its
+   * Masteries or its capstone ({@code masterworked} true), or the masterwork was removed (false), whether or not the
+   * player learned the adaptation. Clear per-player state that depends on {@link #masterworked}, {@link #mastery} or
+   * {@link #capstone} here.
    */
   @ApiStatus.Experimental
   default void onMasterworkChanged(PlayerRef player, boolean masterworked) {

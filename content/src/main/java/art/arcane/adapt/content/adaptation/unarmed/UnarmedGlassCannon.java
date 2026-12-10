@@ -106,7 +106,7 @@ public class UnarmedGlassCannon extends SimpleAdaptation<UnarmedGlassCannon.Conf
     double fist = UnarmedStrike.fist(e, p);
     int level = attack.level();
     double flatBonus = level * getConfig().perLevelBonusMultiplier;
-    double glass = hit(this, p, e.entity(), fist, getArmorValue(p),
+    double glass = hit(this, p, e.entity(), fist, HeavyHands.armor(this, p),
         getConfig().maxDamageFactor + (level * getConfig().maxDamagePerLevelMultiplier), flatBonus);
     e.setDamage(e.damage() + glass - fist);
   }
@@ -120,7 +120,7 @@ public class UnarmedGlassCannon extends SimpleAdaptation<UnarmedGlassCannon.Conf
         && hasActiveAdaptation(p)
         && !ItemKinds.isTool(p.inventory().mainHand())
         && !ItemKinds.isTool(p.inventory().offHand())
-        && getArmorValue(p) == 0) {
+        && HeavyHands.armor(this, p) == 0) {
       addStat(p, "unarmed.glass-cannon.naked-kills", 1);
       if (masterworked(p)) {
         shatter(p, victim);

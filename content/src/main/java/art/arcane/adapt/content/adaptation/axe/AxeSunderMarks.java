@@ -115,6 +115,17 @@ public final class AxeSunderMarks {
     });
   }
 
+  /** The stacks {@code target} holds right now; 0 when it holds none. */
+  public int stacks(LivingRef target) {
+    SunderState state = targets.get(target.uuid());
+    if (state == null) {
+      return 0;
+    }
+    synchronized (state) {
+      return state.stacks;
+    }
+  }
+
   /** Lifts every tracked layer from targets that are still loaded and forgets them all. */
   public void clear() {
     for (SunderState state : targets.values()) {

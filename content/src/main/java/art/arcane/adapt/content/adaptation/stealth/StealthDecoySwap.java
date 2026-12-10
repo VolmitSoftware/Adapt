@@ -167,8 +167,11 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
   }
 
   private void attemptSwap(PlayerRef p, UUID id, int level) {
-    EntityRef anchor = shadowDecoy.get().activeDecoyAnchor(id);
-    if (anchor == null || !cooldowns.isReady(id, getCooldown(level))) {
+    if (!cooldowns.isReady(id, getCooldown(level))) {
+      return;
+    }
+    EntityRef anchor = shadowDecoy.get().swapAnchor(id);
+    if (anchor == null) {
       return;
     }
 

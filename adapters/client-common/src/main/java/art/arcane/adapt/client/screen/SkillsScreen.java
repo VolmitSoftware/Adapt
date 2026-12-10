@@ -26,7 +26,6 @@ import art.arcane.adapt.client.view.PreferenceOwner;
 import art.arcane.adapt.client.view.PreferenceView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
-import art.arcane.adapt.client.view.XpGuideView;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -281,7 +280,7 @@ public final class SkillsScreen extends AdaptScreen {
         boolean inactive = showsInactive();
         for (Seats.Seat seat : Seats.of(catalog, player, router().state())) {
             SkillTile tile = tiles.computeIfAbsent(seat.seatId(), (String id) -> {
-                SkillTile created = new SkillTile(seat.skill(), LAYOUT, (String target) -> router().open(new Route.Skill(target)), this::openGuide);
+                SkillTile created = new SkillTile(seat.skill(), LAYOUT, (String target) -> router().open(new Route.Skill(target)));
                 created.theme(tileTheming(), seat.shown().id());
                 return created;
             });
@@ -289,7 +288,6 @@ public final class SkillsScreen extends AdaptScreen {
             SkillView shown = seat.shown();
             tile.update(shown, CatalogIndex.line(player, shown.id()), LearnRules.affordable(catalog, player, shown),
                     CatalogIndex.powerUsed(player, shown), player.access().canOpen(shown.id()), seat.started());
-            tile.guide(router().state().xpGuide(shown.id()));
             if (tile.state() != SkillTile.State.ACTIVE && !inactive) {
                 continue;
             }
@@ -307,15 +305,6 @@ public final class SkillsScreen extends AdaptScreen {
             showEmpty(ScreenText.NO_MATCH.text(search.text().trim()), "");
         } else {
             showEmpty("", "");
-        }
-    }
-
-    /** Opens how {@code tile}'s skill earns XP under its (i). */
-    private void openGuide(SkillTile tile) {
-        XpGuideView guide = router().state().xpGuide(tile.skill().id());
-        if (guide != null) {
-            openOverlay(XpGuidePopover.of(tile.skill().name(), router().state().xpGuideTitle(), "", guide, router().index(),
-                    tile.info().bounds()));
         }
     }
 

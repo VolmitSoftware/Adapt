@@ -105,7 +105,7 @@ public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
       return;
     }
 
-    Vec3 velocity = projectile.velocity().multiply(getVelocityFactor(level));
+    Vec3 velocity = LongDraw.drawn(projectile) ? projectile.velocity() : projectile.velocity().multiply(getVelocityFactor(level));
     projectile.setVelocity(velocity);
     HEAVY_LEVEL.set(projectile, level);
     cue(projectile.location(), new FxCue(RangedFidelity.CUE_HEAVY_RELEASE, FxArgs.builder().vector("direction", velocity).build()), FxPriority.TRAIL, FxKind.AESTHETIC, p,
@@ -127,7 +127,7 @@ public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
     }
 
     double multiplier = 1D + getDamageBonus(level);
-    if (isVelocityScaledDamage(projectile)) {
+    if (isVelocityScaledDamage(projectile) && !LongDraw.drawn(projectile)) {
       multiplier /= Math.max(0.05D, getVelocityFactor(level));
     }
 
