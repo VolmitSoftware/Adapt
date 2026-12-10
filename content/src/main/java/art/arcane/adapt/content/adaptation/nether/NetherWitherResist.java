@@ -78,7 +78,7 @@ public class NetherWitherResist extends SimpleAdaptation<NetherWitherResist.Conf
     v.addLore(TextFormat.GRAY + Text.key("adapt.nether.wither_resist.passive").resolve());
   }
 
-  @Handle(ignoreCancelled = false)
+  @Handle
   public void onEntityDamage(EntityDamageEvent e) {
     if (e.cause() == DamageCause.WITHER && e.entity() instanceof PlayerRef p) {
       withAdaptedPlayer(p, e, () -> {

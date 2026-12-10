@@ -308,7 +308,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
     }
   }
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.NORMAL)
   public void on(EntityDeathEvent e) {
     LastDamage lastDamage = e.entity().lastDamage();
     if (e.platformCancelled()

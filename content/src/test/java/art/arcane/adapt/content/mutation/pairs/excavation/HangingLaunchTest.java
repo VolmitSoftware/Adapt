@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.platform.event.player.UseResult;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -61,6 +62,16 @@ class HangingLaunchTest {
     FakeLiving zombie = learn(1);
 
     Ground.sneakUseAir(bench);
+    bench.advance(10);
+
+    assertThat(zombie.effect(Id.minecraft("levitation")).durationTicks()).isEqualTo(20);
+  }
+
+  @Test
+  void aWavePaperPostsOnADeniedBlockStillHangs() {
+    FakeLiving zombie = learn(1);
+
+    Ground.sneakUseDeniedBlock(bench, UseResult.DEFAULT);
     bench.advance(10);
 
     assertThat(zombie.effect(Id.minecraft("levitation")).durationTicks()).isEqualTo(20);

@@ -56,7 +56,7 @@ public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
     statLore(v, onOff(level >= getConfig().bounceLevel), 3);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     thrown(e.player());
   }

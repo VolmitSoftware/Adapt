@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -14,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.architect.TemporaryBlockJournal;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulMarrowArmor;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -23,9 +25,8 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
-import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
-import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -38,7 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * TragOul leading Architect, first ability: when Marrow Armor spends a bone, a bone block wall two blocks high rises
  * halfway to the attacker, cutting its line to you until the wall falls. The blocks cannot be broken for drops and go
- * back to air on their timer.
+ * back to air on their timer; each is journaled, so a crash cannot leave the wall behind.
  */
 public final class BoneBulwark extends PairAbility<BoneBulwark.Config> {
   private static final Id BONE_BLOCK = Id.minecraft("bone_block");
@@ -47,6 +48,14 @@ public final class BoneBulwark extends PairAbility<BoneBulwark.Config> {
 
   private final MarrowSpends spends = new MarrowSpends();
   private final Set<BlockRef> raised = ConcurrentHashMap.newKeySet();
+  private final TemporaryBlockJournal journal = new TemporaryBlockJournal(this, "tragoul-bone-bulwark",
+      (BlockRef cell, int tag) -> {
+        raised.remove(cell);
+        TemporaryBlocks.release(cell);
+        if (BONE_BLOCK.equals(cell.type())) {
+          cell.setType(AIR, false);
+        }
+      });
 
   public BoneBulwark(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_block"));
@@ -107,9 +116,12 @@ public final class BoneBulwark extends PairAbility<BoneBulwark.Config> {
       return Outcome.INSTANT;
     }
     for (BlockRef cell : wall) {
-      cell.setType(BONE_BLOCK, false);
-      raised.add(cell);
-      AdaptApi.scheduler().runAt(cell.location(), () -> fall(cell), ticks);
+      if (journal.journal(cell)) {
+        cell.setType(BONE_BLOCK, false);
+        raised.add(cell);
+        TemporaryBlocks.hold(cell);
+        AdaptApi.scheduler().runAt(cell.location(), () -> fall(cell), ticks);
+      }
     }
     fx(base.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .column(Particles.WHITE_ASH, 10, wall.size())
@@ -123,8 +135,10 @@ public final class BoneBulwark extends PairAbility<BoneBulwark.Config> {
       BlockRef cell = wall.get(index);
       int delay = index * GROW_TICKS_PER_BLOCK;
       AdaptApi.scheduler().runAt(cell.location(), () -> {
-        if (cell.isAir()) {
-          TragOulDeclarations.BONE_WALL.place(cell, Math.max(1, ticks - delay));
+        int lifetime = Math.max(1, ticks - delay);
+        if (cell.isAir() && TragOulDeclarations.BONE_WALL.place(cell, lifetime)) {
+          TemporaryBlocks.hold(cell);
+          AdaptApi.scheduler().runAt(cell.location(), () -> TemporaryBlocks.release(cell), lifetime);
         }
       }, Math.max(1, delay));
     }
@@ -133,43 +147,40 @@ public final class BoneBulwark extends PairAbility<BoneBulwark.Config> {
         (FxEmitter fx) -> fx.sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 1F, 0.8F));
   }
 
-  @Handle(priority = EventPriority.LOW)
+  @Handle(priority = EventPriority.LOWEST)
   public void on(BlockBreakEvent e) {
-    if (raised.remove(e.block())) {
+    if (raised.contains(e.block())) {
       e.setCancelled(true);
       fall(e.block());
     }
   }
 
-  @Handle(priority = EventPriority.LOW)
-  public void on(EntityExplodeEvent e) {
-    spare(e.blocks());
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEvent e) {
+    journal.on(e);
   }
 
-  @Handle(priority = EventPriority.LOW)
-  public void on(BlockExplodeEvent e) {
-    spare(e.blocks());
+  @Override
+  protected void onRuntimeActivated() {
+    journal.recoverLoadedChunks();
   }
 
   @Override
   public void unregister() {
+    journal.stop();
     for (BlockRef cell : List.copyOf(raised)) {
       fall(cell);
     }
     super.unregister();
   }
 
-  private void spare(List<BlockRef> exploded) {
-    if (!raised.isEmpty()) {
-      exploded.removeIf(raised::contains);
-    }
-  }
-
   private void fall(BlockRef cell) {
     raised.remove(cell);
+    TemporaryBlocks.release(cell);
     if (BONE_BLOCK.equals(cell.type())) {
       cell.setType(AIR, false);
     }
+    journal.unjournal(cell);
   }
 
   @ConfigDescription("When Marrow Armor spends a bone, a bone block wall rises between you and the attacker for a while.")

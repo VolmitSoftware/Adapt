@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
@@ -21,7 +22,6 @@ import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -51,9 +51,10 @@ public final class LongChop extends PairAbility<LongChop.Config> {
     statLore(v, Format.f(byLevel(getConfig().reachByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    if (e.action() != InteractAction.RIGHT_CLICK_AIR) {
+    if (!e.startsAirItemUse()) {
       return;
     }
     reach(e.player());

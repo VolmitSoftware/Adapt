@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.discovery.upgraded;
 
+import art.arcane.adapt.api.internal.MenuPrompts;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -26,7 +27,6 @@ import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerChatEvent;
 import art.arcane.adapt.platform.event.player.PlayerLootGenerateEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -63,7 +63,6 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
   private static final String BIOME_SYMBOL = "❀";
   private static final String LEAD_SYMBOL = "⌖";
   private static final int MAX_NAME_LENGTH = 24;
-  private static final long PROMPT_MILLIS = 30000L;
   private static final int PAPER_PER_SEARCH = 1;
   private static final Id PAPER = Id.minecraft("paper");
   private static final List<StructureAction> STRUCTURE_ACTIONS = new CopyOnWriteArrayList<>();
@@ -74,7 +73,6 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
   private final Map<UUID, UUID> focus = playerState();
   private final Map<UUID, AtlasRecord> records = playerState();
   private final Map<UUID, Search> searching = playerState();
-  private final Map<UUID, Prompt> prompts = playerState();
   private final Map<UUID, String> covers = playerState();
   private final Set<UUID> showing = ConcurrentHashMap.newKeySet();
   private final Cooldowns readoutThrottle = cooldowns();
@@ -171,22 +169,6 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.HIGHEST)
-  public void on(PlayerChatEvent e) {
-    PlayerRef player = e.player();
-    Prompt prompt = prompts.get(player.uuid());
-    if (prompt == null) {
-      return;
-    }
-    if (AdaptApi.clock().millis() > prompt.expiresAt()) {
-      prompts.remove(player.uuid(), prompt);
-      return;
-    }
-    e.setCancelled(true);
-    String message = e.message();
-    AdaptApi.scheduler().runEntity(player, () -> answer(player, prompt, message));
-  }
-
   @Override
   public void unregister() {
     sense.close();
@@ -195,7 +177,6 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
     focus.clear();
     records.clear();
     searching.clear();
-    prompts.clear();
     covers.clear();
     showing.clear();
     super.unregister();
@@ -458,11 +439,12 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
     if (record == null) {
       return AtlasRecord.Change.MISSING;
     }
-    AtlasRecord.Change change = record.togglePin(id, pinsAllowed(getLevel(player)));
+    int pins = pinsAllowed(getActiveLevel(player));
+    AtlasRecord.Change change = record.togglePin(id, pins);
     if (change == AtlasRecord.Change.DONE) {
       save(player, record);
     } else if (change == AtlasRecord.Change.FULL) {
-      player.sendMessage(TextFormat.RED + Text.key("adapt.tool.discovery.explorers_atlas.pins_full").withMarkup("max", String.valueOf(pinsAllowed(getLevel(player)))).resolve());
+      player.sendMessage(TextFormat.RED + Text.key("adapt.tool.discovery.explorers_atlas.pins_full").withMarkup("max", String.valueOf(pins)).resolve());
     }
     return change;
   }
@@ -476,19 +458,16 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
     return true;
   }
 
-  /** Asks for a waypoint name in chat; the waypoint is set where the player stands when they answer. */
-  void promptWaypoint(PlayerRef player) {
-    prompts.put(player.uuid(), new Prompt(AdaptApi.clock().millis() + PROMPT_MILLIS));
-    player.closeInventory();
-    player.sendMessage(TextFormat.AQUA + Text.key("adapt.tool.discovery.explorers_atlas.name_prompt").resolve());
-    player.sendMessage(Text.key("adapt.config.input.type_cancel").resolve());
-  }
-
-  private void answer(PlayerRef player, Prompt prompt, String message) {
-    if (!prompts.remove(player.uuid(), prompt) || AdaptApi.clock().millis() > prompt.expiresAt() || message.trim().equalsIgnoreCase("cancel")) {
-      return;
-    }
-    addWaypoint(player, message);
+  /**
+   * Asks for a waypoint name through {@link MenuPrompts}; the waypoint is set where the player stands when they answer, and
+   * {@code reopen} shows the Atlas again after an answer or a cancel.
+   */
+  void promptWaypoint(PlayerRef player, Runnable reopen) {
+    String title = Text.renderFor(player.uuid(), () -> Text.key("adapt.tool.discovery.explorers_atlas.name_prompt").resolve());
+    MenuPrompts.current().text(player, title, "", MAX_NAME_LENGTH, (String typed) -> {
+      addWaypoint(player, typed);
+      reopen.run();
+    }, reopen);
   }
 
   AtlasRecord.Change addWaypoint(PlayerRef player, String rawName) {
@@ -642,7 +621,6 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
     focus.remove(playerId);
     records.remove(playerId);
     searching.remove(playerId);
-    prompts.remove(playerId);
     covers.remove(playerId);
     showing.remove(playerId);
   }
@@ -669,9 +647,6 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
   }
 
   private record Search(UUID worldId, Id type) {
-  }
-
-  private record Prompt(long expiresAt) {
   }
 
   @ConfigDescription("The creature you look at, nearby chests and spawners, and the nearest structure on one readout, with an Atlas of your finds.")

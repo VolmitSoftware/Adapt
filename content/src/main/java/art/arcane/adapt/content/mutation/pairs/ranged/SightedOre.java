@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -40,10 +41,11 @@ public final class SightedOre extends PairAbility<SightedOre.Config> {
     statLore(v, Format.f(byLevel(getConfig().reachByLevel, level), 0), 1);
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, e.item()) || getActiveLevel(player) <= 0
+    if (!e.startsItemUse() || !ShotFilter.launcher(getConfig().launchers, e.item()) || getActiveLevel(player) <= 0
         || !underground(player)) {
       return;
     }

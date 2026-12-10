@@ -31,17 +31,17 @@ final class CommandReset {
       target = KnownPlayer.of(senderPlayer);
     }
 
-    UUID senderUuid = senderPlayer != null ? senderPlayer.uuid() : new UUID(0, 0);
+    String senderKey = senderPlayer != null ? senderPlayer.uuid().toString() : "source:" + sender.name();
     UUID targetUuid = target.uuid();
     String targetName = target.displayName();
     long now = System.currentTimeMillis();
 
-    if (pendingConfirmations.confirmOrRecord(senderUuid, targetUuid, now)) {
-      ResetFeedback feedback = new ResetFeedback(sender, sender.name(), senderUuid, targetUuid, targetName);
+    if (pendingConfirmations.confirmOrRecord(senderKey, targetUuid, now)) {
+      ResetFeedback feedback = new ResetFeedback(sender, sender.name(), senderKey, targetUuid, targetName);
       PlayerRef onlineTarget = target.online();
       if (onlineTarget != null) {
         if (!CommandTargetExecutor.run(onlineTarget, () -> resetPlayer(feedback), sender)) {
-          pendingConfirmations.record(senderUuid, targetUuid, System.currentTimeMillis());
+          pendingConfirmations.record(senderKey, targetUuid, System.currentTimeMillis());
         }
       } else {
         resetPlayer(feedback);
@@ -62,7 +62,7 @@ final class CommandReset {
 
   private void completeResetPlayer(ResetFeedback feedback, AdaptServer.PlayerDataResetResult resetResult) {
     if (resetResult == AdaptServer.PlayerDataResetResult.DISPATCH_REJECTED) {
-      pendingConfirmations.record(feedback.senderUuid(), feedback.targetUuid(), System.currentTimeMillis());
+      pendingConfirmations.record(feedback.senderKey(), feedback.targetUuid(), System.currentTimeMillis());
       CommandTargetExecutor.send(feedback.sender(),
           FConst.error(AdaptLanguage.text(CommandRuntimeMessages.TARGET_DISPATCH_FAILED)));
       return;
@@ -83,7 +83,7 @@ final class CommandReset {
     )));
   }
 
-  private record ResetFeedback(CommandSource sender, String senderName, UUID senderUuid,
+  private record ResetFeedback(CommandSource sender, String senderName, String senderKey,
                                UUID targetUuid, String targetName) {
   }
 }

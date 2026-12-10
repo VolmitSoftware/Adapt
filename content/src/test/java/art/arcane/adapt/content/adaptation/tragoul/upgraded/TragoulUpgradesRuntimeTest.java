@@ -567,7 +567,7 @@ class TragoulUpgradesRuntimeTest {
   private void raiseByHand(FakePlayer who) {
     who.setSneaking(true);
     adapt.post(new PlayerInteractEvent(who, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, who.inventory().mainHand(),
-        null, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private TragoulSkeletalServant pack() {

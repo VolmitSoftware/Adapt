@@ -41,6 +41,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -362,7 +363,8 @@ public final class ConfigHotload {
     }
 
     return hotloadEngine.processSnapshotChange(snapshot,
-        (ConfigHotloadEngine.StableContentSnapshot changed) -> applyConfigChange(changed.file(), changed.normalizedContent()),
+        (ConfigHotloadEngine.StableContentSnapshot changed) -> isCurrent(changed)
+            && applyConfigChange(changed.file(), changed.normalizedContent()),
         (ConfigHotloadEngine.ContentDelta delta) -> {
       if (isModelsConfigFile(file)) {
         return;
@@ -370,6 +372,19 @@ public final class ConfigHotload {
 
       notifyOps(file, delta.before(), delta.after());
     });
+  }
+
+  /**
+   * The snapshot was read on the IO worker; the file may have been edited again, or applied by {@link #reload()}, before
+   * this batch reached the server thread. A stale snapshot is skipped: the engine sees the file no longer matches it
+   * and queues the newer content for the next poll.
+   */
+  private boolean isCurrent(ConfigHotloadEngine.StableContentSnapshot snapshot) {
+    try {
+      return Objects.equals(snapshot.normalizedContent(), normalizeContent(readFileContent(snapshot.file())));
+    } catch (UncheckedIOException unreadable) {
+      return false;
+    }
   }
 
   private boolean applyConfigChange(File file, String raw) {

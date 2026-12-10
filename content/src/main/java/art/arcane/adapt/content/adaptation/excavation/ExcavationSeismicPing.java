@@ -353,13 +353,12 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
         .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, pitch, Sounds.BLOCK_NOTE_BLOCK_BIT, 0.65f, (float) Math.min(2.0, pitch + 0.2));
   }
 
-  @Handle(ignoreCancelled = false)
+  @Handle
   public void on(PlayerQuitEvent e) {
     UUID playerId = e.player().uuid();
     synchronized (revealLifecycleLock) {
       activeScans.remove(playerId);
       activeRevealWindows.remove(playerId);
-      cooldowns.clear(playerId);
       BlockScan.cancel(this, playerId);
       displays().clearViewer(getId().toString(), playerId);
     }

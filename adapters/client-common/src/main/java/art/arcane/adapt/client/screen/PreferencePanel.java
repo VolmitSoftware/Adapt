@@ -92,7 +92,8 @@ final class PreferencePanel {
     }
 
     /**
-     * Rebuilds the controls. {@code level} is the owner's learned level (choices with a higher minimum are locked);
+     * Rebuilds the controls. {@code level} is the level the owner's choices unlock at, its learned level raised by a
+     * masterwork (choices with a higher minimum are locked);
      * a {@code lockedText} disables everything and names the reason in the tooltips, such as an unlearned adaptation.
      */
     void update(PreferenceOwner owner, String ownerId, List<PreferenceView> preferences, List<PreferenceGroupView> groups, PlayerView player,

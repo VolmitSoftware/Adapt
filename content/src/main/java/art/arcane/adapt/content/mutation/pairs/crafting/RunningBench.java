@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -59,9 +60,10 @@ public final class RunningBench extends PairAbility<RunningBench.Config> {
     super.unregister();
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    if (PortableUse.clicks(e)) {
+    if (CraftingStations.opensStation(e)) {
       opened(e.player());
     }
   }
@@ -72,17 +74,17 @@ public final class RunningBench extends PairAbility<RunningBench.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(InventoryCloseEvent e) {
     crafting.remove(e.player().uuid());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     crafting.remove(e.player().uuid());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerDeathEvent e) {
     crafting.remove(e.player().uuid());
   }

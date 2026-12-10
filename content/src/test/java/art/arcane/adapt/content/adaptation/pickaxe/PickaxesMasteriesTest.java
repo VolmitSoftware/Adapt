@@ -289,7 +289,7 @@ class PickaxesMasteriesTest {
     world.set(2, 61, 0, "diamond_ore").set(10, 61, 0, "diamond_ore");
     player.setSneaking(true);
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     adapt.awaitTicks(() -> profile.getData().getStat("pickaxe.quarry-sense.scans") >= 1D, 5_000L);
     return miner;
   }

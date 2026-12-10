@@ -14,9 +14,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import java.util.function.BooleanSupplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -43,8 +42,9 @@ class AdaptServerQuickRejoinTest {
     assertThat(adapt.handlerFailures()).isEmpty();
   }
 
+  /** Holding the operation lock keeps any claim from finishing, so a claim the pre-login started would still show. */
   @Test
-  void rejoinAfterPreloginReadStaleStorageBeforeTheQuitSaveKeepsTheLatestData() throws Exception {
+  void preloginWhileTheOldSessionIsOnlineClaimsOnlyOnceItsQuitHasSaved() throws Exception {
     AdaptPlayer first = adapt.join(player);
     first.getData().addStat(MARKER, 1D);
     first.saveNow();
@@ -54,10 +54,10 @@ class AdaptServerQuickRejoinTest {
     UUID playerId = player.uuid();
     synchronized (playerOperationLock(server, playerId)) {
       adapt.post(new PlayerPreLoginEvent(playerId, player.name(), true));
-      awaitReal(() -> hasOpenClaimTicket(server, playerId)
-          && !activeClaims(server).containsKey(playerId), 10_000L);
+      assertThat(profileClaims(server)).doesNotContain(playerId);
 
       adapt.post(new PlayerQuitEvent(player));
+      assertThat(profileClaims(server)).contains(playerId);
     }
 
     AdaptPlayer second = adapt.join(player);
@@ -72,33 +72,14 @@ class AdaptServerQuickRejoinTest {
     return method.invoke(server, playerId);
   }
 
-  private static Map<?, ?> activeClaims(AdaptServer server) {
-    return (Map<?, ?>) read(server, AdaptServer.class, "playerDataClaims");
-  }
-
-  private static boolean hasOpenClaimTicket(AdaptServer server, UUID playerId) {
-    Object fence = read(server, AdaptServer.class, "playerDataClaimFence");
-    Map<?, ?> tickets = (Map<?, ?>) read(fence, PlayerDataClaimFence.class, "openTickets");
-    return tickets.containsKey(playerId);
-  }
-
-  private static Object read(Object owner, Class<?> type, String name) {
+  @SuppressWarnings("unchecked")
+  private static Set<UUID> profileClaims(AdaptServer server) {
     try {
-      Field field = type.getDeclaredField(name);
+      Field field = AdaptServer.class.getDeclaredField("onlineProfileClaims");
       field.setAccessible(true);
-      return field.get(owner);
+      return (Set<UUID>) field.get(server);
     } catch (ReflectiveOperationException error) {
       throw new AssertionError(error);
-    }
-  }
-
-  private static void awaitReal(BooleanSupplier condition, long timeoutMillis) throws InterruptedException {
-    long deadline = System.currentTimeMillis() + timeoutMillis;
-    while (!condition.getAsBoolean()) {
-      if (System.currentTimeMillis() > deadline) {
-        throw new AssertionError("Condition not reached within " + timeoutMillis + " ms");
-      }
-      Thread.sleep(10L);
     }
   }
 }

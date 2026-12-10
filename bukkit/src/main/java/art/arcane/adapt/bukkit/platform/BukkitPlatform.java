@@ -2,6 +2,7 @@ package art.arcane.adapt.bukkit.platform;
 
 import art.arcane.adapt.Adapt;
 import art.arcane.adapt.bukkit.event.BukkitEventBridge;
+import art.arcane.adapt.bukkit.event.MobConversions;
 import art.arcane.adapt.bukkit.event.RegionRespawns;
 import art.arcane.adapt.bukkit.platform.entity.BukkitPlayerRef;
 import art.arcane.adapt.bukkit.platform.schedule.BukkitScheduler;
@@ -49,6 +50,7 @@ public final class BukkitPlatform {
   private static volatile Listener lifecycle;
   private static volatile Listener removals;
   private static volatile Listener respawns;
+  private static volatile Listener conversions;
 
   private BukkitPlatform() {
   }
@@ -112,6 +114,9 @@ public final class BukkitPlatform {
     Listener entityRemovals = PaperApi.isPaper() ? new PaperRefRelease() : new Removals();
     owner.getServer().getPluginManager().registerEvents(entityRemovals, owner);
     removals = entityRemovals;
+    Listener mobConversions = new MobConversions();
+    owner.getServer().getPluginManager().registerEvents(mobConversions, owner);
+    conversions = mobConversions;
     BukkitEventBridge.install(owner, BUS);
     if (createdScheduler.isRegionized()) {
       Listener regionRespawns = RegionRespawns.create(BUS);
@@ -159,6 +164,11 @@ public final class BukkitPlatform {
       HandlerList.unregisterAll(regionRespawns);
     }
     respawns = null;
+    Listener mobConversions = conversions;
+    if (mobConversions != null) {
+      HandlerList.unregisterAll(mobConversions);
+    }
+    conversions = null;
     BukkitScheduler current = scheduler;
     if (current != null) {
       current.cancelAll();

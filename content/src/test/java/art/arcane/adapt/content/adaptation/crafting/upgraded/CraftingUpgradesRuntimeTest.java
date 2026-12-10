@@ -131,7 +131,7 @@ class CraftingUpgradesRuntimeTest {
     player.holding(new FakeItem(Id.minecraft("stonecutter"), 1));
 
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, player.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(player.openStation()).isEqualTo(CraftingStation.STONECUTTER);
   }

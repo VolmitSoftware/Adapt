@@ -101,7 +101,7 @@ class FlaskAxeTest {
   private ProjectileRef throwAxe() {
     ProjectileRef ball = axes.thrown("iron_axe");
     axes.bench.adapt.post(new PlayerInteractEvent(axes.bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        FakeItem.empty(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        FakeItem.empty(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     return ball;
   }
 }

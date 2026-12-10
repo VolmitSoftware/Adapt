@@ -23,6 +23,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.Mastery;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -32,7 +33,6 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.api.mutation.MutationKit;
@@ -266,7 +266,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
     swimDistance.remove(event.player().uuid());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent event) {
     SeaborneWet.forget(event.player().uuid());
   }
@@ -362,13 +362,15 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
 
   /**
    * The masterwork perk: sneaking and raising a trident calls a squall that counts as rain around the caller. With the
-   * capstone each of the caller's lightning strikes keeps it up longer, and squalls come back sooner.
+   * capstone each of the caller's lightning strikes keeps it up longer, and squalls come back sooner. The call follows
+   * the item use: a raise on a block whose use was denied still calls, and a click whose item use was denied does not.
    */
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.MONITOR)
   public void onSquallCall(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    if ((e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)
-        || !p.isSneaking() || !ItemKinds.isTrident(e.item()) || !masterworked(p) || shouldReturnForPlayer(p)) {
+    if (!e.startsItemUse() || !p.isSneaking() || !ItemKinds.isTrident(e.item()) || !masterworked(p)
+        || shouldReturnForPlayer(p)) {
       return;
     }
     boolean capstone = capstone(p);
@@ -451,7 +453,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerFishEvent e) {
     PlayerRef p = e.player();
     shouldReturnForPlayer(p, e, () -> {
@@ -473,7 +475,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
     });
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef p = e.player();
     shouldReturnForPlayer(p, e, () -> {
@@ -495,7 +497,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
     });
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     PlayerRef p = e.killer();
     if (e.platformCancelled() || p == null || GolemKillCredit.isGolemKill(e.entity())) {
@@ -528,7 +530,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
     });
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof LivingRef)) {
       return;

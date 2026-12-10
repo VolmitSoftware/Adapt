@@ -113,7 +113,7 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
     }
 
     PlayerRef p = e.player();
-    if (p.isOnGround()) {
+    if (p.isOnGround() || p.vehicle() != null) {
       dive.end(p);
       return;
     }

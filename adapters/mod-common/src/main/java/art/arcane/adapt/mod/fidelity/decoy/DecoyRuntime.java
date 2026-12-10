@@ -7,7 +7,6 @@ import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.mod.registry.entity.AdaptDecoy;
 import art.arcane.adapt.mod.registry.entity.AdaptEntityTypes;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -27,7 +26,7 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Every live decoy, ticked on the server thread: life, wandering, luring hostile mobs and the hits they land. */
+/** Every live decoy, ticked on the server thread: life, wandering, luring the mobs its spec names and the hits they land. */
 public final class DecoyRuntime {
     public static final DecoyRuntime INSTANCE = new DecoyRuntime();
     static final int LURE_INTERVAL = 10;
@@ -150,8 +149,7 @@ public final class DecoyRuntime {
             double radius = decoy.spec().lureRadius();
             List<MobRef> lured = new ArrayList<>();
             for (EntityRef near : self.nearbyEntities(radius, Math.max(3.0D, radius / 2.0D), radius)) {
-                if (near instanceof MobRef mob && !near.isDead() && near.isValid()
-                        && (near.has(EntityTrait.MONSTER) || near.has(EntityTrait.ENEMY))) {
+                if (near instanceof MobRef mob && lures(mob, decoy.spec())) {
                     lured.add(mob);
                 }
             }
@@ -186,6 +184,11 @@ public final class DecoyRuntime {
                 }
             }
         }
+    }
+
+    /** Whether the decoy {@code spec} describes lures {@code mob}, a live mob within its radius. */
+    static boolean lures(MobRef mob, DecoySpec spec) {
+        return !mob.isDead() && mob.isValid() && spec.lures().test(mob);
     }
 
     private void clear() {

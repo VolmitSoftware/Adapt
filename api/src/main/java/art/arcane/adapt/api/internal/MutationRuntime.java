@@ -31,6 +31,18 @@ public interface MutationRuntime {
   boolean fire(Signature<?> signature, PlayerRef player, @Nullable EntityRef target, @Nullable Loc at,
                boolean farmed);
 
+  /** As {@link #fire}, but a landed run is held as the player's quote: no cooldown or cue until {@link #spendQuote}. */
+  boolean quote(Signature<?> signature, PlayerRef player, @Nullable EntityRef target, @Nullable Loc at,
+                boolean farmed);
+
+  /** Starts the cooldown and plays the cue of the player's quote; false when there was none. */
+  boolean spendQuote(Signature<?> signature, PlayerRef player);
+
+  void dropQuote(Signature<?> signature, PlayerRef player);
+
+  /** Whether {@link #fire} would run the signature for the player now, farm rule aside. */
+  boolean ready(Signature<?> signature, PlayerRef player);
+
   /** The namespace of the addon whose registration is building a signature for the slot right now. */
   String signatureOwner(MutationSlot slot);
 

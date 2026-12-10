@@ -8,6 +8,7 @@ import art.arcane.adapt.content.adaptation.brewing.BrewResults;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.BrewingRecipe;
@@ -34,7 +35,6 @@ import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
@@ -124,11 +124,11 @@ public final class EagleDraught extends PairAbility<EagleDraught.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (!e.action().isRightClick() || e.useItem() == UseResult.DENY
-        || !ShotFilter.launcher(getConfig().launchers, e.item()) || !active(player)) {
+    if (!e.startsItemUse() || !ShotFilter.launcher(getConfig().launchers, e.item()) || !active(player)) {
       return;
     }
     RangedHeartseeker seeker = PairAbility.owned(RangedHeartseeker.ID, RangedHeartseeker.class);

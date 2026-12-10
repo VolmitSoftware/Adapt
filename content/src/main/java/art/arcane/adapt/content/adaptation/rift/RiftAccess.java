@@ -38,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.item.BoundEnderPearl;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -50,6 +51,7 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockBurnEvent;
 import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
 import art.arcane.adapt.platform.event.block.BlockPistonEvent;
+import art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent;
 import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
@@ -132,6 +134,13 @@ public class RiftAccess extends SimpleAdaptation<RiftAccess.Config> {
     boolean mainHandBound = BoundEnderPearl.isBindableItem(mainHand);
     boolean offHandBound = BoundEnderPearl.isBindableItem(offHand);
 
+    if (BlockClicks.opensBlock(event)) {
+      if (mainHandBound || (offHandBound && event.hand() == Hand.OFF_HAND)) {
+        event.setUseItem(UseResult.DENY);
+      }
+      return;
+    }
+
     // Cancel event if the enderpearl is in the offhand
     if (offHandBound && event.hand() != null && event.hand() == Hand.OFF_HAND) {
       event.setCancelled(true);
@@ -173,6 +182,12 @@ public class RiftAccess extends SimpleAdaptation<RiftAccess.Config> {
     for (BlockRef block : event.blocks()) {
       remote.blockChanged(block);
     }
+  }
+
+  /** A wither tearing through the chest; Bukkit keeps a remote view open onto a removed chest until it is closed. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityChangeBlockEvent event) {
+    remote.blockChanged(event.block());
   }
 
   @Handle(priority = EventPriority.MONITOR)

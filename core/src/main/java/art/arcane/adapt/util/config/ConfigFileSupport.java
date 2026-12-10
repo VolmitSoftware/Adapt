@@ -3,6 +3,7 @@ package art.arcane.adapt.util.config;
 import art.arcane.adapt.AdaptEnvironment;
 import art.arcane.adapt.util.common.io.Json;
 import art.arcane.adapt.util.project.config.ConfigRewriteReporter;
+import art.arcane.volmlib.util.hotload.ConfigHotloadEngine;
 import art.arcane.volmlib.util.io.IO;
 import com.google.gson.JsonElement;
 
@@ -80,7 +81,7 @@ public final class ConfigFileSupport {
           String canonical = serialize(loaded, canonicalFile, sourceTag);
           if (!normalize(canonical).equals(normalize(raw))) {
             ConfigRewriteReporter.reportRewrite(canonicalFile, sourceTag, raw, canonical);
-            IO.writeAll(canonicalFile, canonical);
+            writeTracked(canonicalFile, canonical);
           }
         }
         return loaded;
@@ -99,7 +100,7 @@ public final class ConfigFileSupport {
     }
 
     T normalizedFallback = normalizeConfig(fallback, normalizeBeforeWrite);
-    IO.writeAll(canonicalFile, serialize(normalizedFallback, canonicalFile, sourceTag));
+    writeTracked(canonicalFile, serialize(normalizedFallback, canonicalFile, sourceTag));
     recordMissingConfigCreated();
     return normalizedFallback;
   }
@@ -111,15 +112,28 @@ public final class ConfigFileSupport {
       Consumer<T> normalizeBeforeWrite
   ) throws IOException {
     T normalized = normalizeConfig(defaults, normalizeBeforeWrite);
-    String canonical = serialize(normalized, canonicalFile, sourceTag);
-    Path target = canonicalFile.toPath().toAbsolutePath();
-    Files.createDirectories(target.getParent());
-    Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
+    writeTracked(canonicalFile, serialize(normalized, canonicalFile, sourceTag) + System.lineSeparator());
+  }
+
+  /** Replaces the file through the running hotload, so its watcher does not apply Adapt's own write as an edit. */
+  private static void writeTracked(File file, String content) throws IOException {
+    Path target = file.toPath().toAbsolutePath();
     try {
-      Files.writeString(temporary, canonical + System.lineSeparator());
-      Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-    } finally {
-      Files.deleteIfExists(temporary);
+      ConfigHotload.<Void>writeTracked(file, () -> {
+        Files.createDirectories(target.getParent());
+        Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
+        try {
+          Files.writeString(temporary, content);
+          Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+          Files.deleteIfExists(temporary);
+        }
+        return new ConfigHotloadEngine.Written<>(content, null);
+      });
+    } catch (IOException | RuntimeException failure) {
+      throw failure;
+    } catch (Exception failure) {
+      throw new IOException("Failed to write " + file, failure);
     }
   }
 

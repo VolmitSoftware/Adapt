@@ -97,7 +97,7 @@ class BookboundRunesTest extends GolemAbilityTest {
 
   private void use() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bench.player.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
     bench.advance(1);
   }
 }

@@ -14,17 +14,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** A thrown block, or several moving as one rigid piece; it places itself on landing or drops as items. */
+/** A thrown block, or several moving as one rigid piece; it places itself on landing or drops the item it keeps. */
 public class AdaptThrownBlock extends AdaptEntity {
     private boolean live;
     private final List<BlockStateRef> blocks = new ArrayList<>();
@@ -74,27 +71,20 @@ public class AdaptThrownBlock extends AdaptEntity {
     }
 
     /**
-     * Places the blocks where they can go when {@code place}. Blocks that do not go down drop as their items, unless the
-     * flight keeps a real item: that one drops instead when no block was placed.
+     * Places the blocks where they can go when {@code place}; the rest vanish, since a carried block is never an item.
+     * The real item the flight keeps drops when no block was placed.
      */
     private void land(Vec3 at, boolean place) {
         if (!(level() instanceof ServerLevel level)) {
             return;
         }
         boolean placed = false;
-        for (int i = 0; i < blocks.size(); i++) {
+        for (int i = 0; i < blocks.size() && place; i++) {
             Vec3 point = at.add(offsets.get(i)).add(0.0D, 0.5D, 0.0D);
-            BlockPos pos = BlockPos.containing(point.x(), point.y(), point.z());
-            BlockRef target = ModRefs.block(level, pos);
-            BlockStateRef state = blocks.get(i);
-            if (place && target.isReplaceable() && !target.isLiquid()) {
-                target.setState(state, true);
+            BlockRef target = ModRefs.block(level, BlockPos.containing(point.x(), point.y(), point.z()));
+            if (target.isReplaceable() && !target.isLiquid()) {
+                target.setState(blocks.get(i), true);
                 placed = true;
-            } else if (!keeps.present()) {
-                BlockState dropped = ModRefs.state(state);
-                if (!dropped.isAir()) {
-                    Block.popResource(level, pos, new ItemStack(dropped.getBlock()));
-                }
             }
         }
         if (!placed) {

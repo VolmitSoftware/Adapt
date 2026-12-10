@@ -16,9 +16,6 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
@@ -40,11 +37,6 @@ public final class ClodCall extends PairAbility<ClodCall.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(byLevel(getConfig().markTicksByLevel, level) * 50D, 1), 1);
     statLore(v, byLevel(getConfig().petsByLevel, level), 2);
-  }
-
-  @Handle(priority = EventPriority.HIGH)
-  public void on(ProjectileHitEvent e) {
-    clod(Clods.of(e));
   }
 
   private void clod(@Nullable Clods.Hit hit) {

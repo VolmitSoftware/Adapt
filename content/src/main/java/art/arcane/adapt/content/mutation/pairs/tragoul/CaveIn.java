@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -25,7 +26,6 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -44,10 +44,9 @@ public final class CaveIn extends RitesSaveAbility<CaveIn.Config> {
   private static final Id DEEPSLATE = Id.minecraft("deepslate");
   private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
   private static final Id AIR = Id.minecraft("air");
-  private final StandingCells standing = new StandingCells();
   private final TemporaryBlockJournal journal = new TemporaryBlockJournal(this, "tragoul-cave-in",
       (BlockRef block, int tag) -> {
-        standing.remove(block);
+        TemporaryBlocks.release(block);
         if (block.type().equals(STONE) || block.type().equals(DEEPSLATE)) {
           block.setType(AIR, false);
         }
@@ -89,13 +88,6 @@ public final class CaveIn extends RitesSaveAbility<CaveIn.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(ChunkEvent e) {
     journal.on(e);
-  }
-
-  @Handle(priority = EventPriority.HIGHEST)
-  public void on(BlockBreakEvent e) {
-    if (standing.contains(e.block())) {
-      e.setDropItems(false);
-    }
   }
 
   @Override
@@ -192,12 +184,12 @@ public final class CaveIn extends RitesSaveAbility<CaveIn.Config> {
     }
     shell.add(new Sealed(block, block.state()));
     block.setType(rock, false);
-    standing.add(block);
+    TemporaryBlocks.hold(block);
   }
 
   private void open(List<Sealed> shell, Id rock) {
     for (Sealed sealed : shell) {
-      standing.remove(sealed.block());
+      TemporaryBlocks.release(sealed.block());
       if (sealed.block().type().equals(rock)) {
         sealed.block().setState(sealed.before(), false);
       }

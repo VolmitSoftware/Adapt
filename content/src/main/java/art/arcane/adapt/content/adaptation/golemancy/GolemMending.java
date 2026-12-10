@@ -201,7 +201,7 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     if (bound.isEmpty()) {
       return;
     }
-    double bonus = MendingRules.ingotBonus(getConfig().healBonusByLevel, ownerLevel(bound.get().owner()));
+    double bonus = MendingRules.ingotBonus(getConfig().healBonusByLevel, ownerEffectLevel(bound.get().owner()));
     if (bonus <= 0D) {
       return;
     }
@@ -360,7 +360,7 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
   }
 
   int ownerLevel(GolemHandle handle) {
-    return ownerLevel(handle.owner());
+    return ownerEffectLevel(handle.owner());
   }
 
   boolean ownerOnline(GolemHandle handle) {

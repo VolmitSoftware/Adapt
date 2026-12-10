@@ -18,9 +18,24 @@ public final class AbilityDamage {
   private AbilityDamage() {
   }
 
-  /** Deals {@code amount} damage to {@code target}, attributed to {@code source}. Needs a running core. */
+  /**
+   * Deals {@code amount} damage to {@code target}, attributed to {@code source}, for a strike that lands once per
+   * trigger. It lands in full even inside the hurt cooldown of a hit the target just took, and leaves that cooldown as
+   * it was, so the next hit is weighed against the hit before the strike. Armor, effects, enchantments and a raised
+   * shield still apply. Needs a running core.
+   */
   public static void deal(LivingRef target, double amount, EntityRef source) {
     Engine.bridge().combat().dealAbilityDamage(Objects.requireNonNull(target, "target"), amount,
+        Objects.requireNonNull(source, "source"));
+  }
+
+  /**
+   * Deals {@code amount} damage to {@code target}, attributed to {@code source}, for a strike that repeats on one
+   * target, such as a bleed, a burn or several clods. It takes the hurt cooldown like any other hit: inside it, only
+   * what it has above the hit that opened the cooldown lands. Needs a running core.
+   */
+  public static void repeat(LivingRef target, double amount, EntityRef source) {
+    Engine.bridge().combat().repeatAbilityDamage(Objects.requireNonNull(target, "target"), amount,
         Objects.requireNonNull(source, "source"));
   }
 

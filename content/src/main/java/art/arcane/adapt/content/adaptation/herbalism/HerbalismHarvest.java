@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.herbalism;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -118,8 +119,8 @@ public final class HerbalismHarvest {
 
     double share = paid ? XpProvenance.harvestXpMultiplier(owner.getSkill(), b)
         * XpProvenance.fieldCycleMultiplier(owner.getSkill(), p, b) : 0D;
-    if (share > 0D) {
-      SkillHerbalism.Config skill = (SkillHerbalism.Config) owner.getSkill().getConfig();
+    SkillHerbalism.Config skill = share > 0D ? herbalismConfig() : null;
+    if (skill != null) {
       owner.xp(p, b.center(), skill.harvestPerAgeXP * commitData.age() * share);
       if (seedConsumed) {
         owner.xp(p, b.center(), skill.plantCropSeedsXP * share);
@@ -148,6 +149,18 @@ public final class HerbalismHarvest {
 
     HerbalismReplant.harvestFx(owner, p, b, crop, (ThreadLocalRandom.current().nextDouble() < (1D / (double) owner.getLevel(p))));
     return true;
+  }
+
+  /**
+   * Herbalism's harvest rates: the owner's own skill, or the registered Herbalism skill for an owner on a mutated line,
+   * whose config is the pair's.
+   */
+  private @Nullable SkillHerbalism.Config herbalismConfig() {
+    if (owner.getSkill().getConfig() instanceof SkillHerbalism.Config own) {
+      return own;
+    }
+    Skill<?> herbalism = AdaptApi.content().skill(SkillHerbalism.ID).orElse(null);
+    return herbalism != null && herbalism.getConfig() instanceof SkillHerbalism.Config config ? config : null;
   }
 
   /** Where items carry components, marks harvested food with who grew it. */

@@ -6,6 +6,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.block.BlockCookEvent;
 import art.arcane.adapt.platform.event.block.BlockFormEvent;
 import art.arcane.adapt.platform.event.block.BlockPistonEvent;
+import art.arcane.adapt.platform.event.block.FurnaceBurnEvent;
 import art.arcane.adapt.platform.event.block.FurnaceSmeltEvent;
 import art.arcane.adapt.platform.event.inventory.BrewEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -85,6 +86,25 @@ class BlockGapTranslationsTest {
     assertThat(seen.get()).isInstanceOf(FurnaceSmeltEvent.class);
     assertThat(seen.get().source()).isSameAs(refs.wrap(source, ItemRef.class));
     assertThat(event.getResult()).isSameAs(boosted);
+  }
+
+  @Test
+  void furnaceBurnReportsTheFuelAndWritesBackCancel() {
+    Block furnace = mock(Block.class);
+    ItemStack fuel = mock(ItemStack.class);
+    org.bukkit.event.inventory.FurnaceBurnEvent event = new org.bukkit.event.inventory.FurnaceBurnEvent(furnace, fuel, 100);
+    AtomicReference<FurnaceBurnEvent> seen = new AtomicReference<>();
+    bus.register(this, FurnaceBurnEvent.class, EventPriority.HIGHEST, core -> {
+      seen.set(core);
+      core.setCancelled(true);
+    });
+
+    BlockGapTranslations.FUEL.bridge(event, core -> bus.post(core, EventPriority.HIGHEST));
+
+    assertThat(seen.get().block()).isSameAs(refs.wrap(furnace, BlockRef.class));
+    assertThat(seen.get().fuel()).isSameAs(refs.wrap(fuel, ItemRef.class));
+    assertThat(seen.get().burnTime()).isEqualTo(100);
+    assertThat(event.isCancelled()).isTrue();
   }
 
   @Test

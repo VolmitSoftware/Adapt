@@ -12,16 +12,20 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.item.BoundEnderPearl;
+import art.arcane.adapt.content.menu.StoreClaims;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -30,14 +34,18 @@ import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.ChestMenu;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -45,10 +53,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Rift leading Golemancy, third ability: sneak-right-click one of your golems with a Reliquary Portkey to bind it, then
- * use the Portkey anywhere in the golem's world to open its cargo. You take items out; anything you put in comes back.
+ * use the Portkey anywhere in the golem's world to open its cargo. Every stack, on every page, leaves the golem while
+ * the view is open; what you leave in the view goes back to it, and anything you put in comes back to you.
  */
 public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
   private static final Id CUE = Id.adapt("rift/remote_cargo");
@@ -57,8 +67,19 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
   private static final DataKey<String> BOUND_GOLEMS = DataKey.adapt("rift_remote_cargo_golems", DataCodecs.STRING);
   private static final int ROW = 9;
   private static final int MAX_SLOTS = 54;
+  /** Stacks on a page once the cargo outgrows one window; the row under them pages. */
+  private static final int PAGE = MAX_SLOTS - ROW;
+  private static final int NAV_PREV = PAGE;
+  private static final int NAV_INFO = PAGE + 4;
+  private static final int NAV_NEXT = MAX_SLOTS - 1;
+  private static final String SKIN = "rift:cargo";
+  private static final String KIT = "rift";
+  /** Take-only cells: a store whose resting rim says nothing goes back in. */
+  private static final MenuSkin.Cell TAKE_ONLY = new MenuSkin.Cell(MenuSkin.Role.STORE, MenuSkin.Tone.IDLE, "");
+  private static final Id PANE = Id.minecraft("gray_stained_glass_pane");
+  private static final Id ARROW = Id.minecraft("arrow");
 
-  private final Map<UUID, Long> boundAt = new ConcurrentHashMap<>();
+  private final Map<UUID, Cargo> views = new ConcurrentHashMap<>();
 
   public RemoteCargo(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("copper_block"));
@@ -82,8 +103,10 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
       return;
     }
     e.setCancelled(true);
-    boundAt.put(player.uuid(), AdaptApi.platform().host().currentTick());
-    fire(player, golem.entity(), golem.entity().location(), false, new Use(golem, true));
+    if (UseDebounce.mayUse(e)) {
+      UseDebounce.bound(e);
+      fire(player, golem.entity(), golem.entity().location(), false, new Use(golem, true));
+    }
   }
 
   @ReceiveCancelledEvents
@@ -100,8 +123,7 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
       return;
     }
     e.setUseItem(UseResult.DENY);
-    Long bindTick = boundAt.get(player.uuid());
-    if (bindTick != null && bindTick == AdaptApi.platform().host().currentTick()) {
+    if (!UseDebounce.mayUse(e)) {
       return;
     }
     GolemHandle golem = owned(player, bound);
@@ -159,119 +181,159 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
   }
 
   private boolean open(PlayerRef player, GolemHandle golem) {
-    List<String> stored = List.copyOf(golem.state().carried());
-    List<ItemRef> shown = new ArrayList<>();
-    for (String encoded : stored) {
-      ItemRef item = decode(encoded);
-      if (item != null && shown.size() < MAX_SLOTS) {
-        shown.add(item);
-      }
-    }
-    int size = Math.max(ROW, Math.min(MAX_SLOTS, ((shown.size() + ROW - 1) / ROW) * ROW));
-    String title = Text.key("adapt.mutated.signature.rift.golemancy.third.title").resolve();
-    StorageView view = AdaptApi.platform().menus().openStorage(player, title, size,
-        (StorageView closed) -> closed(player, golem, shown, closed));
-    if (view == null) {
+    StoreClaims.Claim claim = StoreClaims.claim(player.uuid(), golem.id());
+    if (claim == null) {
       return false;
     }
-    for (int slot = 0; slot < shown.size(); slot++) {
-      view.inventory().setItem(slot, shown.get(slot).copy());
+    if (!AdaptApi.scheduler().runEntity(golem.entity(), () -> lift(player, golem, claim), claim::release)) {
+      claim.release();
+      return false;
     }
+    return true;
+  }
+
+  /** On the golem's thread: takes every stack out of its cargo, so it cannot deliver one while any page shows it. */
+  private void lift(PlayerRef player, GolemHandle golem, StoreClaims.Claim claim) {
+    MobRef carrier = golem.entity();
+    if (golem.isRetired() || !carrier.isValid()) {
+      claim.release();
+      return;
+    }
+    List<String> kept = new ArrayList<>();
+    List<ItemRef> lifted = new ArrayList<>();
+    for (String encoded : golem.state().carried()) {
+      ItemRef item = decode(encoded);
+      if (item == null || item.isEmpty()) {
+        kept.add(encoded);
+      } else {
+        lifted.add(item);
+      }
+    }
+    if (lifted.isEmpty()) {
+      claim.release();
+      AdaptApi.scheduler().runEntity(player, () -> empty(player));
+      return;
+    }
+    golem.setCarriedEncoded(kept);
+    Loc origin = carrier.location();
+    RiftFidelity.tear(this, origin.add(0D, 1.2D, 0D), player);
+    Cargo cargo = new Cargo(player, golem, origin, lifted, claim);
+    Runnable unshown = once(() -> {
+      claim.release();
+      stow(cargo, cargo.remaining());
+    });
+    if (!AdaptApi.scheduler().runEntity(player, () -> show(cargo, unshown), unshown)) {
+      unshown.run();
+    }
+  }
+
+  private void show(Cargo cargo, Runnable unshown) {
+    PlayerRef player = cargo.player;
+    int size = cargo.windowSize();
+    String title = Text.key("adapt.mutated.signature.rift.golemancy.third.title").resolve();
+    StorageView view = AdaptApi.platform().menus().openStorage(player, title, size, cargo.skin(size),
+        (StorageView closed) -> closed(cargo, closed));
+    if (view == null) {
+      unshown.run();
+      return;
+    }
+    cargo.view = view;
+    views.put(player.uuid(), cargo);
+    cargo.claim.shown(view);
+    cargo.render();
     Fx.cue(this, RiftFidelity.hand(player).add(player.eyeLocation().direction().withY(0D).multiply(0.4D)),
         new FxCue(RiftCues.ACCESS_TEAR, RiftCues.facing(player.eyeLocation().direction())), FxPriority.TRANSITION,
         FxKind.AESTHETIC, player, (FxEmitter unused) -> {
         });
-    MobRef carrier = golem.entity();
-    AdaptApi.scheduler().runEntity(carrier, () -> RiftFidelity.tear(this, carrier.location().add(0D, 1.2D, 0D),
-        player));
     cue(player.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter cueFx) -> cueFx
         .particle(Particles.PORTAL, 10, 0D, 0.5D, 0D, 0.4D, 0.05D)
         .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.6F, 1.0F));
-    return true;
   }
 
-  private void closed(PlayerRef player, GolemHandle golem, List<ItemRef> shown, StorageView view) {
-    List<ItemRef> allowance = new ArrayList<>();
-    for (ItemRef item : shown) {
-      allowance.add(item.copy());
-    }
-    List<ItemRef> returned = new ArrayList<>();
-    for (ItemRef item : view.inventory().contents()) {
-      if (item == null || item.isEmpty()) {
-        continue;
-      }
-      int left = item.amount();
-      for (ItemRef allowed : allowance) {
-        if (left <= 0) {
-          break;
-        }
-        if (allowed.amount() > 0 && allowed.isSimilar(item)) {
-          int kept = Math.min(left, allowed.amount());
-          allowed.setAmount(allowed.amount() - kept);
-          left -= kept;
-        }
-      }
-      if (left > 0) {
-        returned.add(item.copyWithAmount(left));
-      }
-    }
-    List<ItemRef> taken = new ArrayList<>();
-    for (ItemRef allowed : allowance) {
-      if (allowed.amount() > 0) {
-        taken.add(allowed);
-      }
-    }
-    give(player, returned);
-    if (taken.isEmpty()) {
+  /** A page arrow flips the page; every other click on the nav row is refused. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(InventoryClickEvent e) {
+    StorageView window = AdaptApi.platform().menus().currentStorage(e.player());
+    Cargo cargo = views.get(e.player().uuid());
+    if (cargo == null || cargo.view != window || !cargo.paged() || e.rawSlot() < PAGE || e.rawSlot() >= MAX_SLOTS) {
       return;
     }
-    RiftFidelity.outOfTear(this, player, taken.getFirst().copyWithAmount(1));
-    MobRef body = golem.entity();
-    if (!AdaptApi.scheduler().runEntity(body, () -> takeFromCargo(player, golem, taken))) {
-      clawBack(player, taken);
-    }
-  }
-
-  private void takeFromCargo(PlayerRef player, GolemHandle golem, List<ItemRef> taken) {
-    if (golem.isRetired() || !golem.entity().isValid()) {
-      AdaptApi.scheduler().runEntity(player, () -> clawBack(player, taken));
+    e.setCancelled(true);
+    int next = cargo.page + (e.rawSlot() == NAV_NEXT ? 1 : e.rawSlot() == NAV_PREV ? -1 : 0);
+    if (next == cargo.page || next < 0 || next >= cargo.pages()) {
       return;
     }
-    List<String> remaining = new ArrayList<>();
-    for (String encoded : golem.state().carried()) {
-      ItemRef item = decode(encoded);
-      if (item == null) {
-        remaining.add(encoded);
-        continue;
-      }
-      for (ItemRef owed : taken) {
-        if (owed.amount() > 0 && item.amount() > 0 && owed.isSimilar(item)) {
-          int moved = Math.min(owed.amount(), item.amount());
-          owed.setAmount(owed.amount() - moved);
-          item.setAmount(item.amount() - moved);
-        }
-      }
-      if (item.amount() > 0) {
-        remaining.add(items().encode(item));
-      }
+    give(e.player(), cargo.settle());
+    cargo.page = next;
+    cargo.render();
+    sfx(e.player().location(), Sounds.UI_BUTTON_CLICK, 0.3F, 1.4F, FxKind.AESTHETIC, e.player());
+  }
+
+  /** What is left on every page goes back to the golem; anything the player put in goes back to the player. */
+  private void closed(Cargo cargo, StorageView view) {
+    if (!cargo.claim.active()) {
+      return;
     }
-    golem.setCarriedEncoded(remaining);
-    List<ItemRef> shortfall = new ArrayList<>();
-    for (ItemRef owed : taken) {
-      if (owed.amount() > 0) {
-        shortfall.add(owed);
-      }
+    cargo.claim.release();
+    views.remove(cargo.player.uuid(), cargo);
+    cargo.view = view;
+    give(cargo.player, cargo.settle());
+    if (!cargo.taken.isEmpty()) {
+      RiftFidelity.outOfTear(this, cargo.player, cargo.taken.getFirst().copyWithAmount(1));
     }
-    if (!shortfall.isEmpty()) {
-      AdaptApi.scheduler().runEntity(player, () -> clawBack(player, shortfall));
+    List<ItemRef> back = cargo.remaining();
+    if (!back.isEmpty()) {
+      stow(cargo, back);
     }
   }
 
-  private static void clawBack(PlayerRef player, List<ItemRef> owed) {
-    for (ItemRef item : owed) {
-      player.inventory().removeSimilar(item, item.amount());
+  /** Puts {@code stacks} back into the golem's cargo, or hands them to the player when the golem is gone. */
+  private static void stow(Cargo cargo, List<ItemRef> stacks) {
+    GolemHandle golem = cargo.golem;
+    Runnable handBack = once(() -> handBack(cargo, stacks));
+    boolean scheduled = AdaptApi.scheduler().runEntity(golem.entity(), () -> {
+      if (golem.isRetired() || !golem.entity().isValid()) {
+        handBack.run();
+        return;
+      }
+      List<String> carried = new ArrayList<>(golem.state().carried());
+      for (ItemRef stack : stacks) {
+        carried.add(items().encode(stack));
+      }
+      golem.setCarriedEncoded(carried);
+    }, handBack);
+    if (!scheduled) {
+      handBack.run();
     }
+  }
+
+  private static void handBack(Cargo cargo, List<ItemRef> stacks) {
+    PlayerRef player = cargo.player;
+    Runnable spill = once(() -> spill(cargo.origin, stacks));
+    if (!AdaptApi.scheduler().runEntity(player, () -> give(player, stacks), spill)) {
+      spill.run();
+    }
+  }
+
+  private static void spill(Loc at, List<ItemRef> stacks) {
+    boolean scheduled = AdaptApi.scheduler().runAt(at, () -> {
+      for (ItemRef stack : stacks) {
+        at.world().dropItemNaturally(at.position(), stack);
+      }
+    });
+    if (!scheduled) {
+      AdaptApi.log().warn("Remote Cargo could not return " + stacks.size() + " stacks at " + at + ".");
+    }
+  }
+
+  private static Runnable once(Runnable task) {
+    AtomicBoolean ran = new AtomicBoolean();
+    return () -> {
+      if (ran.compareAndSet(false, true)) {
+        task.run();
+      }
+    };
   }
 
   private static void give(PlayerRef player, List<ItemRef> stacks) {
@@ -298,6 +360,12 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
       }
     }
     return null;
+  }
+
+  /** An empty cargo opens no window: the Portkey fizzles and says so, and the next use is free to open. */
+  private void empty(PlayerRef player) {
+    failed(player);
+    HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.mutated.signature.rift.golemancy.third.empty").resolve());
   }
 
   private void failed(PlayerRef player) {
@@ -345,6 +413,165 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
   }
 
   private record Use(GolemHandle golem, boolean bind) {
+  }
+
+  /**
+   * One open cargo window over stacks lifted out of the golem. The stacks are split into pages of {@link #PAGE} once
+   * they outgrow one window; each page keeps what is still on it. A page is settled when it is turned away from or the
+   * window closes: what is missing was taken, anything extra goes back to the player, and on close what every page
+   * still holds goes back to the golem.
+   */
+  private static final class Cargo {
+    private final PlayerRef player;
+    private final GolemHandle golem;
+    private final Loc origin;
+    private final int stacks;
+    private final List<List<ItemRef>> pages = new ArrayList<>();
+    private final List<ItemRef> taken = new ArrayList<>();
+    private final StoreClaims.Claim claim;
+    private int page;
+    private StorageView view;
+
+    private Cargo(PlayerRef player, GolemHandle golem, Loc origin, List<ItemRef> stacks, StoreClaims.Claim claim) {
+      this.player = player;
+      this.claim = claim;
+      this.golem = golem;
+      this.origin = origin;
+      this.stacks = stacks.size();
+      int perPage = stacks.size() > MAX_SLOTS ? PAGE : MAX_SLOTS;
+      for (int start = 0; start < stacks.size() || start == 0; start += perPage) {
+        pages.add(new ArrayList<>(stacks.subList(start, Math.min(stacks.size(), start + perPage))));
+      }
+    }
+
+    boolean paged() {
+      return pages.size() > 1;
+    }
+
+    int pages() {
+      return pages.size();
+    }
+
+    int windowSize() {
+      return paged() ? MAX_SLOTS : Math.max(ROW, ((stacks + ROW - 1) / ROW) * ROW);
+    }
+
+    /** What every page still holds. */
+    List<ItemRef> remaining() {
+      List<ItemRef> left = new ArrayList<>();
+      for (List<ItemRef> shown : pages) {
+        left.addAll(shown);
+      }
+      return left;
+    }
+
+    /** Every cargo cell take-only; a paged window adds its nav row, an arrow a button only where it turns a page. */
+    MenuSkin skin(int size) {
+      if (size == ROW) {
+        MenuSkin.Builder skin = MenuSkin.builder(SKIN, KIT).panel(0, 0, MenuSkin.DISPENSER_SIDE, MenuSkin.DISPENSER_SIDE, "");
+        for (int slot = 0; slot < ROW; slot++) {
+          skin.cell(slot, TAKE_ONLY);
+        }
+        return skin.build();
+      }
+      int cells = paged() ? PAGE : size;
+      MenuSkin.Builder skin = MenuSkin.builder(SKIN, KIT).panel(0, 0, ChestMenu.COLUMNS, cells / ROW, "");
+      for (int slot = 0; slot < cells; slot++) {
+        skin.cell(slot, TAKE_ONLY);
+      }
+      if (paged()) {
+        for (int slot = PAGE; slot < MAX_SLOTS; slot++) {
+          skin.cell(slot, MenuSkin.Cell.of(MenuSkin.Role.NONE));
+        }
+        skin.cell(NAV_INFO, MenuSkin.Cell.of(MenuSkin.Role.SHOW));
+        if (page > 0) {
+          skin.cell(NAV_PREV, MenuSkin.Cell.of(MenuSkin.Role.BUTTON));
+        }
+        if (page < pages.size() - 1) {
+          skin.cell(NAV_NEXT, MenuSkin.Cell.of(MenuSkin.Role.BUTTON));
+        }
+      }
+      return skin.build();
+    }
+
+    void render() {
+      List<ItemRef> shown = pages.get(page);
+      int cells = paged() ? PAGE : view.size();
+      for (int slot = 0; slot < cells; slot++) {
+        if (slot < shown.size()) {
+          view.inventory().setItem(slot, shown.get(slot).copy());
+        } else {
+          view.inventory().clear(slot);
+        }
+      }
+      if (!paged()) {
+        return;
+      }
+      for (int slot = PAGE; slot < MAX_SLOTS; slot++) {
+        view.inventory().setItem(slot, nav(PANE, " "));
+      }
+      view.inventory().setItem(NAV_INFO, nav(PANE, TextFormat.GRAY + Text.key("adapt.crafting.backpacks.page")
+          .withMarkup("page", String.valueOf(page + 1)).withMarkup("pages", String.valueOf(pages.size())).resolve()));
+      if (page > 0) {
+        view.inventory().setItem(NAV_PREV, nav(ARROW, TextFormat.YELLOW + Text.key("adapt.crafting.backpacks.prev_page").resolve()));
+      }
+      if (page < pages.size() - 1) {
+        view.inventory().setItem(NAV_NEXT, nav(ARROW, TextFormat.YELLOW + Text.key("adapt.crafting.backpacks.next_page").resolve()));
+      }
+      view.reskin(skin(MAX_SLOTS));
+    }
+
+    /**
+     * Settles the shown page against its cells: what is gone is added to {@link #taken}, the page keeps what is left,
+     * and what was put in is returned to be handed back.
+     */
+    List<ItemRef> settle() {
+      List<ItemRef> allowance = new ArrayList<>();
+      for (ItemRef item : pages.get(page)) {
+        allowance.add(item.copy());
+      }
+      List<ItemRef> returned = new ArrayList<>();
+      int cells = paged() ? PAGE : view.size();
+      for (int slot = 0; slot < cells; slot++) {
+        ItemRef item = view.inventory().item(slot);
+        if (item == null || item.isEmpty()) {
+          continue;
+        }
+        int left = item.amount();
+        for (ItemRef allowed : allowance) {
+          if (left <= 0) {
+            break;
+          }
+          if (allowed.amount() > 0 && allowed.isSimilar(item)) {
+            int kept = Math.min(left, allowed.amount());
+            allowed.setAmount(allowed.amount() - kept);
+            left -= kept;
+          }
+        }
+        if (left > 0) {
+          returned.add(item.copyWithAmount(left));
+        }
+      }
+      List<ItemRef> kept = new ArrayList<>();
+      for (int index = 0; index < allowance.size(); index++) {
+        ItemRef owed = allowance.get(index);
+        ItemRef had = pages.get(page).get(index);
+        if (owed.amount() > 0) {
+          taken.add(owed);
+        }
+        if (had.amount() > owed.amount()) {
+          kept.add(had.copyWithAmount(had.amount() - owed.amount()));
+        }
+      }
+      pages.set(page, kept);
+      return returned;
+    }
+
+    private static ItemRef nav(Id type, String name) {
+      ItemRef item = items().create(type, 1);
+      item.setDisplayName(name);
+      return item;
+    }
   }
 
   @ConfigDescription("A Reliquary Portkey binds your golems and opens their cargo from afar.")

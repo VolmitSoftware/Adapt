@@ -66,7 +66,7 @@ class ThunderDashTest {
     sea.bench.player.setOnGround(false);
     sea.bench.player.setVelocity(new Vec3(1D, 0.2D, 0D));
     sea.bench.adapt.post(new PlayerInteractEvent(sea.bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        FakeItem.empty(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        FakeItem.empty(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     sea.bench.advance(3);
   }
 }

@@ -218,14 +218,14 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerRespawnEvent e) {
-    vault.restorePending(e.player());
+    vault.restorePending(e.player(), false);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerJoinEvent e) {
     PlayerRef p = e.player();
     settleInventory(p);
-    AdaptApi.scheduler().runEntity(p, () -> vault.restorePending(p), 20);
+    AdaptApi.scheduler().runEntity(p, () -> vault.restorePending(p, false), 20);
   }
 
   @Handle(priority = EventPriority.MONITOR)

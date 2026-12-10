@@ -47,7 +47,7 @@ class RangersHatchetTest {
     axes.bench.ability("axes", "ranged", AbilitySlot.FIRST, 1);
     ProjectileRef ball = axes.thrown("iron_axe");
     axes.bench.adapt.post(new PlayerInteractEvent(axes.bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        FakeItem.empty(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        FakeItem.empty(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(ball.velocity().z()).isGreaterThan(1D);
     ProjectileRef stamped = axes.stamped(5D);
@@ -60,7 +60,7 @@ class RangersHatchetTest {
     axes.bench.ability("axes", "ranged", AbilitySlot.FIRST, 1);
     ProjectileRef ball = axes.thrown("iron_axe");
     axes.bench.adapt.post(new PlayerInteractEvent(axes.bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        FakeItem.empty(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        FakeItem.empty(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     ball.remove();
     axes.bench.advance(20);

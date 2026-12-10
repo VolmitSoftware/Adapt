@@ -223,6 +223,8 @@ public record CustomModel(Id material, int model, Id modelKey, String headTextur
     private JsonObject json = new JsonObject();
     /** False while the file on disk could not be parsed: the in-memory entries then never replace it. */
     private boolean writable = true;
+    /** What the file held when the entries were last read from it or written to it; null before either. */
+    private String synced;
 
     private UpdateChecker() {
       modelsFile = AdaptEnvironment.dataFile("models.toml");
@@ -248,7 +250,9 @@ public record CustomModel(Id material, int model, Id modelKey, String headTextur
         }
 
         try {
-          json = parseModels(IO.readAll(modelsFile));
+          String raw = IO.readAll(modelsFile);
+          json = parseModels(raw);
+          synced = raw;
           writable = true;
           return true;
         } catch (IOException error) {
@@ -265,6 +269,7 @@ public record CustomModel(Id material, int model, Id modelKey, String headTextur
       synchronized (lock) {
         try {
           json = parseModels(raw);
+          synced = raw;
           writable = true;
           cache.clear();
           return true;
@@ -425,7 +430,9 @@ public record CustomModel(Id material, int model, Id modelKey, String headTextur
 
     /**
      * Writes the entries when the file is missing, or when it still parses and the entries were loaded from it.
-     * Otherwise the file is left as it is; returns what the file then holds.
+     * Otherwise the file is left as it is; returns what the file then holds. A file edited since the entries were read
+     * or written, and not loaded by the watcher yet, is loaded instead of overwritten; entries it lacks are added again
+     * the next time they are asked for.
      */
     private String writeSerialized() throws IOException {
       synchronized (lock) {
@@ -435,9 +442,17 @@ public record CustomModel(Id material, int model, Id modelKey, String headTextur
             writable = false;
             return current;
           }
+          if (!ConfigFileSupport.normalize(current).equals(ConfigFileSupport.normalize(synced))) {
+            json = parseModels(current);
+            synced = current;
+            cache.clear();
+            GENERATION.incrementAndGet();
+            return current;
+          }
         }
         String toml = ConfigFileSupport.serializeJsonElementToToml(json);
         IO.writeAll(modelsFile, toml);
+        synced = toml;
         writable = true;
         return toml;
       }

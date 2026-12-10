@@ -68,7 +68,7 @@ public final class PatchKit extends PairAbility<PatchKit.Config> {
     return true;
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
     if (!isPatch(e.recipeKey())) {
       return;

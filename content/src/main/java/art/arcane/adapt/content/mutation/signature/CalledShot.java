@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -96,11 +97,12 @@ public final class CalledShot extends Signature<CalledShot.Config> {
     }
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     ItemRef item = e.item();
-    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, item)) {
+    if (!e.startsItemUse() || !ShotFilter.launcher(getConfig().launchers, item)) {
       return;
     }
     Marked mark = marked.get(player.uuid());

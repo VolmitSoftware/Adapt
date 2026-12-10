@@ -19,7 +19,6 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
@@ -46,11 +45,6 @@ public final class BarbedClods extends PairAbility<BarbedClods.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, byLevel(getConfig().hitsPerStackByLevel, level), 1);
     statLore(v, byLevel(getConfig().maxStacksByLevel, level), 2);
-  }
-
-  @Handle(priority = EventPriority.HIGH)
-  public void on(ProjectileHitEvent e) {
-    clod(Clods.of(e));
   }
 
   private void clod(@Nullable Clods.Hit hit) {

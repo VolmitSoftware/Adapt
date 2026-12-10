@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -55,7 +56,8 @@ public final class HeavyLanding extends PairAbility<HeavyLanding.Config> {
     statLore(v, level >= getConfig().burstLevel ? Format.f(getConfig().burstRadius, 1) : "0", 2);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     if (getActiveLevel(e.player()) > 0) {
       launches.watch(e);

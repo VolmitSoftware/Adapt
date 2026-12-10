@@ -25,6 +25,7 @@
   "adapt.screen.one_path": "Kiệt tác hoặc đột biến, không bao giờ cả hai. Vĩnh viễn.",
   "adapt.screen.mutate_closed": "Bị khóa do kiệt tác",
   "adapt.screen.mutate_warning": "Vĩnh viễn. Cả hai kỹ năng không thể thành kiệt tác.",
+  "adapt.screen.mutate_no_leads": "Chưa có kỹ năng nào có thể dẫn dắt đột biến",
   "adapt.screen.masterwork_perk": "Đặc quyền",
   "adapt.screen.masterwork_adaptations": "Thích nghi",
   "adapt.screen.masterwork_when_learned": "Khi đã học",

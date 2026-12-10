@@ -111,6 +111,7 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
   private final Map<UUID, Map<PreviewKey, BlockDisplayRef>> previewDisplays = new ConcurrentHashMap<>();
   private final Map<UUID, ViewportSignature> viewportSignatures = new ConcurrentHashMap<>();
   private final Map<UUID, Long> lastViewportCheck = new ConcurrentHashMap<>();
+  private final Set<UUID> pendingViewportRefresh = ConcurrentHashMap.newKeySet();
   private final Set<PreviewOwnerKey> pendingPreviewSpawns = ConcurrentHashMap.newKeySet();
   private final Map<Long, Boolean> pendingSneakPreviews = new ConcurrentHashMap<>();
   private Subscription placementKey = Subscription.NONE;
@@ -409,26 +410,49 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
     long now = System.currentTimeMillis();
     Long previousCheck = lastViewportCheck.put(id, now);
     if (previousCheck != null && now - previousCheck < VIEWPORT_DEBOUNCE_MILLIS) {
+      scheduleViewportRefresh(p);
       return;
     }
 
-    withPlayerThread(p, e, () -> {
-      int level = getActiveLevel(p);
-      if (level <= 0) {
-        clearPlayerPreview(id);
+    withPlayerThread(p, e, () -> refreshViewport(p));
+  }
+
+  /** Re-reads the aim once the debounce window closes, so a move swallowed by it still lands in the preview. */
+  private void scheduleViewportRefresh(PlayerRef p) {
+    UUID id = p.uuid();
+    if (pendingViewportRefresh.add(id) && !AdaptApi.scheduler().runEntity(p, () -> runViewportRefresh(p),
+        VIEWPORT_DEBOUNCE_MILLIS / MIN_INTERVAL_MILLIS, () -> pendingViewportRefresh.remove(id))) {
+      pendingViewportRefresh.remove(id);
+    }
+  }
+
+  private void runViewportRefresh(PlayerRef p) {
+    pendingViewportRefresh.remove(p.uuid());
+    if (!isRuntimeRegistered()) {
+      return;
+    }
+    if (!buildingArmed(p) || !items().isBlock(p.inventory().mainHand().type())) {
+      clearResidualPreview(p);
+      return;
+    }
+    refreshViewport(p);
+  }
+
+  private void refreshViewport(PlayerRef p) {
+    if (getActiveLevel(p) <= 0) {
+      clearPlayerPreview(p.uuid());
+      return;
+    }
+
+    if (buildingArmed(p) && items().isBlock(p.inventory().mainHand().type())) {
+      BlockRef block = targetBlock(p);
+      Id currentHandMaterial = p.inventory().mainHand().type();
+      if (currentHandMaterial.isAir()) {
         return;
       }
-
-      if (buildingArmed(p) && items().isBlock(p.inventory().mainHand().type())) {
-        BlockRef block = targetBlock(p);
-        Id currentHandMaterial = p.inventory().mainHand().type();
-        if (currentHandMaterial.isAir()) {
-          return;
-        }
-        BlockFace viewPortBlock = getBlockFace(p);
-        runPlayerViewport(viewPortBlock, block, currentHandMaterial, p);
-      }
-    });
+      BlockFace viewPortBlock = getBlockFace(p);
+      runPlayerViewport(viewPortBlock, block, currentHandMaterial, p);
+    }
   }
 
   public void runPlayerViewport(BlockFace viewPortBlock, BlockRef block, Id handMaterial, PlayerRef p) {

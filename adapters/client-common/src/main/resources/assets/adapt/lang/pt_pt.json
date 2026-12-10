@@ -25,6 +25,7 @@
   "adapt.screen.one_path": "Obra-prima ou mutação, nunca ambas. Permanente.",
   "adapt.screen.mutate_closed": "Fechado pela obra-prima",
   "adapt.screen.mutate_warning": "Permanente. Sem obra-prima para as duas habilidades.",
+  "adapt.screen.mutate_no_leads": "Nenhuma habilidade pode liderar uma mutação ainda",
   "adapt.screen.masterwork_perk": "Vantagem",
   "adapt.screen.masterwork_adaptations": "Adaptações",
   "adapt.screen.masterwork_when_learned": "Ao aprender",

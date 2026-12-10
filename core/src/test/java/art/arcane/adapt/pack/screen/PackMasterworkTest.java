@@ -25,6 +25,9 @@ import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.surface.PackSupport;
 import art.arcane.adapt.pack.surface.SlotLook;
 import art.arcane.adapt.pack.text.LegacyText;
+import art.arcane.adapt.pack.text.Placement;
+import art.arcane.adapt.localization.catalog.MasterworkMessages;
+import art.arcane.volmlib.util.localization.VolmitLocales;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuButton;
@@ -35,6 +38,9 @@ import art.arcane.adapt.util.common.misc.MenuSounds;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -232,7 +238,7 @@ class PackMasterworkTest {
     List<MasteryView> masteries = new ArrayList<>();
     for (int index = 0; index < 3; index++) {
       masteries.add(new MasteryView("adapt:agility/set_" + index, "Set " + index, ScreenFixtures.JUMP_ICON, ids.subList(index * 4, index * 4 + 4),
-          "Every member of set " + index + " shares a joint effect far too long for one line of the page"));
+          "Every member of set " + index + " shares a joint effect far too long for one line of the page", ""));
     }
     SkillView crowded = new SkillView(agility.id(), agility.name(), agility.description(), agility.icon(), agility.color(), agility.enabled(),
         agility.rowGroups(), agility.preferences(), many, masteries);
@@ -398,9 +404,49 @@ class PackMasterworkTest {
 
     MenuButton done = button(PackSkillScreen.MUTATE);
     assertThat(LegacyText.plain(done.icon().name())).isEqualTo("Windborne ⚜");
-    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Falls never hurt", "Adaptations +1");
+    assertThat(lore(PackSkillScreen.MUTATE)).containsExactly("Masterworked", "Falls never hurt", "Adaptations +1");
     assertThat(LegacyText.plain(button("icon").icon().name())).isEqualTo("Windborne ⚜");
     assertThat(windows.window(player).menu.title()).isEqualTo("Windborne");
+  }
+
+  @Test
+  void aMasterworkedSkillDrawsItsDoneLabelWhole() {
+    state(MasterworkState.MASTERWORKED);
+    screens.openSkill(player, "adapt:agility");
+
+    assertThat(page()).contains("Masterworked").doesNotContain("Masterwork..");
+  }
+
+  @Test
+  void theDoneLabelFitsItsPlaceInEveryLocale() throws IOException {
+    Map<String, String> labels = new HashMap<>();
+    labels.put("en_US", MasterworkMessages.MASTERWORKED.english());
+    assertThat(VolmitLocales.nonEnglish()).hasSize(17);
+    for (String locale : VolmitLocales.nonEnglish()) {
+      labels.put(locale, translation(Path.of("../src/main/resources").resolve(locale + ".toml")));
+    }
+    for (String screen : List.of(PackSkillScreen.SCREEN, PackSkillScreen.SHELF)) {
+      for (boolean lowerSlots : List.of(true, false)) {
+        TextSpec spec = resources.layout().screen(screen, lowerSlots).text(PackSkillScreen.MASTERWORKED);
+        for (Map.Entry<String, String> label : labels.entrySet()) {
+          assertThat(resources.name(resources.composer(), spec, label.getValue()).status())
+              .as("%s %s %s", screen, lowerSlots, label.getKey()).isNotEqualTo(Placement.Status.TRUNCATED);
+        }
+      }
+    }
+  }
+
+  /** The {@code gui.masterwork.masterworked} text of one locale bundle. */
+  private static String translation(Path bundle) throws IOException {
+    boolean inSection = false;
+    for (String line : Files.readAllLines(bundle)) {
+      if (line.startsWith("[")) {
+        inSection = line.equals("[adapt.gui.masterwork]");
+      } else if (inSection && line.startsWith("masterworked = \"")) {
+        return line.substring("masterworked = \"".length(), line.length() - 1);
+      }
+    }
+    throw new IllegalStateException("no masterworked label in " + bundle);
   }
 
   @Test
@@ -570,6 +616,18 @@ class PackMasterworkTest {
   }
 
   @Test
+  void aMasterworkedSkillWithMasteriesShowsItsBonusLevelsAsGoldPips() {
+    leaps(MasterworkState.MASTERWORKED, 40L);
+    screens.openAdaptation(player, "adapt:agility/super_jump");
+    List<PackSlot> pips = resources.layout().screen(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.LEVELS,
+        windows.support.lowerSlots()).slots("pips");
+
+    int gold = ToneRule.toned(PackArt.MASTERWORK_GOLD);
+    assertThat(windows.window(player).surface.look(pips.get(1)).colours()).containsExactly(gold);
+    assertThat(windows.window(player).surface.look(pips.get(2)).colours()).doesNotContain(gold);
+  }
+
+  @Test
   void anUnmasterworkedAdaptationShowsNoBonusPips() {
     state(MasterworkState.AVAILABLE);
     screens.openAdaptation(player, "adapt:agility/super_jump");
@@ -671,6 +729,33 @@ class PackMasterworkTest {
 
     assertThat(windows.window(player).click(row("Capstone"), ClickKind.LEFT)).isTrue();
     assertThat(server.calls).containsExactly("buyMastery adapt:agility null");
+  }
+
+  @Test
+  void aBoughtMasteryWithItsOwnMenuOpensItFromItsRow() {
+    server.catalog = ScreenFixtures.withLeaps(server.catalog, "Choose leaps");
+    server.player = ScreenFixtures.player(1, 40L);
+    state(MasterworkState.MASTERWORKED);
+    server.player = ScreenFixtures.leaping(server.player);
+    assertThat(screens.openMasterwork(player, "adapt:agility")).isTrue();
+
+    assertThat(rowLore("Leaps")).contains("Choose leaps");
+    assertThat(windows.window(player).click(row("Leaps"), ClickKind.LEFT)).isTrue();
+
+    assertThat(server.calls).containsExactly("openMasteryMenu adapt:agility " + ScreenFixtures.LEAPS);
+  }
+
+  @Test
+  void anUnboughtMasteryWithItsOwnMenuIsStillBoughtFromItsRow() {
+    server.catalog = ScreenFixtures.withLeaps(server.catalog, "Choose leaps");
+    server.player = ScreenFixtures.player(1, 40L);
+    state(MasterworkState.MASTERWORKED);
+    assertThat(screens.openMasterwork(player, "adapt:agility")).isTrue();
+
+    assertThat(rowLore("Leaps")).doesNotContain("Choose leaps");
+    assertThat(windows.window(player).click(row("Leaps"), ClickKind.LEFT)).isTrue();
+
+    assertThat(server.calls).containsExactly("buyMastery adapt:agility " + ScreenFixtures.LEAPS);
   }
 
   @Test

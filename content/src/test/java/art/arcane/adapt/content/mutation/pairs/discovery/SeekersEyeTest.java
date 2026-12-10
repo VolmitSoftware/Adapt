@@ -57,6 +57,19 @@ class SeekersEyeTest {
   }
 
   @Test
+  void aStructurePastTheReachIsNotFound() {
+    bench.ability("discovery", "rift", AbilitySlot.FIRST, 1);
+    SeekersEye eye = bench.handler("discovery", "rift", AbilitySlot.FIRST, SeekersEye.class);
+    bench.world.nearestStructure(DiscoveryStructures.SENSED.get(0), new Loc(bench.world, eye.reach(1) + 100D, 60D, 0D));
+
+    choose();
+    click(InteractAction.RIGHT_CLICK_AIR, false);
+
+    assertThat(bench.player.compassTarget()).isNull();
+    assertThat(bench.count(EYE)).isEqualTo(3);
+  }
+
+  @Test
   void theTopLevelSearchesFarther() {
     bench.ability("discovery", "rift", AbilitySlot.FIRST, 3);
     SeekersEye eye = bench.handler("discovery", "rift", AbilitySlot.FIRST, SeekersEye.class);
@@ -81,6 +94,6 @@ class SeekersEyeTest {
   private void click(InteractAction action, boolean sneaking) {
     bench.player.setSneaking(sneaking);
     bench.adapt.post(new PlayerInteractEvent(bench.player, action, Hand.MAIN_HAND, bench.player.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

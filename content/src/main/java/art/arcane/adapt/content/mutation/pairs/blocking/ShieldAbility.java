@@ -11,7 +11,6 @@ import art.arcane.adapt.content.adaptation.blocking.BlockingCounterGuard;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
-import art.arcane.adapt.content.adaptation.blocking.GuardRaise;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -22,9 +21,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,16 +48,18 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
   private static final double FACING = 0.15D;
   private static final int PARRY_HITSTOP_TICKS = 3;
   private static final double BASH_SHOCK_RADIUS = 3.0D;
+  private static final Set<ShieldAbility<?>> ALL = ConcurrentHashMap.newKeySet();
   private static final Set<ShieldAbility<?>> WIDENERS = ConcurrentHashMap.newKeySet();
 
   private final Set<Hook> hooks;
-  private final Map<UUID, Long> raised = playerState();
+  private final BlockingParry raised = new BlockingParry(this, playerState());
   private final Map<UUID, Before> defenders = playerState();
   private final Map<UUID, Long> allies = playerState();
 
   protected ShieldAbility(MutationSlot slot, Class<C> config, Id icon, Hook hook, Hook... more) {
     super(slot, config, icon);
     hooks = EnumSet.of(hook, more);
+    ALL.add(this);
     if (widensParries(getClass())) {
       WIDENERS.add(this);
     }
@@ -68,8 +67,17 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
 
   @Override
   public void unregister() {
+    ALL.remove(this);
     WIDENERS.remove(this);
     super.unregister();
+  }
+
+  /** The shared {@link Guard} state goes with the last of the player's abilities that could read it. */
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    if (level <= 0 && ALL.stream().noneMatch((ShieldAbility<?> ability) -> ability.getLevel(player) > 0)) {
+      Guard.forget(player.uuid());
+    }
   }
 
   /** The shield moves a subclass answers. */
@@ -81,7 +89,10 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
   protected void onBlocked(PlayerRef defender, @Nullable LivingRef attacker, EntityDamageByEntityEvent hit) {
   }
 
-  /** A hit that landed on the raised shield within the parry window of raising it, facing its source. */
+  /**
+   * A hit within the parry window of raising the shield, facing its source. The parry negates a hit the shield was
+   * not yet blocking, as Perfect Guard does.
+   */
   protected void onParry(PlayerRef defender, @Nullable LivingRef attacker, EntityDamageByEntityEvent hit) {
   }
 
@@ -131,18 +142,8 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
 
   @Handle(priority = EventPriority.MONITOR)
   public void raise(PlayerInteractEvent e) {
-    InteractAction action = e.action();
-    PlayerRef p = e.player();
-    if (action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK) {
-      recordRaise(p, e.item());
-    }
-  }
-
-  /** Perfect Guard's rule: only a usable shield, the one this click raises, opens the parry window. */
-  private void recordRaise(PlayerRef p, @Nullable ItemRef shield) {
-    if ((hooks.contains(Hook.PARRY) || hooks.contains(Hook.COUNTER)) && BlockingShields.isShield(shield)
-        && !p.hasCooldown(BlockingShields.SHIELD) && !p.hasCooldown(shield.type()) && getActiveLevel(p) > 0) {
-      raised.put(p.uuid(), System.currentTimeMillis());
+    if (parries()) {
+      raised.raise(e);
     }
   }
 
@@ -152,7 +153,11 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
       return;
     }
     if (e.entity() instanceof PlayerRef defender && getActiveLevel(defender) > 0) {
-      defenders.put(defender.uuid(), new Before(e.dispatchId(), timed(defender, e)));
+      boolean parry = timed(defender, e);
+      defenders.put(defender.uuid(), new Before(e.dispatchId(), parry));
+      if (parry && BlockingShields.blocker(this, e) == null) {
+        e.setCancelled(true);
+      }
     }
   }
 
@@ -194,20 +199,24 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     }
   }
 
+  private boolean parries() {
+    return hooks.contains(Hook.PARRY) || hooks.contains(Hook.COUNTER);
+  }
+
+  /**
+   * Perfect Guard's rule: the hit lands within the window of raising a held shield, facing its source. Whether the
+   * shield already blocks does not matter: a 26.x shield blocks only five ticks after the raise.
+   */
   private boolean timed(PlayerRef defender, EntityDamageByEntityEvent e) {
-    if (!hooks.contains(Hook.PARRY) && !hooks.contains(Hook.COUNTER)) {
-      return false;
-    }
-    Long at = raised.get(defender.uuid());
-    return at != null && System.currentTimeMillis() - at <= parryWindow(defender, e) + GuardRaise.slack()
-        && defender.isBlocking() && BlockingShields.held(this, defender) && BlockingParry.faces(defender, e.damager(), FACING);
+    return parries() && raised.timed(defender, parryWindow(defender, e), System.currentTimeMillis())
+        && BlockingShields.held(this, defender) && BlockingParry.faces(defender, e.damager(), FACING);
   }
 
   private void settleDefence(PlayerRef defender, boolean parry, EntityDamageByEntityEvent e) {
     LivingRef attacker = BlockingParry.attacker(e.damager());
     boolean blocked = !e.isCancelled() && BlockingShields.blocker(this, e) != null;
     if (parry && (e.isCancelled() || blocked)) {
-      raised.remove(defender.uuid());
+      raised.consume(defender);
       parried(defender, attacker);
       if (hooks.contains(Hook.COUNTER) && attacker != null) {
         CounterSpend spend = Guard.counter(this, defender, attacker, e);

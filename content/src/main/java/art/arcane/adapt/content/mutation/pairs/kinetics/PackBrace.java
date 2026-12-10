@@ -44,7 +44,7 @@ public final class PackBrace extends PairAbility<PackBrace.Config> {
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && getActiveLevel(p) > 0 && KineticsKit.learned(KineticsQuakeGuard.ID, p) > 0) {

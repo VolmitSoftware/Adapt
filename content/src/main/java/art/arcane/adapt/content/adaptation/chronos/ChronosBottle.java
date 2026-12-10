@@ -11,6 +11,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
@@ -192,7 +193,7 @@ public final class ChronosBottle {
   }
 
   private double getGrowthLevelScale(int level) {
-    return Math.max(config.get().minGrowthCostLevelScale, 1D - (level * config.get().growthCostReductionPerLevel));
+    return Math.max(config.get().minGrowthCostLevelScale, 1D - (owner.costLevel(level) * config.get().growthCostReductionPerLevel));
   }
 
   private double getSaplingGrowChance(int level) {
@@ -372,7 +373,7 @@ public final class ChronosBottle {
     // Chrono bottles are never drinkable; always deny vanilla potion use.
     e.setUseItem(UseResult.DENY);
 
-    if (vetoed) {
+    if (vetoed || !UseDebounce.mayUse(e)) {
       return;
     }
     if (action == InteractAction.RIGHT_CLICK_AIR && AdaptApi.scheduler().isRegionized()) {
@@ -541,6 +542,7 @@ public final class ChronosBottle {
     }
 
     e.setCancelled(true);
+    UseDebounce.bound(e);
     double newStored = Math.max(0, storedSeconds - result.spentSeconds());
     ChronoTimeBottle.setStoredSeconds(hand, newStored);
     TimeBottleFill.mark(hand, newStored / Math.max(1D, getMaxStoredSeconds(level)));
@@ -561,7 +563,7 @@ public final class ChronosBottle {
 
   /** Masterworked: spends stored seconds to stop a creature a Chronos slow is holding, rooting it for a moment. */
   private boolean stopSlowed(PlayerInteractEntityEvent e, PlayerRef p, ItemRef hand) {
-    if (!(e.clicked() instanceof LivingRef target) || target instanceof PlayerRef
+    if (!(e.clicked() instanceof LivingRef target) || target instanceof PlayerRef || target.isDead()
         || target.effect(ChronosTime.slowEffect()) == null) {
       return false;
     }
@@ -574,6 +576,7 @@ public final class ChronosBottle {
     }
 
     e.setCancelled(true);
+    UseDebounce.bound(e);
     int ticks = Math.max(1, config.get().masterworkStopTicks);
     ChronosRoot.root(target, ticks, STOP_AMPLIFIER);
     double newStored = Math.max(0, storedSeconds - cost);

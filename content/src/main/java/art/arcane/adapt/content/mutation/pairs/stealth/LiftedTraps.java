@@ -64,7 +64,7 @@ public final class LiftedTraps extends PairAbility<LiftedTraps.Config> {
     nextScan.put(player.uuid(), now + SCAN_MILLIS);
     int left = byLevel(getConfig().trapsPerSneakByLevel, level) - lifted.getOrDefault(player.uuid(), 0);
     if (left > 0) {
-      TrapLift.outline(this, getId().toString(), player, SCAN_RADIUS, LiftedTraps::trap,
+      TrapLift.outline(this, getId().toString(), player, SCAN_RADIUS, (BlockRef block) -> trap(player, block),
           left == 1 ? LAST_LIFT : TrapLift.LIFTABLE, MARK_TICKS);
     }
   }
@@ -81,7 +81,7 @@ public final class LiftedTraps extends PairAbility<LiftedTraps.Config> {
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();
     int level = getActiveLevel(player);
-    if (e.isCancelled() || level <= 0 || !player.isSneaking() || !trap(e.block())
+    if (e.isCancelled() || e.protectionProbe() || level <= 0 || !player.isSneaking() || !trap(player, e.block())
         || lifted.getOrDefault(player.uuid(), 0) >= byLevel(getConfig().trapsPerSneakByLevel, level)) {
       return;
     }
@@ -99,7 +99,7 @@ public final class LiftedTraps extends PairAbility<LiftedTraps.Config> {
   @Override
   public Outcome run(BlockUse use) {
     BlockRef block = context(BlockRef.class);
-    if (block == null || !trap(block)) {
+    if (block == null || !trap(use.player(), block) || !TrapLift.mayLift(this, use.player(), block)) {
       return Outcome.MISSED;
     }
     lifted.merge(use.player().uuid(), 1, Integer::sum);
@@ -112,9 +112,9 @@ public final class LiftedTraps extends PairAbility<LiftedTraps.Config> {
     return Outcome.INSTANT;
   }
 
-  private static boolean trap(BlockRef block) {
+  private static boolean trap(PlayerRef player, BlockRef block) {
     Id type = block.type();
-    return TrapLift.wireOrPlate(type) || TrapLift.SCULK.contains(type.path())
+    return TrapLift.wireOrPlate(type) || TrapLift.sculk(type, player.inventory().mainHand())
         || (TrapLift.CHESTS.contains(type.path()) && TrapLift.empty(block));
   }
 

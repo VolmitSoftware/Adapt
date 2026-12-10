@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.golem.GolemAnchor;
+import art.arcane.adapt.content.golem.LockedContainers;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillGolemancy;
@@ -55,6 +56,19 @@ class SparePickTest {
 
     assertThat(bench.player.inventory().contains(NETHERITE, 1)).isTrue();
     assertThat(chest.contains(NETHERITE, 1)).isFalse();
+  }
+
+  @Test
+  void aChestTheOwnerMayNoLongerOpenGivesNoSpare() {
+    bench.kit.learn("pickaxe", "golemancy", AbilitySlot.THIRD, 1);
+    golems.golem(GolemBody.COPPER, 4.5D, 20D, List.of(), List.of(), GolemAnchor.of(bench.world.uid(), 6, 60, 6));
+
+    try (LockedContainers claim = LockedContainers.register()) {
+      PickaxeKit.pactCatch(bench);
+    }
+
+    assertThat(bench.player.inventory().contains(NETHERITE, 1)).isFalse();
+    assertThat(chest.contains(NETHERITE, 1)).isTrue();
   }
 
   @Test

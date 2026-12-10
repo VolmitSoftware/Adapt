@@ -39,6 +39,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.api.world.RedstonePort;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.fx.TradeLooks;
@@ -170,7 +171,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
 
     ItemRef itemInHand = event.item();
     if (itemInHand == null || !isRedstoneTorch(itemInHand)
-        || !BoundRedstoneTorch.hasItemData(itemInHand)) {
+        || !BoundRedstoneTorch.hasItemData(itemInHand) || BlockClicks.opensBlock(event)) {
       return;
     }
 

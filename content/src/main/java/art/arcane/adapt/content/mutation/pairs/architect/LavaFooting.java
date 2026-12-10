@@ -5,6 +5,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.world.SurfaceSpec;
 import art.arcane.adapt.api.world.SurfacePort;
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -79,6 +80,7 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
   @Override
   public void unregister() {
     for (BlockRef block : basalt.clear()) {
+      TemporaryBlocks.release(block);
       unjournal(block);
       if (BASALT.equals(block.type())) {
         block.setType(LAVA, true);
@@ -117,7 +119,7 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.HIGHEST)
+  @Handle(priority = EventPriority.LOWEST)
   public void on(BlockBreakEvent e) {
     if (basalt.contains(e.block())) {
       e.setCancelled(true);
@@ -166,6 +168,7 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
     }
     lava.setType(BASALT, false);
     basalt.add(lava);
+    TemporaryBlocks.hold(lava);
     laid.put(player.uuid(), used + 1);
     melt(player, lava);
     fx(lava.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
@@ -186,6 +189,7 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
         return;
       }
       basalt.remove(block);
+      TemporaryBlocks.release(block);
       unjournal(block);
       if (BASALT.equals(block.type())) {
         block.setType(LAVA, true);

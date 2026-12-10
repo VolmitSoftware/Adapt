@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
@@ -85,5 +86,18 @@ class SnaringFinishTest {
     moves.finish(zombie, 1);
 
     assertThat(bench.world.blockAt(0, SignatureBench.Y, 2).isAir()).isTrue();
+  }
+
+  @Test
+  void cuttingTheSnareDropsNothing() {
+    learn(1);
+    BlockRef feet = feet();
+    moves.finish(zombie, 1);
+    assertThat(feet.type()).isEqualTo(Id.minecraft("cobweb"));
+
+    BlockBreakEvent cut = bench.breakBlock(feet);
+
+    assertThat(cut.dropItems()).isFalse();
+    assertThat(cut.experience()).isZero();
   }
 }

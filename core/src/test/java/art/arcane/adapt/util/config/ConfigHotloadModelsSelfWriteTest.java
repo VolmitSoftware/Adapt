@@ -151,6 +151,20 @@ class ConfigHotloadModelsSelfWriteTest extends AdaptTestBase {
     assertThat(refreshes.get()).isGreaterThanOrEqualTo(2);
   }
 
+  @Test
+  void anEntryCustomModelAddsKeepsAnEditTheWatcherHasNotLoaded() throws Exception {
+    Files.writeString(models.toPath(), EXISTING);
+    CustomModel.get(Id.minecraft("stone"), "gui", "existing");
+    Files.writeString(models.toPath(), EXISTING.replace("STONE", "DIAMOND"));
+
+    CustomModel.get(Id.minecraft("dirt"), "golemancy", "golem", "icon");
+    pollUntil(() -> CustomModel.get(Id.minecraft("stone"), "gui", "existing").material().equals(Id.minecraft("diamond")));
+    CustomModel.get(Id.minecraft("dirt"), "golemancy", "golem", "icon");
+    awaitFile("golemancy");
+
+    assertThat(Files.readString(models.toPath())).contains("DIAMOND").doesNotContain("STONE");
+  }
+
   private void watch() {
     engine.configure(100L, 100L, List.of(models), List.of());
   }

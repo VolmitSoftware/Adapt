@@ -18,15 +18,19 @@ public final class UnarmedCombo {
     this.combos = combos;
   }
 
-  /** Adds a stack, starting over when the last hit is older than {@code windowMillis}. Returns the new stack count. */
+  /**
+   * Adds a stack, starting over when the last hit is older than {@code windowMillis} plus any extension. Returns the
+   * new stack count.
+   */
   public int build(PlayerRef p, int maxStacks, long windowMillis, long now) {
     State state = combos.computeIfAbsent(p.uuid(), (UUID id) -> new State());
-    if (now - state.lastHitMillis > windowMillis) {
+    if (!state.live(windowMillis, now)) {
       state.stacks = 0;
       state.hits = 0;
     }
 
     state.lastHitMillis = now;
+    state.extensionMillis = 0L;
     state.stacks = Math.min(maxStacks, state.stacks + 1);
     state.hits++;
     HudStatus.duration(p.uuid(), owner, now, windowMillis, state.stacks, maxStacks);
@@ -37,16 +41,17 @@ public final class UnarmedCombo {
   public int open(PlayerRef p, int stacks, int maxStacks, long windowMillis, long now) {
     State state = combos.computeIfAbsent(p.uuid(), (UUID id) -> new State());
     state.lastHitMillis = now;
+    state.extensionMillis = 0L;
     state.stacks = Math.max(1, Math.min(maxStacks, stacks));
     state.hits = 1;
     HudStatus.duration(p.uuid(), owner, now, windowMillis, state.stacks, maxStacks);
     return state.stacks;
   }
 
-  /** Live stacks: 0 when there is no combo or its last hit is older than {@code windowMillis}. */
+  /** Live stacks: 0 when there is no combo or its last hit is older than {@code windowMillis} plus any extension. */
   public int stacks(PlayerRef p, long windowMillis, long now) {
     State state = combos.get(p.uuid());
-    return state == null || now - state.lastHitMillis > windowMillis ? 0 : state.stacks;
+    return state == null || !state.live(windowMillis, now) ? 0 : state.stacks;
   }
 
   /** Hits landed in the current combo, past its stack cap too; 0 when there is none. */
@@ -58,11 +63,22 @@ public final class UnarmedCombo {
   /** Restarts the window of a live combo without adding a stack. */
   public void hold(PlayerRef p, int maxStacks, long windowMillis, long now) {
     State state = combos.get(p.uuid());
-    if (state == null || now - state.lastHitMillis > windowMillis) {
+    if (state == null || !state.live(windowMillis, now)) {
       return;
     }
     state.lastHitMillis = now;
-    HudStatus.duration(p.uuid(), owner, now, windowMillis, state.stacks, maxStacks);
+    HudStatus.duration(p.uuid(), owner, now, windowMillis + state.extensionMillis, state.stacks, maxStacks);
+  }
+
+  /** Restarts the window of a live combo, {@code extensionMillis} longer than usual until the next hit. */
+  public void extend(PlayerRef p, int maxStacks, long windowMillis, long extensionMillis, long now) {
+    State state = combos.get(p.uuid());
+    if (state == null || !state.live(windowMillis, now)) {
+      return;
+    }
+    state.lastHitMillis = now;
+    state.extensionMillis = Math.max(0L, extensionMillis);
+    HudStatus.duration(p.uuid(), owner, now, windowMillis + state.extensionMillis, state.stacks, maxStacks);
   }
 
   /** Drops the combo when a swing missed more than {@code graceMillis} after the last hit. */
@@ -96,5 +112,10 @@ public final class UnarmedCombo {
     private int stacks;
     private int hits;
     private long lastHitMillis;
+    private long extensionMillis;
+
+    private boolean live(long windowMillis, long now) {
+      return now - lastHitMillis <= windowMillis + extensionMillis;
+    }
   }
 }

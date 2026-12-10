@@ -20,6 +20,7 @@ import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.BuildPayment;
 import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectPattern;
 import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
@@ -89,14 +90,14 @@ public final class BuilderGolem extends Signature<BuilderGolem.Config> {
     return Math.max(0L, getConfig().cooldownMillis);
   }
 
-  @Handle(priority = EventPriority.LOW, ignoreCancelled = false)
+  @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (e.protectionProbe() || e.hand() != Hand.MAIN_HAND || e.action() != InteractAction.RIGHT_CLICK_BLOCK
         || e.clickedBlock() == null || e.clickedFace() == null || e.player().isSneaking()) {
       return;
     }
     MasonsTemplate.Data data = template(e.player().inventory().mainHand());
-    if (data == null) {
+    if (data == null || !UseDebounce.mayUse(e)) {
       return;
     }
     BlockRef anchor = e.clickedBlock().relative(e.clickedFace());
@@ -104,7 +105,7 @@ public final class BuilderGolem extends Signature<BuilderGolem.Config> {
         data.pattern.fingerprint(), System.currentTimeMillis() + (long) (getConfig().orderSeconds * 1000D)));
   }
 
-  @Handle(priority = EventPriority.LOW, ignoreCancelled = false)
+  @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEntityEvent e) {
     PlayerRef player = e.player();
     if (e.protectionProbe() || (e.hand() != null && e.hand() != Hand.MAIN_HAND) || player.isSneaking()
@@ -113,9 +114,10 @@ public final class BuilderGolem extends Signature<BuilderGolem.Config> {
     }
     MasonsTemplate.Data data = template(player.inventory().mainHand());
     GolemHandle golem = data == null ? null : GolemancyRuntime.handle(body).orElse(null);
-    if (golem == null || !player.uuid().equals(golem.owner())) {
+    if (golem == null || !player.uuid().equals(golem.owner()) || !UseDebounce.mayUse(e)) {
       return;
     }
+    UseDebounce.bound(e);
     Preview preview = previews.get(player.uuid());
     BlockRef anchor = preview == null ? null : preview.anchor(player.world(), data.pattern.fingerprint());
     if (anchor == null) {

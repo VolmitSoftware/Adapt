@@ -197,7 +197,7 @@ public class MasterDistiller extends SkillUpgrade<MasterDistiller.Config> {
 
   private int brewerLevel(UUID owner) {
     PlayerProfile brewer = AdaptApi.players().find(owner).orElse(null);
-    int level = brewer == null ? 0 : getLevel(brewer);
+    int level = brewer == null ? 0 : ownerEffectLevel(owner);
     return level > 0 && isPlayerEnabled(brewer.player()) ? level : 0;
   }
 

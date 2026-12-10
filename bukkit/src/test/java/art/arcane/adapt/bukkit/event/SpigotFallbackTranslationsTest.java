@@ -1,10 +1,13 @@
 package art.arcane.adapt.bukkit.event;
 
+import art.arcane.adapt.platform.AdaptScheduler;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.entity.EntityKnockbackEvent;
 import art.arcane.adapt.platform.event.entity.EntityPushedByEntityAttackEvent;
+import art.arcane.adapt.platform.event.entity.EntityWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
 import art.arcane.adapt.platform.value.Vec3;
 import org.bukkit.Location;
@@ -22,6 +25,8 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -79,5 +84,59 @@ class SpigotFallbackTranslationsTest {
     SpigotFallbackTranslations.JUMP.bridge(jump, core -> bus.post(core, EventPriority.NORMAL));
 
     assertThat(seen.get().player()).isSameAs(refs.wrap(jumper, PlayerRef.class));
+  }
+
+  @Test
+  void spawnPostsNothingWhileTheEntityIsNotYetInTheWorld() {
+    Zombie spawned = mock(Zombie.class);
+    when(spawned.isValid()).thenReturn(false);
+    List<EntityWorldEvent> seen = new ArrayList<>();
+    bus.register(this, EntityWorldEvent.class, EventPriority.NORMAL, seen::add);
+
+    SpigotFallbackTranslations.ADD_ON_SPAWN.bridge(new org.bukkit.event.entity.EntitySpawnEvent(spawned),
+        core -> bus.post(core, EventPriority.NORMAL));
+
+    assertThat(seen).isEmpty();
+  }
+
+  @Test
+  void spawnPostsTheAddATickLaterOnlyForAnEntityThatIsThenInTheWorld() {
+    List<Runnable> nextTick = new ArrayList<>();
+    AdaptScheduler scheduler = mock(AdaptScheduler.class);
+    when(scheduler.runGlobal(any(Runnable.class), eq(1L))).thenAnswer(call -> nextTick.add(call.getArgument(0)));
+    Translation<org.bukkit.event.entity.EntitySpawnEvent> translation = SpigotFallbackTranslations.addOnSpawn(() -> scheduler);
+    Zombie joins = mock(Zombie.class);
+    Zombie removedFirst = mock(Zombie.class);
+    List<EntityWorldEvent> seen = new ArrayList<>();
+    bus.register(this, EntityWorldEvent.class, EventPriority.NORMAL, seen::add);
+
+    translation.bridge(new org.bukkit.event.entity.EntitySpawnEvent(joins), core -> bus.post(core, EventPriority.NORMAL));
+    translation.bridge(new org.bukkit.event.entity.EntitySpawnEvent(removedFirst), core -> bus.post(core, EventPriority.NORMAL));
+    assertThat(seen).isEmpty();
+
+    when(joins.isValid()).thenReturn(true);
+    nextTick.forEach(Runnable::run);
+
+    assertThat(seen).hasSize(1);
+    assertThat(seen.getFirst().entity()).isSameAs(refs.wrap(joins, EntityRef.class));
+    assertThat(seen.getFirst().phase()).isEqualTo(EntityWorldEvent.Phase.ADD);
+  }
+
+  @Test
+  void cancelledSpawnPostsNothing() {
+    List<Runnable> nextTick = new ArrayList<>();
+    AdaptScheduler scheduler = mock(AdaptScheduler.class);
+    when(scheduler.runGlobal(any(Runnable.class), eq(1L))).thenAnswer(call -> nextTick.add(call.getArgument(0)));
+    Zombie spawned = mock(Zombie.class);
+    when(spawned.isValid()).thenReturn(true);
+    org.bukkit.event.entity.EntitySpawnEvent event = new org.bukkit.event.entity.EntitySpawnEvent(spawned);
+    event.setCancelled(true);
+    List<EntityWorldEvent> seen = new ArrayList<>();
+    bus.register(this, EntityWorldEvent.class, EventPriority.NORMAL, seen::add);
+
+    SpigotFallbackTranslations.addOnSpawn(() -> scheduler).bridge(event, core -> bus.post(core, EventPriority.NORMAL));
+    nextTick.forEach(Runnable::run);
+
+    assertThat(seen).isEmpty();
   }
 }

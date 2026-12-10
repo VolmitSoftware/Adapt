@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -55,7 +56,8 @@ public final class HangingLaunch extends PairAbility<HangingLaunch.Config> {
     statLore(v, byLevel(getConfig().mobsByLevel, level), 2);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     if (getActiveLevel(e.player()) > 0) {
       launches.watch(e);

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.stealth;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -54,13 +55,16 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
@@ -84,6 +88,8 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
 
   private final Supplier<StealthCore> stealth;
   private final Cooldowns cooldowns = cooldowns();
+  /** Strikes of this tick by victim: the kill rewards wait for the victim's death, which a totem or a later handler can stop. */
+  private final Map<UUID, Strike> strikes = new ConcurrentHashMap<>();
 
   public StealthAssassinate(Supplier<StealthCore> stealth) {
     super(ID);
@@ -184,18 +190,9 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
 
     cooldowns.mark(id, cooldown);
     AbilityDamage.fix(e, computeStrike(weaponDamage(attacker), getMultiplier(combat.level()), getConfig().maxDamage));
-    boolean kill = e.finalDamage() >= target.health();
-    if (kill) {
-      KnifeWork.kill(this, attacker);
-    }
-    if (kill && masterworked(attacker)) {
-      long left = Math.max(0L, getConfig().masterworkKillCooldownMillis);
-      if (left == 0L) {
-        cooldowns.clear(id);
-      } else if (left < cooldown) {
-        cooldowns.shorten(id, cooldown, cooldown - left);
-      }
-    }
+    long strikeTick = AdaptApi.clock().tick();
+    strikes.values().removeIf((Strike strike) -> strike.tick() != strikeTick);
+    strikes.put(target.uuid(), new Strike(id, cooldown, strikeTick));
     xp(attacker, getConfig().xpOnExecution);
     addStat(attacker, "stealth.assassinate.executions", 1);
 
@@ -219,6 +216,29 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
             fx.sound(Sounds.ITEM_TRIDENT_RETURN, 0.5F, 0.5F);
           }
         }).start();
+  }
+
+  /** A victim that dies in the tick of its strike was killed by it: Knife Work and the masterwork cooldown reset pay out. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDeathEvent e) {
+    Strike strike = strikes.remove(e.entity().uuid());
+    PlayerRef killer = e.killer();
+    if (strike == null || e.platformCancelled() || killer == null || !killer.uuid().equals(strike.attacker())
+        || strike.tick() != AdaptApi.clock().tick()) {
+      return;
+    }
+    KnifeWork.kill(this, killer);
+    if (masterworked(killer)) {
+      long left = Math.max(0L, getConfig().masterworkKillCooldownMillis);
+      if (left == 0L) {
+        cooldowns.clear(strike.attacker());
+      } else if (left < strike.cooldown()) {
+        cooldowns.shorten(strike.attacker(), strike.cooldown(), strike.cooldown() - left);
+      }
+    }
+  }
+
+  private record Strike(UUID attacker, long cooldown, long tick) {
   }
 
   private double getHealthCap(int level) {

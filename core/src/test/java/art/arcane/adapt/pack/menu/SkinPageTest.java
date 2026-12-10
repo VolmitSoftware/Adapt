@@ -150,6 +150,26 @@ class SkinPageTest {
   }
 
   @Test
+  void hopperPagesAndStationHeadersAreBakedForEveryKit() {
+    List<String> pieces = SkinArt.pieces("crafting", GHOSTS).stream().map(SkinArt.Piece::key).toList();
+
+    assertThat(pieces).doesNotHaveDuplicates().contains(SkinArt.page("crafting", SkinPlan.Window.HOPPER),
+        SkinArt.probe("crafting", SkinPlan.Window.STATION),
+        SkinArt.panel("crafting", SkinArt.MIDDLE, -SkinPlan.HEADER_HEIGHT, SkinPlan.HEADER_HEIGHT),
+        SkinArt.panel("crafting", SkinArt.RIGHT, -SkinPlan.HEADER_HEIGHT, SkinPlan.HEADER_HEIGHT),
+        SkinArt.cell("crafting", SkinPlan.STORE, 19), SkinArt.cell("crafting", SkinPlan.STORE, 50));
+    assertThat(SkinArt.page("crafting", SkinPlan.Window.HOPPER)).endsWith("page_5x1");
+  }
+
+  @Test
+  void aStationTitleIsTheKitHeaderThenItsTitle() {
+    List<TitleRun> title = SkinPage.title(resources, SkinPlan.Window.STATION.skin("test:pocket", "golemancy"), SkinPlan.Window.STATION,
+        "Pocket Stand");
+
+    assertThat(glyphs(title, FONT)).startsWith(SkinArt.panel("golemancy", SkinArt.LEFT, -SkinPlan.HEADER_HEIGHT, SkinPlan.HEADER_HEIGHT));
+  }
+
+  @Test
   void aStorageTitleInAKitThePackLacksFallsBackToTheGolemancyArt() {
     List<TitleRun> title = SkinPage.title(resources, MenuSkin.storage("test:remote", "rift", 3), SkinPlan.Window.chest(3), "Chest");
 

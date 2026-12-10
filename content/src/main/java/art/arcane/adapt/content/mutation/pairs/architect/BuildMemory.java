@@ -13,6 +13,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -83,6 +84,7 @@ public final class BuildMemory extends PairAbility<BuildMemory.Config> {
       placed.forget(e.block());
     } else if (!lost(List.of(e.block())).isEmpty()) {
       e.setDropItems(false);
+      e.setExperience(0);
     }
   }
 
@@ -94,8 +96,8 @@ public final class BuildMemory extends PairAbility<BuildMemory.Config> {
     }
   }
 
-  /** One restore: the blocks as they were, by owner. */
-  record Restore(List<BlockRef> blocks, List<BlockStateRef> states) {
+  /** One restore: the blocks as they were and when the owner first placed them. */
+  record Restore(List<BlockRef> blocks, List<BlockStateRef> states, List<Long> placedAt) {
   }
 
   /** Queues the remembered blocks among {@code blocks} for restoring and returns them. */
@@ -121,10 +123,11 @@ public final class BuildMemory extends PairAbility<BuildMemory.Config> {
       if (level <= 0 || !placement.placedWithin(now, byLevel(getConfig().rememberMillisByLevel, level))) {
         continue;
       }
-      Restore restore = byOwner.computeIfAbsent(owner.uuid(), (UUID id) -> new Restore(new ArrayList<>(), new ArrayList<>()));
+      Restore restore = byOwner.computeIfAbsent(owner.uuid(), (UUID id) -> new Restore(new ArrayList<>(), new ArrayList<>(), new ArrayList<>()));
       if (restore.blocks().size() < byLevel(getConfig().blocksPerBlastByLevel, level)) {
         restore.blocks().add(block);
         restore.states().add(block.state());
+        restore.placedAt().add(placement.atMillis());
       }
     }
     for (Map.Entry<UUID, Restore> entry : byOwner.entrySet()) {
@@ -152,6 +155,7 @@ public final class BuildMemory extends PairAbility<BuildMemory.Config> {
     for (int index = 0; index < restore.blocks().size(); index++) {
       BlockRef block = restore.blocks().get(index);
       BlockStateRef state = restore.states().get(index);
+      long placedAt = restore.placedAt().get(index);
       AdaptApi.scheduler().runAt(block.location(), () -> {
         if (block.isAir() || block.isReplaceable()) {
           cue(block.center(), FxCue.of(ArchitectDeclarations.Cues.GHOST_REFILL), FxPriority.AMBIENT, FxKind.AESTHETIC, owner,
@@ -159,9 +163,10 @@ public final class BuildMemory extends PairAbility<BuildMemory.Config> {
         }
       }, ticks - lead);
       AdaptApi.scheduler().runAt(block.location(), () -> {
-        if (block.isAir() || block.isReplaceable()) {
+        if ((block.isAir() || block.isReplaceable()) && canBlockPlace(owner, block.location())
+            && ProtectionProbes.attemptBlockPlaceProbe(owner, block)) {
           block.setState(state, true);
-          placed.record(owner.uuid(), block, System.currentTimeMillis());
+          placed.record(owner.uuid(), block, placedAt);
         }
       }, ticks);
     }

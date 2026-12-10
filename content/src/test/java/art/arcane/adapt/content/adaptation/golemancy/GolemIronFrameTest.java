@@ -524,7 +524,7 @@ class GolemIronFrameTest extends AdaptTestBase {
   private GolemIronFrame learned(int level) {
     GolemIronFrame learned = spy(adaptation);
     doReturn(level).when(learned).ownerLevel(any(GolemHandle.class));
-    lenient().doReturn(level).when(learned).ownerLevel(nullable(UUID.class));
+    lenient().doReturn(level).when(learned).ownerEffectLevel(nullable(UUID.class));
     lenient().doReturn(owner).when(learned).owner(any(GolemHandle.class));
     lenient().doReturn(true).when(learned).sweeps(any());
     lenient().doReturn(true).when(learned).canPVE(any(PlayerRef.class), any(EntityRef.class));

@@ -99,7 +99,6 @@ public final class GolemNova extends PairAbility<GolemNova.Config> {
       AdaptApi.scheduler().runEntity(living, () -> {
         if (living.isValid() && !living.isDead()) {
           living.data().set(TragoulNova.NOVA_KEY, now);
-          living.setNoDamageTicks(0);
           AbilityDamage.deal(living, damage, owner);
         }
       });

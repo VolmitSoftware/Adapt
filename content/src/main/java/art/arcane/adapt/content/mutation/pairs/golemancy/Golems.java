@@ -11,6 +11,7 @@ import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemHomeChest;
 import art.arcane.adapt.content.golem.GolemMastery;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
@@ -27,7 +28,6 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -164,8 +164,8 @@ final class Golems {
   }
 
   /**
-   * The inventory of the golem's home chest when it has one in a loaded world within reach of the golem, else null.
-   * Callers run on the golem's thread.
+   * The inventory of the golem's home chest when it has one in the golem's world within reach of the golem and
+   * {@link GolemHomeChest} allows it, else null. Callers run on the golem's thread.
    */
   static @Nullable InventoryRef homeChest(GolemHandle handle) {
     GolemAnchor anchor = handle.state().homeChest();
@@ -182,8 +182,7 @@ final class Golems {
     if (dx * dx + dz * dz > HOME_CHEST_REACH * HOME_CHEST_REACH) {
       return null;
     }
-    BlockRef block = world.blockAt(anchor.x(), anchor.y(), anchor.z());
-    return block == null ? null : block.container();
+    return GolemHomeChest.inventory(handle);
   }
 
   /** The living thing behind a hit: the shooter of a projectile, else the damager itself. */

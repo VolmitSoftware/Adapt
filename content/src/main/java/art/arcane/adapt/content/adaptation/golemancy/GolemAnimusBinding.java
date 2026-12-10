@@ -255,6 +255,10 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     return AnimusBindingRules.ritualTicks(config.ritualSecondsByLevel, level);
   }
 
+  static int masterworkRitualTicks(Config config, int level) {
+    return Math.max(1, (int) Math.round(ritualTicks(config, level) * Math.max(0D, Math.min(1D, config.masterworkRitualMultiplier))));
+  }
+
   static int tithe(Config config, GolemBody body, int level) {
     return switch (body) {
       case FROST -> AnimusBindingRules.tithe(config.titheSnowByLevel, level);
@@ -282,7 +286,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
       deny(target, assessment);
       return;
     }
-    int ticks = ritualTicks(getConfig(), level);
+    int ticks = masterworked(owner) ? masterworkRitualTicks(getConfig(), level) : ritualTicks(getConfig(), level);
     ItemRef core = takeCore(owner);
     BindingRitual ritual = new BindingRitual(target, ticks, now, core);
     ritualsByOwner.put(owner.uuid(), ritual);
@@ -532,7 +536,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     MobRef golem = target.golem();
     GolemCoreType core = target.core();
     int cap = golemCap(config, level, GolemancyRuntime.settings().hardCapPerPlayer());
-    int tithe = owner.gameMode() == GameMode.CREATIVE || masterworked(owner) ? 0 : tithe(config, target.body(), level);
+    int tithe = owner.gameMode() == GameMode.CREATIVE ? 0 : tithe(config, target.body(), level);
     int have = owner.level();
     boolean exclusive = builderExclusive(golem, owner.uuid(), System.currentTimeMillis());
     boolean coreUnlocked = core == GolemCoreType.BLANK || getActiveSiblingLevel(owner, Id.adapt("golem/" + core.id() + "_core")) >= 1;
@@ -685,6 +689,8 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     List<Integer> titheIronByLevel = new ArrayList<>(List.of(3, 3, 2, 2, 1));
     @ConfigDoc(value = "Seconds after a golem is built during which only the player who built it can bind it.", impact = "Higher values protect fresh builds longer; 0 lets anyone bind a golem at once.")
     int builderExclusiveSeconds = 300;
+    @ConfigDoc(value = "Multiplier on the ritual length while Golemancy is masterworked, from 0 to 1.", impact = "Lower values let masterworked players bind golems faster.")
+    double masterworkRitualMultiplier = 0.5;
     @ConfigDoc(value = "Lets players bind iron golems that no player built, such as village iron golems.", impact = "Set to true to let any iron golem be bound.")
     boolean allowBindingVillageGolems = false;
     @ConfigDoc(value = "Crafting recipe for the Artificer's Crook, unlocked at Animus Binding level 1.", impact = "Edit the rows, keys, result or amount to change the recipe; changes apply after a restart.")

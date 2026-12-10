@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.viewer;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Rgb;
@@ -16,7 +17,7 @@ import java.util.UUID;
 public interface ViewerGlowPort {
   /** The running core's glow: the platform's own when it installs one, else Adapt's fallback on the viewer host. */
   static ViewerGlowPort current() {
-    return Engine.bridge().viewers().glow();
+    return Presentation.port(ViewerGlowPort.class, Engine.bridge().viewers().glow());
   }
 
   /** False when the platform cannot send private glow; every other call then does nothing and reports false. */

@@ -16,6 +16,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.adaptation.taming.TameBonds;
@@ -38,10 +39,12 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuLayout;
+import art.arcane.adapt.platform.menu.MenuPaging;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
@@ -50,7 +53,10 @@ import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 
 /**
@@ -68,7 +74,8 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
   private static final int FETCH_PATH_REFRESH_TICKS = 5;
   private static final double SPOT_TOLERANCE = 2.0D;
   private static final double SPOT_LEASH = 16.0D;
-  private static final int MENU_PETS = 18;
+  private static final int PET_ROWS = 4;
+  private static final int PETS_PER_PAGE = PET_ROWS * MenuSheet.WIDTH;
   private static final int ROLE_MARK_TICKS = 30;
   private static final Rgb SPOT_MARK = Rgb.of(0xE8C468);
   private static final int LEFT_EDGE = -4;
@@ -162,6 +169,7 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
     TameBonds.Bonds bonds = TameBonds.find(this);
     if (bonds != null && TameBonds.bondable(p, target) && !TameBonds.bondedTo(p, target)) {
       bonds.bond(p, target);
+      UseDebounce.bound(p, use.entity() != null ? UseDebounce.Target.of(use.entity()) : UseDebounce.Target.of(use.block()));
       return;
     }
     command(p, target);
@@ -295,19 +303,37 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
   }
 
   private void openMenu(PlayerRef p, int level) {
+    AdaptApi.platform().menus().open(p, menu(p, level, 0, Map.of()));
+  }
+
+  /**
+   * The fetch toggle and the bond button, one page of named pets under them, and a last row that closes the menu and
+   * turns the pages. Every click redraws the menu in place; {@code given} holds roles just ordered that the pets may
+   * not carry yet.
+   */
+  private ChestMenu menu(PlayerRef p, int level, int page, Map<UUID, TamePetRoles.Role> given) {
     List<LivingRef> named = new ArrayList<>();
     if (level >= getConfig().rolesLevel) {
       for (LivingRef pet : TamePets.near(p, getConfig().menuRadius)) {
-        if (TamePetRoles.named(pet) && named.size() < MENU_PETS) {
+        if (TamePetRoles.named(pet)) {
           named.add(pet);
         }
       }
+      named.sort(Comparator.comparing((LivingRef pet) -> pet.customName(), String.CASE_INSENSITIVE_ORDER)
+          .thenComparing(LivingRef::uuid));
     }
-    int rows = 1 + (int) Math.ceil(named.size() / (double) MenuSheet.WIDTH);
-    MenuSheet sheet = MenuSheet.themed(rows).layout(MenuLayout.LIST).theme(THEME);
+    MenuPaging paging = MenuSheet.paging(page, named.size(), PETS_PER_PAGE);
+    int start = paging.page() * PETS_PER_PAGE;
+    int end = Math.min(named.size(), start + PETS_PER_PAGE);
+    int petRows = paging.pages() > 1 ? PET_ROWS : (end - start + MenuSheet.WIDTH - 1) / MenuSheet.WIDTH;
+    int footer = 1 + petRows;
+    MenuSheet sheet = MenuSheet.themed(footer + 1).layout(MenuLayout.LIST).theme(THEME)
+        .title(Text.key("adapt.tool.taming.whistle.name").resolve(p))
+        .closer(footer, p)
+        .pager(footer, paging, p, (MenuClick click, int turned) -> click.session().update(menu(p, level, turned, Map.of())));
     boolean fetching = fetches(p);
     sheet.set(-1, 0, MenuEntry.modelled(fetching ? Id.minecraft("lime_dye") : Id.minecraft("gray_dye"),
-            "gui", "taming", "whistle", "fetch")
+            "gui", "taming", "whistle", "fetch", fetching ? "on" : "off")
         .name((fetching ? TextFormat.GREEN : TextFormat.GRAY) + (fetching ? Text.key("adapt.tool.taming.whistle.fetch_on") : Text.key("adapt.tool.taming.whistle.fetch_off")).resolve(p))
         .role(MenuRole.SETTING)
         .hint(MenuHint.toggle(fetching))
@@ -316,36 +342,37 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
           if (fetching) {
             fetcher.abortOwnerFetches(p.uuid());
           }
-          openMenu(p, level);
+          clicked.session().update(menu(p, level, paging.page(), given));
         }));
     EntityRef vehicle = p.vehicle();
     TameBonds.Bonds bonds = TameBonds.find(this);
     if (bonds != null && vehicle instanceof LivingRef mount && TameBonds.bondable(p, mount)) {
       boolean bonded = TameBonds.bondedTo(p, mount);
       sheet.set(1, 0, MenuEntry.modelled(Id.minecraft(bonded ? "golden_horse_armor" : "saddle"),
-              "gui", "taming", "whistle", "bond")
+              "gui", "taming", "whistle", "bond", bonded ? "bonded" : "unbonded")
           .name(TextFormat.GOLD + (bonded ? Text.key("adapt.tool.taming.whistle.bonded") : Text.key("adapt.tool.taming.whistle.bond")).resolve(p))
           .role(MenuRole.ACTION)
           .on(ClickKind.LEFT, (MenuClick clicked) -> {
             if (!bonded) {
               bonds.bond(p, mount);
             }
-            openMenu(p, level);
+            clicked.session().update(menu(p, level, paging.page(), given));
           }));
     }
-    for (int index = 0; index < named.size(); index++) {
+    for (int index = start; index < end; index++) {
       LivingRef pet = named.get(index);
-      sheet.set(LEFT_EDGE + (index % MenuSheet.WIDTH), 1 + (index / MenuSheet.WIDTH), petElement(p, level, pet));
+      int shown = index - start;
+      TamePetRoles.Role role = given.getOrDefault(pet.uuid(), TamePetRoles.role(pet));
+      sheet.set(LEFT_EDGE + (shown % MenuSheet.WIDTH), 1 + (shown / MenuSheet.WIDTH), petElement(p, level, paging.page(), pet, role));
     }
-    sheet.title(Text.key("adapt.tool.taming.whistle.name").resolve(p)).open(p);
+    return sheet.build();
   }
 
-  private MenuEntry petElement(PlayerRef p, int level, LivingRef pet) {
-    TamePetRoles.Role role = TamePetRoles.role(pet);
+  private MenuEntry petElement(PlayerRef p, int level, int page, LivingRef pet, TamePetRoles.Role role) {
     String label = Text.key("adapt.tool.taming.whistle.role").withMarkup("role", roleName(role).resolve(p)).resolve(p);
     double max = pet.maxHealth();
     Id egg = pet.type().withPath(pet.type().path() + "_spawn_egg");
-    return MenuEntry.modelled(AdaptApi.platform().host().items().isItem(egg) ? egg : Id.minecraft("name_tag"), "gui", "taming", "whistle", "pet")
+    return MenuEntry.modelled(AdaptApi.platform().host().items().isItem(egg) ? egg : Id.minecraft("name_tag"), "gui", "taming", "whistle", "pet", pet.type().toString())
         .name(TextFormat.WHITE + pet.customName())
         .lore(TextFormat.GRAY + label)
         .value(roleName(role).resolve(p))
@@ -354,17 +381,18 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
         .role(MenuRole.ENTRY)
         .label(ClickKind.LEFT, Text.key("adapt.tool.taming.whistle.next_order").resolve(p))
         .on(ClickKind.LEFT, (MenuClick clicked) -> {
-          assign(p, pet, role.next());
-          openMenu(p, level);
+          TamePetRoles.Role ordered = assign(p, pet, role.next());
+          clicked.session().update(menu(p, level, page, Map.of(pet.uuid(), ordered)));
         });
   }
 
-  private void assign(PlayerRef p, LivingRef pet, TamePetRoles.Role role) {
+  /** Orders {@code role}, or the one after it when a spot guard cannot be posted here; returns the role ordered. */
+  private TamePetRoles.Role assign(PlayerRef p, LivingRef pet, TamePetRoles.Role role) {
     Loc spot = p.location();
     if (role == TamePetRoles.Role.GUARD_SPOT && !canBlockPlace(p, spot)) {
       HudStatus.show(p, TextFormat.RED + Text.key("adapt.tool.taming.whistle.cannot_build").resolve());
       AdaptApi.scheduler().runEntity(pet, () -> TamePetRoles.assign(pet, role.next(), null));
-      return;
+      return role.next();
     }
     AdaptApi.scheduler().runEntity(pet, () -> {
       TamePetRoles.assign(pet, role, spot);
@@ -372,6 +400,7 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
         AdaptApi.platform().host().animals().setSitting(pet, false);
       }
     });
+    return role;
   }
 
   private static Text roleName(TamePetRoles.Role role) {

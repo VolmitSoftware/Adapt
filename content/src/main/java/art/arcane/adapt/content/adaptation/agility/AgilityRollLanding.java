@@ -133,7 +133,7 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
   @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.pc(getFallReduction(level), 0), 1);
-    statLore(v, Format.duration(getInputWindowMillis(level), 1), 2);
+    statLore(v, Format.duration(getInputWindowMillis(level, false), 1), 2);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 3);
   }
 
@@ -169,13 +169,12 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
       }
 
       int level = getActiveLevel(p);
-      if (rollInputs.remaining(p.uuid(), getInputWindowMillis(level)) <= 0) {
+      boolean masterworked = masterworked(p);
+      if (rollInputs.remaining(p.uuid(), getInputWindowMillis(level, masterworked)) <= 0) {
         return;
       }
 
-      boolean masterworked = masterworked(p);
-      RollAbsorption absorption = masterworked ? new RollAbsorption(0, e.damage() * getFallReduction(level))
-          : computeRollAbsorption(e.damage(), getFallReduction(level), getHungerPerDamage(level), Math.max(0, p.foodLevel() - preference(p, FOOD_RESERVE).ordinal() * 4));
+      RollAbsorption absorption = computeRollAbsorption(e.damage(), getFallReduction(level), getHungerPerDamage(level), Math.max(0, p.foodLevel() - preference(p, FOOD_RESERVE).ordinal() * 4));
       double absorbed = absorption.absorbed();
       if (absorbed <= 0) {
         return;
@@ -246,12 +245,13 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
     return Math.min(getConfig().maxReduction, getConfig().reductionBase + (getLevelPercent(level) * getConfig().reductionFactor));
   }
 
-  private long getInputWindowMillis(int level) {
-    return inputWindowMillis(getConfig().inputWindowMillisBase, getConfig().inputWindowMillisFactor, getLevelPercent(level));
+  private long getInputWindowMillis(int level, boolean masterworked) {
+    return inputWindowMillis(getConfig().inputWindowMillisBase, getConfig().inputWindowMillisFactor, getLevelPercent(level),
+        masterworked ? getConfig().masterworkInputWindowMultiplier : 1D);
   }
 
-  static long inputWindowMillis(double base, double factor, double levelPercent) {
-    return Math.max(60L, Math.round(base + (levelPercent * factor)));
+  static long inputWindowMillis(double base, double factor, double levelPercent, double multiplier) {
+    return Math.max(60L, Math.round((base + (levelPercent * factor)) * Math.max(1D, multiplier)));
   }
 
   static boolean shouldRecordRollInput(boolean sneaking, boolean onGround, boolean flying, boolean gliding, boolean descending) {
@@ -271,7 +271,7 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
   }
 
   private double getHungerPerDamage(int level) {
-    return Math.max(0.1, getConfig().hungerPerDamageBase - (getLevelPercent(level) * getConfig().hungerPerDamageReduction));
+    return Math.max(0.1, getConfig().hungerPerDamageBase - (costLevelPercent(level) * getConfig().hungerPerDamageReduction));
   }
 
   private int getCooldownTicks(int level) {
@@ -310,6 +310,8 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
     double inputWindowMillisBase = 450;
     @ConfigDoc(value = "Extra crouch-input window granted at max level, in milliseconds.", impact = "Higher values make leveling widen the roll timing more.")
     double inputWindowMillisFactor = 350;
+    @ConfigDoc(value = "Multiplier on the crouch-input window while Agility is masterworked.", impact = "Higher values let masterworked players arm the roll earlier in a fall.")
+    double masterworkInputWindowMultiplier = 2.0;
     @ConfigDoc(value = "Controls Hunger Per Damage Base for the Agility Roll Landing adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double hungerPerDamageBase = 1.4;
     @ConfigDoc(value = "Controls Hunger Per Damage Reduction for the Agility Roll Landing adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

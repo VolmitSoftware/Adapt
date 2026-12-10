@@ -14,14 +14,17 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
@@ -32,11 +35,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Taming leading Stealth, first ability: a mob your pet bites loses you for a moment, so your next hit on it lands as
- * an Assassinate opening.
+ * an Assassinate opening. The moment is the opening's length; mobs Silent Step cannot fool only have their target
+ * cleared and may take you straight back.
  */
 public final class FlankingPack extends PairAbility<FlankingPack.Config> {
   private static final Rgb FLANK = Rgb.of(0x6E5A8A);
-  private final Map<UUID, Long> flanked = new ConcurrentHashMap<>();
+  private final Map<UUID, Flank> flanked = new ConcurrentHashMap<>();
 
   public FlankingPack(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ink_sac"));
@@ -66,8 +70,8 @@ public final class FlankingPack extends PairAbility<FlankingPack.Config> {
       return;
     }
     long now = System.currentTimeMillis();
-    Long last = flanked.get(e.entity().uuid());
-    if (last != null && now - last < byLevel(getConfig().targetGapMillisByLevel, getActiveLevel(owner))) {
+    Flank last = flanked.get(e.entity().uuid());
+    if (last != null && now - last.at() < byLevel(getConfig().targetGapMillisByLevel, getActiveLevel(owner))) {
       return;
     }
     fire(owner, (LivingRef) e.entity(), e.entity().location(), false);
@@ -81,11 +85,15 @@ public final class FlankingPack extends PairAbility<FlankingPack.Config> {
       return Outcome.MISSED;
     }
     long now = System.currentTimeMillis();
-    flanked.put(victim.uuid(), now);
+    long open = byLevel(getConfig().openMillisByLevel, use.level());
+    flanked.put(victim.uuid(), new Flank(use.player().uuid(), now, now + open));
     if (flanked.size() > 1024) {
-      flanked.values().removeIf((Long at) -> now - at > 60_000L);
+      flanked.values().removeIf((Flank flank) -> now - flank.at() > 60_000L);
     }
-    mark.open(use.player(), victim, byLevel(getConfig().openMillisByLevel, use.level()));
+    if (victim instanceof MobRef mob && mob.target() != null && use.player().uuid().equals(mob.target().uuid())) {
+      LoseTarget.drop(mob);
+    }
+    mark.open(use.player(), victim, open);
     GuardFx.outline("taming-flanking-pack", use.player(), victim, FLANK,
         (int) (byLevel(getConfig().openMillisByLevel, use.level()) / 50L));
     cue(victim.location().add(0, victim.height(), 0), new FxCue(TamingDeclarations.CUE_FLANK_MARK,
@@ -93,6 +101,21 @@ public final class FlankingPack extends PairAbility<FlankingPack.Config> {
         FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
         .burst(Particles.SMOKE, 4, 0.2D));
     return Outcome.INSTANT;
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityTargetEvent e) {
+    if (!(e.target() instanceof PlayerRef player)) {
+      return;
+    }
+    Flank flank = flanked.get(e.entity().uuid());
+    if (flank != null && flank.owner().equals(player.uuid()) && System.currentTimeMillis() < flank.until()
+        && !LoseTarget.seesThrough(e.entity())) {
+      e.setCancelled(true);
+    }
+  }
+
+  private record Flank(UUID owner, long at, long until) {
   }
 
   private static @Nullable DeathMark deathMark(PlayerRef player) {

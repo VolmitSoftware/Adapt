@@ -13,6 +13,7 @@ import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.item.ToolItems;
@@ -122,6 +123,7 @@ public final class GradingStakes extends MutationTool<GradingStakes.Data> {
       first.y = block.y();
       first.z = block.z();
       store(player, item, first);
+      UseDebounce.bound(player, UseDebounce.Target.of(block));
       displays().showBlock(landshaper.getId().toString(), "stake", player, block.location(), block.state(), OUTLINE,
           STAKE_MARKER_TICKS);
       plantStake(player, block, STAKE_MARKER_TICKS);
@@ -143,6 +145,7 @@ public final class GradingStakes extends MutationTool<GradingStakes.Data> {
     }
 
     store(player, item, new Data());
+    UseDebounce.bound(player, UseDebounce.Target.of(block));
     Grade grade = new Grade(block.world(), minX, maxX, minZ, maxZ, data.y, new AtomicBoolean(),
         ConcurrentHashMap.newKeySet());
     grades.put(player.uuid(), grade);

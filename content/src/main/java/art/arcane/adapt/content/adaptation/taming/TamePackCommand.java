@@ -93,7 +93,7 @@ public final class TamePackCommand {
     /** Tells the player on the action bar what stopped the command, when it is something they can change. */
     public void explain(PlayerRef p) {
       if (reason != null) {
-        p.sendActionBar(Text.key(reason).resolve(p));
+        HudStatus.show(p, Text.key(reason).resolve(p));
       }
     }
   }

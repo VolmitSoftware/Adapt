@@ -54,6 +54,35 @@ class HoglinTamerTest {
     assertThat(BondedBeasts.owner(cow)).isNull();
   }
 
+  @Test
+  void aBondedHoglinStopsAttackingYou() {
+    pets.learn(3);
+    PetMob hoglin = pets.animal("hoglin", 2.5D, 0.5D);
+    pets.bench.platform.host().animals().brainTarget(hoglin, pets.player);
+    for (int i = 0; i < 30 && BondedBeasts.owner(hoglin) == null; i++) {
+      feed(hoglin);
+    }
+    pets.bench.advance(1);
+    pets.bench.platform.host().animals().tickTargeting(hoglin);
+
+    assertThat(BondedBeasts.owner(hoglin)).isEqualTo(pets.player.uuid());
+    assertThat(hoglin.target()).isNull();
+  }
+
+  @Test
+  void anUnbondedHoglinKeepsAttacking() {
+    PetMob hoglin = pets.animal("hoglin", 2.5D, 0.5D);
+    pets.bench.platform.host().animals().brainTarget(hoglin, pets.player);
+    for (int i = 0; i < 10; i++) {
+      feed(hoglin);
+    }
+    pets.bench.advance(1);
+    pets.bench.platform.host().animals().tickTargeting(hoglin);
+
+    assertThat(BondedBeasts.owner(hoglin)).isNull();
+    assertThat(hoglin.target()).isSameAs(pets.player);
+  }
+
   private void feed(PetMob mob) {
     pets.player.holding(FakeItem.of("crimson_fungus"));
     pets.bench.adapt.post(new PlayerInteractEntityEvent(pets.player, mob, Hand.MAIN_HAND, new Vec3(0D, 0D, 0D)));

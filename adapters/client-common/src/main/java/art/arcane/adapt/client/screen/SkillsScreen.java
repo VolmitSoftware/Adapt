@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.screen;
 
+import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.ui.UiDraw;
@@ -39,7 +40,8 @@ import java.util.Map;
  * out. When inactive skills are hidden (by the server, or by the player where the server allows it) greyed seats are
  * left out too; the remaining cards always close up in the same order, as the cards a search matches do. The grid
  * never depends on how many skills the player holds. Knowledge and power sit as chips in the right page's header beside the search field that filters the cards; each chip opens what it
- * is spent on. A new search starts again from the first leaf.
+ * is spent on. A new search starts again from the first leaf. While a skill can lead a mutation and the server opens the
+ * client's own lead page, a Mutate mark in the header opens it.
  */
 public final class SkillsScreen extends AdaptScreen {
     static final IconRef POWER_ICON = IconSprites.withSprite(IconRef.item("minecraft:iron_sword"), IconSprites.mark("power"));
@@ -51,12 +53,15 @@ public final class SkillsScreen extends AdaptScreen {
     static final String WIDEST_POWER = "99/99";
     private static final int SEARCH_WIDTH = 84;
     private static final int BOOK_OPTIONS_WIDTH = 120;
+    /** The header mark that opens the Mutate lead page. */
+    static final String MUTATE = "action:mutate-leads";
 
     private final TextField search;
     private final Label empty;
     private final Label emptyHint;
     private final Button book;
     private final Button darkMode;
+    private final Button mutate;
     private final Map<String, SkillTile> tiles = new HashMap<>();
     private final List<UiNode> seated = new ArrayList<>();
     private final List<UiNode> matching = new ArrayList<>();
@@ -75,6 +80,8 @@ public final class SkillsScreen extends AdaptScreen {
         emptyHint = new Label("empty.hint", "").setWrap(true).setColor(Palette.muted());
         book = addToHeader(Button.mark("action:book", ScreenText.BOOK.text(), IconSprites.mark("book"), this::openBookOptions));
         darkMode = addToHeader(Button.mark("action:dark-mode", "", IconSprites.mark("moon"), this::toggleDarkMode));
+        mutate = addToHeader(Button.mark(MUTATE, ScreenText.MUTATE.text(), IconSprites.mark("swap"),
+                () -> router.open(new Route.MutateLeads())));
         chip("stat:knowledge").setAction(this::openKnowledge);
         chip("stat:power").setAction(this::openPower);
         refresh();
@@ -259,6 +266,7 @@ public final class SkillsScreen extends AdaptScreen {
     protected void refresh() {
         updatePath();
         updateDarkMode();
+        mutate.setVisible(router().state().has(ClientProtocol.MUTATE_LEADS) && !router().state().mutateOffers().isEmpty());
         CatalogIndex catalog = router().index();
         PlayerView player = router().state().player();
         seated.clear();

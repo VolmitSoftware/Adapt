@@ -16,7 +16,7 @@ borer = "Deepslate and obsidian speed boosts last {seconds} seconds longer."
 ore_reader = "Glow Miner's range is multiplied by {factor} for {seconds} seconds after a Quarry Sense scan."
 
 [pickaxe.auto_smelt]
-masterwork = "Ancient debris also smelts into netherite scrap, one for one with no extra roll."
+masterwork = "Smelted drops are fireproof and do not burn up in lava or fire."
 
 [pickaxe.chisel]
 masterwork = "Each chisel tap reads the vein behind the ore, lighting the rest of it and showing its size."

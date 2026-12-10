@@ -126,6 +126,6 @@ class KnuckleScriptTest {
     bench.player.holding(book);
     bench.player.setSneaking(sneaking);
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, book, null,
-        BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

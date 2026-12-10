@@ -32,6 +32,9 @@ public interface PackActions {
   /** Buys the Mastery {@code masteryId} of the viewer's {@code skillId}, or with a null id its capstone; whether it was bought. */
   boolean buyMastery(PlayerRef viewer, String skillId, String masteryId);
 
+  /** Opens the own menu of the viewer's bought Mastery {@code masteryId} of {@code skillId}; whether it opened. */
+  boolean openMasteryMenu(PlayerRef viewer, String skillId, String masteryId);
+
   /** Masterworks the viewer's {@code skillId}; null when the viewer may not masterwork it from a skill page. */
   Masterwork masterwork(PlayerRef viewer, String skillId);
 

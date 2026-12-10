@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.world;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -14,7 +15,7 @@ public interface ShockPort {
   };
 
   static ShockPort current() {
-    return Engine.port(ShockPort.class, NONE);
+    return Presentation.port(ShockPort.class, Engine.port(ShockPort.class, NONE));
   }
 
   default boolean available() {

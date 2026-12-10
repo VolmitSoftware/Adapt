@@ -18,6 +18,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.golemancy.GolemStasis;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.declare.AdaptIds;
@@ -95,12 +96,15 @@ public final class StasisKennel extends PairAbility<StasisKennel.Config> {
     }
     if (player.uuid().equals(pet.data().get(HELD))) {
       e.setCancelled(true);
-      wake(player, pet);
+      if (UseDebounce.mayUse(e)) {
+        wake(player, pet);
+      }
       return;
     }
     if (getActiveLevel(player) > 0 && Golems.level(GolemStasis.ID, player) > 0
         && fire(player, pet, pet.location(), false, pet)) {
       e.setCancelled(true);
+      UseDebounce.bound(e);
     }
   }
 

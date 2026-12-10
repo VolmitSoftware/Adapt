@@ -13,6 +13,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.internal.DeclarationLog;
 import art.arcane.adapt.api.internal.FxRuntime;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.client.link.FidelityChannels;
 import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
@@ -39,7 +40,8 @@ import java.util.function.Predicate;
 
 /**
  * {@link FxRuntime} over the engine's {@link Fx} and {@link FxTimeline}. Emitters carry their owner's skills so a
- * capable client draws shapes in the skill's palette; cues go whole to every viewer whose client plays them.
+ * capable client draws shapes in the skill's palette; cues go whole to every viewer whose client plays them. Every
+ * call runs through {@link Presentation}, so an effect that fails is logged and skipped and its caller carries on.
  */
 public final class FxBridge implements FxRuntime {
   private static final String MUTATED = "mutated/";
@@ -47,27 +49,40 @@ public final class FxBridge implements FxRuntime {
 
   @Override
   public FxEmitter now(ContentComponent owner, Loc location, FxPriority priority, FxKind kind, PlayerRef cause) {
-    return WorldEmitter.owned(Fx.now(owner, location, priority, kind, cause), skill(owner), partner(owner));
+    return Presentation.get(named(owner), () -> WorldEmitter.owned(Fx.now(owner, location, priority, kind, cause),
+        skill(owner), partner(owner)), WorldEmitter.NO_OP);
   }
 
   @Override
   public FxEmitter now(ContentComponent owner, EntityRef entity, FxPriority priority, FxKind kind, PlayerRef cause) {
-    return WorldEmitter.owned(Fx.now(owner, entity, priority, kind, cause), skill(owner), partner(owner));
+    return Presentation.get(named(owner), () -> WorldEmitter.owned(Fx.now(owner, entity, priority, kind, cause),
+        skill(owner), partner(owner)), WorldEmitter.NO_OP);
   }
 
   @Override
   public art.arcane.adapt.api.fx.FxTimeline at(ContentComponent owner, Loc location, FxKind kind, PlayerRef cause) {
-    return FxTimeline.at(owner, location, kind, cause);
+    return Presentation.get(named(owner), () -> FxTimeline.at(owner, location, kind, cause), FxTimeline.dead());
   }
 
   @Override
   public art.arcane.adapt.api.fx.FxTimeline follow(ContentComponent owner, EntityRef entity, FxKind kind, PlayerRef cause) {
-    return FxTimeline.follow(owner, entity, kind, cause);
+    return Presentation.get(named(owner), () -> FxTimeline.follow(owner, entity, kind, cause), FxTimeline.dead());
   }
 
   @Override
   public void cue(ContentComponent owner, Loc location, FxCue cue, FxPriority priority, FxKind kind, PlayerRef cause,
                   Consumer<FxEmitter> fallback) {
+    Presentation.run(named(cue), () -> sendCue(owner, location, cue, priority, kind, cause, fallback));
+  }
+
+  @Override
+  public void cue(ContentComponent owner, EntityRef entity, FxCue cue, FxPriority priority, FxKind kind,
+                  PlayerRef cause, Consumer<FxEmitter> fallback) {
+    Presentation.run(named(cue), () -> sendCue(owner, entity, cue, priority, kind, cause, fallback));
+  }
+
+  private static void sendCue(ContentComponent owner, Loc location, FxCue cue, FxPriority priority, FxKind kind,
+                              PlayerRef cause, Consumer<FxEmitter> fallback) {
     FxArgs args = cue.args();
     if (owner != null && FxEvents.listening()) {
       AdaptEffectEvent event = FxEvents.post(AdaptEffectEvent.cue(owner, location, null, cue, priority, kind, cause));
@@ -90,9 +105,8 @@ public final class FxBridge implements FxRuntime {
     play(emitter, frame, priority, fallback);
   }
 
-  @Override
-  public void cue(ContentComponent owner, EntityRef entity, FxCue cue, FxPriority priority, FxKind kind,
-                  PlayerRef cause, Consumer<FxEmitter> fallback) {
+  private static void sendCue(ContentComponent owner, EntityRef entity, FxCue cue, FxPriority priority, FxKind kind,
+                              PlayerRef cause, Consumer<FxEmitter> fallback) {
     FxArgs args = cue.args();
     if (owner != null && entity != null && FxEvents.listening()) {
       AdaptEffectEvent event = FxEvents.post(AdaptEffectEvent.cue(owner, null, entity, cue, priority, kind, cause));
@@ -122,12 +136,12 @@ public final class FxBridge implements FxRuntime {
    */
   @Override
   public FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause) {
-    return attach(owner, entity, cue, kind, cause, false);
+    return Presentation.get(named(cue), () -> attach(owner, entity, cue, kind, cause, false), FxAttach.NONE);
   }
 
   @Override
   public FxAttach attachOwn(ContentComponent owner, PlayerRef player, FxCue cue, FxKind kind) {
-    return attach(owner, player, cue, kind, player, true);
+    return Presentation.get(named(cue), () -> attach(owner, player, cue, kind, player, true), FxAttach.NONE);
   }
 
   private FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause,
@@ -161,34 +175,36 @@ public final class FxBridge implements FxRuntime {
         viewers.add(viewer);
       }
     }
-    return new Attached(handle, entity, List.copyOf(viewers));
+    return new Attached(handle, cue.id(), entity, List.copyOf(viewers));
   }
 
   /** False outside FULL for aesthetic effects too: particles sent straight to the platform cannot follow the mode. */
   @Override
   public boolean particlesAllowed(ContentComponent owner, FxKind kind, PlayerRef cause) {
-    return owner != null && !FxModes.degraded(kind) && Fx.particlesAllowed(owner, kind, cause);
+    return Presentation.get(named(owner),
+        () -> owner != null && !FxModes.degraded(kind) && Fx.particlesAllowed(owner, kind, cause), false);
   }
 
   @Override
   public boolean soundsAllowed(ContentComponent owner, FxKind kind, PlayerRef cause) {
-    return owner != null && Fx.soundsAllowed(owner, kind, cause);
+    return Presentation.get(named(owner), () -> owner != null && Fx.soundsAllowed(owner, kind, cause), false);
   }
 
   @Override
   public void sound(ContentComponent owner, PlayerRef viewer, Loc location, Id sound,
                     float volume, float pitch, FxKind kind) {
-    Fx.sound(owner, viewer, location, sound, volume, pitch, kind);
+    Presentation.run(String.valueOf(sound), () -> Fx.sound(owner, viewer, location, sound, volume, pitch, kind));
   }
 
   @Override
   public boolean displaysAllowed(FxKind kind) {
-    return !FxModes.degraded(kind);
+    return Presentation.get("display mode", () -> !FxModes.degraded(kind), false);
   }
 
   @Override
   public void standIn(ContentComponent owner, Loc anchor, FxKind kind, PlayerRef cause) {
-    FxModes.standIn(now(owner, anchor, FxPriority.TRANSITION, kind, cause), FxModes.defaultRadius());
+    Presentation.run(named(owner), () -> FxModes.standIn(now(owner, anchor, FxPriority.TRANSITION, kind, cause),
+        FxModes.defaultRadius()));
   }
 
   /**
@@ -221,6 +237,14 @@ public final class FxBridge implements FxRuntime {
   static boolean sendable(Id cue) {
     CueSource source = DeclarationLog.cue(cue);
     return source == null || !source.needsRegisteredContent() || ClientUiService.tier() == ServerTier.MODDED;
+  }
+
+  private static String named(ContentComponent owner) {
+    return owner == null ? "without an owner" : String.valueOf(owner.getId());
+  }
+
+  private static String named(FxCue cue) {
+    return cue == null ? "without a cue" : cue.id().toString();
   }
 
   /** The skill whose palette colours {@code owner}'s effects: its own, its adaptation's, or a pair's lead. */
@@ -284,25 +308,29 @@ public final class FxBridge implements FxRuntime {
 
   private static final class Attached implements FxAttach {
     private final int handle;
+    private final Id cue;
     private final EntityRef entity;
     private final List<UUID> viewers;
     private volatile boolean ended;
 
-    private Attached(int handle, EntityRef entity, List<UUID> viewers) {
+    private Attached(int handle, Id cue, EntityRef entity, List<UUID> viewers) {
       this.handle = handle;
+      this.cue = cue;
       this.entity = entity;
       this.viewers = viewers;
     }
 
     @Override
     public void update(FxArgs args) {
-      if (!active() || args == null) {
-        return;
-      }
-      FxFrame.CueUpdate frame = new FxFrame.CueUpdate(handle, args);
-      for (UUID viewer : viewers) {
-        FidelityChannels.send(viewer, frame, FxPriority.GAMEPLAY);
-      }
+      Presentation.run(cue.toString(), () -> {
+        if (!active() || args == null) {
+          return;
+        }
+        FxFrame.CueUpdate frame = new FxFrame.CueUpdate(handle, args);
+        for (UUID viewer : viewers) {
+          FidelityChannels.send(viewer, frame, FxPriority.GAMEPLAY);
+        }
+      });
     }
 
     @Override
@@ -312,14 +340,16 @@ public final class FxBridge implements FxRuntime {
       }
       ended = true;
       FxFrame.CueEnd frame = new FxFrame.CueEnd(handle);
-      for (UUID viewer : viewers) {
-        FidelityChannels.send(viewer, frame, FxPriority.GAMEPLAY);
-      }
+      Presentation.run(cue.toString(), () -> {
+        for (UUID viewer : viewers) {
+          FidelityChannels.send(viewer, frame, FxPriority.GAMEPLAY);
+        }
+      });
     }
 
     @Override
     public boolean active() {
-      return !ended && entity.isValid();
+      return Presentation.get(cue.toString(), () -> !ended && entity.isValid(), false);
     }
   }
 }

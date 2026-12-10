@@ -45,6 +45,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.content.adaptation.crafting.PortableStations;
 import art.arcane.adapt.platform.entity.CraftingStation;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -149,7 +150,7 @@ public class ArchitectStonecutterSavant extends SimpleAdaptation<ArchitectStonec
     }
 
     withPlayerThread(p, () -> {
-      p.openStation(CraftingStation.STONECUTTER);
+      PortableStations.openWindow(this, p, CraftingStation.STONECUTTER);
       cue(p.location(), FxCue.of(ArchitectDeclarations.Cues.SAVANT_BLADE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
         Looks.gatherRig(this, p.location(), 0.7D, 1.6D, 10, fallback.color(), FxKind.AESTHETIC, p);
         fallback.chord(Sounds.BLOCK_GRINDSTONE_USE, 0.8f, 1.4f, Sounds.BLOCK_STONE_PLACE, 0.4f, 0.8f);

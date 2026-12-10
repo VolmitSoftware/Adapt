@@ -73,20 +73,46 @@ public final class BukkitScheduler implements HostScheduler {
       return false;
     }
     int scheduled = generation;
-    return backend.runEntity(handle, guard(scheduled, task), delayTicks, retired == null ? null : guard(scheduled, retired));
+    if (backend.runEntity(handle, guard(scheduled, task), delayTicks, retired == null ? null : guard(scheduled, retired))) {
+      return true;
+    }
+    return inline(delayTicks <= 0L && handle.isValid() && backend.owns(handle), scheduled, task);
   }
 
   @Override
   public boolean runAt(Loc location, Runnable task, long delayTicks) {
     Objects.requireNonNull(task, "task");
     Location target = BukkitRefs.location(location);
-    return target != null && backend.runAt(target, guard(generation, task), delayTicks);
+    if (target == null) {
+      return false;
+    }
+    int scheduled = generation;
+    if (backend.runAt(target, guard(scheduled, task), delayTicks)) {
+      return true;
+    }
+    return inline(delayTicks <= 0L && backend.owns(target), scheduled, task);
   }
 
   @Override
   public boolean runGlobal(Runnable task, long delayTicks) {
     Objects.requireNonNull(task, "task");
-    return backend.runGlobal(guard(generation, task), delayTicks);
+    int scheduled = generation;
+    if (backend.runGlobal(guard(scheduled, task), delayTicks)) {
+      return true;
+    }
+    return inline(delayTicks <= 0L && !backend.isRegionized() && backend.isTickThread(), scheduled, task);
+  }
+
+  /**
+   * Runs an immediate task the backend refused, as on plugin disable, when the caller already owns what it targets, so
+   * work that writes state back during shutdown still lands.
+   */
+  private boolean inline(boolean owned, int scheduled, Runnable task) {
+    if (!owned) {
+      return false;
+    }
+    guard(scheduled, task).run();
+    return true;
   }
 
   @Override

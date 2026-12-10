@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillRift;
@@ -13,7 +14,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -48,6 +51,38 @@ class EnderShelfTest {
     store(20);
 
     assertThat(offerCost()).isEqualTo(11);
+  }
+
+  @Test
+  void aPrepareRefiredWithinTheCooldownKeepsTheBoost() {
+    bench.ability("enchanting", "rift", AbilitySlot.FIRST, 1);
+    PairCooldowns.set(bench.handler("enchanting", "rift", AbilitySlot.FIRST, EnderShelf.class), 60_000L);
+    store(6);
+    offerCost();
+
+    assertThat(offerCost()).isEqualTo(8);
+  }
+
+  @Test
+  void theCooldownStartsWhenTheItemIsEnchanted() {
+    bench.ability("enchanting", "rift", AbilitySlot.FIRST, 1);
+    PairCooldowns.set(bench.handler("enchanting", "rift", AbilitySlot.FIRST, EnderShelf.class), 60_000L);
+    store(6);
+    offerCost();
+    Moves.enchant(bench, FakeItem.tool("iron_pickaxe", 250), 0, 8, new HashMap<>(Map.of(Id.minecraft("efficiency"), 1)));
+
+    assertThat(offerCost()).isEqualTo(5);
+  }
+
+  @Test
+  void anEnchantFromAnEmptyChestStartsNoCooldown() {
+    bench.ability("enchanting", "rift", AbilitySlot.FIRST, 1);
+    EnderShelf shelf = bench.handler("enchanting", "rift", AbilitySlot.FIRST, EnderShelf.class);
+    PairCooldowns.set(shelf, 60_000L);
+
+    assertThat(offerCost()).isEqualTo(5);
+    Moves.enchant(bench, FakeItem.tool("iron_pickaxe", 250), 0, 5, new HashMap<>(Map.of(Id.minecraft("efficiency"), 1)));
+    assertThat(bench.ready(shelf)).isTrue();
   }
 
   @Test

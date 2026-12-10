@@ -25,6 +25,7 @@
   "adapt.screen.one_path": "Arcydzieło albo mutacja, nigdy oba. Na stałe.",
   "adapt.screen.mutate_closed": "Zamknięte przez arcydzieło",
   "adapt.screen.mutate_warning": "Na stałe. Bez arcydzieła dla obu umiejętności.",
+  "adapt.screen.mutate_no_leads": "Żadna umiejętność nie może jeszcze prowadzić mutacji",
   "adapt.screen.masterwork_perk": "Atut",
   "adapt.screen.masterwork_adaptations": "Adaptacje",
   "adapt.screen.masterwork_when_learned": "Po nauczeniu",

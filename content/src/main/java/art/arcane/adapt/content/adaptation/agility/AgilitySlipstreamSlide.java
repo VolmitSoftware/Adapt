@@ -124,9 +124,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
     if (level <= 0) {
       return;
     }
-    if (!masterworked(p)) {
-      AgilityStamina.spend(p, getConfig().hungerCost);
-    }
+    AgilityStamina.spend(p, getConfig().hungerCost);
     int maxTicks = Math.max(3, (int) (getSlideTicks(level) * preference(p, DURATION).multiplier()));
     HudStatus.cooldown(p, this, (maxTicks * 50L) + SkillAgility.flowCooldown(this, p, getCooldownMillis(level)));
     addStat(p, "agility.slipstream-slide.slides", 1);
@@ -230,8 +228,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
       return;
     }
 
-    boolean masterworked = masterworked(p);
-    if (p.foodLevel() <= 0 && !masterworked) {
+    if (p.foodLevel() <= 0) {
       HudStatus.show(p, this, Text.key(HUNGRY));
       return;
     }
@@ -242,9 +239,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
     }
 
     slideCooldown.mark(id, cooldownMillis);
-    if (!masterworked) {
-      AgilityStamina.spend(p, getConfig().hungerCost);
-    }
+    AgilityStamina.spend(p, getConfig().hungerCost);
     slide.launch(p, direction.normalize(), getSlideForce(level),
         Math.max(3, (int) (getSlideTicks(level) * preference(p, DURATION).multiplier())), getSlideFrictionReduction());
 

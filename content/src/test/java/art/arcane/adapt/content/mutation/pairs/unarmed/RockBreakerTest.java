@@ -8,6 +8,8 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -96,8 +98,31 @@ class RockBreakerTest {
     // Netherrack Mason, kept from Nether, rolls its own bonus netherrack.
     assertThat(PlayerPreferences.set(bench.kit.mutated("unarmed", "nether").findKept(NetherNetherrackMason.ID.toString()),
         bench.profile, NetherNetherrackMason.DROPS, CommonPreferences.Toggle.OFF)).isTrue();
-    bench.breakBlock(block("netherrack"));
+    assertThat(punchOut()).isTrue();
+    bench.advance(2);
 
     assertThat(bench.count(Id.minecraft("netherrack"))).isEqualTo(1);
+  }
+
+  @Test
+  void aBreakCancelledAfterAdaptKeepsTheNetherrackAndDropsNothing() {
+    learn(3);
+    assertThat(PlayerPreferences.set(bench.kit.mutated("unarmed", "nether").findKept(NetherNetherrackMason.ID.toString()),
+        bench.profile, NetherNetherrackMason.DROPS, CommonPreferences.Toggle.OFF)).isTrue();
+    bench.adapt.bus().register(this, BlockBreakEvent.class, EventPriority.HIGHEST, false,
+        (BlockBreakEvent e) -> e.setCancelled(true));
+
+    assertThat(punchOut()).isFalse();
+    assertThat(punchOut()).isFalse();
+    bench.advance(2);
+
+    assertThat(bench.world.blockAt(0, SignatureBench.Y, 1).type()).isEqualTo(Id.minecraft("netherrack"));
+    assertThat(bench.count(Id.minecraft("netherrack"))).isZero();
+  }
+
+  /** Breaks netherrack by hand as a server does; vanilla drops nothing for a bare hand. */
+  private boolean punchOut() {
+    bench.world.drops(Id.minecraft("netherrack"), List.of());
+    return bench.platform.protection().attemptBreak(bench.player, block("netherrack"));
   }
 }

@@ -202,15 +202,6 @@ public final class SurfaceSession implements PackSession {
     }
   }
 
-  /** Closes the window without its close callback, for a prompt that takes the screen. */
-  public void putAway() {
-    if (window != null && window.isOpen()) {
-      window.retire(true);
-      window.close();
-    }
-    finish(false);
-  }
-
   /** The window on show, or null before the first render. */
   public SurfaceWindow window() {
     return window;

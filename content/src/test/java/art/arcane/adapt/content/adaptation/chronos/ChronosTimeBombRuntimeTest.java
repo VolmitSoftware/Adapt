@@ -17,6 +17,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
@@ -80,14 +81,40 @@ class ChronosTimeBombRuntimeTest {
     player.inventory().setMainHand(sword);
     player.inventory().setOffHand(ChronoTimeBombItem.withData());
 
-    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.OFF_HAND, null, null, null, null,
-        UseResult.DEFAULT, UseResult.DEFAULT));
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.OFF_HAND, null, null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(adapt.handlerFailures()).isEmpty();
     ItemRef offHand = player.inventory().offHand();
     assertThat(offHand == null || offHand.isEmpty()).isTrue();
     assertThat(player.inventory().mainHand()).isNotNull();
     assertThat(player.inventory().mainHand().type()).isEqualTo(sword.type());
+  }
+
+  @Test
+  void aBombClickOnACraftingTableWithoutSneakingOpensTheTable() {
+    learn(ChronosTimeBomb.class, 1);
+    AdaptPorts.install(ThrownPort.class, new ThrownPort() {
+      @Override
+      public boolean available() {
+        return true;
+      }
+
+      @Override
+      public Optional<Thrown> throwItem(EntityRef thrower, ItemRef item, Loc from, Vec3 velocity, ThrownSpec spec) {
+        return Optional.of(mock(Thrown.class));
+      }
+    });
+    ItemRef bomb = ChronoTimeBombItem.withData();
+    player.inventory().setMainHand(bomb);
+    platform.world().set(2, 61, 0, "crafting_table");
+
+    PlayerInteractEvent click = adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK,
+        Hand.MAIN_HAND, bomb, platform.world().blockAt(2, 61, 0), BlockFace.WEST, null, UseResult.DEFAULT,
+        UseResult.DEFAULT));
+
+    assertThat(adapt.handlerFailures()).isEmpty();
+    assertThat(click.useBlock()).isEqualTo(UseResult.DEFAULT);
+    assertThat(player.inventory().mainHand().amount()).isEqualTo(1);
   }
 
   @Test

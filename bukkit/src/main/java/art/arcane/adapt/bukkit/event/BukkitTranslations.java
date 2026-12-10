@@ -23,6 +23,7 @@ public final class BukkitTranslations {
       built.addAll(BlockTranslations.all());
       built.addAll(EntityTranslations.all());
       built.addAll(PlayerTranslations.all());
+      built.addAll(EntityClickTranslations.all());
       built.addAll(InventoryTranslations.all());
       built.addAll(BlockGapTranslations.all());
       built.addAll(EntityGapTranslations.all());

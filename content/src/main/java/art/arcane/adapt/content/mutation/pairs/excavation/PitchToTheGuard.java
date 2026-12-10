@@ -5,6 +5,7 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -54,7 +55,8 @@ public final class PitchToTheGuard extends PairAbility<PitchToTheGuard.Config> {
     statLore(v, "x" + Format.f(byLevel(getConfig().strikeByLevel, level), 1), 2);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     if (getActiveLevel(e.player()) > 0) {
       launches.watch(e);

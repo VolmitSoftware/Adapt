@@ -174,12 +174,13 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
       return;
     }
 
+    int learned = Math.max(1, getLevel(p));
     if (hoe.offHand()) {
-      damageOffHand(p, 1 + ((lvl - 1) * 7));
+      damageOffHand(p, 1 + ((learned - 1) * 7));
     } else {
-      damageHand(p, 1 + ((lvl - 1) * 7));
+      damageHand(p, 1 + ((learned - 1) * 7));
     }
-    int cooldownTicks = getCooldown(getLevelPercent(p), lvl);
+    int cooldownTicks = getCooldown(getLearnedLevelPercent(p), learned);
     p.setCooldown(hoe.material(), cooldownTicks);
     HudStatus.cooldown(p, this, cooldownTicks * 50L);
     FieldHand.swept(this, p);

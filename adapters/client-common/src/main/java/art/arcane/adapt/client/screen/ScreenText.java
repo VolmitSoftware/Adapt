@@ -59,6 +59,7 @@ public enum ScreenText {
     ONE_PATH("one_path", "Masterwork or mutate, never both. Permanent."),
     MUTATE_CLOSED("mutate_closed", "Closed by masterwork"),
     MUTATE_WARNING("mutate_warning", "Permanent. No masterwork for either skill."),
+    MUTATE_NO_LEADS("mutate_no_leads", "No skill can lead a mutation yet"),
     MASTERWORKED("masterworked", "Masterworked"),
     MASTERWORK_PERK("masterwork_perk", "Perk"),
     MASTERWORK_ADAPTATIONS("masterwork_adaptations", "Adaptations"),

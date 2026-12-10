@@ -133,7 +133,7 @@ class RancherNodePanelTest extends AdaptTestBase {
   }
 
   private void level(int level) {
-    lenient().when(rancher.ownerLevel(OWNER)).thenReturn(level);
+    lenient().when(rancher.ownerEffectLevel(OWNER)).thenReturn(level);
   }
 
   private NodePanelContext context(NodeRecord record) {

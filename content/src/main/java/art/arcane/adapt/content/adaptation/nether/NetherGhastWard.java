@@ -83,7 +83,7 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
     statLore(v, Format.pc(getWitherSkeletonReduction(level), 0), 3);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef p)) {
       return;
@@ -125,7 +125,7 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
     });
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef p)) {
       return;

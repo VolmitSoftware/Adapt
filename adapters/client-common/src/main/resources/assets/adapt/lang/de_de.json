@@ -25,6 +25,7 @@
   "adapt.screen.one_path": "Meisterwerk oder Mutation, nie beides. Endgültig.",
   "adapt.screen.mutate_closed": "Durch Meisterwerk geschlossen",
   "adapt.screen.mutate_warning": "Endgültig. Kein Meisterwerk für beide Fertigkeiten.",
+  "adapt.screen.mutate_no_leads": "Noch kann keine Fertigkeit eine Mutation anführen",
   "adapt.screen.masterwork_perk": "Vorteil",
   "adapt.screen.masterwork_adaptations": "Anpassungen",
   "adapt.screen.masterwork_when_learned": "Wenn erlernt",

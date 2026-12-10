@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.viewer;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.ApiStatus;
@@ -15,7 +16,7 @@ public interface LayerPort {
   };
 
   static LayerPort current() {
-    return Engine.port(LayerPort.class, NONE);
+    return Presentation.port(LayerPort.class, Engine.port(LayerPort.class, NONE));
   }
 
   default boolean available() {

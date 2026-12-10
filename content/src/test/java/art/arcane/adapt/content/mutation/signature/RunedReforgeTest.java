@@ -244,6 +244,6 @@ class RunedReforgeTest {
 
   private void use(FakePlayer who) {
     adapt.post(new PlayerInteractEvent(who, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, who.inventory().mainHand(),
-        null, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

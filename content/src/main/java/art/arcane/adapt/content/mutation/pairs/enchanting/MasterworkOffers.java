@@ -18,6 +18,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -40,10 +41,17 @@ public final class MasterworkOffers extends PairAbility<MasterworkOffers.Config>
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PrepareItemEnchantEvent e) {
     PlayerRef player = e.player();
+    dropQuote(player);
     if (getActiveLevel(player) <= 0 || e.offers().isEmpty() || CraftingMasterwork.bonus(e.item()) == null) {
       return;
     }
-    fire(player, null, e.table().center(), false, e);
+    quote(player, null, e.table().center(), false, e);
+  }
+
+  /** Enchanting the item spends the quote. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EnchantItemEvent e) {
+    spendQuote(e.player());
   }
 
   @Override

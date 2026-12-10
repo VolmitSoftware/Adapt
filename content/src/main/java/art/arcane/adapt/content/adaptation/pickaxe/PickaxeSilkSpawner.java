@@ -22,6 +22,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -145,6 +146,7 @@ public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Conf
     return item;
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void onBlockDropCommit(BlockDropItemEvent event) {
     DropPlan plan = pendingDrops.remove(DropKey.of(event));

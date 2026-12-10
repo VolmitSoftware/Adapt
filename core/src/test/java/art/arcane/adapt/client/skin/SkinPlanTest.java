@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.skin;
 
+import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.platform.menu.ChestMenu;
@@ -20,6 +21,56 @@ import static org.assertj.core.api.Assertions.tuple;
 
 class SkinPlanTest {
   private static final MenuIcon STONE = MenuIcon.of(Id.minecraft("stone"), "Stone", List.of());
+
+  @Test
+  void containerWindowsMapToTheirOwnGeometry() {
+    assertThat(SkinPlan.Window.of(HostMenus.ContainerWindow.chest(4))).isEqualTo(SkinPlan.Window.chest(4));
+    assertThat(SkinPlan.Window.of(HostMenus.ContainerWindow.DISPENSER)).isEqualTo(SkinPlan.Window.DISPENSER);
+    assertThat(SkinPlan.Window.of(HostMenus.ContainerWindow.HOPPER)).isEqualTo(SkinPlan.Window.HOPPER);
+    assertThat(SkinPlan.Window.of(HostMenus.ContainerWindow.STATION)).isEqualTo(SkinPlan.Window.STATION);
+    assertThat(SkinPlan.Window.HOPPER.size()).isEqualTo(5);
+    assertThat(SkinPlan.Window.HOPPER.cellX(0)).isEqualTo(43);
+    assertThat(SkinPlan.Window.HOPPER.hotbarY()).isEqualTo(109);
+  }
+
+  @Test
+  void eachGridGetsAStoreWellPerSlotInOnePanelAndAStationNoCells() {
+    MenuSkin hopper = SkinPlan.Window.HOPPER.skin("test:remote", "rift");
+
+    assertThat(hopper.panels()).containsExactly(new MenuSkin.Panel(0, 0, 5, 1, "", MenuSkin.Tone.PLAIN));
+    assertThat(hopper.cells()).hasSize(5).allSatisfy((Integer slot, MenuSkin.Cell cell) -> assertThat(cell.role()).isEqualTo(MenuSkin.Role.STORE));
+    assertThat(SkinPlan.Window.HOPPER.fits(hopper)).isTrue();
+    assertThat(SkinPlan.Window.chest(2).skin("test:remote", "rift")).isEqualTo(MenuSkin.storage("test:remote", "rift", 2));
+    assertThat(SkinPlan.Window.DISPENSER.skin("test:remote", "rift")).isEqualTo(MenuSkin.dispenserStorage("test:remote", "rift"));
+    MenuSkin station = SkinPlan.Window.STATION.skin("test:remote", "rift");
+    assertThat(station.panels()).isEmpty();
+    assertThat(station.cells()).isEmpty();
+    assertThat(SkinPlan.Window.STATION.fits(station)).isTrue();
+    assertThat(SkinPlan.Window.STATION.fits(MenuSkin.storage("test:remote", "rift", 1))).isFalse();
+  }
+
+  @Test
+  void aStationKeepsItsVanillaArtUnderTheKitHeaderAndTitle() {
+    SkinPlan.Steps steps = SkinPlan.plan(SkinPlan.Window.STATION.skin("test:remote", "rift"), SkinPlan.Window.STATION, "Portable Loom",
+        Map.of(), PageTone.LIGHT);
+
+    assertThat(steps.sprites()).containsExactly(new SkinPlan.Sprite(SkinPlan.PANEL, -SkinPlan.PAGE_MARGIN, -SkinPlan.HEADER_HEIGHT,
+        176 + (2 * SkinPlan.PAGE_MARGIN), SkinPlan.HEADER_HEIGHT, -1));
+    assertThat(steps.texts()).extracting(SkinPlan.Text::text, SkinPlan.Text::y).containsExactly(tuple("Portable Loom", SkinPlan.TITLE_Y));
+    assertThat(steps.hidden()).isEmpty();
+    assertThat(steps.height()).isEqualTo(166);
+  }
+
+  @Test
+  void aHopperPageCoversItsWindowWithWellsOnItsRow() {
+    SkinPlan.Steps steps = SkinPlan.plan(SkinPlan.Window.HOPPER.skin("test:remote", "rift"), SkinPlan.Window.HOPPER, "Rift Access",
+        SkinPlan.Window.HOPPER.skin("test:remote", "rift").cells(), PageTone.LIGHT);
+
+    assertThat(steps.sprites().getFirst().piece()).isEqualTo(SkinPlan.PAGE);
+    assertThat(steps.sprites().getFirst().height()).isEqualTo(133 + (2 * SkinPlan.PAGE_MARGIN));
+    assertThat(steps.sprites()).filteredOn((SkinPlan.Sprite sprite) -> sprite.y() == 19 && sprite.piece().equals(SkinPlan.STORE))
+        .extracting(SkinPlan.Sprite::x).containsExactly(43, 61, 79, 97, 115);
+  }
 
   @Test
   void storageWindowsOfTwoToSixRowsAreChestsNineSlotsADispenserAndOthersNothing() {

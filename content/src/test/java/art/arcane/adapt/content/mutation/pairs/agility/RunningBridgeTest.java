@@ -5,6 +5,7 @@ import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillArchitect;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.junit.jupiter.api.AfterEach;
@@ -48,6 +49,20 @@ class RunningBridgeTest {
     assertThat(under.type()).isEqualTo(GLASS);
     bench.advance(61);
     assertThat(under.isAir()).isTrue();
+  }
+
+  @Test
+  void aPaneMinedBeforeItCracksDropsNothing() {
+    learn(1);
+    AgilityParents.topSpeed(bench);
+    runOffEdge();
+    BlockRef pane = bench.world.blockAt(0, SignatureBench.Y - 1, 0);
+    assertThat(pane.type()).isEqualTo(GLASS);
+
+    BlockBreakEvent mined = bench.adapt.post(new BlockBreakEvent(bench.player, pane, true, 0));
+
+    assertThat(mined.dropItems()).isFalse();
+    assertThat(mined.experience()).isZero();
   }
 
   @Test

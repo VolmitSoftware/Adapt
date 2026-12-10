@@ -10,6 +10,7 @@ public final class Freerunner {
   public static final Id ID = Id.adapt("agility/freerunner");
   public static final List<Id> MEMBERS = List.of(AgilityWallJump.ID, AgilitySuperJump.ID, AgilityVault.ID,
       AgilityLadderSlide.ID);
+  public static final List<Id> CARRIERS = List.of(AgilityWallJump.ID);
 
   private Freerunner() {
   }

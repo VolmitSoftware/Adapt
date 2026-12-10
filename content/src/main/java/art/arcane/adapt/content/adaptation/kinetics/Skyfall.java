@@ -13,6 +13,7 @@ public final class Skyfall {
   public static final Id ID = Id.adapt("kinetics/skyfall");
   public static final List<Id> MEMBERS = List.of(KineticsMeteorCadence.ID, KineticsWindburst.ID, KineticsBreachwright.ID,
       KineticsQuakeGuard.ID, KineticsReboundAnvil.ID);
+  public static final List<Id> CARRIERS = List.of(KineticsReboundAnvil.ID);
 
   private Skyfall() {
   }

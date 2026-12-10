@@ -166,16 +166,33 @@ public final class FxClient {
         }
     }
 
-    private static FxArgs args(Map<String, String> values) {
+    static FxArgs args(Map<String, String> values) {
         FxArgs.Builder builder = FxArgs.builder();
+        int kept = 0;
         for (Map.Entry<String, String> entry : values.entrySet()) {
-            try {
-                builder.number(entry.getKey(), Double.parseDouble(entry.getValue()));
-            } catch (NumberFormatException text) {
-                builder.text(entry.getKey(), entry.getValue().length() > FxArgs.MAX_TEXT
-                        ? entry.getValue().substring(0, FxArgs.MAX_TEXT) : entry.getValue());
+            String name = entry.getKey();
+            String value = entry.getValue();
+            if (kept >= FxArgs.MAX_ENTRIES) {
+                break;
             }
+            if (name == null || name.isEmpty() || name.length() > FxArgs.MAX_TEXT || value == null) {
+                continue;
+            }
+            try {
+                builder.number(name, Double.parseDouble(value));
+            } catch (NumberFormatException text) {
+                builder.text(name, cut(value));
+            }
+            kept++;
         }
         return builder.build();
+    }
+
+    private static String cut(String text) {
+        if (text.length() <= FxArgs.MAX_TEXT) {
+            return text;
+        }
+        int end = Character.isHighSurrogate(text.charAt(FxArgs.MAX_TEXT - 1)) ? FxArgs.MAX_TEXT - 1 : FxArgs.MAX_TEXT;
+        return text.substring(0, end);
     }
 }

@@ -8,6 +8,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -135,7 +136,7 @@ public final class MasonsGolem extends PairAbility<MasonsGolem.Config> {
     if (refused.isPresent()) {
       Text reason = refusal(refused.get(), body.get());
       if (reason != null) {
-        owner.sendActionBar(reason.resolve(owner));
+        HudStatus.show(owner, reason.resolve(owner));
       }
       return Outcome.INSTANT;
     }

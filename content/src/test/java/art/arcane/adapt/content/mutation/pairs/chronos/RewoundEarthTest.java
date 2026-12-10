@@ -23,6 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -65,8 +66,36 @@ class RewoundEarthTest {
     assertThat(dug.isAir()).isTrue();
   }
 
+  @Test
+  void aFullSnowStackNeedsOneLayerItemPerLayer() {
+    bench.ability("chronos", "excavation", AbilitySlot.SECOND, 1);
+    BlockRef dug = dig(2, new FakeBlockState(Id.minecraft("snow"), Map.of("layers", "8")));
+    bench.player.inventory().addItem(new FakeItem(Id.minecraft("snow"), 1));
+
+    rewind();
+
+    assertThat(dug.isAir()).isTrue();
+    assertThat(bench.player.inventory().contains(Id.minecraft("snow"), 1)).isTrue();
+  }
+
+  @Test
+  void aSnowStackComesBackWhenEveryLayerIsCarried() {
+    bench.ability("chronos", "excavation", AbilitySlot.SECOND, 1);
+    BlockRef dug = dig(2, new FakeBlockState(Id.minecraft("snow"), Map.of("layers", "8")));
+    bench.player.inventory().addItem(new FakeItem(Id.minecraft("snow"), 8));
+
+    rewind();
+
+    assertThat(dug.state().property("layers")).isEqualTo("8");
+    assertThat(bench.player.inventory().contains(Id.minecraft("snow"), 1)).isFalse();
+  }
+
   private BlockRef dig(int x) {
-    bench.world.set(new BlockPos(x, SignatureBench.Y, 0), FakeBlockState.of("dirt"));
+    return dig(x, FakeBlockState.of("dirt"));
+  }
+
+  private BlockRef dig(int x, FakeBlockState state) {
+    bench.world.set(new BlockPos(x, SignatureBench.Y, 0), state);
     BlockRef block = bench.world.blockAt(x, SignatureBench.Y, 0);
     bench.breakBlock(block);
     bench.world.set(new BlockPos(x, SignatureBench.Y, 0), FakeBlockState.of("air"));

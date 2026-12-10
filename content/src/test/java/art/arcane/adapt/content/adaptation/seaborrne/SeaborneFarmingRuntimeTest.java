@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.seaborrne;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -24,6 +25,7 @@ import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
+import art.arcane.adapt.testkit.ThrowingPresentation;
 import art.arcane.adapt.testkit.XpPaid;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -89,6 +91,20 @@ class SeaborneFarmingRuntimeTest {
     BlockRef placed = placeChest(4, 41, 0);
     assertThat(open(placed)).isZero();
     assertThat(XpPaid.by(profile, salvager)).isEqualTo(paid);
+  }
+
+  @Test
+  void aFailedSalvageFlyInStillStampsTheChestAndPaysXp() {
+    SeaborneDeepSalvager salvager = learn(SeaborneDeepSalvager.class, 4);
+    player.setInWater(true);
+    RuntimeException failure = ThrowingPresentation.install(FlyInPort.class);
+
+    BlockRef chest = chestAt(2, 41, 0);
+    assertThat(open(chest)).isPositive();
+
+    assertThat(XpPaid.by(profile, salvager)).isPositive();
+    assertThat(open(chest)).isZero();
+    assertThat(platform.log().errors()).contains(failure);
   }
 
   @Test

@@ -148,6 +148,6 @@ class CatchAndThrowTest {
 
   private void punch() {
     shield.bench.adapt.post(new PlayerInteractEvent(shield.bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, FakeItem.empty(),
-        null, BlockFace.UP, new Vec3(0.5D, 62D, 1.5D), UseResult.DEFAULT, UseResult.DEFAULT));
+        null, BlockFace.UP, new Vec3(0.5D, 62D, 1.5D), UseResult.DENY, UseResult.DEFAULT));
   }
 }

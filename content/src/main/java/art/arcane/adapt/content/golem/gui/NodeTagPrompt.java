@@ -1,35 +1,29 @@
 package art.arcane.adapt.content.golem.gui;
 
-import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.internal.MenuPrompts;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.golem.node.NodeFilters;
 import art.arcane.adapt.content.golem.node.NodeItemTags;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRules;
 import art.arcane.adapt.content.golem.node.NodeTagLookup;
-import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerChatEvent;
-import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuInput;
 
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
-
+/**
+ * Item tags for a node's filter: typed into the node menu's field on native clients, or asked through {@link MenuPrompts}
+ * from the menu's add button everywhere else. The node menu opens again after every answer.
+ */
 public final class NodeTagPrompt {
-  public static final int TIMEOUT_TICKS = 900;
-  private static final String CANCEL = "cancel";
+  static final int MAX_TAG_LENGTH = 128;
 
   private final NodeTagLookup tags;
   private final NodeAreaSelector areas;
-  private final Map<UUID, Session> sessions = new ConcurrentHashMap<>();
 
   public NodeTagPrompt(NodeAreaSelector areas) {
     this(NodeItemTags.shared(), areas);
@@ -40,20 +34,15 @@ public final class NodeTagPrompt {
     this.areas = Objects.requireNonNull(areas);
   }
 
+  /** Asks for a tag; an unknown tag asks again, cancelling shows the node menu unchanged. */
   public void begin(PlayerRef player, NodeKey key) {
-    Session session = new Session(key);
-    sessions.put(player.uuid(), session);
-    player.closeInventory();
-    Text.renderFor(player.uuid(), () -> {
-      GolemGuiSupport.message(player, TextFormat.AQUA + Text.key("adapt.golemancy.node_message.tag_prompt").resolve());
-      GolemGuiSupport.message(player, Text.key("adapt.config.input.type_cancel").resolve());
-    });
-    if (!AdaptApi.scheduler().runEntity(player, () -> Text.renderFor(player.uuid(), () -> expire(player, session)), TIMEOUT_TICKS)) {
-      sessions.remove(player.uuid(), session);
-    }
+    String title = Text.renderFor(player.uuid(), () -> Text.key("adapt.golemancy.node_message.tag_prompt").resolve());
+    MenuPrompts.current().text(player, title, "", MAX_TAG_LENGTH,
+        (String typed) -> Text.renderFor(player.uuid(), () -> submit(player, key, typed.trim())),
+        () -> NodeGui.open(player, key, this, areas));
   }
 
-  /** Adds or removes a tag typed into the open node menu, with no chat prompt; an invalid tag leaves the menu open. */
+  /** Adds or removes a tag typed into the open node menu; an invalid tag leaves the menu open. */
   public MenuInput input(NodeKey key) {
     Objects.requireNonNull(key);
     return (MenuClick context, String text) -> {
@@ -62,43 +51,16 @@ public final class NodeTagPrompt {
     };
   }
 
-  @Handle(priority = EventPriority.HIGHEST)
-  public void on(PlayerChatEvent e) {
-    PlayerRef player = e.player();
-    Session session = sessions.get(player.uuid());
-    if (session == null) {
+  private void submit(PlayerRef player, NodeKey key, String typed) {
+    if (!player.isOnline()) {
       return;
     }
-    e.setCancelled(true);
-    String message = e.message().trim();
-    if (!AdaptApi.scheduler().runEntity(player, () -> Text.renderFor(player.uuid(), () -> submit(player, session, message)))) {
-      sessions.remove(player.uuid(), session);
-    }
-  }
-
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
-  public void on(PlayerQuitEvent e) {
-    sessions.remove(e.player().uuid());
-  }
-
-  void submit(PlayerRef player, Session session, String message) {
-    UUID playerId = player.uuid();
-    if (sessions.get(playerId) != session || !player.isOnline()) {
-      return;
-    }
-    if (message.equalsIgnoreCase(CANCEL)) {
-      sessions.remove(playerId, session);
-      GolemGuiSupport.message(player, TextFormat.YELLOW + Text.key("adapt.golemancy.node_message.tag_cancelled").resolve());
-      NodeGui.open(player, session.key(), this, areas);
-      return;
-    }
-    Optional<String> tag = tag(player, message);
+    Optional<String> tag = tag(player, typed);
     if (tag.isEmpty()) {
-      GolemGuiSupport.message(player, Text.key("adapt.config.input.try_again_or_cancel").resolve());
+      begin(player, key);
       return;
     }
-    sessions.remove(playerId, session);
-    apply(player, session.key(), tag.get());
+    apply(player, key, tag.get());
   }
 
   private void enter(PlayerRef player, NodeKey key, String message) {
@@ -133,23 +95,5 @@ public final class NodeTagPrompt {
       }
       return change.record();
     });
-  }
-
-  private void expire(PlayerRef player, Session session) {
-    if (sessions.remove(player.uuid(), session) && player.isOnline()) {
-      GolemGuiSupport.message(player, TextFormat.RED + Text.key("adapt.golemancy.node_message.tag_timed_out").resolve());
-    }
-  }
-
-  static final class Session {
-    private final NodeKey key;
-
-    Session(NodeKey key) {
-      this.key = Objects.requireNonNull(key);
-    }
-
-    NodeKey key() {
-      return key;
-    }
   }
 }

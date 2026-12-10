@@ -25,6 +25,7 @@
   "adapt.screen.one_path": "Šedevras arba mutacija, niekada abu. Negrįžtama.",
   "adapt.screen.mutate_closed": "Užverta šedevro",
   "adapt.screen.mutate_warning": "Negrįžtama. Be šedevro abiem įgūdžiams.",
+  "adapt.screen.mutate_no_leads": "Kol kas joks įgūdis negali vesti mutacijos",
   "adapt.screen.masterwork_perk": "Privalumas",
   "adapt.screen.masterwork_adaptations": "Adaptacijos",
   "adapt.screen.masterwork_when_learned": "Išmokus",

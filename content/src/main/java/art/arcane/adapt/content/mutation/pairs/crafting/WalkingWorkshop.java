@@ -15,6 +15,7 @@ import art.arcane.adapt.content.adaptation.crafting.CraftingStations;
 import art.arcane.adapt.content.adaptation.crafting.PortableStations;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemHomeChest;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.CraftingStation;
@@ -27,7 +28,6 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -84,7 +84,7 @@ public final class WalkingWorkshop extends PairAbility<WalkingWorkshop.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    player.openStation(station);
+    PortableStations.openWindow(this, player, station);
     FidelityKit.layer(golem.entity(), CraftingDeclarations.LAYER_HELD_STATION, null, station.ordinal(), 200);
     fx(use.center(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
         .sound(Sounds.BLOCK_ANVIL_STEP, 0.4F, 1.4F);
@@ -133,8 +133,7 @@ public final class WalkingWorkshop extends PairAbility<WalkingWorkshop.Config> {
     if (dx * dx + dz * dz > reach * reach) {
       return null;
     }
-    BlockRef block = world.blockAt(anchor.x(), anchor.y(), anchor.z());
-    return block == null ? null : block.container();
+    return GolemHomeChest.inventory(golem);
   }
 
   @ConfigDescription("Sneak right-click your golem with an empty hand to open a station kept in its home chest.")

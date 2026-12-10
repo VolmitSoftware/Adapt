@@ -52,7 +52,6 @@ import org.bukkit.entity.Tameable;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.entity.Trident;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -398,46 +397,6 @@ public final class PaperCompat {
     }
 
     return viewers;
-  }
-
-  public static void openGrindstone(Player player) {
-    try {
-      player.openGrindstone(null, true);
-    } catch (NoSuchMethodError absent) {
-      PaperCompatVersion.openMenu(player, InventoryType.GRINDSTONE, "Grindstone");
-    }
-  }
-
-  public static void openAnvil(Player player) {
-    try {
-      player.openAnvil(null, true);
-    } catch (NoSuchMethodError absent) {
-      PaperCompatVersion.openMenu(player, InventoryType.ANVIL, "Anvil");
-    }
-  }
-
-  public static void openStonecutter(Player player) {
-    try {
-      player.openStonecutter(null, true);
-    } catch (NoSuchMethodError absent) {
-      PaperCompatVersion.openMenu(player, InventoryType.STONECUTTER, "Stonecutter");
-    }
-  }
-
-  public static void openCartographyTable(Player player) {
-    try {
-      player.openCartographyTable(null, true);
-    } catch (NoSuchMethodError absent) {
-      PaperCompatVersion.openMenu(player, InventoryType.CARTOGRAPHY, "Cartography Table");
-    }
-  }
-
-  public static void openLoom(Player player) {
-    try {
-      player.openLoom(null, true);
-    } catch (NoSuchMethodError absent) {
-      PaperCompatVersion.openMenu(player, InventoryType.LOOM, "Loom");
-    }
   }
 
   public static ItemStack activeItem(LivingEntity entity) {

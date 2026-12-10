@@ -132,9 +132,9 @@ public class GolemHarvesterCore extends SimpleAdaptation<GolemHarvesterCore.Conf
   public boolean isPlayerPreferenceVisible(PlayerProfile player, PlayerPreference<?> preference) {
     Config config = getConfig();
     if (preference == GolemancyPreferences.TENDING) {
-      return GolemancyRules.unlocked(getLevel(player), config.tendingLevel);
+      return GolemancyRules.unlocked(ownerEffectLevel(player.uuid()), config.tendingLevel);
     }
-    return preference != GolemancyPreferences.TILLING || GolemancyRules.unlocked(getLevel(player), config.tillingLevel);
+    return preference != GolemancyPreferences.TILLING || GolemancyRules.unlocked(ownerEffectLevel(player.uuid()), config.tillingLevel);
   }
 
   @Override

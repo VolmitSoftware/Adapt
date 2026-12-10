@@ -143,9 +143,7 @@ public class BlockingInterpose extends SimpleAdaptation<BlockingInterpose.Config
     }
 
     BlockingShields.wear(this, blocker, Math.max(1, (int) Math.ceil(redirected * getConfig().durabilityPerDamage)));
-    if (!masterworked(blocker)) {
-      blocker.setExhaustion(blocker.exhaustion() + (float) getConfig().exhaustionPerRedirect);
-    }
+    blocker.setExhaustion(blocker.exhaustion() + (float) getConfig().exhaustionPerRedirect);
     addStat(blocker, "blocking.interpose.damage-redirected", redirected);
     xp(blocker, redirected * getConfig().xpPerDamageRedirected);
 

@@ -63,6 +63,7 @@ public final class Engine {
     if (bridge != null) {
       throw new IllegalStateException("An Adapt core is already running");
     }
+    Presentation.forget();
     bridge = started;
   }
 

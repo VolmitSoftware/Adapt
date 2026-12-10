@@ -25,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Rift leading Discovery, third ability: Ruin Magnet reaches farther inside structures you have found. */
 class RuinMagnetTest {
   private static final Id RUIN = Id.minecraft("trail_ruins");
+  private static final Id JIGSAW = Id.minecraft("jigsaw");
   private static final Id GOLD = Id.minecraft("gold_ingot");
 
   @TempDir
@@ -99,7 +100,7 @@ class RuinMagnetTest {
   }
 
   private void standInRuin() {
-    bench.world.structuresAt(new ChunkPos(0, 0), List.of(new GeneratedStructure(RUIN, RUIN,
+    bench.world.structuresAt(new ChunkPos(0, 0), List.of(new GeneratedStructure(RUIN, JIGSAW,
         new Box(-16D, 40D, -16D, 32D, 80D, 32D))));
   }
 

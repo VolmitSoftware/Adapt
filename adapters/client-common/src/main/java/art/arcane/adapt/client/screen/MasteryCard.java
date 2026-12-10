@@ -25,9 +25,9 @@ import java.util.Map;
 
 /**
  * A Mastery or the capstone on the masterwork page as one card: its medallion with its name on the line beside it and
- * where it stands on the line under, Buy at the right while it is for sale, what it does under them, then the
- * adaptations a Mastery binds as compact rows, as many across as fit, each opening its adaptation. Only Buy buys. An
- * owned card has a gold edge.
+ * where it stands on the line under, one action at the right (Buy while it is for sale, or the button that opens a
+ * bought Mastery's own menu), what it does under them, then the adaptations a Mastery binds as compact rows, as many
+ * across as fit, each opening its adaptation. Only the action acts. An owned card has a gold edge.
  */
 final class MasteryCard extends UiGroup {
     private static final int GAP = 4;
@@ -39,12 +39,12 @@ final class MasteryCard extends UiGroup {
     private final SpreadToken token;
     private final Label name;
     private final Label state;
-    private final Button buy;
+    private final Button action;
     private final Label effect;
     private final List<Member> members = new ArrayList<>();
 
-    /** The card of {@code entry}; {@code purchase} is what Buy does, null while it is not for sale. */
-    MasteryCard(String id, MasterworkPage.Entry entry, Runnable purchase) {
+    /** The card of {@code entry}; {@code run} is what the button labelled {@code label} does, both null for no button. */
+    MasteryCard(String id, MasterworkPage.Entry entry, String label, Runnable run) {
         super(id);
         this.entry = entry;
         token = add(new SpreadToken(id + ":token").show(entry.token(), switch (entry.tone()) {
@@ -63,7 +63,7 @@ final class MasteryCard extends UiGroup {
             case OFFER -> 0;
             case STILL, CLOSED -> Palette.muted();
         }));
-        buy = purchase == null ? null : add(new Button(id + ":buy", ScreenText.MASTERWORK_BUY.text(), Button.Style.PRIMARY, purchase));
+        action = run == null ? null : add(new Button(id + ":action", label, Button.Style.PRIMARY, run));
         effect = add(new Label(id + ":effect", String.join("\n§r", entry.lines())).setWrap(true).setColor(Palette.muted()));
         effect.setVisible(!entry.lines().isEmpty());
     }
@@ -130,10 +130,10 @@ final class MasteryCard extends UiGroup {
         int inner = inner(box.width());
         token.place(new UiRect(box.x() + Card.PAD, top, UiTome.TOKEN, UiTome.TOKEN), metrics);
         int side = inner;
-        if (buy != null) {
-            int width = Math.min(inner, buy.preferredWidth(metrics));
+        if (action != null) {
+            int width = Math.min(inner, action.preferredWidth(metrics));
             int height = services().theme().controlHeight();
-            buy.place(new UiRect(x + inner - width, top + (UiTome.TOKEN - height) / 2, width, height), metrics);
+            action.place(new UiRect(x + inner - width, top + (UiTome.TOKEN - height) / 2, width, height), metrics);
             side = Math.max(1, inner - width - GAP);
         }
         int line = metrics.lineHeight();

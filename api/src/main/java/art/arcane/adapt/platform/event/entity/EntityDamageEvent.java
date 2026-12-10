@@ -66,7 +66,9 @@ public class EntityDamageEvent extends CancellableEvent {
   }
 
   /**
-   * Changes the base damage; negative values become 0.
+   * Changes the base damage; negative values become 0. Every platform deals damage as a float, so values past
+   * {@link Float#MAX_VALUE} become {@link Float#MAX_VALUE}: scaling a {@code /kill} up would otherwise reach the
+   * platform as infinity, turn its reduction math to NaN and leave the target alive.
    *
    * @throws IllegalArgumentException when {@code damage} is NaN or infinite
    */
@@ -74,7 +76,7 @@ public class EntityDamageEvent extends CancellableEvent {
     if (!Double.isFinite(damage)) {
       throw new IllegalArgumentException("damage must be finite: " + damage);
     }
-    this.damage = Math.max(0.0D, damage);
+    this.damage = Math.max(0.0D, Math.min(Float.MAX_VALUE, damage));
   }
 
   /**

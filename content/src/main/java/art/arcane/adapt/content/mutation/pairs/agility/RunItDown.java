@@ -69,7 +69,8 @@ public final class RunItDown extends PairAbility<RunItDown.Config> {
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
     Trail trail = trails.get(player.uuid());
-    if (trail == null || trail.held() || !player.isSprinting() || !fresh(trail) || !toward(player, trail.quarry())) {
+    if (trail == null || trail.held() || !player.isSprinting() || player.vehicle() != null || !fresh(trail)
+        || !toward(player, trail.quarry())) {
       return;
     }
     fire(player, trail.quarry(), trail.quarry().location(), false);

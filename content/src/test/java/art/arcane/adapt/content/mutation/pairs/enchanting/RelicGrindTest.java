@@ -70,6 +70,28 @@ class RelicGrindTest {
     assertThat(bench.count(Id.minecraft("enchanted_book"))).as("only Grindstone Recovery's own roll").isLessThanOrEqualTo(1);
   }
 
+  @Test
+  void aRefusedTakeWithTheRelicLiftedBackGivesNoBooks() {
+    bench.ability("enchanting", "discovery", AbilitySlot.SECOND, 3);
+    ItemRef relic = find(sword());
+    for (int i = 0; i < 10; i++) {
+      FakeInventory grindstone = new FakeInventory();
+      grindstone.setItem(0, relic);
+      ItemRef result = FakeItem.tool("iron_sword", 250);
+      grindstone.setItem(2, result);
+      bench.player.openMenu(grindstone, bench.player.location());
+      bench.adapt.post(new InventoryClickEvent(bench.player, InventoryKind.GRINDSTONE, InventoryKind.GRINDSTONE, 2, 2,
+          SlotKind.RESULT, ClickKind.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY, -1, result, FakeItem.empty()));
+      grindstone.setItem(0, null);
+      grindstone.setItem(2, null);
+      bench.player.inventory().setCursor(relic);
+      bench.advance(2);
+      bench.player.inventory().setCursor(null);
+    }
+
+    assertThat(bench.count(Id.minecraft("enchanted_book"))).isZero();
+  }
+
   private static ItemRef sword() {
     return FakeItem.tool("iron_sword", 250).enchant("sharpness", 3).enchant("looting", 2);
   }
@@ -88,12 +110,16 @@ class RelicGrindTest {
     FakeInventory grindstone = new FakeInventory();
     grindstone.setItem(0, piece);
     ItemRef result = piece.copy();
+    for (Id enchant : List.copyOf(piece.enchantments().keySet())) {
+      result.removeEnchantment(enchant);
+    }
     grindstone.setItem(2, result);
     bench.player.openMenu(grindstone, bench.player.location());
     bench.adapt.post(new InventoryClickEvent(bench.player, InventoryKind.GRINDSTONE, InventoryKind.GRINDSTONE, 2, 2,
         SlotKind.RESULT, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1, result, FakeItem.empty()));
     grindstone.setItem(0, null);
     grindstone.setItem(2, null);
+    bench.player.inventory().setCursor(result.copy());
     bench.advance(2);
   }
 }

@@ -70,6 +70,8 @@ import java.util.UUID;
 
 public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config> {
   public static final Id ID = Id.adapt("sword/lunge_strike");
+  /** The surge lands on the player's next tick: a sprint hit slows its attacker right after the damage event. */
+  private static final long SURGE_DELAY_TICKS = 1L;
   private static final Rgb LUNGE = Rgb.of(0xFFF2B0);
   private final Cooldowns lungeCooldown = cooldowns();
   /** The queued lunge kernel that plays server-decided lunges, shared by every ability that lunges. */
@@ -252,7 +254,7 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
       if (p.isOnline()) {
         p.setVelocity(p.velocity().add(applied));
       }
-    });
+    }, SURGE_DELAY_TICKS);
   }
 
   private double getSurge(int level) {

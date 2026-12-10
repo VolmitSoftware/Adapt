@@ -206,13 +206,13 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
     }
 
     double bonusChance = getBonusChance(level);
-    List<SweepHook> hooks = sweepHooks();
+    List<SweepHook> hooks = hooks(SweepHook.class);
     boolean taking = false;
     for (SweepHook hook : hooks) {
       taking |= hook.takesProduce(p);
     }
     boolean targetFarmed = Mutations.farmedHarvest(target);
-    if (!taking && ExcavationFidelity.waves() && sweepAsWave(p, target, hoe, radius, bonusChance)) {
+    if (!taking && ExcavationFidelity.waves() && sweepAsWave(p, target, targetFarmed, hoe, radius, bonusChance, hooks)) {
       p.setCooldown(hoe.material(), getConfig().cooldownTicks);
       HudStatus.cooldown(p, this, getConfig().cooldownTicks * 50L);
       cue(p, MutationCue.WORK);
@@ -221,24 +221,17 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
     }
     List<ItemRef> produce = new ArrayList<>();
     Consumer<List<ItemRef>> sink = taking ? produce::addAll : null;
-    List<BlockRef> harvested = new ArrayList<>();
+    List<Pick> picks = new ArrayList<>();
     HerbalismField.scan(target.world(), target.location(), radius, getConfig().fieldBlockBudget, (BlockRef crop) -> {
-      boolean farmed = Mutations.farmedHarvest(crop);
-      if (HerbalismHarvest.isMature(crop) && harvest.harvest(p, crop, hoe.tool(), sink)) {
-        harvested.add(crop);
-        if (!farmed) {
-          luck.roll(p, crop, bonusChance, HerbalismLuck.LUCK_FOOD);
-        }
+      if (HerbalismHarvest.isMature(crop)) {
+        pick(p, crop, hoe, bonusChance, sink, picks);
       }
     });
-    if (harvested.isEmpty()) {
+    if (picks.isEmpty()) {
       return;
     }
-    List<ItemRef> left = produce;
-    for (SweepHook hook : hooks) {
-      left = hook.swept(p, target, targetFarmed, left);
-    }
-    harvest.release(p, target, left);
+    harvest.release(p, target, runHooks(p, target, targetFarmed, picks, produce, hooks));
+    List<BlockRef> harvested = crops(picks);
 
     if (hoe.offHand()) {
       damageOffHand(p, harvested.size());
@@ -265,7 +258,8 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
    * Where clients draw staged breaking, the sweep harvests outward from the clicked crop in rings, each crop's produce
    * reaching the player as it is picked; false, with nothing harvested, when there is nothing to sweep.
    */
-  private boolean sweepAsWave(PlayerRef p, BlockRef target, HerbalismHarvest.Hoe hoe, double radius, double bonusChance) {
+  private boolean sweepAsWave(PlayerRef p, BlockRef target, boolean targetFarmed, HerbalismHarvest.Hoe hoe, double radius,
+                              double bonusChance, List<SweepHook> hooks) {
     List<BlockRef> ripe = new ArrayList<>();
     HerbalismField.scan(target.world(), target.location(), radius, getConfig().fieldBlockBudget, (BlockRef crop) -> {
       if (HerbalismHarvest.isMature(crop)) {
@@ -276,21 +270,18 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
       return false;
     }
     ripe.sort(Comparator.comparingDouble((BlockRef crop) -> crop.center().distanceSquared(target.center())));
-    List<BlockRef> harvested = new ArrayList<>();
+    List<Pick> picks = new ArrayList<>();
     return ExcavationFidelity.breakWave(p, ripe, Math.max(1, ripe.size() / WAVE_STEPS), WAVE_STAGE_TICKS,
         (BlockRef crop) -> {
-          boolean farmed = Mutations.farmedHarvest(crop);
-          if (HerbalismHarvest.isMature(crop) && harvest.harvest(p, crop, hoe.tool(),
-              (List<ItemRef> produce) -> deliver(p, crop, produce))) {
-            harvested.add(crop);
-            if (!farmed) {
-              luck.roll(p, crop, bonusChance, HerbalismLuck.LUCK_FOOD);
-            }
+          if (HerbalismHarvest.isMature(crop)) {
+            pick(p, crop, hoe, bonusChance, (List<ItemRef> produce) -> deliver(p, crop, produce), picks);
           }
         }, () -> {
-          if (harvested.isEmpty() || !p.isOnline()) {
+          if (picks.isEmpty() || !p.isOnline()) {
             return;
           }
+          harvest.release(p, target, runHooks(p, target, targetFarmed, picks, new ArrayList<>(), hooks));
+          List<BlockRef> harvested = crops(picks);
           if (hoe.offHand()) {
             damageOffHand(p, harvested.size());
           } else {
@@ -300,7 +291,45 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
         });
   }
 
-  /** The signatures of the pairs built so far that take part in sweeps; few, so a sweep finds them each time. */
+  /** Harvests the mature {@code crop}, rolling luck when it was not farmed, and records it in {@code picks}. */
+  private void pick(PlayerRef p, BlockRef crop, HerbalismHarvest.Hoe hoe, double bonusChance,
+                    Consumer<List<ItemRef>> sink, List<Pick> picks) {
+    Id type = crop.type();
+    boolean farmed = Mutations.farmedHarvest(crop);
+    if (!harvest.harvest(p, crop, hoe.tool(), sink)) {
+      return;
+    }
+    picks.add(new Pick(crop, type, farmed, type.equals(crop.type()) && crop.state().age() == 0));
+    if (!farmed) {
+      luck.roll(p, crop, bonusChance, HerbalismLuck.LUCK_FOOD);
+    }
+  }
+
+  /**
+   * Hands a finished sweep to every sweep hook, then every pick hook, once each; returns the produce the sweep hooks
+   * leave of {@code produce}.
+   */
+  private List<ItemRef> runHooks(PlayerRef p, BlockRef target, boolean targetFarmed, List<Pick> picks,
+                                 List<ItemRef> produce, List<SweepHook> hooks) {
+    List<ItemRef> left = produce;
+    for (SweepHook hook : hooks) {
+      left = hook.swept(p, target, targetFarmed, left);
+    }
+    List<Pick> picked = List.copyOf(picks);
+    for (PickHook hook : hooks(PickHook.class)) {
+      hook.picked(p, target, targetFarmed, picked);
+    }
+    return left;
+  }
+
+  private static List<BlockRef> crops(List<Pick> picks) {
+    List<BlockRef> crops = new ArrayList<>(picks.size());
+    for (Pick pick : picks) {
+      crops.add(pick.crop());
+    }
+    return crops;
+  }
+
   /** Each picked crop's produce flies from the crop to the player as it is picked and lands in the inventory. */
   private static void deliver(PlayerRef p, BlockRef crop, List<ItemRef> produce) {
     for (ItemRef item : produce) {
@@ -317,11 +346,12 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
     }
   }
 
-  private List<SweepHook> sweepHooks() {
-    List<SweepHook> hooks = new ArrayList<>(1);
+  /** The signatures of the pairs built so far that take part in sweeps as {@code kind}; few, so a sweep finds them each time. */
+  private static <T> List<T> hooks(Class<T> kind) {
+    List<T> hooks = new ArrayList<>(1);
     for (Signature<?> signature : AdaptApi.content().signatures()) {
-      if (signature instanceof SweepHook hook) {
-        hooks.add(hook);
+      if (kind.isInstance(signature)) {
+        hooks.add(kind.cast(signature));
       }
     }
     return hooks;
@@ -338,6 +368,22 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
      * Returns what it leaves, which reaches the player as the sweep's produce would.
      */
     List<ItemRef> swept(PlayerRef p, BlockRef target, boolean farmed, List<ItemRef> produce);
+  }
+
+  /**
+   * A crop a sweep harvested: {@code type} as it was, {@code farmed} when it was before the harvest, {@code replanted}
+   * when it grew back from seed.
+   */
+  public record Pick(BlockRef crop, Id type, boolean farmed, boolean replanted) {
+  }
+
+  /** A signature that acts on the crops its player's Harvest Moon sweeps pick, once the sweep has finished. */
+  public interface PickHook {
+    /**
+     * A sweep around {@code target} finished, having harvested {@code picks}, at least one, in the order it took them;
+     * {@code farmed} when the clicked crop was.
+     */
+    void picked(PlayerRef p, BlockRef target, boolean farmed, List<Pick> picks);
   }
 
   public double getFieldRadius(int level) {

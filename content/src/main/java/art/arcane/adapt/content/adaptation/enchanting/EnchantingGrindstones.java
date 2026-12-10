@@ -5,6 +5,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
@@ -41,8 +42,12 @@ public final class EnchantingGrindstones {
     this.pending = pending;
   }
 
-  /** The grind a click takes, with the enchanted input it strips. */
-  public record Pull(InventoryClickEvent event, InventoryRef inventory, @Nullable Loc location, ItemRef source, int level) {
+  /**
+   * The grind a click takes, with the enchanted input it strips, the result it offers and how many of each the player
+   * held when the click came in.
+   */
+  public record Pull(InventoryClickEvent event, InventoryRef inventory, @Nullable Loc location, ItemRef source, int level,
+                     ItemRef result, int resultHeld, int sourceHeld) {
   }
 
   /** The pull for a player's click on the grindstone result while the grindstone is off cooldown, or null. */
@@ -57,7 +62,12 @@ public final class EnchantingGrindstones {
       return null;
     }
     ItemRef source = enchantedSource(top.item(0), top.item(1));
-    return source == null ? null : new Pull(e, top, p.openMenuLocation(), source, level);
+    if (source == null) {
+      return null;
+    }
+    ItemRef kept = source.copy();
+    ItemRef result = e.currentItem().copy();
+    return new Pull(e, top, p.openMenuLocation(), kept, level, result, held(p, result), held(p, kept));
   }
 
   /** Runs {@code commit} next tick when the grind went through and the player still qualifies. */
@@ -75,12 +85,36 @@ public final class EnchantingGrindstones {
         && owner.getActiveLevel(p) > 0 && !p.hasCooldown(GRINDSTONE)
         && pull.inventory().equals(p.openMenuInventory())
         && (!AdaptApi.scheduler().isRegionized() || pull.location() == null || AdaptApi.scheduler().owns(pull.location()))
-        && committedRemoval(pull.event(), pull.inventory());
+        && ground(p, pull);
   }
 
-  public static boolean committedRemoval(InventoryClickEvent event, InventoryRef inventory) {
-    return !event.isCancelled() && isEmpty(inventory.item(0))
-        && isEmpty(inventory.item(1)) && isEmpty(inventory.item(RESULT_SLOT));
+  /**
+   * Whether the click took the result and the grind went through: the grindstone is empty, and the result reached the
+   * player while the enchanted input did not. Empty slots alone prove nothing, since a take vanilla refused (a full
+   * inventory, an occupied hotbar slot) leaves the player free to lift the input back out in the same tick.
+   */
+  public static boolean ground(PlayerRef p, Pull pull) {
+    InventoryRef inventory = pull.inventory();
+    InventoryAction action = pull.event().action();
+    boolean dropped = action == InventoryAction.DROP_ALL_SLOT || action == InventoryAction.DROP_ONE_SLOT;
+    return !pull.event().isCancelled() && isEmpty(inventory.item(0))
+        && isEmpty(inventory.item(1)) && isEmpty(inventory.item(RESULT_SLOT))
+        && (dropped || held(p, pull.result()) > pull.resultHeld())
+        && held(p, pull.source()) <= pull.sourceHeld();
+  }
+
+  /** How many items like {@code item} the player holds, the cursor included. */
+  private static int held(PlayerRef p, ItemRef item) {
+    PlayerInventoryRef inventory = p.inventory();
+    int held = like(inventory.cursor(), item);
+    for (int slot = 0; slot < inventory.size(); slot++) {
+      held += like(inventory.item(slot), item);
+    }
+    return held;
+  }
+
+  private static int like(@Nullable ItemRef stack, ItemRef item) {
+    return isEmpty(stack) || !stack.isSimilar(item) ? 0 : stack.amount();
   }
 
   /** A book holding one enchantment at no more than its vanilla maximum. */

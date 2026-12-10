@@ -199,7 +199,7 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerDropItemEvent e) {
     PlayerRef p = e.player();
-    if (!e.itemDrop().isValid() || !preferenceEnabled(p, STORE) || !BindingRoute.vanilla(p, RiftDeclarations.POCKET_STORE)
+    if (e.itemDrop().isDead() || !preferenceEnabled(p, STORE) || !BindingRoute.vanilla(p, RiftDeclarations.POCKET_STORE)
         || getActiveLevel(p, PlayerRef::isSneaking) <= 0) {
       return;
     }

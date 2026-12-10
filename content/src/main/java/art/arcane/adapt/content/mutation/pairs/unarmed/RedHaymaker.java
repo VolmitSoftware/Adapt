@@ -87,7 +87,7 @@ public final class RedHaymaker extends PairAbility<RedHaymaker.Config> {
     for (int second = 1; second <= seconds; second++) {
       AdaptApi.scheduler().runEntity(victim, () -> {
         if (victim.isValid() && !victim.isDead()) {
-          AbilityDamage.deal(victim, perSecond, player);
+          AbilityDamage.repeat(victim, perSecond, player);
         }
       }, second * 20L);
     }

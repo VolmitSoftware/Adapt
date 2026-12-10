@@ -127,7 +127,7 @@ public class BrewingSuperHeated extends SimpleAdaptation<BrewingSuperHeated.Conf
 
   @Override
   public void onTick() {
-    heat.tick((UUID owner) -> BrewingBrews.standOwnerLevel(this, owner),
+    heat.tick(this::ownerEffectLevel,
         (int level, double fire, double lava) -> BrewingHeat.computeWarpTicks(getInterval(),
             getFireBoost(getLevelPercent(level)), getLavaBoost(getLevelPercent(level)), fire, lava));
   }

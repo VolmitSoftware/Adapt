@@ -23,6 +23,7 @@ import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.SkillLineView;
+import art.arcane.adapt.client.view.MasteryView;
 import art.arcane.adapt.client.view.SkillView;
 
 import java.util.ArrayList;
@@ -271,7 +272,10 @@ public final class MasterworkScreen extends AdaptScreen {
             masteries |= mastery;
             if (mastery || section.kind() == MasterworkPage.Kind.CAPSTONE) {
                 MasterworkPage.Entry head = section.entries().get(0);
-                MasteryCard card = new MasteryCard("masterwork:" + key + ":" + head.id(), head, buy(head));
+                String menu = menu(head);
+                MasteryCard card = menu != null
+                        ? new MasteryCard("masterwork:" + key + ":" + head.id(), head, menu, openMenu(head))
+                        : new MasteryCard("masterwork:" + key + ":" + head.id(), head, ScreenText.MASTERWORK_BUY.text(), buy(head));
                 for (MasterworkPage.Entry member : section.entries().subList(1, section.entries().size())) {
                     card.member("masterwork:" + key + ":" + member.id(), member, open(member));
                 }
@@ -293,6 +297,33 @@ public final class MasterworkScreen extends AdaptScreen {
         return () -> {
             if (!pending()) {
                 send("mastery", entry.name(), () -> router().actions().buyMastery(skillId, mastery));
+            }
+        };
+    }
+
+    /** The label of the own menu of the bought Mastery {@code entry} names, or null when it has none. */
+    private String menu(MasterworkPage.Entry entry) {
+        CatalogIndex catalog = router().index();
+        SkillView skill = catalog == null ? null : catalog.skill(skillId);
+        if (skill == null || entry.tone() != MasterworkPage.Tone.GAIN || !entry.id().startsWith(MasterworkPage.MASTERY)
+                || router().state().version() < ClientProtocol.MASTERY_MENU_VERSION) {
+            return null;
+        }
+        String id = entry.id().substring(MasterworkPage.MASTERY.length());
+        for (MasteryView mastery : skill.masteries()) {
+            if (mastery.id().equals(id) && !mastery.menu().isEmpty()) {
+                return mastery.menu();
+            }
+        }
+        return null;
+    }
+
+    /** Asks the server to open the own menu of the bought Mastery {@code entry} names; it answers by opening it. */
+    private Runnable openMenu(MasterworkPage.Entry entry) {
+        String mastery = entry.id().substring(MasterworkPage.MASTERY.length());
+        return () -> {
+            if (!pending()) {
+                router().actions().openMastery(skillId, mastery);
             }
         };
     }

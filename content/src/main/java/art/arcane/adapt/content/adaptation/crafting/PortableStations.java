@@ -1,15 +1,19 @@
 package art.arcane.adapt.content.adaptation.crafting;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.platform.entity.CraftingStation;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.menu.WindowLook;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 /** Opens a workstation without placing it, as Portable Tables does, leaving the effects to the owner. */
 public final class PortableStations {
   private static final long MILLIS_PER_TICK = 50L;
+  private static final String TITLE = "adapt.window.";
 
   private final Adaptation<?> owner;
 
@@ -57,7 +61,34 @@ public final class PortableStations {
     p.setCooldown(item, cooldownTicks);
     HudStatus.cooldown(p, owner, cooldownTicks * MILLIS_PER_TICK);
     feedback.opened(p, handTip);
-    p.openStation(station);
+    openWindow(owner, p, station);
     return true;
+  }
+
+  /**
+   * Opens {@code station} without its block under its localized Adapt title, dressed in {@code owner}'s skill kit; false
+   * when nothing opened.
+   */
+  public static boolean openWindow(Adaptation<?> owner, PlayerRef p, CraftingStation station) {
+    Id item = item(station);
+    return openWindow(owner, p, station, Text.key(TITLE + item.path()).resolve(p));
+  }
+
+  /** Opens {@code station} as {@link #openWindow(Adaptation, PlayerRef, CraftingStation)} does, under {@code title}. */
+  public static boolean openWindow(Adaptation<?> owner, PlayerRef p, CraftingStation station, String title) {
+    String kit = owner.getSkillId().path();
+    return AdaptApi.platform().menus().openStation(p, station, title, new WindowLook(kit + ":station", kit, item(station)));
+  }
+
+  /** The block item of {@code station}. */
+  public static Id item(CraftingStation station) {
+    return Id.minecraft(switch (station) {
+      case GRINDSTONE -> "grindstone";
+      case ANVIL -> "anvil";
+      case STONECUTTER -> "stonecutter";
+      case CARTOGRAPHY -> "cartography_table";
+      case LOOM -> "loom";
+      default -> "crafting_table";
+    });
   }
 }

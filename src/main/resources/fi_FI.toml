@@ -3157,7 +3157,7 @@ lore2 = "Juoksuaika huippunopeuteen"
 lore = ["Enimmäisnopeus", "Juoksuaika huippunopeuteen"]
 
 [adapt.agility.roll_landing]
-masterwork = "Kierähdys vaimentaa osuutensa pudotuksesta kuluttamatta ruokaa."
+masterwork = "Kierähdys pysyy viritettynä kaksi kertaa pidempään, joten voit kyyristyä aiemmin pudotuksen aikana."
 usage = "Kyykisty juuri ennen laskeutumista"
 name = "Kierähdyslaskeutuminen"
 description = "Muuta osa putoamisvahingosta nälän hinnaksi hyvin ajoitetulla laskeutumisella."
@@ -3167,7 +3167,7 @@ lore3 = "Kierähdyksen jäähyaika"
 lore = ["Ruoasta maksettu putoamisvahinko", "Kierähdysikkuna ennen laskeutumista", "Kierähdyksen latausaika"]
 
 [adapt.agility.slipstream_slide]
-masterwork = "Liu'ut eivät kuluta nälkää, ja onnistunut Kierähdyslaskeutuminen nollaa liu'un jäähyajan."
+masterwork = "Onnistunut Kierähdyslaskeutuminen nollaa liu'un jäähyajan."
 usage = "Napauta hiipimistä juostessasi"
 name = "Imuvirtaliuku"
 description = "Liu'u maata pitkin juoksunopeudella ja säilytä vauhti yhden lohkon rakojen läpi."
@@ -3178,7 +3178,7 @@ lore = ["Liukunopeus (lohkoa/s)", "Liu'un jäähyaika", "Enimmäistaso: olennot,
 hungry = "Liian nälkäinen"
 
 [adapt.agility.air_dash]
-masterwork = "Syöksy ei kuluta nälkää ja virittyy mistä tahansa hypystä, ei vain juoksuhypystä."
+masterwork = "Syöksy virittyy mistä tahansa hypystä, ei vain juoksuhypystä."
 usage = "Napsauta ilmaa vasemmalla juoksuhypyn jälkeen"
 name = "Ilmasyöksy"
 description = "Syöksy ilmassa eteenpäin puhtaalla vaakanopeudella."
@@ -3211,7 +3211,7 @@ lore1 = "Aidan yli hypyn korkeus (lohkoa)"
 lore = ["Aidan yli hypyn korkeus (lohkoa)"]
 
 [adapt.agility.marathoner]
-masterwork = "Juokseminen ja juoksuhypyt eivät kuluta kylläisyyttä lainkaan."
+masterwork = "Juokseminen antaa sinulle Nopeus I:n."
 name = "Maratoonari"
 description = "Juokseminen kuluttaa vähemmän kylläisyyttä, joten jaksat juosta pidemmälle ennen nälkää."
 lore1 = "Juoksun kylläisyyskulutuksen vähennys"
@@ -3437,7 +3437,7 @@ lore3 = "Toimii Pudotukset tavaraluetteloon -kyvyn kanssa"
 lore = ["Louhii yhtenäiset tukit", "Kantama lohkoina", "Toimii Pudotukset tavaraluetteloon -kyvyn kanssa"]
 
 [adapt.axe.iris_feller]
-masterwork = "Kaataminen ei kuluta nälkää."
+masterwork = "Kaataminen latautuu 15 sekunnissa 30 sijaan."
 usage = "Riko Iris-puu hiipien ja jatka hiipimistä kirves kädessä"
 name = "Iris-kaataja"
 description = "Kaada Iris-puu antamalla sen murentua ulospäin, nälän hinnalla tukkia kohden."
@@ -3603,7 +3603,7 @@ lore = ["Taso 2 antaa 1 200 kestävyyttä."]
 needs_level = "Vaatii Falangiseppä-tason {level}"
 
 [adapt.blocking.interpose]
-masterwork = "Väliintulo ei kuluta nälkää ja ulottuu kaksi kertaa kauemmas."
+masterwork = "Väliintulo ulottuu kaksi kertaa kauemmas."
 usage = "Hiivi ja torju haavoittuneen liittolaisen lähellä"
 name = "Väliintulo"
 description = "Ohjaa osa haavoittuneen liittolaisen vahingosta kilpeesi, joka kerta hieman nälän hinnalla."
@@ -3726,7 +3726,7 @@ lore = ["Lähitaisteluiskut lisäävät pinoutuvaa hitautta", "Hitauden keston r
 lore_cost_hunger = "Nälkäkustannus osumaa kohden"
 
 [adapt.chronos.instant_recall]
-masterwork = "Pikakelaus ei enää kuluta kelloa, ja katoamiskohdan lähellä olevat olennot hidastuvat."
+masterwork = "Katoamiskohdan lähellä olevat olennot hidastuvat."
 usage = "Laukaise esineessä näkyvällä yhdistelmällä, kuten kellon napsautuksella."
 name = "Pikakelaus"
 description = "Kelaa taaksepäin äskeiseen hetkeen terveys ja nälkä palautettuina. Maksaa kellon ja osan jäljellä olevasta terveydestäsi, mutta ei koskaan tapa sinua."
@@ -3862,6 +3862,7 @@ unable_open_section = "Asetusosiota ei voitu avata: &f{path}"
 failed_set_value = "Asetuksen arvoa ei voitu asettaa kohteessa &f{path}"
 failed_persist_update = "Asetusten päivitystä ei voitu tallentaa: &f{error}"
 reload_reverted = "Asetusten uudelleenlataus epäonnistui. Tiedostomuutokset peruttiin."
+file_does_not_parse = "Tiedostoa {file} ei voi jäsentää: &f{error}"
 updated_value = "Päivitetty &f{path}&7 [{before}&7 -> {after}&7]"
 value = "Arvo: &b{value}"
 path = "Polku: {path}"
@@ -3871,10 +3872,7 @@ state_disabled = "Tila: Pois käytöstä"
 left_click_toggle = "Vasen napsautus: vaihda"
 left_click_next_value = "Vasen napsautus: seuraava arvo"
 right_click_previous_value = "Oikea napsautus: edellinen arvo"
-left_click_edit_chat = "Vasen napsautus: muokkaa chatissa"
-input_unavailable = "Asetusten syöttöpalvelu ei ole käytettävissä."
 left_click_open_section = "Vasen napsautus: avaa osio"
-read_only = "Vain luku"
 unsupported_type = "Ei tuettu tyyppi"
 no_settings = "Tässä osiossa ei ole asetuksia"
 configure_path = "Asetukset: &f{path}"
@@ -3905,6 +3903,11 @@ page = "Sivu: {page}/{pages}"
 help_left_click = "Vasen painike: avaa/muokkaa/vaihda"
 help_escape = "ESC: takaisin ylempään sivuun"
 nav_open_section = "Vasen painike: avaa osio"
+left_click_edit = "Vasen napsautus: muokkaa"
+left_click_open = "Vasen napsautus: avaa"
+right_click_remove = "Oikea napsautus: poista"
+add_entry = "Lisää merkintä"
+new_key = "Uusi avain"
 
 [adapt.config.gui.contains_settings]
 one = "Sisältää {count} asetuksen"
@@ -3947,11 +3950,8 @@ general = "Yleistä"
 
 [adapt.config.input]
 enter_value = "&bSyötä arvo kohteelle &f{label}"
-path = "&bPolku: &f{path}"
-expected_type = "&bOdotettu tyyppi: &f{type}"
 type_cancel = "&7Kirjoita &fcancel &7keskeyttääksesi."
 timed_out = "Asetuksen syötön aika loppui."
-edit_cancelled = "Asetuksen muokkaus peruttiin."
 try_again_or_cancel = "&7Yritä uudelleen tai kirjoita &fcancel&7."
 unknown_target_type = "Tuntematon kohdetyyppi."
 expected_one_character = "Odotettiin täsmälleen yhtä merkkiä."
@@ -3967,7 +3967,6 @@ unnamed = "Nimetön"
 null = "null"
 map = "kartta({count})"
 list = "luettelo({count})"
-array = "taulukko"
 
 [adapt.crafting.deconstruction]
 masterwork = "Leikkaus purkaa myös jokaisen 2 lohkon säteellä olevan purettavan pudotuksen samalla tuotolla ja keritsimien kulumalla esinettä kohden."
@@ -4010,7 +4009,7 @@ next_page = "Seuraava sivu"
 unreadable = "Tämä reppu on pakattu toisella palvelinversiolla, eikä sitä voi avata täällä."
 
 [adapt.crafting.stations]
-masterwork = "Kannettavat pöydät eivät kuluta nälkää, ja ne voi avata uudelleen 2 sekunnin jälkeen."
+masterwork = "Kannettavat pöydät voi avata uudelleen 2 sekunnin jälkeen."
 usage = "Napsauta ilmaa pöytä kädessä"
 name = "Kannettavat pöydät"
 description = "Avaa alasin, työpöytä, tahkokivi, kivileikkuri, kartografin pöytä tai kangaspuut asettamatta niitä. Jokainen avaus maksaa nälkää."
@@ -4109,7 +4108,8 @@ lore = ["Vahingon vähennys", "Kulutetut kokemustasot", "Vain vähällä elämä
 needs = "Vaatii {levels} tasoa"
 
 [adapt.discovery.villager]
-masterwork = "Paremmat hinnat eivät enää maksa kokemustasoja."
+masterwork = "Kun paremmat hinnat eivät toteudu, toimintopalkki kertoo sen."
+no_deal = "Ei parempia hintoja tällä kertaa"
 name = "Kyläläisten vetovoima"
 description = "Kyläläisen kauppojen avaaminen voi antaa parempia hintoja kokemustasojen hinnalla."
 lore1 = "Paremmat hinnat maksavat kokemustasoja"
@@ -4119,7 +4119,8 @@ lore = ["Paremmat hinnat maksavat kokemustasoja", "Parempien hintojen mahdollisu
 needs = "Vaatii {levels} tasoa"
 
 [adapt.discovery.better_mending]
-masterwork = "Painallus, joka korjaa pidetyn esineen loppuun, käyttää loput kokemuskiintiöstä yllä oleviin Korjaus-panssareihin."
+masterwork = "Painalluksen jälkeen toimintopalkki näyttää, paljonko kokemusta esineen täysi korjaus vielä vaatii."
+remaining = "{xp} kokemusta täyteen korjaukseen"
 usage = "Hiivi + napsauta vasemmalla Korjaus-esine kädessä"
 name = "Parempi korjaaminen"
 description = "Käytä varastoitua kokemustasi korjataksesi kädessäsi olevan Korjaus-esineen."
@@ -4137,7 +4138,7 @@ lore3 = "Palkinnon jäähyaika"
 lore = ["Lisäpalkinnon mahdollisuus", "Mahdollisuus, että bonus on harvinainen", "Palkinnon jäähyaika"]
 
 [adapt.discovery.cartographer_pulse]
-masterwork = "Pulssit eivät enää kuluta nälkää."
+masterwork = "Pulssit etsivät 50 % kauempaa."
 usage = "Hiivi + napsauta oikealla kompassi kädessä"
 name = "Kartografin pulssi"
 not_found = "Kompassipulssi: rakennelmaa ei löytynyt {range} lohkon säteeltä."
@@ -4250,7 +4251,7 @@ saved_message = "- {levels} tasoa säästetty"
 lore = ["Alasimen kustannusvähennys"]
 
 [adapt.enchanting.offer_reroll]
-masterwork = "Uudelleenarvonta maksaa vain lasuuria, ei kokemustasoja."
+masterwork = "Hiivi ja oikeaklikkaa ilmaan arpoaksesi uudelleen pöydän, jonka näet kaukaa, ei vain 5 kuution päästä."
 usage = "Hiivi + napsauta lumouspöytää oikealla"
 name = "Tarjousten uudelleenarvonta"
 description = "Arvo lumouspöydän tarjoukset uudelleen. Jokainen uudelleenarvonta maksaa lapista ja kokemustasoja."
@@ -4298,7 +4299,7 @@ lore = ["Lumouksen menetyksen mahdollisuus", "Kokemustasokustannus"]
 needs = "Vaatii {levels} tasoa"
 
 [adapt.enchanting.soul_link]
-masterwork = "Linkitetyn esineen säilyttäminen kuoleman yli ei maksa kokemustasoja."
+masterwork = "Säilytetty esine palaa pääkäteesi, kun se on tyhjä."
 usage = "Hiivi + napsauta alasinta oikealla esine kädessä; uusi side korvaa vanhan"
 name = "Sielunside"
 description = "Sido lumottu esine sieluusi, jotta se säilyy kuolemassa, kokemustasopuskurin rajoissa."
@@ -4420,7 +4421,7 @@ lore = ["Putoamisvahingon vähennys", "Pätee laskeuduttaessa multaan, hiekkaan,
 
 [adapt.excavation.earth_mover]
 hungry = "Liian nälkäinen"
-masterwork = "Aallot eivät kuluta nälkää, ja jokainen olentoon osuva Paakkujen heittäjän paakku vähentää jäähyaikaa 2 sekuntia."
+masterwork = "Jokainen olentoon osuva Paakkujen heittäjän paakku vähentää jäähyaikaa 2 sekuntia."
 usage = "Hiivi ja napsauta ilmaa oikealla lapio kädessä."
 name = "Maansiirtäjä"
 description = "Lähettää maa-aallon, joka vahingoittaa, tönäisee ja hidastaa vihamielisiä olentoja. Vahinko kasvaa lapiosi mukaan, ja jokainen aalto maksaa nälkää."
@@ -4434,7 +4435,7 @@ lore = ["Aallon säde", "Lapion vahinkokerroin", "Tönäisyn voima", "Hidastukse
 
 [adapt.excavation.burrow]
 hungry = "Liian nälkäinen"
-masterwork = "Kolot eivät kuluta nälkää, ja hyppy tuoreen kuilun pohjalla ponnauttaa sinut takaisin ylös."
+masterwork = "Hyppy tuoreen kuilun pohjalla ponnauttaa sinut takaisin ylös."
 usage = "Hiivi ja napsauta pehmeää maata oikealla lapio kädessä."
 name = "Kolo"
 description = "Kaivaa nopeasti suoraan alas pehmeän maan läpi ja pysähtyy ennen vaaroja. Maksaa nälkää ja työkalun kestävyyttä."
@@ -4720,7 +4721,7 @@ interrupted = "Sidonta keskeytyi"
 bound = "{body}golemisi on sidottu. Hallitse sitä napsauttamalla oikealla sauva kädessä"
 
 [adapt.golemancy.animus_binding]
-masterwork = "Golemin sitominen ei maksa kokemustasoja."
+masterwork = "Sitomisrituaali kestää puolet lyhyemmän ajan."
 usage = "Hiivi + napsauta golemia oikealla Animusydin kädessä"
 name = "Animussidonta"
 description = "Sido golemi itseesi seuralaiseksi Animusytimellä."
@@ -5094,10 +5095,8 @@ removed = "Solmu poistettu: {node}"
 remove_failed = "Tätä solmua ei voi poistaa juuri nyt"
 not_owner = "Tämä solmu kuuluu toiselle pelaajalle"
 gone = "Tämä solmu ei ole enää täällä"
-tag_prompt = "Kirjoita chattiin esinetunniste, esimerkiksi #logs"
+tag_prompt = "Esinetunniste, esimerkiksi #logs"
 tag_invalid = "{tag} ei ole esinetunniste"
-tag_cancelled = "Tunnisteen syöttö peruttu"
-tag_timed_out = "Tunnisteen syötön aika loppui"
 
 [adapt.golemancy.node_gui]
 position = "Lohko: {x}, {y}, {z}"
@@ -5329,7 +5328,7 @@ complete = "Infuusio on valmis"
 failed = "Infuusio epäonnistui ja tasosi palautettiin"
 
 [adapt.herbalism.growth_aura]
-masterwork = "Aura ei enää kuluta nälkää."
+masterwork = "Aura ulottuu 25 % kauemmas."
 name = "Kasvuaura"
 description = "Kasvata luontoa ympärilläsi auralla. Taukoaa, kun nälkäpalkki on alle puolen."
 lore1 = "Auran säde"
@@ -5400,7 +5399,7 @@ lore1 = "Uudelleenistutuksen säde lohkoina"
 lore = ["Uudelleenistutuksen säde lohkoina"]
 
 [adapt.herbalism.seed_sower]
-masterwork = "Kylväminen kyntää kantaman paljaan mullan ja ruohon viljelysmaaksi ja istuttaa sen."
+masterwork = "Kylväminen kyntää myös kantaman paljaan mullan ja ruohon pikapalkin kuokalla, 1 kestävyys lohkoa kohden."
 usage = "Hiivi + napsauta oikealla siemenet kädessä."
 name = "Siementen kylväjä"
 description = "Istuta lähellä oleva viljelysmaa ja sieluhiekkapalstat kädessäsi olevilla siemenillä."
@@ -5446,7 +5445,7 @@ tasted = "{count} ruokaa maistettu"
 title = "Uusi maku"
 
 [adapt.herbalism.spore_bloom]
-masterwork = "Kukinnat eivät enää kuluta nälkää."
+masterwork = "Kukinnat leviävät kaksi kertaa nopeammin."
 usage = "Hiivi + aseta sieni rihmastolle tai podsolille."
 name = "Itiökukinta"
 description = "Levitä hallittuja kukintalaikkuja rihmastolle tai podsolille sienten avulla."
@@ -5579,7 +5578,7 @@ lore3 = "Bonusvahinko täysillä pinoilla"
 lore = ["Pinojen enimmäismäärä", "Bonusvahinko pinoa kohden", "Bonusvahinko täysillä pinoilla"]
 
 [adapt.hunter.big_game]
-masterwork = "Vahinkobonus koskee kaikkia pomoluokan olentoja."
+masterwork = "Vahinkobonus koskee myös hogliineja, zogliineja, piglin-raakalaisia, ghasteja, loitsijoita, jääkarhuja ja breezejä."
 name = "Suurriistan metsästäjä"
 description = "Tee lisävahinkoa suuriin ja pomoluokan olentoihin ja saa niistä lisäpudotuksia."
 lore1 = "Lisävahinko suurriistaa vastaan"
@@ -5894,7 +5893,7 @@ lore1 = "Mahdollisuus perua tulivahinko"
 lore = ["Mahdollisuus perua tulivahinko"]
 
 [adapt.nether.lava_walker]
-masterwork = "Laavalla kävely ei enää kuluta nälkää."
+masterwork = "Laavalla kävelyn Tulenkestävyys kestää 10 sekuntia 4 sijaan."
 usage = "Kävele laavan päälle. Kun Pudottaudu läpi hiipimällä on päällä, hiivi upotaksesi siihen."
 name = "Laavakulkija"
 description = "Astele laavan yli nälän hinnalla, kunnes ruokasi loppuu."
@@ -5989,7 +5988,7 @@ lore3 = "Lisäkallon mahdollisuus"
 lore = ["Lisäluut", "Lisähiili", "Lisäkallon mahdollisuus"]
 
 [adapt.pickaxe.auto_smelt]
-masterwork = "Myös muinainen romu sulaa netheriittiromuksi, yksi yhteen ilman lisäheittoa."
+masterwork = "Sulatetut pudotukset kestävät tulta eivätkä pala laavassa tai tulessa."
 name = "Automaattisulatus"
 description = "Louhitut malmit sulavat automaattisesti, ja saatat saada ylimääräisen harkon."
 lore1 = "Raudan, kullan ja kuparin malmi pudottaa harkkoja"
@@ -6110,7 +6109,7 @@ lore3 = "Hiili ja kupari hehkuvat himmeästi, rauta keskitasoisesti, kulta kirkk
 lore = ["Hehkun kantama lohkoina, Hakku-tason mukaan", "Kantama Hakku-tasoa kohti", "Hiili ja kupari hehkuvat himmeästi, rauta keskitasoisesti, kulta kirkkaasti, timantti kirkkaimmin"]
 
 [adapt.ranged.arrow_recovery]
-masterwork = "Lohkoihin juuttuvat nuolet lentävät suoraan takaisin tavaraluetteloosi."
+masterwork = "Enintään 8 kuution päähän lohkoihin juuttuvat nuolet lentävät suoraan takaisin tavaraluetteloosi."
 name = "Nuolen palautus"
 description = "Saat nuolet takaisin, kun olet tappanut vihollisen."
 lore1 = "Todennäköisyys saada nuoli takaisin osumasta"
@@ -6312,7 +6311,7 @@ lore = ["Taso 1: Passiiviset ja vihamieliset olennot", "Taso 2: Kyläläiset ja 
 needs_level = "Vaatii Ender-merkintälukon {level}"
 
 [adapt.rift.void_skin]
-masterwork = "Pakeneminen ei enää maksa ender-helmeä."
+masterwork = "Pakenemisen jälkeinen vastustuskyky kestää kaksi kertaa pidempään."
 name = "Tyhjyysnahka"
 description = "Tappava vahinko siirtää sinut sen sijaan turvalliseen paikkaan ja antaa lyhyen vastustuskyvyn. Maksaa äärihelmen, pitkä latausaika, joka lyhenee tason myötä."
 lore1 = "Mikä tahansa tappava vahinko laukaisee paon"
@@ -6467,7 +6466,7 @@ lore2 = "Kalojen vetämisen ulottuvuus (lohkoa)"
 lore = ["Onnekkuuslisä", "Kalojen vetämisen ulottuvuus (lohkoa)"]
 
 [adapt.seaborn.hydro_jet]
-masterwork = "Suihkut eivät kuluta nälkää."
+masterwork = "Suihkut työntävät 25 % voimakkaammin."
 usage = "Napauta hiipimistä juoksu-uidessasi"
 name = "Vesisuihku"
 description = "Syöksähdä eteenpäin vesisuihkun voimalla. Maksaa nälkää ja latauksen."
@@ -6494,7 +6493,7 @@ lore4 = "Osumia salamoiden välillä ukkosmyrskyssä"
 lore = ["Salaman vahinko", "Osumia salamoiden välillä", "Salaman vahinko ukkosmyrskyssä", "Osumia salamoiden välillä ukkosmyrskyssä"]
 
 [adapt.seaborn.rain_fed]
-masterwork = "Märkänä luonnollinen uudistuminen ja Nälkä-vaikutus eivät kuluta nälkää."
+masterwork = "Märkänä parannut 1 sydämen minuutissa."
 name = "Sateen ravitsema"
 description = "Kun olet vedessä tai sateessa, liikkuminen, louhiminen ja taisteleminen eivät maksa nälkää, ja ruokasi ja kylläisyytesi täyttyvät hitaasti."
 lore1 = "Ruokaa ja kylläisyyttä minuutissa"
@@ -6599,7 +6598,6 @@ quip = "Maailma on luultua suurempi"
 unlock_quip_1 = "Uteliaisuus palkittiin taas"
 unlock_quip_2 = "Katsoit sinne, minne kukaan ei katso"
 masterwork_capstone = "Näet Tutkitut olennot seinien läpi {range} korttelin säteellä, ja ensimmäinen osumasi sellaiseen jokaisessa taistelussa on kriittinen osuma."
-scholar_skip = "Oppinut: ohitettu taito {n}"
 
 [adapt.skill.discovery.group]
 exploring = "Tutkiminen"
@@ -6665,10 +6663,10 @@ foragers_table = "Keräilijän pöytä"
 [adapt.skill.herbalism.mastery_perk]
 tended_ground = "Kun pidät kukkaa, Kasvuaura toimii siellä, minne katsot, enintään {blocks} kuution päässä."
 field_hand = "Jokainen uudelleenistutuskierros nollaa Siementen kylväjän jäähyajan. Kompostikaskadi ulottuu {blocks} kuutiota kauemmas."
-foragers_table = "Kylläisenä syöminen säästää jopa {food} ruokaa. Nälkäkilpi käyttää säästön ensin."
+foragers_table = "Nälkäisen virtahevon ateria, joka menee yli täyden, antaa Kestävyys I:n {seconds} sekunniksi."
 
 [adapt.skill.hunter]
-masterwork_perk = "Verihurma: jokainen saamasi osuma nostaa osumasta saatuja etujasi yhden tason, enintään +{stacks}, ajaksi {time}; takaisin lyöminen uusii sen. Osumasta saadut edut eivät kuluta nälkää eivätkä koskaan myrkytä sinua."
+masterwork_perk = "Verihurma: jokainen saamasi osuma nostaa osumasta saatuja etujasi yhden tason, enintään +{stacks}, ajaksi {time}; takaisin lyöminen uusii sen."
 masterwork_capstone = "Kun Verihurma-pinoja on {stacks}, osumasi työntävät hyökkääjiä {factor} kertaa kauemmas."
 name = "Metsästäjä"
 icon = "☠"
@@ -6734,7 +6732,7 @@ ore_reader = "Louhosvaiston skannauksen jälkeen Hehkukaivajan kantama on {facto
 
 [adapt.skill.ranged]
 masterwork_perk = "Tähdätty laukaus: pidä täysi veto ajan {time} keskittyäksesi. Laukaus naulitsee aina, lävistää {pierce} kohdetta lisää ja lukittuu kohteeseen kuten Sydäntenetsijä."
-masterwork_capstone = "Tähdätty laukaus ohittaa Raskaan vedon hidastuksen."
+masterwork_capstone = "Tähdätty laukaus: pidä täysi veto vain ajan {time} keskittyäksesi."
 name = "Kaukotaistelu"
 icon = "🏹"
 description = "Etäisyys on avain voittoon ja avain selviytymiseen. Nosta tasoa osumalla ammuksilla."
@@ -7025,15 +7023,22 @@ tonic_rack = "Vahvikehylly"
 
 [adapt.skill.brewing.mastery_perk]
 poisoners_rack = "Kuuden haitallisen juoman heittojuomat jättävät {radius} kuution pilven ajaksi {time}."
-tonic_rack = "Yhden viidestä vahvikkeesta juominen palauttaa muiden käynnissä olevien vahvikkeidesi keston sen kestoon."
+tonic_rack = "Jokainen juomasi vahvike Kylläisyyttä lukuun ottamatta kestää {share} pidempään."
 
 [adapt.skill.architect.mastery]
 high_steel = "Korkea teräs"
 site_stores = "Työmaavarasto"
 
 [adapt.skill.architect.mastery_perk]
-high_steel = "Väliaikaiset rakennustelineesi ja perustuksesi eivät koskaan hajoa, kun pysyt enintään {range} kuution päässä."
+high_steel = "Väliaikaiset rakennustelineesi ja perustuksesi pysyvät enintään {hold} sekuntia ajastimensa yli, kun pysyt enintään {range} kuution päässä."
 site_stores = "Muurarin pyyhekumi ottaa kerralla takaisin kokonaisen yhtenäisen rivin asettamiasi kuutioita, enintään {blocks} kuutiota."
+
+[adapt.skill.discovery.scholar]
+open = "Valitse taidot"
+skip = "Ohita"
+feed = "Syötä"
+skipped = "Ohitettu"
+full = "Täynnä"
 
 [adapt.skill.discovery.mastery]
 field_guide = "Kenttäopas"
@@ -7318,7 +7323,7 @@ lore2 = "Vastaiskun vahinkobonus"
 lore = ["Vastaiskuikkuna", "Vastaiskun vahinkobonus"]
 
 [adapt.sword.crimson_cyclone]
-masterwork = "Sykloni ei enää kuluta nälkää eikä miekan kestävyyttä."
+masterwork = "Sykloni ulottuu 25 % kauemmas."
 name = "Karmiinisykloni"
 description = "Miekan kriittinen osuma päästää valloilleen verta vuodattavan viillon kohteen ympärille."
 lore1 = "Syklonin säde"
@@ -7354,7 +7359,7 @@ lore2 = "Vahingon vähennys"
 lore = ["Lisävahinko", "Vahingon vähennys"]
 
 [adapt.sword.whetstone_ritual]
-masterwork = "Rituaali ei enää maksa kokemustasoja eikä miekan kestävyyttä."
+masterwork = "Teroitus kestää kaksi kertaa pidempään."
 usage = "Hiivi ja napsauta tahkokiveä oikealla miekka kädessä"
 name = "Hiomakiven rituaali"
 description = "Hio miekkaasi tilapäinen terävyysvahvistus kestävyyden ja kokemustasojen hinnalla."
@@ -7424,7 +7429,7 @@ lore2 = "Auran tehosteen taso"
 lore = ["Auran säde", "Auran tehosteen taso"]
 
 [adapt.taming.beast_recall]
-masterwork = "Kutsut eivät kuluta nälkää, ja jäähyaika puolittuu."
+masterwork = "Kutsujen jäähyaika puolittuu."
 usage = "Hiivi + napsauta oikealla talutushihna kädessä."
 name = "Pedon kutsu"
 description = "Kutsu lähin kesytetty kumppanisi turvalliseen paikkaan lähelle. Jokainen kutsu maksaa nälkää."
@@ -7708,7 +7713,7 @@ lore3 = "Heikkous avautuu korkeammilla tasoilla"
 lore = ["Hitauden enimmäistaso", "Heikkouden enimmäistaso", "Heikkous avautuu korkeammilla tasoilla"]
 
 [adapt.unarmed.shockwave_clap]
-masterwork = "Taputus ei kuluta nälkää ja vahingoittaa kevyesti kaikkea, mitä se työntää."
+masterwork = "Taputus vahingoittaa kevyesti kaikkea, mitä se työntää."
 usage = "Hiivi ja lyö ilmaa"
 name = "Paineaaltotaputus"
 description = "Taputa shokkiaalto, joka tönäisee vihollisia kartiossa. Jokainen taputus maksaa nälkää."
@@ -7727,7 +7732,7 @@ lore2 = "Lyöntikiire pehmeille lohkoille"
 lore = ["Kiinteä lyöntivahinko", "Lyöntikiire pehmeille lohkoille"]
 
 [adapt.unarmed.grapple]
-masterwork = "Heitot eivät kuluta uupumusta, ja sinkoutettu kohde laskeutuu pienen paineaallon kera."
+masterwork = "Sinkoutettu kohde laskeutuu pienen paineaallon kera."
 usage = "Lyö hiipien tarttuaksesi ja lyö uudelleen tai lopeta hiipiminen heittääksesi"
 name = "Painiote"
 description = "Tartu olentoon tai pelaajaan (ei pomoihin) ja heitä se sinne, mihin katsot. Pelaajiin tarttuminen noudattaa PvP-suojausta. Jokainen heitto lisää uupumusta."
@@ -7737,7 +7742,7 @@ lore3 = "Uupumus heittoa kohden"
 lore = ["Heiton voima", "Otteen latausaika", "Uupumus heittoa kohden"]
 
 [adapt.unarmed.second_wind]
-masterwork = "Paljain käsin tehty tappo uusii myös Komboketju-ikkunasi."
+masterwork = "Paljain käsin tehty tappo pitää Komboketju-ikkunasi auki 2 sekuntia tavallista pidempään seuraavaan osumaan asti."
 name = "Toinen tuuli"
 description = "Paljain käsin tehdyt tapot palauttavat nälkää ja antavat lyhyen uudistumispyrähdyksen."
 lore1 = "Palautettu nälkä"
@@ -35911,7 +35916,7 @@ searching = "Etsitään: {structure}"
 search_found = "Löytyi {structure}: {direction}, {distance} lohkoa"
 search_none = "Ei löytämätöntä kohdetta {structure} tutkitulla alueella {range} lohkon säteellä"
 new_waypoint = "Uusi reittipiste"
-name_prompt = "Kirjoita nimi reittipisteelle, jossa seisot."
+name_prompt = "Reittipisteen nimi"
 waypoint_added = "Reittipiste {name} asetettu"
 waypoints_full = "Reittipisteet täynnä ({max})"
 pins_full = "Kiinnitykset täynnä ({max})"
@@ -36138,7 +36143,7 @@ anvil = "Alasinten pudottaminen olentojen päälle sekä alasinten ja tahkokivie
 [adapt.xp_guide.nether]
 ore = "Nether-kvartsin, nether-kullan ja muinaisen romun louhiminen"
 kill = "Netherin olentojen, witherluurankojen ja Witherin tappaminen"
-wither = "Witherin lyöminen ja wither-vahingon ottaminen"
+wither = "Witherin lyöminen ja wither-vahingon ottaminen witherluurangoilta tai Witheriltä"
 rose = "Wither-ruusujen rikkominen"
 
 [adapt.xp_guide.pickaxe]
@@ -36146,7 +36151,7 @@ combat = "Olentojen lyöminen hakulla"
 mine = "Louhiminen hakulla, eniten malmeista ja syväliuskemalmeista"
 
 [adapt.xp_guide.ranged]
-shoot = "Nuolten ampuminen"
+shoot = "Olentoon osuvat nuolet"
 hit = "Osuminen nuolilla, kauempaa enemmän"
 kill = "Olentojen tappaminen jousi tai varsijousi kädessä"
 
@@ -36285,12 +36290,29 @@ gained = "Saatu"
 lost = "Menetetty"
 confirm_learn = "Vahvista oppiminen"
 confirm_reset = "Vahvista nollaus"
-confirm_unmutate = "Vahvista mutaation peruminen"
+confirm_unmutate = "Vahvista peruminen"
 confirm_mutate = "Vahvista mutaatio"
+unmasterwork = "Peru mestariteos"
+confirm_unmasterwork = "Vahvista peruminen"
 get_book = "Hae kirjavalikot"
 
 [adapt.gui.recipe]
 brew_needs = "Polttoaine {fuel} roihujauhetta · Ainesosa käsin"
+
+[adapt.tool.menu]
+close = "Sulje"
+
+[adapt.window]
+crafting_table = "Kannettava työpöytä"
+grindstone = "Kannettava hiomakivi"
+anvil = "Kannettava alasin"
+stonecutter = "Kannettava kivenleikkuri"
+cartography_table = "Kannettava kartanpiirtopöytä"
+loom = "Kannettava kangaspuu"
+ender_chest = "Repeämän Ender-arkku"
+rift_container = "Repeämän käyttö"
+pocket_stand = "Taskuteline"
+long_arm = "Pitkän käsivarren tutkimus"
 
 [adapt.tool.enchanting.runed_book]
 name = "Riimukirja"
@@ -42947,7 +42969,8 @@ usage = "Hiivi + napsauta vettä vasemmalla porttiavaimella arkkua katsoen."
 name = "Etäkuorma"
 description = "Sido yksi golemeistasi Reliikkiporttiavaimella ja avaa sen lasti mistä tahansa sen maailmassa, kun se on ladattuna. Sitominen korvaa porttiavaimen linkin. Porttiavain tulee Etäkäytöstä."
 lore1 = "Samanaikaisesti sidotut golemit"
-title = "Golemin kuorma"
+title = "Golemin kuorma (vain otto)"
+empty = "Tämä golem ei kanna mitään."
 usage = "Hiivi + napsauta golemia oikealla porttiavaimella."
 
 [adapt.mutated.signature.rift.ranged.first]
@@ -43741,7 +43764,7 @@ lore1 = "Torjuttu osuus iskusta"
 
 [adapt.mutated.signature.stealth.pickaxe.first]
 name = "Murtovarkaan hakku"
-description = "Louhimasi Ansavaiston ansat putoavat esineinä laukeamatta: ansalangat ja painelaatat, sitten tyhjät ansa-arkut, sitten sculk-anturit ja -kirkujat."
+description = "Louhimasi Ansavaiston ansat putoavat esineinä laukeamatta: ansalangat ja painelaatat, sitten tyhjät ansa-arkut, sitten Silkkikosketuksella sculk-anturit ja -kirkujat."
 lore1 = "Ansaryhmät, jotka voit ottaa"
 usage = "Hiivi ja louhi hakulla ansa, jonka Ansavaisto näyttää sinulle."
 
@@ -45269,7 +45292,7 @@ content = "Adapt-sisältö ei täsmää. Puuttuu tai eroaa sinulla: {namespaces}
 lost = "Adapt-modi lakkasi vastaamasta: {reason}. Yhdistä uudelleen jatkaaksesi pelaamista."
 
 [adapt.architect.gravity_shift]
-masterwork = "Painovoiman käännös ei kuluta nälkää, eikä maailman painovoimaan palaamisen jälkeen tarvitse odottaa."
+masterwork = "Maailman painovoimaan palaamisen jälkeen ei tarvitse odottaa."
 unlimited = "Ei aikarajaa maailman painovoiman ulkopuolella"
 usage = "Shift ja nuolinäppäin kääntää sinut sen suunnan seinälle; nuoli kohti maailman lattiaa palauttaa normaalin painovoiman"
 name = "Painovoiman käännös"

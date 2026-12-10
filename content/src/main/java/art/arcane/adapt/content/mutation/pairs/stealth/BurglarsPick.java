@@ -61,7 +61,7 @@ public final class BurglarsPick extends PairAbility<BurglarsPick.Config> {
       return;
     }
     nextScan.put(player.uuid(), now + SCAN_MILLIS);
-    TrapLift.outline(this, getId().toString(), player, SCAN_RADIUS, (BlockRef block) -> liftable(block, level),
+    TrapLift.outline(this, getId().toString(), player, SCAN_RADIUS, (BlockRef block) -> liftable(player, block, level),
         TrapLift.LIFTABLE, MARK_TICKS);
   }
 
@@ -81,8 +81,8 @@ public final class BurglarsPick extends PairAbility<BurglarsPick.Config> {
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();
     int level = getActiveLevel(player);
-    if (e.isCancelled() || level <= 0 || !player.isSneaking() || !ItemKinds.isPickaxe(player.inventory().mainHand())
-        || !liftable(e.block(), level)) {
+    if (e.isCancelled() || e.protectionProbe() || level <= 0 || !player.isSneaking()
+        || !ItemKinds.isPickaxe(player.inventory().mainHand()) || !liftable(player, e.block(), level)) {
       return;
     }
     if (fire(player, null, e.block().center(), false, e.block())) {
@@ -93,7 +93,8 @@ public final class BurglarsPick extends PairAbility<BurglarsPick.Config> {
   @Override
   public Outcome run(BlockUse use) {
     BlockRef block = context(BlockRef.class);
-    if (block == null || !liftable(block, use.level())) {
+    if (block == null || !liftable(use.player(), block, use.level())
+        || !TrapLift.mayLift(this, use.player(), block)) {
       return Outcome.MISSED;
     }
     cue(block.center(), FxCue.of(StealthDeclarations.cue("pry")), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(),
@@ -109,7 +110,7 @@ public final class BurglarsPick extends PairAbility<BurglarsPick.Config> {
     super.unregister();
   }
 
-  private boolean liftable(BlockRef block, int level) {
+  private boolean liftable(PlayerRef player, BlockRef block, int level) {
     Id type = block.type();
     if (TrapLift.wireOrPlate(type)) {
       return true;
@@ -117,14 +118,14 @@ public final class BurglarsPick extends PairAbility<BurglarsPick.Config> {
     if (level >= getConfig().chestsFromLevel && TrapLift.CHESTS.contains(type.path())) {
       return TrapLift.empty(block);
     }
-    return level >= getConfig().sculkFromLevel && TrapLift.SCULK.contains(type.path());
+    return level >= getConfig().sculkFromLevel && TrapLift.sculk(type, player.inventory().mainHand());
   }
 
   @ConfigDescription("Mining a sensed trap while sneaking with a pickaxe takes it without setting it off.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Level from which empty trapped chests are lifted too.", impact = "Lower values unlock it sooner.")
     int chestsFromLevel = 2;
-    @ConfigDoc(value = "Level from which sculk sensors and shriekers are lifted too.", impact = "Lower values unlock it sooner.")
+    @ConfigDoc(value = "Level from which sculk sensors and shriekers are lifted too, with a Silk Touch pickaxe.", impact = "Lower values unlock it sooner.")
     int sculkFromLevel = 3;
   }
 }

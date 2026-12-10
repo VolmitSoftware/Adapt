@@ -258,9 +258,9 @@ class ChronosMasteriesTest {
     player.holding(FakeItem.of("amethyst_shard"));
     player.setSneaking(true);
     PlayerInteractEvent cast = adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     player.setSneaking(false);
-    assertThat(cast.isCancelled()).isTrue();
+    assertThat(cast.useItem()).isEqualTo(UseResult.DENY);
     player.holding(FakeItem.tool("iron_sword", 250));
     return touch;
   }

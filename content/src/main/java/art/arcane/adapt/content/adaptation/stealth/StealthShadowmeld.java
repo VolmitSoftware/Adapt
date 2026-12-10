@@ -174,7 +174,7 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
       }
       lastArmPress.remove(player.uuid());
     }
-    startSessionIfEligible(player);
+    startSessionIfEligible(player, true);
   }
 
   @Handle(priority = EventPriority.LOWEST)
@@ -233,7 +233,7 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
       if (player == null) {
         continue;
       }
-      AdaptApi.scheduler().runEntity(player, () -> startSessionIfEligible(player));
+      AdaptApi.scheduler().runEntity(player, () -> startSessionIfEligible(player, player.isSneaking()));
     }
 
     for (MeldSession session : coordinator.takeRefreshes(MAX_SESSION_VISITS_PER_TICK)) {
@@ -264,9 +264,11 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
       return;
     }
 
+    StealthCore core = stealth.get();
+    core.trackFor(player, this);
     boolean eligible = canRemainEligible(
         player.isSneaking(),
-        smokePellet.get().isConcealed(player) || stealth.get().isCurrentlyUndetected(player),
+        smokePellet.get().isConcealed(player) || core.isCurrentlyUndetected(player),
         session.melded
     );
     if (!eligible) {
@@ -288,9 +290,10 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
     applyInvisibility(session);
   }
 
-  private void startSessionIfEligible(PlayerRef player) {
+  /** {@code sneaking} is the event's state on a sneak press, which fires before the server flips the player's. */
+  private void startSessionIfEligible(PlayerRef player, boolean sneaking) {
     UUID playerId = player.uuid();
-    if (!player.isOnline() || !player.isSneaking() || getActiveLevel(player) <= 0
+    if (!player.isOnline() || !sneaking || getActiveLevel(player) <= 0
         || coordinator.contains(playerId)) {
       return;
     }

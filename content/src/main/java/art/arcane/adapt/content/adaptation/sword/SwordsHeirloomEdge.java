@@ -106,7 +106,7 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
     statLore(v, Format.f(getBonusCap(level), 1), 3);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PrepareAnvilEvent e) {
     PlayerRef p = e.player();
     if (p == null || getActiveLevel(p) <= 0) {
@@ -135,7 +135,7 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
     e.setResult(result);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     PlayerRef p = e.killer();
     if (p == null || GolemKillCredit.isGolemKill(e.entity())) {

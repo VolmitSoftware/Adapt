@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -18,7 +19,6 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -61,11 +61,11 @@ public final class QuiverRift extends PairAbility<QuiverRift.Config> {
     });
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.LOWEST)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if ((e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)
-        || e.item() == null || !LAUNCHERS.contains(e.item().type()) || player.gameMode() == GameMode.CREATIVE
+    if (!e.startsItemUse() || e.item() == null || !LAUNCHERS.contains(e.item().type()) || player.gameMode() == GameMode.CREATIVE
         || getActiveLevel(player) <= 0 || carriesArrows(player)) {
       return;
     }

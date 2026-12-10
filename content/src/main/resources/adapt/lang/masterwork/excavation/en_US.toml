@@ -39,10 +39,10 @@ masterwork = "Carves a 5 by 5 face instead of 3 by 3."
 masterwork = "A landing it cushions from high enough heaves nearby hostile mobs back and slows them."
 
 [excavation.earth_mover]
-masterwork = "Waves cost no hunger, and each Clod Hurler clod that hits a mob takes 2 seconds off the cooldown."
+masterwork = "Each Clod Hurler clod that hits a mob takes 2 seconds off the cooldown."
 
 [excavation.burrow]
-masterwork = "Burrows cost no hunger, and jumping at the bottom of a fresh shaft springs you back to the top."
+masterwork = "Jumping at the bottom of a fresh shaft springs you back to the top."
 
 [excavation.grave_digger]
 masterwork = "Grave mobs stay dazed 3 seconds longer and rise with Slowness."

@@ -171,11 +171,11 @@ class GolemBoneFrameTest extends AdaptTestBase {
   void theServantShareNeedsBoneFrame() {
     GolemBoneFrame learned = spy(adaptation);
 
-    doReturn(0).when(learned).ownerLevel(OWNER);
+    doReturn(0).when(learned).ownerEffectLevel(OWNER);
     assertThat(learned.share(OWNER)).isZero();
-    doReturn(2).when(learned).ownerLevel(OWNER);
+    doReturn(2).when(learned).ownerEffectLevel(OWNER);
     assertThat(learned.share(OWNER)).isEqualTo(0.35D);
-    doReturn(3).when(learned).ownerLevel(OWNER);
+    doReturn(3).when(learned).ownerEffectLevel(OWNER);
     assertThat(learned.share(OWNER)).isEqualTo(1.0D);
   }
 
@@ -210,7 +210,7 @@ class GolemBoneFrameTest extends AdaptTestBase {
   void summoningLeavesAnUnboundServantAtItsVanillaSize() {
     GolemBoneFrame learned = spy(adaptation);
     MobRef servant = mock(MobRef.class);
-    doReturn(1).when(learned).ownerLevel(OWNER);
+    doReturn(1).when(learned).ownerEffectLevel(OWNER);
 
     learned.summoned(owner(), servant);
 
@@ -263,7 +263,7 @@ class GolemBoneFrameTest extends AdaptTestBase {
     LivingRef victim = mock(MobRef.class);
     roster.addLattice(new GolemRune(GolemRuneType.MIGHT, 3));
     roster.addLattice(new GolemRune(GolemRuneType.EMBER, 2));
-    doReturn(2).when(learned).ownerLevel(OWNER);
+    doReturn(2).when(learned).ownerEffectLevel(OWNER);
     doReturn(Optional.of(roster)).when(learned).roster(OWNER);
     doReturn(Optional.of(augments)).when(learned).runicAugments();
     doReturn(Optional.of(pack(servant))).when(learned).pack();
@@ -287,7 +287,7 @@ class GolemBoneFrameTest extends AdaptTestBase {
     LivingRef victim = mock(MobRef.class);
     roster.addLattice(new GolemRune(GolemRuneType.MIGHT, 3));
     roster.addLattice(new GolemRune(GolemRuneType.EMBER, 2));
-    doReturn(2).when(learned).ownerLevel(OWNER);
+    doReturn(2).when(learned).ownerEffectLevel(OWNER);
     doReturn(Optional.of(roster)).when(learned).roster(OWNER);
     doReturn(Optional.of(augments)).when(learned).runicAugments();
     doReturn(Optional.of(pack(servant))).when(learned).pack();
@@ -360,10 +360,10 @@ class GolemBoneFrameTest extends AdaptTestBase {
     doReturn(Optional.of(pack(servant))).when(learned).pack();
     doNothing().when(learned).strengthen(any(MobRef.class), any(GolemStatDelta.class));
 
-    doReturn(1).when(learned).ownerLevel(OWNER);
+    doReturn(1).when(learned).ownerEffectLevel(OWNER);
     learned.summoned(owner(), servant);
-    doReturn(2).when(learned).ownerLevel(OWNER);
-    when(augments.ownerLevel(OWNER)).thenReturn(0);
+    doReturn(2).when(learned).ownerEffectLevel(OWNER);
+    when(augments.ownerEffectLevel(OWNER)).thenReturn(0);
     learned.summoned(owner(), servant);
 
     verify(learned, never()).strengthen(any(MobRef.class), any(GolemStatDelta.class));
@@ -395,7 +395,7 @@ class GolemBoneFrameTest extends AdaptTestBase {
   private static GolemRunicAugments augments(int level) {
     GolemRunicAugments.Config config = new GolemRunicAugments.Config();
     GolemRunicAugments augments = mock(GolemRunicAugments.class);
-    lenient().when(augments.ownerLevel(OWNER)).thenReturn(level);
+    lenient().when(augments.ownerEffectLevel(OWNER)).thenReturn(level);
     lenient().when(augments.maxTier(anyInt())).thenAnswer(call -> GolemRunicAugments.maxTier(config, call.getArgument(0)));
     lenient().when(augments.lattice(any(), anyBoolean())).thenAnswer(call -> GolemRunicAugments.lattice(config, call.getArgument(0), call.getArgument(1)));
     return augments;

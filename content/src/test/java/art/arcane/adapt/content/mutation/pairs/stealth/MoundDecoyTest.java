@@ -35,14 +35,14 @@ class MoundDecoyTest {
   }
 
   @Test
-  void aDecoyLeftWithDirtInHandIsLeftAgainLongerAndUsesTheDirt() {
+  void aDecoyLeftWithDirtInHandIsStretchedWhereItStandsAndUsesTheDirt() {
     bench.ability("stealth", "excavation", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("stealth", "excavation", AbilitySlot.SECOND, MoundDecoy.class)).isNotNull();
     bench.player.holding(bench.platform.host().items().create(Id.minecraft("dirt")));
 
     EntityRef first = PairTests.decoy(bench);
 
-    assertThat(standing().uuid()).isNotEqualTo(first.uuid());
+    assertThat(standing().uuid()).isEqualTo(first.uuid());
     assertThat(bench.player.inventory().mainHand().isEmpty()).isTrue();
   }
 

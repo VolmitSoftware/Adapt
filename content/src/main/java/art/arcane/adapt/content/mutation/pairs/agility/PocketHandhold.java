@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -127,6 +128,7 @@ public final class PocketHandhold extends PairAbility<PocketHandhold.Config> {
       return Outcome.INSTANT;
     }
     spot.setType(type, false);
+    TemporaryBlocks.hold(spot);
     if (stack.amount() <= 1) {
       player.inventory().clear(slot);
     } else {
@@ -150,9 +152,13 @@ public final class PocketHandhold extends PairAbility<PocketHandhold.Config> {
     ArchitectDeclarations.FOUNDATION.setState(spot, ArchitectDeclarations.VARIANT, ArchitectDeclarations.PLAIN);
     ArchitectDeclarations.FOUNDATION.setState(spot, ArchitectDeclarations.PHASE, ArchitectDeclarations.SOLID);
     ArchitectSurfaces.add(player, spot.pos());
+    TemporaryBlocks.hold(spot);
     AdaptApi.scheduler().runAt(spot.location(), () -> phase(spot, ArchitectDeclarations.FLICKERING), Math.max(1, life - 20));
     AdaptApi.scheduler().runAt(spot.location(), () -> phase(spot, ArchitectDeclarations.FADING), Math.max(1, life - 5));
-    AdaptApi.scheduler().runAt(spot.location(), () -> ArchitectSurfaces.remove(player, spot.pos()), life);
+    AdaptApi.scheduler().runAt(spot.location(), () -> {
+      ArchitectSurfaces.remove(player, spot.pos());
+      TemporaryBlocks.release(spot);
+    }, life);
     return true;
   }
 
@@ -163,6 +169,7 @@ public final class PocketHandhold extends PairAbility<PocketHandhold.Config> {
   }
 
   private void expire(PlayerRef player, BlockRef spot, Id type) {
+    TemporaryBlocks.release(spot);
     if (!type.equals(spot.type())) {
       return;
     }

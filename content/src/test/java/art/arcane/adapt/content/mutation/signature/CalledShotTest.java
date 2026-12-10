@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 
 import art.arcane.adapt.engine.fx.ViewerGlowPort;
@@ -239,9 +240,39 @@ class CalledShotTest {
     assertThat(arrow.velocity().z()).isZero();
   }
 
+  @Test
+  void aBowDrawnOnABlockWhoseUseIsDeniedStillLocksOn() {
+    kit.mutate("hunter", "ranged");
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 1);
+    PairMob.animal(platform, COW, 0.5D, 30.5D);
+    mark("hunter", "ranged");
+
+    FakeProjectile arrow = drawAndLoose(Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DEFAULT));
+    fly(arrow);
+
+    assertThat(arrow.velocity().z()).isGreaterThan(0.5D);
+  }
+
+  @Test
+  void aDrawWhoseItemUseIsDeniedDoesNotLock() {
+    kit.mutate("hunter", "ranged");
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 1);
+    PairMob.animal(platform, COW, 0.5D, 30.5D);
+    mark("hunter", "ranged");
+
+    FakeProjectile arrow = drawAndLoose(Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DENY));
+    fly(arrow);
+
+    assertThat(arrow.velocity().z()).isZero();
+  }
+
   private FakeProjectile drawAndLoose() {
-    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, player.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+    return drawAndLoose(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+  }
+
+  private FakeProjectile drawAndLoose(PlayerInteractEvent draw) {
+    adapt.post(draw);
     FakeProjectile arrow = platform.world().add(new FakeProjectile(Id.minecraft("arrow"), new Loc(platform.world(), 0.5D, 62.6D, 0.5D)));
     arrow.setShooter(player);
     arrow.setOnGround(false);

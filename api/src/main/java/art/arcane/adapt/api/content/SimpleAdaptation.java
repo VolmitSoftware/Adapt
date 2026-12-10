@@ -475,6 +475,11 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
   }
 
   @Override
+  public final int ownerEffectLevel(UUID owner) {
+    return runtime.effectLevel(Engine.bridge().players().find(owner).map(PlayerProfile::player).orElse(null));
+  }
+
+  @Override
   public final int getActiveLevel(@Nullable PlayerRef player) {
     return runtime.activeLevel(player, LevelGate.NONE, null, null, null, false);
   }

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -24,7 +25,6 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -42,7 +42,6 @@ import java.util.List;
 public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
   private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
   private static final Id AIR = Id.minecraft("air");
-  private final StandingCells standing = new StandingCells();
   private final TemporaryBlockJournal journal = new TemporaryBlockJournal(this, "tragoul-buried-alive", this::recover);
 
   public BuriedAlive(MutationSlot slot) {
@@ -78,13 +77,6 @@ public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(ChunkEvent e) {
     journal.on(e);
-  }
-
-  @Handle(priority = EventPriority.HIGHEST)
-  public void on(BlockBreakEvent e) {
-    if (standing.contains(e.block())) {
-      e.setDropItems(false);
-    }
   }
 
   @Override
@@ -172,7 +164,7 @@ public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
 
   private void restore(List<Moved> moved) {
     for (Moved block : moved) {
-      standing.remove(block.block());
+      TemporaryBlocks.release(block.block());
       if (block.block().type().equals(block.placed())) {
         block.block().setState(block.before(), false);
       }
@@ -190,7 +182,7 @@ public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
         && journal.journal(block)) {
       moved.add(new Moved(block, block.state(), earth));
       block.setType(earth, false);
-      standing.add(block);
+      TemporaryBlocks.hold(block);
     }
   }
 
@@ -201,7 +193,7 @@ public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
 
   /** After a restart: earth that filled an open cell goes, and a dug cell gets its ground back. */
   private void recover(BlockRef block, int tag) {
-    standing.remove(block);
+    TemporaryBlocks.release(block);
     List<String> ground = ExcavationSoftFall.softGround();
     Id before = tag <= 0 || tag > ground.size() ? AIR : Id.minecraft(ground.get(tag - 1));
     if (block.isAir() || ExcavationSoftFall.isSoftGround(block.type())) {

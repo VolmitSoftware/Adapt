@@ -6,6 +6,7 @@ import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.fx.MasterworkCeremony;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.fx.Sounds;
@@ -75,7 +76,7 @@ public final class MasterworkMoment {
     SkillUpgrades.SOUNDS.masterwork(skill.getMutationKit().map(MutationKit::sounds).orElse(PLAIN), SoundStage.following(skill, player));
     Tasks.runEntity(player, () -> {
       if (player.isOnline()) {
-        player.playSound(null, Sounds.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1F, 1F);
+        Presentation.run("masterwork crown", () -> player.playSound(null, Sounds.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1F, 1F));
       }
     }, (int) (MutationSoundPlayer.MASTERWORK_CROWN_MILLIS / SoundStage.MILLIS_PER_TICK));
   }

@@ -85,13 +85,18 @@ final class PackMutateScreen {
     boolean losses = !spread.leadSide().lost().isEmpty() || !spread.partnerSide().lost().isEmpty();
     page.text("gains.sign", gains ? GAIN_SIGN : null);
     page.text("loses.sign", losses ? LOSS_SIGN : null);
-    page.text("result", spread.name());
-    page.text("level", spread.summary());
+    List<String> result = new ArrayList<>();
+    if (!page.name("result", spread.name()).placed()) {
+      result.add(spread.name());
+    }
+    if (!page.text("level", spread.summary()).placed()) {
+      result.add(PackLabels.GREY + spread.summary());
+    }
     page.rule("result.rule", Integer.MIN_VALUE);
     medals(page, page.layout().slots("own"), spread.mutated(), PackLabels.GOLD_INK, false);
     page.control(page.layout().slot("tab.partner"), PageBuilder.named(words.partner()), (MenuClick click) -> screens.partners(viewer, true),
         PackArt.tab(PARTNER_TAB, false));
-    seal(frame, page, words, SkillInk.of(lead.color()), SkillInk.of(partner.color()));
+    seal(frame, page, words, SkillInk.of(lead.color()), SkillInk.of(partner.color()), result);
     page.foot((MenuClick click) -> screens.back(viewer, new Route.Skill(spread.lead())), 0, 1, (int ignored) -> { }, List.of());
     return page.build();
   }
@@ -156,6 +161,9 @@ final class PackMutateScreen {
     int perPage = Math.max(1, cards.size());
     int pages = Math.max(1, (picks.size() + perPage - 1) / perPage);
     int current = Math.min(frame.state().page, pages - 1);
+    TextSpec spec = page.layout().text("heading");
+    Placement placed = page.text(spec, heading);
+    page.rule("heading.rule", spec == null ? Integer.MIN_VALUE : spec.x() + placed.width() + PackFrame.RULE_GAP);
     List<TextSpec> nameSpecs = new ArrayList<>();
     List<String> names = new ArrayList<>();
     for (int seat = 0; seat < cards.size(); seat++) {
@@ -169,17 +177,19 @@ final class PackMutateScreen {
       if (pick.selected()) {
         page.face(PackArt.TILE_SELECTED, card.icon());
       }
-      page.group(card.cells(), PageBuilder.icon(skill.icon(), PackLabels.coloured(SkillInk.of(skill.color()), skill.name()), pick.lore()),
+      List<String> lore = new ArrayList<>();
+      if (!placed.placed()) {
+        lore.add(PackLabels.GREY + heading);
+      }
+      lore.addAll(pick.lore());
+      page.group(card.cells(), PageBuilder.icon(skill.icon(), PackLabels.coloured(SkillInk.of(skill.color()), skill.name()), lore),
           pick.action(), page.resources().icon(skill.icon(), page.kit(), !pick.eligible()));
-      page.text(card.text("level"), PackLabels.coloured(pick.eligible() ? PackLabels.INK : PackLabels.FAINT,
+      page.name(card.text("level"), PackLabels.coloured(pick.eligible() ? PackLabels.INK : PackLabels.FAINT,
           AdaptLanguage.text(GuiMessages.PACK_LV, trusted("level", pick.level()))));
       nameSpecs.add(card.text("name"));
       names.add(PackLabels.coloured(pick.eligible() ? SkillInk.of(skill.color()) : PackLabels.MUTED, skill.name()));
     }
     page.names(nameSpecs, names);
-    TextSpec spec = page.layout().text("heading");
-    Placement placed = page.text(spec, heading);
-    page.rule("heading.rule", spec == null ? Integer.MIN_VALUE : spec.x() + placed.width() + PackFrame.RULE_GAP);
     page.foot(back, current, pages, (int target) -> screens.page(viewer, target), List.of());
     return page.build();
   }
@@ -188,13 +198,19 @@ final class PackMutateScreen {
   private record Pick(SkillView skill, int level, boolean eligible, boolean selected, List<String> lore, MenuAction action) {
   }
 
-  private static void seal(PackFrame frame, PageBuilder page, MutationWords words, int leadInk, int partnerInk) {
+  /**
+   * The seal across its row, its label and the warning under it. Its tooltip leads with {@code result}, the lines about
+   * the mutated skill the title could not draw, then says the mutation is permanent and closes masterwork.
+   */
+  private static void seal(PackFrame frame, PageBuilder page, MutationWords words, int leadInk, int partnerInk, List<String> result) {
     PackScreens screens = frame.screens();
     PlayerRef viewer = frame.viewer();
     boolean armed = frame.state().armed(SEAL, screens.now());
     int fill = screens.sealFill(frame.state());
     String closes = AdaptLanguage.text(MutationMessages.NO_MASTERWORK);
-    List<String> lore = List.of(PackLabels.RED + words.permanent(), PackLabels.RED + closes);
+    List<String> lore = new ArrayList<>(result);
+    lore.add(PackLabels.RED + words.permanent());
+    lore.add(PackLabels.RED + closes);
     String label = armed ? AdaptLanguage.text(GuiMessages.PACK_CONFIRM_MUTATE) : words.title();
     PackSlot mark = page.layout().slot("seal.mark");
     List<PackSlot> segments = page.layout().slots("seal");
@@ -218,14 +234,14 @@ final class PackMutateScreen {
     page.text("seal.label", label);
     String brief = AdaptLanguage.text(MutationMessages.SEAL_SHORT);
     TextSpec warning = page.layout().text("seal.warning");
-    page.text("seal.warning", warning != null && page.resources().metrics().fits(LegacyText.plain(brief), warning.width()) ? brief : words.permanent());
+    page.name(warning, warning != null && page.resources().namesWhole(warning, LegacyText.plain(brief)) ? brief : words.permanent());
   }
 
   private static void side(PageBuilder page, String role, SkillView skill, MutationSide side, String title, MutationWords words) {
     List<String> lore = List.of(PackLabels.GREY + title + ", " + words.level(side.level()));
     page.put(page.layout().slot(role), PageBuilder.icon(skill.icon(), PackLabels.coloured(SkillInk.of(skill.color()), skill.name()), lore), null, page.resources().icon(skill.icon(), page.kit(), false));
     page.name(role + ".name", PackLabels.coloured(SkillInk.of(skill.color()), skill.name()));
-    page.text(role + ".role", title);
+    page.name(role + ".role", title);
   }
 
   /** What a parent brings to the mutation: its upgrades, kept originals and tools. */

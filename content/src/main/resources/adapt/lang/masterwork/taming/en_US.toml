@@ -28,7 +28,7 @@ masterwork = "Pets also heal when they bite, sharing the same cooldown."
 masterwork = "Pets inside the aura also deal more damage."
 
 [taming.beast_recall]
-masterwork = "Recalls cost no hunger and the cooldown is halved."
+masterwork = "The recall cooldown is halved."
 
 [taming.shared_pain]
 masterwork = "When your pets soak part of a hit, they turn on whoever dealt it."

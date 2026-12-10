@@ -76,7 +76,7 @@ public class NetherFireResist extends SimpleAdaptation<NetherFireResist.Config> 
     statLore(v, TextFormat.RED, "+ ", Format.pc(getFireResist(level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
 
     if (!(e.entity() instanceof PlayerRef p)) {

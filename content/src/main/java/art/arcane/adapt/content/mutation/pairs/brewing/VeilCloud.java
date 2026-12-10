@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -60,7 +61,7 @@ public final class VeilCloud extends PairAbility<VeilCloud.Config> {
       if (hiding && living instanceof PlayerRef player && (player.uuid().equals(thrower.uuid()) || thrower.isOnTeamWith(player))) {
         StealthVeil.veil(player);
       } else if (veil.level() >= getConfig().targetDropLevel && living instanceof MobRef mob) {
-        mob.setTarget(null);
+        LoseTarget.drop(mob);
       }
     }
   }

@@ -4,6 +4,7 @@ import art.arcane.adapt.engine.ability.EngineAbilityCharge;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptEnvironment;
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.ability.AbilityCharge;
 import art.arcane.adapt.api.ability.AbilityCostKind;
 import art.arcane.adapt.api.ability.AbilityDefaultCost;
@@ -262,6 +263,15 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
   }
 
   @Override
+  public int effectLevel(@Nullable PlayerRef player) {
+    if (player == null) {
+      return 0;
+    }
+    int own = AdaptationRuntimeGuards.getEffectLevel(adaptation, player);
+    return Lending.fusedLevel(adaptation, skill, own, (Adaptation<?> upgrade) -> of(upgrade).effectLevel(player));
+  }
+
+  @Override
   public boolean masterworked(PlayerRef player) {
     return SkillMasterworks.masterworked(player, skillId);
   }
@@ -415,7 +425,7 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
   public <E extends Enum<E>> E preference(@Nullable PlayerRef player, PlayerPreference<E> preference) {
     AdaptPlayer adaptPlayer = readyPlayer(player);
     return PlayerPreferences.resolve(adaptation, adaptPlayer == null ? null : adaptPlayer.getData(),
-        level(player), preference);
+        adaptPlayer == null ? level(player) : PlayerPreferences.choiceLevel(adaptation, adaptPlayer), preference);
   }
 
   @Override
@@ -487,6 +497,9 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
   @Override
   public boolean allows(ProtectionCheck check, PlayerRef player, @Nullable Loc location, @Nullable EntityRef victim) {
     Loc at = location != null ? location : victim != null ? victim.location() : player.location();
+    if (check == ProtectionCheck.BLOCK_BREAK && TemporaryBlocks.isHeld(at)) {
+      return false;
+    }
     long start = System.nanoTime();
     try {
       Set<String> protectors = getProtectorNames();

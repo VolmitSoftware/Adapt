@@ -21,9 +21,6 @@ import art.arcane.adapt.content.adaptation.herbalism.HerbalismReplant;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -35,7 +32,7 @@ import java.util.List;
  * Herbalism leading Chronos, second ability: a Harvest &amp; Replant repeats a moment later on the next ripe crop down
  * the row, as Temporal Echo replays a shot, and keeps going while it finds them.
  */
-public final class EchoHarvest extends PairAbility<EchoHarvest.Config> {
+public final class EchoHarvest extends PairAbility<EchoHarvest.Config> implements HarvestMoon.PickHook {
   public EchoHarvest(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wheat"));
     requires(HarvestMoon.ID);
@@ -52,14 +49,9 @@ public final class EchoHarvest extends PairAbility<EchoHarvest.Config> {
     return true;
   }
 
-  @Handle(priority = EventPriority.HIGH)
-  public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0) {
-      return;
-    }
-    BlockRef target = HerbalismParts.replantTarget(e);
-    if (target == null) {
+  @Override
+  public void picked(PlayerRef player, BlockRef target, boolean farmed, List<HarvestMoon.Pick> picks) {
+    if (getActiveLevel(player) <= 0 || !HerbalismG2Parts.replanted(picks, target)) {
       return;
     }
     double dx = target.x() + 0.5D - player.location().x();
@@ -69,9 +61,7 @@ public final class EchoHarvest extends PairAbility<EchoHarvest.Config> {
     if (stepX == 0 && stepZ == 0) {
       return;
     }
-    boolean farmed = Mutations.farmedHarvest(target);
-    HerbalismG2Parts.afterReplant(player, List.of(new HerbalismG2Parts.Watched(target, target.type())), 1L,
-        (List<BlockRef> replanted) -> fire(player, null, target.center(), farmed, new Row(target, stepX, stepZ)));
+    fire(player, null, target.center(), farmed, new Row(target, stepX, stepZ));
   }
 
   @Override

@@ -1,6 +1,7 @@
 package art.arcane.adapt.engine.fx;
 
 import art.arcane.adapt.AdaptLog;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.util.common.scheduling.Tasks;
 
@@ -152,8 +153,7 @@ final class FxDispatch {
           return;
         }
       }
-      AdaptLog.error("FX viewer dispatch failed; dropping the affected emission.");
-      AdaptLog.error(error);
+      Presentation.failed("viewer dispatch", error);
     }
   }
 

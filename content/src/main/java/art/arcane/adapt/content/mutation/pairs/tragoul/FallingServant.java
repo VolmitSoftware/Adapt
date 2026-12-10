@@ -112,7 +112,6 @@ public final class FallingServant extends ServantRaiseAbility<FallingServant.Con
         hit++;
         AdaptApi.scheduler().runEntity(living, () -> {
           if (living.isValid() && !living.isDead()) {
-            living.setNoDamageTicks(0);
             AbilityDamage.deal(living, damage, player);
           }
         });

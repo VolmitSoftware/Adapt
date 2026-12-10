@@ -175,6 +175,45 @@ class BlockingMasteriesTest {
   }
 
   @Test
+  void turnaboutSendsTheArrowBackAfterTheServerDeflectsTheCancelledHit() {
+    learn(BlockingPerfectGuard.class, 5);
+    buy(Turnabout.ID);
+    FakeLiving skeleton = zombie(8D);
+    FakeProjectile arrow = arrow(skeleton);
+
+    raise();
+    EntityDamageByEntityEvent shot = shoot(arrow, skeleton);
+    // A refused arrow hit is deflected straight after the event: velocity scaled by -0.5 and damped by 0.2.
+    arrow.setVelocity(arrow.velocity().multiply(-0.1D));
+    platform.scheduler().advance(2);
+
+    assertThat(shot.isCancelled()).isTrue();
+    Vec3 toShooter = skeleton.location().position().subtract(player.location().position()).normalize();
+    assertThat(arrow.velocity().normalize().dot(toShooter)).isGreaterThan(0.9D);
+    assertThat(arrow.velocity().length()).isGreaterThanOrEqualTo(1.5D);
+  }
+
+  @Test
+  void turnaboutSendsTheArrowBackEvenWithAMasterworkedMirrorBlock() {
+    learn(BlockingPerfectGuard.class, 5);
+    learn(BlockingCounterGuard.class, 5);
+    learn(BlockingMirrorBlock.class, 5);
+    buy(Turnabout.ID);
+    FakeLiving skeleton = zombie(8D);
+    FakeProjectile arrow = arrow(skeleton);
+
+    raise();
+    EntityDamageByEntityEvent shot = shoot(arrow, skeleton);
+    platform.scheduler().advance(2);
+
+    assertThat(shot.isCancelled()).isTrue();
+    assertThat(blocking.riposting(player)).isTrue();
+    assertThat(arrow.shooter().uuid()).isEqualTo(player.uuid());
+    Vec3 toShooter = skeleton.location().position().subtract(player.location().position()).normalize();
+    assertThat(arrow.velocity().normalize().dot(toShooter)).isGreaterThan(0.9D);
+  }
+
+  @Test
   void aParriedArrowStaysTheShootersWithoutTurnabout() {
     learn(BlockingPerfectGuard.class, 5);
     FakeLiving skeleton = zombie(8D);
@@ -379,7 +418,7 @@ class BlockingMasteriesTest {
     player.setHandRaised(true);
     player.setActiveItem(player.inventory().offHand());
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.OFF_HAND, player.inventory().offHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private EntityDamageByEntityEvent hit(FakeLiving attacker) {

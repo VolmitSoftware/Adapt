@@ -62,6 +62,14 @@ public final class BukkitEventBridge {
     return BRIDGING.get();
   }
 
+  /**
+   * Ends {@code raw}'s dispatch on this thread for a caller that fires it without reaching the bridge's last listener,
+   * as a protection probe that skips MONITOR does, so its dispatch id is not held past the call.
+   */
+  public static void endDispatch(Event raw) {
+    NativeDispatchIds.end(raw);
+  }
+
   public static synchronized BukkitEventBridge install(Plugin plugin, AdaptEventBus bus) {
     uninstall();
     BukkitEventBridge bridge = new BukkitEventBridge(plugin, bus, BukkitTranslations.all());
@@ -125,7 +133,7 @@ public final class BukkitEventBridge {
     }
   }
 
-  private static HandlerList handlerList(Class<?> nativeType) {
+  static HandlerList handlerList(Class<?> nativeType) {
     Class<?> current = nativeType;
     while (current != null && Event.class.isAssignableFrom(current)) {
       try {
@@ -193,6 +201,7 @@ public final class BukkitEventBridge {
     private final Translation<B> translation;
     private final EventPriority priority;
     private final int bit;
+    private volatile Closing closing;
 
     private Slot(Translation<B> translation, EventPriority priority) {
       this.translation = translation;
@@ -202,6 +211,27 @@ public final class BukkitEventBridge {
 
     @Override
     public void execute(Listener listener, Event raw) {
+      try {
+        translate(raw);
+      } finally {
+        if (closes(raw)) {
+          NativeDispatchIds.end(raw);
+        }
+      }
+    }
+
+    /** True when this is the last bridge listener in the handler list {@code raw} is fired through. */
+    private boolean closes(Event raw) {
+      RegisteredListener[] baked = raw.getHandlers().getRegisteredListeners();
+      Closing seen = closing;
+      if (seen == null || seen.baked() != baked) {
+        seen = new Closing(baked, lastSlot(baked) == this);
+        closing = seen;
+      }
+      return seen.last();
+    }
+
+    private void translate(Event raw) {
       if (!translation.nativeType().isInstance(raw)) {
         return;
       }
@@ -240,6 +270,20 @@ public final class BukkitEventBridge {
       }
       bus.post(event, priority);
     }
+  }
+
+  private static Object lastSlot(RegisteredListener[] baked) {
+    for (int i = baked.length - 1; i >= 0; i--) {
+      Listener listener = baked[i].getListener();
+      if (listener instanceof Slot<?>) {
+        return listener;
+      }
+    }
+    return null;
+  }
+
+  /** Whether a slot was the last bridge listener in one baked listener array; a handler list rebakes into a new array. */
+  private record Closing(RegisteredListener[] baked, boolean last) {
   }
 
   private static boolean isProtectionProbe(Event raw) {

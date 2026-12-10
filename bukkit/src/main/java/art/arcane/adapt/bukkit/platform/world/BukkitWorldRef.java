@@ -62,11 +62,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /** World handle. Equality is by Bukkit world UID; the handle goes stale when Bukkit unloads the world. */
@@ -74,7 +74,7 @@ public final class BukkitWorldRef implements WorldRef {
   private static final double RAIN_TEMPERATURE = 0.15D;
   private static final EquipmentSlot[] LOCKABLE_SLOTS = {EquipmentSlot.HAND, EquipmentSlot.OFF_HAND, EquipmentSlot.HEAD,
       EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-  private static volatile Optional<GeneratedChunkStructures> structureMetadata;
+  private static volatile Function<Chunk, ChunkStructures> structureReader;
   private final World world;
   private final UUID uid;
   private final String name;
@@ -490,20 +490,9 @@ public final class BukkitWorldRef implements WorldRef {
 
   @Override
   public CompletableFuture<ChunkStructures> generatedStructures(int chunkX, int chunkZ) {
-    Optional<GeneratedChunkStructures> available;
-    try {
-      available = structureMetadata();
-    } catch (RuntimeException | LinkageError failure) {
-      return CompletableFuture.failedFuture(new UnsupportedOperationException(
-          "generated structure metadata is unsupported on this server", failure));
-    }
-    if (available.isEmpty()) {
-      return CompletableFuture.failedFuture(new UnsupportedOperationException(
-          "generated structure metadata is unsupported on this server"));
-    }
-    GeneratedChunkStructures metadata = available.get();
+    Function<Chunk, ChunkStructures> reader = structureReader();
     return Adapt.platform.getChunkAtAsync(world, chunkX, chunkZ, false, false)
-        .thenApply(chunk -> chunk == null ? null : structures(metadata.read(chunk)));
+        .thenApply(chunk -> chunk == null ? null : reader.apply(chunk));
   }
 
   @Override
@@ -519,13 +508,44 @@ public final class BukkitWorldRef implements WorldRef {
     return new LocatedStructure(BukkitRefs.loc(result.getLocation()), BukkitWorldVersion.structureId(result.getStructure()));
   }
 
-  private static Optional<GeneratedChunkStructures> structureMetadata() {
-    Optional<GeneratedChunkStructures> metadata = structureMetadata;
-    if (metadata == null) {
-      metadata = BukkitNatives.find(GeneratedChunkStructures.class);
-      structureMetadata = metadata;
+  private static Function<Chunk, ChunkStructures> structureReader() {
+    Function<Chunk, ChunkStructures> reader = structureReader;
+    if (reader == null) {
+      reader = structureReader(PaperApi.isPaper());
+      structureReader = reader;
     }
-    return metadata;
+    return reader;
+  }
+
+  /**
+   * The bundled native reads Paper's region ownership and registry API, so only Paper and Folia use it. Spigot, and a
+   * Paper version without the native, read through Bukkit's chunk structure API instead.
+   */
+  static Function<Chunk, ChunkStructures> structureReader(boolean paper) {
+    if (!paper) {
+      return BukkitWorldRef::bukkitStructures;
+    }
+    return BukkitNatives.find(GeneratedChunkStructures.class)
+        .<Function<Chunk, ChunkStructures>>map((GeneratedChunkStructures metadata) ->
+            (Chunk chunk) -> structures(metadata.read(chunk)))
+        .orElse(BukkitWorldRef::bukkitStructures);
+  }
+
+  /**
+   * Bukkit lists every structure that reaches into the chunk, with no start chunk or reference list, so each one is
+   * reported only by the chunk under its centre. A sweep only keeps structures centred in range and visits every
+   * chunk in range, so it still sees each of them once.
+   */
+  private static ChunkStructures bukkitStructures(Chunk chunk) {
+    List<GeneratedStructure> starts = new ArrayList<>();
+    for (GeneratedStructure structure : BukkitWorldVersion.structuresAt(chunk)) {
+      Box bounds = structure.bounds();
+      if (((int) Math.floor(bounds.minX() + bounds.widthX() * 0.5D) >> 4) == chunk.getX()
+          && ((int) Math.floor(bounds.minZ() + bounds.widthZ() * 0.5D) >> 4) == chunk.getZ()) {
+        starts.add(structure);
+      }
+    }
+    return new ChunkStructures(starts, List.of());
   }
 
   private static ChunkStructures structures(GeneratedChunkStructures.Snapshot snapshot) {

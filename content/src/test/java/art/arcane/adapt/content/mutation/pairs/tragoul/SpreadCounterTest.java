@@ -96,6 +96,6 @@ class SpreadCounterTest {
 
   private void raiseShield() {
     hits.bench.adapt.post(new PlayerInteractEvent(hits.bench.player, InteractAction.RIGHT_CLICK_AIR, null,
-        hits.bench.player.inventory().offHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        hits.bench.player.inventory().offHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

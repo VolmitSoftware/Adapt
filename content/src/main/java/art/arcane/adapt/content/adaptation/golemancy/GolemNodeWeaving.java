@@ -38,6 +38,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.item.ConfiguredShapedRecipe;
@@ -221,6 +222,7 @@ public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> 
     }
     decrementItemstack(player.inventory().mainHand(), player);
     player.saveData();
+    UseDebounce.bound(player, UseDebounce.Target.of(anchor));
     Loc at = anchor.location().add(0.5D + face.dx() * FEEDBACK_FACE_DISTANCE,
         0.5D + face.dy() * FEEDBACK_FACE_DISTANCE, 0.5D + face.dz() * FEEDBACK_FACE_DISTANCE);
     rewardFirstNode(player, type, at);

@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -83,7 +84,8 @@ public final class DryDig extends PairAbility<DryDig.Config> {
   @Override
   public Outcome run(BlockUse use) {
     BlockRef dug = context(BlockRef.class);
-    if (dug == null || dry.size() >= MAX_HELD) {
+    if (dug == null || dry.size() >= MAX_HELD || !canBlockBreak(use.player(), dug.location())
+        || !ProtectionProbes.attemptBlockBreakProbe(use.player(), dug)) {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().dryTicksByLevel, use.level());

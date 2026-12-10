@@ -211,7 +211,7 @@ class DiscoveryUpgradesRuntimeTest {
     player.setSneaking(true);
     player.holding(new FakeItem(relic, 1));
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private FakeLiving zombie(double x, double z) {

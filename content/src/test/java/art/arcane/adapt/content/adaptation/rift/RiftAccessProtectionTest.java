@@ -2,18 +2,34 @@ package art.arcane.adapt.content.adaptation.rift;
 
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.SchedulerForwarding;
+import art.arcane.adapt.content.item.BoundEnderPearl;
+import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.engine.protection.ProtectionProbePort;
 import art.arcane.adapt.engine.protection.ProtectionProbes;
+import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.event.server.ResourcesReloadedEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.TestPlatform;
 import art.arcane.adapt.util.common.scheduling.Tasks;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -24,9 +40,39 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class RiftAccessProtectionTest {
+  @TempDir
+  Path data;
+
   @AfterEach
   void removeProbe() {
     AdaptPorts.uninstall(ProtectionProbePort.class);
+  }
+
+  @Test
+  void aBoundPearlClickOnACraftingTableWithoutSneakingOpensTheTable() {
+    TestPlatform platform = TestPlatform.builder(data).build();
+    FakePlayer player = platform.player("Keeper", 0.5D, 64D, 0.5D);
+    TestAdapt adapt = TestAdapt.start(platform, List.of(SkillRift.class));
+    try {
+      AdaptPlayer profile = adapt.join(player);
+      RiftAccess access = (RiftAccess) adapt.core().getAdaptServer().getSkillRegistry().getAdaptation(RiftAccess.ID);
+      profile.getData().getSkillLine("rift").setAdaptation(access, 1);
+      adapt.post(new ResourcesReloadedEvent(ResourcesReloadedEvent.Cause.UNKNOWN));
+      platform.world().set(4, 64, 0, "chest").blockEntity(new BlockPos(4, 64, 0));
+      platform.world().set(2, 64, 0, "crafting_table");
+      ItemRef pearl = BoundEnderPearl.withData(platform.world().blockAt(4, 64, 0));
+      player.inventory().setMainHand(pearl);
+
+      PlayerInteractEvent click = adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK,
+          Hand.MAIN_HAND, pearl, platform.world().blockAt(2, 64, 0), BlockFace.WEST, null, UseResult.DEFAULT,
+          UseResult.DEFAULT));
+
+      assertThat(click.useBlock()).isEqualTo(UseResult.DEFAULT);
+      assertThat(click.useItem()).isEqualTo(UseResult.DENY);
+      assertThat(player.hasOpenContainer()).isFalse();
+    } finally {
+      adapt.close();
+    }
   }
 
   @Test

@@ -49,6 +49,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.item.BoundEyeOfEnder;
 import art.arcane.adapt.content.mutation.pairs.rift.RiftGateTimings;
 import art.arcane.adapt.platform.EngineFeature;
@@ -188,6 +189,13 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     ItemRef hand = p.inventory().mainHand();
     ItemRef offHand = p.inventory().offHand();
     Loc location = e.clickedBlock() == null ? p.location() : e.clickedBlock().location();
+
+    if (BlockClicks.opensBlock(e)) {
+      if (isProtectedEye(hand) || (isProtectedEye(offHand) && e.hand() == Hand.OFF_HAND)) {
+        e.setUseItem(UseResult.DENY);
+      }
+      return;
+    }
 
     // Deny usage if the offhand contains a bindable item
     if (isProtectedEye(offHand) && e.hand() != null && e.hand() == Hand.OFF_HAND) {

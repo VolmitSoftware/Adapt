@@ -7,7 +7,6 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -21,8 +20,7 @@ final class ModHold implements Hold {
     private final HoldRuntime runtime;
     private final @Nullable LivingRef holder;
     private final @Nullable Loc fixed;
-    private final @Nullable EntityRef target;
-    private final @Nullable BlockStateRef block;
+    private final EntityRef target;
     private final HoldSpec spec;
     private final HoldBody body;
     private final double mass;
@@ -36,17 +34,15 @@ final class ModHold implements Hold {
     private float struggle;
     private boolean active = true;
 
-    ModHold(HoldRuntime runtime, @Nullable LivingRef holder, @Nullable Loc fixed, @Nullable EntityRef target,
-            @Nullable BlockStateRef block, HoldSpec spec, HoldBody body, double mass, double maxMass, int limitTicks,
-            boolean restoreAware) {
+    ModHold(HoldRuntime runtime, @Nullable LivingRef holder, @Nullable Loc fixed, EntityRef target, HoldSpec spec,
+            HoldBody body, double mass, double maxMass, int limitTicks, boolean restoreAware) {
         this.runtime = Objects.requireNonNull(runtime, "runtime");
         if ((holder == null) == (fixed == null)) {
             throw new IllegalArgumentException("a hold has a holder or a fixed point");
         }
         this.holder = holder;
         this.fixed = fixed;
-        this.target = target;
-        this.block = block;
+        this.target = Objects.requireNonNull(target, "target");
         this.spec = Objects.requireNonNull(spec, "spec");
         this.body = Objects.requireNonNull(body, "body");
         this.mass = mass;
@@ -76,12 +72,7 @@ final class ModHold implements Hold {
 
     @Override
     public Optional<EntityRef> target() {
-        return Optional.ofNullable(target);
-    }
-
-    @Override
-    public boolean isBlock() {
-        return block != null;
+        return Optional.of(target);
     }
 
     @Override
@@ -109,12 +100,8 @@ final class ModHold implements Hold {
         runtime.end(this, HoldEnd.Reason.DROPPED, null);
     }
 
-    @Nullable EntityRef targetOrNull() {
+    EntityRef held() {
         return target;
-    }
-
-    @Nullable BlockStateRef block() {
-        return block;
     }
 
     HoldSpec spec() {

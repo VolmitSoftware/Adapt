@@ -168,9 +168,9 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
   public boolean isPlayerPreferenceVisible(PlayerProfile player, PlayerPreference<?> preference) {
     Config config = getConfig();
     if (preference == GolemancyPreferences.INTERCEPT) {
-      return GolemancyRules.unlocked(getLevel(player), config.interceptLevel);
+      return GolemancyRules.unlocked(ownerEffectLevel(player.uuid()), config.interceptLevel);
     }
-    return preference != GolemancyPreferences.RETALIATE_PLAYERS || GolemancyRules.unlocked(getLevel(player), config.retaliateLevel);
+    return preference != GolemancyPreferences.RETALIATE_PLAYERS || GolemancyRules.unlocked(ownerEffectLevel(player.uuid()), config.retaliateLevel);
   }
 
   @Override
@@ -302,7 +302,7 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
   }
 
   int ownerLevel(GolemHandle handle) {
-    return ownerLevel(handle.owner());
+    return ownerEffectLevel(handle.owner());
   }
 
   boolean canEngage(PlayerRef owner, MinionTargeting.Candidate candidate) {

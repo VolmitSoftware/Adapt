@@ -652,7 +652,7 @@ final class AdaptationRuntimeGuards {
       int cachedLevel = cached == null ? -1 : cached.readLevel(tick, learnedLevel);
       if (cachedLevel >= 0) {
         AbilityCheckTelemetry.recordCacheHit(nowMs);
-        return masterworkLevel(adaptation, preferenceOwner, cachedLevel);
+        return SkillMasterworks.effectLevel(preferenceOwner.getData(), adaptation, cachedLevel);
       }
 
       long startNs = System.nanoTime();
@@ -673,7 +673,7 @@ final class AdaptationRuntimeGuards {
         cached.update(tick, learnedLevel, level);
       }
 
-      return masterworkLevel(adaptation, preferenceOwner, level);
+      return SkillMasterworks.effectLevel(preferenceOwner.getData(), adaptation, level);
     } catch (Exception e) {
       if (e instanceof IndexOutOfBoundsException) {
         AdaptLog.verbose(() -> "Skipped adaptation level lookup for packet-spoofed player state: "
@@ -685,16 +685,11 @@ final class AdaptationRuntimeGuards {
     }
   }
 
-  /**
-   * The active level raised by the masterwork bonus when the adaptation is active and its skill is masterworked, up to
-   * the bonus past the adaptation's max level, or up to the max level when it does not scale past it. Applied outside
-   * the cache so a masterwork shows on the next query.
-   */
-  static int masterworkLevel(Adaptation<?> adaptation, AdaptPlayer owner, int level) {
-    if (level <= 0) {
-      return level;
-    }
-    return level + SkillMasterworks.raisedLevels(owner.getData(), adaptation, level);
+  /** The learned level raised as the active level is, for an effect with no live query. */
+  static int getEffectLevel(Adaptation<?> adaptation, PlayerRef p) {
+    int learned = getLevel(adaptation, p);
+    AdaptPlayer owner = learned > 0 ? runtimePlayer(p) : null;
+    return owner == null ? learned : SkillMasterworks.effectLevel(owner.getData(), adaptation, learned);
   }
 
   static boolean canEvaluateActiveLevel(PlayerRef p, boolean allowDead) {

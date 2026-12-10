@@ -42,6 +42,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.fx.Looks;
@@ -160,11 +161,11 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
 
     e.setCancelled(true);
     if (e.entity() instanceof MobRef mob) {
-      mob.setTarget(null);
+      LoseTarget.dropOwned(mob);
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     concealedUntil.remove(e.player().uuid());
   }
@@ -207,7 +208,7 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
         }
         LivingRef target = monster.target();
         if (clearHunter && target != null && target.uuid().equals(p.uuid())) {
-          monster.setTarget(null);
+          LoseTarget.dropOwned(monster);
         }
       });
     }
@@ -238,7 +239,7 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
             monster.addEffect(EffectInstance.of(BLINDNESS, blindTicks, 0));
             LivingRef target = monster.target();
             if (target != null && target.uuid().equals(p.uuid())) {
-              monster.setTarget(null);
+              LoseTarget.drop(monster);
             }
           }
         });

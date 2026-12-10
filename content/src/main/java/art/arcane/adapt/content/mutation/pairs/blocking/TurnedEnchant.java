@@ -84,7 +84,6 @@ public final class TurnedEnchant extends ShieldAbility<TurnedEnchant.Config> {
       }
     }
     if (extra > 0D) {
-      attacker.setNoDamageTicks(0);
       AbilityDamage.deal(attacker, extra, p);
     }
     GuardFx.cue(this, attacker.location().add(0, 1D, 0), BlockingDeclarations.CUE_GLINT_FLOW,

@@ -54,7 +54,7 @@ public final class GolemCatapult extends PairAbility<GolemCatapult.Config> {
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 2);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && getActiveLevel(p) > 0 && KineticsKit.learned(KineticsWindburst.ID, p) > 0

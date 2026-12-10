@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -23,7 +24,6 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityKnockbackEvent;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -44,11 +44,11 @@ public final class RootedShield extends PairAbility<RootedShield.Config> {
     statLore(v, Math.round(byLevel(getConfig().arcDegreesByLevel, level)) + "°", 1);
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if ((e.action() == InteractAction.RIGHT_CLICK_AIR || e.action() == InteractAction.RIGHT_CLICK_BLOCK)
-        && getActiveLevel(player) > 0 && HerbalismParts.onSoil(player)
+    if (e.startsItemUse() && getActiveLevel(player) > 0 && HerbalismParts.onSoil(player)
         && (BlockingShields.isShield(player.inventory().mainHand()) || BlockingShields.isShield(player.inventory().offHand()))) {
       showRing(player, getActiveLevel(player));
     }

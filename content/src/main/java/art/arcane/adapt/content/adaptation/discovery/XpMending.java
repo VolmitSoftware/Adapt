@@ -5,7 +5,6 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.Experience;
-import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.player.InteractAction;
@@ -13,13 +12,9 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 
 /** Better Mending's sneak-left-click that spends vanilla XP on the Mending item in the main hand. */
 public final class XpMending {
-  private static final List<EquipmentSlot> ARMOR_SLOTS = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST,
-      EquipmentSlot.LEGS, EquipmentSlot.FEET);
-
   private XpMending() {
   }
 
@@ -88,34 +83,6 @@ public final class XpMending {
       e.setCancelled(true);
     }
     return new Press(Outcome.MENDED, currentDamage, newDamage, xpSpent);
-  }
-
-  /**
-   * Spends up to {@code allowance} vanilla XP above the player's XP reserve on the worn Mending armor, head to feet,
-   * stopping each piece at the player's repair limit.
-   */
-  public static void mendArmor(Adaptation<?> owner, PlayerRef p, double repairPerXp, int allowance) {
-    int left = Math.min(allowance, Math.max(0, Experience.points(p) - owner.preference(p, DiscoveryBetterMending.XP_RESERVE).amount()));
-    double limit = owner.preference(p, DiscoveryBetterMending.REPAIR_LIMIT).multiplier();
-    for (EquipmentSlot slot : ARMOR_SLOTS) {
-      if (left <= 0) {
-        break;
-      }
-      ItemRef piece = p.inventory().armor(slot);
-      if (!canMend(owner, piece)) {
-        continue;
-      }
-      int currentDamage = piece.damage();
-      int minimumDamage = (int) Math.floor(piece.maxDamage() * (1D - limit));
-      int spent = Math.min(left, (int) Math.ceil(Math.max(0, currentDamage - minimumDamage) / repairPerXp));
-      if (spent <= 0 || !owner.payExperienceCost(p, "experience", spent, () -> spendExperiencePoints(p, spent))) {
-        continue;
-      }
-      int newDamage = Math.max(minimumDamage, currentDamage - Math.max(1, (int) Math.round(spent * repairPerXp)));
-      piece.setDamage(newDamage);
-      p.inventory().setArmor(slot, piece);
-      left -= spent;
-    }
   }
 
   private static boolean canMend(Adaptation<?> owner, ItemRef hand) {

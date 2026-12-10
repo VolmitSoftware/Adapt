@@ -25,6 +25,7 @@
   "adapt.screen.one_path": "마스터워크 또는 변이, 둘 중 하나만. 영구적.",
   "adapt.screen.mutate_closed": "마스터워크로 닫힘",
   "adapt.screen.mutate_warning": "영구적. 두 스킬 모두 마스터워크 불가.",
+  "adapt.screen.mutate_no_leads": "아직 변이를 이끌 수 있는 스킬이 없습니다",
   "adapt.screen.masterwork_perk": "특전",
   "adapt.screen.masterwork_adaptations": "적응",
   "adapt.screen.masterwork_when_learned": "습득 시",

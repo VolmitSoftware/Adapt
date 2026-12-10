@@ -1,25 +1,18 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationLoot;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationTreasureHunter;
-import art.arcane.adapt.content.adaptation.herbalism.HerbalismField;
-import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
@@ -32,9 +25,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * Herbalism leading Excavation, first ability: potatoes, carrots and beetroots taken with Harvest Moon roll Treasure
  * Hunter's loot from the soil underneath, without breaking the farmland.
  */
-public final class RootHunter extends PairAbility<RootHunter.Config> {
+public final class RootHunter extends PairAbility<RootHunter.Config> implements HarvestMoon.PickHook {
   private static final Set<Id> ROOTS = Set.of(Id.minecraft("potatoes"), Id.minecraft("carrots"), Id.minecraft("beetroots"));
-  private static final int SWEEP_SCAN_BUDGET = 8192;
   private final ExcavationLoot loot = new ExcavationLoot();
 
   public RootHunter(MutationSlot slot) {
@@ -52,42 +44,20 @@ public final class RootHunter extends PairAbility<RootHunter.Config> {
     return true;
   }
 
-  @Handle(priority = EventPriority.HIGH)
-  public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0) {
+  @Override
+  public void picked(PlayerRef player, BlockRef target, boolean farmed, List<HarvestMoon.Pick> picks) {
+    if (getActiveLevel(player) <= 0 || HerbalismParts.level(ExcavationTreasureHunter.ID, player) <= 0) {
       return;
     }
-    BlockRef target = HerbalismParts.replantTarget(e);
-    if (target == null || HerbalismParts.level(ExcavationTreasureHunter.ID, player) <= 0) {
-      return;
-    }
-    List<BlockRef> roots = new ArrayList<>();
-    HerbalismField.scan(target.world(), target.location(), Math.max(0.5D, HerbalismParts.sweepRadius(player)),
-        SWEEP_SCAN_BUDGET, (BlockRef crop) -> {
-          if (ROOTS.contains(crop.type()) && HerbalismHarvest.isMature(crop) && !Mutations.farmedHarvest(crop)) {
-            roots.add(crop);
-          }
-        });
-    if (roots.isEmpty()) {
-      return;
-    }
-    List<Id> types = new ArrayList<>(roots.size());
-    for (BlockRef root : roots) {
-      types.add(root.type());
-    }
-    AdaptApi.scheduler().runEntity(player, () -> {
-      List<BlockRef> taken = new ArrayList<>();
-      for (int i = 0; i < roots.size(); i++) {
-        BlockRef root = roots.get(i);
-        if (!root.type().equals(types.get(i)) || !HerbalismHarvest.isMature(root)) {
-          taken.add(root);
-        }
+    List<BlockRef> taken = new ArrayList<>();
+    for (HarvestMoon.Pick pick : picks) {
+      if (ROOTS.contains(pick.type()) && !pick.farmed()) {
+        taken.add(pick.crop());
       }
-      if (!taken.isEmpty()) {
-        fire(player, null, target.center(), false, new Taken(taken));
-      }
-    }, 2L);
+    }
+    if (!taken.isEmpty()) {
+      fire(player, null, target.center(), false, new Taken(taken));
+    }
   }
 
   @Override

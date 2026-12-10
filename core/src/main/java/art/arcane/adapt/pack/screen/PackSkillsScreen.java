@@ -74,9 +74,18 @@ final class PackSkillsScreen {
     }
     page.names(nameSpecs, names);
     String search = state.search.isEmpty() ? AdaptLanguage.text(GuiMessages.PACK_SEARCH) : state.search;
-    page.text("search", search);
-    page.button("search", PackArt.FIELD, PageBuilder.named(AdaptLanguage.text(GuiMessages.PACK_SEARCH),
-        state.search.isEmpty() ? List.of() : List.of(PackLabels.GREY + state.search)), (MenuClick click) -> {
+    page.name("search", search);
+    List<String> searchLore = new ArrayList<>();
+    if (!state.search.isEmpty()) {
+      searchLore.add(PackLabels.GREY + state.search);
+    }
+    if (skills.isEmpty()) {
+      String empty = AdaptLanguage.text(state.search.isEmpty() ? GuiMessages.NO_SKILLS_AVAILABLE : GuiMessages.PACK_NO_MATCHES);
+      if (!page.name("empty", empty).placed()) {
+        searchLore.add(PackLabels.GREY + empty);
+      }
+    }
+    page.button("search", PackArt.FIELD, PageBuilder.named(AdaptLanguage.text(GuiMessages.PACK_SEARCH), searchLore), (MenuClick click) -> {
       if (click.kind() == ClickKind.RIGHT && !state.search.isEmpty()) {
         state.search = "";
         screens.page(viewer, 0);
@@ -90,9 +99,6 @@ final class PackSkillsScreen {
       knowledge += line == null ? 0L : Math.max(0L, line.knowledge());
     }
     frame.stats(page, knowledge);
-    if (skills.isEmpty()) {
-      page.text("empty", AdaptLanguage.text(state.search.isEmpty() ? GuiMessages.NO_SKILLS_AVAILABLE : GuiMessages.PACK_NO_MATCHES));
-    }
     for (PreferenceView preference : catalog.catalog().preferences()) {
       if (preference.id().equals(PlayerView.DARK_MODE.preferenceId())) {
         darkMode(page, frame, preference);
@@ -153,7 +159,7 @@ final class PackSkillsScreen {
     if (PackSkillScreen.masterwork(line).masterworked()) {
       page.masterwork(card.icon(), SkillInk.of(skill.color()));
     }
-    page.text(card.text("level"), PackLabels.coloured(on ? PackLabels.INK : PackLabels.FAINT,
+    page.name(card.text("level"), PackLabels.coloured(on ? PackLabels.INK : PackLabels.FAINT,
         AdaptLanguage.text(GuiMessages.PACK_LV, trusted("level", level))));
     page.bar(card.bar(PackArt.XP), on && line != null ? line.progress() : 0D, SkillInk.of(skill.color()));
   }

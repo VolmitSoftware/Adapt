@@ -233,7 +233,7 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
       refusals.put(p.uuid(), now);
       sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, pitch, FxKind.FUNCTIONAL, p);
       if (reason != null) {
-        p.sendActionBar(reason.resolve(p));
+        HudStatus.show(p, this, reason);
       }
     }
   }

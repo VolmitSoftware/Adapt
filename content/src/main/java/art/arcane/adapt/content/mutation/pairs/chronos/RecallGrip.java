@@ -72,7 +72,7 @@ public final class RecallGrip extends RecallKit<RecallGrip.Config> {
    * too big for the level is let go where it was.
    */
   private void keepIfItFits(PlayerRef player, Hold hold, double size, Recall recall) {
-    if (hold.isBlock() || hold.target().isEmpty()) {
+    if (hold.target().isEmpty()) {
       return;
     }
     if (!(hold.target().get() instanceof LivingRef target) || target.height() > player.height() * size

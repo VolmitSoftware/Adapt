@@ -32,9 +32,9 @@ public final class HighSteel {
   /**
    * Ticks until the timer of a temporary block {@code owner} raised through {@code member} is checked again, while High
    * Steel holds it because the owner is online, owns the Mastery and stands in range in the block's world; 0 when it
-   * goes now.
+   * goes now. {@code heldSoFar} is how long the block has already stood past its timer; the hold ends at the cap.
    */
-  static int heldTicks(Adaptation<?> member, @Nullable UUID owner, BlockRef block) {
+  static int heldTicks(Adaptation<?> member, @Nullable UUID owner, BlockRef block, int heldSoFar) {
     PlayerRef player = owner == null ? null : AdaptApi.platform().host().player(owner);
     if (player == null || !player.isOnline() || !owns(member, player)
         || !(member.getSkill() instanceof SkillArchitect skill)) {
@@ -43,6 +43,10 @@ public final class HighSteel {
     Loc at = player.location();
     Loc center = block.location().add(0.5D, 0.5D, 0.5D);
     double range = skill.highSteelRange();
-    return at.sameWorld(center) && at.distanceSquared(center) <= range * range ? Math.max(1, skill.highSteelCheckTicks()) : 0;
+    int left = skill.highSteelMaxHoldTicks() - heldSoFar;
+    if (left <= 0 || !at.sameWorld(center) || at.distanceSquared(center) > range * range) {
+      return 0;
+    }
+    return Math.min(left, Math.max(1, skill.highSteelCheckTicks()));
   }
 }

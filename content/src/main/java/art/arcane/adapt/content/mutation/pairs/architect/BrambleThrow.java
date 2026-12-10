@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -32,6 +33,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -61,7 +63,7 @@ public final class BrambleThrow extends PairAbility<BrambleThrow.Config> {
     statLore(v, Format.duration(byLevel(getConfig().holdMillisByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     ItemRef hand = player.inventory().mainHand();
@@ -72,6 +74,17 @@ public final class BrambleThrow extends PairAbility<BrambleThrow.Config> {
     ArchitectBrickbat brickbat = owned(ArchitectBrickbat.ID, ArchitectBrickbat.class);
     if (brickbat != null && brickbat.getActiveLevel(player) > 0) {
       fire(player, null, player.eyeLocation(), false);
+    }
+  }
+
+  /** A thrown bush is planted grown; while it holds, picking or bone-mealing it is refused so it never yields berries. */
+  @Handle(priority = EventPriority.HIGHEST)
+  public void onHeldBush(PlayerInteractEvent e) {
+    BlockRef block = e.clickedBlock();
+    if (e.action() == InteractAction.RIGHT_CLICK_BLOCK && block != null && BUSH.equals(block.type())
+        && TemporaryBlocks.isHeld(block)) {
+      e.setUseBlock(UseResult.DENY);
+      e.setUseItem(UseResult.DENY);
     }
   }
 
@@ -95,6 +108,7 @@ public final class BrambleThrow extends PairAbility<BrambleThrow.Config> {
     }
     boolean web = COBWEB.equals(plant);
     feet.setType(web ? COBWEB : BUSH, true);
+    TemporaryBlocks.hold(feet);
     target.setVelocity(new Vec3(0D, 0D, 0D));
     int ticks = Math.max(1, (int) (byLevel(getConfig().holdMillisByLevel, getActiveLevel(player)) / 50L));
     Id placed = feet.type();
@@ -115,6 +129,7 @@ public final class BrambleThrow extends PairAbility<BrambleThrow.Config> {
       }
     }
     AdaptApi.scheduler().runAt(feet.location(), () -> {
+      TemporaryBlocks.release(feet);
       if (placed.equals(feet.type())) {
         feet.setType(AIR, true);
       }

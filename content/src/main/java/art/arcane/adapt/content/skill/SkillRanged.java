@@ -23,6 +23,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.Mastery;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -227,22 +228,25 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
 
   /**
    * The masterwork perk: a draw starts the Focus clock; a loaded crossbow keeps the clock of the click that loaded it.
+   * The capstone shortens the clock. The draw follows the item use: a click on a block whose use was denied still
+   * draws the bow, and a click whose item use was denied draws nothing.
    */
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.MONITOR)
   public void onDraw(PlayerInteractEvent e) {
     PlayerRef p = e.player();
     ItemRef item = e.item();
-    if (item == null) {
+    if (item == null || !e.startsItemUse()) {
       return;
     }
     boolean crossbow = CROSSBOW.equals(item.type());
-    if (!e.action().isRightClick() || !(crossbow || BOW.equals(item.type())) || !masterworked(p)
+    if (!(crossbow || BOW.equals(item.type())) || !masterworked(p)
         || (crossbow && draws.containsKey(p.uuid()))) {
       return;
     }
     long started = System.currentTimeMillis();
     long drawMillis = crossbow ? CROSSBOW_DRAW_MILLIS : BOW_DRAW_MILLIS;
-    long focusMillis = drawMillis + Math.max(0L, getConfig().masterworkFocusMillis);
+    long focusMillis = drawMillis + focusMillis(p);
     draws.put(p.uuid(), new Draw(started, drawMillis, focusMillis));
     AdaptApi.scheduler().runEntity(p, () -> focus(p, started, crossbow), (focusMillis / 50L) + 1L);
   }
@@ -283,9 +287,6 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
       return;
     }
     FOCUSED.set(arrow, true);
-    if (capstone(p)) {
-      LongDraw.called(arrow);
-    }
     int pierce = Math.max(0, getConfig().masterworkFocusPierce);
     // Arrow Piercing sets its own pierce level on launch, so the Focus pierce is added once that has run.
     AdaptApi.scheduler().runEntity(arrow, () -> arrow.setPierceLevel(arrow.pierceLevel() + pierce), 1L);
@@ -302,6 +303,12 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
     }
   }
 
+  /** Milliseconds past full draw before {@code p}'s shot is Focused; the capstone's time when bought, never longer than the perk's. */
+  private long focusMillis(PlayerRef p) {
+    long focus = Math.max(0L, getConfig().masterworkFocusMillis);
+    return capstone(p) ? Math.min(focus, Math.max(0L, getConfig().capstoneFocusMillis)) : focus;
+  }
+
   private record Draw(long started, long drawMillis, long focusMillis) {
   }
 
@@ -309,6 +316,11 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
   public Map<String, String> masterworkPerkValues() {
     return Map.of("time", Format.duration((double) getConfig().masterworkFocusMillis, 1),
         "pierce", String.valueOf(getConfig().masterworkFocusPierce));
+  }
+
+  @Override
+  public Map<String, String> masterworkCapstoneValues() {
+    return Map.of("time", Format.duration((double) getConfig().capstoneFocusMillis, 0));
   }
 
   @Override
@@ -340,11 +352,6 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
       String projectileType = projectile.type().path();
       addStat(p, "ranged.shotsfired", 1);
       addStat(p, "ranged.shotsfired." + projectileType, 1);
-      if (!cooldowns.isReady(p.uuid(), getConfig().cooldownDelay)) {
-        return;
-      }
-      cooldowns.mark(p.uuid());
-      shoot.award(p, getConfig().shootXP);
     });
   }
 
@@ -390,13 +397,14 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
       addStat(p, "ranged.damage", creditedDamage);
       addStat(p, "ranged.damage." + projectileType, creditedDamage);
       cooldowns.mark(p.uuid());
+      shoot.award(p, getConfig().shootXP);
       combat.award(p, targetLocation, (getConfig().hitDamageXPMultiplier * creditedDamage) + (distance * getConfig().hitDistanceXPMultiplier));
 
     });
   }
 
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     PlayerRef p = e.entity().killer();
     if (e.platformCancelled() || p == null || GolemKillCredit.isGolemKill(e.entity())) {
@@ -413,7 +421,7 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
     });
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityRemoveEvent e) {
     RangedProjectiles.forgetRemoved(e.entity(), e.cause());
   }
@@ -424,7 +432,9 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
     long masterworkFocusMillis = 1500L;
     @ConfigDoc(value = "Masterwork: extra targets a Focused shot pierces.", impact = "Higher values let a Focused shot pass through more creatures.")
     int masterworkFocusPierce = 2;
-    @ConfigDoc(value = "Controls Shoot XP for the Ranged skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
+    @ConfigDoc(value = "Capstone: milliseconds a full draw is held before the shot is Focused once the Capstone is bought.", impact = "Lower values Focus sooner; values above masterworkFocusMillis change nothing.")
+    long capstoneFocusMillis = 750L;
+    @ConfigDoc(value = "XP for an arrow, spectral arrow or trident that hits a creature; a shot that hits nothing pays nothing.", impact = "Higher values pay more per landed shot.")
     double shootXP = 5;
     @ConfigDoc(value = "XP for a kill made with a bow or crossbow in hand.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double killXp = 40;

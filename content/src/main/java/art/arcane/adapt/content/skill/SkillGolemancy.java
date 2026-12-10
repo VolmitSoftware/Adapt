@@ -594,7 +594,7 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     NodeTagPrompt prompt = new NodeTagPrompt(areas);
     NodeInteractions nodes = new NodeInteractions(prompt, areas);
     CrookInteractions crook = new CrookInteractions(areas);
-    return List.of(areas, crook, nodes, prompt, new NodeItemTags.ReloadListener(), new CopperCareListener());
+    return List.of(areas, crook, nodes, new NodeItemTags.ReloadListener(), new CopperCareListener());
   }
 
   public static Id heldType(PlayerRef player, Hand hand) {

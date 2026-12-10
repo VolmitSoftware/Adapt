@@ -171,7 +171,6 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
       int countered = Guard.countered(p, parried);
       int struck = countered > 0 ? Math.min(stacks, countered) : Guard.spend(p, stacks);
       if (struck > 0 && canDamageTarget(p, mob)) {
-        mob.setNoDamageTicks(0);
         Guard.strike(this, p, mob, struck);
       }
     });
@@ -217,7 +216,6 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
         int countered = Guard.countered(p, grab.parried());
         int struck = countered > 0 ? Math.min(grab.stacks(), countered) : Guard.spend(p, grab.stacks());
         if (struck > 0 && canDamageTarget(p, mob)) {
-          mob.setNoDamageTicks(0);
           Guard.strike(this, p, mob, struck);
         }
         return;

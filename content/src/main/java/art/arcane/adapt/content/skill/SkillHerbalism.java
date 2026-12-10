@@ -86,6 +86,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
   public static final Id ID = Id.adapt("herbalism");
@@ -107,6 +108,9 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
   private static final int[][] POD_STEPS = podSteps();
   private static final Id COCOA = Id.minecraft("cocoa");
   private final Cooldowns cooldown = cooldowns();
+  private final Cooldowns compostCooldowns = cooldowns();
+  /** Keyed by the sheared animal, not the player. */
+  private final Cooldowns shornAnimals = cooldowns();
 
 
   public SkillHerbalism() {
@@ -276,7 +280,7 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
       return Map.of("blocks", Format.f(config.fieldHandCascadeReach, 0));
     }
     if (ForagersTable.ID.equals(mastery)) {
-      return Map.of("food", Format.f(config.foragersTableBank, 0));
+      return Map.of("seconds", Format.f(config.foragersTableResistanceSeconds, 0));
     }
     return Map.of();
   }
@@ -471,6 +475,13 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
     PlayerRef p = e.player();
     shouldReturnForPlayer(p, e, () -> {
       addStat(p, "herbalism.sheared", 1);
+      long repeat = (long) getConfig().shearRepeatMillis;
+      UUID animal = e.entity().uuid();
+      shornAnimals.clearExpired(repeat);
+      if (!shornAnimals.isReady(animal, repeat)) {
+        return;
+      }
+      shornAnimals.mark(animal);
       shear.award(p, e.entity().location(), getConfig().shearXP);
     });
   }
@@ -546,11 +557,12 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
       int nl = composterLevel(b.state());
       if (nl < 0)
         return;
-      if (nl > ol || (ol > 0 && nl == 0)) {
+      if ((nl > ol || (ol > 0 && nl == 0)) && compostCooldowns.isReady(p.uuid(), (long) getConfig().composterXpCooldown)) {
+        compostCooldowns.mark(p.uuid());
         compost.award(p, b.center(), getConfig().composterBaseXP + (nl * getConfig().composterLevelXPMultiplier) + (nl == 0 ? getConfig().composterEmptyBonus : getConfig().composterNonZeroLevelBonus));
         addStat(p, "harvest.composted", 1);
       }
-    });
+    }, 1L);
   }
 
   private static int composterLevel(BlockStateRef state) {
@@ -588,6 +600,8 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
     public double foodConsumeXP = 35;
     @ConfigDoc(value = "Controls Shear XP for the Herbalism skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     public double shearXP = 35;
+    @ConfigDoc(value = "Milliseconds before shearing the same animal pays Herbalism XP again.", impact = "Higher values pay less for shearing one flock over and over.")
+    public double shearRepeatMillis = 300_000;
     @ConfigDoc(value = "Controls Harvest Per Age XP for the Herbalism skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     public double harvestPerAgeXP = 5.0;
     @ConfigDoc(value = "Controls Plant Crop Seeds XP for the Herbalism skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
@@ -600,6 +614,8 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
     public double composterNonZeroLevelBonus = 25;
     @ConfigDoc(value = "Bonus XP when a composter empties after collection.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     public double composterEmptyBonus = 5;
+    @ConfigDoc(value = "Milliseconds between Herbalism XP awards for composting.", impact = "Higher values pay less for feeding composters quickly.")
+    public double composterXpCooldown = 10_000;
     @ConfigDoc(value = "Controls Challenge Eat100Reward for the Herbalism skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     public double challengeEat100Reward = 1250;
     @ConfigDoc(value = "Controls Challenge Eat1k Reward for the Herbalism skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
@@ -632,8 +648,8 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
     public double tendedGroundReach = 5;
     @ConfigDoc(value = "Field Hand: blocks added to the Compost Cascade radius.", impact = "Higher values gather drops and crops from farther away.")
     public double fieldHandCascadeReach = 4;
-    @ConfigDoc(value = "Forager's Table: most food banked from Hungry Hippo food eaten past full.", impact = "Higher values let Hungry Shield absorb more before it spends hunger.")
-    public double foragersTableBank = 6;
+    @ConfigDoc(value = "Forager's Table: seconds of Resistance I a Hungry Hippo meal gives when it runs past full.", impact = "Higher values keep the Resistance longer.")
+    public double foragersTableResistanceSeconds = 5;
     @ConfigDoc(value = "Capstone Long Rows: most ripe crops one Harvest Moon sweep harvests and replants, besides the one broken.", impact = "Higher values sweep larger fields in one break.")
     public int capstoneSweepCrops = 192;
 

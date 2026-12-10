@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -213,7 +214,7 @@ public final class SteamWalker extends Signature<SteamWalker.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.HIGHEST)
+  @Handle(priority = EventPriority.LOWEST)
   public void on(BlockBreakEvent e) {
     if (!cooled.isEmpty() && cooled.containsKey(Spot.of(e.block()))) {
       e.setCancelled(true);
@@ -334,6 +335,7 @@ public final class SteamWalker extends Signature<SteamWalker.Config> {
       int level = lavaLevel(lava);
       grown[had + i] = encode(block, level);
       cooled.put(Spot.of(block), lava);
+      TemporaryBlocks.hold(block);
       block.setType(cooledType(level), false);
       done.add(block);
     }
@@ -349,6 +351,7 @@ public final class SteamWalker extends Signature<SteamWalker.Config> {
       if (lava == null) {
         continue;
       }
+      TemporaryBlocks.release(block);
       if (cooledType(lavaLevel(lava)).equals(block.type())) {
         block.setState(lava, true);
       }

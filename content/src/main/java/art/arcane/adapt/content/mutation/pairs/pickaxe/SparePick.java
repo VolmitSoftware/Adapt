@@ -21,6 +21,7 @@ import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemHomeChest;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -96,10 +97,7 @@ public final class SparePick extends PairAbility<SparePick.Config> {
 
   static @Nullable InventoryRef homeChest(WorldRef world, GolemHandle golem) {
     GolemAnchor anchor = golem.state().homeChest();
-    if (anchor == null || !anchor.world().equals(world.uid()) || !world.isChunkLoaded(anchor.x() >> 4, anchor.z() >> 4)) {
-      return null;
-    }
-    return world.blockAt(anchor.x(), anchor.y(), anchor.z()).container();
+    return anchor == null || !anchor.world().equals(world.uid()) ? null : GolemHomeChest.inventory(golem);
   }
 
   @ConfigDescription("When Unbreakable Pact catches your pickaxe, a copper or Gatherer golem brings a spare from its home chest.")

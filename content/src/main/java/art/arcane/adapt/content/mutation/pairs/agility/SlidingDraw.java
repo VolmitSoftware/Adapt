@@ -79,7 +79,7 @@ public final class SlidingDraw extends PairAbility<SlidingDraw.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    Vec3 thrown = player.velocity().withY(0D);
+    Vec3 thrown = AgilityMoves.thrown(player).withY(0D);
     if (thrown.lengthSquared() <= 1.0E-4D) {
       return Outcome.MISSED;
     }

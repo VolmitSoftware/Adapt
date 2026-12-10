@@ -23,6 +23,23 @@ class BottledSeasonTest {
   @TempDir
   Path data;
 
+  @Test
+  void theBlockUseThatFollowsABottleClickOnACalfFillsNothing() {
+    bench.ability("chronos", "herbalism", AbilitySlot.SECOND, 1);
+    WatchBench.learnTimeLord(bench);
+    BlockRef composter = place(FakeBlockState.of("composter").with("level", "2"));
+    AuraBench.bottle(bench, 100D);
+
+    AuraBench.clickCalf(bench);
+    double afterCalf = AuraBench.stored(bench);
+    bench.advance(1);
+    AuraBench.use(bench, composter);
+
+    assertThat(afterCalf).isLessThan(100D);
+    assertThat(composter.state().property("level")).isEqualTo("2");
+    assertThat(AuraBench.stored(bench)).isEqualTo(afterCalf);
+  }
+
   private SignatureBench bench;
 
   @BeforeEach

@@ -235,7 +235,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.HIGHEST)
+  @Handle(priority = EventPriority.LOWEST)
   public void on(BlockPlaceEvent e) {
     BlockRef block = e.block();
     Long until = takenDown.get(Spot.of(block));
@@ -254,7 +254,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     wallBlocks.on(e);
   }
 
-  @Handle(priority = EventPriority.HIGHEST)
+  @Handle(priority = EventPriority.LOWEST)
   public void on(BlockBreakEvent e) {
     wallBlocks.on(e);
   }

@@ -2,55 +2,80 @@ package art.arcane.adapt.client.screenfx;
 
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.client.protocol.SkinView;
+import art.arcane.adapt.client.skin.SkinPainter;
+import art.arcane.adapt.client.skin.SkinPlan;
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.ui.UiDraw;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.value.Id;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.BrewingStandMenu;
 
+import java.util.List;
+
 /**
- * The header tab over a container opened from afar: the container's item, how far away it stands and, for a brewing
- * stand, its bubbles rising while it brews and its blaze fuel.
+ * The kit header over a vanilla window the server opened for Adapt: the kit's plate above the screen, as
+ * {@link SkinPlan} plans it for a station window, carrying the window's item, how far away a container opened from afar
+ * stands and, for a brewing stand, its bubbles rising while it brews and its blaze fuel.
  */
 public final class MenuHeaderClient {
     private static final long OPEN_GRACE_MILLIS = 1500L;
-    private static final int TAB_WIDTH = 74;
-    private static final int TAB_HEIGHT = 18;
-    private static final int BACK = 0xE0201A16;
-    private static final int EDGE = 0xFF6B5A44;
+    private static final int WINDOW_WIDTH = 176;
+    private static final int ICON_X = 2;
+    private static final int ICON_Y = 2;
+    private static final int BUBBLES_X = 20;
+    private static final int LABEL_Y = 6;
     private static final int BUBBLE = 0xFFB8E0FF;
     private static final int FUEL = 0xFFE8A33D;
     private static final int FULL_BREW_TICKS = 400;
     private static final int FULL_FUEL = 20;
     private static final long CLOSED_AFTER_MILLIS = 250L;
     private static volatile long lastScreenFrame;
+    private static SkinPainter plate;
 
     private MenuHeaderClient() {
     }
 
-    /** Draws the tab above a container screen whose top-left corner is {@code left}, {@code top}. */
+    /** Draws the header above a container screen whose top-left corner is {@code left}, {@code top}. */
     public static void render(UiDraw draw, int left, int top, AbstractContainerMenu menu) {
         lastScreenFrame = System.currentTimeMillis();
         FxArgs args = HudWidgetClient.newest(HudWidgets.MENU_HEADER);
         if (args == null) {
             return;
         }
-        int x = left + 4;
-        int y = top - TAB_HEIGHT;
-        draw.fill(x, y, x + TAB_WIDTH, y + TAB_HEIGHT + 1, BACK);
-        draw.outline(x, y, TAB_WIDTH, TAB_HEIGHT + 1, EDGE);
+        paint(draw, left, top, args, PageTone.current());
+        if (menu instanceof BrewingStandMenu stand) {
+            brewing(draw, left + BUBBLES_X, top - SkinPlan.HEADER_HEIGHT + ICON_Y, stand.getBrewingTicks(), stand.getFuel());
+        }
+    }
+
+    /** The plate in the header's kit and tone, its item and its distance label. */
+    static void paint(UiDraw draw, int left, int top, FxArgs args, PageTone tone) {
+        plate(args.text(HudWidgets.KIT, SkinPlan.FALLBACK_KIT), tone).paintBack(draw, left, top, -1);
+        int y = top - SkinPlan.HEADER_HEIGHT;
         Id icon = args.id(HudWidgets.ICON_ID, null);
         if (icon != null) {
-            draw.item(icon.toString(), null, x + 1, y + 1);
-        }
-        int bubbles = x + 19;
-        if (menu instanceof BrewingStandMenu stand) {
-            brewing(draw, bubbles, y + 2, stand.getBrewingTicks(), stand.getFuel());
+            draw.item(icon.toString(), null, left + ICON_X, y + ICON_Y);
         }
         int distance = (int) Math.round(args.number(HudWidgets.VALUE, 0.0D));
         String label = args.text(HudWidgets.LABEL, distance > 0 ? distance + "m" : "");
         if (!label.isEmpty()) {
-            draw.text(label, x + TAB_WIDTH - 3 - draw.textWidth(label), y + 5, 0xFFE0D6C8, true);
+            int right = left + WINDOW_WIDTH - SkinPlan.PAGE_MARGIN;
+            draw.text(label, right - draw.textWidth(label), y + LABEL_Y, SkinPlan.ink(SkinPlan.Ink.TEXT, tone), false);
         }
+    }
+
+    /** The header plate of {@code kit}, planned once and again only when the kit changes. */
+    private static SkinPainter plate(String kit, PageTone tone) {
+        SkinPainter current = plate;
+        if (current == null || !current.view().skin().kit().equals(kit)) {
+            current = new SkinPainter(new SkinView(0, 1, MenuSkin.builder("adapt:header", kit).build(), List.of()),
+                    SkinPlan.Window.STATION, "", tone);
+            plate = current;
+        }
+        current.tone(tone);
+        return current;
     }
 
     /** Three bubble columns that rise while the stand brews, faster as the brew nears its end, over a fuel bar. */

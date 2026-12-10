@@ -8,7 +8,6 @@ import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.platform.AdaptScheduler;
 import art.arcane.adapt.testkit.RuntimeSpy;
 import art.arcane.adapt.content.skill.SkillGolemancy;
@@ -108,7 +107,7 @@ class GolemFrostFrameTest extends AdaptTestBase {
     GolemHandle handle = mock(GolemHandle.class);
     when(handle.owner()).thenReturn(owner);
     GolemFrostFrame learned = spy(adaptation);
-    doReturn(4).when(RuntimeSpy.install(adaptation, learned)).level(any(PlayerProfile.class));
+    doReturn(4).when(RuntimeSpy.install(adaptation, learned)).effectLevel(any());
 
     assertThat(learned.ownerLevel(handle)).isEqualTo(4);
     verify(handle).recordOwnerLevel(adaptation.getId().toString(), 4);
@@ -128,7 +127,7 @@ class GolemFrostFrameTest extends AdaptTestBase {
     when(core.getAdaptServer()).thenReturn(server);
     when(server.getOnlineAdaptPlayer(owner)).thenReturn(online);
     GolemFrostFrame learned = spy(adaptation);
-    doReturn(2).when(RuntimeSpy.install(adaptation, learned)).level(any(PlayerProfile.class));
+    doReturn(0, 2).when(RuntimeSpy.install(adaptation, learned)).effectLevel(any());
 
     AdaptScheduler adaptScheduler = mock(AdaptScheduler.class);
     try (MockedStatic<AdaptApi> scheduling = mockStatic(AdaptApi.class, CALLS_REAL_METHODS)) {

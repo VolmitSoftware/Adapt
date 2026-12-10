@@ -60,10 +60,11 @@ public final class DrownedLibrary extends PairAbility<DrownedLibrary.Config> {
   public void on(PrepareItemEnchantEvent e) {
     PlayerRef player = e.player();
     picks.clear(player);
+    dropQuote(player);
     if (getActiveLevel(player) <= 0 || e.offers().isEmpty() || !WATER.equals(e.table().relative(BlockFace.UP).type())) {
       return;
     }
-    fire(player, null, e.table().center(), false, e);
+    quote(player, null, e.table().center(), false, e);
   }
 
   @Override
@@ -101,6 +102,7 @@ public final class DrownedLibrary extends PairAbility<DrownedLibrary.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EnchantItemEvent e) {
     picks.apply(e);
+    spendQuote(e.player());
   }
 
   @Handle(priority = EventPriority.MONITOR)

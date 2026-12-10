@@ -12,7 +12,7 @@ import net.minecraft.world.inventory.MenuType;
 import java.util.Objects;
 
 /**
- * Opens a waiting skin's chest or dispenser as a {@link SkinScreen}, from the client mixin on {@code MenuScreens.create}. The menu is
+ * Opens a waiting skin's chest, shulker box, dispenser or hopper as a {@link SkinScreen}, from the client mixin on {@code MenuScreens.create}. The menu is
  * built exactly as vanilla builds it for the same packet, so the container type, slots and clicks stay vanilla.
  */
 public final class SkinScreens {
@@ -58,10 +58,19 @@ public final class SkinScreens {
         }
     }
 
-    /** The window of a vanilla generic chest or dispenser type, null for every other container. */
+    /**
+     * The window of a vanilla generic chest, shulker box, dispenser or hopper type, null for every other container: those
+     * keep their own screen under the kit header ({@code MenuHeaderClient}).
+     */
     static SkinPlan.Window window(MenuType<?> type) {
         if (type == MenuType.GENERIC_3x3) {
             return SkinPlan.Window.DISPENSER;
+        }
+        if (type == MenuType.HOPPER) {
+            return SkinPlan.Window.HOPPER;
+        }
+        if (type == MenuType.SHULKER_BOX) {
+            return SkinPlan.Window.chest(3);
         }
         int rows = rows(type);
         return rows == 0 ? null : SkinPlan.Window.chest(rows);

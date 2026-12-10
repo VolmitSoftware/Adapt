@@ -659,7 +659,7 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
   }
 
   private int getFoodCost(int level) {
-    return Math.max(1, (int) Math.round(getConfig().foodCostBase - (getLevelPercent(level) * getConfig().foodCostFactor)));
+    return Math.max(1, (int) Math.round(getConfig().foodCostBase - (costLevelPercent(level) * getConfig().foodCostFactor)));
   }
 
   private long getPulseMillis(int level) {

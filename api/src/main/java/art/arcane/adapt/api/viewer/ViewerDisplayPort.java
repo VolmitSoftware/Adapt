@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.viewer;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -18,7 +19,7 @@ import java.util.UUID;
 public interface ViewerDisplayPort {
   /** The running core's displays: the platform's own when it installs one, else Adapt's fallback. */
   static ViewerDisplayPort current() {
-    return Engine.bridge().viewers().displays();
+    return Presentation.port(ViewerDisplayPort.class, Engine.bridge().viewers().displays());
   }
 
   /**

@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.testkit.FakeUseTimes;
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -63,6 +66,32 @@ class HangingDrawTest {
     bench.player.setOnGround(true);
 
     assertThat(shoot(0.5F).velocity().x()).isEqualTo(1D);
+  }
+
+  @Test
+  void drawingOnABlockWhoseUseIsDeniedWhileDriftingSpeedsTheDraw() {
+    bench.ability("chronos", "ranged", AbilitySlot.SECOND, 1);
+    WatchBench.drift(bench);
+    bench.player.holding(FakeItem.of("bow"));
+
+    try (FakeUseTimes useTimes = FakeUseTimes.install()) {
+      bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DEFAULT));
+
+      assertThat(useTimes.scaled()).containsExactly(Id.minecraft("bow"));
+    }
+  }
+
+  @Test
+  void aDrawWhoseItemUseIsDeniedWhileDriftingLeavesTheDrawAlone() {
+    bench.ability("chronos", "ranged", AbilitySlot.SECOND, 1);
+    WatchBench.drift(bench);
+    bench.player.holding(FakeItem.of("bow"));
+
+    try (FakeUseTimes useTimes = FakeUseTimes.install()) {
+      bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DENY));
+
+      assertThat(useTimes.scaled()).isEmpty();
+    }
   }
 
   private FakeProjectile shoot(float force) {

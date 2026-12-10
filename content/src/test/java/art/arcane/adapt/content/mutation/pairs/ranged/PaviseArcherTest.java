@@ -11,6 +11,8 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -81,12 +83,25 @@ class PaviseArcherTest {
   void movingOrStandingWithoutTheShieldShootsOrdinaryArrows() {
     bench.ability("ranged", "blocking", AbilitySlot.FIRST, 3);
     FakeLiving zombie = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 8.5D);
-    bench.player.setVelocity(new Vec3(0.3D, 0D, 0D));
+    Loc here = bench.player.location();
+    bench.adapt.post(new PlayerMoveEvent(bench.player, here, here.add(0.3D, 0D, 0D)));
 
     assertThat(archery.hit(archery.loose(), zombie, 10D).damage()).isEqualTo(10D);
 
     bench.player.setVelocity(Vec3.ZERO);
     bench.player.inventory().setOffHand(FakeItem.empty());
+    assertThat(archery.hit(archery.loose(), zombie, 10D).damage()).isEqualTo(10D);
+  }
+
+  @Test
+  void aSneakWalkerIsNotPlantedThoughTheServerHoldsNoWalkingVelocityAndThisTickBroughtNoMove() {
+    bench.ability("ranged", "blocking", AbilitySlot.FIRST, 3);
+    FakeLiving zombie = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 8.5D);
+    bench.player.setVelocity(Vec3.ZERO);
+    Loc here = bench.player.location();
+    bench.adapt.post(new PlayerMoveEvent(bench.player, here, here.add(0.065D, 0D, 0D)));
+    bench.player.setMovement(Vec3.ZERO);
+
     assertThat(archery.hit(archery.loose(), zombie, 10D).damage()).isEqualTo(10D);
   }
 }

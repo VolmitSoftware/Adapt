@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillKinetics;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,6 +49,22 @@ class BreachLeapTest {
     assertThat(sea.bench.player.velocity().y()).isEqualTo(0.3D);
   }
 
+  @Test
+  void aSwimmerRisingOutOfTheWaterIsThrownThoughTheServerHoldsNoVelocityAndThisTickBroughtNoMove() {
+    sea.ability(AbilitySlot.SECOND, 1, BreachLeap.class);
+    sea.inWater(true);
+    sea.bench.player.setSprinting(true);
+    move();
+    sea.bench.player.setInWater(false);
+    sea.bench.player.setSwimming(false);
+    sea.bench.player.setVelocity(Vec3.ZERO);
+    sea.bench.player.setMovement(Vec3.ZERO);
+
+    rise();
+
+    assertThat(sea.bench.player.velocity().y()).isGreaterThan(0.5D);
+  }
+
   private void breach() {
     sea.inWater(true);
     sea.bench.player.setSprinting(true);
@@ -55,7 +72,13 @@ class BreachLeapTest {
     sea.bench.player.setInWater(false);
     sea.bench.player.setSwimming(false);
     sea.bench.player.setVelocity(new Vec3(0D, 0.3D, 0D));
-    move();
+    rise();
+  }
+
+  /** The move that carries the swimmer up out of the water. */
+  private void rise() {
+    Loc at = sea.bench.player.location();
+    sea.bench.adapt.post(new PlayerMoveEvent(sea.bench.player, at, at.add(0D, 0.3D, 0D)));
   }
 
   private void move() {

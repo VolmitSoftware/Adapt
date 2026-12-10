@@ -71,7 +71,7 @@ public final class GolemToss extends PairAbility<GolemToss.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     if (!e.isSneaking()) {
       hurl(e.player());

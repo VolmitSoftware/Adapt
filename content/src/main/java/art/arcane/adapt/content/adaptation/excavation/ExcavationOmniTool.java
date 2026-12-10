@@ -122,7 +122,7 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
   }
 
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof PlayerRef p && validateTool(p.inventory().mainHand())) {
       ItemRef hand = p.inventory().mainHand();
@@ -153,7 +153,7 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
     }
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(BlockBreakEvent e) {
     PlayerRef p = e.player();
     ItemRef hand = p.inventory().mainHand();
@@ -176,7 +176,7 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
         .withMarkup("adaptation", Text.key("adapt.excavation.omni_tool.name").resolve()).resolve());
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();
     if (validateTool(p.inventory().mainHand())) {
@@ -238,7 +238,7 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerDropItemEvent e) {
     PlayerRef p = e.player();
-    if (!e.itemDrop().isValid() || !p.isSneaking()
+    if (e.itemDrop().isDead() || !p.isSneaking()
         || !BindingRoute.vanilla(p, ExcavationDeclarations.OMNI_SPLIT)) {
       return;
     }
@@ -270,7 +270,7 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
     }
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(BlockDamageEvent e) {
     PlayerRef p = e.player();
     if (!preferenceEnabled(p, MINING)) {

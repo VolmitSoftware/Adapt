@@ -58,7 +58,7 @@ class MasterworkGainsTest {
 
   @Test
   void aSkillWithMasteriesStillRaisesLevelsAndOffersEachMasteryAndItsCapstone() {
-    MasteryView leaps = new MasteryView("agility/leaps", "Leaps", ICON, List.of("dash", "jump"), "Leap farther");
+    MasteryView leaps = new MasteryView("agility/leaps", "Leaps", ICON, List.of("dash", "jump"), "Leap farther", "");
 
     MasterworkGains locked = MasterworkGains.of(skill(List.of(leaps)), rules(), player(Map.of("dash", 3, "jump", 1)));
     MasterworkGains poor = MasterworkGains.of(skill(List.of(leaps)), rules(),

@@ -53,7 +53,7 @@ final class BreakerNodeBehavior implements NodeBehavior {
 
   @Override
   public void scan(NodeContext node, ScanBudget budget) {
-    int level = core.ownerLevel(node.owner());
+    int level = core.ownerEffectLevel(node.owner());
     if (level < 1) {
       return;
     }

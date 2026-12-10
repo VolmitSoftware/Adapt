@@ -136,11 +136,11 @@ public class HerbalismLuck extends SimpleAdaptation<HerbalismLuck.Config> {
 
     Id brokenType = e.brokenState().type();
     if (GRASSES.contains(brokenType)) {
-      drops.roll(p, e.block(), getEffectiveness(getLevel(p)), LUCK_SEEDS);
+      drops.roll(p, e.block(), getEffectiveness(getActiveLevel(p)), LUCK_SEEDS);
     }
 
     if (FLOWERS.contains(brokenType)) {
-      drops.roll(p, e.block(), getEffectiveness(getLevel(p)), LUCK_FOOD);
+      drops.roll(p, e.block(), getEffectiveness(getActiveLevel(p)), LUCK_FOOD);
     }
   }
 

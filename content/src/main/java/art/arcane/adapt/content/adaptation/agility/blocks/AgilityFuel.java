@@ -34,7 +34,7 @@ public class AgilityFuel extends FuelBlock<AgilityFuel.Config> {
     double dx = to.x() - from.x();
     double dz = to.z() - from.z();
     double stride = getConfig().minStride;
-    if ((dx * dx) + (dz * dz) < stride * stride || !from.sameWorld(to)) {
+    if ((dx * dx) + (dz * dz) < stride * stride || !from.sameWorld(to) || e.player().vehicle() != null) {
       return;
     }
     lastStride.put(e.player().uuid(), System.currentTimeMillis());

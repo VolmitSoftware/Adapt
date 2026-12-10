@@ -89,7 +89,7 @@ public class WitherKing extends SkillUpgrade<WitherKing.Config> {
     NetherSkullToss.forget(e);
   }
 
-  @Handle(ignoreCancelled = false)
+  @Handle
   public void on(EntityDamageEvent e) {
     if (e.cause() != DamageCause.WITHER || !(e.entity() instanceof PlayerRef p)) {
       return;

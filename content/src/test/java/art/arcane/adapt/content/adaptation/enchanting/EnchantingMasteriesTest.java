@@ -177,10 +177,12 @@ class EnchantingMasteriesTest {
     FakeInventory grindstone = new FakeInventory();
     grindstone.setItem(0, enchanted);
     player.openMenu(grindstone, null);
+    player.inventory().setCursor(null);
+    ItemRef result = FakeItem.tool(enchanted.type().path(), 250);
     adapt.post(new InventoryClickEvent(player, InventoryKind.GRINDSTONE, InventoryKind.GRINDSTONE, 2, 2,
-        SlotKind.RESULT, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1, FakeItem.tool(enchanted.type().path(), 250),
-        FakeItem.empty()));
+        SlotKind.RESULT, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1, result, FakeItem.empty()));
     grindstone.setItem(0, null);
+    player.inventory().setCursor(result.copy());
     platform.scheduler().advance(1);
   }
 

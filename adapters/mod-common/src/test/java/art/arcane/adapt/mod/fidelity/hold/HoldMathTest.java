@@ -20,13 +20,6 @@ class HoldMathTest {
     }
 
     @Test
-    void unbreakableBlockCannotBeHeld() {
-        assertFalse(HoldMath.holdable(HoldMath.blockMass(-1.0F), 10_000.0D));
-        assertTrue(HoldMath.holdable(HoldMath.blockMass(1.5F), 100.0D));
-        assertFalse(HoldMath.holdable(HoldMath.blockMass(50.0F), 100.0D));
-    }
-
-    @Test
     void holdableRefusesOverCapAndZero() {
         assertTrue(HoldMath.holdable(50.0D, 50.0D));
         assertFalse(HoldMath.holdable(50.1D, 50.0D));

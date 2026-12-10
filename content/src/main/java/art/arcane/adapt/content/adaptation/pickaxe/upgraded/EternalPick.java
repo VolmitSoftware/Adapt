@@ -85,7 +85,7 @@ public class EternalPick extends SkillUpgrade<EternalPick.Config> {
     return true;
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerItemDamageEvent e) {
     repair.onItemDamage(e);
     PlayerRef player = e.player();

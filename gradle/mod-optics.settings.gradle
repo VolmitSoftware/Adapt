@@ -1,5 +1,7 @@
 // Optics comes from the local Wormholes checkout, like VolmLib: -PlocalWormholesDirectory, WORMHOLES_DIR, or a
-// Wormholes folder beside any ancestor of the Adapt checkout. Nothing is published.
+// Wormholes folder beside any ancestor of the Adapt checkout. Nothing is published. The sources compile in the
+// adapter's own :optics subproject, never as an included build: that would share the adapter's project cache dir,
+// where its root tasks (`:compileJava`) collide with the adapter's own and Gradle deletes one's outputs as stale.
 File opticsAdaptRoot = new File(settingsDir, '../..').canonicalFile
 String configuredWormholes = providers.gradleProperty('localWormholesDirectory')
     .orElse(providers.environmentVariable('WORMHOLES_DIR'))
@@ -12,21 +14,21 @@ if (configuredWormholes != null && !configuredWormholes.isBlank()) {
     File ancestor = opticsAdaptRoot
     while (ancestor != null && wormholesDirectory == null) {
         File candidate = new File(ancestor, 'Wormholes')
-        if (new File(candidate, 'optics/settings.gradle').isFile()) {
+        if (new File(candidate, 'optics/src/main/java').isDirectory()) {
             wormholesDirectory = candidate
         }
         ancestor = ancestor.parentFile
     }
 }
-if (wormholesDirectory == null || !new File(wormholesDirectory, 'optics/settings.gradle').isFile()) {
+if (wormholesDirectory == null || !new File(wormholesDirectory, 'optics/src/main/java').isDirectory()) {
     throw new GradleException("Adapt mod builds shade Optics from a Wormholes checkout, and none was found"
         + (wormholesDirectory == null ? '' : " at ${wormholesDirectory}")
         + ". Pass -PlocalWormholesDirectory=<path>, set WORMHOLES_DIR, or put Wormholes beside Adapt.")
 }
 gradle.ext.localWormholesDirectory = wormholesDirectory.canonicalFile
-includeBuild(new File(wormholesDirectory, 'optics')) {
-    name = 'optics'
-    dependencySubstitution {
-        substitute(module('art.arcane:optics')).using(project(':'))
-    }
-}
+
+// The subproject has no files of its own; mod-optics.gradle points it at the Wormholes sources.
+File opticsProjectDirectory = new File(settingsDir, 'build/optics')
+opticsProjectDirectory.mkdirs()
+include(':optics')
+project(':optics').projectDir = opticsProjectDirectory

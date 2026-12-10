@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillTaming;
@@ -14,7 +15,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -57,6 +60,36 @@ class LibraryCatTest {
     cat(false);
 
     assertThat(offerCost()).isEqualTo(5);
+  }
+
+  @Test
+  void theCatShowsOnEveryPrepareAndOnlyTheEnchantStartsTheCooldown() {
+    bench.ability("enchanting", "taming", AbilitySlot.SECOND, 1);
+    LibraryCat library = bench.handler("enchanting", "taming", AbilitySlot.SECOND, LibraryCat.class);
+    PairCooldowns.set(library, 60_000L);
+    cat(true);
+
+    assertThat(offerCost()).isEqualTo(6);
+    assertThat(offerCost()).isEqualTo(6);
+    assertThat(bench.ready(library)).isTrue();
+    enchant();
+    assertThat(bench.ready(library)).isFalse();
+  }
+
+  @Test
+  void anEnchantWithTheCatStandingStartsNoCooldown() {
+    bench.ability("enchanting", "taming", AbilitySlot.SECOND, 1);
+    LibraryCat library = bench.handler("enchanting", "taming", AbilitySlot.SECOND, LibraryCat.class);
+    PairCooldowns.set(library, 60_000L);
+    cat(false);
+
+    assertThat(offerCost()).isEqualTo(5);
+    enchant();
+    assertThat(bench.ready(library)).isTrue();
+  }
+
+  private void enchant() {
+    Moves.enchant(bench, FakeItem.tool("iron_pickaxe", 250), 0, 6, new HashMap<>(Map.of(Id.minecraft("efficiency"), 1)));
   }
 
   private void cat(boolean sitting) {

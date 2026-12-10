@@ -54,7 +54,7 @@ final class EntityGapTranslations {
       art.arcane.adapt.platform.event.CancellableEvent core;
       if (event instanceof org.bukkit.event.entity.CreatureSpawnEvent creature) {
         core = new CreatureSpawnEvent(living(creature.getEntity()), BukkitRefs.loc(creature.getLocation()),
-            GapEventMaps.spawnReason(creature.getSpawnReason()));
+            GapEventMaps.spawnReason(creature.getSpawnReason()), entity(MobConversions.source(creature.getEntity())));
       } else if (event instanceof org.bukkit.event.entity.ItemSpawnEvent item) {
         core = new ItemSpawnEvent(BukkitRefs.itemEntity(item.getEntity()), BukkitRefs.loc(item.getLocation()));
       } else {

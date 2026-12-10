@@ -54,6 +54,7 @@ import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.item.ChronoTimeBombItem;
@@ -329,6 +330,11 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
 
     ItemRef hand = getItemInHand(p, handSlot);
     if (!ChronoTimeBombItem.isBindableItem(hand)) {
+      return;
+    }
+
+    if (BlockClicks.opensBlock(e)) {
+      e.setUseItem(UseResult.DENY);
       return;
     }
 
@@ -1341,12 +1347,24 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
         1, HARD_MAX_ENTITIES_PER_REGION);
     int scheduled = 0;
     for (EntityRef entity : chunkEntities) {
+      if (!fieldCandidate(field, entity)) {
+        continue;
+      }
       if (scheduled >= entityLimit || !pulse.tryClaimEntity()) {
         break;
       }
       scheduled++;
       AdaptApi.scheduler().runEntity(entity, () -> evaluateFieldEntity(field, entity, pulse, System.currentTimeMillis()));
     }
+  }
+
+  /**
+   * Whether the scan spends entity budget on {@code entity}. The fallback sand dome stands dozens of displays on the
+   * centre; counting them used up the budget before the scan reached any mob.
+   */
+  private boolean fieldCandidate(TemporalField field, EntityRef entity) {
+    return field.contains(entity.location())
+        && (entity.uuid().equals(field.owner()) || !isProtectedFriendlyOwned(field.owner(), entity));
   }
 
   private void reconcileFrozenPlayers(long now) {

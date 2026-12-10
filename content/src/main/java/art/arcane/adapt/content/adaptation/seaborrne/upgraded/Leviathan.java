@@ -133,7 +133,7 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     release(e.player());
   }

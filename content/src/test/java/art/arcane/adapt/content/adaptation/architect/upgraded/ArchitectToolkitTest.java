@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.architect.upgraded;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -40,6 +41,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 
 import java.nio.file.Path;
@@ -293,7 +296,7 @@ class ArchitectToolkitTest {
     player.inventory().setItem(21, new FakeItem(OAK, 10));
 
     click(InteractAction.LEFT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
-    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(21, Y + 1, 0), BlockFace.UP);
+    copy(world.blockAt(21, Y + 1, 0));
     BlockRef ground = world.set(30, Y - 1, 0, "stone").blockAt(30, Y - 1, 0);
     click(InteractAction.RIGHT_CLICK_BLOCK, ground, BlockFace.UP);
     platform.scheduler().advance(5);
@@ -308,6 +311,148 @@ class ArchitectToolkitTest {
     assertThat(world.blockAt(29, Y + 1, 0).type()).isEqualTo(OAK);
     assertThat(count(STONE)).isEqualTo(8);
     assertThat(count(OAK)).isEqualTo(9);
+  }
+
+  /**
+   * Paper answers the item use that follows a block click with a second block click on its own ray trace when the
+   * held item changed, and setting a corner rewrites the template. That echo lands on a neighbour of the corner.
+   */
+  @Test
+  void theEchoOfTheFirstCornerClickNeverCopiesHalfThePatch() {
+    mutate();
+    learn(Skyhook.class, 3);
+    Id stoneBricks = Id.minecraft("stone_bricks");
+    for (int x = 3068; x <= 3075; x++) {
+      for (int z = 3066; z <= 3073; z++) {
+        world.set(x, 62, z, "grass_block");
+      }
+    }
+    world.set(3073, 63, 3069, "stone_bricks").set(3074, 63, 3069, "stone_bricks")
+        .set(3073, 63, 3070, "stone_bricks").set(3074, 63, 3070, "stone_bricks");
+    player.holding(template().create(new MasonsTemplate.Data()));
+    player.inventory().setItem(1, new FakeItem(stoneBricks, 8));
+
+    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(3073, 63, 3070), BlockFace.UP);
+    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(3074, 63, 3070), BlockFace.UP);
+    platform.scheduler().advance(24);
+    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(3074, 63, 3069), BlockFace.UP);
+    copy(world.blockAt(3074, 63, 3069));
+    platform.scheduler().advance(30);
+    BlockRef ground = world.blockAt(3069, 62, 3069);
+    click(InteractAction.RIGHT_CLICK_BLOCK, ground, BlockFace.UP);
+    platform.scheduler().advance(15);
+    click(InteractAction.RIGHT_CLICK_BLOCK, ground, BlockFace.UP);
+    platform.scheduler().advance(10);
+
+    assertThat(template().read(player.inventory().mainHand()).orElseThrow().pattern.count()).isEqualTo(4);
+    assertThat(placed(List.of(world.blockAt(3068, 63, 3068), world.blockAt(3069, 63, 3068),
+        world.blockAt(3068, 63, 3069), world.blockAt(3069, 63, 3069)))).isEqualTo(4);
+    assertThat(count(stoneBricks)).isEqualTo(4);
+  }
+
+  @Test
+  void usesInTheTicksAfterTheFirstCornerCopyNothing() {
+    mutate();
+    learn(Skyhook.class, 1);
+    world.set(20, Y, 0, "stone").set(21, Y, 0, "stone");
+    player.holding(template().create(new MasonsTemplate.Data()));
+
+    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
+    for (int tick = 1; tick <= 4; tick++) {
+      platform.scheduler().advance(1);
+      click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
+    }
+
+    MasonsTemplate.Data data = template().read(player.inventory().mainHand()).orElseThrow();
+    assertThat(data.hasPattern()).isFalse();
+    assertThat(data.corner).containsExactly(20, Y, 0);
+  }
+
+  @Test
+  void aHeldCopyClickNeverPreviewsOrBuildsAndAFreshClickPreviews() {
+    mutate();
+    learn(Skyhook.class, 1);
+    world.set(20, Y, 0, "stone").set(21, Y, 0, "stone");
+    player.holding(template().create(new MasonsTemplate.Data()));
+    player.inventory().setItem(20, new FakeItem(STONE, 10));
+    click(InteractAction.LEFT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
+
+    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(21, Y, 0), BlockFace.UP);
+    for (int tick = 4; tick <= 40; tick += 4) {
+      platform.scheduler().advance(4);
+      click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(21, Y, 0), BlockFace.UP);
+    }
+    platform.scheduler().advance(5);
+    assertThat(world.blockAt(21, Y + 1, 0).isAir()).isTrue();
+    assertThat(world.blockAt(20, Y + 1, 0).isAir()).isTrue();
+    assertThat(count(STONE)).isEqualTo(10);
+
+    platform.scheduler().advance((int) (UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS) + 1);
+    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(21, Y, 0), BlockFace.UP);
+    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(21, Y, 0), BlockFace.UP);
+    platform.scheduler().advance(5);
+
+    assertThat(count(STONE)).isEqualTo(8);
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {3, 4})
+  void aRealPlayerSetsTheSecondCornerOnAnotherBlockTicksAfterTheFirst(int gap) {
+    mutate();
+    learn(Skyhook.class, 1);
+    world.set(20, Y, 0, "stone").set(21, Y, 0, "stone");
+    player.holding(template().create(new MasonsTemplate.Data()));
+
+    rewritingClick(world.blockAt(20, Y, 0));
+    platform.scheduler().advance(gap);
+    rewritingClick(world.blockAt(21, Y, 0));
+
+    MasonsTemplate.Data data = template().read(player.inventory().mainHand()).orElseThrow();
+    assertThat(data.hasPattern()).isTrue();
+    assertThat(data.pattern.count()).isEqualTo(2);
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {3, 4})
+  void theSameCornerAgainAtTheRepeatCadenceIsRefusedAndTheOppositeCornerLaterCopies(int gap) {
+    mutate();
+    learn(Skyhook.class, 1);
+    world.set(20, Y, 0, "stone").set(21, Y, 0, "stone");
+    player.holding(template().create(new MasonsTemplate.Data()));
+
+    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
+    platform.scheduler().advance(gap);
+    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
+    MasonsTemplate.Data held = template().read(player.inventory().mainHand()).orElseThrow();
+    assertThat(held.hasPattern()).isFalse();
+    assertThat(held.corner).containsExactly(20, Y, 0);
+
+    platform.scheduler().advance(8);
+    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(21, Y, 0), BlockFace.UP);
+
+    MasonsTemplate.Data data = template().read(player.inventory().mainHand()).orElseThrow();
+    assertThat(data.hasPattern()).isTrue();
+    assertThat(data.pattern.count()).isEqualTo(2);
+  }
+
+  @Test
+  void aDoubleClickFourTicksAfterTheCopyPreviewsThenStamps() {
+    mutate();
+    learn(Skyhook.class, 1);
+    world.set(20, Y, 0, "stone").set(21, Y, 0, "stone");
+    BlockRef ground = world.set(30, Y - 1, 5, "stone").blockAt(30, Y - 1, 5);
+    player.holding(template().create(new MasonsTemplate.Data()));
+    player.inventory().setItem(20, new FakeItem(STONE, 10));
+    click(InteractAction.LEFT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
+    rewritingClick(world.blockAt(21, Y, 0));
+
+    platform.scheduler().advance(4);
+    click(InteractAction.RIGHT_CLICK_BLOCK, ground, BlockFace.UP);
+    platform.scheduler().advance(4);
+    click(InteractAction.RIGHT_CLICK_BLOCK, ground, BlockFace.UP);
+    platform.scheduler().advance(10);
+
+    assertThat(count(STONE)).isEqualTo(8);
   }
 
   @Test
@@ -332,7 +477,7 @@ class ArchitectToolkitTest {
     player.inventory().setItem(20, new FakeItem(Id.minecraft("oak_slab"), 4));
 
     click(InteractAction.LEFT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
-    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(21, Y, 0), BlockFace.UP);
+    copy(world.blockAt(21, Y, 0));
     BlockRef ground = world.set(30, Y - 1, 5, "stone").blockAt(30, Y - 1, 5);
     click(InteractAction.RIGHT_CLICK_BLOCK, ground, BlockFace.UP);
     click(InteractAction.RIGHT_CLICK_BLOCK, ground, BlockFace.UP);
@@ -455,7 +600,7 @@ class ArchitectToolkitTest {
     player.inventory().setItem(21, new FakeItem(STONE, 1));
 
     click(InteractAction.LEFT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
-    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(21, Y, 0), BlockFace.UP);
+    copy(world.blockAt(21, Y, 0));
     click(InteractAction.LEFT_CLICK_AIR, null, null);
     BlockRef ground = world.set(40, Y - 1, 0, "stone").blockAt(40, Y - 1, 0);
     click(InteractAction.RIGHT_CLICK_BLOCK, ground, BlockFace.UP);
@@ -477,7 +622,7 @@ class ArchitectToolkitTest {
     player.holding(template);
     player.inventory().setItem(20, new FakeItem(STONE, 64));
     click(InteractAction.LEFT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
-    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
+    copy(world.blockAt(20, Y, 0));
     ItemRef wand = ChalkWandItem.create(Mode.LINE);
     ChalkWandItem.writePlan(wand, new Plan(world.uid(), List.of(new Point(0, Y, 8), new Point(20, Y, 8)), Plane.XZ));
     player.inventory().setItem(1, wand);
@@ -502,7 +647,7 @@ class ArchitectToolkitTest {
     player.inventory().setItem(20, new FakeItem(STONE, 64));
     player.inventory().setItem(22, new FakeItem(Id.minecraft("iron_nugget"), 9));
     click(InteractAction.LEFT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
-    click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
+    copy(world.blockAt(20, Y, 0));
     ItemRef wand = ChalkWandItem.create(Mode.LINE);
     ChalkWandItem.writePlan(wand, new Plan(world.uid(), List.of(new Point(0, Y, 8), new Point(20, Y, 8)), Plane.XZ));
     player.inventory().setItem(1, wand);
@@ -665,10 +810,23 @@ class ArchitectToolkitTest {
         player.inventory().mainHand(), null, BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
+  /** Right-clicks the second corner, then waits until the next use is a click of its own. */
+  private void copy(BlockRef corner) {
+    click(InteractAction.RIGHT_CLICK_BLOCK, corner, BlockFace.UP);
+    platform.scheduler().advance((int) (UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS) + 1);
+  }
+
   private void click(InteractAction action, BlockRef block, BlockFace face) {
     UseResult blockUse = block == null ? UseResult.DENY : UseResult.DEFAULT;
     adapt.post(new PlayerInteractEvent(player, action, Hand.MAIN_HAND, player.inventory().mainHand(), block, face, null,
         blockUse, UseResult.DEFAULT));
+  }
+
+  /** A right click that rewrites the held template: Paper follows it with a second click on the block, its use denied. */
+  private void rewritingClick(BlockRef block) {
+    click(InteractAction.RIGHT_CLICK_BLOCK, block, BlockFace.UP);
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, player.inventory().mainHand(),
+        block, BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private List<BlockRef> row(int fromX, int toX) {

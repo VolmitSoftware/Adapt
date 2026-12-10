@@ -66,8 +66,8 @@ class AgilityRollLandingTest {
   @Test
   void inputWindowGivesAtLeastEightTicksAtTheFirstLevelAndWidensWithLevels() {
     AgilityRollLanding.Config config = new AgilityRollLanding.Config();
-    long firstLevel = AgilityRollLanding.inputWindowMillis(config.inputWindowMillisBase, config.inputWindowMillisFactor, 0.2D);
-    long maxLevel = AgilityRollLanding.inputWindowMillis(config.inputWindowMillisBase, config.inputWindowMillisFactor, 1D);
+    long firstLevel = AgilityRollLanding.inputWindowMillis(config.inputWindowMillisBase, config.inputWindowMillisFactor, 0.2D, 1D);
+    long maxLevel = AgilityRollLanding.inputWindowMillis(config.inputWindowMillisBase, config.inputWindowMillisFactor, 1D, 1D);
 
     assertThat(firstLevel).isGreaterThanOrEqualTo(400L);
     assertThat(maxLevel).isGreaterThan(firstLevel);

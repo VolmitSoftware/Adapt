@@ -133,6 +133,22 @@ public final class CatalogIndex {
     return level == null ? 0 : Math.max(0, level);
   }
 
+  /**
+   * The level {@code adaptation} acts at for a player holding it at {@code level}: raised by the masterwork bonus of its
+   * skill as the server raises it, past the max level only when its bonus counts there. Setting choices unlock at it and
+   * masterwork bonus pips run up to it; costs, refunds and learned pips keep reading {@code level}.
+   */
+  public int effectLevel(PlayerView player, AdaptationView adaptation, int level) {
+    SkillLineView line = line(player, adaptation.skillId());
+    if (level <= 0 || line == null || !line.masterwork().masterworked()) {
+      return level;
+    }
+    MasterworkView rules = catalog.masterwork();
+    MasterworkView.Entry entry = rules.entry(adaptation.skillId());
+    MasterworkView.Gain gain = entry == null ? null : entry.gain(adaptation.id());
+    return gain != null && gain.pastMax() ? level + rules.bonusLevels() : rules.boostedLevel(level, adaptation.maxLevel());
+  }
+
   /** Whether the player bought the Mastery {@code masteryId}. */
   public static boolean bought(PlayerView player, String masteryId) {
     return player != null && player.masteries().contains(masteryId);

@@ -197,7 +197,7 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
     if (preference == DIRECTION) {
       return preference(player.player(), ACTIVATION) == Activation.MANUAL;
     }
-    return preference != REACTIVE_DIRECTION || (getLevel(player) >= 2
+    return preference != REACTIVE_DIRECTION || (getActiveLevel(player.player()) >= 2
         && preference(player.player(), ACTIVATION) == Activation.REACTIVE);
   }
 
@@ -259,7 +259,7 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
         || !isReactiveAttack(event.cause(), event.finalDamage())
         || replayingAttacks.containsKey(player.uuid())
         || !isBlinkEligible(player)
-        || getLevel(player) < 2
+        || getActiveLevel(player) < 2
         || preference(player, ACTIVATION) != Activation.REACTIVE
         || isOnCooldown(player)) {
       return;
@@ -595,7 +595,7 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
 
   private double getPearlDamage(int level) {
     return calculatePearlDamage(
-        level,
+        costLevel(level),
         getConfig().pearlDamageBase,
         getConfig().pearlDamageReductionPerLevel,
         getConfig().minimumPearlDamage

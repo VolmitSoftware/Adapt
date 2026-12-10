@@ -34,8 +34,6 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.player.SkillProgress;
-import art.arcane.adapt.api.preference.CommonPreferences;
-import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
@@ -49,7 +47,6 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerExpChangeEvent;
 import art.arcane.adapt.platform.value.Id;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -86,14 +83,6 @@ public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
     return false;
   }
 
-  @Override
-  public List<PlayerPreference<?>> getPlayerPreferences() {
-    List<PlayerPreference<?>> preferences = new ArrayList<>();
-    preferences.add(CommonPreferences.ENABLED);
-    preferences.addAll(Scholar.SKIPS.subList(0, Math.max(0, Math.min(getConfig().scholarPicks, Scholar.SKIPS.size()))));
-    return preferences;
-  }
-
   /** The joint-effect values of Scholar, by placeholder. */
   public Map<String, String> scholarValues() {
     return Map.of("picks", Format.f((long) getConfig().scholarPicks));
@@ -124,7 +113,7 @@ public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
 
     ThreadLocalRandom random = ThreadLocalRandom.current();
     SkillProgress skill = masterworked(p) ? Collections.min(skills, UnityPrime.LOWEST_FIRST) : skills.get(random.nextInt(skills.size()));
-    DiscoveryXpShare.feed(skill, getXPGained(getLevelPercent(getLevel(p)), random.nextInt(3) + 1), getId() + ":distribution");
+    DiscoveryXpShare.feed(skill, getXPGained(getLevelPercent(getActiveLevel(p)), random.nextInt(3) + 1), getId() + ":distribution");
     double distributed = ap.stat("discovery.unity.orbs-distributed");
     ap.addStat("discovery.unity.orbs-distributed", 1);
 

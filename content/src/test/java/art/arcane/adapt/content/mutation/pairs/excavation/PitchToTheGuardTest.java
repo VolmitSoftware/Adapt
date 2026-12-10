@@ -11,6 +11,7 @@ import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.platform.event.player.UseResult;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -97,6 +98,18 @@ class PitchToTheGuardTest {
     golem(art.arcane.adapt.content.golem.GolemCoreType.GUARDIAN, 4.5D, 0.5D, null);
 
     Ground.sneakUseAir(bench);
+    double heaved = zombie.damageTaken();
+    bench.advance(25);
+
+    assertThat(zombie.damageTaken() - heaved).isCloseTo(12D, within(1.0E-9D));
+  }
+
+  @Test
+  void aWavePaperPostsOnADeniedBlockStillPitches() {
+    FakeLiving zombie = learn(1);
+    golem(art.arcane.adapt.content.golem.GolemCoreType.GUARDIAN, 4.5D, 0.5D, null);
+
+    Ground.sneakUseDeniedBlock(bench, UseResult.DEFAULT);
     double heaved = zombie.damageTaken();
     bench.advance(25);
 

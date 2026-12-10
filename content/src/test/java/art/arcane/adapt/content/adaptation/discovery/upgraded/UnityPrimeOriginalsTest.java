@@ -145,7 +145,7 @@ class UnityPrimeOriginalsTest {
     PlayerInteractEvent press = press();
 
     ItemRef held = player.inventory().mainHand();
-    assertThat(press.isCancelled()).isTrue();
+    assertThat(press.useItem()).isEqualTo(UseResult.DENY);
     assertThat(held.damage()).isZero();
     verify(experience, times(1)).setExperiencePoints(player, 25 - 17);
   }
@@ -183,7 +183,7 @@ class UnityPrimeOriginalsTest {
 
   private PlayerInteractEvent press() {
     return adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private void installExperience(int points) {

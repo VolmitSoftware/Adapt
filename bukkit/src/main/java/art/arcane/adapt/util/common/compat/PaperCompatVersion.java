@@ -9,10 +9,7 @@ import org.bukkit.Material;
 import org.bukkit.block.data.type.CaveVinesPlant;
 import org.bukkit.entity.CopperGolem;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.MenuType;
 
 import java.lang.reflect.Method;
 import java.util.Locale;
@@ -154,24 +151,6 @@ final class PaperCompatVersion {
       }
     }
     return Form.capitalizeWords(item.getType().name().toLowerCase(Locale.ROOT).replace('_', ' '));
-  }
-
-  static void openMenu(Player player, InventoryType type, String title) {
-    MenuType.Typed<?, ?> menu;
-    if (type == InventoryType.GRINDSTONE) {
-      menu = MenuType.GRINDSTONE;
-    } else if (type == InventoryType.ANVIL) {
-      menu = MenuType.ANVIL;
-    } else if (type == InventoryType.STONECUTTER) {
-      menu = MenuType.STONECUTTER;
-    } else if (type == InventoryType.CARTOGRAPHY) {
-      menu = MenuType.CARTOGRAPHY_TABLE;
-    } else if (type == InventoryType.LOOM) {
-      menu = MenuType.LOOM;
-    } else {
-      throw new IllegalArgumentException("No menu for " + type);
-    }
-    player.openInventory(menu.create(player, title));
   }
 
   private static final class SpigotBerries {

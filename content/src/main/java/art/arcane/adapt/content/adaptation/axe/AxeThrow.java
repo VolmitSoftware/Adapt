@@ -206,10 +206,16 @@ public final class AxeThrow {
 
   /**
    * One fling: {@code carried} rides the flight and comes back, drops where it lands, or is spent when it is not
-   * {@code recoverable}; {@code block} tumbles around the snowball, which shows {@code look}.
+   * {@code recoverable}; {@code block} tumbles around the snowball, which shows {@code look}. A {@code strike} lands
+   * each allowed hit itself in place of the throw's {@code damage}, {@link Rules#hit} and {@link Rules#struck}.
    */
   public record Fling(ItemRef carried, BlockStateRef block, ItemRef look, Vec3 velocity, double damage, boolean returns,
-                      boolean recoverable, int flightTicks) {
+                      boolean recoverable, int flightTicks, @Nullable Strike strike) {
+  }
+
+  /** Lands a fling's hit on {@code target}, on the target's thread, once protection and eligibility allowed it. */
+  public interface Strike {
+    void hit(PlayerRef owner, LivingRef target, Loc impact);
   }
 
   private record Flung(ProjectileRef ball, BlockStateRef block, BlockDisplayRef look) {
@@ -314,7 +320,7 @@ public final class AxeThrow {
     }
     int flightTicks = Math.max(1, fling.flightTicks());
     ThrownAxe state = new ThrownAxe(p.uuid(), carried, fling.damage(), fling.returns(), false, fling.recoverable(),
-        recoveryKey, flightDeadline(System.nanoTime(), flightTicks));
+        recoveryKey, flightDeadline(System.nanoTime(), flightTicks), fling.strike());
     synchronized (lifecycleLock) {
       if (closing.get()) {
         ball.remove();
@@ -386,7 +392,7 @@ public final class AxeThrow {
       }
     }
     ThrownAxe state = new ThrownAxe(ownerId, carried, fling.damage(), fling.returns(), false, fling.recoverable(),
-        recoveryKey, flightDeadline(System.nanoTime(), flightTicks));
+        recoveryKey, flightDeadline(System.nanoTime(), flightTicks), fling.strike());
     synchronized (lifecycleLock) {
       if (closing.get()) {
         flying.remove();
@@ -664,7 +670,8 @@ public final class AxeThrow {
         defaultConsumed.get() && broken,
         recoverable,
         recoveryKey,
-        flightDeadline(System.nanoTime(), flightTicks)
+        flightDeadline(System.nanoTime(), flightTicks),
+        null
     );
     if (!registerThrow(ball, state)) {
       ball.remove();
@@ -808,7 +815,7 @@ public final class AxeThrow {
         ? RangedRicochetBolt.impactOf(projectile) : new RangedRicochetBolt.RicochetImpact(0, 0D);
 
     if (hit instanceof LivingRef target && thrower != null) {
-      AdaptApi.scheduler().runEntity(target, () -> prepareThrowHit(target, thrower, thrown, ricochet));
+      AdaptApi.scheduler().runEntity(target, () -> prepareThrowHit(target, thrower, thrown, ricochet, impact));
     }
     if (landed && thrower != null && impact != null) {
       AdaptApi.scheduler().runAt(impact, () -> rules.landed(thrower, impact));
@@ -907,7 +914,7 @@ public final class AxeThrow {
     }
     int flightTicks = Math.max(1, toss.flightTicks());
     ThrownAxe state = new ThrownAxe(ownerId, thrown, toss.damage(), toss.returns(), defaultConsumed && broken,
-        recoverable, recoveryKey, flightDeadline(System.nanoTime(), flightTicks));
+        recoverable, recoveryKey, flightDeadline(System.nanoTime(), flightTicks), null);
     synchronized (lifecycleLock) {
       if (closing.get()) {
         flying.remove();
@@ -1170,7 +1177,8 @@ public final class AxeThrow {
       LivingRef target,
       PlayerRef thrower,
       ThrownAxe thrown,
-      RangedRicochetBolt.RicochetImpact ricochet
+      RangedRicochetBolt.RicochetImpact ricochet,
+      Loc impact
   ) {
     if (!isEligibleThrowTarget(target, thrown.ownerId())
         || !allowsThrowImpact(target, ricochet.count(), rules.ignorePassiveMobs())) {
@@ -1182,7 +1190,7 @@ public final class AxeThrow {
     boolean passive = !AdaptationDamageTargets.allows(target, true);
     AdaptApi.scheduler().runEntity(
         thrower,
-        () -> authorizeThrowHit(thrower, target, targetLocation, playerTarget, passive, thrown, ricochet)
+        () -> authorizeThrowHit(thrower, target, targetLocation, playerTarget, passive, thrown, ricochet, impact)
     );
   }
 
@@ -1193,7 +1201,8 @@ public final class AxeThrow {
       boolean playerTarget,
       boolean passive,
       ThrownAxe thrown,
-      RangedRicochetBolt.RicochetImpact ricochet
+      RangedRicochetBolt.RicochetImpact ricochet,
+      Loc impact
   ) {
     if (!thrower.isOnline() || !owner.hasActiveAdaptation(thrower)
         || (ricochet.count() > 0 && passive && owner.preferenceEnabled(thrower, AxePreferences.IGNORE_PASSIVE))) {
@@ -1201,7 +1210,7 @@ public final class AxeThrow {
     }
     boolean allowed = playerTarget ? owner.canPVP(thrower, targetLocation) : owner.canPVE(thrower, targetLocation);
     if (allowed) {
-      AdaptApi.scheduler().runEntity(target, () -> damageThrowTarget(target, thrower, thrown, ricochet));
+      AdaptApi.scheduler().runEntity(target, () -> damageThrowTarget(target, thrower, thrown, ricochet, impact));
     }
   }
 
@@ -1209,10 +1218,15 @@ public final class AxeThrow {
       LivingRef target,
       PlayerRef thrower,
       ThrownAxe thrown,
-      RangedRicochetBolt.RicochetImpact ricochet
+      RangedRicochetBolt.RicochetImpact ricochet,
+      Loc impact
   ) {
     if (!isEligibleThrowTarget(target, thrown.ownerId())
         || !allowsThrowImpact(target, ricochet.count(), rules.ignorePassiveMobs())) {
+      return;
+    }
+    if (thrown.strike() != null) {
+      thrown.strike().hit(thrower, target, impact == null ? target.location() : impact);
       return;
     }
     ThrowDamageAttempt attempt = new ThrowDamageAttempt(thrower, target);
@@ -1790,7 +1804,8 @@ public final class AxeThrow {
       boolean broken,
       boolean recoverable,
       Id recoveryKey,
-      long expiresAtNanos
+      long expiresAtNanos,
+      @Nullable Strike strike
   ) {
     ThrownAxe {
       axe = axe.copy();

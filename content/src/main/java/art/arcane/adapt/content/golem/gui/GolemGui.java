@@ -287,7 +287,7 @@ public final class GolemGui {
   }
 
   private GolemElement bodyElement(GolemView view) {
-    GolemElement body = GolemTheme.element("golem-body", GolemGuiActions.bodyIcon(view.body()), "gui", "golemancy", "body")
+    GolemElement body = GolemTheme.element("golem-body", GolemGuiActions.bodyIcon(view.body()), "gui", "golemancy", "body", view.body().id())
         .setName(TextFormat.AQUA + Text.key("adapt.golemancy.gui.title").with("body", view.body().displayName()).resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.health").withMarkup("health", String.valueOf(view.vitals().health())).withMarkup("maximum", String.valueOf(view.vitals().maxHealth())).resolve())
         .setRole(MenuRole.INFO)
@@ -325,7 +325,7 @@ public final class GolemGui {
       modes.add(mode.displayName().resolve());
     }
     String current = view.mode().displayName().resolve();
-    return GolemTheme.element("golem-mode", GolemGuiActions.modeIcon(view.mode()), "gui", "golemancy", "mode")
+    return GolemTheme.element("golem-mode", GolemGuiActions.modeIcon(view.mode()), "gui", "golemancy", "mode", view.mode().id())
         .setName(TextFormat.YELLOW + Text.key("adapt.golemancy.gui.mode").withMarkup("mode", String.valueOf(current)).resolve())
         .addLore(help)
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.cycle").resolve())
@@ -675,7 +675,8 @@ public final class GolemGui {
   }
 
   private GolemElement combatElement(GolemView.Toggles toggles) {
-    GolemElement combat = GolemTheme.element("golem-combat", GolemGuiActions.combatIcon(toggles.combat(), toggles.combatLocked()), "gui", "golemancy", "combat")
+    GolemElement combat = GolemTheme.element("golem-combat", GolemGuiActions.combatIcon(toggles.combat(), toggles.combatLocked()), "gui", "golemancy", "combat",
+        toggles.combatLocked() ? "locked" : toggles.combat() ? "on" : "off")
         .setName((toggles.combat() ? TextFormat.AQUA : TextFormat.RED) + GolemGuiActions.combatName(toggles.combat(), toggles.combatLocked()).resolve())
         .addLore(TextFormat.GRAY + GolemGuiActions.combatLore(toggles.combat(), toggles.combatLocked()).resolve());
     if (toggles.combatLocked()) {
@@ -689,7 +690,8 @@ public final class GolemGui {
   private GolemElement utilityElement(GolemView view) {
     GolemView.Toggles toggles = view.toggles();
     if (toggles.colossusAvailable()) {
-      return GolemTheme.element("golem-colossus", GolemGuiActions.colossusIcon(toggles.colossus()), "gui", "golemancy", "colossus")
+      return GolemTheme.element("golem-colossus", GolemGuiActions.colossusIcon(toggles.colossus()), "gui", "golemancy", "colossus",
+          toggles.colossus() ? "on" : "off")
           .setName(TextFormat.GOLD + GolemGuiActions.colossusName(toggles.colossus()).resolve())
           .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.colossus_lore").resolve())
           .onLeftClick(clicked -> toggleColossus())
@@ -697,7 +699,8 @@ public final class GolemGui {
           .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.gui.colossus_lore").resolve());
     }
     if (GolemGuiActions.hasSnowTrail(view.body())) {
-      return GolemTheme.element("golem-snow-trail", GolemGuiActions.snowTrailIcon(toggles.snowTrail()), "gui", "golemancy", "snow_trail")
+      return GolemTheme.element("golem-snow-trail", GolemGuiActions.snowTrailIcon(toggles.snowTrail()), "gui", "golemancy", "snow_trail",
+          toggles.snowTrail() ? "on" : "off")
           .setName(TextFormat.AQUA + GolemGuiActions.snowTrailName(toggles.snowTrail()).resolve())
           .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.snow_trail_lore").resolve())
           .onLeftClick(clicked -> toggleSnowTrail())
@@ -722,7 +725,7 @@ public final class GolemGui {
 
   private void placeActions(Placer target, GolemView view) {
     if (GolemPacking.packs(player)) {
-      target.place(PACK_SLOT, ACTION_ROW, GolemTheme.element("golem-pack", GolemGuiActions.bodyIcon(view.body()), "gui", "golemancy", "pack")
+      target.place(PACK_SLOT, ACTION_ROW, GolemTheme.element("golem-pack", GolemGuiActions.bodyIcon(view.body()), "gui", "golemancy", "pack", view.body().id())
           .setName(TextFormat.AQUA + Text.key("adapt.golemancy.gui.pack").resolve())
           .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.pack_lore").resolve())
           .onLeftClick(clicked -> pack())

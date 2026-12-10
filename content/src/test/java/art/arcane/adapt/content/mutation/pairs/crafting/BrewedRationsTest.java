@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -63,6 +64,19 @@ class BrewedRationsTest {
     }
     assertThat(craft.bench.platform.recipes().registered().stream()
         .filter((Id key) -> key.path().startsWith(BrewedRations.RECIPE_PREFIX)).count()).isEqualTo(BrewedRations.FOODS.size());
+  }
+
+  @Test
+  void noBrewingPairRecipeMatchesAPotionByPredicate() {
+    craft.mutateOnly();
+    Id potion = Id.minecraft("potion");
+
+    for (Id key : List.of(PotionSplice.RECIPE, SteepedLining.RECIPE)) {
+      RecipeSpec.Shapeless recipe = (RecipeSpec.Shapeless) craft.bench.platform.recipes().spec(key);
+      assertThat(recipe.ingredients()).noneMatch((Ingredient ingredient) ->
+          ingredient instanceof Ingredient.Matching matching && potion.equals(matching.base()));
+      assertThat(recipe.ingredients()).contains(Ingredient.of(potion));
+    }
   }
 
   @Test

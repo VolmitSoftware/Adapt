@@ -96,7 +96,7 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
     return level > 0 && preference(player, RangedPreferences.SHOTS).accepts(weapon) ? level : 0;
   }
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.NORMAL)
   public void on(ProjectileLaunchEvent e) {
     ProjectileRef arrow = e.projectile();
     if (RangedHeartseeker.isSeekingProjectile(arrow)
@@ -111,7 +111,6 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
     }
     RangedShots.pierce(arrow, level);
     PIERCE_INITIALIZED.set(arrow, true);
-    xp(player, 5);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -164,9 +163,13 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
     }
   }
 
+  /** An arrow that passed through one creature into another: the second hit pays, later ones only count. */
   private void rewardPiercingHitOwned(PlayerRef player, int hits) {
     if (!player.isOnline()) {
       return;
+    }
+    if (hits == 2) {
+      xp(player, 5);
     }
     addStat(player, "ranged.piercing.extra-hits", 1);
     if (hits >= 4 && grantOnce(player, "challenge_ranged_piercing_4")) {

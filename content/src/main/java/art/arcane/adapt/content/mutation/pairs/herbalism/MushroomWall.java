@@ -163,7 +163,7 @@ public final class MushroomWall extends PairAbility<MushroomWall.Config> {
     walls.on(e);
   }
 
-  @Handle(priority = EventPriority.HIGHEST)
+  @Handle(priority = EventPriority.LOWEST)
   public void on(BlockBreakEvent e) {
     walls.on(e);
   }

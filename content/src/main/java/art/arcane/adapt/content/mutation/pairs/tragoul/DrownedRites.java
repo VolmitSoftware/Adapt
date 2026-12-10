@@ -139,7 +139,6 @@ public final class DrownedRites extends ServantRaiseAbility<DrownedRites.Config>
     if (owner != null && canDamageTarget(owner, victim)) {
       AdaptApi.scheduler().runEntity(victim, () -> {
         if (victim.isValid() && !victim.isDead()) {
-          victim.setNoDamageTicks(0);
           AbilityDamage.deal(victim, getConfig().lightningDamage, owner);
         }
       });

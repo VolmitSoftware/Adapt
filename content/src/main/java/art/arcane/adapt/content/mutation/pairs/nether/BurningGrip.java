@@ -162,7 +162,7 @@ public final class BurningGrip extends PairAbility<BurningGrip.Config> {
       return;
     }
     target.setFireTicks(Math.max(target.fireTicks(), PULSE_TICKS * 2));
-    AbilityDamage.deal(target, damage, player);
+    AbilityDamage.repeat(target, damage, player);
     cue(target.location().add(0D, 0.8D, 0D), new FxCue(NetherDeclarations.Cues.GRIP_SEAR, FxArgs.builder()
             .entity("holder", player.uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fallback) -> fallback.burst(Particles.FLAME, 5, 0.3D));

@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.MutationPrice;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.SkillPair;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
@@ -103,6 +104,18 @@ public final class MutationAdaptation extends SimpleAdaptation<MutationAdaptatio
       AdaptAttributeService.get().removeAll(player, signature.getId().toString());
     }
     signature.onLevelChanged(player, level);
+  }
+
+  /**
+   * Switching this ability or its page off gates the signature's runs here, not in the signature, so the modifiers it
+   * keeps on the player come off here as they do on an unlearn.
+   */
+  @Override
+  public void onPlayerPreferencesChanged(PlayerProfile profile) {
+    PlayerRef player = profile.player();
+    if (player != null && getActiveLevel(player) <= 0) {
+      AdaptAttributeService.get().removeAll(player, signature.getId().toString());
+    }
   }
 
     /** How long after a run this ability waits: its signature's cooldown. */

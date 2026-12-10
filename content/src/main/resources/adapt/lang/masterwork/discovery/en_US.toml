@@ -4,7 +4,13 @@
 [skill.discovery]
 masterwork_perk = "Naturalist: a species whose Field Notes bonus is at its cap is Studied. Insight reads it in full at once, you see it through walls within {range} blocks, and its first hit on you in each fight deals nothing. A fight ends after {fight} without a hit from that creature."
 masterwork_capstone = "You see Studied creatures through walls within {range} blocks, and your first hit on one in each fight is a critical hit."
-scholar_skip = "Scholar: skipped skill {n}"
+
+[skill.discovery.scholar]
+open = "Choose skills"
+skip = "Skip"
+feed = "Feed"
+skipped = "Skipped"
+full = "Full"
 
 [skill.discovery.mastery]
 field_guide = "Field Guide"
@@ -28,13 +34,13 @@ masterwork = "Vanilla experience goes to your lowest-level skill instead of a ra
 masterwork = "When it saves you, nearby mobs targeting you lose track of you."
 
 [discovery.villager]
-masterwork = "The better prices no longer cost experience levels."
+masterwork = "When the better prices do not come through, your action bar tells you."
 
 [discovery.better_mending]
-masterwork = "A press that finishes the held item spends the rest of its XP allowance on Mending armor you wear."
+masterwork = "After a press, your action bar shows the XP still needed to fully mend the item."
 
 [discovery.cartographer_pulse]
-masterwork = "Pulses no longer cost hunger."
+masterwork = "Pulses search 50% farther."
 
 [discovery.insight]
 masterwork = "Holding your look on a creature for 2 seconds marks it: it glows for you through walls and takes double your Field Notes bonus."

@@ -22,6 +22,7 @@ import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuLayout;
+import art.arcane.adapt.platform.menu.MenuPaging;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
@@ -54,6 +55,8 @@ public final class TrackersCompass extends MutationTool<TrackersCompass.Data> {
   private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
   private static final double VERTICAL_RANGE = 48D;
   private static final int RESCAN_PULSES = 6;
+  private static final int KIND_ROWS = 4;
+  private static final int PER_PAGE = KIND_ROWS * MenuSheet.WIDTH;
   private final ApexPredator apex;
   private final Map<UUID, Lock> locks = playerState();
 
@@ -313,29 +316,47 @@ public final class TrackersCompass extends MutationTool<TrackersCompass.Data> {
       HudStatus.ambient(player, HUD_PURPOSE, TextFormat.GRAY + Text.key("adapt.tool.hunter.trackers_compass.empty").resolve());
       return;
     }
-    AdaptApi.platform().menus().open(player, menu(data));
+    AdaptApi.platform().menus().open(player, menu(player, data, 0));
   }
 
-  /** One row per killed kind, the ones this compass tracks lit and valued "Tracking"; picking one tracks it. */
-  ChestMenu menu(Data data) {
-    int shown = Math.min(data.killed.size(), ChestMenu.COLUMNS * 2);
-    MenuSheet sheet = MenuSheet.plain(shown > ChestMenu.COLUMNS ? 2 : 1).layout(MenuLayout.LIST).theme(THEME)
-        .title(Text.key("adapt.tool.hunter.trackers_compass.menu").resolve());
-    for (int slot = 0; slot < shown; slot++) {
-      Id kind = Id.parse(data.killed.get(slot));
+  /**
+   * One page of killed kinds, the ones this compass tracks lit and valued "Tracking"; picking one tracks it. The last
+   * row closes the menu and turns the pages.
+   */
+  ChestMenu menu(PlayerRef viewer, Data data, int page) {
+    MenuPaging paging = MenuSheet.paging(page, data.killed.size(), PER_PAGE);
+    int start = paging.page() * PER_PAGE;
+    int end = Math.min(data.killed.size(), start + PER_PAGE);
+    int kindRows = paging.pages() > 1 ? KIND_ROWS : Math.max(1, (end - start + MenuSheet.WIDTH - 1) / MenuSheet.WIDTH);
+    MenuSheet sheet = MenuSheet.plain(kindRows + 1).layout(MenuLayout.LIST).theme(THEME)
+        .title(Text.key("adapt.tool.hunter.trackers_compass.menu").resolve(viewer))
+        .closer(kindRows, viewer)
+        .pager(kindRows, paging, viewer, this::turn);
+    for (int index = start; index < end; index++) {
+      Id kind = Id.parse(data.killed.get(index));
       boolean tracked = data.kinds.contains(kind.toString());
       MenuEntry entry = MenuEntry.of(egg(kind))
           .name(kindName(kind))
           .glint(tracked)
           .role(MenuRole.ENTRY)
-          .label(ClickKind.LEFT, Text.key("adapt.tool.hunter.trackers_compass.track").resolve())
+          .label(ClickKind.LEFT, Text.key("adapt.tool.hunter.trackers_compass.track").resolve(viewer))
           .on(ClickKind.LEFT, (MenuClick click) -> pick(click, kind));
       if (tracked) {
-        entry.value(Text.key("adapt.tool.hunter.trackers_compass.tracked").resolve());
+        entry.value(Text.key("adapt.tool.hunter.trackers_compass.tracked").resolve(viewer));
       }
-      sheet.set((slot % MenuSheet.WIDTH) - (MenuSheet.WIDTH / 2), slot / MenuSheet.WIDTH, entry);
+      int shown = index - start;
+      sheet.set((shown % MenuSheet.WIDTH) - (MenuSheet.WIDTH / 2), shown / MenuSheet.WIDTH, entry);
     }
     return sheet.build();
+  }
+
+  private void turn(MenuClick click, int page) {
+    Data data = read(click.viewer().inventory().mainHand()).orElse(null);
+    if (data == null || data.killed.isEmpty()) {
+      MenuSheet.close(click);
+      return;
+    }
+    click.session().update(menu(click.viewer(), data, page));
   }
 
   /** The kind's spawn egg when the server has one, else the compass. */

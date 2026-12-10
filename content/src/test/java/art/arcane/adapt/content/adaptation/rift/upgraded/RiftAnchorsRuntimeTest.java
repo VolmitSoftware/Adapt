@@ -4,6 +4,7 @@ import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.api.mutation.MutationTool;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -12,6 +13,7 @@ import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.content.adaptation.rift.RiftAnchors;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
+import art.arcane.adapt.content.menu.RecordingSession;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -32,8 +34,11 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
+import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuButton;
+import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuLayout;
+import art.arcane.adapt.platform.menu.MenuPaging;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.menu.StorageView;
@@ -57,6 +62,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -120,6 +126,35 @@ class RiftAnchorsRuntimeTest {
     assertThat(platform.world().blockAt(6, 61, 0).isAir()).isTrue();
     assertThat(player.inventory().mainHand().amount()).isEqualTo(1);
     assertThat(anchors()).hasSize(2);
+  }
+
+  @Test
+  void anchorsThatVanishedWithoutABreakNoLongerCountTowardTheCap() {
+    mutate(1);
+    player.holding(anchorItem(3));
+    place(2);
+    place(4);
+    platform.world().set(2, 61, 0, "air");
+    platform.world().set(4, 61, 0, "air");
+
+    place(6);
+
+    assertThat(platform.world().blockAt(6, 61, 0).type()).isEqualTo(LODESTONE);
+    assertThat(anchors()).extracting(RiftAnchors.Anchor::x).containsExactly(6);
+  }
+
+  @Test
+  void theEyeListLeavesOutAnAnchorThatVanishedWithoutABreak() {
+    mutate(1);
+    player.holding(anchorItem(2));
+    place(2);
+    place(30);
+    platform.world().set(30, 61, 0, "air");
+
+    realm.openFromEye(player, null, 1);
+
+    assertThat(anchors()).extracting(RiftAnchors.Anchor::x).containsExactly(2);
+    assertThat(anchorEntries(menus.opened.getLast())).hasSize(1);
   }
 
   @Test
@@ -353,7 +388,42 @@ class RiftAnchorsRuntimeTest {
     assertThat(stranger.isCancelled()).isFalse();
     assertThat(owner.isCancelled()).isTrue();
     assertThat(menus.opened).hasSize(1);
-    assertThat(menus.opened.getFirst().buttons().values()).filteredOn(button -> button.clickable()).hasSize(1);
+    assertThat(anchorEntries(menus.opened.getFirst())).filteredOn(button -> button.clickable()).hasSize(1);
+  }
+
+  @Test
+  void clicksInTheTicksAfterTheLastAnchorIsPlacedOpenNothing() {
+    mutate(1);
+    player.holding(anchorItem(1));
+    BlockRef anchor = platform.world().blockAt(2, 61, 0);
+
+    placeClick(2);
+    for (int tick = 1; tick <= 4; tick++) {
+      platform.scheduler().advance(1);
+      adapt.post(rightClick(player, anchor));
+    }
+
+    assertThat(anchor.type()).isEqualTo(LODESTONE);
+    assertThat(menus.opened).isEmpty();
+  }
+
+  @Test
+  void aHeldPlacingClickNeverOpensTheAnchorListAndAFreshClickDoes() {
+    mutate(1);
+    player.holding(anchorItem(1));
+    BlockRef anchor = platform.world().blockAt(2, 61, 0);
+    placeClick(2);
+    for (int tick = 4; tick <= 40; tick += 4) {
+      platform.scheduler().advance(4);
+      adapt.post(rightClick(player, anchor));
+    }
+    assertThat(anchor.type()).isEqualTo(LODESTONE);
+    assertThat(menus.opened).isEmpty();
+
+    platform.scheduler().advance((int) (UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS) + 1);
+    adapt.post(rightClick(player, anchor));
+
+    assertThat(menus.opened).hasSize(1);
   }
 
   @Test
@@ -369,13 +439,88 @@ class RiftAnchorsRuntimeTest {
 
     assertThat(menu.theme()).isEqualTo(Id.adapt("rift"));
     assertThat(menu.layout()).isEqualTo(MenuLayout.LIST);
-    List<MenuButton> entries = menu.buttons().values().stream()
-        .filter((MenuButton button) -> button.meta().role() == MenuRole.ENTRY).toList();
-    assertThat(entries).hasSize(2);
+    List<MenuButton> entries = anchorEntries(menu);
+    assertThat(entries).hasSize(2).allSatisfy((MenuButton button) -> assertThat(button.meta().role()).isEqualTo(MenuRole.ENTRY));
     assertThat(entries).filteredOn((MenuButton button) -> button.icon().glint()).hasSize(1)
         .allSatisfy((MenuButton button) -> assertThat(button.meta().value()).isEqualTo("Here"));
     assertThat(entries).filteredOn((MenuButton button) -> !button.icon().glint()).hasSize(1)
         .allSatisfy((MenuButton button) -> assertThat(button.meta().value()).matches(".+ 30, \\d+, \\d+"));
+  }
+
+  @Test
+  void everyAllowedAnchorIsListedTenAPageAndThePagesTurnInPlace() {
+    mutate(1);
+    RiftAnchors store = RiftAnchors.load();
+    for (int x = 0; x < 16; x++) {
+      platform.world().set(x * 2, 61, 2, "lodestone");
+      assertThat(store.add(player.uuid(), platform.world().blockAt(x * 2, 61, 2), 16)).isNotNull();
+    }
+    List<RiftAnchors.Anchor> all = anchors();
+
+    ChestMenu first = RiftAnchorMenu.menu(realm, player, all.getFirst(), all, 1, 0);
+    RecordingSession session = new RecordingSession(player, first);
+    session.click(RecordingSession.navigation(first, "next"), ClickKind.LEFT);
+    ChestMenu second = session.menu();
+
+    assertThat(all).hasSize(16);
+    assertThat(anchorEntries(first)).hasSize(10);
+    assertThat(first.paging()).isEqualTo(new MenuPaging(0, 2, 16));
+    assertThat(session.updates()).containsExactly(second);
+    assertThat(session.isOpen()).isTrue();
+    assertThat(anchorEntries(second)).hasSize(6);
+    assertThat(second.paging()).isEqualTo(new MenuPaging(1, 2, 16));
+    assertThat(second.title()).isEqualTo(first.title());
+    assertThat(second.rows()).isEqualTo(first.rows());
+    assertThat(RecordingSession.navigation(second, "previous")).isNotEqualTo(-1);
+  }
+
+  @Test
+  void theSendButtonBesideAnAnchorSendsThisAnchorsItemsThere() throws InterruptedException {
+    mutate(1);
+    player.holding(anchorItem(2));
+    place(2);
+    place(30);
+    InventoryRef source = chest(2, 61, 1);
+    InventoryRef target = chest(30, 61, 1);
+    source.addItem(new FakeItem(STONE, 64));
+    player.inventory().setItem(10, new FakeItem(PEARL, 3));
+    player.holding(FakeItem.empty());
+    adapt.post(rightClick(player, platform.world().blockAt(2, 61, 0)));
+    ChestMenu menu = menus.opened.getFirst();
+    RecordingSession session = new RecordingSession(player, menu);
+
+    int send = slotNamed(menu, "Send Items Here");
+    session.click(send, ClickKind.LEFT);
+    settle(() -> count(target.contents(), STONE) > 0);
+
+    assertThat(menu.button(send).icon().type()).isNotEqualTo(LODESTONE);
+    assertThat(menu.button(send).meta().section()).isEqualTo(menu.button(send - 1).meta().section()).isNotEmpty();
+    assertThat(session.isOpen()).isFalse();
+    assertThat(count(target.contents(), STONE)).isEqualTo(64);
+  }
+
+  @Test
+  void theRemoveButtonForgetsAWaystoneAndTheListRedrawsInPlace() {
+    mutate(1);
+    player.holding(anchorItem(1));
+    place(2);
+    realm.addWaystone(player, new Loc(platform.world(), 20D, 61D, 0D), "structure:a", "Village");
+    player.holding(FakeItem.empty());
+    adapt.post(rightClick(player, platform.world().blockAt(2, 61, 0)));
+    ChestMenu menu = menus.opened.getFirst();
+    RecordingSession session = new RecordingSession(player, menu);
+
+    int remove = slotNamed(menu, "Remove");
+    session.click(remove, ClickKind.LEFT);
+
+    assertThat(menu.button(remove).hint().kind()).isEqualTo(MenuHint.Kind.DESTRUCTIVE);
+    assertThat(slotNamed(menu, "Send Items Here")).isEqualTo(-1);
+    assertThat(anchors()).hasSize(1);
+    assertThat(session.isOpen()).isTrue();
+    assertThat(session.updates()).hasSize(1);
+    assertThat(anchorEntries(session.menu())).hasSize(1);
+    assertThat(slotNamed(session.menu(), "Remove")).isEqualTo(-1);
+    assertThat(menus.opened).hasSize(1);
   }
 
   @Test
@@ -537,11 +682,16 @@ class RiftAnchorsRuntimeTest {
     assertThat(count(player.inventory().contents(), PEARL)).isEqualTo(3);
   }
 
+  /** Places an anchor on the ground at {@code x}, then waits until the next use is a click of its own. */
   private void place(int x) {
+    placeClick(x);
+    platform.scheduler().advance(2 + (int) (UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS) + 1);
+  }
+
+  private void placeClick(int x) {
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
         player.inventory().mainHand(), platform.world().blockAt(x, 60, 0), BlockFace.UP, null, UseResult.DEFAULT,
         UseResult.DEFAULT));
-    platform.scheduler().advance(2);
   }
 
   private void settle(BooleanSupplier done) throws InterruptedException {
@@ -555,6 +705,25 @@ class RiftAnchorsRuntimeTest {
   private static PlayerInteractEvent rightClick(PlayerRef who, BlockRef block) {
     return new PlayerInteractEvent(who, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, who.inventory().mainHand(),
         block, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT);
+  }
+
+  private static List<MenuButton> anchorEntries(ChestMenu menu) {
+    return menu.buttons().entrySet().stream()
+        .filter((Map.Entry<Integer, MenuButton> entry) -> entry.getValue().icon().type().equals(LODESTONE)
+            || entry.getValue().icon().type().equals(Id.minecraft("compass")))
+        .sorted(Map.Entry.comparingByKey())
+        .map(Map.Entry::getValue)
+        .toList();
+  }
+
+  private static int slotNamed(ChestMenu menu, String text) {
+    for (Map.Entry<Integer, MenuButton> entry : menu.buttons().entrySet()) {
+      String name = entry.getValue().icon().name();
+      if (name != null && name.contains(text)) {
+        return entry.getKey();
+      }
+    }
+    return -1;
   }
 
   private InventoryRef chest(int x, int y, int z) {

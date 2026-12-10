@@ -90,7 +90,7 @@ public class SeismicThrow extends SkillUpgrade<SeismicThrow.Config> {
     grab.strike(p, attack.target(), attack.level());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     if (!e.isSneaking()) {
       grab.unsneak(e.player());

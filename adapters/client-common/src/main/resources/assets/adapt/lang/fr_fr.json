@@ -25,6 +25,7 @@
   "adapt.screen.one_path": "Chef-d'œuvre ou mutation, jamais les deux. Définitif.",
   "adapt.screen.mutate_closed": "Fermé par le chef-d'œuvre",
   "adapt.screen.mutate_warning": "Définitif. Pas de chef-d'œuvre pour ces deux compétences.",
+  "adapt.screen.mutate_no_leads": "Aucune compétence ne peut encore mener une mutation",
   "adapt.screen.masterwork_perk": "Atout",
   "adapt.screen.masterwork_adaptations": "Adaptations",
   "adapt.screen.masterwork_when_learned": "Une fois apprise",

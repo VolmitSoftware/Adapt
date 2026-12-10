@@ -142,8 +142,11 @@ public interface PlayerRef extends LivingRef {
   /** True when a container window is open instead of the player's own inventory. */
   boolean hasOpenContainer();
 
-  /** Opens a utility block window without a block, like the portable crafting table. */
-  void openStation(CraftingStation station);
+  /**
+   * Opens a utility block window without a block, like the portable crafting table, under {@code title}. False when
+   * nothing opened. Adapt opens it through {@link art.arcane.adapt.platform.menu.MenuHost#openStation}.
+   */
+  boolean openStation(CraftingStation station, String title);
 
   /** Block of the container whose inventory the player has open (left half for double chests), if any. */
   Optional<BlockRef> openContainerBlock();
@@ -260,12 +263,16 @@ public interface PlayerRef extends LivingRef {
   /**
    * Opens the container of the block for this player from any distance, as Bukkit's openInventory with the block's
    * inventory does (both halves for a double chest). Returns the top inventory of the opened view, or null when
-   * the block has no container or nothing opened.
+   * the block has no container or nothing opened. Vanilla containers open under {@code title}. Adapt opens it through
+   * {@link art.arcane.adapt.platform.menu.MenuHost#openContainer}.
    */
-  InventoryRef openBlockInventory(BlockRef block);
+  InventoryRef openBlockInventory(BlockRef block, String title);
 
-  /** Opens this player's ender chest. Returns the top inventory of the opened view, or null when nothing opened. */
-  InventoryRef openEnderChest();
+  /**
+   * Opens this player's ender chest under {@code title}. Returns the top inventory of the opened view, or null when
+   * nothing opened. Adapt opens it through {@link art.arcane.adapt.platform.menu.MenuHost#openEnderChest}.
+   */
+  InventoryRef openEnderChest(String title);
 
   /**
    * Launches a projectile of the entity type from this player the way Bukkit's launchProjectile does (shooter set,

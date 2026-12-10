@@ -60,6 +60,37 @@ public final class Masteries {
     return null;
   }
 
+  /**
+   * The Masteries of {@code skill} this server offers: those with two members registered and enabled and, when they
+   * name carriers, one of those. Without them, as with spear adaptations before spears, a Mastery would be bought inert.
+   */
+  public static List<Mastery> offered(Skill<?> skill) {
+    List<Mastery> offered = new ArrayList<>(skill.getMasteries().size());
+    for (Mastery mastery : skill.getMasteries()) {
+      if (offered(skill, mastery)) {
+        offered.add(mastery);
+      }
+    }
+    return offered;
+  }
+
+  /** Whether this server offers {@code mastery} of {@code skill}; see {@link #offered(Skill)}. */
+  public static boolean offered(Skill<?> skill, Mastery mastery) {
+    List<Adaptation<?>> members = members(skill, mastery);
+    if (members.size() < 2) {
+      return false;
+    }
+    if (mastery.carriers().isEmpty()) {
+      return true;
+    }
+    for (Adaptation<?> member : members) {
+      if (mastery.carriers().contains(member.getId())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /** The Mastery the player bought that holds {@code adaptation}; null when it takes a power slot of its own. */
   public static Mastery boughtOf(PlayerData data, Adaptation<?> adaptation) {
     Skill<?> skill = adaptation == null ? null : adaptation.getSkill();
@@ -126,7 +157,8 @@ public final class Masteries {
 
   /** Whether the player may buy {@code mastery}; {@link Purchase#BOUGHT} when every rule passes. Debug mode lifts the price. */
   public static Purchase check(PlayerData data, Skill<?> skill, Mastery mastery) {
-    if (skill == null || mastery == null || skill instanceof MutatedSkill || group(skill, mastery.id()) == null) {
+    if (skill == null || mastery == null || skill instanceof MutatedSkill || group(skill, mastery.id()) == null
+        || !offered(skill, mastery)) {
       return Purchase.UNAVAILABLE;
     }
     if (!data.isMasterworked(skill.getId())) {
@@ -151,9 +183,9 @@ public final class Masteries {
     return Purchase.BOUGHT;
   }
 
-  /** Whether {@code skill} offers a capstone: it declares Masteries and its bundle a {@code masterwork_capstone} text. */
+  /** Whether {@code skill} offers a capstone: it offers Masteries and its bundle declares a {@code masterwork_capstone} text. */
   public static boolean hasCapstone(Skill<?> skill) {
-    return skill != null && !(skill instanceof MutatedSkill) && !skill.getMasteries().isEmpty() && !capstoneText(skill).isEmpty();
+    return skill != null && !(skill instanceof MutatedSkill) && !offered(skill).isEmpty() && !capstoneText(skill).isEmpty();
   }
 
   /** Whether the player may buy the capstone of {@code skill}; {@link Purchase#BOUGHT} when every rule passes. */
@@ -197,9 +229,9 @@ public final class Masteries {
     };
   }
 
-  /** Whether the player bought every Mastery of {@code skill}. */
+  /** Whether the player bought every Mastery {@code skill} offers. */
   public static boolean complete(PlayerData data, Skill<?> skill) {
-    for (Mastery mastery : skill.getMasteries()) {
+    for (Mastery mastery : offered(skill)) {
       if (!data.hasMastery(mastery.id())) {
         return false;
       }
@@ -237,7 +269,7 @@ public final class Masteries {
       if (skill == null) {
         continue;
       }
-      for (Mastery mastery : skill.getMasteries()) {
+      for (Mastery mastery : offered(skill)) {
         if (mastery.inherited() && !data.hasMastery(mastery.id())) {
           data.addMastery(mastery.id(), 0);
         }

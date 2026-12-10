@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.excavation;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -51,7 +52,6 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -124,9 +124,10 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     statLore(v, TextFormat.RED, "- ", getConfig().hungerCost, 6);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
-    if (e.action() != InteractAction.RIGHT_CLICK_AIR) {
+    if (!e.startsAirItemUse()) {
       return;
     }
 
@@ -153,9 +154,8 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
       return;
     }
 
-    boolean hungerFree = masterworked(p);
     int hungerCost = getConfig().hungerCost;
-    if (!hungerFree && p.foodLevel() - hungerCost < (preferenceEnabled(p, FOOD_RESERVE) ? 8 : 0)) {
+    if (p.foodLevel() - hungerCost < (preferenceEnabled(p, FOOD_RESERVE) ? 8 : 0)) {
       HudStatus.show(p, this, Text.key("adapt.excavation.earth_mover.hungry"));
       return;
     }
@@ -167,9 +167,7 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     } else if (!(getSkill() instanceof SkillExcavation excavation) || !excavation.spendEarth(p)) {
       return;
     }
-    if (!hungerFree) {
-      p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
-    }
+    p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
 
     double radius = getRadius(level);
     double force = getForce(level);

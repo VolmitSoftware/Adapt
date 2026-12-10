@@ -37,7 +37,7 @@ import art.arcane.adapt.engine.mutation.PairKeys;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.pack.PackResources;
 import art.arcane.adapt.pack.menu.PackMenuHost;
-import art.arcane.adapt.pack.surface.PackPrompts;
+import art.arcane.adapt.api.internal.MenuPrompts;
 import art.arcane.adapt.pack.surface.PackSession;
 import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.surface.PackSupport;
@@ -700,6 +700,11 @@ final class ScreenSamples implements PackViews, PackActions {
   }
 
   @Override
+  public boolean openMasteryMenu(PlayerRef ignored, String skillId, String masteryId) {
+    return false;
+  }
+
+  @Override
   public Masterwork masterwork(PlayerRef ignored, String skillId) {
     return null;
   }
@@ -811,7 +816,7 @@ final class ScreenSamples implements PackViews, PackActions {
     }
   }
 
-  private static final class Prompts implements PackPrompts {
+  private static final class Prompts implements MenuPrompts {
     @Override
     public boolean available(PlayerRef viewer) {
       return false;

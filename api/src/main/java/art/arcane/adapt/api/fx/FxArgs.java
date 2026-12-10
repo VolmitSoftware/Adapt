@@ -1,5 +1,6 @@
 package art.arcane.adapt.api.fx;
 
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -51,7 +52,10 @@ public final class FxArgs {
   /** A builder holding every argument of {@code base}; later puts replace them by name. */
   public static Builder builder(FxArgs base) {
     Builder builder = new Builder();
-    builder.values.putAll(Objects.requireNonNull(base, "base").values);
+    if (base == null) {
+      return builder.refuse("base", "no value, dropped");
+    }
+    builder.values.putAll(base.values);
     return builder;
   }
 
@@ -126,9 +130,19 @@ public final class FxArgs {
     Builder builder = new Builder();
     try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(encoded))) {
       int count = in.readUnsignedByte();
+      if (count > MAX_ENTRIES) {
+        throw new IllegalArgumentException("More than " + MAX_ENTRIES + " cue arguments");
+      }
       for (int index = 0; index < count; index++) {
         String name = in.readUTF();
-        builder.put(name, read(in));
+        if (name.isEmpty() || name.length() > MAX_TEXT) {
+          throw new IllegalArgumentException("Bad cue argument name: " + name);
+        }
+        Object value = read(in);
+        if (value instanceof String text && text.length() > MAX_TEXT) {
+          throw new IllegalArgumentException("Cue text longer than " + MAX_TEXT + ": " + name);
+        }
+        builder.values.put(name, value);
       }
       if (in.available() != 0) {
         throw new IllegalArgumentException("Trailing bytes after cue arguments");
@@ -211,6 +225,10 @@ public final class FxArgs {
     return "FxArgs" + values;
   }
 
+  /**
+   * Builds the arguments. A put past the limits is a bug in the caller: with assertions on, as in tests, it fails;
+   * on a server it is logged and the argument is dropped, or its text cut to {@link #MAX_TEXT}.
+   */
   public static final class Builder {
     private final Map<String, Object> values = new TreeMap<>();
 
@@ -230,36 +248,48 @@ public final class FxArgs {
     }
 
     public Builder vector(String name, Vec3 value) {
-      return put(name, Objects.requireNonNull(value, "value"));
-    }
-
-    public Builder color(String name, Rgb value) {
-      return put(name, Objects.requireNonNull(value, "value"));
-    }
-
-    public Builder id(String name, Id value) {
-      return put(name, Objects.requireNonNull(value, "value"));
-    }
-
-    public Builder entity(String name, UUID value) {
-      return put(name, Objects.requireNonNull(value, "value"));
-    }
-
-    public Builder text(String name, String value) {
-      if (Objects.requireNonNull(value, "value").length() > MAX_TEXT) {
-        throw new IllegalArgumentException("Cue text longer than " + MAX_TEXT + ": " + name);
-      }
       return put(name, value);
     }
 
+    public Builder color(String name, Rgb value) {
+      return put(name, value);
+    }
+
+    public Builder id(String name, Id value) {
+      return put(name, value);
+    }
+
+    public Builder entity(String name, UUID value) {
+      return put(name, value);
+    }
+
+    public Builder text(String name, String value) {
+      if (value == null || value.length() <= MAX_TEXT) {
+        return put(name, value);
+      }
+      refuse(name, "text longer than " + MAX_TEXT + " characters, cut");
+      int end = Character.isHighSurrogate(value.charAt(MAX_TEXT - 1)) ? MAX_TEXT - 1 : MAX_TEXT;
+      return put(name, value.substring(0, end));
+    }
+
     private Builder put(String name, Object value) {
-      if (Objects.requireNonNull(name, "name").isEmpty() || name.length() > MAX_TEXT) {
-        throw new IllegalArgumentException("Bad cue argument name: " + name);
+      if (name == null || name.isEmpty() || name.length() > MAX_TEXT) {
+        return refuse(name, "a name that is empty or longer than " + MAX_TEXT + " characters, dropped");
+      }
+      if (value == null) {
+        return refuse(name, "no value, dropped");
+      }
+      if (values.size() >= MAX_ENTRIES && !values.containsKey(name)) {
+        return refuse(name, "more than " + MAX_ENTRIES + " arguments, dropped");
       }
       values.put(name, value);
-      if (values.size() > MAX_ENTRIES) {
-        throw new IllegalArgumentException("More than " + MAX_ENTRIES + " cue arguments");
-      }
+      return this;
+    }
+
+    private Builder refuse(String name, String problem) {
+      String message = "Cue argument " + name + ": " + problem;
+      assert false : message;
+      Presentation.failed("argument " + name, new IllegalArgumentException(message));
       return this;
     }
 

@@ -287,7 +287,7 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
   @Override
   public Map<String, String> masteryPerkValues(Id mastery) {
     if (HighSteel.ID.equals(mastery)) {
-      return Map.of("range", Format.f(getConfig().highSteelRange, 0));
+      return Map.of("range", Format.f(getConfig().highSteelRange, 0), "hold", String.valueOf(getConfig().highSteelMaxHoldSeconds));
     }
     if (SiteStores.ID.equals(mastery)) {
       for (Adaptation<?> adaptation : getAdaptations()) {
@@ -307,6 +307,11 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
   /** High Steel: ticks between checks of whether the owner still holds a temporary block past its timer. */
   public int highSteelCheckTicks() {
     return getConfig().highSteelCheckTicks;
+  }
+
+  /** High Steel: most ticks one temporary block may stand past its timer. */
+  public int highSteelMaxHoldTicks() {
+    return Math.max(0, getConfig().highSteelMaxHoldSeconds) * 20;
   }
 
   /**
@@ -420,6 +425,8 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
     double highSteelRange = 10;
     @ConfigDoc(value = "High Steel: ticks between checks of whether the owner is still in range of a held temporary block.", impact = "Lower values dissolve blocks sooner after the owner leaves, at a small cost per block.")
     int highSteelCheckTicks = 20;
+    @ConfigDoc(value = "High Steel: most seconds one temporary scaffold or foundation may stand past its timer, however close the owner stays.", impact = "Higher values let held blocks stand longer; 0 turns the hold off.")
+    int highSteelMaxHoldSeconds = 300;
 
     public Config() {
     }

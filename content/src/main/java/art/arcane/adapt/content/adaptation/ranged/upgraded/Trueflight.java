@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.ranged.upgraded;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -95,11 +96,12 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     statLore(v, Format.duration(getConfig().volleyCooldownMillis, 1), 5);
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     ItemRef item = e.item();
-    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, item) || player.hasCooldown(item.type())) {
+    if (!e.startsItemUse() || !ShotFilter.launcher(getConfig().launchers, item) || player.hasCooldown(item.type())) {
       return;
     }
 
@@ -259,12 +261,12 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
         .dustRing(new Rgb(180, 210, 255), 0.5D, 12, 1.0F));
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityRemoveEvent e) {
     flights.remove(e.entity().uuid());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     UUID id = e.player().uuid();
     locks.remove(id);

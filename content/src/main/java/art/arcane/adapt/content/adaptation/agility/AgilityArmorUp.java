@@ -236,7 +236,7 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
     if (!hasActiveAdaptation(p)) {
       return false;
     }
-    if (p.isSwimming() || p.isFlying() || p.isGliding() || sneaking) {
+    if (p.isSwimming() || p.isFlying() || p.isGliding() || sneaking || p.vehicle() != null) {
       return false;
     }
     return sprinting;

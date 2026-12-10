@@ -5,7 +5,13 @@ import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.server.ResourcesReloadedEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
@@ -88,6 +94,23 @@ class RiftEnderTaglockTagXpTest {
 
     assertThat(perTag).isPositive();
     assertThat(XpPaid.by(profile, taglock)).isLessThanOrEqualTo(perTag * stackSize + 1.0E-6D);
+  }
+
+  @Test
+  void aTaggedPearlClickOnACraftingTableWithoutSneakingOpensTheTable() {
+    player.inventory().setMainHand(new FakeItem(ENDER_PEARL, 1));
+    hit();
+    ItemRef tagged = player.inventory().mainHand();
+    player.setSneaking(false);
+    platform.world().set(2, 64, 0, "crafting_table");
+
+    PlayerInteractEvent click = adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK,
+        Hand.MAIN_HAND, tagged, platform.world().blockAt(2, 64, 0), BlockFace.WEST, null, UseResult.DEFAULT,
+        UseResult.DEFAULT));
+
+    assertThat(click.useBlock()).isEqualTo(UseResult.DEFAULT);
+    assertThat(click.useItem()).isEqualTo(UseResult.DENY);
+    assertThat(player.inventory().mainHand().amount()).isEqualTo(1);
   }
 
   private void hit() {

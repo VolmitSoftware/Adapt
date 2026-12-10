@@ -25,6 +25,7 @@
   "adapt.screen.one_path": "マスターワークか変異、どちらか一方のみ。永続。",
   "adapt.screen.mutate_closed": "マスターワークにより不可",
   "adapt.screen.mutate_warning": "永続。両スキルともマスターワーク不可。",
+  "adapt.screen.mutate_no_leads": "まだ変異を主導できるスキルはありません",
   "adapt.screen.masterwork_perk": "特典",
   "adapt.screen.masterwork_adaptations": "適応",
   "adapt.screen.masterwork_when_learned": "習得時",

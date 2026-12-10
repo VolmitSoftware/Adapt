@@ -9,6 +9,8 @@ import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
@@ -57,6 +59,55 @@ class LastingSurveyTest {
     assertThat(displays.keys(channel)).contains("ore-3:60:0");
     assertThat(displays.shown).anyMatch((PickaxeDisplays.Shown shown) -> shown.channel().equals(channel)
         && shown.durationTicks() == 240);
+  }
+
+  @Test
+  void walkingBackToAScannedSpotShowsItsOresAgain() {
+    String channel = scanWithShortGlow();
+
+    returnToScannedSpot();
+
+    assertThat(displays.keys(channel)).contains("ore-3:60:0");
+  }
+
+  @Test
+  void afterUnlearningWalkingBackShowsNothingWhileOthersKeepTheAbilityRegistered() {
+    String channel = scanWithShortGlow();
+    LastingSurvey survey = bench.handler("pickaxe", "chronos", AbilitySlot.THIRD, LastingSurvey.class);
+    bench.kit.learn("pickaxe", "chronos", AbilitySlot.THIRD, 0);
+    waitOutTheQuiet();
+
+    Loc spot = bench.player.location();
+    survey.on(new PlayerMoveEvent(bench.player, spot.add(0D, 0D, 8D), spot));
+    bench.advance(2);
+
+    assertThat(displays.keys(channel)).isEmpty();
+  }
+
+  private String scanWithShortGlow() {
+    bench.kit.learn("pickaxe", "chronos", AbilitySlot.THIRD, 1);
+    LastingSurvey survey = bench.handler("pickaxe", "chronos", AbilitySlot.THIRD, LastingSurvey.class);
+    survey.getConfig().baseGlowTicks = 20;
+    survey.getConfig().glowFactorByLevel = new int[] {1, 1, 1};
+    String channel = survey.getId().toString();
+    scan();
+    bench.adapt.awaitTicks(() -> !displays.keys(channel).isEmpty(), 5_000L);
+    displays.shown.clear();
+    return channel;
+  }
+
+  private void returnToScannedSpot() {
+    Loc spot = bench.player.location();
+    waitOutTheQuiet();
+    bench.adapt.post(new PlayerMoveEvent(bench.player, spot.add(0D, 0D, 8D), spot));
+    bench.advance(2);
+  }
+
+  private void waitOutTheQuiet() {
+    long quietEnds = System.currentTimeMillis() + 1_100L;
+    while (System.currentTimeMillis() < quietEnds) {
+      bench.advance(1);
+    }
   }
 
   @Test
@@ -128,6 +179,6 @@ class LastingSurveyTest {
 
   private void scan() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

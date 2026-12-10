@@ -237,7 +237,7 @@ final class AdaptationTile extends RowTile {
     void update(CatalogIndex catalog, PlayerView player, AdaptationView view) {
         adaptation = view;
         level = CatalogIndex.level(player, view.id());
-        bonus = MasterworkMark.bonus(catalog, player, view.skillId(), level, view.maxLevel());
+        bonus = MasterworkMark.bonus(catalog, player, view, level);
         cost = 0;
         if (level >= view.maxLevel()) {
             status = Status.MASTERED;

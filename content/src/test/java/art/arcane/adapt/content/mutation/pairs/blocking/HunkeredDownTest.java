@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillStealth;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
@@ -83,6 +84,41 @@ class HunkeredDownTest {
     shield.bench.advance(1);
 
     assertThat(mob.target()).isSameAs(shield.bench.player);
+  }
+
+  @Test
+  void mobsSilentStepCannotFoolKeepTargetingAHunkeredPlayer() throws InterruptedException {
+    HunkeredDown hunker = shield.ability(AbilitySlot.FIRST, 3, HunkeredDown.class);
+    ShieldMob zombie = ShieldMob.zombie(shield.bench.platform, 0.5D, 8D);
+    ShieldMob warden = typed("warden", 0.5D, 10D);
+    ShieldMob wither = typed("wither", 0.5D, -10D);
+    zombie.setTarget(shield.bench.player);
+    warden.setTarget(shield.bench.player);
+    wither.setTarget(shield.bench.player);
+    stance();
+    hunker.onTick();
+    Thread.sleep(550L);
+    hunker.onTick();
+    shield.bench.advance(1);
+
+    assertThat(zombie.target()).isNull();
+    assertThat(warden.target()).isSameAs(shield.bench.player);
+    assertThat(wither.target()).isSameAs(shield.bench.player);
+    assertThat(retarget(zombie).isCancelled()).isTrue();
+    assertThat(retarget(warden).isCancelled()).isFalse();
+    assertThat(retarget(wither).isCancelled()).isFalse();
+  }
+
+  private ShieldMob typed(String type, double x, double z) {
+    ShieldMob mob = shield.bench.world.add(new ShieldMob(Id.minecraft(type), new Loc(shield.bench.world, x, SignatureBench.Y, z)));
+    mob.trait(EntityTrait.MONSTER);
+    mob.trait(EntityTrait.ENEMY);
+    shield.bench.platform.host().track(mob);
+    return mob;
+  }
+
+  private EntityTargetEvent retarget(ShieldMob mob) {
+    return shield.bench.adapt.post(new EntityTargetEvent(mob, shield.bench.player, EntityTargetEvent.Reason.CLOSEST_PLAYER));
   }
 
   private void stance() {

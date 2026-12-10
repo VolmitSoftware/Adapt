@@ -86,9 +86,9 @@ public final class ScentBrew extends PairAbility<ScentBrew.Config> {
     if (skinner == null || !skinner.isEnabled()) {
       return;
     }
-    int learned = Brews.parentLevel(skinner, killer);
-    int level = Math.max(1, learned);
-    double chance = learned > 0 ? skinner.getDropChance(level) : getConfig().unlearnedDropChance;
+    int held = Brews.parentLevel(skinner, killer);
+    int level = Math.max(1, held);
+    double chance = held > 0 ? skinner.getDropChance(level) : getConfig().unlearnedDropChance;
     if (ThreadLocalRandom.current().nextDouble() < chance) {
       ItemRef trophy = skinner.buildTrophyDrop(e.entity().type(), level, false);
       if (trophy != null) {

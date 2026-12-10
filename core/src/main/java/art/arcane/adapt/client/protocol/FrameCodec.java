@@ -107,6 +107,7 @@ public final class FrameCodec {
   public static final int C2S_MASTERWORK = 53;
   public static final int C2S_UNMASTERWORK = 54;
   public static final int C2S_BUY_MASTERY = 55;
+  public static final int C2S_OPEN_MASTERY = 56;
   private static final int GUIDE_LINE = 0;
   private static final int GUIDE_RECIPE = 1;
   private static final int GUIDE_STEP = 2;
@@ -119,6 +120,7 @@ public final class FrameCodec {
   private static final int ROUTE_MUTATE = 3;
   private static final int ROUTE_GUIDE = 4;
   private static final int ROUTE_MASTERWORK = 5;
+  private static final int ROUTE_MUTATE_LEADS = 6;
   private static final int ID = FrameLimits.MAX_ID_BYTES;
   private static final int TEXT = FrameLimits.MAX_TEXT_BYTES;
 
@@ -246,6 +248,11 @@ public final class FrameCodec {
           out.string(buy.skillId(), ID);
           out.string(buy.masteryId(), ID);
         }
+        case ClientFrame.OpenMastery open -> {
+          out.u8(C2S_OPEN_MASTERY);
+          out.string(open.skillId(), ID);
+          out.string(open.masteryId(), ID);
+        }
         case ClientFrame.AssetRequest request -> {
           out.u8(C2S_ASSET_REQUEST);
           out.list(request.resources(), FrameLimits.MAX_ASSET_REQUEST, FrameCodec::writeId);
@@ -284,6 +291,7 @@ public final class FrameCodec {
         case C2S_MASTERWORK -> new ClientFrame.Masterwork(in.string(ID));
         case C2S_UNMASTERWORK -> new ClientFrame.Unmasterwork(in.string(ID));
         case C2S_BUY_MASTERY -> new ClientFrame.BuyMastery(in.string(ID), in.string(ID));
+        case C2S_OPEN_MASTERY -> new ClientFrame.OpenMastery(in.string(ID), in.string(ID));
         case C2S_ASSET_REQUEST -> new ClientFrame.AssetRequest(in.list(FrameLimits.MAX_ASSET_REQUEST, FrameCodec::readId));
         default -> throw new IllegalArgumentException("unknown client opcode " + opcode);
       };
@@ -565,6 +573,7 @@ public final class FrameCodec {
         out.u8(ROUTE_MUTATE);
         out.string(mutate.skillId(), ID);
       }
+      case Route.MutateLeads ignored -> out.u8(ROUTE_MUTATE_LEADS);
       case Route.Guide guide -> {
         out.u8(ROUTE_GUIDE);
         out.string(guide.skillId(), ID);
@@ -590,6 +599,7 @@ public final class FrameCodec {
       case ROUTE_MUTATE -> new Route.Mutate(in.string(ID));
       case ROUTE_GUIDE -> new Route.Guide(in.string(ID), in.string(ID));
       case ROUTE_MASTERWORK -> new Route.Masterwork(in.string(ID));
+      case ROUTE_MUTATE_LEADS -> new Route.MutateLeads();
       default -> throw new IllegalArgumentException("unknown route " + kind);
     };
   }
@@ -965,6 +975,9 @@ public final class FrameCodec {
         writeIcon(writer, mastery.icon());
         writer.list(mastery.members(), FrameLimits.MAX_ADAPTATIONS, FrameCodec::writeId);
         writer.string(mastery.perk(), TEXT);
+        if (writer.version() >= ClientProtocol.MASTERY_MENU_VERSION) {
+          writer.string(mastery.menu(), TEXT);
+        }
       });
     } else if (out.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION) {
       out.varInt(0);
@@ -990,7 +1003,8 @@ public final class FrameCodec {
   private static List<MasteryView> readMasteries(FrameReader in) {
     if (in.version() >= ClientProtocol.MASTERIES_VERSION) {
       return in.list(FrameLimits.MAX_ROW_GROUPS, (FrameReader reader) -> new MasteryView(reader.string(ID), reader.string(TEXT),
-          readIcon(reader), reader.list(FrameLimits.MAX_ADAPTATIONS, FrameCodec::readId), reader.string(TEXT)));
+          readIcon(reader), reader.list(FrameLimits.MAX_ADAPTATIONS, FrameCodec::readId), reader.string(TEXT),
+          reader.version() >= ClientProtocol.MASTERY_MENU_VERSION ? reader.string(TEXT) : ""));
     }
     if (in.version() >= ClientProtocol.MASTERWORK_GROUPS_VERSION) {
       in.list(FrameLimits.MAX_ROW_GROUPS, (FrameReader reader) -> {

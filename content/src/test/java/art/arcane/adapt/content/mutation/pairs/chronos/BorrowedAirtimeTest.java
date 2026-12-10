@@ -12,6 +12,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -124,7 +125,7 @@ class BorrowedAirtimeTest {
 
   private void leftClickAir() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        FakeItem.empty(), null, null, null, null, null));
+        FakeItem.empty(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   /** A Pocket Watch pulse: hidden, ambient slow falling. */

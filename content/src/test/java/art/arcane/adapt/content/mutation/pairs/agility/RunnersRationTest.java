@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.agility;
 
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.entity.Hand;
@@ -66,7 +67,7 @@ class RunnersRationTest {
   /** Starts eating, which drops the client's sprint, and finishes the food. */
   private void eat(String food) {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        FakeItem.of(food), null, null, null, null, null));
+        FakeItem.of(food), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     bench.player.setSprinting(false);
     bench.adapt.post(new PlayerItemConsumeEvent(bench.player, FakeItem.of(food), Hand.MAIN_HAND, null));
   }

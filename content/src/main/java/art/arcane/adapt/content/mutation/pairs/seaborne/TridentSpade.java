@@ -24,7 +24,6 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -68,32 +67,37 @@ public final class TridentSpade extends PairAbility<TridentSpade.Config> {
     }
     PlayerRef player = use.player();
     ItemRef tool = player.inventory().mainHand();
-    List<ItemRef> drops = new ArrayList<>();
+    int dug = 0;
     BlockRef block = top;
-    for (int dug = 0; dug < byLevel(getConfig().depthByLevel, use.level()); dug++) {
+    for (; dug < byLevel(getConfig().depthByLevel, use.level()); dug++) {
       if (!SOFT.contains(block.type()) || getActiveBlockBreakLevel(player, block.location()) <= 0) {
         break;
       }
-      drops.addAll(block.drops(tool, player));
+      List<ItemRef> drops = block.drops(tool, player);
       if (BreakWavePort.current().available()
           && BreakWavePort.current().start(player, List.of(block), new BreakWaveSpec(1, 2 + (dug * 2),
-          (BlockRef cracked) -> cracked.setType(AIR, true), null))) {
+          (BlockRef cracked) -> dig(player, cracked, drops), null))) {
         block = block.relative(BlockFace.DOWN);
         continue;
       }
       fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
           .particle(Particles.CLOUD, 4, 0D, 0D, 0D, 0.3D, 0.02D);
-      block.setType(AIR, true);
+      dig(player, block, drops);
       block = block.relative(BlockFace.DOWN);
     }
-    if (drops.isEmpty()) {
+    if (dug == 0) {
       return Outcome.MISSED;
     }
     fx(top.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_GRAVEL_BREAK, 0.9F, 1F);
+    return Outcome.INSTANT;
+  }
+
+  /** Digs the block out and sends its drops back; the wave calls it only while the struck block is still there. */
+  private void dig(PlayerRef player, BlockRef block, List<ItemRef> drops) {
+    block.setType(AIR, true);
     if (!AdaptApi.scheduler().runEntity(player, () -> deliver(player, drops), getConfig().returnTicks)) {
       deliver(player, drops);
     }
-    return Outcome.INSTANT;
   }
 
   private static void deliver(PlayerRef player, List<ItemRef> drops) {

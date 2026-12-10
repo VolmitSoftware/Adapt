@@ -32,6 +32,7 @@ class EchoHarvestTest {
 
   @AfterEach
   void stop() {
+    FakeBreakWaves.uninstall();
     bench.close();
   }
 
@@ -49,6 +50,24 @@ class EchoHarvestTest {
     assertThat(swept).isPositive().isLessThan(12);
     assertThat(harvested(row)).isEqualTo(swept + 2);
     assertThat(bench.player.heardSounds()).isNotEmpty();
+  }
+
+  @Test
+  void theHarvestEchoesPastASweepBrokenAsAWave() {
+    FakeBreakWaves waves = FakeBreakWaves.install();
+    bench.ability("herbalism", "chronos", AbilitySlot.SECOND, 1);
+    HerbalismG2Tests.learnReplant(bench);
+    List<BlockRef> row = row(14);
+
+    HerbalismG2Tests.click(bench, row.get(0));
+    while (waves.running()) {
+      bench.advance(1);
+    }
+    int swept = harvested(row);
+    bench.advance(60);
+
+    assertThat(swept).isPositive().isLessThan(12);
+    assertThat(harvested(row)).isEqualTo(swept + 2);
   }
 
   @Test

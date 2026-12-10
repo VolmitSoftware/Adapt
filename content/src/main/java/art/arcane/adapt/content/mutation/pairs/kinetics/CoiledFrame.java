@@ -63,7 +63,7 @@ public final class CoiledFrame extends PairAbility<CoiledFrame.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && getActiveLevel(p) > 0 && stored.getOrDefault(p.uuid(), 0) > 0) {

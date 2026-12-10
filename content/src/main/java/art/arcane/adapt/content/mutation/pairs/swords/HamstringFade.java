@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.sword.SwordsHamstring;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -124,7 +125,7 @@ public final class HamstringFade extends PairAbility<HamstringFade.Config> {
     marks.put(mob.uuid(), new Hamstrung(mark.player(), mob, mark.until(), true));
     LivingRef hunted = mob.target();
     if (hunted != null && hunted.uuid().equals(use.player().uuid())) {
-      mob.setTarget(null);
+      LoseTarget.drop(mob);
     }
     if (!FidelityKit.outline("adapt:swords/hamstring_fade", use.player(), mob, Rgb.of(0x9A9A9A), 10)) {
       fx(mob.location().add(0, 1.6D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())

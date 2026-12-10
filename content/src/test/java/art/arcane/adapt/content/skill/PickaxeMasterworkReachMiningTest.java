@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -12,6 +13,7 @@ import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeWorld;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
+import art.arcane.adapt.testkit.ThrowingPresentation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -72,6 +74,20 @@ class PickaxeMasterworkReachMiningTest {
     swing();
 
     assertThat(platform.protection().broken()).containsExactly(stone);
+  }
+
+  @Test
+  void aFailedCrackMarkStillBreaksTheStone() {
+    profile.getData().addMasterwork(SkillPickaxes.ID);
+    BlockRef stone = stoneAt(6);
+    RuntimeException failure = ThrowingPresentation.install(MarkPort.class);
+
+    swing();
+    platform.scheduler().advance(ReachMining.SWING_TICKS);
+    swing();
+
+    assertThat(platform.protection().broken()).containsExactly(stone);
+    assertThat(platform.log().errors()).contains(failure);
   }
 
   @Test

@@ -65,7 +65,7 @@ public final class JetDecoy extends PairAbility<JetDecoy.Config> {
       Optional<Decoy> spawned = DecoyPort.current().spawn(player, player.location(), DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DECOY)
           .lifetimeTicks(ticks)
           .mimicEquipment()
-          .lureRadius(getConfig().radius)
+          .lureRadius(getConfig().radius, StealthShadowDecoy.lures(this, player))
           .build());
       if (spawned.isPresent()) {
         Fx.attach(this, spawned.get().entity(), FxCue.of(SeaborneDeclarations.Cues.JET_DECOY), FxKind.AESTHETIC, player);

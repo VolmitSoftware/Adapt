@@ -13,6 +13,7 @@ import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.platform.PlatformLog;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,6 +28,7 @@ import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.viewer.ViewerHost;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -64,6 +66,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 
 /** Flies seeking arrows tick by tick against mobs and counts the hits each pass lands. */
 class HeartseekerChainTest {
@@ -86,17 +89,20 @@ class HeartseekerChainTest {
   private RangedHeartseeker adaptation;
   private FakeWorld world;
   private FakePlayer owner;
+  private AdaptationHost host;
 
   @BeforeEach
   void installPlatform() {
     previousCore = AdaptCore.current();
     previousLog = AdaptEnvironment.log();
     AdaptEnvironment.install(previousLog, () -> dataDirectory);
-    platform = TestPlatform.builder(dataDirectory).build();
+    ViewerHost viewers = mock(ViewerHost.class);
+    doReturn(true).when(viewers).canSee(any(), any());
+    platform = TestPlatform.builder(dataDirectory).viewers(viewers).build();
     engine = new MockedEngine(TestCores.install(platform.platform()));
     adaptation = engine.adaptation(engine.skill(SkillRanged::new), () -> new RangedHeartseeker(clock::get));
     adaptation.getConfig().ignorePassiveMobs = false;
-    AdaptationHost host = RuntimeSpy.install(adaptation, adaptation);
+    host = RuntimeSpy.install(adaptation, adaptation);
     doReturn(3).when(host).activeLevel(any(), any(LevelGate.class), any(), any(), any(), anyBoolean());
     doAnswer(call -> call.<PlayerPreference<?>>getArgument(1).defaultValue()).when(host).preference(any(), any());
     doReturn(true).when(host).allows(any(), any(), any(), any());
@@ -199,6 +205,19 @@ class HeartseekerChainTest {
     }
   }
 
+  @Test
+  void aMasterworkKillGoesOnToTheNearestHostileAndPassesOverAPlayer() throws ReflectiveOperationException {
+    doReturn(true).when(host).masterworked(any());
+    FakeLiving husk = hostile(12D, 0.5D);
+    husk.setHealth(1D);
+    FakePlayer opponent = platform.player("Opponent", 14D, 64D, 3D);
+    FakeLiving brute = hostile(17D, -3D);
+
+    fly(husk, 0);
+
+    assertThat(hitOrder).doesNotContain(opponent.uuid()).containsExactly(husk.uuid(), brute.uuid());
+  }
+
   private double distanceToFlight(Vec3 point) {
     double best = Double.MAX_VALUE;
     for (int index = 1; index < flown.size(); index++) {
@@ -214,6 +233,13 @@ class HeartseekerChainTest {
   private FakeLiving mob(double x, double z) {
     FakeLiving living = new FakeLiving(Id.minecraft("zombie"), new Loc(world, x, 64D, z));
     living.setHealth(1_000D);
+    return world.add(living);
+  }
+
+  private FakeLiving hostile(double x, double z) {
+    FakeLiving living = new FakeLiving(Id.minecraft("husk"), new Loc(world, x, 64D, z));
+    living.trait(EntityTrait.MONSTER);
+    living.trait(EntityTrait.ENEMY);
     return world.add(living);
   }
 
@@ -268,7 +294,7 @@ class HeartseekerChainTest {
     for (int step = 1; step <= 10; step++) {
       Vec3 at = from.add(velocity.multiply(step / 10D));
       for (EntityRef entity : new ArrayList<>(world.entities())) {
-        if (!(entity instanceof FakeLiving living) || entity instanceof PlayerRef || ignored.contains(living.uuid())
+        if (!(entity instanceof FakeLiving living) || entity == owner || ignored.contains(living.uuid())
             || !grown(living.boundingBox()).contains(at)) {
           continue;
         }
@@ -302,6 +328,7 @@ class HeartseekerChainTest {
     hitPoints.add(arrow.location().position());
     adaptation.on(new EntityDamageByEntityEvent(victim, arrow, owner, DamageCause.PROJECTILE, Id.minecraft("arrow"), 4D,
         false, FinalDamage.IDENTITY));
+    victim.damage(4D, arrow);
     if (arrow.pierceLevel() <= 0) {
       remove(arrow);
       return false;

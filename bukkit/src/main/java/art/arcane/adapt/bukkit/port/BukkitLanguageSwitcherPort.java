@@ -16,9 +16,10 @@ import org.bukkit.plugin.Plugin;
 import java.util.List;
 
 /**
- * VolmLib's switcher and chest editor for every player, except that a player whose client shows native panels opens
- * the message editor through {@link AdaptLanguageSwitcher}, the menu-based editor every other platform uses. Both
- * editors save through {@link AdaptLanguage#editorOptions()} over the same selections.
+ * VolmLib's switcher and chest editor for every player, except that a player with native panels or Paper dialogs
+ * opens the message editor through {@link AdaptLanguageSwitcher}, the menu-based editor every other platform uses,
+ * so its prompts never go to chat. Both editors save through {@link AdaptLanguage#editorOptions()} over the same
+ * selections.
  */
 public final class BukkitLanguageSwitcherPort implements LanguageSwitcherPort {
   private final Plugin plugin;
@@ -31,9 +32,9 @@ public final class BukkitLanguageSwitcherPort implements LanguageSwitcherPort {
 
   @Override
   public void command(CommandSource source, String[] arguments) {
-    AdaptLanguageSwitcher nativeEditor = panels;
-    if (nativeEditor != null && AdaptLanguageSwitcher.opensNativeEditor(source, arguments)) {
-      nativeEditor.command(source, arguments);
+    AdaptLanguageSwitcher coreEditor = panels;
+    if (coreEditor != null && AdaptLanguageSwitcher.opensCoreEditor(source, arguments)) {
+      coreEditor.command(source, arguments);
       return;
     }
     BukkitLanguageSwitcher current = switcher;
@@ -55,9 +56,9 @@ public final class BukkitLanguageSwitcherPort implements LanguageSwitcherPort {
         new BukkitLanguageSwitcher.Options("adapt", "adapt.configurator",
             DirectorMiniMenu.Theme.adaptRed(), AdaptLanguage.directorResolver(), AdaptLanguage.editorOptions(), null,
             AdaptLanguage::startUpstreamCheck, AdaptLanguage::displayName), presentation());
-    AdaptLanguageSwitcher nativeEditor = new AdaptLanguageSwitcher();
-    nativeEditor.open(selections);
-    panels = nativeEditor;
+    AdaptLanguageSwitcher coreEditor = new AdaptLanguageSwitcher();
+    coreEditor.open(selections);
+    panels = coreEditor;
   }
 
   @Override
@@ -73,10 +74,10 @@ public final class BukkitLanguageSwitcherPort implements LanguageSwitcherPort {
 
   @Override
   public synchronized void close() {
-    AdaptLanguageSwitcher nativeEditor = panels;
+    AdaptLanguageSwitcher coreEditor = panels;
     panels = null;
-    if (nativeEditor != null) {
-      nativeEditor.close();
+    if (coreEditor != null) {
+      coreEditor.close();
     }
     BukkitLanguageSwitcher current = switcher;
     switcher = null;

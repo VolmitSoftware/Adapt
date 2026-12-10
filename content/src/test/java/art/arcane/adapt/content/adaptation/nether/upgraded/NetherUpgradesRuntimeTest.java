@@ -332,6 +332,24 @@ class NetherUpgradesRuntimeTest {
   }
 
   @Test
+  void hellwalkerFloatsAnItemDroppedBeforeItJoinsTheWorld() {
+    mutate();
+    Hellwalker hellwalker = learn(Hellwalker.class, 2);
+    world.set(1, 60, 0, "lava");
+    FakeItemEntity item = new FakeItemEntity(new Loc(world, 1.5D, 61D, 0.5D), FakeItem.of("diamond"));
+    item.setValid(false);
+
+    adapt.post(new PlayerDropItemEvent(player, item));
+    world.add(item);
+    item.setValid(true);
+    platform.scheduler().advance(2);
+
+    assertThat(burn(item).isCancelled()).isTrue();
+    platform.scheduler().advance(hellwalker.getConfig().itemFloatTicks + 2);
+    assertThat(burn(item).isCancelled()).isFalse();
+  }
+
+  @Test
   void hellwalkerNeverTouchesAnItemsInvulnerableFlag() {
     mutate();
     learn(Hellwalker.class, 3);

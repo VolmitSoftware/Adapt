@@ -468,6 +468,19 @@ class PreferenceGuiSupportTest {
   }
 
   @Test
+  void theGroupMenuHeaderSharesItsGroupTilesModelPath() {
+    when(adaptation.getPlayerPreferences()).thenReturn(List.of(PREFERENCE, WHEAT, GLOW_BERRIES, KELP));
+    AdaptConfig defaults = new AdaptConfig();
+    try (MockedStatic<AdaptConfig> configured = mockStatic(AdaptConfig.class)) {
+      configured.when(AdaptConfig::get).thenReturn(defaults);
+      PreferenceGroupGui.populate(adaptation, GROWABLES, window, 0);
+
+      models.verify(() -> CustomModel.get(Id.minecraft("wheat_seeds"),
+          "gui", "preferences", "adaptation", "adapt:test-adaptation", "growables", "group"));
+    }
+  }
+
+  @Test
   void serverBlockedEntriesRenderLockedAndRejectChanges() {
     when(adaptation.getPlayerPreferences()).thenReturn(List.of(PREFERENCE, WHEAT, GLOW_BERRIES, KELP));
     when(adaptation.isPlayerPreferenceBlocked(GLOW_BERRIES)).thenReturn(true);

@@ -44,8 +44,8 @@ public class InventoryClickEvent extends PlayerEvent {
   }
 
   /**
-   * Copies of the top inventory slots of a stonecutter or merchant view, in slot order; empty for other views or when
-   * the platform does not report them.
+   * The items in the top inventory's slots as the click found them, in slot order, output slots included. Read them
+   * during the event: they are the slots' own stacks, not copies.
    */
   public List<ItemRef> topItems() {
     return topItems;
@@ -56,7 +56,7 @@ public class InventoryClickEvent extends PlayerEvent {
     return selectedTradeCost;
   }
 
-  /** Filled by the platform bridge for stonecutter and merchant views. */
+  /** Filled by the platform bridge for every click. */
   public void setViewContents(List<ItemRef> topItems, List<ItemRef> selectedTradeCost) {
     this.topItems = List.copyOf(topItems);
     this.selectedTradeCost = List.copyOf(selectedTradeCost);

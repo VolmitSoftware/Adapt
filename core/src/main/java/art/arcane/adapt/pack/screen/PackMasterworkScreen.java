@@ -4,6 +4,7 @@ import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.theme.SkillInk;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.MasterworkGains;
+import art.arcane.adapt.client.view.MasteryView;
 import art.arcane.adapt.client.view.MasterworkPage;
 import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.MasterworkView;
@@ -20,6 +21,7 @@ import art.arcane.adapt.pack.layout.TextSpec;
 import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.text.Align;
 import art.arcane.adapt.pack.text.LegacyText;
+import art.arcane.adapt.pack.text.Placement;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.MenuAction;
 import art.arcane.adapt.platform.menu.MenuClick;
@@ -78,9 +80,9 @@ final class PackMasterworkScreen {
     String title = AdaptLanguage.text(MasterworkMessages.MASTERWORK);
     PageBuilder page = frame.page(PackGuideScreen.SCREEN, skill.id(), 0, List.of(skill.name(), title));
     int ink = SkillInk.of(skill.color());
-    page.put(page.layout().slot("icon"), PageBuilder.icon(skill.icon(), PackLabels.coloured(ink, skill.name()), List.of()), null,
-        page.resources().icon(skill.icon(), page.kit(), false));
-    page.name("title", PackLabels.coloured(PackLabels.GOLD_INK, title));
+    boolean titled = page.name("title", PackLabels.coloured(PackLabels.GOLD_INK, title)).placed();
+    page.put(page.layout().slot("icon"), PageBuilder.icon(skill.icon(), PackLabels.coloured(ink, skill.name()),
+        titled ? List.of() : List.of(PackLabels.GREY + title)), null, page.resources().icon(skill.icon(), page.kit(), false));
     List<PackSlot> rows = page.layout().slots(PackGuideScreen.ROWS);
     TextSpec line = page.layout().text(PackGuideScreen.LINE);
     if (line == null || rows.size() <= KEPT_ROWS) {
@@ -88,14 +90,21 @@ final class PackMasterworkScreen {
     }
     List<List<Placed>> leaves = leaves(blocks(page, line, sections, ink, across(page, rows, line)), (rows.size() - KEPT_ROWS) * ROW_LINES);
     int leaf = Math.min(state.page, leaves.size() - 1);
+    String heading = carried(leaves, leaf);
     for (Placed placed : leaves.get(leaf)) {
-      draw(page, rows, line, placed, ink, click(frame, skill, placed.entry()));
+      Placement drawn = draw(page, rows, line, placed, ink, menu(skill, placed.entry()), click(frame, skill, placed.entry()), heading);
+      if (!placed.indented()) {
+        heading = drawn.placed() ? null : placed.markup();
+      }
     }
     int kept = ((rows.size() - 1) * ROW_LINES) - KEPT_LINES;
+    List<String> unplaced = new ArrayList<>();
     for (String term : terms(sections, standing != MasterworkState.MASTERWORKED)) {
-      write(page, rows, line, kept++, term);
+      if (!write(page, rows, line, kept++, term).placed()) {
+        unplaced.add(term);
+      }
     }
-    action(frame, page, rows.get(rows.size() - 1), skill, standing, rules);
+    action(frame, page, rows.get(rows.size() - 1), skill, standing, rules, unplaced);
     page.foot((MenuClick click) -> screens.back(viewer, new Route.Skill(skill.id())), leaf, leaves.size(),
         (int target) -> screens.page(viewer, target), List.of());
     return page.build();
@@ -127,6 +136,9 @@ final class PackMasterworkScreen {
     PackScreens screens = frame.screens();
     PlayerRef viewer = frame.viewer();
     boolean capstone = MasterworkPage.CAPSTONE.equals(entry.id());
+    if (menu(skill, entry) != null) {
+      return (MenuClick click) -> screens.openMasteryMenu(viewer, skill.id(), entry.id().substring(MasterworkPage.MASTERY.length()));
+    }
     if (capstone || entry.id().startsWith(MasterworkPage.MASTERY)) {
       return entry.tone() != MasterworkPage.Tone.OFFER ? null : (MenuClick click) -> screens.buyMastery(viewer, skill.id(),
           capstone ? null : entry.id().substring(MasterworkPage.MASTERY.length()));
@@ -316,6 +328,19 @@ final class PackMasterworkScreen {
     return leaves;
   }
 
+  /**
+   * The heading that ends the leaf before {@code leaf} when {@code leaf} opens with its entries, else null. A leaf too
+   * short for a heading and its entry draws the heading alone, so the entries on the next leaf carry it.
+   */
+  private static String carried(List<List<Placed>> leaves, int leaf) {
+    if (leaf == 0 || leaves.get(leaf).isEmpty() || !leaves.get(leaf).get(0).indented()) {
+      return null;
+    }
+    List<Placed> before = leaves.get(leaf - 1);
+    Placed last = before.get(before.size() - 1);
+    return last.indented() ? null : last.markup();
+  }
+
   /** The body line after the entry at {@code index} and the members under it, when the entry opens the row at or after {@code cursor}. */
   private static int span(List<Block> blocks, int index, int cursor) {
     int end = cursor + (cursor % ROW_LINES) + blocks.get(index).lines().size();
@@ -325,78 +350,129 @@ final class PackMasterworkScreen {
     return end;
   }
 
+  /** The label of the own menu of the bought Mastery {@code entry} names, or null when it is none. */
+  static String menu(SkillView skill, MasterworkPage.Entry entry) {
+    if (entry == null || entry.tone() != MasterworkPage.Tone.GAIN || !entry.id().startsWith(MasterworkPage.MASTERY)) {
+      return null;
+    }
+    String id = entry.id().substring(MasterworkPage.MASTERY.length());
+    for (MasteryView mastery : skill.masteries()) {
+      if (mastery.id().equals(id) && !mastery.menu().isEmpty()) {
+        return mastery.menu();
+      }
+    }
+    return null;
+  }
+
   /**
    * One placed line: its text, beside the icon column when indented and cut to one line, and on an entry's first line
-   * its icon on a tile.
+   * its icon on a tile, whose tooltip leads with {@code heading} when the title could not draw the heading over it.
    */
-  private static void draw(PageBuilder page, List<PackSlot> rows, TextSpec spec, Placed placed, int ink, MenuAction open) {
+  private static Placement draw(PageBuilder page, List<PackSlot> rows, TextSpec spec, Placed placed, int ink, String menu, MenuAction open,
+                                String heading) {
     PackGrid grid = page.resources().layout().grid();
     PackSlot row = PackGuideScreen.column(rows.get(placed.line() / ROW_LINES), placed.column());
     MasterworkPage.Entry entry = placed.entry();
     if (entry != null) {
       List<String> lore = new ArrayList<>();
+      if (heading != null) {
+        lore.add(heading);
+      }
       if (!entry.value().isEmpty()) {
         lore.add(PackLabels.coloured(entry.tone() == MasterworkPage.Tone.GAIN ? PackLabels.GOLD_INK : PackLabels.FAINT, entry.value()));
       }
       for (String line : entry.lines()) {
         lore.addAll(PackLabels.described(line));
       }
+      if (menu != null) {
+        lore.add(PackLabels.coloured(PackLabels.GOLD_INK, menu));
+      }
       page.face(PackArt.TILE, row);
       page.put(row, PageBuilder.icon(entry.icon(), PackLabels.coloured(entry.tone() == MasterworkPage.Tone.GAIN ? ink : PackLabels.FAINT, entry.name()), lore),
           open, page.resources().icon(entry.icon(), page.kit(), entry.tone() != MasterworkPage.Tone.GAIN));
     }
     if (placed.markup().isEmpty()) {
-      return;
+      return Placement.EMPTY;
     }
     int indent = placed.indented() ? grid.pitch() + ICON_GAP : 0;
     TextSpec at = new TextSpec(spec.x() + grid.x(row) + indent,
         spec.y() + grid.y(row) + ((placed.line() % ROW_LINES) * spec.pitch(page.resources().metrics().lineHeight())),
         Math.max(1, spec.width() - indent), spec.align(), spec.colour(), 1, spec.pitch(), spec.top(), spec.breaks());
-    page.text(at, placed.markup());
+    return page.text(at, placed.markup());
   }
 
   /** Text line {@code index} of the body, two to a row. */
-  private static void write(PageBuilder page, List<PackSlot> rows, TextSpec spec, int index, String markup) {
+  private static Placement write(PageBuilder page, List<PackSlot> rows, TextSpec spec, int index, String markup) {
     if (markup.isEmpty()) {
-      return;
+      return Placement.EMPTY;
     }
     PackGrid grid = page.resources().layout().grid();
     PackSlot row = rows.get(index / ROW_LINES);
-    page.text(spec.moved(grid.x(row), grid.y(row) + ((index % ROW_LINES) * spec.pitch(page.resources().metrics().lineHeight()))), markup);
+    return page.text(spec.moved(grid.x(row), grid.y(row) + ((index % ROW_LINES) * spec.pitch(page.resources().metrics().lineHeight()))), markup);
   }
 
-  /** The action on {@code row}: Masterwork, the level it needs, Masterworked, or in debug mode the undo. */
+  /**
+   * The action on {@code row}: Masterwork, the level it needs, Masterworked, or in debug mode the undo. Its tooltip also
+   * carries the {@code unplaced} lines over it the title could not draw.
+   */
   private static void action(PackFrame frame, PageBuilder page, PackSlot row, SkillView skill, MasterworkState standing,
-                             MasterworkView rules) {
+                             MasterworkView rules, List<String> unplaced) {
     PackScreens screens = frame.screens();
     PlayerRef viewer = frame.viewer();
-    PackGrid grid = page.resources().layout().grid();
     List<PackSlot> slots = new ArrayList<>(BUTTON_SLOTS);
     for (int column = 0; column < BUTTON_SLOTS; column++) {
       slots.add(PackGuideScreen.column(row, BUTTON_FROM + column));
     }
-    TextSpec label = page.layout().text(PackGuideScreen.LABEL);
-    TextSpec spec = label == null ? null
-        : new TextSpec(grid.x(slots.get(0)) + 1, grid.y(row) + label.y(), (BUTTON_SLOTS * grid.pitch()) - 2, Align.CENTRE, PackLabels.MOSS);
     boolean undo = standing == MasterworkState.MASTERWORKED && screens.views().unmasterworkOffered(viewer, skill.id());
     if (standing == MasterworkState.AVAILABLE || undo) {
       boolean armed = undo && frame.state().armed(UNDO, screens.now());
-      String text = AdaptLanguage.text(!undo ? MasterworkMessages.MASTERWORK
-          : armed ? MasterworkMessages.UNMASTERWORK_CONFIRM : MasterworkMessages.UNMASTERWORK);
+      String text = !undo ? AdaptLanguage.text(MasterworkMessages.MASTERWORK)
+          : AdaptLanguage.text(armed ? GuiMessages.PACK_CONFIRM_UNMASTERWORK : GuiMessages.PACK_UNMASTERWORK);
       page.face(undo ? PackArt.BUTTON : PackArt.BUTTON_PRIMARY, slots.get(0));
-      if (spec != null) {
-        page.name(spec, text);
-      }
-      page.group(slots, PageBuilder.named(PackLabels.coloured(undo ? PackLabels.WINE : PackLabels.GOLD_INK, text), undo ? List.of() : List.of(
-              PackLabels.RED + AdaptLanguage.text(MasterworkMessages.NO_MUTATION), PackLabels.RED + AdaptLanguage.text(MutationMessages.PERMANENT))),
+      label(page, row, slots.get(0), PackLabels.MOSS, text);
+      List<String> lore = carry(new ArrayList<>(unplaced), undo ? List.of() : List.of(
+          PackLabels.RED + AdaptLanguage.text(MasterworkMessages.NO_MUTATION), PackLabels.RED + AdaptLanguage.text(MutationMessages.PERMANENT)));
+      page.group(slots, PageBuilder.named(PackLabels.coloured(undo ? PackLabels.WINE : PackLabels.GOLD_INK, text), lore),
           undo ? (MenuClick click) -> screens.unmasterwork(viewer, skill.id(), slots.get(0))
               : (MenuClick click) -> screens.masterworkNow(viewer, skill.id()), page.resources().invisible(page.kit()));
       return;
     }
-    if (spec != null) {
-      page.name(standing == MasterworkState.MASTERWORKED ? spec.coloured(PackLabels.GOLD_INK) : spec.coloured(PackLabels.FAINT),
-          standing == MasterworkState.MASTERWORKED ? AdaptLanguage.text(MasterworkMessages.MASTERWORKED)
-              : AdaptLanguage.text(GuiMessages.PACK_LEVEL, trusted("level", rules.requiredLevel())));
+    int colour = standing == MasterworkState.MASTERWORKED ? PackLabels.GOLD_INK : PackLabels.FAINT;
+    String text = standing == MasterworkState.MASTERWORKED ? AdaptLanguage.text(MasterworkMessages.MASTERWORKED)
+        : AdaptLanguage.text(GuiMessages.PACK_LEVEL, trusted("level", rules.requiredLevel()));
+    if (!label(page, row, slots.get(0), colour, text).placed() || !unplaced.isEmpty()) {
+      page.group(slots, PageBuilder.named(PackLabels.coloured(colour, text), unplaced), null, page.resources().invisible(page.kit()));
     }
+  }
+
+  /**
+   * The action's {@code text} on its button from {@code first}: on one line where it fits whole, else over the two
+   * lines of a two-line guide label.
+   */
+  private static Placement label(PageBuilder page, PackSlot row, PackSlot first, int colour, String text) {
+    TextSpec one = page.layout().text(PackGuideScreen.LABEL);
+    TextSpec two = page.layout().text(PackGuideScreen.LABEL_TWO);
+    if (one == null || two == null) {
+      return Placement.EMPTY;
+    }
+    PackGrid grid = page.resources().layout().grid();
+    int x = grid.x(first) + 1;
+    int width = (BUTTON_SLOTS * grid.pitch()) - 2;
+    TextSpec spec = new TextSpec(x, grid.y(row) + one.y(), width, Align.CENTRE, colour);
+    if (!page.resources().namesWhole(spec, LegacyText.plain(text))) {
+      spec = new TextSpec(x, grid.y(row) + two.y(), width, Align.CENTRE, colour, two.lines(), two.pitch(), two.top(), two.breaks());
+    }
+    return page.name(spec, text);
+  }
+
+  /** {@code lore} with each of {@code lines} it does not already say. */
+  private static List<String> carry(List<String> lore, List<String> lines) {
+    for (String line : lines) {
+      String said = plain(line);
+      if (lore.stream().noneMatch((String other) -> plain(other).equals(said))) {
+        lore.add(line);
+      }
+    }
+    return lore;
   }
 }

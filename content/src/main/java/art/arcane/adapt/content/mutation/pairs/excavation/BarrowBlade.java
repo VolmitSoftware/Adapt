@@ -79,7 +79,7 @@ public final class BarrowBlade extends PairAbility<BarrowBlade.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     PlayerRef killer = e.killer();
     if (killer == null || !killer.uuid().equals(Graves.digger(e.entity()))

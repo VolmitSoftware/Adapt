@@ -69,6 +69,6 @@ class SalvageScanTest {
 
   private void scan() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

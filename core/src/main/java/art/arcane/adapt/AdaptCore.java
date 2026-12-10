@@ -33,17 +33,25 @@ import art.arcane.adapt.engine.asset.InstalledBundle;
 import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.client.server.hud.ClientHud;
 import art.arcane.adapt.client.server.hud.HudLink;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.client.server.panel.ClientAwareMenuHost;
-import art.arcane.adapt.engine.gui.ConfigInput;
+import art.arcane.adapt.client.server.panel.PanelLink;
+import art.arcane.adapt.api.internal.MenuPrompts;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.engine.gui.ChatPrompts;
+import art.arcane.adapt.engine.gui.DialogPrompts;
+import art.arcane.adapt.engine.gui.Prompts;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.LanguageEditorGui;
 import art.arcane.adapt.localization.LanguageSwitcherPort;
 import art.arcane.adapt.platform.EngineFeature;
+import art.arcane.adapt.util.common.input.InputJumps;
 import art.arcane.adapt.util.common.input.MidairJumps;
 import art.arcane.adapt.util.common.misc.CustomModel;
 import art.arcane.adapt.api.internal.HostPlatform;
 import art.arcane.adapt.engine.adaptation.AdaptationRequirements;
 import art.arcane.adapt.engine.protection.ProtectionDispatch;
+import art.arcane.adapt.engine.protection.TemporaryBlockGuard;
 import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.api.ability.AbilityRefundReason;
 import art.arcane.adapt.engine.ability.internal.AbilityHooksRuntime;
@@ -100,7 +108,6 @@ public final class AdaptCore {
   };
   private final List<Object> coreListeners = new ArrayList<>();
   private final ConfigHotload hotload = new ConfigHotload();
-  private final ConfigInput configInput = new ConfigInput();
   private final AdaptAssetCatalog assets = new AdaptAssetCatalog(
       AssetSkills.of(this::skillRegistry), AdaptLog::error);
 
@@ -192,15 +199,20 @@ public final class AdaptCore {
     registerCoreListener(new XpProvenanceListener());
     registerCoreListener(new AdaptationHost.PlayerDamageListener());
     registerCoreListener(new BonusBlockBreaks());
+    registerCoreListener(new TemporaryBlockGuard());
     if (!ItemDurability.perStack()) {
       registerCoreListener(new ItemDurability());
     }
+    registerCoreListener(new InputJumps());
     if (!platform.host().supports(EngineFeature.PLAYER_INPUT) && !ClientUiService.modded()) {
       registerCoreListener(MidairJumps.start());
     }
     registerCoreListener(new BrewingManager());
-    configInput.start();
-    registerCoreListener(configInput);
+    ChatPrompts chatPrompts = new ChatPrompts(AdaptApi::scheduler);
+    AdaptPorts.install(MenuPrompts.class, new Prompts(
+        (PlayerRef viewer) -> PanelLink.of(ClientUiService::activeSessions).capable(viewer.uuid()),
+        () -> AdaptPorts.get(DialogPrompts.class, null), chatPrompts));
+    registerCoreListener(chatPrompts);
     if (AdaptPorts.get(LanguageSwitcherPort.class, LanguageSwitcherPort.NONE).usesCoreEditor()) {
       registerCoreListener(new LanguageEditorGui.Input());
     }
@@ -230,6 +242,8 @@ public final class AdaptCore {
 
   public synchronized void stopRuntime() {
     stopping = true;
+    // Stores write their items back in close callbacks, which need the content and the API still running.
+    phase("open windows", () -> platform.menus().closeAll());
     AddonLifecycle lifecycle = addons;
     if (lifecycle != null) {
       phase("addon stopping event", lifecycle::stopping);
@@ -237,7 +251,7 @@ public final class AdaptCore {
     phase("minion registration gate", MinionBurden::beginShutdown);
     phase("build batches", () -> BuildBatches.get().shutdown());
     phase("config hotload", hotload::stop);
-    phase("config input", configInput::stop);
+    phase("prompts", () -> AdaptPorts.uninstall(MenuPrompts.class));
     phase("open menus", GuiSessions::clear);
     ClientUiService activeClientUi = clientUi;
     clientUi = null;

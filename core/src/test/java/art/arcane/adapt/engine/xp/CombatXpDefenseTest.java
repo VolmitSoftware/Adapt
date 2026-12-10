@@ -8,6 +8,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeEntity;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
@@ -62,6 +63,39 @@ class CombatXpDefenseTest {
     double budget = player.maxHealth();
     assertThat(CombatXp.creditDefense(ledger, "blocking", player, hit(player, first), budget)).isEqualTo(budget);
     assertThat(CombatXp.creditDefense(ledger, "blocking", player, hit(player, second), budget)).isZero();
+  }
+
+  @Test
+  void unownedExplosivesPayNoDefenseXp() {
+    CombatXpLedger ledger = new CombatXpLedger();
+    FakePlayer player = new FakePlayer("Blocker", SPOT);
+    for (String type : new String[] {"tnt", "tnt", "end_crystal"}) {
+      FakeEntity explosive = new FakeEntity(Id.minecraft(type), SPOT);
+      assertThat(CombatXp.creditDefense(ledger, "blocking", player, hit(player, explosive), 4D)).isZero();
+    }
+  }
+
+  @Test
+  void tntLitByOneIgniterSharesTheIgnitersBudget() {
+    CombatXpLedger ledger = new CombatXpLedger();
+    FakePlayer player = new FakePlayer("Blocker", SPOT);
+    FakePlayer igniter = new FakePlayer("Igniter", SPOT);
+    FakeEntity first = new FakeEntity(Id.minecraft("tnt"), SPOT);
+    first.setResponsibleEntity(igniter);
+    FakeEntity second = new FakeEntity(Id.minecraft("tnt"), SPOT);
+    second.setResponsibleEntity(igniter);
+    double budget = player.maxHealth();
+    assertThat(CombatXp.creditDefense(ledger, "blocking", player, hit(player, first), budget)).isEqualTo(budget);
+    assertThat(CombatXp.creditDefense(ledger, "blocking", player, hit(player, second), budget)).isZero();
+  }
+
+  @Test
+  void tntLitByTheBlockerPaysNoDefenseXp() {
+    CombatXpLedger ledger = new CombatXpLedger();
+    FakePlayer player = new FakePlayer("Blocker", SPOT);
+    FakeEntity tnt = new FakeEntity(Id.minecraft("tnt"), SPOT);
+    tnt.setResponsibleEntity(player);
+    assertThat(CombatXp.creditDefense(ledger, "blocking", player, hit(player, tnt), 4D)).isZero();
   }
 
   private static EntityDamageByEntityEvent hit(FakePlayer player, EntityRef damager) {

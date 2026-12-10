@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillSwords;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -57,6 +58,31 @@ class ParryCutTest {
 
     assertThat(attacker.damageTaken()).isCloseTo(10D, within(0.001D));
     assertThat(attacker.attributeValue(Attributes.MOVEMENT_SPEED)).isLessThan(1D);
+  }
+
+  @Test
+  void aHitBeforeTheShieldStartsBlockingIsStillAParryAndIsNegated() throws InterruptedException {
+    shield.ability(AbilitySlot.FIRST, 3, ParryCut.class);
+    shield.bench.player.holding(FakeItem.tool("iron_sword", 250));
+    shield.bench.player.setAttributeBase(Attributes.ATTACK_DAMAGE, 10D);
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+
+    EntityDamageByEntityEvent hit = shield.unblocked(attacker, 200L);
+
+    assertThat(hit.isCancelled()).isTrue();
+    assertThat(attacker.damageTaken()).isCloseTo(10D, within(0.001D));
+  }
+
+  @Test
+  void aHitPastTheParryWindowIsNoParry() throws InterruptedException {
+    shield.ability(AbilitySlot.FIRST, 3, ParryCut.class);
+    shield.bench.player.holding(FakeItem.tool("iron_sword", 250));
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+
+    EntityDamageByEntityEvent hit = shield.unblocked(attacker, ShieldAbility.PARRY_WINDOW_MILLIS + 100L);
+
+    assertThat(hit.isCancelled()).isFalse();
+    assertThat(attacker.damageTaken()).isZero();
   }
 
   @Test

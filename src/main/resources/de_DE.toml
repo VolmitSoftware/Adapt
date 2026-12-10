@@ -3164,7 +3164,7 @@ lore1 = "Aus der Hungerleiste bezahlter Fallschaden"
 lore2 = "Rollfenster vor der Landung"
 lore3 = "Abklingzeit der Rolle"
 lore = ["Aus Nahrung bezahlter Fallschaden", "Rollfenster vor der Landung", "Abklingzeit der Rolle"]
-masterwork = "Die Rolle fängt ihren Teil des Sturzes ab, ohne Hunger zu kosten."
+masterwork = "Die Rolle bleibt doppelt so lange bereit, sodass du früher im Fall in die Hocke gehen kannst."
 
 [adapt.agility.slipstream_slide]
 usage = "Beim Sprinten kurz schleichen"
@@ -3174,7 +3174,7 @@ lore1 = "Gleitgeschwindigkeit (Blöcke/Sek.)"
 lore2 = "Abklingzeit des Gleitens"
 lore3 = "Maximale Stufe: Kreaturen, durch die du hindurchgleitest, werden verlangsamt"
 lore = ["Gleitgeschwindigkeit (Blöcke/Sek.)", "Abklingzeit des Gleitens", "Maximale Stufe: Kreaturen, durch die du hindurchgleitest, werden verlangsamt"]
-masterwork = "Rutschen kostet keinen Hunger, und eine gelungene Abrolllandung setzt die Abklingzeit des Rutschens zurück."
+masterwork = "Eine gelungene Abrolllandung setzt die Abklingzeit des Rutschens zurück."
 hungry = "Zu hungrig"
 
 [adapt.agility.air_dash]
@@ -3184,7 +3184,7 @@ description = "Dashe mit rein waagerechter Geschwindigkeit durch die Luft nach v
 lore1 = "Dash-Geschwindigkeit (Blöcke/Sek.)"
 lore2 = "Dash-Ladungen in der Luft"
 lore = ["Dash-Geschwindigkeit (Blöcke/Sek.)", "Dash-Ladungen in der Luft"]
-masterwork = "Dashes kosten keinen Hunger und lassen sich aus jedem Sprung auslösen, nicht nur aus einem Sprintsprung."
+masterwork = "Dashes lassen sich aus jedem Sprung auslösen, nicht nur aus einem Sprintsprung."
 hungry = "Zu hungrig"
 
 [adapt.agility.cat_reflexes]
@@ -3215,7 +3215,7 @@ name = "Marathonläufer"
 description = "Sprinten verbraucht weniger Sättigung, sodass du weiter läufst, bevor der Hunger einsetzt."
 lore1 = "Verringerter Sättigungsverbrauch beim Sprinten"
 lore = ["Verringerter Sättigungsverbrauch beim Sprinten"]
-masterwork = "Sprinten und Sprintsprünge kosten überhaupt keine Sättigung."
+masterwork = "Sprinten gibt dir Schnelligkeit I."
 
 [adapt.agility.kip_up]
 usage = "Direkt nach einem Treffer springen"
@@ -3448,7 +3448,7 @@ lore5 = "Abklingzeit nach Beginn eines Fällens"
 lore6 = "Das Fällen stoppt, wenn du loslässt"
 lore7 = "Das Fällen stoppt, wenn du die Axt wechselst"
 lore = ["Chance, pro Stamm Haltbarkeit zu behalten", "Verbleibende Axthaltbarkeit und Hunger begrenzen, wie viele Stämme fallen können", "Der Baum wird vom Schnitt aus nach außen abgetragen", "Hungerpunkte pro Stamm", "Abklingzeit nach Beginn eines Fällens", "Das Fällen stoppt, wenn du loslässt", "Das Fällen stoppt, wenn du die Axt wechselst"]
-masterwork = "Fällen kostet keinen Hunger."
+masterwork = "Fällen lädt sich in 15 statt 30 Sekunden wieder auf."
 
 [adapt.axe.throwing_axe]
 usage = "Linksklick in die Luft mit einer Axt"
@@ -3610,7 +3610,7 @@ lore1 = "Anteil des umgeleiteten Schadens"
 lore2 = "Reichweite"
 lore3 = "Schwelle für niedrige Gesundheit von Verbündeten"
 lore = ["Anteil des umgeleiteten Schadens", "Reichweite", "Schwelle für niedrige Gesundheit von Verbündeten"]
-masterwork = "Dazwischengehen kostet keinen Hunger und reicht doppelt so weit."
+masterwork = "Dazwischengehen reicht doppelt so weit."
 
 [adapt.brewing.lingering]
 name = "Verweilendes Gebräu"
@@ -3750,7 +3750,7 @@ trigger_join = "{first} + {second}"
 trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "Manuelles Blinzeln hat Vorrang vor der Rückkehr per Doppelsprung"
-masterwork = "Die Rückkehr verbraucht die Uhr nicht mehr, und Mobs nahe der Stelle, an der du verschwunden bist, werden verlangsamt."
+masterwork = "Mobs nahe der Stelle, an der du verschwunden bist, werden verlangsamt."
 
 [adapt.chronos.time_bomb]
 usage = "Rechtsklick mit der Bombe, um sie zu werfen."
@@ -3862,6 +3862,7 @@ unable_open_section = "Konfigurationsbereich konnte nicht geöffnet werden: &f{p
 failed_set_value = "Konfigurationswert bei &f{path} konnte nicht gesetzt werden"
 failed_persist_update = "Konfigurationsänderung konnte nicht gespeichert werden: &f{error}"
 reload_reverted = "Neuladen der Konfiguration fehlgeschlagen. Dateiänderungen wurden rückgängig gemacht."
+file_does_not_parse = "{file} kann nicht eingelesen werden: &f{error}"
 updated_value = "Aktualisiert &f{path}&7 [{before}&7 -> {after}&7]"
 value = "Wert: &b{value}"
 path = "Pfad: {path}"
@@ -3871,10 +3872,7 @@ state_disabled = "Status: Deaktiviert"
 left_click_toggle = "Linksklick: umschalten"
 left_click_next_value = "Linksklick: nächster Wert"
 right_click_previous_value = "Rechtsklick: vorheriger Wert"
-left_click_edit_chat = "Linksklick: im Chat bearbeiten"
-input_unavailable = "Der Konfigurations-Eingabedienst ist nicht verfügbar."
 left_click_open_section = "Linksklick: Abschnitt öffnen"
-read_only = "Schreibgeschützt"
 unsupported_type = "Nicht unterstützter Typ"
 no_settings = "Keine Einstellungen in diesem Abschnitt"
 configure_path = "Konfigurieren: &f{path}"
@@ -3905,6 +3903,11 @@ page = "Seite: {page}/{pages}"
 help_left_click = "LMB: öffnen/bearbeiten/umschalten"
 help_escape = "ESC: zurück zur übergeordneten Seite"
 nav_open_section = "LMB: Abschnitt öffnen"
+left_click_edit = "Linksklick: bearbeiten"
+left_click_open = "Linksklick: öffnen"
+right_click_remove = "Rechtsklick: entfernen"
+add_entry = "Eintrag hinzufügen"
+new_key = "Neuer Schlüssel"
 
 [adapt.config.gui.contains_settings]
 one = "Enthält {count} Einstellung"
@@ -3947,11 +3950,8 @@ general = "Allgemein"
 
 [adapt.config.input]
 enter_value = "&bWert eingeben für &f{label}"
-path = "&bPfad: &f{path}"
-expected_type = "&bErwarteter Typ: &f{type}"
 type_cancel = "&7Gib &fcancel &7ein, um abzubrechen."
 timed_out = "Zeitüberschreitung bei der Konfigurationseingabe."
-edit_cancelled = "Konfigurationsbearbeitung abgebrochen."
 try_again_or_cancel = "&7Versuche es erneut oder gib &fcancel&7 ein."
 unknown_target_type = "Unbekannter Zieltyp."
 expected_one_character = "Genau ein Zeichen erwartet."
@@ -3967,7 +3967,6 @@ unnamed = "Unbenannt"
 null = "null"
 map = "Map({count})"
 list = "Liste({count})"
-array = "Array"
 
 [adapt.crafting.deconstruction]
 usage = "Den Gegenstand fallen lassen, dann schleichen + Rechtsklick mit einer Schere darauf"
@@ -4017,7 +4016,7 @@ lore2 = "Darin gelassene Gegenstände gehen beim Schließen verloren"
 lore3 = "Gültige Tische: Amboss, Werkbank, Schleifstein, Kartentisch, Steinsäge, Webstuhl"
 lore = ["ALLE GEGENSTÄNDE, DIE DU IM TISCH BEIM SCHLIEßEN VERGISST, SIND FÜR IMMER VERLOREN!", "Darin gelassene Gegenstände gehen beim Schließen verloren"]
 lore4 = "Hungerverbrauch pro geöffneter tragbarer Station"
-masterwork = "Tragbare Stationen kosten keinen Hunger und lassen sich nach 2 Sekunden erneut öffnen."
+masterwork = "Tragbare Stationen lassen sich nach 2 Sekunden erneut öffnen."
 
 [adapt.crafting.skulls]
 name = "Herstellbare Schädel"
@@ -4115,7 +4114,8 @@ lore1 = "Bessere Preise kosten Erfahrungsstufen"
 lore2 = "Chance auf bessere Preise"
 lore3 = "Ausgegebene Erfahrungsstufen"
 lore = ["Bessere Preise kosten Erfahrungsstufen", "Chance auf bessere Preise", "Ausgegebene Erfahrungsstufen"]
-masterwork = "Die besseren Preise kosten keine Erfahrungsstufen mehr."
+masterwork = "Wenn die besseren Preise ausbleiben, sagt es dir deine Aktionsleiste."
+no_deal = "Diesmal keine besseren Preise"
 needs = "Braucht {levels} Stufen"
 
 [adapt.discovery.better_mending]
@@ -4126,7 +4126,8 @@ lore1 = "Haltbarkeit pro Erfahrungspunkt"
 lore2 = "Max. Erfahrungspunkte pro Reparatur"
 lore3 = "Reparatur-Abklingzeit"
 lore = ["Haltbarkeit pro Erfahrungspunkt", "Max. Erfahrungspunkte pro Reparatur", "Reparatur-Abklingzeit"]
-masterwork = "Ein Druck, der den gehaltenen Gegenstand fertig repariert, verwendet den Rest seines EP-Budgets für getragene Rüstung mit Reparatur."
+masterwork = "Nach einem Druck zeigt deine Aktionsleiste die EP, die bis zur vollen Reparatur noch fehlen."
+remaining = "{xp} EP bis zur vollen Reparatur"
 
 [adapt.discovery.archaeologist]
 name = "Archäologe"
@@ -4146,7 +4147,7 @@ lore1 = "Suchreichweite für Bauwerke"
 lore2 = "Puls-Abklingzeit"
 lore = ["Suchreichweite für Bauwerke", "Puls-Abklingzeit"]
 lore_cost_hunger = "Hungerkosten pro Puls"
-masterwork = "Pulse kosten keinen Hunger mehr."
+masterwork = "Pulse suchen 50 % weiter."
 
 [adapt.discovery.insight]
 name = "Einsicht"
@@ -4257,7 +4258,7 @@ lore1 = "Abklingzeit beim Neuwürfeln"
 lore2 = "Lapislazuli-Kosten"
 lore = ["Abklingzeit beim Neuwürfeln", "Lapislazuli-Kosten"]
 lore_cost_xp = "Kosten in Erfahrungsstufen"
-masterwork = "Neu würfeln kostet nur Lapislazuli, keine Erfahrungsstufen."
+masterwork = "Schleich-Rechtsklick in die Luft würfelt einen Zaubertisch neu, den du aus der Ferne siehst, nicht nur innerhalb von 5 Blöcken."
 needs = "Braucht {lapis} Lapislazuli und {levels} Stufen"
 
 [adapt.enchanting.bookshelf_attunement]
@@ -4308,7 +4309,7 @@ saved = "Seelengebundener Gegenstand zurückerhalten"
 cooling = "Seelenverbindung lädt sich auf"
 cooling_message = "Seelenverbindung lädt sich auf: {duration}"
 lore = ["Erfahrungsstufen pro Rettung", "Abklingzeit der Neuverbindung"]
-masterwork = "Den verbundenen Gegenstand über den Tod hinaus zu behalten kostet keine Erfahrungsstufen."
+masterwork = "Ein behaltener Gegenstand kommt in deine Haupthand zurück, wenn sie leer ist."
 failed = "Seelenverbindung fehlgeschlagen: {levels} Stufen nötig"
 
 [adapt.enchanting.arcane_siphon]
@@ -4430,7 +4431,7 @@ lore4 = "Verlangsamungsdauer"
 lore5 = "Wellen-Abklingzeit"
 lore6 = "Hungerkosten"
 lore = ["Wellenradius", "Schaufelschaden-Multiplikator", "Rückstoßkraft", "Verlangsamungsdauer", "Wellen-Abklingzeit", "Hungerkosten"]
-masterwork = "Wellen kosten keinen Hunger, und jeder Erdbrocken, der einen Mob trifft, verkürzt die Abklingzeit um 2 Sekunden."
+masterwork = "Jeder Erdbrocken, der einen Mob trifft, verkürzt die Abklingzeit um 2 Sekunden."
 
 [adapt.excavation.burrow]
 hungry = "Zu hungrig"
@@ -4442,7 +4443,7 @@ lore2 = "Haltbarkeit pro Block"
 lore3 = "Abklingzeit des Eingrabens"
 lore = ["Max. Grabtiefe", "Haltbarkeit pro Block", "Abklingzeit des Eingrabens", "Hungerkosten"]
 lore4 = "Hungerkosten"
-masterwork = "Eingraben kostet keinen Hunger, und ein Sprung am Grund eines frischen Schachts katapultiert dich wieder nach oben."
+masterwork = "Ein Sprung am Grund eines frischen Schachts katapultiert dich wieder nach oben."
 
 [adapt.excavation.grave_digger]
 name = "Totengräber"
@@ -4729,7 +4730,7 @@ lore3 = "Stufen für einen Frostgolem"
 lore4 = "Stufen für einen Kupfergolem"
 lore5 = "Stufen für einen Eisengolem"
 lore = ["Golems, die du besitzen kannst", "Sekunden pro Bindungsritual", "Stufen für einen Frostgolem", "Stufen für einen Kupfergolem", "Stufen für einen Eisengolem"]
-masterwork = "Einen Golem zu binden kostet keine Erfahrungsstufen."
+masterwork = "Das Bindungsritual dauert nur halb so lange."
 
 [adapt.golemancy.frost_frame]
 name = "Frostrahmen"
@@ -5094,10 +5095,8 @@ removed = "{node}-Knoten entfernt"
 remove_failed = "Dieser Knoten kann gerade nicht entfernt werden"
 not_owner = "Dieser Knoten gehört einem anderen Spieler"
 gone = "Dieser Knoten ist nicht mehr hier"
-tag_prompt = "Gib einen Gegenstands-Tag wie #logs im Chat ein"
+tag_prompt = "Gegenstands-Tag, z. B. #logs"
 tag_invalid = "{tag} ist kein Gegenstands-Tag"
-tag_cancelled = "Tag-Eingabe abgebrochen"
-tag_timed_out = "Tag-Eingabe abgelaufen"
 
 [adapt.golemancy.node_gui]
 position = "Block: {x}, {y}, {z}"
@@ -5335,7 +5334,7 @@ lore1 = "Aura-Radius"
 lore2 = "Stärke der Wachstumsaura"
 lore3 = "Nahrungskosten pro Wachstum"
 lore = ["Aura-Radius", "Stärke der Wachstumsaura", "Nahrungskosten pro Wachstum"]
-masterwork = "Die Aura kostet keinen Hunger mehr."
+masterwork = "Die Aura reicht 25 % weiter."
 
 [adapt.herbalism.hippo]
 name = "Nilpferd des Kräuterkundlers"
@@ -5407,7 +5406,7 @@ lore1 = "Pflanzradius"
 lore2 = "Max. Pflanzen pro Nutzung"
 lore3 = "Abklingzeit des Säens"
 lore = ["Pflanzradius", "Max. Pflanzen pro Nutzung", "Abklingzeit des Säens"]
-masterwork = "Säen pflügt freie Erde und Gras in Reichweite zu Ackerboden und bepflanzt ihn."
+masterwork = "Säen pflügt mit einer Hacke in der Schnellleiste auch freie Erde und Gras in Reichweite, 1 Haltbarkeit pro Block."
 
 [adapt.herbalism.compost_cascade]
 usage = "Schleichen + Rechtsklick auf einen Komposter."
@@ -5454,7 +5453,7 @@ lore2 = "Blüteradius"
 lore3 = "Blüte-Abklingzeit"
 lore4 = "Pilzkosten"
 lore = ["Bodenstellen pro Blüte", "Blüteradius", "Blüte-Abklingzeit", "Pilzkosten", "Nahrung pro Blüte"]
-masterwork = "Blüten kosten keinen Hunger mehr."
+masterwork = "Blüten breiten sich doppelt so schnell aus."
 lore5 = "Nahrung pro Blüte"
 
 [adapt.hunter.adrenaline]
@@ -5584,7 +5583,7 @@ description = "Verursache Bonusschaden an großen und bossartigen Mobs und erhal
 lore1 = "Bonusschaden gegen Großwild"
 lore2 = "Zusätzliche Drop-Chance gegen Großwild"
 lore = ["Bonusschaden gegen Großwild", "Zusätzliche Drop-Chance gegen Großwild"]
-masterwork = "Der Schadensbonus zählt jeden Mob der Boss-Klasse."
+masterwork = "Der Schadensbonus gilt auch für Hoglins, Zoglins, Piglin-Barbaren, Ghasts, Magier, Eisbären und Breezes."
 
 [adapt.hunter.blood_trail]
 name = "Blutspur"
@@ -5900,7 +5899,7 @@ description = "Schreite auf Kosten von Hunger über Lava, bis deine Nahrung aufg
 lore1 = "Geschwindigkeit auf Lava"
 lore2 = "Hungerkosten pro Schub"
 lore = ["Geschwindigkeit auf Lava", "Hungerkosten pro Schub"]
-masterwork = "Laufen auf Lava kostet keinen Hunger mehr."
+masterwork = "Feuerresistenz vom Laufen auf Lava hält 10 statt 4 Sekunden."
 hungry = "Zu hungrig für Lava"
 
 [adapt.nether.ghast_ward]
@@ -5994,7 +5993,7 @@ description = "Abgebaute Erze werden automatisch geschmolzen, mit einer Chance a
 lore1 = "Eisen-, Gold- und Kupfererz lässt Barren fallen"
 lore2 = "% Chance auf einen zusätzlichen Barren"
 lore = ["Eisen-, Gold- und Kupfererz lässt Barren fallen", "% Chance auf einen zusätzlichen Barren"]
-masterwork = "Antiker Schutt schmilzt auch zu Netheritplatten, eins zu eins ohne Zusatzwurf."
+masterwork = "Geschmolzene Drops sind feuerfest und verbrennen nicht in Lava oder Feuer."
 
 [adapt.pickaxe.chisel]
 usage = "Rechtsklick auf ein Erz mit einer Spitzhacke ohne Behutsamkeit oder Reparatur"
@@ -6116,7 +6115,7 @@ lore1 = "Chance, bei einem Treffer einen Pfeil zurückzubekommen"
 lore2 = "Chance: "
 chance = "Chance: {chance}"
 lore = ["Chance, bei einem Treffer einen Pfeil zurückzubekommen", "Chance: "]
-masterwork = "In Blöcken steckende Pfeile fliegen direkt in dein Inventar zurück."
+masterwork = "In Blöcken steckende Pfeile bis 8 Blöcke von dir entfernt fliegen direkt in dein Inventar zurück."
 
 [adapt.ranged.web_shot]
 name = "Netzfalle"
@@ -6318,7 +6317,7 @@ lore1 = "Jeder tödliche Schaden löst die Flucht aus"
 lore2 = "Abklingzeit der Flucht"
 lore3 = "Kostet eine Enderperle"
 lore = ["Jeder tödliche Schaden löst die Flucht aus", "Abklingzeit der Flucht", "Kostet eine Enderperle"]
-masterwork = "Die Flucht kostet keine Enderperle mehr."
+masterwork = "Die Resistenz nach einer Flucht hält doppelt so lange."
 
 [adapt.rift.pearl_rebound]
 name = "Perlenabprall"
@@ -6473,7 +6472,7 @@ description = "Schieße auf einem Wasserstrahl nach vorn. Kostet Hunger und eine
 lore1 = "Schubkraft"
 lore2 = "Jet-Ladungen"
 lore = ["Schubkraft", "Jet-Ladungen"]
-masterwork = "Jets kosten keinen Hunger."
+masterwork = "Jets schieben 25 % stärker."
 
 [adapt.seaborn.brine_skin]
 name = "Salzhaut"
@@ -6499,7 +6498,7 @@ description = "Solange du im Wasser oder Regen bist, kosten Bewegen, Abbauen und
 lore1 = "Nahrung und Sättigung pro Minute"
 lore2 = "Bleibt nach dem Trocknen satt"
 lore = ["Nahrung und Sättigung pro Minute", "Bleibt nach dem Trocknen satt"]
-masterwork = "Solange du nass bist, kosten natürliche Regeneration und der Hungereffekt keinen Hunger."
+masterwork = "Solange du nass bist, heilst du jede Minute 1 Herz."
 
 [adapt.skill.agility]
 name = "Agilität"
@@ -6599,7 +6598,6 @@ unlock_quip_1 = "Neugier hat sich wieder gelohnt"
 unlock_quip_2 = "Du schaust, wo keiner schaut"
 masterwork_perk = "Naturkundler: Eine Art, deren Feldnotizen-Bonus am Maximum ist, gilt als Erforscht. Einsicht liest sie sofort vollständig, du siehst sie im Umkreis von {range} Blöcken durch Wände, und ihr erster Treffer gegen dich in jedem Kampf richtet nichts aus. Ein Kampf endet nach {fight} ohne Treffer dieser Kreatur."
 masterwork_capstone = "Du siehst Studierte Kreaturen innerhalb von {range} Blöcken durch Wände, und dein erster Treffer gegen eine in jedem Kampf ist ein kritischer Treffer."
-scholar_skip = "Gelehrter: ausgelassene Fähigkeit {n}"
 
 [adapt.skill.discovery.group]
 exploring = "Erkunden"
@@ -6665,7 +6663,7 @@ foragers_table = "Sammlertafel"
 [adapt.skill.herbalism.mastery_perk]
 tended_ground = "Hältst du eine Blume, wirkt die Wachstumsaura dort, wo du hinsiehst, bis zu {blocks} Blöcke entfernt."
 field_hand = "Jeder Neupflanz-Durchgang setzt die Abklingzeit von Sämann zurück. Die Kompostkaskade reicht {blocks} Blöcke weiter."
-foragers_table = "Isst du satt weiter, sparst du bis zu {food} Nahrung an. Der Hungrige Schild verbraucht zuerst diesen Vorrat."
+foragers_table = "Eine Mahlzeit des Hungrigen Nilpferds, die über satt hinausgeht, gibt {seconds} Sekunden Resistenz I."
 
 [adapt.skill.hunter]
 name = "Jäger"
@@ -6674,7 +6672,7 @@ description = "Bei der Jagd geht es um den Weg, nicht um das Ergebnis. Steige du
 quip = "Der Weg ist das Ziel. Und die Beute."
 unlock_quip_1 = "Da draußen sollte sich jemand sorgen"
 unlock_quip_2 = "Jetzt mit extra Groll auf der Jagd"
-masterwork_perk = "Blutrausch: Jeder Treffer, den du einsteckst, hebt deine Segen beim Getroffenwerden um eine Stufe, bis zu +{stacks}, für {time}; Zurückschlagen frischt das auf. Segen beim Getroffenwerden kosten keinen Hunger und vergiften dich nie."
+masterwork_perk = "Blutrausch: Jeder Treffer, den du einsteckst, hebt deine Segen beim Getroffenwerden um eine Stufe, bis zu +{stacks}, für {time}; Zurückschlagen frischt das auf."
 masterwork_capstone = "Ab {stacks} Blutrausch-Stapeln stoßen deine Treffer Angreifer {factor}-mal so weit zurück."
 
 [adapt.skill.hunter.group]
@@ -6740,7 +6738,7 @@ quip = "Abstand ist eine Liebessprache"
 unlock_quip_1 = "Klein zielen, klein verfehlen"
 unlock_quip_2 = "Nah genug ist weit genug"
 masterwork_perk = "Gezielter Schuss: Halte die volle Spannung {time} lang, um Fokus aufzubauen. Der Schuss nagelt immer fest, durchbohrt {pierce} weitere Ziele und zielt nach wie Herzsucher."
-masterwork_capstone = "Ein Gezielter Schuss ignoriert die Verlangsamung von Schwerer Zug."
+masterwork_capstone = "Gezielter Schuss: Halte die volle Spannung nur {time} lang, um Fokus aufzubauen."
 
 [adapt.skill.ranged.mastery]
 long_draw = "Langer Zug"
@@ -7025,15 +7023,22 @@ tonic_rack = "Stärkungs-Regal"
 
 [adapt.skill.brewing.mastery_perk]
 poisoners_rack = "Wurftränke der sechs schädlichen Gebräue hinterlassen {time} lang eine Wolke von {radius} Blöcken."
-tonic_rack = "Trinkst du eines der fünf Stärkungsmittel, werden deine anderen laufenden Stärkungsmittel auf seine Dauer aufgefrischt."
+tonic_rack = "Jedes Stärkungsmittel außer Sättigung, das du trinkst, hält {share} länger."
 
 [adapt.skill.architect.mastery]
 high_steel = "Hochbau"
 site_stores = "Baustellenlager"
 
 [adapt.skill.architect.mastery_perk]
-high_steel = "Deine temporären Gerüste und Fundamente lösen sich nie auf, solange du im Umkreis von {range} Blöcken bleibst."
+high_steel = "Deine temporären Gerüste und Fundamente bleiben bis zu {hold} Sekunden über ihre Zeit hinaus stehen, solange du im Umkreis von {range} Blöcken bleibst."
 site_stores = "Der Radierer des Maurers nimmt eine ganze zusammenhängende Reihe deiner Platzierungen auf einmal zurück, bis zu {blocks} Blöcke."
+
+[adapt.skill.discovery.scholar]
+open = "Fähigkeiten wählen"
+skip = "Auslassen"
+feed = "Füttern"
+skipped = "Ausgelassen"
+full = "Voll"
 
 [adapt.skill.discovery.mastery]
 field_guide = "Feldführer"
@@ -7324,7 +7329,7 @@ lore1 = "Zyklonradius"
 lore2 = "Zyklonschaden"
 lore3 = "Zyklon-Abklingzeit"
 lore = ["Zyklonradius", "Zyklonschaden", "Zyklon-Abklingzeit", "Hungerkosten", "Schwert-Haltbarkeitskosten"]
-masterwork = "Der Zyklon kostet keinen Hunger und keine Schwerthaltbarkeit mehr."
+masterwork = "Der Zyklon reicht 25 % weiter."
 lore4 = "Hungerkosten"
 lore5 = "Schwert-Haltbarkeitskosten"
 
@@ -7360,7 +7365,7 @@ description = "Schleife für Haltbarkeit und Erfahrungsstufen einen vorübergehe
 lore1 = "Bonusschaden bei Schwerttreffern"
 lore2 = "Buff-Dauer"
 lore = ["Bonusschaden bei Schwerttreffern", "Buff-Dauer", "Schwert-Haltbarkeitskosten", "EP-Stufenkosten", "Ritual-Abklingzeit"]
-masterwork = "Das Ritual kostet keine Erfahrungsstufen und keine Schwerthaltbarkeit mehr."
+masterwork = "Die Schärfung hält doppelt so lange."
 lore4 = "EP-Stufenkosten"
 lore5 = "Ritual-Abklingzeit"
 lore3 = "Schwert-Haltbarkeitskosten"
@@ -7431,7 +7436,7 @@ lore1 = "Rückrufradius"
 lore2 = "Rückruf-Abklingzeit"
 lore = ["Rückrufradius", "Rückruf-Abklingzeit"]
 lore_cost_hunger = "Hungerkosten pro Rückruf"
-masterwork = "Rückrufe kosten keinen Hunger, und die Abklingzeit ist halbiert."
+masterwork = "Die Abklingzeit von Rückrufen ist halbiert."
 hungry = "Zu hungrig"
 no_pet = "Kein Haustier zum Rufen"
 no_spot = "Kein sicherer Platz"
@@ -7716,7 +7721,7 @@ lore2 = "Rückstoßkraft"
 lore3 = "Klatsch-Abklingzeit"
 lore = ["Reichweite der Schockwelle", "Rückstoßkraft", "Klatsch-Abklingzeit", "Hungerkosten"]
 lore4 = "Hungerkosten"
-masterwork = "Das Klatschen kostet keinen Hunger und verletzt alles leicht, was es wegschiebt."
+masterwork = "Das Klatschen verletzt alles leicht, was es wegschiebt."
 
 [adapt.unarmed.iron_fists]
 name = "Eiserne Fäuste"
@@ -7734,7 +7739,7 @@ lore1 = "Schleuderkraft"
 lore2 = "Pack-Abklingzeit"
 lore3 = "Erschöpfung pro Wurf"
 lore = ["Wurfkraft", "Pack-Abklingzeit", "Erschöpfung pro Wurf"]
-masterwork = "Würfe kosten keine Erschöpfung, und ein geschleudertes Ziel landet mit einer kleinen Schockwelle."
+masterwork = "Ein geschleudertes Ziel landet mit einer kleinen Schockwelle."
 
 [adapt.unarmed.second_wind]
 name = "Zweite Luft"
@@ -7742,7 +7747,7 @@ description = "Kills mit bloßen Händen stillen Hunger und gewähren einen kurz
 lore1 = "Wiederhergestellter Hunger"
 lore2 = "Regenerationsdauer"
 lore = ["Wiederhergestellter Hunger", "Regenerationsdauer"]
-masterwork = "Ein Kill mit bloßen Händen erneuert auch dein Kombo-Ketten-Fenster."
+masterwork = "Ein Kill mit bloßen Händen hält dein Kombo-Ketten-Fenster bis zum nächsten Treffer 2 Sekunden länger offen."
 
 [adapt.unarmed.meditation]
 usage = "Schleichend, reglos und mit leeren Händen verharren"
@@ -35911,7 +35916,7 @@ searching = "Suche nach {structure}"
 search_found = "{structure} gefunden: {direction}, {distance} Blöcke"
 search_none = "Kein unentdecktes {structure} in erkundetem Land innerhalb von {range} Blöcken"
 new_waypoint = "Neuer Wegpunkt"
-name_prompt = "Gib einen Namen für einen Wegpunkt an deiner Position ein."
+name_prompt = "Wegpunktname"
 waypoint_added = "Wegpunkt {name} gesetzt"
 waypoints_full = "Wegpunkte voll ({max})"
 pins_full = "Markierungen voll ({max})"
@@ -36138,7 +36143,7 @@ anvil = "Ambosse auf Mobs fallen lassen und Ambosse und Schleifsteine benutzen"
 [adapt.xp_guide.nether]
 ore = "Netherquarz, Nethergold und Antiken Schrott abbauen"
 kill = "Nether-Mobs, Witherskelette und den Wither töten"
-wither = "Den Wither treffen und Wither-Schaden nehmen"
+wither = "Den Wither treffen und Wither-Schaden durch Witherskelette oder den Wither nehmen"
 rose = "Witherrosen abbauen"
 
 [adapt.xp_guide.pickaxe]
@@ -36146,7 +36151,7 @@ combat = "Mobs mit einer Spitzhacke treffen"
 mine = "Mit einer Spitzhacke abbauen, am meisten für Erze und Tiefenschiefererze"
 
 [adapt.xp_guide.ranged]
-shoot = "Pfeile schießen"
+shoot = "Pfeile, die eine Kreatur treffen"
 hit = "Mit Pfeilen treffen, mehr aus größerer Entfernung"
 kill = "Mobs mit Bogen oder Armbrust in der Hand töten"
 
@@ -36287,10 +36292,27 @@ confirm_learn = "Lernen bestätigen"
 confirm_reset = "Zurücksetzen bestätigen"
 confirm_unmutate = "Entmutieren bestätigen"
 confirm_mutate = "Mutieren bestätigen"
+unmasterwork = "Meisterwerk aufheben"
+confirm_unmasterwork = "Aufheben bestätigen"
 get_book = "Buchmenüs holen"
 
 [adapt.gui.recipe]
 brew_needs = "Brennstoff {fuel} Lohenstaub · Zutat von Hand"
+
+[adapt.tool.menu]
+close = "Schließen"
+
+[adapt.window]
+crafting_table = "Tragbare Werkbank"
+grindstone = "Tragbarer Schleifstein"
+anvil = "Tragbarer Amboss"
+stonecutter = "Tragbare Steinsäge"
+cartography_table = "Tragbarer Kartentisch"
+loom = "Tragbarer Webstuhl"
+ender_chest = "Riss-Endertruhe"
+rift_container = "Risszugang"
+pocket_stand = "Taschenstand"
+long_arm = "Langarm-Studie"
 
 [adapt.tool.enchanting.runed_book]
 name = "Runenbuch"
@@ -41473,7 +41495,8 @@ usage = "Schleichen + Linksklick mit einem Portschlüssel auf das Wasser, währe
 name = "Fernfracht"
 description = "Binde einen deiner Golems mit einem Reliquien-Portschlüssel und öffne dann seine Ladung von überall in seiner Welt, solange er geladen ist. Das Binden ersetzt die Verbindung des Portschlüssels. Der Portschlüssel stammt aus Fernzugriff."
 lore1 = "Gleichzeitig gebundene Golems"
-title = "Golemfracht"
+title = "Golemfracht (nur entnehmen)"
+empty = "Dieser Golem trägt nichts."
 usage = "Schleichen + Rechtsklick mit einem Portschlüssel auf einen Golem."
 
 [adapt.mutated.signature.rift.ranged.first]
@@ -43741,7 +43764,7 @@ lore1 = "Anteil des geblockten Treffers"
 
 [adapt.mutated.signature.stealth.pickaxe.first]
 name = "Einbrecherhacke"
-description = "Fallen von Fallensinn, die du abbaust, droppen als Gegenstände, ohne auszulösen: Stolperdrähte und Druckplatten, dann leere Redstone-Truhen, dann Sculk-Sensoren und Sculk-Kreischer."
+description = "Fallen von Fallensinn, die du abbaust, droppen als Gegenstände, ohne auszulösen: Stolperdrähte und Druckplatten, dann leere Redstone-Truhen, dann mit Behutsamkeit Sculk-Sensoren und Sculk-Kreischer."
 lore1 = "Fallengruppen, die du nehmen kannst"
 usage = "Schleichen und eine von Fallensinn angezeigte Falle mit einer Spitzhacke abbauen."
 
@@ -45279,7 +45302,7 @@ lore3 = "Dreht dich auf eine Wand in bis zu 3 Blöcken"
 lore4 = "Dreht dich auf Flächen in bis zu 8 Blöcken"
 lore5 = "Drehungen brauchen keine Fläche in der Nähe"
 lore = ["Sekunden ohne Weltschwerkraft", "Vergebene Fallblöcke nach einem Wechsel", "Dreht dich auf eine Wand in bis zu 3 Blöcken", "Dreht dich auf Flächen in bis zu 8 Blöcken", "Drehungen brauchen keine Fläche in der Nähe"]
-masterwork = "Der Wechsel kostet keinen Hunger, und nach der Rückkehr zur normalen Schwerkraft gibt es keine Wartezeit."
+masterwork = "Nach der Rückkehr zur normalen Schwerkraft gibt es keine Wartezeit."
 
 [adapt.skill.architect.group]
 building = "Bauen"

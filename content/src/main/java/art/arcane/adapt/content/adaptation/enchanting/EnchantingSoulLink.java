@@ -205,18 +205,18 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
       return;
     }
 
-    vault.capture(e, p, masterworked(p) ? 0 : getSaveCost(level), preference(p, XP_RESERVE).amount());
+    vault.capture(e, p, getSaveCost(level), preference(p, XP_RESERVE).amount());
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerRespawnEvent e) {
-    vault.restorePending(e.player());
+    vault.restorePending(e.player(), masterworked(e.player()));
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerJoinEvent e) {
     PlayerRef p = e.player();
-    AdaptApi.scheduler().runEntity(p, () -> vault.restorePending(p), 20);
+    AdaptApi.scheduler().runEntity(p, () -> vault.restorePending(p, masterworked(p)), 20);
   }
 
   @Handle(priority = EventPriority.MONITOR)

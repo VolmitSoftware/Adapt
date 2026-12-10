@@ -21,6 +21,7 @@ import art.arcane.adapt.pack.text.PackFontMetrics;
 import art.arcane.adapt.pack.text.PackInk;
 import art.arcane.adapt.pack.text.Placement;
 import art.arcane.adapt.pack.text.RowFont;
+import art.arcane.adapt.pack.text.TextScripts;
 import art.arcane.adapt.pack.text.TitleComposer;
 import art.arcane.adapt.platform.value.Id;
 
@@ -185,6 +186,18 @@ public record PackResources(PackManifest manifest, PackLayout layout, PackFontMe
     return fits(metrics, spec, plain);
   }
 
+  /**
+   * Whether {@link #name} draws {@code plain} at {@code spec} whole: its script can be drawn on the spec's row, and it
+   * fits there in the default font or the condensed one.
+   */
+  public boolean namesWhole(TextSpec spec, String plain) {
+    if (manifest.row(spec.y()).shifted() && !TextScripts.movable(plain)) {
+      return false;
+    }
+    PackManifest.Condensed condensed = manifest.condensed();
+    return fits(metrics, spec, plain) || (condensed != null && condensed.metrics().covers(plain) && fits(condensed.metrics(), spec, plain));
+  }
+
   /** Whether {@code plain} wraps onto the lines of {@code spec} with every line inside its width, in {@code font}. */
   private static boolean fits(PackFontMetrics font, TextSpec spec, String plain) {
     List<String> lines = spec.lines() == 1 ? List.of(plain) : font.wrapWords(plain, spec.width(), spec.breaks());
@@ -263,7 +276,8 @@ public record PackResources(PackManifest manifest, PackLayout layout, PackFontMe
   /**
    * The breadcrumb at {@code spec} on {@code kit}'s ribbon (in {@code art}, under every label): parents in paper,
    * separators in the rule colour, the last crumb in gold. Leading crumbs are dropped until the rest fits the label; a
-   * last crumb too long on its own is dropped instead, since the page's own heading names it in full.
+   * last crumb too long on its own is dropped instead, since the page's own heading names it in full. What is left goes
+   * in the condensed font when the default one is too wide for it.
    */
   public void crumbs(TitleComposer art, TitleComposer title, TextSpec spec, String kit, List<String> crumbs) {
     if (spec == null || crumbs.isEmpty()) {
@@ -283,8 +297,14 @@ public record PackResources(PackManifest manifest, PackLayout layout, PackFontMe
       markup.append(coloured(index == crumbs.size() - 1 ? CRUMB_GILT : CRUMB_PAPER, crumbs.get(index)));
       plain.append(LegacyText.plain(crumbs.get(index)));
     }
-    int width = Math.min(spec.width(), metrics.width(plain.toString()));
-    ribbon(art, kit, spec.x() - PackArt.RIBBON_LEAD, width + PackArt.RIBBON_PAD);
+    PackManifest.Condensed condensed = manifest.condensed();
+    String joined = plain.toString();
+    if (!metrics.fits(joined, spec.width()) && condensed != null && condensed.metrics().covers(joined)) {
+      ribbon(art, kit, spec.x() - PackArt.RIBBON_LEAD, Math.min(spec.width(), condensed.metrics().width(joined)) + PackArt.RIBBON_PAD);
+      title.measuredIn(condensed.metrics(), () -> text(title, spec, markup.toString(), condensed.metrics(), condensed::row));
+      return;
+    }
+    ribbon(art, kit, spec.x() - PackArt.RIBBON_LEAD, Math.min(spec.width(), metrics.width(joined)) + PackArt.RIBBON_PAD);
     text(title, spec, markup.toString(), metrics, manifest::row);
   }
 

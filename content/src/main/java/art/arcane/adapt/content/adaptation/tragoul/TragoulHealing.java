@@ -47,13 +47,17 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.Map;
+import java.util.UUID;
+
 public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
   public static final Id ID = Id.adapt("tragoul/healing");
   private static final Rgb HEAL_CRIMSON = new Rgb(150, 0, 10);
   private static final Rgb HEAL_PINK = new Rgb(210, 40, 40);
   private final TragoulDrain drain = new TragoulDrain(this, this::getDrainDamage,
       (PlayerRef defender, double healed) -> addStat(defender, "tragoul.healing.health-stolen", healed),
-      (PlayerRef defender, double overflow) -> BloodReserve.bank(this, defender, overflow));
+      this::reserve);
+  private final Map<UUID, ReserveWindow> reserveWindows = playerState();
 
   public TragoulHealing() {
     super(ID);
@@ -80,6 +84,22 @@ public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
   public void addStats(int level, StatLines v) {
     statLore(v, TextFormat.RED, "- ", Format.f(getDrainDamage(level), 1), 1);
     v.addLore(TextFormat.GREEN + Text.key("adapt.tragoul.healing.lore2").resolve());
+  }
+
+  /** Blood Reserve banks at most its per-second allowance of drain taken past full health. */
+  private void reserve(PlayerRef defender, double overflow) {
+    long now = System.currentTimeMillis();
+    ReserveWindow window = reserveWindows.compute(defender.uuid(), (UUID id, ReserveWindow held) ->
+        held == null || now - held.start() >= 1000L ? new ReserveWindow(now, 0D) : held);
+    double allowed = Math.min(overflow, getConfig().bloodReserveDrainPerSecond - window.banked());
+    if (allowed <= 0D) {
+      return;
+    }
+    reserveWindows.put(defender.uuid(), new ReserveWindow(window.start(), window.banked() + allowed));
+    BloodReserve.bank(this, defender, allowed);
+  }
+
+  private record ReserveWindow(long start, double banked) {
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -144,6 +164,8 @@ public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
     double drainDamageEnd = 2.0;
     @ConfigDoc(value = "Masterwork: drain multiplier against an attacker under Curse of Frailty.", impact = "Higher values drain cursed attackers harder once Trag Oul is masterworked.")
     double masterworkCursedDrainMultiplier = 2.0;
+    @ConfigDoc(value = "Blood Reserve: most drain taken past full health banked as absorption each second.", impact = "Higher values fill the reserve faster from Will of Pain.")
+    double bloodReserveDrainPerSecond = 2.0;
 
     public Config() {
       baseCost = 5;

@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.insight;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public interface InsightFeed {
 
   /** A new feed over the client session. Needs a running core. */
   static InsightFeed create() {
-    return Engine.bridge().viewers().insightFeed();
+    return Presentation.port(InsightFeed.class, Engine.bridge().viewers().insightFeed());
   }
 
   /** Whether the viewer's client draws Insight readouts. */
@@ -28,8 +29,7 @@ public interface InsightFeed {
   /**
    * Brings the viewer's client up to date; false when the viewer has no Insight client or the send failed.
    *
-   * @param marks at most {@link #MAX_MARKS}
-   * @throws IllegalArgumentException when {@code marks} holds more than {@link #MAX_MARKS}
+   * @param marks at most {@link #MAX_MARKS}; with more, the failure is logged and nothing is sent
    */
   boolean show(UUID viewer, InsightView view, List<InsightMark> marks);
 

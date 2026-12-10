@@ -129,7 +129,7 @@ class AdaptItemSinkTest {
             ground.relative(BlockFace.UP), ground.relative(BlockFace.UP).state(), ground, item, Hand.OFF_HAND)).isCancelled()),
         new Sink("use on a block", VanillaUse.USE, (ItemRef item) -> click(item, ground).useItem() != UseResult.DENY),
         new Sink("use in the air", VanillaUse.USE, (ItemRef item) -> post(new PlayerInteractEvent(player,
-            InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, item, null, null, null, UseResult.DEFAULT, UseResult.DEFAULT))
+            InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, item, null, null, null, UseResult.DENY, UseResult.DEFAULT))
             .useItem() != UseResult.DENY),
         new Sink("compost by hand", VanillaUse.INSERT, (ItemRef item) -> click(item, composter).useBlock() != UseResult.DENY),
         new Sink("compost from a hopper", VanillaUse.INSERT, (ItemRef item) -> !post(new InventoryMoveItemEvent(
@@ -141,7 +141,12 @@ class AdaptItemSinkTest {
             Hand.MAIN_HAND, null)).isCancelled()),
         new Sink("smelt", VanillaUse.FURNACE, (ItemRef item) -> !post(new BlockCookEvent(furnace, item, FakeItem.of("charcoal")))
             .isCancelled()),
-        new Sink("fuel by hand", VanillaUse.FURNACE, (ItemRef item) -> !post(furnaceClick(item)).isCancelled()),
+        new Sink("smelt by hand", VanillaUse.FURNACE, (ItemRef item) -> !post(place(InventoryKind.FURNACE, 0, SlotKind.CRAFTING, item))
+            .isCancelled()),
+        new Sink("fuel by hand", VanillaUse.FURNACE, (ItemRef item) -> !post(place(InventoryKind.FURNACE, 1, SlotKind.FUEL, item))
+            .isCancelled()),
+        new Sink("furnace by shift-click", VanillaUse.FURNACE, (ItemRef item) -> !post(shiftUp(InventoryKind.FURNACE, 3, item))
+            .isCancelled()),
         new Sink("fuel from a hopper", VanillaUse.FURNACE, (ItemRef item) -> !post(new InventoryMoveItemEvent(
             new FakeInventory(), InventoryKind.HOPPER, null, new FakeInventory(), InventoryKind.FURNACE, furnace, item, true))
             .isCancelled()),
@@ -151,13 +156,26 @@ class AdaptItemSinkTest {
             InventoryKind.GRINDSTONE, List.of(item, FakeItem.empty()), FakeItem.of("stick"))).result().isEmpty()),
         new Sink("smithing", VanillaUse.WORKSTATION, (ItemRef item) -> !post(new PrepareResultEvent(player,
             InventoryKind.SMITHING, List.of(FakeItem.empty(), item, FakeItem.empty()), FakeItem.of("stick"))).result().isEmpty()),
-        new Sink("stonecutter", VanillaUse.WORKSTATION, (ItemRef item) -> !post(resultClick(InventoryKind.STONECUTTER, item))
-            .isCancelled()),
-        new Sink("cartography", VanillaUse.WORKSTATION, (ItemRef item) -> !post(resultClick(InventoryKind.CARTOGRAPHY, item))
-            .isCancelled()),
+        new Sink("stonecutter", VanillaUse.WORKSTATION, (ItemRef item) -> !post(resultClick(InventoryKind.STONECUTTER,
+            List.of(item))).isCancelled()),
+        new Sink("cartography", VanillaUse.WORKSTATION, (ItemRef item) -> !post(resultClick(InventoryKind.CARTOGRAPHY,
+            List.of(item, FakeItem.empty()))).isCancelled()),
+        new Sink("loom", VanillaUse.WORKSTATION, (ItemRef item) -> !post(resultClick(InventoryKind.LOOM,
+            List.of(item, FakeItem.empty(), FakeItem.empty()))).isCancelled()),
         new Sink("brewing", VanillaUse.WORKSTATION, (ItemRef item) -> !post(new BrewEvent(furnace, item,
             List.of(FakeItem.of("potion")), List.of(FakeItem.of("potion")), 20, 400)).isCancelled()),
-        new Sink("trade", VanillaUse.TRADE, (ItemRef item) -> !post(resultClick(InventoryKind.MERCHANT, item)).isCancelled()),
+        new Sink("brewing bottle by hand", VanillaUse.WORKSTATION, (ItemRef item) -> !post(place(InventoryKind.BREWING, 0,
+            SlotKind.CRAFTING, item)).isCancelled()),
+        new Sink("brewing ingredient by hand", VanillaUse.WORKSTATION, (ItemRef item) -> !post(place(InventoryKind.BREWING, 3,
+            SlotKind.FUEL, item)).isCancelled()),
+        new Sink("brewing fuel by hand", VanillaUse.WORKSTATION, (ItemRef item) -> !post(place(InventoryKind.BREWING, 4,
+            SlotKind.CRAFTING, item)).isCancelled()),
+        new Sink("brewing by shift-click", VanillaUse.WORKSTATION, (ItemRef item) -> !post(shiftUp(InventoryKind.BREWING, 5, item))
+            .isCancelled()),
+        new Sink("trade", VanillaUse.TRADE, (ItemRef item) -> !post(resultClick(InventoryKind.MERCHANT,
+            List.of(item, FakeItem.empty()))).isCancelled()),
+        new Sink("trade as the second cost", VanillaUse.TRADE, (ItemRef item) -> !post(resultClick(InventoryKind.MERCHANT,
+            List.of(FakeItem.of("emerald"), item))).isCancelled()),
         new Sink("item frame", VanillaUse.ENTITY, (ItemRef item) -> {
           player.holding(item);
           return !post(new PlayerInteractEntityEvent(player, new FakeEntity(Id.minecraft("item_frame"),
@@ -340,15 +358,28 @@ class AdaptItemSinkTest {
         block.center().position(), UseResult.DEFAULT, UseResult.DEFAULT));
   }
 
-  private static InventoryClickEvent furnaceClick(ItemRef cursor) {
-    return new InventoryClickEvent(player, InventoryKind.FURNACE, InventoryKind.FURNACE, 1, 1, SlotKind.FUEL, ClickKind.LEFT,
-        InventoryAction.PLACE_ALL, -1, FakeItem.empty(), cursor);
+  /** The cursor stack put into a top slot, with the slot type Paper reports for that raw slot. */
+  private static InventoryClickEvent place(InventoryKind view, int rawSlot, SlotKind kind, ItemRef cursor) {
+    return new InventoryClickEvent(player, view, view, rawSlot, rawSlot, kind, ClickKind.LEFT, InventoryAction.PLACE_ALL, -1,
+        FakeItem.empty(), cursor);
   }
 
-  private static InventoryClickEvent resultClick(InventoryKind view, ItemRef input) {
-    InventoryClickEvent click = new InventoryClickEvent(player, view, view, 2, 2, SlotKind.RESULT, ClickKind.LEFT,
-        InventoryAction.PICKUP_ALL, -1, FakeItem.of("stick"), FakeItem.empty());
-    click.setViewContents(List.of(input, FakeItem.empty(), FakeItem.of("stick")), List.of(input, FakeItem.empty()));
+  /** A stack shift-clicked up from the first row of the player's inventory under a view with {@code topSize} slots. */
+  private static InventoryClickEvent shiftUp(InventoryKind view, int topSize, ItemRef item) {
+    return new InventoryClickEvent(player, view, InventoryKind.PLAYER, 9, topSize, SlotKind.CONTAINER, ClickKind.SHIFT_LEFT,
+        InventoryAction.MOVE_TO_OTHER_INVENTORY, -1, item, FakeItem.empty());
+  }
+
+  /**
+   * Taking the output, which follows the inputs in every station with a take guard. The top slots are the ones both
+   * bridges report for every view (InventoryTranslationsTest, ViewContentsTest), not a fill only these stations get.
+   */
+  private static InventoryClickEvent resultClick(InventoryKind view, List<ItemRef> inputs) {
+    InventoryClickEvent click = new InventoryClickEvent(player, view, view, inputs.size(), inputs.size(), SlotKind.RESULT,
+        ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1, FakeItem.of("stick"), FakeItem.empty());
+    List<ItemRef> top = new ArrayList<>(inputs);
+    top.add(FakeItem.of("stick"));
+    click.setViewContents(top, view == InventoryKind.MERCHANT ? inputs : List.of());
     return click;
   }
 

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.LockedContainers;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.content.adaptation.golemancy.GolemTaskDoneEvent;
 import art.arcane.adapt.content.golem.GolemTarget;
@@ -48,6 +49,23 @@ class BenchGolemTest extends GolemAbilityTest {
 
     assertThat(chest.contains(Id.minecraft("iron_block"), 7)).isTrue();
     assertThat(chest.contains(Id.minecraft("iron_ingot"), 2)).isFalse();
+  }
+
+  @Test
+  void aHomeChestTheOwnerMayNoLongerOpenIsLeftAlone() {
+    learn(1);
+    GolemRig.Golem golem = rig.golem(GolemBody.COPPER, GolemCoreType.SORTER, 3.5D, 0.5D);
+    FakeContainer chest = rig.homeChest(golem, 8, 8);
+    FakeItem ingots = FakeItem.of("iron_ingot");
+    ingots.setAmount(64);
+    chest.setItem(0, ingots);
+    bench.world.set(4, SignatureBench.Y, 1, "crafting_table");
+    try (LockedContainers claim = LockedContainers.register()) {
+      done(golem, "sort", 3, 0);
+    }
+
+    assertThat(chest.contains(Id.minecraft("iron_ingot"), 64)).isTrue();
+    assertThat(chest.contains(Id.minecraft("iron_block"), 1)).isFalse();
   }
 
   @Test

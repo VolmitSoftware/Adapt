@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -15,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.content.adaptation.architect.TemporaryBlockJournal;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -23,6 +25,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
@@ -37,13 +40,22 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Nether leading Architect, third ability: while you ride a strider, Magic Foundation lays a basalt path under it
- * across lava, so the strider can bring others across. The path melts back to lava a while later.
+ * across lava, so the strider can bring others across. The path melts back to lava a while later; each block is
+ * journaled, so a crash cannot leave the path behind.
  */
 public final class StriderPaver extends PairAbility<StriderPaver.Config> {
   private static final Id LAVA = Id.minecraft("lava");
   private static final Id BASALT = Id.minecraft("basalt");
   private final Map<Spot, BlockStateRef> paved = new ConcurrentHashMap<>();
   private final Map<UUID, Spot> ridden = playerState();
+  private final TemporaryBlockJournal journal = new TemporaryBlockJournal(this, "nether-strider-paver",
+      (BlockRef block, int tag) -> {
+        paved.remove(Spot.of(block));
+        TemporaryBlocks.release(block);
+        if (BASALT.equals(block.type())) {
+          block.setType(LAVA, false);
+        }
+      });
 
   public StriderPaver(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("basalt"));
@@ -83,7 +95,17 @@ public final class StriderPaver extends PairAbility<StriderPaver.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.HIGHEST)
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEvent e) {
+    journal.on(e);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    journal.recoverLoadedChunks();
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
   public void on(BlockBreakEvent e) {
     if (!paved.isEmpty() && paved.containsKey(Spot.of(e.block()))) {
       e.setCancelled(true);
@@ -139,13 +161,16 @@ public final class StriderPaver extends PairAbility<StriderPaver.Config> {
 
   @Override
   public void unregister() {
+    journal.stop();
     for (Map.Entry<Spot, BlockStateRef> path : paved.entrySet()) {
       WorldRef world = AdaptApi.platform().host().world(path.getKey().world());
       if (world != null) {
         BlockRef block = world.blockAt(path.getKey().pos());
+        TemporaryBlocks.release(block);
         if (BASALT.equals(block.type())) {
           block.setState(path.getValue(), false);
         }
+        journal.unjournal(block);
       }
     }
     paved.clear();
@@ -161,21 +186,33 @@ public final class StriderPaver extends PairAbility<StriderPaver.Config> {
         || !canBlockPlace(player, block.location()) || !ProtectionProbes.attemptBlockPlaceProbe(player, block)) {
       return false;
     }
-    if (NetherDeclarations.Blocks.COOLED_BASALT.place(block, Math.max(1, getConfig().pathTicks))) {
+    int ticks = Math.max(1, getConfig().pathTicks);
+    if (NetherDeclarations.Blocks.COOLED_BASALT.place(block, ticks)) {
+      TemporaryBlocks.hold(block);
+      AdaptApi.scheduler().runAt(block.location(), () -> TemporaryBlocks.release(block), ticks);
       return true;
+    }
+    if (!journal.journal(block)) {
+      return false;
     }
     Spot spot = Spot.of(block);
     paved.put(spot, block.state());
+    TemporaryBlocks.hold(block);
     block.setType(BASALT, false);
-    AdaptApi.scheduler().runAt(block.location(), () -> melt(block, spot), Math.max(1, getConfig().pathTicks));
+    AdaptApi.scheduler().runAt(block.location(), () -> melt(block, spot), ticks);
     return true;
   }
 
   private void melt(BlockRef block, Spot spot) {
     BlockStateRef lava = paved.remove(spot);
-    if (lava != null && BASALT.equals(block.type())) {
+    if (lava == null) {
+      return;
+    }
+    TemporaryBlocks.release(block);
+    if (BASALT.equals(block.type())) {
       block.setState(lava, false);
     }
+    journal.unjournal(block);
   }
 
   private record Spot(UUID world, BlockPos pos) {

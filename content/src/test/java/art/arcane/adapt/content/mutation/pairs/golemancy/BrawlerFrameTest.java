@@ -10,6 +10,7 @@ import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /** Golemancy leading Unarmed, first ability: Brawler Frame hurls the target on the last punch of a golem's run. */
 class BrawlerFrameTest extends GolemAbilityTest {
@@ -67,5 +68,22 @@ class BrawlerFrameTest extends GolemAbilityTest {
     }
 
     assertThat(zombie.velocity()).isEqualTo(Vec3.ZERO);
+  }
+
+  @Test
+  void theHurlOutlastsTheKnockbackOfThePunchThatThrewIt() {
+    learn(3);
+    GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D);
+    FakeLiving zombie = mob("zombie", 4.5D, 0.5D);
+    for (int punch = 0; punch < 3; punch++) {
+      rig.hit(zombie, golem.mob(), 2D);
+    }
+
+    rig.strike(zombie, golem.mob(), 2D);
+    GolemRig.knockBack(zombie, golem.mob());
+    bench.advance(1);
+
+    assertThat(zombie.velocity().y()).isCloseTo(handler(BrawlerFrame.class).getConfig().hurlLift, within(1.0E-9D));
+    assertThat(zombie.velocity().x()).isCloseTo(handler(BrawlerFrame.class).getConfig().hurlSpeed, within(1.0E-9D));
   }
 }

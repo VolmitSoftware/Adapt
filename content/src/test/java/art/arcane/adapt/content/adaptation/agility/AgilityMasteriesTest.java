@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
@@ -286,8 +287,7 @@ class AgilityMasteriesTest {
     int dashes = 0;
     for (int attempt = 0; attempt < attempts; attempt++) {
       player.setVelocity(Vec3.ZERO);
-      adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, null, null, null, null,
-          null, null));
+      adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, null, null, null, null, UseResult.DENY, UseResult.DEFAULT));
       if (player.velocity().lengthSquared() > 0D) {
         dashes++;
       }

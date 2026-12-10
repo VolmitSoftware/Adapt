@@ -180,7 +180,7 @@ class AxeUpgradesRuntimeTest {
     player.holding(held);
 
     adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, player.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
     ProjectileRef axe = thrownAxe();
     assertThat(player.inventory().mainHand().isEmpty()).isTrue();
 
@@ -216,7 +216,7 @@ class AxeUpgradesRuntimeTest {
     AbilityHitLiving near = abilityTarget(splitter, 0.5D, 3.5D);
     player.holding(FakeItem.tool("iron_axe", 250));
     adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, player.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
     ProjectileRef thrown = thrownAxe();
     thrown.teleport(new Loc(world, 0.5D, 61D, 12.5D), TeleportCause.PLUGIN);
 
@@ -285,7 +285,7 @@ class AxeUpgradesRuntimeTest {
   private void throwAndLand(ItemRef axe, double landingZ) {
     player.holding(axe);
     adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, player.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
     ProjectileRef thrown = thrownAxe();
     thrown.teleport(new Loc(world, 0.5D, 61D, landingZ), TeleportCause.PLUGIN);
     adapt.post(new ProjectileHitEvent(thrown, null, world.blockAt(0, 60, (int) landingZ), BlockFace.UP));

@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
@@ -50,7 +51,7 @@ class BlockingGuardRaiseTest {
   void aRightClickWithTheShieldParries() {
     ItemRef shield = bench.player.inventory().offHand();
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.OFF_HAND, shield,
-        null, null, null, null, null));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(hit().isCancelled()).isTrue();
   }

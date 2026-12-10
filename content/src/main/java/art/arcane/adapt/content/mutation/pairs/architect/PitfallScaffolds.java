@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
@@ -114,6 +115,9 @@ public final class PitfallScaffolds extends PairAbility<PitfallScaffolds.Config>
       return Outcome.MISSED;
     }
     PlayerRef owner = use.player();
+    if (!canBlockBreak(owner, scaffold.location()) || !ProtectionProbes.attemptBlockBreakProbe(owner, scaffold)) {
+      return Outcome.MISSED;
+    }
     armed.forget(scaffold);
     scaffold.setType(Id.minecraft("air"), true);
     Erasing.giveBack(owner, SCAFFOLDING, scaffold);

@@ -53,7 +53,7 @@ public abstract class HurlAbility<C extends PairAbility.Config> extends PairAbil
     }
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef player = e.player();
     if (HoldPort.current().available() || e.isSneaking() || getActiveLevel(player) <= 0) {

@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -93,6 +94,19 @@ class SeabornePairsTest {
     move();
 
     assertThat(k.bench.player.velocity().y()).isGreaterThan(0D);
+  }
+
+  @Test
+  void waterSkimCarriesTheSprintersOwnStrideThoughTheServerHoldsNoWalkingVelocity() {
+    k.learn(AbilitySlot.SECOND, 1, WaterSkim.class);
+    k.bench.world.set(0, Y - 1, 0, "water");
+    k.bench.player.setSprinting(true);
+    k.bench.player.setVelocity(new Vec3(0D, 0D, 0D));
+    k.bench.player.setMovement(new Vec3(0.3D, 0D, 0D));
+
+    move();
+
+    assertThat(k.bench.player.velocity().x()).isGreaterThan(0.3D);
   }
 
   @Test

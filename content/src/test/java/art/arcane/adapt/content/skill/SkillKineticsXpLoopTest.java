@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.engine.xp.MobOrigin;
 import art.arcane.adapt.engine.xp.XpEarnings;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityKnockbackEvent;
@@ -80,6 +82,64 @@ class SkillKineticsXpLoopTest {
         new Vec3(0.4D, 0.2D, 0D), zombie));
 
     assertThat(paid(profile, ":knockback-taken")).isPositive();
+  }
+
+  @Test
+  void pushingASpawnerMobPaysNothing() {
+    FakePlayer player = start("Puncher");
+    AdaptPlayer profile = adapt.join(player);
+    FakeLiving zombie = mob("zombie");
+    MobOrigin.record(zombie, CreatureSpawnEvent.Reason.SPAWNER);
+
+    adapt.post(new EntityPushedByEntityAttackEvent(zombie, EntityKnockbackEvent.Cause.ENTITY_ATTACK,
+        new Vec3(0.8D, 0.3D, 0D), player));
+
+    assertThat(paid(profile, ":knockback-dealt")).isZero();
+  }
+
+  @Test
+  void pushingYourOwnPetPaysNothing() {
+    FakePlayer player = start("Owner");
+    AdaptPlayer profile = adapt.join(player);
+    FakeLiving wolf = mob("wolf");
+    wolf.setTameOwner(player.uuid());
+
+    adapt.post(new EntityPushedByEntityAttackEvent(wolf, EntityKnockbackEvent.Cause.ENTITY_ATTACK,
+        new Vec3(0.8D, 0.3D, 0D), player));
+
+    assertThat(paid(profile, ":knockback-dealt")).isZero();
+  }
+
+  @Test
+  void pushingAnArmorStandPaysNothing() {
+    FakePlayer player = start("Boxer");
+    AdaptPlayer profile = adapt.join(player);
+    FakeLiving stand = mob("armor_stand");
+
+    adapt.post(new EntityPushedByEntityAttackEvent(stand, EntityKnockbackEvent.Cause.ENTITY_ATTACK,
+        new Vec3(0.8D, 0.3D, 0D), player));
+
+    assertThat(paid(profile, ":knockback-dealt")).isZero();
+  }
+
+  @Test
+  void pushingANaturalMobPays() {
+    FakePlayer player = start("Brawler");
+    AdaptPlayer profile = adapt.join(player);
+    FakeLiving zombie = mob("zombie");
+
+    adapt.post(new EntityPushedByEntityAttackEvent(zombie, EntityKnockbackEvent.Cause.ENTITY_ATTACK,
+        new Vec3(0.8D, 0.3D, 0D), player));
+
+    assertThat(paid(profile, ":knockback-dealt")).isPositive();
+  }
+
+  private FakeLiving mob(String type) {
+    FakeLiving mob = new FakeLiving(Id.minecraft(type), new Loc(platform.world(), 2D, 61D, 0.5D));
+    mob.trait(EntityTrait.MONSTER);
+    platform.world().add(mob);
+    platform.host().track(mob);
+    return mob;
   }
 
   private FakePlayer start(String name) {

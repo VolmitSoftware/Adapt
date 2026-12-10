@@ -72,8 +72,7 @@ class DiscoveryRelicAppraiserRuntimeTest {
 
   private void click() {
     ItemRef hand = player.inventory().mainHand();
-    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, hand, null, null, null,
-        UseResult.DEFAULT, UseResult.DEFAULT));
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, hand, null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private DiscoveryRelicAppraiser learn() {

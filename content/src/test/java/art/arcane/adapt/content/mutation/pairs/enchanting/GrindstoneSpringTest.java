@@ -15,6 +15,7 @@ import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeInventory;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
@@ -77,12 +78,16 @@ class GrindstoneSpringTest {
     FakeInventory grindstone = new FakeInventory();
     grindstone.setItem(0, piece);
     ItemRef result = piece.copy();
+    for (Id enchant : List.copyOf(piece.enchantments().keySet())) {
+      result.removeEnchantment(enchant);
+    }
     grindstone.setItem(2, result);
     bench.player.openMenu(grindstone, bench.player.location());
     bench.adapt.post(new InventoryClickEvent(bench.player, InventoryKind.GRINDSTONE, InventoryKind.GRINDSTONE, 2, 2,
         SlotKind.RESULT, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1, result, FakeItem.empty()));
     grindstone.setItem(0, null);
     grindstone.setItem(2, null);
+    bench.player.inventory().setCursor(result.copy());
     bench.advance(2);
   }
 
@@ -92,7 +97,7 @@ class GrindstoneSpringTest {
     bench.player.setVelocity(new art.arcane.adapt.platform.value.Vec3(0D, 0D, 0D));
     bench.advance(5);
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
     return bench.player.velocity().length() > 0.5D;
   }
 }

@@ -74,7 +74,7 @@ public final class GraveSmash extends PairAbility<GraveSmash.Config> {
     super.unregister();
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && e.target() != null && getActiveLevel(p) > 0) {

@@ -228,6 +228,27 @@ class BuilderGolemTest {
     assertThat(bench.placed(STONE, row())).isZero();
   }
 
+  @Test
+  void theBlockUseThatFollowsAnOrderLeavesNoPreviewBehindTheGolem() {
+    bench.signature("golemancy", "architect", 1);
+    bench.upgrade("architect", Skyhook.class, 1);
+    bench.upgrade("golemancy", Forgemaster.class, 1);
+    bench.handler("golemancy", "architect", BuilderGolem.class).getConfig().cooldownMillis = 0L;
+
+    order();
+    bench.advance(1);
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
+        bench.player.inventory().mainHand(), bench.world.blockAt(4, 60, 6), BlockFace.UP, null, UseResult.DEFAULT,
+        UseResult.DEFAULT));
+    bench.advance(200);
+    bench.adapt.post(new PlayerInteractEntityEvent(bench.player, body, Hand.MAIN_HAND, new Vec3(0D, 1D, 0D)));
+    bench.advance(200);
+
+    assertThat(bench.placed(STONE, row())).isEqualTo(3);
+    assertThat(bench.placed(STONE, List.of(bench.world.blockAt(3, 61, 6), bench.world.blockAt(4, 61, 6),
+        bench.world.blockAt(5, 61, 6)))).isZero();
+  }
+
   private void order() {
     MasonsTemplate.Data data = new MasonsTemplate.Data();
     data.pattern = ArchitectPattern.copy(bench.world, 10, 61, 10, 12, 61, 10);

@@ -77,7 +77,7 @@ public class KineticsWindburst extends SimpleAdaptation<KineticsWindburst.Config
     statLore(v, Format.f(getMinFallDistance(level), 1), 3);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     if (!smashLands(e.originalResult(), e.result())) {
       return;

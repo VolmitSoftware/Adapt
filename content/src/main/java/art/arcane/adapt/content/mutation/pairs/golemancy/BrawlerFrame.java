@@ -41,6 +41,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * run hurls the target as Grapple does.
  */
 public final class BrawlerFrame extends PairAbility<BrawlerFrame.Config> {
+  /** The throw lands on the target's next tick: the server knocks a struck mob back right after the damage event. */
+  private static final long THROW_DELAY_TICKS = 1L;
   private static final double LIFT_CLEARANCE = 0.4D;
   private static final int LIFT_SLACK_TICKS = 20;
   private final Map<UUID, Combo> combos = new ConcurrentHashMap<>();
@@ -99,7 +101,7 @@ public final class BrawlerFrame extends PairAbility<BrawlerFrame.Config> {
     if (overhead(hit.body(), target, hurl)) {
       return Outcome.INSTANT;
     }
-    AdaptApi.scheduler().runEntity(target, () -> target.setVelocity(hurl));
+    AdaptApi.scheduler().runEntity(target, () -> target.setVelocity(hurl), THROW_DELAY_TICKS);
     cue(target.location().add(0, 1, 0), new FxCue(GolemancyDeclarations.CUE_BRAWLER_HURL, FxArgs.builder()
             .vector("direction", hurl).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
         (FxEmitter fx) -> fx.burst(Particles.CRIT, 12, 0.4D));

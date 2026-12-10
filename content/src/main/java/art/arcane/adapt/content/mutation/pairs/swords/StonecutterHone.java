@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -15,7 +16,6 @@ import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -40,9 +40,10 @@ public final class StonecutterHone extends PairAbility<StonecutterHone.Config> {
     statLore(v, getConfig().xpLevelCost + getConfig().extraXpLevels, 2);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    if (e.hand() != Hand.MAIN_HAND || e.action() != InteractAction.RIGHT_CLICK_AIR) {
+    if (e.hand() != Hand.MAIN_HAND || !e.startsAirItemUse()) {
       return;
     }
     PlayerRef player = e.player();

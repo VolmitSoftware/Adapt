@@ -1,11 +1,18 @@
 package art.arcane.adapt.content.adaptation.rift;
 
+import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.server.ResourcesReloadedEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -33,6 +40,8 @@ class RiftConduitFlowXpTest {
 
   @TempDir
   Path data;
+
+  private static final Text SAME = Text.key("adapt.rift.conduit.msg_same");
 
   private TestPlatform platform;
   private FakePlayer player;
@@ -77,6 +86,92 @@ class RiftConduitFlowXpTest {
     double allowance = new FakeItem(COBBLESTONE, 1).maxStackSize() * conduit.getConfig().xpPerFlow;
     // The first flow also pays the one-off usage baseline, about 1.3 XP.
     assertThat(XpPaid.by(profile, conduit)).isLessThan(allowance + 2D);
+  }
+
+  @Test
+  void aTaglockClickOnACraftingTableWithoutSneakingOpensTheTable() {
+    PlayerInteractEvent click = taglockClickOnCraftingTable();
+
+    assertThat(click.useBlock()).isEqualTo(UseResult.DEFAULT);
+    assertThat(click.useItem()).isEqualTo(UseResult.DENY);
+    assertThat(player.inventory().mainHand().amount()).isEqualTo(1);
+  }
+
+  @Test
+  void anInertTaglockClickOnACraftingTableStillOpensTheTable() {
+    profile.getData().getSkillLine("rift").setAdaptation(conduit, 0);
+
+    PlayerInteractEvent click = taglockClickOnCraftingTable();
+
+    assertThat(click.useBlock()).isEqualTo(UseResult.DEFAULT);
+    assertThat(click.useItem()).isEqualTo(UseResult.DENY);
+  }
+
+  @Test
+  void aTaglockClickOnASecondChestStillBindsInsteadOfOpeningIt() {
+    platform.world().set(2, 64, 0, "chest").blockEntity(new BlockPos(2, 64, 0));
+    platform.world().set(4, 64, 0, "chest").blockEntity(new BlockPos(4, 64, 0));
+    ItemRef taglock = conduit.makeTaglock(platform.world().blockAt(2, 64, 0).location(), UUID.randomUUID().toString());
+    player.inventory().setMainHand(taglock);
+
+    PlayerInteractEvent click = adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK,
+        Hand.MAIN_HAND, taglock, platform.world().blockAt(4, 64, 0), BlockFace.WEST, null, UseResult.DEFAULT,
+        UseResult.DEFAULT));
+
+    assertThat(click.useBlock()).isEqualTo(UseResult.DENY);
+  }
+
+  @Test
+  void clicksInTheTicksAfterACaptureNeverTryToBindTheNewTaglock() throws InterruptedException {
+    BlockRef chest = capture();
+
+    for (int tick = 1; tick <= 4; tick++) {
+      platform.scheduler().advance(1);
+      assertThat(conduitClick(chest).useBlock()).isEqualTo(UseResult.DENY);
+    }
+
+    assertThat(player.messages()).noneMatch((String line) -> line.contains(SAME.resolve()));
+  }
+
+  @Test
+  void aHeldCaptureClickNeverTriesToBindAndAFreshClickDoes() throws InterruptedException {
+    BlockRef chest = capture();
+    for (int tick = 4; tick <= 40; tick += 4) {
+      platform.scheduler().advance(4);
+      conduitClick(chest);
+    }
+    assertThat(player.messages()).noneMatch((String line) -> line.contains(SAME.resolve()));
+
+    platform.scheduler().advance((int) (UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS) + 1);
+    conduitClick(chest);
+
+    assertThat(player.messages()).anyMatch((String line) -> line.contains(SAME.resolve()));
+  }
+
+  /** Sneak-captures a chest with a single plain pearl, then waits past the old 150 ms wall-clock window. */
+  private BlockRef capture() throws InterruptedException {
+    platform.world().set(2, 64, 0, "chest").blockEntity(new BlockPos(2, 64, 0));
+    BlockRef chest = platform.world().blockAt(2, 64, 0);
+    player.inventory().setMainHand(new FakeItem(Id.minecraft("ender_pearl"), 1));
+    player.setSneaking(true);
+    conduitClick(chest);
+    assertThat(player.messages()).anyMatch((String line) -> line.contains(Text.key("adapt.rift.conduit.msg_captured").resolve()));
+    Thread.sleep(160L);
+    return chest;
+  }
+
+  private PlayerInteractEvent conduitClick(BlockRef block) {
+    return adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
+        player.inventory().mainHand(), block, BlockFace.WEST, null, UseResult.DEFAULT, UseResult.DEFAULT));
+  }
+
+  private PlayerInteractEvent taglockClickOnCraftingTable() {
+    platform.world().set(2, 64, 0, "chest").blockEntity(new BlockPos(2, 64, 0));
+    platform.world().set(4, 64, 0, "crafting_table");
+    ItemRef taglock = conduit.makeTaglock(platform.world().blockAt(2, 64, 0).location(), UUID.randomUUID().toString());
+    player.inventory().setMainHand(taglock);
+    return adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, taglock,
+        platform.world().blockAt(4, 64, 0), BlockFace.WEST, null, UseResult.DEFAULT, UseResult.DEFAULT));
   }
 
   private void link(BlockRef a, BlockRef b) throws Exception {

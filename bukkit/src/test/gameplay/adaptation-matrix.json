@@ -1808,6 +1808,7 @@
       },
       "triggers": [
         "EntityDamageEvent",
+        "EntityMountEvent",
         "PlayerMoveEvent",
         "PlayerQuitEvent",
         "PlayerTeleportEvent",
@@ -1839,6 +1840,7 @@
       },
       "triggers": [
         "EntityDamageEvent",
+        "EntityMountEvent",
         "EntityTargetEvent",
         "PlayerChangedWorldEvent",
         "PlayerInteractEvent",
@@ -5233,7 +5235,9 @@
       },
       "triggers": [
         "EntityDismountEvent",
-        "PlayerMoveEvent"
+        "EntityMountEvent",
+        "PlayerMoveEvent",
+        "tick"
       ],
       "expectation": "Ride striders faster, keep their pace out of lava, and land safely when dismounting over lava.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherStriderBond.java",
@@ -6719,7 +6723,8 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityDamageByEntityEvent"
+        "EntityDamageByEntityEvent",
+        "EntityDeathEvent"
       ],
       "expectation": "While Stealth reports you undetected, a strike on a mob below a max-health cap deals your weapon's damage times a multiplier, up to a cap.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthAssassinate.java",

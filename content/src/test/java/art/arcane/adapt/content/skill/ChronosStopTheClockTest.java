@@ -1,6 +1,9 @@
 package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.world.UseDebounce;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.input.Binding;
 import art.arcane.adapt.api.input.BindingPort;
@@ -28,6 +31,7 @@ import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.entity.Hand;
@@ -187,6 +191,47 @@ class ChronosStopTheClockTest {
     airClick();
 
     assertThat(player.actionBars()).last().asString().contains("Stop the Clock").contains("20");
+  }
+
+  @Test
+  void theAirUseThatFollowsABottleClickOnAnAnimalStopsNothing() {
+    masterwork();
+    FakeLiving calf = calf();
+    player.holding(ChronoTimeBottle.withStoredSeconds(60D));
+
+    adapt.post(new PlayerInteractEntityEvent(player, calf, Hand.MAIN_HAND, new Vec3(0D, 0.5D, 0D)));
+    double afterCalf = ChronoTimeBottle.getStoredSeconds(player.inventory().mainHand());
+    platform.scheduler().advance(1);
+    airClick();
+
+    assertThat(afterCalf).isLessThan(60D);
+    assertThat(ChronoTimeBottle.getStoredSeconds(player.inventory().mainHand())).isEqualTo(afterCalf);
+  }
+
+  @Test
+  void aFreshAirClickAfterABottleClickOnAnAnimalStopsTheClock() {
+    masterwork();
+    FakeLiving calf = calf();
+    player.holding(ChronoTimeBottle.withStoredSeconds(60D));
+
+    adapt.post(new PlayerInteractEntityEvent(player, calf, Hand.MAIN_HAND, new Vec3(0D, 0.5D, 0D)));
+    double afterCalf = ChronoTimeBottle.getStoredSeconds(player.inventory().mainHand());
+    platform.scheduler().advance((int) (UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS) + 1);
+    airClick();
+
+    assertThat(ChronoTimeBottle.getStoredSeconds(player.inventory().mainHand())).isCloseTo(afterCalf - 20D, within(1.0E-6D));
+  }
+
+  /** A baby cow beside the player, with Time in a Bottle learned so the bottle ages it. */
+  private FakeLiving calf() {
+    for (Adaptation<?> adaptation : chronos.getAdaptations()) {
+      if (adaptation instanceof ChronosTimeInABottle bottle) {
+        profile.getData().getSkillLine("chronos").setAdaptation(bottle, 5);
+      }
+    }
+    FakeLiving calf = platform.world().add(new FakeLiving(Id.minecraft("cow"), new Loc(platform.world(), 2.5D, 61D, 0.5D)));
+    platform.host().animals().setAge(calf, -24_000);
+    return calf;
   }
 
   private void airClick() {

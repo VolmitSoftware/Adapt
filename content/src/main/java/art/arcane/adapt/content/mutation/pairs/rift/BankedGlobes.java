@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
@@ -31,6 +32,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
@@ -101,6 +103,10 @@ public final class BankedGlobes extends PairAbility<BankedGlobes.Config> {
     if (held == null || held.isEmpty() || !held.data().has(BANKED_KEY)) {
       return;
     }
+    if (BlockClicks.opensBlock(e)) {
+      e.setUseItem(UseResult.DENY);
+      return;
+    }
     e.setCancelled(true);
     TragoulBoneHarvest harvest = PairAbility.owned(TragoulBoneHarvest.ID, TragoulBoneHarvest.class);
     if (harvest == null || !harvest.isEnabled() || getActiveLevel(player) <= 0) {
@@ -109,7 +115,7 @@ public final class BankedGlobes extends PairAbility<BankedGlobes.Config> {
     boolean blood = held.data().get(BANKED_KEY) == (byte) 1;
     player.inventory().setMainHand(held.amount() <= 1
         ? AdaptApi.platform().host().items().empty() : held.copyWithAmount(held.amount() - 1));
-    harvest.applyBuff(player, blood, Math.max(1, harvest.getLevel(player)));
+    harvest.applyBuff(player, blood, Math.max(1, harvest.ownerEffectLevel(player.uuid())));
     Fx.cue(this, RiftFidelity.hand(player), new FxCue(TAKE_CUE, FxArgs.builder().color("color", blood ? BLOOD : BONE)
         .build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter unused) -> {
         });

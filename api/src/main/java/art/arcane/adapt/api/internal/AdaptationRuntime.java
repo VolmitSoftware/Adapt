@@ -47,6 +47,9 @@ public interface AdaptationRuntime extends ComponentRuntime {
 
   int level(@Nullable PlayerRef player);
 
+  /** {@link #level(PlayerRef)} raised by the masterwork bonus the active level carries. */
+  int effectLevel(@Nullable PlayerRef player);
+
   /** Whether the player masterworked the skill the adaptation is registered under; no allocation. */
   boolean masterworked(PlayerRef player);
 

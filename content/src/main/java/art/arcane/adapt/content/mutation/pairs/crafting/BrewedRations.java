@@ -73,7 +73,7 @@ public final class BrewedRations extends PairAbility<BrewedRations.Config> {
     return true;
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
     if (!isRation(e.recipeKey())) {
       return;

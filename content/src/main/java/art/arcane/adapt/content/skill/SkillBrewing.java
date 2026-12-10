@@ -87,7 +87,6 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.event.entity.AreaEffectCloudApplyEvent;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
@@ -107,8 +106,6 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
   private static final Set<Id> EXCLUDED_BASE_POTIONS = Set.of(Id.minecraft("water"), Id.minecraft("mundane"),
       Id.minecraft("thick"), Id.minecraft("awkward"));
   private final Cooldowns cooldowns = cooldowns();
-  /** The tonics each Tonic Rack holder drank, so a later tonic refreshes only those. */
-  private final Map<UUID, Set<Id>> tonics = playerState();
 
   public SkillBrewing() {
     super(ID);
@@ -310,12 +307,16 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     }
   }
 
-  /** Tonic Rack: drinking a tonic refreshes the drinker's other running tonics to its duration. */
+  /** Tonic Rack: once the drink's effects land, the tonics it gave run a share longer. */
   @Handle(priority = EventPriority.MONITOR)
   public void onTonic(PlayerItemConsumeEvent e) {
     PlayerRef p = e.player();
-    if (mastery(p, TonicRack.ID)) {
-      TonicRack.drink(p, Brews.effects(e.item()), tonics.computeIfAbsent(p.uuid(), (UUID ignored) -> new HashSet<>()));
+    if (e.isCancelled() || !mastery(p, TonicRack.ID)) {
+      return;
+    }
+    List<EffectInstance> drunk = Brews.effects(e.item());
+    if (!drunk.isEmpty()) {
+      AdaptApi.scheduler().runEntity(p, () -> TonicRack.lengthen(p, drunk, getConfig().tonicRackDurationBonus), 1);
     }
   }
 
@@ -447,12 +448,14 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     if (!masterworked) {
       mixes.values().removeIf((Mix mix) -> mix.brewer().equals(player.uuid()));
-      tonics.remove(player.uuid());
     }
   }
 
   @Override
   public Map<String, String> masteryPerkValues(Id mastery) {
+    if (TonicRack.ID.equals(mastery)) {
+      return Map.of("share", Format.pc(getConfig().tonicRackDurationBonus, 0));
+    }
     if (PoisonersRack.ID.equals(mastery)) {
       return Map.of("radius", Format.f(getConfig().poisonersRackCloudRadius, 0),
           "time", Format.duration((double) getConfig().poisonersRackCloudMillis, 0));
@@ -568,6 +571,8 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     long poisonersRackCloudMillis = 4000L;
     @ConfigDoc(value = "Poisoner's Rack: share of the brew's time a creature walking into the cloud gets.", impact = "Higher values make the cloud's effects last longer.")
     double poisonersRackDoseFraction = 0.25D;
+    @ConfigDoc(value = "Tonic Rack: share of its brewed time a drunk Absorption, Life, Resistance or Haste tonic runs longer.", impact = "Higher values keep each tonic you drink running longer.")
+    double tonicRackDurationBonus = 0.25D;
     @ConfigDoc(value = "Capstone: blocks around the creature the same brew twice spreads.", impact = "Higher values reach more creatures.")
     double capstoneSameBrewRadius = 6D;
     @ConfigDoc(value = "Capstone: levels the same brew twice adds to its effects.", impact = "Higher values make the burst stronger.")

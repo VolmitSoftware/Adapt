@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.protection.ProtectionProbes;
@@ -70,8 +71,7 @@ public final class RangedWebs {
         return;
       }
       block.setType(COBWEB, false);
-      WebKey key = webKey(block);
-      activeBlocks.put(key, new ActiveWeb(block, expiresAt));
+      track(block, expiresAt);
       scheduleWebRemoval(block, expiresAt);
       onPlaced.run();
     });
@@ -106,9 +106,20 @@ public final class RangedWebs {
     List<ActiveWeb> activeWebs = List.copyOf(activeBlocks.values());
     activeBlocks.clear();
     for (ActiveWeb activeWeb : activeWebs) {
+      TemporaryBlocks.release(activeWeb.block());
       AdaptApi.scheduler().runAt(activeWeb.block().location(),
           () -> removeFoundation(activeWeb.block(), activeWeb.expiresAt()));
     }
+  }
+
+  private void track(BlockRef block, long expiresAt) {
+    activeBlocks.put(webKey(block), new ActiveWeb(block, expiresAt));
+    TemporaryBlocks.hold(block);
+  }
+
+  private void untrack(BlockRef block) {
+    activeBlocks.remove(webKey(block));
+    TemporaryBlocks.release(block);
   }
 
   private void scheduleWebRemoval(BlockRef block, long expiresAt) {
@@ -121,8 +132,10 @@ public final class RangedWebs {
     int chunkZ = block.z() >> 4;
     if (!world.isChunkLoaded(chunkX, chunkZ)) {
       WebKey unloadedKey = webKey(block);
-      activeBlocks.computeIfPresent(unloadedKey,
-          (key, activeWeb) -> activeWeb.expiresAt() == expiresAt ? null : activeWeb);
+      ActiveWeb unloaded = activeBlocks.get(unloadedKey);
+      if (unloaded != null && unloaded.expiresAt() == expiresAt && activeBlocks.remove(unloadedKey, unloaded)) {
+        TemporaryBlocks.release(block);
+      }
       return;
     }
 
@@ -135,8 +148,8 @@ public final class RangedWebs {
       return;
     }
 
-    if (current != null) {
-      activeBlocks.remove(key, current);
+    if (current != null && activeBlocks.remove(key, current)) {
+      TemporaryBlocks.release(block);
     }
     if (block.type().equals(COBWEB)) {
       block.setType(AIR, false);
@@ -279,17 +292,17 @@ public final class RangedWebs {
       BlockRef block = world.blockAt((recovery.chunkX() << 4) + decodeX(encoded), y,
           (recovery.chunkZ() << 4) + decodeZ(encoded));
       if (!block.type().equals(COBWEB)) {
-        activeBlocks.remove(webKey(block));
+        untrack(block);
         continue;
       }
       if (expiresAt <= now) {
-        activeBlocks.remove(webKey(block));
+        untrack(block);
         block.setType(AIR, false);
         continue;
       }
       retained[retainedLength++] = encoded;
       retained[retainedLength++] = expiresAt;
-      activeBlocks.put(webKey(block), new ActiveWeb(block, expiresAt));
+      track(block, expiresAt);
       scheduleWebRemoval(block, expiresAt);
     }
     if (retainedLength == 0) {

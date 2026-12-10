@@ -1,5 +1,6 @@
 package art.arcane.adapt.engine.gui;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.client.protocol.HintKind;
@@ -9,6 +10,7 @@ import art.arcane.adapt.client.protocol.PanelTile;
 import art.arcane.adapt.client.protocol.PanelView;
 import art.arcane.adapt.client.protocol.TileRole;
 import art.arcane.adapt.client.server.panel.PanelViews;
+import art.arcane.adapt.api.internal.MenuPrompts;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemOps;
@@ -30,6 +32,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.DoubleConsumer;
+import java.util.function.IntConsumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -40,6 +45,7 @@ import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -127,7 +133,7 @@ class ConfigGuiPanelTest extends AdaptTestBase {
   }
 
   @Test
-  void chestRenderingKeepsTheChatInstructionsAndClicks() {
+  void chestRenderingKeepsTheClickInstructions() {
     ChestMenu menu = open("core.$general");
     MenuButton toggle = button(menu, "core.metrics");
 
@@ -136,7 +142,8 @@ class ConfigGuiPanelTest extends AdaptTestBase {
     assertThat(toggle.icon().name()).contains("[Boolean]");
     for (Map.Entry<Integer, MenuButton> entry : menu.buttons().entrySet()) {
       if (entry.getValue().hint() != null && entry.getValue().hint().kind() == art.arcane.adapt.platform.menu.MenuHint.Kind.NUMBER) {
-        assertThat(entry.getValue().icon().lore()).anyMatch(line -> line.contains("Left click: edit in chat"));
+        assertThat(entry.getValue().icon().lore()).anyMatch(line -> line.contains("Left click: edit"))
+            .noneMatch(line -> line.contains("chat"));
       }
     }
   }
@@ -166,22 +173,48 @@ class ConfigGuiPanelTest extends AdaptTestBase {
       number.hint().input().input(new MenuClick(player, mock(MenuSession.class), 0, ClickKind.OTHER), "not a number");
       gui.verify(() -> ConfigGui.confirmAndApply(any(PlayerRef.class), anyString(), anyInt(), anyString(), any()), never());
     }
-    verify(player, atLeastOnce()).sendMessage(anyString());
+    verify(player, atLeastOnce()).sendActionBar(anyString());
+    verify(player, never()).sendMessage(anyString());
   }
 
   @Test
-  void vanillaClicksStillStartTheChatPrompt() {
+  void vanillaClicksAskThroughTheDialogAndApplyTheAnswer() {
     ChestMenu menu = open("core.$general");
     MenuButton number = numberButton(menu);
-    ConfigInput input = new ConfigInput();
+    List<Consumer<String>> answers = new ArrayList<>();
+    AdaptPorts.install(MenuPrompts.class, new Prompts((PlayerRef viewer) -> false, () -> dialogs(answers), null));
+
+    try (MockedStatic<ConfigGui> gui = mockStatic(ConfigGui.class, Answers.CALLS_REAL_METHODS)) {
+      gui.when(() -> ConfigGui.confirmAndApply(any(PlayerRef.class), anyString(), anyInt(), anyString(), any()))
+          .then(invocation -> null);
+      number.action().click(new MenuClick(player, mock(MenuSession.class), 0, ClickKind.LEFT));
+      answers.getLast().accept("not a number");
+      assertThat(answers).hasSize(2);
+      answers.getLast().accept("7");
+      gui.verify(() -> ConfigGui.confirmAndApply(eq(player), eq("core.$general"), eq(0), anyString(), any()));
+    } finally {
+      AdaptPorts.uninstall(MenuPrompts.class);
+    }
+    verify(player, never()).closeInventory();
+  }
+
+  @Test
+  void aNativeClickNeverReachesChatAndShowsThePageAgain() {
+    ChestMenu menu = open("core.$general");
+    MenuButton number = numberButton(menu);
+    AdaptPorts.install(MenuPrompts.class, new Prompts((PlayerRef viewer) -> true, () -> null, null));
+    int before = mockingDetails(menus).getInvocations().size();
 
     try (MockedStatic<Tasks> tasks = SchedulerForwarding.mockTasks()) {
-      input.start();
+      tasks.when(Tasks::isFoliaThreading).thenReturn(false);
+      tasks.when(Tasks::isPrimaryThread).thenReturn(true);
       number.action().click(new MenuClick(player, mock(MenuSession.class), 0, ClickKind.LEFT));
     } finally {
-      input.stop();
+      AdaptPorts.uninstall(MenuPrompts.class);
     }
-    verify(player).closeInventory();
+    assertThat(mockingDetails(menus).getInvocations().size()).isGreaterThan(before);
+    verify(player, never()).sendMessage(anyString());
+    verify(player, never()).closeInventory();
   }
 
   @Test
@@ -245,6 +278,32 @@ class ConfigGuiPanelTest extends AdaptTestBase {
     ArgumentCaptor<ChestMenu> captor = ArgumentCaptor.forClass(ChestMenu.class);
     verify(menus, atLeastOnce()).open(eq(player), captor.capture());
     return captor.getValue();
+  }
+
+  private static MenuPrompts dialogs(List<Consumer<String>> answers) {
+    return new MenuPrompts() {
+      @Override
+      public boolean available(PlayerRef viewer) {
+        return true;
+      }
+
+      @Override
+      public void text(PlayerRef viewer, String title, String current, int maxLength, Consumer<String> answer, Runnable cancelled) {
+        answers.add(answer);
+      }
+
+      @Override
+      public void number(PlayerRef viewer, String title, double current, Double min, Double max, Double step,
+                         DoubleConsumer answer, Runnable cancelled) {
+        throw new AssertionError("numbers are typed as text");
+      }
+
+      @Override
+      public void choice(PlayerRef viewer, String title, List<String> options, int current, IntConsumer answer,
+                         Runnable cancelled) {
+        throw new AssertionError("no choice prompts");
+      }
+    };
   }
 
   private static PanelTile tile(PanelView view, String path) {

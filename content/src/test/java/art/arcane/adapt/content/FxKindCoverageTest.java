@@ -43,6 +43,8 @@ class FxKindCoverageTest {
   private static final Map<String, String> RAW_PLATFORM = Map.ofEntries(
       Map.entry("art/arcane/adapt/content/adaptation/architect/ArchitectWirelessRedstone.java",
           "functional: the note a remotely powered note block plays, in the records category, as the block itself would"),
+      Map.entry("art/arcane/adapt/content/adaptation/discovery/Scholar.java",
+          "functional: the menu click that confirms or refuses a skill pick, heard only by the picker"),
       Map.entry("art/arcane/adapt/content/adaptation/golemancy/HarvestFeedback.java",
           "aesthetic: bone-meal particles, gated by Fx.particlesAllowed"),
       Map.entry("art/arcane/adapt/content/adaptation/ranged/HeartseekerGuidance.java",

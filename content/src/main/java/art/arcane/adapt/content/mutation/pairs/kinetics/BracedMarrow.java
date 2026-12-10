@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.kinetics;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -39,7 +40,7 @@ public final class BracedMarrow extends PairAbility<BracedMarrow.Config> {
     statLore(v, Format.f(byLevel(getConfig().freeAbsorbsByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && getActiveLevel(p) > 0) {
@@ -55,6 +56,7 @@ public final class BracedMarrow extends PairAbility<BracedMarrow.Config> {
     }
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void after(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef p)) {

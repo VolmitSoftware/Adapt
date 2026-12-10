@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.skin;
 
+import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.platform.menu.ChestMenu;
@@ -12,7 +13,7 @@ import java.util.Objects;
 import java.util.TreeMap;
 
 /**
- * What a skinned chest or dispenser looks like, as draw steps in container pixels (0,0 is the vanilla container's
+ * What a skinned chest, dispenser, hopper or station window looks like, as draw steps in container pixels (0,0 is the vanilla container's
  * top-left, so chest slot items sit at {@code 8 + 18 * column, 18 + 18 * row}; see {@link Window}). The client mod draws these steps over its container screen;
  * the resource pack bakes the same pieces at the same positions as title glyphs. Pieces name art in
  * {@code assets/adapt/textures/gui/skin/<kit>/} (and its {@code dark/} copy), ghosts in {@code skin/ghost/}.
@@ -31,6 +32,10 @@ public final class SkinPlan {
   public static final int PANEL_REACH = 2;
   /** Page margin around the container. */
   public static final int PAGE_MARGIN = 4;
+  /** Height of the kit header over a station window, which ends at the window's top edge. */
+  public static final int HEADER_HEIGHT = 20;
+  /** Slots of a hopper window. */
+  public static final int HOPPER_SLOTS = 5;
   public static final int CELL = 18;
   public static final int CHEST_X = 8;
   public static final int CHEST_Y = 18;
@@ -75,23 +80,42 @@ public final class SkinPlan {
   }
 
   /**
-   * The vanilla window a skin is drawn over, in container pixels: a generic chest of 1 to 6 rows, or the 3 by 3
-   * dispenser (a 9-slot storage window opens as one). Its slots run left to right, top to bottom over {@code columns} by
-   * {@code rows} cells whose first item sits at ({@code slotX}, {@code slotY}); the player's inventory starts at
-   * {@code inventoryY}. A dispenser centres its title, a chest starts it at the left.
+   * The vanilla window a skin is drawn over, in container pixels: a generic chest of 1 to 6 rows, the 3 by 3 dispenser
+   * (a 9-slot storage window opens as one), the hopper's row of 5, or a {@link HostMenus.Shape#STATION} window with its own
+   * art and no grid (a furnace, brewing stand, crafting table, anvil and the like), which keeps that art under a kit
+   * header above it. A grid's slots run left to right, top to bottom over {@code columns} by {@code rows} cells whose
+   * first item sits at ({@code slotX}, {@code slotY}); the player's inventory starts at {@code inventoryY}. A dispenser
+   * centres its title, the others start it at the left.
    */
-  public record Window(int columns, int rows, int slotX, int slotY, int height, int inventoryY, boolean centredTitle) {
-    public static final Window DISPENSER = new Window(MenuSkin.DISPENSER_SIDE, MenuSkin.DISPENSER_SIDE, 62, 17, 166, 84, true);
+  public record Window(HostMenus.Shape shape, int columns, int rows, int slotX, int slotY, int height, int inventoryY,
+                       boolean centredTitle) {
+    public static final Window DISPENSER = new Window(HostMenus.Shape.DISPENSER, MenuSkin.DISPENSER_SIDE, MenuSkin.DISPENSER_SIDE,
+        62, 17, 166, 84, true);
+    public static final Window HOPPER = new Window(HostMenus.Shape.HOPPER, HOPPER_SLOTS, 1, 44, 20, 133, 51, false);
+    public static final Window STATION = new Window(HostMenus.Shape.STATION, 0, 0, CHEST_X, CHEST_Y, 166, 84, false);
 
     public Window {
-      if (columns < 1 || columns > ChestMenu.COLUMNS || rows < 1 || rows > ChestMenu.MAX_ROWS) {
-        throw new IllegalArgumentException("window outside the chest grid: " + columns + "x" + rows);
+      Objects.requireNonNull(shape, "shape");
+      boolean grid = columns >= 1 && columns <= ChestMenu.COLUMNS && rows >= 1 && rows <= ChestMenu.MAX_ROWS;
+      if (shape == HostMenus.Shape.STATION ? columns != 0 || rows != 0 : !grid) {
+        throw new IllegalArgumentException(shape + " window of " + columns + "x" + rows);
       }
     }
 
     /** The generic chest window of {@code rows}. */
     public static Window chest(int rows) {
-      return new Window(ChestMenu.COLUMNS, rows, CHEST_X, CHEST_Y, containerHeight(rows), SkinPlan.inventoryY(rows), false);
+      return new Window(HostMenus.Shape.CHEST, ChestMenu.COLUMNS, rows, CHEST_X, CHEST_Y, containerHeight(rows),
+          SkinPlan.inventoryY(rows), false);
+    }
+
+    /** The window of a container that opens as {@code window}. */
+    public static Window of(HostMenus.ContainerWindow window) {
+      return switch (window.shape()) {
+        case CHEST -> chest(window.rows());
+        case DISPENSER -> DISPENSER;
+        case HOPPER -> HOPPER;
+        case STATION -> STATION;
+      };
     }
 
     /**
@@ -104,6 +128,25 @@ public final class SkinPlan {
       }
       return size >= 2 * ChestMenu.COLUMNS && size <= ChestMenu.MAX_ROWS * ChestMenu.COLUMNS && size % ChestMenu.COLUMNS == 0
           ? chest(size / ChestMenu.COLUMNS) : null;
+    }
+
+    /**
+     * The skin {@code kit} dresses this window with when it holds real items: every slot a {@link MenuSkin.Role#STORE}
+     * well inside one panel, or for a station window no cells at all, only its header.
+     */
+    public MenuSkin skin(String id, String kit) {
+      return switch (shape) {
+        case CHEST -> MenuSkin.storage(id, kit, rows);
+        case DISPENSER -> MenuSkin.dispenserStorage(id, kit);
+        case HOPPER -> {
+          MenuSkin.Builder builder = MenuSkin.builder(id, kit).panel(0, 0, columns, rows, "");
+          for (int slot = 0; slot < size(); slot++) {
+            builder.cell(slot, MenuSkin.Cell.of(MenuSkin.Role.STORE));
+          }
+          yield builder.build();
+        }
+        case STATION -> MenuSkin.builder(id, kit).build();
+      };
     }
 
     public int size() {
@@ -140,7 +183,7 @@ public final class SkinPlan {
      * keeping at least one row. A dispenser keeps its grid.
      */
     public Window shown(MenuSkin skin) {
-      if (this.equals(DISPENSER)) {
+      if (shape != HostMenus.Shape.CHEST) {
         return this;
       }
       int kept = rows;
@@ -206,6 +249,9 @@ public final class SkinPlan {
    * (see {@link MenuSkin#cell}). Panels and labels off the window's grid are left out. Colours are for {@code tone}.
    */
   public static Steps plan(MenuSkin skin, Window window, String title, Map<Integer, MenuSkin.Cell> cells, PageTone tone) {
+    if (window.shape() == HostMenus.Shape.STATION) {
+      return header(window, title, tone);
+    }
     int width = 176;
     int height = window.height();
     int rows = window.rows();
@@ -282,6 +328,21 @@ public final class SkinPlan {
           window.centredTitle() ? MenuSkin.Align.CENTER : MenuSkin.Align.LEFT, ink(Ink.TITLE, tone), true));
     }
     return new Steps(width, height, sprites, texts, hidden);
+  }
+
+  /**
+   * A station window's steps: the kit's header panel above the window, from page margin to page margin, and the title
+   * on the window's own title line. The window's art, slots and every other pixel stay vanilla.
+   */
+  private static Steps header(Window window, String title, PageTone tone) {
+    int width = 176;
+    List<Text> texts = new ArrayList<>();
+    String plainTitle = plain(title);
+    if (!plainTitle.isEmpty()) {
+      texts.add(new Text(plainTitle, CHEST_X, TITLE_Y, width - (2 * CHEST_X), 1, MenuSkin.Align.LEFT, ink(Ink.TITLE, tone), true));
+    }
+    Sprite plate = new Sprite(PANEL, -PAGE_MARGIN, -HEADER_HEIGHT, width + (2 * PAGE_MARGIN), HEADER_HEIGHT, -1);
+    return new Steps(width, window.height(), List.of(plate), texts, List.of());
   }
 
   /**

@@ -39,6 +39,8 @@ class MasterworkControlTest {
     static final String JOINT = "Soft landings";
     static final String CAPSTONE = "Sprint heals";
     static final String STRIDES = "agility/strides";
+    /** The label of the button that opens Strides' own menu once bought. */
+    static final String STRIDES_MENU = "Choose paths";
 
     static ScreenFixture fixture(MasterworkState state, String perk, int bonus) {
         CatalogView base = PreviewSamples.catalog();
@@ -69,9 +71,9 @@ class MasterworkControlTest {
         for (SkillView skill : base.skills()) {
             skills.add(skill.id().equals("agility") ? new SkillView(skill.id(), skill.name(), skill.description(), skill.icon(), skill.color(),
                     skill.enabled(), skill.rowGroups(), skill.preferences(), skill.adaptations(),
-                    List.of(new MasteryView(LEAPS, GROUP, skill.icon(), List.of("agility-wall-jump", "agility-super-jump"), JOINT),
+                    List.of(new MasteryView(LEAPS, GROUP, skill.icon(), List.of("agility-wall-jump", "agility-super-jump"), JOINT, ""),
                             new MasteryView(STRIDES, "Strides", skill.icon(), List.of("agility-ladder-slide", "agility-armor-up"),
-                                    "Ladders and sprints never slow you"))) : skill);
+                                    "Ladders and sprints never slow you", STRIDES_MENU))) : skill);
         }
         CatalogView catalog = new CatalogView(base.revision(), base.locale(), skills, base.preferences(),
                 new MasterworkView(REQUIRED, BONUS, 20, 30, List.of(new MasterworkView.Entry("agility", "Windrunner", PERK, List.of(), CAPSTONE))));
@@ -229,6 +231,18 @@ class MasterworkControlTest {
 
         ScreenFixture open = skillPage(MasterworkState.AVAILABLE);
         assertEquals("0", described(open.find("adaptation:agility-wall-jump")).get("bonus"));
+    }
+
+    @Test
+    void aMasterworkedSkillWithMasteriesShowsItsBonusPipsOnCardsAndTrack() {
+        ScreenFixture done = masteries(MasterworkState.MASTERWORKED, List.of());
+        done.open(new Route.Skill("agility"));
+        assertEquals("1", described(done.find("adaptation:agility-wall-jump")).get("bonus"));
+
+        AdaptationScreen page = done.open(new Route.Adaptation("agility-wall-jump"));
+        assertEquals("LEARNED", described(page.levelNode(2)).get("pip"));
+        assertEquals("BONUS", described(page.levelNode(3)).get("pip"));
+        assertEquals("EMPTY", described(page.levelNode(4)).get("pip"));
     }
 
     @Test

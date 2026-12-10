@@ -103,6 +103,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   public static final Id ID = Id.adapt("stealth/silent_step");
+  static final List<String> DEFAULT_TARGETING_BLACKLIST = List.of("WARDEN", "WITHER", "PHANTOM", "ENDER_DRAGON");
   private static final String AMBIENT_STATUS = "stealth-silent-step";
   private static final String BACKSTAB_LEDGER = "stealth:backstab";
   public static final PlayerPreference<CommonPreferences.Toggle> GLOWS = CommonPreferences.toggle("glows", Text.key("adapt.stealthcore.preferences.preference_glows"), CommonPreferences.Toggle.ON);
@@ -209,7 +210,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     PlayerRef p = player.player();
     stopSession(p, true);
     if (isPlayerEnabled(p) && p.isSneaking()) {
-      startSession(p);
+      startSession(p, null);
     }
   }
 
@@ -255,8 +256,12 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     ) != ThreatLevel.CAN_DETECT;
   }
 
+  /**
+   * Whether the sneaking player's last complete scan found no one who sees them. Silent Step learners are tracked on
+   * their own; anyone else only while a consumer has asked for it through {@link #trackFor}.
+   */
   public boolean isCurrentlyUndetected(PlayerRef player) {
-    if (player == null || !player.isSneaking() || !isPlayerEnabled(player)) {
+    if (player == null || !player.isSneaking()) {
       return false;
     }
     SneakSession session = coordinator.get(player.uuid());
@@ -267,6 +272,17 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
         session.threatStateKnown,
         session.detected
     );
+  }
+
+  /**
+   * Keeps detection tracked for {@code player} while {@code consumer} stays active for them, so
+   * {@link #isCurrentlyUndetected} answers without Silent Step. A session opened this way gives none of Silent Step's
+   * effects: no target drops, softened falls, dimming, threat marks or detection HUD.
+   */
+  public void trackFor(PlayerRef player, Adaptation<?> consumer) {
+    if (player != null && consumer != null && consumer.getActiveLevel(player) > 0) {
+      startSession(player, consumer);
+    }
   }
 
   /** Invisibility counts as undetected at once; otherwise a complete scan must have found no one who sees. */
@@ -292,8 +308,8 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef p = e.player();
-    if ((e.isSneaking() || isForcedConcealed(p)) && getActiveLevel(p) > 0) {
-      startSession(p);
+    if (e.isSneaking() || isForcedConcealed(p)) {
+      startSession(p, null);
       return;
     }
 
@@ -312,7 +328,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
 
     boolean forcedConcealment = isForcedConcealed(p);
     SneakSession session = coordinator.get(p.uuid());
-    if (session == null && (!forcedConcealment || getActiveLevel(p) <= 0)) {
+    if ((session == null && !forcedConcealment) || getActiveLevel(p) <= 0) {
       return;
     }
 
@@ -322,7 +338,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
 
     e.setCancelled(true);
     if (e.entity() instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(p.uuid())) {
-      mob.setTarget(null);
+      LoseTarget.dropOwned(mob);
     }
   }
 
@@ -381,7 +397,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       return;
     }
 
-    startSession(p);
+    startSession(p, null);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -489,14 +505,28 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     super.unregister();
   }
 
-  private void startSession(PlayerRef player) {
+  /** Opens a session for a Silent Step learner, or a tracking-only one when {@code consumer} asks for it. */
+  private void startSession(PlayerRef player, Adaptation<?> consumer) {
     UUID playerId = player.uuid();
-    if (coordinator.get(playerId) != null) {
+    SneakSession existing = coordinator.get(playerId);
+    if (existing != null) {
+      if (consumer != null) {
+        existing.consumers.add(consumer);
+      }
       return;
     }
-    SneakSession session = new SneakSession(player, playerId);
+    boolean silentStep = getActiveLevel(player) > 0;
+    if (!silentStep && consumer == null) {
+      return;
+    }
+    SneakSession session = new SneakSession(player, playerId, silentStep);
+    if (consumer != null) {
+      session.consumers.add(consumer);
+    }
     if (coordinator.admit(playerId, session)) {
-      applySilentFall(player);
+      if (silentStep) {
+        applySilentFall(player);
+      }
       coordinator.enqueueScan(playerId, session);
     }
   }
@@ -662,7 +692,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       LivingRef current = mob.target();
       boolean hunting = current != null && current.uuid().equals(scan.session.playerId);
       if (scan.targetDrop && !blacklisted && hunting && !provokedBy(mob.uuid(), scan.session.playerId)) {
-        mob.setTarget(null);
+        LoseTarget.dropOwned(mob);
         droppedTarget = true;
         hunting = false;
       }
@@ -809,7 +839,9 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     }
 
     PlayerRef player = session.owner;
-    applySilentFall(player);
+    if (session.silentStep) {
+      applySilentFall(player);
+    }
     int targetDrops = scan.targetDrops();
     if (targetDrops > 0) {
       xp(player, getConfig().xpPerTargetDrop * targetDrops);
@@ -819,6 +851,9 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       boolean forcedConcealment = isForcedConcealed(player);
       session.threatStateKnown = completeSnapshot || forcedConcealment;
       session.detected = detectedAfterScan(forcedConcealment, completeSnapshot, scan.snapshot.canDetect());
+    }
+    if (scan.threatScan && session.silentStep) {
+      boolean forcedConcealment = isForcedConcealed(player);
       if (preferenceEnabled(player, STATUS)) {
         String state = (session.detected ? Text.key("adapt.stealthcore.preferences.preference_detected") : Text.key("adapt.stealthcore.preferences.preference_hidden")).resolve();
         if (!HudStatus.toggle(player.uuid(), this, !session.detected)) {
@@ -876,7 +911,24 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
         && player.isOnline()
         && !player.isDead()
         && (player.isSneaking() || isForcedConcealed(player))
-        && getActiveLevel(player) > 0;
+        && stillTracked(session);
+  }
+
+  /**
+   * A Silent Step session lasts while Silent Step is active, a tracking-only one while a consumer still is. Either ends
+   * when Silent Step comes or goes, so the next session opens with the right effects.
+   */
+  private boolean stillTracked(SneakSession session) {
+    PlayerRef player = session.owner;
+    boolean silentStep = getActiveLevel(player) > 0;
+    if (silentStep != session.silentStep) {
+      return false;
+    }
+    if (silentStep) {
+      return true;
+    }
+    session.consumers.removeIf((Adaptation<?> consumer) -> consumer.getActiveLevel(player) <= 0);
+    return !session.consumers.isEmpty();
   }
 
   private boolean isForcedConcealed(PlayerRef player) {
@@ -934,6 +986,9 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     session.active.set(false);
     session.discardGlowOperations.set(discardGlows);
     retireScan(session.pendingScan);
+    if (!session.silentStep) {
+      return;
+    }
     clearDetection(session);
     redThreatCooldown.clear(session.playerId);
     removeSilentFall(session.owner);
@@ -1332,7 +1387,8 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
         entity -> entity instanceof LivingRef && filter.test(entity));
   }
 
-  private boolean isTargetBlacklistType(Id type) {
+  /** Whether mobs of {@code type} see through Silent Step and every stealth that works as it does. */
+  public boolean isTargetBlacklistType(Id type) {
     return type != null && resolveBlacklist().contains(type);
   }
 
@@ -1452,7 +1508,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     @ConfigDoc(value = "If true, all nearby mobs (including passive) can break hidden state when they have line-of-sight.", impact = "Enable to prevent stealth from feeling hidden in front of passive mobs like pigs.")
     boolean allMobsAffectStealthVisibility = true;
     @ConfigDoc(value = "Entity types that are NOT ignored by stealth targeting suppression.", impact = "Mobs listed here can still detect or target sneaking players using Stealth.")
-    List<String> targetingBlacklistTypes = new ArrayList<>(List.of("WARDEN", "WITHER", "PHANTOM", "ENDER_DRAGON"));
+    List<String> targetingBlacklistTypes = new ArrayList<>(DEFAULT_TARGETING_BLACKLIST);
     @ConfigDoc(value = "Extra blocks a sneaking player may fall without damage, per level of Silent Step.", impact = "Higher values soften longer falls while sneaking.")
     double safeFallBlocksPerLevel = 2;
     @ConfigDoc(value = "Milliseconds a mob the player hurt may keep targeting them while they sneak.", impact = "Higher values let struck mobs fight back for longer.")
@@ -1527,17 +1583,22 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     private final long startedAtMillis = System.currentTimeMillis();
     private final AtomicBoolean refreshPending = new AtomicBoolean();
     private final AtomicBoolean scanPending = new AtomicBoolean();
-    private final AtomicBoolean activationCleanupPending = new AtomicBoolean(true);
+    private final AtomicBoolean activationCleanupPending;
     private final AtomicBoolean discardGlowOperations = new AtomicBoolean();
+    /** Whether Silent Step's own effects run; false for a session that only tracks detection for consumers. */
+    private final boolean silentStep;
+    private final Set<Adaptation<?>> consumers = ConcurrentHashMap.newKeySet();
     private volatile long nextThreatScanAt;
     private volatile ThreatScan pendingScan;
     private volatile boolean threatStateKnown;
     private volatile boolean detected = true;
     private volatile FxArgs lastDetection;
 
-    private SneakSession(PlayerRef owner, UUID playerId) {
+    private SneakSession(PlayerRef owner, UUID playerId, boolean silentStep) {
       this.owner = owner;
       this.playerId = playerId;
+      this.silentStep = silentStep;
+      this.activationCleanupPending = new AtomicBoolean(silentStep);
     }
   }
 

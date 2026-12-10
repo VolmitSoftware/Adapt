@@ -56,7 +56,7 @@ public final class HerbCutter extends PairAbility<HerbCutter.Config> {
     statLore(v, Format.pc(byLevel(getConfig().chanceByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.LOW, ignoreCancelled = false)
+  @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (getActiveLevel(e.player()) <= 0) {
       return;

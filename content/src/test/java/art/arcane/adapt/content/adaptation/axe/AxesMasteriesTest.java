@@ -148,16 +148,16 @@ class AxesMasteriesTest {
     leafRow(0);
     fellFrom(world.blockAt(0, 70, 0));
     platform.scheduler().advance(20);
-    assertThat(world.blockAt(12, 70, 0).isAir()).isTrue();
-    assertThat(world.blockAt(14, 70, 0).type()).isEqualTo(OAK_LEAVES);
+    assertThat(world.blockAt(14, 70, 0).isAir()).isTrue();
+    assertThat(world.blockAt(16, 70, 0).type()).isEqualTo(OAK_LEAVES);
 
     buy(Woodsman.ID);
     leafRow(10);
     fellFrom(world.blockAt(0, 70, 10));
     platform.scheduler().advance(20);
 
-    assertThat(world.blockAt(16, 70, 10).isAir()).isTrue();
-    assertThat(world.blockAt(17, 70, 10).type()).isEqualTo(OAK_LEAVES);
+    assertThat(world.blockAt(18, 70, 10).isAir()).isTrue();
+    assertThat(world.blockAt(19, 70, 10).type()).isEqualTo(OAK_LEAVES);
   }
 
   @Test
@@ -329,7 +329,7 @@ class AxesMasteriesTest {
 
   private void throwAxe() {
     adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, player.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
     assertThat(player.inventory().mainHand().isEmpty()).isTrue();
   }
 

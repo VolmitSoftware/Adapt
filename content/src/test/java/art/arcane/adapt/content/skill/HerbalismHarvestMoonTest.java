@@ -198,6 +198,27 @@ class HerbalismHarvestMoonTest {
     assertThat(dropped(WHEAT)).isEqualTo(2);
   }
 
+  @Test
+  void aBreakInALargeFieldSweepsTheStatedCropCountBesidesTheBrokenCrop() {
+    masterwork();
+    player.holding(FakeItem.tool("netherite_hoe", 2031));
+    for (int x = 0; x < 25; x++) {
+      for (int z = 0; z < 25; z++) {
+        crop(x, z, 7);
+      }
+    }
+
+    breakCrop(0, 0);
+
+    int ripe = 0;
+    for (int x = 0; x < 25; x++) {
+      for (int z = 0; z < 25; z++) {
+        ripe += block(x, z).state().age() == 7 ? 1 : 0;
+      }
+    }
+    assertThat(ripe).isEqualTo(625 - 1 - config().masterworkSweepCrops);
+  }
+
   private void breakCrop(int x, int z) {
     BlockRef origin = block(x, z);
     adapt.post(new BlockBreakEvent(player, origin, true, 0));

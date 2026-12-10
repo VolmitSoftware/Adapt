@@ -16,7 +16,15 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.world.UseDebounce;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryKind;
+import art.arcane.adapt.platform.event.inventory.SlotKind;
 import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
@@ -29,10 +37,12 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeContainer;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.MutationKit;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
+import art.arcane.adapt.testkit.ThrowingPresentation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,6 +69,7 @@ import static org.mockito.Mockito.when;
 class RemoteCargoTest {
   private static final Id IRON = Id.minecraft("iron_ingot");
   private static final Id DIRT = Id.minecraft("dirt");
+  private static final Id DIAMOND = Id.minecraft("diamond");
 
   @TempDir
   Path data;
@@ -132,6 +143,307 @@ class RemoteCargoTest {
   }
 
   @Test
+  void cargoDroppedFromTheViewIsNotAlsoDeliveredByTheGolem() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>(List.of(encode(DIAMOND, 64)));
+    bind(golem(cargo, 300D));
+
+    open();
+    ItemRef dropped = menus.view.inventory().item(0).copy();
+    menus.view.inventory().clear(0);
+    platform.world().dropItem(player.location().position(), dropped);
+    List<String> chest = new ArrayList<>(cargo);
+    cargo.clear();
+    menus.close();
+    platform.scheduler().advance(1);
+
+    assertThat(count(cargo) + count(chest) + held(DIAMOND) + onGround(DIAMOND)).isEqualTo(64);
+  }
+
+  @Test
+  void whatIsLeftInTheViewComesBackToYouWhenTheGolemIsGone() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>(List.of(encode(IRON, 10)));
+    MobRef body = golem(cargo, 300D);
+    bind(body);
+
+    open();
+    when(body.isValid()).thenReturn(false);
+    menus.close();
+    platform.scheduler().advance(1);
+
+    assertThat(cargo).isEmpty();
+    assertThat(held(IRON)).isEqualTo(10);
+    assertThat(onGround(IRON)).isZero();
+  }
+
+  @Test
+  void everyCargoCellIsMarkedTakeOnlyOnClientsThatDrawSkins() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    bind(golem(new ArrayList<>(List.of(encode(IRON, 10), encode(DIRT, 5))), 300D));
+
+    open();
+
+    assertThat(menus.view.size()).isEqualTo(9);
+    assertThat(menus.skin.cells()).hasSize(9);
+    assertThat(menus.skin.cells().values()).allSatisfy((MenuSkin.Cell cell) ->
+        assertThat(cell).isEqualTo(new MenuSkin.Cell(MenuSkin.Role.STORE, MenuSkin.Tone.IDLE, "")));
+    assertThat(menus.title).isEqualTo(Text.key("adapt.mutated.signature.rift.golemancy.third.title").resolve());
+  }
+
+  @Test
+  void cargoPastOneDoubleChestPagesAndWhatYouTakeOnEveryPageLeavesIt() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>();
+    for (int index = 0; index < 60; index++) {
+      cargo.add(encode(index < 45 ? IRON : DIRT, 1));
+    }
+    bind(golem(cargo, 300D));
+
+    open();
+    assertThat(menus.view.size()).isEqualTo(54);
+    assertThat(menus.view.inventory().item(44).type()).isEqualTo(IRON);
+    assertThat(menus.view.inventory().item(45).type()).isNotEqualTo(DIRT);
+    assertThat(menus.skin.cells().get(45)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.NONE));
+    assertThat(menus.skin.cells().get(49)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.SHOW));
+    assertThat(menus.skin.cells().get(53)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.BUTTON));
+    assertThat(click(49)).as("nav click 49 refused").isTrue();
+
+    take(0);
+    assertThat(click(53)).as("nav click 53 refused").isTrue();
+    assertThat(menus.view.inventory().item(0).type()).isEqualTo(DIRT);
+    assertThat(menus.view.inventory().item(15)).satisfiesAnyOf(
+        (ItemRef item) -> assertThat(item).isNull(), (ItemRef item) -> assertThat(item.isEmpty()).isTrue());
+    assertThat(menus.reskins.getLast().cells().get(45)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.BUTTON));
+    take(0);
+
+    click(45);
+    assertThat(menus.view.inventory().item(0).type()).isEqualTo(IRON);
+    assertThat(menus.view.inventory().item(44)).satisfiesAnyOf(
+        (ItemRef item) -> assertThat(item).isNull(), (ItemRef item) -> assertThat(item.isEmpty()).isTrue());
+    menus.close();
+    platform.scheduler().advance(1);
+
+    assertThat(cargo).hasSize(58);
+    assertThat(player.inventory().contains(IRON, 1)).as("took IRON").isTrue();
+    assertThat(player.inventory().contains(DIRT, 1)).as("took DIRT").isTrue();
+    assertThat(player.inventory().contains(Id.minecraft("arrow"), 1)).isFalse();
+    assertThat(player.inventory().contains(Id.minecraft("gray_stained_glass_pane"), 1)).isFalse();
+  }
+
+  @Test
+  void cargoDroppedFromAnyPageIsNeverAlsoInTheGolem() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>();
+    for (int index = 0; index < 60; index++) {
+      cargo.add(encode(index < 45 ? IRON : DIAMOND, 2));
+    }
+    bind(golem(cargo, 300D));
+
+    open();
+    assertThat(cargo).isEmpty();
+    drop(0);
+    assertThat(click(53)).isTrue();
+    assertThat(cargo).isEmpty();
+    drop(0);
+    drop(1);
+    assertThat(click(45)).isTrue();
+    assertThat(cargo).isEmpty();
+    menus.close();
+    platform.scheduler().advance(1);
+
+    assertThat(cargo).hasSize(57);
+    assertThat(count(cargo) + held(IRON) + held(DIAMOND) + onGround(IRON) + onGround(DIAMOND)).isEqualTo(120);
+    assertThat(onGround(IRON)).isEqualTo(2);
+    assertThat(onGround(DIAMOND)).isEqualTo(4);
+  }
+
+  @Test
+  void aSecondUseWhileTheCargoOpensKeepsTheFirstView() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>(List.of(encode(IRON, 10), encode(DIRT, 5)));
+    bind(golem(cargo, 300D));
+
+    open();
+    open();
+
+    assertThat(menus.view.inventory().item(0).type()).isEqualTo(IRON);
+    assertThat(cargo).isEmpty();
+    menus.close();
+    platform.scheduler().advance(1);
+    assertThat(count(cargo)).isEqualTo(15);
+  }
+
+  @Test
+  void aCloseReportedTwiceReturnsTheCargoOnce() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>(List.of(encode(IRON, 10), encode(DIRT, 5)));
+    bind(golem(cargo, 300D));
+
+    open();
+    View shown = menus.view;
+    menus.close();
+    shown.onClose().accept(shown);
+    platform.scheduler().advance(1);
+
+    assertThat(count(cargo) + held(IRON) + held(DIRT)).isEqualTo(15);
+  }
+
+  @Test
+  void cargoLiftedForAViewerWhoIsGoneBeforeItShowsGoesBackOnce() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>(List.of(encode(IRON, 10), encode(DIRT, 5)));
+    bind(golem(cargo, 300D));
+
+    player.setValid(false);
+    open();
+    platform.scheduler().advance(1);
+
+    assertThat(menus.view).isNull();
+    assertThat(count(cargo)).isEqualTo(15);
+    assertThat(held(IRON) + held(DIRT) + onGround(IRON) + onGround(DIRT)).isZero();
+  }
+
+  @Test
+  void cargoRefusedAtStopByAGolemInAnotherRegionComesToTheViewer() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>(List.of(encode(IRON, 10), encode(DIRT, 5)));
+    MobRef body = golem(cargo, 300D);
+    bind(body);
+
+    open();
+    platform.scheduler().foreign(body);
+    platform.scheduler().disabling(true);
+    menus.close();
+
+    assertThat(held(IRON) + held(DIRT)).isEqualTo(15);
+    assertThat(count(cargo) + onGround(IRON) + onGround(DIRT)).isZero();
+  }
+
+  @Test
+  void theCargoOpensAgainAfterItsViewCloses() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>(List.of(encode(IRON, 10)));
+    bind(golem(cargo, 300D));
+
+    open();
+    menus.close();
+    platform.scheduler().advance(1);
+    open();
+
+    assertThat(menus.view.inventory().item(0).type()).isEqualTo(IRON);
+  }
+
+  @Test
+  void theBindsItemUseOpensNothing() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>(List.of(encode(IRON, 10)));
+    MobRef golem = golem(cargo, 300D);
+    bindGesture(golem);
+
+    open();
+    platform.scheduler().advance(1);
+    open();
+
+    assertThat(menus.view).isNull();
+    assertThat(count(cargo)).isEqualTo(10);
+  }
+
+  @Test
+  void aHeldBindNeverOpensAndAFreshClickOpensThePagedCargo() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>();
+    MobRef golem = golem(cargo, 300D);
+    bindGesture(golem);
+    open();
+    for (int tick = 4; tick <= 40; tick += 4) {
+      platform.scheduler().advance(4);
+      adapt.post(new PlayerInteractEntityEvent(player, golem, Hand.MAIN_HAND, new Vec3(0D, 1D, 0D)));
+      open();
+    }
+    assertThat(menus.view).isNull();
+
+    for (int index = 0; index < 56; index++) {
+      cargo.add(encode(IRON, 1));
+    }
+    platform.scheduler().advance(6);
+    open();
+
+    assertThat(menus.view).isNotNull();
+    assertThat(menus.view.size()).isEqualTo(54);
+    assertThat(menus.view.inventory().item(0).type()).isEqualTo(IRON);
+    assertThat(cargo).isEmpty();
+  }
+
+  @Test
+  void anEmptyCargoOpensNoWindowAndSaysSo() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>();
+    bind(golem(cargo, 300D));
+
+    open();
+    platform.scheduler().advance(1);
+
+    assertThat(menus.view).isNull();
+    assertThat(player.actionBars()).anySatisfy((String line) ->
+        assertThat(line).contains(Text.key("adapt.mutated.signature.rift.golemancy.third.empty").resolve()));
+    cargo.add(encode(IRON, 10));
+    open();
+    assertThat(menus.view).isNotNull();
+    assertThat(menus.view.inventory().item(0).amount()).isEqualTo(10);
+  }
+
+  @Test
+  void anEmptyCargoWhoseNoticeFailsStillFreesTheNextUse() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>();
+    bind(golem(cargo, 300D));
+    RuntimeException failure = ThrowingPresentation.on(player);
+
+    open();
+    platform.scheduler().advance(1);
+
+    assertThat(menus.view).isNull();
+    assertThat(platform.log().errors()).contains(failure);
+    cargo.add(encode(IRON, 10));
+    open();
+    assertThat(menus.view).isNotNull();
+    assertThat(menus.view.inventory().item(0).amount()).isEqualTo(10);
+  }
+
+  @Test
+  void cargoTheGolemPicksUpWhileTheViewIsOpenStaysWithTheGolem() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>(List.of(encode(IRON, 10)));
+    bind(golem(cargo, 300D));
+
+    open();
+    cargo.add(encode(DIRT, 5));
+    menus.close();
+    platform.scheduler().advance(1);
+
+    assertThat(cargo).containsExactlyInAnyOrder(encode(IRON, 10), encode(DIRT, 5));
+    open();
+    assertThat(menus.view.inventory().item(0).type()).isEqualTo(DIRT);
+    assertThat(menus.view.inventory().item(1).type()).isEqualTo(IRON);
+  }
+
+  @Test
   void theFirstLevelKeepsOneGolemAndTheTopLevelThree() {
     kit.mutate("rift", "golemancy");
     kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
@@ -151,6 +463,21 @@ class RemoteCargoTest {
   }
 
   @Test
+  void aClickFourTicksAfterABindOpensTheCargo() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>(List.of(encode(IRON, 10)));
+    MobRef golem = golem(cargo, 300D);
+    bindGesture(golem);
+    open();
+
+    platform.scheduler().advance(4);
+    open();
+
+    assertThat(menus.view).isNotNull();
+  }
+
+  @Test
   void withoutTheAbilityAPortkeyDoesNotBindAGolem() {
     kit.mutate("rift", "golemancy");
     MobRef golem = golem(new ArrayList<>(List.of(encode(IRON, 10))), 30D);
@@ -161,11 +488,17 @@ class RemoteCargoTest {
     assertThat(menus.view).isNull();
   }
 
+  /** A bind, then a pause long enough that the next use is a click of its own. */
   private ItemRef bind(MobRef golem) {
+    ItemRef portkey = bindGesture(golem);
+    platform.scheduler().advance((int) (UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS) + 1);
+    return portkey;
+  }
+
+  private ItemRef bindGesture(MobRef golem) {
     ItemRef portkey = BoundEnderPearl.create(new BoundEnderPearl.Data(null));
     player.holding(portkey);
     adapt.post(new PlayerInteractEntityEvent(player, golem, Hand.MAIN_HAND, new Vec3(0D, 1D, 0D)));
-    platform.scheduler().advance(1);
     return player.inventory().mainHand();
   }
 
@@ -199,12 +532,63 @@ class RemoteCargoTest {
     return body;
   }
 
+  private static int count(List<String> encoded) {
+    int total = 0;
+    for (String stack : encoded) {
+      total += AdaptApi.platform().host().items().decode(stack).amount();
+    }
+    return total;
+  }
+
+  private int held(Id type) {
+    int total = 0;
+    for (ItemRef item : player.inventory().contents()) {
+      if (item != null && type.equals(item.type())) {
+        total += item.amount();
+      }
+    }
+    return total;
+  }
+
+  private int onGround(Id type) {
+    int total = 0;
+    for (FakeItemEntity entity : platform.world().items()) {
+      if (type.equals(entity.item().type())) {
+        total += entity.item().amount();
+      }
+    }
+    return total;
+  }
+
   private static String encode(Id type, int amount) {
     return AdaptApi.platform().host().items().encode(new FakeItem(type, amount));
   }
 
+  private boolean click(int slot) {
+    ItemRef current = menus.view.inventory().item(slot);
+    InventoryClickEvent click = adapt.post(new InventoryClickEvent(player, InventoryKind.CHEST, InventoryKind.CHEST, slot,
+        slot, SlotKind.CONTAINER, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1,
+        current == null ? FakeItem.empty() : current, FakeItem.empty()));
+    return click.isCancelled();
+  }
+
+  private void drop(int slot) {
+    ItemRef dropped = menus.view.inventory().item(slot).copy();
+    menus.view.inventory().clear(slot);
+    platform.world().dropItem(player.location().position(), dropped);
+  }
+
+  private void take(int slot) {
+    ItemRef taken = menus.view.inventory().item(slot).copy();
+    menus.view.inventory().clear(slot);
+    player.inventory().addItem(taken);
+  }
+
   private static final class Menus implements HostMenus {
     private View view;
+    private MenuSkin skin;
+    private String title;
+    private final List<MenuSkin> reskins = new ArrayList<>();
 
     void close() {
       View closing = view;
@@ -229,8 +613,18 @@ class RemoteCargoTest {
 
     @Override
     public StorageView openStorage(PlayerRef viewer, String title, int size, Consumer<StorageView> onClose) {
-      view = new View(viewer, new FakeContainer(size), onClose);
+      if (view != null) {
+        close();
+      }
+      this.title = title;
+      view = new View(viewer, new FakeContainer(size), onClose, reskins);
       return view;
+    }
+
+    @Override
+    public StorageView openStorage(PlayerRef viewer, String title, int size, MenuSkin opened, Consumer<StorageView> onClose) {
+      skin = opened;
+      return openStorage(viewer, title, size, onClose);
     }
 
     @Override
@@ -239,10 +633,16 @@ class RemoteCargoTest {
     }
   }
 
-  private record View(PlayerRef viewer, InventoryRef inventory, Consumer<StorageView> onClose) implements StorageView {
+  private record View(PlayerRef viewer, InventoryRef inventory, Consumer<StorageView> onClose, List<MenuSkin> reskins)
+      implements StorageView {
     @Override
     public int size() {
       return inventory.size();
+    }
+
+    @Override
+    public void reskin(MenuSkin skin) {
+      reskins.add(skin);
     }
 
     @Override

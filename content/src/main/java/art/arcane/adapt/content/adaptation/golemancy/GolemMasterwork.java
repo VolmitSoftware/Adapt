@@ -172,7 +172,7 @@ public class GolemMasterwork extends SimpleAdaptation<GolemMasterwork.Config> {
   }
 
   boolean showsAura(PlayerProfile learner) {
-    return preferenceFor(getLevel(learner), learner.preferences().saved(getId(), GolemancyPreferences.AURA.id()).orElse(null),
+    return preferenceFor(ownerEffectLevel(learner.uuid()), learner.preferences().saved(getId(), GolemancyPreferences.AURA.id()).orElse(null),
         GolemancyPreferences.AURA) == CommonPreferences.Toggle.ON;
   }
 
@@ -227,20 +227,20 @@ public class GolemMasterwork extends SimpleAdaptation<GolemMasterwork.Config> {
       if (!handle.state().masterwork()) {
         return List.of();
       }
-      return healthStats(getConfig(), true, ownerLevel(handle.owner()));
+      return healthStats(getConfig(), true, ownerEffectLevel(handle.owner()));
     }
   }
 
   private final class Mastery implements GolemMastery.Source {
     @Override
     public GolemMastery.Perks perks(UUID owner) {
-      return GolemMasterwork.perks(getConfig(), ownerLevel(owner));
+      return GolemMasterwork.perks(getConfig(), ownerEffectLevel(owner));
     }
 
     @Override
     public int maxMasterworks(UUID owner) {
       Config config = getConfig();
-      int level = ownerLevel(owner);
+      int level = ownerEffectLevel(owner);
       int max = GolemMasterwork.maxMasterworks(config, level);
       return level >= 1 && GolemancySupport.ownerMasterworked(GolemMasterwork.this, owner) ? max + Math.max(0, config.masterworkExtraMasterworks) : max;
     }

@@ -31,9 +31,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
-import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
@@ -135,7 +133,7 @@ public final class NetherSkullToss {
    * Handles a right click; returns whether a skull was thrown. Gives {@code xpOnThrow} skill XP once the skull spawns.
    */
   public boolean toss(PlayerInteractEvent e, PlayerRef p, long cooldownMillis, double xpOnThrow) {
-    if (e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK) {
+    if (!e.action().isRightClick()) {
       return false;
     }
     ItemRef item = e.item();
@@ -143,10 +141,7 @@ public final class NetherSkullToss {
       return false;
     }
 
-    boolean vetoed = e.clickedBlock() != null
-        ? e.useBlock() == UseResult.DENY
-        : e.useItem() == UseResult.DENY;
-    if (vetoed) {
+    if (!e.startsItemUse()) {
       e.setCancelled(true);
       return false;
     }

@@ -1,5 +1,15 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Set;
+import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBlocking;
@@ -29,8 +39,22 @@ class RootedShieldTest {
 
   private SignatureBench bench;
 
+  private final Set<Id> shown = ConcurrentHashMap.newKeySet();
+
   @BeforeEach
   void start() {
+    AdaptPorts.install(LayerPort.class, new LayerPort() {
+      @Override
+      public boolean available() {
+        return true;
+      }
+
+      @Override
+      public boolean show(EntityRef entity, LayerSpec spec) {
+        shown.add(spec.layer());
+        return true;
+      }
+    });
     bench = new SignatureBench(data, List.of(SkillHerbalism.class, SkillBlocking.class));
     bench.player.setBlocking(true);
     bench.world.set(new BlockPos(0, SignatureBench.Y - 1, 0), FakeBlockState.of("grass_block"));
@@ -39,6 +63,27 @@ class RootedShieldTest {
   @AfterEach
   void stop() {
     bench.close();
+    AdaptPorts.uninstall(LayerPort.class);
+  }
+
+  @Test
+  void raisingTheShieldOnABlockWhoseUseIsDeniedStillShowsTheRootRing() {
+    bench.ability("herbalism", "blocking", AbilitySlot.THIRD, 1);
+    bench.player.inventory().setOffHand(FakeItem.tool("shield", 336));
+
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.OFF_HAND, UseResult.DEFAULT));
+
+    assertThat(shown).isNotEmpty();
+  }
+
+  @Test
+  void aRaiseWhoseItemUseIsDeniedShowsNoRing() {
+    bench.ability("herbalism", "blocking", AbilitySlot.THIRD, 1);
+    bench.player.inventory().setOffHand(FakeItem.tool("shield", 336));
+
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.OFF_HAND, UseResult.DENY));
+
+    assertThat(shown).isEmpty();
   }
 
   @Test

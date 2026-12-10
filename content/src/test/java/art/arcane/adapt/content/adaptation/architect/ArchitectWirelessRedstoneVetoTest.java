@@ -41,6 +41,6 @@ class ArchitectWirelessRedstoneVetoTest {
   private static PlayerInteractEvent interaction(InteractAction action) {
     BlockRef clicked = action == InteractAction.RIGHT_CLICK_BLOCK || action == InteractAction.LEFT_CLICK_BLOCK ? mock(BlockRef.class) : null;
     return new PlayerInteractEvent(mock(PlayerRef.class), action, Hand.MAIN_HAND, null, clicked, null, null,
-        UseResult.DEFAULT, UseResult.DEFAULT);
+        clicked == null ? UseResult.DENY : UseResult.DEFAULT, UseResult.DEFAULT);
   }
 }

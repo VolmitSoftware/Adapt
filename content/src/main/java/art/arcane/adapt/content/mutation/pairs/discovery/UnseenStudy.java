@@ -16,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -117,7 +118,7 @@ public final class UnseenStudy extends PairAbility<UnseenStudy.Config> {
     studiedUntil.put(target.uuid(), now + targetCooldownMillis(use.level()));
     lostUntil.put(pairKey(target.uuid(), player.uuid()), now + getConfig().lostMillis);
     if (mob.target() != null && mob.target().uuid().equals(player.uuid())) {
-      mob.setTarget(null);
+      LoseTarget.drop(mob);
     }
     if (!LayerPort.current().show(target, LayerSpec.of(DiscoveryDeclarations.LAYER_INSIGHT_PLATE).value(EYE_CLOSED)
         .onlyFor(player).forTicks((int) (getConfig().lostMillis / 50L)))) {

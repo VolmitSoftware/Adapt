@@ -65,7 +65,7 @@ public final class SkinPage {
   }
 
   /**
-   * The page of {@code skin} over a real chest or dispenser window titled {@code title} whose slots hold real items:
+   * The page of {@code skin} over a real chest, dispenser or hopper window, or the header over a station window, titled {@code title} whose slots hold real items:
    * the title runs alone, as a storage window or block container is retitled with. Every cell is the skin's own, so no
    * item is hidden.
    */
@@ -80,7 +80,7 @@ public final class SkinPage {
    */
   private static TitleComposer compose(PackResources resources, MenuSkin skin, SkinPlan.Window window, SkinPlan.Steps steps) {
     String kit = SkinArt.folder(skin.kit());
-    if (!resources.hasPaint(SkinArt.page(kit, window))) {
+    if (!resources.hasPaint(SkinArt.probe(kit, window))) {
       kit = SkinPlan.FALLBACK_KIT;
     }
     // Inks stay light: the composer turns every run colour to the viewer's tone, and pre-tinted pieces pick their dark key.

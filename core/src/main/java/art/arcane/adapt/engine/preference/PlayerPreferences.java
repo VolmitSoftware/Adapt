@@ -14,6 +14,7 @@ import art.arcane.adapt.api.preference.PreferencePolicy;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextKeys;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
+import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -190,7 +191,7 @@ public final class PlayerPreferences {
     }
     PreferencePolicy policy = policy(adaptation, preference);
     if (!policy.playerEditable || adaptation.isPlayerPreferenceBlocked(preference)
-        || !available(preference, policy, value, editLevel(adaptation, player))) {
+        || !available(preference, policy, value, choiceLevel(adaptation, player))) {
       return false;
     }
     player.getData().getPreferences().set(adaptation.getId().toString(), preference.id(), value.name());
@@ -433,6 +434,14 @@ public final class PlayerPreferences {
    */
   public static int editLevel(Adaptation<?> adaptation, AdaptPlayer player) {
     return Math.max(AdaptationHost.of(adaptation).level(player), adaptation.getLevel(player.getPlayer()));
+  }
+
+  /**
+   * The level a setting's choices unlock at: {@link #editLevel} raised by the masterwork bonus, the level the behaviour
+   * each choice picks runs at.
+   */
+  public static int choiceLevel(Adaptation<?> adaptation, AdaptPlayer player) {
+    return SkillMasterworks.effectLevel(player.getData(), adaptation, editLevel(adaptation, player));
   }
 
   private static AdaptServer server() {

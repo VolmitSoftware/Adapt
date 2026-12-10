@@ -16,7 +16,28 @@ public final class AbilityDamage {
   private AbilityDamage() {
   }
 
+  /**
+   * Lands in full even inside the hurt cooldown a hit just opened, where the server would drop it or keep only what it
+   * has above that hit. The cooldown is put back as it was, so the next hit is weighed against the hit before the
+   * strike, never against the strike.
+   */
   public static void deal(LivingRef target, double amount, EntityRef source) {
+    int[] depth = DEPTH.get();
+    depth[0]++;
+    int ticks = target.noDamageTicks();
+    double lastHurt = target.lastHurtAmount();
+    try {
+      target.setNoDamageTicks(0);
+      target.damage(amount, source);
+    } finally {
+      target.setNoDamageTicks(ticks);
+      target.setLastHurtAmount(lastHurt);
+      depth[0]--;
+    }
+  }
+
+  /** Takes the hurt cooldown like any other hit, for a strike that repeats on one target. */
+  public static void repeat(LivingRef target, double amount, EntityRef source) {
     int[] depth = DEPTH.get();
     depth[0]++;
     try {

@@ -18,6 +18,7 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
@@ -42,6 +43,7 @@ public final class LibraryCat extends PairAbility<LibraryCat.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PrepareItemEnchantEvent e) {
     PlayerRef player = e.player();
+    dropQuote(player);
     if (getActiveLevel(player) <= 0 || e.offers().isEmpty()) {
       return;
     }
@@ -54,7 +56,13 @@ public final class LibraryCat extends PairAbility<LibraryCat.Config> {
     if (cats.isEmpty()) {
       return;
     }
-    fire(player, cats.getFirst(), table, false, e);
+    quote(player, cats.getFirst(), table, false, e);
+  }
+
+  /** Enchanting the item spends the quote. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EnchantItemEvent e) {
+    spendQuote(e.player());
   }
 
   @Override

@@ -41,6 +41,7 @@ import static art.arcane.volmlib.util.localization.MessageArgument.untrusted;
 @CommandPermission("adapt.idontknowwhatimdoingiswear")
 @Director(name = "debug", origin = DirectorOrigin.BOTH, description = "Adapt Debug Command", aliases = {"dev"}, descriptionKey = "adapt.command.help.adapt_debug_command")
 public class CommandDebug {
+  static final String OTHERS_PERMISSION = "adapt.debug.others";
 
   @CommandPermission(AdaptDebugDump.PERMISSION)
   @Director(name = "dump", sync = true, description = "Create and optionally upload a diagnostic report", descriptionKey = "adapt.command.help.debug_dump")
@@ -62,6 +63,12 @@ public class CommandDebug {
     CommandSource sender = CommandContext.source();
     PlayerRef targetPlayer = CommandSupport.targetPlayer(player, sender);
     if (targetPlayer == null) {
+      return;
+    }
+    boolean self = sender.player().map((PlayerRef own) -> own.uuid().equals(targetPlayer.uuid())).orElse(false);
+    if (!self && !sender.hasPermission(OTHERS_PERMISSION)) {
+      FConst.error(AdaptLanguage.text(CommandRuntimeMessages.MISSING_PERMISSION,
+          trusted("permission", OTHERS_PERMISSION))).send(sender);
       return;
     }
     CommandSupport.Toggle toggle = CommandSupport.Toggle.parse(enabled);

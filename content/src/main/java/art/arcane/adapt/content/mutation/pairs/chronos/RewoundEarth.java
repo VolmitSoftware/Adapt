@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -67,18 +68,19 @@ public final class RewoundEarth extends RewindAbility<RewoundEarth.Config> {
    * The newest dug block first: its item flies from the player to the spot, the block's destroy stages run backward
    * there, and it sets as the stages close; something else filling the spot meanwhile gets the item back to the player.
    */
-  private void rebuild(PlayerRef player, Dug dug, Id item, int order) {
+  private void rebuild(PlayerRef player, Dug dug, Id item, int cost, int order) {
     BlockRef block = dug.block();
     Loc spot = block.location().add(0.5D, 0.5D, 0.5D);
     long delay = FLIGHT_TICKS + (order * 2L);
-    AdaptApi.scheduler().runAt(spot, () -> FlyInPort.current().fly(AdaptApi.platform().host().items().create(item, 1),
+    AdaptApi.scheduler().runAt(spot, () -> FlyInPort.current().fly(AdaptApi.platform().host().items().create(item, cost),
         player.location().add(0D, 1D, 0D), spot, FLIGHT), Math.max(1L, order * 2L));
     AdaptApi.scheduler().runAt(spot, () -> {
       if (block.isAir()) {
         block.setState(dug.state(), true);
+        XpProvenance.recordPlacement(block);
       } else {
         AdaptApi.scheduler().runEntity(player, () -> {
-          for (ItemRef leftover : player.inventory().addItem(AdaptApi.platform().host().items().create(item, 1))) {
+          for (ItemRef leftover : player.inventory().addItem(AdaptApi.platform().host().items().create(item, cost))) {
             player.world().dropItemNaturally(player.location().position(), leftover);
           }
         });
@@ -101,19 +103,35 @@ public final class RewoundEarth extends RewindAbility<RewoundEarth.Config> {
       while (newest.hasNext() && restored < left) {
         Dug dug = newest.next();
         Id item = dug.state().placementItem();
+        int cost = placementCost(dug.state());
         if (dug.at() < since || !dug.block().isAir() || item.isAir()
-            || !canBlockPlace(player, dug.block().location()) || player.inventory().removeItem(item, 1) < 1) {
+            || !canBlockPlace(player, dug.block().location()) || !player.inventory().contains(item, cost)) {
           continue;
         }
+        player.inventory().removeItem(item, cost);
         if (FlyInPort.current().available() && dug.block().location().sameWorld(player.location())) {
-          rebuild(player, dug, item, restored);
+          rebuild(player, dug, item, cost, restored);
         } else {
           dug.block().setState(dug.state(), true);
+          XpProvenance.recordPlacement(dug.block());
         }
         restored++;
       }
     }
     return restored > 0 ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  /** Items a state takes to place: one per snow layer, one for any other block. */
+  private static int placementCost(BlockStateRef state) {
+    String layers = state.property("layers");
+    if (layers == null) {
+      return 1;
+    }
+    try {
+      return Math.max(1, Integer.parseInt(layers));
+    } catch (NumberFormatException ignored) {
+      return 1;
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)

@@ -66,4 +66,30 @@ class GolemStompTest extends GolemAbilityTest {
 
     assertThat(zombie.hasEffect(SLOWNESS)).isFalse();
   }
+
+  @Test
+  void theStompOutlastsTheKnockbackOfTheSlam() {
+    learn(1);
+    GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D);
+    FakeLiving zombie = mob("zombie", 4.5D, 0.5D);
+
+    rig.strike(zombie, golem.mob(), 5D);
+    GolemRig.knockBack(zombie, golem.mob());
+    bench.advance(1);
+
+    assertThat(zombie.velocity().y()).isGreaterThanOrEqualTo(handler(GolemStomp.class).getConfig().lift);
+  }
+
+  @Test
+  void theStompLiftsToItsConfiguredHeightNotOnTopOfTheKnockback() {
+    learn(1);
+    GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D);
+    FakeLiving zombie = mob("zombie", 4.5D, 0.5D);
+
+    rig.strike(zombie, golem.mob(), 5D);
+    GolemRig.knockBack(zombie, golem.mob());
+    bench.advance(1);
+
+    assertThat(zombie.velocity().y()).isEqualTo(handler(GolemStomp.class).getConfig().lift);
+  }
 }

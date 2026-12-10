@@ -174,12 +174,12 @@ public class AxeIrisFeller extends SimpleAdaptation<AxeIrisFeller.Config> {
 
     int level = context.level();
     UUID playerId = player.uuid();
-    long cooldownMillis = getCooldownMillis();
+    long cooldownMillis = cooldownMillis(masterworked(player) ? getConfig().masterworkCooldownSeconds : getConfig().cooldownSeconds);
     if (!activationCooldown.isReady(playerId, cooldownMillis)) {
       return;
     }
 
-    int hungerCost = masterworked(player) ? 0 : getHungerCost();
+    int hungerCost = getHungerCost();
     if (!preference(player, AxePreferences.RESERVE).permits(player.foodLevel() - hungerCost)) {
       return;
     }
@@ -200,6 +200,7 @@ public class AxeIrisFeller extends SimpleAdaptation<AxeIrisFeller.Config> {
   protected void normalizeLoadedConfig(Config loadedConfig) {
     loadedConfig.hungerCost = Math.max(0, Math.min(20, loadedConfig.hungerCost));
     loadedConfig.cooldownSeconds = Math.max(0, loadedConfig.cooldownSeconds);
+    loadedConfig.masterworkCooldownSeconds = Math.max(0, loadedConfig.masterworkCooldownSeconds);
   }
 
 
@@ -227,6 +228,8 @@ public class AxeIrisFeller extends SimpleAdaptation<AxeIrisFeller.Config> {
     int hungerCost = 2;
     @ConfigDoc(value = "Cooldown in seconds after Iris accepts a tree-felling request.", impact = "Higher values space accepted tree-felling activations farther apart; 0 disables the cooldown.")
     int cooldownSeconds = 30;
+    @ConfigDoc(value = "Masterwork: cooldown in seconds after Iris accepts a masterworked player's tree-felling request, in place of cooldownSeconds.", impact = "Lower values let masterworked players fell trees more often; 0 disables the cooldown.")
+    int masterworkCooldownSeconds = 15;
 
     public Config() {
       baseCost = 5;

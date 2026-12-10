@@ -14,6 +14,7 @@ public final class Pikeman {
   public static final Id ID = Id.adapt("kinetics/pikeman");
   public static final List<Id> MEMBERS = List.of(KineticsPhalanxReach.ID, KineticsImpalePin.ID, KineticsDeadZone.ID,
       KineticsHeavyFrame.ID);
+  public static final List<Id> CARRIERS = List.of(KineticsImpalePin.ID);
 
   private Pikeman() {
   }

@@ -227,6 +227,10 @@ public class AgilityFeatherfoot extends SimpleAdaptation<AgilityFeatherfoot.Conf
       return;
     }
 
+    if (p.vehicle() != null) {
+      return;
+    }
+
     rememberSprintIntent(p);
     if (p.freezeTicks() <= 0) {
       return;

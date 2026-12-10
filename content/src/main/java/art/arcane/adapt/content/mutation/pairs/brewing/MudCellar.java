@@ -70,7 +70,7 @@ public final class MudCellar extends PairAbility<MudCellar.Config> {
 
   @Override
   public void onTick() {
-    warp.tick(ROUND_TICKS, this::ownerLevel, (BrewingStandRef stand, UUID owner, int level) ->
+    warp.tick(ROUND_TICKS, this::ownerEffectLevel, (BrewingStandRef stand, UUID owner, int level) ->
         onCellarFloor(stand.block()) ? byLevel(getConfig().fasterByLevel, level) : 0D);
   }
 

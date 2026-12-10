@@ -12,7 +12,7 @@ public class NullablePlayerHandler extends PlayerHandler implements DirectorPara
       return null;
     }
     String value = in.trim();
-    if (value.isEmpty() || value.equals("---") || value.equalsIgnoreCase("null")) {
+    if (value.isEmpty() || value.equals("---")) {
       return null;
     }
     return super.parse(value, force);

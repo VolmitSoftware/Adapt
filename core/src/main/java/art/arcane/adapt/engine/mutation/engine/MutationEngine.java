@@ -2,6 +2,8 @@ package art.arcane.adapt.engine.mutation.engine;
 
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.event.SkillUnmutateEvent;
+import art.arcane.adapt.api.internal.Presentation;
+import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.LingeringSound;
@@ -14,6 +16,7 @@ import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.client.protocol.HudGlyph;
 import art.arcane.adapt.client.server.hud.AbilityGlyphs;
 import art.arcane.adapt.engine.adaptation.BonusBlockBreaks;
+import art.arcane.adapt.engine.item.AdaptItems;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.kit.Kits;
 import art.arcane.adapt.engine.mutation.pair.PairRegistry;
@@ -29,9 +32,19 @@ import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.AdaptEvent;
+import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.util.common.scheduling.Tasks;
@@ -48,11 +61,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * Runs the mutation abilities. A signature fires from its own handlers through {@link #signature}; the engine checks
  * the player's level, the cooldown and the farm rule, runs it, and plays the pair's sounds. An effect that pays out is
  * skipped when the action that set it off was farmed, and nothing a signature does while it runs can set off another
- * signature of the same player.
+ * signature of the same player. The pair's sounds, like every cue a signature plays, cannot fail a run: a failed cue is
+ * logged and skipped, so a run that changed the world always reaches its cooldown. A run that throws is a bug in its
+ * gameplay; the error goes on to the event bus and the cooldown does not start.
  */
 public final class MutationEngine extends TickedObject {
   private final Map<UUID, Map<String, Long>> readyAt = new ConcurrentHashMap<>();
   private final Set<UUID> running = ConcurrentHashMap.newKeySet();
+  private final Map<UUID, Map<String, Quote>> quotes = new ConcurrentHashMap<>();
 
   public MutationEngine() {
     super("mutations", UUID.randomUUID() + "-mutations", 1000);
@@ -103,16 +119,54 @@ public final class MutationEngine extends TickedObject {
    */
   public boolean signature(Signature<?> signature, PlayerRef player, @Nullable EntityRef target, @Nullable Loc at,
                            boolean farmed) {
-    PlayerData data = data(player);
-    if (data == null || running.contains(player.uuid()) || BonusBlockBreaks.isActive(player)
-        || !data.getMutations().contains(signature.getSlot().pair())) {
-      return false;
-    }
+    return run(signature, player, target, at, farmed, false);
+  }
+
+  /**
+   * As {@link #signature}, for an offer a platform may prepare several times for one job: a landed run replaces the
+   * player's quote of this signature and spends nothing, and {@link #spendQuote} starts the cooldown once the job is
+   * taken. A refused or missed run leaves no quote.
+   */
+  public boolean quote(Signature<?> signature, PlayerRef player, @Nullable EntityRef target, @Nullable Loc at,
+                       boolean farmed) {
+    dropQuote(signature, player);
+    return run(signature, player, target, at, farmed, true);
+  }
+
+  /** Starts the cooldown and plays the cue of the player's quote of {@code signature}; false when there was none. */
+  public boolean spendQuote(Signature<?> signature, PlayerRef player) {
     MutationAdaptation adaptation = adaptation(signature.getSlot());
-    if (adaptation == null || adaptation.getSignature() != signature) {
+    Map<String, Quote> held = quotes.get(player.uuid());
+    Quote quote = adaptation == null || held == null ? null : held.remove(adaptation.getId().toString());
+    if (quote == null) {
       return false;
     }
-    int level = player.isDead() ? adaptation.getActiveDeathLevel(player) : adaptation.getActiveLevel(player);
+    mark(player, adaptation, adaptation.getCooldownMillis(quote.level()));
+    cue(player, adaptation, quote.cue());
+    return true;
+  }
+
+  public void dropQuote(Signature<?> signature, PlayerRef player) {
+    MutationAdaptation adaptation = adaptation(signature.getSlot());
+    Map<String, Quote> held = quotes.get(player.uuid());
+    if (adaptation != null && held != null) {
+      held.remove(adaptation.getId().toString());
+    }
+  }
+
+  /** Whether {@link #signature} would run {@code signature} for the player now, farm rule aside. */
+  public boolean ready(Signature<?> signature, PlayerRef player) {
+    MutationAdaptation adaptation = held(signature, player);
+    return adaptation != null && level(adaptation, player) > 0 && signature.usable() && ready(player, adaptation);
+  }
+
+  private boolean run(Signature<?> signature, PlayerRef player, @Nullable EntityRef target, @Nullable Loc at,
+                      boolean farmed, boolean quote) {
+    MutationAdaptation adaptation = held(signature, player);
+    if (adaptation == null) {
+      return false;
+    }
+    int level = level(adaptation, player);
     if (!signature.usable() || level <= 0 || !ready(player, adaptation)) {
       return false;
     }
@@ -121,7 +175,6 @@ public final class MutationEngine extends TickedObject {
     if (signature.paysOut() && (farmed || (living != null && FarmRules.farmed(player, living)))) {
       return false;
     }
-    SkillPair pair = adaptation.getPair();
     BlockUse use = new BlockUse(player, adaptation, adaptation.getSlot(), level, living, at);
     Outcome outcome;
     running.add(player.uuid());
@@ -133,16 +186,77 @@ public final class MutationEngine extends TickedObject {
     if (!outcome.landed()) {
       return false;
     }
-    mark(player, adaptation, adaptation.getCooldownMillis(level));
-    SkillUpgrades.SOUNDS.cue(player.uuid(), adaptation.getId().toString(), palette(pair.lead()),
-        palette(pair.partner()), living != null ? MutationCue.FIGHT : MutationCue.WORK,
-        SoundStage.following(adaptation, player));
-    if (outcome.lasts()) {
-      EntityRef entity = outcome.lingerOn();
-      LingeringSound sound = SkillUpgrades.SOUNDS.linger(palette(pair.lead()), SoundStage.following(adaptation, entity));
-      Tasks.runEntity(entity, sound::stop, outcome.lastingTicks());
+    MutationCue cue = living != null ? MutationCue.FIGHT : MutationCue.WORK;
+    if (quote) {
+      quotes.computeIfAbsent(player.uuid(), (UUID ignored) -> new ConcurrentHashMap<>())
+          .put(adaptation.getId().toString(), new Quote(level, cue));
+      return true;
     }
+    mark(player, adaptation, adaptation.getCooldownMillis(level));
+    Presentation.run(adaptation.getId() + " pair sound", () -> {
+      cue(player, adaptation, cue);
+      if (outcome.lasts()) {
+        EntityRef entity = outcome.lingerOn();
+        LingeringSound sound = SkillUpgrades.SOUNDS.linger(palette(adaptation.getPair().lead()),
+            SoundStage.following(adaptation, entity));
+        Tasks.runEntity(entity, sound::stop, outcome.lastingTicks());
+      }
+    });
     return true;
+  }
+
+  /**
+   * The ability {@code signature} fills when the player holds its pair, no mutation effect of theirs runs, and the
+   * gesture being handled is not claimed by their main-hand item.
+   */
+  private @Nullable MutationAdaptation held(Signature<?> signature, PlayerRef player) {
+    PlayerData data = data(player);
+    if (data == null || running.contains(player.uuid()) || BonusBlockBreaks.isActive(player)
+        || !data.getMutations().contains(signature.getSlot().pair())
+        || claimedGesture(AdaptEventBus.dispatching(), player)) {
+      return null;
+    }
+    MutationAdaptation adaptation = adaptation(signature.getSlot());
+    return adaptation == null || adaptation.getSignature() != signature ? null : adaptation;
+  }
+
+  /**
+   * Whether {@code event} is the player's own Swap Hands, sneak toggle, sneaking left click or sneaking scroll while
+   * their main hand holds an item that {@linkplain CustomItem.Definition#claimsGestures claims gestures}. Swap Hands is
+   * handled before the hands trade, so the main hand still holds the item the gesture was made with; a claiming item in
+   * the off hand claims nothing.
+   */
+  static boolean claimedGesture(@Nullable AdaptEvent event, PlayerRef player) {
+    if (!gesture(event, player)) {
+      return false;
+    }
+    ItemRef held = player.inventory().mainHand();
+    CustomItem.Definition<?> custom = AdaptItems.of(held);
+    return custom != null && custom.claimsGestures(held);
+  }
+
+  private static boolean gesture(@Nullable AdaptEvent event, PlayerRef player) {
+    if (event instanceof PlayerSwapHandItemsEvent || event instanceof PlayerToggleSneakEvent) {
+      return ((PlayerEvent) event).player().uuid().equals(player.uuid());
+    }
+    if (event instanceof PlayerItemHeldEvent scroll) {
+      return player.isSneaking() && scroll.player().uuid().equals(player.uuid());
+    }
+    if (event instanceof PlayerInteractEvent click) {
+      return player.isSneaking() && click.player().uuid().equals(player.uuid())
+          && (click.action() == InteractAction.LEFT_CLICK_AIR || click.action() == InteractAction.LEFT_CLICK_BLOCK);
+    }
+    return false;
+  }
+
+  private static int level(MutationAdaptation adaptation, PlayerRef player) {
+    return player.isDead() ? adaptation.getActiveDeathLevel(player) : adaptation.getActiveLevel(player);
+  }
+
+  private static void cue(PlayerRef player, MutationAdaptation adaptation, MutationCue cue) {
+    SkillPair pair = adaptation.getPair();
+    SkillUpgrades.SOUNDS.cue(player.uuid(), adaptation.getId().toString(), palette(pair.lead()), palette(pair.partner()),
+        cue, SoundStage.following(adaptation, player));
   }
 
   /** The sounds of a registered skill's kit. */
@@ -198,6 +312,12 @@ public final class MutationEngine extends TickedObject {
   /** A split mutation's abilities start ready again if the player merges the pair anew. */
   @Handle(priority = EventPriority.MONITOR)
   public void on(SkillUnmutateEvent e) {
+    Map<String, Quote> held = quotes.get(e.player().uuid());
+    if (held != null) {
+      for (AbilitySlot ability : AbilitySlot.values()) {
+        held.remove(MutationAdaptation.id(e.pair(), ability).toString());
+      }
+    }
     Map<String, Long> times = readyAt.get(e.player().uuid());
     if (times == null) {
       return;
@@ -223,6 +343,17 @@ public final class MutationEngine extends TickedObject {
       });
     }
     running.remove(id);
+    quotes.remove(id);
     UpgradeXp.forget(id);
+  }
+
+  /** A job's quotes end with the menu it was prepared in. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(InventoryCloseEvent e) {
+    quotes.remove(e.player().uuid());
+  }
+
+  /** A run held for a job until it is taken: the level it ran at and the cue it plays then. */
+  private record Quote(int level, MutationCue cue) {
   }
 }

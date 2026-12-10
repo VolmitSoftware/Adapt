@@ -302,8 +302,7 @@ public final class StealthSmoke {
 
   /** Makes the mob drop its target and aggression; a warden also forgets its anger at {@code currentTarget}. */
   public static void clearAggroOwned(MobRef mob, LivingRef currentTarget) {
-    mob.setTarget(null);
-    AdaptApi.platform().host().animals().setAggressive(mob, false);
+    AdaptApi.platform().host().animals().forgetAggro(mob);
     if (mob.type().equals(WARDEN) && currentTarget != null) {
       AdaptApi.platform().host().animals().clearAnger(mob, currentTarget);
     }

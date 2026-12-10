@@ -268,15 +268,19 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
   record Shared(UUID id, Loc location, double dealt) {
   }
 
-  /** The blood wave links the struck mob to every mob sharing the hit, in order of the share each one took. */
+  /**
+   * The blood wave links the struck mob to the mobs sharing the hit, in order of the share each one took, as many as fit
+   * in one cue's arguments.
+   */
   static FxArgs waveArgs(UUID struck, List<Shared> linked, double range) {
     List<Shared> ordered = new ArrayList<>(linked);
     ordered.sort((Shared a, Shared b) -> Double.compare(b.dealt(), a.dealt()));
+    int count = Math.min(ordered.size(), (FxArgs.MAX_ENTRIES - 3) / 2);
     FxArgs.Builder args = FxArgs.builder()
         .entity("struck", struck)
         .number("range", range)
-        .integer("count", ordered.size());
-    for (int index = 0; index < ordered.size(); index++) {
+        .integer("count", count);
+    for (int index = 0; index < count; index++) {
       args.entity("t" + index, ordered.get(index).id()).number("d" + index, ordered.get(index).dealt());
     }
     return args.build();

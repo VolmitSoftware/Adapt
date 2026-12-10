@@ -3157,7 +3157,7 @@ lore2 = "Sprinttijd tot topsnelheid"
 lore = ["Max Snelheid", "Sprinttijd tot topsnelheid"]
 
 [adapt.agility.roll_landing]
-masterwork = "De rol vangt zijn deel van de val op zonder voedsel te kosten."
+masterwork = "De rol blijft twee keer zo lang klaar, zodat je eerder in de val kunt hurken."
 usage = "Buk vlak voor de landing"
 name = "Rollanding"
 description = "Zet met een goed getimede landing een deel van je valschade om in honger."
@@ -3167,7 +3167,7 @@ lore3 = "Afkoeltijd rollen"
 lore = ["Valschade betaald uit voedsel", "Rolvenster voor de landing", "Hersteltijd rollen"]
 
 [adapt.agility.slipstream_slide]
-masterwork = "Glijden kost geen honger, en een geslaagde Rollanding zet de afkoeltijd van het glijden terug."
+masterwork = "Een geslaagde Rollanding zet de afkoeltijd van het glijden terug."
 usage = "Tik op sluipen terwijl je sprint"
 name = "Slipstreamglijden"
 description = "Glijd op sprintsnelheid over de grond en behoud je vaart door openingen van 1 blok."
@@ -3178,7 +3178,7 @@ lore = ["Glijsnelheid (blokken/sec)", "Afkoeltijd van het glijden", "Maximaal ni
 hungry = "Te hongerig"
 
 [adapt.agility.air_dash]
-masterwork = "Dashen kost geen honger en wordt na elke sprong beschikbaar, niet alleen na een sprintsprong."
+masterwork = "Dashen wordt na elke sprong beschikbaar, niet alleen na een sprintsprong."
 usage = "Linksklik in de lucht na een sprintsprong"
 name = "Luchtdash"
 description = "Schiet met puur horizontale snelheid vooruit door de lucht."
@@ -3211,7 +3211,7 @@ lore1 = "Hoogte van de heksprong (blokken)"
 lore = ["Hoogte van de heksprong (blokken)"]
 
 [adapt.agility.marathoner]
-masterwork = "Sprinten en sprintspringen kosten helemaal geen verzadiging."
+masterwork = "Sprinten geeft je Snelheid I."
 name = "Marathonloper"
 description = "Sprinten kost minder verzadiging, dus je rent verder voordat de honger toeslaat."
 lore1 = "Minder verzadigingsverbruik bij sprinten"
@@ -3437,7 +3437,7 @@ lore3 = "Werkt met Drops naar Inventaris"
 lore = ["Hakt verbonden stammen", "Bereik in blokken", "Werkt met Drops naar Inventaris"]
 
 [adapt.axe.iris_feller]
-masterwork = "Bomen kappen kost geen honger."
+masterwork = "Bomen kappen laadt op in 15 seconden in plaats van 30."
 usage = "Breek sluipend een Iris-boom en blijf sluipen met de bijl in je hand"
 name = "Iris-houthakker"
 description = "Vel een Iris-boom door hem naar buiten te laten afbrokkelen, tegen honger per stam."
@@ -3603,7 +3603,7 @@ lore = ["Niveau 2 geeft 1.200 duurzaamheid."]
 needs_level = "Vereist Falanxmaker niveau {level}"
 
 [adapt.blocking.interpose]
-masterwork = "Tussenkomen kost geen honger en reikt twee keer zo ver."
+masterwork = "Tussenkomen reikt twee keer zo ver."
 usage = "Sluip en blokkeer bij een gewonde bondgenoot"
 name = "Tussenkomen"
 description = "Leid een deel van de schade van een gewonde bondgenoot om naar je schild, telkens tegen een beetje honger."
@@ -3726,7 +3726,7 @@ lore = ["Melee-aanvallen geven stapelende traagheid", "Maximum duur van Traaghei
 lore_cost_hunger = "Hongerkosten per treffer"
 
 [adapt.chronos.instant_recall]
-masterwork = "Terugroepen verbruikt de klok niet meer, en mobs bij de plek waar je verdween worden vertraagd."
+masterwork = "Mobs bij de plek waar je verdween worden vertraagd."
 usage = "Activeer met de combo op het voorwerp, zoals een klik met de klok."
 name = "Directe Terugroeping"
 description = "Spoel terug naar een recent moment met herstelde gezondheid en honger. Kost de klok en een deel van je resterende gezondheid, maar doodt je nooit."
@@ -3862,6 +3862,7 @@ unable_open_section = "Kon de configuratiesectie niet openen: &f{path}"
 failed_set_value = "Kon configuratiewaarde niet instellen op &f{path}"
 failed_persist_update = "Opslaan van configuratiewijziging mislukt: &f{error}"
 reload_reverted = "Herladen van configuratie is mislukt. Bestandswijzigingen teruggedraaid."
+file_does_not_parse = "{file} kan niet worden ingelezen: &f{error}"
 updated_value = "Bijgewerkt &f{path}&7 [{before}&7 -> {after}&7]"
 value = "Waarde: &b{value}"
 path = "Pad: {path}"
@@ -3871,10 +3872,7 @@ state_disabled = "Status: uitgeschakeld"
 left_click_toggle = "Linksklik: schakelen"
 left_click_next_value = "Linksklik: volgende waarde"
 right_click_previous_value = "Rechtsklik: vorige waarde"
-left_click_edit_chat = "Linksklik: bewerken in de chat"
-input_unavailable = "De configuratie-invoerdienst is niet beschikbaar."
 left_click_open_section = "Linksklik: sectie openen"
-read_only = "Alleen-lezen"
 unsupported_type = "Niet ondersteund type"
 no_settings = "Geen instellingen in deze sectie"
 configure_path = "Instellen: &f{path}"
@@ -3905,6 +3903,11 @@ page = "Pagina: {page}/{pages}"
 help_left_click = "LMK: openen/bewerken/schakelen"
 help_escape = "ESC: terug naar de bovenliggende pagina"
 nav_open_section = "LMK: sectie openen"
+left_click_edit = "Linksklik: bewerken"
+left_click_open = "Linksklik: openen"
+right_click_remove = "Rechtsklik: verwijderen"
+add_entry = "Item toevoegen"
+new_key = "Nieuwe sleutel"
 
 [adapt.config.gui.contains_settings]
 one = "Bevat {count} instelling"
@@ -3947,11 +3950,8 @@ general = "Algemeen"
 
 [adapt.config.input]
 enter_value = "&bWaarde invoeren voor &f{label}"
-path = "&bPad: &f{path}"
-expected_type = "&bVerwacht type: &f{type}"
 type_cancel = "&7Typ &fcancel &7om af te breken."
 timed_out = "Configuratie-invoer is verlopen."
-edit_cancelled = "Configuratie bewerken geannuleerd."
 try_again_or_cancel = "&7Probeer het opnieuw of typ &fcancel&7."
 unknown_target_type = "Onbekend doeltype."
 expected_one_character = "Precies één teken verwacht."
@@ -3967,7 +3967,6 @@ unnamed = "Naamloos"
 null = "null"
 map = "toewijzing({count})"
 list = "lijst({count})"
-array = "array"
 
 [adapt.crafting.deconstruction]
 masterwork = "Een knip haalt ook elke bruikbare drop binnen 2 blokken uit elkaar, met dezelfde opbrengst en scharenslijtage per voorwerp."
@@ -4010,7 +4009,7 @@ next_page = "Volgende pagina"
 unreadable = "Deze rugzak is ingepakt door een andere serverversie en kan hier niet worden geopend."
 
 [adapt.crafting.stations]
-masterwork = "Draagbare tafels kosten geen honger en kunnen na 2 seconden weer open."
+masterwork = "Draagbare tafels kunnen na 2 seconden weer open."
 usage = "Klik in de lucht terwijl je de tafel vasthoudt"
 name = "Draagbare Tafels"
 description = "Open een aambeeld, werkbank, slijpsteen, steenzaag, kartografietafel of weefgetouw zonder het te plaatsen. Elke keer openen kost honger."
@@ -4109,7 +4108,8 @@ lore = ["Schadevermindering", "Uitgegeven ervaringsniveaus", "Alleen bij weinig 
 needs = "Vereist {levels} niveaus"
 
 [adapt.discovery.villager]
-masterwork = "De betere prijzen kosten geen ervaringslevels meer."
+masterwork = "Als de betere prijzen uitblijven, meldt je actiebalk dat."
+no_deal = "Deze keer geen betere prijzen"
 name = "Dorpelingenaantrekking"
 description = "Het openen van de ruilhandel van een dorpeling kan je betere prijzen geven, ten koste van ervaringsniveaus."
 lore1 = "Betere prijzen kosten ervaringsniveaus"
@@ -4119,7 +4119,8 @@ lore = ["Betere prijzen kosten ervaringsniveaus", "Kans op betere prijzen", "Uit
 needs = "Vereist {levels} niveaus"
 
 [adapt.discovery.better_mending]
-masterwork = "Een druk die het vastgehouden voorwerp afmaakt, besteedt de rest van je XP-budget aan pantser met Herstel dat je draagt."
+masterwork = "Na een druk toont je actiebalk hoeveel XP nog nodig is om het voorwerp volledig te herstellen."
+remaining = "{xp} XP tot volledig herstel"
 usage = "Sluipen + linksklik terwijl je een voorwerp met Herstel vasthoudt"
 name = "Beter Herstel"
 description = "Besteed je opgeslagen XP om het voorwerp met Herstel in je hand te repareren."
@@ -4137,7 +4138,7 @@ lore3 = "Afkoeltijd beloning"
 lore = ["Kans op extra beloning", "Kans dat de bonus zeldzaam is", "Afkoeltijd beloning"]
 
 [adapt.discovery.cartographer_pulse]
-masterwork = "Pulsen kosten geen honger meer."
+masterwork = "Pulsen zoeken 50% verder."
 usage = "Sluipen + rechtsklik met een kompas"
 name = "Cartografenpuls"
 not_found = "Kompaspuls: geen structuur gevonden binnen {range} blokken."
@@ -4250,7 +4251,7 @@ saved_message = "- {levels} niveaus bespaard"
 lore = ["Verlaging aambeeldkosten"]
 
 [adapt.enchanting.offer_reroll]
-masterwork = "Vernieuwen kost alleen lapis, geen XP-levels."
+masterwork = "Sluip en rechtsklik in de lucht om een tafel te vernieuwen die je van ver ziet, niet alleen binnen 5 blokken."
 usage = "Sluipen + rechtsklik op een betoveringstafel"
 name = "Aanbod Vernieuwen"
 description = "Vernieuw het aanbod van een betoveringstafel. Elke vernieuwing kost lapis en XP-niveaus."
@@ -4298,7 +4299,7 @@ lore = ["Kans op verlies van een betovering", "Kosten in ervaringsniveaus"]
 needs = "Vereist {levels} niveaus"
 
 [adapt.enchanting.soul_link]
-masterwork = "Het gekoppelde voorwerp houden bij de dood kost geen XP-levels."
+masterwork = "Een behouden voorwerp komt terug in je hoofdhand als die leeg is."
 usage = "Sluip + rechtsklik op een aambeeld met het voorwerp in je hand; een nieuwe koppeling vervangt de oude"
 name = "Zielkoppeling"
 description = "Verbind een betoverd voorwerp met je ziel zodat het de dood overleeft, afhankelijk van een buffer aan XP-niveaus."
@@ -4420,7 +4421,7 @@ lore = ["Vermindering valschade", "Geldt bij landen op aarde, zand, grind, klei,
 
 [adapt.excavation.earth_mover]
 hungry = "Te hongerig"
-masterwork = "Golven kosten geen honger, en elke kluit van Kluitenwerper die een mob raakt, haalt 2 seconden van de afkoeltijd af."
+masterwork = "Elke kluit van Kluitenwerper die een mob raakt, haalt 2 seconden van de afkoeltijd af."
 usage = "Sluip en rechtsklik in de lucht met een schep."
 name = "Grondverzetter"
 description = "Stuurt een golf aarde die vijandige mobs beschadigt, terugslaat en vertraagt. Schade schaalt met je schep en elke golf kost honger."
@@ -4434,7 +4435,7 @@ lore = ["Golfstraal", "Vermenigvuldiger schepschade", "Terugslagkracht", "Duur v
 
 [adapt.excavation.burrow]
 hungry = "Te hongerig"
-masterwork = "Ingraven kost geen honger, en springen op de bodem van een verse schacht schiet je terug naar boven."
+masterwork = "Springen op de bodem van een verse schacht schiet je terug naar boven."
 usage = "Sluip en rechtsklik op zachte grond met een schep."
 name = "Ingraven"
 description = "Graaft snel recht omlaag door zachte grond en stopt voor gevaren. Kost honger en duurzaamheid van het gereedschap."
@@ -4720,7 +4721,7 @@ interrupted = "De binding is onderbroken"
 bound = "Je {body}golem is gebonden. Klik met rechts op hem met je staf om hem te beheren"
 
 [adapt.golemancy.animus_binding]
-masterwork = "Een golem binden kost geen ervaringslevels."
+masterwork = "Het bindingsritueel duurt half zo lang."
 usage = "Sluipen + rechtsklik op een golem terwijl je een Animuskern vasthoudt"
 name = "Animusbinding"
 description = "Bind een golem met een Animuskern als metgezel aan je."
@@ -5094,10 +5095,8 @@ removed = "{node}-knooppunt verwijderd"
 remove_failed = "Dit knooppunt kan nu niet worden verwijderd"
 not_owner = "Dit knooppunt is van een andere speler"
 gone = "Dit knooppunt is hier niet meer"
-tag_prompt = "Typ een voorwerptag zoals #logs in de chat"
+tag_prompt = "Voorwerptag, zoals #logs"
 tag_invalid = "{tag} is geen voorwerptag"
-tag_cancelled = "Tag invoeren geannuleerd"
-tag_timed_out = "Tijd voor tag invoeren verlopen"
 
 [adapt.golemancy.node_gui]
 position = "Blok: {x}, {y}, {z}"
@@ -5329,7 +5328,7 @@ complete = "De infusie is voltooid"
 failed = "De infusie is mislukt en je levels zijn teruggegeven"
 
 [adapt.herbalism.growth_aura]
-masterwork = "De aura kost geen honger meer."
+masterwork = "De aura reikt 25% verder."
 name = "Groeiaura"
 description = "Laat de natuur om je heen groeien in een aura. Pauzeert onder halve honger."
 lore1 = "Aura-straal"
@@ -5400,7 +5399,7 @@ lore1 = "Herplantstraal in blokken"
 lore = ["Herplantstraal in blokken"]
 
 [adapt.herbalism.seed_sower]
-masterwork = "Zaaien ploegt kale aarde en gras binnen bereik om tot akkerland en beplant het."
+masterwork = "Zaaien ploegt met een schoffel in je hotbar ook kale aarde en gras binnen bereik om, 1 duurzaamheid per blok."
 usage = "Sluipen + rechtsklik met zaden."
 name = "Zaadzaaier"
 description = "Plant akkerland en zielenzandvelden in de buurt vol met de zaden die je vasthoudt."
@@ -5446,7 +5445,7 @@ tasted = "{count} soorten voedsel geproefd"
 title = "Nieuwe smaak"
 
 [adapt.herbalism.spore_bloom]
-masterwork = "Bloei kost geen honger meer."
+masterwork = "Bloeien verspreiden zich twee keer zo snel."
 usage = "Sluip + plaats een paddenstoel op mycelium of podzol."
 name = "Sporenbloei"
 description = "Verspreid gecontroleerde bloeiplekken over mycelium of podzol met paddenstoelen."
@@ -5579,7 +5578,7 @@ lore3 = "Bonusschade bij volle stapels"
 lore = ["Maximaal aantal stapels", "Bonusschade per stapel", "Bonusschade bij volle stapels"]
 
 [adapt.hunter.big_game]
-masterwork = "De schadebonus geldt voor elke mob van de baasklasse."
+masterwork = "De schadebonus geldt ook voor hoglins, zoglins, piglinbruten, ghasts, oproepers, ijsberen en breezes."
 name = "Grootwildjager"
 description = "Doe extra schade aan grote en baasachtige mobs en haal er extra drops uit."
 lore1 = "Extra schade tegen groot wild"
@@ -5894,7 +5893,7 @@ lore1 = "Kans om vuurschade te annuleren"
 lore = ["Kans om vuurschade te annuleren"]
 
 [adapt.nether.lava_walker]
-masterwork = "Op lava lopen kost geen honger meer."
+masterwork = "Vuurbestendigheid van op lava lopen duurt 10 seconden in plaats van 4."
 usage = "Loop de lava op. Staat Sluip om erdoorheen te zakken aan, sluip dan om erin te zinken."
 name = "Lavaloper"
 description = "Loop over lava ten koste van honger, tot je voedsel op is."
@@ -5989,7 +5988,7 @@ lore3 = "Kans op extra schedel"
 lore = ["Extra botten", "Extra steenkool", "Kans op extra schedel"]
 
 [adapt.pickaxe.auto_smelt]
-masterwork = "Oeroud puin smelt ook tot netherietschroot, één op één zonder extra worp."
+masterwork = "Gesmolten drops zijn vuurvast en verbranden niet in lava of vuur."
 name = "Automatisch Smelten"
 description = "Gehakte ertsen smelten automatisch, met een kans op een extra staaf."
 lore1 = "IJzer-, goud- en kopererts laat staven vallen"
@@ -6110,7 +6109,7 @@ lore3 = "Steenkool en koper gloeien zwak, ijzer gemiddeld, goud fel, diamant het
 lore = ["Gloeibereik in blokken, per Houweel-niveau", "Bereik per Houweel-niveau", "Steenkool en koper gloeien zwak, ijzer gemiddeld, goud fel, diamant het felst"]
 
 [adapt.ranged.arrow_recovery]
-masterwork = "Pijlen die in blokken steken, vliegen recht terug naar je inventaris."
+masterwork = "Pijlen die binnen 8 blokken van je in blokken steken, vliegen recht terug naar je inventaris."
 name = "Pijlherstel"
 description = "Krijg pijlen terug nadat je een vijand hebt gedood."
 lore1 = "Kans om bij een treffer een pijl terug te krijgen"
@@ -6312,7 +6311,7 @@ lore = ["Niveau 1: Passieve en vijandige mobs", "Niveau 2: Dorpelingen en grote 
 needs_level = "Vereist Ender Taglock {level}"
 
 [adapt.rift.void_skin]
-masterwork = "De ontsnapping kost geen enderparel meer."
+masterwork = "De weerstand na een ontsnapping duurt twee keer zo lang."
 name = "Leegtehuid"
 description = "Dodelijke schade flitst je in plaats daarvan naar een veilige plek en geeft kort weerstand. Kost een enderparel, lange hersteltijd die korter wordt per niveau."
 lore1 = "Elke dodelijke schade activeert de ontsnapping"
@@ -6467,7 +6466,7 @@ lore2 = "Aantrekkingsbereik voor vissen (blokken)"
 lore = ["Gelukbonus", "Aantrekkingsbereik voor vissen (blokken)"]
 
 [adapt.seaborn.hydro_jet]
-masterwork = "Jets kosten geen honger."
+masterwork = "Jets duwen 25% harder."
 usage = "Tik op sluipen tijdens het sprintzwemmen"
 name = "Hydrojet"
 description = "Schiet vooruit op een waterstraal. Kost honger en een lading."
@@ -6494,7 +6493,7 @@ lore4 = "Treffers tussen bliksems tijdens onweer"
 lore = ["Bliksemschade", "Treffers tussen bliksems", "Bliksemschade tijdens onweer", "Treffers tussen bliksems tijdens onweer"]
 
 [adapt.seaborn.rain_fed]
-masterwork = "Als je nat bent, kosten natuurlijke regeneratie en het Honger-effect geen honger."
+masterwork = "Als je nat bent, geneest je elke minuut 1 hart."
 name = "Door regen gevoed"
 description = "Terwijl je in water of regen bent, kosten bewegen, hakken en vechten geen honger, en vullen je voedsel en verzadiging langzaam aan."
 lore1 = "Voedsel en verzadiging per minuut"
@@ -6599,7 +6598,6 @@ quip = "De wereld is groter dan je dacht"
 unlock_quip_1 = "Nieuwsgierigheid loonde weer"
 unlock_quip_2 = "Je keek waar niemand kijkt"
 masterwork_capstone = "Je ziet Bestudeerde wezens door muren binnen {range} blokken, en je eerste klap op een ervan in elk gevecht is een kritieke treffer."
-scholar_skip = "Geleerde: overgeslagen vaardigheid {n}"
 
 [adapt.skill.discovery.group]
 exploring = "Verkennen"
@@ -6665,10 +6663,10 @@ foragers_table = "Verzamelaarstafel"
 [adapt.skill.herbalism.mastery_perk]
 tended_ground = "Met een bloem in je hand werkt de Groeiaura waar je kijkt, tot {blocks} blokken ver."
 field_hand = "Elke herplantronde zet de afkoeltijd van Zaadzaaier terug. De Compostcascade reikt {blocks} blokken verder."
-foragers_table = "Eten terwijl je vol zit spaart tot {food} voedsel op. Het Hongerig Schild gebruikt eerst die voorraad."
+foragers_table = "Een maaltijd van het Hongerige Nijlpaard die over vol gaat, geeft {seconds} seconden Weerstand I."
 
 [adapt.skill.hunter]
-masterwork_perk = "Bloedroes: elke treffer die je incasseert verhoogt je bonussen bij een treffer met één niveau, tot +{stacks}, voor {time}; terugslaan ververst dit. Bonussen bij een treffer kosten geen honger en vergiftigen je nooit."
+masterwork_perk = "Bloedroes: elke treffer die je incasseert verhoogt je bonussen bij een treffer met één niveau, tot +{stacks}, voor {time}; terugslaan ververst dit."
 masterwork_capstone = "Vanaf {stacks} Bloedroes-stapels duwen jouw treffers aanvallers {factor} keer zo ver terug."
 name = "Jager"
 icon = "☠"
@@ -6734,7 +6732,7 @@ ore_reader = "Na een scan van Groefzintuig is het bereik van Gloeimijner {second
 
 [adapt.skill.ranged]
 masterwork_perk = "Aangekondigd Schot: houd de boog {time} volledig gespannen om te focussen. Het schot pint altijd vast, doorboort {pierce} extra doelwitten en volgt het doel zoals Hartenzoeker."
-masterwork_capstone = "Een Aangekondigd Schot negeert de vertraging van Zware trek."
+masterwork_capstone = "Aangekondigd Schot: houd de boog slechts {time} volledig gespannen om te focussen."
 name = "Afstandswapens"
 icon = "🏹"
 description = "Afstand is de sleutel tot overwinning, en de sleutel tot overleven. Stijg in niveau door raak te schieten met projectielen."
@@ -7025,15 +7023,22 @@ tonic_rack = "Tonicumrek"
 
 [adapt.skill.brewing.mastery_perk]
 poisoners_rack = "Gooidrankjes van de zes schadelijke brouwsels laten {time} lang een wolk van {radius} blokken achter."
-tonic_rack = "Een van de vijf tonica drinken zet je andere lopende tonica op zijn duur."
+tonic_rack = "Elk tonicum dat je drinkt, behalve Verzadiging, duurt {share} langer."
 
 [adapt.skill.architect.mastery]
 high_steel = "Hoogbouwstaal"
 site_stores = "Bouwplaatsvoorraad"
 
 [adapt.skill.architect.mastery_perk]
-high_steel = "Je tijdelijke steigers en funderingen lossen nooit op zolang je binnen {range} blokken blijft."
+high_steel = "Je tijdelijke steigers en funderingen blijven tot {hold} seconden langer staan zolang je binnen {range} blokken blijft."
 site_stores = "Gum van de Metselaar neemt in één keer een hele aaneengesloten rij van jouw geplaatste blokken terug, tot {blocks} blokken."
+
+[adapt.skill.discovery.scholar]
+open = "Vaardigheden kiezen"
+skip = "Overslaan"
+feed = "Voeden"
+skipped = "Overgeslagen"
+full = "Vol"
 
 [adapt.skill.discovery.mastery]
 field_guide = "Veldgids"
@@ -7318,7 +7323,7 @@ lore2 = "Extra riposteschade"
 lore = ["Riposte-venster", "Extra riposteschade"]
 
 [adapt.sword.crimson_cyclone]
-masterwork = "De cycloon kost geen honger of zwaardduurzaamheid meer."
+masterwork = "De cycloon reikt 25% verder."
 name = "Karmozijnen Cycloon"
 description = "Een kritieke zwaardtreffer ontketent een bloedende snede rond het doelwit."
 lore1 = "Cycloonstraal"
@@ -7354,7 +7359,7 @@ lore2 = "Schadevermindering"
 lore = ["Bonusschade", "Schadevermindering"]
 
 [adapt.sword.whetstone_ritual]
-masterwork = "Het ritueel kost geen ervaringslevels of zwaardduurzaamheid meer."
+masterwork = "Het slijpen werkt twee keer zo lang."
 usage = "Sluip en rechtsklik op een slijpsteen met een zwaard"
 name = "Wetsteenritueel"
 description = "Slijp een tijdelijke scherpte-buff op je zwaard voor duurzaamheid en XP-niveaus."
@@ -7424,7 +7429,7 @@ lore2 = "Niveau van het aura-effect"
 lore = ["Aurastraal", "Niveau van het aura-effect"]
 
 [adapt.taming.beast_recall]
-masterwork = "Terugroepen kost geen honger en de afkoeltijd is gehalveerd."
+masterwork = "De afkoeltijd van terugroepen is gehalveerd."
 usage = "Sluipen + rechtsklik met een leidtouw."
 name = "Beest Terugroepen"
 description = "Roep je dichtstbijzijnde getemde metgezel terug naar een veilige plek in de buurt. Elke terugroeping kost honger."
@@ -7708,7 +7713,7 @@ lore3 = "Zwakte wordt ontgrendeld op hogere niveaus"
 lore = ["Hoogste Traagheidsniveau", "Hoogste Zwakteniveau", "Zwakte wordt ontgrendeld op hogere niveaus"]
 
 [adapt.unarmed.shockwave_clap]
-masterwork = "De klap kost geen honger en doet een beetje schade aan alles wat hij wegduwt."
+masterwork = "De klap doet een beetje schade aan alles wat hij wegduwt."
 usage = "Sluip en sla in de lucht"
 name = "Schokgolfklap"
 description = "Klap een schokgolf die vijanden in een kegel terugslaat. Elke klap kost honger."
@@ -7727,7 +7732,7 @@ lore2 = "Haast bij slaan op zachte blokken"
 lore = ["Vaste stootschade", "Haast bij slaan op zachte blokken"]
 
 [adapt.unarmed.grapple]
-masterwork = "Worpen kosten geen uitputting, en een weggeslingerd doelwit landt met een kleine schokgolf."
+masterwork = "Een weggeslingerd doelwit landt met een kleine schokgolf."
 usage = "Sla sluipend om te grijpen, sla dan opnieuw of laat sluipen los om te werpen"
 name = "Grijpen"
 description = "Grijp een mob of speler (geen bazen) en werp hem waar je naar kijkt. Grijpen van spelers respecteert PvP-bescherming. Elke worp voegt uitputting toe."
@@ -7737,7 +7742,7 @@ lore3 = "Uitputting per worp"
 lore = ["Werpkracht", "Hersteltijd grijpen", "Uitputting per worp"]
 
 [adapt.unarmed.second_wind]
-masterwork = "Een kill met blote handen ververst ook je Combo-keten-venster."
+masterwork = "Een kill met blote handen houdt je Combo-keten-venster tot je volgende treffer 2 seconden langer open."
 name = "Tweede Adem"
 description = "Kills met blote handen herstellen honger en geven een korte stoot regeneratie."
 lore1 = "Honger hersteld"
@@ -35911,7 +35916,7 @@ searching = "Zoeken naar {structure}"
 search_found = "{structure} gevonden: {direction}, {distance} blokken"
 search_none = "Geen onontdekte {structure} in verkend land binnen {range} blokken"
 new_waypoint = "Nieuw routepunt"
-name_prompt = "Typ een naam voor een routepunt waar je staat."
+name_prompt = "Naam routepunt"
 waypoint_added = "Routepunt {name} gezet"
 waypoints_full = "Routepunten vol ({max})"
 pins_full = "Spelden vol ({max})"
@@ -36138,7 +36143,7 @@ anvil = "Aambeelden op mobs laten vallen, en aambeelden en slijpstenen gebruiken
 [adapt.xp_guide.nether]
 ore = "Netherkwarts, nethergoud en oeroud puin delven"
 kill = "Nethermobs, witherskeletten en de Wither doden"
-wither = "De Wither raken en witherschade oplopen"
+wither = "De Wither raken en witherschade oplopen door witherskeletten of de Wither"
 rose = "Witherrozen breken"
 
 [adapt.xp_guide.pickaxe]
@@ -36146,7 +36151,7 @@ combat = "Mobs raken met een houweel"
 mine = "Delven met een houweel, het meest voor ertsen en diepleisteenertsen"
 
 [adapt.xp_guide.ranged]
-shoot = "Pijlen schieten"
+shoot = "Pijlen die een wezen raken"
 hit = "Raken met pijlen, meer van verder weg"
 kill = "Mobs doden met een boog of kruisboog in de hand"
 
@@ -36265,7 +36270,7 @@ settings = "Instellingen"
 reset = "Herstellen"
 tools = "Gereedschap"
 mutate = "Muteren"
-unmutate = "Mutatie ongedaan maken"
+unmutate = "Mutatie terugdraaien"
 skill_switch = "Aanpassingen van vaardigheid ingeschakeld"
 on = "Aan"
 off = "Uit"
@@ -36285,12 +36290,29 @@ gained = "Gekregen"
 lost = "Verloren"
 confirm_learn = "Leren bevestigen"
 confirm_reset = "Herstellen bevestigen"
-confirm_unmutate = "Ongedaan maken bevestigen"
+confirm_unmutate = "Terugdraaien bevestigen"
 confirm_mutate = "Muteren bevestigen"
+unmasterwork = "Meesterwerk terugdraaien"
+confirm_unmasterwork = "Terugdraaien bevestigen"
 get_book = "Boekmenu's krijgen"
 
 [adapt.gui.recipe]
 brew_needs = "Brandstof {fuel} blazepoeder · Ingrediënt met de hand"
+
+[adapt.tool.menu]
+close = "Sluiten"
+
+[adapt.window]
+crafting_table = "Draagbare werkbank"
+grindstone = "Draagbare slijpsteen"
+anvil = "Draagbaar aambeeld"
+stonecutter = "Draagbare steenzaag"
+cartography_table = "Draagbare kaartentafel"
+loom = "Draagbaar weefgetouw"
+ender_chest = "Rift-Endertruhe"
+rift_container = "Rift-toegang"
+pocket_stand = "Zakstandaard"
+long_arm = "Langarmstudie"
 
 [adapt.tool.enchanting.runed_book]
 name = "Runenboek"
@@ -41473,7 +41495,8 @@ usage = "Sluip + linksklik met een Portkey op het water terwijl je naar de kist 
 name = "Vracht op Afstand"
 description = "Koppel een van je golems aan een Reliekschrijn Portkey en open daarna zijn lading van overal in zijn wereld zolang hij geladen is. Koppelen vervangt de koppeling van de Portkey. De Portaalsleutel komt van Toegang op Afstand."
 lore1 = "Tegelijk gebonden golems"
-title = "Golemvracht"
+title = "Golemvracht (alleen nemen)"
+empty = "Deze golem draagt niets."
 usage = "Sluip + rechtsklik met een Portkey op een golem."
 
 [adapt.mutated.signature.rift.ranged.first]
@@ -43741,7 +43764,7 @@ lore1 = "Deel van de treffer geblokkeerd"
 
 [adapt.mutated.signature.stealth.pickaxe.first]
 name = "Inbrekershouweel"
-description = "Vallen van Valstrikzintuig die je hakt vallen als voorwerp zonder af te gaan: struikeldraden en drukplaten, dan lege valkisten, dan sculksensoren en sculkkrijsers."
+description = "Vallen van Valstrikzintuig die je hakt vallen als voorwerp zonder af te gaan: struikeldraden en drukplaten, dan lege valkisten, dan, met Zijden aanraking, sculksensoren en sculkkrijsers."
 lore1 = "Valgroepen die je kunt nemen"
 usage = "Sluip en hak met een houweel een val weg die Valstrikzintuig je toont."
 
@@ -45269,7 +45292,7 @@ content = "Adapt-inhoud komt niet overeen. Ontbreekt of verschilt bij jou: {name
 lost = "De Adapt-mod reageert niet meer: {reason}. Maak opnieuw verbinding om verder te spelen."
 
 [adapt.architect.gravity_shift]
-masterwork = "Wisselen kost geen honger en er is geen wachttijd na de terugkeer naar normale zwaartekracht."
+masterwork = "Er is geen wachttijd na de terugkeer naar normale zwaartekracht."
 unlimited = "Geen tijdslimiet buiten de wereldzwaartekracht"
 usage = "Shift plus een pijltjestoets draait je op de muur in die richting; de pijl naar de wereldvloer brengt je terug naar normale zwaartekracht"
 name = "Zwaartekrachtwissel"

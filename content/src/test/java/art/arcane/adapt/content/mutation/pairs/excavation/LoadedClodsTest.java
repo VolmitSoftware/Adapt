@@ -5,6 +5,8 @@ import art.arcane.adapt.content.adaptation.excavation.ExcavationClodHurler;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -65,6 +67,10 @@ class LoadedClodsTest {
     FakeLiving next = Ground.hostile(bench, hurler, 2.5D, 61D, 9.5D);
 
     Ground.clodAt(bench, zombie, "dirt");
+    List<ProjectileRef> ricochet = Ground.balls(bench);
+    assertThat(ricochet).hasSize(1);
+    bench.adapt.post(new ProjectileHitEvent(ricochet.get(0), next, null, null));
+    bench.advance(20);
 
     assertThat(zombie.effect(Id.minecraft("slowness")).amplifier()).isEqualTo(1);
     assertThat(next.damageTaken()).isCloseTo(PLAIN_CLOD * 1.25D * 0.5D, within(1.0E-6D));

@@ -213,11 +213,11 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
         .build());
     registerMilestone("challenge_kinetics_anvil_drop", "kinetics.anvil.deep-kills", 1, () -> getConfig().anvilDropReward);
     pulseLearners(this::getInterval, this::pulseKinetics);
-    registerMastery(Skyfall.ID, Text.key("adapt.skill.kinetics.mastery.skyfall"), Skyfall.MEMBERS,
+    registerMastery(Skyfall.ID, Text.key("adapt.skill.kinetics.mastery.skyfall"), Skyfall.MEMBERS, Skyfall.CARRIERS,
         new Mastery.Voice(Sounds.BLOCK_ANVIL_LAND, 0.7F));
-    registerMastery(Pikeman.ID, Text.key("adapt.skill.kinetics.mastery.pikeman"), Pikeman.MEMBERS,
+    registerMastery(Pikeman.ID, Text.key("adapt.skill.kinetics.mastery.pikeman"), Pikeman.MEMBERS, Pikeman.CARRIERS,
         new Mastery.Voice(Sounds.BLOCK_CHAIN_PLACE, 0.84F));
-    registerMastery(Charger.ID, Text.key("adapt.skill.kinetics.mastery.charger"), Charger.MEMBERS,
+    registerMastery(Charger.ID, Text.key("adapt.skill.kinetics.mastery.charger"), Charger.MEMBERS, Charger.CARRIERS,
         new Mastery.Voice(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.94F));
     registerGroup(Text.key("adapt.skill.kinetics.group.spear"), List.of(Id.parseAdapt("adapt:kinetics/phalanx_reach"), Id.parseAdapt("adapt:kinetics/charge_lance"), Id.parseAdapt("adapt:kinetics/lunge_conductor"), Id.parseAdapt("adapt:kinetics/impale_pin"), Id.parseAdapt("adapt:kinetics/mounted_shock"), Id.parseAdapt("adapt:kinetics/dead_zone")));
     registerGroup(Text.key("adapt.skill.kinetics.group.mace"), List.of(Id.parseAdapt("adapt:kinetics/meteor_cadence"), Id.parseAdapt("adapt:kinetics/breachwright"), Id.parseAdapt("adapt:kinetics/windburst"), Id.parseAdapt("adapt:kinetics/quake_guard"), Id.parseAdapt("adapt:kinetics/rebound_anvil"), Id.parseAdapt("adapt:kinetics/heavy_frame")));
@@ -292,6 +292,11 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
     if (!(e.pushedBy() instanceof PlayerRef p)) {
       return;
     }
+    EntityRef pushed = e.entity();
+    boolean selfCaused = p.uuid().equals(pushed.uuid());
+    if (!selfCaused && (!checkValidEntity(pushed) || !MobOrigin.paysKillReward(this, p, pushed))) {
+      return;
+    }
     shouldReturnForPlayer(p, e, () -> {
       double magnitude = e.knockback().length();
       if (!KineticsKnockback.qualifies(magnitude, getConfig().kbMinMagnitude)
@@ -299,7 +304,6 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
         return;
       }
       kbCooldowns.mark(p.uuid());
-      boolean selfCaused = p.uuid().equals(e.entity().uuid());
       double amount = KineticsKnockback.applySelfFactor(
           KineticsKnockback.dealtXp(getConfig().kbDealtBaseXp, magnitude, getConfig().kbXpCap),
           selfCaused,
@@ -552,6 +556,7 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
         && MobOrigin.paysKillReward(this, p, attacker);
   }
 
+  /** The player's own motion only: every platform fires this for riders too, and no platform pays a ride. */
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     Loc from = e.from();
@@ -561,6 +566,9 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
       return;
     }
     PlayerRef p = e.player();
+    if (p.vehicle() != null) {
+      return;
+    }
     shouldReturnForPlayer(p, e, () -> {
       handleMotion(p, from, to);
       storeMomentum(p, from, to);

@@ -2,7 +2,19 @@ package art.arcane.adapt.content.adaptation.excavation;
 
 import art.arcane.adapt.AdaptCore;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.projectile.Thrown;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.api.AdaptApi;
@@ -47,17 +59,21 @@ import org.mockito.MockedStatic;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 
 class ExcavationClodHurlerTest {
   private static final Id DIRT = Id.minecraft("dirt");
   private static final Id SNOWBALL = Id.minecraft("snowball");
+  private static final String PROBE_ROUTE = ExcavationClodHurlerTest.class.getName();
 
   @TempDir
   Path data;
@@ -82,6 +98,8 @@ class ExcavationClodHurlerTest {
 
   @AfterEach
   void stop() {
+    ExcavationClods.route(PROBE_ROUTE, (ExcavationClods.Strike ignored) -> {
+    });
     adapt.close();
     assertThat(adapt.handlerFailures()).isEmpty();
   }
@@ -428,6 +446,105 @@ class ExcavationClodHurlerTest {
     assertThat(count(DIRT) + dropped).isEqualTo(dug);
   }
 
+  @Test
+  void aMasterworkedClodBouncesOntoASecondHostileWithoutThrownBlocks() {
+    learn(5);
+    masterwork();
+    FakeLiving first = zombie(0.5D, 61D, 6.5D);
+    FakeLiving second = zombie(0.5D, 61D, 9.5D);
+
+    dig(0, 60, 1);
+    adapt.post(new ProjectileHitEvent(onlyBall(), first, null, null));
+    platform.scheduler().advance(1);
+    ProjectileRef bounce = onlyBall();
+    assertThat(bounce.velocity().z()).isPositive();
+    adapt.post(new ProjectileHitEvent(bounce, second, null, null));
+    platform.scheduler().advance(40);
+
+    assertThat(first.damageTaken()).isPositive();
+    assertThat(second.damageTaken()).isCloseTo(first.damageTaken() * hurler.getConfig().masterworkBounceShare,
+        within(1.0E-6D));
+    assertThat(profile.getData().getStat("excavation.clod-hurler.hits")).isEqualTo(1D);
+    assertThat(count(DIRT)).isEqualTo(1);
+    assertThat(world.items()).isEmpty();
+    assertThat(balls()).isEmpty();
+  }
+
+  @Test
+  void aClodHitCutsAMasterworkedEarthMoverCooldownWithoutThrownBlocks() {
+    learn(5);
+    masterwork();
+    ExcavationEarthMover mover = sibling(ExcavationEarthMover.class);
+    profile.getData().getSkillLine("excavation").setAdaptation(mover, 1);
+    mover.getConfig().masterworkClodCooldownCutMillis = 3_600_000L;
+    platform.items().durability("iron_shovel", 250);
+    world.set(0, 60, 0, "dirt");
+    world.set(0, 59, 0, "dirt");
+    player.setFoodLevel(20);
+    wave();
+    assertThat(profile.getData().getStat("excavation.earth-mover.waves-unleashed")).isEqualTo(1D);
+    FakeLiving zombie = zombie(0.5D, 61D, 6.5D);
+
+    dig(0, 60, 1);
+    adapt.post(new ProjectileHitEvent(onlyBall(), zombie, null, null));
+    platform.scheduler().advance(40);
+    player.setFoodLevel(20);
+    wave();
+
+    assertThat(profile.getData().getStat("excavation.earth-mover.waves-unleashed")).isEqualTo(2D);
+  }
+
+  @Test
+  void aClodRouteHearsEachHitOnceWithoutThrownBlocks() {
+    learn(5);
+    List<ExcavationClods.Strike> strikes = new ArrayList<>();
+    ExcavationClods.route(PROBE_ROUTE, strikes::add);
+    FakeLiving zombie = zombie(0.5D, 61D, 6.5D);
+
+    dig(0, 60, 1);
+    adapt.post(new ProjectileHitEvent(onlyBall(), zombie, null, null));
+    platform.scheduler().advance(40);
+
+    assertThat(strikes).hasSize(1);
+    assertThat(strikes.get(0).target()).isSameAs(zombie);
+    assertThat(strikes.get(0).block()).isEqualTo(DIRT);
+    assertThat(strikes.get(0).owner()).isSameAs(player);
+  }
+
+  @Test
+  void aThrownBlockClodIsHeardOnceAndNeverAlsoFlung() {
+    learn(5);
+    List<ExcavationClods.Strike> strikes = new ArrayList<>();
+    ExcavationClods.route(PROBE_ROUTE, strikes::add);
+    FakeLiving zombie = zombie(0.5D, 61D, 6.5D);
+    AtomicReference<ThrownSpec> spec = new AtomicReference<>();
+    Thrown clod = mock(Thrown.class);
+    AdaptPorts.install(ThrownPort.class, new ThrownPort() {
+      @Override
+      public boolean available() {
+        return true;
+      }
+
+      @Override
+      public Optional<Thrown> throwBlock(EntityRef thrower, BlockStateRef state, Loc from, Vec3 velocity,
+                                         ThrownSpec thrown) {
+        spec.set(thrown);
+        return Optional.of(clod);
+      }
+    });
+    try {
+      dig(0, 60, 1);
+      spec.get().onHit().accept(new ThrownHit(clod, zombie, null, zombie.location(), new Vec3(0D, 0D, 1D)));
+      platform.scheduler().advance(40);
+    } finally {
+      AdaptPorts.uninstall(ThrownPort.class);
+    }
+
+    assertThat(balls()).isEmpty();
+    assertThat(strikes).hasSize(1);
+    assertThat(zombie.damageTaken()).isPositive();
+  }
+
   /** A claim where nobody may hurt anything. */
   static final class NoFighting implements Protector {
     @Override
@@ -452,13 +569,31 @@ class ExcavationClodHurlerTest {
   }
 
   private ExcavationClodHurler adaptation() {
+    return sibling(ExcavationClodHurler.class);
+  }
+
+  private <T extends Adaptation<?>> T sibling(Class<T> type) {
     Skill<?> skill = AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("excavation");
     for (Adaptation<?> adaptation : skill.getAdaptations()) {
-      if (adaptation instanceof ExcavationClodHurler found) {
-        return found;
+      if (type.isInstance(adaptation)) {
+        return type.cast(adaptation);
       }
     }
-    throw new AssertionError("Clod Hurler is not registered");
+    throw new AssertionError(type.getSimpleName() + " is not registered");
+  }
+
+  private void masterwork() {
+    PlayerProfile owner = AdaptApi.players().require(player);
+    owner.skill(SkillExcavation.ID).setLevel(100);
+    owner.masterwork(SkillExcavation.ID);
+    assertThat(hurler.masterworked(player)).isTrue();
+  }
+
+  private void wave() {
+    player.setSneaking(true);
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+    player.setSneaking(false);
   }
 
   private FakeLiving zombie(double x, double y, double z) {

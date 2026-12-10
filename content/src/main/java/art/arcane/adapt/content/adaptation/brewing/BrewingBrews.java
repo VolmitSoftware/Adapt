@@ -1,8 +1,6 @@
 package art.arcane.adapt.content.adaptation.brewing;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
@@ -23,7 +21,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 /**
  * The brews the brewing skill's potion adaptations unlock. An upgrade that unlocks several of them registers the very
@@ -80,15 +77,6 @@ public final class BrewingBrews {
       types.add(effect.type());
     }
     return types;
-  }
-
-  /**
-   * The level {@code adaptation} acts at for a stand {@code owner}: the active level, masterwork bonus included, when it
-   * can be read where the stand is, and never less than the learned level.
-   */
-  public static int standOwnerLevel(SimpleAdaptation<?> adaptation, UUID owner) {
-    PlayerRef player = AdaptApi.platform().host().player(owner);
-    return Math.max(adaptation.ownerLevel(owner), player == null ? 0 : adaptation.getActiveLevel(player));
   }
 
   /** The player who threw a splash they brewed that carries {@code effect}, or null. */

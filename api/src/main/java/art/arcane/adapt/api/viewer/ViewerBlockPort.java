@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.viewer;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -17,7 +18,7 @@ public interface ViewerBlockPort {
   };
 
   static ViewerBlockPort current() {
-    return Engine.port(ViewerBlockPort.class, NONE);
+    return Presentation.port(ViewerBlockPort.class, Engine.port(ViewerBlockPort.class, NONE));
   }
 
   default boolean available() {

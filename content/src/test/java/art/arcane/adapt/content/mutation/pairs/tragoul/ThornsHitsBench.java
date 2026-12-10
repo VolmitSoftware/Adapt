@@ -15,6 +15,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.AbilityHitLiving;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.HurtCooldownMob;
 import art.arcane.adapt.testkit.MutationKit;
 
 import java.nio.file.Path;

@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
+import art.arcane.adapt.platform.event.block.BlockPistonEvent;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.ChunkPos;
+import java.util.ArrayList;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.Deathless;
@@ -71,5 +76,32 @@ class BoneBulwarkTest {
     OverflowHealBench.struck(bench, OverflowHealBench.zombie(bench, 6.5D, 0.5D), 8D);
 
     assertThat(bench.world.blockAt(3, SignatureBench.Y, 0).type()).isNotEqualTo(BONE_BLOCK);
+  }
+
+  @Test
+  void aPistonCannotPushTheWallAway() {
+    bench.ability("tragoul", "architect", AbilitySlot.FIRST, 1);
+    OverflowHealBench.learn(bench, "tragoul", Deathless.class, 3);
+    OverflowHealBench.struck(bench, OverflowHealBench.zombie(bench, 6.5D, 0.5D), 8D);
+    assertThat(bench.world.blockAt(3, SignatureBench.Y, 0).type()).isEqualTo(BONE_BLOCK);
+
+    BlockPistonEvent pushed = bench.adapt.post(new BlockPistonEvent(bench.world.blockAt(3, SignatureBench.Y, 1),
+        BlockFace.NORTH, true, new ArrayList<>(List.of(bench.world.blockAt(3, SignatureBench.Y, 0)))));
+
+    assertThat(pushed.isCancelled()).isTrue();
+  }
+
+  @Test
+  void aWallLeftStandingByACrashIsClearedWhenItsChunkLoads() {
+    bench.ability("tragoul", "architect", AbilitySlot.FIRST, 1);
+    OverflowHealBench.learn(bench, "tragoul", Deathless.class, 3);
+    OverflowHealBench.struck(bench, OverflowHealBench.zombie(bench, 6.5D, 0.5D), 8D);
+    assertThat(bench.world.blockAt(3, SignatureBench.Y, 0).type()).isEqualTo(BONE_BLOCK);
+
+    bench.adapt.post(new ChunkEvent(bench.world, new ChunkPos(0, 0), ChunkEvent.Phase.LOAD, false));
+    bench.advance(2);
+
+    assertThat(bench.world.blockAt(3, SignatureBench.Y, 0).isAir()).isTrue();
+    assertThat(bench.world.blockAt(3, SignatureBench.Y + 1, 0).isAir()).isTrue();
   }
 }

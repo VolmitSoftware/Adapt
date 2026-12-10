@@ -99,7 +99,6 @@ public final class DeathSwing extends RitesSaveAbility<DeathSwing.Config> {
     for (LivingRef living : caught) {
       AdaptApi.scheduler().runEntity(living, () -> {
         if (living.isValid() && !living.isDead()) {
-          living.setNoDamageTicks(0);
           AbilityDamage.deal(living, damage, player);
         }
       });

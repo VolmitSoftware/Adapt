@@ -94,7 +94,7 @@ public final class WoodfireStand extends PairAbility<WoodfireStand.Config> {
 
   @Override
   public void onTick() {
-    warp.tick(ROUND_TICKS, this::ownerLevel, (BrewingStandRef stand, UUID owner, int level) ->
+    warp.tick(ROUND_TICKS, this::ownerEffectLevel, (BrewingStandRef stand, UUID owner, int level) ->
         campfireBoost(stand.block(), owner) + (logs.getOrDefault(stand.block(), 0) * byLevel(getConfig().perLogByLevel, level)));
   }
 
@@ -128,7 +128,7 @@ public final class WoodfireStand extends PairAbility<WoodfireStand.Config> {
     if (heated == null || !heated.isEnabled()) {
       return getConfig().fallbackCampfireBoost;
     }
-    int level = Math.max(1, heated.ownerLevel(owner));
+    int level = Math.max(1, heated.ownerEffectLevel(owner));
     return heated.getFireBoost(heated.getLevelPercent(level));
   }
 

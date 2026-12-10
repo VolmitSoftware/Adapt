@@ -67,6 +67,7 @@ final class FrameSamples {
     )));
     frames.put("server-open-route", new ServerFrame.OpenRoute(new Route.Adaptation("adapt:agility/wall_jump")));
     frames.put("server-open-route-guide", new ServerFrame.OpenRoute(new Route.Guide("golemancy", "crook")));
+    frames.put("server-open-route-mutate-leads", new ServerFrame.OpenRoute(new Route.MutateLeads()));
     frames.put("server-panel-open", new ServerFrame.PanelOpen(panel()));
     frames.put("server-panel-update", new ServerFrame.PanelUpdate(panel()));
     frames.put("server-panel-close", new ServerFrame.PanelClose(300));
@@ -205,6 +206,7 @@ final class FrameSamples {
     frames.put("client-open-masterwork", new ClientFrame.Open(new Route.Masterwork("swords")));
     frames.put("client-unmasterwork", new ClientFrame.Unmasterwork("swords"));
     frames.put("client-buy-mastery", new ClientFrame.BuyMastery("swords", "adapt:swords/bladedance"));
+    frames.put("client-open-mastery", new ClientFrame.OpenMastery("discovery", "adapt:discovery/scholar"));
     frames.put("client-masterwork", new ClientFrame.Masterwork("agility"));
     frames.put("client-asset-request", new ClientFrame.AssetRequest(List.of("alchemist:textures/gui/skill/alchemy.png",
         "alchemist:themes/alchemy.json")));
@@ -269,7 +271,7 @@ final class FrameSamples {
         List.of(List.of("adapt:agility/wall_jump")),
         List.of(enabled),
         List.of(wallJump),
-        List.of(new MasteryView("adapt:agility/leaps", "Leaps", ICON, List.of("adapt:agility/wall_jump"), "Soft landings"))
+        List.of(new MasteryView("adapt:agility/leaps", "Leaps", ICON, List.of("adapt:agility/wall_jump"), "Soft landings", "Choose skills"))
     );
     PreferenceView aesthetic = new PreferenceView("aesthetic-effects", "Aesthetic effects", "ON", List.of(
         new PreferenceChoiceView("ON", "On", IconRef.item("minecraft:lime_stained_glass_pane"), 1),

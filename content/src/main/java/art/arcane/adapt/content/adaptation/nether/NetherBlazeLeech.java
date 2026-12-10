@@ -106,7 +106,7 @@ public class NetherBlazeLeech extends SimpleAdaptation<NetherBlazeLeech.Config> 
     });
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof LivingRef target)) {
       return;

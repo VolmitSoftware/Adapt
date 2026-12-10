@@ -1,5 +1,6 @@
 package art.arcane.adapt.engine.gui;
 
+import art.arcane.adapt.api.internal.MenuPrompts;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
@@ -27,6 +28,7 @@ import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.util.common.inventorygui.GuiCloseSuppression;
 import art.arcane.adapt.util.common.inventorygui.GuiElement;
 import art.arcane.adapt.util.common.inventorygui.GuiFrame;
@@ -35,11 +37,17 @@ import art.arcane.adapt.util.common.inventorygui.GuiWindow;
 import art.arcane.adapt.util.common.misc.CustomModel;
 import art.arcane.adapt.util.common.misc.SoundPlayer;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.util.config.ConfigFileSupport;
+import art.arcane.adapt.util.config.ConfigHotload;
 import art.arcane.adapt.util.config.TomlCodec;
+import art.arcane.volmlib.util.hotload.ConfigHotloadEngine;
+import art.arcane.volmlib.util.io.AtomicFileIO;
 import art.arcane.volmlib.util.io.IO;
 import art.arcane.volmlib.util.localization.LanguageAudience;
 
 import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -63,6 +71,7 @@ public final class ConfigGui {
   private static final String ROOT_ADAPTATIONS_ALL = ROOT_ADAPTATIONS + ".$all";
   private static final Object WRITE_LOCK = new Object();
   private static final int MAX_VALUE_PREVIEW = 64;
+  static final int MAX_INPUT_LENGTH = 256;
   private static final Id BARREL = Id.minecraft("barrel");
   private static final Id BARRIER = Id.minecraft("barrier");
   private static final Id BOOK = Id.minecraft("book");
@@ -173,7 +182,13 @@ public final class ConfigGui {
         return;
       }
 
-      List<FieldEntry> entries = buildEntries(safePath, target.sectionObject(), target.sourceTag());
+      Object section = target.sectionObject();
+      if (section instanceof Map<?, ?> || section instanceof Collection<?> || section.getClass().isArray()) {
+        ConfigCollectionGui.open(player, safePath, listingPage(safePath), 0, page);
+        return;
+      }
+
+      List<FieldEntry> entries = buildEntries(safePath, section, target.sourceTag());
       openFieldEntries(player, safePath, entries, page);
     }
   }
@@ -224,21 +239,24 @@ public final class ConfigGui {
       }
 
       Object before = readPathValue(target.rootObject(), target.objectPath());
-      String beforeToml = TomlCodec.toToml(target.rootObject(), target.sourceTag());
-
-      if (!setPathValue(target.rootObject(), target.objectPath(), value, true)) {
+      String previous;
+      try {
+        previous = ConfigHotload.writeTracked(target.file(), () -> writeEdit(target, value));
+      } catch (IllegalArgumentException unsettable) {
         if (actor != null) {
           message(actor, AdaptLanguage.textStyled(TextFormat.RED.toString(), ConfigMessages.FAILED_SET_VALUE, untrusted("path", path)));
         }
         return false;
-      }
-
-      try {
-        String updatedToml = TomlCodec.toToml(target.rootObject(), target.sourceTag());
-        IO.writeAll(target.file(), updatedToml);
+      } catch (UnparsedFile unparsed) {
+        if (actor != null) {
+          message(actor, AdaptLanguage.textStyled(TextFormat.RED.toString(),
+              ConfigMessages.FILE_DOES_NOT_PARSE,
+              untrusted("file", target.file().getName()),
+              untrusted("error", unparsed.reason())
+          ));
+        }
+        return false;
       } catch (Throwable e) {
-        restore(target.file(), beforeToml);
-        target.reload().getAsBoolean();
         if (actor != null) {
           message(actor, AdaptLanguage.textStyled(TextFormat.RED.toString(),
               ConfigMessages.FAILED_PERSIST_UPDATE,
@@ -249,7 +267,7 @@ public final class ConfigGui {
       }
 
       if (!target.reload().getAsBoolean()) {
-        restore(target.file(), beforeToml);
+        restore(target.file(), previous);
         target.reload().getAsBoolean();
         if (actor != null) {
           message(actor, AdaptLanguage.textStyled(TextFormat.RED.toString(), ConfigMessages.RELOAD_REVERTED));
@@ -268,6 +286,28 @@ public final class ConfigGui {
       }
       return true;
     }
+  }
+
+  /**
+   * Sets the value in what the file holds now, not in the live config, so an edit on disk that the watcher has not
+   * applied yet survives the save. A missing file starts from the live config; an unreadable one is left alone.
+   * Returns the content it replaced.
+   */
+  private static ConfigHotloadEngine.Written<String> writeEdit(EditTarget target, Object value) throws IOException {
+    File file = target.file();
+    String previous = file.exists() ? IO.readAll(file) : TomlCodec.toToml(target.rootObject(), target.sourceTag());
+    Object edited;
+    try {
+      edited = ConfigFileSupport.parseSnapshot(previous, file, target.rootObject().getClass(), target.sourceTag(), null);
+    } catch (IOException unparsed) {
+      throw new UnparsedFile(unparsed);
+    }
+    if (!setPathValue(edited, target.objectPath(), value, true)) {
+      throw new IllegalArgumentException("No settable field at " + target.objectPath());
+    }
+    String updated = TomlCodec.toToml(edited, target.sourceTag());
+    AtomicFileIO.writeString(file.toPath(), updated);
+    return new ConfigHotloadEngine.Written<>(updated, previous);
   }
 
   public static void confirmAndApply(PlayerRef actor, String returnSectionPath, String valuePath, Object value) {
@@ -308,11 +348,11 @@ public final class ConfigGui {
     }
 
     if (Map.class.isAssignableFrom(type)) {
-      return new ElementDescriptor(ElementKind.MAP, false);
+      return new ElementDescriptor(ElementKind.MAP, true);
     }
 
     if (Collection.class.isAssignableFrom(type) || type.isArray()) {
-      return new ElementDescriptor(ElementKind.LIST, false);
+      return new ElementDescriptor(ElementKind.LIST, true);
     }
 
     if (value != null || isSectionType(type)) {
@@ -394,21 +434,14 @@ public final class ConfigGui {
         }
       });
     } else if (kind == ElementKind.NUMBER || kind == ElementKind.STRING) {
-      element.addLore(AdaptLanguage.textStyled(TextFormat.YELLOW.toString(), ConfigMessages.LEFT_CLICK_EDIT_CHAT));
-      element.onLeftClick((MenuClick e) -> {
-        ConfigInput service = ConfigInput.current();
-        if (service == null) {
-          message(player, AdaptLanguage.textStyled(TextFormat.RED.toString(), ConfigMessages.INPUT_UNAVAILABLE));
-          return;
-        }
-
-        service.beginSession(player, entry.path(), sectionPath, currentPage, entry.field().getType(), ConfigFieldMessages.label(entry.path()));
-      });
+      element.addLore(AdaptLanguage.textStyled(TextFormat.YELLOW.toString(), ConfigMessages.LEFT_CLICK_EDIT));
+      element.onLeftClick((MenuClick e) -> prompt(player, sectionPath, currentPage, entry));
     } else if (kind == ElementKind.SECTION) {
       element.addLore(AdaptLanguage.textStyled(TextFormat.GREEN.toString(), ConfigMessages.LEFT_CLICK_OPEN_SECTION));
       element.onLeftClick((MenuClick e) -> navigateTo(player, entry.path(), 0));
     } else if (kind == ElementKind.MAP || kind == ElementKind.LIST) {
-      element.addLore(AdaptLanguage.textStyled(TextFormat.RED.toString(), ConfigMessages.READ_ONLY));
+      element.addLore(AdaptLanguage.textStyled(TextFormat.GREEN.toString(), ConfigMessages.LEFT_CLICK_OPEN));
+      element.onLeftClick((MenuClick e) -> ConfigCollectionGui.open(player, entry.path(), sectionPath, currentPage, 0));
     } else if (kind == ElementKind.UNSUPPORTED) {
       element.addLore(AdaptLanguage.textStyled(TextFormat.RED.toString(), ConfigMessages.UNSUPPORTED_TYPE));
     }
@@ -440,8 +473,25 @@ public final class ConfigGui {
           .setSection(sectionCategory(entry.field().getName()))
           .setValue(entry.value() == null ? "" : Integer.toString(getSerializableFields(entry.value().getClass()).size()))
           .setActionLabel(ClickKind.LEFT, AdaptLanguage.text(ConfigMessages.LEFT_CLICK_OPEN_SECTION));
-      case MAP, LIST, UNSUPPORTED -> element.setRole(MenuRole.INFO).setValue(summarizeValue(entry.value()));
+      case MAP, LIST -> element.setRole(MenuRole.NAVIGATION)
+          .setValue(summarizeValue(entry.value()))
+          .setActionLabel(ClickKind.LEFT, AdaptLanguage.text(ConfigMessages.LEFT_CLICK_OPEN));
+      case UNSUPPORTED -> element.setRole(MenuRole.INFO).setValue(summarizeValue(entry.value()));
     }
+  }
+
+  /** Asks for a new value through the shared prompts; a value that does not parse asks again. */
+  private static void prompt(PlayerRef player, String sectionPath, int currentPage, FieldEntry entry) {
+    String current = entry.value() == null ? "" : String.valueOf(entry.value());
+    MenuPrompts.current().text(player, ConfigFieldMessages.label(entry.path()), current, MAX_INPUT_LENGTH, (String typed) -> {
+      ParseResult parsed = parseInputValue(entry.field().getType(), typed);
+      if (!parsed.success()) {
+        message(player, TextFormat.RED + parsed.error());
+        prompt(player, sectionPath, currentPage, entry);
+        return;
+      }
+      confirmAndApply(player, sectionPath, currentPage, entry.path(), parsed.value());
+    }, () -> navigateTo(player, sectionPath, currentPage));
   }
 
   private static void applyTyped(PlayerRef player, String sectionPath, int currentPage, FieldEntry entry, String text) {
@@ -996,6 +1046,12 @@ public final class ConfigGui {
     return normalized.substring(0, dot);
   }
 
+  /** The page that lists a setting: the core index lists only sections, so a top-level core value sits in General. */
+  private static String listingPage(String settingPath) {
+    String parent = parentPath(settingPath);
+    return parent.equals(ROOT_CORE) ? ROOT_CORE_GENERAL : parent;
+  }
+
   private static String joinPath(String base, String child) {
     String left = normalizePath(base);
     if (left.isBlank()) {
@@ -1073,6 +1129,19 @@ public final class ConfigGui {
 
     Object typedValue = coerceValue(value, targetField.getType());
     return setFieldValue(targetField, section, typedValue);
+  }
+
+  /** The setting at {@code path} and its value, or null when there is none. */
+  static FieldValue fieldAt(String path) {
+    EditTarget target = resolveEditTarget(path);
+    if (target == null) {
+      return null;
+    }
+    String objectPath = target.objectPath();
+    int dot = objectPath.lastIndexOf('.');
+    Object section = resolveSectionObject(target.rootObject(), dot < 0 ? "" : objectPath.substring(0, dot), false);
+    Field field = section == null ? null : findField(section.getClass(), objectPath.substring(dot + 1));
+    return field == null ? null : new FieldValue(field, getFieldValue(field, section));
   }
 
   private static Object readPathValue(Object root, String path) {
@@ -1232,7 +1301,7 @@ public final class ConfigGui {
       return AdaptLanguage.text(ConfigMessages.LIST_SIZE, trusted("count", collection.size()));
     }
     if (value.getClass().isArray()) {
-      return AdaptLanguage.text(ConfigMessages.ARRAY);
+      return AdaptLanguage.text(ConfigMessages.LIST_SIZE, trusted("count", Array.getLength(value)));
     }
 
     String text = String.valueOf(value)
@@ -1497,8 +1566,9 @@ public final class ConfigGui {
     spw.play(location, Sounds.ITEM_BOOK_PAGE_TURN, 0.3f, 1.855f);
   }
 
+  /** Results of menu edits go above the hotbar, never to chat. */
   static void message(PlayerRef player, String message) {
-    player.sendMessage(TextFormat.GRAY + "[" + TextFormat.DARK_RED + "Adapt" + TextFormat.GRAY + "]: " + message);
+    AdaptHud.actionBar(player, message);
   }
 
   private static SkillRegistry skillRegistry() {
@@ -1509,9 +1579,32 @@ public final class ConfigGui {
 
   private static void restore(File file, String content) {
     try {
-      IO.writeAll(file, content);
+      ConfigHotload.<Void>writeTracked(file, () -> {
+        AtomicFileIO.writeString(file.toPath(), content);
+        return new ConfigHotloadEngine.Written<>(content, null);
+      });
     } catch (Throwable failure) {
       AdaptLog.verbose("Failed to restore " + file.getPath() + ": " + failure.getMessage());
+    }
+  }
+
+  /** The file a menu edit would be written into does not parse, so the edit is refused. */
+  private static final class UnparsedFile extends IOException {
+    private UnparsedFile(IOException cause) {
+      super(cause);
+    }
+
+    /** The parser's own words, which name the line it stopped at. */
+    private String reason() {
+      Throwable deepest = getCause();
+      String reason = deepest.getMessage();
+      while (deepest.getCause() != null) {
+        deepest = deepest.getCause();
+        if (deepest.getMessage() != null && !deepest.getMessage().isBlank()) {
+          reason = deepest.getMessage();
+        }
+      }
+      return reason == null ? getCause().getClass().getSimpleName() : reason;
     }
   }
 
@@ -1546,6 +1639,9 @@ public final class ConfigGui {
         open(player, parent, 0);
       }
     }, 1);
+  }
+
+  record FieldValue(Field field, Object value) {
   }
 
   public record ParseResult(boolean success, Object value, String error) {

@@ -162,6 +162,8 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
   private void startBloom(PlayerRef player, BlockRef center, Id catalyst, Id spreadSurface,
                           int level, List<BlockRef> path, double ownershipRadius, BloomCharge charge) {
     int intervalTicks = Math.max(1, getSpreadIntervalTicks(level));
+    int batch = Math.max(1, (int) Math.round(getBlocksPerPulse(level)
+        * (masterworked(player) ? getConfig().masterworkSpreadSpeedMultiplier : 1D)));
     int[] cursor = {0};
     int[] totalChanged = {0};
     Runnable[] bloomTask = new Runnable[1];
@@ -179,7 +181,6 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
 
       int pulseChanged = 0;
       int[] pulseUnpaid = {0};
-      int batch = getBlocksPerPulse(level);
       BlockRef frontier = null;
       BooleanSupplier ensureCharged = () -> ensureBloomCharged(player, charge);
       for (int i = 0; i < batch && cursor[0] < path.size(); i++) {
@@ -421,7 +422,7 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
       return;
     }
 
-    int foodCost = masterworked(player) ? 0 : getFoodCost(level);
+    int foodCost = getFoodCost(level);
     if (player.foodLevel() < foodCost) {
       bloomFail(player, failAt, 0.9F, (FxEmitter fx) -> fx
           .particle(Particles.CRIMSON_SPORE, 3, 0, 0.2D, 0, 0.2D, 0.01D)
@@ -615,7 +616,7 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
   }
 
   private int getFoodCost(int level) {
-    return Math.max(1, (int) Math.round(getConfig().foodCostBase - (getLevelPercent(level) * getConfig().foodCostFactor)));
+    return Math.max(1, (int) Math.round(getConfig().foodCostBase - (costLevelPercent(level) * getConfig().foodCostFactor)));
   }
 
   private long getCooldownMillis(int level) {
@@ -675,6 +676,8 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
     double cooldownMillisFactor = 1100;
     @ConfigDoc(value = "Controls Xp Per Mushroom Placed for the Herbalism Spore Bloom adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerMushroomPlaced = 1.4;
+    @ConfigDoc(value = "Masterwork: multiplier on the blocks a masterworked bloom converts each pulse; the bloom covers the same ground, only faster.", impact = "Higher values make masterworked blooms finish sooner.")
+    double masterworkSpreadSpeedMultiplier = 2;
 
     public Config() {
       baseCost = 1;

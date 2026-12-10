@@ -142,9 +142,9 @@ public class GolemGathererCore extends SimpleAdaptation<GolemGathererCore.Config
   public boolean isPlayerPreferenceVisible(PlayerProfile player, PlayerPreference<?> preference) {
     Config config = getConfig();
     if (preference == GolemancyPreferences.MAGNET) {
-      return GathererRules.unlocked(getLevel(player), config.magnetLevel) && config.magnetRadius > 0D;
+      return GathererRules.unlocked(ownerEffectLevel(player.uuid()), config.magnetLevel) && config.magnetRadius > 0D;
     }
-    return preference != GolemancyPreferences.ABSORB_ORBS || GathererRules.essenceCap(config.essenceCapByLevel, getLevel(player)) > 0;
+    return preference != GolemancyPreferences.ABSORB_ORBS || GathererRules.essenceCap(config.essenceCapByLevel, ownerEffectLevel(player.uuid())) > 0;
   }
 
   @Override
@@ -195,7 +195,7 @@ public class GolemGathererCore extends SimpleAdaptation<GolemGathererCore.Config
         return GolemCapacity.Contribution.NONE;
       }
       Config config = getConfig();
-      return GathererRules.carryBonus(cores, ownerLevel(handle.owner()), config.carryBonusLevel, config.carryBonusFraction);
+      return GathererRules.carryBonus(cores, ownerEffectLevel(handle.owner()), config.carryBonusLevel, config.carryBonusFraction);
     }
   }
 

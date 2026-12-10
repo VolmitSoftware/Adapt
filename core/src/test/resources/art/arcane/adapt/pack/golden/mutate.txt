@@ -48,9 +48,9 @@ run adapt:ui/space ffffff <e011><e00f><e00d><e00b>
 run adapt:ui/text/92 5a4430 Level 4 · 3 knowledge
 run adapt:ui/space ffffff <e011><e00d><e00b>
 run adapt:ui/text/187 2e5619 Mutate
-run adapt:ui/space ffffff <e011><e00e><e00b>
-run adapt:ui/text/195 8d261d This cannot be undone
-run adapt:ui/space ffffff <e012><e010>
+run adapt:ui/space ffffff <e011><e00c><e00b>
+run adapt:ui/condensed/195 8d261d Permanent. No masterwork.
+run adapt:ui/space ffffff <e012><e00f><e00e><e00b>
 run adapt:ui/text/m1 f6edd8 Skills
 run adapt:ui/text/m1 b79c6e  / 
 run adapt:ui/text/m1 f6edd8 Agility

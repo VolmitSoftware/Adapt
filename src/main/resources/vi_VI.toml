@@ -3164,7 +3164,7 @@ lore1 = "Sát thương rơi trả bằng thức ăn"
 lore2 = "Khoảng thời gian lăn trước khi tiếp đất"
 lore3 = "Hồi Chiêu Cuộn Người"
 lore = ["Sát Thương Rơi Trả Bằng Thức Ăn", "Khoảng thời gian lăn trước khi tiếp đất", "Hồi Chiêu Lăn"]
-masterwork = "Cú cuộn hấp thụ phần sát thương rơi của nó mà không tốn thức ăn."
+masterwork = "Cú cuộn giữ trạng thái sẵn sàng lâu gấp đôi, nên bạn có thể ngồi xuống sớm hơn khi đang rơi."
 
 [adapt.agility.slipstream_slide]
 usage = "Nhấn cúi người khi đang chạy nhanh"
@@ -3174,7 +3174,7 @@ lore1 = "Tốc độ trượt (khối/giây)"
 lore2 = "Thời gian hồi chiêu trượt"
 lore3 = "Cấp tối đa: làm chậm những sinh vật bạn trượt xuyên qua"
 lore = ["Tốc độ trượt (khối/giây)", "Thời gian hồi chiêu trượt", "Cấp tối đa: làm chậm những sinh vật bạn trượt xuyên qua"]
-masterwork = "Trượt không tốn thanh đói, và Cuộn Người Tiếp Đất thành công đặt lại thời gian hồi trượt."
+masterwork = "Cuộn Người Tiếp Đất thành công đặt lại thời gian hồi trượt."
 hungry = "Quá đói"
 
 [adapt.agility.air_dash]
@@ -3184,7 +3184,7 @@ description = "Lướt về phía trước trên không theo phương ngang hoà
 lore1 = "Tốc Độ Lướt (khối/giây)"
 lore2 = "Số Lần Lướt Giữa Không Trung"
 lore = ["Tốc Độ Lướt (khối/giây)", "Số Lần Lướt Giữa Không Trung"]
-masterwork = "Lướt không tốn thanh đói và sẵn sàng sau bất kỳ cú nhảy nào, không chỉ khi nhảy lúc chạy nhanh."
+masterwork = "Lướt sẵn sàng sau bất kỳ cú nhảy nào, không chỉ khi nhảy lúc chạy nhanh."
 hungry = "Quá đói"
 
 [adapt.agility.cat_reflexes]
@@ -3215,7 +3215,7 @@ name = "Vận Động Viên Marathon"
 description = "Chạy nhanh tiêu hao ít độ bão hòa hơn, nên bạn chạy được xa hơn trước khi đói."
 lore1 = "Giảm Tiêu Hao Bão Hòa Khi Chạy Nước Rút"
 lore = ["Giảm Tiêu Hao Bão Hòa Khi Chạy Nước Rút"]
-masterwork = "Chạy nhanh và nhảy lúc chạy nhanh hoàn toàn không tốn độ bão hòa."
+masterwork = "Chạy nhanh cho bạn Tốc độ I."
 
 [adapt.agility.kip_up]
 usage = "Nhảy ngay sau khi trúng đòn"
@@ -3448,7 +3448,7 @@ lore5 = "Thời gian hồi sau khi bắt đầu đốn"
 lore6 = "Việc đốn dừng khi bạn thả ra"
 lore7 = "Việc đốn dừng nếu bạn đổi rìu"
 lore = ["Tỉ Lệ Giữ Độ Bền Mỗi Khúc Gỗ", "Độ bền rìu còn lại và thanh đói giới hạn số khúc gỗ có thể đổ", "Cây bị bào mòn dần ra ngoài từ vết chặt", "Điểm Đói Mỗi Khúc Gỗ", "Hồi Chiêu Sau Khi Bắt Đầu Đốn Cây", "Việc đốn dừng khi bạn thả ra", "Việc đốn dừng nếu bạn đổi rìu"]
-masterwork = "Đốn cây không tốn thanh đói."
+masterwork = "Đốn cây hồi lại sau 15 giây thay vì 30."
 
 [adapt.axe.throwing_axe]
 usage = "Nhấp chuột trái vào không khí khi cầm rìu"
@@ -3610,7 +3610,7 @@ lore1 = "Tỷ Lệ Chuyển Hướng Sát Thương"
 lore2 = "Phạm Vi Che Chắn"
 lore3 = "Ngưỡng Máu Thấp Của Đồng Minh"
 lore = ["Tỷ Lệ Chuyển Hướng Sát Thương", "Phạm Vi Che Chắn", "Ngưỡng Máu Thấp Của Đồng Minh"]
-masterwork = "Che Chắn không tốn thanh đói và vươn xa gấp đôi."
+masterwork = "Che Chắn vươn xa gấp đôi."
 
 [adapt.brewing.lingering]
 name = "Thuốc Kéo Dài"
@@ -3750,7 +3750,7 @@ trigger_join = "{first} + {second}"
 trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "Dịch chuyển chớp nhoáng thủ công được ưu tiên hơn Quay Về bằng nhảy đôi"
-masterwork = "Quay Về không còn tiêu hao đồng hồ, và sinh vật gần chỗ bạn biến mất bị làm chậm."
+masterwork = "Sinh vật gần chỗ bạn biến mất bị làm chậm."
 
 [adapt.chronos.time_bomb]
 usage = "Nhấp chuột phải bằng quả bom để ném."
@@ -3862,6 +3862,7 @@ unable_open_section = "Không thể mở vùng cấu hình: &f{path}"
 failed_set_value = "Lỗi đặt giá trị cấu hình tại &f{path}"
 failed_persist_update = "Không thể lưu cập nhật cấu hình: &f{error}"
 reload_reverted = "Việc tải lại cấu hình bị lỗi. Hoàn nguyên thay đổi tập tin."
+file_does_not_parse = "Không thể phân tích {file}: &f{error}"
 updated_value = "Cập nhật &f{path}&7 [{before}&7 -> {after}&7]"
 value = "Giá trị: &b{value}"
 path = "Đường dẫn: {path}"
@@ -3871,10 +3872,7 @@ state_disabled = "Trạng thái: Đã tắt"
 left_click_toggle = "Nhấp chuột trái: bật/tắt"
 left_click_next_value = "Nhấp chuột trái: giá trị kế tiếp"
 right_click_previous_value = "Nhấp chuột phải: giá trị trước"
-left_click_edit_chat = "Nhấp chuột trái: chỉnh sửa trong trò chuyện"
-input_unavailable = "Dịch vụ nhập dữ liệu không sẵn sàng."
 left_click_open_section = "Nhấp chuột trái: mở phần"
-read_only = "Chỉ đọc"
 unsupported_type = "Kiểu không được hỗ trợ"
 no_settings = "Không có thiết lập trong phần này"
 configure_path = "Cấu hình: &f{path}"
@@ -3905,6 +3903,11 @@ page = "Trang: {page}/{pages}"
 help_left_click = "Chuột trái: mở/sửa/bật tắt"
 help_escape = "ESC: trở về trang cha"
 nav_open_section = "Chuột trái: mở phần"
+left_click_edit = "Nhấp chuột trái: chỉnh sửa"
+left_click_open = "Nhấp chuột trái: mở"
+right_click_remove = "Nhấp chuột phải: xóa"
+add_entry = "Thêm mục"
+new_key = "Khóa mới"
 
 [adapt.config.gui.contains_settings]
 one = "chứa {count} thiết lập"
@@ -3947,11 +3950,8 @@ general = "Chung"
 
 [adapt.config.input]
 enter_value = "&bNhập giá trị cho &f{label}"
-path = "&bĐường dẫn: &f{path}"
-expected_type = "&bKiểu yêu cầu: &f{type}"
 type_cancel = "&7Nhập &fcancel &7để hủy."
 timed_out = "Hết thời gian nhập cấu hình."
-edit_cancelled = "Đã hủy chỉnh sửa cấu hình."
 try_again_or_cancel = "&7Thử lại hoặc nhập &fcancel&7."
 unknown_target_type = "Không rõ kiểu mục tiêu."
 expected_one_character = "Cần đúng một ký tự."
@@ -3967,7 +3967,6 @@ unnamed = "Không tên"
 null = "null"
 map = "ánh xạ({count})"
 list = "danh sách({count})"
-array = "mảng"
 
 [adapt.crafting.deconstruction]
 usage = "Thả vật phẩm, rồi cúi người + nhấp chuột phải vào nó bằng kéo"
@@ -4017,7 +4016,7 @@ lore2 = "Đồ để lại bên trong sẽ mất khi đóng"
 lore3 = "Bàn hợp lệ: Đe, Chế Tạo, Đá Mài, Bản Đồ Học, Máy Cắt Đá, Máy Dệt"
 lore = ["MỌI VẬT PHẨM BẠN QUÊN TRONG BÀN KHI ĐÓNG SẼ MẤT VĨNH VIỄN!", "Đồ để lại bên trong sẽ mất khi đóng"]
 lore4 = "Thanh đói tiêu hao mỗi lần mở trạm di động"
-masterwork = "Trạm di động không tốn thanh đói và mở lại được sau 2 giây."
+masterwork = "Trạm di động mở lại được sau 2 giây."
 
 [adapt.crafting.skulls]
 name = "Đầu Lâu Chế Tạo Được"
@@ -4115,7 +4114,8 @@ lore1 = "Giá tốt hơn tốn cấp kinh nghiệm"
 lore2 = "Tỉ lệ có giá tốt hơn"
 lore3 = "Cấp kinh nghiệm bị tiêu"
 lore = ["Giá tốt hơn tốn cấp kinh nghiệm", "Tỉ lệ có giá tốt hơn", "Cấp kinh nghiệm bị tiêu"]
-masterwork = "Giá tốt hơn không còn tốn cấp kinh nghiệm."
+masterwork = "Khi giá tốt hơn không xuất hiện, thanh hành động sẽ báo cho bạn."
+no_deal = "Lần này không có giá tốt hơn"
 needs = "Cần {levels} cấp"
 
 [adapt.discovery.better_mending]
@@ -4126,7 +4126,8 @@ lore1 = "Độ bền mỗi điểm kinh nghiệm"
 lore2 = "Điểm Kinh Nghiệm Tối Đa Mỗi Lần Sửa"
 lore3 = "Hồi Chiêu Sửa Chữa"
 lore = ["Độ Bền Mỗi Điểm Kinh Nghiệm", "Điểm Kinh Nghiệm Tối Đa Mỗi Lần Sửa", "Hồi Chiêu Sửa Chữa"]
-masterwork = "Lần nhấn sửa xong món trên tay dùng phần XP còn lại cho giáp Sửa Chữa bạn đang mặc."
+masterwork = "Sau mỗi lần nhấn, thanh hành động hiện số XP còn cần để sửa xong món đồ."
+remaining = "Còn {xp} XP để sửa xong"
 
 [adapt.discovery.archaeologist]
 name = "Nhà Khảo Cổ"
@@ -4146,7 +4147,7 @@ lore1 = "Phạm Vi Tìm Công Trình"
 lore2 = "Hồi Chiêu Xung"
 lore = ["Phạm Vi Tìm Công Trình", "Hồi Chiêu Xung"]
 lore_cost_hunger = "Thanh đói tiêu hao mỗi xung"
-masterwork = "Xung không còn tốn thanh đói."
+masterwork = "Xung tìm xa hơn 50%."
 
 [adapt.discovery.insight]
 name = "Thấu Hiểu"
@@ -4257,7 +4258,7 @@ lore1 = "Hồi Chiêu Đổi Lại"
 lore2 = "Chi Phí Lapis"
 lore = ["Hồi Chiêu Đổi Lại", "Chi Phí Lapis"]
 lore_cost_xp = "Chi phí cấp kinh nghiệm"
-masterwork = "Đổi lại chỉ tốn lưu ly, không tốn cấp XP."
+masterwork = "Ngồi xuống và nhấp chuột phải vào không khí để đổi lại bàn phù phép bạn thấy từ xa, không chỉ trong 5 khối."
 needs = "Cần {lapis} lưu ly và {levels} cấp"
 
 [adapt.enchanting.bookshelf_attunement]
@@ -4308,7 +4309,7 @@ saved = "Đã Thu Hồi Vật Phẩm Liên Kết Linh Hồn"
 cooling = "Liên Kết Linh Hồn đang nạp lại"
 cooling_message = "Liên Kết Linh Hồn đang nạp lại: {duration}"
 lore = ["Cấp kinh nghiệm mỗi lần cứu", "Thời gian hồi liên kết lại"]
-masterwork = "Giữ lại vật phẩm liên kết khi chết không tốn cấp XP."
+masterwork = "Vật phẩm được giữ lại sẽ trở về tay chính khi tay đó trống."
 failed = "Liên Kết Linh Hồn thất bại: cần {levels} cấp"
 
 [adapt.enchanting.arcane_siphon]
@@ -4430,7 +4431,7 @@ lore4 = "Thời Gian Làm Chậm"
 lore5 = "Hồi Chiêu Sóng"
 lore6 = "Chi Phí Thanh Đói"
 lore = ["Bán Kính Sóng", "Hệ Số Sát Thương Xẻng", "Lực Hất Lùi", "Thời Gian Làm Chậm", "Hồi Chiêu Sóng", "Chi Phí Thanh Đói"]
-masterwork = "Sóng không tốn thanh đói, và mỗi cục đất của Ném Cục Đất trúng sinh vật giảm 2 giây thời gian hồi."
+masterwork = "Mỗi cục đất của Ném Cục Đất trúng sinh vật giảm 2 giây thời gian hồi."
 
 [adapt.excavation.burrow]
 hungry = "Quá đói"
@@ -4442,7 +4443,7 @@ lore2 = "Độ Bền Mỗi Khối"
 lore3 = "Hồi Chiêu Đào Hang"
 lore = ["Độ Sâu Đào Hang Tối Đa", "Độ Bền Mỗi Khối", "Hồi Chiêu Đào Hang", "Chi Phí Thanh Đói"]
 lore4 = "Chi Phí Thanh Đói"
-masterwork = "Đào hang không tốn thanh đói, và nhảy ở đáy hầm mới đào bật bạn lên miệng hầm."
+masterwork = "Nhảy ở đáy hầm mới đào bật bạn lên miệng hầm."
 
 [adapt.excavation.grave_digger]
 name = "Kẻ Đào Mộ"
@@ -4729,7 +4730,7 @@ lore3 = "Cấp độ để liên kết golem Băng Giá"
 lore4 = "Cấp độ để liên kết golem Đồng"
 lore5 = "Cấp độ để liên kết golem Sắt"
 lore = ["Số golem bạn có thể sở hữu", "Số giây mỗi nghi thức liên kết", "Cấp độ để liên kết golem Băng Giá", "Cấp độ để liên kết golem Đồng", "Cấp độ để liên kết golem Sắt"]
-masterwork = "Liên kết golem không tốn cấp kinh nghiệm."
+masterwork = "Nghi thức liên kết chỉ mất một nửa thời gian."
 
 [adapt.golemancy.frost_frame]
 name = "Khung Băng Giá"
@@ -5094,10 +5095,8 @@ removed = "Đã gỡ Nút {node}"
 remove_failed = "Hiện không thể gỡ nút này"
 not_owner = "Nút này thuộc về người chơi khác"
 gone = "Nút này không còn ở đây"
-tag_prompt = "Nhập một thẻ vật phẩm như #logs vào khung chat"
+tag_prompt = "Thẻ vật phẩm, ví dụ #logs"
 tag_invalid = "{tag} không phải là thẻ vật phẩm"
-tag_cancelled = "Đã hủy nhập thẻ"
-tag_timed_out = "Đã hết thời gian nhập thẻ"
 
 [adapt.golemancy.node_gui]
 position = "Khối: {x}, {y}, {z}"
@@ -5335,7 +5334,7 @@ lore1 = "Bán kính hào quang"
 lore2 = "Sức Mạnh Hào Quang Tăng Trưởng"
 lore3 = "Thức ăn tốn mỗi lần lớn"
 lore = ["Bán kính hào quang", "Sức Mạnh Hào Quang Tăng Trưởng", "Thức ăn tốn mỗi lần lớn"]
-masterwork = "Hào quang không còn tốn thanh đói."
+masterwork = "Hào quang vươn xa hơn 25%."
 
 [adapt.herbalism.hippo]
 name = "Hà Mã Thảo Dược"
@@ -5407,7 +5406,7 @@ lore1 = "Bán kính gieo hạt"
 lore2 = "Số cây trồng tối đa mỗi lần"
 lore3 = "Thời gian hồi chiêu gieo hạt"
 lore = ["Bán kính gieo hạt", "Số cây trồng tối đa mỗi lần", "Thời gian hồi chiêu gieo hạt"]
-masterwork = "Gieo hạt cày đất trống và cỏ trong tầm thành đất canh tác rồi trồng lên."
+masterwork = "Gieo hạt cũng cày đất trống và cỏ trong tầm bằng cuốc trên thanh nhanh, 1 độ bền mỗi khối."
 
 [adapt.herbalism.compost_cascade]
 usage = "Cúi người + nhấp chuột phải vào thùng ủ phân."
@@ -5454,7 +5453,7 @@ lore2 = "Bán Kính Nở Rộ"
 lore3 = "Hồi Chiêu Nở Rộ"
 lore4 = "Chi Phí Nấm"
 lore = ["Số chỗ nền mỗi đợt nở rộ", "Bán Kính Nở Rộ", "Hồi Chiêu Nở Rộ", "Chi Phí Nấm", "Thức Ăn Mỗi Đợt Nở Rộ"]
-masterwork = "Nở rộ không còn tốn thanh đói."
+masterwork = "Nở hoa lan nhanh gấp đôi."
 lore5 = "Thức Ăn Mỗi Đợt Nở Rộ"
 
 [adapt.hunter.adrenaline]
@@ -5584,7 +5583,7 @@ description = "Gây thêm sát thương và nhận thêm vật phẩm rơi từ 
 lore1 = "Sát thương thưởng lên đại thú"
 lore2 = "Cơ hội rơi thêm từ đại thú"
 lore = ["Sát thương thưởng lên đại thú", "Cơ hội rơi thêm từ đại thú"]
-masterwork = "Phần thưởng sát thương tính cho mọi sinh vật cấp trùm."
+masterwork = "Phần thưởng sát thương cũng tính cho hoglin, zoglin, piglin hung bạo, ghast, pháp sư triệu hồi, gấu Bắc Cực và breeze."
 
 [adapt.hunter.blood_trail]
 name = "Dấu Máu"
@@ -5900,7 +5899,7 @@ description = "Sải bước trên dung nham, đổi lại tốn độ no, cho �
 lore1 = "Tốc Độ Bước Trên Dung Nham"
 lore2 = "Điểm đói tốn mỗi lần đẩy"
 lore = ["Tốc Độ Bước Trên Dung Nham", "Điểm đói tốn mỗi lần đẩy"]
-masterwork = "Đi trên dung nham không còn tốn thanh đói."
+masterwork = "Kháng Lửa từ đi trên dung nham kéo dài 10 giây thay vì 4."
 hungry = "Quá đói để đi trên dung nham"
 
 [adapt.nether.ghast_ward]
@@ -5994,7 +5993,7 @@ description = "Quặng đào được tự động nung chảy, có tỉ lệ ch
 lore1 = "Quặng Sắt, Vàng Và Đồng Rơi Ra Thỏi"
 lore2 = "% Cơ Hội Có Thêm Một Thỏi"
 lore = ["Quặng Sắt, Vàng Và Đồng Rơi Ra Thỏi", "% Cơ Hội Có Thêm Một Thỏi"]
-masterwork = "Mảnh vỡ cổ đại cũng nung thành mảnh netherite, một đổi một, không có lượt tung thêm."
+masterwork = "Vật phẩm đã nung chịu lửa, không cháy trong dung nham hay lửa."
 
 [adapt.pickaxe.chisel]
 usage = "Nhấp chuột phải vào quặng bằng cúp không có Chạm Lụa hoặc Hàn Gắn"
@@ -6116,7 +6115,7 @@ lore1 = "Cơ Hội Nhận Lại Mũi Tên Khi Trúng"
 lore2 = "Cơ hội: "
 chance = "Cơ hội: {chance}"
 lore = ["Cơ Hội Nhận Lại Mũi Tên Khi Trúng", "Cơ hội: "]
-masterwork = "Mũi tên cắm vào khối bay thẳng về túi đồ của bạn."
+masterwork = "Mũi tên cắm vào khối trong vòng 8 khối quanh bạn bay thẳng về túi đồ của bạn."
 
 [adapt.ranged.web_shot]
 name = "Bẫy Mạng Nhện"
@@ -6318,7 +6317,7 @@ lore1 = "Mọi sát thương chí tử đều kích hoạt thoát hiểm"
 lore2 = "Hồi Chiêu Thoát Hiểm"
 lore3 = "Tốn một ngọc Ender"
 lore = ["Mọi sát thương chí tử đều kích hoạt thoát hiểm", "Hồi Chiêu Thoát Hiểm", "Tốn một ngọc Ender"]
-masterwork = "Thoát thân không còn tốn ngọc ender."
+masterwork = "Hiệu ứng Kháng cự sau khi thoát thân kéo dài gấp đôi."
 
 [adapt.rift.pearl_rebound]
 name = "Ngọc Nảy"
@@ -6473,7 +6472,7 @@ description = "Lao vụt tới trên một tia nước. Tốn thanh đói và m�
 lore1 = "Lực Bùng Nổ"
 lore2 = "Số Lần Phản Lực"
 lore = ["Lực Bùng Nổ", "Số Lần Phản Lực"]
-masterwork = "Phản lực không tốn thanh đói."
+masterwork = "Phản lực đẩy mạnh hơn 25%."
 
 [adapt.seaborn.brine_skin]
 name = "Da Nước Mặn"
@@ -6499,7 +6498,7 @@ description = "Khi bạn ở trong nước hoặc dưới mưa, di chuyển, đ�
 lore1 = "Thức Ăn Và Độ No Mỗi Phút"
 lore2 = "Vẫn No Sau Khi Khô"
 lore = ["Thức Ăn Và Độ No Mỗi Phút", "Vẫn No Sau Khi Khô"]
-masterwork = "Khi ướt, hồi máu tự nhiên và hiệu ứng Đói không tốn thanh đói."
+masterwork = "Khi ướt, bạn hồi 1 trái tim mỗi phút."
 
 [adapt.skill.agility]
 name = "Nhanh Nhẹn"
@@ -6599,7 +6598,6 @@ unlock_quip_1 = "Tò mò lại được đền đáp"
 unlock_quip_2 = "Bạn nhìn nơi chẳng ai nhìn"
 masterwork_perk = "Nhà Tự Nhiên Học: một loài có phần thưởng Ghi Chép Thực Địa đã đạt mức trần sẽ thành Đã Nghiên Cứu. Thấu Hiểu đọc toàn bộ về nó ngay lập tức, bạn thấy nó xuyên tường trong vòng {range} khối, và đòn đánh đầu tiên của nó vào bạn trong mỗi trận không gây tác dụng gì. Một trận kết thúc sau {fight} không bị sinh vật đó đánh trúng."
 masterwork_capstone = "Bạn thấy các sinh vật Đã Nghiên Cứu xuyên tường trong vòng {range} khối, và đòn đánh đầu tiên của bạn lên một con trong mỗi trận là đòn chí mạng."
-scholar_skip = "Học Giả: kỹ năng bỏ qua {n}"
 
 [adapt.skill.discovery.group]
 exploring = "Khám phá"
@@ -6665,7 +6663,7 @@ foragers_table = "Bàn Của Người Hái Lượm"
 [adapt.skill.herbalism.mastery_perk]
 tended_ground = "Khi cầm hoa, Hào Quang Tăng Trưởng hoạt động nơi bạn nhìn, xa tới {blocks} khối."
 field_hand = "Mỗi lượt trồng lại đặt lại thời gian hồi của Người gieo hạt. Ủ Phân Dây Chuyền vươn xa thêm {blocks} khối."
-foragers_table = "Ăn khi đã no sẽ tích trữ tới {food} thức ăn. Khiên Đói dùng phần tích trữ trước."
+foragers_table = "Bữa ăn Hà Mã Đói vượt quá no cho Kháng Cự I trong {seconds} giây."
 
 [adapt.skill.hunter]
 name = "Thợ Săn"
@@ -6674,7 +6672,7 @@ description = "Săn bắn là về hành trình chứ không phải kết quả.
 quip = "Quan trọng là hành trình. Và chiến lợi phẩm."
 unlock_quip_1 = "Có thứ ngoài kia nên lo lắng"
 unlock_quip_2 = "Giờ săn với thêm chút hận thù"
-masterwork_perk = "Cuồng Huyết: mỗi đòn bạn nhận tăng lợi ích khi trúng đòn thêm một cấp, tối đa +{stacks}, trong {time}; đánh trả sẽ làm mới. Lợi ích khi trúng đòn không tốn thanh đói và không bao giờ làm bạn trúng độc."
+masterwork_perk = "Cuồng Huyết: mỗi đòn bạn nhận tăng lợi ích khi trúng đòn thêm một cấp, tối đa +{stacks}, trong {time}; đánh trả sẽ làm mới."
 masterwork_capstone = "Khi có {stacks} cộng dồn Cuồng Huyết, đòn đánh của bạn đẩy lùi kẻ tấn công xa gấp {factor} lần."
 
 [adapt.skill.hunter.group]
@@ -6740,7 +6738,7 @@ quip = "Khoảng cách là ngôn ngữ tình yêu"
 unlock_quip_1 = "Ngắm nhỏ, trượt nhỏ"
 unlock_quip_2 = "Đủ gần là đủ xa"
 masterwork_perk = "Phát Bắn Định Sẵn: giữ dây căng tối đa trong {time} để Tập Trung. Phát bắn đó luôn ghim chặt, xuyên thêm {pierce} mục tiêu, và tự khóa mục tiêu như Tên Tầm Tâm."
-masterwork_capstone = "Phát Bắn Định Sẵn bỏ qua hiệu ứng làm chậm của Kéo Cung Nặng."
+masterwork_capstone = "Phát Bắn Định Sẵn: chỉ cần giữ dây căng tối đa trong {time} để Tập Trung."
 
 [adapt.skill.ranged.mastery]
 long_draw = "Kéo Dài"
@@ -7025,15 +7023,22 @@ tonic_rack = "Kệ thuốc bổ"
 
 [adapt.skill.brewing.mastery_perk]
 poisoners_rack = "Thuốc ném của sáu loại thuốc có hại để lại một đám mây {radius} khối trong {time}."
-tonic_rack = "Uống một trong năm loại thuốc bổ sẽ làm mới các thuốc bổ khác đang có hiệu lực theo thời lượng của nó."
+tonic_rack = "Mỗi thuốc bổ bạn uống, trừ Bão hòa, kéo dài thêm {share}."
 
 [adapt.skill.architect.mastery]
 high_steel = "Thép Trên Cao"
 site_stores = "Kho Công Trường"
 
 [adapt.skill.architect.mastery_perk]
-high_steel = "Giàn giáo và nền móng tạm thời của bạn không bao giờ tan biến khi bạn ở trong vòng {range} khối."
+high_steel = "Giàn giáo và nền móng tạm thời của bạn đứng thêm tối đa {hold} giây sau khi hết giờ khi bạn ở trong vòng {range} khối."
 site_stores = "Tẩy Của Thợ Xây thu lại cùng lúc cả một hàng khối liền nhau bạn đã đặt, tối đa {blocks} khối."
+
+[adapt.skill.discovery.scholar]
+open = "Chọn kỹ năng"
+skip = "Bỏ qua"
+feed = "Nạp"
+skipped = "Đã bỏ qua"
+full = "Đầy"
 
 [adapt.skill.discovery.mastery]
 field_guide = "Sổ Tay Thực Địa"
@@ -7324,7 +7329,7 @@ lore1 = "Bán Kính Lốc Xoáy"
 lore2 = "Sát Thương Lốc Xoáy"
 lore3 = "Hồi Chiêu Lốc Xoáy"
 lore = ["Bán Kính Lốc Xoáy", "Sát Thương Lốc Xoáy", "Hồi Chiêu Lốc Xoáy", "Độ No Tiêu Hao", "Độ Bền Kiếm Tiêu Hao"]
-masterwork = "Lốc xoáy không còn tốn thanh đói hay độ bền kiếm."
+masterwork = "Lốc xoáy vươn xa hơn 25%."
 lore4 = "Độ No Tiêu Hao"
 lore5 = "Độ Bền Kiếm Tiêu Hao"
 
@@ -7360,7 +7365,7 @@ description = "Mài kiếm để có hiệu ứng sắc bén tạm thời, đổ
 lore1 = "Sát thương cộng thêm khi đánh bằng kiếm"
 lore2 = "Thời Gian Tăng Cường"
 lore = ["Sát thương cộng thêm khi đánh bằng kiếm", "Thời Gian Tăng Cường", "Độ Bền Kiếm Tiêu Hao", "Cấp Kinh Nghiệm Tiêu Hao", "Hồi Chiêu Nghi Thức"]
-masterwork = "Nghi thức không còn tốn cấp kinh nghiệm hay độ bền kiếm."
+masterwork = "Hiệu ứng mài sắc kéo dài gấp đôi."
 lore4 = "Cấp Kinh Nghiệm Tiêu Hao"
 lore5 = "Hồi Chiêu Nghi Thức"
 lore3 = "Độ Bền Kiếm Tiêu Hao"
@@ -7431,7 +7436,7 @@ lore1 = "Bán Kính Triệu Hồi"
 lore2 = "Hồi Chiêu Triệu Hồi"
 lore = ["Bán Kính Triệu Hồi", "Hồi Chiêu Triệu Hồi"]
 lore_cost_hunger = "Chi phí thanh đói mỗi lần gọi"
-masterwork = "Triệu hồi không tốn thanh đói và thời gian hồi giảm một nửa."
+masterwork = "Thời gian hồi triệu hồi giảm một nửa."
 hungry = "Quá đói"
 no_pet = "Không có thú cưng để gọi về"
 no_spot = "Không có chỗ an toàn"
@@ -7716,7 +7721,7 @@ lore2 = "Lực Hất Lùi"
 lore3 = "Hồi Chiêu Cú Vỗ"
 lore = ["Phạm Vi Sóng Xung Kích", "Lực Hất Lùi", "Hồi Chiêu Cú Vỗ", "Chi Phí Thanh Đói"]
 lore4 = "Chi Phí Thanh Đói"
-masterwork = "Vỗ tay không tốn thanh đói và gây sát thương nhẹ cho mọi thứ nó đẩy."
+masterwork = "Vỗ tay gây sát thương nhẹ cho mọi thứ nó đẩy."
 
 [adapt.unarmed.iron_fists]
 name = "Nắm Đấm Sắt"
@@ -7734,7 +7739,7 @@ lore1 = "Lực Ném"
 lore2 = "Hồi Chiêu Túm Ném"
 lore3 = "Kiệt Sức Mỗi Lần Ném"
 lore = ["Lực Ném", "Hồi Chiêu Túm Ném", "Kiệt Sức Mỗi Lần Ném"]
-masterwork = "Ném không gây kiệt sức, và mục tiêu bị quăng tiếp đất kèm một sóng xung kích nhỏ."
+masterwork = "Mục tiêu bị quăng tiếp đất kèm một sóng xung kích nhỏ."
 
 [adapt.unarmed.second_wind]
 name = "Sức Lực Hồi Sinh"
@@ -7742,7 +7747,7 @@ description = "Hạ gục bằng tay không hồi thanh đói và cho một đ�
 lore1 = "Thanh Đói Hồi Phục"
 lore2 = "Thời Gian Hồi Phục"
 lore = ["Thanh Đói Hồi Phục", "Thời Gian Hồi Phục"]
-masterwork = "Hạ gục bằng tay không còn làm mới thời gian Chuỗi Liên Hoàn."
+masterwork = "Hạ gục bằng tay không giữ thời gian Chuỗi Liên Hoàn lâu hơn 2 giây cho đến cú đánh tiếp theo."
 
 [adapt.unarmed.meditation]
 usage = "Giữ cúi người, đứng yên và để tay trống"
@@ -35911,7 +35916,7 @@ searching = "Đang tìm {structure}"
 search_found = "Đã tìm thấy {structure}: {direction}, {distance} khối"
 search_none = "Không có {structure} chưa tìm thấy trong vùng đã khám phá trong phạm vi {range} khối"
 new_waypoint = "Điểm mốc mới"
-name_prompt = "Nhập tên cho điểm mốc tại chỗ bạn đứng."
+name_prompt = "Tên điểm mốc"
 waypoint_added = "Đã đặt điểm mốc {name}"
 waypoints_full = "Điểm mốc đã đầy ({max})"
 pins_full = "Ghim đã đầy ({max})"
@@ -36138,7 +36143,7 @@ anvil = "Thả đe lên quái, và dùng đe và đá mài"
 [adapt.xp_guide.nether]
 ore = "Đào thạch anh Nether, vàng Nether và mảnh vụn cổ đại"
 kill = "Giết quái Nether, bộ xương Wither và Wither"
-wither = "Đánh Wither và chịu sát thương Wither"
+wither = "Đánh Wither và chịu sát thương Wither từ bộ xương Wither hoặc Wither"
 rose = "Phá hoa hồng wither"
 
 [adapt.xp_guide.pickaxe]
@@ -36146,7 +36151,7 @@ combat = "Đánh quái bằng cuốc"
 mine = "Đào bằng cuốc, nhiều nhất với quặng và quặng đá phiến sâu"
 
 [adapt.xp_guide.ranged]
-shoot = "Bắn tên"
+shoot = "Mũi tên trúng sinh vật"
 hit = "Bắn trúng bằng tên, nhiều hơn khi ở xa hơn"
 kill = "Giết quái khi cầm cung hoặc nỏ"
 
@@ -36287,10 +36292,27 @@ confirm_learn = "Xác nhận học"
 confirm_reset = "Xác nhận đặt lại"
 confirm_unmutate = "Xác nhận hủy đột biến"
 confirm_mutate = "Xác nhận đột biến"
+unmasterwork = "Hủy kiệt tác"
+confirm_unmasterwork = "Xác nhận hủy"
 get_book = "Nhận menu sách"
 
 [adapt.gui.recipe]
 brew_needs = "Nhiên liệu {fuel} bột quỷ lửa · Nguyên liệu thêm bằng tay"
+
+[adapt.tool.menu]
+close = "Đóng"
+
+[adapt.window]
+crafting_table = "Bàn Chế Tạo Di Động"
+grindstone = "Đá Mài Di Động"
+anvil = "Đe Di Động"
+stonecutter = "Máy Cắt Đá Di Động"
+cartography_table = "Bàn Bản Đồ Di Động"
+loom = "Khung Dệt Di Động"
+ender_chest = "Rương Ender Khe Nứt"
+rift_container = "Truy Cập Khe Nứt"
+pocket_stand = "Bàn Bỏ Túi"
+long_arm = "Nghiên Cứu Tay Dài"
 
 [adapt.tool.enchanting.runed_book]
 name = "Sách Rune"
@@ -42947,7 +42969,8 @@ usage = "Cúi người + nhấp chuột trái vào nước bằng Chìa Khóa, n
 name = "Hàng Hóa Từ Xa"
 description = "Liên kết một golem của bạn bằng Chìa Khóa Thánh Tích, rồi mở hàng hóa của nó từ bất cứ đâu trong thế giới của nó khi nó được tải. Liên kết sẽ thay thế liên kết cũ của Chìa Khóa. Chìa Khóa Cổng đến từ Truy Cập Từ Xa."
 lore1 = "Golem Liên Kết Cùng Lúc"
-title = "Hàng Của Golem"
+title = "Hàng Của Golem (chỉ lấy ra)"
+empty = "Golem này không mang gì cả."
 usage = "Cúi người + nhấp chuột phải vào golem bằng Chìa Khóa."
 
 [adapt.mutated.signature.rift.ranged.first]
@@ -43741,7 +43764,7 @@ lore1 = "Phần của đòn bị chặn"
 
 [adapt.mutated.signature.stealth.pickaxe.first]
 name = "Cuốc Của Kẻ Trộm"
-description = "Bẫy của Cảm Nhận Bẫy mà bạn đào rơi ra thành vật phẩm mà không bị kích hoạt: dây bẫy và bàn đạp áp lực, rồi rương bẫy rỗng, rồi cảm biến sculk và sculk rít."
+description = "Bẫy của Cảm Nhận Bẫy mà bạn đào rơi ra thành vật phẩm mà không bị kích hoạt: dây bẫy và bàn đạp áp lực, rồi rương bẫy rỗng, rồi, với Mềm mại, cảm biến sculk và sculk rít."
 lore1 = "Nhóm bẫy bạn có thể lấy"
 usage = "Cúi người và đào cái bẫy mà Cảm Nhận Bẫy chỉ cho bạn, bằng cúp."
 
@@ -45279,7 +45302,7 @@ lore3 = "Xoay về bức tường trong phạm vi 3 khối"
 lore4 = "Xoay lên bề mặt trong phạm vi 8 khối"
 lore5 = "Xoay không cần bề mặt gần đó"
 lore = ["Số giây thoát khỏi trọng lực thế giới", "Số khối rơi được bỏ qua sau khi đổi", "Xoay về bức tường trong phạm vi 3 khối", "Xoay lên bề mặt trong phạm vi 8 khối", "Xoay không cần bề mặt gần đó"]
-masterwork = "Đổi trọng lực không tốn thanh đói và không phải chờ sau khi trở về trọng lực thường."
+masterwork = "Không phải chờ sau khi trở về trọng lực thường."
 
 [adapt.skill.architect.group]
 building = "Xây dựng"

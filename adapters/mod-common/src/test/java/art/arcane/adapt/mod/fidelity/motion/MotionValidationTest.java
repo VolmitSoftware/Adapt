@@ -57,6 +57,29 @@ class MotionValidationTest {
     }
 
     @Test
+    void aBlinkClaimFarFromTheReplayArrivalIsRejected() {
+        MotionAbility blink = (MotionBody body, MotionInput input, MotionState state,
+                               MotionTuning tuning) -> MotionResult.blink(state, new Vec3(5.0D, 0.0D, 0.0D));
+        MotionBody body = MotionKernelTest.body(true, new Vec3(0.0D, 64.0D, 0.0D), Vec3.ZERO);
+        MotionValidation.Verdict verdict = MotionValidation.check(blink, body, press(), MotionState.IDLE, TUNING,
+            new Vec3(0.0D, 64.0D, 7.0D), Vec3.ZERO, 0);
+        assertFalse(verdict.accepted());
+        assertEquals("drift", verdict.reason());
+    }
+
+    @Test
+    void aBlinkLandsAtTheReplayArrivalAndGrantsNoReachForWhereTheClientStrayed() {
+        MotionAbility blink = (MotionBody body, MotionInput input, MotionState state,
+                               MotionTuning tuning) -> MotionResult.blink(state, new Vec3(5.0D, 0.0D, 0.0D));
+        MotionBody body = MotionKernelTest.body(true, new Vec3(0.0D, 64.0D, 0.0D), Vec3.ZERO);
+        MotionValidation.Verdict verdict = MotionValidation.check(blink, body, press(), MotionState.IDLE, TUNING,
+            new Vec3(5.0D, 64.0D, 3.0D), Vec3.ZERO, 0);
+        assertTrue(verdict.accepted(), verdict.reason());
+        assertEquals(new Vec3(5.0D, 64.0D, 0.0D), verdict.arrival());
+        assertEquals(5.0D + MotionValidation.MARGIN, verdict.reach(), 1.0E-9D);
+    }
+
+    @Test
     void rejectsNonFiniteNumbers() {
         MotionValidation.Verdict verdict = check(MotionKernelTest.KERNEL, MotionKernelTest.READY, Vec3.ZERO,
             new Vec3(Double.NaN, 0.0D, 0.0D));

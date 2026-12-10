@@ -1,14 +1,10 @@
 package art.arcane.adapt.localization;
 
+import art.arcane.adapt.api.internal.MenuPrompts;
 import art.arcane.adapt.AdaptLog;
-import art.arcane.adapt.AdaptPorts;
-import art.arcane.adapt.command.CommandHelpPort;
-import art.arcane.adapt.command.CommandMenu;
-import art.arcane.adapt.command.PlayerCommandSource;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.localization.catalog.ConfigMessages;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerChatEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.MenuAction;
@@ -17,6 +13,7 @@ import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.util.common.format.C;
 import art.arcane.adapt.util.common.inventorygui.GuiElement;
 import art.arcane.adapt.util.common.inventorygui.GuiFrame;
@@ -54,20 +51,16 @@ import java.util.function.Consumer;
 
 /**
  * The in-game language message editor ({@code /adapt language server edit}) on core chest menus: languages, then
- * message groups, then messages; a click asks for the new value in chat and saves it through
+ * message groups, then messages; a click asks for the new value through {@link MenuPrompts} and saves it through
  * {@link PluginLanguageEditor}. Native panels type values and searches into the row instead, through the same
- * checks as chat. Same layout, texts and rules as the VolmLib Bukkit editor.
+ * checks. Same layout, texts and rules as the VolmLib Bukkit editor.
  */
 public final class LanguageEditorGui {
   static final int PAGE_SIZE = GuiFrame.MAX_BODY_ROWS * GuiFrame.COLUMNS;
   private static final Id BACK = Id.minecraft("arrow");
   private static final int MAXIMUM_INPUT_LENGTH = 512;
-  private static final int PROMPT_TICKS = 1200;
   private static final int PREVIEW_LINES = 6;
   private static final String PLUGIN = "Adapt";
-  private static final String COMMAND = "/adapt language server edit";
-  private static final String MUTED = "#d8a0a0";
-  private static final String DESCRIPTION = "#ffc7c7";
   private static final List<String> PLURAL_FORMS = List.of("zero", "one", "two", "few", "many", "other");
   private static volatile LanguageEditorGui active;
 
@@ -216,46 +209,27 @@ public final class LanguageEditorGui {
           return;
         }
         if (change != null) {
-          saved(player, view, change);
+          saved(player, change);
         }
         show(player, new View(document.locale(), document, view.group(), view.filter(), view.page(), view.key()));
       }, retired);
     });
   }
 
+  /** Asks for the value or search through the shared prompts; the editor page shows again either way. */
   private void beginPrompt(PlayerRef player, Prompt prompt) {
     prompts.put(player.uuid(), prompt);
-    player.closeInventory();
-    LanguageAudience.run(player.uuid(), () -> {
-      if (prompt.key() == null) {
-        promptMenu(player, prompt.view(), List.of(text(BukkitLanguageMessages.EDITOR_SEARCH_PROMPT)));
-        return;
-      }
-      String key = prompt.key().id() + (prompt.form() == null ? "" : " [" + partLabel(prompt.expected(), prompt.form()) + "]");
-      promptMenu(player, prompt.view(), List.of(
-          text(BukkitLanguageMessages.EDITOR_VALUE_PROMPT, MessageArgument.untrusted("key", key)),
-          text(BukkitLanguageMessages.EDITOR_CURRENT_VALUE,
-              MessageArgument.untrusted("value", clip(rawValue(prompt.expected(), prompt.form()).replace("\n", "\\n")))),
-          text(BukkitLanguageMessages.EDITOR_VARIABLES, MessageArgument.untrusted("variables", variables(prompt.key()))),
-          text(BukkitLanguageMessages.EDITOR_INPUT_GUIDANCE)));
-    });
-    Tasks.runEntity(player, () -> {
-      if (prompts.remove(player.uuid(), prompt) && allowed(player)) {
-        message(player, BukkitLanguageMessages.EDITOR_INPUT_EXPIRED);
-        show(player, prompt.view());
-      }
-    }, PROMPT_TICKS, () -> retirePrompt(player, prompt));
-  }
-
-  private boolean chat(PlayerRef player, String input) {
-    Prompt prompt = prompts.get(player.uuid());
-    if (prompt == null) {
-      return false;
-    }
-    if (!Tasks.runEntity(player, () -> submit(player, prompt, input), () -> retirePrompt(player, prompt))) {
-      retirePrompt(player, prompt);
-    }
-    return true;
+    String[] title = new String[1];
+    LanguageAudience.run(player.uuid(), () -> title[0] = prompt.key() == null
+        ? text(BukkitLanguageMessages.EDITOR_SEARCH_MESSAGES)
+        : prompt.key().id() + (prompt.form() == null ? "" : " [" + partLabel(prompt.expected(), prompt.form()) + "]"));
+    String current = prompt.key() == null ? prompt.view().filter() : encodeInput(rawValue(prompt.expected(), prompt.form()));
+    MenuPrompts.current().text(player, title[0], current, MAXIMUM_INPUT_LENGTH, (String input) -> submit(player, prompt, input),
+        () -> {
+          if (prompts.remove(player.uuid(), prompt) && allowed(player)) {
+            show(player, prompt.view());
+          }
+        });
   }
 
   private void submit(PlayerRef player, Prompt prompt, String input) {
@@ -412,8 +386,8 @@ public final class LanguageEditorGui {
     boolean split = form == null && (value instanceof PluralValue || value instanceof LinesValue);
     TextKey instruction = form == null && value instanceof PluralValue ? BukkitLanguageMessages.EDITOR_EDIT_PLURAL
         : form == null && value instanceof LinesValue ? BukkitLanguageMessages.EDITOR_EDIT_LINES
-        : BukkitLanguageMessages.EDITOR_EDIT_CHAT;
-    element.addLore(C.GRAY + text(instruction));
+        : null;
+    element.addLore(C.GRAY + (instruction == null ? AdaptLanguage.text(ConfigMessages.LEFT_CLICK_EDIT) : text(instruction)));
     element.setDescription(description);
     if (split) {
       element.setRole(MenuRole.NAVIGATION);
@@ -507,12 +481,6 @@ public final class LanguageEditorGui {
     }
   }
 
-  private void retirePrompt(PlayerRef player, Prompt prompt) {
-    if (prompts.remove(player.uuid(), prompt)) {
-      views.remove(player.uuid(), prompt.view());
-    }
-  }
-
   private void failed(PlayerRef player, Throwable failure) {
     Throwable cause = failure instanceof CompletionException && failure.getCause() != null ? failure.getCause() : failure;
     AdaptLog.warn("Unable to edit Adapt language messages: " + cause);
@@ -520,27 +488,16 @@ public final class LanguageEditorGui {
         Objects.requireNonNullElse(cause.getMessage(), cause.getClass().getSimpleName())));
   }
 
-  private void saved(PlayerRef player, View view, Change change) {
-    LanguageAudience.run(player.uuid(), () -> promptMenu(player, view, List.of(
-        text(BukkitLanguageMessages.EDITOR_SAVED, MessageArgument.untrusted("locale", view.locale())),
-        text(BukkitLanguageMessages.EDITOR_CHANGED, MessageArgument.untrusted("key", change.key()),
+  private void saved(PlayerRef player, Change change) {
+    LanguageAudience.run(player.uuid(), () -> AdaptHud.actionBar(player, C.GREEN
+        + text(BukkitLanguageMessages.EDITOR_CHANGED, MessageArgument.untrusted("key", change.key()),
             MessageArgument.untrusted("before", clip(change.before())),
-            MessageArgument.untrusted("after", clip(change.after()))))));
+            MessageArgument.untrusted("after", clip(change.after())))));
   }
 
-  private static void promptMenu(PlayerRef player, View view, List<String> lines) {
-    List<String> entries = new ArrayList<>(lines.size());
-    for (String line : lines) {
-      entries.add("<" + MUTED + ">⇀ </" + MUTED + "><" + DESCRIPTION + ">" + escape(line) + "</" + DESCRIPTION + ">");
-    }
-    String command = COMMAND + " " + view.locale();
-    AdaptPorts.get(CommandHelpPort.class, CommandHelpPort.NONE).menu(new PlayerCommandSource(player),
-        new CommandMenu(command, COMMAND, command, entries, "", 1, Math.max(1, entries.size())));
-  }
-
+  /** Editor notices go above the hotbar, never to chat. */
   private static void message(PlayerRef player, TextKey key, MessageArgument... arguments) {
-    LanguageAudience.run(player.uuid(), () -> player.sendMessage(
-        "<" + DESCRIPTION + ">" + escape(text(key, arguments)) + "</" + DESCRIPTION + ">"));
+    LanguageAudience.run(player.uuid(), () -> AdaptHud.actionBar(player, C.GRAY + text(key, arguments)));
   }
 
   private static String text(TextKey key, MessageArgument... arguments) {
@@ -555,15 +512,6 @@ public final class LanguageEditorGui {
     return value instanceof LinesValue
         ? text(BukkitLanguageMessages.EDITOR_LINE, MessageArgument.trusted("line", Integer.parseInt(part) + 1))
         : part;
-  }
-
-  private static String variables(MessageKey key) {
-    String names = variableNames(key);
-    return names.isEmpty() ? text(BukkitLanguageMessages.EDITOR_NONE) : names;
-  }
-
-  private static String escape(String value) {
-    return value == null ? "" : value.replace("\\", "\\\\").replace("<", "\\<");
   }
 
   private static String clip(String value) {
@@ -715,16 +663,8 @@ public final class LanguageEditorGui {
     return result.toString();
   }
 
-  /** Chat typed for an open editor prompt is consumed before any other listener sees it. */
+  /** Forgets a player's editor state when they leave. */
   public static final class Input {
-    @Handle(priority = EventPriority.LOWEST)
-    public void onChat(PlayerChatEvent event) {
-      LanguageEditorGui current = active;
-      if (current != null && current.chat(event.player(), event.message())) {
-        event.setCancelled(true);
-      }
-    }
-
     @Handle
     public void onQuit(PlayerQuitEvent event) {
       LanguageEditorGui current = active;

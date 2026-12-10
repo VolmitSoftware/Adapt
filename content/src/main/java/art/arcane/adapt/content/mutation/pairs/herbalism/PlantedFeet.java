@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -62,6 +63,7 @@ public final class PlantedFeet extends PairAbility<PlantedFeet.Config> {
     }
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void after(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player)) {

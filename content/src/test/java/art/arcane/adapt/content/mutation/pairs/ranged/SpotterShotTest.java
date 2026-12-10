@@ -118,7 +118,7 @@ class SpotterShotTest {
     golems.golem(4.5D, 4.5D).setTarget(zombie);
     MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 8.5D);
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     FakeProjectile arrow = archery.loose();
     spotter.onTick();

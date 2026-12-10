@@ -71,7 +71,7 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
     statLore(v, Format.pc(getFallRelief(level), 0), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     if (!(e.entity() instanceof PlayerRef p)) {
       return;

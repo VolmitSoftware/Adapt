@@ -234,7 +234,7 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     charges.forget(e.player().uuid());
     PredictedMotion.forget(e.player().uuid());

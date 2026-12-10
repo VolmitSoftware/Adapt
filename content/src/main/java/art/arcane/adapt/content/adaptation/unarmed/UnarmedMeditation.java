@@ -144,7 +144,7 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
     startMeditation(e.player());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     UUID id = e.player().uuid();
     activeSessions.remove(id);

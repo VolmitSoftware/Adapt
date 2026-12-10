@@ -8,6 +8,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -69,7 +70,7 @@ public final class BookboundRunes extends PairAbility<BookboundRunes.Config> {
     }
     String refusal = refusal(held, rune.get(), book, level);
     if (refusal != null) {
-      player.sendActionBar(Text.key(PairMessages.signatureKey(getSlot()) + "." + refusal).resolve(player));
+      HudStatus.show(player, Text.key(PairMessages.signatureKey(getSlot()) + "." + refusal).resolve(player));
       fx(player.location().add(0, 1.2D, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_DISPENSER_FAIL, 0.5F, 1.2F);
       return true;
     }

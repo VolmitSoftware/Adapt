@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBlockMarks;
 import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
 import art.arcane.adapt.platform.event.world.ChunkEvent;
@@ -49,9 +50,11 @@ class LavaFootingTest {
     rig.bench.adapt.post(new PlayerMoveEvent(rig.bench.player, rig.bench.player.location(), rig.bench.player.location()));
 
     assertThat(lava.type()).isEqualTo(Id.minecraft("smooth_basalt"));
+    assertThat(TemporaryBlocks.isHeld(lava)).as("no skill may mine the basalt").isTrue();
     rig.bench.player.moveTo(new Loc(rig.bench.world, 10.5D, SignatureBench.Y, 10.5D));
     rig.bench.advance(20 * 20 + 1);
     assertThat(lava.type()).isEqualTo(Id.minecraft("lava"));
+    assertThat(TemporaryBlocks.isHeld(lava)).isFalse();
   }
 
   @Test

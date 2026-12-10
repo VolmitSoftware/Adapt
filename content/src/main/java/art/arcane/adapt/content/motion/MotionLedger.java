@@ -36,9 +36,12 @@ import java.util.function.BiConsumer;
  * kernels and charges are all revoked when they die, respawn, change world or quit, when they unlearn, mutate or unmutate,
  * and for everyone when the catalog changes (an adaptation or skill was disabled) or Adapt stops. After a revoke the
  * registered resets run, so caches forget the player and abilities the player still has grant again on their next pass.
+ * A kernel revoked while cooling down keeps the rest of its cooldown when it is granted again, until Adapt stops.
  */
 public final class MotionLedger {
+  private static final long TICK_MILLIS = 50L;
   private static final Map<UUID, Set<Id>> HELD = new ConcurrentHashMap<>();
+  private static final Map<UUID, Map<Id, Long>> COOLING = new ConcurrentHashMap<>();
   private static final Map<Object, BiConsumer<Object, PlayerRef>> RESETS = new WeakHashMap<>();
   private static final MotionPort PORT = new Recording();
   private static final Object LISTENER = new Listener();
@@ -77,6 +80,7 @@ public final class MotionLedger {
     MotionPort current = MotionPort.current();
     if (held != null && current.available()) {
       for (Id kernel : held) {
+        remember(current, player, kernel);
         current.revoke(player, kernel);
       }
     }
@@ -110,6 +114,32 @@ public final class MotionLedger {
 
   private static void record(PlayerRef player, Id kernel) {
     HELD.computeIfAbsent(player.uuid(), (UUID id) -> ConcurrentHashMap.newKeySet()).add(kernel);
+  }
+
+  /** Notes when the kernel's cooldown ends so a later grant resumes it. */
+  private static void remember(MotionPort current, PlayerRef player, Id kernel) {
+    long now = AdaptApi.clock().millis();
+    COOLING.values().forEach((Map<Id, Long> ends) -> ends.values().removeIf((Long end) -> end <= now));
+    COOLING.values().removeIf(Map::isEmpty);
+    int cooldown = current.state(player, kernel).cooldownTicks();
+    if (cooldown > 0) {
+      COOLING.computeIfAbsent(player.uuid(), (UUID id) -> new ConcurrentHashMap<>())
+          .put(kernel, now + (cooldown * TICK_MILLIS));
+    }
+  }
+
+  /** Puts back the cooldown a freshly granted kernel had left when it was revoked. */
+  private static void resume(MotionPort current, PlayerRef player, Id kernel) {
+    Map<Id, Long> ends = COOLING.get(player.uuid());
+    Long end = ends == null ? null : ends.remove(kernel);
+    if (end == null) {
+      return;
+    }
+    long left = end - AdaptApi.clock().millis();
+    int ticks = (int) Math.min(Integer.MAX_VALUE, (left + TICK_MILLIS - 1L) / TICK_MILLIS);
+    if (ticks > 0) {
+      current.charge(player, kernel, current.state(player, kernel).charges(), ticks);
+    }
   }
 
   private static void forget(PlayerRef player, Id kernel) {
@@ -174,6 +204,7 @@ public final class MotionLedger {
       for (PlayerRef player : AdaptApi.platform().host().onlinePlayers()) {
         reset(player);
       }
+      COOLING.clear();
     }
   }
 
@@ -188,15 +219,22 @@ public final class MotionLedger {
     public void grant(PlayerRef player, Id kernel, MotionTuning tuning) {
       MotionPort current = MotionPort.current();
       if (current.available()) {
+        Set<Id> held = HELD.get(player.uuid());
+        boolean fresh = held == null || !held.contains(kernel);
         record(player, kernel);
         current.grant(player, kernel, tuning);
+        if (fresh) {
+          resume(current, player, kernel);
+        }
       }
     }
 
     @Override
     public void revoke(PlayerRef player, Id kernel) {
       forget(player, kernel);
-      MotionPort.current().revoke(player, kernel);
+      MotionPort current = MotionPort.current();
+      remember(current, player, kernel);
+      current.revoke(player, kernel);
     }
 
     @Override

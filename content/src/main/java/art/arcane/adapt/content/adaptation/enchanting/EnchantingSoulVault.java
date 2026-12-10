@@ -184,7 +184,8 @@ public final class EnchantingSoulVault {
     feedback.saved(p);
   }
 
-  public void restorePending(PlayerRef p) {
+  /** Returns a saved item on respawn or join; {@code toHand} puts it in an empty main hand instead of any free slot. */
+  public void restorePending(PlayerRef p, boolean toHand) {
     if (!p.isOnline()) {
       return;
     }
@@ -214,7 +215,7 @@ public final class EnchantingSoulVault {
       return;
     }
 
-    if (!AdaptApi.scheduler().runEntity(p, () -> returnSaved(p, saved, encoded), 2)) {
+    if (!AdaptApi.scheduler().runEntity(p, () -> returnSaved(p, saved, encoded, toHand), 2)) {
       pendingRestores.remove(playerId);
     }
   }
@@ -231,7 +232,7 @@ public final class EnchantingSoulVault {
     refusedSaves.clear();
   }
 
-  private void returnSaved(PlayerRef p, ItemRef saved, String encoded) {
+  private void returnSaved(PlayerRef p, ItemRef saved, String encoded, boolean toHand) {
     try {
       // A player who rejoins on the death screen is still dead; delivering now would lose the item on respawn.
       if (!p.isOnline() || p.isDead() || !encoded.equals(owner.getStorageString(p, PENDING_STORAGE_KEY, null))) {
@@ -245,9 +246,13 @@ public final class EnchantingSoulVault {
         if (died != null && died.sameWorld(p.location())) {
           EnchantingCues.flyIn(saved, died, p);
         }
-        List<ItemRef> overflow = p.inventory().addItem(saved);
-        for (ItemRef item : overflow) {
-          droppedItems.add(p.world().dropItemNaturally(p.location().position(), item));
+        if (toHand && p.inventory().mainHand().isEmpty()) {
+          p.inventory().setMainHand(saved);
+        } else {
+          List<ItemRef> overflow = p.inventory().addItem(saved);
+          for (ItemRef item : overflow) {
+            droppedItems.add(p.world().dropItemNaturally(p.location().position(), item));
+          }
         }
 
         if (!owner.setStorage(p, PENDING_STORAGE_KEY, null)) {

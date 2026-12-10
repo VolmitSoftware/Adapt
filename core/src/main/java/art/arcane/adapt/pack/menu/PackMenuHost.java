@@ -11,6 +11,7 @@ import art.arcane.adapt.pack.surface.PackSession;
 import art.arcane.adapt.pack.surface.PackSurface;
 import art.arcane.adapt.pack.surface.PackWindows;
 import art.arcane.adapt.pack.surface.TitleRun;
+import art.arcane.adapt.platform.entity.CraftingStation;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,6 +19,7 @@ import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
+import art.arcane.adapt.platform.menu.WindowLook;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -27,24 +29,26 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
 /**
  * Sits between {@code ClientAwareMenuHost} and the platform host. Viewers with the pack loaded get every chest menu
  * through {@link PackWindows}: a skinned one as its {@link SkinPage}, lists and forms on their kit's
  * {@link PackPanelPage}, the rest in the {@link LedgerSkin}, all in the viewer's tone; pack screens open their own pages
- * through {@link #openPage}. Everyone else goes to the delegate unchanged. Storage windows and block containers always
- * open through the delegate; a skinned one that opens as a plain chest or dispenser is then retitled with its {@link SkinPage} for
- * book viewers, so its slots, items and clicks stay the delegate's. Asks the windows'
+ * through {@link #openPage}. Everyone else goes to the delegate unchanged. Storage windows, block containers, stations
+ * and the ender chest always open through the delegate; a skinned or dressed one is then retitled with its
+ * {@link SkinPage} for book viewers (the page over a chest, dispenser or hopper grid, the kit header over a station), so
+ * its slots, items and clicks stay the delegate's. Asks the windows'
  * {@link art.arcane.adapt.pack.surface.PackSupport} before every page is laid out.
  */
 public final class PackMenuHost implements HostMenus {
+  private static final int ENDER_CHEST_ROWS = 3;
   private final HostMenus delegate;
   private final PackWindows windows;
   private final PackAudience audience;
   private final Supplier<PackResources> resources;
   private final Map<UUID, Open> open = new ConcurrentHashMap<>();
+  private final Map<UUID, DressedStorage> storages = new ConcurrentHashMap<>();
 
   public PackMenuHost(HostMenus delegate, PackWindows windows, PackAudience audience, Supplier<PackResources> resources) {
     this.delegate = Objects.requireNonNull(delegate, "delegate");
@@ -145,34 +149,77 @@ public final class PackMenuHost implements HostMenus {
     return delegate.openStorage(viewer, title, size, onClose);
   }
 
+  /**
+   * A skinned window is handed out as a {@link DressedStorage}, so a later skin redraws the page for book viewers and
+   * reaches the delegate's window for everyone else.
+   */
   @Override
   public StorageView openStorage(PlayerRef viewer, String title, int size, MenuSkin skin, Consumer<StorageView> onClose) {
     open.remove(key(viewer));
-    StorageView view = delegate.openStorage(viewer, title, size, null, onClose);
     SkinPlan.Window window = SkinPlan.Window.storage(size);
-    if (view != null && skin != null && window != null && window.fits(skin)) {
+    if (skin == null || window == null || !window.fits(skin)) {
+      return delegate.openStorage(viewer, title, size, skin, onClose);
+    }
+    boolean book = book(viewer);
+    DressedStorage dressed = new DressedStorage(viewer, title, window, book, skin);
+    StorageView view = delegate.openStorage(viewer, title, size, book ? null : skin, (StorageView closed) -> {
+      storages.remove(key(viewer), dressed);
+      if (onClose != null) {
+        onClose.accept(dressed.wraps(closed) ? dressed : closed);
+      }
+    });
+    if (view == null) {
+      return null;
+    }
+    dressed.bind(view);
+    storages.put(key(viewer), dressed);
+    if (book) {
       dress(viewer, skin, window, title);
     }
-    return view;
+    return dressed;
   }
 
   @Override
-  public InventoryRef openContainer(PlayerRef viewer, BlockRef block, IntFunction<MenuSkin> skin) {
-    ChestWindow window = skin != null && book(viewer) ? delegate.chestWindow(block) : null;
+  public InventoryRef openContainer(PlayerRef viewer, BlockRef block, String title, WindowLook look) {
+    ContainerWindow window = look != null && book(viewer) ? delegate.containerWindow(block) : null;
     open.remove(key(viewer));
-    InventoryRef opened = delegate.openContainer(viewer, block, null);
+    InventoryRef opened = delegate.openContainer(viewer, block, title, null);
     if (opened != null && window != null) {
-      dress(viewer, skin.apply(window.rows()), SkinPlan.Window.chest(window.rows()), window.title());
+      dress(viewer, look, SkinPlan.Window.of(window), title);
     }
     return opened;
   }
 
   @Override
-  public ChestWindow chestWindow(BlockRef block) {
-    return delegate.chestWindow(block);
+  public boolean openStation(PlayerRef viewer, CraftingStation station, String title, WindowLook look) {
+    open.remove(key(viewer));
+    boolean opened = delegate.openStation(viewer, station, title, null);
+    if (opened && look != null) {
+      dress(viewer, look, SkinPlan.Window.STATION, title);
+    }
+    return opened;
   }
 
-  /** Retitles the viewer's open chest or dispenser window with {@code skin}'s page in their tone, when they see book menus. */
+  @Override
+  public InventoryRef openEnderChest(PlayerRef viewer, String title, WindowLook look) {
+    open.remove(key(viewer));
+    InventoryRef opened = delegate.openEnderChest(viewer, title, null);
+    if (opened != null && look != null) {
+      dress(viewer, look, SkinPlan.Window.chest(ENDER_CHEST_ROWS), title);
+    }
+    return opened;
+  }
+
+  @Override
+  public ContainerWindow containerWindow(BlockRef block) {
+    return delegate.containerWindow(block);
+  }
+
+  private void dress(PlayerRef viewer, WindowLook look, SkinPlan.Window window, String title) {
+    dress(viewer, window.skin(look.id(), look.kit()), window, title);
+  }
+
+  /** Retitles the viewer's open window with {@code skin}'s page or header in their tone, when they see book menus. */
   private void dress(PlayerRef viewer, MenuSkin skin, SkinPlan.Window window, String title) {
     PackResources loaded = resources.get();
     if (loaded == null || !audience.book(viewer)) {
@@ -187,7 +234,9 @@ public final class PackMenuHost implements HostMenus {
 
   @Override
   public StorageView currentStorage(PlayerRef viewer) {
-    return delegate.currentStorage(viewer);
+    StorageView current = delegate.currentStorage(viewer);
+    DressedStorage dressed = storages.get(key(viewer));
+    return dressed != null && current != null && dressed.wraps(current) ? dressed : current;
   }
 
   private PackSession track(PlayerRef viewer, MenuSession exposed, PackSession window) {
@@ -219,6 +268,71 @@ public final class PackMenuHost implements HostMenus {
   }
 
   private record Open(MenuSession exposed, PackSession window) {
+  }
+
+  /** A skinned storage window: the delegate's window in every respect but {@link #reskin}. */
+  private final class DressedStorage implements StorageView {
+    private final PlayerRef viewer;
+    private final String title;
+    private final SkinPlan.Window shape;
+    private final boolean book;
+    private MenuSkin shown;
+    private StorageView window;
+
+    private DressedStorage(PlayerRef viewer, String title, SkinPlan.Window shape, boolean book, MenuSkin shown) {
+      this.viewer = viewer;
+      this.title = title;
+      this.shape = shape;
+      this.book = book;
+      this.shown = shown;
+    }
+
+    void bind(StorageView opened) {
+      window = Objects.requireNonNull(opened, "opened");
+    }
+
+    boolean wraps(StorageView view) {
+      return window == view;
+    }
+
+    @Override
+    public PlayerRef viewer() {
+      return viewer;
+    }
+
+    @Override
+    public InventoryRef inventory() {
+      return window.inventory();
+    }
+
+    @Override
+    public int size() {
+      return window.size();
+    }
+
+    @Override
+    public boolean isOpen() {
+      return window.isOpen();
+    }
+
+    @Override
+    public void close() {
+      window.close();
+    }
+
+    @Override
+    public void reskin(MenuSkin skin) {
+      Objects.requireNonNull(skin, "skin");
+      if (skin.equals(shown) || !window.isOpen() || !shape.fits(skin)) {
+        return;
+      }
+      shown = skin;
+      if (book) {
+        dress(viewer, skin, shape, title);
+      } else {
+        window.reskin(skin);
+      }
+    }
   }
 
   /** The session callers of {@link #open} hold: updates are skinned again before they reach the window. */

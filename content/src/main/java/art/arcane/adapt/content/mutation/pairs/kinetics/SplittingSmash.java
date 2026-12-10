@@ -56,7 +56,7 @@ public final class SplittingSmash extends PairAbility<SplittingSmash.Config> {
     statLore(v, Format.duration(byLevel(getConfig().shieldTicksByLevel, level) * 50D, 0), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && getActiveLevel(p) > 0 && ItemKinds.isAxe(p.inventory().offHand())) {

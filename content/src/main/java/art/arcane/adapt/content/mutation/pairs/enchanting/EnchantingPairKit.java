@@ -165,13 +165,13 @@ final class EnchantingPairKit {
   }
 
   /**
-   * Runs {@code commit} next tick when the grind went through: the grindstone emptied and is still the player's open
-   * menu. Unlike Grindstone Recovery's own wait it ignores the grindstone cooldown other grind rewards set.
+   * Runs {@code commit} next tick when the grind went through ({@link EnchantingGrindstones#ground}) and the grindstone
+   * is still the player's open menu. Unlike Grindstone Recovery's own wait it ignores the grindstone cooldown other grind rewards set.
    */
   static void afterGrind(PlayerRef player, EnchantingGrindstones.Pull pull, Runnable commit) {
     AdaptApi.scheduler().runEntity(player, () -> {
       if (player.isOnline() && pull.inventory().equals(player.openMenuInventory())
-          && EnchantingGrindstones.committedRemoval(pull.event(), pull.inventory())) {
+          && EnchantingGrindstones.ground(player, pull)) {
         commit.run();
       }
     }, 1L);

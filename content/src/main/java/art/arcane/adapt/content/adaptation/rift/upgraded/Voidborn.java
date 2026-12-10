@@ -119,7 +119,7 @@ public class Voidborn extends SkillUpgrade<Voidborn.Config> implements DeathSave
 
     escape.attempt(p, e, new RiftVoidEscape.Plan(0, true, getConfig().searchRadius, getConfig().minRadius,
         getCooldownMillis(level), getResistanceTicks(level),
-        RiftVoidSkin.clampResistanceAmplifier(getConfig().resistanceAmplifier), false));
+        RiftVoidSkin.clampResistanceAmplifier(getConfig().resistanceAmplifier)));
   }
 
   @Handle

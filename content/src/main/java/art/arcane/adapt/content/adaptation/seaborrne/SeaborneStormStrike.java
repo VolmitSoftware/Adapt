@@ -117,7 +117,7 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     tallies.remove(e.player().uuid());
   }

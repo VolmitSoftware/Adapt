@@ -1,11 +1,17 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.taming.TamingBeastRecall;
 import art.arcane.adapt.content.skill.SkillTaming;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -65,6 +71,7 @@ class PetCollarTest {
     craft.bench.adapt.post(new EntityDeathEvent(first, null, null, null, DamageCause.ENTITY_ATTACK, List.of(), 0));
     first.remove();
     FakeLiving second = pet(craft.bench.player.uuid());
+    craft.bench.advance(4);
 
     put(collar, second);
 
@@ -79,6 +86,7 @@ class PetCollarTest {
     put(collar, first);
     first.setTameOwner(UUID.randomUUID());
     FakeLiving second = pet(craft.bench.player.uuid());
+    craft.bench.advance(4);
 
     put(collar, second);
 
@@ -92,6 +100,50 @@ class PetCollarTest {
     put(collar, pet(UUID.randomUUID()));
 
     assertThat(PetCollar.pets(craft.bench.player)).isEmpty();
+  }
+
+  @Test
+  void theCollarClicksItemUseRecallsNothing() {
+    FakeLiving wolf = collaredFarAway();
+
+    recallClick();
+    craft.bench.advance(1);
+    recallClick();
+    craft.bench.advance(1);
+
+    assertThat(wolf.location().distanceSquared(craft.bench.player.location())).isGreaterThan(100D);
+  }
+
+  @Test
+  void aRecallClickFourTicksAfterTheCollarRecalls() {
+    FakeLiving wolf = collaredFarAway();
+
+    craft.bench.advance(4);
+    recallClick();
+    craft.bench.advance(1);
+
+    assertThat(wolf.location().distanceSquared(craft.bench.player.location())).isLessThan(4D);
+  }
+
+  /** A sneaking collar click from a stack of two, the pet then sent far off. */
+  private FakeLiving collaredFarAway() {
+    PetCollar collar = craft.ability(AbilitySlot.THIRD, 1, PetCollar.class);
+    craft.learn("taming", "tame/beast_recall", 1, TamingBeastRecall.class);
+    FakeLiving wolf = pet(craft.bench.player.uuid());
+    craft.bench.platform.host().track(wolf);
+    ItemRef stack = collar.collar();
+    stack.setAmount(2);
+    craft.bench.player.holding(stack);
+    craft.bench.player.setSneaking(true);
+    craft.bench.adapt.post(new PlayerInteractEntityEvent(craft.bench.player, wolf, Hand.MAIN_HAND, wolf.location().position()));
+    assertThat(PetCollar.pets(craft.bench.player)).containsExactly(wolf.uuid().toString());
+    wolf.teleport(new Loc(craft.bench.world, 40D, 61D, 40D), TeleportCause.PLUGIN);
+    return wolf;
+  }
+
+  private void recallClick() {
+    craft.bench.adapt.post(new PlayerInteractEvent(craft.bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        craft.bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
   }
 
   private FakeLiving pet(UUID owner) {

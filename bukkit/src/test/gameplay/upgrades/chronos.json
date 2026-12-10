@@ -6,7 +6,7 @@
       "class": "SecondChance",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/chronos/upgraded/SecondChance.java",
       "fuses": ["adapt:chronos/rewind", "adapt:chronos/instant_recall", "adapt:chronos/hourglass_guard"],
-      "triggers": ["PlayerMoveEvent", "PlayerTeleportEvent", "PlayerQuitEvent", "PlayerJoinEvent", "PlayerDeathEvent", "PlayerSwapHandItemsEvent", "EntityDamageEvent"]
+      "triggers": ["PlayerMoveEvent", "PlayerTeleportEvent", "PlayerQuitEvent", "PlayerJoinEvent", "PlayerDeathEvent", "PlayerSwapHandItemsEvent", "EntityDamageEvent", "EntityMountEvent"]
     },
     {
       "name": "adapt:chronos/upgrade/time_lord",

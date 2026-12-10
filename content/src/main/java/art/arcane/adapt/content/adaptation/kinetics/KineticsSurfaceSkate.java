@@ -151,7 +151,7 @@ public class KineticsSurfaceSkate extends SimpleAdaptation<KineticsSurfaceSkate.
     }
 
     int level = getActiveLevel(p);
-    if (!shouldSlide(true, p.isSneaking(), level)) {
+    if (!shouldSlide(true, p.isSneaking(), level) || p.vehicle() != null) {
       stop(p);
       return;
     }

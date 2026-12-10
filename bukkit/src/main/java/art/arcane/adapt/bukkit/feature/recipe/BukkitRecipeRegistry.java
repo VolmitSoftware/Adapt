@@ -13,6 +13,8 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 
 import java.util.Iterator;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
@@ -30,6 +32,7 @@ public final class BukkitRecipeRegistry {
   private final Supplier<Iterator<Recipe>> source;
   private final Class<? extends Event> reloadEvent;
   private final LongSupplier clock;
+  private final List<Runnable> reloadCallbacks = new CopyOnWriteArrayList<>();
   private volatile Object generation = new Object();
   private long countedAt;
   private int count = -1;
@@ -61,6 +64,19 @@ public final class BukkitRecipeRegistry {
     count = -1;
   }
 
+  /** Runs {@code callback} after the server rebuilt its recipes from data packs, on the thread that reloaded them. */
+  public void onReload(Runnable callback) {
+    reloadCallbacks.add(callback);
+  }
+
+  /** The server rebuilt its recipes from data packs: runs the reload callbacks, then changes the token. */
+  public void reloaded() {
+    for (Runnable callback : reloadCallbacks) {
+      callback.run();
+    }
+    invalidate();
+  }
+
   public void listen(Plugin plugin) {
     PluginManager manager = plugin.getServer().getPluginManager();
     Listener owner = new Listener() {
@@ -70,7 +86,7 @@ public final class BukkitRecipeRegistry {
     manager.registerEvent(PluginDisableEvent.class, owner, EventPriority.MONITOR, reset, plugin);
     manager.registerEvent(ServerLoadEvent.class, owner, EventPriority.MONITOR, reset, plugin);
     if (reloadEvent != null) {
-      manager.registerEvent(reloadEvent, owner, EventPriority.MONITOR, reset, plugin);
+      manager.registerEvent(reloadEvent, owner, EventPriority.MONITOR, (Listener listener, Event event) -> reloaded(), plugin);
     }
   }
 

@@ -15,6 +15,10 @@ import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareAnvilEvent;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -57,6 +61,7 @@ class SwordsMasterworkRuntimeTest {
     world = platform.world();
     player = platform.player("Duelist", 0.5D, 61D, 0.5D);
     player.holding(FakeItem.tool("iron_sword", 250));
+    platform.items().durability("iron_sword", 250);
     adapt = TestAdapt.start(platform, List.of(SkillSwords.class));
     profile = adapt.join(player);
     registry = adapt.core().getAdaptServer().getSkillRegistry();
@@ -311,6 +316,84 @@ class SwordsMasterworkRuntimeTest {
     swing();
 
     assertThat(struckBy(creeper(1.5D, 0.5D)).isCancelled()).isTrue();
+  }
+
+  @Test
+  void aMasterworkedWhetstoneRitualStillCostsSwordDurabilityAndLevels() {
+    masterwork();
+    learn(SwordsWhetstoneRitual.class, 1);
+    player.setLevel(30);
+
+    grind();
+
+    assertThat(player.inventory().mainHand().damage()).isEqualTo(15);
+    assertThat(player.level()).isEqualTo(28);
+  }
+
+  @Test
+  void aMasterworkedWhetstoneRitualWithTooFewLevelsSharpensNothing() {
+    masterwork();
+    SwordsWhetstoneRitual ritual = learn(SwordsWhetstoneRitual.class, 1);
+    player.setLevel(1);
+
+    grind();
+
+    assertThat(ritual.sharpened(player)).isFalse();
+    assertThat(player.inventory().mainHand().damage()).isZero();
+  }
+
+  @Test
+  void aMasterworkedWhetstoneRitualSharpensTwiceAsLong() {
+    masterwork();
+    SwordsWhetstoneRitual ritual = learn(SwordsWhetstoneRitual.class, 1);
+    ritual.getConfig().durationTicksBase = 600;
+    ritual.getConfig().durationTicksPerLevel = 0;
+    player.setLevel(30);
+
+    grind();
+
+    assertThat(ritual.sharpUntil.get(player.uuid()) - System.currentTimeMillis()).isGreaterThan(45_000L);
+  }
+
+  @Test
+  void aMasterworkedCrimsonCycloneStillCostsSwordDurabilityAndHunger() {
+    masterwork();
+    learn(SwordsCrimsonCyclone.class, 1);
+    player.setFoodLevel(20);
+
+    crit(creeper(1.5D, 0.5D));
+
+    assertThat(player.inventory().mainHand().damage()).isPositive();
+    assertThat(player.foodLevel()).isLessThan(20);
+  }
+
+  @Test
+  void aMasterworkedCrimsonCycloneReachesAQuarterFarther() {
+    masterwork();
+    SwordsCrimsonCyclone cyclone = learn(SwordsCrimsonCyclone.class, 1);
+    cyclone.getConfig().radiusBase = 4D;
+    cyclone.getConfig().radiusFactor = 0D;
+    player.setFoodLevel(20);
+    FakeLiving primary = creeper(1.5D, 0.5D);
+    FakeLiving far = creeper(6.0D, 0.5D);
+
+    crit(primary);
+    platform.scheduler().advance(6);
+
+    assertThat(profile.getData().getStat("swords.crimson-cyclone.mobs-hit")).isEqualTo(2D);
+    assertThat(far.lastDamageType()).isNotNull();
+  }
+
+  private void grind() {
+    world.set(0, 61, 2, "grindstone");
+    player.setSneaking(true);
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
+        player.inventory().mainHand(), world.blockAt(0, 61, 2), null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+  }
+
+  private EntityDamageByEntityEvent crit(FakeLiving target) {
+    return adapt.post(new EntityDamageByEntityEvent(target, player, player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("player_attack"), 4D, true, FinalDamage.IDENTITY));
   }
 
   private void masterwork() {

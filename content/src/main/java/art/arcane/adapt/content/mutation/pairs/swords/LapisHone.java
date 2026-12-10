@@ -34,7 +34,7 @@ public final class LapisHone extends PairAbility<LapisHone.Config> {
     statLore(v, byLevel(getConfig().lapisPerLevelByLevel, level), 1);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     if (getActiveLevel(player) <= 0 || !Honing.freshGrindstoneClick(e) || !SwordsKit.isSword(player.inventory().mainHand())

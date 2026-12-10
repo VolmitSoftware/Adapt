@@ -1,8 +1,12 @@
 package art.arcane.adapt.content.adaptation.unarmed;
 
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.hold.Hold;
 import art.arcane.adapt.api.hold.HoldEnd;
+import art.arcane.adapt.api.hold.HoldImpact;
 import art.arcane.adapt.api.hold.HoldPort;
 import art.arcane.adapt.api.hold.HoldSpec;
 import art.arcane.adapt.content.input.FakeBindings;
@@ -175,18 +179,91 @@ class UnarmedGrappleKeyTest {
     assertThat(holds.begun.get(0).active()).isTrue();
   }
 
+  @Test
+  void aMasterworkedThrowCostsTheSameExhaustionAsAMaxLevelThrow() {
+    FakePlayer master = masterworkedGrappler();
+    learnMax(profile);
+    zombie(0.5D, 2.5D);
+    zombie(20.5D, 2.5D);
+
+    float plain = throwOnce(player);
+    float masterworked = throwOnce(master);
+
+    assertThat(plain).isPositive();
+    assertThat(masterworked).isEqualTo(plain);
+  }
+
+  @Test
+  void aMasterworkedThrowStillLandsWithAShockwave() {
+    FakePlayer master = masterworkedGrappler();
+    learnMax(profile);
+    FakeLiving plainThrown = zombie(0.5D, 2.5D);
+    FakeLiving plainBystander = zombie(1.5D, 2.5D);
+    FakeLiving masterThrown = zombie(20.5D, 2.5D);
+    FakeLiving masterBystander = zombie(21.5D, 2.5D);
+
+    throwOnce(player);
+    throwOnce(master);
+    land(0, plainThrown);
+    land(1, masterThrown);
+
+    assertThat(plainBystander.velocity()).isEqualTo(Vec3.ZERO);
+    assertThat(masterBystander.velocity().x()).isPositive();
+  }
+
+  private FakePlayer masterworkedGrappler() {
+    FakePlayer master = platform.player("Master", 20.5D, 61D, 0.5D);
+    AdaptPlayer masterProfile = adapt.join(master);
+    learnMax(masterProfile);
+    PlayerProfile owner = AdaptApi.players().require(master);
+    owner.skill(SkillUnarmed.ID).setLevel(100);
+    assertThat(owner.masterwork(SkillUnarmed.ID).succeeded()).isTrue();
+    return master;
+  }
+
+  private void learnMax(AdaptPlayer target) {
+    SkillRegistry registry = adapt.core().getAdaptServer().getSkillRegistry();
+    Adaptation<?> grapple = registry.getAdaptation(UnarmedGrapple.ID);
+    target.getData().getSkillLine("unarmed").setAdaptation(grapple, grapple.getMaxLevel());
+  }
+
+  private float throwOnce(FakePlayer thrower) {
+    thrower.setExhaustion(0F);
+    press(thrower);
+    release(thrower);
+    return thrower.exhaustion();
+  }
+
+  private void land(int hold, FakeLiving thrown) {
+    FakeHold thrownHold = holds.begun.get(hold);
+    thrownHold.spec.onImpact().accept(new HoldImpact(thrownHold, thrown, thrown.location(), 1D, null));
+    platform.scheduler().advance(2);
+  }
+
   private void press() {
-    keys.press(player, UnarmedDeclarations.GRAPPLE);
+    press(player);
+  }
+
+  private void press(FakePlayer presser) {
+    keys.press(presser, UnarmedDeclarations.GRAPPLE);
     platform.scheduler().advance(1);
   }
 
   private void release() {
-    keys.release(player, UnarmedDeclarations.GRAPPLE);
+    release(player);
+  }
+
+  private void release(FakePlayer presser) {
+    keys.release(presser, UnarmedDeclarations.GRAPPLE);
     platform.scheduler().advance(2);
   }
 
   private FakeLiving zombie(double z) {
-    FakeLiving zombie = platform.world().add(new FakeLiving(Id.minecraft("zombie"), new Loc(platform.world(), 0.5D, 61D, z)));
+    return zombie(0.5D, z);
+  }
+
+  private FakeLiving zombie(double x, double z) {
+    FakeLiving zombie = platform.world().add(new FakeLiving(Id.minecraft("zombie"), new Loc(platform.world(), x, 61D, z)));
     zombie.trait(EntityTrait.MONSTER);
     return zombie;
   }
@@ -241,11 +318,6 @@ class UnarmedGrappleKeyTest {
     @Override
     public Optional<EntityRef> target() {
       return Optional.of(target);
-    }
-
-    @Override
-    public boolean isBlock() {
-      return false;
     }
 
     @Override

@@ -11,7 +11,9 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
@@ -83,11 +85,29 @@ class BankedGlobesTest {
     bench.player.inventory().setMainHand(banked);
 
     PlayerInteractEvent use = bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR,
-        Hand.MAIN_HAND, banked, null, null, null, null, null));
+        Hand.MAIN_HAND, banked, null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
-    assertThat(use.isCancelled()).isTrue();
+    assertThat(use.useItem()).isEqualTo(UseResult.DENY);
     assertThat(bench.player.hasEffect(Id.minecraft("regeneration"))).isTrue();
     assertThat(bench.player.inventory().mainHand().isEmpty()).isTrue();
+  }
+
+  @Test
+  void aBankedGlobeClickOnACraftingTableWithoutSneakingOpensTheTable() {
+    bench.ability("rift", "tragoul", AbilitySlot.THIRD, 3);
+    kill(MAGMA_CREAM, bench.player.uuid());
+    bench.advance(65);
+    ItemRef banked = bench.player.enderChest().item(bench.player.enderChest().first(MAGMA_CREAM));
+    bench.player.inventory().setMainHand(banked);
+    bench.world.set(2, SignatureBench.Y, 0, "crafting_table");
+
+    PlayerInteractEvent use = bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_BLOCK,
+        Hand.MAIN_HAND, banked, bench.world.blockAt(2, SignatureBench.Y, 0), BlockFace.WEST, null, null, null));
+
+    assertThat(use.useBlock()).isEqualTo(UseResult.DEFAULT);
+    assertThat(use.useItem()).isEqualTo(UseResult.DENY);
+    assertThat(bench.player.hasEffect(Id.minecraft("regeneration"))).isFalse();
+    assertThat(bench.player.inventory().mainHand().isEmpty()).isFalse();
   }
 
   @Test
@@ -101,9 +121,9 @@ class BankedGlobesTest {
     stranger.inventory().setMainHand(banked);
 
     PlayerInteractEvent use = bench.adapt.post(new PlayerInteractEvent(stranger, InteractAction.RIGHT_CLICK_AIR,
-        Hand.MAIN_HAND, banked, null, null, null, null, null));
+        Hand.MAIN_HAND, banked, null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
-    assertThat(use.isCancelled()).isTrue();
+    assertThat(use.useItem()).isEqualTo(UseResult.DENY);
     assertThat(stranger.hasEffect(Id.minecraft("regeneration"))).isFalse();
     assertThat(stranger.inventory().mainHand().isEmpty()).isFalse();
   }

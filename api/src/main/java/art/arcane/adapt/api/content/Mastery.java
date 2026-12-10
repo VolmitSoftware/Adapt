@@ -15,11 +15,14 @@ import java.util.Objects;
  * @param id      the Mastery's id, distinct from every adaptation id
  * @param label   the Mastery's name
  * @param members the adaptations it binds, in order; the first one's icon stands for the Mastery
+ * @param carriers the members the joint effect runs through, a subset of {@code members}; empty when it needs none
+ *     in particular. A server offers the Mastery while two of its members are registered and, unless empty, one of
+ *     these
  * @param voice   what the Mastery sounds like when it is bought
  * @param inherited whether a player who masterworked the skill before Masteries were bought holds it at no cost
  */
 @ApiStatus.AvailableSince("1.0.0")
-public record Mastery(Id id, Text label, List<Id> members, Voice voice, boolean inherited) {
+public record Mastery(Id id, Text label, List<Id> members, List<Id> carriers, Voice voice, boolean inherited) {
   public Mastery {
     ContentIds.require(id, "Mastery");
     Objects.requireNonNull(label, "label");
@@ -27,6 +30,10 @@ public record Mastery(Id id, Text label, List<Id> members, Voice voice, boolean 
     members = List.copyOf(members);
     if (members.size() < 2) {
       throw new IllegalArgumentException("Mastery " + id + " needs at least two members");
+    }
+    carriers = List.copyOf(carriers);
+    if (!members.containsAll(carriers)) {
+      throw new IllegalArgumentException("Mastery " + id + " names a carrier that is not a member");
     }
   }
 

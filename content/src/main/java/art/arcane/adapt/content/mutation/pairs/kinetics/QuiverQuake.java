@@ -50,7 +50,7 @@ public final class QuiverQuake extends PairAbility<QuiverQuake.Config> {
     statLore(v, Format.f(byLevel(getConfig().arrowsByLevel, level), 0), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && getActiveLevel(p) > 0) {

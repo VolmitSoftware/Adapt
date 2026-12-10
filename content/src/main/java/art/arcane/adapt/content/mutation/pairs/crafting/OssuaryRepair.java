@@ -81,7 +81,7 @@ public final class OssuaryRepair extends PairAbility<OssuaryRepair.Config> {
     return true;
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
     if (!isOssuary(e.recipeKey())) {
       return;

@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
+import art.arcane.adapt.platform.event.block.BlockPistonEvent;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.ChunkPos;
+import java.util.ArrayList;
+import java.util.List;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.testkit.FakeBlockState;
@@ -85,5 +91,29 @@ class StriderPaverTest {
       }
     }
     return nether.mob("strider", 0.5D, 0.5D);
+  }
+
+  @Test
+  void aPistonCannotPushThePavedBasaltAway() {
+    StriderPaver ability = nether.learn(AbilitySlot.THIRD, 1, StriderPaver.class);
+    ability.ride(nether.riding(overLava()));
+
+    BlockPistonEvent pushed = nether.bench.adapt.post(new BlockPistonEvent(
+        nether.bench.world.blockAt(new BlockPos(-1, SignatureBench.Y - 1, 0)), BlockFace.EAST, true,
+        new ArrayList<>(List.of(nether.bench.world.blockAt(new BlockPos(0, SignatureBench.Y - 1, 0))))));
+
+    assertThat(pushed.isCancelled()).isTrue();
+  }
+
+  @Test
+  void aPathLeftStandingByACrashMeltsWhenItsChunkLoads() {
+    StriderPaver ability = nether.learn(AbilitySlot.THIRD, 1, StriderPaver.class);
+    ability.ride(nether.riding(overLava()));
+    assertThat(nether.bench.world.blockAt(new BlockPos(0, SignatureBench.Y - 1, 0)).type()).isEqualTo(Id.minecraft("basalt"));
+
+    nether.bench.adapt.post(new ChunkEvent(nether.bench.world, new ChunkPos(0, 0), ChunkEvent.Phase.LOAD, false));
+    nether.bench.advance(2);
+
+    assertThat(nether.bench.world.blockAt(new BlockPos(0, SignatureBench.Y - 1, 0)).type()).isEqualTo(Id.minecraft("lava"));
   }
 }

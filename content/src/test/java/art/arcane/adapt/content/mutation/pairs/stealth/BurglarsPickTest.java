@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
+import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillPickaxes;
@@ -62,5 +63,37 @@ class BurglarsPickTest {
     BlockPos pos = new BlockPos(2, SignatureBench.Y, 0);
     bench.world.set(pos, FakeBlockState.of(type));
     return bench.breakBlock(bench.world.blockAt(pos));
+  }
+
+  @Test
+  void aPlainPickaxeDoesNotLiftSculkEvenAtTheTopLevel() {
+    bench.ability("stealth", "pickaxe", AbilitySlot.FIRST, 3);
+    bench.player.holding(FakeItem.tool("iron_pickaxe", 250));
+    bench.player.setSneaking(true);
+
+    assertThat(mine("sculk_shrieker").isCancelled()).isFalse();
+    assertThat(bench.player.inventory().contains(Id.minecraft("sculk_shrieker"), 1)).isFalse();
+  }
+
+  @Test
+  void aSilkTouchPickaxeLiftsSculkAtTheTopLevel() {
+    bench.ability("stealth", "pickaxe", AbilitySlot.FIRST, 3);
+    bench.player.holding(FakeItem.tool("iron_pickaxe", 250).enchant("silk_touch", 1));
+    bench.player.setSneaking(true);
+
+    assertThat(mine("sculk_sensor").isCancelled()).isTrue();
+    assertThat(bench.player.inventory().contains(Id.minecraft("sculk_sensor"), 1)).isTrue();
+  }
+
+  @Test
+  void aTrapInLandYouMayNotBreakIsNotLifted() {
+    bench.ability("stealth", "pickaxe", AbilitySlot.FIRST, 1);
+    bench.player.holding(FakeItem.tool("iron_pickaxe", 250));
+    bench.player.setSneaking(true);
+    bench.platform.protection().deny(true);
+
+    assertThat(mine("tripwire_hook").isCancelled()).isFalse();
+    assertThat(bench.world.blockAt(new BlockPos(2, SignatureBench.Y, 0)).type()).isEqualTo(Id.minecraft("tripwire_hook"));
+    assertThat(bench.player.inventory().contains(Id.minecraft("tripwire_hook"), 1)).isFalse();
   }
 }

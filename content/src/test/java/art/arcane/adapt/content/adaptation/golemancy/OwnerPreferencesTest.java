@@ -132,7 +132,7 @@ class OwnerPreferencesTest extends AdaptTestBase {
     PlayerProfile player = mock(PlayerProfile.class);
     lenient().when(player.uuid()).thenReturn(OWNER);
     when(player.preferences()).thenReturn(store);
-    when(adaptation.getLevel(player)).thenReturn(level);
+    when(adaptation.ownerEffectLevel(OWNER)).thenReturn(level);
     when(players.find(OWNER)).thenReturn(Optional.of(player));
     return player;
   }

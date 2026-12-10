@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -179,12 +180,10 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     statLore(v, getMaxChainPasses(), 3);
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    if (!e.action().isRightClick()) {
-      return;
-    }
-    if (!ShotFilter.launcher(getConfig().launchers, e.item())) {
+    if (!e.startsItemUse() || !ShotFilter.launcher(getConfig().launchers, e.item())) {
       return;
     }
 
@@ -407,6 +406,8 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     }
 
     state.struck.add(victim.uuid());
+    // With no chain pass left the arrow flies on only through the masterwork, which seeks hostiles alone.
+    boolean hostileOnly = state.hostileOnly || state.passBudget.total() <= 0;
     ContinuationTemplate template = captureContinuationOwned(arrow, victim, state);
     HeartseekerPassBudget nextBudget = state.passBudget.afterEntityPass();
     double exitDistance = HeartseekerFlightMath.repeatExitDistance(
@@ -422,11 +423,12 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
         nextBudget,
         state.speed,
         victim,
-        exitDistance
+        exitDistance,
+        hostileOnly
     ));
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityRemoveEvent e) {
     if (!(e.entity() instanceof ProjectileRef arrow) || !RangedProjectiles.isArrowLike(arrow)) {
       return;
@@ -447,7 +449,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     retiringSources.remove(arrow.uuid(), arrow);
   }
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.NORMAL)
   public void on(PlayerQuitEvent e) {
     PlayerRef player = e.player();
     UUID playerId = player.uuid();
@@ -822,7 +824,9 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
       return;
     }
 
+    Trickshot.passed(this, sourceState.owner, continuation, request.fallback());
     state.targetLost = sourceState.targetLost;
+    state.hostileOnly = request.hostileOnly();
     state.struck.addAll(sourceState.struck);
     state.previousVictimId = request.fallback() == null ? null : request.fallback().uuid();
     state.exitDirection = request.template().exitDirection();
@@ -2348,7 +2352,8 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
                                      ContinuationTemplate template,
                                      HeartseekerPassBudget passBudget,
                                      double speed,
-                                     LivingRef fallback, double exitDistance) {
+                                     LivingRef fallback, double exitDistance,
+                                     boolean hostileOnly) {
   }
 
   private record HomingAdmission(PlayerRef owner, UUID ownerId, ProjectileRef arrow,

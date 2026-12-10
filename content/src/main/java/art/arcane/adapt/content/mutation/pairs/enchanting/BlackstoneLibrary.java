@@ -59,10 +59,11 @@ public final class BlackstoneLibrary extends PairAbility<BlackstoneLibrary.Confi
   public void on(PrepareItemEnchantEvent e) {
     PlayerRef player = e.player();
     picks.clear(player);
+    dropQuote(player);
     if (getActiveLevel(player) <= 0 || e.offers().isEmpty()) {
       return;
     }
-    fire(player, null, e.table().center(), false, e);
+    quote(player, null, e.table().center(), false, e);
   }
 
   @Override
@@ -100,6 +101,7 @@ public final class BlackstoneLibrary extends PairAbility<BlackstoneLibrary.Confi
   @Handle(priority = EventPriority.HIGH)
   public void on(EnchantItemEvent e) {
     picks.apply(e);
+    spendQuote(e.player());
   }
 
   @Handle(priority = EventPriority.MONITOR)

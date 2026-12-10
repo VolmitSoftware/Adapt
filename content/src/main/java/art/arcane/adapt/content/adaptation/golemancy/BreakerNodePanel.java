@@ -33,7 +33,7 @@ final class BreakerNodePanel implements NodePanel {
   public List<NodePanelControl> controls(NodePanelContext context) {
     NodeRecord record = context.record();
     GolemBreakerCore.Config config = core.config();
-    int level = core.ownerLevel(context.viewer().uuid());
+    int level = core.ownerEffectLevel(context.viewer().uuid());
     return List.of(
         filter(record),
         toggle(SILK, BreakerRules.silk(config, level, record), level, config.silkTouchLevel),

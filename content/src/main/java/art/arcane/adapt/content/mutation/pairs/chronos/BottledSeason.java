@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
@@ -57,7 +58,7 @@ public final class BottledSeason extends PairAbility<BottledSeason.Config> {
     BlockRef clicked = e.clickedBlock();
     if (e.isCancelled() || e.action() != InteractAction.RIGHT_CLICK_BLOCK || clicked == null || e.hand() == null
         || AuraKit.stored(player, e.hand()) <= 0D || getActiveLevel(player) <= 0 || !AuraKit.bottles(player)
-        || !ripens(clicked, getActiveLevel(player))) {
+        || !ripens(clicked, getActiveLevel(player)) || !UseDebounce.mayUse(e)) {
       return;
     }
     if (fire(player, null, clicked.location(), Mutations.farmed(clicked), e)) {

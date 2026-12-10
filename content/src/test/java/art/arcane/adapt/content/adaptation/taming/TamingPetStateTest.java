@@ -110,7 +110,7 @@ class TamingPetStateTest {
     PlayerInteractEvent click = whistle();
     platform.scheduler().advance(5);
 
-    assertThat(click.isCancelled()).isTrue();
+    assertThat(click.useItem()).isEqualTo(UseResult.DENY);
     assertThat(wolf.location().distance(player.location())).isLessThan(4D);
   }
 
@@ -124,7 +124,7 @@ class TamingPetStateTest {
     PlayerInteractEvent click = whistle();
     platform.scheduler().advance(5);
 
-    assertThat(click.isCancelled()).isFalse();
+    assertThat(click.useItem()).isNotEqualTo(UseResult.DENY);
     assertThat(player.hasCooldown(LEAD)).isFalse();
   }
 
@@ -181,7 +181,7 @@ class TamingPetStateTest {
     player.holding(lead);
     player.setSneaking(true);
     return adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, lead, null, null,
-        null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private static TameAttributeBoost healthBoost() {

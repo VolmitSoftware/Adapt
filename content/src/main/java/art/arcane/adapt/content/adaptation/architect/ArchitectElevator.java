@@ -39,6 +39,7 @@ import art.arcane.adapt.api.motion.MotionPort;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.motion.MotionLedger;
@@ -458,7 +459,7 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
       return;
 
     BlockRef target = block.relative(down ? BlockFace.DOWN : BlockFace.UP, distance);
-    if (!isElevator(target))
+    if (!isElevator(target) || !canInteract(player, target.location()) || !ProtectionProbes.attemptBlockUse(player, target))
       return;
 
     Loc loc = player.location().withY(target.y() + 1);

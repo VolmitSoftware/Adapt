@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -16,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterInvis;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -80,7 +80,7 @@ public final class AmbushInstinct extends PairAbility<AmbushInstinct.Config> {
       if (entity instanceof MobRef mob) {
         LivingRef target = mob.target();
         if (target != null && target.uuid().equals(player.uuid())) {
-          AdaptApi.scheduler().runEntity(mob, () -> mob.setTarget(null));
+          LoseTarget.drop(mob);
         }
       }
     }

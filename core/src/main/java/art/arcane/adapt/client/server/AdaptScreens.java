@@ -18,6 +18,7 @@ import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.pack.link.PackDelivery;
 import art.arcane.adapt.pack.screen.PackScreens;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.menu.StorageView;
 
 /**
  * Entry points for the skill screens a player asks for. A player whose client negotiated
@@ -104,6 +105,7 @@ public final class AdaptScreens {
           openMutation(player, lead);
         }
       }
+      case Route.MutateLeads ignored -> MutationGui.openLeads(player);
       case Route.Guide guide -> {
         Skill<?> target = registry == null ? null : registry.getSkill(guide.skillId());
         openGuide(player, target, guide.pageId());
@@ -171,8 +173,14 @@ public final class AdaptScreens {
     }
   }
 
-  /** Opens the pack's Mutate lead picker for pack viewers; false for everyone else, who get the chest lead menu. */
+  /**
+   * Opens the Mutate lead pick: the client's own page when it negotiated {@link ClientProtocol#MUTATE_LEADS}, the pack
+   * picker for pack viewers; false for everyone else, who get the chest lead menu.
+   */
   public static boolean openMutationLeads(PlayerRef player) {
+    if (ClientUiService.negotiated(player, ClientProtocol.MUTATE_LEADS) && route(player, new Route.MutateLeads())) {
+      return true;
+    }
     PackScreens pack = pack(player);
     return pack != null && pack.openMutateLeads(player);
   }
@@ -187,10 +195,21 @@ public final class AdaptScreens {
     return screens != null && screens.book(player) ? screens : null;
   }
 
+  /**
+   * Sends {@code route} to a client with native screens. A native screen draws over the client without closing the
+   * server's window, so an open storage window is closed first; left open, it would keep its store's items out of
+   * their backing. Closing it after the frame would close the native screen too.
+   */
   private static boolean route(PlayerRef player, Route route) {
     ClientUiService service = ClientUiService.current();
-    return service != null && service.has(player.uuid(), ClientProtocol.SCREENS)
-        && service.send(player.uuid(), new ServerFrame.OpenRoute(route));
+    if (service == null || !service.has(player.uuid(), ClientProtocol.SCREENS)) {
+      return false;
+    }
+    StorageView storage = AdaptCore.platform().menus().currentStorage(player);
+    if (storage != null) {
+      storage.close();
+    }
+    return service.send(player.uuid(), new ServerFrame.OpenRoute(route));
   }
 
   private static SkillRegistry registry() {

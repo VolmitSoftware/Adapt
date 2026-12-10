@@ -403,6 +403,20 @@ class GolemGuiLiveTest extends AdaptTestBase {
   }
 
   @Test
+  void eachStateIconHasItsOwnModelPathSoTheFirstStateShownDoesNotStick() {
+    openAndDraw();
+    GolemWindow window = onlyWindow();
+
+    click(placed(window, GolemGui.COMBAT_SLOT, HEADER_ROW), ClickKind.LEFT);
+    scheduler.advance(0);
+
+    themes.verify(() -> GolemTheme.element("golem-combat", Id.minecraft("iron_sword"), "gui", "golemancy", "combat", "on"));
+    themes.verify(() -> GolemTheme.element("golem-combat", Id.minecraft("barrier"), "gui", "golemancy", "combat", "off"));
+    themes.verify(() -> GolemTheme.element("golem-mode", Id.minecraft("iron_pickaxe"), "gui", "golemancy", "mode", GolemMode.WORK.id()));
+    themes.verify(() -> GolemTheme.element("golem-body", Id.minecraft("iron_block"), "gui", "golemancy", "body", GolemBody.IRON.id()));
+  }
+
+  @Test
   void clickingTheCombatToggleAgainTurnsCombatBackOn() {
     combatOff.set(true);
     openAndDraw();

@@ -105,6 +105,18 @@ final class ShieldBench {
     return struck(attacker, 6D);
   }
 
+  /**
+   * Raises the shield and takes one melee hit {@code afterMillis} later, before the shield blocks: vanilla shields
+   * on 26.x start blocking five ticks after the raise.
+   */
+  EntityDamageByEntityEvent unblocked(LivingRef attacker, long afterMillis) throws InterruptedException {
+    shield();
+    bench.player.setBlocking(false);
+    raise();
+    Thread.sleep(afterMillis);
+    return struck(attacker, 6D);
+  }
+
   /** Another player two blocks away at a fifth of their health, low enough for Interpose to cover. */
   FakePlayer woundedAlly() {
     FakePlayer ally = bench.platform.player("Ally", 2.5D, SignatureBench.Y, 0.5D);

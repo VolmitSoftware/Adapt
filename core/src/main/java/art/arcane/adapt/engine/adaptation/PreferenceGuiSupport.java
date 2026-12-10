@@ -172,7 +172,7 @@ final class PreferenceGuiSupport {
   }
 
   private <E extends Enum<E>> GuiElement control(PlayerPreference<E> preference, AdaptPlayer player, int position) {
-    int level = AdaptationHost.of(adaptation).level(player);
+    int level = PlayerPreferences.choiceLevel(adaptation, player);
     PreferencePolicy policy = PlayerPreferences.policy(adaptation, preference);
     E value = PlayerPreferences.resolve(adaptation, player.getData(), level, preference);
     PlayerPreference.Choice<E> selected = preference.choice(value);
@@ -235,7 +235,7 @@ final class PreferenceGuiSupport {
   }
 
   private GuiElement groupControl(PreferenceToggleGroup group, AdaptPlayer player) {
-    int level = AdaptationHost.of(adaptation).level(player);
+    int level = PlayerPreferences.choiceLevel(adaptation, player);
     int enabled = 0;
     int total = 0;
     for (PreferenceToggleGroup.Entry entry : group.entries()) {
@@ -275,7 +275,7 @@ final class PreferenceGuiSupport {
       feedback(adaptation, window.getViewer(), Sounds.BLOCK_NOTE_BLOCK_BASS, 0.7F);
       return;
     }
-    int level = AdaptationHost.of(adaptation).level(player);
+    int level = PlayerPreferences.choiceLevel(adaptation, player);
     List<PlayerPreference.Choice<E>> allowed = PlayerPreferences.allowedChoices(adaptation, preference, level);
     boolean changed = false;
     if (level > 0 && PlayerPreferences.policy(adaptation, preference).playerEditable && allowed.size() > 1) {

@@ -133,7 +133,7 @@ public class RangedFetchShot extends SimpleAdaptation<RangedFetchShot.Config> {
     AdaptApi.scheduler().runEntity(p, () -> startFetchOwned(p, impact, sneakingAtLaunch));
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     LastDamage lastDamage = e.entity().lastDamage();
     if (e.platformCancelled()

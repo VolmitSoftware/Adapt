@@ -55,6 +55,9 @@ public interface LivingRef extends EntityRef {
   /** Sets the ticks left in the damage immunity window; 0 lets the next hit land in full. */
   void setNoDamageTicks(int ticks);
 
+  /** The damage of the last hit, which a new hit inside the no-damage window must exceed. */
+  double lastHurtAmount();
+
   /** Sets the damage of the last hit, which a new hit inside the no-damage window must exceed. */
   void setLastHurtAmount(double amount);
 

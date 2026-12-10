@@ -14,11 +14,14 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 import java.lang.reflect.Field;
 import java.util.EnumMap;
@@ -34,6 +37,7 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -168,6 +172,44 @@ class OrbInteractionTest extends AdaptTestBase {
   }
 
   @Test
+  void clickingAFurnaceOpensItAndKeepsTheOrb() {
+    ItemRef original = orb("snowball", 1);
+    held.put(Hand.MAIN_HAND, original);
+    PlayerInteractEvent event = blockInteraction(Hand.MAIN_HAND, "furnace", true);
+
+    server.on(event);
+
+    verifyAwards(0);
+    assertThat(held.get(Hand.MAIN_HAND)).isSameAs(original);
+    assertThat(event.useBlock()).isNotEqualTo(UseResult.DENY);
+    assertThat(event.useItem()).isEqualTo(UseResult.DENY);
+  }
+
+  @Test
+  void sneakingOnAFurnaceUsesTheOrbAsVanillaUsesAHeldItem() {
+    when(player.isSneaking()).thenReturn(true);
+    held.put(Hand.MAIN_HAND, orb("snowball", 1));
+    PlayerInteractEvent event = blockInteraction(Hand.MAIN_HAND, "furnace", true);
+
+    server.on(event);
+
+    verifyAwards(1);
+    assertThat(held.get(Hand.MAIN_HAND)).isNull();
+    assertThat(event.useBlock()).isEqualTo(UseResult.DENY);
+  }
+
+  @Test
+  void clickingAPlainBlockUsesTheOrb() {
+    held.put(Hand.MAIN_HAND, orb("snowball", 1));
+    PlayerInteractEvent event = blockInteraction(Hand.MAIN_HAND, "stone", false);
+
+    server.on(event);
+
+    verifyAwards(1);
+    assertThat(held.get(Hand.MAIN_HAND)).isNull();
+  }
+
+  @Test
   void ordinaryBottleKeepsVanillaBehavior() {
     held.put(Hand.MAIN_HAND, stack("experience_bottle", 1));
     PlayerInteractEvent event = interaction(Hand.MAIN_HAND, InteractAction.RIGHT_CLICK_AIR);
@@ -192,6 +234,33 @@ class OrbInteractionTest extends AdaptTestBase {
   }
 
   @Test
+  void anEntityUseFollowedByItsAirUseOnTheNextTickConsumesOneOrb() {
+    held.put(Hand.MAIN_HAND, orb("player_head", 3));
+    tick(100);
+    server.on(new PlayerInteractEntityEvent(player, mock(EntityRef.class), Hand.MAIN_HAND, null));
+    tick(101);
+
+    server.on(interaction(Hand.MAIN_HAND, InteractAction.RIGHT_CLICK_AIR));
+
+    verifyAwards(1);
+    assertThat(held.get(Hand.MAIN_HAND).amount()).isEqualTo(2);
+  }
+
+  @Test
+  void anAirClickFourTicksAfterAnEntityUseConsumesTheNextOrb() {
+    held.put(Hand.MAIN_HAND, orb("player_head", 3));
+    tick(100);
+    server.on(new PlayerInteractEntityEvent(player, mock(EntityRef.class), Hand.MAIN_HAND, null));
+    server.on(interaction(Hand.MAIN_HAND, InteractAction.RIGHT_CLICK_AIR));
+    tick(104);
+
+    server.on(interaction(Hand.MAIN_HAND, InteractAction.RIGHT_CLICK_AIR));
+
+    verifyAwards(2);
+    assertThat(held.get(Hand.MAIN_HAND).amount()).isEqualTo(1);
+  }
+
+  @Test
   void knowledgeOrbUsesTheSameConsumptionPath() {
     ItemRef item = stack("player_head", 1);
     item.data().set(KnowledgeOrb.io.dataKey(), "{\"knowledgeMap\":{\"adapt:herbalism\":3}}");
@@ -202,6 +271,36 @@ class OrbInteractionTest extends AdaptTestBase {
     verify(skillLine).grantKnowledge(3);
     verifyAwards(0);
     assertThat(held.get(Hand.MAIN_HAND)).isNull();
+  }
+
+  @Test
+  void aConsumedOrbWritesThePlayerFileBeforeTheAdaptSave() {
+    UUID playerId = player.uuid();
+    doReturn(adaptPlayer).when(server).getOnlineAdaptPlayer(playerId);
+    ItemRef item = stack("player_head", 2);
+    item.data().set(KnowledgeOrb.io.dataKey(), "{\"knowledgeMap\":{\"adapt:herbalism\":3}}");
+    held.put(Hand.MAIN_HAND, item);
+
+    server.on(interaction(Hand.MAIN_HAND, InteractAction.RIGHT_CLICK_AIR));
+
+    InOrder order = inOrder(skillLine, player, adaptPlayer);
+    order.verify(skillLine).grantKnowledge(3);
+    order.verify(player).saveData();
+    order.verify(adaptPlayer).requestSave();
+  }
+
+  @Test
+  void anUnspentOrbSavesNothing() {
+    UUID playerId = player.uuid();
+    doReturn(adaptPlayer).when(server).getOnlineAdaptPlayer(playerId);
+    ItemRef item = stack("snowball", 2);
+    item.data().set(KnowledgeOrb.io.dataKey(), "{\"knowledgeMap\":{\"adapt:gone\":3}}");
+    held.put(Hand.MAIN_HAND, item);
+
+    server.on(interaction(Hand.MAIN_HAND, InteractAction.RIGHT_CLICK_AIR));
+
+    verify(player, never()).saveData();
+    verify(adaptPlayer, never()).requestSave();
   }
 
   @Test
@@ -217,6 +316,11 @@ class OrbInteractionTest extends AdaptTestBase {
     assertThat(held.get(Hand.MAIN_HAND)).isNull();
   }
 
+  private void tick(int tick) {
+    when(player.ticksLived()).thenReturn(tick);
+    when(core.getPlatform().host().currentTick()).thenReturn((long) tick);
+  }
+
   private ItemRef orb(String type, int amount) {
     ItemRef item = stack(type, amount);
     item.data().set(ExperienceOrb.io.dataKey(), "{\"experienceMap\":{\"adapt:herbalism\":5.0}}");
@@ -229,6 +333,17 @@ class OrbInteractionTest extends AdaptTestBase {
 
   private ItemRef stack(String type, int count) {
     return new FakeItem(Id.minecraft(type), count);
+  }
+
+  private PlayerInteractEvent blockInteraction(Hand hand, String block, boolean interactable) {
+    Id type = Id.minecraft(block);
+    BlockRef clicked = mock(BlockRef.class);
+    when(clicked.type()).thenReturn(type);
+    ItemOps items = mock(ItemOps.class);
+    when(items.isInteractable(type)).thenReturn(interactable);
+    when(core.getPlatform().host().items()).thenReturn(items);
+    return new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, hand, held.get(hand), clicked, null, null,
+        null, null);
   }
 
   private PlayerInteractEvent interaction(Hand hand, InteractAction action) {

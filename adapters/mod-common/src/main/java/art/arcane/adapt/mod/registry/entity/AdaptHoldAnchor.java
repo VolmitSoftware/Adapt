@@ -7,21 +7,17 @@ import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.BlockStateRef;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-/** What a held creature or block rides while it is held; it sits at the holder's hand with the rider centred on it. */
+/** What a held creature rides while it is held; it sits at the holder's hand with the rider centred on it. */
 public class AdaptHoldAnchor extends AdaptEntity {
     private boolean live;
-    private @Nullable BlockState carried;
 
     public AdaptHoldAnchor(EntityType<? extends AdaptHoldAnchor> type, Level level) {
         super(type, level);
@@ -53,11 +49,6 @@ public class AdaptHoldAnchor extends AdaptEntity {
         return EntityKind.HOLD_ANCHOR;
     }
 
-    /** The block shown on the anchor while one is held; null for a creature. */
-    public @Nullable BlockState carried() {
-        return carried;
-    }
-
     @Override
     public void tick() {
         super.tick();
@@ -85,11 +76,6 @@ public class AdaptHoldAnchor extends AdaptEntity {
             }
             rider.stopRiding();
             return rider.startRiding(AdaptHoldAnchor.this);
-        }
-
-        @Override
-        public void seatBlock(BlockStateRef state) {
-            carried = ModRefs.state(state);
         }
 
         @Override

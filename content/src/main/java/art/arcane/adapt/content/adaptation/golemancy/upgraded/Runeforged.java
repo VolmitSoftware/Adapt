@@ -100,7 +100,7 @@ public class Runeforged extends SkillUpgrade<Runeforged.Config> implements Golem
     if (player == null) {
       return handle == null ? 0 : handle.ownerLevel(getId().toString());
     }
-    int level = getLevel(player);
+    int level = ownerEffectLevel(owner);
     if (handle != null) {
       handle.recordOwnerLevel(getId().toString(), level);
     }

@@ -101,7 +101,7 @@ public class NetherSoulStrider extends SimpleAdaptation<NetherSoulStrider.Config
     statLore(v, level >= getMaxLevel() ? Format.duration(getConfig().burstTicks * 50D, 1) : "-", 2);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
     withAdaptedPlayer(p, e, () -> {

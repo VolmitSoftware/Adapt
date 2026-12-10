@@ -55,7 +55,8 @@ public final class BlazeStride extends PairAbility<BlazeStride.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
-    if (!e.changedPosition() || !player.isSprinting() || getActiveLevel(player) <= 0 || !heated(player)) {
+    if (!e.changedPosition() || !player.isSprinting() || player.vehicle() != null || getActiveLevel(player) <= 0
+        || !heated(player)) {
       return;
     }
     long now = System.currentTimeMillis();

@@ -56,6 +56,20 @@ class HerbalismHungryHippoMasterworkTest {
     assertThat(foodFromOneMeal()).isEqualTo(2 + maxLevel);
   }
 
+  @Test
+  void aMasterworkedHippoBelowMaxFeedsAtItsRaisedLevel() {
+    profile.getData().getSkillLine("herbalism").setAdaptation(hippo(), 1);
+    profile.getData().addMasterwork(SkillHerbalism.ID);
+
+    assertThat(hippo().getActiveLevel(player)).isEqualTo(2);
+    assertThat(foodFromOneMeal()).isEqualTo(2 + 2);
+  }
+
+  private Adaptation<?> hippo() {
+    return adapt.core().getAdaptServer().getSkillRegistry().getSkill("herbalism").getAdaptations().stream()
+        .filter((Adaptation<?> adaptation) -> adaptation instanceof HerbalismHungryHippo).findFirst().orElseThrow();
+  }
+
   private int foodFromOneMeal() {
     player.setFoodLevel(0);
     player.setSaturation(0F);

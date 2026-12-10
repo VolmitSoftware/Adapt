@@ -2,6 +2,7 @@ package art.arcane.adapt.content.golem.gui;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -53,7 +54,7 @@ public final class CrookInteractions {
       return;
     }
     e.setCancelled(true);
-    gestures.entityClicked(player.uuid(), System.currentTimeMillis());
+    UseDebounce.bound(e);
     if (e.hand() != Hand.MAIN_HAND) {
       return;
     }
@@ -70,15 +71,14 @@ public final class CrookInteractions {
       return;
     }
     PlayerRef player = e.player();
-    long now = System.currentTimeMillis();
     switch (e.action()) {
       case RIGHT_CLICK_AIR -> {
-        if (CrookGestures.onAir(player.isSneaking(), gestures.isEntityClickEcho(player.uuid(), now)) == CrookGestures.Action.ROSTER_GUI) {
+        if (CrookGestures.onAir(player.isSneaking(), !UseDebounce.mayUse(e)) == CrookGestures.Action.ROSTER_GUI) {
           RosterGui.open(player);
         }
       }
-      case RIGHT_CLICK_BLOCK -> linkHomeChest(e, player, now);
-      case LEFT_CLICK_AIR -> signal(player, now);
+      case RIGHT_CLICK_BLOCK -> linkHomeChest(e, player, System.currentTimeMillis());
+      case LEFT_CLICK_AIR -> signal(e);
       default -> {
       }
     }
@@ -98,7 +98,7 @@ public final class CrookInteractions {
 
   private void attacked(PlayerRef player) {
     if (isCrook(player.inventory().mainHand())) {
-      gestures.entityClicked(player.uuid(), System.currentTimeMillis());
+      UseDebounce.struck(player);
     }
   }
 
@@ -107,8 +107,9 @@ public final class CrookInteractions {
     gestures.forget(e.player().uuid());
   }
 
-  private void signal(PlayerRef player, long now) {
-    CrookGestures.Action action = CrookGestures.onLeftAir(player.isSneaking(), gestures.isEntityClickEcho(player.uuid(), now));
+  private void signal(PlayerInteractEvent e) {
+    PlayerRef player = e.player();
+    CrookGestures.Action action = CrookGestures.onLeftAir(player.isSneaking(), !UseDebounce.mayUse(e));
     switch (action) {
       case SEND_SIGNAL -> Overseer.commander().ifPresent(commander -> commander.send(player));
       case CYCLE_SIGNAL -> Overseer.commander().ifPresent(commander -> commander.cycle(player));

@@ -72,8 +72,7 @@ class TragoulServantSummonTest {
     player.holding(bone);
     player.setSneaking(true);
 
-    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bone, null, null, null,
-        UseResult.DEFAULT, UseResult.DEFAULT));
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bone, null, null, null, UseResult.DENY, UseResult.DEFAULT));
     platform.scheduler().advance(2);
 
     assertThat(bones()).isEqualTo(16);
@@ -87,8 +86,7 @@ class TragoulServantSummonTest {
     player.holding(bone);
     player.setSneaking(true);
 
-    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bone, null, null, null,
-        UseResult.DEFAULT, UseResult.DEFAULT));
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bone, null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("bones"));
   }
@@ -141,8 +139,7 @@ class TragoulServantSummonTest {
     ItemRef bone = platform.items().create(BONE, 16);
     player.holding(bone);
     player.setSneaking(true);
-    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bone, null, null, null,
-        UseResult.DEFAULT, UseResult.DEFAULT));
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bone, null, null, null, UseResult.DENY, UseResult.DEFAULT));
     platform.scheduler().advance(2);
   }
 

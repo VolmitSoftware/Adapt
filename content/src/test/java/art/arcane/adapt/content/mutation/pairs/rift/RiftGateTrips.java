@@ -29,7 +29,7 @@ final class RiftGateTrips {
     ItemRef eye = BoundEyeOfEnder.create(new BoundEyeOfEnder.Data(destination(bench)));
     bench.player.holding(eye);
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, eye, null,
-        null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   static boolean arrived(SignatureBench bench) {

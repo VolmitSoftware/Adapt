@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.world.SurfaceSpec;
 import art.arcane.adapt.api.world.SurfacePort;
 import art.arcane.adapt.api.world.Surface;
@@ -124,6 +125,7 @@ public final class SteppingHop extends PairAbility<SteppingHop.Config> {
     }
     Id type = hand.type();
     under.setType(type, true);
+    TemporaryBlocks.hold(under);
     ItemRef refund = hand.copyWithAmount(1);
     hand.setAmount(hand.amount() - 1);
     p.inventory().setMainHand(hand.amount() > 0 ? hand : AdaptApi.platform().host().items().empty());
@@ -133,6 +135,7 @@ public final class SteppingHop extends PairAbility<SteppingHop.Config> {
       climbs.put(p.uuid(), new Climb(climb.left() - 1, climb.until()));
     }
     AdaptApi.scheduler().runAt(under.location(), () -> {
+      TemporaryBlocks.release(under);
       if (type.equals(under.type())) {
         under.setType(Id.minecraft("air"), true);
         ArchitectScaffolder.restitute(p, under.location(), List.of(refund), () -> { });
@@ -149,11 +152,15 @@ public final class SteppingHop extends PairAbility<SteppingHop.Config> {
     ArchitectDeclarations.FOUNDATION.setState(under, ArchitectDeclarations.VARIANT, ArchitectDeclarations.PLAIN);
     ArchitectDeclarations.FOUNDATION.setState(under, ArchitectDeclarations.PHASE, ArchitectDeclarations.FORMING);
     ArchitectSurfaces.add(p, under.pos());
+    TemporaryBlocks.hold(under);
     Loc at = under.location();
     AdaptApi.scheduler().runAt(at, () -> phase(under, ArchitectDeclarations.SOLID), Math.min(3, life));
     AdaptApi.scheduler().runAt(at, () -> phase(under, ArchitectDeclarations.FLICKERING), Math.max(1, life - 20));
     AdaptApi.scheduler().runAt(at, () -> phase(under, ArchitectDeclarations.FADING), Math.max(1, life - 5));
-    AdaptApi.scheduler().runAt(at, () -> ArchitectSurfaces.remove(p, under.pos()), life);
+    AdaptApi.scheduler().runAt(at, () -> {
+      ArchitectSurfaces.remove(p, under.pos());
+      TemporaryBlocks.release(under);
+    }, life);
     cue(under.center(), KineticsKit.cue(CUE_STEP, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
     return true;
   }

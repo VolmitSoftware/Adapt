@@ -137,6 +137,35 @@ class MutationToolTest {
   }
 
   @Test
+  void aChestClickedWithoutSneakingOpensAndTheToolStaysUnused() {
+    player.holding(lantern.create(new Lantern.Data()));
+    new MutationKit(adapt, profile).mutate("architect", "crafting");
+    profile.getData().getSkillLine("architect").setAdaptation(owner, 2);
+    BlockRef chest = platform.world().set(1, 60, 0, "chest").blockAt(1, 60, 0);
+
+    PlayerInteractEvent plain = useOn(chest);
+    player.setSneaking(true);
+    PlayerInteractEvent sneaking = useOn(chest);
+
+    assertThat(plain.useBlock()).isNotEqualTo(UseResult.DENY);
+    assertThat(lantern.uses).hasSize(1);
+    assertThat(lantern.uses.getFirst().block()).isEqualTo(chest);
+    assertThat(sneaking.useItem()).isEqualTo(UseResult.DENY);
+  }
+
+  @Test
+  void aChestClickedBySomeoneWithoutTheLevelOpensWithoutARefusal() {
+    player.holding(lantern.create(new Lantern.Data()));
+    BlockRef chest = platform.world().set(1, 60, 0, "chest").blockAt(1, 60, 0);
+
+    PlayerInteractEvent plain = useOn(chest);
+
+    assertThat(plain.useBlock()).isNotEqualTo(UseResult.DENY);
+    assertThat(lantern.uses).isEmpty();
+    assertThat(player.actionBars()).isEmpty();
+  }
+
+  @Test
   void itCannotBePlacedEatenCraftedIntoAnythingElseOrMadeByACrafter() {
     ItemRef item = lantern.create(new Lantern.Data());
     BlockRef block = platform.world().blockAt(1, 61, 0);
@@ -172,7 +201,13 @@ class MutationToolTest {
   private PlayerInteractEvent use(Hand hand) {
     ItemRef item = player.inventory().mainHand();
     return adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, hand, item, null, BlockFace.UP,
-        null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, UseResult.DENY, UseResult.DEFAULT));
+  }
+
+  private PlayerInteractEvent useOn(BlockRef block) {
+    ItemRef item = player.inventory().mainHand();
+    return adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, item, block,
+        BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
   }
 
   private static final class Lantern extends MutationTool<Lantern.Data> {

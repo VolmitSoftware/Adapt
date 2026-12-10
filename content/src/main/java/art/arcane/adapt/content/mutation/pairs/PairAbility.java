@@ -15,6 +15,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -57,10 +58,20 @@ public abstract class PairAbility<C extends PairAbility.Config> extends Signatur
    */
   protected final boolean fire(PlayerRef player, @Nullable EntityRef target, @Nullable Loc at, boolean farmed,
                                Object context) {
+    return within(context, () -> fire(player, target, at, farmed));
+  }
+
+  /** {@link #quote(PlayerRef, EntityRef, Loc, boolean)} with {@code context}, as {@link #fire} carries it. */
+  protected final boolean quote(PlayerRef player, @Nullable EntityRef target, @Nullable Loc at, boolean farmed,
+                                Object context) {
+    return within(context, () -> quote(player, target, at, farmed));
+  }
+
+  private static boolean within(Object context, BooleanSupplier action) {
     Object previous = CONTEXT.get();
     CONTEXT.set(context);
     try {
-      return fire(player, target, at, farmed);
+      return action.getAsBoolean();
     } finally {
       if (previous == null) {
         CONTEXT.remove();

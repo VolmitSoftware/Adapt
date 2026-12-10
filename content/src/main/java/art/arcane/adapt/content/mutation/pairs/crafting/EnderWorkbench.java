@@ -50,14 +50,14 @@ public final class EnderWorkbench extends PairAbility<EnderWorkbench.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(InventoryCloseEvent e) {
     if (e.viewKind() == InventoryKind.WORKBENCH) {
       loans.settle(e.player());
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     loans.settle(e.player());
   }

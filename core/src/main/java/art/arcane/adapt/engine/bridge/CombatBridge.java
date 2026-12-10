@@ -39,6 +39,11 @@ final class CombatBridge implements CombatRuntime {
   }
 
   @Override
+  public void repeatAbilityDamage(LivingRef target, double amount, EntityRef source) {
+    AbilityDamage.repeat(target, amount, source);
+  }
+
+  @Override
   public boolean dealingAbilityDamage() {
     return AbilityDamage.dealing();
   }

@@ -26,7 +26,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Recipes through {@code Server.addRecipe}/{@code removeRecipe} and player recipe discovery, as {@code AdaptRecipe} does. */
@@ -34,7 +33,8 @@ public final class BukkitRecipeHost implements HostRecipes {
   private final Server server;
   private final RecipeTranslator translator;
   private final BukkitRecipeRegistry registry;
-  private final Set<Id> registered = ConcurrentHashMap.newKeySet();
+  /** The recipes registered through this host, as added, so a data pack reload that wipes them can add them back. */
+  private final Map<Id, Recipe> registered = new ConcurrentHashMap<>();
   private final MaterialRecipeIndex<Material, Recipe> index = new MaterialRecipeIndex<>(BukkitRecipeHost::output);
 
   public BukkitRecipeHost(Server server, BukkitRecipeRegistry registry) {
@@ -46,6 +46,7 @@ public final class BukkitRecipeHost implements HostRecipes {
     this.server = server;
     this.translator = translator;
     this.registry = registry;
+    registry.onReload(this::restore);
   }
 
   @Override
@@ -59,7 +60,7 @@ public final class BukkitRecipeHost implements HostRecipes {
     if (translated == null) {
       return false;
     }
-    if (registered.contains(recipe.key()) || server.getRecipe(RecipeTranslator.key(recipe.key())) != null) {
+    if (registered.containsKey(recipe.key()) || server.getRecipe(RecipeTranslator.key(recipe.key())) != null) {
       server.removeRecipe(RecipeTranslator.key(recipe.key()));
     }
     boolean added;
@@ -69,7 +70,7 @@ public final class BukkitRecipeHost implements HostRecipes {
       added = false;
     }
     if (added) {
-      registered.add(recipe.key());
+      registered.put(recipe.key(), translated);
     } else {
       registered.remove(recipe.key());
     }
@@ -86,7 +87,28 @@ public final class BukkitRecipeHost implements HostRecipes {
 
   @Override
   public Collection<Id> registered() {
-    return List.copyOf(registered);
+    return List.copyOf(registered.keySet());
+  }
+
+  /**
+   * Adds back every recipe registered here that the server no longer holds. Paper rebuilds its recipes from data packs
+   * on {@code /minecraft:reload} and {@code /datapack}, dropping plugin recipes.
+   */
+  private void restore() {
+    for (Map.Entry<Id, Recipe> recipe : registered.entrySet()) {
+      if (server.getRecipe(RecipeTranslator.key(recipe.getKey())) != null) {
+        continue;
+      }
+      boolean added;
+      try {
+        added = BukkitRecipeVersion.add(server, recipe.getValue());
+      } catch (IllegalStateException | IllegalArgumentException rejected) {
+        added = false;
+      }
+      if (!added) {
+        registered.remove(recipe.getKey());
+      }
+    }
   }
 
   @Override

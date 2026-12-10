@@ -5,6 +5,7 @@ import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.server.AdaptScreens;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.theme.ToneRule;
+import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
@@ -637,6 +638,28 @@ class PackScreensTest {
 
     assertThat(server.calls).containsExactly("set ADAPTATION adapt:agility/super_jump mode HARD",
         "set ADAPTATION adapt:agility/super_jump mode WILD", "reset ADAPTATION adapt:agility/super_jump");
+  }
+
+  @Test
+  void aMasterworkUnlocksTheSettingChoiceAtItsRaisedLevel() {
+    server.catalog = ScreenFixtures.withMasterwork(ScreenFixtures.catalog(), 10, 1);
+    screens.openAdaptation(player, "adapt:agility/super_jump");
+    window().click(layout("adaptation.levels").slots("foot.tabs").get(2), ClickKind.LEFT);
+    PackSlot mode = layout("adaptation.settings").slots("pref.rows").get(0);
+
+    window().click(mode, ClickKind.LEFT);
+    assertThat(server.calls).as("level 1 without a masterwork keeps Hard locked").isEmpty();
+
+    server.player = ScreenFixtures.masterwork(ScreenFixtures.player(1, 3L), MasterworkState.MASTERWORKED);
+    screens.changed(player);
+    clock.run();
+    assertThat(window().button(mode).icon().lore().stream().map(LegacyText::plain).map(String::trim))
+        .containsExactly("> Soft", "Hard", "Wild (Lv 3)");
+    window().click(mode, ClickKind.LEFT);
+    window().click(mode, ClickKind.RIGHT);
+
+    assertThat(server.calls).containsExactly("set ADAPTATION adapt:agility/super_jump mode HARD",
+        "set ADAPTATION adapt:agility/super_jump mode HARD");
   }
 
   @Test

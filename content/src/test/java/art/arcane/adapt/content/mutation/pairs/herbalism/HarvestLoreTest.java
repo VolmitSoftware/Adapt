@@ -30,6 +30,7 @@ class HarvestLoreTest {
 
   @AfterEach
   void stop() {
+    FakeBreakWaves.uninstall();
     bench.close();
   }
 
@@ -45,6 +46,17 @@ class HarvestLoreTest {
 
     assertThat(bench.world.experience()).containsExactly(1);
     assertThat(bench.player.heardSounds()).isNotEmpty();
+  }
+
+  @Test
+  void cropsSweptAsAWavePayOnceTheWaveEnds() {
+    FakeBreakWaves.install();
+    bench.ability("herbalism", "enchanting", AbilitySlot.FIRST, 3);
+    HerbalismG2Tests.learnReplant(bench);
+
+    pick(6);
+
+    assertThat(bench.world.experience()).containsExactly(1, 1);
   }
 
   @Test

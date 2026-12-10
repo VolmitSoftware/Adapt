@@ -31,6 +31,13 @@ public final class Trickshot {
     }
   }
 
+  /** Loads the slow onto {@code next}, the arrow a Heartseeker pass of {@code shooter}'s sent on through {@code through}. */
+  static void passed(Adaptation<?> source, PlayerRef shooter, ProjectileRef next, LivingRef through) {
+    if (source.mastery(shooter, ID)) {
+      PASSED.set(next, through.uuid());
+    }
+  }
+
   /**
    * An {@code arrow} of {@code shooter}'s striking {@code target}: a slow waiting from an earlier bounce or pierce lands,
    * and with {@code pierced} the pierce through this target loads the next. Safe to call twice for one hit.

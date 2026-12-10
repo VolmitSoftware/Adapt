@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.stealth;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.content.skill.SkillStealth;
@@ -16,6 +17,7 @@ import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -31,7 +33,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Field;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -111,6 +115,20 @@ class StealthMasteriesTest {
   }
 
   @Test
+  void secondSelfLeavesTheDecoyWhenTheSneakPressItselfThrowsThePellet() {
+    buy(SecondSelf.ID);
+    learn(StealthDecoySwap.class, 1);
+    StealthShadowDecoy decoys = pellets();
+
+    adapt.post(new PlayerToggleSneakEvent(player, true));
+    platform.scheduler().advance(2);
+
+    EntityRef decoy = decoys.activeDecoyAnchor(player.uuid());
+    assertThat(decoy).isNotNull();
+    assertThat(decoy.location().distance(player.location())).isGreaterThan(20D);
+  }
+
+  @Test
   void withoutSecondSelfAPelletLeavesNoDecoy() {
     StealthShadowDecoy decoys = pellets();
 
@@ -124,13 +142,13 @@ class StealthMasteriesTest {
     buy(KnifeWork.ID);
     StealthGhostArmor armor = assassin();
 
-    strike(victim(2D));
+    kill(victim(2D));
 
     EffectInstance hidden = player.effect(INVISIBILITY);
     assertThat(hidden).isNotNull();
     assertThat(hidden.durationTicks()).isEqualTo(40);
     assertThat(player.attributeValue(Attributes.ARMOR) - player.attributeBase(Attributes.ARMOR))
-        .isCloseTo(armor.getMaxArmorPoints(armor.getLevelPercent(player)), within(1.0E-9D));
+        .isCloseTo(armor.getMaxArmorPoints(armor.getLevelPercent(armor.getActiveLevel(player))), within(1.0E-9D));
   }
 
   @Test
@@ -144,14 +162,44 @@ class StealthMasteriesTest {
   }
 
   @Test
-  void withoutKnifeWorkAnAssassinateKillNeitherHidesNorRefills() {
+  void knifeWorkNeedsTheVictimToDieNotJustAFatalLookingStrike() {
+    buy(KnifeWork.ID);
     StealthGhostArmor armor = assassin();
 
     strike(victim(2D));
 
     assertThat(player.effect(INVISIBILITY)).isNull();
     assertThat(player.attributeValue(Attributes.ARMOR) - player.attributeBase(Attributes.ARMOR))
-        .isLessThan(armor.getMaxArmorPoints(armor.getLevelPercent(player)));
+        .isLessThan(armor.getMaxArmorPoints(armor.getLevelPercent(armor.getActiveLevel(player))));
+  }
+
+  @Test
+  void theMasterworkCooldownResetWaitsForTheVictimToDie() throws Exception {
+    assassin();
+
+    strike(victim(2D));
+
+    assertThat(assassinateCooldowns().isReady(player.uuid(), 60_000L)).isFalse();
+  }
+
+  @Test
+  void aMasterworkKillResetsTheCooldown() throws Exception {
+    assassin();
+
+    kill(victim(2D));
+
+    assertThat(assassinateCooldowns().isReady(player.uuid(), 60_000L)).isTrue();
+  }
+
+  @Test
+  void withoutKnifeWorkAnAssassinateKillNeitherHidesNorRefills() {
+    StealthGhostArmor armor = assassin();
+
+    kill(victim(2D));
+
+    assertThat(player.effect(INVISIBILITY)).isNull();
+    assertThat(player.attributeValue(Attributes.ARMOR) - player.attributeBase(Attributes.ARMOR))
+        .isLessThan(armor.getMaxArmorPoints(armor.getLevelPercent(armor.getActiveLevel(player))));
   }
 
   @Test
@@ -200,6 +248,40 @@ class StealthMasteriesTest {
     adapt.awaitTicks(() -> player.location().x() < -3D, 2_000L);
 
     assertThat(player.location().x()).isCloseTo(-3.5D, within(1.0E-9D));
+  }
+
+  @Test
+  void withTheCapstoneASingleSneakTapCastsASecondDecoyWhileTheFirstStands() throws InterruptedException {
+    capstone();
+    StealthShadowDecoy decoys = tappedDecoys();
+    tap();
+    EntityRef first = decoys.activeDecoyAnchor(player.uuid());
+    assertThat(first).isNotNull();
+    player.moveTo(new Loc(world, 6.5D, 61D, 0.5D));
+    Thread.sleep(1_500L);
+
+    tap();
+    adapt.awaitTicks(() -> decoys.activeDecoyAnchor(player.uuid()) != first, 2_000L);
+
+    assertThat(first.isValid()).isTrue();
+    assertThat(decoys.activeDecoyAnchor(player.uuid()).location().x()).isCloseTo(6.5D, within(1.0E-9D));
+  }
+
+  @Test
+  void aDoubleSneakTapWhileADecoyStandsSwapsWithoutCastingAnother() throws InterruptedException {
+    StealthShadowDecoy decoys = tappedDecoys();
+    tap();
+    EntityRef first = decoys.activeDecoyAnchor(player.uuid());
+    assertThat(first).isNotNull();
+    player.moveTo(new Loc(world, 6.5D, 61D, 0.5D));
+    Thread.sleep(1_500L);
+
+    tap();
+    tap();
+    adapt.awaitTicks(() -> player.location().x() < 1D, 2_000L);
+    platform.scheduler().advance(20);
+
+    assertThat(decoys.activeDecoyAnchor(player.uuid())).isSameAs(first);
   }
 
   private long remeldAfterAttack() {
@@ -258,11 +340,44 @@ class StealthMasteriesTest {
     platform.scheduler().advance(2);
   }
 
+  /** A strike that kills: the victim dies in the same tick, as it does when the platform applies the damage. */
+  private void kill(FakeLiving target) {
+    adapt.post(new EntityDamageByEntityEvent(target, player, player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("player_attack"), 9D, false, FinalDamage.IDENTITY));
+    target.setHealth(0D);
+    adapt.post(new EntityDeathEvent(target, player, player, player, DamageCause.ENTITY_ATTACK, new ArrayList<>(), 0));
+    platform.scheduler().advance(2);
+  }
+
+  private Cooldowns assassinateCooldowns() throws Exception {
+    Field field = StealthAssassinate.class.getDeclaredField("cooldowns");
+    field.setAccessible(true);
+    return (Cooldowns) field.get(learn(StealthAssassinate.class, 1));
+  }
+
   private EntityRef decoy(StealthShadowDecoy decoys, double x) {
     EntityRef anchor = decoys.spawnDecoy(decoys, player, new Loc(world, x, 61D, 0.5D), 400, 8D, (PlayerRef owner) -> {
     });
     platform.scheduler().advance(2);
     return anchor;
+  }
+
+  /** Shadow Decoy with a one-second cooldown and Decoy Swap without one, both on their default gestures. */
+  private StealthShadowDecoy tappedDecoys() {
+    StealthShadowDecoy decoys = learn(StealthShadowDecoy.class, 1);
+    decoys.getConfig().cooldownMillisBase = 1_000D;
+    decoys.getConfig().cooldownMillisFactor = 0D;
+    StealthDecoySwap swap = learn(StealthDecoySwap.class, 1);
+    swap.getConfig().cooldownBase = 0D;
+    swap.getConfig().cooldownFactor = 0D;
+    return decoys;
+  }
+
+  /** A vanilla sneak tap: the press and release events fire before the server flips the sneak state. */
+  private void tap() {
+    adapt.post(new PlayerToggleSneakEvent(player, true));
+    adapt.post(new PlayerToggleSneakEvent(player, false));
+    platform.scheduler().advance(2);
   }
 
   private void doubleSneak() {

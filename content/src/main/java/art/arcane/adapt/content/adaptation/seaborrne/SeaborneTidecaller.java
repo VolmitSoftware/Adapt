@@ -147,7 +147,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
     super.unregister();
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     teleportDashes.remove(e.player().uuid());
     PredictedMotion.forget(e.player().uuid());

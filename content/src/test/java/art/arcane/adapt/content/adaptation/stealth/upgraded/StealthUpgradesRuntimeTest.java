@@ -301,11 +301,14 @@ class StealthUpgradesRuntimeTest {
 
     player.setSneaking(true);
     world.set(2, 61, -1, "stone").set(2, 62, -1, "stone").set(2, 62, 0, "stone");
+    platform.scheduler().advance(4);
     step(watching);
     assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("No room behind it"));
     world.set(2, 61, -1, "air").set(2, 62, -1, "air").set(2, 62, 0, "air");
 
+    platform.scheduler().advance(4);
     step(watching);
+    platform.scheduler().advance(4);
     step(watching);
     assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Shadow Step not ready"));
   }

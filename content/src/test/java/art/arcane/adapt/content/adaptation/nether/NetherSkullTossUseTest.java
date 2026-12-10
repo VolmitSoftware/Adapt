@@ -15,6 +15,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.Environment;
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeWorld;
@@ -78,6 +79,28 @@ class NetherSkullTossUseTest {
 
     assertThat(skullsInFlight()).isEqualTo(1L);
     assertThat(player.inventory().mainHand().amount()).isEqualTo(2);
+  }
+
+  @Test
+  void aThrowPaperPostsOnADeniedBlockStillThrows() {
+    FakeItem skulls = FakeItem.of("wither_skeleton_skull");
+    skulls.setAmount(3);
+    player.holding(skulls);
+
+    adapt.post(Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DEFAULT));
+
+    assertThat(skullsInFlight()).isEqualTo(1L);
+  }
+
+  @Test
+  void aDeniedItemUseThrowsNothing() {
+    FakeItem skulls = FakeItem.of("wither_skeleton_skull");
+    skulls.setAmount(3);
+    player.holding(skulls);
+
+    adapt.post(Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DENY));
+
+    assertThat(skullsInFlight()).isZero();
   }
 
   @Test

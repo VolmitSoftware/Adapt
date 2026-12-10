@@ -8,6 +8,7 @@ import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.platform.event.player.UseResult;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,6 +59,16 @@ class RootedLaunchTest {
     assertThat(rootedInTheAir).isFalse();
     assertThat(rooted()).isTrue();
     assertThat(zombie.effect(SLOWNESS).durationTicks()).isEqualTo(20);
+  }
+
+  @Test
+  void aWavePaperPostsOnADeniedBlockStillRoots() {
+    bench.ability("excavation", "chronos", AbilitySlot.SECOND, 3);
+
+    Ground.sneakUseDeniedBlock(bench, UseResult.DEFAULT);
+    bench.advance(4);
+
+    assertThat(zombie.effect(SLOWNESS).durationTicks()).isEqualTo(40);
   }
 
   @Test

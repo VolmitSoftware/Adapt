@@ -8,10 +8,14 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class CraftingBackpackSkinTest {
+  private static MenuSkin fixed(BackpackItem.Mode mode, int size) {
+    return CraftingBackpacks.skin(mode, size, BackpackItem.BundleLayout.fixed(size), "");
+  }
+
   @Test
   void slotBackpacksAreAStoreForEverySlot() {
     for (int rows = 2; rows <= ChestMenu.MAX_ROWS; rows++) {
-      MenuSkin skin = CraftingBackpacks.skin(BackpackItem.Mode.SLOTS, rows * ChestMenu.COLUMNS);
+      MenuSkin skin = fixed(BackpackItem.Mode.SLOTS, rows * ChestMenu.COLUMNS);
 
       assertThat(skin).isEqualTo(MenuSkin.storage(CraftingBackpacks.SKIN, CraftingBackpacks.KIT, rows));
     }
@@ -19,15 +23,15 @@ class CraftingBackpackSkinTest {
 
   @Test
   void aNineSlotBackpackWearsTheKitOnItsDispenserGrid() {
-    assertThat(CraftingBackpacks.skin(BackpackItem.Mode.SLOTS, 9))
+    assertThat(fixed(BackpackItem.Mode.SLOTS, 9))
         .isEqualTo(MenuSkin.dispenserStorage(CraftingBackpacks.SKIN, CraftingBackpacks.KIT));
   }
 
   @Test
   void sizesNoWindowShapeTakesHaveNoSkin() {
-    assertThat(CraftingBackpacks.skin(BackpackItem.Mode.SLOTS, 20)).isNull();
-    assertThat(CraftingBackpacks.skin(BackpackItem.Mode.SLOTS, 63)).isNull();
-    assertThat(CraftingBackpacks.skin(BackpackItem.Mode.BUNDLE, 9)).isNull();
+    assertThat(fixed(BackpackItem.Mode.SLOTS, 20)).isNull();
+    assertThat(fixed(BackpackItem.Mode.SLOTS, 63)).isNull();
+    assertThat(fixed(BackpackItem.Mode.BUNDLE, 9)).isNull();
   }
 
   @Test
@@ -35,7 +39,7 @@ class CraftingBackpackSkinTest {
     int size = BackpackItem.bundleViewSize(30);
     int display = BackpackItem.pageCapacity(size);
 
-    MenuSkin skin = CraftingBackpacks.skin(BackpackItem.Mode.BUNDLE, size);
+    MenuSkin skin = fixed(BackpackItem.Mode.BUNDLE, size);
 
     assertThat(skin.kit()).isEqualTo(CraftingBackpacks.KIT);
     assertThat(skin.panels()).containsExactly(new MenuSkin.Panel(0, 0, ChestMenu.COLUMNS, display / ChestMenu.COLUMNS, "",

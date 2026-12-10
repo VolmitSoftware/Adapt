@@ -1,8 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.content.adaptation.herbalism.HerbalismField;
-import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
+import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -11,11 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Watching which crops a Harvest Moon sweep took, for the abilities that act on its harvests. */
+/** Reading which crops a harvest took and replanted, for the abilities that act on its harvests. */
 final class HerbalismG2Parts {
-  /** Ticks after the click by which the sweep has harvested and replanted. */
+  /** Ticks after the click by which Compost Cascade has harvested and replanted. */
   static final long REPLANT_SETTLE_TICKS = 2L;
-  private static final int SWEEP_SCAN_BUDGET = 8192;
 
   private HerbalismG2Parts() {
   }
@@ -24,19 +22,24 @@ final class HerbalismG2Parts {
   record Watched(BlockRef block, Id type) {
   }
 
-  /** The mature crops the player's Harvest Moon sweep reaches from {@code target}, target first. */
-  static List<Watched> replantReach(PlayerRef player, BlockRef target) {
-    List<Watched> crops = new ArrayList<>();
-    crops.add(new Watched(target, target.type()));
-    double radius = HerbalismParts.sweepRadius(player);
-    if (radius <= 0D) {
-      return crops;
-    }
-    HerbalismField.scan(target.world(), target.location(), radius, SWEEP_SCAN_BUDGET, (BlockRef block) -> {
-      if (HerbalismHarvest.isMature(block) && !block.pos().equals(target.pos())) {
-        crops.add(new Watched(block, block.type()));
+  /** Whether the sweep that took {@code picks} replanted {@code crop} from seed. */
+  static boolean replanted(List<HarvestMoon.Pick> picks, BlockRef crop) {
+    for (HarvestMoon.Pick pick : picks) {
+      if (pick.replanted() && pick.crop().pos().equals(crop.pos())) {
+        return true;
       }
-    });
+    }
+    return false;
+  }
+
+  /** The crops of {@code picks} the sweep replanted from seed that were not farmed. */
+  static List<BlockRef> naturalReplants(List<HarvestMoon.Pick> picks) {
+    List<BlockRef> crops = new ArrayList<>(picks.size());
+    for (HarvestMoon.Pick pick : picks) {
+      if (pick.replanted() && !pick.farmed()) {
+        crops.add(pick.crop());
+      }
+    }
     return crops;
   }
 

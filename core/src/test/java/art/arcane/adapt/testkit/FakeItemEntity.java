@@ -21,6 +21,13 @@ public final class FakeItemEntity extends FakeEntity implements ItemEntityRef {
     this.item = item;
   }
 
+  /** A removed item entity reads as dead on Bukkit and on the mod loaders, in the world yet or not. */
+  @Override
+  public void remove() {
+    super.remove();
+    setDead(true);
+  }
+
   @Override
   public ItemRef item() {
     return item;

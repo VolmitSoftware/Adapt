@@ -33,8 +33,7 @@ public final class PotionSplice extends PairAbility<PotionSplice.Config> {
   public PotionSplice(MutationSlot slot) {
     super(slot, Config.class, POTION);
     ItemRef potion = AdaptApi.platform().host().items().create(POTION, 1);
-    Ingredient brewed = new Ingredient.Matching(POTION, potion, (ItemRef item) -> !FoodMarks.effects(item).isEmpty());
-    registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(brewed, brewed), potion));
+    registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(Ingredient.of(POTION), Ingredient.of(POTION)), potion));
   }
 
   @Override
@@ -42,7 +41,7 @@ public final class PotionSplice extends PairAbility<PotionSplice.Config> {
     statLore(v, Format.pc(byLevel(getConfig().shorterShareByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
     if (!RECIPE.equals(e.recipeKey())) {
       return;

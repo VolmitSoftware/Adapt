@@ -108,7 +108,7 @@ public abstract class RecallKit<C extends PairAbility.Config> extends PairAbilit
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void recallForget(PlayerQuitEvent e) {
     ready.remove(e.player().uuid());
     forget(e.player().uuid());

@@ -38,6 +38,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -172,6 +173,30 @@ class BukkitRecipeHostTest {
 
     host.unregister(Id.adapt("elevator"));
     assertThat(host.registered()).isEmpty();
+  }
+
+  @Test
+  void aResourceReloadPutsBackTheRecipesItWiped() {
+    Server server = mock(Server.class);
+    RecipeTranslator translator = mock(RecipeTranslator.class);
+    Recipe kept = mock(Recipe.class);
+    Recipe dropped = mock(Recipe.class);
+    RecipeSpec keptSpec = RecipeSpec.shapeless(Id.adapt("patch_kit"), List.of(Ingredient.of(Id.minecraft("stone"))), resultRef);
+    RecipeSpec droppedSpec = RecipeSpec.shapeless(Id.adapt("old"), List.of(Ingredient.of(Id.minecraft("stone"))), resultRef);
+    when(translator.translate(keptSpec)).thenReturn(kept);
+    when(translator.translate(droppedSpec)).thenReturn(dropped);
+    when(server.addRecipe(any(Recipe.class))).thenReturn(true);
+    BukkitRecipeRegistry registry = registry();
+    BukkitRecipeHost host = new BukkitRecipeHost(server, translator, registry);
+    host.add(keptSpec);
+    host.add(droppedSpec);
+    host.unregister(Id.adapt("old"));
+
+    registry.reloaded();
+
+    verify(server, times(2)).addRecipe(kept);
+    verify(server, times(1)).addRecipe(dropped);
+    assertThat(host.registered()).containsExactly(Id.adapt("patch_kit"));
   }
 
   @Test

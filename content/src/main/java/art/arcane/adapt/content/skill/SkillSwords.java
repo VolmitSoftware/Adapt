@@ -308,7 +308,7 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
     });
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     if (e.killer() == null || GolemKillCredit.isGolemKill(e.entity())) {
       return;

@@ -30,7 +30,6 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -79,7 +78,7 @@ public final class RewoundThrow extends PairAbility<RewoundThrow.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void seeThrow(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     Id axe = raised.remove(player.uuid());
@@ -115,10 +114,11 @@ public final class RewoundThrow extends PairAbility<RewoundThrow.Config> {
    * Runs after Arrow Stop (LOW) and before Held Combo (HIGH); fires only while a thrown axe is out, and a
    * click it takes is skipped by the later one.
    */
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.NORMAL)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.action() != InteractAction.PHYSICAL && e.action() != InteractAction.RIGHT_CLICK_BLOCK && !RecallKit.clickTaken(e)
+    if ((e.action().isLeftClick() ? !RecallKit.clickTaken(e) : e.startsAirItemUse())
         && player.isSneaking() && RecallKit.holdsClock(player)
         && throwsByPlayer.containsKey(player.uuid()) && getActiveLevel(player) > 0
         && fire(player, null, player.location(), false)) {
@@ -126,7 +126,7 @@ public final class RewoundThrow extends PairAbility<RewoundThrow.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     UUID player = e.player().uuid();
     raised.remove(player);

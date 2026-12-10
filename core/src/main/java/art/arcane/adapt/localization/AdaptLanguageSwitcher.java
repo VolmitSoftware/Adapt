@@ -9,6 +9,7 @@ import art.arcane.adapt.command.CommandHelpPort;
 import art.arcane.adapt.command.CommandMenu;
 import art.arcane.adapt.command.CommandSource;
 import art.arcane.adapt.command.PlayerCommandSource;
+import art.arcane.adapt.engine.gui.DialogPrompts;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.permission.PermissionDefault;
 import art.arcane.adapt.platform.permission.PermissionHost;
@@ -104,17 +105,24 @@ public final class AdaptLanguageSwitcher implements LanguageSwitcherPort {
   }
 
   /**
-   * True when {@code /adapt language <arguments>} opens the message editor for a player whose client shows native
-   * panels; a platform with its own chest editor hands those players to this switcher so they get the same editor
-   * as on every other platform.
+   * True when {@code /adapt language <arguments>} opens the message editor for a player who answers its prompts
+   * outside chat: a client with native panels, or a server whose {@link DialogPrompts} reach the player. A platform
+   * with its own chat-prompting chest editor hands those players to this switcher.
    */
-  public static boolean opensNativeEditor(CommandSource source, String[] arguments) {
+  public static boolean opensCoreEditor(CommandSource source, String[] arguments) {
     if (arguments.length < 2 || !arguments[0].equalsIgnoreCase("server") || !arguments[1].equalsIgnoreCase("edit")) {
       return false;
     }
     Optional<PlayerRef> player = source.player();
+    if (player.isEmpty()) {
+      return false;
+    }
     ClientUiService clients = ClientUiService.current();
-    return player.isPresent() && clients != null && clients.has(player.get().uuid(), ClientProtocol.PANEL);
+    if (clients != null && clients.has(player.get().uuid(), ClientProtocol.PANEL)) {
+      return true;
+    }
+    DialogPrompts dialogs = AdaptPorts.get(DialogPrompts.class, null);
+    return dialogs != null && dialogs.available(player.get());
   }
 
   @Override

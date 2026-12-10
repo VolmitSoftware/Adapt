@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.ranged.upgraded;
 
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
@@ -185,6 +186,38 @@ class RangedUpgradesRuntimeTest {
     }
 
     assertThat(arrow.velocity().z()).isGreaterThan(0.5D);
+  }
+
+  @Test
+  void trueflightLocksOnADrawOnABlockWhoseUseIsDenied() {
+    mutate();
+    Trueflight trueflight = learn(Trueflight.class, 1);
+    zombie(0.5D, 8.5D);
+
+    assertThat(curvedZ(trueflight, Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DEFAULT))).isGreaterThan(0.5D);
+  }
+
+  @Test
+  void trueflightLocksNothingOnADrawWhoseItemUseIsDenied() {
+    mutate();
+    Trueflight trueflight = learn(Trueflight.class, 1);
+    zombie(0.5D, 8.5D);
+
+    assertThat(curvedZ(trueflight, Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DENY))).isZero();
+  }
+
+  /** Draws with {@code draw}, looses an arrow across the aim and returns its velocity toward the aim after a few ticks. */
+  private double curvedZ(Trueflight trueflight, PlayerInteractEvent draw) {
+    adapt.post(draw);
+    FakeProjectile arrow = arrow(new Vec3(1.5D, 0D, 0D));
+    arrow.moveTo(new Loc(world, 0.5D, 62.2D, 6.8D));
+    adapt.post(new EntityShootBowEvent(player, player.inventory().mainHand(), FakeItem.of("arrow"), arrow,
+        Hand.MAIN_HAND, 1F, true));
+    for (int tick = 0; tick < 4; tick++) {
+      trueflight.onTick();
+      platform.scheduler().advance(1);
+    }
+    return arrow.velocity().z();
   }
 
   @Test
@@ -508,7 +541,7 @@ class RangedUpgradesRuntimeTest {
 
   private PlayerInteractEvent useHeld() {
     return adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private Quiver.Data quiverData() {
@@ -555,7 +588,7 @@ class RangedUpgradesRuntimeTest {
 
   private void lockOn() {
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private FakeProjectile bouncedArrow(FakeProjectile original) {

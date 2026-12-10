@@ -54,7 +54,7 @@ public final class CraterSmash extends PairAbility<CraterSmash.Config> {
     statLore(v, Format.f(byLevel(getConfig().clodsByLevel, level), 0), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p == null || getActiveLevel(p) <= 0) {

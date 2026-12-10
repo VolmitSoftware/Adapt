@@ -139,7 +139,7 @@ public class GolemBoneFrame extends SimpleAdaptation<GolemBoneFrame.Config> {
   }
 
   double share(UUID owner) {
-    return BoneFrameRules.share(getConfig().servantShareByLevel, ownerLevel(owner));
+    return BoneFrameRules.share(getConfig().servantShareByLevel, ownerEffectLevel(owner));
   }
 
   boolean servantMenuUnlocked(UUID owner) {
@@ -206,7 +206,7 @@ public class GolemBoneFrame extends SimpleAdaptation<GolemBoneFrame.Config> {
 
   void summoned(PlayerRef owner, MobRef servant) {
     UUID ownerId = owner.uuid();
-    int level = ownerLevel(ownerId);
+    int level = ownerEffectLevel(ownerId);
     if (level < 1) {
       return;
     }
@@ -215,7 +215,7 @@ public class GolemBoneFrame extends SimpleAdaptation<GolemBoneFrame.Config> {
     if (slots <= 0 || runic.isEmpty()) {
       return;
     }
-    int maxTier = runic.get().maxTier(runic.get().ownerLevel(ownerId));
+    int maxTier = runic.get().maxTier(runic.get().ownerEffectLevel(ownerId));
     List<GolemRune> active = BoneFrameRules.active(roster(ownerId).map(GolemRoster::lattice).orElse(List.of()), slots, aspects(owner), maxTier);
     if (!active.isEmpty()) {
       applyLattice(servant, runic.get().lattice(active, masterworked(owner)));

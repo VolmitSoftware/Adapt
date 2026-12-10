@@ -46,7 +46,7 @@ public final class ShrapnelSmash extends PairAbility<ShrapnelSmash.Config> {
     statLore(v, Format.f(byLevel(getConfig().blocksPerDamageByLevel, level), 0), 2);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p == null || getActiveLevel(p) <= 0 || p.fallDistance() < getConfig().minFallDistance

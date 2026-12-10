@@ -73,7 +73,7 @@ public final class PounceStrike extends PairAbility<PounceStrike.Config> {
       return;
     }
     Loc to = e.to();
-    if (to == null || player.isOnGround()) {
+    if (to == null || player.isOnGround() || player.vehicle() != null) {
       return;
     }
     double dx = to.x() - e.from().x();

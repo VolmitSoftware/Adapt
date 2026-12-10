@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -118,11 +119,12 @@ public final class AirDraw extends Signature<AirDraw.Config> {
         Map.of("budget", (double) budgetTicks(Math.max(1, level))));
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     ItemRef item = e.item();
-    if (e.action().isRightClick() && ShotFilter.launcher(getConfig().launchers, item) && getActiveLevel(player) > 0) {
+    if (e.startsItemUse() && ShotFilter.launcher(getConfig().launchers, item) && getActiveLevel(player) > 0) {
       drawing.put(player.uuid(), player);
     }
   }

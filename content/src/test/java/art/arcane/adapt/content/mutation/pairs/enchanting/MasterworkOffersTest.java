@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.content.skill.SkillEnchanting;
@@ -16,7 +17,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -58,6 +61,32 @@ class MasterworkOffersTest {
     assertThat(cost(FakeItem.tool("iron_pickaxe", 250))).isEqualTo(5);
   }
 
+  @Test
+  void theBoostShowsOnEveryPrepareAndOnlyTheEnchantStartsTheCooldown() {
+    bench.ability("enchanting", "crafting", AbilitySlot.SECOND, 1);
+    MasterworkOffers offers = bench.handler("enchanting", "crafting", AbilitySlot.SECOND, MasterworkOffers.class);
+    PairCooldowns.set(offers, 60_000L);
+    ItemRef gear = masterworked();
+
+    assertThat(cost(gear)).isEqualTo(7);
+    assertThat(cost(gear)).isEqualTo(7);
+    assertThat(bench.ready(offers)).isTrue();
+    enchant(gear);
+    assertThat(bench.ready(offers)).isFalse();
+  }
+
+  @Test
+  void anEnchantOfPlainGearStartsNoCooldown() {
+    bench.ability("enchanting", "crafting", AbilitySlot.SECOND, 1);
+    MasterworkOffers offers = bench.handler("enchanting", "crafting", AbilitySlot.SECOND, MasterworkOffers.class);
+    PairCooldowns.set(offers, 60_000L);
+    ItemRef gear = FakeItem.tool("iron_pickaxe", 250);
+
+    assertThat(cost(gear)).isEqualTo(5);
+    enchant(gear);
+    assertThat(bench.ready(offers)).isTrue();
+  }
+
   private ItemRef masterworked() {
     for (Adaptation<?> adaptation : bench.registry.getSkill("crafting").getAdaptations()) {
       if (adaptation instanceof CraftingMasterwork masterwork) {
@@ -69,5 +98,9 @@ class MasterworkOffersTest {
 
   private int cost(ItemRef item) {
     return Moves.prepare(bench, item, new EnchantOffer(Id.minecraft("efficiency"), 1, 5)).offers().getFirst().cost();
+  }
+
+  private void enchant(ItemRef item) {
+    Moves.enchant(bench, item, 0, 7, new HashMap<>(Map.of(Id.minecraft("efficiency"), 1)));
   }
 }

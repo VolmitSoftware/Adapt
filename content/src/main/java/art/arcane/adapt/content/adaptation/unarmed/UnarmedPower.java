@@ -124,7 +124,7 @@ public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
     reconcileWith(e.player(), e.mainHand(), e.offHand());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(InventoryCloseEvent e) {
     reconcile(e.player());
   }
@@ -141,22 +141,22 @@ public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemBreakEvent e) {
     reconcileNextTick(e.player());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerRespawnEvent e) {
     reconcileNextTick(e.player());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerChangedWorldEvent e) {
     reconcile(e.player());
   }
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.NORMAL)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.AttackContext attack = resolveAttackContext(e);
     if (attack == null) {

@@ -70,7 +70,7 @@ public final class GhostWake extends PairAbility<GhostWake.Config> {
     DecoySpec spec = DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DECOY)
         .lifetimeTicks(ticks)
         .mimicEquipment()
-        .lureRadius(Math.max(1D, getConfig().aggroRadius))
+        .lureRadius(Math.max(1D, getConfig().aggroRadius), StealthShadowDecoy.lures(this, player))
         .onEnd((Decoy decoy) -> RiftCues.play(this, decoy.entity().location(), RiftCues.VOID_ESCAPE, player,
             (FxEmitter cueFx) -> cueFx.burst(Particles.REVERSE_PORTAL, 12, 0.4D)))
         .build();

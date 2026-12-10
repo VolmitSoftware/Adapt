@@ -37,7 +37,8 @@ import art.arcane.adapt.util.config.TomlCodec;
 import art.arcane.adapt.util.project.redis.RedisConfig;
 import art.arcane.volmlib.util.collection.KList;
 import art.arcane.volmlib.util.collection.KMap;
-import com.google.gson.Gson;
+import art.arcane.volmlib.util.io.AtomicFileIO;
+import art.arcane.volmlib.util.io.IO;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import lombok.Getter;
@@ -46,9 +47,7 @@ import lombok.Setter;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -271,28 +270,26 @@ public class AdaptConfig {
     return reloaded;
   }
 
+  /**
+   * Writes {@code locale} into what adapt.toml holds now, not into the live config, so an edit on disk that the watcher
+   * has not applied yet survives, then installs the written config as the live one; returns the written content. A
+   * missing file starts from the live config; an unreadable one is left alone.
+   */
   public static String selectLanguage(String locale) throws IOException {
+    File file = AdaptEnvironment.dataFile("adapt.toml");
+    String raw;
+    boolean reconcilePreferences;
     synchronized (CONFIG_LOCK) {
-      AdaptConfig current = get();
-      Gson serializer = new Gson();
-      AdaptConfig candidate = serializer.fromJson(serializer.toJson(current), AdaptConfig.class);
+      String current = file.exists() ? IO.readAll(file) : TomlCodec.toToml(get(), "core-config");
+      AdaptConfig candidate = ConfigFileSupport.parseSnapshot(current, file, AdaptConfig.class, "core-config", null);
       candidate.language = locale;
-      String raw = TomlCodec.toToml(candidate, "core-config");
-      Path target = AdaptEnvironment.dataFile("adapt.toml").toPath();
-      Path temporary = null;
-      try {
-        Files.createDirectories(target.toAbsolutePath().getParent());
-        temporary = Files.createTempFile(target.toAbsolutePath().getParent(), "adapt-", ".toml.tmp");
-        Files.writeString(temporary, raw);
-        Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        current.language = locale;
-        return raw;
-      } finally {
-        if (temporary != null) {
-          Files.deleteIfExists(temporary);
-        }
-      }
+      raw = TomlCodec.toToml(candidate, "core-config");
+      AtomicFileIO.writeString(file.toPath(), raw);
+      candidate.normalize();
+      reconcilePreferences = installSnapshot(candidate);
     }
+    reloaded(reconcilePreferences);
+    return raw;
   }
 
   static AdaptConfig preserveRestartBoundSettings(AdaptConfig previous, AdaptConfig loaded) {

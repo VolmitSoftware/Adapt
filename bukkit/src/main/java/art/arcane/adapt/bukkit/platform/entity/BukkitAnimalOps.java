@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.DyeColor;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.WorldRef;
+import art.arcane.adapt.util.common.compat.PaperApi;
 import art.arcane.adapt.util.common.compat.PaperCompat;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -16,6 +17,7 @@ import org.bukkit.Raid;
 import org.bukkit.World;
 import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Animals;
+import org.bukkit.entity.Bee;
 import org.bukkit.entity.Breedable;
 import org.bukkit.entity.Cat;
 import org.bukkit.entity.ChestedHorse;
@@ -25,6 +27,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.MushroomCow;
+import org.bukkit.entity.PigZombie;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Raider;
 import org.bukkit.entity.Sheep;
@@ -34,6 +37,7 @@ import org.bukkit.entity.Tameable;
 import org.bukkit.entity.Villager;
 import org.bukkit.entity.Warden;
 import org.bukkit.entity.Wolf;
+import org.bukkit.entity.memory.MemoryKey;
 import org.bukkit.event.entity.EntityTameEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.loot.LootContext;
@@ -295,6 +299,25 @@ public final class BukkitAnimalOps implements AnimalOps {
     if (handle(warden) instanceof Warden handle && angered != null) {
       handle.clearAnger(angered);
     }
+  }
+
+  @Override
+  public void forgetAggro(EntityRef entity) {
+    if (!(handle(entity) instanceof Mob mob)) {
+      return;
+    }
+    PaperApi.stopTargetGoals(mob);
+    switch (mob) {
+      case Wolf wolf -> wolf.setAngry(false);
+      case PigZombie pigZombie -> pigZombie.setAngry(false);
+      case Bee bee -> bee.setAnger(0);
+      default -> {
+      }
+    }
+    BukkitBrainTargets.setTarget(mob, null);
+    PaperCompat.setAggressive(mob, false);
+    mob.setMemory(MemoryKey.ANGRY_AT, null);
+    mob.setMemory(MemoryKey.UNIVERSAL_ANGER, null);
   }
 
   private static Entity handle(EntityRef entity) {

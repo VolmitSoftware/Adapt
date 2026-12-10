@@ -36,6 +36,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.item.BoundSnowBall;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -53,6 +54,7 @@ import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
@@ -109,7 +111,11 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
     if (event.action().isRightClick()
         && event.item() != null && BoundSnowBall.isBindableItem(event.item())
         && preferenceEnabled(event.player(), RangedPreferences.SNEAK) && !event.player().isSneaking()) {
-      event.setCancelled(true);
+      if (BlockClicks.opensBlock(event)) {
+        event.setUseItem(UseResult.DENY);
+      } else {
+        event.setCancelled(true);
+      }
     }
   }
 
@@ -126,7 +132,7 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
   }
 
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.NORMAL)
   public void on(ProjectileHitEvent e) {
     ProjectileRef snowball = e.projectile();
     if (!snowball.type().equals(RangedProjectiles.SNOWBALL)) {
@@ -288,7 +294,7 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityRemoveEvent e) {
     if (e.entity().type().equals(RangedProjectiles.SNOWBALL)) {
       activeSnowballs.remove(e.entity().uuid());
@@ -302,31 +308,31 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(ChunkEvent event) {
     webs.onChunk(event);
   }
 
   //prevent piston from moving blocks // Dupe fix
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockPistonEvent e) {
     webs.onPiston(e);
   }
 
   //prevent TNT from destroying blocks // Dupe fix
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockExplodeEvent e) {
     webs.onExplode(e);
   }
 
   //prevent block from being destroyed // Dupe fix
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.LOWEST)
   public void on(BlockBreakEvent e) {
     webs.onBreak(e);
   }
 
   //prevent Entities from destroying blocks // Dupe fix
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityExplodeEvent e) {
     webs.onExplode(e);
   }

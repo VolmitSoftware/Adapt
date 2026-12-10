@@ -210,7 +210,7 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
     if (!isEligible(p, crawling)) {
       clearBoost(p, state);
     } else {
-      double levelFactor = getLevelPercent(p);
+      double levelFactor = getLevelPercent(getActiveLevel(p));
       applyBoost(p, state, computeSneakScalar(p, levelFactor, crawling), now);
       if (!grantStepKernel(p, state)) {
         applyAutoStepDown(p, state, now);

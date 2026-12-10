@@ -53,7 +53,7 @@ public final class GapVault extends PairAbility<GapVault.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
-    if (!player.isSprinting() || !player.isOnGround()
+    if (!player.isSprinting() || player.vehicle() != null || !player.isOnGround()
         || AgilityMoves.now() - vaultedAt.getOrDefault(player.uuid(), Long.MIN_VALUE / 2) < getConfig().debounceTicks) {
       return;
     }

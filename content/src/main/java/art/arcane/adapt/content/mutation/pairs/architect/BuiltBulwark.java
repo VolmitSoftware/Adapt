@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -35,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class BuiltBulwark extends PairAbility<BuiltBulwark.Config> {
   private static final Id ARMOR = Id.minecraft("armor");
-  private static final Id KEY = Id.adapt("built-bulwark");
+  private static final String SLOT = "built-bulwark";
   private static final BlockFace[] WALLS = {BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
   private static final String CHANNEL = "architect/built_bulwark";
   private static final Rgb TRACE = Rgb.of(0xC9D6E3);
@@ -70,7 +71,6 @@ public final class BuiltBulwark extends PairAbility<BuiltBulwark.Config> {
   public void on(PlayerQuitEvent e) {
     placed.forget(e.player().uuid());
     roomed.remove(e.player().uuid());
-    e.player().removeModifier(ARMOR, KEY);
   }
 
   @Override
@@ -95,15 +95,16 @@ public final class BuiltBulwark extends PairAbility<BuiltBulwark.Config> {
       }
     }
     double armor = room != null ? getConfig().maxArmor : armor(player, use.level());
+    AdaptAttributeService attributes = AdaptAttributeService.get();
     if (armor <= 0D) {
-      player.removeModifier(ARMOR, KEY);
+      attributes.remove(player, getId().toString(), SLOT, ARMOR);
       return Outcome.MISSED;
     }
-    AttributeMod current = player.modifier(ARMOR, KEY);
+    AttributeMod current = player.modifier(ARMOR, attributes.modifierKey(getId().toString(), SLOT));
     if (current != null && Math.abs(current.amount() - armor) < 0.01D) {
       return Outcome.MISSED;
     }
-    player.setTransientModifier(ARMOR, new AttributeMod(KEY, armor, AttributeOperation.ADD_VALUE));
+    attributes.apply(player, getId().toString(), SLOT, ARMOR, armor, AttributeOperation.ADD_VALUE);
     return Outcome.INSTANT;
   }
 

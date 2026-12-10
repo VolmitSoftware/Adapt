@@ -148,7 +148,8 @@ public final class PairFinds {
     WorldRef world = player.world();
     int radiusChunks = Math.max(1, Math.min(MAX_SEARCH_CHUNKS, (int) Math.ceil(rangeBlocks / 16D)));
     try {
-      return world.locateNearestStructure(player.location(), type, radiusChunks, false);
+      return DiscoveryCartographerPulse.withinRange(player.location(), world.locateNearestStructure(player.location(), type,
+          radiusChunks, false), rangeBlocks);
     } catch (RuntimeException e) {
       return null;
     }

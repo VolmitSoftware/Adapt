@@ -29,7 +29,7 @@ run adapt:ui/text/12 2e2216 Mode
 run adapt:ui/space ffffff <e00f><e00e>
 run adapt:ui/text/20 23406e Soft
 run adapt:ui/space ffffff <e006><e005><e002>
-run adapt:ui/text/174 2e2216 Reset
+run adapt:ui/text/173 2e2216 Reset
 run adapt:ui/space ffffff <e012><e010><e00e><e00c><e00b>
 run adapt:ui/text/m1 f6edd8 Agility
 run adapt:ui/text/m1 b79c6e  / 

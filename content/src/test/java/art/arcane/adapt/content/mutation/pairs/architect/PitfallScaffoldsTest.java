@@ -58,4 +58,20 @@ class PitfallScaffoldsTest {
 
     assertThat(scaffold.isAir()).isFalse();
   }
+
+  @Test
+  void aScaffoldInLandYouMayNoLongerBreakStaysPut() {
+    PitfallScaffolds pitfall = rig.learn(AbilitySlot.FIRST, 1, PitfallScaffolds.class);
+    rig.bench.player.setSneaking(true);
+    BlockRef scaffold = rig.place(3, SignatureBench.Y, 3, "scaffolding");
+    FakeLiving zombie = rig.zombie(3.5D, SignatureBench.Y + 1, 3.5D);
+    rig.bench.platform.protection().deny(true);
+
+    pitfall.onTick();
+    rig.bench.advance(2);
+
+    assertThat(scaffold.type()).isEqualTo(Id.minecraft("scaffolding"));
+    assertThat(zombie.hasEffect(Id.minecraft("slowness"))).isFalse();
+    assertThat(rig.bench.count(Id.minecraft("scaffolding"))).isZero();
+  }
 }

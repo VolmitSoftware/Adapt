@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -184,6 +185,26 @@ class AirDrawTest {
     assertThat(grounded.isCritical()).isFalse();
   }
 
+  @Test
+  void drawingOnABlockWhoseUseIsDeniedInTheAirStillSlowsTheFall() {
+    kit.mutate("ranged", "agility");
+    kit.learn("ranged", "agility", AbilitySlot.FIRST, 1);
+    player.setOnGround(false);
+    adapt.post(Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DEFAULT));
+
+    assertThat(hoveredTicks("ranged", "agility", 10)).isEqualTo(10);
+  }
+
+  @Test
+  void aDrawWhoseItemUseIsDeniedInTheAirLeavesTheFallAlone() {
+    kit.mutate("ranged", "agility");
+    kit.learn("ranged", "agility", AbilitySlot.FIRST, 1);
+    player.setOnGround(false);
+    adapt.post(Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DENY));
+
+    assertThat(hoveredTicks("ranged", "agility", 10)).isZero();
+  }
+
   private void takeOff() {
     player.setOnGround(true);
     adapt.post(new PlayerMoveEvent(player, player.location(), player.location()));
@@ -193,8 +214,7 @@ class AirDrawTest {
 
   private boolean dash() {
     player.setVelocity(Vec3.ZERO);
-    adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, null, null, null, null,
-        null, null));
+    adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, null, null, null, null, UseResult.DENY, UseResult.DEFAULT));
     return player.velocity().lengthSquared() > 0D;
   }
 
@@ -208,7 +228,7 @@ class AirDrawTest {
 
   private void draw() {
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, player.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private int hoveredTicks(String lead, String partner, int ticks) {

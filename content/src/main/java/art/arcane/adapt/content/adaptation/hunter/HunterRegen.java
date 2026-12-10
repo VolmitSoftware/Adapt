@@ -111,18 +111,13 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
     if (level <= 0 || HunterStruck.suppressed(this, p)) {
       return;
     }
-    boolean masterwork = masterworked(p);
 
     if (!getConfig().useConsumable) {
-      if (masterwork) {
-        if (applyBuff(p, level)) {
-          recordActivation(p);
-        }
-      } else if (p.foodLevel() == 0) {
+      if (p.foodLevel() == 0) {
         starvePenalty(p, level);
       } else if (applyBuff(p, level)) {
-        addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - level,
-            getConfig().baseHungerDuration * level, getConfig().stackHungerPenalty);
+        addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - costLevel(level),
+            getConfig().baseHungerDuration * costLevel(level), getConfig().stackHungerPenalty);
         recordActivation(p);
       }
       return;
@@ -133,9 +128,7 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
       return;
     }
     if (!p.inventory().contains(material, 1)) {
-      if (!masterwork) {
-        starvePenalty(p, level);
-      }
+      starvePenalty(p, level);
       return;
     }
     if (!canApplyBuff(p) || !activateWithConsumable(p, material, level)) {
@@ -193,7 +186,7 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
 
   private void starvePenalty(PlayerRef p, int level) {
     if (getConfig().poisonPenalty) {
-      addPotionStacks(p, POISON, getConfig().basePoisonFromLevel - level,
+      addPotionStacks(p, POISON, getConfig().basePoisonFromLevel - costLevel(level),
           getConfig().baseHungerDuration, getConfig().stackPoisonPenalty);
     }
     starveFx(p);

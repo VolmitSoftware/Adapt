@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.bridge;
 
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.api.viewer.GlowLayer;
 import art.arcane.adapt.engine.fx.LayeredViewerGlow;
 import art.arcane.adapt.engine.fx.PrivateBlockDisplays;
@@ -48,11 +49,13 @@ class ViewerFacesTest {
   }
 
   @Test
-  void withoutAnInstalledPortTheFacesAreTheEngineFallbacks() {
+  void withoutAnInstalledPortTheFacesAreTheGuardedEngineFallbacks() {
     adapt = TestAdapt.start(TestPlatform.builder(data).build());
 
-    assertThat(art.arcane.adapt.api.viewer.ViewerGlowPort.current()).isSameAs(LayeredViewerGlow.INSTANCE);
-    assertThat(art.arcane.adapt.api.viewer.ViewerDisplayPort.current()).isSameAs(PrivateBlockDisplays.INSTANCE);
+    assertThat(art.arcane.adapt.api.viewer.ViewerGlowPort.current()).isSameAs(
+        Presentation.port(art.arcane.adapt.api.viewer.ViewerGlowPort.class, LayeredViewerGlow.INSTANCE));
+    assertThat(art.arcane.adapt.api.viewer.ViewerDisplayPort.current()).isSameAs(
+        Presentation.port(art.arcane.adapt.api.viewer.ViewerDisplayPort.class, PrivateBlockDisplays.INSTANCE));
   }
 
   @Test

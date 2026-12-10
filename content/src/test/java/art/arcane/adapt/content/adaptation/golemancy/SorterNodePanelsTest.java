@@ -117,7 +117,7 @@ class SorterNodePanelsTest extends AdaptTestBase {
   }
 
   private void level(int level) {
-    lenient().when(core.ownerLevel(OWNER)).thenReturn(level);
+    lenient().when(core.ownerEffectLevel(OWNER)).thenReturn(level);
   }
 
   private NodePanelContext context(NodeRecord record) {

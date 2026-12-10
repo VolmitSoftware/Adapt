@@ -63,7 +63,7 @@ final class SorterFetchGui {
       GolemGuiSupport.warn(player, Text.key("adapt.golemancy.node_message.gone"));
       return;
     }
-    int level = core.ownerLevel(player.uuid());
+    int level = core.ownerEffectLevel(player.uuid());
     if (!GolemancyRules.unlocked(level, core.config().fetchLevel)) {
       return;
     }

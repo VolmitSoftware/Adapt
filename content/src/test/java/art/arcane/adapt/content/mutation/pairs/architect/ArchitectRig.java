@@ -39,8 +39,12 @@ final class ArchitectRig {
   final SignatureBench bench;
   private final String partner;
 
-  ArchitectRig(Path data, String partner, Class<? extends SimpleSkill<?>> partnerSkill) {
-    this.bench = new SignatureBench(data, List.of(SkillArchitect.class, partnerSkill));
+  /** A rig on Architect, {@code partnerSkill} and {@code others}, for abilities that meet another skill's adaptation. */
+  @SafeVarargs
+  ArchitectRig(Path data, String partner, Class<? extends SimpleSkill<?>> partnerSkill, Class<? extends SimpleSkill<?>>... others) {
+    List<Class<? extends SimpleSkill<?>>> skills = new ArrayList<>(List.of(SkillArchitect.class, partnerSkill));
+    skills.addAll(List.of(others));
+    this.bench = new SignatureBench(data, skills);
     this.partner = partner;
   }
 

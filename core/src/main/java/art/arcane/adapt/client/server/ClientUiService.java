@@ -388,6 +388,7 @@ public final class ClientUiService implements ClientFrameHandler {
       case ClientFrame.Masterwork masterwork -> masterwork(player, viewer, masterwork.skillId());
       case ClientFrame.Unmasterwork unmasterwork -> unmasterwork(player, viewer, unmasterwork.skillId());
       case ClientFrame.BuyMastery buy -> buyMastery(player, viewer, buy);
+      case ClientFrame.OpenMastery open -> openMastery(player, open);
       case ClientFrame.AssetRequest request -> assetRequest(player.uuid(), viewer, request);
       default -> {
       }
@@ -791,6 +792,14 @@ public final class ClientUiService implements ClientFrameHandler {
     feedback(player, bought ? FeedbackKind.SUCCESS : FeedbackKind.FAILURE,
         MasterworkWords.INSTANCE.state(bought ? MasterworkGains.State.BOUGHT : Masteries.state(purchase),
             buy.masteryId().isEmpty() ? Masteries.capstoneCost() : Masteries.masteryCost()));
+  }
+
+  /** Opens the menu of a bought Mastery a client's OpenMastery names; feedback says when it cannot open. */
+  private void openMastery(PlayerRef player, ClientFrame.OpenMastery open) {
+    if (!speaks(player.uuid(), ClientProtocol.MASTERY_MENU_VERSION)
+        || !ScreenActions.openMasteryMenu(registry(), player, open.skillId(), open.masteryId())) {
+      feedback(player, FeedbackKind.FAILURE, AdaptLanguage.text(GuiMessages.CLIENT_UNAVAILABLE));
+    }
   }
 
   /** Sends the recipe viewer items when the client negotiated ITEMS and the list changed since its last copy. */

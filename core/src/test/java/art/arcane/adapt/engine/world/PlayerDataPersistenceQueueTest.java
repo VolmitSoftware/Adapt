@@ -5,10 +5,14 @@ import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.engine.advancement.AdvancementManager;
 import art.arcane.adapt.util.common.io.SQLManager;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
 import java.io.File;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -34,6 +38,26 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class PlayerDataPersistenceQueueTest extends AdaptTestBase {
+  private AdaptConfig.SqlSettings.Mode shippedStore;
+
+  /** Cases here persist through json files unless they mock the config, and SQLite is the shipped default. */
+  @BeforeEach
+  void selectJsonStore() throws ReflectiveOperationException {
+    shippedStore = AdaptConfig.get().getSql().getMode();
+    storeMode().set(AdaptConfig.get().getSql(), AdaptConfig.SqlSettings.Mode.JSON);
+  }
+
+  @AfterEach
+  void restoreStore() throws ReflectiveOperationException {
+    storeMode().set(AdaptConfig.get().getSql(), shippedStore);
+  }
+
+  private static Field storeMode() throws NoSuchFieldException {
+    Field mode = AdaptConfig.SqlSettings.class.getDeclaredField("mode");
+    mode.setAccessible(true);
+    return mode;
+  }
+
   @Test
   void aCheckpointCompletesOnlyAfterItsExactSnapshotIsPersisted() throws Exception {
     CapturingExecutor executor = new CapturingExecutor();
@@ -862,6 +886,44 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     assertThat(PlayerDataPersistenceQueue.readSqlRecovery(
         PlayerDataPersistenceQueue.sqlRecoveryFile(target)).snapshot()).isEqualTo(snapshot);
     verify(sqlManager).updateFencedDataBatch(any());
+  }
+
+  /** AdaptServer saves while holding its own player lock and takes that lock when told a fence was lost. */
+  @Test
+  void fenceLossIsReportedAfterTheQueueReleasesThePlayer() throws Exception {
+    UUID playerId = UUID.randomUUID();
+    Method lockOf = PlayerDataPersistenceQueue.class.getDeclaredMethod("deleteOperationLock", UUID.class);
+    lockOf.setAccessible(true);
+    Object queueLock = lockOf.invoke(null, playerId);
+    List<Boolean> reportedUnderQueueLock = new ArrayList<>();
+    SQLManager sqlManager = mock(SQLManager.class);
+    PlayerDataPersistenceQueue.Host host = new PlayerDataPersistenceQueue.Host() {
+      @Override
+      public SQLManager sqlManager() {
+        return sqlManager;
+      }
+
+      @Override
+      public void fenceLost(UUID lostPlayer, UUID ownerToken, long epoch) {
+        reportedUnderQueueLock.add(Thread.holdsLock(queueLock));
+      }
+    };
+    CapturingExecutor executor = new CapturingExecutor();
+    PlayerDataPersistenceQueue queue = new PlayerDataPersistenceQueue(host, executor);
+    AdaptConfig config = mock(AdaptConfig.class);
+    AdaptConfig.SqlSettings sqlSettings = stubSqlSettings(config);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
+    when(sqlManager.updateFencedDataBatch(any())).thenAnswer(invocation ->
+        fencedResults(invocation.getArgument(0), SQLManager.FencedWriteStatus.FENCED));
+
+    try (MockedStatic<AdaptConfig> configured = mockStatic(AdaptConfig.class)) {
+      configured.when(AdaptConfig::get).thenReturn(config);
+      queue.queueSave(new FencedPlayerSnapshot(playerId, UUID.randomUUID(), 4L, 20L, "fenced"),
+          new File(dataFolder, "fenced-away.json"), PlayerDataPurgeGuard.generation(playerId));
+      executor.runAll();
+    }
+
+    assertThat(reportedUnderQueueLock).containsExactly(false);
   }
 
   @Test

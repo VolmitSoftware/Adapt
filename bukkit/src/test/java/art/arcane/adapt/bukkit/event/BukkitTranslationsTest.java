@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.volmlib.util.event.ProtectionProbe;
 import art.arcane.volmlib.util.inventorygui.UIWindow;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
@@ -39,6 +40,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 import java.io.IOException;
 import java.lang.reflect.Modifier;
@@ -60,6 +62,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -147,7 +150,9 @@ class BukkitTranslationsTest {
       TestCores.install(new HostPlatform(mocks.host(), mocks.scheduler(), mocks.fx(), mocks.viewers(), mocks.menus(),
           mocks.permissions(), new BukkitProtectionHost(), mocks.recipes(), mocks.advancements()));
 
-      BonusBlockBreaks.breakBlock(BukkitRefs.player(player), BukkitRefs.block(block), 0);
+      try (MockedStatic<Bukkit> server = mockStatic(Bukkit.class)) {
+        BonusBlockBreaks.breakBlock(BukkitRefs.player(player), BukkitRefs.block(block), 0);
+      }
 
       assertThat(seen).hasValue(1);
     } finally {

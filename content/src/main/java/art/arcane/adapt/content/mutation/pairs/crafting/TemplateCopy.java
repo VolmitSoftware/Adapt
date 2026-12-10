@@ -52,7 +52,7 @@ public final class TemplateCopy extends PairAbility<TemplateCopy.Config> {
     statLore(v, Format.f(byLevel(getConfig().paperPerCopyByLevel, level)), 2);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
     if (!RECIPE.equals(e.recipeKey())) {
       return;

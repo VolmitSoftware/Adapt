@@ -37,7 +37,7 @@ final class RancherNodePanel implements NodePanel {
   public List<NodePanelControl> controls(NodePanelContext context) {
     NodeRecord record = context.record();
     GolemRancherCore.Config config = core.config();
-    int level = core.ownerLevel(context.viewer().uuid());
+    int level = core.ownerEffectLevel(context.viewer().uuid());
     List<NodePanelControl> controls = new ArrayList<>(2 + TOGGLES.size());
     controls.add(species(record, core.species()));
     controls.add(keep(record, config.defaultKeep));

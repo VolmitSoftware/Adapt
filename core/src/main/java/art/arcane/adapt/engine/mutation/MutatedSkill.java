@@ -1,5 +1,6 @@
 package art.arcane.adapt.engine.mutation;
 
+import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.Skill;
@@ -8,6 +9,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.SkillPair;
+import art.arcane.adapt.engine.ComponentRegistrar;
 import art.arcane.adapt.engine.addon.BuildScope;
 import art.arcane.adapt.engine.bridge.ComponentBuilder;
 import art.arcane.adapt.engine.component.ComponentHost;
@@ -270,7 +272,10 @@ public final class MutatedSkill extends SimpleSkill<MutatedSkill.Config> {
     return List.copyOf(mutated);
   }
 
-  /** The claimed signature built in its addon's scope; a version-gated one is logged as left out and retired. */
+  /**
+   * The claimed signature built in its addon's scope; a version-gated one, or one whose handlers the component
+   * registrar would refuse, is logged as left out and retired.
+   */
   private @Nullable Signature<?> signature(MutationSlot slot,
                                            PairRegistry.Claim<Function<MutationSlot, ? extends Signature<?>>> claim) {
     Signature<?> signature = BuildScope.run(claim.owner(),
@@ -283,6 +288,12 @@ public final class MutatedSkill extends SimpleSkill<MutatedSkill.Config> {
     PlatformSupport.Verdict verdict = PlatformSupport.check(signature.getPlatformNeeds());
     if (!verdict.usable()) {
       PlatformSupport.leaveOut("signature", pair.lead().toString(), signature.getId().toString(), verdict);
+      ComponentHost.of(signature).retireComponent();
+      return null;
+    }
+    String misuse = ComponentRegistrar.cancelledFlagMisuse(signature.getClass());
+    if (misuse != null) {
+      AdaptLog.warn("Leaving out signature " + signature.getId() + ": " + misuse);
       ComponentHost.of(signature).retireComponent();
       return null;
     }

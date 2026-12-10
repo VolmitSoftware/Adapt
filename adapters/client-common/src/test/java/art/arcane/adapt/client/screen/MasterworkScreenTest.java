@@ -212,12 +212,12 @@ class MasterworkScreenTest {
     }
 
     private static Button buy(ScreenFixture fixture, MasteryCard card) {
-        return assertInstanceOf(Button.class, fixture.find(card.id() + ":buy"));
+        return assertInstanceOf(Button.class, fixture.find(card.id() + ":action"));
     }
 
     /** Whether {@code card} offers Buy. */
     private static boolean buys(ScreenFixture fixture, MasteryCard card) {
-        return fixture.find(card.id() + ":buy") != null;
+        return fixture.find(card.id() + ":action") != null;
     }
 
     private static List<UiNode> all(UiNode node) {
@@ -284,6 +284,28 @@ class MasterworkScreenTest {
         fixture.click(buy(fixture, capstone(fixture)));
 
         assertEquals(List.of(new ClientFrame.BuyMastery("agility", "")), fixture.sent);
+    }
+
+    @Test
+    void aBoughtMasteryWithItsOwnMenuOpensItFromItsCard() {
+        ScreenFixture fixture = MasterworkControlTest.masteries(MasterworkState.MASTERWORKED, List.of(MasterworkControlTest.STRIDES));
+        fixture.open(ROUTE);
+        MasteryCard strides = mastery(fixture, MasterworkControlTest.STRIDES);
+
+        assertEquals(MasterworkControlTest.STRIDES_MENU, buy(fixture, strides).text());
+        assertEquals(ScreenText.MASTERWORK_BUY.text(), buy(fixture, mastery(fixture, MasterworkControlTest.LEAPS)).text());
+
+        fixture.click(buy(fixture, strides));
+
+        assertEquals(List.of(new ClientFrame.OpenMastery("agility", MasterworkControlTest.STRIDES)), fixture.sent);
+    }
+
+    @Test
+    void anUnboughtMasteryWithItsOwnMenuOffersBuyInstead() {
+        ScreenFixture fixture = MasterworkControlTest.masteries(MasterworkState.MASTERWORKED, List.of());
+        fixture.open(ROUTE);
+
+        assertEquals(ScreenText.MASTERWORK_BUY.text(), buy(fixture, mastery(fixture, MasterworkControlTest.STRIDES)).text());
     }
 
     @Test

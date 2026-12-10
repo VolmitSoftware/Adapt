@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.event.block.BlockFromToEvent;
 import art.arcane.adapt.platform.event.block.BlockGrowEvent;
 import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.block.BlockReceiveGameEvent;
+import art.arcane.adapt.platform.event.block.FurnaceBurnEvent;
 import art.arcane.adapt.platform.event.block.FurnaceSmeltEvent;
 import art.arcane.adapt.platform.event.block.StructureGrowEvent;
 import art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent;
@@ -48,7 +49,7 @@ final class BlockGapTranslations {
 
   static List<Translation<?>> all() {
     return List.of(PISTON_EXTEND, PISTON_RETRACT, CHANGE_BLOCK, FADE, GROW, FORM, BURN, FROM_TO, FERTILIZE, STRUCTURE_GROW,
-        RECEIVE_GAME_EVENT, DISPENSE, COOK, BREW, HARVEST);
+        RECEIVE_GAME_EVENT, DISPENSE, COOK, FUEL, BREW, HARVEST);
   }
 
   static final Translation<org.bukkit.event.block.BlockPistonExtendEvent> PISTON_EXTEND = BukkitTranslations.simple(
@@ -224,6 +225,16 @@ final class BlockGapTranslations {
       }
     }
   };
+
+  static final Translation<org.bukkit.event.inventory.FurnaceBurnEvent> FUEL = BukkitTranslations.simple(
+      org.bukkit.event.inventory.FurnaceBurnEvent.class, FurnaceBurnEvent.class, (event, poster) -> {
+        boolean cancelled = event.isCancelled();
+        FurnaceBurnEvent core = new FurnaceBurnEvent(block(event.getBlock()), GapEventMaps.itemOrEmpty(event.getFuel()),
+            event.getBurnTime());
+        core.setCancelled(cancelled);
+        poster.post(core);
+        cancel(event, cancelled, core);
+      });
 
   static final Translation<org.bukkit.event.inventory.BrewEvent> BREW = BukkitTranslations.simple(
       org.bukkit.event.inventory.BrewEvent.class, BrewEvent.class, (event, poster) -> {

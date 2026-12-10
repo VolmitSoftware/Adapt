@@ -1,10 +1,13 @@
 package art.arcane.adapt.client.skin;
 
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,6 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ShownSlotsTest {
     private static final int CHEST = 54;
     private static final int PLAYER = 36;
+
+    @BeforeAll
+    static void bootstrap() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
 
     @Test
     void rowsTheSkinLeavesOffGoInactiveAndThePlayersRowsMoveUpUnderTheLastRowKept() {

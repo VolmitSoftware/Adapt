@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.world.BlockScan;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
@@ -25,6 +27,7 @@ final class TrapLift {
   private static final int MAX_SAMPLES = 2048;
   private static final int MAX_MARKS = 24;
   private static final Map<String, String> ITEMS = Map.of("tripwire", "string");
+  private static final Id SILK_TOUCH = Id.minecraft("silk_touch");
 
   private TrapLift() {
   }
@@ -32,6 +35,17 @@ final class TrapLift {
   /** Whether {@code type} is a pressure plate or tripwire part. */
   static boolean wireOrPlate(Id type) {
     return type != null && type.isMinecraft() && (WIRES.contains(type.path()) || type.path().endsWith("_pressure_plate"));
+  }
+
+  /** Whether {@code type} is sculk {@code tool} may lift: like vanilla, only Silk Touch takes a sensor or shrieker whole. */
+  static boolean sculk(Id type, ItemRef tool) {
+    return type != null && type.isMinecraft() && SCULK.contains(type.path()) && tool != null
+        && tool.enchantmentLevel(SILK_TOUCH) > 0;
+  }
+
+  /** Whether protections let the player take the block, asked as a break of every protection plugin. */
+  static boolean mayLift(Adaptation<?> owner, PlayerRef player, BlockRef block) {
+    return owner.canBlockBreak(player, block.location()) && ProtectionProbes.attemptBlockBreakProbe(player, block);
   }
 
   /** The item a lifted {@code type} gives back. */

@@ -90,7 +90,7 @@ class BrineMendingTest {
     bench.player.setSneaking(true);
     bench.player.setInWater(inWater);
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     return 1900 - bench.player.inventory().mainHand().damage();
   }
 }

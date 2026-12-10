@@ -109,7 +109,9 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
       return;
     }
 
-    if (reroll(p, action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5))) {
+    BlockRef table = action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock()
+        : p.targetBlock(masterworked(p) ? getConfig().masterworkReach : 5);
+    if (reroll(p, table)) {
       e.setCancelled(true);
     }
   }
@@ -125,11 +127,10 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
     }
 
     Loc tableTop = table.location().add(0.5D, 1.0D, 0.5D);
-    boolean masterworked = masterworked(p);
-    int xpLevelCost = masterworked ? 0 : getConfig().xpLevelCost;
+    int xpLevelCost = getConfig().xpLevelCost;
     int lapisCost = getLapisCost(level);
     int lapisNeeded = lapisCost + preference(p, LAPIS_RESERVE).amount();
-    if (!masterworked && p.level() - xpLevelCost < preference(p, XP_RESERVE).amount()
+    if (p.level() - xpLevelCost < preference(p, XP_RESERVE).amount()
         || !EnchantingRerolls.hasLapis(p, lapisNeeded)) {
       HudStatus.show(p, TextFormat.RED + Text.key("adapt.enchanting.offer_reroll.needs")
           .withMarkup("lapis", String.valueOf(lapisNeeded))
@@ -201,7 +202,7 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
   }
 
   private int getLapisCost(int level) {
-    return Math.max(1, (int) Math.round(getConfig().lapisCostBase - (getLevelPercent(level) * getConfig().lapisCostFactor)));
+    return Math.max(1, (int) Math.round(getConfig().lapisCostBase - (costLevelPercent(level) * getConfig().lapisCostFactor)));
   }
 
   private int getCooldownTicks(int level) {
@@ -222,6 +223,8 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
     int xpLevelCost = 1;
     @ConfigDoc(value = "Controls Xp Gain On Reroll for the Enchanting Offer Reroll adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpGainOnReroll = 15;
+    @ConfigDoc(value = "Masterwork: how far away, in blocks, a table you look at can be rerolled by sneak-right-clicking air.", impact = "Higher values reach tables from farther away.")
+    int masterworkReach = 16;
 
     public Config() {
       baseCost = 3;

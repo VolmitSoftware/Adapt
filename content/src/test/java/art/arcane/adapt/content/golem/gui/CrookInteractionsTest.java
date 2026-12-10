@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.golem.gui;
 
+import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.content.golem.GolemAnchor;
@@ -38,6 +40,7 @@ import org.mockito.MockedStatic;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -55,6 +58,8 @@ import static org.mockito.Mockito.when;
 
 class CrookInteractionsTest extends AdaptTestBase {
   private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
+  /** Each test's server clock starts past the last one's, so a bind left by one test never refuses the next one's clicks. */
+  private static final AtomicLong EPOCH = new AtomicLong();
   private static final UUID WORLD = UUID.fromString("00000000-0000-0000-0000-0000000000c1");
   private static final double LEASH_RADIUS = 48D;
 
@@ -75,9 +80,12 @@ class CrookInteractionsTest extends AdaptTestBase {
   private Overseer.Commander commander;
   private PlayerInventoryRef inventory;
   private CrookInteractions interactions;
+  private AtomicLong tick;
 
   @BeforeEach
   void setUp() {
+    tick = new AtomicLong(EPOCH.addAndGet(1_000L));
+    lenient().when(AdaptCore.platform().host().currentTick()).thenAnswer(invocation -> tick.get());
     world = mock(WorldRef.class);
     lenient().when(world.uid()).thenReturn(WORLD);
     crook = mock(ItemRef.class);
@@ -165,6 +173,49 @@ class CrookInteractionsTest extends AdaptTestBase {
   }
 
   @Test
+  void theSwingOfAnAttackSendsNoSignal() throws InterruptedException {
+    interactions.on(new PrePlayerAttackEntityEvent(player, golem, true));
+    Thread.sleep(160L);
+
+    leftClickAir(crook, false);
+    tick.incrementAndGet();
+    leftClickAir(crook, false);
+
+    verify(commander, never()).send(any(PlayerRef.class));
+  }
+
+  @Test
+  void aSignalClickFourTicksAfterAnAttackSends() throws InterruptedException {
+    interactions.on(new PrePlayerAttackEntityEvent(player, golem, true));
+    leftClickAir(crook, false);
+    Thread.sleep(160L);
+
+    tick.addAndGet(4L);
+    leftClickAir(crook, false);
+
+    verify(commander).send(player);
+  }
+
+  @Test
+  void aHeldGolemClickNeverOpensTheRosterAndAFreshSneakClickDoes() throws InterruptedException {
+    try (MockedStatic<RosterGui> roster = mockStatic(RosterGui.class)) {
+      interactions.on(new PlayerInteractEntityEvent(player, golem, Hand.MAIN_HAND, null));
+      Thread.sleep(160L);
+      for (int step = 4; step <= 40; step += 4) {
+        tick.addAndGet(4L);
+        interactions.on(new PlayerInteractEntityEvent(player, golem, Hand.MAIN_HAND, null));
+        rightClickAir(true);
+      }
+      roster.verify(() -> RosterGui.open(player), never());
+
+      tick.addAndGet(UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS + 1);
+      rightClickAir(true);
+
+      roster.verify(() -> RosterGui.open(player));
+    }
+  }
+
+  @Test
   void attacksWithoutTheCrookInHandLeaveTheNextAirClickAlone() {
     ItemRef sword = mock(ItemRef.class);
     items.when(() -> GolemItems.kindOf(sword)).thenReturn(Optional.empty());
@@ -194,6 +245,11 @@ class CrookInteractionsTest extends AdaptTestBase {
     leftClickAir(crook, false);
 
     verify(commander, never()).send(any(PlayerRef.class));
+  }
+
+  private void rightClickAir(boolean sneaking) {
+    lenient().when(player.isSneaking()).thenReturn(sneaking);
+    interactions.on(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, crook, null, null, null, null, null));
   }
 
   private void leftClickAir(ItemRef held, boolean sneaking) {

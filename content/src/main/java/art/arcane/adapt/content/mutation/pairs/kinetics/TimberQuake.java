@@ -59,7 +59,7 @@ public final class TimberQuake extends PairAbility<TimberQuake.Config> {
     statLore(v, Format.f(byLevel(getConfig().logsByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p == null || getActiveLevel(p) <= 0) {

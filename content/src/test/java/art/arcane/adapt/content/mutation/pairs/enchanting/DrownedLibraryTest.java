@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillSeaborne;
@@ -69,6 +70,38 @@ class DrownedLibraryTest {
     bench.world.set(3, SignatureBench.Y, 0, "prismarine");
 
     assertThat(prepare().offers().getFirst().cost()).isEqualTo(5);
+  }
+
+  @Test
+  void theSeaBlocksShowOnEveryPrepareAndOnlyTheEnchantStartsTheCooldown() {
+    bench.ability("enchanting", "seaborne", AbilitySlot.FIRST, 1);
+    DrownedLibrary library = bench.handler("enchanting", "seaborne", AbilitySlot.FIRST, DrownedLibrary.class);
+    library.getConfig().weightByLevel = new double[]{1D, 1D, 1D};
+    PairCooldowns.set(library, 60_000L);
+    sink(4);
+
+    assertThat(prepare().offers().getFirst().cost()).isEqualTo(7);
+    assertThat(prepare().offers().getFirst().cost()).isEqualTo(7);
+    assertThat(bench.ready(library)).isTrue();
+    enchant();
+    assertThat(bench.ready(library)).isFalse();
+  }
+
+  @Test
+  void anEnchantFromADryTableStartsNoCooldown() {
+    bench.ability("enchanting", "seaborne", AbilitySlot.FIRST, 1);
+    DrownedLibrary library = bench.handler("enchanting", "seaborne", AbilitySlot.FIRST, DrownedLibrary.class);
+    PairCooldowns.set(library, 60_000L);
+    Moves.table(bench);
+    bench.world.set(3, SignatureBench.Y, 0, "prismarine");
+
+    assertThat(prepare().offers().getFirst().cost()).isEqualTo(5);
+    enchant();
+    assertThat(bench.ready(library)).isTrue();
+  }
+
+  private void enchant() {
+    Moves.enchant(bench, FakeItem.tool("iron_helmet", 165), 0, 7, new HashMap<>(Map.of(Id.minecraft("protection"), 1)));
   }
 
   private void sink(int prismarine) {

@@ -5,6 +5,7 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -97,7 +98,7 @@ public final class TragoulDrain {
     }
 
     AttackerSnapshot snapshot = new AttackerSnapshot(attacker, attacker.location(), attacker instanceof PlayerRef,
-        isProtectedAttacker(defender, attacker));
+        isProtectedAttacker(defender, attacker), !Mutations.farmed(defender, attacker));
     AdaptApi.scheduler().runEntity(defender, () -> authorizeDrainOwnerOwned(defender, snapshot, damageAt));
   }
 
@@ -142,11 +143,13 @@ public final class TragoulDrain {
 
     double drained = Math.max(0D, healthBefore - target.health());
     if (drained > 0D) {
-      AdaptApi.scheduler().runEntity(defender, () -> completeDrainOwnerOwned(defender, drainOrigin, drained), 1);
+      AdaptApi.scheduler().runEntity(defender,
+          () -> completeDrainOwnerOwned(defender, drainOrigin, drained, attacker.natural()), 1);
     }
   }
 
-  private void completeDrainOwnerOwned(PlayerRef defender, Loc drainOrigin, double drained) {
+  /** Only a natural attacker's drain past full health reaches {@code onOverflow}; a farmed one only heals. */
+  private void completeDrainOwnerOwned(PlayerRef defender, Loc drainOrigin, double drained, boolean natural) {
     if (!acceptingWork.get() || !defender.isOnline() || defender.isDead()) {
       return;
     }
@@ -160,7 +163,7 @@ public final class TragoulDrain {
       onHeal.accept(defender, healed);
       TragoulHealing.drainFx(owner, drainOrigin, defender, healed);
     }
-    if (drained > healed) {
+    if (natural && drained > healed) {
       onOverflow.accept(defender, drained - healed);
     }
   }
@@ -211,6 +214,7 @@ public final class TragoulDrain {
     return Math.max(0D, Math.min(maximumHealth, currentHealth + Math.max(0D, drained)));
   }
 
-  private record AttackerSnapshot(LivingRef entity, Loc location, boolean player, boolean protectedFriendly) {
+  private record AttackerSnapshot(LivingRef entity, Loc location, boolean player, boolean protectedFriendly,
+                                  boolean natural) {
   }
 }

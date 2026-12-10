@@ -291,7 +291,7 @@ class BlockingUpgradesRuntimeTest {
 
   private void raiseShield() {
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, null, player.inventory().offHand(), null,
-        null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private FakeLiving zombieAt(double x, double z) {

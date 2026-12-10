@@ -28,7 +28,7 @@ final class FishingNodePanel implements NodePanel {
   @Override
   public List<NodePanelControl> controls(NodePanelContext context) {
     boolean open = waters.get(context.key()).map(AnglerWater.Survey::open).orElse(false);
-    int level = core.ownerLevel(context.viewer().uuid());
+    int level = core.ownerEffectLevel(context.viewer().uuid());
     return List.of(water(open), junk(context.record(), level));
   }
 

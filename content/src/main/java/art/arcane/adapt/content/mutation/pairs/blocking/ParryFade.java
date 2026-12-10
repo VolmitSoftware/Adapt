@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
@@ -81,7 +82,7 @@ public final class ParryFade extends ShieldAbility<ParryFade.Config> {
       return Outcome.lasting(p, ticks);
     }
     AdaptApi.scheduler().runEntity(mob, () -> {
-      mob.setTarget(null);
+      LoseTarget.dropOwned(mob);
       mob.pathTo(spot, 1D);
     });
     timeline(spot, FxKind.FUNCTIONAL, p)
@@ -127,7 +128,6 @@ public final class ParryFade extends ShieldAbility<ParryFade.Config> {
     Decoy shadow = decoys.spawn(p, spot, DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DOUBLE)
         .lifetimeTicks(ticks)
         .mimicEquipment()
-        .lureRadius(0D)
         .build()).orElse(null);
     if (shadow == null || !(shadow.entity() instanceof LivingRef body)) {
       return false;

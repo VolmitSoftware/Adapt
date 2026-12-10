@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -45,7 +46,8 @@ public final class GroundHeave extends PairAbility<GroundHeave.Config> {
     statLore(v, Format.f(byLevel(getConfig().heightByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     if (Launches.clicked(e) && heave(e.player(), e.clickedBlock())) {
       e.setCancelled(true);

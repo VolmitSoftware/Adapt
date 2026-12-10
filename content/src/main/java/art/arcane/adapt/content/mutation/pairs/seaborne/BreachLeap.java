@@ -59,7 +59,8 @@ public final class BreachLeap extends PairAbility<BreachLeap.Config> {
       return;
     }
     Long swam = swimmingAt.get(player.uuid());
-    if (swam == null || player.isInWater() || player.velocity().y() <= getConfig().riseSpeed || now - swam > SWIM_GRACE_MILLIS) {
+    if (swam == null || player.isInWater() || e.to() == null || e.to().y() - e.from().y() <= getConfig().riseSpeed
+        || now - swam > SWIM_GRACE_MILLIS) {
       return;
     }
     swimmingAt.remove(player.uuid());

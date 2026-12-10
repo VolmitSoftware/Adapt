@@ -30,6 +30,7 @@ import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.BuildResult;
 import art.arcane.adapt.api.world.Chunks;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.rift.RiftAnchors;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.adaptation.rift.RiftCues;
@@ -54,6 +55,7 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockBurnEvent;
 import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
 import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
@@ -75,6 +77,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -386,7 +389,14 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
   public void on(EntityChangeBlockEvent e) {
     if (anchorAt(e.block()) != null) {
       e.setCancelled(true);
+      return;
     }
+    remote.blockChanged(e.block());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBurnEvent e) {
+    remote.blockChanged(e.block());
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -417,6 +427,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
   /** Places a Rift Anchor at {@code target}, paid with one {@code item} from the player's hand. */
   void placeAnchor(PlayerRef p, BlockRef target, ItemRef item, int level) {
     int max = getAnchors(level);
+    pruneVanished(p);
     if (store().of(p.uuid()).size() >= max) {
       say(p, TextFormat.RED, Text.key("adapt.tool.rift.anchor.full"), "max", max);
       return;
@@ -445,6 +456,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
       say(p, TextFormat.RED, Text.key("adapt.tool.rift.anchor.full"), "max", max);
       return;
     }
+    UseDebounce.bound(p, UseDebounce.Target.of(target));
     int count = store().of(p.uuid()).size();
     HudStatus.show(p, TextFormat.AQUA + Text.key("adapt.tool.rift.anchor.placed").withMarkup("count", String.valueOf(count)).withMarkup("max", String.valueOf(max)).resolve());
     addStat(p, "rift.pocket-realm.anchors-placed", 1);
@@ -453,8 +465,20 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
 
   /** A Rift Eye was used; on one of the player's anchors it opens that anchor's menu, anywhere else travel only. */
   void openFromEye(PlayerRef p, @Nullable BlockRef clicked, int level) {
+    pruneVanished(p);
     RiftAnchors.Anchor here = clicked == null ? null : ownAnchor(p, clicked);
     RiftAnchorMenu.open(this, p, here, store().of(p.uuid()), level);
+  }
+
+  /** Forgets the player's anchors in loaded chunks that are no longer anchor blocks, however they went. */
+  private void pruneVanished(PlayerRef p) {
+    for (RiftAnchors.Anchor anchor : store().of(p.uuid())) {
+      WorldRef world = anchor.blockless() ? null : anchor.world();
+      if (world != null && world.isChunkLoaded(anchor.x() >> 4, anchor.z() >> 4)
+          && AdaptApi.scheduler().owns(world, anchor.x() >> 4, anchor.z() >> 4)) {
+        store().at(world.blockAt(anchor.x(), anchor.y(), anchor.z()));
+      }
+    }
   }
 
   private void openFromBlock(PlayerInteractEvent e, PlayerRef p) {
@@ -469,6 +493,10 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
       return;
     }
     e.setCancelled(true);
+    if (!UseDebounce.mayUse(e)) {
+      return;
+    }
+    pruneVanished(p);
     RiftAnchorMenu.open(this, p, here, store().of(p.uuid()), level);
   }
 

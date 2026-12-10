@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
@@ -21,6 +22,7 @@ import art.arcane.adapt.platform.recipe.RecipeView;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeInventory;
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -150,10 +152,29 @@ class CraftingClicksRuntimeTest {
     player.holding(table);
     player.setCooldown(table.type(), 40);
 
-    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, table, null, null, null,
-        null, null));
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, table, null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Not ready"));
+  }
+
+  @Test
+  void aPortableTableOpensFromAClickPaperPostsOnADeniedBlock() {
+    learn(CraftingStations.class, 1);
+    player.holding(FakeItem.of("crafting_table"));
+
+    adapt.post(Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DEFAULT));
+
+    assertThat(player.openStation()).isNotNull();
+  }
+
+  @Test
+  void aPortableTableStaysShutWhenTheItemUseIsDenied() {
+    learn(CraftingStations.class, 1);
+    player.holding(FakeItem.of("crafting_table"));
+
+    adapt.post(Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DENY));
+
+    assertThat(player.openStation()).isNull();
   }
 
   @Test
@@ -163,8 +184,7 @@ class CraftingClicksRuntimeTest {
     player.holding(table);
     player.setFoodLevel(0);
 
-    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, table, null, null, null,
-        null, null));
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, table, null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Too hungry"));
   }

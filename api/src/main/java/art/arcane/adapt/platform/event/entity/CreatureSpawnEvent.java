@@ -1,9 +1,11 @@
 package art.arcane.adapt.platform.event.entity;
 
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.event.CancellableEvent;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -16,11 +18,17 @@ public class CreatureSpawnEvent extends CancellableEvent {
   private final LivingRef entity;
   private final Loc location;
   private final Reason reason;
+  private final EntityRef source;
 
   public CreatureSpawnEvent(LivingRef entity, Loc location, Reason reason) {
+    this(entity, location, reason, null);
+  }
+
+  public CreatureSpawnEvent(LivingRef entity, Loc location, Reason reason, @Nullable EntityRef source) {
     this.entity = Objects.requireNonNull(entity, "entity");
     this.location = Objects.requireNonNull(location, "location");
     this.reason = reason == null ? Reason.DEFAULT : reason;
+    this.source = source;
   }
 
   /** The entity being spawned, not yet in the world. */
@@ -36,6 +44,11 @@ public class CreatureSpawnEvent extends CancellableEvent {
   /** Why the entity spawned; {@link Reason#DEFAULT} when the platform cannot tell. */
   public Reason reason() {
     return reason;
+  }
+
+  /** The mob this one converted or split from, such as the zombie that drowned or the slime that died; otherwise null. */
+  public @Nullable EntityRef source() {
+    return source;
   }
 
   /**

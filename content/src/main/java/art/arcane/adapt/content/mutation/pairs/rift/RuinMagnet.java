@@ -22,7 +22,6 @@ import art.arcane.adapt.platform.world.GeneratedStructure;
  * Trailblazer record holds, a pulse reaching past the magnet pulls the drops around you into your ender chest, then your inventory.
  */
 public final class RuinMagnet extends PairAbility<RuinMagnet.Config> {
-  private static final String FOUND_STRUCTURE = "discovery.trailblazer.structure.";
 
   public RuinMagnet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cracked_stone_bricks"));
@@ -73,7 +72,7 @@ public final class RuinMagnet extends PairAbility<RuinMagnet.Config> {
       return false;
     }
     for (GeneratedStructure structure : FirstVisits.structuresAround(player.location())) {
-      if (profile.stat(FOUND_STRUCTURE + structure.type()) > 0) {
+      if (FirstVisits.logged(profile, structure.structure())) {
         return true;
       }
     }

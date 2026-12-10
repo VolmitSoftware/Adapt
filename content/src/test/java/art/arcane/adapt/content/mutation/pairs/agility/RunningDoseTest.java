@@ -4,6 +4,7 @@ import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.platform.value.Id;
@@ -61,7 +62,7 @@ class RunningDoseTest {
     learn(1);
     AgilityParents.topSpeed(bench);
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        FakeItem.of("potion"), null, null, null, null, null));
+        FakeItem.of("potion"), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     bench.player.setSprinting(false);
     bench.adapt.post(new PlayerToggleSprintEvent(bench.player, false));
     AgilityParents.move(bench);
@@ -101,7 +102,7 @@ class RunningDoseTest {
   /** Starts drinking, which drops the client's sprint, and finishes the potion. */
   private void drink() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        FakeItem.of("potion"), null, null, null, null, null));
+        FakeItem.of("potion"), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     bench.player.setSprinting(false);
     bench.adapt.post(new PlayerItemConsumeEvent(bench.player, FakeItem.of("potion"), Hand.MAIN_HAND, null));
     bench.player.addEffect(EffectInstance.of(SPEED, 200, 0));

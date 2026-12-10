@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.event.server.ResourcesReloadedEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
@@ -138,6 +139,7 @@ class RiftMasteriesTest {
   void lastDoorTurnsYouInvisibleForTenSecondsWhenVoidSkinSavesYou() {
     buy(LastDoor.ID);
     learn(RiftVoidSkin.class, 1);
+    pearls(1);
 
     lethalHit();
     adapt.awaitTicks(() -> player.hasEffect(INVISIBILITY), 5000L);
@@ -148,11 +150,43 @@ class RiftMasteriesTest {
   @Test
   void aVoidSkinSaveLeavesYouVisibleWithoutLastDoor() {
     learn(RiftVoidSkin.class, 1);
+    pearls(1);
 
     lethalHit();
     adapt.awaitTicks(() -> player.hasEffect(RESISTANCE), 5000L);
 
     assertThat(player.hasEffect(INVISIBILITY)).isFalse();
+  }
+
+  @Test
+  void aMasterworkedVoidSkinSaveSpendsAnEnderPearl() {
+    learn(RiftVoidSkin.class, 1);
+    pearls(2);
+
+    lethalHit();
+    adapt.awaitTicks(() -> player.hasEffect(RESISTANCE), 5000L);
+
+    assertThat(RiftPearls.plainPearls(player)).isEqualTo(1);
+  }
+
+  @Test
+  void aMasterworkedVoidSkinWithoutAPearlDoesNotSaveYou() {
+    learn(RiftVoidSkin.class, 1);
+
+    assertThat(lethalHit().isCancelled()).isFalse();
+  }
+
+  @Test
+  void aMasterworkedVoidSkinSaveKeepsItsResistanceTwiceAsLong() {
+    RiftVoidSkin skin = learn(RiftVoidSkin.class, 1);
+    skin.getConfig().resistanceTicksBase = 60;
+    skin.getConfig().resistanceTicksPerLevel = 0;
+    pearls(1);
+
+    lethalHit();
+    adapt.awaitTicks(() -> player.hasEffect(RESISTANCE), 5000L);
+
+    assertThat(player.effect(RESISTANCE).durationTicks()).isEqualTo(120);
   }
 
   @Test
@@ -208,8 +242,12 @@ class RiftMasteriesTest {
     adapt.post(new PlayerTeleportEvent(player, from, to, TeleportCause.ENDER_PEARL));
   }
 
-  private void lethalHit() {
-    adapt.post(new EntityDamageEvent(player, DamageCause.CUSTOM, Id.minecraft("generic"), 100D, FinalDamage.IDENTITY));
+  private void pearls(int amount) {
+    player.inventory().addItem(new FakeItem(Id.minecraft("ender_pearl"), amount));
+  }
+
+  private EntityDamageEvent lethalHit() {
+    return adapt.post(new EntityDamageEvent(player, DamageCause.CUSTOM, Id.minecraft("generic"), 100D, FinalDamage.IDENTITY));
   }
 
   private RiftBlink blink() {

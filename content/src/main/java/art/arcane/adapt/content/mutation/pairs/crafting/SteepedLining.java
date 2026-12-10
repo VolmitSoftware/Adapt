@@ -62,9 +62,7 @@ public final class SteepedLining extends PairAbility<SteepedLining.Config> {
         armor.add(Id.minecraft(material + "_" + piece));
       }
     }
-    ItemRef potion = AdaptApi.platform().host().items().create(POTION, 1);
-    registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(new Ingredient.AnyOf(armor),
-            new Ingredient.Matching(POTION, potion, (ItemRef item) -> beneficial(item) != null)),
+    registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(new Ingredient.AnyOf(armor), Ingredient.of(POTION)),
         AdaptApi.platform().host().items().create(Id.minecraft("leather_chestplate"), 1)));
   }
 
@@ -79,13 +77,13 @@ public final class SteepedLining extends PairAbility<SteepedLining.Config> {
     super.unregister();
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     long now = System.currentTimeMillis();
     ready.values().removeIf((long[] until) -> Arrays.stream(until).allMatch((long at) -> at <= now));
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
     if (RECIPE.equals(e.recipeKey())) {
       ItemRef steeped = getActiveLevel(e.player()) > 0 ? steeped(e.matrix()) : null;

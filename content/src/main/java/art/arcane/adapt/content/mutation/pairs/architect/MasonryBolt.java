@@ -110,7 +110,7 @@ public final class MasonryBolt extends PairAbility<MasonryBolt.Config> {
     }
   }
 
-  /** Fires the block itself on the arrow's arc; it places where it lands, or drops when it may not. */
+  /** Fires the block itself on the arrow's arc; it places where it first strikes, or drops when it may not. */
   private boolean fireModded(PlayerRef player, ItemRef carried, Loc eye, Vec3 velocity) {
     BlockStateRef state = ArchitectBuilds.placedState(carried);
     if (state == null) {
@@ -121,7 +121,9 @@ public final class MasonryBolt extends PairAbility<MasonryBolt.Config> {
         .gravity(0.05D)
         .drag(0.01D)
         .lifetimeTicks(200)
+        .keeps(carried)
         .onHit((ThrownHit hit) -> {
+          hit.thrown().remove();
           Vec3 back = hit.velocity().lengthSquared() < 1.0E-6D ? new Vec3(0D, 0.3D, 0D)
               : hit.velocity().normalize().multiply(-0.3D);
           BlockRef spot = hit.at().world().blockAt(hit.at().add(back));

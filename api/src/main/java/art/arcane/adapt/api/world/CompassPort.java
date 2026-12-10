@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.world;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.ApiStatus;
@@ -15,7 +16,7 @@ public interface CompassPort {
   };
 
   static CompassPort current() {
-    return Engine.port(CompassPort.class, NONE);
+    return Presentation.port(CompassPort.class, Engine.port(CompassPort.class, NONE));
   }
 
   default boolean available() {

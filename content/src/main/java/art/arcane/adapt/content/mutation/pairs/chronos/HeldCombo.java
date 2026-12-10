@@ -64,7 +64,7 @@ public final class HeldCombo extends PairAbility<HeldCombo.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     holds.remove(e.player().uuid());
   }

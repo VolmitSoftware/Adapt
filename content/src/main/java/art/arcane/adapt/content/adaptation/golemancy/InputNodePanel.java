@@ -33,7 +33,7 @@ final class InputNodePanel implements NodePanel {
   public List<NodePanelControl> controls(NodePanelContext context) {
     NodeRecord record = context.record();
     GolemSorterCore.Config config = core.config();
-    int level = core.ownerLevel(context.viewer().uuid());
+    int level = core.ownerEffectLevel(context.viewer().uuid());
     return List.of(match(record, config, level), radius(record, config, level), fetch(context, config, level));
   }
 

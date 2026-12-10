@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.viewer;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Loc;
@@ -27,7 +28,7 @@ public interface MarkPort {
   };
 
   static MarkPort current() {
-    return Engine.port(MarkPort.class, NONE);
+    return Presentation.port(MarkPort.class, Engine.port(MarkPort.class, NONE));
   }
 
   /** Whether this viewer's client draws marks. */

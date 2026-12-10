@@ -175,7 +175,7 @@ final class AtlasGui {
           omniscience.addWaypoint(player, text);
           open(omniscience, player, level, record, page);
         }))
-        .on(ClickKind.LEFT, (MenuClick e) -> omniscience.promptWaypoint(player));
+        .on(ClickKind.LEFT, (MenuClick e) -> omniscience.promptWaypoint(player, () -> open(omniscience, player, level, record, page)));
   }
 
   private static MenuEntry entry(Omniscience omniscience, PlayerRef player, int level, AtlasRecord record,

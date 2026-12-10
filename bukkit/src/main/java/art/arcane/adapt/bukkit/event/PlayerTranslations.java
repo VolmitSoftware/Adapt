@@ -50,7 +50,7 @@ final class PlayerTranslations {
   }
 
   static List<Translation<?>> all() {
-    return List.of(INTERACT, INTERACT_ENTITY, MOVE, TELEPORT, JOIN, QUIT, RESPAWN, CHANGED_WORLD, DROP_ITEM,
+    return List.of(INTERACT, MOVE, TELEPORT, JOIN, QUIT, RESPAWN, CHANGED_WORLD, DROP_ITEM,
         EXP_CHANGE, FISH, GAME_MODE_CHANGE, ITEM_CONSUME, ITEM_DAMAGE, ITEM_HELD, SWAP_HANDS, TOGGLE_FLIGHT,
         TOGGLE_SNEAK, TOGGLE_SPRINT, FOOD_LEVEL, ADVANCEMENT_DONE, INPUT);
   }
@@ -78,16 +78,19 @@ final class PlayerTranslations {
   };
 
   static final Translation<org.bukkit.event.player.PlayerInteractEntityEvent> INTERACT_ENTITY = BukkitTranslations.simple(
-      org.bukkit.event.player.PlayerInteractEntityEvent.class, PlayerInteractEntityEvent.class, (event, poster) -> {
-        boolean cancelled = event.isCancelled();
-        PlayerInteractEntityEvent core = new PlayerInteractEntityEvent(player(event.getPlayer()), entity(event.getRightClicked()),
-            hand(event.getHand()), event instanceof org.bukkit.event.player.PlayerInteractAtEntityEvent at
-            ? BukkitEventMaps.vec(at.getClickedPosition())
-            : null);
-        core.setCancelled(cancelled);
-        poster.post(core);
-        cancel(event, cancelled, core);
-      });
+      org.bukkit.event.player.PlayerInteractEntityEvent.class, PlayerInteractEntityEvent.class,
+      PlayerTranslations::bridgeEntityClick);
+
+  static void bridgeEntityClick(org.bukkit.event.player.PlayerInteractEntityEvent event, Translation.Poster poster) {
+    boolean cancelled = event.isCancelled();
+    PlayerInteractEntityEvent core = new PlayerInteractEntityEvent(player(event.getPlayer()), entity(event.getRightClicked()),
+        hand(event.getHand()), event instanceof org.bukkit.event.player.PlayerInteractAtEntityEvent at
+        ? BukkitEventMaps.vec(at.getClickedPosition())
+        : null);
+    core.setCancelled(cancelled);
+    poster.post(core);
+    cancel(event, cancelled, core);
+  }
 
   static final Translation<org.bukkit.event.player.PlayerMoveEvent> MOVE = BukkitTranslations.simple(
       org.bukkit.event.player.PlayerMoveEvent.class, PlayerMoveEvent.class, (event, poster) -> {

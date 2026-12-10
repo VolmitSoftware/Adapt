@@ -30,7 +30,10 @@ public final class DoubleJumpGesture implements DoubleJump {
     State state = states.computeIfAbsent(p.uuid(), unused -> new State());
     PlayerInput input = AdaptPorts.get(PlayerInputPort.class, PlayerInputPort.NONE).currentInput(p);
     if (input != null) {
-      return updateKeys(p, state, input.jump(), input.jump() && !state.lastJump, inWater);
+      long presses = InputJumps.presses(p.uuid());
+      boolean pressed = state.inputPresses >= 0L && presses != state.inputPresses || input.jump() && !state.lastJump;
+      state.inputPresses = presses;
+      return updateKeys(p, state, input.jump() || pressed, pressed, inWater);
     }
     if (ReportedJumps.reporting(p.uuid())) {
       stopMidair(p, state);
@@ -115,5 +118,6 @@ public final class DoubleJumpGesture implements DoubleJump {
     private int airbornePresses;
     private long midairPresses = -1L;
     private long reportedPresses = -1L;
+    private long inputPresses = -1L;
   }
 }

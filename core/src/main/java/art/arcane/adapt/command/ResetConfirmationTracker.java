@@ -4,8 +4,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+/** Pending reset confirmations, keyed by sender: a player's id, or the name of a console, RCON or command block. */
 final class ResetConfirmationTracker {
-  private final ConcurrentMap<UUID, PendingReset> confirmations = new ConcurrentHashMap<>();
+  private final ConcurrentMap<String, PendingReset> confirmations = new ConcurrentHashMap<>();
   private final long timeoutMillis;
 
   ResetConfirmationTracker(long timeoutMillis) {
@@ -15,23 +16,23 @@ final class ResetConfirmationTracker {
     this.timeoutMillis = timeoutMillis;
   }
 
-  boolean confirmOrRecord(UUID senderId, UUID targetId, long nowMillis) {
+  boolean confirmOrRecord(String senderKey, UUID targetId, long nowMillis) {
     pruneExpired(nowMillis);
-    PendingReset pending = confirmations.get(senderId);
+    PendingReset pending = confirmations.get(senderKey);
     if (pending != null
         && pending.targetId().equals(targetId)
         && nowMillis - pending.timestampMillis() < timeoutMillis
-        && confirmations.remove(senderId, pending)) {
+        && confirmations.remove(senderKey, pending)) {
       return true;
     }
 
-    confirmations.put(senderId, new PendingReset(targetId, nowMillis));
+    confirmations.put(senderKey, new PendingReset(targetId, nowMillis));
     return false;
   }
 
-  void record(UUID senderId, UUID targetId, long nowMillis) {
+  void record(String senderKey, UUID targetId, long nowMillis) {
     pruneExpired(nowMillis);
-    confirmations.put(senderId, new PendingReset(targetId, nowMillis));
+    confirmations.put(senderKey, new PendingReset(targetId, nowMillis));
   }
 
   int size() {

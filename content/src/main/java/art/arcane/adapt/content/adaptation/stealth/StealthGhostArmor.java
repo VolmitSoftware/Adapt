@@ -258,7 +258,7 @@ public class StealthGhostArmor extends SimpleAdaptation<StealthGhostArmor.Config
       return;
     }
     ArmorSession session = sessions.computeIfAbsent(player.uuid(), key -> new ArmorSession(player));
-    double maximum = getMaxArmorPoints(getLevelPercent(player));
+    double maximum = getMaxArmorPoints(getLevelPercent(getActiveLevel(player)));
     session.armorAmount = StealthArmorLayer.charge(this, player, session.armorAmount, maximum, maximum);
     updateChargeFeedback(player, session, maximum, session.armorAmount);
     startScheduledRefresh(session, refreshDelayTicks());
@@ -283,7 +283,7 @@ public class StealthGhostArmor extends SimpleAdaptation<StealthGhostArmor.Config
       return;
     }
 
-    double levelPercent = getLevelPercent(player);
+    double levelPercent = getLevelPercent(getActiveLevel(player));
     double maximum = getMaxArmorPoints(levelPercent);
     double newAmount = StealthArmorLayer.charge(this, player, session.armorAmount, maximum,
         getMaxArmorPerTick(levelPercent));

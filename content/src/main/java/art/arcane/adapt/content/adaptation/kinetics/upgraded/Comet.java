@@ -217,7 +217,7 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     }
 
     PlayerRef p = e.player();
-    if (p.isOnGround()) {
+    if (p.isOnGround() || p.vehicle() != null) {
       dive.end(p);
       return;
     }
@@ -225,7 +225,7 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     refreshDive(p, to.y() - e.from().y());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     if (!KineticsWindburst.smashLands(e.originalResult(), e.result()) || !(e.entity() instanceof PlayerRef p)) {
       return;

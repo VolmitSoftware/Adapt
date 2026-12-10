@@ -63,10 +63,7 @@ public class HerbalismGrowthAura extends SimpleAdaptation<HerbalismGrowthAura.Co
       new HerbalismGrowthPulses.Planner() {
         @Override
         public HerbalismGrowthPulses.Pulse plan(PlayerRef player, int level) {
-          double factor = getLevelPercent(level);
-          double radius = getRadius(factor) * preference(player, RADIUS).multiplier();
-          return new HerbalismGrowthPulses.Pulse(radius, HerbalismGrowthPulses.sampleCountForRadius(radius),
-              getStrength(level), masterworked(player) ? 0D : getFoodCost(factor), getConfig().surfaceOnly || preferenceEnabled(player, SURFACE));
+          return HerbalismGrowthAura.this.plan(player, level);
         }
 
         @Override
@@ -120,6 +117,15 @@ public class HerbalismGrowthAura extends SimpleAdaptation<HerbalismGrowthAura.Co
   @Override
   public boolean isPlayerPreferenceBlocked(PlayerPreference<?> preference) {
     return HerbalismGrowables.blocked(preference, AdaptApi.settings()::isGrowthBlacklisted);
+  }
+
+  /** The next pulse of {@code player} at {@code level}: where it reaches, how hard it grows and what it costs. */
+  HerbalismGrowthPulses.Pulse plan(PlayerRef player, int level) {
+    double factor = getLevelPercent(level);
+    double radius = getRadius(factor) * preference(player, RADIUS).multiplier()
+        * (masterworked(player) ? getConfig().masterworkRadiusMultiplier : 1D);
+    return new HerbalismGrowthPulses.Pulse(radius, HerbalismGrowthPulses.sampleCountForRadius(radius),
+        getStrength(level), getFoodCost(factor), getConfig().surfaceOnly || preferenceEnabled(player, SURFACE));
   }
 
   boolean grows(PlayerRef p, Id block) {
@@ -210,6 +216,8 @@ public class HerbalismGrowthAura extends SimpleAdaptation<HerbalismGrowthAura.Co
     double radiusFactor = 18;
     @ConfigDoc(value = "Controls Strength Factor for the Herbalism Growth Aura adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double strengthFactor = 0.75;
+    @ConfigDoc(value = "Masterwork: multiplier on the aura radius of a masterworked player.", impact = "Higher values let a masterworked aura reach crops farther away.")
+    double masterworkRadiusMultiplier = 1.25;
 
     public Config() {
       baseCost = 5;

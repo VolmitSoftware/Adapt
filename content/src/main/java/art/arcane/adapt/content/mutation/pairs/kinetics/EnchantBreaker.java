@@ -67,7 +67,7 @@ public final class EnchantBreaker extends PairAbility<EnchantBreaker.Config> {
     super.unregister();
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && !(e.target() instanceof PlayerRef) && getActiveLevel(p) > 0

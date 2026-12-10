@@ -38,9 +38,25 @@ class BukkitPlayerRefStationTest {
     when(view.getTopInventory()).thenReturn(mock(Inventory.class));
     when(player.openEnchanting(at, true)).thenReturn(view);
 
-    InventoryRef opened = new BukkitPlayerRef(player).openBlockInventory(new BukkitBlockRef(table));
+    InventoryRef opened = new BukkitPlayerRef(player).openBlockInventory(new BukkitBlockRef(table), "Long Arm Study");
 
     assertThat(opened).isNotNull();
     verify(player).openEnchanting(at, true);
+    verify(view).setTitle("Long Arm Study");
+  }
+
+  @Test
+  void theEnderChestOpensUnderItsAdaptTitle() {
+    Player player = mock(Player.class);
+    lenient().when(player.getUniqueId()).thenReturn(UUID.randomUUID());
+    lenient().when(player.getType()).thenReturn(EntityType.PLAYER);
+    Inventory ender = mock(Inventory.class);
+    InventoryView view = mock(InventoryView.class);
+    when(view.getTopInventory()).thenReturn(ender);
+    when(player.getEnderChest()).thenReturn(ender);
+    when(player.openInventory(ender)).thenReturn(view);
+
+    assertThat(new BukkitPlayerRef(player).openEnderChest("Rift Ender Chest")).isNotNull();
+    verify(view).setTitle("Rift Ender Chest");
   }
 }

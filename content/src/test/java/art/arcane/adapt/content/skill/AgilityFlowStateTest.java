@@ -14,8 +14,10 @@ import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.testkit.FakeEntity;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
@@ -168,6 +170,30 @@ class AgilityFlowStateTest {
     keepStepping(600L);
 
     assertThat(agility.flowStacks(player)).isEqualTo(2);
+  }
+
+  @Test
+  void ridingDoesNotKeepFlowPastItsWindow() throws InterruptedException {
+    masterwork();
+    agility.getConfig().masterworkFlowMillis = 400L;
+    agility.flow(player, "wall-jump");
+    agility.flow(player, "air-dash");
+    platform.world().add(new FakeEntity(Id.minecraft("minecart"), player.location())).addPassenger(player);
+
+    keepStepping(600L);
+
+    assertThat(agility.flowStacks(player)).isZero();
+  }
+
+  @Test
+  void aRiderGetsNoAirJump() {
+    masterwork();
+    platform.world().add(new FakeEntity(Id.minecraft("minecart"), player.location())).addPassenger(player);
+    player.setVelocity(Vec3.ZERO);
+
+    doubleJump();
+
+    assertThat(player.velocity().y()).isZero();
   }
 
   @Test

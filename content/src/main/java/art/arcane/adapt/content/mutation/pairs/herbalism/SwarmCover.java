@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismBeeShepherd;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.mutation.pairs.BeeFlight;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -80,7 +81,7 @@ public final class SwarmCover extends PairAbility<SwarmCover.Config> {
     mob.addEffect(EffectInstance.of(BLINDNESS, ticks, 0));
     e.setCancelled(true);
     if (mob instanceof MobRef hunter) {
-      hunter.setTarget(null);
+      LoseTarget.drop(hunter);
     }
     cue(mob.location().add(0D, mob.height(), 0D), new FxCue(Id.adapt("herbalism/swarm_veil"), FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 6, 0.4D));

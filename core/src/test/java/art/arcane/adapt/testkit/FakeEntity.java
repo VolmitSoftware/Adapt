@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class FakeEntity implements EntityRef {
   private static final AtomicInteger IDS = new AtomicInteger(1);
 
-  private final UUID uuid = UUID.randomUUID();
+  private final UUID uuid;
   private final int entityId = IDS.getAndIncrement();
   private final Id type;
   private final Set<EntityTrait> traits = EnumSet.noneOf(EntityTrait.class);
@@ -51,6 +51,12 @@ public class FakeEntity implements EntityRef {
   private UUID tameOwner;
 
   public FakeEntity(Id type, Loc location) {
+    this(type, location, UUID.randomUUID());
+  }
+
+  /** An entity with a given id, such as a second connection of the same account. */
+  protected FakeEntity(Id type, Loc location, UUID uuid) {
+    this.uuid = uuid;
     this.type = type;
     this.world = (FakeWorld) location.world();
     this.location = location;

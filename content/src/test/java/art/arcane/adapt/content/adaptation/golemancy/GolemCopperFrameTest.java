@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
-import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.testkit.RuntimeSpy;
 import art.arcane.adapt.AdaptTestBase;
@@ -96,7 +95,7 @@ class GolemCopperFrameTest extends AdaptTestBase {
     GolemHandle handle = mock(GolemHandle.class);
     when(handle.owner()).thenReturn(owner);
     GolemCopperFrame learned = spy(adaptation);
-    doReturn(4).when(RuntimeSpy.install(adaptation, learned)).level(any(PlayerProfile.class));
+    doReturn(4).when(RuntimeSpy.install(adaptation, learned)).effectLevel(any());
 
     assertThat(learned.ownerLevel(handle)).isEqualTo(4);
     verify(handle).recordOwnerLevel(adaptation.getId().toString(), 4);

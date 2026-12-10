@@ -1,5 +1,6 @@
 package art.arcane.adapt.engine.attribute;
 
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -29,6 +30,8 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -374,6 +377,40 @@ class AdaptAttributeServiceTest {
     service.on(join);
 
     assertThat(fake.modifiers).isEmpty();
+  }
+
+  @Test
+  void joinClampsAbsorptionBankedUnderAModifierThatDidNotSurviveTheRelog() {
+    fake(player, Attributes.MAX_ABSORPTION);
+    double[] absorption = {20D};
+    when(player.absorption()).thenAnswer((InvocationOnMock invocation) -> absorption[0]);
+    doAnswer((InvocationOnMock invocation) -> {
+      absorption[0] = invocation.<Double>getArgument(0);
+      return null;
+    }).when(player).setAbsorption(anyDouble());
+    when(player.attributeValue(Attributes.MAX_ABSORPTION)).thenReturn(4D);
+    AdaptAttributeService service = service(Attributes.MAX_ABSORPTION);
+
+    service.on(new PlayerJoinEvent(player));
+
+    assertThat(absorption[0]).isEqualTo(4D);
+  }
+
+  @Test
+  void joinLeavesAbsorptionWithinTheCurrentMaximum() {
+    fake(player, Attributes.MAX_ABSORPTION);
+    double[] absorption = {3D};
+    when(player.absorption()).thenAnswer((InvocationOnMock invocation) -> absorption[0]);
+    doAnswer((InvocationOnMock invocation) -> {
+      absorption[0] = invocation.<Double>getArgument(0);
+      return null;
+    }).when(player).setAbsorption(anyDouble());
+    when(player.attributeValue(Attributes.MAX_ABSORPTION)).thenReturn(4D);
+    AdaptAttributeService service = service(Attributes.MAX_ABSORPTION);
+
+    service.on(new PlayerJoinEvent(player));
+
+    assertThat(absorption[0]).isEqualTo(3D);
   }
 
   @Test

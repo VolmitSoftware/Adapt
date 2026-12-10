@@ -107,7 +107,7 @@ public final class BrickbatHits {
     CARRIERS.put(key, carries);
   }
 
-  /** Whether any ability makes {@code thrower}'s next modded throw carry their motion. */
+  /** Whether any ability makes {@code thrower}'s next throw carry their motion. */
   public static boolean carried(PlayerRef thrower) {
     for (Predicate<PlayerRef> carries : CARRIERS.values()) {
       if (carries.test(thrower)) {

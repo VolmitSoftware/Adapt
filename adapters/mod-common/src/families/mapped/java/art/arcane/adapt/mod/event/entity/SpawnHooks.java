@@ -83,8 +83,10 @@ public final class SpawnHooks {
             return false;
         }
         Reason reason = entity instanceof SpawnTagged tagged && tagged.adapt$spawnReason() != null ? tagged.adapt$spawnReason() : Reason.DEFAULT;
+        Mob source = CONVERSIONS.current();
         return ModEvents.post(new CreatureSpawnEvent(ModRefs.living(living),
-            ModRefs.loc(level, living.position(), living.getYRot(), living.getXRot()), reason)).isCancelled();
+            ModRefs.loc(level, living.position(), living.getYRot(), living.getXRot()), reason,
+            source == null ? null : ModRefs.living(source))).isCancelled();
     }
 
     static Reason reason(Entity entity, MobSpawnType reason) {
@@ -141,6 +143,7 @@ public final class SpawnHooks {
             case "tadpole" -> Reason.METAMORPHOSIS;
             case "pig" -> Reason.LIGHTNING;
             case "mooshroom" -> Reason.SHEARED;
+            case "slime", "magma_cube" -> Reason.SLIME_SPLIT;
             default -> Reason.DEFAULT;
         };
     }

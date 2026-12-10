@@ -7,8 +7,11 @@ import art.arcane.adapt.content.skill.SkillTaming;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeFurnace;
+import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -60,6 +63,29 @@ class BottledRecoveryTest {
     click(wolf);
 
     assertThat(wolf.health()).isEqualTo(wolf.maxHealth() - 10D);
+  }
+
+  @Test
+  void theBlockUseThatFollowsAHealSpendsNothingOnTheBlockBehindThePet() {
+    bench.ability("chronos", "taming", AbilitySlot.THIRD, 1);
+    WatchBench.learnTimeLord(bench);
+    FakeLiving wolf = pet(bench.player.uuid());
+    BlockPos at = new BlockPos(3, SignatureBench.Y, 0);
+    bench.world.set(at.x(), at.y(), at.z(), "furnace");
+    FakeFurnace furnace = bench.world.furnace(at);
+    furnace.setSmelting(FakeItem.of("iron_ore"));
+    furnace.setCookTimeTotal(200);
+    furnace.setCookTime(0);
+    AuraBench.bottle(bench, 60D);
+
+    click(wolf);
+    double afterHeal = AuraBench.stored(bench);
+    bench.advance(1);
+    AuraBench.use(bench, bench.world.blockAt(at.x(), at.y(), at.z()));
+
+    assertThat(afterHeal).isLessThan(60D).isPositive();
+    assertThat(AuraBench.stored(bench)).isEqualTo(afterHeal);
+    assertThat(furnace.cookTime()).isZero();
   }
 
   private FakeLiving pet(java.util.UUID owner) {

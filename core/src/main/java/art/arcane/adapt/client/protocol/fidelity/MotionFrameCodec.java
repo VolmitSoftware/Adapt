@@ -68,7 +68,8 @@ public final class MotionFrameCodec {
     } else if (frame instanceof MotionFrame.HoldState hold) {
       out.i32(hold.holderEntityId());
       out.i32(hold.targetEntityId());
-      out.bool(hold.block());
+      // Released clients read a held-block flag here; no hold carries a block, so it is always false.
+      out.bool(false);
       out.vec3(hold.handOffset());
       out.f32(hold.struggle());
     } else if (frame instanceof MotionFrame.GravityState gravity) {
@@ -140,9 +141,13 @@ public final class MotionFrameCodec {
           frame = new MotionFrame.MotionCorrect(in.id(), in.i32(), in.vec3(), in.vec3(), in.i32(), in.i32(),
               in.i32());
           break;
-        case 18:
-          frame = new MotionFrame.HoldState(in.i32(), in.i32(), in.bool(), in.vec3(), in.f32());
+        case 18: {
+          int holder = in.i32();
+          int target = in.i32();
+          in.bool();
+          frame = new MotionFrame.HoldState(holder, target, in.vec3(), in.f32());
           break;
+        }
         case 19:
           frame = new MotionFrame.GravityState(in.i32(), in.i32(), in.i32(), in.i64(), in.i32(), in.i32(),
               in.bool());

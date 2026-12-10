@@ -11,10 +11,12 @@ import art.arcane.adapt.platform.event.block.BlockCookEvent;
 import art.arcane.adapt.platform.event.block.BlockDispenseEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.block.CrafterCraftEvent;
+import art.arcane.adapt.platform.event.block.FurnaceBurnEvent;
 import art.arcane.adapt.platform.event.inventory.BrewEvent;
 import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryDragEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.InventoryMoveItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareAnvilEvent;
@@ -38,8 +40,9 @@ import java.util.Set;
 /**
  * The one rule for every item Adapt makes ({@link AdaptItems}): no vanilla interaction places, spends or transforms it
  * unless its definition declares that interaction. Player and off-hand placement, item use, eating, dispensers,
- * furnaces and hoppers into them, crafting grids and crafters, workstations, blocks that take the held item, item
- * frames, armor stands, allays and trades are all refused; the stack stays where it was. Protection probes pass.
+ * furnaces and their fuel, clicks, drags and hoppers into furnaces and brewing stands, crafting grids and crafters,
+ * workstations, blocks that take the held item, item frames, armor stands, allays and trades are all refused; the stack
+ * stays where it was. Protection probes pass.
  */
 public final class AdaptItemGuard {
   private static final Id DROPPER = Id.minecraft("dropper");
@@ -115,16 +118,17 @@ public final class AdaptItemGuard {
   }
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  public void on(FurnaceBurnEvent e) {
+    if (AdaptItems.refuses(e.fuel(), VanillaUse.FURNACE)) {
+      e.setCancelled(true);
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(InventoryMoveItemEvent e) {
-    if (FURNACES.contains(e.destinationKind())) {
-      if (AdaptItems.refuses(e.item(), VanillaUse.FURNACE)) {
-        e.setCancelled(true);
-      }
-    } else if (e.destinationKind() == InventoryKind.BREWING) {
-      if (AdaptItems.refuses(e.item(), VanillaUse.WORKSTATION)) {
-        e.setCancelled(true);
-      }
-    } else if (takesHeldItem(e.destinationBlock()) && AdaptItems.refuses(e.item(), VanillaUse.INSERT)) {
+    VanillaUse station = station(e.destinationKind());
+    VanillaUse use = station != null ? station : takesHeldItem(e.destinationBlock()) ? VanillaUse.INSERT : null;
+    if (use != null && AdaptItems.refuses(e.item(), use)) {
       e.setCancelled(true);
     }
   }
@@ -203,10 +207,37 @@ public final class AdaptItemGuard {
       }
       return;
     }
-    VanillaUse sink = FURNACES.contains(view) ? VanillaUse.FURNACE : view == InventoryKind.BREWING ? VanillaUse.WORKSTATION : null;
-    if (sink != null && AdaptItems.refuses(entering(e), sink)) {
+    if (refusedInto(view, entering(e))) {
       e.setCancelled(true);
     }
+  }
+
+  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  public void on(InventoryDragEvent e) {
+    if (refusedInto(e.viewKind(), entering(e))) {
+      e.setCancelled(true);
+    }
+  }
+
+  /** The use the station whose inventory is the top of {@code view} spends items on, or null when it only holds them. */
+  private static VanillaUse station(InventoryKind view) {
+    return FURNACES.contains(view) ? VanillaUse.FURNACE : view == InventoryKind.BREWING ? VanillaUse.WORKSTATION : null;
+  }
+
+  /** Whether moving {@code item} into the top inventory of {@code view} hands it to a station that would spend it. */
+  private static boolean refusedInto(InventoryKind view, ItemRef item) {
+    VanillaUse station = station(view);
+    return station != null && AdaptItems.refuses(item, station);
+  }
+
+  /** The cursor stack when a drag spreads any of it over the top inventory of the view, or null when none goes there. */
+  private static ItemRef entering(InventoryDragEvent e) {
+    for (int rawSlot : e.rawSlots()) {
+      if (rawSlot < e.topSize()) {
+        return e.oldCursor();
+      }
+    }
+    return null;
   }
 
   /** The stack a click would move into the top inventory of the view, or null when it moves nothing there. */

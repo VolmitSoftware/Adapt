@@ -4,6 +4,7 @@ import art.arcane.adapt.platform.entity.CraftingStation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -22,33 +23,38 @@ import java.util.function.BiFunction;
 
 /**
  * Utility block windows opened without the block, like Paper's {@code openWorkbench(null, true)}: the menu works at the
- * player's position and never closes for a missing block or distance.
+ * player's position and never closes for a missing block or distance. Also retitles vanilla block windows.
  */
 final class ModStations {
+    private static final String VANILLA = "net.minecraft.";
+
     private ModStations() {
     }
 
-    static void open(ServerPlayer player, CraftingStation station) {
+    /** Opens {@code station} under {@code title}; false when it did not open. */
+    static boolean open(ServerPlayer player, CraftingStation station, String title) {
         ContainerLevelAccess access = new Portable(player.level(), player.blockPosition());
-        Component title = Component.translatable(switch (station) {
-            case WORKBENCH -> "container.crafting";
-            case GRINDSTONE -> "container.grindstone_title";
-            case ANVIL -> "container.repair";
-            case STONECUTTER -> "container.stonecutter";
-            case CARTOGRAPHY -> "container.cartography_table";
-            case LOOM -> "container.loom";
-        });
-        player.openMenu(new SimpleMenuProvider((int id, Inventory inventory, Player who) -> menu(station, id, inventory, access), title));
+        return player.openMenu(new SimpleMenuProvider((int id, Inventory inventory, Player who) -> menu(station, id, inventory, access),
+                Component.literal(title))).isPresent();
+    }
+
+    /**
+     * {@code provider} opening under {@code title} when it is vanilla's own; a modded provider keeps its title, since it
+     * may send its own open data.
+     */
+    static MenuProvider titled(MenuProvider provider, String title) {
+        return provider.getClass().getName().startsWith(VANILLA)
+                ? new SimpleMenuProvider(provider::createMenu, Component.literal(title)) : provider;
     }
 
     private static AbstractContainerMenu menu(CraftingStation station, int id, Inventory inventory, ContainerLevelAccess access) {
         return switch (station) {
-            case WORKBENCH -> new CraftingMenu(id, inventory, access);
             case GRINDSTONE -> new GrindstoneMenu(id, inventory, access);
             case ANVIL -> new AnvilMenu(id, inventory, access);
             case STONECUTTER -> new StonecutterMenu(id, inventory, access);
             case CARTOGRAPHY -> new CartographyTableMenu(id, inventory, access);
             case LOOM -> new LoomMenu(id, inventory, access);
+            default -> new CraftingMenu(id, inventory, access);
         };
     }
 

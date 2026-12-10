@@ -11,6 +11,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -63,6 +64,24 @@ class SeaborneSquallTest {
     assertThat(SeaborneWet.isRainingOn(caller)).isTrue();
     assertThat(SeaborneWet.isWet(near)).isTrue();
     assertThat(SeaborneWet.isWet(far)).isFalse();
+  }
+
+  @Test
+  void aSneakRaiseOnABlockWhoseUseIsDeniedStillCallsASquall() {
+    masterwork();
+
+    raiseOn(UseResult.DENY, UseResult.DEFAULT);
+
+    assertThat(SeaborneWet.isRainingOn(caller)).isTrue();
+  }
+
+  @Test
+  void aSneakRaiseWhoseItemUseIsDeniedCallsNothing() {
+    masterwork();
+
+    raiseOn(UseResult.DEFAULT, UseResult.DENY);
+
+    assertThat(SeaborneWet.isWet(caller)).isFalse();
   }
 
   @Test
@@ -121,7 +140,14 @@ class SeaborneSquallTest {
   private void raise(boolean sneaking) {
     caller.setSneaking(sneaking);
     adapt.post(new PlayerInteractEvent(caller, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, caller.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
+  }
+
+  /** A sneaking right-click on the block ahead with these uses, as a claim plugin that only guards the block leaves it. */
+  private void raiseOn(UseResult useBlock, UseResult useItem) {
+    caller.setSneaking(true);
+    adapt.post(new PlayerInteractEvent(caller, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, caller.inventory().mainHand(),
+        platform.world().blockAt(0, 61, 2), BlockFace.NORTH, null, useBlock, useItem));
   }
 
   @Test

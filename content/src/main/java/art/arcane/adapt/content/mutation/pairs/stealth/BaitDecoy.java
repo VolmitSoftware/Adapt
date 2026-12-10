@@ -43,6 +43,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * throws included, for a few seconds, so you can swim past them.
  */
 public final class BaitDecoy extends PairAbility<BaitDecoy.Config> {
+  /** The bait goal leaves on the mob's next tick: it is found spent while the mob's goal selector is iterating. */
+  private static final long LEAVE_DELAY_TICKS = 1L;
   private static final Set<Id> AQUATIC = Set.of(Id.minecraft("guardian"), Id.minecraft("elder_guardian"),
       Id.minecraft("drowned"));
 
@@ -161,7 +163,7 @@ public final class BaitDecoy extends PairAbility<BaitDecoy.Config> {
     @Override
     public boolean shouldActivate() {
       if (!bait.holds() || !bait.decoy().isValid()) {
-        AdaptApi.scheduler().runEntity(mob, () -> mob.goals().removeAll(AdaptIds.Goals.BAIT_DECOY));
+        AdaptApi.scheduler().runEntity(mob, () -> mob.goals().removeAll(AdaptIds.Goals.BAIT_DECOY), LEAVE_DELAY_TICKS);
         return false;
       }
       LivingRef current = mob.target();

@@ -127,7 +127,8 @@ class UnarmedBatteringChargeArmTest {
   }
 
   private PlayerInteractEvent use(InteractAction action, Hand hand, ItemRef item, BlockRef block) {
-    return new PlayerInteractEvent(player, action, hand, item, block, null, null, UseResult.DEFAULT, UseResult.DEFAULT);
+    return new PlayerInteractEvent(player, action, hand, item, block, null, null,
+        block == null ? UseResult.DENY : UseResult.DEFAULT, UseResult.DEFAULT);
   }
 
   @SuppressWarnings("unchecked")

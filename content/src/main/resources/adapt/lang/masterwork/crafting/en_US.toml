@@ -20,7 +20,7 @@ masterwork = "A snip also takes apart every salvageable drop within 2 blocks, at
 masterwork = "Right-clicking with an empty hand opens the Backpack you wear or carry on your hotbar."
 
 [crafting.stations]
-masterwork = "Portable stations cost no hunger and can be reopened after 2 seconds."
+masterwork = "Portable stations can be reopened after 2 seconds."
 
 [crafting.bulk_artisan]
 masterwork = "A shift-click batch also pulls ingredients from the Backpacks you carry."

@@ -2,9 +2,6 @@ package art.arcane.adapt.content.adaptation.discovery.upgraded;
 
 import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.api.item.CustomItem;
-import art.arcane.adapt.AdaptCore;
-import art.arcane.adapt.TestClocks;
-import art.arcane.adapt.TestCores;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.engine.mutation.SkillMutations;
@@ -58,7 +55,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 /** Explorer's Atlas: private finds, pins and waypoints capped by level, and an honest, non-loading search at level 3. */
@@ -183,6 +179,20 @@ class ExplorersAtlasTest {
   }
 
   @Test
+  void aMasterworkedAtlasPinsAsManyAsItShows() {
+    learn(1);
+    profile.getData().addMasterwork(omniscience.getSkillId());
+    standInVillage();
+    omniscience.recordOwned(player);
+    AtlasRecord record = omniscience.record(player);
+
+    assertThat(omniscience.getActiveLevel(player)).isEqualTo(2);
+    assertThat(omniscience.togglePin(player, record.biomes.getFirst().id)).isEqualTo(AtlasRecord.Change.DONE);
+    assertThat(omniscience.togglePin(player, record.structures.getFirst().id)).isEqualTo(AtlasRecord.Change.DONE);
+    assertThat(record.pinned(omniscience.pinsAllowed(omniscience.getActiveLevel(player)))).hasSize(2);
+  }
+
+  @Test
   void clickingAnEntryInTheAtlasPinsIt() {
     learn(1);
     omniscience.addWaypoint(player, "Camp");
@@ -282,33 +292,28 @@ class ExplorersAtlasTest {
     assertThat(omniscience.waypointsAllowed(3)).isEqualTo(20);
 
     omniscience.removeWaypoint(player, omniscience.record(player).waypoints.getFirst().id);
-    omniscience.promptWaypoint(player);
+    AtomicLong reopened = new AtomicLong();
+    omniscience.promptWaypoint(player, reopened::incrementAndGet);
     PlayerChatEvent answer = adapt.post(new PlayerChatEvent(player, "&cHome §lbase", false));
     PlayerChatEvent later = adapt.post(new PlayerChatEvent(player, "hello", false));
 
     assertThat(answer.isCancelled()).isTrue();
     assertThat(later.isCancelled()).isFalse();
+    assertThat(reopened).hasValue(1L);
     AtlasRecord.Place named = omniscience.record(player).waypoints.getLast();
     assertThat(named.name).contains("Home").doesNotContain("&").doesNotContain("§");
   }
 
   @Test
-  void anExpiredWaypointPromptLeavesChatAlone() {
+  void cancellingTheWaypointPromptReopensTheAtlasWithoutAWaypoint() {
     learn(1);
-    AtomicLong now = new AtomicLong(1_000_000L);
-    AdaptCore stubbed = spy(adapt.core());
-    when(stubbed.clock()).thenReturn(TestClocks.reading(now::get));
-    TestCores.use(stubbed);
-    try {
-      omniscience.promptWaypoint(player);
-      now.addAndGet(60_000L);
+    AtomicLong reopened = new AtomicLong();
+    omniscience.promptWaypoint(player, reopened::incrementAndGet);
 
-      PlayerChatEvent late = adapt.post(new PlayerChatEvent(player, "hello", false));
+    PlayerChatEvent cancel = adapt.post(new PlayerChatEvent(player, "cancel", false));
 
-      assertThat(late.isCancelled()).isFalse();
-    } finally {
-      TestCores.use(adapt.core());
-    }
+    assertThat(cancel.isCancelled()).isTrue();
+    assertThat(reopened).hasValue(1L);
     assertThat(omniscience.record(player).waypoints).isEmpty();
   }
 
@@ -461,7 +466,7 @@ class ExplorersAtlasTest {
   private PlayerInteractEvent use() {
     ItemRef item = player.inventory().mainHand();
     return adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, item, null, BlockFace.UP,
-        null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private void learn(int level) {

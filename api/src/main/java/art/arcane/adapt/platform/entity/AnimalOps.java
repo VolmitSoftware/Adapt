@@ -119,4 +119,11 @@ public interface AnimalOps {
 
   /** Removes a warden's anger at {@code target}; no-op for other entities. */
   void clearAnger(EntityRef warden, EntityRef target);
+
+  /**
+   * Makes a mob drop its target and what would hand it back: running target goals, its hurt-by attacker, neutral-mob
+   * anger, brain attack and anger memories, and the aggressive flag. A warden's anger is left to {@link #clearAnger}.
+   * No-op for other entities.
+   */
+  void forgetAggro(EntityRef mob);
 }

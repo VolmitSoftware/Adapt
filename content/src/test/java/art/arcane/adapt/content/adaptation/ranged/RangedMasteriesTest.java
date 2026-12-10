@@ -43,6 +43,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.RecordComponent;
 import java.nio.file.Path;
 import java.util.List;
@@ -102,7 +103,7 @@ class RangedMasteriesTest {
     assertThat(Masteries.perk(ranged, Masteries.group(ranged, LongDraw.ID))).contains("0.75s");
     assertThat(Masteries.perk(ranged, Masteries.group(ranged, Trickshot.ID))).contains("Pinning Shot's slow");
     assertThat(Masteries.perk(ranged, Masteries.group(ranged, HobblingShots.ID))).contains("5s cooldown");
-    assertThat(Masteries.capstoneText(ranged)).isEqualTo("A Called Shot ignores Heavy Draw's slowdown.");
+    assertThat(Masteries.capstoneText(ranged)).isEqualTo("Called Shot: hold a full draw for only 0.75s to Focus.");
   }
 
   @Test
@@ -119,6 +120,20 @@ class RangedMasteriesTest {
     Vec3 aim = player.location().direction().normalize();
     assertThat(arrow.velocity().normalize().dot(aim)).isCloseTo(1D, within(1.0E-9D));
     assertThat(arrow.velocity().length()).isCloseTo(speed, within(1.0E-9D));
+  }
+
+  @Test
+  void longDrawStraightensAShotDrawnOnABlockWhoseUseIsDenied() throws Exception {
+    buy(LongDraw.ID);
+    learn(RangedHeavyDraw.class, 1);
+    drawOn(UseResult.DENY, UseResult.DEFAULT);
+    heldFor(1800L);
+
+    FakeProjectile arrow = loose(new Vec3(0.3D, 0.4D, 2.5D));
+    adapt.post(new ProjectileLaunchEvent(arrow));
+
+    Vec3 aim = player.location().direction().normalize();
+    assertThat(arrow.velocity().normalize().dot(aim)).isCloseTo(1D, within(1.0E-9D));
   }
 
   @Test
@@ -172,6 +187,31 @@ class RangedMasteriesTest {
     pierce(arrow, second);
 
     assertThat(second.modifiers(Attributes.MOVEMENT_SPEED)).isEmpty();
+  }
+
+  @Test
+  void trickshotSlowsTheNextCreatureAfterAHeartseekerPassesThroughOne() throws Exception {
+    buy(Trickshot.ID);
+    learn(RangedPiercing.class, 3);
+    RangedHeartseeker heartseeker = learn(RangedHeartseeker.class, 1);
+    FakeLiving first = creeper(4D, 0.5D);
+    FakeLiving second = creeper(6D, 0.5D);
+    FakeProjectile arrow = world.add(new FakeProjectile(ARROW, new Loc(world, 3D, 61.5D, 0.5D)));
+    arrow.setShooter(player);
+    arrow.setVelocity(new Vec3(1.5D, 0D, 0D));
+    seek(heartseeker, arrow, first);
+
+    pierce(arrow, first);
+    FakeProjectile next = world.entities().stream()
+        .filter((EntityRef entity) -> entity instanceof FakeProjectile projectile && projectile.isValid()
+            && projectile != arrow)
+        .map(FakeProjectile.class::cast)
+        .findFirst()
+        .orElseThrow();
+    pierce(next, second);
+
+    assertThat(first.modifiers(Attributes.MOVEMENT_SPEED)).isEmpty();
+    assertThat(second.modifiers(Attributes.MOVEMENT_SPEED)).isNotEmpty();
   }
 
   @Test
@@ -273,31 +313,41 @@ class RangedMasteriesTest {
   }
 
   @Test
-  void theCapstoneSparesACalledShotHeavyDrawsSlowdown() throws Exception {
+  void theCapstoneFocusesAShotHeldShorterThanTheFocusTime() throws Exception {
     capstone();
 
-    assertThat(calledHeavyShot().velocity().length()).isCloseTo(2.5D, within(1.0E-9D));
+    assertThat(shortCalledShot().pierceLevel()).isEqualTo(2);
   }
 
   @Test
-  void heavyDrawSlowsACalledShotWithoutTheCapstone() throws Exception {
+  void theCapstoneFocusesAShortShotDrawnOnABlockWhoseUseIsDenied() throws Exception {
+    capstone();
+    drawOn(UseResult.DENY, UseResult.DEFAULT);
+    heldFor(2000L);
+
+    FakeProjectile arrow = loose(new Vec3(0D, 0D, 2.5D));
+    platform.scheduler().advance(1);
+
+    assertThat(arrow.pierceLevel()).isEqualTo(2);
+  }
+
+  @Test
+  void aShotHeldShorterThanTheFocusTimeIsNotFocusedWithoutTheCapstone() throws Exception {
     assertThat(Masteries.buyCapstone(profile.getData(), ranged)).isEqualTo(Masteries.Purchase.MASTERIES_MISSING);
     buy(LongDraw.ID);
     buy(Trickshot.ID);
     buy(HobblingShots.ID);
     buy(Skirmisher.ID);
 
-    assertThat(calledHeavyShot().velocity().length()).isLessThan(2.5D);
+    assertThat(shortCalledShot().pierceLevel()).isZero();
   }
 
-  /** A Called Shot with Heavy Draw, its hold too short for Long Draw to lift the slowdown by itself. */
-  private FakeProjectile calledHeavyShot() throws Exception {
-    learn(RangedHeavyDraw.class, 1);
-    config().masteryLongDrawHoldMillis = 60_000L;
+  /** A bow shot held 1s past full draw: past the capstone's Focus time, short of the masterwork's. */
+  private FakeProjectile shortCalledShot() throws Exception {
     draw();
-    heldFor(3100L);
+    heldFor(2000L);
     FakeProjectile arrow = loose(new Vec3(0D, 0D, 2.5D));
-    adapt.post(new ProjectileLaunchEvent(arrow));
+    platform.scheduler().advance(1);
     return arrow;
   }
 
@@ -327,7 +377,15 @@ class RangedMasteriesTest {
     FakeItem bow = FakeItem.tool(Id.minecraft("bow"), 384);
     player.holding(bow);
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bow, null, null, null,
-        UseResult.DEFAULT, UseResult.DEFAULT));
+        UseResult.DENY, UseResult.DEFAULT));
+  }
+
+  /** A right-click on the block ahead with these uses, as a claim plugin that only guards the block leaves it. */
+  private void drawOn(UseResult useBlock, UseResult useItem) {
+    FakeItem bow = FakeItem.tool(Id.minecraft("bow"), 384);
+    player.holding(bow);
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, bow,
+        world.blockAt(0, 61, 2), BlockFace.NORTH, null, useBlock, useItem));
   }
 
   private FakeProjectile loose(Vec3 velocity) {
@@ -358,6 +416,34 @@ class RangedMasteriesTest {
     Constructor<?> constructor = draw.getClass().getDeclaredConstructor(types);
     constructor.setAccessible(true);
     draws.put(player.uuid(), constructor.newInstance(values));
+  }
+
+  /** Sends {@code arrow} seeking {@code target} with one pass through it, as a locked Heartseeker shot flies. */
+  private void seek(RangedHeartseeker heartseeker, FakeProjectile arrow, FakeLiving target) throws Exception {
+    Constructor<?> snapshotType = heartseekerType("TargetSnapshot").getDeclaredConstructors()[0];
+    snapshotType.setAccessible(true);
+    Loc aim = target.location().add(0D, target.height() * 0.6D, 0D);
+    Object snapshot = snapshotType.newInstance(target, target.uuid(), world.uid(), target.location(), aim, false, true,
+        false, false, System.currentTimeMillis());
+    Field lifecycle = RangedHeartseeker.class.getDeclaredField("lifecycle");
+    lifecycle.setAccessible(true);
+    long token = ((HeartseekerLifecycle) lifecycle.get(heartseeker)).current();
+    Class<?> admissionType = heartseekerType("HomingAdmission");
+    Constructor<?> admission = admissionType.getDeclaredConstructors()[0];
+    admission.setAccessible(true);
+    Method admit = RangedHeartseeker.class.getDeclaredMethod("admitArrowOwned", admissionType);
+    admit.setAccessible(true);
+    assertThat(admit.invoke(heartseeker, admission.newInstance(player, player.uuid(), arrow, snapshot,
+        new HeartseekerPassBudget(1, 0), 1.5D, false, token))).isNotNull();
+  }
+
+  private static Class<?> heartseekerType(String simpleName) {
+    for (Class<?> type : RangedHeartseeker.class.getDeclaredClasses()) {
+      if (type.getSimpleName().equals(simpleName)) {
+        return type;
+      }
+    }
+    throw new IllegalStateException("Missing nested type " + simpleName);
   }
 
   private FakeProjectile piercingArrow() {

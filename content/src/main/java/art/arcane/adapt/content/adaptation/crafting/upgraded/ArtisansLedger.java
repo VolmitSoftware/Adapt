@@ -117,9 +117,15 @@ public final class ArtisansLedger extends MutationTool<ArtisansLedger.Data> {
           (MenuClick click) -> click(click.viewer(), click.session(), page, click.kind())));
       skin.cell(index, cell(stored, missing));
     }
+    String count = Text.key("adapt.tool.crafting.artisans_ledger.filled").withMarkup("pages", String.valueOf(filled)).resolve();
     if (readout) {
-      skin.label(0, pageRows, ChestMenu.COLUMNS, Text.key("adapt.tool.crafting.artisans_ledger.filled")
-          .withMarkup("pages", String.valueOf(filled)).resolve(), MenuSkin.Tone.PLAIN, MenuSkin.Align.CENTER);
+      // Clients that draw the skin read the label; the item under it is for plain chests and stays hidden there.
+      int slot = ChestMenu.slot(pageRows, ChestMenu.COLUMNS / 2);
+      menu.set(slot, MenuButton.display(MenuIcon.of(Id.minecraft("writable_book"), TextFormat.GRAY + count, List.of())));
+      skin.cell(slot, MenuSkin.Cell.of(MenuSkin.Role.NONE));
+      skin.label(0, pageRows, ChestMenu.COLUMNS, count, MenuSkin.Tone.PLAIN, MenuSkin.Align.CENTER);
+    } else {
+      skin.note(count);
     }
     return menu.skin(skin.build()).build();
   }

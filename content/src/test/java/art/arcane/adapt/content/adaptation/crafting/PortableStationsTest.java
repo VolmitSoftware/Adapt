@@ -13,4 +13,11 @@ class PortableStationsTest {
     assertThat(PortableStations.station(Id.minecraft("chipped_anvil"))).isEqualTo(CraftingStation.ANVIL);
     assertThat(PortableStations.station(Id.minecraft("damaged_anvil"))).isEqualTo(CraftingStation.ANVIL);
   }
+
+  @Test
+  void everyStationShowsItsOwnBlockItemInTheHeader() {
+    for (CraftingStation station : CraftingStation.values()) {
+      assertThat(PortableStations.station(PortableStations.item(station))).isEqualTo(station);
+    }
+  }
 }

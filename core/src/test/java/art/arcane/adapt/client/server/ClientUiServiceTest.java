@@ -62,6 +62,7 @@ import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.testkit.FakeGameContent;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -215,21 +216,21 @@ class ClientUiServiceTest {
   void onlyAPanelClientOpensTheNativeLanguageEditor() throws ClientProtocolException {
     PlayerCommandSource source = new PlayerCommandSource(player);
     String[] edit = {"server", "edit"};
-    assertThat(AdaptLanguageSwitcher.opensNativeEditor(source, edit)).isFalse();
+    assertThat(AdaptLanguageSwitcher.opensCoreEditor(source, edit)).isFalse();
 
     hello(ClientProtocol.ALL);
 
-    assertThat(AdaptLanguageSwitcher.opensNativeEditor(source, edit)).isTrue();
-    assertThat(AdaptLanguageSwitcher.opensNativeEditor(source, new String[] {"server", "edit", "de_DE"})).isTrue();
-    assertThat(AdaptLanguageSwitcher.opensNativeEditor(source, new String[] {"server", "de_DE"})).isFalse();
-    assertThat(AdaptLanguageSwitcher.opensNativeEditor(source, new String[] {"server"})).isFalse();
+    assertThat(AdaptLanguageSwitcher.opensCoreEditor(source, edit)).isTrue();
+    assertThat(AdaptLanguageSwitcher.opensCoreEditor(source, new String[] {"server", "edit", "de_DE"})).isTrue();
+    assertThat(AdaptLanguageSwitcher.opensCoreEditor(source, new String[] {"server", "de_DE"})).isFalse();
+    assertThat(AdaptLanguageSwitcher.opensCoreEditor(source, new String[] {"server"})).isFalse();
   }
 
   @Test
   void aClientWithoutPanelsKeepsThePlatformLanguageEditor() throws ClientProtocolException {
     hello(ClientProtocol.ALL & ~ClientProtocol.PANEL);
 
-    assertThat(AdaptLanguageSwitcher.opensNativeEditor(new PlayerCommandSource(player), new String[] {"server", "edit"})).isFalse();
+    assertThat(AdaptLanguageSwitcher.opensCoreEditor(new PlayerCommandSource(player), new String[] {"server", "edit"})).isFalse();
   }
 
   @Test
@@ -547,6 +548,20 @@ class ClientUiServiceTest {
   }
 
   @Test
+  void theLeadPickRoutesOnlyToAClientWithItsOwnLeadScreen() throws ClientProtocolException {
+    hello(ClientProtocol.ALL);
+    link.clear();
+
+    assertThat(AdaptScreens.openMutationLeads(player)).isTrue();
+    assertThat(link.frames(player.uuid())).containsExactly(new ServerFrame.OpenRoute(new Route.MutateLeads()));
+
+    hello(ClientProtocol.ALL & ~ClientProtocol.MUTATE_LEADS);
+    link.clear();
+    assertThat(AdaptScreens.openMutationLeads(player)).isFalse();
+    assertThat(link.frames(player.uuid())).noneMatch(ServerFrame.OpenRoute.class::isInstance);
+  }
+
+  @Test
   void aClientWithoutScreensGetsTheChest() throws ClientProtocolException {
     hello(ClientProtocol.HUD);
     link.clear();
@@ -556,6 +571,19 @@ class ClientUiServiceTest {
 
     assertThat(link.frames(player.uuid())).isEmpty();
     verify(menus).open(eq(player), any(ChestMenu.class));
+  }
+
+  @Test
+  void aRoutedScreenClosesTheOpenStorageWindowBeforeItShows() throws ClientProtocolException {
+    hello(ClientProtocol.ALL);
+    link.clear();
+    StorageView storage = mock(StorageView.class);
+    when(menus.currentStorage(player)).thenReturn(storage);
+
+    AdaptScreens.openSkills(player);
+
+    assertThat(link.frames(player.uuid())).containsExactly(new ServerFrame.OpenRoute(new Route.Skills()));
+    verify(storage).close();
   }
 
   @Test

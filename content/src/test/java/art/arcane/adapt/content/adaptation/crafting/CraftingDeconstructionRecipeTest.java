@@ -6,6 +6,7 @@ import art.arcane.adapt.engine.platform.EngineRecipeView;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.RecipeChoice;
 import art.arcane.adapt.platform.recipe.RecipeView;
@@ -57,7 +58,7 @@ class CraftingDeconstructionRecipeTest {
     bench.player.setSneaking(true);
 
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, shears, null,
-        null, null, null, null));
+        null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Nothing to salvage"));
   }

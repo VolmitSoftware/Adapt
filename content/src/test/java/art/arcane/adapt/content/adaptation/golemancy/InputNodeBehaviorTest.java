@@ -100,7 +100,7 @@ class InputNodeBehaviorTest {
     core = mock(GolemSorterCore.class);
     lenient().when(core.config()).thenReturn(config);
     lenient().when(core.groups()).thenReturn(Map.of());
-    lenient().when(core.ownerLevel(OWNER)).thenAnswer(invocation -> level);
+    lenient().when(core.ownerEffectLevel(OWNER)).thenAnswer(invocation -> level);
     yard.permitThrough(core);
     SorterNetwork network = new SorterNetwork(core, yard.space(), index, NO_TAGS, items::variant, () -> 2_000L);
     behavior = new InputNodeBehavior(core, network, plans, fetches, index, players::get);

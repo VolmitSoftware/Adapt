@@ -40,6 +40,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemArt;
 import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.api.xp.ItemTransferXp;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -274,6 +275,11 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
 
     UUID target = getTaggedTarget(hand);
     if (target == null) {
+      return;
+    }
+
+    if (BlockClicks.opensBlock(e)) {
+      e.setUseItem(UseResult.DENY);
       return;
     }
 

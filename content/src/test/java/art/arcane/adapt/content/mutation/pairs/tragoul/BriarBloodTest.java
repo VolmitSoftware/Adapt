@@ -70,8 +70,8 @@ class BriarBloodTest {
 
     hits.struck(attacker, 6D);
 
-    // Crimson Tide's own drain lands inside the cooldown its Thorns started, so only its 3 Thorns count here.
-    assertThat(attacker.damageTaken()).isCloseTo(3D + 1.5D, within(1.0E-9D));
+    // Crimson Tide's 3 Thorns and 1 drain both land inside the cooldown its Thorns started.
+    assertThat(attacker.damageTaken()).isCloseTo(4D + 1.5D, within(1.0E-9D));
   }
 
   @Test

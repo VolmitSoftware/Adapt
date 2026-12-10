@@ -339,7 +339,7 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
         "stacks", String.valueOf(getConfig().masterworkDeflectStacks));
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     LivingRef victim = e.entity();
     if (e.killer() == null || GolemKillCredit.isGolemKill(victim)) {

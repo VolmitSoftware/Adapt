@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -120,7 +121,7 @@ public final class SmokeFlight extends PairAbility<SmokeFlight.Config> {
     double radius = cloud.radius();
     for (EntityRef entity : cloud.center().world().nearbyEntities(cloud.center().position(), radius, radius, radius)) {
       if (entity instanceof MobRef mob && mob.target() instanceof PlayerRef) {
-        AdaptApi.scheduler().runEntity(mob, () -> mob.setTarget(null));
+        LoseTarget.drop(mob);
       }
     }
   }

@@ -92,7 +92,7 @@ public final class CorneredVoid extends PairAbility<CorneredVoid.Config> {
   private record Reaction(Id adaptation, Id effect) {
     int level(PlayerRef player) {
       Adaptation<?> original = PairAbility.owned(adaptation, Adaptation.class);
-      return original == null ? 0 : Mutations.level(original, (Adaptation<?> held) -> held.getLevel(player));
+      return original == null ? 0 : Mutations.level(original, (Adaptation<?> held) -> held.ownerEffectLevel(player.uuid()));
     }
   }
 

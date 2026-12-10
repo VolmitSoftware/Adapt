@@ -3157,7 +3157,7 @@ lore2 = "达到最高速度所需的疾跑时间"
 lore = ["速度上限", "达到最高速度所需的疾跑时间"]
 
 [adapt.agility.roll_landing]
-masterwork = "翻滚分担摔落伤害时不再消耗饱食度。"
+masterwork = "翻滚的触发窗口延长一倍，下落时可以更早蹲下。"
 usage = "即将落地前下蹲"
 name = "翻滚落地"
 description = "把握落地时机，将部分摔落伤害转为饥饿值消耗。"
@@ -3167,7 +3167,7 @@ lore3 = "翻滚冷却时间"
 lore = ["由饥饿值承担的摔落伤害", "落地前的翻滚时机", "翻滚冷却时间"]
 
 [adapt.agility.slipstream_slide]
-masterwork = "滑行不消耗饥饿值，成功的翻滚落地会重置滑行冷却时间。"
+masterwork = "成功的翻滚落地会重置滑行冷却时间。"
 usage = "疾跑时轻按潜行"
 name = "顺势滑行"
 description = "以疾跑速度贴地滑行，穿过一格高的缝隙时保持速度。"
@@ -3178,7 +3178,7 @@ lore = ["滑行速度（格/秒）", "滑行冷却时间", "满级：滑行穿�
 hungry = "太饿了"
 
 [adapt.agility.air_dash]
-masterwork = "冲刺不消耗饥饿值，任何跳跃都能触发，不再只限疾跑跳。"
+masterwork = "任何跳跃都能触发冲刺，不再只限疾跑跳。"
 usage = "疾跑跳跃后左键点击空气"
 name = "空中冲刺"
 description = "以纯水平速度在空中向前冲刺。"
@@ -3211,7 +3211,7 @@ lore1 = "跃过栅栏的高度（方块）"
 lore = ["跃过栅栏的高度（方块）"]
 
 [adapt.agility.marathoner]
-masterwork = "疾跑和疾跑跳完全不消耗饱和度。"
+masterwork = "疾跑时获得速度 I。"
 name = "马拉松跑者"
 description = "疾跑消耗的饱和度更少，饥饿前能跑得更远。"
 lore1 = "疾跑饱和度消耗减免"
@@ -3437,7 +3437,7 @@ lore3 = "可配合掉落直入背包使用"
 lore = ["连锁砍伐相连的原木", "范围（格）", "可配合掉落直入背包使用"]
 
 [adapt.axe.iris_feller]
-masterwork = "伐木不消耗饥饿值。"
+masterwork = "伐木的冷却时间从 30 秒缩短为 15 秒。"
 usage = "潜行破坏 Iris 树木，并持斧保持潜行"
 name = "Iris 伐木术"
 description = "让 Iris 树木向外逐渐瓦解来砍倒它，每个原木消耗饥饿值。"
@@ -3603,7 +3603,7 @@ lore = ["2 级获得 1,200 点耐久度。"]
 needs_level = "需要方阵工匠等级 {level}"
 
 [adapt.blocking.interpose]
-masterwork = "挺身相护不消耗饥饿值，距离翻倍。"
+masterwork = "挺身相护的距离翻倍。"
 usage = "在受伤的盟友附近潜行并格挡"
 name = "挺身相护"
 description = "把受伤盟友所受伤害的一部分转移到你的盾牌上，每次消耗少量饥饿值。"
@@ -3726,7 +3726,7 @@ lore = ["近战攻击施加可叠加的缓慢效果", "对生物的缓慢持续�
 lore_cost_hunger = "每次攻击的饥饿消耗"
 
 [adapt.chronos.instant_recall]
-masterwork = "回溯不再消耗时钟，你消失处附近的生物会被减速。"
+masterwork = "你消失处附近的生物会被减速。"
 usage = "用物品上显示的组合键触发，例如点击时钟。"
 name = "瞬间回溯"
 description = "回溯到不久前的某一刻，并恢复生命值和饥饿值。消耗时钟和部分剩余生命值，但绝不会致死。"
@@ -3862,6 +3862,7 @@ unable_open_section = "无法打开配置分区：&f{path}"
 failed_set_value = "无法设置 &f{path} 的配置值"
 failed_persist_update = "无法保存配置更新：&f{error}"
 reload_reverted = "配置重载失败，已撤销文件更改。"
+file_does_not_parse = "无法解析 {file}：&f{error}"
 updated_value = "已更新 &f{path}&7［{before}&7 -> {after}&7］"
 value = "值：&b{value}"
 path = "路径：{path}"
@@ -3871,10 +3872,7 @@ state_disabled = "状态：已禁用"
 left_click_toggle = "左击：切换"
 left_click_next_value = "左击：下一个值"
 right_click_previous_value = "右击：上一个值"
-left_click_edit_chat = "左击：在聊天栏中编辑"
-input_unavailable = "配置输入服务不可用。"
 left_click_open_section = "左击：打开分区"
-read_only = "只读"
 unsupported_type = "不支持的类型"
 no_settings = "此分区没有设置项"
 configure_path = "配置：&f{path}"
@@ -3905,6 +3903,11 @@ page = "页码：{page}/{pages}"
 help_left_click = "左键：打开/编辑/切换"
 help_escape = "ESC：返回上级页面"
 nav_open_section = "左键：打开分区"
+left_click_edit = "左击：编辑"
+left_click_open = "左击：打开"
+right_click_remove = "右击：移除"
+add_entry = "添加条目"
+new_key = "新键"
 
 [adapt.config.gui.contains_settings]
 one = "包含 {count} 项设置"
@@ -3947,11 +3950,8 @@ general = "常规"
 
 [adapt.config.input]
 enter_value = "&b请输入以下设置的值：&f{label}"
-path = "&b路径：&f{path}"
-expected_type = "&b所需类型：&f{type}"
 type_cancel = "&7输入 &fcancel &7取消。"
 timed_out = "配置输入已超时。"
-edit_cancelled = "已取消配置编辑。"
 try_again_or_cancel = "&7请重试，或输入 &fcancel&7。"
 unknown_target_type = "未知目标类型。"
 expected_one_character = "请输入且仅输入一个字符。"
@@ -3967,7 +3967,6 @@ unnamed = "未命名"
 null = "null"
 map = "映射（{count}）"
 list = "列表（{count}）"
-array = "数组"
 
 [adapt.crafting.deconstruction]
 masterwork = "剪一下也会拆解 2 格内所有可回收的掉落物，每件的产出和剪刀磨损不变。"
@@ -4010,7 +4009,7 @@ next_page = "下一页"
 unreadable = "此背包由其他服务器构建版本写入，无法在此打开。"
 
 [adapt.crafting.stations]
-masterwork = "便携工作站不消耗饥饿值，2 秒后即可再次打开。"
+masterwork = "便携工作站 2 秒后即可再次打开。"
 usage = "手持工作台点击空气"
 name = "便携工作站"
 description = "无需放置即可打开铁砧、工作台、砂轮、切石机、制图台或织布机。每次打开消耗饥饿值。"
@@ -4109,7 +4108,8 @@ lore = ["伤害减免", "消耗的经验等级", "仅在生命值较低时，每
 needs = "需要 {levels} 级"
 
 [adapt.discovery.villager]
-masterwork = "更优惠的价格不再消耗经验等级。"
+masterwork = "更优惠的价格没有触发时，动作栏会告诉你。"
+no_deal = "这次没有更优惠的价格"
 name = "村民亲和"
 description = "打开村民交易界面时可获得更优惠的价格，代价是消耗经验等级。"
 lore1 = "更优惠的价格会消耗经验等级"
@@ -4119,7 +4119,8 @@ lore = ["更优惠的价格会消耗经验等级", "获得更优惠价格的几�
 needs = "需要 {levels} 级"
 
 [adapt.discovery.better_mending]
-masterwork = "一次修补把手持物品修满后，剩余的经验额度会用于你穿着的经验修补护甲。"
+masterwork = "每次修补后，动作栏会显示把物品修满还需要多少经验。"
+remaining = "修满还需 {xp} 经验"
 usage = "手持经验修补物品时潜行 + 左键点击"
 name = "高效修补"
 description = "消耗储存的经验来修补手中带有经验修补的物品。"
@@ -4137,7 +4138,7 @@ lore3 = "奖励冷却时间"
 lore = ["额外奖励概率", "奖励为稀有的几率", "奖励冷却时间"]
 
 [adapt.discovery.cartographer_pulse]
-masterwork = "脉冲不再消耗饥饿值。"
+masterwork = "脉冲的搜索范围扩大 50%。"
 usage = "手持指南针潜行 + 右键点击"
 name = "制图师脉冲"
 not_found = "指南针脉冲：{range} 格内未找到结构。"
@@ -4250,7 +4251,7 @@ saved_message = "- 节省 {levels} 级经验"
 lore = ["铁砧消耗减免"]
 
 [adapt.enchanting.offer_reroll]
-masterwork = "重选只消耗青金石，不消耗经验等级。"
+masterwork = "潜行时右键空气，可重选远处看得到的附魔台，不再限于 5 格内。"
 usage = "潜行并右键点击附魔台"
 name = "附魔重选"
 description = "重选附魔台的选项。每次重选消耗青金石和经验等级。"
@@ -4298,7 +4299,7 @@ lore = ["附魔丢失几率", "经验等级花费"]
 needs = "需要 {levels} 级"
 
 [adapt.enchanting.soul_link]
-masterwork = "死亡时保留链接物品不再消耗经验等级。"
+masterwork = "保留的物品在主手为空时会回到主手。"
 usage = "手持物品，潜行并右键点击铁砧；新的链接会取代旧的"
 name = "灵魂链接"
 description = "灵魂链接一件附魔物品，使其在死亡后保留，需要预留一定经验等级。"
@@ -4420,7 +4421,7 @@ lore = ["摔落伤害减免", "落在泥土、沙子、沙砾、黏土、泥巴�
 
 [adapt.excavation.earth_mover]
 hungry = "太饿了"
-masterwork = "冲击波不消耗饥饿值，每个命中生物的掷土块都会让冷却时间减少 2 秒。"
+masterwork = "每个命中生物的掷土块都会让冷却时间减少 2 秒。"
 usage = "手持铲子，潜行并右键点击空气。"
 name = "撼地者"
 description = "发出一道大地之波，对敌对生物造成伤害、击退并减速。伤害取决于铲子，每道波消耗饥饿值。"
@@ -4434,7 +4435,7 @@ lore = ["冲击波半径", "锹伤害倍率", "击退力度", "减速持续时�
 
 [adapt.excavation.burrow]
 hungry = "太饿了"
-masterwork = "钻地不消耗饥饿值，在新挖竖井底部跳跃会把你弹回顶部。"
+masterwork = "在新挖竖井底部跳跃会把你弹回顶部。"
 usage = "手持铲子，潜行并右键点击松软地面。"
 name = "钻地"
 description = "穿过松软地面快速向正下方挖掘，遇到危险前停下。消耗饥饿值和工具耐久度。"
@@ -4720,7 +4721,7 @@ interrupted = "缚约被打断了"
 bound = "你的{body}傀儡已缚约。用巧匠之杖右键点击它以进行管理"
 
 [adapt.golemancy.animus_binding]
-masterwork = "缚约傀儡不消耗经验等级。"
+masterwork = "缚约仪式所需时间减半。"
 usage = "手持灵魂核心，潜行并右键点击傀儡"
 name = "灵魂缚约"
 description = "用灵魂核心将傀儡缚约为你的伙伴。"
@@ -5094,10 +5095,8 @@ removed = "已移除{node}节点"
 remove_failed = "暂时无法移除此节点"
 not_owner = "此节点属于其他玩家"
 gone = "此节点已不在这里"
-tag_prompt = "请在聊天栏输入物品标签，例如#logs"
+tag_prompt = "物品标签，例如#logs"
 tag_invalid = "{tag}不是物品标签"
-tag_cancelled = "已取消输入标签"
-tag_timed_out = "输入标签已超时"
 
 [adapt.golemancy.node_gui]
 position = "方块：{x}, {y}, {z}"
@@ -5329,7 +5328,7 @@ complete = "灌注完成了"
 failed = "灌注失败，你的经验等级已退还"
 
 [adapt.herbalism.growth_aura]
-masterwork = "光环不再消耗饥饿值。"
+masterwork = "光环范围扩大 25%。"
 name = "生长光环"
 description = "以光环催熟你周围的自然植物。饥饿值低于一半时暂停。"
 lore1 = "光环半径"
@@ -5400,7 +5399,7 @@ lore1 = "补种半径（格）"
 lore = ["补种半径（格）"]
 
 [adapt.herbalism.seed_sower]
-masterwork = "播种会把范围内的裸露泥土和草方块耕成耕地并种下。"
+masterwork = "播种时也会用快捷栏里的锄头把范围内的裸露泥土和草方块耕成耕地，每格消耗 1 点耐久。"
 usage = "手持种子，潜行并右键点击。"
 name = "播种者"
 description = "用手中的种子播种附近的耕地和灵魂沙。"
@@ -5446,7 +5445,7 @@ tasted = "已品尝 {count} 种食物"
 title = "新口味"
 
 [adapt.herbalism.spore_bloom]
-masterwork = "绽放不再消耗饥饿值。"
+masterwork = "绽放的扩散速度翻倍。"
 usage = "潜行 + 把蘑菇放在菌丝体或灰化土上。"
 name = "孢子绽放"
 description = "用蘑菇在菌丝体或灰化土上扩散出可控的绽放区域。"
@@ -5579,7 +5578,7 @@ lore3 = "满层时的额外伤害"
 lore = ["最大层数", "每层额外伤害", "满层时的额外伤害"]
 
 [adapt.hunter.big_game]
-masterwork = "伤害加成对所有首领级生物生效。"
+masterwork = "伤害加成对疣猪兽、僵尸疣猪兽、猪灵蛮兵、恶魂、唤魔者、北极熊和旋风人也生效。"
 name = "巨兽猎人"
 description = "对大型和首领级生物造成额外伤害，并获得额外掉落物。"
 lore1 = "对大型猎物的额外伤害"
@@ -5894,7 +5893,7 @@ lore1 = "抵消火焰伤害的几率"
 lore = ["抵消火焰伤害的几率"]
 
 [adapt.nether.lava_walker]
-masterwork = "在熔岩上行走不再消耗饥饿值。"
+masterwork = "熔岩行走获得的抗火持续 10 秒，而不是 4 秒。"
 usage = "走上熔岩。开启“潜行时下沉”后，潜行即可沉入熔岩。"
 name = "熔岩行走"
 description = "以饥饿值为代价踏过熔岩，直到你的食物耗尽。"
@@ -5989,7 +5988,7 @@ lore3 = "额外头颅几率"
 lore = ["额外骨头", "额外煤", "额外头颅几率"]
 
 [adapt.pickaxe.auto_smelt]
-masterwork = "远古残骸也会熔炼成下界合金碎片，一比一，不额外判定。"
+masterwork = "熔炼出的掉落物防火，不会在熔岩或火中烧毁。"
 name = "自动熔炼"
 description = "挖到的矿石会自动熔炼，并有几率额外获得一个锭。"
 lore1 = "铁、金、铜矿石掉落锭"
@@ -6110,7 +6109,7 @@ lore3 = "煤和铜发微光，铁中等，金明亮，钻石最亮"
 lore = ["发光范围（格），随采矿等级提升", "每级采矿增加的范围", "煤和铜发微光，铁中等，金明亮，钻石最亮"]
 
 [adapt.ranged.arrow_recovery]
-masterwork = "插在方块上的箭会直接飞回你的背包。"
+masterwork = "插在你 8 格范围内方块上的箭会直接飞回你的背包。"
 name = "箭矢回收"
 description = "击杀敌人后回收箭矢。"
 lore1 = "命中时取回箭矢的概率"
@@ -6312,7 +6311,7 @@ lore = ["1 级：被动与敌对生物", "2 级：村民与大型目标", "3 级
 needs_level = "需要末影印记 {level}"
 
 [adapt.rift.void_skin]
-masterwork = "逃脱不再消耗末影珍珠。"
+masterwork = "逃脱后的抗性提升持续时间翻倍。"
 name = "虚空之肤"
 description = "受到致命伤害时，改为闪现到安全位置并获得短暂抗性提升。消耗一颗末影珍珠，冷却时间较长，随等级缩短。"
 lore1 = "任意致命伤害均可触发脱险"
@@ -6467,7 +6466,7 @@ lore2 = "吸引鱼群的范围（方块）"
 lore = ["幸运加成", "吸引鱼群的范围（方块）"]
 
 [adapt.seaborn.hydro_jet]
-masterwork = "喷射不消耗饥饿值。"
+masterwork = "喷射的推力增强 25%。"
 usage = "疾跑游泳时轻按潜行"
 name = "水流喷射"
 description = "借助水流向前冲出。消耗饥饿值和一次充能。"
@@ -6494,7 +6493,7 @@ lore4 = "雷暴中两次闪电间的命中数"
 lore = ["闪电伤害", "两次闪电间的命中数", "雷暴中的闪电伤害", "雷暴中两次闪电间的命中数"]
 
 [adapt.seaborn.rain_fed]
-masterwork = "处于潮湿状态时，自然恢复和饥饿效果都不消耗饥饿值。"
+masterwork = "处于潮湿状态时，每分钟恢复 1 颗心。"
 name = "雨露滋养"
 description = "在水中或淋雨时，移动、挖掘和战斗不消耗饥饿值，饥饿值和饱和度还会缓慢回升。"
 lore1 = "每分钟恢复的饱食度与饱和度"
@@ -6599,7 +6598,6 @@ quip = "世界比你想的更大"
 unlock_quip_1 = "好奇心又有了回报"
 unlock_quip_2 = "你看了没人看的地方"
 masterwork_capstone = "你能隔墙看到 {range} 格内已研究的生物，并且每场战斗中你对其中一只的第一次攻击是暴击。"
-scholar_skip = "学者：跳过的技能 {n}"
 
 [adapt.skill.discovery.group]
 exploring = "探索"
@@ -6665,10 +6663,10 @@ foragers_table = "采集者之桌"
 [adapt.skill.herbalism.mastery_perk]
 tended_ground = "手持花朵时，生长光环会作用于你注视之处，最远 {blocks} 格。"
 field_hand = "每次补种都会重置播种者的冷却时间。连锁堆肥的范围再扩大 {blocks} 格。"
-foragers_table = "饱腹时进食最多可储存 {food} 点饥饿值。饥饿护盾会先消耗储存。"
+foragers_table = "饥饿河马的进食超出饱腹时，获得 {seconds} 秒抗性提升 I。"
 
 [adapt.skill.hunter]
-masterwork_perk = "血涌：每受到一次攻击，受击触发的增益提升一级，最多 +{stacks}，持续 {time}；还击会刷新持续时间。受击触发的增益不消耗饥饿值，也绝不会让你中毒。"
+masterwork_perk = "血涌：每受到一次攻击，受击触发的增益提升一级，最多 +{stacks}，持续 {time}；还击会刷新持续时间。"
 masterwork_capstone = "血涌达到 {stacks} 层时，你的攻击将攻击者击退 {factor} 倍远。"
 name = "狩猎"
 icon = "☠"
@@ -6734,7 +6732,7 @@ ore_reader = "矿脉感知扫描后的 {seconds} 秒内，辉光矿工的范围�
 
 [adapt.skill.ranged]
 masterwork_perk = "点名射击：满弦保持 {time} 即可进入专注状态。这一箭必定钉住目标，额外穿透 {pierce} 个目标，并像追心箭一样锁定追踪。"
-masterwork_capstone = "点名射击无视重矢强弓的减速。"
+masterwork_capstone = "点名射击：满弦仅需保持 {time} 即可进入专注状态。"
 name = "远程"
 icon = "🏹"
 description = "距离关乎胜利，也关乎生存。通过弹射物命中目标升级。"
@@ -7025,15 +7023,22 @@ tonic_rack = "补剂药架"
 
 [adapt.skill.brewing.mastery_perk]
 poisoners_rack = "六种有害药剂的喷溅药水会留下{radius}格的药云，持续{time}。"
-tonic_rack = "饮用五种补剂之一，会把你其他生效中的补剂刷新为它的持续时间。"
+tonic_rack = "除饱和外，你饮用的每种补剂持续时间延长{share}。"
 
 [adapt.skill.architect.mastery]
 high_steel = "高空钢构"
 site_stores = "工地仓储"
 
 [adapt.skill.architect.mastery_perk]
-high_steel = "只要你待在 {range} 格内，你的临时脚手架和地基就永远不会消散。"
+high_steel = "只要你待在 {range} 格内，你的临时脚手架和地基会在到时后最多再保留 {hold} 秒。"
 site_stores = "石匠橡皮擦一次收回你放置的一整排相连方块，最多 {blocks} 个。"
+
+[adapt.skill.discovery.scholar]
+open = "选择技能"
+skip = "跳过"
+feed = "投喂"
+skipped = "已跳过"
+full = "已满"
 
 [adapt.skill.discovery.mastery]
 field_guide = "野外图鉴"
@@ -7318,7 +7323,7 @@ lore2 = "反击伤害加成"
 lore = ["反击时机", "反击伤害加成"]
 
 [adapt.sword.crimson_cyclone]
-masterwork = "旋风不再消耗饥饿值或剑的耐久。"
+masterwork = "旋风范围扩大25%。"
 name = "猩红旋风"
 description = "剑的暴击会在目标周围释放一道造成流血的斩击。"
 lore1 = "旋风半径"
@@ -7354,7 +7359,7 @@ lore2 = "伤害减免"
 lore = ["额外伤害", "伤害减免"]
 
 [adapt.sword.whetstone_ritual]
-masterwork = "仪式不再消耗经验等级或剑的耐久。"
+masterwork = "磨砺效果持续时间翻倍。"
 usage = "手持剑潜行并右键点击砂轮"
 name = "砺刃仪式"
 description = "消耗耐久度和经验等级，在剑上磨出临时的锋利增益。"
@@ -7424,7 +7429,7 @@ lore2 = "光环效果等级"
 lore = ["光环半径", "光环效果等级"]
 
 [adapt.taming.beast_recall]
-masterwork = "召回不消耗饥饿值，冷却时间减半。"
+masterwork = "召回冷却时间减半。"
 usage = "手持拴绳潜行 + 右键点击。"
 name = "野兽召回"
 description = "把最近的已驯服伙伴召回到附近的安全位置。每次召回消耗饥饿值。"
@@ -7708,7 +7713,7 @@ lore3 = "高等级时解锁虚弱效果"
 lore = ["最大缓慢等级", "最大虚弱等级", "高等级时解锁虚弱效果"]
 
 [adapt.unarmed.shockwave_clap]
-masterwork = "合掌不消耗饥饿值，并对推开的一切造成轻微伤害。"
+masterwork = "合掌会对推开的一切造成轻微伤害。"
 usage = "潜行并击打空气"
 name = "震波合掌"
 description = "拍出一道冲击波，击退锥形范围内的敌人。每次合掌消耗饥饿值。"
@@ -7727,7 +7732,7 @@ lore2 = "徒手破坏松软方块的急迫加成"
 lore = ["固定拳击伤害", "徒手破坏松软方块的急迫加成"]
 
 [adapt.unarmed.grapple]
-masterwork = "投摔不消耗饱食度，被摔出的目标落地时会产生小型冲击波。"
+masterwork = "被摔出的目标落地时会产生小型冲击波。"
 usage = "潜行出拳以抓住目标，然后再次攻击或松开潜行以投掷"
 name = "擒拿"
 description = "抓住生物或玩家（首领除外），把它扔向你看向的位置。对玩家的擒拿遵守玩家对战保护。每次投掷增加消耗度。"
@@ -7737,7 +7742,7 @@ lore3 = "每次投掷增加的消耗度"
 lore = ["投掷力度", "擒拿冷却时间", "每次投掷增加的消耗度"]
 
 [adapt.unarmed.second_wind]
-masterwork = "空手击杀也会刷新你的连续重拳窗口。"
+masterwork = "空手击杀会让你的连续重拳窗口多保持 2 秒，直到下一次命中。"
 name = "重振雄风"
 description = "徒手击杀可恢复饥饿值，并获得短暂的生命恢复。"
 lore1 = "恢复的饥饿值"
@@ -35911,7 +35916,7 @@ searching = "正在搜索 {structure}"
 search_found = "发现 {structure}：{direction}，{distance} 格"
 search_none = "已探索区域 {range} 格内没有未发现的 {structure}"
 new_waypoint = "新路径点"
-name_prompt = "为你所站的位置输入一个路径点名称。"
+name_prompt = "路径点名称"
 waypoint_added = "已设置路径点 {name}"
 waypoints_full = "路径点已满（{max}）"
 pins_full = "标记已满（{max}）"
@@ -36138,7 +36143,7 @@ anvil = "向生物投下铁砧，以及使用铁砧和砂轮"
 [adapt.xp_guide.nether]
 ore = "开采下界石英、下界金矿石和远古残骸"
 kill = "击杀下界生物、凋灵骷髅和凋灵"
-wither = "攻击凋灵和受到凋零伤害"
+wither = "攻击凋灵，以及受到凋灵骷髅或凋灵造成的凋零伤害"
 rose = "破坏凋零玫瑰"
 
 [adapt.xp_guide.pickaxe]
@@ -36146,7 +36151,7 @@ combat = "用镐攻击生物"
 mine = "用镐挖掘，矿石和深层矿石最多"
 
 [adapt.xp_guide.ranged]
-shoot = "射出箭矢"
+shoot = "命中生物的箭矢"
 hit = "用箭命中，距离越远越多"
 kill = "手持弓或弩击杀生物"
 
@@ -36253,7 +36258,7 @@ search = "搜索"
 no_matches = "无匹配结果"
 knowledge = "{knowledge} 点知识"
 power = "力量 {used}/{maximum}"
-lv = "{level} 级"
+lv = "Lv {level}"
 level = "等级 {level}"
 level_of = "等级 {level}/{maximum}"
 xp = "距 {level} 级还需 {xp} XP"
@@ -36287,10 +36292,27 @@ confirm_learn = "确认学习"
 confirm_reset = "确认重置"
 confirm_unmutate = "确认解除变异"
 confirm_mutate = "确认变异"
+unmasterwork = "撤销精工"
+confirm_unmasterwork = "确认撤销"
 get_book = "获取书本菜单"
 
 [adapt.gui.recipe]
 brew_needs = "燃料 {fuel} 烈焰粉 · 原料需手动放入"
+
+[adapt.tool.menu]
+close = "关闭"
+
+[adapt.window]
+crafting_table = "便携工作台"
+grindstone = "便携砂轮"
+anvil = "便携铁砧"
+stonecutter = "便携切石机"
+cartography_table = "便携制图台"
+loom = "便携织布机"
+ender_chest = "裂隙末影箱"
+rift_container = "裂隙访问"
+pocket_stand = "便携酿造台"
+long_arm = "长臂研究"
 
 [adapt.tool.enchanting.runed_book]
 name = "符文书"
@@ -42947,7 +42969,8 @@ usage = "看着箱子，手持传送钥潜行 + 左键点击水面。"
 name = "远程货运"
 description = "用宝库传送钥绑定你的某个傀儡，在它已加载时，即可在它所在世界的任何地方打开它的货物。绑定会取代传送钥原有的链接。传送钥匙来自远程存取。"
 lore1 = "同时绑定的傀儡数"
-title = "傀儡货运"
+title = "傀儡货运(仅限取出)"
+empty = "这个傀儡什么也没带。"
 usage = "手持传送钥潜行 + 右键点击傀儡。"
 
 [adapt.mutated.signature.rift.ranged.first]
@@ -43741,7 +43764,7 @@ lore1 = "格挡的攻击比例"
 
 [adapt.mutated.signature.stealth.pickaxe.first]
 name = "窃贼之镐"
-description = "你挖掉的陷阱感知陷阱会作为物品掉落而不触发：先是绊线和压力板，然后是空的陷阱箱，最后是幽匿感测体和幽匿尖啸体。"
+description = "你挖掉的陷阱感知陷阱会作为物品掉落而不触发：先是绊线和压力板，然后是空的陷阱箱，最后用精准采集取下幽匿感测体和幽匿尖啸体。"
 lore1 = "可取走的陷阱类别"
 usage = "手持镐潜行并挖掘陷阱感知显示的陷阱。"
 
@@ -45269,7 +45292,7 @@ content = "Adapt 内容不一致。你这边缺失或不同的：{namespaces}。
 lost = "Adapt 模组停止响应：{reason}。请重新连接以继续游戏。"
 
 [adapt.architect.gravity_shift]
-masterwork = "转换不消耗饥饿值，恢复世界重力后也无需等待。"
+masterwork = "恢复世界重力后无需等待。"
 unlimited = "脱离世界重力时没有时间限制"
 usage = "Shift 加方向键转到该方向的墙面；朝向世界地面的方向键恢复正常重力"
 name = "重力转换"

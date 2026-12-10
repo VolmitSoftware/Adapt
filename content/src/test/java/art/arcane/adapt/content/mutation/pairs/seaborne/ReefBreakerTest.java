@@ -5,9 +5,11 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillArchitect;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
@@ -16,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -41,10 +44,10 @@ class ReefBreakerTest {
     sea.ability(AbilitySlot.SECOND, 2, ReefBreaker.class);
     sea.inWater(false);
 
-    BlockBreakEvent broken = lantern();
+    assertThat(lantern()).isTrue();
 
-    assertThat(broken.dropItems()).isFalse();
     assertThat(sea.dropped("sea_lantern")).isEqualTo(1);
+    assertThat(sea.dropped("prismarine_crystals")).isZero();
   }
 
   @Test
@@ -52,7 +55,24 @@ class ReefBreakerTest {
     sea.ability(AbilitySlot.SECOND, 1, ReefBreaker.class);
     sea.inWater(false);
 
-    assertThat(lantern().dropItems()).isTrue();
+    assertThat(lantern()).isTrue();
+
+    assertThat(sea.dropped("sea_lantern")).isZero();
+    assertThat(sea.dropped("prismarine_crystals")).isEqualTo(3);
+  }
+
+  @Test
+  void aBreakCancelledAfterAdaptKeepsTheLanternAndDropsNothing() {
+    sea.ability(AbilitySlot.SECOND, 3, ReefBreaker.class);
+    sea.inWater(false);
+    sea.bench.adapt.bus().register(this, BlockBreakEvent.class, EventPriority.HIGHEST, false,
+        (BlockBreakEvent e) -> e.setCancelled(true));
+
+    assertThat(lantern()).isFalse();
+    assertThat(lantern()).isFalse();
+
+    assertThat(sea.bench.world.blockAt(1, SignatureBench.Y, 0).type()).isEqualTo(Id.minecraft("sea_lantern"));
+    assertThat(sea.dropped("sea_lantern")).isZero();
   }
 
   @Test
@@ -68,9 +88,11 @@ class ReefBreakerTest {
         AdaptAttributeService.get().modifierKey(ability.getId().toString(), "reef-breaker"))).isNotNull();
   }
 
-  private BlockBreakEvent lantern() {
+  /** Breaks a sea lantern as a server does: the break event, then the vanilla crystals through the drop event. */
+  private boolean lantern() {
     BlockPos pos = new BlockPos(1, SignatureBench.Y, 0);
     sea.bench.world.set(pos, FakeBlockState.of("sea_lantern"));
-    return sea.bench.breakBlock(sea.bench.world.blockAt(pos));
+    sea.bench.world.drops(Id.minecraft("sea_lantern"), List.of(new FakeItem(Id.minecraft("prismarine_crystals"), 3)));
+    return sea.bench.platform.protection().attemptBreak(sea.bench.player, sea.bench.world.blockAt(pos));
   }
 }

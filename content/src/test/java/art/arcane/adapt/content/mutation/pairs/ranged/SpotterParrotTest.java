@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.content.skill.SkillTaming;
@@ -83,6 +84,21 @@ class SpotterParrotTest {
   }
 
   @Test
+  void theDrawStartsAfterTheClickIsHandledAndTheHiddenHostileIsStillOutlined() {
+    kit.mutate("ranged", "taming");
+    kit.learn("ranged", "taming", AbilitySlot.THIRD, 1);
+    parrot();
+
+    player.setActiveItem(FakeItem.empty());
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, player.inventory().mainHand(),
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
+    player.setActiveItem(player.inventory().mainHand());
+    platform.scheduler().advance(1);
+
+    verify(viewers).setGlow(player, zombie, GlowColor.RED);
+  }
+
+  @Test
   void withoutAParrotNothingIsOutlined() {
     kit.mutate("ranged", "taming");
     kit.learn("ranged", "taming", AbilitySlot.THIRD, 3);
@@ -107,6 +123,32 @@ class SpotterParrotTest {
     verify(viewers, never()).setGlow(eq(player), any(), any(GlowColor.class));
   }
 
+  @Test
+  void drawingOnABlockWhoseUseIsDeniedStillOutlinesAHiddenHostile() {
+    kit.mutate("ranged", "taming");
+    kit.learn("ranged", "taming", AbilitySlot.THIRD, 1);
+    parrot();
+    player.setActiveItem(player.inventory().mainHand());
+
+    adapt.post(Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DEFAULT));
+    platform.scheduler().advance(1);
+
+    verify(viewers).setGlow(player, zombie, GlowColor.RED);
+  }
+
+  @Test
+  void aDrawWhoseItemUseIsDeniedOutlinesNothing() {
+    kit.mutate("ranged", "taming");
+    kit.learn("ranged", "taming", AbilitySlot.THIRD, 1);
+    parrot();
+    player.setActiveItem(player.inventory().mainHand());
+
+    adapt.post(Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DENY));
+    platform.scheduler().advance(1);
+
+    verify(viewers, never()).setGlow(eq(player), any(), any(GlowColor.class));
+  }
+
   private void parrot() {
     FakeLiving parrot = platform.world().add(new FakeLiving(Id.minecraft("parrot"), player.location().add(1D, 0D, 0D)));
     parrot.setTameOwner(player.uuid());
@@ -115,7 +157,7 @@ class SpotterParrotTest {
   private void draw() {
     player.setActiveItem(player.inventory().mainHand());
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, player.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private SpotterParrot spotter() {

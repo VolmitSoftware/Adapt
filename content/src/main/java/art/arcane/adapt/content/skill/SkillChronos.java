@@ -96,6 +96,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 
 public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
@@ -630,12 +631,12 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
   }
 
   /** The masterwork perk: a Time in a Bottle clicked at the air, with no block in reach, stops the clock. */
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void onBottleAirClick(PlayerInteractEvent e) {
     PlayerRef p = e.player();
     if (e.action() != InteractAction.RIGHT_CLICK_AIR || e.hand() == null
         || !ChronoTimeBottle.isBindableItem(p.inventory().hand(e.hand())) || !masterworked(p)
-        || p.targetBlock(BOTTLE_BLOCK_REACH) != null) {
+        || p.targetBlock(BOTTLE_BLOCK_REACH) != null || !UseDebounce.mayUse(e)) {
       return;
     }
     stopTheClock(p);

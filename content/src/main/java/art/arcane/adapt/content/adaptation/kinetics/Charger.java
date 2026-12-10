@@ -15,6 +15,7 @@ public final class Charger {
   public static final Id ID = Id.adapt("kinetics/charger");
   public static final List<Id> MEMBERS = List.of(KineticsChargeLance.ID, KineticsLungeConductor.ID, KineticsMountedShock.ID,
       KineticsMassShift.ID);
+  public static final List<Id> CARRIERS = List.of(KineticsChargeLance.ID);
 
   private Charger() {
   }

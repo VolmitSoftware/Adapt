@@ -174,14 +174,14 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
       return;
     }
     PredictedMotion.sync(p, SeaborneDeclarations.Kernels.HYDRO_JET, tuning(p, level));
-    boolean fed = masterworked(p) || SeaborneJet.respectsFoodReserve(p.foodLevel(), p.saturation(), p.exhaustion(),
+    boolean fed = SeaborneJet.respectsFoodReserve(p.foodLevel(), p.saturation(), p.exhaustion(),
         getConfig().hungerCost, preference(p, RESERVE).ordinal() * 4);
     PredictedMotion.charges(p, SeaborneDeclarations.Kernels.HYDRO_JET, fed ? charges.available(p, getMaxCharges(level)) : 0);
   }
 
   private MotionTuning tuning(PlayerRef p, int level) {
     boolean yields = preference(p, PRIORITY) == Priority.TIDE && sharesSneak(p) && tideTakesSneak(p);
-    return new MotionTuning(level, Map.of("speed", getBurstForce(level), "ticks", (double) getConfig().jetTicks,
+    return new MotionTuning(level, Map.of("speed", getBurstForce(p, level), "ticks", (double) getConfig().jetTicks,
         "steer", getConfig().jetSteer, "yield", yields ? 1D : 0D, "lava", lavaShare(p)));
   }
 
@@ -194,9 +194,7 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
       if (level <= 0 || !charges.spend(p, getMaxCharges(level))) {
         return;
       }
-      if (!masterworked(p)) {
-        p.setExhaustion(p.exhaustion() + (float) getConfig().hungerCost);
-      }
+      p.setExhaustion(p.exhaustion() + (float) getConfig().hungerCost);
       PredictedMotion.charges(p, SeaborneDeclarations.Kernels.HYDRO_JET, charges.available(p, getMaxCharges(level)));
       xp(p, getConfig().jetXp);
       addStat(p, "seaborne.hydro-jet.jets", 1);
@@ -235,7 +233,7 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
     withAdaptedPlayer(p, () -> tryJet(p));
   }
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.NORMAL)
   public void on(PlayerQuitEvent e) {
     charges.forget(e.player().uuid());
     PredictedMotion.forget(e.player().uuid());
@@ -276,8 +274,7 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
       return;
     }
 
-    boolean free = masterworked(p);
-    if (!free && !SeaborneJet.respectsFoodReserve(p.foodLevel(), p.saturation(), p.exhaustion(), getConfig().hungerCost, preference(p, RESERVE).ordinal() * 4)) {
+    if (!SeaborneJet.respectsFoodReserve(p.foodLevel(), p.saturation(), p.exhaustion(), getConfig().hungerCost, preference(p, RESERVE).ordinal() * 4)) {
       FxPresets.failFizzle(this, p);
       return;
     }
@@ -286,7 +283,7 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
       FxPresets.failFizzle(this, p);
       return;
     }
-    Vec3 direction = SeaborneJet.launch(p, getBurstForce(level), free ? 0D : getConfig().hungerCost);
+    Vec3 direction = SeaborneJet.launch(p, getBurstForce(p, level), getConfig().hungerCost);
     xp(p, getConfig().jetXp);
     addStat(p, "seaborne.hydro-jet.jets", 1);
     ElementLooks.splash(this, p.location(), 0.6D, 1.0D, 12, FxKind.AESTHETIC, p);
@@ -298,6 +295,11 @@ Sounds.ENTITY_DOLPHIN_SPLASH, 0.6F, 1.3F, Sounds.ENTITY_PLAYER_SPLASH, 0.5F, 1.2
 
   private double getBurstForce(int level) {
     return getConfig().burstForceBase + (getLevelPercent(level) * getConfig().burstForceFactor);
+  }
+
+  /** The burst force for this swimmer: masterworked jets push {@code masterworkBurstForceMultiplier} times harder. */
+  private double getBurstForce(PlayerRef p, int level) {
+    return getBurstForce(level) * (masterworked(p) ? Math.max(1D, getConfig().masterworkBurstForceMultiplier) : 1D);
   }
 
   private int getMaxCharges(int level) {
@@ -324,6 +326,8 @@ Sounds.ENTITY_DOLPHIN_SPLASH, 0.6F, 1.3F, Sounds.ENTITY_PLAYER_SPLASH, 0.5F, 1.2
     int jetTicks = 8;
     @ConfigDoc(value = "Share of the look a predicted jet turns toward each tick, from 0 to 1.", impact = "Higher values steer the jet more tightly.")
     double jetSteer = 0.25;
+    @ConfigDoc(value = "Masterwork: multiplier on the burst force of a masterworked swimmer's jets.", impact = "Higher values launch masterworked swimmers farther.")
+    double masterworkBurstForceMultiplier = 1.25;
 
     public Config() {
       baseCost = 3;

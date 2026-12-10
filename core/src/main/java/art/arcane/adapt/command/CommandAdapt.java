@@ -279,7 +279,7 @@ public class CommandAdapt {
   }
 
   @Director(name = "mutate", origin = DirectorOrigin.PLAYER, description = "Merge two of your skills into one mutated skill. This cannot be undone.", descriptionKey = "adapt.command.help.merge_two_of_your_skills")
-  @CommandPermission("adapt.mutate")
+  @CommandPermission(MutationGui.PERMISSION)
   public void mutate(
       @Param(description = "Skill that leads the mutation and names it", defaultValue = NO_SKILL, descriptionKey = "adapt.command.help.lead_skill")
       AdaptationListingHandler.SkillProvider lead,

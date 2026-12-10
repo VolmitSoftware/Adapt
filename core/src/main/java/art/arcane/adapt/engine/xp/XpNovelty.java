@@ -79,12 +79,12 @@ public final class XpNovelty {
     if (state == null) {
       return 1.0;
     }
-    boolean touching = XpProvenance.isPlayerPlaced(placed.relative(BlockFace.DOWN))
-        || XpProvenance.isPlayerPlaced(placed.relative(BlockFace.UP))
-        || XpProvenance.isPlayerPlaced(placed.relative(BlockFace.NORTH))
-        || XpProvenance.isPlayerPlaced(placed.relative(BlockFace.SOUTH))
-        || XpProvenance.isPlayerPlaced(placed.relative(BlockFace.EAST))
-        || XpProvenance.isPlayerPlaced(placed.relative(BlockFace.WEST));
+    boolean touching = XpProvenance.isRecentlyPlaced(placed.relative(BlockFace.DOWN))
+        || XpProvenance.isRecentlyPlaced(placed.relative(BlockFace.UP))
+        || XpProvenance.isRecentlyPlaced(placed.relative(BlockFace.NORTH))
+        || XpProvenance.isRecentlyPlaced(placed.relative(BlockFace.SOUTH))
+        || XpProvenance.isRecentlyPlaced(placed.relative(BlockFace.EAST))
+        || XpProvenance.isRecentlyPlaced(placed.relative(BlockFace.WEST));
     double perStreak = config.getAdjacencyBonusPerStreak();
     double max = config.getAdjacencyBonusMax();
     synchronized (state) {

@@ -55,8 +55,11 @@ public final class KineticsStride {
     movement.clear();
   }
 
-  /** Blocks per tick the player moved horizontally on the latest fresh sample, 0 without one. */
+  /** Blocks per tick the player moved horizontally on the latest fresh sample, 0 without one or while riding. */
   public double speed(PlayerRef player) {
+    if (player.vehicle() != null) {
+      return 0D;
+    }
     Movement sample = movement.get(player.uuid());
     int age = sample == null ? -1 : player.ticksLived() - sample.tick;
     return age >= 0 && age <= 1 ? KineticsChargeLance.horizontalSpeed(sample.x, sample.z) : 0D;

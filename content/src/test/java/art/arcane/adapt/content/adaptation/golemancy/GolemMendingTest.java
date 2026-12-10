@@ -377,7 +377,7 @@ class GolemMendingTest extends AdaptTestBase {
     bound(golem, GolemBody.IRON, UUID.randomUUID());
     held(Id.minecraft("iron_ingot"), 1, Hand.MAIN_HAND);
     GolemMending learned = learned(1);
-    doReturn(3).when(learned).ownerLevel(any(UUID.class));
+    doReturn(3).when(learned).ownerEffectLevel(any(UUID.class));
 
     learned.onIngotRepair(click(golem, Hand.MAIN_HAND));
     EntityRegainHealthEvent repair = new EntityRegainHealthEvent(golem, 25D, EntityRegainHealthEvent.Reason.CUSTOM);

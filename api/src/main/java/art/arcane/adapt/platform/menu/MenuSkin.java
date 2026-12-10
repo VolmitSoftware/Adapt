@@ -115,6 +115,14 @@ public final class MenuSkin {
     return note;
   }
 
+  /**
+   * The title a window wearing this skin shows on a client that draws no skins, which cannot draw the note on the title
+   * line: {@code title}, then the note when there is one.
+   */
+  public String vanillaTitle(String title) {
+    return note.isEmpty() ? title : title + " " + note;
+  }
+
   /** The cell for {@code slot}: the declared one, or the one its button implies, or null for an empty slot. */
   public Cell cell(int slot, MenuButton button) {
     Cell declared = cells.get(slot);

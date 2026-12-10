@@ -3,9 +3,7 @@ package art.arcane.adapt.api.hold;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Optional;
@@ -39,11 +37,6 @@ public interface HoldPort {
    * hand and ends by time, by {@link Hold#drop()} or by breaking free.
    */
   default Optional<Hold> beginFixed(EntityRef target, Loc at, HoldSpec spec) {
-    return Optional.empty();
-  }
-
-  /** Lifts a block without a block entity; empty when protection or hardness refuses. */
-  default Optional<Hold> beginBlock(PlayerRef holder, BlockRef block, HoldSpec spec) {
     return Optional.empty();
   }
 

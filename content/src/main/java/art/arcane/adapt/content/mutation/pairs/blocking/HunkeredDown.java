@@ -19,6 +19,7 @@ import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
@@ -100,8 +101,8 @@ public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
         break;
       }
       if (near instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(p.uuid())
-          && !hitting(p, mob.uuid())) {
-        AdaptApi.scheduler().runEntity(mob, () -> mob.setTarget(null));
+          && !hitting(p, mob.uuid()) && !LoseTarget.seesThrough(mob)) {
+        LoseTarget.drop(mob);
         dropped++;
       }
     }
@@ -113,7 +114,7 @@ public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityTargetEvent e) {
     if (e.target() instanceof PlayerRef p && hidden.containsKey(p.uuid()) && ShieldAbility.Guard.inStance(p)
-        && !hitting(p, e.entity().uuid())) {
+        && !hitting(p, e.entity().uuid()) && !LoseTarget.seesThrough(e.entity())) {
       e.setCancelled(true);
     }
   }

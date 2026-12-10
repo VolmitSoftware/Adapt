@@ -91,6 +91,19 @@ class HerbalismCompostCascadeLentTest {
   }
 
   @Test
+  void harvestMoonRunsCompostCascadeFromASneakClickOnAirAimedAtAComposter() {
+    holder(1);
+    platform.world().set(new BlockPos(0, 62, 2), FakeBlockState.of("composter").with("level", "0"));
+    player.inventory().setItem(9, new FakeItem(Id.minecraft("wheat_seeds"), 32));
+    player.setSneaking(true);
+
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+
+    assertThat(player.inventory().item(9).amount()).isLessThan(32);
+  }
+
+  @Test
   void compostFromForcedCropsRollsNoValuables() {
     holder(3);
     HerbalismCompostCascade cascade = compost();

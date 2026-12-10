@@ -17,7 +17,7 @@ soulwright = "Bonus XP from killing enchanted mobs also charges your enchant-upg
 masterwork = "A book with the same enchantment at the same level raises it one level, up to the vanilla maximum."
 
 [enchanting.offer_reroll]
-masterwork = "Rerolling costs only lapis, no XP levels."
+masterwork = "Sneak-right-click air to reroll a table you can see from far away, not just within 5 blocks."
 
 [enchanting.bookshelf_attunement]
 masterwork = "Attunement counts as a full shelf ring, so a bare table gives top-tier offers."
@@ -29,7 +29,7 @@ masterwork = "Sneak-right-click a grindstone to strip Binding and Vanishing from
 masterwork = "Drop a multi-enchant book while sneaking to split it anywhere, no anvil needed."
 
 [enchanting.soul_link]
-masterwork = "Keeping the linked item through death costs no XP levels."
+masterwork = "A kept item comes back in your main hand when that hand is empty."
 
 [enchanting.infusion_transfer]
 masterwork = "One right-click moves every compatible enchantment, paying the XP cost for each."

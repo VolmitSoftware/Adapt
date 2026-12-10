@@ -264,7 +264,6 @@ public final class TragoulNova {
     double healthBefore = enemy.health() + enemy.absorption();
     enemy.data().set(NOVA_KEY, now);
     stampDepth(enemy, application.plan().generation() > 1 ? application.plan().generation() : null);
-    enemy.setNoDamageTicks(0);
     AbilityDamage.deal(enemy, application.plan().damage(), application.plan().owner());
     double healthAfter = enemy.isDead() ? 0D : enemy.health() + enemy.absorption();
     boolean successful = healthAfter < healthBefore;

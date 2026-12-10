@@ -286,7 +286,7 @@ public class PickaxeGlowMiner extends SimpleAdaptation<PickaxeGlowMiner.Config> 
     }
   }
 
-  @Handle(ignoreCancelled = false)
+  @Handle
   public void on(PlayerChangedWorldEvent e) {
     Viewer viewer = viewers.remove(e.player().uuid());
     if (viewer != null) {
@@ -294,7 +294,7 @@ public class PickaxeGlowMiner extends SimpleAdaptation<PickaxeGlowMiner.Config> 
     }
   }
 
-  @Handle(ignoreCancelled = false)
+  @Handle
   public void on(PlayerQuitEvent e) {
     Viewer viewer = viewers.remove(e.player().uuid());
     if (viewer != null) {

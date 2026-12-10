@@ -29,6 +29,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeContainer;
+import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
 import org.mockito.MockedStatic;
 
@@ -136,21 +137,48 @@ final class GolemRig implements AutoCloseable {
 
   /** Posts a melee hit of {@code amount} from {@code damager} on {@code victim} and runs what it scheduled. */
   EntityDamageByEntityEvent hit(EntityRef victim, EntityRef damager, double amount) {
-    EntityDamageByEntityEvent e = bench.adapt.post(new EntityDamageByEntityEvent(victim, damager, damager, DamageCause.ENTITY_ATTACK,
-        Id.minecraft("mob_attack"), amount, false, FinalDamage.IDENTITY));
+    EntityDamageByEntityEvent e = strike(victim, damager, amount);
     bench.advance(2);
     return e;
   }
 
+  /** Posts a melee hit of {@code amount} from {@code damager} on {@code victim}; what it scheduled still waits. */
+  EntityDamageByEntityEvent strike(EntityRef victim, EntityRef damager, double amount) {
+    return bench.adapt.post(new EntityDamageByEntityEvent(victim, damager, damager, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("mob_attack"), amount, false, FinalDamage.IDENTITY));
+  }
+
   /** A projectile of {@code type} shot by {@code shooter} hitting {@code victim} for {@code amount}. */
   EntityDamageByEntityEvent shot(EntityRef victim, EntityRef shooter, String type, double amount) {
+    EntityDamageByEntityEvent e = landed(victim, projectile(shooter, type), amount);
+    bench.advance(2);
+    return e;
+  }
+
+  /** A projectile of {@code type} in flight from {@code shooter}. */
+  FakeProjectile projectile(EntityRef shooter, String type) {
     FakeProjectile projectile = bench.world.add(new FakeProjectile(Id.minecraft(type), shooter.location()));
     projectile.setShooter(shooter);
     projectile.setVelocity(new Vec3(1D, 0D, 0D));
-    EntityDamageByEntityEvent e = bench.adapt.post(new EntityDamageByEntityEvent(victim, projectile, shooter, DamageCause.PROJECTILE,
-        Id.minecraft(type), amount, false, FinalDamage.IDENTITY));
-    bench.advance(2);
-    return e;
+    return projectile;
+  }
+
+  /** Posts {@code projectile} hitting {@code victim} for {@code amount}; what it scheduled still waits. */
+  EntityDamageByEntityEvent landed(EntityRef victim, FakeProjectile projectile, double amount) {
+    return bench.adapt.post(new EntityDamageByEntityEvent(victim, projectile, projectile.shooter(),
+        DamageCause.PROJECTILE, projectile.type(), amount, false, FinalDamage.IDENTITY));
+  }
+
+  /**
+   * The knockback the server gives a mob a melee hit landed on, straight after the damage event: half its velocity,
+   * pushed 0.4 away from the attacker and 0.4 up, rising no faster than 0.4.
+   */
+  static void knockBack(FakeLiving victim, EntityRef attacker) {
+    Vec3 velocity = victim.velocity();
+    Vec3 away = victim.location().position().subtract(attacker.location().position()).withY(0D);
+    Vec3 push = away.lengthSquared() < 1.0E-6D ? Vec3.ZERO : away.normalize().multiply(0.4D);
+    victim.setVelocity(new Vec3((velocity.x() / 2D) + push.x(), Math.min(0.4D, (velocity.y() / 2D) + 0.4D),
+        (velocity.z() / 2D) + push.z()));
   }
 
   @Override

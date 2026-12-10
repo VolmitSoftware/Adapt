@@ -80,6 +80,44 @@ class BukkitSchedulerTest {
   }
 
   @Test
+  void aRefusedImmediateEntityTaskOnItsOwnThreadRunsInline() {
+    Zombie zombie = zombie();
+    when(zombie.isValid()).thenReturn(true);
+    when(backend.owns(zombie)).thenReturn(true);
+    AtomicInteger runs = new AtomicInteger();
+
+    assertThat(scheduler.runEntity(BukkitRefs.entity(zombie), runs::incrementAndGet)).isTrue();
+
+    assertThat(runs).hasValue(1);
+  }
+
+  @Test
+  void aRefusedEntityTaskOffItsThreadDelayedOrDeadStaysRefused() {
+    Zombie zombie = zombie();
+    AtomicInteger runs = new AtomicInteger();
+
+    when(zombie.isValid()).thenReturn(true);
+    assertThat(scheduler.runEntity(BukkitRefs.entity(zombie), runs::incrementAndGet)).isFalse();
+    when(backend.owns(zombie)).thenReturn(true);
+    assertThat(scheduler.runEntity(BukkitRefs.entity(zombie), runs::incrementAndGet, 1L)).isFalse();
+    when(zombie.isValid()).thenReturn(false);
+    assertThat(scheduler.runEntity(BukkitRefs.entity(zombie), runs::incrementAndGet)).isFalse();
+
+    assertThat(runs).hasValue(0);
+  }
+
+  @Test
+  void aRefusedImmediateGlobalTaskOnTheMainThreadRunsInline() {
+    when(backend.runGlobal(any(Runnable.class), anyLong())).thenReturn(false);
+    when(backend.isTickThread()).thenReturn(true);
+    AtomicInteger runs = new AtomicInteger();
+
+    assertThat(scheduler.runGlobal(runs::incrementAndGet, 0L)).isTrue();
+
+    assertThat(runs).hasValue(1);
+  }
+
+  @Test
   void ownershipChecksUnwrapHandles() {
     Zombie zombie = zombie();
     when(backend.owns(zombie)).thenReturn(true);

@@ -26,7 +26,10 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.AnchorPort;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -125,7 +128,7 @@ public class TamingBeastRecall extends SimpleAdaptation<TamingBeastRecall.Config
         ? Math.max(1, (int) Math.round(getCooldownTicks(level) * getConfig().masterworkCooldownMultiplier))
         : getCooldownTicks(level);
     TameRecall.Tuning tuning = new TameRecall.Tuning(LEAD, getSearchRadius(level), getConfig().minRecallDistanceSquared,
-        cooldownTicks, masterwork ? 0 : getConfig().hungerCost,
+        cooldownTicks, getConfig().hungerCost,
         TameRecall.candidateLimit(getConfig().maxCandidatesPerActivation),
         WhistleCall.pets(this, p, TameRecall.affectedLimit(getConfig().maxAffectedPerActivation)), WhistleCall.onPet(this, p));
     return recall.recall(p, level, tuning);
@@ -140,18 +143,22 @@ public class TamingBeastRecall extends SimpleAdaptation<TamingBeastRecall.Config
   }
 
   static void recallFx(Adaptation<?> owner, PlayerRef p, Loc from, Loc safe) {
-    PetFx.recall(owner, from, safe, TamingDeclarations.CUE_RECALL, p, (FxEmitter emitter) -> {
-      emitter.burst(Particles.REVERSE_PORTAL, 12, 0.3D)
-          .particle(Particles.POOF, 1, 0, 0.2D, 0, 0.1D, 0.02D)
-          .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.45F, Sounds.ITEM_TRIDENT_RETURN, 0.4F, 1.6F);
-      if (emitter.viewerCount() == 0) {
-        return;
-      }
-      NatureLooks.pawsRig(owner, safe, 0.3D, 1.0D, 16, FxKind.AESTHETIC, p);
-      Fx.now(owner, safe, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .particle(Particles.VILLAGER_HAPPY, 4, 0, 0.5D, 0, 0.4D, 0)
-          .chord(Sounds.ITEM_LEAD_BREAK, 0.6F, 1.2F, Sounds.ENTITY_WOLF_PANT, 0.6F, 1.3F);
-    });
+    PetFx.recall(owner, from, safe, TamingDeclarations.CUE_RECALL, p, (FxEmitter emitter) -> emitter
+        .burst(Particles.REVERSE_PORTAL, 12, 0.3D)
+        .particle(Particles.POOF, 1, 0, 0.2D, 0, 0.1D, 0.02D)
+        .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.45F, Sounds.ITEM_TRIDENT_RETURN, 0.4F, 1.6F));
+    if (AnchorPort.current().available()) {
+      return;
+    }
+    // The pet may leave from far beyond anyone who sees its arrival, so the arrival is its own cue at the landing spot.
+    Fx.cue(owner, safe, new FxCue(TamingDeclarations.CUE_RECALL, FxArgs.builder().flag("arrive", true).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter emitter) -> {
+          emitter.particle(Particles.VILLAGER_HAPPY, 4, 0, 0.5D, 0, 0.4D, 0)
+              .chord(Sounds.ITEM_LEAD_BREAK, 0.6F, 1.2F, Sounds.ENTITY_WOLF_PANT, 0.6F, 1.3F);
+          if (emitter.viewerCount() > 0) {
+            NatureLooks.pawsRig(owner, safe, 0.3D, 1.0D, 16, FxKind.AESTHETIC, p);
+          }
+        });
   }
 
   @ConfigDescription("Sneak-right-click with a lead to recall your nearest tamed companion.")
@@ -174,7 +181,7 @@ public class TamingBeastRecall extends SimpleAdaptation<TamingBeastRecall.Config
     int maxCandidatesPerActivation = 16;
     @ConfigDoc(value = "Maximum pets recalled by one activation.", impact = "This is hard-clamped to 1; set to 0 to disable recall effects without disabling the adaptation.")
     int maxAffectedPerActivation = 1;
-    @ConfigDoc(value = "Masterwork: multiplier on the recall cooldown; recalls also cost no hunger.", impact = "Lower values let the lead reposition a pet more often.")
+    @ConfigDoc(value = "Masterwork: multiplier on the recall cooldown.", impact = "Lower values let the lead reposition a pet more often.")
     double masterworkCooldownMultiplier = 0.5;
 
     public Config() {

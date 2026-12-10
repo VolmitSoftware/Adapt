@@ -34,7 +34,7 @@ public final class BukkitMobRef extends BukkitLivingRef implements MobRef {
 
   @Override
   public void setTarget(LivingRef target) {
-    mob().setTarget(target == null ? null : BukkitRefs.living(target));
+    BukkitBrainTargets.setTarget(mob(), target == null ? null : BukkitRefs.living(target));
   }
 
   @Override

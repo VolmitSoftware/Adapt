@@ -225,7 +225,7 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
 
   @Override
   public void onLevelChanged(PlayerRef player, int level) {
-    GolemancySupport.recordOwnerLevel(getId().toString(), player.uuid(), level);
+    GolemancySupport.recordOwnerLevel(getId().toString(), player.uuid(), ownerEffectLevel(player.uuid()));
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -233,7 +233,7 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     PlayerRef player = e.player();
     PlayerProfile owner = AdaptApi.players().find(player.uuid()).orElse(null);
     if (owner != null) {
-      GolemancySupport.recordOwnerLevel(getId().toString(), player.uuid(), getLevel(owner));
+      GolemancySupport.recordOwnerLevel(getId().toString(), player.uuid(), ownerEffectLevel(player.uuid()));
     }
   }
 
@@ -288,7 +288,7 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     if (owner == null) {
       return handle.ownerLevel(getId().toString());
     }
-    int level = getLevel(owner);
+    int level = ownerEffectLevel(handle.owner());
     handle.recordOwnerLevel(getId().toString(), level);
     return level;
   }

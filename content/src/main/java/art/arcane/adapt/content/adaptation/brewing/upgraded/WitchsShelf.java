@@ -81,7 +81,7 @@ public class WitchsShelf extends SkillUpgrade<WitchsShelf.Config> implements Bre
     statLore(v, Format.pc(getMixDuration(level), 0), 4);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(InventoryClickEvent e) {
     mixer.watch(e);
   }

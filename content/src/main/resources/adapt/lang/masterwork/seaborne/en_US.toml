@@ -46,7 +46,7 @@ masterwork = "A thrown trident hit resets Tidecaller's cooldown."
 masterwork = "Dolphins and axolotls also join when your thrown trident hits and when a mob hurts you."
 
 [seaborn.hydro_jet]
-masterwork = "Jets cost no hunger."
+masterwork = "Jets push 25% harder."
 
 [seaborn.brine_skin]
 masterwork = "While wet, Poison washes off you."
@@ -55,4 +55,4 @@ masterwork = "While wet, Poison washes off you."
 masterwork = "Each strike arcs a second bolt to the nearest other hostile within 4 blocks."
 
 [seaborn.rain_fed]
-masterwork = "While wet, natural regeneration and the Hunger effect cost no hunger."
+masterwork = "While wet, you heal 1 heart every minute."

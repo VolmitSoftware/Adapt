@@ -52,6 +52,8 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
   public static final PlayerPreference<CommonPreferences.Toggle> SNEAK = CommonPreferences.toggle("sneak", Text.key("adapt.kineticsdeadzone.preferences.preference_sneak"), CommonPreferences.Toggle.OFF);
 
   static final double SHOVE_DAMPING = 0.2D;
+  /** The shove lands on the attacker's next tick: a hit with knockback slows its attacker right after the damage event. */
+  private static final long SHOVE_DELAY_TICKS = 1L;
   private static final int MASTERWORK_CROWD_CAP = 16;
   private static final double SHOVE_LIFT = 0.25D;
   private static final Rgb ZONE = Rgb.of(0xC9D9E8);
@@ -181,7 +183,7 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
       }
 
       attacker.setVelocity(attacker.velocity().multiply(SHOVE_DAMPING).add(shove));
-    });
+    }, SHOVE_DELAY_TICKS);
     if (masterworked(defender)) {
       shoveCrowd(defender, attacker, level);
     }

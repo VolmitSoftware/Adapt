@@ -695,8 +695,11 @@ public class AdaptPlayer extends TickedObject {
     }
   }
 
+  /** Persists now; a retired instance never writes again, so a stale reference cannot overwrite a newer session. */
   public void saveNow() {
-    save();
+    if (isRuntimeReady()) {
+      save();
+    }
   }
 
   /**

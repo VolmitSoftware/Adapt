@@ -61,7 +61,7 @@ final class InputNodeBehavior implements NodeBehavior {
 
   @Override
   public void scan(NodeContext node, ScanBudget budget) {
-    int level = core.ownerLevel(node.owner());
+    int level = core.ownerEffectLevel(node.owner());
     Optional<SorterSurvey> survey = level < 1 ? Optional.empty()
         : network.survey(SorterAccess.of(node), node.world(), node.key(), node.record(), level, node.nowMillis());
     List<GolemTask> wanted = survey.map(found -> wanted(node, found, level)).orElse(List.of());

@@ -55,7 +55,6 @@ public final class KickedClod extends ShieldAbility<KickedClod.Config> {
     double damage = byLevel(getConfig().damageByLevel, use.level());
     if (GuardFx.lob(p, ground.state(), p.location().add(0, 0.3D, 0), attacker, (EntityRef struck) -> {
       if (attacker.isValid() && !attacker.isDead()) {
-        attacker.setNoDamageTicks(0);
         AbilityDamage.deal(attacker, damage, p);
       }
     })) {
@@ -63,7 +62,6 @@ public final class KickedClod extends ShieldAbility<KickedClod.Config> {
     }
     AdaptApi.scheduler().runEntity(attacker, () -> {
       if (attacker.isValid() && !attacker.isDead()) {
-        attacker.setNoDamageTicks(0);
         AbilityDamage.deal(attacker, damage, p);
       }
     });

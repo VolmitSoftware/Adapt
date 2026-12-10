@@ -41,7 +41,7 @@ final class StasisBench {
     bench.player.setSneaking(true);
     bench.player.holding(new FakeItem(AMETHYST_SHARD, 4));
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     FakeProjectile shard = bench.player.launched().getLast();
     shard.teleport(new Loc(bench.world, x, y, z), TeleportCause.PLUGIN);
     bench.world.set((int) Math.floor(x), (int) Math.floor(y) - 1, (int) Math.floor(z), "stone");

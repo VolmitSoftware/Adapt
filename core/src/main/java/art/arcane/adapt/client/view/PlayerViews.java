@@ -129,7 +129,8 @@ public final class PlayerViews {
     for (PlayerPreference<?> preference : adaptation.getPlayerPreferences()) {
       preferences.add(new PreferenceValue(
           new PreferenceKey(PreferenceOwner.ADAPTATION, adaptation.getId().toString(), preference.id()),
-          PlayerPreferences.resolve(adaptation, data, level, preference).name()));
+          PlayerPreferences.resolve(adaptation, data, SkillMasterworks.effectLevel(data, adaptation, level), preference)
+              .name()));
     }
   }
 

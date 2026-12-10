@@ -99,7 +99,7 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     drop(e.player());
   }

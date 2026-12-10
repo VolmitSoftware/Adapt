@@ -102,7 +102,7 @@ public final class IronBarPikes extends PairAbility<IronBarPikes.Config> {
           continue;
         }
         cutAt.put(mob.uuid(), now);
-        AdaptApi.scheduler().runEntity(mob, () -> AbilityDamage.deal(mob, damage, owner));
+        AdaptApi.scheduler().runEntity(mob, () -> AbilityDamage.repeat(mob, damage, owner));
         Bleeds.start(this, owner, mob, getConfig().bleedMillis, getConfig().bleedPerProc);
         cue(bar.center(), FxCue.of(ArchitectDeclarations.Cues.BAR_RING), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
             (FxEmitter fallback) -> {

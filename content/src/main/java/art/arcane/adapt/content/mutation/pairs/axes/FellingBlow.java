@@ -62,7 +62,6 @@ public final class FellingBlow extends PairAbility<FellingBlow.Config> {
       return;
     }
     if (target.isOnGround()) {
-      target.setNoDamageTicks(0);
       AbilityDamage.deal(target, damage, player);
       AxeFidelity.shock(target.location(), Math.max(1.5D, target.width() * 2D), 0.8D, player);
       return;

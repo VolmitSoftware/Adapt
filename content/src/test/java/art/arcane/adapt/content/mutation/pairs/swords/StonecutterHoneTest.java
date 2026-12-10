@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -74,6 +75,30 @@ class StonecutterHoneTest {
     assertThat(swords.bench.player.level()).isEqualTo(10);
   }
 
+  @Test
+  void aSneakingUsePaperPostsOnADeniedBlockStillSharpens() {
+    swords.ability("architect", AbilitySlot.THIRD, 1);
+    SwordsWhetstoneRitual ritual = swords.ritual(1);
+    savant();
+    swords.bench.player.setSneaking(true);
+
+    swords.bench.adapt.post(Clicks.onDeniedBlock(swords.bench.player, Hand.MAIN_HAND, UseResult.DEFAULT));
+
+    assertThat(ritual.sharpened(swords.bench.player)).isTrue();
+  }
+
+  @Test
+  void aDeniedItemUseOnADeniedBlockDoesNotSharpen() {
+    swords.ability("architect", AbilitySlot.THIRD, 1);
+    SwordsWhetstoneRitual ritual = swords.ritual(1);
+    savant();
+    swords.bench.player.setSneaking(true);
+
+    swords.bench.adapt.post(Clicks.onDeniedBlock(swords.bench.player, Hand.MAIN_HAND, UseResult.DENY));
+
+    assertThat(ritual.sharpened(swords.bench.player)).isFalse();
+  }
+
   private void savant() {
     swords.learn("architect", ArchitectStonecutterSavant.ID, ArchitectStonecutterSavant.class, 1);
     swords.bench.player.inventory().setOffHand(new FakeItem(Id.minecraft("stonecutter"), 1));
@@ -82,6 +107,6 @@ class StonecutterHoneTest {
   private void use() {
     swords.bench.player.setSneaking(true);
     swords.bench.adapt.post(new PlayerInteractEvent(swords.bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        swords.bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        swords.bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

@@ -12,6 +12,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.platform.event.player.UseResult;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,6 +67,26 @@ class GroundHeaveTest {
     Ground.sneakUseAir(bench);
 
     assertThat(bench.player.velocity().y()).isCloseTo(Math.sqrt(0.64D), within(1.0E-9D));
+  }
+
+  @Test
+  void aimingAtADeniedBlockUnderfootStillThrowsYouUp() {
+    learn(1);
+    bench.player.teleport(bench.player.location().withRotation(0F, 85F), art.arcane.adapt.platform.entity.TeleportCause.PLUGIN);
+
+    Ground.sneakUseDeniedBlock(bench, UseResult.DEFAULT);
+
+    assertThat(bench.player.velocity().y()).isCloseTo(Math.sqrt(0.64D), within(1.0E-9D));
+  }
+
+  @Test
+  void aDeniedItemUseDoesNotThrowYou() {
+    learn(1);
+    bench.player.teleport(bench.player.location().withRotation(0F, 85F), art.arcane.adapt.platform.entity.TeleportCause.PLUGIN);
+
+    Ground.sneakUseDeniedBlock(bench, UseResult.DENY);
+
+    assertThat(bench.player.velocity().y()).isLessThan(0.5D);
   }
 
   @Test

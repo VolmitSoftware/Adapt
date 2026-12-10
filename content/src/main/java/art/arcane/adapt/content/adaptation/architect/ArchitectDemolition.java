@@ -63,11 +63,13 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -89,6 +91,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
   private final Map<Long, Chain> pendingChains = new ConcurrentHashMap<>();
 
   private static final Id AIR = Id.minecraft("air");
+  private static final List<String> USE_COUNTERS = List.of("bites", "servings");
 
   public ArchitectDemolition() {
     super(ID);
@@ -154,7 +157,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     BlockKey block = BlockKey.of(e.block());
     ConcurrentLinkedDeque<BlockKey> deque = order.computeIfAbsent(id, unused -> new ConcurrentLinkedDeque<>());
     deque.addLast(block);
-    placed.put(block, new DemolitionMark(id, System.currentTimeMillis(), placedItem));
+    placed.put(block, new DemolitionMark(id, System.currentTimeMillis(), placedItem, useCounters(e.block().state())));
     cue(e.block().location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.DEMOLISH_TAG), FxPriority.AMBIENT,
         FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback.burst(Particles.CRIT, 2, 0.1D));
     int cap = trackingCap((int) (getConfig().maxTrackedPerPlayer * Mutations.strength(this, p)));
@@ -344,10 +347,27 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     }
   }
 
-  /** True while the block at the mark is still one its remembered item places. */
+  /** True while the block at the mark is still one its remembered item places, with none of it eaten. */
   private static boolean stillPlaced(BlockRef block, DemolitionMark mark) {
     ItemRef item = mark.placed();
-    return item != null && item.type().equals(block.state().placementItem());
+    BlockStateRef state = block.state();
+    return item != null && item.type().equals(state.placementItem()) && mark.uses().equals(useCounters(state));
+  }
+
+  /**
+   * The properties of {@code state} that count what was eaten or served from it, such as a cake's bites. A refund
+   * needs them as they were at placement, so a half-eaten block never pays back the whole item.
+   */
+  static Map<String, String> useCounters(BlockStateRef state) {
+    Map<String, String> properties = state.properties();
+    Map<String, String> counters = new HashMap<>();
+    for (String name : USE_COUNTERS) {
+      String value = properties.get(name);
+      if (value != null) {
+        counters.put(name, value);
+      }
+    }
+    return counters;
   }
 
   @Handle
@@ -464,7 +484,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     return items;
   }
 
-  private record DemolitionMark(UUID owner, long at, ItemRef placed) {
+  private record DemolitionMark(UUID owner, long at, ItemRef placed, Map<String, String> uses) {
   }
 
   private record Chain(Id type, long windowMillis, boolean whole) {

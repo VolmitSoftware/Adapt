@@ -31,6 +31,35 @@ class AdaptEventBusTest {
   }
 
   @Test
+  void eventPostedAtEveryPriorityKeepsItsDispatchIdThroughFortyNestedPosts() {
+    List<Long> outer = new ArrayList<>();
+    List<Long> nested = new ArrayList<>();
+    TestEvents.Base first = new TestEvents.Base();
+    Object owner = new Object();
+    bus.register(owner, TestEvents.Base.class, EventPriority.LOWEST, false,
+        event -> (event == first ? outer : nested).add(event.dispatchId()));
+    bus.register(owner, TestEvents.Base.class, EventPriority.NORMAL, false, event -> {
+      if (event == first) {
+        for (int i = 0; i < 40; i++) {
+          bus.post(new TestEvents.Base());
+        }
+      }
+    });
+    bus.register(owner, TestEvents.Base.class, EventPriority.MONITOR, false, event -> {
+      if (event == first) {
+        outer.add(event.dispatchId());
+      }
+    });
+
+    bus.post(first);
+
+    assertEquals(2, outer.size());
+    assertEquals(outer.get(0), outer.get(1));
+    assertEquals(40, nested.stream().distinct().count());
+    assertFalse(nested.contains(outer.get(0)));
+  }
+
+  @Test
   void supertypeHandlersReceiveSubtypesInMergedOrder() {
     List<String> order = new ArrayList<>();
     Object owner = new Object();

@@ -11,6 +11,7 @@ import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Loc;
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -179,6 +181,53 @@ class UnarmedMasterworkTest {
     assertThat(hit.damage()).isEqualTo(8D);
   }
 
+  @Test
+  void aMasterworkedBareHandKillHoldsTheComboPastItsWindow() throws Exception {
+    learn(UnarmedSecondWind.class);
+    shortComboWindow();
+    masterwork();
+    FakeLiving zombie = zombie();
+    adapt.post(punch(zombie));
+
+    adapt.post(killedBy(zombie));
+    platform.scheduler().advance(1);
+    Thread.sleep(500L);
+
+    assertThat(chain.stacks(player)).isEqualTo(1);
+    adapt.post(punch(zombie()));
+    assertThat(chain.stacks(player)).isEqualTo(2);
+  }
+
+  @Test
+  void aBareHandKillKeepsTheNormalWindowWithoutMasterwork() throws Exception {
+    learn(UnarmedSecondWind.class);
+    shortComboWindow();
+    FakeLiving zombie = zombie();
+    adapt.post(punch(zombie));
+
+    adapt.post(killedBy(zombie));
+    platform.scheduler().advance(1);
+    Thread.sleep(500L);
+
+    assertThat(chain.stacks(player)).isZero();
+  }
+
+  @Test
+  void theKillExtensionLastsOnlyUntilTheNextHit() throws Exception {
+    learn(UnarmedSecondWind.class);
+    shortComboWindow();
+    masterwork();
+    FakeLiving zombie = zombie();
+    adapt.post(punch(zombie));
+    adapt.post(killedBy(zombie));
+    platform.scheduler().advance(1);
+
+    adapt.post(punch(zombie()));
+    Thread.sleep(500L);
+
+    assertThat(chain.stacks(player)).isZero();
+  }
+
   private FakeLiving ahead() {
     Vec3 facing = player.location().direction().withY(0D).normalize();
     return at(player.location().position().add(facing.multiply(2D)));
@@ -212,6 +261,15 @@ class UnarmedMasterworkTest {
       adapt.post(punch(target));
     }
     assertThat(chain.full(player)).isTrue();
+  }
+
+  private void shortComboWindow() {
+    chain.getConfig().comboWindowMillisBase = 300D;
+    chain.getConfig().comboWindowMillisFactor = 0D;
+  }
+
+  private EntityDeathEvent killedBy(FakeLiving victim) {
+    return new EntityDeathEvent(victim, player, player, player, DamageCause.ENTITY_ATTACK, new ArrayList<>(), 0);
   }
 
   private FakeLiving zombie() {

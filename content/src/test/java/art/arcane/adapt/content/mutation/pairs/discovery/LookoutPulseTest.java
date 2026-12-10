@@ -32,7 +32,7 @@ class LookoutPulseTest {
   void start() {
     bench = new SignatureBench(data, List.of(SkillDiscovery.class, SkillAgility.class));
     DiscoveryBench.learn(bench, "discovery", DiscoveryCartographerPulse.ID, 1);
-    village = new Loc(bench.world, 900D, 70D, 0D);
+    village = new Loc(bench.world, 600D, 70D, 0D);
     portal = new Loc(bench.world, 300D, 70D, 0D);
     bench.world.nearestStructure(Id.minecraft("jigsaw"), village).nearestStructure(Id.minecraft("ruined_portal"), portal);
   }

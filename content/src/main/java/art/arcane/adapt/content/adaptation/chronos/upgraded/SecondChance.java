@@ -34,14 +34,17 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosRewindJump;
 import art.arcane.adapt.content.adaptation.chronos.ChronosSoundFX;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsMassShift;
 import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.motion.RideTracker;
 import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityMountEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
@@ -69,6 +72,8 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
   private static final DataKey<String> DEBT_STAMP = DataKey.adapt("chronos_second_chance_debt", DataCodecs.STRING);
 
   public final ChronosRecallHistory history = new ChronosRecallHistory(playerState(), playerState());
+  private final RideTracker rides = new RideTracker(playerState(), (EntityRef vehicle) -> true,
+      (PlayerRef rider, EntityRef vehicle, double distance) -> capture(rider));
   private final ChronosHourglass hourglass = new ChronosHourglass(this, playerState());
   private final ChronosRewindJump jump = new ChronosRewindJump(playerState());
   public final ChronosDebt debt = new ChronosDebt(DEBT_STAMP, playerState(), playerState(), new ChronosDebt.Hooks() {
@@ -137,7 +142,18 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
-    PlayerRef p = e.player();
+    capture(e.player());
+  }
+
+  /** Bukkit fires no move event for a passenger of a living mount they do not steer, so the tick samples rides. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityMountEvent e) {
+    if (e.entity() instanceof PlayerRef p && hasActiveAdaptation(p)) {
+      rides.mounted(p, e.mount());
+    }
+  }
+
+  private void capture(PlayerRef p) {
     int level = jump.pending(p.uuid()) ? 0 : getActiveLevel(p);
     if (level > 0) {
       history.capture(p, getConfig().snapshotIntervalMillis, getRewindMillis(level) + 2000L);
@@ -277,6 +293,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
   public void onTick() {
     hourglass.prune(System.currentTimeMillis());
     debt.tick();
+    rides.tick(this::withPlayerThread);
   }
 
   private void landed(PlayerRef p, Loc departure, Loc destination) {

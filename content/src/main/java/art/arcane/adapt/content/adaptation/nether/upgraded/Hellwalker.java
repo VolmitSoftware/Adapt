@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.nether.upgraded;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -118,7 +119,7 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
     if (NetherLavaWalk.available() && getActiveLevel(p) <= 0) {
@@ -147,9 +148,14 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     PlayerRef p = e.player();
     withActiveLevel(p, (int level) -> {
       if (level >= getConfig().itemFloatLevel && NetherLavaSwim.lavaNear(p, FLOAT_LAVA_RADIUS)) {
-        UUID item = e.itemDrop().uuid();
+        ItemEntityRef dropped = e.itemDrop();
+        UUID item = dropped.uuid();
         floating.add(item);
-        NetherLavaSwim.buoy(e.itemDrop(), getConfig().itemFloatTicks, () -> floating.remove(item));
+        // Paper fires the drop before the item joins the world, so the float starts a tick later.
+        if (!AdaptApi.scheduler().runEntity(p,
+            () -> NetherLavaSwim.buoy(dropped, getConfig().itemFloatTicks - 1, () -> floating.remove(item)), 1)) {
+          floating.remove(item);
+        }
       }
     });
   }

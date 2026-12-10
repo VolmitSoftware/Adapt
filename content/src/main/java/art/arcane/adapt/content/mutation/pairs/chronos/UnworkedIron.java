@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.AnvilCostPort;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -53,7 +54,8 @@ public final class UnworkedIron extends PairAbility<UnworkedIron.Config> {
     BlockRef clicked = e.clickedBlock();
     if (e.isCancelled() || e.action() != InteractAction.RIGHT_CLICK_BLOCK || clicked == null || e.hand() == null
         || !clicked.type().path().endsWith("anvil") || getActiveLevel(player) <= 0 || !AuraKit.bottles(player)
-        || AuraKit.stored(player, e.hand()) < byLevel(getConfig().costSecondsByLevel, getActiveLevel(player))) {
+        || AuraKit.stored(player, e.hand()) < byLevel(getConfig().costSecondsByLevel, getActiveLevel(player))
+        || !UseDebounce.mayUse(e)) {
       return;
     }
     if (fire(player, null, clicked.location(), false, e)) {

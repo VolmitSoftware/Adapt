@@ -42,6 +42,21 @@ class ChronosFieldDamageTest {
   }
 
   @Test
+  void aKillOnAHeldEnemyStaysWithinTheFloatDamageAPlatformCanDeal() {
+    ChronosFieldDamage.Zone zone = field(0D, NONE_SHIELDED);
+    LivingRef mob = living(UUID.randomUUID(), 2D);
+    ChronosFieldDamage.enter(zone, mob, now);
+
+    EntityDamageEvent kill = new EntityDamageEvent(mob, DamageCause.KILL, Id.minecraft("generic_kill"),
+        Float.MAX_VALUE, FinalDamage.IDENTITY);
+    ChronosFieldDamage.apply(kill, now + 100L);
+
+    float dealt = (float) kill.damage();
+    assertThat(Float.isFinite(dealt)).isTrue();
+    assertThat(dealt).isEqualTo(Float.MAX_VALUE);
+  }
+
+  @Test
   void theTakenBonusLingersForItsWindowAfterTheFieldEndsThenExpires() {
     ChronosFieldDamage.Zone zone = field(0D, NONE_SHIELDED);
     LivingRef mob = living(UUID.randomUUID(), 2D);

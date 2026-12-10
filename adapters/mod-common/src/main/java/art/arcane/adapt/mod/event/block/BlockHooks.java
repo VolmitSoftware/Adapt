@@ -14,6 +14,7 @@ import art.arcane.adapt.platform.event.block.BlockGrowEvent;
 import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.block.BlockReceiveGameEvent;
 import art.arcane.adapt.platform.event.block.CrafterCraftEvent;
+import art.arcane.adapt.platform.event.block.FurnaceBurnEvent;
 import art.arcane.adapt.platform.event.block.FurnaceSmeltEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
@@ -171,6 +172,15 @@ public final class BlockHooks {
             return null;
         }
         return event.result() == before ? result : ModRefs.item(event.result());
+    }
+
+    /** The burn time an unlit furnace takes from its fuel, or 0 when the burn is cancelled and the fuel stays. */
+    public static int fueling(ServerLevel level, BlockPos pos, ItemStack fuel, int duration) {
+        if (duration <= 0 || !ModEvents.listening(FurnaceBurnEvent.class)) {
+            return duration;
+        }
+        FurnaceBurnEvent event = ModEvents.post(new FurnaceBurnEvent(ModRefs.block(level, pos), ModRefs.item(fuel.copyWithCount(1)), duration));
+        return event.isCancelled() ? 0 : duration;
     }
 
     /**

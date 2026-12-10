@@ -37,6 +37,7 @@ class OrchardShakeTest {
 
   @AfterEach
   void stop() {
+    FakeBreakWaves.uninstall();
     bench.close();
   }
 
@@ -50,6 +51,20 @@ class OrchardShakeTest {
     assertThat(bench.count(LEAVES)).isPositive();
     assertThat(bench.world.blockAt(4, SignatureBench.Y + 4, 0).type()).isEqualTo(LEAVES);
     assertThat(bench.player.heardSounds()).isNotEmpty();
+  }
+
+  @Test
+  void aSweepBrokenAsAWaveShakesTheTreeOnceTheWaveEnds() {
+    FakeBreakWaves waves = FakeBreakWaves.install();
+    learn(1);
+    tree(4);
+
+    sweep(2);
+    assertThat(waves.running()).isTrue();
+    bench.advance(40);
+
+    assertThat(waves.running()).isFalse();
+    assertThat(bench.count(LEAVES)).isPositive();
   }
 
   @Test

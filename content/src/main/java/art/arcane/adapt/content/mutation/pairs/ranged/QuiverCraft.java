@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -53,10 +54,11 @@ public final class QuiverCraft extends PairAbility<QuiverCraft.Config> {
     statLore(v, byLevel(getConfig().arrowsByLevel, level), 1);
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, e.item()) || getActiveLevel(player) <= 0
+    if (!e.startsItemUse() || !ShotFilter.launcher(getConfig().launchers, e.item()) || getActiveLevel(player) <= 0
         || player.gameMode() == GameMode.CREATIVE || hasAmmo(player.inventory())) {
       return;
     }

@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.agility;
 
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
@@ -54,6 +55,19 @@ class SkippingStoneTest {
     AgilityParents.slide(bench);
 
     assertThat(bench.player.velocity().y()).isLessThan(0D);
+  }
+
+  @Test
+  void theSkipEndsAfterTheBlocksTheClientCoveredThoughTheServerHoldsNoStride() {
+    learn(1);
+    bench.world.set(0, SignatureBench.Y - 1, 0, "water");
+    bench.player.setMovement(new Vec3(1D, 0D, 0D));
+    AgilityParents.slide(bench);
+    bench.player.setVelocity(Vec3.ZERO);
+
+    bench.advance(5);
+
+    assertThat(bench.player.hasEffect(Id.minecraft("dolphins_grace"))).isTrue();
   }
 
   private void learn(int level) {

@@ -10,6 +10,8 @@ import art.arcane.adapt.api.world.FoodSpec;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.EntityDismountEvent;
+import art.arcane.adapt.platform.event.entity.EntityMountEvent;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -438,6 +440,91 @@ class NetherRuntimeTest {
 
     assertThat(player.location().blockX()).isEqualTo(2);
     assertThat(player.location().blockY()).isEqualTo(61);
+  }
+
+  @Test
+  void striderBondSpeedsARiddenStriderWithoutRiderMoveEvents() {
+    NetherStriderBond bond = learn(NetherStriderBond.class, 1);
+    player.setGameMode(GameMode.SURVIVAL);
+    FakeLiving strider = mountStrider();
+
+    bond.onTick();
+    platform.scheduler().advance(2);
+
+    assertThat(strider.modifiers(Attributes.MOVEMENT_SPEED)).isNotEmpty();
+  }
+
+  @Test
+  void striderBondTakesTheSpeedOffOnDismountAndPutsItBackOnRemount() {
+    NetherStriderBond bond = learn(NetherStriderBond.class, 1);
+    player.setGameMode(GameMode.SURVIVAL);
+    FakeLiving strider = mountStrider();
+    sampleRide(bond);
+    assertThat(strider.modifiers(Attributes.MOVEMENT_SPEED)).isNotEmpty();
+
+    strider.eject();
+    adapt.post(new EntityDismountEvent(player, strider, true));
+    platform.scheduler().advance(4);
+    assertThat(strider.modifiers(Attributes.MOVEMENT_SPEED)).isEmpty();
+
+    strider.addPassenger(player);
+    adapt.post(new EntityMountEvent(player, strider));
+    sampleRide(bond);
+    assertThat(strider.modifiers(Attributes.MOVEMENT_SPEED)).isNotEmpty();
+  }
+
+  /**
+   * Ticks once after the ride sampler's 500 ms gap has passed in real time. The scheduler moves only two ticks, so a
+   * timed speed modifier does not run out faster than the wall clock its refresh reads.
+   */
+  private void sampleRide(NetherStriderBond bond) {
+    try {
+      Thread.sleep(600L);
+    } catch (InterruptedException interrupted) {
+      Thread.currentThread().interrupt();
+      throw new AssertionError("Interrupted while waiting", interrupted);
+    }
+    bond.onTick();
+    platform.scheduler().advance(2);
+  }
+
+  @Test
+  void striderBondCountsARideWithoutRiderMoveEvents() {
+    NetherStriderBond bond = learn(NetherStriderBond.class, 1);
+    player.setGameMode(GameMode.SURVIVAL);
+    FakeLiving strider = mountStrider();
+
+    rideStrider(strider, 5D);
+    sampleRide(bond);
+
+    assertThat(profile.getData().getStat("nether.strider-bond.blocks-ridden")).isCloseTo(5D, within(1.0E-9D));
+    assertThat(XpPaid.by(profile, bond)).isPositive();
+  }
+
+  @Test
+  void striderBondCountsARideWithRiderMoveEventsOnce() {
+    NetherStriderBond bond = learn(NetherStriderBond.class, 1);
+    player.setGameMode(GameMode.SURVIVAL);
+    FakeLiving strider = mountStrider();
+    Loc from = player.location();
+
+    rideStrider(strider, 5D);
+    adapt.post(new PlayerMoveEvent(player, from, player.location()));
+    sampleRide(bond);
+
+    assertThat(profile.getData().getStat("nether.strider-bond.blocks-ridden")).isCloseTo(5D, within(1.0E-9D));
+  }
+
+  private void rideStrider(FakeLiving strider, double blocks) {
+    strider.moveTo(strider.location().add(blocks, 0D, 0D));
+    player.moveTo(player.location().add(blocks, 0D, 0D));
+  }
+
+  private FakeLiving mountStrider() {
+    FakeLiving strider = world.add(new FakeLiving(Id.minecraft("strider"), new Loc(world, 0.5D, 60D, 0.5D)));
+    strider.addPassenger(player);
+    adapt.post(new EntityMountEvent(player, strider));
+    return strider;
   }
 
   @Test

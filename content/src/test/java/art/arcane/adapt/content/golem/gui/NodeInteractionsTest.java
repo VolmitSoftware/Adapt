@@ -3,6 +3,7 @@ package art.arcane.adapt.content.golem.gui;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
@@ -35,6 +36,7 @@ import org.mockito.MockedStatic;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.UnaryOperator;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -222,6 +224,54 @@ class NodeInteractionsTest extends AdaptTestBase {
 
     verify(service).remove(owner, KEY);
     verify(service, never()).update(any(UUID.class), any(NodeKey.class), any());
+  }
+
+  @Test
+  void rightClicksInTheTicksAfterAPlacementEditNothing() {
+    AtomicLong tick = clock();
+    ItemRef held = stack(Id.minecraft("wheat"));
+    PlayerRef owner = player(OWNER, held, crook, false);
+    try (MockedStatic<NodeFilters> filters = ghostOf(held)) {
+      UseDebounce.bound(owner, new UseDebounce.Target.Block(WORLD, KEY.x(), KEY.y(), KEY.z()));
+
+      for (int step = 1; step <= 4; step++) {
+        tick.incrementAndGet();
+        interactions.on(rightClick(owner, hitbox, Hand.MAIN_HAND));
+        assertThat(record.filterItems()).isEmpty();
+      }
+    }
+  }
+
+  @Test
+  void aHeldPlacementClickNeverEditsTheNodeAndAFreshClickDoes() {
+    AtomicLong tick = clock();
+    ItemRef held = stack(Id.minecraft("wheat"));
+    PlayerRef owner = player(OWNER, held, crook, false);
+    try (MockedStatic<NodeFilters> filters = ghostOf(held)) {
+      UseDebounce.bound(owner, new UseDebounce.Target.Block(WORLD, KEY.x(), KEY.y(), KEY.z()));
+      for (int step = 4; step <= 40; step += 4) {
+        tick.addAndGet(4L);
+        interactions.on(rightClick(owner, hitbox, Hand.MAIN_HAND));
+        assertThat(record.filterItems()).isEmpty();
+      }
+
+      tick.addAndGet(UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS + 1);
+      interactions.on(rightClick(owner, hitbox, Hand.MAIN_HAND));
+
+      assertThat(record.filterItems()).hasSize(1);
+    }
+  }
+
+  /** A server clock the test turns, well past the unstubbed tick 0 the other tests click at. */
+  private static AtomicLong clock() {
+    AtomicLong tick = new AtomicLong(1_000L);
+    lenient().when(AdaptCore.platform().host().currentTick()).thenAnswer(invocation -> tick.get());
+    return tick;
+  }
+
+  private static MockedStatic<NodeFilters> ghostOf(ItemRef held) {
+    return mockStatic(NodeFilters.class,
+        invocation -> invocation.getMethod().getName().equals("ghost") ? held : invocation.callRealMethod());
   }
 
   private PlayerRef player(UUID id, ItemRef mainHand, ItemRef offHand, boolean sneaking) {

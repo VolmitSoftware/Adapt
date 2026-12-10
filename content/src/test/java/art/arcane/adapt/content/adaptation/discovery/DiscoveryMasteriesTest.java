@@ -10,7 +10,6 @@ import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
-import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
@@ -164,8 +163,8 @@ class DiscoveryMasteriesTest {
   @Test
   void scholarKeepsUnityFromFeedingAPickedSkill() {
     buy(Scholar.ID);
-    DiscoveryUnity unity = learn(DiscoveryUnity.class, 3);
-    assertThat(PlayerPreferences.set(unity, profile, Scholar.SKIPS.get(0), Scholar.Skip.STEALTH)).isTrue();
+    learn(DiscoveryUnity.class, 3);
+    profile.getData().getPreferences().set(DiscoveryUnity.ID.toString(), "scholar-skip-1", "STEALTH");
     PlayerSkillLine stealth = profile.getData().getSkillLine("stealth");
     PlayerSkillLine agility = profile.getData().getSkillLine("agility");
     double stealthBefore = stealth.getXp();
@@ -179,9 +178,9 @@ class DiscoveryMasteriesTest {
 
   @Test
   void aPickedSkillIsStillFedWithoutScholar() {
-    DiscoveryUnity unity = learn(DiscoveryUnity.class, 3);
-    PlayerPreferences.set(unity, profile, Scholar.SKIPS.get(0), Scholar.Skip.STEALTH);
-    PlayerPreferences.set(unity, profile, Scholar.SKIPS.get(1), Scholar.Skip.AGILITY);
+    learn(DiscoveryUnity.class, 3);
+    profile.getData().getPreferences().set(DiscoveryUnity.ID.toString(), "scholar-skip-1", "STEALTH");
+    profile.getData().getPreferences().set(DiscoveryUnity.ID.toString(), "scholar-skip-2", "AGILITY");
     PlayerSkillLine stealth = profile.getData().getSkillLine("stealth");
     PlayerSkillLine agility = profile.getData().getSkillLine("agility");
     double before = stealth.getXp() + agility.getXp();

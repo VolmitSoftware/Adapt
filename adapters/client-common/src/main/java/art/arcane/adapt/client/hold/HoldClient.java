@@ -16,12 +16,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
- * Places a held creature or block at the holder's hand each frame and reports the release. A held local player is
+ * Places a held creature at the holder's hand each frame and reports the release. A held local player is
  * kept at the hand by its own client, standing, since it rides nothing.
  */
 public final class HoldClient {
     /** One hold this client can see. */
-    public record View(int holderId, int targetId, boolean block, Vec3 handOffset, float struggle) {
+    public record View(int holderId, int targetId, Vec3 handOffset, float struggle) {
     }
 
     private static final Map<Integer, View> BY_HOLDER = new ConcurrentHashMap<>();
@@ -63,8 +63,7 @@ public final class HoldClient {
         if (state.targetEntityId() < 0) {
             return;
         }
-        View view = new View(state.holderEntityId(), state.targetEntityId(), state.block(), state.handOffset(),
-                state.struggle());
+        View view = new View(state.holderEntityId(), state.targetEntityId(), state.handOffset(), state.struggle());
         BY_HOLDER.put(view.holderId(), view);
         BY_TARGET.put(view.targetId(), view);
     }

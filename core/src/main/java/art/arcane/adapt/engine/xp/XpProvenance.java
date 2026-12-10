@@ -72,6 +72,18 @@ public final class XpProvenance {
 
     AdaptRuntimeTelemetry.recordProvenanceOp(System.currentTimeMillis());
     Placement stamp = beforeBreak(block);
+    return stamp != null && stamp.placedAt() != 0;
+  }
+
+  /** Placed within {@code placedBlockTtlMillis}. Only building streaks and replace denial look at age; break XP never does. */
+  public static boolean isRecentlyPlaced(BlockRef block) {
+    AdaptConfig.XpIntegrity config = AdaptConfig.get().getXpIntegrity();
+    if (!config.isProvenanceEnabled()) {
+      return false;
+    }
+
+    AdaptRuntimeTelemetry.recordProvenanceOp(System.currentTimeMillis());
+    Placement stamp = beforeBreak(block);
     return stamp != null && withinTtl(stamp.placedAt(), config.getPlacedBlockTtlMillis());
   }
 

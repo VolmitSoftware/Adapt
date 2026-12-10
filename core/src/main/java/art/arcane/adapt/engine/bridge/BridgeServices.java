@@ -6,6 +6,7 @@ import art.arcane.adapt.AdaptEnvironment;
 import art.arcane.adapt.api.AdaptSettings;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.hud.HudGlyph;
@@ -15,6 +16,7 @@ import art.arcane.adapt.api.internal.DeclarationLog;
 import art.arcane.adapt.api.internal.DeclaredContent;
 import art.arcane.adapt.api.internal.ItemRuntime;
 import art.arcane.adapt.api.internal.MutationRuntime;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.api.internal.TextRuntime;
 import art.arcane.adapt.api.item.ArmorRules;
 import art.arcane.adapt.api.item.CustomItem;
@@ -195,68 +197,78 @@ final class BridgeServices {
     }
   }
 
+  /** Every call runs through {@link Presentation}: a HUD line or glyph that fails is logged and its caller carries on. */
   private static final class Hud implements HudRuntime {
     @Override
     public void actionBar(PlayerRef player, @Nullable Adaptation<?> source, String message) {
-      AdaptHud.actionBar(player, message);
+      Presentation.run(source == null ? "action bar" : source.getId() + " action bar",
+          () -> AdaptHud.actionBar(player, message));
     }
 
     @Override
     public void ambient(PlayerRef player, String purpose, String message) {
-      AdaptHud.ambientStatus(player, purpose, message);
+      Presentation.run(purpose, () -> AdaptHud.ambientStatus(player, purpose, message));
     }
 
     @Override
     public void clearAmbient(PlayerRef player, String purpose) {
-      AdaptHud.clearAmbientStatus(player, purpose);
+      Presentation.run(purpose, () -> AdaptHud.clearAmbientStatus(player, purpose));
     }
 
     @Override
     public boolean glyph(UUID player, Adaptation<?> source, HudGlyph glyph, int lit, int max, long startedAtMillis,
                          long durationMillis, boolean on) {
-      return switch (glyph) {
+      return Presentation.get(glyph(source, glyph), () -> switch (glyph) {
         case COOLDOWN -> AbilityGlyphs.cooldown(player, source, startedAtMillis, durationMillis);
         case CHARGES -> AbilityGlyphs.charges(player, source, lit, max, startedAtMillis, durationMillis);
         case DURATION -> AbilityGlyphs.duration(player, source, startedAtMillis, durationMillis, lit, max);
         case TOGGLE -> AbilityGlyphs.toggle(player, source, on);
-      };
+      }, false);
     }
 
     @Override
     public void clearGlyph(UUID player, Adaptation<?> source, HudGlyph glyph) {
-      AbilityGlyphs.clear(player, source, art.arcane.adapt.client.protocol.HudGlyph.valueOf(glyph.name()));
+      Presentation.run(glyph(source, glyph), () -> AbilityGlyphs.clear(player, source,
+          art.arcane.adapt.client.protocol.HudGlyph.valueOf(glyph.name())));
     }
 
     @Override
     public boolean perkGlyph(UUID player, Skill<?> source, HudGlyph glyph, int lit, int max, long startedAtMillis,
                              long durationMillis) {
-      return switch (glyph) {
+      return Presentation.get(glyph(source, glyph), () -> switch (glyph) {
         case COOLDOWN -> AbilityGlyphs.perkCooldown(player, source, startedAtMillis, durationMillis);
         case DURATION -> AbilityGlyphs.perkStored(player, source, lit, max);
         case CHARGES, TOGGLE -> false;
-      };
+      }, false);
     }
 
     @Override
     public void clearPerkGlyph(UUID player, Skill<?> source, HudGlyph glyph) {
-      AbilityGlyphs.clearPerk(player, source, art.arcane.adapt.client.protocol.HudGlyph.valueOf(glyph.name()));
+      Presentation.run(glyph(source, glyph), () -> AbilityGlyphs.clearPerk(player, source,
+          art.arcane.adapt.client.protocol.HudGlyph.valueOf(glyph.name())));
     }
 
     @Override
     public boolean capable(UUID player) {
-      return AbilityGlyphs.capable(player);
+      return Presentation.get("hud", () -> AbilityGlyphs.capable(player), false);
     }
 
     @Override
     public void toast(PlayerRef player, Toast toast) {
-      String title = BridgeServices.resolve(toast.title());
-      String body = BridgeServices.resolve(toast.body());
-      boolean sent = ClientToasts.capable(player.uuid()) && ClientToasts.send(player.uuid(),
-          ClientToasts.toast(ToastKind.valueOf(toast.kind().name()), ClientToasts.icon(toast.icon().item(), null),
-              title, body, toast.skill().map(Id::toString).orElse(null)));
-      if (!sent) {
-        AdaptHud.actionBar(player, title);
-      }
+      Presentation.run(toast.skill().map((Id skill) -> skill + " toast").orElse("toast"), () -> {
+        String title = BridgeServices.resolve(toast.title());
+        String body = BridgeServices.resolve(toast.body());
+        boolean sent = ClientToasts.capable(player.uuid()) && ClientToasts.send(player.uuid(),
+            ClientToasts.toast(ToastKind.valueOf(toast.kind().name()), ClientToasts.icon(toast.icon().item(), null),
+                title, body, toast.skill().map(Id::toString).orElse(null)));
+        if (!sent) {
+          AdaptHud.actionBar(player, title);
+        }
+      });
+    }
+
+    private static String glyph(ContentComponent source, HudGlyph glyph) {
+      return (source == null ? "" : source.getId() + " ") + glyph.name().toLowerCase(Locale.ROOT) + " glyph";
     }
   }
 
@@ -466,6 +478,33 @@ final class BridgeServices {
                         boolean farmed) {
       SkillRegistry registry = registry();
       return registry != null && registry.getMutationEngine().signature(signature, player, target, at, farmed);
+    }
+
+    @Override
+    public boolean quote(Signature<?> signature, PlayerRef player, @Nullable EntityRef target, @Nullable Loc at,
+                         boolean farmed) {
+      SkillRegistry registry = registry();
+      return registry != null && registry.getMutationEngine().quote(signature, player, target, at, farmed);
+    }
+
+    @Override
+    public boolean spendQuote(Signature<?> signature, PlayerRef player) {
+      SkillRegistry registry = registry();
+      return registry != null && registry.getMutationEngine().spendQuote(signature, player);
+    }
+
+    @Override
+    public void dropQuote(Signature<?> signature, PlayerRef player) {
+      SkillRegistry registry = registry();
+      if (registry != null) {
+        registry.getMutationEngine().dropQuote(signature, player);
+      }
+    }
+
+    @Override
+    public boolean ready(Signature<?> signature, PlayerRef player) {
+      SkillRegistry registry = registry();
+      return registry != null && registry.getMutationEngine().ready(signature, player);
     }
 
     @Override

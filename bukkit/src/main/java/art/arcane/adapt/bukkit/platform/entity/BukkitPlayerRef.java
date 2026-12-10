@@ -5,6 +5,7 @@ import art.arcane.adapt.bukkit.platform.BukkitNatives;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.bukkit.platform.BukkitResolve;
 import art.arcane.adapt.bukkit.platform.BukkitText;
+import art.arcane.adapt.bukkit.platform.InventoryBlocks;
 import art.arcane.adapt.platform.entity.CraftingStation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -27,16 +28,15 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.block.DoubleChest;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.inventory.InventoryType;
-import org.bukkit.inventory.BlockInventoryHolder;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.InventoryView;
+import org.bukkit.inventory.MenuType;
 import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.scoreboard.Team;
 
@@ -300,16 +300,22 @@ public final class BukkitPlayerRef extends BukkitLivingRef implements PlayerRef 
   }
 
   @Override
-  public void openStation(CraftingStation station) {
-    Player player = player();
-    switch (station) {
-      case WORKBENCH -> player.openWorkbench(null, true);
-      case GRINDSTONE -> PaperCompat.openGrindstone(player);
-      case ANVIL -> PaperCompat.openAnvil(player);
-      case STONECUTTER -> PaperCompat.openStonecutter(player);
-      case CARTOGRAPHY -> PaperCompat.openCartographyTable(player);
-      case LOOM -> PaperCompat.openLoom(player);
+  public boolean openStation(CraftingStation station, String title) {
+    MenuType.Typed<?, ?> menu = switch (station) {
+      case WORKBENCH -> MenuType.CRAFTING;
+      case GRINDSTONE -> MenuType.GRINDSTONE;
+      case ANVIL -> MenuType.ANVIL;
+      case STONECUTTER -> MenuType.STONECUTTER;
+      case CARTOGRAPHY -> MenuType.CARTOGRAPHY_TABLE;
+      case LOOM -> MenuType.LOOM;
+      default -> null;
+    };
+    if (menu == null) {
+      return false;
     }
+    Player player = player();
+    player.openInventory(menu.create(player, title));
+    return true;
   }
 
   @Override
@@ -335,7 +341,7 @@ public final class BukkitPlayerRef extends BukkitLivingRef implements PlayerRef 
     if (top.getType() == InventoryType.CRAFTING) {
       return null;
     }
-    Location location = top.getLocation();
+    Location location = InventoryBlocks.location(top);
     return location == null ? null : BukkitRefs.loc(location);
   }
 
@@ -351,14 +357,7 @@ public final class BukkitPlayerRef extends BukkitLivingRef implements PlayerRef 
 
   @Override
   public Optional<BlockRef> openContainerBlock() {
-    InventoryHolder holder = PaperApi.holder(player().getOpenInventory().getTopInventory());
-    if (holder instanceof BlockInventoryHolder blockHolder) {
-      return Optional.of(BukkitRefs.block(blockHolder.getBlock()));
-    }
-    if (holder instanceof DoubleChest chest && PaperApi.leftSide(chest) instanceof BlockInventoryHolder left) {
-      return Optional.of(BukkitRefs.block(left.getBlock()));
-    }
-    return Optional.empty();
+    return Optional.ofNullable(InventoryBlocks.block(player().getOpenInventory().getTopInventory())).map(BukkitRefs::block);
   }
 
   @Override
@@ -538,21 +537,30 @@ public final class BukkitPlayerRef extends BukkitLivingRef implements PlayerRef 
   }
 
   @Override
-  public InventoryRef openBlockInventory(BlockRef block) {
+  public InventoryRef openBlockInventory(BlockRef block, String title) {
     Block target = BukkitRefs.block(block);
     if (target.getType() == Material.ENCHANTING_TABLE) {
-      return topInventory(player().openEnchanting(target.getLocation(), true));
+      return titled(player().openEnchanting(target.getLocation(), true), title);
     }
     if (!(target.getState() instanceof InventoryHolder holder)) {
       return null;
     }
-    return topInventory(player().openInventory(holder.getInventory()));
+    return titled(player().openInventory(holder.getInventory()), title);
   }
 
   @Override
-  public InventoryRef openEnderChest() {
+  public InventoryRef openEnderChest(String title) {
     Player player = player();
-    return topInventory(player.openInventory(player.getEnderChest()));
+    return titled(player.openInventory(player.getEnderChest()), title);
+  }
+
+  /** The opened view's top inventory once the view is shown under {@code title}; null when nothing opened. */
+  private static InventoryRef titled(InventoryView view, String title) {
+    if (view == null) {
+      return null;
+    }
+    view.setTitle(title);
+    return topInventory(view);
   }
 
   @Override

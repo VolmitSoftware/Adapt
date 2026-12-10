@@ -57,7 +57,6 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
-import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -164,11 +163,6 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     if ((action != InteractAction.RIGHT_CLICK_BLOCK && action != InteractAction.RIGHT_CLICK_AIR) || e.hand() != Hand.MAIN_HAND) {
       return;
     }
-    if (e.isCancelled()
-        || (action == InteractAction.RIGHT_CLICK_BLOCK && e.useBlock() == UseResult.DENY)) {
-      return;
-    }
-
     PlayerRef p = e.player();
     if (!p.isSneaking()) {
       return;
@@ -370,7 +364,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
 
       if (consumeLeaves && !state.phaseDone() && isLeafBlock(b.type())) {
         Id expectedLeafType = b.type();
-        if (!canBlockBreak(p, b.location())
+        if (Mutations.farmed(b) || !canBlockBreak(p, b.location())
             || !ProtectionProbes.attemptBlockBreakProbe(p, b)) {
           return;
         }

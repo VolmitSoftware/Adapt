@@ -8,6 +8,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -75,11 +76,11 @@ public final class WhettedFangs extends PairAbility<WhettedFangs.Config> {
     }
     int cost = byLevel(getConfig().levelCostByLevel, getActiveLevel(player));
     if (TamePets.near(player, getConfig().radius).isEmpty()) {
-      player.sendActionBar(Text.key(PairMessages.signatureKey(getSlot()) + ".no_pet").resolve(player));
+      HudStatus.show(player, Text.key(PairMessages.signatureKey(getSlot()) + ".no_pet").resolve(player));
       return;
     }
     if (player.level() < cost) {
-      player.sendActionBar(Text.key(PairMessages.signatureKey(getSlot()) + ".levels").with("levels", cost).resolve(player));
+      HudStatus.show(player, Text.key(PairMessages.signatureKey(getSlot()) + ".levels").with("levels", cost).resolve(player));
       return;
     }
     fire(player, null, e.clickedBlock().location(), false, e);

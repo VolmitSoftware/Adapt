@@ -153,7 +153,7 @@ class RiftUpgradesRuntimeTest {
     player.holding(FakeItem.empty());
 
     adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, FakeItem.empty(), null,
-        null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(player.openMenuInventory()).isSameAs(player.enderChest());
   }

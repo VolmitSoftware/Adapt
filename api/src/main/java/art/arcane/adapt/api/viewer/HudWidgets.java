@@ -48,9 +48,9 @@ public final class HudWidgets {
   public static final Id RADIAL = Id.adapt("hud/radial");
 
   /**
-   * A small live view in the header of the container screen the viewer has open, for a container opened from afar.
-   * Reads {@link #ICON_ID} (the container's item), {@link #VALUE} (distance in blocks) and {@link #LABEL}; it goes when
-   * the screen closes.
+   * The kit header over a vanilla window Adapt opened: the theme kit's plate above the screen with a small live view.
+   * Reads {@link #KIT} (the theme kit), {@link #ICON_ID} (the window's item), {@link #VALUE} (distance in blocks to a
+   * container opened from afar, 0 for none) and {@link #LABEL}; it goes when the screen closes.
    */
   public static final Id MENU_HEADER = Id.adapt("hud/menu_header");
 
@@ -78,6 +78,7 @@ public final class HudWidgets {
   public static final String EFFECT = "effect";
   public static final String ICON_ID = "icon";
   public static final String LABEL = "label";
+  public static final String KIT = "kit";
   public static final String ABSORPTION = "absorption";
 
   private HudWidgets() {

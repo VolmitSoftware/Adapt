@@ -40,7 +40,7 @@ public final class SeedSatchel extends PairAbility<SeedSatchel.Config> {
     statLore(v, Format.f(byLevel(getConfig().backpacksByLevel, level)), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     ItemRef held = player.inventory().mainHand();

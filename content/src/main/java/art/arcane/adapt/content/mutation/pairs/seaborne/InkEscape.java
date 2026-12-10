@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneInkVeil;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -75,7 +76,7 @@ public final class InkEscape extends PairAbility<InkEscape.Config> {
           boolean search = FieldPort.current().available();
           AdaptApi.scheduler().runEntity(mob, () -> {
             if (mob.target() != null && mob.target().uuid().equals(player.uuid())) {
-              mob.setTarget(null);
+              LoseTarget.dropOwned(mob);
             }
             if (search && !mob.goals().has(InkSearchGoal.KEY)) {
               mob.goals().add(1, new InkSearchGoal(mob, until));

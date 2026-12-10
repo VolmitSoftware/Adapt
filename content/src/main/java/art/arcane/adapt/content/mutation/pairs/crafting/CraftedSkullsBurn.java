@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -68,11 +69,12 @@ public final class CraftedSkullsBurn extends PairAbility<CraftedSkullsBurn.Confi
     }
   }
 
-  @Handle(priority = EventPriority.LOWEST, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.LOWEST)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     ItemRef held = player.inventory().mainHand();
-    if (e.action().isRightClick() && NetherSkullToss.WITHER_SKELETON_SKULL.equals(held.type())
+    if (e.startsItemUse() && NetherSkullToss.WITHER_SKELETON_SKULL.equals(held.type())
         && Forging.craftedBy(held, player)) {
       throwing.put(player.uuid(), System.currentTimeMillis() + THROW_WINDOW_MILLIS);
     }
@@ -101,7 +103,7 @@ public final class CraftedSkullsBurn extends PairAbility<CraftedSkullsBurn.Confi
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityRemoveEvent e) {
     charged.remove(e.entity().uuid());
   }

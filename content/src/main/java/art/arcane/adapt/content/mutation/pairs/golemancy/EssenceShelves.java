@@ -19,6 +19,7 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -40,9 +41,16 @@ public final class EssenceShelves extends PairAbility<EssenceShelves.Config> {
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PrepareItemEnchantEvent e) {
+    dropQuote(e.player());
     if (!e.isCancelled() && getActiveLevel(e.player()) > 0) {
-      fire(e.player(), null, e.table().center(), false, e);
+      quote(e.player(), null, e.table().center(), false, e);
     }
+  }
+
+  /** Enchanting the item spends the quote. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EnchantItemEvent e) {
+    spendQuote(e.player());
   }
 
   @Override

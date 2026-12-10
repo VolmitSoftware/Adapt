@@ -29,12 +29,14 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** A refund or copy is only honoured for the block that was placed, and one broken block pays out once. */
 class ArchitectPlacedBlockRefundsTest {
   private static final int Y = 44;
+  private static final Id CAKE = Id.minecraft("cake");
   private static final Id DIAMOND_BLOCK = Id.minecraft("diamond_block");
   private static final Id GLASS = Id.minecraft("glass");
   private static final Id OAK = Id.minecraft("oak_planks");
@@ -145,6 +147,44 @@ class ArchitectPlacedBlockRefundsTest {
   }
 
   @Test
+  void aScaffoldCakeEatenBeforeItDissolvesRefundsNothing() {
+    learn(ArchitectScaffolder.ID, 1);
+    player.setSneaking(true);
+    BlockRef spot = placeCake();
+    player.setSneaking(false);
+    eatSixSlices(spot);
+
+    platform.scheduler().advance(20 * 120);
+
+    assertThat(spot.isAir()).isTrue();
+    assertThat(count(CAKE) + dropped(CAKE)).isZero();
+  }
+
+  @Test
+  void anUneatenScaffoldCakeStillComesBack() {
+    learn(ArchitectScaffolder.ID, 1);
+    player.setSneaking(true);
+    placeCake();
+    player.setSneaking(false);
+
+    platform.scheduler().advance(20 * 120);
+
+    assertThat(count(CAKE) + dropped(CAKE)).isEqualTo(1);
+  }
+
+  @Test
+  void theEraserPaysNothingForAnEatenCake() {
+    learn(ArchitectDemolition.ID, 1);
+    BlockRef spot = placeCake();
+    eatSixSlices(spot);
+
+    BlockBreakEvent broken = breakAt(spot);
+
+    assertThat(count(CAKE) + dropped(CAKE)).isZero();
+    assertThat(broken.dropItems()).isTrue();
+  }
+
+  @Test
   void theWandFaceSkipsASourceReplacedAfterThePreview() {
     ArchitectPlacement placement = learn(ArchitectPlacement.ID, 1);
     player.setSneaking(true);
@@ -225,6 +265,24 @@ class ArchitectPlacedBlockRefundsTest {
         Hand.MAIN_HAND));
     player.holding(FakeItem.empty());
     return spot;
+  }
+
+  private BlockRef placeCake() {
+    world.set(0, Y - 1, 0, "stone");
+    BlockPos pos = new BlockPos(0, Y, 0);
+    world.set(pos, new FakeBlockState(CAKE, Map.of("bites", "0")));
+    BlockRef spot = world.blockAt(0, Y, 0);
+    FakeItem cake = new FakeItem(CAKE, 1);
+    player.holding(cake);
+    adapt.post(new BlockPlaceEvent(player, spot, FakeBlockState.of("air"), world.blockAt(0, Y - 1, 0), cake.copy(),
+        Hand.MAIN_HAND));
+    player.holding(FakeItem.empty());
+    return spot;
+  }
+
+  /** Eating a slice changes the cake's bites and fires no break or place event. */
+  private void eatSixSlices(BlockRef spot) {
+    world.set(new BlockPos(spot.x(), spot.y(), spot.z()), new FakeBlockState(CAKE, Map.of("bites", "6")));
   }
 
   private BlockBreakEvent breakAt(BlockRef spot) {

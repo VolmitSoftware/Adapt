@@ -12,13 +12,16 @@ import org.bukkit.World;
 import org.bukkit.block.BlockType;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ItemType;
+import org.bukkit.inventory.MenuType;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.Plugin;
 import org.mockito.ArgumentMatchers;
 import org.mockito.MockedStatic;
+import org.mockito.invocation.InvocationOnMock;
 
 import java.util.function.Consumer;
 
@@ -71,6 +74,19 @@ public final class TestVersion {
       doAnswer(call -> mock(BlockType.Typed.class)).when(blocks).getOrThrow(any(Key.class));
       doAnswer(call -> mock(ItemType.Typed.class)).when(items).get(any(NamespacedKey.class));
       doAnswer(call -> mock(ItemType.Typed.class)).when(items).getOrThrow(any(Key.class));
+    }
+  }
+
+  /** Initializes the menu registry, which InventoryType's constants read, so every menu lookup answers a fresh mock. */
+  public static void mockMenuRegistry() {
+    RegistryAccess access = mock(RegistryAccess.class, RETURNS_DEEP_STUBS);
+    try (MockedStatic<RegistryAccess> registryAccess = mockStatic(RegistryAccess.class)) {
+      registryAccess.when(RegistryAccess::registryAccess).thenReturn(access);
+      Registry<MenuType> menus = Registry.MENU;
+      doAnswer((InvocationOnMock call) -> mock(MenuType.Typed.class)).when(menus).getOrThrow(any(Key.class));
+      if (InventoryType.values().length == 0) {
+        throw new IllegalStateException("Inventory types did not initialize");
+      }
     }
   }
 

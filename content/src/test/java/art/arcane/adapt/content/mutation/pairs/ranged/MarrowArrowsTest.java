@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRanged;
@@ -83,8 +84,26 @@ class MarrowArrowsTest {
     assertThat(bench.player.launched()).isEmpty();
   }
 
+  @Test
+  void aClickOnABlockWhoseUseIsDeniedStillLoosesABone() {
+    bench.ability("ranged", "tragoul", AbilitySlot.FIRST, 1);
+
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DEFAULT));
+
+    assertThat(bench.player.launched()).hasSize(1);
+  }
+
+  @Test
+  void aClickWhoseItemUseIsDeniedLoosesNothing() {
+    bench.ability("ranged", "tragoul", AbilitySlot.FIRST, 1);
+
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DENY));
+
+    assertThat(bench.player.launched()).isEmpty();
+  }
+
   private void click() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

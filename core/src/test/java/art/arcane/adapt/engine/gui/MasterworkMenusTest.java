@@ -16,6 +16,7 @@ import art.arcane.adapt.engine.adaptation.AdaptationLearningTransaction;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
+import art.arcane.adapt.engine.skill.UsePermissions;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.localization.catalog.GuiMessages;
@@ -404,6 +405,41 @@ class MasterworkMenusTest {
 
     assertThat(line.getKnowledge()).isZero();
     assertThat(profile.getData().hasCapstone(Id.adapt("swords"))).isTrue();
+  }
+
+  @Test
+  void withoutTheMasterworkPermissionTheBonusesPageBuysNoMastery() {
+    PlayerSkillLine line = level("swords", required);
+    masterwork("swords");
+    line.setKnowledge(90L);
+    player.deny(MasterworkGui.PERMISSION);
+
+    MasterworkBonuses.open(player, skill("swords"));
+    settle();
+    seek("Venomed Edge", "20 knowledge").action().click(new MenuClick(player, menus.session, 0, ClickKind.LEFT));
+    settle();
+
+    assertThat(line.getKnowledge()).isEqualTo(90L);
+    MasterworkBonuses.open(player, skill("swords"));
+    settle();
+    seek("Venomed Edge", "20 knowledge");
+  }
+
+  @Test
+  void withoutTheSkillsUsePermissionTheBonusesPageBuysNoMastery() {
+    PlayerSkillLine line = level("swords", required);
+    masterwork("swords");
+    line.setKnowledge(90L);
+    player.setOp(false);
+    player.grant(MasterworkGui.PERMISSION);
+    player.deny(UsePermissions.useNode(Id.adapt("swords")));
+
+    MasterworkBonuses.open(player, skill("swords"));
+    settle();
+    seek("Venomed Edge", "20 knowledge").action().click(new MenuClick(player, menus.session, 0, ClickKind.LEFT));
+    settle();
+
+    assertThat(line.getKnowledge()).isEqualTo(90L);
   }
 
   @Test

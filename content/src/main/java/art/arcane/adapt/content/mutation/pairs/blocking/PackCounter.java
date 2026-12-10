@@ -58,7 +58,6 @@ public final class PackCounter extends ShieldAbility<PackCounter.Config> {
         || Guard.spend(p, 1) <= 0) {
       return Outcome.MISSED;
     }
-    attacker.setNoDamageTicks(0);
     Guard.strike(this, p, attacker, 1);
     return Outcome.INSTANT;
   }

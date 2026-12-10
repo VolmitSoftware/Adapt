@@ -165,7 +165,7 @@ class GathererWorkTest extends AdaptTestBase {
     });
     core = mock(GolemGathererCore.class);
     lenient().when(core.config()).thenReturn(config);
-    lenient().when(core.ownerLevel(OWNER)).thenAnswer(invocation -> level.get());
+    lenient().when(core.ownerEffectLevel(OWNER)).thenAnswer(invocation -> level.get());
     lenient().when(core.magnets(OWNER)).thenReturn(true);
     lenient().when(core.absorbsOrbs(OWNER)).thenReturn(true);
     work = new GathererWork(core, deathSites);

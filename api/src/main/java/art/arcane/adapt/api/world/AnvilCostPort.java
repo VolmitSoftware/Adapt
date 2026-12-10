@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.world;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -14,7 +15,7 @@ public interface AnvilCostPort {
   };
 
   static AnvilCostPort current() {
-    return Engine.port(AnvilCostPort.class, NONE);
+    return Presentation.port(AnvilCostPort.class, Engine.port(AnvilCostPort.class, NONE));
   }
 
   default boolean available() {

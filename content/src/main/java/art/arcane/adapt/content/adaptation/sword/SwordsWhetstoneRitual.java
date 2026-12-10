@@ -145,7 +145,7 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
       return;
     }
 
-    int duration = getBuffDurationTicks(level);
+    int duration = masterworked(p) ? getMasterworkDurationTicks(level) : getBuffDurationTicks(level);
     if (duration <= 0) {
       return;
     }
@@ -157,26 +157,23 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
       return;
     }
 
-    boolean masterworked = masterworked(p);
     int xpCost = getConfig().xpCost;
     int durabilityCost = getConfig().durabilityCost;
     SwordPreferences.XpReserve xpReserve = preference(p, SwordPreferences.XP);
-    if (!masterworked && !xpReserve.permits(p.level(), xpCost)) {
+    if (!xpReserve.permits(p.level(), xpCost)) {
       refuse(e, p, Text.key("adapt.sword.whetstone_ritual.needs_levels").with("levels", xpReserve.needed(xpCost)));
       return;
     }
     SwordPreferences.Reserve reserve = preference(p, SwordPreferences.DURABILITY);
-    if (!masterworked && (!reserve.permits(hand, durabilityCost) || !applyDurabilityCost(hand, durabilityCost))) {
+    if (!reserve.permits(hand, durabilityCost) || !applyDurabilityCost(hand, durabilityCost)) {
       int kept = Math.max(1, reserve.kept(AdaptApi.platform().host().items().maxDurability(hand.type())));
       refuse(e, p, Text.key("adapt.sword.whetstone_ritual.needs_durability").with("durability", durabilityCost + kept));
       return;
     }
 
     e.setCancelled(true);
-    if (!masterworked) {
-      p.inventory().setMainHand(hand);
-      p.giveExpLevels(-xpCost);
-    }
+    p.inventory().setMainHand(hand);
+    p.giveExpLevels(-xpCost);
     ritualCooldown.mark(p.uuid(), cooldown);
 
     sharpUntil.put(p.uuid(), System.currentTimeMillis() + (duration * 50L));
@@ -291,6 +288,10 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
     return buffDurationTicks(getConfig().durationTicksBase, getConfig().durationTicksPerLevel, level);
   }
 
+  private int getMasterworkDurationTicks(int level) {
+    return (int) Math.round(getBuffDurationTicks(level) * Math.max(1D, getConfig().masterworkDurationMultiplier));
+  }
+
   @ConfigDescription("Sneak-right-click a grindstone with a sword to grind a temporary sharpness buff for durability and XP.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Sharpness tier at level 1, where 0 is Sharpness I.", impact = "Higher values start the buff at a higher Sharpness level.")
@@ -309,6 +310,8 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
     double cooldownMillis = 60000;
     @ConfigDoc(value = "Controls Skill Xp On Ritual for the Swords Whetstone Ritual adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double skillXpOnRitual = 14;
+    @ConfigDoc(value = "Masterwork: multiplies how long the sharpening lasts.", impact = "Higher values keep a masterworked edge longer; levels and durability are still paid.")
+    double masterworkDurationMultiplier = 2D;
 
     public Config() {
       baseCost = 2;

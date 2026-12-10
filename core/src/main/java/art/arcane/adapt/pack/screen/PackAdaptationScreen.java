@@ -145,15 +145,19 @@ final class PackAdaptationScreen {
     int ink = SkillInk.of(skill.color());
     String rest = description(page, adaptation.description());
     String shown = rest.isEmpty() ? adaptation.description() : rest;
-    List<String> iconLore = new ArrayList<>(shown.isEmpty() ? List.of() : PackLabels.described(shown));
+    page.name("name", PackLabels.coloured(SkillInk.of(skill.color()), adaptation.name()));
+    String state = level > 0 ? AdaptLanguage.text(GuiMessages.PACK_LEVEL_OF, trusted("level", PackLabels.roman(level)),
+        trusted("maximum", PackLabels.roman(adaptation.maxLevel()))) : AdaptLanguage.text(GuiMessages.PACK_NOT_LEARNED);
+    List<String> iconLore = new ArrayList<>();
+    if (!page.name("state", state).placed()) {
+      iconLore.add(PackLabels.GREY + state);
+    }
+    iconLore.addAll(shown.isEmpty() ? List.of() : PackLabels.described(shown));
     iconLore.addAll(PackLabels.usage(screens.views().usage(viewer, adaptation.id())));
     page.put(page.layout().slot("icon"), PageBuilder.icon(adaptation.icon(), PackLabels.coloured(SkillInk.of(skill.color()), adaptation.name()),
         iconLore), null, page.resources().icon(adaptation.icon(), page.kit(), level == 0));
-    page.name("name", PackLabels.coloured(SkillInk.of(skill.color()), adaptation.name()));
-    page.name("state", level > 0 ? AdaptLanguage.text(GuiMessages.PACK_LEVEL_OF, trusted("level", PackLabels.roman(level)),
-        trusted("maximum", PackLabels.roman(adaptation.maxLevel()))) : AdaptLanguage.text(GuiMessages.PACK_NOT_LEARNED));
     List<PackSlot> pips = page.layout().slots("pips");
-    int boosted = PackSkillScreen.boosted(frame, skill, level, adaptation.maxLevel());
+    int boosted = catalog.effectLevel(frame.player(), adaptation, level);
     for (int index = 0; index < pips.size() && index < adaptation.maxLevel(); index++) {
       int pip = index + 1;
       boolean bonus = pip > level && pip <= boosted;
@@ -186,7 +190,7 @@ final class PackAdaptationScreen {
       boolean armed = frame.state().armed(LEARN, screens.now());
       String label = armed ? AdaptLanguage.text(GuiMessages.PACK_CONFIRM_LEARN)
           : AdaptLanguage.text(GuiMessages.PACK_LEARN, trusted("level", PackLabels.roman(learnTo)));
-      page.name("learn", armed ? AdaptLanguage.text(GuiMessages.CONFIRM) : label);
+      page.name("learn", label);
       TextSpec cost = page.layout().text("learn.cost");
       Placement costPlaced = page.text(cost, String.valueOf(check.knowledgeCost()));
       PackSlot learn = page.layout().slot("learn");
@@ -336,15 +340,19 @@ final class PackAdaptationScreen {
     if (picked < picks.size()) {
       page.face(PackArt.TILE_SELECTED, picks.get(picked));
     }
+    String count = AdaptLanguage.text(GuiMessages.PACK_RECIPE_COUNT, trusted("count", groups.size()));
+    boolean counted = groups.size() <= 1 || page.name(FOOT_COUNT, count).placed();
     for (int index = 0; index < picks.size() && index < groups.size(); index++) {
       RecipeView first = groups.get(index).get(0);
       int choice = index;
-      MenuIcon icon = PageBuilder.icon(first.result().icon(), name(first.result()), List.of(unlocksAt(first.requiredLevel())));
+      List<String> lore = new ArrayList<>();
+      if (!counted) {
+        lore.add(PackLabels.GREY + count);
+      }
+      lore.add(unlocksAt(first.requiredLevel()));
+      MenuIcon icon = PageBuilder.icon(first.result().icon(), name(first.result()), lore);
       page.put(picks.get(index), icon, (MenuClick click) -> screens.recipe(viewer, choice),
           page.resources().icon(first.result().icon(), page.kit(), index != picked));
-    }
-    if (groups.size() > 1) {
-      page.text(FOOT_COUNT, AdaptLanguage.text(GuiMessages.PACK_RECIPE_COUNT, trusted("count", groups.size())));
     }
   }
 
@@ -460,7 +468,7 @@ final class PackAdaptationScreen {
   private static void settings(PackFrame frame, PageBuilder page, AdaptationView adaptation, int leaf) {
     PackScreens screens = frame.screens();
     PlayerRef viewer = frame.viewer();
-    int level = CatalogIndex.level(frame.player(), adaptation.id());
+    int level = frame.catalog().effectLevel(frame.player(), adaptation, CatalogIndex.level(frame.player(), adaptation.id()));
     List<PackSlot> rows = page.layout().slots(PREF_ROWS);
     List<PreferenceView> shown = adaptation.preferences().subList(Math.min(adaptation.preferences().size(), leaf * rows.size()),
         Math.min(adaptation.preferences().size(), (leaf + 1) * rows.size()));
@@ -513,7 +521,7 @@ final class PackAdaptationScreen {
     }
     boolean armed = frame.state().armed(RESET, screens.now());
     String label = AdaptLanguage.text(armed ? GuiMessages.PACK_CONFIRM_RESET : GuiMessages.PACK_RESET);
-    page.text(RESET, label);
+    page.name(RESET, label);
     PackSlot slot = page.layout().slot(RESET);
     page.button(RESET, PackArt.BUTTON, PageBuilder.named(AdaptLanguage.text(armed ? GuiMessages.PACK_CONFIRM_RESET : GuiMessages.PREFERENCE_RESET)),
         (MenuClick click) -> screens.armed(viewer, RESET, slot, GuiMessages.PACK_CONFIRM_RESET,

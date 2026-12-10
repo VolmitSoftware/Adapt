@@ -80,7 +80,7 @@ public class Apothecary extends SkillUpgrade<Apothecary.Config> implements Brewi
     statLore(v, Format.pc(getMixDuration(level), 0), 4);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(InventoryClickEvent e) {
     mixer.watch(e);
   }

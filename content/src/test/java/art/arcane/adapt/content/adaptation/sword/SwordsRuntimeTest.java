@@ -43,6 +43,7 @@ import art.arcane.adapt.platform.event.inventory.PrepareAnvilEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -57,6 +58,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 class SwordsRuntimeTest {
   private static final Id MAGIC = Id.minecraft("magic");
@@ -198,6 +200,21 @@ class SwordsRuntimeTest {
   }
 
   @Test
+  void lungeStrikesSurgeOutlastsTheSlowdownOfTheSprintHitThatTriggeredIt() {
+    SwordsLungeStrike lunge = learn(SwordsLungeStrike.class, 1);
+    lunge.getConfig().maxSurge = 0.1D;
+    player.setSprinting(true);
+
+    hit(zombie(), 2D);
+    // A sprint hit slows its attacker straight after the damage event, to 60% of its ground speed.
+    Vec3 hitting = player.velocity();
+    player.setVelocity(new Vec3(hitting.x() * 0.6D, hitting.y(), hitting.z() * 0.6D));
+    platform.scheduler().advance(1);
+
+    assertThat(player.velocity().withY(0D).length()).isCloseTo(0.1D, within(1.0E-9D));
+  }
+
+  @Test
   void macheteCutsBonemealedGrassWithoutPayingXp() {
     AdaptPorts.install(WorldDataPort.class, new Placements());
     SwordsMachete machete = learn(SwordsMachete.class, machete().getMaxLevel());
@@ -248,8 +265,7 @@ class SwordsRuntimeTest {
 
   private void swing() {
     ItemRef sword = player.inventory().mainHand();
-    adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, sword, null, null, null,
-        UseResult.DEFAULT, UseResult.DEFAULT));
+    adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, sword, null, null, null, UseResult.DENY, UseResult.DEFAULT));
     platform.scheduler().advance(20);
   }
 

@@ -140,7 +140,7 @@ public final class BleedingPath extends PairAbility<BleedingPath.Config> {
     for (LivingRef mob : mobs) {
       AdaptApi.scheduler().runEntity(mob, () -> {
         if (mob.isValid() && !mob.isDead() && canDamageTarget(player, mob)) {
-          AbilityDamage.deal(mob, damage, player);
+          AbilityDamage.repeat(mob, damage, player);
           TragoulCues.play(this, mob.location(), TragOulDeclarations.CUE_BLEED_DRIPS,
               FxArgs.builder().number("h", mob.height() * 0.6D).build(), FxPriority.TRAIL, player,
               (FxEmitter fx) -> fx.dustBurst(BLOOD, 4, 0.3D, 1F));

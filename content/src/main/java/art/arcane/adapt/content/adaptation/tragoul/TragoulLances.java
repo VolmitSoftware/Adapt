@@ -343,7 +343,6 @@ public final class TragoulLances {
     LivingRef target = current.entity();
     int previousNoDamageTicks = target.noDamageTicks();
     double healthBefore = target.health() + target.absorption();
-    target.setNoDamageTicks(0);
     AbilityDamage.deal(target, settings.hitDamage(chain.owner(), target, pass.damage()), chain.owner());
     double healthAfter = target.isDead() ? 0D : target.health() + target.absorption();
     boolean successful = healthAfter < healthBefore;

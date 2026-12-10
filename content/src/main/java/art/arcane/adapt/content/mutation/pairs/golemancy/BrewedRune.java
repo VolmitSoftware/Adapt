@@ -8,6 +8,7 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -123,7 +124,7 @@ public final class BrewedRune extends PairAbility<BrewedRune.Config> {
       return false;
     }
     if (effect(held) == null) {
-      player.sendActionBar(Text.key(PairMessages.signatureKey(getSlot()) + ".unbrewable").resolve(player));
+      HudStatus.show(player, Text.key(PairMessages.signatureKey(getSlot()) + ".unbrewable").resolve(player));
       fx(body.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_DISPENSER_FAIL, 0.5F, 1.2F);
       return true;
     }

@@ -41,7 +41,7 @@ public final class DrivenIn extends PairAbility<DrivenIn.Config> {
     statLore(v, Format.duration(byLevel(getConfig().mostAddedTicksByLevel, level) * 50D, 0), 1);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && getActiveLevel(p) > 0 && !harmful(e.target()).isEmpty()) {

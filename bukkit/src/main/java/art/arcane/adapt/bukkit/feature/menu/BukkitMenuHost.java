@@ -10,15 +10,24 @@ import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.platform.menu.MenuSession;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.world.BlockRef;
-import art.arcane.adapt.util.common.compat.PaperApi;
 import art.arcane.volmlib.util.inventorygui.Window;
-import org.bukkit.Nameable;
+import org.bukkit.Material;
 import org.bukkit.block.Barrel;
+import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Chest;
+import org.bukkit.block.Dispenser;
+import org.bukkit.block.Dropper;
+import org.bukkit.block.Hopper;
+import org.bukkit.block.ShulkerBox;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -33,11 +42,9 @@ import java.util.function.Consumer;
 
 /** Adapt chest menus rendered through VolmLib inventorygui windows, like the plugin's own GUIs. */
 public final class BukkitMenuHost implements HostMenus {
-  /** Vanilla's English title of a double chest; Bukkit names its inventory type only. */
-  private static final String LARGE_CHEST = "Large Chest";
-
   private final JavaPlugin plugin;
   private final Map<UUID, Session> sessions = new ConcurrentHashMap<>();
+  private final Map<UUID, BukkitStorageView> storages = new ConcurrentHashMap<>();
   private final AtomicBoolean storageListening = new AtomicBoolean();
 
   public BukkitMenuHost(JavaPlugin plugin) {
@@ -65,36 +72,61 @@ public final class BukkitMenuHost implements HostMenus {
 
   @Override
   public StorageView openStorage(PlayerRef viewer, String title, int size, Consumer<StorageView> onClose) {
+    return openStorage(viewer, title, size, null, onClose);
+  }
+
+  /** Opens the window plain: these clients draw no skin, so the title carries the skin's note. */
+  @Override
+  public StorageView openStorage(PlayerRef viewer, String title, int size, MenuSkin skin, Consumer<StorageView> onClose) {
     if (storageListening.compareAndSet(false, true)) {
-      plugin.getServer().getPluginManager().registerEvents(new BukkitStorageView.CloseListener(), plugin);
+      plugin.getServer().getPluginManager().registerEvents(new StorageCloses(), plugin);
     }
     Player player = BukkitRefs.player(viewer);
-    BukkitStorageView view = new BukkitStorageView(viewer, title, size, onClose);
-    return player.openInventory(view.getInventory()) == null ? null : view;
+    BukkitStorageView view = new BukkitStorageView(viewer, title, skin, size, (StorageView closed) -> {
+      storages.remove(viewer.uuid(), closed);
+      if (onClose != null) {
+        onClose.accept(closed);
+      }
+    });
+    if (player.openInventory(view.getInventory()) == null) {
+      return null;
+    }
+    storages.put(viewer.uuid(), view);
+    return view;
   }
 
   @Override
-  public ChestWindow chestWindow(BlockRef block) {
-    BlockState state = BukkitRefs.block(block).getState();
-    if (!(state instanceof Chest) && !(state instanceof Barrel)) {
-      return null;
+  public ContainerWindow containerWindow(BlockRef block) {
+    Block target = BukkitRefs.block(block);
+    if (target.getType() == Material.ENCHANTING_TABLE) {
+      return ContainerWindow.STATION;
     }
-    Inventory inventory = ((InventoryHolder) state).getInventory();
-    int rows = inventory.getSize() / ChestMenu.COLUMNS;
-    String name = ((Nameable) state).getCustomName();
-    if (name == null) {
-      name = rows == ChestMenu.MAX_ROWS ? LARGE_CHEST : inventory.getType().getDefaultTitle();
+    BlockState state = target.getState();
+    if (state instanceof Chest || state instanceof Barrel || state instanceof ShulkerBox) {
+      return ContainerWindow.chest(((InventoryHolder) state).getInventory().getSize() / ChestMenu.COLUMNS);
     }
-    return new ChestWindow(rows, name);
+    if (state instanceof Dispenser || state instanceof Dropper) {
+      return ContainerWindow.DISPENSER;
+    }
+    if (state instanceof Hopper) {
+      return ContainerWindow.HOPPER;
+    }
+    return state instanceof InventoryHolder ? ContainerWindow.STATION : null;
   }
 
   @Override
   public StorageView currentStorage(PlayerRef viewer) {
     Player player = BukkitRefs.player(viewer);
-    if (player == null) {
-      return null;
-    }
-    return PaperApi.holder(player.getOpenInventory().getTopInventory()) instanceof BukkitStorageView view ? view : null;
+    return player == null ? null : storage(player.getUniqueId(), player.getOpenInventory().getTopInventory());
+  }
+
+  /**
+   * The viewer's storage window when {@code top} is it. Clicks and drags find their window through
+   * {@link #currentStorage} and closes through {@link StorageCloses}, both by this match, on Paper and Spigot alike.
+   */
+  private BukkitStorageView storage(UUID viewer, Inventory top) {
+    BukkitStorageView view = storages.get(viewer);
+    return view != null && view.shows(top) ? view : null;
   }
 
   @Override
@@ -103,6 +135,10 @@ public final class BukkitMenuHost implements HostMenus {
       session.close();
     }
     sessions.clear();
+    for (BukkitStorageView view : new ArrayList<>(storages.values())) {
+      view.close();
+    }
+    storages.clear();
   }
 
   /** Routes a click to the button in that slot of the session's current menu. Display-only and empty slots ignore it. */
@@ -119,6 +155,16 @@ public final class BukkitMenuHost implements HostMenus {
     InventoryShift handler = session.menu().inventoryShift();
     if (handler != null && slot >= 0) {
       handler.shifted(session, slot);
+    }
+  }
+
+  final class StorageCloses implements Listener {
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void on(InventoryCloseEvent event) {
+      BukkitStorageView view = storage(event.getPlayer().getUniqueId(), event.getInventory());
+      if (view != null) {
+        view.closed();
+      }
     }
   }
 

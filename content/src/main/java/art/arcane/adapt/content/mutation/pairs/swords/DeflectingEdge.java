@@ -61,7 +61,7 @@ public final class DeflectingEdge extends PairAbility<DeflectingEdge.Config> {
     statLore(v, level >= getConfig().fireballLevel ? 3 : level >= getConfig().tridentLevel ? 2 : 1, 1);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     InteractAction action = e.action();
     PlayerRef player = e.player();

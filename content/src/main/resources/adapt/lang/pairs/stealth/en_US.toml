@@ -320,7 +320,7 @@ lore1 = "Share of the hit blocked"
 
 [mutated.signature.stealth.pickaxe.first]
 name = "Burglar's Pick"
-description = "Trap Sense traps you mine drop as items without going off: tripwires and pressure plates, then empty trapped chests, then sculk sensors and shriekers."
+description = "Trap Sense traps you mine drop as items without going off: tripwires and pressure plates, then empty trapped chests, then sculk sensors and shriekers with Silk Touch."
 usage = "Sneak and mine a trap Trap Sense shows you, with a pickaxe."
 lore1 = "Trap groups you can take"
 

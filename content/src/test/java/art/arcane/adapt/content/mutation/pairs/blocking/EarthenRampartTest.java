@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
@@ -111,6 +114,28 @@ class EarthenRampartTest {
     assertThat(snowBlocks).isEqualTo(2);
   }
 
+  @Test
+  void raisingTheShieldOnABlockWhoseUseIsDeniedStillHeapsAWall() {
+    shield.ability(AbilitySlot.FIRST, 3, EarthenRampart.class);
+    ground("dirt");
+    shield.shield();
+
+    shield.bench.adapt.post(Clicks.onDeniedBlock(shield.bench.player, Hand.OFF_HAND, UseResult.DEFAULT));
+
+    assertThat(wallBlocks()).isEqualTo(6);
+  }
+
+  @Test
+  void aRaiseWhoseItemUseIsDeniedHeapsNothing() {
+    shield.ability(AbilitySlot.FIRST, 3, EarthenRampart.class);
+    ground("dirt");
+    shield.shield();
+
+    shield.bench.adapt.post(Clicks.onDeniedBlock(shield.bench.player, Hand.OFF_HAND, UseResult.DENY));
+
+    assertThat(wallBlocks()).isZero();
+  }
+
   private void ground(String block) {
     shield.bench.world.set(new BlockPos(0, SignatureBench.Y - 1, 0), FakeBlockState.of(block));
   }
@@ -124,5 +149,19 @@ class EarthenRampartTest {
       }
     }
     return count;
+  }
+
+  @Test
+  void aWallStandingWhenTheAbilityStopsIsTakenDown() {
+    EarthenRampart rampart = shield.ability(AbilitySlot.FIRST, 3, EarthenRampart.class);
+    ground("dirt");
+    shield.shield();
+    shield.raise();
+    assertThat(wallBlocks()).isEqualTo(6);
+
+    rampart.unregister();
+    shield.bench.advance(1);
+
+    assertThat(wallBlocks()).isZero();
   }
 }

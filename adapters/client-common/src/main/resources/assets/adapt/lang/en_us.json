@@ -163,6 +163,7 @@
   "adapt.screen.one_path": "Masterwork or mutate, never both. Permanent.",
   "adapt.screen.mutate_closed": "Closed by masterwork",
   "adapt.screen.mutate_warning": "Permanent. No masterwork for either skill.",
+  "adapt.screen.mutate_no_leads": "No skill can lead a mutation yet",
   "adapt.screen.masterwork_perk": "Perk",
   "adapt.screen.masterwork_adaptations": "Adaptations",
   "adapt.screen.masterwork_when_learned": "When learned",

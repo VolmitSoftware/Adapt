@@ -77,7 +77,7 @@ class KnuckleScriptUseTest {
 
   private void use(FakeItem book) {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, book, null,
-        BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
     bench.advance(2);
   }
 

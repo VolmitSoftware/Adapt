@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -72,8 +73,26 @@ class WeakSpotTest {
     assertThat(archery.hit(archery.loose(), zombie, 10D).damage()).isEqualTo(10D);
   }
 
+  @Test
+  void aLookOnABlockWhoseUseIsDeniedStillMarksTheTarget() {
+    bench.ability("ranged", "discovery", AbilitySlot.SECOND, 3);
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DEFAULT));
+
+    double damage = archery.hit(archery.loose(), zombie, 10D).damage();
+
+    assertThat(damage).isCloseTo(10D * WeakSpot.kept(10D, 5D, 0D) / WeakSpot.kept(10D, 10D, 0D), within(1.0E-9D));
+  }
+
+  @Test
+  void aLookWhoseItemUseIsDeniedMarksNothing() {
+    bench.ability("ranged", "discovery", AbilitySlot.SECOND, 3);
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DENY));
+
+    assertThat(archery.hit(archery.loose(), zombie, 10D).damage()).isEqualTo(10D);
+  }
+
   private void look() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

@@ -51,7 +51,7 @@ public final class IronSpringboard extends PairAbility<IronSpringboard.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
-    if (!player.isSprinting() || !player.isOnGround() || getActiveLevel(player) <= 0) {
+    if (!player.isSprinting() || player.vehicle() != null || !player.isOnGround() || getActiveLevel(player) <= 0) {
       return;
     }
     MobRef golem = OwnedGolems.nearest(player, getConfig().touchBlocks, null);

@@ -125,7 +125,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
 
   private boolean ready(PlayerRef p) {
     if (!ItemKinds.isPickaxe(p.inventory().mainHand()) || !hasActiveAdaptation(p)
-        || !preference(p, PickaxePreferences.RESERVE).permits(p.inventory().mainHand(), getDamagePerBlock(getLevelPercent(p)))) {
+        || !preference(p, PickaxePreferences.RESERVE).permits(p.inventory().mainHand(), getDamagePerBlock(getLearnedLevelPercent(p)))) {
       return false;
     }
     ItemRef hand = p.inventory().mainHand();
@@ -161,7 +161,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
 
   private boolean rollCrack(PlayerRef p, BlockRef target, Loc c, ItemRef tool) {
     BlockStateRef b = target.state();
-    if (!ItemKinds.isOre(b) || ThreadLocalRandom.current().nextDouble() >= getBreakChance(getLevelPercent(p))) {
+    if (!ItemKinds.isOre(b) || ThreadLocalRandom.current().nextDouble() >= getBreakChance(getLevelPercent(getActiveLevel(p)))) {
       return false;
     }
     cue(c, new FxCue(PickaxesDeclarations.CUE_CHISEL_SHATTER, FxArgs.builder().id("block", b.type())
@@ -236,12 +236,12 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
               .particle(Particles.ELECTRIC_SPARK, 4, 0, 0, 0, 0.06, 0.05)
               .chord(Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 1.4f, Sounds.BLOCK_METAL_HIT, 1.25f, 1.7f, Sounds.BLOCK_STONE_HIT, 0.6f, 1.9f));
 
-      int cooldownTicks = getCooldownTime(getLevelPercent(p));
+      int cooldownTicks = getCooldownTime(getLearnedLevelPercent(p));
       p.setCooldown(hand.type(), cooldownTicks);
       HudStatus.cooldown(p, this, cooldownTicks * 50L);
-      damageHand(p, getDamagePerBlock(getLevelPercent(p)));
+      damageHand(p, getDamagePerBlock(getLearnedLevelPercent(p)));
 
-      if (ThreadLocalRandom.current().nextDouble() < getDropChance(getLevelPercent(p))) {
+      if (ThreadLocalRandom.current().nextDouble() < getDropChance(getLevelPercent(getActiveLevel(p)))) {
         cue(c, new FxCue(PickaxesDeclarations.CUE_CHISEL_POP, FxArgs.builder().id("block", b.type())
                 .vector("toward", p.eyeLocation().position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
             (FxEmitter fallback) -> fallback
@@ -290,7 +290,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
       PickaxeQuarrySense.showOre(this, p, block.location(), block.type(), PickaxeQuarrySense.oreColor(block.type()),
           getConfig().masterworkVeinGlowTicks);
     }
-    p.sendActionBar(Text.key(VEIN_COUNT).with("count", vein.size() + 1).resolve(p));
+    HudStatus.show(p, Text.key(VEIN_COUNT).with("count", vein.size() + 1).resolve(p));
   }
 
   /** Clears the glow a vein read left on an ore the reader then broke. */

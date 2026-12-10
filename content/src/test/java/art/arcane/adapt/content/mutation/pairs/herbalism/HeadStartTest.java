@@ -29,6 +29,7 @@ class HeadStartTest {
 
   @AfterEach
   void stop() {
+    FakeBreakWaves.uninstall();
     bench.close();
   }
 
@@ -44,6 +45,19 @@ class HeadStartTest {
 
     assertThat(crop.state().age()).isEqualTo(1);
     assertThat(bench.player.heardSounds()).isNotEmpty();
+  }
+
+  @Test
+  void aCropReplantedByASweepWaveComesBackGrown() {
+    FakeBreakWaves.install();
+    bench.ability("herbalism", "chronos", AbilitySlot.FIRST, 3);
+    HerbalismG2Tests.learnReplant(bench);
+    BlockRef crop = HerbalismG2Tests.crop(bench, 2, 0, 7);
+
+    HerbalismG2Tests.click(bench, crop);
+    bench.advance(20);
+
+    assertThat(crop.state().age()).isEqualTo(3);
   }
 
   @Test

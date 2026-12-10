@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
@@ -83,7 +84,7 @@ public final class SmolderingVeil extends PairAbility<SmolderingVeil.Config> {
     double radius = getConfig().radius;
     for (EntityRef nearby : player.world().nearbyEntities(center.position(), radius, radius, radius)) {
       if (nearby instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(player.uuid())) {
-        mob.setTarget(null);
+        LoseTarget.drop(mob);
       }
     }
     if (NetherKit.smoke(this, center.add(0D, 0.6D, 0D), NetherDeclarations.Cues.SMOLDER, SMOLDER, radius,

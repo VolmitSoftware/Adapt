@@ -43,6 +43,15 @@ class MenuSkinStorageTest {
   }
 
   @Test
+  void aWindowDrawnPlainCarriesTheNoteAfterItsTitle() {
+    MenuSkin noted = MenuSkin.builder("test:bag", "crafting").note("5/27").build();
+    MenuSkin bare = MenuSkin.storage("test:bag", "crafting", 3);
+
+    assertEquals("Backpack 5/27", noted.vanillaTitle("Backpack"));
+    assertEquals("Backpack", bare.vanillaTitle("Backpack"));
+  }
+
+  @Test
   void rejectsRowCountsAChestCannotHave() {
     assertThrows(IllegalArgumentException.class, () -> MenuSkin.storage("test:bag", "crafting", 0));
     assertThrows(IllegalArgumentException.class, () -> MenuSkin.storage("test:bag", "crafting", ChestMenu.MAX_ROWS + 1));

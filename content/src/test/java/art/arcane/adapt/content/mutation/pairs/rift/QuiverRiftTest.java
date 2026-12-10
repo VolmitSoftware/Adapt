@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PocketRealm;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -8,6 +9,7 @@ import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -127,6 +129,28 @@ class QuiverRiftTest {
     assertThat(stuck.isValid()).isTrue();
   }
 
+  @Test
+  void drawingOnABlockWhoseUseIsDeniedStillTakesArrowsFromTheEnderChest() {
+    learn(1);
+    bench.player.enderChest().addItem(arrows(40));
+    bench.player.holding(FakeItem.of("bow"));
+
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DEFAULT));
+
+    assertThat(bench.player.inventory().contains(ARROW, 16)).isTrue();
+  }
+
+  @Test
+  void aDrawWhoseItemUseIsDeniedLeavesTheEnderChest() {
+    learn(1);
+    bench.player.enderChest().addItem(arrows(40));
+    bench.player.holding(FakeItem.of("bow"));
+
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DENY));
+
+    assertThat(bench.player.enderChest().contains(ARROW, 40)).isTrue();
+  }
+
   private QuiverRift learn(int level) {
     bench.ability("rift", "ranged", AbilitySlot.FIRST, level);
     bench.upgrade("rift", PocketRealm.class, 1);
@@ -141,7 +165,7 @@ class QuiverRiftTest {
 
   private void draw() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, null, null));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private FakeProjectile stuckArrow(double x) {

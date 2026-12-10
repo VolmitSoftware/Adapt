@@ -96,7 +96,6 @@ public final class HiveGuard extends ShieldAbility<HiveGuard.Config> {
         || bee.location().distanceSquared(attacker.location()) > getConfig().stingReach * getConfig().stingReach) {
       return;
     }
-    attacker.setNoDamageTicks(0);
     AbilityDamage.deal(attacker, getConfig().stingDamage, p);
     attacker.addEffect(EffectInstance.of(POISON, getConfig().poisonTicks, 0));
     fx(attacker.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_BEE_STING, 0.8F, 1F);

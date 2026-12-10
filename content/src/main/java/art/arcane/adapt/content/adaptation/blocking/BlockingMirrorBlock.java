@@ -126,6 +126,9 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
     }
 
     long now = System.currentTimeMillis();
+    if (Turnabout.returns(defender, projectile, now)) {
+      return;
+    }
     boolean riposting = getSkill() instanceof SkillBlocking blocking && blocking.riposting(defender)
         && hasActiveAdaptation(defender) && BlockingShields.held(this, defender);
     boolean timed = timedRaise(defender, now);

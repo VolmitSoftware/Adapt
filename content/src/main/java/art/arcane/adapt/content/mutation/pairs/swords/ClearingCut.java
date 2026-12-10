@@ -69,7 +69,7 @@ public final class ClearingCut extends PairAbility<ClearingCut.Config> {
     mine.put(Spot.of(block), new Placement(block.type(), hand.copyWithAmount(1), now));
   }
 
-  @Handle(priority = EventPriority.LOW, ignoreCancelled = false)
+  @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (getActiveLevel(e.player()) <= 0 || !placements.containsKey(e.player().uuid())) {
       return;

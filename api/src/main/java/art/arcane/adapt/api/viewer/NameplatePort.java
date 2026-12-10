@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.viewer;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import org.jetbrains.annotations.ApiStatus;
@@ -17,7 +18,7 @@ public interface NameplatePort {
   };
 
   static NameplatePort current() {
-    return Engine.port(NameplatePort.class, NONE);
+    return Presentation.port(NameplatePort.class, Engine.port(NameplatePort.class, NONE));
   }
 
   default boolean available() {

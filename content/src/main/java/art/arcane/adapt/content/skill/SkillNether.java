@@ -62,8 +62,10 @@ import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
@@ -92,6 +94,8 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
   private final Cooldowns witherRoseCooldowns = cooldowns();
   private final Cooldowns witherDamageCooldowns = cooldowns();
   private final Cooldowns witherAttackCooldowns = cooldowns();
+  /** Marked when a wither skeleton or a Wither skull hits the player; wither damage pays only while it runs. */
+  private final Cooldowns witheredByMob = cooldowns();
   private static final int LAVA_WARD_TICKS = 60;
   private static final long LAVA_SWIM_GAP_MILLIS = 100L;
   private final Map<UUID, Lavaborn> lavaborn = playerState();
@@ -221,6 +225,9 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
   private static final Id WITHER_ROSE = Id.minecraft("wither_rose");
   private static final Id WITHER_SKELETON = Id.minecraft("wither_skeleton");
   private static final Id WITHER = Id.minecraft("wither");
+  private static final Id WITHER_SKULL = Id.minecraft("wither_skull");
+  /** The longest Wither effect a mob applies: a Wither skull on Hard, 40 seconds. */
+  private static final long WITHER_EFFECT_MILLIS = 40_000L;
   private static final Set<Id> NETHER_MOBS = Set.of(Id.minecraft("blaze"), Id.minecraft("ghast"), Id.minecraft("piglin"),
       Id.minecraft("piglin_brute"), Id.minecraft("hoglin"), Id.minecraft("zoglin"), Id.minecraft("magma_cube"),
       Id.minecraft("zombified_piglin"));
@@ -232,13 +239,14 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
     return cause == DamageCause.WITHER;
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageEvent e) {
     if (!this.isEnabled() || !(e.entity() instanceof PlayerRef p) || !isWitherDamageCause(e.cause()) || e instanceof EntityDamageByBlockEvent) {
       return;
     }
     shouldReturnForPlayer(p, e, () -> {
-      if (!witherDamageCooldowns.isReady(p.uuid(), getConfig().getWitherDamageXpCooldown())) {
+      if (witheredByMob.isReady(p.uuid(), WITHER_EFFECT_MILLIS)
+          || !witherDamageCooldowns.isReady(p.uuid(), getConfig().getWitherDamageXpCooldown())) {
         return;
       }
       witherDamageCooldowns.mark(p.uuid());
@@ -247,7 +255,7 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
     });
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     double oreXp = oreXp(e.block().type());
     if (oreXp > 0D) {
@@ -298,7 +306,7 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
     return Double.isFinite(maxHealth) && maxHealth > 0D ? Math.max(0D, perMaxHealth) * maxHealth : 0D;
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     if (e.platformCancelled()) {
       return;
@@ -333,7 +341,21 @@ Particles.END_ROD, 8, 2.4D)
     });
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  /**
+   * A wither skeleton's hit or a Wither's skull withers the player, so the wither damage that follows can pay. A skull
+   * a player threw, such as Skull Toss, does not count.
+   */
+  @Handle(priority = EventPriority.MONITOR)
+  public void onWitheredBy(EntityDamageByEntityEvent e) {
+    EntityRef damager = e.damager();
+    boolean mobSkull = damager instanceof ProjectileRef skull && damager.type().equals(WITHER_SKULL)
+        && !(skull.shooter() instanceof PlayerRef);
+    if (e.entity() instanceof PlayerRef p && (damager.type().equals(WITHER_SKELETON) || mobSkull)) {
+      witheredByMob.mark(p.uuid());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef p)
         || !e.entity().type().equals(WITHER)

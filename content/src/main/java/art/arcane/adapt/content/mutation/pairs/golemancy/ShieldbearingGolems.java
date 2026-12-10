@@ -46,6 +46,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * meant for you and sends them back at the shooter, as Mirror Block does; each one wears the shield.
  */
 public final class ShieldbearingGolems extends PairAbility<ShieldbearingGolems.Config> {
+  /** The shot flies back on its next tick: the server deflects a refused arrow hit right after the damage event. */
+  private static final long RETURN_DELAY_TICKS = 1L;
   private static final Id SHIELD = Id.minecraft("shield");
   private static final DataKey<Byte> RETURNED = DataKey.adapt("shieldbearer-returned", DataCodecs.BYTE);
 
@@ -101,7 +103,7 @@ public final class ShieldbearingGolems extends PairAbility<ShieldbearingGolems.C
           RangedProjectiles.redirect(shot, owner);
           shot.setVelocity(velocity);
           BoltPort.current().adopt(shot, BoltSpec.builder(AdaptIds.EntityStyles.BOLT).trail(AdaptParticles.ARROW_WAKE.type()).build());
-        });
+        }, RETURN_DELAY_TICKS);
       }
     });
     cue(bearer.entity().location().add(0, 1.2D, 0), new FxCue(GolemancyDeclarations.CUE_SHIELD_TOSS, FxArgs.builder()

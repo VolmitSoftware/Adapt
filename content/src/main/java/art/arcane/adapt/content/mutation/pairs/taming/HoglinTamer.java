@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.taming.TamingWildEmpathy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
@@ -142,7 +143,7 @@ public final class HoglinTamer extends PairAbility<HoglinTamer.Config> {
       return Outcome.INSTANT;
     }
     BondedBeasts.bond(hoglin, player);
-    hoglin.setTarget(null);
+    LoseTarget.drop(hoglin);
     hoglin.setPersistent(true);
     cue(hoglin.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_HOGLIN_BOND, FxArgs.EMPTY),
         FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,

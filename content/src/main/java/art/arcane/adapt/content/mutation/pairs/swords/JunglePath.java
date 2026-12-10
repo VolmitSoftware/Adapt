@@ -53,7 +53,7 @@ public final class JunglePath extends PairAbility<JunglePath.Config> {
     statLore(v, byLevel(getConfig().leavesByLevel, level), 1);
   }
 
-  @Handle(priority = EventPriority.LOW, ignoreCancelled = false)
+  @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (getActiveLevel(e.player()) <= 0) {
       return;

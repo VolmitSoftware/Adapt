@@ -45,6 +45,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.fx.PackScene;
 import art.arcane.adapt.content.fx.ShellRig;
 import art.arcane.adapt.content.input.BindingRoute;
@@ -205,7 +206,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
 
     PlayerRef player = e.player();
     // The shard has no vanilla use to protect, so modded casts on a plain right-click; Bukkit keeps its sneak.
-    if (!BindingRoute.bound() && !player.isSneaking() || opensBlock(e)) {
+    if (!BindingRoute.bound() && !player.isSneaking() || BlockClicks.opensBlock(e)) {
       return;
     }
     Hand hand = e.hand();
@@ -232,12 +233,6 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     })) {
       e.setCancelled(true);
     }
-  }
-
-  /** A plain right-click on a chest, door, button or the like keeps its vanilla use; only a sneak casts there. */
-  public static boolean opensBlock(PlayerInteractEvent e) {
-    return e.action() == InteractAction.RIGHT_CLICK_BLOCK && !e.player().isSneaking() && e.clickedBlock() != null
-        && AdaptApi.platform().host().items().isInteractable(e.clickedBlock().type());
   }
 
   /** Whether the field opened. */

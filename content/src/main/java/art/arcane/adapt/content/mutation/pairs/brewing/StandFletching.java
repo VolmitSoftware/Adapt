@@ -115,11 +115,11 @@ public final class StandFletching extends PairAbility<StandFletching.Config> {
 
   private double lingering(PlayerRef player, int level) {
     BrewingLingering lingering = PairAbility.owned(BrewingLingering.ID, BrewingLingering.class);
-    int learned = lingering == null || !lingering.isEnabled() ? 0 : Brews.parentLevel(lingering, player);
-    if (learned <= 0) {
+    int held = lingering == null || !lingering.isEnabled() ? 0 : Brews.parentLevel(lingering, player);
+    if (held <= 0) {
       return 1D;
     }
-    double boost = lingering.getPercentBoost(lingering.getLevelPercent(learned));
+    double boost = lingering.getPercentBoost(lingering.getLevelPercent(held));
     return 1D + ((boost - 1D) * byLevel(getConfig().lingeringShareByLevel, level));
   }
 

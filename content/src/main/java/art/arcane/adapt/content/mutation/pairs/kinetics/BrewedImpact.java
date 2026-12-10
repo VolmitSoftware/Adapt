@@ -55,7 +55,7 @@ public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && getActiveLevel(p) > 0 && p.hasEffect(JUMP_BOOST)) {

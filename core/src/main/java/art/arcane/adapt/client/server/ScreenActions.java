@@ -197,7 +197,8 @@ public final class ScreenActions {
 
   /**
    * Buys the Mastery {@code masteryId}, or with a null id the capstone, of {@code skillId} for the player. Null when
-   * the skill is not one the player may masterwork from a skill page or names no such Mastery.
+   * the skill is not one the player may masterwork from a skill page or names no such Mastery. The chest page, the
+   * client and the pack all buy through here.
    */
   public static Masteries.Purchase buyMastery(SkillRegistry registry, PlayerRef player, AdaptPlayer adaptPlayer, String skillId, String masteryId) {
     Skill<?> skill = registry == null || skillId == null ? null : registry.getSkill(skillId);
@@ -211,6 +212,20 @@ public final class ScreenActions {
     Id id = Id.tryParse(masteryId);
     Mastery mastery = id == null ? null : Masteries.group(skill, id);
     return mastery == null ? null : Masteries.buy(adaptPlayer.getData(), skill, mastery);
+  }
+
+  /**
+   * Opens the own menu of the Mastery {@code masteryId} of {@code skillId} for a player who bought it. False when the
+   * skill is not one they may use or the Mastery has no menu or is not theirs. The chest page, the client and the pack
+   * all open it through here.
+   */
+  public static boolean openMasteryMenu(SkillRegistry registry, PlayerRef player, String skillId, String masteryId) {
+    Skill<?> skill = registry == null || skillId == null ? null : registry.getSkill(skillId);
+    Id id = masteryId == null ? null : Id.tryParse(masteryId);
+    if (skill == null || id == null || player == null || !skill.hasUsePermission(player) || Masteries.group(skill, id) == null) {
+      return false;
+    }
+    return skill.openMasteryMenu(player, id);
   }
 
   /**

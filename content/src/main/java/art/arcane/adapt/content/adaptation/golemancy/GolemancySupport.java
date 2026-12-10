@@ -53,7 +53,7 @@ final class GolemancySupport {
 
   static int ownerLevel(SimpleAdaptation<?> core, GolemContext golem) {
     PlayerRef owner = golem.owner();
-    return owner == null ? 0 : core.ownerLevel(owner.uuid());
+    return owner == null ? 0 : core.ownerEffectLevel(owner.uuid());
   }
 
   /** Whether the golem's owner is online and has masterworked Golemancy; an offline owner never has. */

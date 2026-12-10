@@ -17,6 +17,10 @@ import art.arcane.adapt.client.protocol.PanelTile;
 import art.arcane.adapt.client.protocol.PanelView;
 import art.arcane.adapt.client.protocol.TileRole;
 import art.arcane.adapt.client.server.panel.PanelViews;
+import art.arcane.adapt.engine.gui.ChatPrompts;
+import art.arcane.adapt.engine.gui.Prompts;
+import art.arcane.adapt.localization.catalog.ConfigMessages;
+import art.arcane.adapt.api.internal.MenuPrompts;
 import art.arcane.adapt.platform.PlatformHost;
 import art.arcane.adapt.platform.advancement.AdvancementHost;
 import art.arcane.adapt.platform.fx.FxHost;
@@ -50,6 +54,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Answers;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -61,6 +67,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.DoubleConsumer;
+import java.util.function.IntConsumer;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -83,8 +91,10 @@ class LanguageEditorGuiTest extends AdaptTestBase {
   private static final MessageCatalog CATALOG = MessageCatalog.of("en_US", FIRST, SECOND, MENU);
 
   private final ManualScheduler scheduler = new ManualScheduler();
+  private final ChatPrompts chatPrompts = new ChatPrompts(() -> scheduler);
   private final Menus host = new Menus();
   private final List<String> chat = new CopyOnWriteArrayList<>();
+  private final List<String> bar = new CopyOnWriteArrayList<>();
   private final List<CommandMenu> chatMenus = new CopyOnWriteArrayList<>();
   private final List<PluginLanguageEditor.Edit> edits = new CopyOnWriteArrayList<>();
   private final Map<String, MessageValue> stored = new ConcurrentHashMap<>();
@@ -143,6 +153,8 @@ class LanguageEditorGuiTest extends AdaptTestBase {
       return null;
     }).when(player).closeInventory();
     lenient().doAnswer(call -> chat.add(call.getArgument(0))).when(player).sendMessage(anyString());
+    lenient().doAnswer(call -> bar.add(call.getArgument(0))).when(player).sendActionBar(anyString());
+    AdaptPorts.install(MenuPrompts.class, new Prompts((PlayerRef viewer) -> false, () -> null, chatPrompts));
   }
 
   @AfterEach
@@ -150,6 +162,7 @@ class LanguageEditorGuiTest extends AdaptTestBase {
     switcher.close();
     selections.close();
     AdaptPorts.uninstall(CommandHelpPort.class);
+    AdaptPorts.uninstall(MenuPrompts.class);
   }
 
   @Test
@@ -169,11 +182,10 @@ class LanguageEditorGuiTest extends AdaptTestBase {
 
     click(FIRST_ENTRY);
     assertThat(host.open).isNull();
-    assertThat(chatMenus).isNotEmpty();
-    assertThat(String.join("\n", chatMenus.getLast().entries())).contains("command.first");
+    assertThat(chat).anyMatch(line -> line.contains("command.first"));
 
     PlayerChatEvent typed = new PlayerChatEvent(player, "Hello\\n{player}", false);
-    new LanguageEditorGui.Input().onChat(typed);
+    chatPrompts.onChat(typed);
 
     assertThat(typed.isCancelled()).isTrue();
     settle(() -> host.open != null);
@@ -191,7 +203,7 @@ class LanguageEditorGuiTest extends AdaptTestBase {
     click(FIRST_ENTRY);
     click(FIRST_ENTRY);
 
-    new LanguageEditorGui.Input().onChat(new PlayerChatEvent(player, "cancel", false));
+    chatPrompts.onChat(new PlayerChatEvent(player, "cancel", false));
 
     assertThat(edits).isEmpty();
     assertThat(host.open.menu().title()).contains("Command");
@@ -203,7 +215,7 @@ class LanguageEditorGuiTest extends AdaptTestBase {
     settle(() -> host.open != null);
 
     click(SEARCH);
-    new LanguageEditorGui.Input().onChat(new PlayerChatEvent(player, "menu", false));
+    chatPrompts.onChat(new PlayerChatEvent(player, "menu", false));
 
     assertThat(host.open.menu().title()).contains("Search");
     assertThat(host.open.menu().button(FIRST_ENTRY).icon().name()).contains("gui.title");
@@ -242,6 +254,7 @@ class LanguageEditorGuiTest extends AdaptTestBase {
   @Test
   void aPanelEditsAMessageInPlaceThroughTheChatChecks() {
     openCommandGroup();
+    chat.clear();
     ChestMenu menu = host.open.menu();
     MenuHint hint = menu.button(FIRST_ENTRY).hint();
     assertThat(hint.kind()).isEqualTo(MenuHint.Kind.TEXT);
@@ -258,8 +271,69 @@ class LanguageEditorGuiTest extends AdaptTestBase {
     assertThat(edits.getFirst().key()).isEqualTo("adapt.command.first");
     assertThat(edits.getFirst().value()).isEqualTo(new TextValue("Hello\n{player}"));
     assertThat(host.open.menu().title()).contains("Command");
+    settle(() -> bar.stream().anyMatch(line -> line.contains("command.first")));
+    assertThat(chat).isEmpty();
     PlayerChatEvent later = new PlayerChatEvent(player, "hello", false);
-    new LanguageEditorGui.Input().onChat(later);
+    chatPrompts.onChat(later);
+    assertThat(later.isCancelled()).isFalse();
+  }
+
+  @Test
+  void dialogsEditAMessageOverTheOpenMenu() {
+    Dialogs dialogs = new Dialogs();
+    AdaptPorts.install(MenuPrompts.class, new Prompts((PlayerRef viewer) -> false, () -> dialogs, chatPrompts));
+    openCommandGroup();
+
+    click(FIRST_ENTRY);
+    assertThat(dialogs.title).isEqualTo("adapt.command.first");
+    assertThat(dialogs.current).isEqualTo("First {player}");
+    assertThat(host.open).isNotNull();
+    dialogs.answer.accept("Hi\\n{player}");
+
+    settle(() -> !edits.isEmpty() && host.open != null);
+    assertThat(edits.getFirst().value()).isEqualTo(new TextValue("Hi\n{player}"));
+    assertThat(chat).noneMatch(line -> line.contains("command.first"));
+  }
+
+  @Test
+  void dialogsSearchAndEditAMessageIntoTheLanguageFile() throws Exception {
+    Path file = AdaptLanguage.languageFolder().toPath().resolve("de_DE.toml");
+    Files.createDirectories(file.getParent());
+    Files.writeString(file, "[adapt.config.gui]\ngeneral_settings = \"Allgemein\"\n");
+    switcher.close();
+    switcher = new AdaptLanguageSwitcher(() -> CompletableFuture.completedFuture(null), AdaptLanguage.editorOptions());
+    switcher.open(selections);
+    Dialogs dialogs = new Dialogs();
+    AdaptPorts.install(MenuPrompts.class, new Prompts((PlayerRef viewer) -> false, () -> dialogs, chatPrompts));
+    switcher.command(source(), new String[]{"server", "edit", "de_DE"});
+    settle(() -> host.open != null);
+
+    click(SEARCH);
+    assertThat(dialogs.answer).isNotNull();
+    dialogs.answer.accept(ConfigMessages.GENERAL_SETTINGS.id());
+    assertThat(host.open.menu().title()).contains("Search");
+    click(FIRST_ENTRY);
+    assertThat(dialogs.title).isEqualTo(ConfigMessages.GENERAL_SETTINGS.id());
+    assertThat(dialogs.current).isEqualTo("Allgemein");
+    dialogs.answer.accept("Allgemein\\nTest");
+
+    settle(() -> host.open != null && bar.stream().anyMatch(line -> line.contains("general_settings")));
+    assertThat(Files.readString(file)).contains("general_settings = \"Allgemein\\nTest\"");
+    assertThat(chat).isEmpty();
+  }
+
+  @Test
+  void aNativeClickNeverPromptsInChatAndRedrawsTheMessages() {
+    AdaptPorts.install(MenuPrompts.class, new Prompts((PlayerRef viewer) -> true, () -> null, chatPrompts));
+    openCommandGroup();
+    chat.clear();
+
+    click(FIRST_ENTRY);
+
+    assertThat(host.open.menu().title()).contains("Command");
+    assertThat(chat).isEmpty();
+    PlayerChatEvent later = new PlayerChatEvent(player, "hello", false);
+    chatPrompts.onChat(later);
     assertThat(later.isCancelled()).isFalse();
   }
 
@@ -271,7 +345,8 @@ class LanguageEditorGuiTest extends AdaptTestBase {
     hint.input().input(new MenuClick(player, host.open, FIRST_ENTRY, ClickKind.OTHER), "x".repeat(513));
 
     assertThat(edits).isEmpty();
-    assertThat(chat).anyMatch(line -> line.contains("512"));
+    assertThat(bar).anyMatch(line -> line.contains("512"));
+    assertThat(chat).isEmpty();
     assertThat(host.open.menu().title()).contains("Command");
   }
 
@@ -292,15 +367,6 @@ class LanguageEditorGuiTest extends AdaptTestBase {
   void encodedValuesDecodeBackUnchanged() {
     String raw = "a\nb\\nc\\";
     assertThat(LanguageEditorGui.decodeInput(LanguageEditorGui.encodeInput(raw))).isEqualTo(raw);
-  }
-
-  @Test
-  void chatWithoutAPromptIsLeftAlone() {
-    PlayerChatEvent typed = new PlayerChatEvent(player, "hello", false);
-
-    new LanguageEditorGui.Input().onChat(typed);
-
-    assertThat(typed.isCancelled()).isFalse();
   }
 
   @Test
@@ -481,6 +547,36 @@ class LanguageEditorGuiTest extends AdaptTestBase {
       if (menu.onClose() != null) {
         menu.onClose().accept(this);
       }
+    }
+  }
+
+  private static final class Dialogs implements MenuPrompts {
+    private String title;
+    private String current;
+    private Consumer<String> answer;
+
+    @Override
+    public boolean available(PlayerRef viewer) {
+      return true;
+    }
+
+    @Override
+    public void text(PlayerRef viewer, String title, String current, int maxLength, Consumer<String> answer, Runnable cancelled) {
+      this.title = title;
+      this.current = current;
+      this.answer = answer;
+    }
+
+    @Override
+    public void number(PlayerRef viewer, String title, double current, Double min, Double max, Double step,
+                       DoubleConsumer answer, Runnable cancelled) {
+      throw new AssertionError("no number prompts");
+    }
+
+    @Override
+    public void choice(PlayerRef viewer, String title, List<String> options, int current, IntConsumer answer,
+                       Runnable cancelled) {
+      throw new AssertionError("no choice prompts");
     }
   }
 }

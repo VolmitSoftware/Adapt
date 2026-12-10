@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.discovery;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -110,10 +111,11 @@ public final class AimedWarning extends PairAbility<AimedWarning.Config> {
     }
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.action().isRightClick() && BlockingShields.isShield(player.inventory().hand(e.hand() == null ? Hand.MAIN_HAND : e.hand()))
+    if (e.startsItemUse() && BlockingShields.isShield(player.inventory().hand(e.hand() == null ? Hand.MAIN_HAND : e.hand()))
         && !warned.isEmpty()) {
       raised.put(player.uuid(), System.currentTimeMillis());
     }

@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.Pose;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Loc;
@@ -61,7 +62,7 @@ class AgilityHungerRefusalTest {
     player.setVelocity(Vec3.ZERO);
 
     adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, FakeItem.empty(), null,
-        null, null, null, null));
+        null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(player.velocity()).isEqualTo(Vec3.ZERO);
     assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Too hungry"));

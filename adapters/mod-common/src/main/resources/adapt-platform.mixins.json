@@ -25,6 +25,7 @@
     "LivingEntityAccess",
     "MinecraftServerStorageAccess",
     "MinecraftServerTickMixin",
+    "MobAccess",
     "MobAwarenessMixin",
     "MobSunBurnMixin",
     "MushroomCowAccess",

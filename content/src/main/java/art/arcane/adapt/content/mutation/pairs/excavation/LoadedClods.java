@@ -27,7 +27,6 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -65,17 +64,10 @@ public final class LoadedClods extends PairAbility<LoadedClods.Config> {
     statLore(v, level >= 3 ? Format.pc(getConfig().ricochetShare, 0) : "0", 3);
   }
 
-  @Handle(priority = EventPriority.HIGH)
-  public void on(ProjectileHitEvent e) {
-    clod(Clods.of(e));
-  }
-
   private void clod(@Nullable Clods.Hit hit) {
     if (hit != null && getActiveLevel(hit.owner()) > 0) {
       pending.mark(hit, 1D);
-      if (hit.flight() != null) {
-        flights.put(hit.target().uuid(), new Flown(hit.flight(), hit.block()));
-      }
+      flights.put(hit.target().uuid(), new Flown(hit.flight(), hit.block()));
     }
   }
 

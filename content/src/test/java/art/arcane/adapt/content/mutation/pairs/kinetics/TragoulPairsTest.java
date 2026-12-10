@@ -118,6 +118,22 @@ class TragoulPairsTest {
   }
 
   @Test
+  void lanceDrainSkipsAMountedHitAsChargeLanceDoes() {
+    k.learn(AbilitySlot.SECOND, 1, LanceDrain.class);
+    k.bench.upgrade("kinetics", Lancer.class, 1);
+    k.holdSpear();
+    k.bench.player.setHealth(10D);
+    FakeLiving horse = k.bench.world.add(new FakeLiving(Id.minecraft("horse"), k.bench.player.location()));
+    horse.addPassenger(k.bench.player);
+    Loc from = k.bench.player.location();
+    k.bench.adapt.post(new PlayerMoveEvent(k.bench.player, from, from.add(0.3D, 0D, 0D)));
+
+    k.bench.kit.hit(k.bench.player, k.zombie(0.5D, 2.5D), 4D, false);
+
+    assertThat(k.bench.player.health()).isEqualTo(10D);
+  }
+
+  @Test
   void lanceDrainNeedsARun() {
     k.learn(AbilitySlot.SECOND, 1, LanceDrain.class);
     k.bench.upgrade("kinetics", Lancer.class, 1);
@@ -141,6 +157,23 @@ class TragoulPairsTest {
     k.bench.adapt.post(new EntityDamageEvent(k.bench.player, DamageCause.ENTITY_ATTACK, Id.minecraft("mob_attack"), 12D,
         FinalDamage.IDENTITY));
 
+    assertThat(k.bench.count(BONE)).isEqualTo(5);
+  }
+
+  @Test
+  void bracedMarrowGivesTheBoneBackWhenDeathlessThenSavesFromTheHit() {
+    k.learn(AbilitySlot.THIRD, 1, BracedMarrow.class);
+    k.bench.upgrade("tragoul", Deathless.class, 1);
+    k.holdMace();
+    k.bench.player.inventory().setItem(5, FakeItem.of("bone").copyWithAmount(5));
+    k.smash(k.zombie(1.5D, 0.5D), 4F);
+    k.quakeBrace();
+    k.bench.player.setHealth(2D);
+
+    EntityDamageEvent hit = k.bench.adapt.post(new EntityDamageEvent(k.bench.player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("mob_attack"), 12D, FinalDamage.IDENTITY));
+
+    assertThat(hit.isCancelled()).isTrue();
     assertThat(k.bench.count(BONE)).isEqualTo(5);
   }
 

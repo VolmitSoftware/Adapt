@@ -203,7 +203,7 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
     registerMilestone("challenge_pick_ores_5k", "pickaxe.ores", 5000, () -> getConfig().emeraldBonus * 2);
     registerMastery(Veinbreaker.ID, Text.key("adapt.skill.pickaxe.mastery.veinbreaker"), Veinbreaker.MEMBERS,
         new Mastery.Voice(Sounds.BLOCK_DEEPSLATE_BREAK, 0.7F));
-    registerMastery(Borer.ID, Text.key("adapt.skill.pickaxe.mastery.borer"), Borer.MEMBERS,
+    registerMastery(Borer.ID, Text.key("adapt.skill.pickaxe.mastery.borer"), Borer.MEMBERS, Borer.CARRIERS,
         new Mastery.Voice(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.84F));
     registerMastery(OreReader.ID, Text.key("adapt.skill.pickaxe.mastery.ore_reader"), OreReader.MEMBERS,
         new Mastery.Voice(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.94F));
@@ -286,7 +286,7 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     reach(e.player(), e.player().inventory().mainHand());
   }
@@ -296,13 +296,13 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
     reach(e.player(), e.player().inventory().mainHand());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     e.player().removeModifier(Attributes.BLOCK_INTERACTION_RANGE, MASTERWORK_REACH);
     reachMining.forget(e.player().uuid());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerDeathEvent e) {
     e.player().removeModifier(Attributes.BLOCK_INTERACTION_RANGE, MASTERWORK_REACH);
   }

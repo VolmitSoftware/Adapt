@@ -1,15 +1,12 @@
 package art.arcane.adapt.mod.fidelity.hold;
 
 import art.arcane.adapt.api.attribute.Attributes;
-import art.arcane.adapt.api.declare.EntityKind;
 import art.arcane.adapt.api.hold.Hold;
 import art.arcane.adapt.api.hold.HoldEnd;
 import art.arcane.adapt.api.hold.HoldImpact;
 import art.arcane.adapt.api.hold.HoldSpec;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.internal.HostPlatform;
-import art.arcane.adapt.api.projectile.ThrownPort;
-import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.client.link.FidelityChannels;
 import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
 import art.arcane.adapt.client.protocol.fidelity.MotionFrame;
@@ -25,8 +22,6 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.BlockRef;
-import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -142,23 +137,8 @@ final class HoldRuntime {
             mob.setAware(false);
             restoreAware = true;
         }
-        ModHold hold = new ModHold(this, holder, fixed, target, null, spec, body, mass, maxMass, limit, restoreAware);
+        ModHold hold = new ModHold(this, holder, fixed, target, spec, body, mass, maxMass, limit, restoreAware);
         open(hold, target.uuid());
-        return Optional.of(hold);
-    }
-
-    Optional<Hold> beginBlock(PlayerRef holder, BlockRef block, HoldSpec spec, double mass, double maxMass) {
-        Optional<HoldBody> spawned = HoldBodies.spawn(hand(holder, spec));
-        if (spawned.isEmpty()) {
-            return Optional.empty();
-        }
-        HoldBody body = spawned.get();
-        BlockStateRef state = block.state();
-        body.seatBlock(state);
-        block.setType(Id.minecraft("air"), true);
-        int limit = HoldMath.limitTicks(spec.maxTicks(), HoldSpec.BreakFree.NEVER, mass, maxMass, false);
-        ModHold hold = new ModHold(this, holder, null, null, state, spec, body, mass, maxMass, limit, false);
-        open(hold, body.entity().uuid());
         return Optional.of(hold);
     }
 
@@ -203,7 +183,7 @@ final class HoldRuntime {
 
     private void tickHold(ModHold hold) {
         LivingRef holder = hold.holderOrNull();
-        EntityRef target = hold.targetOrNull();
+        EntityRef target = hold.held();
         if (holder != null && ((holder instanceof PlayerRef player && !player.isOnline()) || holder.isDead()
                 || !holder.isValid())) {
             end(hold, HoldEnd.Reason.HOLDER_GONE, null);
@@ -214,7 +194,7 @@ final class HoldRuntime {
             return;
         }
         WorldRef world = holder != null ? holder.world() : hold.fixedOrNull().world();
-        if (target != null && (!target.isValid() || target.isDead() || !target.world().equals(world))) {
+        if (!target.isValid() || target.isDead() || !target.world().equals(world)) {
             end(hold, HoldEnd.Reason.TARGET_GONE, null);
             return;
         }
@@ -228,7 +208,7 @@ final class HoldRuntime {
         if (target instanceof PlayerRef held) {
             follow(held, hand);
         }
-        if (target != null && !passListeners.isEmpty()) {
+        if (!passListeners.isEmpty()) {
             passes(hold, target);
         }
         float struggle = HoldMath.struggle(ticks, hold.limitTicks(), hold.mass(), hold.maxMass());
@@ -268,19 +248,15 @@ final class HoldRuntime {
             fixed.remove(hold);
         }
         byTarget.values().remove(hold);
-        Loc at = hold.body().entity().location();
         hold.body().unseat();
         hold.body().discard();
-        EntityRef target = hold.targetOrNull();
+        EntityRef target = hold.held();
         if (hold.restoreAware() && target instanceof MobRef mob) {
             mob.setAware(true);
         }
         broadcast(hold, true);
         Vec3 thrown = reason == HoldEnd.Reason.THROWN && velocity != null ? velocity : Vec3.ZERO;
-        BlockStateRef block = hold.block();
-        if (block != null) {
-            throwBlock(hold, block, at, thrown);
-        } else if (target != null && target.isValid() && reason == HoldEnd.Reason.THROWN) {
+        if (target.isValid() && reason == HoldEnd.Reason.THROWN) {
             target.setFallDistance(0.0F);
             target.setVelocity(thrown);
             flights.add(new Flight(hold, target, thrown));
@@ -289,23 +265,6 @@ final class HoldRuntime {
         if (onEnd != null) {
             onEnd.accept(new HoldEnd(hold, reason, reason == HoldEnd.Reason.THROWN ? thrown : null));
         }
-    }
-
-    private void throwBlock(ModHold hold, BlockStateRef block, Loc at, Vec3 velocity) {
-        double speed = velocity.length();
-        AtomicBoolean landed = new AtomicBoolean();
-        ThrownSpec spec = ThrownSpec.builder(EntityKind.THROWN_BLOCK.id())
-                .spin(speed > 0.1D ? 12.0D : 0.0D)
-                .gravity(0.06D)
-                .damage(HoldMath.contactDamage(speed, hold.mass()))
-                .placeOnLand()
-                .onHit(hit -> {
-                    if (landed.compareAndSet(false, true)) {
-                        impact(hold, null, hit.at(), speed, hit.entity(), HoldMath.faceNormal(velocity, false));
-                    }
-                })
-                .build();
-        ThrownPort.current().throwBlock(hold.holder(), block, at, velocity, spec);
     }
 
     private void tickFlights() {
@@ -359,7 +318,7 @@ final class HoldRuntime {
         return null;
     }
 
-    private void impact(ModHold hold, @Nullable EntityRef thrown, Loc at, double speed, @Nullable EntityRef struck,
+    private void impact(ModHold hold, EntityRef thrown, Loc at, double speed, @Nullable EntityRef struck,
                         Vec3 normal) {
         Consumer<HoldImpact> onImpact = hold.spec().onImpact();
         if (onImpact != null) {
@@ -391,7 +350,7 @@ final class HoldRuntime {
     void onAct(UUID player, MotionFrame.HoldAct act) {
         if (act.kind() == MotionFrame.HoldAct.Kind.BREAK_FREE) {
             ModHold held = byTarget.get(player);
-            if (held != null && held.targetOrNull() instanceof PlayerRef && held.tap() >= HoldMath.BREAK_FREE_TAPS) {
+            if (held != null && held.held() instanceof PlayerRef && held.tap() >= HoldMath.BREAK_FREE_TAPS) {
                 end(held, HoldEnd.Reason.BROKE_FREE, null);
             }
             return;
@@ -412,9 +371,9 @@ final class HoldRuntime {
     }
 
     private void broadcast(ModHold hold, boolean ended) {
-        EntityRef target = hold.targetOrNull();
-        int targetId = ended ? -1 : (target != null ? target.entityId() : hold.body().entity().entityId());
-        MotionFrame.HoldState frame = new MotionFrame.HoldState(hold.holder().entityId(), targetId, hold.isBlock(),
+        EntityRef target = hold.held();
+        int targetId = ended ? -1 : target.entityId();
+        MotionFrame.HoldState frame = new MotionFrame.HoldState(hold.holder().entityId(), targetId,
                 hold.spec().handOffset(), hold.struggle());
         Loc origin = hold.holder().location();
         List<UUID> inRange = new ArrayList<>();
@@ -459,14 +418,7 @@ final class HoldRuntime {
             if (holder != null) {
                 holder.removeModifier(Attributes.MOVEMENT_SPEED, SLOW_KEY);
             }
-            BlockStateRef block = hold.block();
-            if (block != null) {
-                BlockRef at = hold.body().entity().world().blockAt(hold.body().entity().location());
-                if (at.isAir()) {
-                    at.setState(block, false);
-                }
-            }
-            if (hold.restoreAware() && hold.targetOrNull() instanceof MobRef mob) {
+            if (hold.restoreAware() && hold.held() instanceof MobRef mob) {
                 mob.setAware(true);
             }
             hold.body().unseat();

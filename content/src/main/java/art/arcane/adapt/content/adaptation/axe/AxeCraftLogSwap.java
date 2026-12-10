@@ -99,7 +99,7 @@ public class AxeCraftLogSwap extends SimpleAdaptation<AxeCraftLogSwap.Config> {
   public void addStats(int level, StatLines v) {
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(CraftItemEvent e) {
     PlayerRef p = e.player();
     if (p == null || !hasActiveAdaptation(p)) {

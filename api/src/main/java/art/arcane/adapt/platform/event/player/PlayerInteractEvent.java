@@ -120,6 +120,24 @@ public class PlayerInteractEvent extends AdaptEvent implements Cancellable {
     return clickedBlock != null ? useBlock == UseResult.DENY : useItem == UseResult.DENY;
   }
 
+  /**
+   * True when this click starts a use of the held item, such as drawing a bow or raising a shield: a right click on
+   * air or a block whose item use is not denied. The block use and {@link #isCancelled()} do not matter, so a right
+   * click on a block whose use was denied still starts it. A handler reading this needs {@code ReceiveCancelledEvents}.
+   */
+  public boolean startsItemUse() {
+    return action.isRightClick() && useItem != UseResult.DENY;
+  }
+
+  /**
+   * {@link #startsItemUse()} for a click no block took: a right click on air, or on a block whose use was denied.
+   * Paper posts a right click at the air as a click on the block its own ray ends on, with the block use denied, so a
+   * use meant only for the air reads this. A handler reading this needs {@code ReceiveCancelledEvents}.
+   */
+  public boolean startsAirItemUse() {
+    return startsItemUse() && (clickedBlock == null || useBlock == UseResult.DENY);
+  }
+
   /** {@code true} denies both uses; {@code false} resets each denied use to {@link UseResult#DEFAULT}. */
   @Override
   public void setCancelled(boolean cancelled) {

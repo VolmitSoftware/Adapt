@@ -104,7 +104,7 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (e.entity().type().equals(PIGLIN) && e.causingEntity() instanceof PlayerRef attacker) {
       provoke(attacker);
@@ -125,7 +125,7 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
     });
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef p)
         || (e instanceof EntityDamageByEntityEvent byEntity && NetherBlastWard.isGhastFireball(byEntity.damager()))) {

@@ -18,9 +18,10 @@ public final class ClientProtocol {
    * adaptation; version 11 was never released and is served as version 10. Version 13 carries each masterwork group's
    * perk and the stat lines of an adaptation's levels past its max, and takes {@link Route.Masterwork} and
    * {@link ClientFrame.Unmasterwork}. Version 14 carries each skill's Masteries and capstone, their costs and the ones
-   * a player bought, and takes {@link ClientFrame.BuyMastery}; it no longer carries masterwork groups.
+   * a player bought, and takes {@link ClientFrame.BuyMastery}; it no longer carries masterwork groups. Version 15
+   * carries the label of a Mastery's own menu and takes {@link ClientFrame.OpenMastery}.
    */
-  public static final int VERSION = 14;
+  public static final int VERSION = 15;
   /**
    * The oldest wire version this codec still serves: such a session gets every frame in that version's form and no
    * masterwork state.
@@ -41,6 +42,8 @@ public final class ClientProtocol {
   public static final int MASTERWORK_PAGE_VERSION = 13;
   /** The first wire version with Masteries and capstones: older sessions see none and cannot buy them. */
   public static final int MASTERIES_VERSION = 14;
+  /** The first wire version that carries a Mastery's menu label and takes {@link ClientFrame.OpenMastery}. */
+  public static final int MASTERY_MENU_VERSION = 15;
 
   public static final int SCREENS = 1;
   public static final int PANEL = 1 << 1;
@@ -105,10 +108,12 @@ public final class ClientProtocol {
   public static final int THEMED_PANEL = 1 << 20;
   /** The server lists each skill's guide pages ({@link ServerFrame.SkillGuides}). */
   public static final int GUIDES = 1 << 21;
+  /** The Mutate lead pick opens the client's own page ({@link Route.MutateLeads}). Needs {@link #MUTATE_SPREAD}. */
+  public static final int MUTATE_LEADS = 1 << 30;
   /** Every bit this codec knows: the UI bits above and the fidelity bits 22 to 29 of {@link FidelityProtocol}. */
   public static final int ALL = SCREENS | PANEL | HUD | TOASTS | ITEMS | INSIGHT | JUMPS | MUTATE | KEPT | TOOLS | MUTATE_SPREAD
       | XP_GUIDE | SPENDING | UNMUTATE | SKILL_TOASTS | GROUP_LABELS | SHORT_NAMES | RECIPES | ASSETS | SKINS | THEMED_PANEL
-      | GUIDES | FidelityProtocol.MODDED_TIER;
+      | GUIDES | MUTATE_LEADS | FidelityProtocol.MODDED_TIER;
 
   private ClientProtocol() {
   }

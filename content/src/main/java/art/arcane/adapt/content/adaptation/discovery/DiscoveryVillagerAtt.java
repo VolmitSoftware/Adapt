@@ -122,8 +122,8 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
     return effectiveness(getConfig().maxEffectiveness, getConfig().effectivenessBase, multiplier);
   }
 
-  private int getXpTaken(double level) {
-    return xpCost(getConfig().levelCostAdd, getConfig().amplifier, getConfig().levelDrain, level);
+  private int getXpTaken(int level) {
+    return xpCost(getConfig().levelCostAdd, getConfig().amplifier, getConfig().levelDrain, costLevel(level));
   }
 
   static double effectiveness(double configuredMaximum, double base, double multiplier) {
@@ -150,12 +150,17 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
       restoreHeroEffect(p, stale.level(), stale.previousEffect(), stale.startedAt());
     }
     int level = getActiveLevel(p);
-    if (!isVillager(villager) || level <= 0 || !AdaptApi.platform().host().animals().isAdult(villager)
-        || ThreadLocalRandom.current().nextDouble() > getEffectiveness(getLevelPercent(level))) {
+    if (!isVillager(villager) || level <= 0 || !AdaptApi.platform().host().animals().isAdult(villager)) {
+      return;
+    }
+    if (ThreadLocalRandom.current().nextDouble() > getEffectiveness(getLevelPercent(level))) {
+      if (masterworked(p)) {
+        HudStatus.show(p, TextFormat.GRAY + Text.key("adapt.discovery.villager.no_deal").resolve());
+      }
       return;
     }
 
-    int cost = masterworked(p) ? 0 : getXpTaken(level);
+    int cost = getXpTaken(level);
     if (cost > 0 && p.level() - cost < preference(p, XP_RESERVE).amount()) {
       HudStatus.show(p, TextFormat.RED + Text.key("adapt.discovery.villager.needs")
           .withMarkup("levels", String.valueOf(cost + preference(p, XP_RESERVE).amount())).resolve());

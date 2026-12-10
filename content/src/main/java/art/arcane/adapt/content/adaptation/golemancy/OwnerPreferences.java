@@ -46,7 +46,7 @@ final class OwnerPreferences {
     for (PlayerPreference<?> preference : adaptation.getPlayerPreferences()) {
       player.preferences().saved(adaptation.getId(), preference.id()).ifPresent((String value) -> saved.put(preference.id(), value));
     }
-    return new Known(Map.copyOf(saved), adaptation.getLevel(player));
+    return new Known(Map.copyOf(saved), adaptation.ownerEffectLevel(player.uuid()));
   }
 
   private record Known(Map<String, String> saved, int level) {

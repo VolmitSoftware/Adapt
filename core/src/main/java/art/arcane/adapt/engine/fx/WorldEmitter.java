@@ -29,7 +29,8 @@ import java.util.function.Supplier;
  * viewer whose client negotiated shapes gets each shape as one {@link FxFrame.Shape} instead of its particles.
  */
 public final class WorldEmitter implements FxEmitter {
-  static final WorldEmitter NO_OP = new WorldEmitter();
+  /** Draws nothing. */
+  public static final WorldEmitter NO_OP = new WorldEmitter();
   /** The viewers a running cue fallback must not reach, since the cue already plays for them; null outside one. */
   private static final ThreadLocal<Predicate<PlayerRef>> FALLBACK = new ThreadLocal<>();
   private static final double[] CIRCLE_8 = buildCircle(8);

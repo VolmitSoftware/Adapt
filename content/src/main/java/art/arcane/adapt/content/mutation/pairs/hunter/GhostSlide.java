@@ -21,6 +21,7 @@ import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -145,7 +146,7 @@ public final class GhostSlide extends PairAbility<GhostSlide.Config> {
       if (entity instanceof MobRef mob) {
         LivingRef target = mob.target();
         if (target != null && target.uuid().equals(player.uuid())) {
-          AdaptApi.scheduler().runEntity(mob, () -> mob.setTarget(null));
+          LoseTarget.drop(mob);
         }
       }
     }

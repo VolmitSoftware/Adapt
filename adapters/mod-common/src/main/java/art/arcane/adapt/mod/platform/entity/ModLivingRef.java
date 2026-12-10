@@ -146,6 +146,11 @@ public class ModLivingRef extends ModEntityRef implements LivingRef {
     }
 
     @Override
+    public double lastHurtAmount() {
+        return ((art.arcane.adapt.mod.mixin.LivingEntityAccess) living()).adapt$lastHurt();
+    }
+
+    @Override
     public void setLastHurtAmount(double amount) {
         ((LivingEntityAccess) living()).adapt$setLastHurt((float) amount);
     }

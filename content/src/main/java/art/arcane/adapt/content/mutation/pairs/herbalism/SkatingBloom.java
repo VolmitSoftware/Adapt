@@ -47,7 +47,7 @@ public final class SkatingBloom extends PairAbility<SkatingBloom.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
-    if (!e.changedBlock() || !player.isOnGround() || !skating(player)) {
+    if (!e.changedBlock() || !player.isOnGround() || player.vehicle() != null || !skating(player)) {
       return;
     }
     int level = getActiveLevel(player);

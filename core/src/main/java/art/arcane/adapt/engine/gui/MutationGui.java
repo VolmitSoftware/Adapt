@@ -73,6 +73,8 @@ public final class MutationGui {
   private static final Id KEPT = Id.minecraft("chest");
   private static final Id TOOLS = Id.minecraft("iron_pickaxe");
   private static final Id UNMUTATE = Id.minecraft("grindstone");
+  /** Lets a player merge two of their own skills; every Mutate path checks it in {@link #merge}. */
+  public static final String PERMISSION = "adapt.mutate";
   /** Lets a player undo anyone's mutations by command, and their own from the skill page without debug mode. */
   public static final String UNMUTATE_PERMISSION = "adapt.mutate.reset";
 
@@ -116,7 +118,10 @@ public final class MutationGui {
         .setRole(MenuRole.ACTION);
   }
 
-  /** Skills the player can mutate now (the pack lead picker for pack viewers); picking one opens its Mutate flow. */
+  /**
+   * Skills the player can mutate now (the client's own lead page or the pack lead picker where the viewer has one);
+   * picking one opens its Mutate flow.
+   */
   public static void openLeads(PlayerRef player) {
     openLeads(player, 0);
   }
@@ -385,8 +390,21 @@ public final class MutationGui {
     return result;
   }
 
-  /** Mutates with every rule checked again and plays the mutation sound when it went through. */
+  /**
+   * Mutates with every rule checked again and plays the mutation sound when it went through. Every Mutate path ends
+   * here: without {@link #PERMISSION} the merge is {@link MutationResult.Status#DENIED}, and without the use permission
+   * of either skill it is {@link MutationResult.Status#UNAVAILABLE_SKILL}.
+   */
   public static MutationResult.Status merge(PlayerRef player, AdaptPlayer adaptPlayer, Skill<?> lead, Skill<?> partner) {
+    if (lead == null || partner == null) {
+      return MutationResult.Status.UNKNOWN_SKILL;
+    }
+    if (!player.hasPermission(PERMISSION)) {
+      return MutationResult.Status.DENIED;
+    }
+    if (!lead.hasUsePermission(player) || !partner.hasUsePermission(player)) {
+      return MutationResult.Status.UNAVAILABLE_SKILL;
+    }
     MutationResult.Status result = PlayerApi.profile(adaptPlayer).mutate(lead.getId(), partner.getId()).status();
     if (result == MutationResult.Status.MUTATED) {
       SkillUpgrades.SOUNDS.mutation(Kits.of(lead).sounds(), Kits.of(partner).sounds(), SoundStage.following(lead, player));

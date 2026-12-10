@@ -78,6 +78,6 @@ class WhistleRefusalsTest {
     pets.player.holding(pets.whistle());
     pets.player.setSneaking(true);
     pets.bench.adapt.post(new PlayerInteractEvent(pets.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        pets.player.inventory().mainHand(), null, BlockFace.UP, new Vec3(0D, 0D, 0D), UseResult.DEFAULT, UseResult.DEFAULT));
+        pets.player.inventory().mainHand(), null, BlockFace.UP, new Vec3(0D, 0D, 0D), UseResult.DENY, UseResult.DEFAULT));
   }
 }

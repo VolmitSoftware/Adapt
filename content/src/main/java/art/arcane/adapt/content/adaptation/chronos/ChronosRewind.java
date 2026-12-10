@@ -160,9 +160,14 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     ChronosGesture.forget(id);
   }
 
+  /**
+   * Any teleport ends the recorded way, so a Backstep cannot undo another plugin's teleport. Rewind's own teleports
+   * land before {@code remember} opens the next Backstep, and a Backstep removes its way before it teleports.
+   */
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerTeleportEvent e) {
     trails.remove(e.player().uuid());
+    backsteps.remove(e.player().uuid());
   }
 
   @Handle(priority = EventPriority.MONITOR)

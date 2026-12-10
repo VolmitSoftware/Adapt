@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -82,6 +83,7 @@ public final class BoxedIn extends HurlAbility<BoxedIn.Config> {
       }
       UnarmedFx.flyTo(AdaptApi.platform().host().items().create(type, 1), player.eyeLocation(), block.center());
       block.setType(type, false);
+      TemporaryBlocks.hold(block);
       placed.add(new Placed(block, type));
     }
     if (placed.isEmpty()) {
@@ -97,6 +99,7 @@ public final class BoxedIn extends HurlAbility<BoxedIn.Config> {
   /** Takes the box down; each block goes back to a living player, or drops where it stood. */
   private void collapse(PlayerRef player, List<Placed> placed) {
     for (Placed block : placed) {
+      TemporaryBlocks.release(block.block());
       if (!block.type().equals(block.block().type())) {
         continue;
       }

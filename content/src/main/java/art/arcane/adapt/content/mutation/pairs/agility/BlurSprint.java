@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.agility;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
 import java.util.UUID;
 import java.util.Map;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.api.viewer.LayerSpec;
@@ -109,7 +110,7 @@ public final class BlurSprint extends PairAbility<BlurSprint.Config> {
         || !shooter.target().uuid().equals(use.player().uuid())) {
       return Outcome.MISSED;
     }
-    shooter.setTarget(null);
+    LoseTarget.drop(shooter);
     LostTargetGoal.start(shooter, getConfig().searchTicks);
     cue(shooter.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).entity("runner", use.player().uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx.burst(Particles.SMOKE, 6, 0.3D));
     return Outcome.INSTANT;

@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBrewingStand;
@@ -84,6 +85,21 @@ class EagleDraughtTest {
 
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bow, null, null,
         null, UseResult.DENY, UseResult.DEFAULT));
+
+    assertThat(husk.effect(Id.minecraft("glowing"))).isNotNull();
+  }
+
+  @Test
+  void drawingTheBowOnABlockWhoseUseIsDeniedStillSpotsTheMobItAimsAt() {
+    bench.ability("brewing", "ranged", AbilitySlot.SECOND, 3);
+    EagleDraught ability = bench.handler("brewing", "ranged", AbilitySlot.SECOND, EagleDraught.class);
+    BrewTestKit.drink(bench, finish(ability.getBrewingRecipes().get(0)));
+    FakeLiving husk = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 8.5D);
+    ItemRef bow = FakeItem.of("bow");
+    bench.player.holding(bow);
+
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, bow,
+        bench.world.blockAt(0, SignatureBench.Y, 2), BlockFace.NORTH, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(husk.effect(Id.minecraft("glowing"))).isNotNull();
   }

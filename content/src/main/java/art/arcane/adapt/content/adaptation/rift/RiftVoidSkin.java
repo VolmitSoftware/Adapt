@@ -163,8 +163,8 @@ public class RiftVoidSkin extends SimpleAdaptation<RiftVoidSkin.Config> implemen
 
     int reserve = switch (preference(p, RESERVE)) { case NONE -> 0; case ONE -> 1; case FOUR -> 4; };
     escape.attempt(p, e, new RiftVoidEscape.Plan(reserve, preferenceEnabled(p, SPAWN), getConfig().searchRadius,
-        getConfig().minRadius, getCooldownMillis(level), getResistanceTicks(level), getResistanceAmplifier(),
-        masterworked(p)));
+        getConfig().minRadius, getCooldownMillis(level), getResistanceTicks(level, masterworked(p)),
+        getResistanceAmplifier()));
   }
 
   @Handle
@@ -187,8 +187,9 @@ public class RiftVoidSkin extends SimpleAdaptation<RiftVoidSkin.Config> implemen
     return Math.max(getConfig().minimumCooldownMillis, value);
   }
 
-  private int getResistanceTicks(int level) {
-    return Math.max(20, getConfig().resistanceTicksBase + (level * getConfig().resistanceTicksPerLevel));
+  private int getResistanceTicks(int level, boolean masterworked) {
+    int ticks = Math.max(20, getConfig().resistanceTicksBase + (level * getConfig().resistanceTicksPerLevel));
+    return masterworked ? (int) Math.round(ticks * Math.max(1D, getConfig().masterworkResistanceMultiplier)) : ticks;
   }
 
   private int getResistanceAmplifier() {
@@ -268,6 +269,8 @@ public class RiftVoidSkin extends SimpleAdaptation<RiftVoidSkin.Config> implemen
     double minRadius = 4;
     @ConfigDoc(value = "Skill XP granted when an escape triggers.", impact = "Higher values grant more skill XP per escape.")
     double xpOnEscape = 40;
+    @ConfigDoc(value = "Masterwork: multiplies the Resistance time after an escape.", impact = "Higher values keep a masterworked escape protected longer; the escape still costs a pearl.")
+    double masterworkResistanceMultiplier = 2D;
     @ConfigDoc(value = "Last Door Mastery: ticks of Invisibility an escape gives.", impact = "Higher values keep you hidden longer after Void Skin saves you.")
     int lastDoorInvisibleTicks = 200;
 

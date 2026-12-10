@@ -27,7 +27,7 @@ masterwork = "Right-click a slowed mob with the bottle to spend stored seconds a
 masterwork = "When five stacks root a mob, every other hostile nearby takes one stack of slowed time."
 
 [chronos.instant_recall]
-masterwork = "Recall no longer uses up the clock, and mobs near the spot you vanished from are slowed."
+masterwork = "Mobs near the spot you vanished from are slowed."
 
 [chronos.time_bomb]
 masterwork = "Your own field no longer slows or fatigues you."

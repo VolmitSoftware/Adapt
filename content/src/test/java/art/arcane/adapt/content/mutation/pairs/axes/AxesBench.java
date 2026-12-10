@@ -69,7 +69,7 @@ final class AxesBench {
   /** Left-clicks the air so Worldsplitter throws the held axe; the axe in flight, or null when nothing was thrown. */
   ProjectileRef worldsplitterThrow() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, FakeItem.empty(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
     for (EntityRef entity : bench.world.entities()) {
       if (entity instanceof ProjectileRef ball && ball.isValid() && bench.player.uuid().equals(ball.shooterId())) {
         return ball;

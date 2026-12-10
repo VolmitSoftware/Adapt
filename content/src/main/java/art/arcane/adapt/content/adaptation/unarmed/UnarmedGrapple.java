@@ -121,7 +121,7 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
     grab.strike(p, attack.target(), attack.level());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     if (!e.isSneaking()) {
       grab.unsneak(e.player());

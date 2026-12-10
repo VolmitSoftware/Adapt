@@ -56,7 +56,7 @@ public final class TailoredStride extends PairAbility<TailoredStride.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
-    if (!player.isSprinting()) {
+    if (!player.isSprinting() || player.vehicle() != null) {
       tailored.remove(player.uuid());
       return;
     }

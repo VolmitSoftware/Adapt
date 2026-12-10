@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -90,7 +91,7 @@ public final class ShadowDash extends PairAbility<ShadowDash.Config> {
       if (nearby instanceof MobRef mob) {
         LivingRef target = mob.target();
         if (target != null && target.uuid().equals(player.uuid())) {
-          mob.setTarget(null);
+          LoseTarget.drop(mob);
           lost++;
         }
       }
@@ -101,7 +102,7 @@ public final class ShadowDash extends PairAbility<ShadowDash.Config> {
     used.merge(player.uuid(), 1, Integer::sum);
     if (DecoyPort.current().available()) {
       DecoyPort.current().spawn(player, player.location(), DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DECOY)
-          .lifetimeTicks(SMOKE_TICKS).lureRadius(radius).hitsToBreak(1).build());
+          .lifetimeTicks(SMOKE_TICKS).hitsToBreak(1).build());
     }
     cue(player.location(), AgilityMoves.cue(CUE_SMOKE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.SMOKE, 8, 0.4D));
     return Outcome.INSTANT;

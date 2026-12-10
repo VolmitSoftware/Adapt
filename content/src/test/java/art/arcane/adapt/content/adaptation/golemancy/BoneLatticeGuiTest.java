@@ -67,7 +67,7 @@ class BoneLatticeGuiTest extends AdaptTestBase {
     lenient().when(adaptPlayer.section(GolemRoster.section())).thenReturn(roster);
     frame = mock(GolemBoneFrame.class);
     lenient().when(frame.adaptPlayer(player)).thenReturn(Optional.of(adaptPlayer));
-    lenient().when(frame.ownerLevel(VIEWER)).thenReturn(2);
+    lenient().when(frame.ownerEffectLevel(VIEWER)).thenReturn(2);
     lenient().when(frame.latticeSlots(anyInt())).thenReturn(1);
     lenient().when(frame.mostLatticeSlots()).thenReturn(2);
     lenient().when(frame.slotUnlockLevel(anyInt())).thenReturn(4);

@@ -76,7 +76,7 @@ final class HoningBench {
   /** A main-hand left click in the air with what the player holds: one Machete swing. */
   PlayerInteractEvent swing() {
     return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   /** A sneaking main-hand right click on a grindstone placed beside the player: one Whetstone Ritual attempt. */

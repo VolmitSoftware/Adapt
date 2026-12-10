@@ -1,5 +1,6 @@
 package art.arcane.adapt.mod.platform.entity;
 
+import art.arcane.adapt.mod.feature.mixin.MobSelectorsAccess;
 import art.arcane.adapt.mod.platform.ModContentAliases;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.mod.platform.mixin.MushroomCowAccess;
@@ -26,7 +27,12 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.Fox;
@@ -364,6 +370,29 @@ public final class ModAnimalOps implements AnimalOps {
         if (handle(warden) instanceof Warden handle && angered != null) {
             handle.clearAnger(angered);
         }
+    }
+
+    @Override
+    public void forgetAggro(EntityRef entity) {
+        if (!(handle(entity) instanceof Mob mob)) {
+            return;
+        }
+        GoalSelector targets = ((MobSelectorsAccess) mob).adapt$targetSelector();
+        for (WrappedGoal goal : List.copyOf(targets.getAvailableGoals())) {
+            if (goal.isRunning()) {
+                goal.stop();
+            }
+        }
+        if (mob instanceof NeutralMob neutral) {
+            neutral.stopBeingAngry();
+        }
+        mob.setTarget(null);
+        mob.setLastHurtByMob(null);
+        mob.setAggressive(false);
+        Brain<?> brain = mob.getBrain();
+        brain.eraseMemory(MemoryModuleType.ATTACK_TARGET);
+        brain.eraseMemory(MemoryModuleType.ANGRY_AT);
+        brain.eraseMemory(MemoryModuleType.UNIVERSAL_ANGER);
     }
 
     private static ResourceKey<LootTable> lootTable(Entity entity) {

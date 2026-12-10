@@ -139,7 +139,7 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
     }
 
     PlayerRef player = e.player();
-    boolean inWater = player.isInWater();
+    boolean inWater = player.isInWater() && player.vehicle() == null;
     if (!inWater && swimSessions.isEmpty()) {
       return;
     }
@@ -172,7 +172,7 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
     withPlayerThread(player, e, () -> endSession(player));
   }
 
-  @Handle(priority = EventPriority.LOWEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.LOWEST)
   public void on(PlayerQuitEvent e) {
     endSession(e.player());
     PredictedMotion.forget(e.player().uuid());

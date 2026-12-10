@@ -6,6 +6,8 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.fx.MasterworkCeremony;
 import art.arcane.adapt.api.service.ServiceRegistration;
 import art.arcane.adapt.content.skill.SkillSwords;
+import art.arcane.adapt.engine.mutation.sound.MutationSoundPlayer;
+import art.arcane.adapt.engine.mutation.sound.SoundStage;
 import art.arcane.adapt.engine.player.EnginePlayerProfile;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.api.fx.Sounds;
@@ -14,6 +16,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
+import art.arcane.adapt.testkit.ThrowingPresentation;
 import art.arcane.adapt.util.config.TomlCodec;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +36,7 @@ class MasterworkMomentTest {
   @TempDir
   Path data;
 
+  private TestPlatform platform;
   private TestAdapt adapt;
   private FakePlayer player;
   private FakePlayer near;
@@ -43,7 +47,7 @@ class MasterworkMomentTest {
 
   @BeforeEach
   void start() {
-    TestPlatform platform = TestPlatform.builder(data).build();
+    platform = TestPlatform.builder(data).build();
     player = platform.player("Smith", 0.5D, 61D, 0.5D);
     near = platform.player("Near", 10.5D, 61D, 0.5D);
     far = platform.player("Far", 500.5D, 61D, 0.5D);
@@ -73,6 +77,19 @@ class MasterworkMomentTest {
     assertThat(near.messages()).isEmpty();
     assertThat(far.messages()).isEmpty();
     assertThat(player.messages()).isEmpty();
+  }
+
+  @Test
+  void aFanfareThatFailsStillMasterworksPlaysTheCeremonyAndIsLogged() {
+    profile.skill(SWORDS).setLevel(AdaptConfig.get().getMutations().getRequiredSkillLevel());
+    RuntimeException failure = ThrowingPresentation.on(player);
+
+    assertThat(profile.masterwork(SWORDS).succeeded()).isTrue();
+    platform.scheduler().advance((int) (MutationSoundPlayer.MASTERWORK_CROWN_MILLIS / SoundStage.MILLIS_PER_TICK) + 1);
+
+    assertThat(profile.isMasterworked(SWORDS)).isTrue();
+    assertThat(played).containsExactly("adapt:swords Smith");
+    assertThat(platform.log().errors()).contains(failure);
   }
 
   @Test

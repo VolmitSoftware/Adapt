@@ -23,6 +23,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.declare.Declarations;
@@ -43,7 +44,6 @@ import art.arcane.adapt.platform.entity.CraftingStation;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -111,18 +111,25 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
     }
   }
 
+  /** A click that opens a held station: a left click, or a right click no block took. */
+  public static boolean opensStation(PlayerInteractEvent e) {
+    return e.hand() == Hand.MAIN_HAND && (e.action().isLeftClick() ? !e.isUseDenied() : e.startsAirItemUse());
+  }
+
+  @ReceiveCancelledEvents
   @Handle
   public void on(PlayerInteractEvent e) {
-    if (e.hand() != Hand.MAIN_HAND) {
+    boolean click = opensStation(e);
+    if (e.hand() != Hand.MAIN_HAND || !click && e.isUseDenied()) {
       return;
     }
-    if (open(e.player(), e.action())) {
+    if (open(e.player(), click)) {
       e.setCancelled(true);
     }
   }
 
   /** Opens the held station; true when the click is refused because the station item is cooling down. */
-  private boolean open(PlayerRef p, InteractAction action) {
+  private boolean open(PlayerRef p, boolean click) {
     if (!hasActiveAdaptation(p)) {
       return false;
     }
@@ -151,14 +158,12 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
       return true;
     }
 
-    if (action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.LEFT_CLICK_AIR && action != InteractAction.LEFT_CLICK_BLOCK) {
+    if (!click) {
       return false;
     }
 
-    boolean masterwork = masterworked(p);
-    int cooldown = masterwork ? getConfig().masterworkCooldown : getConfig().cooldown;
-    int hungerCost = masterwork ? 0 : getConfig().hungerCost;
-    if (stations.open(p, hand.type(), station, cooldown, hungerCost, feedback)) {
+    int cooldown = masterworked(p) ? getConfig().masterworkCooldown : getConfig().cooldown;
+    if (stations.open(p, hand.type(), station, cooldown, getConfig().hungerCost, feedback)) {
       addStat(p, "crafting.stations.portable-opens", 1);
       Mutations.landed(this, p);
     }
@@ -197,7 +202,7 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
     public int cooldown = 125;
     @ConfigDoc(value = "Hunger points consumed each time a portable station is opened.", impact = "Higher values make portable station access cost more food; 0 disables the cost.")
     int hungerCost = 2;
-    @ConfigDoc(value = "Masterwork: reuse wait in ticks after opening a portable station; opening also costs no hunger.", impact = "Lower values let masterworked players reopen stations sooner.")
+    @ConfigDoc(value = "Masterwork: reuse wait in ticks after opening a portable station.", impact = "Lower values let masterworked players reopen stations sooner.")
     int masterworkCooldown = 40;
 
     public Config() {

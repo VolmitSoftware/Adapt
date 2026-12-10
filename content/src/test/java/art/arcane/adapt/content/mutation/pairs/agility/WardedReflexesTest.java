@@ -42,6 +42,7 @@ class WardedReflexesTest {
   void aDodgeInWardedGearDropsExperience() {
     learn(1);
     ward();
+    noWardSidestep();
     AgilityParents.catReflexesAlwaysDodge(bench);
     bench.player.setSprinting(true);
 
@@ -65,6 +66,7 @@ class WardedReflexesTest {
   void aShotAnotherPluginCancelsIsNoDodge() {
     learn(1);
     ward();
+    noWardSidestep();
     AgilityParents.untouchableDodgeChance(bench, 0D);
     bench.adapt.bus().register(bench, EntityDamageByEntityEvent.class, EventPriority.NORMAL,
         (EntityDamageByEntityEvent e) -> e.setCancelled(true));
@@ -73,6 +75,12 @@ class WardedReflexesTest {
     AgilityParents.shot(bench, AgilityMob.at(bench, "skeleton", 0.5D, 8.5D));
 
     assertThat(bench.world.experience()).isEmpty();
+  }
+
+  /** Zeroes the ward's own sidestep chance so only Untouchable's forced sidestep decides the shot. */
+  private void noWardSidestep() {
+    WardedReflexes reflexes = bench.handler("agility", "enchanting", AbilitySlot.THIRD, WardedReflexes.class);
+    reflexes.getConfig().chancePerLevelByLevel = new double[] {0D, 0D, 0D};
   }
 
   private void ward() {

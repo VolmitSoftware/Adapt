@@ -23,6 +23,23 @@ class PatinaClockTest {
   @TempDir
   Path data;
 
+  @Test
+  void theBlockUseThatFollowsABottleClickOnACalfAgesNoCopper() {
+    bench.ability("chronos", "architect", AbilitySlot.THIRD, 1);
+    WatchBench.learnTimeLord(bench);
+    BlockRef copper = copper("copper_block");
+    AuraBench.bottle(bench, 100D);
+
+    AuraBench.clickCalf(bench);
+    double afterCalf = AuraBench.stored(bench);
+    bench.advance(1);
+    AuraBench.use(bench, copper);
+
+    assertThat(afterCalf).isLessThan(100D);
+    assertThat(copper.type().path()).isEqualTo("copper_block");
+    assertThat(AuraBench.stored(bench)).isEqualTo(afterCalf);
+  }
+
   private SignatureBench bench;
 
   @BeforeEach

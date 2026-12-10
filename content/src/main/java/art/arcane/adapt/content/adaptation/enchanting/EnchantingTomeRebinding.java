@@ -115,7 +115,7 @@ public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebi
   }
 
   private int getXpCost(int level) {
-    return tomeXpCost(getConfig().xpCostBase, getConfig().xpCostFactor, getConfig().minXpCost, getLevelPercent(level));
+    return tomeXpCost(getConfig().xpCostBase, getConfig().xpCostFactor, getConfig().minXpCost, costLevelPercent(level));
   }
 
   @Override

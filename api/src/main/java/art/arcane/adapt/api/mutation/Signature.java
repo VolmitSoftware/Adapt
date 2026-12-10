@@ -92,6 +92,37 @@ public abstract class Signature<C extends Signature.Config> extends SimpleAdapta
   }
 
   /**
+   * As {@link #fire}, for an offer the platform may prepare again and again for one job, such as an anvil cost or
+   * enchanting table offers: every prepare of the job runs the effect while it is ready, and a landed run is held as
+   * the player's quote instead of starting the cooldown. Call {@link #spendQuote} when the player takes the result,
+   * and {@link #dropQuote} when a prepare no longer qualifies; closing the menu drops it too.
+   *
+   * @return true when the effect ran and landed
+   */
+  protected final boolean quote(PlayerRef player, @Nullable EntityRef target, @Nullable Loc at, boolean farmed) {
+    if (!usable() || !requirementsMet(player)) {
+      dropQuote(player);
+      return false;
+    }
+    return Engine.bridge().mutations().quote(this, player, target, at, farmed);
+  }
+
+  /** The player took the quoted job: starts the cooldown and plays the cue. False when nothing was quoted. */
+  protected final boolean spendQuote(PlayerRef player) {
+    return Engine.bridge().mutations().spendQuote(this, player);
+  }
+
+  /** Drops the player's quote, as when the job changed and no longer qualifies. */
+  protected final void dropQuote(PlayerRef player) {
+    Engine.bridge().mutations().dropQuote(this, player);
+  }
+
+  /** Whether {@link #fire} would run the effect for the player now, farm rule aside, without running it. */
+  protected final boolean readyToFire(PlayerRef player) {
+    return usable() && requirementsMet(player) && Engine.bridge().mutations().ready(this, player);
+  }
+
+  /**
    * Declares adaptations of any skill this ability needs before it can run, such as an original whose item or state it
    * uses. Name the original even when an upgrade replaces it once its skill is mutated: the level that upgrade lends
    * counts, and menus name the upgrade to such a player. Call it in the constructor.

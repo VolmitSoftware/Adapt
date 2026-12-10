@@ -8,6 +8,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
@@ -29,7 +30,8 @@ final class ServantBench {
   ServantBench(SignatureBench bench) {
     this.bench = bench;
     this.pack = ServantRaises.pack();
-    bench.adapt.bus().register(this, PlayerInteractEvent.class, EventPriority.NORMAL, true,
+    // Receives cancelled clicks as Skeletal Servant does: an air click is posted with its block use denied.
+    bench.adapt.bus().register(this, PlayerInteractEvent.class, EventPriority.NORMAL, false,
         (PlayerInteractEvent e) -> {
           if (ServantRaises.raiseGesture(e)) {
             raised.add(ServantTestRaise.raise(pack, e.player(), e.player().location(), 600, permanent));
@@ -48,7 +50,7 @@ final class ServantBench {
     ItemRef bone = FakeItem.of("bone");
     bench.player.holding(bone);
     BridgedPost.post(bench.adapt.bus(), () -> new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR,
-        Hand.MAIN_HAND, bone, null, null, null, null, null));
+        Hand.MAIN_HAND, bone, null, null, null, UseResult.DENY, UseResult.DEFAULT));
     bench.player.setSneaking(false);
     return raised.get(raised.size() - 1);
   }

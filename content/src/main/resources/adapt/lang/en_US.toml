@@ -3896,7 +3896,7 @@ searching = "Searching for {structure}"
 search_found = "Found {structure}: {direction}, {distance} blocks"
 search_none = "No unfound {structure} in explored land within {range} blocks"
 new_waypoint = "New waypoint"
-name_prompt = "Type a name for a waypoint where you stand."
+name_prompt = "Waypoint name"
 waypoint_added = "Waypoint {name} set"
 waypoints_full = "Waypoints full ({max})"
 pins_full = "Pins full ({max})"
@@ -4039,6 +4039,9 @@ role_fetch = "Fetch"
 cannot_build = "You cannot build here"
 pets = "Pets"
 next_order = "Next order"
+
+[tool.menu]
+close = "Close"
 
 [tool.enchanting.runed_book]
 name = "Runed Book"
@@ -5084,6 +5087,7 @@ lore2 = "Chance of Better Prices"
 lore3 = "Experience Levels Spent"
 lore = ["Better prices cost experience levels", "Chance of Better Prices", "Experience Levels Spent"]
 needs = "Needs {levels} levels"
+no_deal = "No better prices this time"
 
 [discovery.better_mending]
 name = "Better Mending"
@@ -5093,6 +5097,7 @@ lore1 = "Durability per Experience Point"
 lore2 = "Max Experience Points per Mend"
 lore3 = "Mending Cooldown"
 lore = ["Durability per Experience Point", "Max Experience Points per Mend", "Mending Cooldown"]
+remaining = "{xp} XP to fully mend"
 
 [discovery.archaeologist]
 name = "Archaeologist"
@@ -8502,7 +8507,7 @@ anvil = "Dropping anvils on mobs, and using anvils and grindstones"
 [xp_guide.nether]
 ore = "Mining nether quartz, nether gold and ancient debris"
 kill = "Killing nether mobs, wither skeletons and the wither"
-wither = "Hitting the wither and taking wither damage"
+wither = "Hitting the wither, and wither damage from wither skeletons or the wither"
 rose = "Breaking wither roses"
 
 [xp_guide.pickaxe]
@@ -8510,7 +8515,7 @@ combat = "Hitting mobs with a pickaxe"
 mine = "Mining with a pickaxe, most for ores and deepslate ores"
 
 [xp_guide.ranged]
-shoot = "Shooting arrows"
+shoot = "Arrows that hit a creature"
 hit = "Hitting with arrows, more from farther away"
 kill = "Killing mobs with a bow or crossbow in hand"
 
@@ -9398,10 +9403,8 @@ removed = "{node} Node removed"
 remove_failed = "This node can't be removed right now"
 not_owner = "This node belongs to another player"
 gone = "This node is no longer here"
-tag_prompt = "Type an item tag such as #logs in chat"
+tag_prompt = "Item tag, such as #logs"
 tag_invalid = "{tag} is not an item tag"
-tag_cancelled = "Tag entry cancelled"
-tag_timed_out = "Tag entry timed out"
 
 [golemancy.node_weaving]
 name = "Node Weaving"
@@ -9494,3 +9497,15 @@ nothing_to_compact = "Nothing to compact"
 not_ready = "Not ready"
 levels = "Needs {levels} levels"
 too_hungry = "Too hungry"
+
+[window]
+crafting_table = "Portable Crafting Table"
+grindstone = "Portable Grindstone"
+anvil = "Portable Anvil"
+stonecutter = "Portable Stonecutter"
+cartography_table = "Portable Cartography Table"
+loom = "Portable Loom"
+ender_chest = "Rift Ender Chest"
+rift_container = "Rift Access"
+pocket_stand = "Pocket Stand"
+long_arm = "Long Arm Study"

@@ -125,9 +125,7 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
       returned(player, false);
       return;
     }
-    if (!masterworked(player)) {
-      player.setExhaustion(player.exhaustion() + (float) getConfig().exhaustionPerShift);
-    }
+    player.setExhaustion(player.exhaustion() + (float) getConfig().exhaustionPerShift);
     landed(player, shift, FxPriority.GAMEPLAY);
     if (!unlimited) {
       HudStatus.duration(player.uuid(), this, now, (long) (shift.budgetTicks * 50.0D));

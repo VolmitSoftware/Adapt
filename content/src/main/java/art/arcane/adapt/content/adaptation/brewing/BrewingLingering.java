@@ -118,7 +118,7 @@ public class BrewingLingering extends SimpleAdaptation<BrewingLingering.Config> 
       return;
     }
 
-    int level = BrewingBrews.standOwnerLevel(this, owner);
+    int level = ownerEffectLevel(owner);
     if (level <= 0) {
       return;
     }

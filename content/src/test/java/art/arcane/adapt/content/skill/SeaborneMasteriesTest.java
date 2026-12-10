@@ -28,6 +28,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -253,6 +254,21 @@ class SeaborneMasteriesTest {
   }
 
   @Test
+  void theCapstoneCallsASquallFromARaiseOnABlockWhoseUseIsDenied() {
+    capstone();
+    seaborne.getConfig().capstoneSquallCooldownMillis = 0L;
+    raise();
+    SeaborneWet.forget(player.uuid());
+
+    player.setSneaking(true);
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, player.inventory().mainHand(),
+        world.blockAt(0, 61, 2), BlockFace.NORTH, null, UseResult.DENY, UseResult.DEFAULT));
+    player.setSneaking(false);
+
+    assertThat(SeaborneWet.squalling(player.uuid())).isTrue();
+  }
+
+  @Test
   void theMasterworkSquallCooldownHoldsWithoutTheCapstone() {
     seaborne.getConfig().capstoneSquallCooldownMillis = 0L;
     raise();
@@ -301,7 +317,7 @@ class SeaborneMasteriesTest {
   private void raise() {
     player.setSneaking(true);
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, player.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
     player.setSneaking(false);
   }
 

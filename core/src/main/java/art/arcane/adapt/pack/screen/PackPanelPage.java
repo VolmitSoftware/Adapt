@@ -13,6 +13,7 @@ import art.arcane.adapt.pack.manifest.PackManifest;
 import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.surface.SlotLook;
 import art.arcane.adapt.pack.text.LegacyText;
+import art.arcane.adapt.pack.text.Placement;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.MenuAction;
 import art.arcane.adapt.platform.menu.MenuClick;
@@ -72,7 +73,7 @@ public final class PackPanelPage {
     ScreenLayout layout = resources.layout().screen(screen, lower);
     if (!rows.form() && rows.cells().size() > layout.cards().size()) {
       ScreenLayout columns = resources.layout().screen(LIST + (headed ? "" : BARE), lower);
-      if (fitsEveryCard(resources, columns, rows.rows())) {
+      if (fitsEveryCard(resources, columns, rows.cells())) {
         screen = LIST + (headed ? "" : BARE);
         layout = columns;
       }
@@ -127,20 +128,23 @@ public final class PackPanelPage {
     TextSpec summary = beforeControls(page, page.layout().text("summary"), seats, first);
     PackSlot icon = page.layout().slot("icon");
     if (header != null) {
-      page.put(icon, header.button().icon(), bound(header, exposed), page.resources().framed(page.kit()));
       boolean repeats = LegacyText.plain(header.name()).equals(LegacyText.plain(menu.title()));
+      String value = PackLabels.GREY + LegacyText.plain(header.value());
+      boolean told;
       if (repeats && !header.value().isEmpty()) {
-        page.name(title, header.value());
+        told = page.name(title, header.value()).placed();
       } else {
         page.name(title, header.name());
-        if (!header.value().isEmpty()) {
-          page.name(summary, PackLabels.GREY + LegacyText.plain(header.value()));
-        }
+        told = header.value().isEmpty() || page.name(summary, value).placed();
       }
+      page.put(icon, PageBuilder.leading(header.button().icon(), told ? List.of() : List.of(value)), bound(header, exposed),
+          page.resources().framed(page.kit()));
     } else {
       page.put(icon, PageBuilder.named(menu.title()), null,
           page.resources().sprite(page.kit().replace(":", ":gui/skill/"), page.kit(), false));
-      page.name(title, menu.title());
+      TextSpec two = beforeControls(page, page.layout().text("title.two"), seats, first);
+      boolean oneLine = title == null || page.resources().namesWhole(title, LegacyText.plain(menu.title()));
+      page.name(oneLine || two == null ? title : two, menu.title());
     }
     for (int index = 0; index < rows.actions().size(); index++) {
       PanelRows.Row action = rows.actions().get(index);
@@ -158,12 +162,18 @@ public final class PackPanelPage {
         spec.lines(), spec.pitch(), spec.top(), spec.breaks());
   }
 
+  /**
+   * The cells on the page's cards: a heading with its rule, or a row's name with its value under it. A row's tooltip
+   * leads with its heading and its value when the title could not draw them.
+   */
   static void list(PageBuilder page, List<PanelRows.Cell> cells, MenuSession exposed) {
     List<Card> seats = page.layout().cards();
     List<TextSpec> specs = new ArrayList<>();
     List<String> names = new ArrayList<>();
     List<TextSpec> valueSpecs = new ArrayList<>();
     List<String> values = new ArrayList<>();
+    List<Seated> seated = new ArrayList<>();
+    String heading = null;
     for (int place = 0; place < cells.size() && place < seats.size(); place++) {
       PanelRows.Cell cell = cells.get(place);
       if (cell == null) {
@@ -172,10 +182,11 @@ public final class PackPanelPage {
       Card card = seats.get(place);
       if (cell.heading() != null) {
         TextSpec spec = card.text("heading");
-        int width = page.name(spec, cell.heading()).width();
+        Placement placed = page.name(spec, cell.heading());
+        heading = placed.placed() ? null : cell.heading();
         BarSpec rule = card.bar("heading.rule");
         if (rule != null && spec != null) {
-          page.rule(rule.from(spec.x() + width + PackFrame.RULE_GAP));
+          page.rule(rule.from(spec.x() + placed.width() + PackFrame.RULE_GAP));
         }
         continue;
       }
@@ -194,20 +205,37 @@ public final class PackPanelPage {
       if (row.progress() != null) {
         page.bar(card.bar(PackArt.XP), row.progress(), PackLabels.MUTED);
       }
-      page.group(card.cells(), rowIcon(row), bound(row, exposed), rowLook(page, row));
+      seated.add(new Seated(card, row, heading, valued ? values.size() - 1 : -1));
     }
     page.names(specs, names);
-    page.names(valueSpecs, values);
+    List<Placement> placedValues = page.names(valueSpecs, values);
+    for (Seated seat : seated) {
+      List<String> lead = new ArrayList<>();
+      if (seat.heading() != null) {
+        lead.add(seat.heading());
+      }
+      if (seat.value() >= 0 && !placedValues.get(seat.value()).placed()) {
+        lead.add(values.get(seat.value()));
+      }
+      PanelRows.Row row = seat.row();
+      page.group(seat.card().cells(), PageBuilder.leading(rowIcon(row), lead), bound(row, exposed), rowLook(page, row));
+    }
+  }
+
+  /** A row on {@code card} under {@code heading} when the title could not draw it, its value at {@code value} of the page's values or -1. */
+  private record Seated(Card card, PanelRows.Row row, String heading, int value) {
   }
 
   /**
-   * Whether every row's name and value fit every card of {@code layout} without a cut: a valued row on one line each, a
-   * row without a value on the name's two lines.
+   * Whether every cell fits every card of {@code layout} without a cut: a heading on its one line, a valued row's name and
+   * value on one line each, a row without a value on the name's two lines.
    */
-  static boolean fitsEveryCard(PackResources resources, ScreenLayout layout, List<PanelRows.Row> rows) {
+  static boolean fitsEveryCard(PackResources resources, ScreenLayout layout, List<PanelRows.Cell> cells) {
     for (Card card : layout.cards()) {
-      for (PanelRows.Row row : rows) {
-        boolean fits = row.value().isEmpty() ? fits(resources, card.text("name"), row.name())
+      for (PanelRows.Cell cell : cells) {
+        PanelRows.Row row = cell.row();
+        boolean fits = cell.heading() != null ? oneLine(resources, card.text("heading"), cell.heading())
+            : row.value().isEmpty() ? fits(resources, card.text("name"), row.name())
             : oneLine(resources, card.text("name.single"), row.name()) && oneLine(resources, card.text("value"), row.value());
         if (!fits) {
           return false;
@@ -234,6 +262,10 @@ public final class PackPanelPage {
     return condensed != null && condensed.metrics().covers(plain) && condensed.metrics().fits(plain, spec.width());
   }
 
+  /**
+   * Each row's label left of its control, its value under the label when the label fits one line; otherwise the label
+   * takes two lines and the value, like one the title could not draw, leads the control's tooltip.
+   */
   private static void form(PageBuilder page, List<PanelRows.Cell> cells, MenuSession exposed) {
     List<PackSlot> controls = page.layout().slots(ROWS);
     for (int index = 0; index < cells.size() && index < controls.size(); index++) {
@@ -244,16 +276,15 @@ public final class PackPanelPage {
       String value = value(row);
       TextSpec labelSpec = page.layout().text("pref.label");
       boolean valued = !value.isEmpty() && labelSpec != null
-          && page.resources().fitsDefaultFont(labelSpec, LegacyText.plain(row.name()));
+          && page.resources().namesWhole(labelSpec.moved(x, y), LegacyText.plain(row.name()));
       page.name(page.layout().text(valued ? "pref.label" : "pref.label.single").moved(x, y), row.name());
-      if (valued) {
-        page.name(page.layout().text("pref.value").moved(x, y), value);
-      }
+      boolean told = value.isEmpty() || (valued && page.name(page.layout().text("pref.value").moved(x, y), value).placed());
       if (index < cells.size() - 1) {
         BarSpec rule = page.layout().bar("pref.rule");
         page.rule(rule == null ? null : rule.moved(x, y));
       }
-      page.put(control, described(row), bound(row, exposed), controlLook(page, row));
+      page.put(control, PageBuilder.leading(described(row), told ? List.of() : List.of(PackLabels.GREY + LegacyText.plain(value))),
+          bound(row, exposed), controlLook(page, row));
     }
   }
 

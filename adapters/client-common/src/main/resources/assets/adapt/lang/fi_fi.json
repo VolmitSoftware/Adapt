@@ -25,6 +25,7 @@
   "adapt.screen.one_path": "Mestariteos tai mutaatio, ei koskaan molempia. Pysyvä.",
   "adapt.screen.mutate_closed": "Mestariteos sulki tämän",
   "adapt.screen.mutate_warning": "Pysyvä. Ei mestariteosta kummallekaan taidolle.",
+  "adapt.screen.mutate_no_leads": "Mikään taito ei voi vielä johtaa mutaatiota",
   "adapt.screen.masterwork_perk": "Etu",
   "adapt.screen.masterwork_adaptations": "Mukautukset",
   "adapt.screen.masterwork_when_learned": "Opittuna",

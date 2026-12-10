@@ -120,7 +120,7 @@ class RancherBehaviorTest extends AdaptTestBase {
     List<Id> species = RancherRules.parseSpecies(config.species);
     rancher = mock(GolemRancherCore.class);
     lenient().when(rancher.config()).thenReturn(config);
-    lenient().when(rancher.ownerLevel(OWNER)).thenAnswer(invocation -> level);
+    lenient().when(rancher.ownerEffectLevel(OWNER)).thenAnswer(invocation -> level);
     lenient().when(rancher.species()).thenReturn(species);
     lenient().when(random.nextInt(anyInt())).thenReturn(1);
     ItemOps items = mock(ItemOps.class);

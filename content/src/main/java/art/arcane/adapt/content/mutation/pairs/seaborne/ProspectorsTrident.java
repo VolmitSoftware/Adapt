@@ -83,13 +83,18 @@ public final class ProspectorsTrident extends PairAbility<ProspectorsTrident.Con
         .particle(Particles.CRIT, 10, 0D, 0D, 0D, 0.4D, 0.1D)
         .sound(Sounds.BLOCK_STONE_BREAK, 0.9F, 1.1F));
     if (!BreakWavePort.current().available() || !BreakWavePort.current().start(player, List.of(block),
-        new BreakWaveSpec(1, 4, (BlockRef cracked) -> cracked.setType(AIR, true), null))) {
-      block.setType(AIR, true);
+        new BreakWaveSpec(1, 4, (BlockRef cracked) -> crack(player, cracked, drops), null))) {
+      crack(player, block, drops);
     }
+    return Outcome.INSTANT;
+  }
+
+  /** Breaks the ore and sends its drops back; the wave calls it only while the struck ore is still there. */
+  private void crack(PlayerRef player, BlockRef block, List<ItemRef> drops) {
+    block.setType(AIR, true);
     if (!AdaptApi.scheduler().runEntity(player, () -> deliver(player, drops), getConfig().returnTicks)) {
       deliver(player, drops);
     }
-    return Outcome.INSTANT;
   }
 
   private static void deliver(PlayerRef player, List<ItemRef> drops) {

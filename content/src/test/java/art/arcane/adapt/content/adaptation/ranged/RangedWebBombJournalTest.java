@@ -1,13 +1,29 @@
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.api.preference.CommonPreferences;
+import art.arcane.adapt.content.item.BoundSnowBall;
+import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.engine.preference.PlayerPreferences;
+import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.lang.reflect.Method;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,6 +31,34 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 class RangedWebBombJournalTest {
+  @TempDir
+  Path data;
+
+  @Test
+  void aBombClickOnACraftingTableWithoutSneakingOpensTheTable() {
+    TestPlatform platform = TestPlatform.builder(data).build();
+    FakePlayer player = platform.player("Bomber", 0.5D, 61D, 0.5D);
+    TestAdapt adapt = TestAdapt.start(platform, List.of(SkillRanged.class));
+    try {
+      AdaptPlayer profile = adapt.join(player);
+      RangedWebBomb bomb = (RangedWebBomb) adapt.core().getAdaptServer().getSkillRegistry().getAdaptation(RangedWebBomb.ID);
+      profile.getData().getSkillLine("ranged").setAdaptation(bomb, 1);
+      PlayerPreferences.set(bomb, profile, RangedPreferences.SNEAK, CommonPreferences.Toggle.ON);
+      platform.world().set(2, 61, 0, "crafting_table");
+      ItemRef snowball = BoundSnowBall.create(new BoundSnowBall.Data(null));
+      player.inventory().setMainHand(snowball);
+
+      PlayerInteractEvent click = adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK,
+          Hand.MAIN_HAND, snowball, platform.world().blockAt(2, 61, 0), BlockFace.WEST, null, UseResult.DEFAULT,
+          UseResult.DEFAULT));
+
+      assertThat(click.useBlock()).isEqualTo(UseResult.DEFAULT);
+      assertThat(click.useItem()).isEqualTo(UseResult.DENY);
+    } finally {
+      adapt.close();
+    }
+  }
+
   @Test
   void blockCoordinatesRoundTripAcrossTheWorldHeightRange() {
     long encoded = RangedWebs.encodeBlock(15, 319, 0, -64);

@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.viewer;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -15,7 +16,7 @@ public interface ClientStatePort {
   };
 
   static ClientStatePort current() {
-    return Engine.port(ClientStatePort.class, NONE);
+    return Presentation.port(ClientStatePort.class, Engine.port(ClientStatePort.class, NONE));
   }
 
   default boolean renders(PlayerRef viewer) {

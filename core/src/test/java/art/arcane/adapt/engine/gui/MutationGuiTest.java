@@ -16,6 +16,8 @@ import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.mutation.tool.MutationTools;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
+import art.arcane.adapt.engine.skill.UsePermissions;
+import art.arcane.adapt.client.server.ScreenActions;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
@@ -112,6 +114,34 @@ class MutationGuiTest {
     assertThat(MutationOffers.offered(playerData, skill("axes"), registry.getSkills(), config)).isFalse();
     assertThat(MutationOffers.offered(playerData, registry.getMutatedSkill(PairKeys.parse("swords+stealth")),
         registry.getSkills(), config)).isFalse();
+  }
+
+  @Test
+  void withoutTheMutatePermissionNoPathMerges() {
+    level("swords", 15, 0);
+    level("stealth", 15, 0);
+    player.deny("adapt.mutate");
+
+    MutationGui.complete(player, skill("swords"), skill("stealth"));
+    ScreenActions.MutationOutcome outcome = ScreenActions.mutate(registry, player, profile, skill("swords"), skill("stealth"));
+
+    assertThat(outcome.mutated()).isFalse();
+    assertThat(profile.getData().getMutations()).isEmpty();
+  }
+
+  @Test
+  void withoutTheUsePermissionOfEitherSkillNoPathMerges() {
+    level("swords", 15, 0);
+    level("stealth", 15, 0);
+    player.setOp(false);
+    player.grant("adapt.mutate");
+    player.deny(UsePermissions.useNode(Id.adapt("stealth")));
+
+    MutationGui.complete(player, skill("swords"), skill("stealth"));
+    ScreenActions.MutationOutcome outcome = ScreenActions.mutate(registry, player, profile, skill("swords"), skill("stealth"));
+
+    assertThat(outcome.mutated()).isFalse();
+    assertThat(profile.getData().getMutations()).isEmpty();
   }
 
   @Test

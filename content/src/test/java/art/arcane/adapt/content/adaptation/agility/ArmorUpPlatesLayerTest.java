@@ -10,9 +10,12 @@ import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.FakeWorld;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.AfterEach;
@@ -90,6 +93,19 @@ class ArmorUpPlatesLayerTest {
     plateUp();
 
     armorUp.onPlayerPreferencesChanged(PlayerApi.profile(profile));
+
+    assertThat(shown).doesNotContain(AgilityMotionIds.LAYER_WIND_PLATES);
+  }
+
+  @Test
+  void aSprintingCamelRiderBuildsNoPlates() {
+    FakeLiving camel = new FakeLiving(Id.minecraft("camel"), player.location());
+    ((FakeWorld) player.world()).add(camel);
+    camel.addPassenger(player);
+    player.setSprinting(true);
+
+    adapt.post(new PlayerToggleSprintEvent(player, true));
+    adapt.post(new PlayerMoveEvent(player, player.location(), player.location().add(0.6D, 0D, 0D)));
 
     assertThat(shown).doesNotContain(AgilityMotionIds.LAYER_WIND_PLATES);
   }

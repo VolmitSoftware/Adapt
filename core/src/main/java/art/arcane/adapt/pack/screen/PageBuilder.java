@@ -326,6 +326,16 @@ final class PageBuilder {
     return relabelled(icon, name, lore);
   }
 
+  /** {@code icon} with {@code lines} before its lore. */
+  static MenuIcon leading(MenuIcon icon, List<String> lines) {
+    if (lines.isEmpty()) {
+      return icon;
+    }
+    List<String> lore = new ArrayList<>(lines);
+    lore.addAll(icon.lore());
+    return relabelled(icon, icon.name(), lore);
+  }
+
   private static MenuIcon relabelled(MenuIcon icon, String name, List<String> lore) {
     return MenuIcon.of(icon.type(), name, lore).withAmount(icon.amount()).withGlint(icon.glint())
         .withItemModel(icon.itemModel()).withCustomModelData(icon.customModelData()).withItem(icon.item());

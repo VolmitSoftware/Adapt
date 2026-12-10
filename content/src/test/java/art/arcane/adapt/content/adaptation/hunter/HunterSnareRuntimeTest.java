@@ -184,6 +184,22 @@ class HunterSnareRuntimeTest {
   }
 
   @Test
+  void aSnareClickOnACraftingTableWithoutSneakingOpensTheTable() {
+    HunterSnareLine line = learn(HunterSnareLine.class, 1);
+    ItemRef snare = HunterSnares.buildSnareItem(1);
+    platform.world().set(2, 60, 0, "crafting_table");
+    player.holding(snare);
+
+    PlayerInteractEvent click = adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK,
+        Hand.MAIN_HAND, snare, platform.world().blockAt(2, 60, 0), BlockFace.UP, null, UseResult.DEFAULT,
+        UseResult.DEFAULT));
+
+    assertThat(click.useBlock()).isEqualTo(UseResult.DEFAULT);
+    assertThat(player.inventory().mainHand().amount()).isEqualTo(1);
+    assertThat(line.hasTickDemand()).isFalse();
+  }
+
+  @Test
   void noSnareIsSetWhereThePlayerMayNotPlaceBlocks() {
     HunterSnareLine line = learn(HunterSnareLine.class, 1);
     ItemRef snare = HunterSnares.buildSnareItem(1);

@@ -62,6 +62,21 @@ class GardenersMasterworkTest {
   }
 
   @Test
+  void theReachTakesTheNeighboursWhileTheHoeIsOnHarvestMoonsCooldown() {
+    GardenersMasterwork gardener = craft.ability(AbilitySlot.FIRST, 1, GardenersMasterwork.class);
+    gardener.getConfig().reachChanceByLevel = new double[]{1D, 1D, 1D};
+    craft.learn("herbalism", "herbalism/replant", 1, HerbalismReplant.class);
+    ItemRef hoe = craft.craft(FakeItem.tool("iron_hoe", 250), Id.minecraft("iron_hoe")).currentItem();
+    plantRipeField();
+    craft.bench.player.setCooldown(Id.minecraft("iron_hoe"), 200);
+
+    harvestCenter(hoe);
+
+    assertThat(craft.bench.world.blockAt(0, 61, 3).state().age()).isEqualTo(7);
+    assertThat(craft.bench.world.blockAt(1, 61, 3).state().age()).isNotEqualTo(7);
+  }
+
+  @Test
   void withoutHarvestAndReplantTheReachHoeTakesNothing() {
     GardenersMasterwork gardener = craft.ability(AbilitySlot.FIRST, 3, GardenersMasterwork.class);
     gardener.getConfig().reachChanceByLevel = new double[]{1D, 1D, 1D};

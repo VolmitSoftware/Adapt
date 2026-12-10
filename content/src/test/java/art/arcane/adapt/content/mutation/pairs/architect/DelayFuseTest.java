@@ -50,7 +50,7 @@ class DelayFuseTest {
     rig.bench.player.inventory().setOffHand(FakeItem.of("clock"));
 
     rig.bench.adapt.post(new PlayerInteractEvent(rig.bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        rig.bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        rig.bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     rig.bench.advance(2);
     String early = rig.bench.world.blockAt(4, SignatureBench.Y, 4).state().property("powered");
     rig.bench.advance(5 * 20);

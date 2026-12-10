@@ -7,6 +7,7 @@ import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeProjectile;
 import org.junit.jupiter.api.AfterEach;
@@ -43,7 +44,7 @@ class RunningReleaseTest {
    */
   private FakeProjectile drawAndLoose() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, null, null));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     bench.player.setSprinting(false);
     bench.player.setMovement(new Vec3(0D, 0D, 0.08D));
     return archery.loose();

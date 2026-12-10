@@ -86,6 +86,9 @@ public class XpProvenanceListener {
   @Handle(priority = EventPriority.MONITOR)
   public void on(CreatureSpawnEvent e) {
     MobOrigin.record(e.entity(), e.reason());
+    if (e.source() != null) {
+      MobOrigin.inherit(e.entity(), e.source());
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)

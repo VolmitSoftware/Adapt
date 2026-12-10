@@ -19,11 +19,12 @@ import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTurtlesMiningSpeed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
+import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.Set;
@@ -64,11 +65,12 @@ public final class ReefBreaker extends PairAbility<ReefBreaker.Config> {
         byLevel(getConfig().speedByLevel, level) - 1D, AttributeOperation.ADD_MULTIPLIED_BASE, getConfig().boostTicks);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
-  public void on(BlockBreakEvent e) {
+  /** Swaps the drops once the block is gone, so a break another plugin cancels later pays nothing. */
+  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+  public void on(BlockDropItemEvent e) {
     PlayerRef player = e.player();
     int level = getActiveLevel(player);
-    if (level < getConfig().wholeDropLevel || !e.dropItems() || !player.isInWater() || !MONUMENT.contains(e.block().type())) {
+    if (level < getConfig().wholeDropLevel || !player.isInWater() || !MONUMENT.contains(e.brokenState().type())) {
       return;
     }
     fire(player, null, e.block().center(), Mutations.farmed(e.block()), e);
@@ -76,13 +78,16 @@ public final class ReefBreaker extends PairAbility<ReefBreaker.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    BlockBreakEvent e = context(BlockBreakEvent.class);
+    BlockDropItemEvent e = context(BlockDropItemEvent.class);
     if (e == null) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    e.setDropItems(false);
-    player.world().dropItemNaturally(e.block().center().position(), SeaborneKit.item(e.block().type(), 1));
+    for (ItemEntityRef drop : e.items()) {
+      drop.remove();
+    }
+    e.items().clear();
+    e.items().add(e.block().world().createItemEntity(e.block().center().position(), SeaborneKit.item(e.brokenState().type(), 1)));
     cue(e.block().center(), FxCue.of(SeaborneDeclarations.Cues.REEF_SHARDS), FxPriority.TRAIL, FxKind.AESTHETIC, player,
         (FxEmitter fallback) -> {
         });

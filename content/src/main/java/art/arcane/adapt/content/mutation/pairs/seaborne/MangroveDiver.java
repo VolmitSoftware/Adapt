@@ -21,15 +21,16 @@ import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTurtlesMiningSpeed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
+import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -56,7 +57,7 @@ public final class MangroveDiver extends PairAbility<MangroveDiver.Config> {
   public void on(BlockDamageEvent e) {
     PlayerRef player = e.player();
     int level = getActiveLevel(player);
-    if (level <= 0 || !player.isInWater() || !wood(e.block()) || !ItemKinds.isAxe(player.inventory().mainHand())
+    if (level <= 0 || !player.isInWater() || !wood(e.block().type()) || !ItemKinds.isAxe(player.inventory().mainHand())
         || SeaborneKit.level(player, SeaborneTurtlesMiningSpeed.ID) <= 0 || !player.hasAttribute(Attributes.SUBMERGED_MINING_SPEED)) {
       return;
     }
@@ -64,10 +65,11 @@ public final class MangroveDiver extends PairAbility<MangroveDiver.Config> {
         getConfig().fullBonus * byLevel(getConfig().shareByLevel, level), AttributeOperation.ADD_VALUE, getConfig().boostTicks);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
-  public void on(BlockBreakEvent e) {
+  /** Takes the drops once the block is gone, so a break another plugin cancels later pays nothing. */
+  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+  public void on(BlockDropItemEvent e) {
     PlayerRef player = e.player();
-    if (!e.dropItems() || getActiveLevel(player) <= 0 || !player.isInWater() || !wood(e.block())
+    if (e.items().isEmpty() || getActiveLevel(player) <= 0 || !player.isInWater() || !wood(e.brokenState().type())
         || !ItemKinds.isAxe(player.inventory().mainHand())) {
       return;
     }
@@ -76,20 +78,25 @@ public final class MangroveDiver extends PairAbility<MangroveDiver.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    BlockBreakEvent e = context(BlockBreakEvent.class);
+    BlockDropItemEvent e = context(BlockDropItemEvent.class);
     if (e == null) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    List<ItemRef> drops = e.block().drops(player.inventory().mainHand(), player);
-    if (drops.isEmpty()) {
-      return Outcome.MISSED;
-    }
-    e.setDropItems(false);
-    for (ItemRef drop : drops) {
-      for (ItemRef left : player.inventory().addItem(drop)) {
-        player.world().dropItem(player.location().position(), left);
+    int taken = 0;
+    for (ItemEntityRef drop : new ArrayList<>(e.items())) {
+      List<ItemRef> left = player.inventory().addItem(drop.item().copy());
+      if (left.isEmpty()) {
+        e.items().remove(drop);
+        drop.remove();
+        taken++;
+      } else if (left.getFirst().amount() < drop.item().amount()) {
+        drop.setItem(left.getFirst());
+        taken++;
       }
+    }
+    if (taken == 0) {
+      return Outcome.MISSED;
     }
     cue(e.block().center(),
         new FxCue(SeaborneDeclarations.Cues.CATCH_FLY,
@@ -99,8 +106,8 @@ public final class MangroveDiver extends PairAbility<MangroveDiver.Config> {
     return Outcome.INSTANT;
   }
 
-  private static boolean wood(BlockRef block) {
-    return ItemKinds.isLog(block.type()) || ROOTS.contains(block.type()) || block.type().path().startsWith("mangrove_");
+  private static boolean wood(Id type) {
+    return ItemKinds.isLog(type) || ROOTS.contains(type) || type.path().startsWith("mangrove_");
   }
 
   @ConfigDescription("Turtle Miner's underwater speed also works for an axe on logs, roots and mangrove, and wood cut underwater floats into your inventory.")

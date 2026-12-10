@@ -50,6 +50,28 @@ class XpProvenanceTest extends AdaptTestBase {
   }
 
   @Test
+  void aPlacementOlderThanTheTtlStillCountsAsPlayerPlaced() {
+    BlockRef log = block("oak_log", 1, 64, 0);
+    try (PlacementStore placements = new PlacementStore()) {
+      placements.put(log, new Placement(nowSeconds() - TWO_DAYS_SECONDS, 0, 0));
+      assertThat(XpProvenance.isPlayerPlaced(log)).isTrue();
+      assertThat(XpProvenance.breakXpMultiplier(XpTuning.GLOBAL, log)).isZero();
+    }
+  }
+
+  @Test
+  void onlyPlacementsWithinTheTtlCountAsRecent() {
+    BlockRef old = block("stone", 1, 64, 0);
+    BlockRef recent = block("stone", 2, 64, 0);
+    try (PlacementStore placements = new PlacementStore()) {
+      placements.put(old, new Placement(nowSeconds() - TWO_DAYS_SECONDS, 0, 0));
+      placements.put(recent, new Placement(nowSeconds() - TEN_SECONDS, 0, 0));
+      assertThat(XpProvenance.isRecentlyPlaced(old)).isFalse();
+      assertThat(XpProvenance.isRecentlyPlaced(recent)).isTrue();
+    }
+  }
+
+  @Test
   void dragonEggMovementProvenanceRunsAfterCommittedMovement() throws Exception {
     assertCommittedMovementHandler(BlockFromToEvent.class);
     assertCommittedMovementHandler(EntityChangeBlockEvent.class);

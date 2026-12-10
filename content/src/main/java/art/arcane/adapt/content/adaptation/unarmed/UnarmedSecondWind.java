@@ -107,7 +107,7 @@ public class UnarmedSecondWind extends SimpleAdaptation<UnarmedSecondWind.Config
     }
 
     if (masterworked(p)) {
-      holdCombo(p);
+      extendCombo(p, getConfig().masterworkComboExtensionMillis);
     }
 
     if (!secondWindCooldown.isReady(p.uuid(), getConfig().cooldownMillis) || !claim(victim)) {
@@ -124,12 +124,12 @@ public class UnarmedSecondWind extends SimpleAdaptation<UnarmedSecondWind.Config
     addStat(p, "unarmed.second-wind.second-winds", 1);
   }
 
-  /** Restarts the window of the player's live Combo Chain on the player's thread. */
-  private static void holdCombo(PlayerRef p) {
+  /** Holds the player's live Combo Chain open {@code extensionMillis} past its usual window, on the player's thread. */
+  private static void extendCombo(PlayerRef p, long extensionMillis) {
     AdaptApi.scheduler().runEntity(p, () -> {
       UnarmedComboChain chain = UnarmedComboChain.learned(p);
       if (chain != null) {
-        chain.hold(p);
+        chain.extend(p, extensionMillis);
       }
     });
   }
@@ -204,6 +204,8 @@ public class UnarmedSecondWind extends SimpleAdaptation<UnarmedSecondWind.Config
     long cooldownMillis = 3000;
     @ConfigDoc(value = "XP granted per second wind trigger.", impact = "Higher values speed up unarmed skill progression from kills.")
     double xpPerSecondWind = 18;
+    @ConfigDoc(value = "Masterwork: milliseconds a bare-hand kill holds the Combo Chain window open past its usual length, until the next hit.", impact = "Higher values give more time to reach the next target without losing the combo.")
+    long masterworkComboExtensionMillis = 2000;
 
     public Config() {
       baseCost = 2;

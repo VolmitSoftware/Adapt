@@ -128,7 +128,7 @@ public class AxeWoodVeinminer extends SimpleAdaptation<AxeWoodVeinminer.Config> 
     BlockStateRef logData = block.state();
     boolean masterworked = masterworked(p);
     int cap = masterworked ? Math.max(getConfig().maxBlocks, getConfig().masterworkMaxBlocks) : getConfig().maxBlocks;
-    int radius = (masterworked ? Math.max(getRadius(getLevel(p)), getConfig().masterworkRange) : getRadius(getLevel(p)))
+    int radius = (masterworked ? Math.max(getRadius(getActiveLevel(p)), getConfig().masterworkRange) : getRadius(getActiveLevel(p)))
         + Woodsman.reach(this, p);
     boolean crown = p.isSneaking();
     int maxBlocks = Math.max(1, (int) Math.floor(cap * preference(p, AxePreferences.WORK).multiplier()));

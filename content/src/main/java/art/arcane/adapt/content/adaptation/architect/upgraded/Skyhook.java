@@ -31,6 +31,7 @@ import art.arcane.adapt.content.item.MasonsTemplate;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -186,6 +187,7 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
       data.cornerWorld = world;
       data.corner = new int[]{block.x(), block.y(), block.z()};
       save(player, use.item(), data);
+      bindClick(use);
       HudStatus.show(player, TextFormat.AQUA + Text.key("adapt.tool.architect.masons_template.corner").resolve());
       return;
     }
@@ -208,8 +210,16 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
     data.turns = 0;
     data.mirror = false;
     save(player, use.item(), data);
+    bindClick(use);
     cue(player, MutationCue.WORK);
     HudStatus.show(player, TextFormat.AQUA + Text.key("adapt.tool.architect.masons_template.copied").withMarkup("count", String.valueOf(pattern.count())).resolve());
+  }
+
+  /** A corner set by a right click keeps that click's repeats from setting the next corner or stamping the copy. */
+  private static void bindClick(ToolUse use) {
+    if (use.rightClick()) {
+      UseDebounce.bound(use.player(), UseDebounce.Target.of(use.block()));
+    }
   }
 
   private void turn(ToolUse use, MasonsTemplate.Data data, BlockRef block) {

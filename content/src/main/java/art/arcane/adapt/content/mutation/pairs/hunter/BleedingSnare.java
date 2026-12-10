@@ -77,7 +77,7 @@ public final class BleedingSnare extends PairAbility<BleedingSnare.Config> {
       return;
     }
     double lost = Math.min(drain, caught.health());
-    AbilityDamage.deal(caught, lost, owner);
+    AbilityDamage.repeat(caught, lost, owner);
     Vec3 to = owner.location().add(0D, 1D, 0D).position();
     cue(caught.location().add(0D, caught.height() * 0.5D, 0D), new FxCue(HunterPairCues.BLEEDING_SNARE, FxArgs.builder()
             .entity("owner", owner.uuid()).vector("to", to).build()),

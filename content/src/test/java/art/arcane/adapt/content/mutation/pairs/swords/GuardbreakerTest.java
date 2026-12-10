@@ -69,6 +69,19 @@ class GuardbreakerTest {
   }
 
   @Test
+  void aSplitShieldIsLoweredSoTheFollowUpGetsThrough() {
+    swords.bench.ability("swords", "axes", AbilitySlot.FIRST, 3);
+    FakePlayer blocker = swords.bench.platform.player("Blocker", 0.5D, 61D, 2.5D);
+    swords.bench.adapt.join(blocker);
+    blocker.setBlocking(true);
+
+    swords.bench.kit.hit(swords.bench.player, blocker, 4D, false);
+    swords.bench.advance(1);
+
+    assertThat(blocker.isBlocking()).isFalse();
+  }
+
+  @Test
   void anOpenGuardIsLeftAlone() {
     swords.bench.ability("swords", "axes", AbilitySlot.FIRST, 3);
 

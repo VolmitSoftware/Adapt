@@ -98,7 +98,7 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
     statLore(v, TextFormat.YELLOW, "* ", getHungerCost(level), 2);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
     if (NetherLavaWalk.available()) {
@@ -106,7 +106,6 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
       return;
     }
     withAdaptedPlayer(p, e, () -> {
-      boolean free = masterworked(p);
       if (!NetherLavaStride.onFoot(p) || !NetherLavaStride.onLava(p)
           || (preferenceEnabled(p, SNEAK_DROP) && dropping(p))) {
         return;
@@ -114,14 +113,14 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
 
       int level = getActiveLevel(p);
       int reserve = preference(p, FOOD_RESERVE).ordinal() * 4;
-      if (!free && (p.foodLevel() <= 0 || (reserve > 0 && p.foodLevel() - getHungerCost(level) < reserve))) {
+      if ((p.foodLevel() <= 0 || (reserve > 0 && p.foodLevel() - getHungerCost(level) < reserve))) {
         NetherLavaStride.hungry(p);
         return;
       }
       if (getStorageLong(p, "lavaWalkerCooldown", 0L) > System.currentTimeMillis()) {
         return;
       }
-      NetherLavaStride.stride(this, p, getStride(level), free ? 0 : getHungerCost(level), getConfig().fireResistTicks);
+      NetherLavaStride.stride(this, p, getStride(level), getHungerCost(level), fireResistTicks(p));
       long now = System.currentTimeMillis();
       long cooldownMillis = getCooldownMillis(level);
       setStorage(p, "lavaWalkerCooldown", now + cooldownMillis);
@@ -131,7 +130,7 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
     });
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     NetherLavaWalk.forget(e.player().uuid());
     NetherLavaStride.forget(e.player().uuid());
@@ -151,9 +150,7 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
     }
     int reserve = preference(p, FOOD_RESERVE).ordinal() * 4;
     boolean dropping = preferenceEnabled(p, SNEAK_DROP) && dropping(p);
-    boolean free = masterworked(p);
-    boolean fed = free ? NetherLavaStride.onFoot(p)
-        : NetherLavaStride.canStride(p) && p.foodLevel() - getHungerCost(level) >= reserve;
+    boolean fed = NetherLavaStride.canStride(p) && p.foodLevel() - getHungerCost(level) >= reserve;
     if (!fed && !dropping && NetherLavaStride.onFoot(p) && NetherLavaStride.onLava(p)) {
       NetherLavaStride.hungry(p);
     }
@@ -166,9 +163,9 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
     }
     withPlayerThread(p, e, () -> {
       p.setFireTicks(0);
-      p.addEffect(EffectInstance.of(FIRE_RESISTANCE, getConfig().fireResistTicks, 0).withParticles(false).withIcon(false));
+      p.addEffect(EffectInstance.of(FIRE_RESISTANCE, fireResistTicks(p), 0).withParticles(false).withIcon(false));
       for (int block = 0; block < blocks; block++) {
-        if (addStatBlock(p, level) && !free) {
+        if (addStatBlock(p, level)) {
           p.setFoodLevel(Math.max(0, p.foodLevel() - getHungerCost(level)));
         }
       }
@@ -192,8 +189,13 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
     return getConfig().strideBase + (getLevelPercent(level) * getConfig().strideFactor);
   }
 
+  /** Fire Resistance ticks a stride or solid-lava step gives; the masterwork perk lengthens it. */
+  private int fireResistTicks(PlayerRef p) {
+    return masterworked(p) ? getConfig().masterworkFireResistTicks : getConfig().fireResistTicks;
+  }
+
   private int getHungerCost(int level) {
-    return Math.max(1, (int) Math.round(getConfig().hungerCostBase - (getLevelPercent(level) * getConfig().hungerCostFactor)));
+    return Math.max(1, (int) Math.round(getConfig().hungerCostBase - (costLevelPercent(level) * getConfig().hungerCostFactor)));
   }
 
   private long getCooldownMillis(int level) {
@@ -234,6 +236,8 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
     double cooldownMillisFactor = 700;
     @ConfigDoc(value = "Controls Fire Resist Ticks for the Nether Lava Walker adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int fireResistTicks = 80;
+    @ConfigDoc(value = "Masterwork: ticks of Fire Resistance each stride or solid-lava step gives a masterworked player, in place of fireResistTicks.", impact = "Higher values keep masterworked players fireproof longer after leaving lava.")
+    int masterworkFireResistTicks = 200;
     @ConfigDoc(value = "Controls Xp Per Stride for the Nether Lava Walker adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerStride = 3.5;
     @ConfigDoc(value = "Blocks walked on solid lava for each hunger charge, where lava can be made solid underfoot.", impact = "Higher values make long lava walks cheaper.")

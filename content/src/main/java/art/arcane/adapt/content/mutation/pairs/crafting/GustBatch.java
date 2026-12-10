@@ -111,7 +111,7 @@ public final class GustBatch extends PairAbility<GustBatch.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityRemoveEvent e) {
     wide.remove(e.entity().uuid());
   }

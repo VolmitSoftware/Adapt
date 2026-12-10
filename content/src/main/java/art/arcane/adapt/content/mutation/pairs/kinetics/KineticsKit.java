@@ -191,8 +191,14 @@ final class KineticsKit {
     runs.put(player.uuid(), new Run(tick, x, z));
   }
 
-  /** Blocks per tick the player moved on the latest fresh sample in {@code runs}, 0 without one. */
+  /**
+   * Blocks per tick the player moved on the latest fresh sample in {@code runs}, 0 without one. A rider has no run of
+   * their own, as Charge Lance holds, though every platform sends a rider's moves.
+   */
   static double speed(Map<UUID, Run> runs, PlayerRef player) {
+    if (player.vehicle() != null) {
+      return 0D;
+    }
     Run sample = runs.get(player.uuid());
     int age = sample == null ? -1 : player.ticksLived() - sample.tick();
     return age >= 0 && age <= 1 ? KineticsChargeLance.horizontalSpeed(sample.x(), sample.z()) : 0D;

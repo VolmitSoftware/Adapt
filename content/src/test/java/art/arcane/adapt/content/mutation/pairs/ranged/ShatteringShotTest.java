@@ -69,6 +69,23 @@ class ShatteringShotTest {
   }
 
   @Test
+  void anArrowThatPassesThePotionBetweenTwoSweepsStillBurstsIt() {
+    bench.ability("ranged", "brewing", AbilitySlot.SECOND, 1);
+    ShatteringShot shot = bench.handler("ranged", "brewing", AbilitySlot.SECOND, ShatteringShot.class);
+    potion.moveTo(potion.location().add(0D, 0D, 5D));
+
+    FakeProjectile arrow = archery.loose();
+    shot.onTick();
+    bench.advance(1);
+    arrow.moveTo(arrow.location().add(0D, 0D, 9D));
+    shot.onTick();
+    bench.advance(2);
+
+    assertThat(potion.isValid()).isFalse();
+    assertThat(zombie.hasEffect(SLOWNESS)).isTrue();
+  }
+
+  @Test
   void aPotionFarFromTheArrowFliesOn() {
     bench.ability("ranged", "brewing", AbilitySlot.SECOND, 3);
     ShatteringShot shot = bench.handler("ranged", "brewing", AbilitySlot.SECOND, ShatteringShot.class);

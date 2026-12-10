@@ -6,8 +6,10 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.api.protection.Protector;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.taming.TameBonds;
 import art.arcane.adapt.content.adaptation.taming.TamePetRoles;
+import art.arcane.adapt.content.menu.RecordingSession;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.skill.SkillTaming;
 import art.arcane.adapt.engine.mutation.SkillMutations;
@@ -34,6 +36,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
@@ -43,6 +46,7 @@ import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuLayout;
+import art.arcane.adapt.platform.menu.MenuPaging;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.value.Id;
@@ -63,6 +67,7 @@ import org.mockito.invocation.InvocationOnMock;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -268,6 +273,82 @@ class TamingUpgradesRuntimeTest {
     assertThat(pet.meta().value()).isEqualTo("Guard This Spot");
     assertThat(pet.meta().progress()).isEqualTo(0.25D);
     assertThat(pet.meta().actions()).containsEntry(ClickKind.LEFT, "Next order");
+    int close = RecordingSession.navigation(menu, "back");
+    assertThat(close).isEqualTo(ChestMenu.slot(menu.rows() - 1, 0));
+    assertThat(menu.button(close).icon().name()).contains("Close");
+  }
+
+  @Test
+  void theWhistleMenuTogglesFetchAndOrdersPetsInPlace() {
+    mutate();
+    learn(OneMind.class, 3);
+    guard();
+    player.holding(whistle().create(CustomItem.Plain.INSTANCE));
+    use(InteractAction.LEFT_CLICK_AIR);
+    RecordingSession session = new RecordingSession(player, opened.getFirst());
+
+    session.click(ChestMenu.slot(0, 3), ClickKind.LEFT);
+    session.click(ChestMenu.slot(1, 0), ClickKind.LEFT);
+
+    assertThat(opened).hasSize(1);
+    assertThat(session.isOpen()).isTrue();
+    assertThat(session.updates()).hasSize(2);
+    assertThat(session.updates().getFirst().button(ChestMenu.slot(0, 3)).hint().value()).isEqualTo("OFF");
+    assertThat(session.menu().button(ChestMenu.slot(1, 0)).meta().value()).isEqualTo("Fetch");
+    assertThat(session.menu().title()).isEqualTo(opened.getFirst().title());
+  }
+
+  @Test
+  void theWhistleFetchToggleAndPetIconsFollowTheirStateWithoutThePack() {
+    mutate();
+    learn(OneMind.class, 3);
+    guard();
+    tamed(new Mob(Id.minecraft("cat"), 2.5D), EntityTrait.TAMEABLE).setCustomName("Tom", true);
+    player.holding(whistle().create(CustomItem.Plain.INSTANCE));
+    use(InteractAction.LEFT_CLICK_AIR);
+    ChestMenu first = opened.getFirst();
+    RecordingSession session = new RecordingSession(player, first);
+
+    session.click(ChestMenu.slot(0, 3), ClickKind.LEFT);
+
+    assertThat(first.button(ChestMenu.slot(0, 3)).icon().type()).isEqualTo(Id.minecraft("lime_dye"));
+    assertThat(session.menu().button(ChestMenu.slot(0, 3)).icon().type()).isEqualTo(Id.minecraft("gray_dye"));
+    assertThat(first.button(ChestMenu.slot(1, 0)).icon().type()).isEqualTo(Id.minecraft("wolf_spawn_egg"));
+    assertThat(first.button(ChestMenu.slot(1, 1)).icon().type()).isEqualTo(Id.minecraft("cat_spawn_egg"));
+  }
+
+  @Test
+  void theWhistleMenuPagesEveryNamedPetAndClosesFromItsCloseControl() {
+    mutate();
+    learn(OneMind.class, 3);
+    for (int index = 0; index < 40; index++) {
+      Mob wolf = tamed(new Mob(Id.minecraft("wolf"), 2.5D), EntityTrait.TAMEABLE);
+      wolf.setCustomName("Wolf " + (char) ('A' + (index / 10)) + (index % 10), true);
+    }
+    player.holding(whistle().create(CustomItem.Plain.INSTANCE));
+    use(InteractAction.LEFT_CLICK_AIR);
+    ChestMenu first = opened.getFirst();
+    RecordingSession session = new RecordingSession(player, first);
+
+    session.click(RecordingSession.navigation(first, "next"), ClickKind.LEFT);
+    ChestMenu second = session.menu();
+    session.click(RecordingSession.navigation(second, "back"), ClickKind.LEFT);
+
+    assertThat(pets(first)).hasSize(36).startsWith("Wolf A0").endsWith("Wolf D5");
+    assertThat(first.paging()).isEqualTo(new MenuPaging(0, 2, 40));
+    assertThat(pets(second)).containsExactly("Wolf D6", "Wolf D7", "Wolf D8", "Wolf D9");
+    assertThat(second.paging()).isEqualTo(new MenuPaging(1, 2, 40));
+    assertThat(RecordingSession.navigation(second, "previous")).isNotEqualTo(-1);
+    assertThat(opened).hasSize(1);
+    assertThat(session.isOpen()).isFalse();
+  }
+
+  private static List<String> pets(ChestMenu menu) {
+    return menu.buttons().entrySet().stream()
+        .filter((Map.Entry<Integer, MenuButton> entry) -> entry.getValue().meta().role() == MenuRole.ENTRY)
+        .sorted(Map.Entry.comparingByKey())
+        .map((Map.Entry<Integer, MenuButton> entry) -> entry.getValue().icon().name().substring(2))
+        .toList();
   }
 
   @Test
@@ -432,6 +513,51 @@ class TamingUpgradesRuntimeTest {
     use(InteractAction.RIGHT_CLICK_AIR);
 
     assertThat(player.hasCooldown(BeastmastersWhistle.MATERIAL)).isFalse();
+  }
+
+  @Test
+  void aHeldWhistleClickThatBondsAStriderNeverSendsThePackAtItAndAFreshClickDoes() {
+    mutate();
+    learn(OneMind.class, 1);
+    learn(Alpha.class, 1);
+    Mob wolf = tamed(new Mob(Id.minecraft("wolf"), 2.5D), EntityTrait.TAMEABLE);
+    FakeLiving strider = strider();
+    player.holding(whistle().create(CustomItem.Plain.INSTANCE));
+
+    adapt.post(new PlayerInteractEntityEvent(player, strider, Hand.MAIN_HAND, null));
+    for (int tick = 4; tick <= 40; tick += 4) {
+      platform.scheduler().advance(4);
+      adapt.post(new PlayerInteractEntityEvent(player, strider, Hand.MAIN_HAND, null));
+    }
+    platform.scheduler().advance(1);
+    assertThat(TameBonds.bondedTo(player, strider)).isTrue();
+    assertThat(wolf.target()).isNull();
+
+    platform.scheduler().advance((int) (UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS) + 1);
+    adapt.post(new PlayerInteractEntityEvent(player, strider, Hand.MAIN_HAND, null));
+    platform.scheduler().advance(1);
+
+    assertThat(wolf.target()).isSameAs(strider);
+  }
+
+  @Test
+  void aWhistleClickOnAnotherCreatureFourTicksAfterABondSendsThePack() {
+    mutate();
+    learn(OneMind.class, 1);
+    learn(Alpha.class, 1);
+    Mob wolf = tamed(new Mob(Id.minecraft("wolf"), 2.5D), EntityTrait.TAMEABLE);
+    FakeLiving strider = strider();
+    FakeLiving wild = MutationKit.zombie(platform.world(), 5.5D, 61D, 0.5D);
+    player.holding(whistle().create(CustomItem.Plain.INSTANCE));
+
+    adapt.post(new PlayerInteractEntityEvent(player, strider, Hand.MAIN_HAND, null));
+    use(InteractAction.RIGHT_CLICK_AIR);
+    platform.scheduler().advance(4);
+    adapt.post(new PlayerInteractEntityEvent(player, wild, Hand.MAIN_HAND, null));
+    platform.scheduler().advance(1);
+
+    assertThat(TameBonds.bondedTo(player, strider)).isTrue();
+    assertThat(wolf.target()).isSameAs(wild);
   }
 
   @Test

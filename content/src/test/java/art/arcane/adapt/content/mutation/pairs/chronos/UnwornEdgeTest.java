@@ -22,6 +22,23 @@ class UnwornEdgeTest {
   @TempDir
   Path data;
 
+  @Test
+  void theAirUseThatFollowsABottleClickOnACalfMendsNothing() {
+    bench.ability("chronos", "crafting", AbilitySlot.FIRST, 1);
+    WatchBench.learnTimeLord(bench);
+    worn(100);
+    AuraBench.bottle(bench, 100D);
+
+    AuraBench.clickCalf(bench);
+    double afterCalf = AuraBench.stored(bench);
+    bench.advance(1);
+    AuraBench.use(bench, null);
+
+    assertThat(afterCalf).isLessThan(100D);
+    assertThat(bench.player.inventory().offHand().damage()).isEqualTo(100);
+    assertThat(AuraBench.stored(bench)).isEqualTo(afterCalf);
+  }
+
   private SignatureBench bench;
 
   @BeforeEach

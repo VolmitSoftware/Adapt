@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
@@ -69,7 +70,7 @@ class TunedShieldTest {
   private EntityDamageByEntityEvent lateHit(ItemRef shield) throws InterruptedException {
     craft.bench.player.inventory().setOffHand(shield);
     craft.bench.adapt.post(new PlayerInteractEvent(craft.bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.OFF_HAND,
-        shield, null, null, null, null, null));
+        shield, null, null, null, UseResult.DENY, UseResult.DEFAULT));
     BlockingPerfectGuard guard = (BlockingPerfectGuard) craft.bench.registry.getAdaptation(BlockingPerfectGuard.ID);
     int level = Parents.level(craft.bench.player, BlockingPerfectGuard.ID);
     Thread.sleep((level > 0 ? guard.getWindowMillis(level) : 0L) + 60L);

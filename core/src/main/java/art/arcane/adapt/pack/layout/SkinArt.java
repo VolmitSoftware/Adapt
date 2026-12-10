@@ -1,5 +1,6 @@
 package art.arcane.adapt.pack.layout;
 
+import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.client.skin.SkinPlan;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.platform.menu.ChestMenu;
@@ -18,7 +19,8 @@ import java.util.TreeSet;
  * y it can occur at. The bake makes {@link #pieces}; the renderer asks for the same keys, so the two read one list. A
  * piece's x is free (its glyph's left edge is the sprite's x), its y is in the key.
  * <ul>
- *   <li>The page, nine-sliced, once per window: each chest row count and the dispenser.</li>
+ *   <li>The page, nine-sliced, once per grid window: each chest row count, the dispenser and the hopper.</li>
+ *   <li>The header over a station window, as the three parts of a panel.</li>
  *   <li>A panel as a left cap, an 18-pixel middle strip repeated once per cell past the first, and a right cap, for every
  *   start row and height in rows of every window.</li>
  *   <li>Well, store and button at every cell row of every window; the store also at every inventory and hotbar row.</li>
@@ -61,7 +63,16 @@ public final class SkinArt {
     return page(kit, SkinPlan.Window.chest(rows));
   }
 
-  /** The page of {@code window}: {@code page_r<rows>} for a chest, {@code page_3x3} for the dispenser. */
+  /**
+   * The key whose glyph shows {@code kit} is baked for {@code window}: its page, or for a station window the header's left
+   * cap.
+   */
+  public static String probe(String kit, SkinPlan.Window window) {
+    return window.shape() == HostMenus.Shape.STATION ? panel(kit, LEFT, -SkinPlan.HEADER_HEIGHT, SkinPlan.HEADER_HEIGHT)
+        : page(kit, window);
+  }
+
+  /** The page of {@code window}: {@code page_r<rows>} for a chest, {@code page_<columns>x<rows>} for the dispenser and hopper. */
   public static String page(String kit, SkinPlan.Window window) {
     String shape = window.columns() == ChestMenu.COLUMNS ? "r" + window.rows() : window.columns() + "x" + window.rows();
     return PREFIX + kit + "/page_" + shape;
@@ -91,16 +102,16 @@ public final class SkinArt {
     TreeSet<Integer> cellRows = new TreeSet<>();
     TreeSet<Integer> storeRows = new TreeSet<>();
     for (SkinPlan.Window window : windows()) {
+      if (window.shape() == HostMenus.Shape.STATION) {
+        panel(pieces, kit, -SkinPlan.HEADER_HEIGHT, SkinPlan.HEADER_HEIGHT);
+        continue;
+      }
       SkinPlan.Sprite page = SkinPlan.plan(MenuSkin.builder("adapt:art", kit).build(), window, "", Map.of(), PageTone.LIGHT).sprites().get(0);
       add(pieces, new Piece(page(kit, window), SkinPlan.PAGE, null, page.y(), page.width(), page.height(), null));
       for (int row = 0; row < window.rows(); row++) {
         cellRows.add(window.cellY(row));
         for (int height = 1; row + height <= window.rows(); height++) {
-          int y = window.cellY(row) - SkinPlan.PANEL_REACH;
-          int pixels = (height * SkinPlan.CELL) + (2 * SkinPlan.PANEL_REACH);
-          add(pieces, new Piece(panel(kit, LEFT, y, pixels), SkinPlan.PANEL, LEFT, y, PANEL_CAP, pixels, null));
-          add(pieces, new Piece(panel(kit, MIDDLE, y, pixels), SkinPlan.PANEL, MIDDLE, y, SkinPlan.CELL, pixels, null));
-          add(pieces, new Piece(panel(kit, RIGHT, y, pixels), SkinPlan.PANEL, RIGHT, y, PANEL_CAP, pixels, null));
+          panel(pieces, kit, window.cellY(row) - SkinPlan.PANEL_REACH, (height * SkinPlan.CELL) + (2 * SkinPlan.PANEL_REACH));
         }
       }
       for (int line = 0; line < 3; line++) {
@@ -128,14 +139,23 @@ public final class SkinArt {
     return new ArrayList<>(pieces.values());
   }
 
-  /** Every window a skin can be drawn over: the chest of each row count, then the dispenser. */
+  /** Every window a skin can be drawn over: the chest of each row count, then the dispenser, the hopper and a station. */
   public static List<SkinPlan.Window> windows() {
     List<SkinPlan.Window> windows = new ArrayList<>();
     for (int rows = 1; rows <= ChestMenu.MAX_ROWS; rows++) {
       windows.add(SkinPlan.Window.chest(rows));
     }
     windows.add(SkinPlan.Window.DISPENSER);
+    windows.add(SkinPlan.Window.HOPPER);
+    windows.add(SkinPlan.Window.STATION);
     return windows;
+  }
+
+  /** The three parts of a panel whose top is {@code y} and which is {@code pixels} tall. */
+  private static void panel(Map<String, Piece> pieces, String kit, int y, int pixels) {
+    add(pieces, new Piece(panel(kit, LEFT, y, pixels), SkinPlan.PANEL, LEFT, y, PANEL_CAP, pixels, null));
+    add(pieces, new Piece(panel(kit, MIDDLE, y, pixels), SkinPlan.PANEL, MIDDLE, y, SkinPlan.CELL, pixels, null));
+    add(pieces, new Piece(panel(kit, RIGHT, y, pixels), SkinPlan.PANEL, RIGHT, y, PANEL_CAP, pixels, null));
   }
 
   private static void add(Map<String, Piece> pieces, Piece piece) {

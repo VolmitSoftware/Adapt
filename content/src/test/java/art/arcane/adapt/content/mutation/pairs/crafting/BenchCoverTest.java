@@ -46,6 +46,14 @@ class BenchCoverTest {
   }
 
   @Test
+  void aTableOpenedOnADeniedBlockStillCovers() {
+    craft.ability(AbilitySlot.THIRD, 1, BenchCover.class);
+    PortableBench.openOnDeniedBlock(craft);
+
+    assertThat(hitFrom(2.5D).isCancelled()).isTrue();
+  }
+
+  @Test
   void aHitFromBehindStillLands() {
     craft.ability(AbilitySlot.THIRD, 3, BenchCover.class);
     PortableBench.open(craft);

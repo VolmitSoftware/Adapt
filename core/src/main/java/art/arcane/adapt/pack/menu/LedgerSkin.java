@@ -4,10 +4,12 @@ import art.arcane.adapt.localization.MarkupPort;
 import art.arcane.adapt.pack.PackResources;
 import art.arcane.adapt.pack.layout.PackArt;
 import art.arcane.adapt.pack.layout.ScreenLayout;
+import art.arcane.adapt.pack.layout.TextSpec;
 import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.surface.PackSurface;
 import art.arcane.adapt.pack.text.LegacyText;
 import art.arcane.adapt.pack.text.PackInk;
+import art.arcane.adapt.pack.text.TextScripts;
 import art.arcane.adapt.pack.text.TitleComposer;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.MenuAction;
@@ -48,7 +50,20 @@ public final class LedgerSkin {
     ScreenLayout layout = resources.layout().screen(SCREEN + menu.rows(), false);
     TitleComposer title = resources.composer();
     resources.page(title, layout, new PackResources.PageKit(KIT, false));
-    resources.crumbs(title, title, layout.text("crumbs"), KIT, crumbs(menu));
+    List<String> crumbs = crumbs(menu);
+    TextSpec ribbon = layout.text("crumbs");
+    // The ribbon is the only place a ledger names its menu, so its title is never dropped: one too wide for the ribbon
+    // goes alone, condensed, and one in a script the ribbon's row cannot draw goes on the title line.
+    if (ribbon != null) {
+      String last = crumbs.get(crumbs.size() - 1);
+      if (!resources.metrics().fits(LegacyText.plain(last), ribbon.width())) {
+        crumbs = List.of(last);
+      }
+      if (!TextScripts.movable(LegacyText.plain(String.join("", crumbs)))) {
+        ribbon = ribbon.moved(0, resources.manifest().title().y() - ribbon.y());
+      }
+    }
+    resources.crumbs(title, title, ribbon, KIT, crumbs);
     PackSurface.Builder surface = PackSurface.builder().topRowsOnly(true);
     ChestMenu.Builder skinned = menu.toBuilder().onClose((MenuSession session) -> closed.accept(exposed));
     for (Map.Entry<Integer, MenuButton> entry : menu.buttons().entrySet()) {

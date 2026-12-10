@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -8,6 +9,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
@@ -60,16 +62,21 @@ public final class SnaringFinish extends PairAbility<SnaringFinish.Config> {
     BlockRef feet = victim.world().blockAt(victim.location());
     BlockRef ground = feet.relative(BlockFace.DOWN);
     PlayerRef player = use.player();
-    if (!GRASS.equals(ground.type()) || !feet.isAir() || !canBlockPlace(player, feet.location())) {
+    if (!GRASS.equals(ground.type()) || !feet.isAir() || !canBlockPlace(player, feet.location())
+        || !ProtectionProbes.attemptBlockPlaceProbe(player, feet)) {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().holdTicksByLevel, use.level());
     if (UnarmedDeclarations.SNARE_WEB.place(feet, ticks)) {
+      TemporaryBlocks.hold(feet);
+      AdaptApi.scheduler().runAt(feet.location(), () -> TemporaryBlocks.release(feet), ticks);
       return Outcome.lasting(victim, ticks);
     }
     feet.setType(COBWEB, false);
+    TemporaryBlocks.hold(feet);
     fx(feet.center(), FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_GRASS_PLACE, 0.8F, 0.8F);
     AdaptApi.scheduler().runAt(feet.location(), () -> {
+      TemporaryBlocks.release(feet);
       if (COBWEB.equals(feet.type())) {
         feet.setType(AIR, false);
       }

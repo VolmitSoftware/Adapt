@@ -12,8 +12,10 @@ import art.arcane.adapt.bukkit.feature.ai.BukkitGoals;
 import art.arcane.adapt.bukkit.feature.display.BukkitDisplays;
 import art.arcane.adapt.bukkit.feature.fx.BukkitFxHost;
 import art.arcane.adapt.bukkit.feature.menu.BukkitMenuHost;
-import art.arcane.adapt.bukkit.feature.pack.BukkitPackPrompts;
+import art.arcane.adapt.bukkit.feature.pack.PaperDialogPrompts;
 import art.arcane.adapt.bukkit.feature.pack.BukkitPackWindows;
+import art.arcane.adapt.engine.gui.DialogPrompts;
+import art.arcane.adapt.engine.gui.Prompts;
 import art.arcane.adapt.pack.DeliveredResources;
 import art.arcane.adapt.pack.link.PackAudience;
 import art.arcane.adapt.pack.menu.PackMenuHost;
@@ -51,11 +53,13 @@ public final class BukkitFeatures {
     PlatformLog log = new BukkitLog();
     BukkitHosts.fx(new BukkitFxHost());
     BukkitPackWindows packWindows = BukkitPackWindows.install(plugin);
-    BukkitPackPrompts packPrompts = BukkitPackPrompts.install(plugin, packWindows);
+    if (PaperApi.isPaper()) {
+      AdaptPorts.install(DialogPrompts.class, new PaperDialogPrompts());
+    }
     PackMenuHost packMenus = new PackMenuHost(new BukkitMenuHost(plugin), packWindows, PackAudience.DELIVERED,
         new DeliveredResources());
     ServerPackBackend packBackend = new ServerPackBackend();
-    AdaptPorts.install(PackScreens.class, new PackScreens(packMenus, packBackend, packBackend, packPrompts, PackClock.SERVER,
+    AdaptPorts.install(PackScreens.class, new PackScreens(packMenus, packBackend, packBackend, Prompts.live(), PackClock.SERVER,
         PackScreens.Speaker.SERVER));
     BukkitHosts.menus(new ClientAwareMenuHost(packMenus, PanelLink.of(ClientUiService::activeSessions)));
     BukkitRecipeRegistry.shared().listen(plugin);

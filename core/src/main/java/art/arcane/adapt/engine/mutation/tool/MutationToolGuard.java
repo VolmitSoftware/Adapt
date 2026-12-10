@@ -1,12 +1,13 @@
 package art.arcane.adapt.engine.mutation.tool;
 
-import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.item.VanillaUse;
 import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.api.mutation.ToolUse;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BlockClicks;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.engine.item.AdaptItemGuard;
 import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.localization.AdaptLanguage;
@@ -31,13 +32,13 @@ import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 
 /**
  * Runs a mutation tool used in the main hand by a holder at the tool's required level; anyone else gets its vanilla
- * use denied and is told, at most once a second, what it needs. Every other vanilla way to place or spend a tool is
+ * use denied and is told, at most once a second, what it needs. A plain right click on a block that opens or does
+ * something when used goes to that block, as with any held item; sneaking hands it to the tool. Every other vanilla way to place or spend a tool is
  * refused by {@link AdaptItemGuard}. Crafters never make tools, since nobody's level gates them.
  */
 public final class MutationToolGuard {
   private static final long REFUSAL_GAP_MILLIS = 1000L;
   private final Map<UUID, Long> refused = new ConcurrentHashMap<>();
-  private final Map<UUID, Long> entityUseTicks = new ConcurrentHashMap<>();
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
@@ -48,10 +49,11 @@ public final class MutationToolGuard {
     PlayerRef player = e.player();
     MutationTool<?> tool = MutationTools.of(item);
     int level = tool == null || e.hand() == Hand.OFF_HAND ? 0 : tool.level(player);
-    if (tool == null || level <= 0 || !tool.item().allows(item, VanillaUse.USE)) {
+    // Only a right click has a vanilla item use; denying a left click would hide it from other handlers.
+    if (e.action().isRightClick() && (tool == null || level <= 0 || !tool.item().allows(item, VanillaUse.USE))) {
       e.setUseItem(UseResult.DENY);
     }
-    if (tool == null || e.hand() == Hand.OFF_HAND) {
+    if (tool == null || e.hand() == Hand.OFF_HAND || BlockClicks.opensBlock(e)) {
       return;
     }
     if (level <= 0) {
@@ -60,10 +62,7 @@ public final class MutationToolGuard {
       }
       return;
     }
-    // A client that gets PASS for an entity click sends an air use the same tick; the entity use already ran.
-    Long entityUseTick = entityUseTicks.remove(player.uuid());
-    if (e.action() == InteractAction.RIGHT_CLICK_AIR && entityUseTick != null
-        && entityUseTick == AdaptCore.platform().host().currentTick()) {
+    if (e.action().isRightClick() && !UseDebounce.mayUse(e)) {
       return;
     }
     tool.use(new ToolUse(player, item, level, e.action(), e.clickedBlock(), e.clickedFace(), null));
@@ -88,8 +87,11 @@ public final class MutationToolGuard {
       refuse(player, tool);
       return;
     }
-    entityUseTicks.put(player.uuid(), AdaptCore.platform().host().currentTick());
+    if (!UseDebounce.mayUse(e)) {
+      return;
+    }
     tool.use(new ToolUse(player, item, level, InteractAction.RIGHT_CLICK_AIR, null, null, e.clicked()));
+    UseDebounce.bound(e);
   }
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)

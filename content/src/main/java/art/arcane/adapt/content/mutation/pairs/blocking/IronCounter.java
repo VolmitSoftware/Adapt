@@ -66,7 +66,6 @@ public final class IronCounter extends ShieldAbility<IronCounter.Config> {
         + (spend.stacks() * byLevel(getConfig().damagePerStackByLevel, use.level()));
     AdaptApi.scheduler().runEntity(attacker, () -> {
       if (attacker.isValid() && !attacker.isDead()) {
-        attacker.setNoDamageTicks(0);
         AbilityDamage.deal(attacker, damage, defender);
       }
     });

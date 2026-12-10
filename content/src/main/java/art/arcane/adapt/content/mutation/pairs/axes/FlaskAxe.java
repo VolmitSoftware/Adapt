@@ -57,7 +57,7 @@ public final class FlaskAxe extends PairAbility<FlaskAxe.Config> {
     statLore(v, Format.duration(byLevel(getConfig().extraCooldownMillisByLevel, level), 0), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     thrown(e.player());
   }

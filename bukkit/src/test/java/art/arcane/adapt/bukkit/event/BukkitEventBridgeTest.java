@@ -5,31 +5,31 @@ import art.arcane.adapt.platform.event.CancellableEvent;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Subscription;
 import art.arcane.adapt.util.common.plugin.ProtectionEventProbe;
-import org.bukkit.Bukkit;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.RegisteredListener;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 
 class BukkitEventBridgeTest {
+  private static final int NESTED = 40;
   private final List<Throwable> failures = new ArrayList<>();
   private final AdaptEventBus bus = new AdaptEventBus((owner, event, error) -> failures.add(error));
   private final AtomicInteger translated = new AtomicInteger();
@@ -98,12 +98,7 @@ class BukkitEventBridgeTest {
   @Test
   void protectionProbesOfOtherEventsStillReachTheBus() {
     bus.register(this, CoreEvent.class, EventPriority.NORMAL, event -> order.add("adapt"));
-    PluginManager plugins = mock(PluginManager.class);
-    doAnswer(invocation -> fire(invocation.getArgument(0))).when(plugins).callEvent(any(Event.class));
-    try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
-      bukkit.when(Bukkit::getPluginManager).thenReturn(plugins);
-      ProtectionEventProbe.dispatch(new NativeEvent());
-    }
+    ProtectionEventProbe.probe(new NativeEvent());
     assertThat(order).containsExactly("adapt");
 
     fire(new NativeEvent());
@@ -165,6 +160,96 @@ class BukkitEventBridgeTest {
   }
 
   @Test
+  void outerDispatchKeepsItsIdWhileFortyNestedEventsRunBetweenLowestAndMonitor() {
+    Map<Event, List<Long>> ids = recordLowestAndMonitorIds();
+    bus.register(this, CoreEvent.class, EventPriority.NORMAL, event -> {
+      if (event.value == 0) {
+        for (int i = 0; i < NESTED; i++) {
+          fire(nativeEvent(1));
+        }
+      }
+    });
+    NativeEvent outer = new NativeEvent();
+
+    fire(outer);
+
+    assertThat(ids).hasSize(NESTED + 1);
+    assertThat(ids.get(outer)).hasSize(2);
+    assertThat(ids.get(outer).get(1)).isEqualTo(ids.get(outer).get(0));
+    assertThat(distinctDispatches(ids)).hasSize(NESTED + 1);
+  }
+
+  @Test
+  void recursiveDispatchesOfTheSameTypeKeepDistinctIdsAtEveryDepth() {
+    Map<Event, List<Long>> ids = recordLowestAndMonitorIds();
+    bus.register(this, CoreEvent.class, EventPriority.HIGH, event -> {
+      if (event.value >= 0 && event.value < 3) {
+        for (int i = 0; i < NESTED; i++) {
+          fire(nativeEvent(-1));
+        }
+        fire(nativeEvent(event.value + 1));
+      }
+    });
+
+    fire(new NativeEvent());
+
+    assertThat(ids).hasSize(3 * NESTED + 4);
+    assertThat(distinctDispatches(ids)).hasSize(3 * NESTED + 4);
+  }
+
+  @Test
+  void dispatchIdIsReleasedWhenTheDispatchEnds() {
+    Map<Event, List<Long>> ids = recordLowestAndMonitorIds();
+    NativeEvent event = new NativeEvent();
+
+    fire(event);
+    long first = ids.remove(event).get(0);
+    fire(event);
+
+    assertThat(ids.get(event)).hasSize(2).doesNotContain(first);
+  }
+
+  @Test
+  void probedEventsAreNotHeldThoughTheProbeSkipsMonitor() throws InterruptedException {
+    List<Long> ids = new ArrayList<>();
+    bus.register(this, CoreEvent.class, EventPriority.LOWEST, event -> ids.add(event.dispatchId()));
+    bus.register(this, CoreEvent.class, EventPriority.MONITOR, event -> ids.add(event.dispatchId()));
+    NativeEvent event = new NativeEvent();
+    ProtectionEventProbe.probe(event);
+    WeakReference<NativeEvent> probed = new WeakReference<>(event);
+    event = null;
+
+    long deadline = System.nanoTime() + 5_000_000_000L;
+    while (probed.get() != null && System.nanoTime() < deadline) {
+      System.gc();
+      Thread.sleep(10L);
+    }
+
+    assertThat(ids).hasSize(1);
+    assertThat(probed.get()).isNull();
+  }
+
+  @Test
+  void finishedEventsAreNotHeld() throws InterruptedException {
+    List<Long> ids = new ArrayList<>();
+    bus.register(this, CoreEvent.class, EventPriority.LOWEST, event -> ids.add(event.dispatchId()));
+    bus.register(this, CoreEvent.class, EventPriority.MONITOR, event -> ids.add(event.dispatchId()));
+    NativeEvent event = new NativeEvent();
+    fire(event);
+    WeakReference<NativeEvent> finished = new WeakReference<>(event);
+    event = null;
+
+    long deadline = System.nanoTime() + 5_000_000_000L;
+    while (finished.get() != null && System.nanoTime() < deadline) {
+      System.gc();
+      Thread.sleep(10L);
+    }
+
+    assertThat(ids).hasSize(2);
+    assertThat(finished.get()).isNull();
+  }
+
+  @Test
   void cancelledEventIsNotTranslatedWhenNoHandlerWantsIt() {
     bus.register(this, CoreEvent.class, EventPriority.HIGH, event -> order.add("ignored"));
     NativeEvent event = new NativeEvent();
@@ -189,6 +274,33 @@ class BukkitEventBridgeTest {
     fire(new NativeEvent());
 
     assertThat(translated).hasValue(1);
+  }
+
+  /** Records, per native event, the dispatch id its LOWEST and its MONITOR copy carried, in that order. */
+  private Map<Event, List<Long>> recordLowestAndMonitorIds() {
+    Map<Event, List<Long>> ids = new IdentityHashMap<>();
+    bus.register(this, CoreEvent.class, EventPriority.LOWEST,
+        event -> ids.computeIfAbsent(BukkitEventBridge.bridging(), ignored -> new ArrayList<>()).add(event.dispatchId()));
+    bus.register(this, CoreEvent.class, EventPriority.MONITOR, false,
+        event -> ids.get(BukkitEventBridge.bridging()).add(event.dispatchId()));
+    return ids;
+  }
+
+  /** Every native event's id when its LOWEST and MONITOR ids agree; a mismatch fails the test. */
+  private static Set<Long> distinctDispatches(Map<Event, List<Long>> ids) {
+    Set<Long> distinct = new HashSet<>();
+    for (List<Long> pair : ids.values()) {
+      assertThat(pair).hasSize(2);
+      assertThat(pair.get(1)).isEqualTo(pair.get(0));
+      distinct.add(pair.get(0));
+    }
+    return distinct;
+  }
+
+  private static NativeEvent nativeEvent(int value) {
+    NativeEvent event = new NativeEvent();
+    event.value = value;
+    return event;
   }
 
   private static Plugin plugin(String name) {

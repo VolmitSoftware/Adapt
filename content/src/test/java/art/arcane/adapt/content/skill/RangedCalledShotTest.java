@@ -16,6 +16,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
@@ -73,6 +74,26 @@ class RangedCalledShotTest {
     platform.scheduler().advance(2);
 
     assertThat(arrow.pierceLevel()).isEqualTo(2);
+  }
+
+  @Test
+  void aDrawOnABlockWhoseUseIsDeniedStillFocuses() throws Exception {
+    masterwork();
+    drawOn(UseResult.DENY, UseResult.DEFAULT);
+    heldFor(2600L);
+
+    FakeProjectile arrow = loose();
+    platform.scheduler().advance(2);
+
+    assertThat(arrow.pierceLevel()).isEqualTo(2);
+  }
+
+  @Test
+  void aDrawWhoseItemUseIsDeniedStartsNoFocus() throws Exception {
+    masterwork();
+    drawOn(UseResult.DEFAULT, UseResult.DENY);
+
+    assertThat(draws()).doesNotContainKey(player.uuid());
   }
 
   @Test
@@ -137,6 +158,28 @@ class RangedCalledShotTest {
   }
 
   @Test
+  void heartseekerLocksTheAimedCreatureOnADrawOnABlockWhoseUseIsDenied() {
+    RangedHeartseeker seeker = learnHeartseeker();
+    FakeLiving zombie = zombie(0.5D, 5.5D);
+
+    drawOn(UseResult.DENY, UseResult.DEFAULT);
+    platform.scheduler().advance(2);
+
+    assertThat(seeker.getLockedTarget(player)).isSameAs(zombie);
+  }
+
+  @Test
+  void heartseekerLocksNothingOnADrawWhoseItemUseIsDenied() {
+    RangedHeartseeker seeker = learnHeartseeker();
+    zombie(0.5D, 5.5D);
+
+    drawOn(UseResult.DENY, UseResult.DENY);
+    platform.scheduler().advance(2);
+
+    assertThat(seeker.getLockedTarget(player)).isNull();
+  }
+
+  @Test
   void aDrawReleasedBeforeFocusLocksNothing() {
     RangedHeartseeker seeker = learnHeartseeker();
     masterwork();
@@ -155,8 +198,7 @@ class RangedCalledShotTest {
   void aClickWithNothingInHandStartsNoFocus() {
     masterwork();
 
-    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, null, null, null, null,
-        UseResult.DEFAULT, UseResult.DEFAULT));
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, null, null, null, null, UseResult.DENY, UseResult.DEFAULT));
     FakeProjectile arrow = loose();
     platform.scheduler().advance(2);
 
@@ -190,7 +232,15 @@ class RangedCalledShotTest {
     FakeItem bow = FakeItem.tool(Id.minecraft("bow"), 384);
     player.holding(bow);
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bow, null, null, null,
-        UseResult.DEFAULT, UseResult.DEFAULT));
+        UseResult.DENY, UseResult.DEFAULT));
+  }
+
+  /** A right-click on the block ahead with these uses, as a claim plugin that only guards the block leaves it. */
+  private void drawOn(UseResult useBlock, UseResult useItem) {
+    FakeItem bow = FakeItem.tool(Id.minecraft("bow"), 384);
+    player.holding(bow);
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, bow,
+        platform.world().blockAt(0, 61, 2), BlockFace.NORTH, null, useBlock, useItem));
   }
 
   private FakeProjectile loose() {
@@ -201,16 +251,20 @@ class RangedCalledShotTest {
   }
 
   /** Backdates the held draw, standing in for the time the player kept the string back. */
-  @SuppressWarnings("unchecked")
   private void heldFor(long millis) throws Exception {
-    Field field = SkillRanged.class.getDeclaredField("draws");
-    field.setAccessible(true);
-    Map<UUID, Object> draws = (Map<UUID, Object>) field.get(ranged);
+    Map<UUID, Object> draws = draws();
     Class<?> type = Class.forName(SkillRanged.class.getName() + "$Draw");
     Constructor<?> constructor = type.getDeclaredConstructor(long.class, long.class, long.class);
     constructor.setAccessible(true);
     assertThat(draws).containsKey(player.uuid());
     draws.put(player.uuid(), constructor.newInstance(System.currentTimeMillis() - millis, 1000L, 2500L));
+  }
+
+  @SuppressWarnings("unchecked")
+  private Map<UUID, Object> draws() throws Exception {
+    Field field = SkillRanged.class.getDeclaredField("draws");
+    field.setAccessible(true);
+    return (Map<UUID, Object>) field.get(ranged);
   }
 
   private void masterwork() {

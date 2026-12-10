@@ -9,8 +9,10 @@ import art.arcane.adapt.platform.world.WorldRef;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -25,8 +27,27 @@ public final class ManualScheduler implements HostScheduler {
   private long sequence;
   private final Map<UUID, List<Long>> entityTaskDelays = new HashMap<>();
   private final List<Loc> regionTaskLocations = new ArrayList<>();
+  private final Set<UUID> foreign = new HashSet<>();
   private boolean rejectEntityTasks;
+  private boolean disabling;
   private volatile boolean regionized;
+
+  /**
+   * Places {@code entity} in another region, as on Folia: the tick thread no longer owns it, so its zero-delay tasks
+   * wait for the next tick instead of running inline.
+   */
+  public synchronized void foreign(EntityRef entity) {
+    foreign.add(entity.uuid());
+  }
+
+  /**
+   * Refuses every entity, region and global task as a disabled plugin's scheduler does, except that a zero-delay task
+   * whose target the caller owns runs inline, as {@code BukkitScheduler} does on disable. The retired callback of a
+   * refused task does not run.
+   */
+  public synchronized void disabling(boolean value) {
+    this.disabling = value;
+  }
 
   /** Makes every later entity task fail to schedule, as Folia does for an entity that left its region. */
   public synchronized void setRejectEntityTasks(boolean reject) {
@@ -108,12 +129,19 @@ public final class ManualScheduler implements HostScheduler {
     return handle;
   }
 
-  private boolean runOrSchedule(Runnable task, long delayTicks) {
-    if (delayTicks <= 0L && isTickThread()) {
-      task.run();
-    } else {
-      schedule(task, delayTicks, 0L);
+  private boolean runOrSchedule(Runnable task, long delayTicks, boolean owned) {
+    boolean refused;
+    synchronized (this) {
+      refused = disabling;
     }
+    if (delayTicks <= 0L && owned) {
+      task.run();
+      return true;
+    }
+    if (refused) {
+      return false;
+    }
+    schedule(task, delayTicks, 0L);
     return true;
   }
 
@@ -134,6 +162,11 @@ public final class ManualScheduler implements HostScheduler {
 
   @Override
   public boolean owns(EntityRef entity) {
+    synchronized (this) {
+      if (foreign.contains(entity.uuid())) {
+        return false;
+      }
+    }
     return isTickThread();
   }
 
@@ -165,7 +198,7 @@ public final class ManualScheduler implements HostScheduler {
       }
       return false;
     }
-    return runOrSchedule(task, delayTicks);
+    return runOrSchedule(task, delayTicks, owns(entity));
   }
 
   @Override
@@ -173,12 +206,12 @@ public final class ManualScheduler implements HostScheduler {
     synchronized (this) {
       regionTaskLocations.add(location);
     }
-    return runOrSchedule(task, delayTicks);
+    return runOrSchedule(task, delayTicks, owns(location));
   }
 
   @Override
   public boolean runGlobal(Runnable task, long delayTicks) {
-    return runOrSchedule(task, delayTicks);
+    return runOrSchedule(task, delayTicks, isTickThread());
   }
 
   @Override

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
@@ -51,7 +52,6 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerVelocityEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -106,11 +106,11 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
    * Where fields exist, raising the shield opens a cover volume behind it that stops projectiles and is drawn as a
    * translucent arc for allies; it closes when the shield comes down.
    */
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    if ((e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)
-        || !FieldPort.current().available()) {
+    if (!e.startsItemUse() || !FieldPort.current().available()) {
       return;
     }
     Field open = covers.get(p.uuid());

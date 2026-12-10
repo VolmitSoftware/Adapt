@@ -66,6 +66,21 @@ class EmberSkimTest {
   }
 
   @Test
+  void theSkimEndsAfterTheBlocksTheClientCoveredThoughTheServerHoldsNoStride() {
+    learn(1);
+    bench.world.set(0, SignatureBench.Y - 1, 0, "lava");
+    bench.player.setMovement(new Vec3(1D, 0D, 0D));
+    AgilityParents.slide(bench);
+    bench.player.setVelocity(Vec3.ZERO);
+    bench.advance(5);
+    bench.player.setVelocity(Vec3.ZERO);
+
+    bench.advance(1);
+
+    assertThat(bench.player.velocity().y()).isZero();
+  }
+
+  @Test
   void lavaWithoutASkimStillBurns() {
     learn(3);
 

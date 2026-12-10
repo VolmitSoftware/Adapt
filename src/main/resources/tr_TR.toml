@@ -3164,7 +3164,7 @@ lore1 = "Yiyecekten ödenen düşme hasarı"
 lore2 = "İnmeden önce yuvarlanma penceresi"
 lore3 = "Yuvarlanma Bekleme Süresi"
 lore = ["Yiyecekten ödenen düşme hasarı", "İnmeden önce yuvarlanma penceresi", "Yuvarlanma Bekleme Süresi"]
-masterwork = "Yuvarlanma düşüşten kendi payını yemek harcamadan karşılar."
+masterwork = "Yuvarlanma iki kat daha uzun süre hazır kalır, böylece düşüş sırasında daha erken çömelebilirsin."
 
 [adapt.agility.slipstream_slide]
 usage = "Koşarken eğilmeye bir kez bas"
@@ -3174,7 +3174,7 @@ lore1 = "Kayma hızı (blok/sn)"
 lore2 = "Kayma bekleme süresi"
 lore3 = "En yüksek seviye: içinden kaydığın yaratıklar yavaşlar"
 lore = ["Kayma hızı (blok/sn)", "Kayma bekleme süresi", "En yüksek seviye: içinden kaydığın yaratıklar yavaşlar"]
-masterwork = "Kaymalar açlık harcamaz ve başarılı bir Yuvarlanarak İniş kayma bekleme süresini sıfırlar."
+masterwork = "Başarılı bir Yuvarlanarak İniş kayma bekleme süresini sıfırlar."
 hungry = "Çok aç"
 
 [adapt.agility.air_dash]
@@ -3184,7 +3184,7 @@ description = "Tamamen yatay bir hızla havada ileri atıl."
 lore1 = "Atılış hızı (blok/sn)"
 lore2 = "Havada atılış hakkı"
 lore = ["Atılış hızı (blok/sn)", "Havada atılış hakkı"]
-masterwork = "Atılış açlık harcamaz ve yalnızca koşu zıplamasından değil, her zıplamadan sonra hazır olur."
+masterwork = "Atılış yalnızca koşu zıplamasından değil, her zıplamadan sonra hazır olur."
 hungry = "Çok aç"
 
 [adapt.agility.cat_reflexes]
@@ -3215,7 +3215,7 @@ name = "Maratoncu"
 description = "Koşmak daha az doygunluk tüketir, acıkmadan daha uzağa koşarsın."
 lore1 = "Koşu doygunluk tüketimi azalması"
 lore = ["Koşu doygunluk tüketimi azalması"]
-masterwork = "Koşmak ve koşu zıplaması hiç doygunluk harcamaz."
+masterwork = "Koşmak sana Hız I verir."
 
 [adapt.agility.kip_up]
 usage = "Vurulduktan hemen sonra zıpla"
@@ -3448,7 +3448,7 @@ lore5 = "Devirme başladıktan sonra bekleme süresi"
 lore6 = "Bırakınca kesim durur"
 lore7 = "Balta değiştirirsen kesim durur"
 lore = ["Kütük başına dayanıklılığı koruma şansı", "Kalan balta dayanıklılığı ve açlık kaç kütüğün düşebileceğini sınırlar", "Ağaç kesimden dışa doğru aşınır", "Kütük başına açlık puanı", "Kesim başladıktan sonraki bekleme süresi", "Bırakınca kesim durur", "Balta değiştirirsen kesim durur"]
-masterwork = "Ağaç devirmek açlık harcamaz."
+masterwork = "Ağaç devirme 30 yerine 15 saniyede dolar."
 
 [adapt.axe.throwing_axe]
 usage = "Baltayla havaya sol tıkla"
@@ -3610,7 +3610,7 @@ lore1 = "Yönlendirilen Hasar Payı"
 lore2 = "Araya Girme Menzili"
 lore3 = "Müttefik Düşük Can Eşiği"
 lore = ["Yönlendirilen Hasar Payı", "Araya Girme Menzili", "Müttefik Düşük Can Eşiği"]
-masterwork = "Araya Girme açlık harcamaz ve iki kat uzağa erişir."
+masterwork = "Araya Girme iki kat uzağa erişir."
 
 [adapt.brewing.lingering]
 name = "Kalıcı Demleme"
@@ -3750,7 +3750,7 @@ trigger_join = "{first} + {second}"
 trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "Elle Işınlanma, çift zıplamalı Geri Çağırmadan önceliklidir"
-masterwork = "Geri Çağırma artık saati tüketmez ve kaybolduğun noktanın yakınındaki yaratıklar yavaşlar."
+masterwork = "Kaybolduğun noktanın yakınındaki yaratıklar yavaşlar."
 
 [adapt.chronos.time_bomb]
 usage = "Fırlatmak için bombayla sağ tıkla."
@@ -3862,6 +3862,7 @@ unable_open_section = "Yapılandırma bölümü açılamadı: &f{path}"
 failed_set_value = "&f{path} konumundaki yapılandırma değeri ayarlanamadı"
 failed_persist_update = "Yapılandırma güncellemesi kaydedilemedi: &f{error}"
 reload_reverted = "Yapılandırma yeniden yüklenemedi. Dosya değişiklikleri geri alındı."
+file_does_not_parse = "{file} ayrıştırılamıyor: &f{error}"
 updated_value = "&f{path}&7 güncellendi [{before}&7 -> {after}&7]"
 value = "Değer: &b{value}"
 path = "Yol: {path}"
@@ -3871,10 +3872,7 @@ state_disabled = "Durum: Devre dışı"
 left_click_toggle = "Sol tık: aç/kapat"
 left_click_next_value = "Sol tık: sonraki değer"
 right_click_previous_value = "Sağ tık: önceki değer"
-left_click_edit_chat = "Sol tık: sohbette düzenle"
-input_unavailable = "Yapılandırma girdi hizmeti kullanılamıyor."
 left_click_open_section = "Sol tık: bölümü aç"
-read_only = "Salt okunur"
 unsupported_type = "Desteklenmeyen tür"
 no_settings = "Bu bölümde hiçbir ayar yok"
 configure_path = "Yapılandır: &f{path}"
@@ -3905,6 +3903,11 @@ page = "Sayfa: {page}/{pages}"
 help_left_click = "Sol tık: aç/düzenle/değiştir"
 help_escape = "ESC: üst sayfaya dön"
 nav_open_section = "Sol tık: bölümü aç"
+left_click_edit = "Sol tık: düzenle"
+left_click_open = "Sol tık: aç"
+right_click_remove = "Sağ tık: kaldır"
+add_entry = "Girdi ekle"
+new_key = "Yeni anahtar"
 
 [adapt.config.gui.contains_settings]
 one = "{count} ayar içerir"
@@ -3947,11 +3950,8 @@ general = "Genel"
 
 [adapt.config.input]
 enter_value = "&bŞunun için değer girin: &f{label}"
-path = "&bYol: &f{path}"
-expected_type = "&bBeklenen tür: &f{type}"
 type_cancel = "&7İptal etmek için &fcancel &7yazın."
 timed_out = "Yapılandırma girdisinin süresi doldu."
-edit_cancelled = "Yapılandırma düzenlemesi iptal edildi."
 try_again_or_cancel = "&7Tekrar deneyin veya &fcancel&7 yazın."
 unknown_target_type = "Bilinmeyen hedef türü."
 expected_one_character = "Tam olarak bir karakter bekleniyordu."
@@ -3967,7 +3967,6 @@ unnamed = "Adsız"
 null = "null"
 map = "harita({count})"
 list = "liste({count})"
-array = "dizi"
 
 [adapt.crafting.deconstruction]
 usage = "Eşyayı bırak, sonra makasla ona eğil + sağ tıkla"
@@ -4017,7 +4016,7 @@ lore2 = "İçeride bırakılan eşyalar kapanınca kaybolur"
 lore3 = "Geçerli masalar: Örs, Üretim Masası, Bileği Taşı, Haritacılık Masası, Taş Kesici, Dokuma Tezgahı"
 lore = ["KAPATTIĞINDA MASADA UNUTTUĞUN TÜM EŞYALAR SONSUZA DEK KAYBOLUR!", "İçeride bırakılan eşyalar kapanınca kaybolur"]
 lore4 = "açılan taşınabilir istasyon başına tüketilen açlık"
-masterwork = "Taşınabilir istasyonlar açlık harcamaz ve 2 saniye sonra yeniden açılabilir."
+masterwork = "Taşınabilir istasyonlar 2 saniye sonra yeniden açılabilir."
 
 [adapt.crafting.skulls]
 name = "Üretilebilir Kafatasları"
@@ -4115,7 +4114,8 @@ lore1 = "Daha iyi fiyatlar deneyim seviyesine mal olur"
 lore2 = "Daha iyi fiyat şansı"
 lore3 = "Harcanan deneyim seviyesi"
 lore = ["Daha iyi fiyatlar deneyim seviyesine mal olur", "Daha iyi fiyat şansı", "Harcanan deneyim seviyesi"]
-masterwork = "Daha iyi fiyatlar artık deneyim seviyesine mal olmaz."
+masterwork = "Daha iyi fiyatlar çıkmadığında eylem çubuğun bunu söyler."
+no_deal = "Bu sefer daha iyi fiyat yok"
 needs = "{levels} seviye gerekli"
 
 [adapt.discovery.better_mending]
@@ -4126,7 +4126,8 @@ lore1 = "Deneyim puanı başına dayanıklılık"
 lore2 = "Onarım başına en fazla deneyim puanı"
 lore3 = "Tamir Bekleme Süresi"
 lore = ["Deneyim puanı başına dayanıklılık", "Onarım başına en fazla deneyim puanı", "Onarım Bekleme Süresi"]
-masterwork = "Eldeki eşyayı tamamlayan bir basış, kalan XP hakkını giydiğin Tamir zırhına harcar."
+masterwork = "Bir basıştan sonra eylem çubuğu, eşyayı tamamen onarmak için gereken kalan XP'yi gösterir."
+remaining = "Tam onarım için {xp} XP"
 
 [adapt.discovery.archaeologist]
 name = "Arkeolog"
@@ -4146,7 +4147,7 @@ lore1 = "Yapı Arama Menzili"
 lore2 = "Sinyal Bekleme Süresi"
 lore = ["Yapı Arama Menzili", "Sinyal Bekleme Süresi"]
 lore_cost_hunger = "Sinyal başına açlık bedeli"
-masterwork = "Sinyaller artık açlık harcamaz."
+masterwork = "Sinyaller %50 daha uzağı arar."
 
 [adapt.discovery.insight]
 name = "İçgörü"
@@ -4257,7 +4258,7 @@ lore1 = "Yenileme Bekleme Süresi"
 lore2 = "Lapis Bedeli"
 lore = ["Yenileme Bekleme Süresi", "Lapis Bedeli"]
 lore_cost_xp = "Deneyim seviyesi maliyeti"
-masterwork = "Yenileme yalnızca lapis harcar, XP seviyesi harcamaz."
+masterwork = "Eğilip havaya sağ tıklayınca yalnızca 5 blok içindekini değil, uzaktan gördüğün masayı da yenilersin."
 needs = "{lapis} lapis ve {levels} seviye gerekli"
 
 [adapt.enchanting.bookshelf_attunement]
@@ -4308,7 +4309,7 @@ saved = "Ruh Bağlı Eşya Kurtarıldı"
 cooling = "Ruh Bağı yeniden doluyor"
 cooling_message = "Ruh Bağı yeniden doluyor: {duration}"
 lore = ["Kurtarma başına deneyim seviyesi", "Yeniden bağlama bekleme süresi"]
-masterwork = "Bağlı eşyayı ölümde korumak XP seviyesine mal olmaz."
+masterwork = "Korunan eşya, ana elin boşsa oraya geri gelir."
 failed = "Ruh Bağı başarısız: {levels} seviye gerekliydi"
 
 [adapt.enchanting.arcane_siphon]
@@ -4430,7 +4431,7 @@ lore4 = "Yavaşlatma Süresi"
 lore5 = "Dalga Bekleme Süresi"
 lore6 = "Açlık Bedeli"
 lore = ["Dalga Yarıçapı", "Kürek Hasarı Çarpanı", "Geri Savurma Kuvveti", "Yavaşlatma Süresi", "Dalga Bekleme Süresi", "Açlık Bedeli"]
-masterwork = "Dalgalar açlık harcamaz ve bir yaratığa çarpan her Kesek Fırlatıcı keseği bekleme süresinden 2 saniye düşer."
+masterwork = "Bir yaratığa çarpan her Kesek Fırlatıcı keseği bekleme süresinden 2 saniye düşer."
 
 [adapt.excavation.burrow]
 hungry = "Çok aç"
@@ -4442,7 +4443,7 @@ lore2 = "Blok Başına Dayanıklılık"
 lore3 = "Oyuk Bekleme Süresi"
 lore = ["Maksimum Oyuk Derinliği", "Blok Başına Dayanıklılık", "Oyuk Bekleme Süresi", "Açlık Bedeli"]
 lore4 = "Açlık Bedeli"
-masterwork = "Oyuklar açlık harcamaz ve yeni bir kuyunun dibinde zıplamak seni tepeye fırlatır."
+masterwork = "Yeni bir kuyunun dibinde zıplamak seni tepeye fırlatır."
 
 [adapt.excavation.grave_digger]
 name = "Mezar Kazıcı"
@@ -4729,7 +4730,7 @@ lore3 = "Ayaz golemi bağlamak için seviye"
 lore4 = "Bakır golemi bağlamak için seviye"
 lore5 = "Demir golemi bağlamak için seviye"
 lore = ["Sahip olabileceğin golemler", "Bağlama ritüeli başına saniye", "Ayaz golemi bağlamak için seviye", "Bakır golemi bağlamak için seviye", "Demir golemi bağlamak için seviye"]
-masterwork = "Golem bağlamak deneyim seviyesine mal olmaz."
+masterwork = "Bağlama ritüeli yarı sürede tamamlanır."
 
 [adapt.golemancy.frost_frame]
 name = "Ayaz Çatısı"
@@ -5094,10 +5095,8 @@ removed = "{node} Düğümü kaldırıldı"
 remove_failed = "Bu düğüm şu anda kaldırılamıyor"
 not_owner = "Bu düğüm başka bir oyuncuya ait"
 gone = "Bu düğüm artık burada değil"
-tag_prompt = "Sohbete #logs gibi bir eşya etiketi yaz"
+tag_prompt = "Eşya etiketi, örneğin #logs"
 tag_invalid = "{tag} bir eşya etiketi değil"
-tag_cancelled = "Etiket girişi iptal edildi"
-tag_timed_out = "Etiket girişinin süresi doldu"
 
 [adapt.golemancy.node_gui]
 position = "Blok: {x}, {y}, {z}"
@@ -5335,7 +5334,7 @@ lore1 = "Aura yarıçapı"
 lore2 = "Büyüme Aurası Gücü"
 lore3 = "Büyüme başına yemek maliyeti"
 lore = ["Aura yarıçapı", "Büyüme Aurası Gücü", "Büyüme başına yemek maliyeti"]
-masterwork = "Aura artık açlık harcamaz."
+masterwork = "Aura %25 daha uzağa ulaşır."
 
 [adapt.herbalism.hippo]
 name = "Bitkicinin Su Aygırı"
@@ -5407,7 +5406,7 @@ lore1 = "Ekim Yarıçapı"
 lore2 = "Kullanım Başına Maksimum Ekin"
 lore3 = "Ekim Bekleme Süresi"
 lore = ["Ekim Yarıçapı", "Kullanım Başına Maksimum Ekin", "Ekim Bekleme Süresi"]
-masterwork = "Ekim, menzildeki çıplak toprağı ve çimi tarlaya çevirip eker."
+masterwork = "Ekim, hızlı çubuktaki çapayla menzildeki çıplak toprağı ve çimi de sürer, blok başına 1 dayanıklılık."
 
 [adapt.herbalism.compost_cascade]
 usage = "Bir kompost yapıcıya eğil + sağ tıkla."
@@ -5454,7 +5453,7 @@ lore2 = "Çiçeklenme Yarıçapı"
 lore3 = "Çiçeklenme Bekleme Süresi"
 lore4 = "Mantar Bedeli"
 lore = ["Çiçeklenme Başına Zemin Noktası", "Çiçeklenme Yarıçapı", "Çiçeklenme Bekleme Süresi", "Mantar Bedeli", "Çiçeklenme Başına Yemek"]
-masterwork = "Çiçeklenmeler artık açlık harcamaz."
+masterwork = "Çiçeklenmeler iki kat hızlı yayılır."
 lore5 = "Çiçeklenme Başına Yemek"
 
 [adapt.hunter.adrenaline]
@@ -5584,7 +5583,7 @@ description = "Büyük ve boss sınıfı yaratıklara bonus hasar ver ve onlarda
 lore1 = "Büyük ava karşı bonus hasar"
 lore2 = "Büyük ava karşı ek düşürme şansı"
 lore = ["Büyük ava karşı bonus hasar", "Büyük ava karşı ek düşürme şansı"]
-masterwork = "Hasar bonusu boss sınıfındaki her yaratığa geçerlidir."
+masterwork = "Hasar bonusu hoglin, zoglin, vahşi piglin, ghast, büyücü, kutup ayısı ve esintilere de geçerlidir."
 
 [adapt.hunter.blood_trail]
 name = "Kan İzi"
@@ -5900,7 +5899,7 @@ description = "Yemeğin bitene kadar açlık karşılığında lavın üstünde 
 lore1 = "Lav Üzerinde Yürüme Hızı"
 lore2 = "İtiş başına açlık maliyeti"
 lore = ["Lav Üzerinde Yürüme Hızı", "İtiş başına açlık maliyeti"]
-masterwork = "Lavda yürümek artık açlık harcamaz."
+masterwork = "Lavda yürümekten gelen Ateş Direnci 4 yerine 10 saniye sürer."
 hungry = "Lav için fazla açsın"
 
 [adapt.nether.ghast_ward]
@@ -5994,7 +5993,7 @@ description = "Kazılan cevherler otomatik erir, ek bir külçe şansıyla."
 lore1 = "Demir, altın ve bakır cevheri külçe verir"
 lore2 = "% fazladan külçe şansı"
 lore = ["Demir, altın ve bakır cevheri külçe verir", "% fazladan külçe şansı"]
-masterwork = "Antik kalıntı da ek zar olmadan bire bir netherit hurdasına erir."
+masterwork = "Eritilen eşyalar ateşe dayanıklıdır, lavda veya ateşte yanmaz."
 
 [adapt.pickaxe.chisel]
 usage = "İpek Dokunuşu ya da Onarım olmayan bir kazmayla bir cevhere sağ tıkla"
@@ -6116,7 +6115,7 @@ lore1 = "İsabette ok geri gelme şansı"
 lore2 = "Şans: "
 chance = "Şans: {chance}"
 lore = ["İsabette ok geri gelme şansı", "Şans: "]
-masterwork = "Bloklara saplanan oklar doğrudan envanterine uçar."
+masterwork = "8 blok içinde bloklara saplanan oklar doğrudan envanterine uçar."
 
 [adapt.ranged.web_shot]
 name = "Ağ Tuzağı"
@@ -6318,7 +6317,7 @@ lore1 = "Ölümcül her hasar kaçışı tetikler"
 lore2 = "Kaçış Bekleme Süresi"
 lore3 = "Bir Ender İncisi harcar"
 lore = ["Ölümcül her hasar kaçışı tetikler", "Kaçış Bekleme Süresi", "Bir Ender İncisi harcar"]
-masterwork = "Kaçış artık ender incisine mal olmaz."
+masterwork = "Kaçıştan sonraki Direnç iki kat uzun sürer."
 
 [adapt.rift.pearl_rebound]
 name = "İnci Sekmesi"
@@ -6473,7 +6472,7 @@ description = "Bir su jetiyle ileri fırla. Açlığa ve bir yüke mal olur."
 lore1 = "Atılış Kuvveti"
 lore2 = "Jet Şarjları"
 lore = ["Atılış Kuvveti", "Jet Şarjları"]
-masterwork = "Jetler açlık harcamaz."
+masterwork = "Jetler %25 daha güçlü iter."
 
 [adapt.seaborn.brine_skin]
 name = "Tuzlu Deri"
@@ -6499,7 +6498,7 @@ description = "Sudayken ya da yağmurdayken hareket etmek, kazmak ve savaşmak a
 lore1 = "Dakikada Yemek ve Doygunluk"
 lore2 = "Kuruduktan Sonra Tok Kalır"
 lore = ["Dakikada Yemek ve Doygunluk", "Kuruduktan Sonra Tok Kalır"]
-masterwork = "Islakken doğal yenilenme ve Açlık etkisi açlık harcamaz."
+masterwork = "Islakken her dakika 1 kalp iyileşirsin."
 
 [adapt.skill.agility]
 name = "Çeviklik"
@@ -6599,7 +6598,6 @@ unlock_quip_1 = "Merak yine işe yaradı"
 unlock_quip_2 = "Kimsenin bakmadığı yere baktın"
 masterwork_perk = "Doğa Bilimci: Saha Notları bonusu sınırına ulaşmış bir tür İncelenmiş olur. İçgörü onu anında tamamen okur, {range} blok içinde onu duvarların ardından görürsün ve her dövüşte sana ilk vuruşu hiçbir şey yapmaz. O yaratıktan {fight} boyunca vuruş gelmezse dövüş biter."
 masterwork_capstone = "{range} blok içindeki İncelenmiş yaratıkları duvarların ardından görürsün ve her dövüşte birine ilk vuruşun kritik vuruş olur."
-scholar_skip = "Âlim: atlanan beceri {n}"
 
 [adapt.skill.discovery.group]
 exploring = "Keşif"
@@ -6665,7 +6663,7 @@ foragers_table = "Toplayıcının Sofrası"
 [adapt.skill.herbalism.mastery_perk]
 tended_ground = "Elinde çiçek tutarken Büyüme Aurası baktığın yerde, {blocks} bloğa kadar uzakta çalışır."
 field_hand = "Her yeniden ekim turu Tohum Ekici'nin bekleme süresini sıfırlar. Kompost Çağlayanı {blocks} blok daha uzağa ulaşır."
-foragers_table = "Tokken yemek {food} yiyeceğe kadar biriktirir. Ac Kalkan önce birikimi harcar."
+foragers_table = "Aç Su Aygırı öğünü tokluğu aşarsa {seconds} saniye Direnç I verir."
 
 [adapt.skill.hunter]
 name = "Avcı"
@@ -6674,7 +6672,7 @@ description = "Avcılık sonuçla değil yolculukla ilgilidir. Yaratık öldüre
 quip = "Önemli olan yolculuk. Bir de ganimet."
 unlock_quip_1 = "Oralarda bir şey endişelenmeli"
 unlock_quip_2 = "Artık ekstra kinle avlanıyorsun"
-masterwork_perk = "Kan Hücumu: Aldığın her darbe Darbe lütuflarını bir seviye yükseltir, en fazla +{stacks}, {time} boyunca; karşılık vermek süreyi yeniler. Darbe lütufları açlık harcamaz ve seni asla zehirlemez."
+masterwork_perk = "Kan Hücumu: Aldığın her darbe Darbe lütuflarını bir seviye yükseltir, en fazla +{stacks}, {time} boyunca; karşılık vermek süreyi yeniler."
 masterwork_capstone = "{stacks} Kan Hücumu yükünde vuruşların saldırganları {factor} kat uzağa iter."
 
 [adapt.skill.hunter.group]
@@ -6740,7 +6738,7 @@ quip = "Mesafe bir sevgi dilidir"
 unlock_quip_1 = "Küçük nişan al, az ıskala"
 unlock_quip_2 = "Yeterince yakın, yeterince uzaktır"
 masterwork_perk = "İlan Edilmiş Atış: Odaklanmak için yayı {time} boyunca tam gerili tut. Atış her zaman çiviler, {pierce} hedefi daha deler ve Kalp Avcısı gibi kilitlenir."
-masterwork_capstone = "İlan Edilmiş Atış, Ağır Çekiş'in yavaşlatmasını yok sayar."
+masterwork_capstone = "İlan Edilmiş Atış: Odaklanmak için yayı yalnızca {time} boyunca tam gerili tut."
 
 [adapt.skill.ranged.mastery]
 long_draw = "Uzun Çekiş"
@@ -7025,15 +7023,22 @@ tonic_rack = "Tonik Rafı"
 
 [adapt.skill.brewing.mastery_perk]
 poisoners_rack = "Altı zararlı iksirin fırlatılan şişeleri {time} boyunca {radius} bloklık bir bulut bırakır."
-tonic_rack = "Beş tonikten birini içmek, süren diğer toniklerini onun süresine yeniler."
+tonic_rack = "Doygunluk dışında içtiğin her tonik {share} daha uzun sürer."
 
 [adapt.skill.architect.mastery]
 high_steel = "Yüksek Çelik"
 site_stores = "Şantiye Deposu"
 
 [adapt.skill.architect.mastery_perk]
-high_steel = "{range} blok içinde kaldığın sürece geçici iskelelerin ve temellerin asla dağılmaz."
+high_steel = "{range} blok içinde kaldığın sürece geçici iskelelerin ve temellerin süreleri dolduktan sonra {hold} saniyeye kadar daha durur."
 site_stores = "Duvarcının Silgisi, yerleştirdiğin blokların birbirine bağlı bütün bir sırasını tek seferde geri alır, en fazla {blocks} blok."
+
+[adapt.skill.discovery.scholar]
+open = "Yetenekleri seç"
+skip = "Atla"
+feed = "Besle"
+skipped = "Atlandı"
+full = "Dolu"
 
 [adapt.skill.discovery.mastery]
 field_guide = "Saha Rehberi"
@@ -7324,7 +7329,7 @@ lore1 = "Kasırga Yarıçapı"
 lore2 = "Kasırga Hasarı"
 lore3 = "Kasırga Bekleme Süresi"
 lore = ["Kasırga Yarıçapı", "Kasırga Hasarı", "Kasırga Bekleme Süresi", "Açlık Bedeli", "Kılıç Dayanıklılık Bedeli"]
-masterwork = "Kasırga artık açlık ya da kılıç dayanıklılığı harcamaz."
+masterwork = "Kasırga %25 daha uzağa ulaşır."
 lore4 = "Açlık Bedeli"
 lore5 = "Kılıç Dayanıklılık Bedeli"
 
@@ -7360,7 +7365,7 @@ description = "Dayanıklılık ve XP seviyesi karşılığında kılıcını bil
 lore1 = "Kılıç vuruşlarında ek hasar"
 lore2 = "Güçlendirme Süresi"
 lore = ["Kılıç Vuruşlarında Ek Hasar", "Güçlendirme Süresi", "Kılıç Dayanıklılık Bedeli", "XP Seviye Bedeli", "Ritüel Bekleme Süresi"]
-masterwork = "Ritüel artık deneyim seviyesi ya da kılıç dayanıklılığı harcamaz."
+masterwork = "Bileme iki kat uzun sürer."
 lore4 = "XP Seviye Bedeli"
 lore5 = "Ritüel Bekleme Süresi"
 lore3 = "Kılıç Dayanıklılık Bedeli"
@@ -7431,7 +7436,7 @@ lore1 = "Çağırma Yarıçapı"
 lore2 = "Çağırma Bekleme Süresi"
 lore = ["Çağırma Yarıçapı", "Çağırma Bekleme Süresi"]
 lore_cost_hunger = "Çağırma başına açlık bedeli"
-masterwork = "Çağırmalar açlık harcamaz ve bekleme süresi yarıya iner."
+masterwork = "Çağırma bekleme süresi yarıya iner."
 hungry = "Çok aç"
 no_pet = "Çağrılacak evcil hayvan yok"
 no_spot = "Güvenli yer yok"
@@ -7716,7 +7721,7 @@ lore2 = "Savurma Kuvveti"
 lore3 = "Alkış Bekleme Süresi"
 lore = ["Şok Dalgası Menzili", "Savurma Kuvveti", "Alkış Bekleme Süresi", "Açlık Bedeli"]
 lore4 = "Açlık Bedeli"
-masterwork = "Alkış açlık harcamaz ve ittiği her şeye hafif hasar verir."
+masterwork = "Alkış ittiği her şeye hafif hasar verir."
 
 [adapt.unarmed.iron_fists]
 name = "Demir Yumruklar"
@@ -7734,7 +7739,7 @@ lore1 = "Fırlatma Kuvveti"
 lore2 = "Kavrama Bekleme Süresi"
 lore3 = "Fırlatma Başına Bitkinlik"
 lore = ["Fırlatma Kuvveti", "Kavrama Bekleme Süresi", "Fırlatma Başına Bitkinlik"]
-masterwork = "Fırlatmalar bitkinlik harcamaz ve savrulan hedef küçük bir şok dalgasıyla iner."
+masterwork = "Savrulan hedef küçük bir şok dalgasıyla iner."
 
 [adapt.unarmed.second_wind]
 name = "İkinci Nefes"
@@ -7742,7 +7747,7 @@ description = "Çıplak elle öldürmeler açlığı geri verir ve kısa bir yen
 lore1 = "Geri Kazanılan Açlık"
 lore2 = "Yenilenme Süresi"
 lore = ["Geri Kazanılan Açlık", "Yenilenme Süresi"]
-masterwork = "Çıplak elle öldürmek Kombo Zinciri süreni de tazeler."
+masterwork = "Çıplak elle öldürmek, bir sonraki vuruşuna kadar Kombo Zinciri süreni 2 saniye uzatır."
 
 [adapt.unarmed.meditation]
 usage = "Eğilmiş, hareketsiz ve eli boş kal"
@@ -35911,7 +35916,7 @@ searching = "{structure} aranıyor"
 search_found = "{structure} bulundu: {direction}, {distance} blok"
 search_none = "{range} blok içindeki keşfedilmiş arazide bulunmamış {structure} yok"
 new_waypoint = "Yeni yol noktası"
-name_prompt = "Durduğun yer için bir yol noktası adı yaz."
+name_prompt = "Yol noktası adı"
 waypoint_added = "{name} yol noktası kondu"
 waypoints_full = "Yol noktaları dolu ({max})"
 pins_full = "İğneler dolu ({max})"
@@ -36138,7 +36143,7 @@ anvil = "Yaratıkların üstüne örs düşürmek, örs ve bileği taşı kullan
 [adapt.xp_guide.nether]
 ore = "Nether kuvarsı, Nether altını ve antik kalıntı kazmak"
 kill = "Nether yaratıklarını, Wither iskeletlerini ve Wither'ı öldürmek"
-wither = "Wither'a vurmak ve solma hasarı almak"
+wither = "Wither'a vurmak ve wither iskeletlerinden ya da Wither'dan solma hasarı almak"
 rose = "Wither güllerini kırmak"
 
 [adapt.xp_guide.pickaxe]
@@ -36146,7 +36151,7 @@ combat = "Yaratıklara kazmayla vurmak"
 mine = "Kazmayla kazmak, en çok cevherler ve derin kayrak cevherleri"
 
 [adapt.xp_guide.ranged]
-shoot = "Ok atmak"
+shoot = "Bir canlıya isabet eden oklar"
 hit = "Oklarla isabet ettirmek, uzaktan daha fazla"
 kill = "Elde yay veya arbaletle yaratık öldürmek"
 
@@ -36287,10 +36292,27 @@ confirm_learn = "Öğrenmeyi onayla"
 confirm_reset = "Sıfırlamayı onayla"
 confirm_unmutate = "Geri almayı onayla"
 confirm_mutate = "Mutasyonu onayla"
+unmasterwork = "Başyapıtı geri al"
+confirm_unmasterwork = "Geri almayı onayla"
 get_book = "Kitap menülerini al"
 
 [adapt.gui.recipe]
 brew_needs = "Yakıt {fuel} Blaze Tozu · Malzeme elle"
+
+[adapt.tool.menu]
+close = "Kapat"
+
+[adapt.window]
+crafting_table = "Taşınabilir Çalışma Masası"
+grindstone = "Taşınabilir Bileme Taşı"
+anvil = "Taşınabilir Örs"
+stonecutter = "Taşınabilir Taş Kesici"
+cartography_table = "Taşınabilir Haritacılık Masası"
+loom = "Taşınabilir Dokuma Tezgâhı"
+ender_chest = "Yarık Ender Sandığı"
+rift_container = "Yarık Erişimi"
+pocket_stand = "Cep Standı"
+long_arm = "Uzun Kol Etüdü"
 
 [adapt.tool.enchanting.runed_book]
 name = "Rünlü Kitap"
@@ -42947,7 +42969,8 @@ usage = "Sandığa bakarken bir Anahtar ile suya eğil + sol tıkla."
 name = "Uzak Kargo"
 description = "Golemlerinden birini bir Emanet Anahtarıyla bağla, sonra golem yüklüyken yükünü dünyasının her yerinden aç. Bağlamak Anahtarın bağlantısının yerine geçer. Portal Anahtarı Uzaktan Erişim'den gelir."
 lore1 = "Aynı anda bağlı golem"
-title = "Golem Kargosu"
+title = "Golem Kargosu (yalnızca al)"
+empty = "Bu golem hiçbir şey taşımıyor."
 usage = "Bir Anahtar ile bir goleme eğil + sağ tıkla."
 
 [adapt.mutated.signature.rift.ranged.first]
@@ -43741,7 +43764,7 @@ lore1 = "Engellenen darbe payı"
 
 [adapt.mutated.signature.stealth.pickaxe.first]
 name = "Hırsızın Kazması"
-description = "Kazdığın Tuzak Hissi tuzakları tetiklenmeden eşya olarak düşer: tuzak telleri ve baskı plakaları, sonra boş tuzaklı sandıklar, sonra sculk sensörleri ve çığlıkçılar."
+description = "Kazdığın Tuzak Hissi tuzakları tetiklenmeden eşya olarak düşer: tuzak telleri ve baskı plakaları, sonra boş tuzaklı sandıklar, sonra İpeksi Dokunuş ile sculk sensörleri ve çığlıkçılar."
 lore1 = "Alabileceğin tuzak grubu"
 usage = "Eğil ve Tuzak Hissi'nin gösterdiği bir tuzağı kazmayla kaz."
 
@@ -45279,7 +45302,7 @@ lore3 = "3 blok içindeki bir duvara döner"
 lore4 = "8 blok içindeki yüzeylere döndürür"
 lore5 = "Dönüşler yakında yüzey gerektirmez"
 lore = ["Dünya yerçekimi dışında geçen saniye", "Kaydırmadan sonra affedilen düşme blokları", "3 blok içindeki bir duvara döner", "8 blok içindeki yüzeylere döndürür", "Dönüşler yakında yüzey gerektirmez"]
-masterwork = "Kaydırma açlık harcamaz ve dünya yerçekimine dönünce bekleme olmaz."
+masterwork = "Dünya yerçekimine dönünce bekleme olmaz."
 
 [adapt.skill.architect.group]
 building = "İnşa"

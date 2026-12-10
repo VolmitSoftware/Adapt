@@ -15,6 +15,7 @@ import art.arcane.adapt.testkit.FakeWorld;
 final class StealthPairMob extends FakeLiving implements MobRef {
   private LivingRef target;
   private boolean aware = true;
+  private StealthGoals goals;
 
   private StealthPairMob(Id type, Loc location) {
     super(type, location);
@@ -119,8 +120,14 @@ final class StealthPairMob extends FakeLiving implements MobRef {
   public void setBurnsInDaylight(boolean burns) {
   }
 
+  /** Gives the mob goal selectors, which it has none of until asked. */
+  StealthGoals withGoals() {
+    goals = new StealthGoals();
+    return goals;
+  }
+
   @Override
   public MobGoalsRef goals() {
-    return null;
+    return goals;
   }
 }

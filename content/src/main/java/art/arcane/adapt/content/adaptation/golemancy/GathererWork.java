@@ -103,7 +103,7 @@ final class GathererWork implements GolemCoreBehavior {
   public Optional<GolemTask> seek(GolemContext golem) {
     WorldRef world = golem.world();
     GolemHandle handle = golem.handle();
-    int level = core.ownerLevel(handle.owner());
+    int level = core.ownerEffectLevel(handle.owner());
     GatherArea area = area(golem, level);
     long now = golem.nowMillis();
     Loc here = golem.golem().location();
@@ -140,7 +140,7 @@ final class GathererWork implements GolemCoreBehavior {
   @Override
   public GolemActResult act(GolemContext golem, GolemTask task) {
     EntityRef target = golem.targetEntity().orElse(null);
-    int level = core.ownerLevel(golem.handle().owner());
+    int level = core.ownerEffectLevel(golem.handle().owner());
     if (PICKUP.equals(task.type()) && target instanceof ItemEntityRef item) {
       return pickUp(golem, item, area(golem, level));
     }
@@ -156,7 +156,7 @@ final class GathererWork implements GolemCoreBehavior {
   @Override
   public void tick(GolemContext golem) {
     GolemHandle handle = golem.handle();
-    int level = core.ownerLevel(handle.owner());
+    int level = core.ownerEffectLevel(handle.owner());
     GolemGathererCore.Config config = core.config();
     double magnet = GathererRules.unlocked(level, config.magnetLevel) && core.magnets(handle.owner()) ? magnetRadius(config, handle, level) : 0D;
     double instant = GathererRules.unlocked(level, config.instantPickupLevel) ? config.instantPickupRadius : 0D;

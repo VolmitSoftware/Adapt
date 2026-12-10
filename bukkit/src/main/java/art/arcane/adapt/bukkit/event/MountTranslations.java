@@ -1,5 +1,6 @@
 package art.arcane.adapt.bukkit.event;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.platform.event.entity.EntityDismountEvent;
 import art.arcane.adapt.platform.event.entity.EntityMountEvent;
 import art.arcane.adapt.util.common.compat.PaperApi;
@@ -14,7 +15,7 @@ final class MountTranslations {
   }
 
   static List<Translation<?>> all() {
-    return List.of(MOUNT, DISMOUNT);
+    return List.of(MOUNT, DISMOUNT, RIDER_MOVE);
   }
 
   static final Translation<org.bukkit.event.entity.EntityMountEvent> MOUNT = BukkitTranslations.simple(
@@ -37,4 +38,7 @@ final class MountTranslations {
           cancel(event, cancelled, core);
         }
       });
+
+  static final Translation<org.bukkit.event.vehicle.VehicleMoveEvent> RIDER_MOVE =
+      new RiderMoves(AdaptApi::scheduler, () -> AdaptApi.clock().tick());
 }

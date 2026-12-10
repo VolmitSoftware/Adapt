@@ -92,4 +92,17 @@ class DryDigTest {
     return bench.adapt.post(new art.arcane.adapt.platform.event.block.BlockFromToEvent(into.relative(art.arcane.adapt.platform.value.BlockFace.UP),
         into, art.arcane.adapt.platform.value.BlockFace.DOWN));
   }
+
+  @Test
+  void aDigInLandYouMayNotBreakHoldsNoWaterBack() {
+    learn(1);
+    bench.world.set(0, 61, 3, "water");
+    BlockRef dug = bench.world.set(0, 60, 3, "sand").blockAt(0, 60, 3);
+    bench.platform.protection().deny(true);
+
+    bench.breakBlock(dug);
+    dug.setType(Id.minecraft("air"), false);
+
+    assertThat(flow(dug).isCancelled()).isFalse();
+  }
 }

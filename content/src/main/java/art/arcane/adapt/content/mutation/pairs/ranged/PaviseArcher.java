@@ -20,12 +20,14 @@ import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.RecentStep;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -38,6 +40,7 @@ import java.util.List;
  */
 public final class PaviseArcher extends PairAbility<PaviseArcher.Config> {
   private static final ProjectileMemo<Double> BONUS = ProjectileMemo.create();
+  private final RecentStep steps = new RecentStep(playerState());
 
   public PaviseArcher(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
@@ -46,6 +49,13 @@ public final class PaviseArcher extends PairAbility<PaviseArcher.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().bonusShareByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    if (getActiveLevel(e.player()) > 0) {
+      steps.record(e);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -98,9 +108,9 @@ public final class PaviseArcher extends PairAbility<PaviseArcher.Config> {
   }
 
   private boolean planted(PlayerRef player) {
-    Vec3 velocity = player.velocity();
+    Vec3 step = steps.step(player);
     return player.isSneaking() && player.isOnGround() && BlockingShields.isShield(player.inventory().offHand())
-        && (velocity.x() * velocity.x()) + (velocity.z() * velocity.z()) <= getConfig().stillSpeedSquared;
+        && step.lengthSquared() <= getConfig().stillSpeedSquared;
   }
 
   @ConfigDescription("Sneaking still with a shield keeps Bastion Stance while drawing, and stance arrows take part of Heavy Draw's bonus at full speed.")

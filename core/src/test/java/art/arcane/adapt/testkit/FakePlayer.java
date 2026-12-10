@@ -39,6 +39,7 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   private final List<Double> verticalMotions = new ArrayList<>();
   private final List<Id> climbableTagOverrides = new ArrayList<>();
   private final List<Id> heardSounds = new ArrayList<>();
+  private RuntimeException presentationFailure;
   private boolean online = true;
   private boolean fakePlayer;
   private boolean op = true;
@@ -64,6 +65,7 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   private Runnable onCloseInventory = () -> {
   };
   private CraftingStation openStation;
+  private String openTitle;
   private int inventoryUpdates;
   private EntityRef openMerchant;
   private InventoryRef openMenuInventory;
@@ -77,6 +79,12 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   public FakePlayer(String name, Loc location) {
     super(Id.minecraft("player"), location);
     this.name = name;
+  }
+
+  /** A new connection of {@code account}: same name and id, fresh player state. */
+  public FakePlayer(FakePlayer account, Loc location) {
+    super(Id.minecraft("player"), location, account.uuid());
+    this.name = account.name();
   }
 
   /** Movement the client reported, kept apart from the server velocity as on servers before 1.21.2. */
@@ -373,8 +381,15 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   }
 
   @Override
-  public void openStation(CraftingStation station) {
+  public boolean openStation(CraftingStation station, String title) {
     openStation = station;
+    openTitle = title;
+    return true;
+  }
+
+  /** The title the last station, block container or ender chest opened under, or null. */
+  public String openTitle() {
+    return openTitle;
   }
 
   /** The station window last opened through {@link #openStation}, or null. */
@@ -562,17 +577,31 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
 
   @Override
   public void sendActionBar(String markup) {
+    presenting();
     actionBars.add(markup);
   }
 
   @Override
   public void sendTitle(String titleMarkup, String subtitleMarkup, int fadeInTicks, int stayTicks, int fadeOutTicks) {
+    presenting();
     messages.add(titleMarkup + " / " + subtitleMarkup);
   }
 
   @Override
   public synchronized void playSound(Loc at, Id sound, SoundCategory category, float volume, float pitch) {
+    presenting();
     heardSounds.add(sound);
+  }
+
+  /** From now on every action bar, title and sound sent to this player throws {@code failure}. */
+  public void failPresentation(RuntimeException failure) {
+    presentationFailure = failure;
+  }
+
+  private void presenting() {
+    if (presentationFailure != null) {
+      throw presentationFailure;
+    }
   }
 
   /** Every sound played to this player, in order. */
@@ -603,11 +632,12 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   }
 
   @Override
-  public InventoryRef openBlockInventory(BlockRef block) {
+  public InventoryRef openBlockInventory(BlockRef block, String title) {
     InventoryRef container = block.container();
     if (container == null) {
       return null;
     }
+    openTitle = title;
     openContainer = block;
     openMenuInventory = container;
     openMenuLocation = block.location();
@@ -615,7 +645,8 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   }
 
   @Override
-  public InventoryRef openEnderChest() {
+  public InventoryRef openEnderChest(String title) {
+    openTitle = title;
     openMenuInventory = enderChest;
     openMenuLocation = null;
     return enderChest;

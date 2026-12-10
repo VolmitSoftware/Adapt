@@ -41,11 +41,11 @@ run adapt:ui/text/20 c1ab98 Level I of III
 run adapt:ui/space ffffff <e011><e00f><e00d><e00c>
 run adapt:ui/text/132 95bb85 +2 blocks
 run adapt:ui/space ffffff <e010><e00e><e00c>
-run adapt:ui/text/174 95bb85 Learn II
+run adapt:ui/text/173 95bb85 Learn II
 run adapt:ui/space ffffff <e003><e001>
-run adapt:ui/text/174 e8dacd 3
+run adapt:ui/text/173 e8dacd 3
 run adapt:ui/space ffffff <e005><e004><e001><e000>
-run adapt:ui/text/174 e8897b Unlearn
+run adapt:ui/text/173 e8897b Unlearn
 run adapt:ui/space ffffff <e011><e00f><e00e><e00d><e00b>
 run adapt:ui/text/194 7cb4a4 Level II
 run adapt:ui/space ffffff <e011><e010><e00f><e00e><e00c>

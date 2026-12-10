@@ -30,7 +30,7 @@ public final class MasterworkSummary {
   public static MasterworkGains of(Skill<?> skill, PlayerData data) {
     PlayerSkillLine line = data.getSkillLineNullable(SkillHost.lineKey(skill));
     List<MasterworkGains.Set> sets = new ArrayList<>(skill.getMasteries().size());
-    for (Mastery mastery : skill.getMasteries()) {
+    for (Mastery mastery : Masteries.offered(skill)) {
       List<String> members = new ArrayList<>();
       for (Id member : mastery.members()) {
         members.add(member.toString());

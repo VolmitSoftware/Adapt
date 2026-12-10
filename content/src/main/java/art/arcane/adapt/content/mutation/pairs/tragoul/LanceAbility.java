@@ -137,7 +137,6 @@ Sounds.ENTITY_WITHER_SHOOT, 0.3F, 1.8F);
       return;
     }
     double before = target.health() + target.absorption();
-    target.setNoDamageTicks(0);
     AbilityDamage.deal(target, damage, player);
     boolean killed = target.isDead();
     if (killed || target.health() + target.absorption() < before) {

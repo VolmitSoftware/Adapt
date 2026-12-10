@@ -327,6 +327,11 @@ public final class ServerPackBackend implements PackViews, PackActions {
   }
 
   @Override
+  public boolean openMasteryMenu(PlayerRef viewer, String skillId, String masteryId) {
+    return ScreenActions.openMasteryMenu(registry(), viewer, skillId, masteryId);
+  }
+
+  @Override
   public String unmasterwork(PlayerRef viewer, String skillId) {
     return ScreenActions.unmasterwork(registry(), viewer, adaptPlayer(viewer), skillId);
   }

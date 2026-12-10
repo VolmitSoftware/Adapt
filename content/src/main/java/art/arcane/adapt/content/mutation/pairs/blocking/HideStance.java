@@ -17,6 +17,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.blocking.ShieldAbility.Guard;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
@@ -85,7 +86,7 @@ public final class HideStance extends PairAbility<HideStance.Config> {
       }
       if (near instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(p.uuid())
           && mob.location().distanceSquared(p.location()) > close * close) {
-        AdaptApi.scheduler().runEntity(mob, () -> mob.setTarget(null));
+        LoseTarget.drop(mob);
         dropped++;
       }
     }

@@ -215,7 +215,7 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
     witheredBy.remove(e.entity().uuid());
   }
 
-  @Handle(ignoreCancelled = false)
+  @Handle
   public void onEntityDeath(EntityDeathEvent e) {
     if (e.platformCancelled()) {
       return;

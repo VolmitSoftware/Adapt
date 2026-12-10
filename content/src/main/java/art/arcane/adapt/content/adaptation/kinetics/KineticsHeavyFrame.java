@@ -53,6 +53,8 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
           new PlayerPreference.Choice<>(Control.HOLD, Text.key("adapt.kineticsheavyframe.preferences.preference_control_hold"), Id.minecraft("leather_boots"), 1),
           new PlayerPreference.Choice<>(Control.LATCH, Text.key("adapt.kineticsheavyframe.preferences.preference_control_latch"), Id.minecraft("iron_chain"), 1))).labelled(Text.key("adapt.kineticsheavyframe.preferences.preference_control"));
 
+  /** The shove lands on the attacker's next tick: a hit with knockback slows its attacker right after the damage event. */
+  private static final long SHOVE_DELAY_TICKS = 1L;
   private static final long RECONCILE_INTERVAL_MS = 1000L;
   private static final String SLOT_KB = "plant-kb";
   private static final String SLOT_BLAST = "plant-blast";
@@ -165,7 +167,7 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
       if (isRuntimeRegistered() && attacker.isValid()) {
         attacker.setVelocity(attacker.velocity().multiply(KineticsDeadZone.SHOVE_DAMPING).add(shove));
       }
-    });
+    }, SHOVE_DELAY_TICKS);
   }
 
   static boolean plantEligible(boolean holdingMace, boolean holdingSpear) {

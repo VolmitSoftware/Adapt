@@ -70,6 +70,20 @@ class TragoulFidelityTest {
   }
 
   @Test
+  void theBloodWaveKeepsWithinTheCueArgumentLimitAndDropsTheSmallestShares() {
+    List<TragoulGlobe.Shared> linked = new ArrayList<>();
+    for (int index = 0; index < 20; index++) {
+      linked.add(new TragoulGlobe.Shared(UUID.randomUUID(), null, index));
+    }
+
+    FxArgs args = TragoulGlobe.waveArgs(UUID.randomUUID(), linked, 8D);
+
+    assertThat(args.names().size()).isLessThanOrEqualTo(FxArgs.MAX_ENTRIES);
+    assertThat(args.integer("count", 0)).isEqualTo((FxArgs.MAX_ENTRIES - 3) / 2);
+    assertThat(args.number("d0", 0D)).isEqualTo(19D);
+  }
+
+  @Test
   void thePlagueJumpKeepsWithinTheCueArgumentLimit() {
     WorldRef world = mock(WorldRef.class);
     List<Loc> hosts = new ArrayList<>();

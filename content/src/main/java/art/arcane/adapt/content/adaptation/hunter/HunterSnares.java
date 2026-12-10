@@ -16,6 +16,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -131,6 +132,10 @@ public final class HunterSnares {
     PlayerRef p = e.player();
     ItemRef hand = handSlot == Hand.OFF_HAND ? p.inventory().offHand() : p.inventory().mainHand();
     if (!isSnareItem(hand)) {
+      return false;
+    }
+    if (BlockClicks.opensBlock(e)) {
+      e.setUseItem(UseResult.DENY);
       return false;
     }
 

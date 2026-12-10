@@ -77,7 +77,8 @@ final class PreferenceGroupGui {
         gui.layout.contentRows());
     window.setLayout(MenuLayout.FORM);
     window.setTheme(SkillCards.theme(adaptation.getSkill()));
-    GuiFrame.subject(window, GuiTheme.element("preference-group", group.icon(), "gui", "preferences", "group")
+    GuiFrame.subject(window, GuiTheme.element("preference-group", group.icon(),
+            "gui", "preferences", "adaptation", adaptation.getId().toString(), group.id(), "group")
         .setName(AdaptLanguage.textStyled(C.WHITE.toString(), AdaptLanguage.key(group.label().key())))
         .setRole(MenuRole.HEADER));
     gui.render(false);
@@ -108,7 +109,7 @@ final class PreferenceGroupGui {
 
   private GuiElement control(PreferenceToggleGroup.Entry entry, AdaptPlayer player, Slot slot) {
     PlayerPreference<CommonPreferences.Toggle> preference = entry.preference();
-    int level = AdaptationHost.of(adaptation).level(player);
+    int level = PlayerPreferences.choiceLevel(adaptation, player);
     PreferencePolicy policy = PlayerPreferences.policy(adaptation, preference);
     CommonPreferences.Toggle value = PlayerPreferences.resolve(adaptation, player.getData(), level, preference);
     List<PlayerPreference.Choice<CommonPreferences.Toggle>> allowed = PlayerPreferences.allowedChoices(adaptation, preference, level);
@@ -160,7 +161,7 @@ final class PreferenceGroupGui {
       PreferenceGuiSupport.feedback(adaptation, window.getViewer(), Sounds.BLOCK_NOTE_BLOCK_BASS, 0.7F);
       return;
     }
-    int level = AdaptationHost.of(adaptation).level(player);
+    int level = PlayerPreferences.choiceLevel(adaptation, player);
     boolean changed = false;
     if (level > 0 && !adaptation.isPlayerPreferenceBlocked(preference)
         && PlayerPreferences.policy(adaptation, preference).playerEditable

@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.field.FieldPort;
@@ -70,6 +71,9 @@ public final class DryBore extends PairAbility<DryBore.Config> {
     }
     PlayerRef player = use.player();
     BlockRef cell = player.world().blockAt(use.at());
+    if (!canBlockBreak(player, cell.location()) || !ProtectionProbes.attemptBlockBreakProbe(player, cell)) {
+      return Outcome.MISSED;
+    }
     int hold = byLevel(getConfig().holdTicksByLevel, use.level());
     if (ExcavationDeclarations.DRY_AIR.place(cell, hold)) {
       hold(player, cell, hold);

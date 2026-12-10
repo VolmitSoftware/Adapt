@@ -40,7 +40,7 @@ public final class PackLaunch extends PairAbility<PackLaunch.Config> {
     statLore(v, Format.f(getConfig().petRange, 0), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && getActiveLevel(p) > 0) {

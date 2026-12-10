@@ -12,7 +12,6 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoOfKnowledge;
@@ -24,13 +23,11 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -40,7 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Herbalism leading Enchanting, first ability: crops picked with Harvest &amp; Replant drop a little experience; with an
  * enchanted book in hand that experience charges Echo of Knowledge faster instead.
  */
-public final class HarvestLore extends PairAbility<HarvestLore.Config> {
+public final class HarvestLore extends PairAbility<HarvestLore.Config> implements HarvestMoon.PickHook {
   private static final Id ENCHANTED_BOOK = Id.minecraft("enchanted_book");
   private static final Id XP_BOTTLE = Id.minecraft("experience_bottle");
   private final Map<UUID, Integer> picked = new ConcurrentHashMap<>();
@@ -61,24 +58,12 @@ public final class HarvestLore extends PairAbility<HarvestLore.Config> {
     return true;
   }
 
-  @Handle(priority = EventPriority.HIGH)
-  public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0) {
-      return;
+  @Override
+  public void picked(PlayerRef player, BlockRef target, boolean farmed, List<HarvestMoon.Pick> picks) {
+    int natural = HerbalismG2Parts.naturalReplants(picks).size();
+    if (getActiveLevel(player) > 0 && natural > 0) {
+      fire(player, null, target.center(), false, new Picked(natural));
     }
-    BlockRef target = HerbalismParts.replantTarget(e);
-    if (target == null) {
-      return;
-    }
-    List<HerbalismG2Parts.Watched> natural = new ArrayList<>();
-    for (HerbalismG2Parts.Watched crop : HerbalismG2Parts.replantReach(player, target)) {
-      if (!Mutations.farmedHarvest(crop.block())) {
-        natural.add(crop);
-      }
-    }
-    HerbalismG2Parts.afterReplant(player, natural, HerbalismG2Parts.REPLANT_SETTLE_TICKS,
-        (List<BlockRef> replanted) -> fire(player, null, target.center(), false, new Picked(replanted.size())));
   }
 
   @Handle(priority = EventPriority.MONITOR)

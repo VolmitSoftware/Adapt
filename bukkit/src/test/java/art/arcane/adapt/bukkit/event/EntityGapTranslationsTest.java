@@ -1,5 +1,6 @@
 package art.arcane.adapt.bukkit.event;
 
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
@@ -8,6 +9,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Arrow;
+import org.bukkit.entity.Drowned;
 import org.bukkit.entity.Piglin;
 import org.bukkit.entity.Zombie;
 import org.bukkit.inventory.ItemStack;
@@ -17,6 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -71,5 +74,29 @@ class EntityGapTranslationsTest {
     EntityGapTranslations.SPAWN.bridge(spawn, core -> bus.post(core, EventPriority.MONITOR));
     assertThat(seen.get().reason()).isEqualTo(CreatureSpawnEvent.Reason.SPAWNER);
     assertThat(seen.get().location().y()).isEqualTo(2.0D);
+  }
+  @Test
+  void aConvertedMobsSpawnNamesTheMobItCameFrom() {
+    World world = mock(World.class);
+    Zombie zombie = mock(Zombie.class);
+    when(zombie.getUniqueId()).thenReturn(UUID.randomUUID());
+    Drowned drowned = mock(Drowned.class);
+    when(drowned.getUniqueId()).thenReturn(UUID.randomUUID());
+    when(drowned.getLocation()).thenReturn(new Location(world, 1, 2, 3));
+    Zombie unrelated = mock(Zombie.class);
+    when(unrelated.getUniqueId()).thenReturn(UUID.randomUUID());
+    when(unrelated.getLocation()).thenReturn(new Location(world, 1, 2, 3));
+    AtomicReference<CreatureSpawnEvent> seen = new AtomicReference<>();
+    bus.register(this, CreatureSpawnEvent.class, EventPriority.MONITOR, seen::set);
+
+    new MobConversions().on(new org.bukkit.event.entity.EntityTransformEvent(zombie, List.of(drowned),
+        org.bukkit.event.entity.EntityTransformEvent.TransformReason.DROWNED));
+    EntityGapTranslations.SPAWN.bridge(new org.bukkit.event.entity.CreatureSpawnEvent(drowned,
+        org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.DROWNED), core -> bus.post(core, EventPriority.MONITOR));
+    assertThat(seen.get().source()).isSameAs(refs.wrap(zombie, EntityRef.class));
+
+    EntityGapTranslations.SPAWN.bridge(new org.bukkit.event.entity.CreatureSpawnEvent(unrelated,
+        org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL), core -> bus.post(core, EventPriority.MONITOR));
+    assertThat(seen.get().source()).isNull();
   }
 }

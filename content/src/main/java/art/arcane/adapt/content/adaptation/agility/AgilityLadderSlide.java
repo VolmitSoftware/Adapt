@@ -208,7 +208,7 @@ public class AgilityLadderSlide extends SimpleAdaptation<AgilityLadderSlide.Conf
       return;
     }
     PlayerRef p = e.player();
-    if (p.isClimbing()) {
+    if (p.isClimbing() && p.vehicle() == null) {
       withPlayerThread(p, e, () -> startControl(p));
       return;
     }

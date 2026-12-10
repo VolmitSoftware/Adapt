@@ -62,6 +62,7 @@ class PocketStandTest {
     use();
 
     assertThat(bench.player.openContainerBlock()).contains(stand);
+    assertThat(bench.player.openTitle()).isEqualTo("Pocket Stand");
   }
 
   @Test
@@ -107,6 +108,6 @@ class PocketStandTest {
     ItemRef held = FakeItem.of("brewing_stand");
     bench.player.holding(held);
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, held, null,
-        null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

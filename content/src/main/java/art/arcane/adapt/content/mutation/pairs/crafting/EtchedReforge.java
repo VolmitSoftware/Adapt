@@ -111,7 +111,7 @@ public final class EtchedReforge extends PairAbility<EtchedReforge.Config> {
     }
     ItemRef book = e.inputs().get(TEMPLATE_SLOT);
     int level = getActiveLevel(player);
-    ItemRef etched = level <= 0 ? null : etched(book, e.inputs().get(GEAR_SLOT), e.inputs().get(MATERIAL_SLOT), level);
+    ItemRef etched = level <= 0 || !readyToFire(player) ? null : etched(book, e.inputs().get(GEAR_SLOT), e.inputs().get(MATERIAL_SLOT), level);
     if (etched != null) {
       e.setResult(etched);
       previews.put(player.uuid(), etched);

@@ -5,7 +5,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.api.protection.Protector;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
+import art.arcane.adapt.content.menu.RecordingSession;
 import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.engine.mutation.SkillMutations;
@@ -34,10 +36,12 @@ import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuLayout;
+import art.arcane.adapt.platform.menu.MenuPaging;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -51,6 +55,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -120,11 +125,11 @@ class HunterDepthRuntimeTest {
     data.killed.addAll(List.of("minecraft:cow", "minecraft:pig"));
     data.kinds.add("minecraft:pig");
 
-    ChestMenu menu = compass.menu(data);
+    ChestMenu menu = compass.menu(player, data, 0);
 
     assertThat(menu.theme()).isEqualTo(Id.adapt("hunter"));
     assertThat(menu.layout()).isEqualTo(MenuLayout.LIST);
-    assertThat(menu.rows()).isEqualTo(1);
+    assertThat(menu.rows()).isEqualTo(2);
     MenuButton cow = menu.button(0);
     MenuButton pig = menu.button(1);
     assertThat(cow.meta().role()).isEqualTo(MenuRole.ENTRY);
@@ -134,6 +139,67 @@ class HunterDepthRuntimeTest {
     assertThat(pig.meta().value()).isEqualTo("Tracking");
     assertThat(pig.meta().actions()).containsEntry(ClickKind.LEFT, "Track");
     assertThat(menu.button(2)).isNull();
+    assertThat(RecordingSession.navigation(menu, "next")).isEqualTo(-1);
+  }
+
+  @Test
+  void theKindMenuPagesEveryKilledKindAndTurnsInPlace() {
+    mutate();
+    TrackersCompass compass = compass(learn(ApexPredator.class, 1));
+    TrackersCompass.Data data = new TrackersCompass.Data();
+    for (int kind = 0; kind < 40; kind++) {
+      data.killed.add("minecraft:kind_" + kind);
+    }
+    player.holding(compass.create(data));
+
+    ChestMenu first = compass.menu(player, data, 0);
+    RecordingSession session = new RecordingSession(player, first);
+    session.click(RecordingSession.navigation(first, "next"), ClickKind.LEFT);
+    ChestMenu second = session.menu();
+
+    assertThat(kinds(first)).hasSize(36).startsWith("Kind 0").endsWith("Kind 35");
+    assertThat(first.paging()).isEqualTo(new MenuPaging(0, 2, 40));
+    assertThat(RecordingSession.navigation(first, "previous")).isEqualTo(-1);
+    assertThat(session.isOpen()).isTrue();
+    assertThat(session.updates()).containsExactly(second);
+    assertThat(kinds(second)).containsExactly("Kind 36", "Kind 37", "Kind 38", "Kind 39");
+    assertThat(second.paging()).isEqualTo(new MenuPaging(1, 2, 40));
+    assertThat(second.title()).isEqualTo(first.title());
+    assertThat(second.rows()).isEqualTo(first.rows());
+    assertThat(RecordingSession.navigation(second, "next")).isEqualTo(-1);
+    session.click(RecordingSession.navigation(second, "previous"), ClickKind.LEFT);
+    assertThat(kinds(session.menu())).hasSize(36);
+  }
+
+  @Test
+  void theKindMenuClosesFromItsCloseControlAndPickingAKindTracksIt() {
+    mutate();
+    TrackersCompass compass = compass(learn(ApexPredator.class, 1));
+    TrackersCompass.Data data = new TrackersCompass.Data();
+    data.killed.addAll(List.of("minecraft:cow", "minecraft:pig"));
+    player.holding(compass.create(data));
+    player.setFoodLevel(20);
+    ChestMenu menu = compass.menu(player, data, 0);
+
+    RecordingSession closed = new RecordingSession(player, menu);
+    int close = RecordingSession.navigation(menu, "back");
+    closed.click(close, ClickKind.LEFT);
+    RecordingSession picked = new RecordingSession(player, menu);
+    picked.click(1, ClickKind.LEFT);
+
+    assertThat(menu.button(close).icon().name()).contains("Close");
+    assertThat(menu.button(close).meta().role()).isEqualTo(MenuRole.NAVIGATION);
+    assertThat(closed.isOpen()).isFalse();
+    assertThat(picked.isOpen()).isFalse();
+    assertThat(TrackersCompass.trackedKind(player)).isEqualTo(Id.minecraft("pig"));
+  }
+
+  private static List<String> kinds(ChestMenu menu) {
+    return menu.buttons().entrySet().stream()
+        .filter((Map.Entry<Integer, MenuButton> entry) -> entry.getValue().meta().role() == MenuRole.ENTRY)
+        .sorted(Map.Entry.comparingByKey())
+        .map((Map.Entry<Integer, MenuButton> entry) -> entry.getValue().icon().name())
+        .toList();
   }
 
   @Test
@@ -145,6 +211,7 @@ class HunterDepthRuntimeTest {
     player.setFoodLevel(20);
 
     adapt.post(new PlayerInteractEntityEvent(player, animal("cow", 3D), Hand.MAIN_HAND, null));
+    platform.scheduler().advance(4);
     adapt.post(new PlayerInteractEntityEvent(player, animal("pig", 4D), Hand.MAIN_HAND, null));
 
     assertThat(compass.read(player.inventory().mainHand()).orElseThrow().kinds).containsExactly("minecraft:pig");
@@ -158,7 +225,7 @@ class HunterDepthRuntimeTest {
     player.holding(compass.create(new TrackersCompass.Data()));
     player.setFoodLevel(20);
     adapt.post(new PlayerInteractEntityEvent(player, animal("pig", 3D), Hand.MAIN_HAND, null));
-    platform.scheduler().advance(1);
+    platform.scheduler().advance(4);
 
     adapt.post(new PlayerInteractEntityEvent(player, animal("cow", 4D), Hand.MAIN_HAND, null));
     ItemRef held = player.inventory().mainHand();
@@ -167,6 +234,54 @@ class HunterDepthRuntimeTest {
 
     assertThat(TrackersCompass.trackedKind(player)).isEqualTo(Id.minecraft("cow"));
     assertThat(player.foodLevel()).isEqualTo(18);
+  }
+
+  @Test
+  void theItemUseAnEntityClickSendsOnItsTickOrTheNextDoesNotCycleTheCompass() {
+    trackPigThenCow();
+
+    compassUse(InteractAction.RIGHT_CLICK_AIR);
+    assertThat(TrackersCompass.trackedKind(player)).isEqualTo(Id.minecraft("cow"));
+    platform.scheduler().advance(1);
+    compassUse(InteractAction.RIGHT_CLICK_BLOCK);
+
+    assertThat(TrackersCompass.trackedKind(player)).isEqualTo(Id.minecraft("cow"));
+  }
+
+  @Test
+  void aHeldEntityClickNeverCyclesTheCompassAndAFreshClickDoes() {
+    FakeLiving cow = trackPigThenCow();
+    for (int tick = 4; tick <= 40; tick += 4) {
+      platform.scheduler().advance(4);
+      adapt.post(new PlayerInteractEntityEvent(player, cow, Hand.MAIN_HAND, null));
+      compassUse(InteractAction.RIGHT_CLICK_AIR);
+      assertThat(TrackersCompass.trackedKind(player)).isEqualTo(Id.minecraft("cow"));
+    }
+
+    platform.scheduler().advance((int) (UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS) + 1);
+    compassUse(InteractAction.RIGHT_CLICK_AIR);
+
+    assertThat(TrackersCompass.trackedKind(player)).isEqualTo(Id.minecraft("pig"));
+  }
+
+  /** Tracks a pig, then a cow with a click four ticks later, and returns the cow. */
+  private FakeLiving trackPigThenCow() {
+    mutate();
+    TrackersCompass compass = compass(learn(ApexPredator.class, 2));
+    player.holding(compass.create(new TrackersCompass.Data()));
+    player.setFoodLevel(20);
+    platform.world().set(0, 60, 3, "stone");
+    adapt.post(new PlayerInteractEntityEvent(player, animal("pig", 3D), Hand.MAIN_HAND, null));
+    platform.scheduler().advance(4);
+    FakeLiving cow = animal("cow", 4D);
+    adapt.post(new PlayerInteractEntityEvent(player, cow, Hand.MAIN_HAND, null));
+    return cow;
+  }
+
+  private void compassUse(InteractAction action) {
+    BlockRef block = action == InteractAction.RIGHT_CLICK_BLOCK ? platform.world().blockAt(0, 60, 3) : null;
+    adapt.post(new PlayerInteractEvent(player, action, Hand.MAIN_HAND, player.inventory().mainHand(), block,
+        block == null ? null : BlockFace.NORTH, null, UseResult.DEFAULT, UseResult.DEFAULT));
   }
 
   @Test

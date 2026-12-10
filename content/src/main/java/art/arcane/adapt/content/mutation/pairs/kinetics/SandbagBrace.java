@@ -38,7 +38,7 @@ public final class SandbagBrace extends PairAbility<SandbagBrace.Config> {
     statLore(v, Format.f(byLevel(getConfig().lengthByLevel, level), 2), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && getActiveLevel(p) > 0 && KineticsKit.learned(KineticsQuakeGuard.ID, p) > 0

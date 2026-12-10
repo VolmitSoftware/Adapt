@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.motion;
 
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.event.AdaptStoppingEvent;
 import art.arcane.adapt.api.event.AdaptationUnlearnEvent;
 import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
@@ -19,7 +21,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -51,6 +55,7 @@ class MotionLedgerTest {
   void uninstall() {
     MotionLedger.reset(player);
     MotionLedger.reset(other);
+    listener.on(new AdaptStoppingEvent());
     bench.close();
     AdaptPorts.uninstall(MotionPort.class);
   }
@@ -103,6 +108,39 @@ class MotionLedgerTest {
   }
 
   @Test
+  void aCooldownSurvivesUnlearningAnyAdaptationAndRelearning() {
+    MotionLedger.port().grant(player, DASH, MotionTuning.ofLevel(1));
+    port.charge(player, DASH, 0, 40);
+
+    listener.on(new AdaptationUnlearnEvent(player, GLIDE, SKILL, 1, 0, 0L, true));
+    MotionLedger.port().grant(player, DASH, MotionTuning.ofLevel(1));
+
+    assertThat(port.revoked).containsExactly("Builder:" + DASH);
+    assertThat(port.state(player, DASH).cooldownTicks()).isBetween(1, 40);
+  }
+
+  @Test
+  void aCooldownSurvivesARelog() {
+    MotionLedger.port().grant(player, DASH, MotionTuning.ofLevel(1));
+    port.charge(player, DASH, 0, 40);
+
+    listener.on(new PlayerQuitEvent(player));
+    MotionLedger.port().grant(player, DASH, MotionTuning.ofLevel(1));
+
+    assertThat(port.state(player, DASH).cooldownTicks()).isBetween(1, 40);
+  }
+
+  @Test
+  void aKernelOffCooldownIsGrantedFresh() {
+    MotionLedger.port().grant(player, DASH, MotionTuning.ofLevel(1));
+
+    listener.on(new PlayerQuitEvent(player));
+    MotionLedger.port().grant(player, DASH, MotionTuning.ofLevel(1));
+
+    assertThat(port.state(player, DASH)).isEqualTo(MotionState.IDLE);
+  }
+
+  @Test
   void nothingIsRecordedWhereKernelsDoNotRun() {
     AdaptPorts.uninstall(MotionPort.class);
 
@@ -114,6 +152,7 @@ class MotionLedgerTest {
   private static final class Port implements MotionPort {
     private final List<Id> granted = new ArrayList<>();
     private final List<String> revoked = new ArrayList<>();
+    private final Map<String, MotionState> states = new HashMap<>();
 
     @Override
     public boolean available() {
@@ -123,11 +162,24 @@ class MotionLedgerTest {
     @Override
     public void grant(PlayerRef player, Id kernel, MotionTuning tuning) {
       granted.add(kernel);
+      states.putIfAbsent(player.uuid() + ":" + kernel, MotionState.IDLE);
     }
 
     @Override
     public void revoke(PlayerRef player, Id kernel) {
       revoked.add(player.name() + ":" + kernel);
+      states.remove(player.uuid() + ":" + kernel);
+    }
+
+    @Override
+    public MotionState state(PlayerRef player, Id kernel) {
+      return states.getOrDefault(player.uuid() + ":" + kernel, MotionState.IDLE);
+    }
+
+    @Override
+    public void charge(PlayerRef player, Id kernel, int charges, int cooldownTicks) {
+      states.computeIfPresent(player.uuid() + ":" + kernel,
+          (String key, MotionState held) -> held.withCharges(charges).withCooldown(cooldownTicks));
     }
   }
 }

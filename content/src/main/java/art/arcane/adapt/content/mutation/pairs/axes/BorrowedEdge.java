@@ -66,7 +66,7 @@ public final class BorrowedEdge extends PairAbility<BorrowedEdge.Config> {
     statLore(v, byLevel(getConfig().enchantmentsByLevel, level), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     thrown(e.player());
   }

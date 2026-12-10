@@ -1,12 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
@@ -15,9 +13,6 @@ import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -32,7 +27,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * edge, and at the top level grows one more stage inside it. From level 2, crops your Harvest Moon sweep replants while
  * wet come back one stage grown.
  */
-public final class MonsoonFields extends PairAbility<MonsoonFields.Config> {
+public final class MonsoonFields extends PairAbility<MonsoonFields.Config> implements HarvestMoon.PickHook {
   private static final int FOOD_FLOOR = 10;
 
   public MonsoonFields(MutationSlot slot) {
@@ -67,42 +62,39 @@ public final class MonsoonFields extends PairAbility<MonsoonFields.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.HIGH)
-  public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
+  @Override
+  public void picked(PlayerRef player, BlockRef target, boolean farmed, List<HarvestMoon.Pick> picks) {
     int level = getActiveLevel(player);
     if (level <= 0 || byLevel(getConfig().replantStagesByLevel, level) <= 0 || !HerbalismParts.wet(player)) {
       return;
     }
-    BlockRef crop = HerbalismParts.replantTarget(e);
-    if (crop == null) {
-      return;
+    int reach = Math.min(getConfig().maxSweepRadius, (int) Math.ceil(HerbalismParts.sweepRadius(player)));
+    List<BlockRef> field = new ArrayList<>(picks.size());
+    for (HarvestMoon.Pick pick : picks) {
+      BlockRef crop = pick.crop();
+      if (pick.replanted() && Math.abs(crop.x() - target.x()) <= reach && Math.abs(crop.z() - target.z()) <= reach
+          && Math.abs(crop.y() - target.y()) <= 1) {
+        field.add(crop);
+      }
     }
-    List<BlockRef> field = HerbalismG1Parts.matureAround(crop,
-        Math.min(getConfig().maxSweepRadius, (int) Math.ceil(HerbalismParts.sweepRadius(player))));
-    fire(player, null, crop.location(), Mutations.farmedHarvest(crop), new Sweep(field));
+    if (!field.isEmpty()) {
+      fire(player, null, target.location(), farmed, new Sweep(field));
+    }
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    Loc at = use.at();
     Sweep sweep = context(Sweep.class);
-    if (at == null || sweep == null || sweep.field().isEmpty()) {
+    if (sweep == null || sweep.field().isEmpty()) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
     int stages = byLevel(getConfig().replantStagesByLevel, use.level());
-    List<Planted> planted = new ArrayList<>(sweep.field().size());
     for (BlockRef crop : sweep.field()) {
-      planted.add(new Planted(crop, crop.type()));
-    }
-    AdaptApi.scheduler().runAt(at, () -> {
-      for (Planted crop : planted) {
-        if (crop.block().type().equals(crop.type()) && crop.block().state().age() == 0) {
-          HerbalismParts.tick(this, player, crop.block(), stages);
-        }
+      if (crop.state().age() == 0) {
+        HerbalismParts.tick(this, player, crop, stages);
       }
-    }, 1L);
+    }
     return Outcome.INSTANT;
   }
 
@@ -140,9 +132,6 @@ public final class MonsoonFields extends PairAbility<MonsoonFields.Config> {
         break;
       }
     }
-  }
-
-  private record Planted(BlockRef block, Id type) {
   }
 
   private record Sweep(List<BlockRef> field) {

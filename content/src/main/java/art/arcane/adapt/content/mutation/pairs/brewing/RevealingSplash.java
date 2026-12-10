@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -75,7 +76,7 @@ public final class RevealingSplash extends PairAbility<RevealingSplash.Config> {
           List.of(strongest.type().path().replace('_', ' ')), MarkStyle.outline(Rgb.of(0xE0C060)), ticks);
       return Outcome.INSTANT;
     }
-    use.player().sendActionBar(TextFormat.GOLD + strongest.type().path().replace('_', ' ') + TextFormat.GRAY + "  "
+    HudStatus.show(use.player(), TextFormat.GOLD + strongest.type().path().replace('_', ' ') + TextFormat.GRAY + "  "
         + Format.f(strongest.health(), 1) + " / " + Format.f(strongest.maxHealth(), 1));
     return Outcome.INSTANT;
   }

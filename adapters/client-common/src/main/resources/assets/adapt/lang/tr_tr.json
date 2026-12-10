@@ -25,6 +25,7 @@
   "adapt.screen.one_path": "Başyapıt ya da mutasyon, asla ikisi birden. Kalıcı.",
   "adapt.screen.mutate_closed": "Başyapıt kapattı",
   "adapt.screen.mutate_warning": "Kalıcı. İki yetenek için de başyapıt yok.",
+  "adapt.screen.mutate_no_leads": "Henüz hiçbir yetenek bir mutasyona öncülük edemez",
   "adapt.screen.masterwork_perk": "Avantaj",
   "adapt.screen.masterwork_adaptations": "Adaptasyonlar",
   "adapt.screen.masterwork_when_learned": "Öğrenildiğinde",

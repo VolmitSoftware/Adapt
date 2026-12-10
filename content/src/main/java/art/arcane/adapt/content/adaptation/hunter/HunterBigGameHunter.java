@@ -68,6 +68,14 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
       Id.minecraft("wither"),
       Id.minecraft("ender_dragon"),
       Id.minecraft("elder_guardian"));
+  private static final Set<Id> ELITE_GAME = Set.of(
+      Id.minecraft("hoglin"),
+      Id.minecraft("zoglin"),
+      Id.minecraft("piglin_brute"),
+      Id.minecraft("ghast"),
+      Id.minecraft("evoker"),
+      Id.minecraft("polar_bear"),
+      Id.minecraft("breeze"));
 
   public HunterBigGameHunter() {
     super(ID);
@@ -109,6 +117,11 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
     return isBigGame(entity.type()) || entity.has(EntityTrait.BOSS);
   }
 
+  /** Elite mobs the masterworked damage bonus adds on top of {@link #isLargeQuarry}. */
+  private static boolean isEliteGame(Id type) {
+    return ELITE_GAME.contains(type);
+  }
+
   /** One more roll of {@code victim}'s own loot table as if {@code killer} had killed it; empty when mobs drop no loot. */
   public static List<ItemRef> extraRoll(LivingRef victim, PlayerRef killer) {
     AnimalOps animals = AdaptApi.platform().host().animals();
@@ -138,7 +151,7 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
   public void on(EntityDamageByEntityEvent e) {
     AttackContext attack = resolveAttackContext(e);
     if (attack == null || !(isBigGame(attack.target().type())
-        || (masterworked(attack.attacker()) && isLargeQuarry(attack.target()))
+        || (masterworked(attack.attacker()) && (isLargeQuarry(attack.target()) || isEliteGame(attack.target().type())))
         || TrophyHunter.quarry(this, attack.attacker(), attack.target()))) {
       return;
     }

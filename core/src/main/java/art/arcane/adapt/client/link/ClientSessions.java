@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.client.protocol.ClientCapabilities;
 import art.arcane.adapt.client.protocol.ClientCapability;
 import art.arcane.adapt.client.protocol.ClientFrame;
+import art.arcane.adapt.client.protocol.ClientNegotiation;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.ClientProtocolException;
 import art.arcane.adapt.client.protocol.FrameCodec;
@@ -15,6 +16,7 @@ import art.arcane.adapt.client.protocol.ServerInfo;
 import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -41,6 +43,7 @@ public final class ClientSessions {
   private final Map<UUID, FrameRateLimiter> limiters = new ConcurrentHashMap<>();
   private final Map<UUID, FrameFragments.Assembler> assemblers = new ConcurrentHashMap<>();
   private final Map<UUID, Object> outbound = new ConcurrentHashMap<>();
+  private final Map<UUID, Negotiations> negotiations = new ConcurrentHashMap<>();
 
   public ClientSessions(ServerInfo server, ClientFrameHandler handler) {
     this(server, handler, ClientLink::current, System::currentTimeMillis);
@@ -82,7 +85,7 @@ public final class ClientSessions {
       return;
     }
     if (frame instanceof ClientFrame.Hello hello) {
-      hello(playerId, hello);
+      hello(playerId, hello, limiter, now);
       return;
     }
     if (capabilities.capability(playerId).isPresent()) {
@@ -95,6 +98,7 @@ public final class ClientSessions {
     limiters.remove(playerId);
     assemblers.remove(playerId);
     outbound.remove(playerId);
+    negotiations.remove(playerId);
     if (capabilities.clear(playerId)) {
       handler.withdrawn(playerId);
     }
@@ -166,13 +170,28 @@ public final class ClientSessions {
     return null;
   }
 
-  private void hello(UUID playerId, ClientFrame.Hello hello) {
+  /**
+   * Negotiates, or withdraws on a hello that offers nothing. A hello that would negotiate what the player already has
+   * is ignored, and one past {@link FrameLimits#MAX_NEGOTIATIONS} in the window is a violation.
+   */
+  private void hello(UUID playerId, ClientFrame.Hello hello, FrameRateLimiter limiter, long now) {
     ClientRefusal refusal = strict ? refusal(hello) : null;
     if (refusal != null) {
       refuse(playerId, refusal);
       return;
     }
-    boolean wasNegotiated = capabilities.capability(playerId).isPresent();
+    Optional<ClientCapability> current = capabilities.capability(playerId);
+    Optional<ClientCapability> offered = ClientNegotiation.accept(hello.version(), hello.capabilityMask(), server.capabilityMask());
+    if (offered.isPresent() && offered.equals(current)) {
+      return;
+    }
+    if (offered.isPresent()
+        && !negotiations.computeIfAbsent(playerId, (UUID ignored) -> new Negotiations()).admit(now)) {
+      refuse(playerId, limiter, limiter.violation(now, "more than " + FrameLimits.MAX_NEGOTIATIONS
+          + " negotiations in " + FrameLimits.NEGOTIATION_WINDOW_MILLIS / 1000L + " seconds"));
+      return;
+    }
+    boolean wasNegotiated = current.isPresent();
     Optional<ClientCapability> accepted = capabilities.accept(playerId, hello.version(), hello.capabilityMask(),
         server.capabilityMask());
     if (accepted.isEmpty()) {
@@ -234,5 +253,25 @@ public final class ClientSessions {
       handler.withdrawn(playerId);
     }
     link.get().disconnect(playerId, refusal);
+  }
+
+  /** When the player last negotiated, at most {@link FrameLimits#MAX_NEGOTIATIONS} times per window. */
+  private static final class Negotiations {
+    private final long[] times = new long[FrameLimits.MAX_NEGOTIATIONS];
+    private int cursor;
+
+    private Negotiations() {
+      Arrays.fill(times, Long.MIN_VALUE);
+    }
+
+    synchronized boolean admit(long nowMillis) {
+      long oldest = times[cursor];
+      if (oldest != Long.MIN_VALUE && nowMillis - oldest < FrameLimits.NEGOTIATION_WINDOW_MILLIS) {
+        return false;
+      }
+      times[cursor] = nowMillis;
+      cursor = (cursor + 1) % times.length;
+      return true;
+    }
   }
 }

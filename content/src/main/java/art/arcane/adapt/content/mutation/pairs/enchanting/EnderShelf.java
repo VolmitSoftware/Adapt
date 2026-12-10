@@ -16,6 +16,7 @@ import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -37,10 +38,17 @@ public final class EnderShelf extends PairAbility<EnderShelf.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PrepareItemEnchantEvent e) {
     PlayerRef player = e.player();
+    dropQuote(player);
     if (getActiveLevel(player) <= 0 || e.offers().isEmpty()) {
       return;
     }
-    fire(player, null, e.table().center(), false, e);
+    quote(player, null, e.table().center(), false, e);
+  }
+
+  /** Enchanting the item spends the quote. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EnchantItemEvent e) {
+    spendQuote(e.player());
   }
 
   @Override

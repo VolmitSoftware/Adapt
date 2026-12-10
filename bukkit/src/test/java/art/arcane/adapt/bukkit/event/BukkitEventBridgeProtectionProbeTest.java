@@ -5,7 +5,6 @@ import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.util.common.plugin.ProtectionEventProbe;
 import art.arcane.volmlib.util.event.ProtectionProbe;
-import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
@@ -20,23 +19,18 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.RegisteredListener;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 
 class BukkitEventBridgeProtectionProbeTest {
   private final List<Throwable> failures = new ArrayList<>();
@@ -130,15 +124,7 @@ class BukkitEventBridgeProtectionProbeTest {
   }
 
   private void probe(Event event) {
-    PluginManager plugins = mock(PluginManager.class);
-    doAnswer(invocation -> {
-      fire(invocation.getArgument(0));
-      return null;
-    }).when(plugins).callEvent(any(Event.class));
-    try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
-      bukkit.when(Bukkit::getPluginManager).thenReturn(plugins);
-      ProtectionEventProbe.dispatch(event);
-    }
+    ProtectionEventProbe.probe(event);
   }
 
   private void fire(Event event) {

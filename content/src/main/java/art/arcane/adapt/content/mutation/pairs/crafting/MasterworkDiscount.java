@@ -11,12 +11,17 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.PrepareAnvilEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 /** Crafting leading Enchanting, third ability: Masterwork gear costs fewer levels at the anvil. */
 public final class MasterworkDiscount extends PairAbility<MasterworkDiscount.Config> {
+  private static final int ANVIL_RESULT_SLOT = 2;
+
   public MasterworkDiscount(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
   }
@@ -29,10 +34,20 @@ public final class MasterworkDiscount extends PairAbility<MasterworkDiscount.Con
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PrepareAnvilEvent e) {
     PlayerRef player = e.player();
+    dropQuote(player);
     if (e.result() == null || e.result().isEmpty() || e.repairCost() <= 1 || !masterwork(e) || getActiveLevel(player) <= 0) {
       return;
     }
-    fire(player, null, player.location(), false, e);
+    quote(player, null, player.location(), false, e);
+  }
+
+  /** Taking the discounted result spends the quote. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(InventoryClickEvent e) {
+    if (e.viewKind() == InventoryKind.ANVIL && e.rawSlot() == ANVIL_RESULT_SLOT && e.action() != InventoryAction.NOTHING
+        && e.currentItem() != null && !e.currentItem().isEmpty()) {
+      spendQuote(e.player());
+    }
   }
 
   private static boolean masterwork(PrepareAnvilEvent e) {

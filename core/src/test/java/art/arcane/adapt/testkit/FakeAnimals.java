@@ -3,6 +3,7 @@ package art.arcane.adapt.testkit;
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.DyeColor;
@@ -35,6 +36,8 @@ public final class FakeAnimals implements AnimalOps {
   private final List<UUID> headShakes = new CopyOnWriteArrayList<>();
   private final Set<UUID> aggressiveMobs = ConcurrentHashMap.newKeySet();
   private final Map<UUID, LivingRef> anger = new ConcurrentHashMap<>();
+  private final Map<UUID, LivingRef> provokers = new ConcurrentHashMap<>();
+  private final Map<UUID, LivingRef> brainTargets = new ConcurrentHashMap<>();
   private final Map<UUID, DyeColor> collars = new ConcurrentHashMap<>();
   private final Map<UUID, UUID> leashHolders = new ConcurrentHashMap<>();
 
@@ -284,6 +287,44 @@ public final class FakeAnimals implements AnimalOps {
     LivingRef current = anger.get(warden.uuid());
     if (current != null && current.uuid().equals(target.uuid())) {
       anger.remove(warden.uuid());
+    }
+  }
+
+  @Override
+  public void forgetAggro(EntityRef mob) {
+    provokers.remove(mob.uuid());
+    brainTargets.remove(mob.uuid());
+    aggressiveMobs.remove(mob.uuid());
+    if (mob instanceof MobRef living) {
+      living.setTarget(null);
+    }
+  }
+
+  /** The mob was hit by {@code attacker}: it targets the attacker and remembers it, as a vanilla hurt-by goal does. */
+  public void provoke(MobRef mob, LivingRef attacker) {
+    provokers.put(mob.uuid(), attacker);
+    mob.setTarget(attacker);
+  }
+
+  /**
+   * A brain-driven mob, such as a piglin or a warden, attacking {@code target}: its target is read from the brain's
+   * attack memory, so clearing only the target does not last past its next tick.
+   */
+  public void brainTarget(MobRef mob, LivingRef target) {
+    brainTargets.put(mob.uuid(), target);
+    mob.setTarget(target);
+  }
+
+  /** One AI tick of the mob's brain and target goals: its attack memory or a remembered attacker becomes its target again. */
+  public void tickTargeting(MobRef mob) {
+    LivingRef remembered = brainTargets.get(mob.uuid());
+    if (remembered != null) {
+      mob.setTarget(remembered);
+      return;
+    }
+    LivingRef attacker = provokers.get(mob.uuid());
+    if (attacker != null) {
+      mob.setTarget(attacker);
     }
   }
 

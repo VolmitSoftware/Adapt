@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosHourglassGuard;
@@ -48,6 +49,7 @@ public final class BottledRecovery extends PairAbility<BottledRecovery.Config> {
     }
     if (fire(player, null, pet.location(), false, pet)) {
       e.setCancelled(true);
+      UseDebounce.bound(e);
     }
   }
 

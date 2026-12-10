@@ -21,14 +21,14 @@ class CrookGesturesTest {
   }
 
   @Test
-  void sneakRightClickingAirOpensTheRosterUnlessItEchoesAnEntityClick() {
+  void sneakRightClickingAirOpensTheRosterUnlessItTrailsABind() {
     assertThat(CrookGestures.onAir(true, false)).isEqualTo(CrookGestures.Action.ROSTER_GUI);
     assertThat(CrookGestures.onAir(false, false)).isEqualTo(CrookGestures.Action.NONE);
     assertThat(CrookGestures.onAir(true, true)).isEqualTo(CrookGestures.Action.NONE);
   }
 
   @Test
-  void leftClickingAirSendsTheSignalSneakingCyclesItAndEntityClickEchoesDoNothing() {
+  void leftClickingAirSendsTheSignalSneakingCyclesItAndBindTailsDoNothing() {
     assertThat(CrookGestures.onLeftAir(false, false)).isEqualTo(CrookGestures.Action.SEND_SIGNAL);
     assertThat(CrookGestures.onLeftAir(true, false)).isEqualTo(CrookGestures.Action.CYCLE_SIGNAL);
     assertThat(CrookGestures.onLeftAir(false, true)).isEqualTo(CrookGestures.Action.NONE);
@@ -40,17 +40,6 @@ class CrookGesturesTest {
     assertThat(CrookGestures.onBlock(true, true)).isEqualTo(CrookGestures.Action.LINK_CHEST);
     assertThat(CrookGestures.onBlock(true, false)).isEqualTo(CrookGestures.Action.NONE);
     assertThat(CrookGestures.onBlock(false, true)).isEqualTo(CrookGestures.Action.NONE);
-  }
-
-  @Test
-  void theAirClickThatFollowsAnEntityClickIsSwallowedBriefly() {
-    CrookGestures<String> gestures = new CrookGestures<>();
-    gestures.entityClicked(PLAYER, 1_000L);
-
-    assertThat(gestures.isEntityClickEcho(PLAYER, 1_000L)).isTrue();
-    assertThat(gestures.isEntityClickEcho(PLAYER, 1_000L + CrookGestures.ENTITY_CLICK_ECHO_MILLIS)).isTrue();
-    assertThat(gestures.isEntityClickEcho(PLAYER, 1_001L + CrookGestures.ENTITY_CLICK_ECHO_MILLIS)).isFalse();
-    assertThat(gestures.isEntityClickEcho(OTHER, 1_000L)).isFalse();
   }
 
   @Test
@@ -78,14 +67,12 @@ class CrookGesturesTest {
   }
 
   @Test
-  void forgettingAPlayerDropsLinkModeAndEchoState() {
+  void forgettingAPlayerDropsLinkMode() {
     CrookGestures<String> gestures = new CrookGestures<>();
     gestures.armLink(PLAYER, "golem", 0L);
-    gestures.entityClicked(PLAYER, 0L);
 
     gestures.forget(PLAYER);
 
     assertThat(gestures.linkTarget(PLAYER, 0L)).isEmpty();
-    assertThat(gestures.isEntityClickEcho(PLAYER, 0L)).isFalse();
   }
 }

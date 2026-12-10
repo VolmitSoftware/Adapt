@@ -61,7 +61,7 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
     registerMilestone("challenge_ranged_arrow_10k", "ranged.arrow-recovery.arrows-recovered", 10000, 1000);
   }
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.NORMAL)
   public void onEntityShootBow(EntityShootBowEvent event) {
     if (!RangedHeartseeker.isSeekingProjectile(event.projectile())
         && event.shooter() instanceof PlayerRef player
@@ -75,7 +75,7 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
     }
   }
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.NORMAL)
   public void onProjectileHit(ProjectileHitEvent event) {
     ProjectileRef arrow = event.projectile();
     if (RangedHeartseeker.isSeekingProjectile(arrow)
@@ -97,10 +97,11 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
   }
 
   /**
-   * Masterwork: an arrow that sticks in a block, and that its shooter could pick up, is taken out of the world and
-   * handed back. Runs last so a bounce or another handler that claimed the arrow keeps it.
+   * Masterwork: an arrow that sticks in a block near its shooter, and that the shooter could pick up, is taken out of
+   * the world and handed back. Arrows farther away stay where they landed. Runs last so a bounce or another handler
+   * that claimed the arrow keeps it.
    */
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void onArrowStuck(ProjectileHitEvent event) {
     ProjectileRef arrow = event.projectile();
     if (event.isCancelled()
@@ -112,7 +113,8 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
         || !isRecoverable(arrow)
         || arrow.pickupRule() != ArrowPickup.ALLOWED
         || !(arrow.shooter() instanceof PlayerRef shooter)
-        || !masterworked(shooter)) {
+        || !masterworked(shooter)
+        || !withinReturnRange(shooter, arrow.location())) {
       return;
     }
     ItemRef carried = arrow.item();
@@ -128,6 +130,12 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
         () -> AdaptApi.scheduler().runAt(impact, dropAtImpact))) {
       dropAtImpact.run();
     }
+  }
+
+  private boolean withinReturnRange(PlayerRef shooter, Loc impact) {
+    double range = getConfig().masterworkReturnRange;
+    return impact.sameWorld(shooter.location())
+        && impact.position().distanceSquared(shooter.location().position()) <= range * range;
   }
 
   private void returnStuckArrow(PlayerRef shooter, ItemRef recovered, Loc impact) {
@@ -209,6 +217,8 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
     List<String> launchers = new ArrayList<>(ShotFilter.ANY);
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
     List<String> projectiles = new ArrayList<>(List.of("minecraft:arrow"));
+    @ConfigDoc(value = "Masterwork: blocks from the shooter within which an arrow stuck in a block flies back.", impact = "Higher values return arrows from farther away.")
+    double masterworkReturnRange = 8;
 
     public Config() {
       baseCost = 2;

@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -86,7 +87,7 @@ public final class LungeShade extends PairAbility<LungeShade.Config> {
     long until = System.currentTimeMillis() + (ticks * 50L);
     int turned = 0;
     if (DecoyPort.current().available() && DecoyPort.current().spawn(p, origin, DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DECOY)
-        .lifetimeTicks(ticks).lureRadius(getConfig().radius).mimicEquipment().hitsToBreak(1).build()).isPresent()) {
+        .lifetimeTicks(ticks).lureRadius(getConfig().radius, (MobRef mob) -> fooledBy(mob, p)).mimicEquipment().hitsToBreak(1).build()).isPresent()) {
       turned++;
     }
     for (LivingRef living : KineticsKit.foes(this, p, origin, getConfig().radius, MAX_FOOLED)) {
@@ -95,7 +96,7 @@ public final class LungeShade extends PairAbility<LungeShade.Config> {
         fooled.put(mob.uuid(), new Fooled(p.uuid(), until));
         AdaptApi.scheduler().runEntity(mob, () -> {
           if (mob.isValid()) {
-            mob.setTarget(null);
+            LoseTarget.dropOwned(mob);
             mob.pathTo(origin, 1D);
           }
         });
@@ -104,6 +105,12 @@ public final class LungeShade extends PairAbility<LungeShade.Config> {
     }
     cue(origin.add(0D, 1D, 0D), new FxCue(CUE_SHADE, KineticsKit.args(this).integer("ticks", ticks).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.SMOKE, 12, 0, 0.5D, 0, 0.3D, 0.02D));
     return turned > 0 ? Outcome.lasting(p, ticks) : Outcome.MISSED;
+  }
+
+  /** Whether {@code mob} is one this lunge of {@code player}'s turned back, still fooled. */
+  private boolean fooledBy(MobRef mob, PlayerRef player) {
+    Fooled fool = fooled.get(mob.uuid());
+    return fool != null && fool.player().equals(player.uuid()) && System.currentTimeMillis() <= fool.until();
   }
 
   private record Fooled(UUID player, long until) {

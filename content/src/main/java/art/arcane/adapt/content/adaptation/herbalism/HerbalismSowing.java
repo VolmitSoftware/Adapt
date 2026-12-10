@@ -4,9 +4,11 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityCharge;
 import art.arcane.adapt.api.ability.AbilityRefundReason;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.item.CarriedTool;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -35,7 +37,10 @@ public final class HerbalismSowing {
     void write(ItemRef item);
   }
 
-  /** One planting run: {@code reserve} seeds stay in the stack; {@code tills} turns bare dirt and grass to farmland. */
+  /**
+   * One planting run: {@code reserve} seeds stay in the stack; {@code tills} turns bare dirt and grass to farmland with
+   * a hoe the player carries, one durability per block.
+   */
   public record Request(PlayerRef player, BlockRef origin, SeedStack seeds, Id seedType, Id cropType, int radius,
                         int maxCrops, int reserve, boolean tills) {
   }
@@ -92,11 +97,15 @@ public final class HerbalismSowing {
     int available = p.gameMode() == GameMode.CREATIVE
         ? request.maxCrops()
         : Math.max(0, request.seeds().read().amount() - request.reserve());
+    int hoe = request.tills() ? CarriedTool.find(p, ItemKinds::isHoe, 0) : -1;
+    int tillBudget = hoe < 0 ? 0 : p.gameMode() == GameMode.CREATIVE ? Integer.MAX_VALUE : durabilityLeft(p, hoe) - 1;
     List<BlockRef> targets = findPlantingTargets(p, request.origin(), request.seedType(), request.radius(),
-        Math.min(request.maxCrops(), available), request.tills());
+        Math.min(request.maxCrops(), available), tillBudget);
     if (targets.isEmpty()) {
       return Sown.NONE;
     }
+    boolean tills = tillBudget > 0;
+    int tilled = tilling(targets);
     int paying = 0;
     for (BlockRef crop : targets) {
       if (XpProvenance.breakXpMultiplier(owner.getSkill(), crop) > 0D) {
@@ -105,7 +114,7 @@ public final class HerbalismSowing {
     }
 
     if (p.gameMode() == GameMode.CREATIVE) {
-      int planted = plantTargets(p, targets, request.cropType(), request.tills());
+      int planted = plantTargets(p, targets, request.cropType(), tills);
       List<BlockRef> sown = targets.subList(0, planted);
       recordPlacements(sown);
       emitPlantingFx(p, sown);
@@ -124,7 +133,7 @@ public final class HerbalismSowing {
       return Sown.NONE;
     }
 
-    int planted = plantTargets(p, targets, request.cropType(), request.tills());
+    int planted = plantTargets(p, targets, request.cropType(), tills);
     if (planted != requested) {
       rollbackPlanting(targets, planted, request.cropType());
       owner.refundCost(charge.activationId(), AbilityRefundReason.ACTIVATION_FAILED);
@@ -146,6 +155,9 @@ public final class HerbalismSowing {
       return Sown.NONE;
     }
 
+    if (tilled > 0) {
+      CarriedTool.wear(p, hoe, tilled);
+    }
     if (!scatter(p, targets, request.seedType(), request.cropType())) {
       recordPlacements(targets);
       emitPlantingFx(p, targets);
@@ -196,9 +208,25 @@ public final class HerbalismSowing {
     }
   }
 
+  /** Durability the carried tool in {@code slot} has left. */
+  private static int durabilityLeft(PlayerRef p, int slot) {
+    ItemRef tool = slot == CarriedTool.OFF_HAND ? p.inventory().offHand() : p.inventory().item(slot);
+    return tool.maxDamage() - tool.damage();
+  }
+
+  /** Targets whose ground is bare dirt or grass, so planting there tills it. */
+  private static int tilling(List<BlockRef> targets) {
+    int count = 0;
+    for (BlockRef crop : targets) {
+      count += TILLABLE.contains(crop.relative(0, -1, 0).type()) ? 1 : 0;
+    }
+    return count;
+  }
+
   private List<BlockRef> findPlantingTargets(PlayerRef p, BlockRef origin, Id seedType, int radius, int limit,
-                                             boolean tills) {
+                                             int tillBudget) {
     List<BlockRef> targets = new ArrayList<>(Math.max(0, limit));
+    int tilling = 0;
     WorldRef world = origin.world();
     int y = origin.y();
 
@@ -212,6 +240,7 @@ public final class HerbalismSowing {
         }
 
         BlockRef base = world.blockAt(blockX, y, blockZ);
+        boolean tills = tilling < tillBudget;
         if (!isValidBase(seedType, base.type(), tills)) {
           continue;
         }
@@ -238,6 +267,9 @@ public final class HerbalismSowing {
         }
 
         targets.add(crop);
+        if (!isValidBase(seedType, base.type(), false)) {
+          tilling++;
+        }
       }
     }
 

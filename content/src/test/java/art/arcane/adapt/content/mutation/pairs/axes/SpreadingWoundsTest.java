@@ -6,6 +6,7 @@ import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.HurtCooldownMob;
 import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,6 +51,24 @@ class SpreadingWoundsTest {
     swing();
     double second = side.damageTaken() - first;
 
+    assertThat(second - first).isEqualTo(3D);
+  }
+
+  @Test
+  void theBiteLandsInsideTheHurtCooldownTheCleaveOpened() {
+    HurtCooldownMob guarded = HurtCooldownMob.zombie(axes.bench.world, 1.2D, 61D, 2.8D);
+    side.remove();
+    axes.bench.ability("axes", "hunter", AbilitySlot.THIRD, 3);
+    axes.bench.upgrade("axes", SunderingCleave.class, 1);
+    guarded.setHealth(guarded.maxHealth() * 0.4D);
+
+    swing();
+    double first = guarded.damageTaken();
+    guarded.setNoDamageTicks(0);
+    swing();
+    double second = guarded.damageTaken() - first;
+
+    assertThat(first).isPositive();
     assertThat(second - first).isEqualTo(3D);
   }
 

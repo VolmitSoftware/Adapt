@@ -93,7 +93,7 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
     statLore(v, TextFormat.RED, "+ ", Format.pc(getGraveChance(level), 2), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     if (!CombatXp.isGraveMob(e.entity())) {
       return;

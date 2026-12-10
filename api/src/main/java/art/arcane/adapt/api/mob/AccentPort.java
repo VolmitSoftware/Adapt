@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.mob;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import org.jetbrains.annotations.ApiStatus;
@@ -16,7 +17,7 @@ public interface AccentPort {
   };
 
   static AccentPort current() {
-    return Engine.port(AccentPort.class, NONE);
+    return Presentation.port(AccentPort.class, Engine.port(AccentPort.class, NONE));
   }
 
   default boolean available() {

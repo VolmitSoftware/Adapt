@@ -14,6 +14,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
@@ -73,7 +74,7 @@ class TaglockSwapTest {
 
     PlayerInteractEvent toss = toss();
 
-    assertThat(toss.isCancelled()).isTrue();
+    assertThat(toss.useItem()).isEqualTo(UseResult.DENY);
     assertThat(bench.player.location().z()).isCloseTo(12.5D, within(1.0E-9D));
     assertThat(golem.location().z()).isCloseTo(0.5D, within(1.0E-9D));
     assertThat(bench.count(PEARL)).isZero();
@@ -192,6 +193,6 @@ class TaglockSwapTest {
   private PlayerInteractEvent toss() {
     bench.player.setSneaking(false);
     return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, null, null));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

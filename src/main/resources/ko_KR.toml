@@ -3157,7 +3157,7 @@ lore2 = "최고 속도까지 달린 시간"
 lore = ["최대 속도", "최고 속도까지 달린 시간"]
 
 [adapt.agility.roll_landing]
-masterwork = "구르기가 낙하 충격을 덜어 줄 때 허기를 소모하지 않습니다."
+masterwork = "구르기 입력이 두 배 더 오래 유지되어 낙하 중에 더 일찍 웅크릴 수 있습니다."
 usage = "착지 직전에 웅크리기"
 name = "구르기 착지"
 description = "타이밍 맞춰 착지하면 낙하 피해 일부를 허기로 대신 치릅니다."
@@ -3167,7 +3167,7 @@ lore3 = "구르기 재사용 대기시간"
 lore = ["음식으로 치르는 낙하 피해", "착지 전 구르기 허용 시간", "구르기 재사용 대기시간"]
 
 [adapt.agility.slipstream_slide]
-masterwork = "슬라이드에 허기가 들지 않고, 구르기 착지에 성공하면 슬라이드 재사용 대기시간이 초기화됩니다."
+masterwork = "구르기 착지에 성공하면 슬라이드 재사용 대기시간이 초기화됩니다."
 usage = "달리는 중 웅크리기를 짧게 누르기"
 name = "슬립스트림 슬라이드"
 description = "달리기 속도로 땅 위를 미끄러지며, 한 칸 높이의 틈을 지나도 속도를 유지합니다."
@@ -3178,7 +3178,7 @@ lore = ["슬라이드 속도(블록/초)", "슬라이드 재사용 대기시간"
 hungry = "너무 배고픔"
 
 [adapt.agility.air_dash]
-masterwork = "대시에 허기가 들지 않고, 달리기 점프뿐 아니라 어떤 점프에서도 쓸 수 있습니다."
+masterwork = "달리기 점프뿐 아니라 어떤 점프에서도 대시를 쓸 수 있습니다."
 usage = "달리기 점프 후 허공을 좌클릭"
 name = "에어 대시"
 description = "순수한 수평 속도로 공중에서 앞으로 돌진합니다."
@@ -3211,7 +3211,7 @@ lore1 = "울타리 점프 높이 (블록)"
 lore = ["울타리 점프 높이 (블록)"]
 
 [adapt.agility.marathoner]
-masterwork = "달리기와 달리기 점프가 포화를 전혀 소모하지 않습니다."
+masterwork = "달리는 동안 신속 I을 얻습니다."
 name = "마라토너"
 description = "달리기가 포화도를 덜 소모하므로 배고파지기 전에 더 멀리 달립니다."
 lore1 = "질주 포화 소모 감소"
@@ -3437,7 +3437,7 @@ lore3 = "도끼 인벤토리 드롭과 함께 작동"
 lore = ["이어진 원목 채굴", "범위 (블록)", "도끼 인벤토리 드롭과 함께 작동"]
 
 [adapt.axe.iris_feller]
-masterwork = "벌목에 허기가 들지 않습니다."
+masterwork = "벌목 재사용 대기시간이 30초 대신 15초입니다."
 usage = "웅크린 채 Iris 나무를 부수고, 도끼를 든 채 계속 웅크리기"
 name = "Iris 벌목꾼"
 description = "Iris 나무를 바깥으로 침식시켜 쓰러뜨리며, 원목마다 허기를 소모합니다."
@@ -3603,7 +3603,7 @@ lore = ["레벨 2는 내구도 1,200을 부여합니다."]
 needs_level = "방진 제작자 레벨 {level} 필요"
 
 [adapt.blocking.interpose]
-masterwork = "대신 막기에 허기가 들지 않고 닿는 거리가 두 배가 됩니다."
+masterwork = "대신 막기가 닿는 거리가 두 배가 됩니다."
 usage = "다친 아군 근처에서 웅크린 채 방어"
 name = "대신 막기"
 description = "다친 아군이 받는 피해 일부를 내 방패로 돌리며, 그때마다 허기를 조금 소모합니다."
@@ -3726,7 +3726,7 @@ lore = ["근접 공격이 중첩되는 구속을 적용", "몹에 대한 구속 
 lore_cost_hunger = "타격당 허기 소모"
 
 [adapt.chronos.instant_recall]
-masterwork = "회귀해도 시계가 사라지지 않고, 내가 사라진 자리 근처의 몹이 느려집니다."
+masterwork = "내가 사라진 자리 근처의 몹이 느려집니다."
 usage = "시계 클릭처럼 아이템에 표시된 조작으로 발동합니다."
 name = "즉시 회귀"
 description = "체력과 허기가 회복된 채 최근의 순간으로 되감습니다. 시계와 남은 체력 일부를 소모하지만 절대 죽지 않습니다."
@@ -3862,6 +3862,7 @@ unable_open_section = "설정 섹션을 열 수 없습니다: &f{path}"
 failed_set_value = "설정 값을 지정하지 못했습니다: &f{path}"
 failed_persist_update = "설정 변경을 저장하지 못했습니다: &f{error}"
 reload_reverted = "설정을 다시 불러오지 못했습니다. 파일 변경 사항을 되돌렸습니다."
+file_does_not_parse = "{file}을(를) 해석할 수 없습니다: &f{error}"
 updated_value = "업데이트됨: &f{path}&7 [{before}&7 -> {after}&7]"
 value = "값: &b{value}"
 path = "경로: {path}"
@@ -3871,10 +3872,7 @@ state_disabled = "상태: 사용 안 함"
 left_click_toggle = "왼쪽 클릭: 전환"
 left_click_next_value = "왼쪽 클릭: 다음 값"
 right_click_previous_value = "오른쪽 클릭: 이전 값"
-left_click_edit_chat = "왼쪽 클릭: 채팅에서 편집"
-input_unavailable = "설정 입력 서비스는 사용할 수 없습니다."
 left_click_open_section = "왼쪽 클릭: 섹션 열기"
-read_only = "읽기 전용"
 unsupported_type = "지원되지 않는 유형"
 no_settings = "이 섹션에 설정이 없습니다"
 configure_path = "설정하기: &f{path}"
@@ -3905,6 +3903,11 @@ page = "페이지: {page}/{pages}"
 help_left_click = "좌클릭: 열기/편집/전환"
 help_escape = "ESC: 상위 페이지로 돌아가기"
 nav_open_section = "좌클릭: 섹션 열기"
+left_click_edit = "왼쪽 클릭: 편집"
+left_click_open = "왼쪽 클릭: 열기"
+right_click_remove = "오른쪽 클릭: 제거"
+add_entry = "항목 추가"
+new_key = "새 키"
 
 [adapt.config.gui.contains_settings]
 one = "설정 {count}개 포함"
@@ -3947,11 +3950,8 @@ general = "일반"
 
 [adapt.config.input]
 enter_value = "&b값 입력: &f{label}"
-path = "&b경로: &f{path}"
-expected_type = "&b예상 유형: &f{type}"
 type_cancel = "&7취소하려면 &fcancel&7을 입력하세요."
 timed_out = "설정 입력 시간이 초과되었습니다."
-edit_cancelled = "설정 편집을 취소했습니다."
 try_again_or_cancel = "&7다시 시도하거나 &fcancel&7을 입력하세요."
 unknown_target_type = "알 수 없는 대상 유형입니다."
 expected_one_character = "정확히 한 글자를 입력해야 합니다."
@@ -3967,7 +3967,6 @@ unnamed = "이름 없음"
 null = "null"
 map = "맵({count})"
 list = "목록({count})"
-array = "배열"
 
 [adapt.crafting.deconstruction]
 masterwork = "한 번 자르면 2블록 안에 있는 해체 가능한 드롭도 모두 해체합니다. 아이템마다 얻는 양과 가위 소모는 같습니다."
@@ -4010,7 +4009,7 @@ next_page = "다음 쪽"
 unreadable = "이 배낭은 다른 서버 판본에서 채워져 여기서는 열 수 없습니다."
 
 [adapt.crafting.stations]
-masterwork = "휴대용 작업대에 허기가 들지 않고 2초 뒤 다시 열 수 있습니다."
+masterwork = "휴대용 작업대를 2초 뒤 다시 열 수 있습니다."
 usage = "작업대를 든 채 허공을 클릭"
 name = "휴대용 작업대"
 description = "모루, 제작대, 숫돌, 석재 절단기, 지도 제작대, 베틀을 설치하지 않고 엽니다. 열 때마다 허기를 소모합니다."
@@ -4109,7 +4108,8 @@ lore = ["피해 감소", "소모되는 경험치 레벨", "체력이 낮을 때�
 needs = "{levels}레벨 필요"
 
 [adapt.discovery.villager]
-masterwork = "할인 가격에 더 이상 경험치 레벨이 들지 않습니다."
+masterwork = "할인 가격이 나오지 않으면 액션 바에 알려 줍니다."
+no_deal = "이번에는 할인 없음"
 name = "주민 매력"
 description = "주민의 거래 창을 열면 경험치 레벨을 소모해 더 좋은 가격을 얻을 수 있습니다."
 lore1 = "더 좋은 가격에는 경험치 레벨이 필요"
@@ -4119,7 +4119,8 @@ lore = ["더 좋은 가격에는 경험치 레벨이 필요", "더 좋은 가격
 needs = "{levels}레벨 필요"
 
 [adapt.discovery.better_mending]
-masterwork = "손에 든 아이템을 다 고치면 남은 경험치 할당량을 착용한 수선 방어구에 씁니다."
+masterwork = "수선 후 아이템을 완전히 고치는 데 남은 경험치를 액션 바에 보여 줍니다."
+remaining = "완전 수선까지 경험치 {xp}"
 usage = "수선 아이템을 든 채 웅크리기 + 좌클릭"
 name = "향상된 수선"
 description = "저장된 경험치를 써서 손에 든 수선 아이템을 수리합니다."
@@ -4137,7 +4138,7 @@ lore3 = "보상 재사용 대기시간"
 lore = ["보너스 보상 확률", "보너스가 희귀할 확률", "보상 재사용 대기시간"]
 
 [adapt.discovery.cartographer_pulse]
-masterwork = "파동에 더 이상 허기가 들지 않습니다."
+masterwork = "파동이 50% 더 멀리 탐색합니다."
 usage = "나침반을 들고 웅크리기 + 우클릭"
 name = "지도 제작자의 파동"
 not_found = "나침반 파동: {range}블록 이내에서 구조물을 찾지 못했습니다."
@@ -4250,7 +4251,7 @@ saved_message = "- {levels} 레벨 절약"
 lore = ["모루 비용 절감"]
 
 [adapt.enchanting.offer_reroll]
-masterwork = "다시 굴리기에 청금석만 들고 경험치 레벨은 들지 않습니다."
+masterwork = "웅크린 채 허공을 우클릭하면 5블록 안뿐 아니라 멀리 보이는 마법부여대도 다시 굴립니다."
 usage = "마법 부여대를 웅크리기 + 우클릭"
 name = "제안 다시 굴리기"
 description = "마법 부여대의 제안을 다시 굴립니다. 다시 굴릴 때마다 청금석과 경험치 레벨을 소모합니다."
@@ -4298,7 +4299,7 @@ lore = ["마법 부여를 잃을 확률", "경험치 레벨 비용"]
 needs = "{levels}레벨 필요"
 
 [adapt.enchanting.soul_link]
-masterwork = "링크된 아이템을 죽어도 지키는 데 경험치 레벨이 들지 않습니다."
+masterwork = "지킨 아이템은 주 손이 비어 있으면 주 손으로 돌아옵니다."
 usage = "아이템을 든 채 모루를 웅크리기 + 우클릭, 새 링크가 기존 링크를 대체"
 name = "영혼 링크"
 description = "마법이 부여된 아이템을 영혼 연결해 죽어도 남게 하며, 경험치 레벨 여유분이 필요합니다."
@@ -4420,7 +4421,7 @@ lore = ["낙하 피해 감소", "흙, 모래, 자갈, 점토, 진흙, 영혼 모
 
 [adapt.excavation.earth_mover]
 hungry = "너무 배고픔"
-masterwork = "파도에 허기가 들지 않고, 흙덩이 투척의 흙덩이가 몹에 맞을 때마다 재사용 대기시간이 2초 줄어듭니다."
+masterwork = "흙덩이 투척의 흙덩이가 몹에 맞을 때마다 재사용 대기시간이 2초 줄어듭니다."
 usage = "삽을 들고 웅크린 채 허공을 우클릭."
 name = "대지 이동자"
 description = "대지의 파동을 보내 적대적 몹에게 피해를 주고 밀쳐 내며 느리게 합니다. 피해는 삽에 비례하며 파동마다 허기를 소모합니다."
@@ -4434,7 +4435,7 @@ lore = ["파동 반경", "삽 피해 배수", "밀쳐내기 힘", "감속 지속
 
 [adapt.excavation.burrow]
 hungry = "너무 배고픔"
-masterwork = "굴 파기에 허기가 들지 않고, 방금 판 수직 굴 바닥에서 점프하면 꼭대기로 튀어 오릅니다."
+masterwork = "방금 판 수직 굴 바닥에서 점프하면 꼭대기로 튀어 오릅니다."
 usage = "삽을 들고 무른 땅을 웅크리기 + 우클릭."
 name = "굴 파기"
 description = "무른 땅을 곧장 아래로 빠르게 파며, 위험 요소 앞에서 멈춥니다. 허기와 도구 내구도를 소모합니다."
@@ -4720,7 +4721,7 @@ interrupted = "결속이 중단되었습니다"
 bound = "{body} 골렘을 결속했습니다. 지팡이로 우클릭하여 관리하세요"
 
 [adapt.golemancy.animus_binding]
-masterwork = "골렘 결속에 경험치 레벨이 들지 않습니다."
+masterwork = "결속 의식에 걸리는 시간이 절반이 됩니다."
 usage = "아니무스 핵을 든 채 골렘을 웅크리기 + 우클릭"
 name = "아니무스 결속"
 description = "아니무스 핵으로 골렘을 동료로 결속합니다."
@@ -5094,10 +5095,8 @@ removed = "{node} 노드를 제거했습니다"
 remove_failed = "지금은 이 노드를 제거할 수 없습니다"
 not_owner = "이 노드는 다른 플레이어의 것입니다"
 gone = "이 노드는 더 이상 여기에 없습니다"
-tag_prompt = "#logs 같은 아이템 태그를 채팅에 입력하세요"
+tag_prompt = "아이템 태그 (예: #logs)"
 tag_invalid = "{tag}은(는) 아이템 태그가 아닙니다"
-tag_cancelled = "태그 입력을 취소했습니다"
-tag_timed_out = "태그 입력 시간이 초과되었습니다"
 
 [adapt.golemancy.node_gui]
 position = "블록: {x}, {y}, {z}"
@@ -5329,7 +5328,7 @@ complete = "주입이 완료되었습니다"
 failed = "주입에 실패하여 레벨이 반환되었습니다"
 
 [adapt.herbalism.growth_aura]
-masterwork = "오라에 더 이상 허기가 들지 않습니다."
+masterwork = "오라가 25% 더 멀리 닿습니다."
 name = "성장의 오라"
 description = "오라로 주변의 자연을 키웁니다. 허기가 절반 아래면 멈춥니다."
 lore1 = "오라 반경"
@@ -5400,7 +5399,7 @@ lore1 = "다시 심기 반경(블록)"
 lore = ["다시 심기 반경(블록)"]
 
 [adapt.herbalism.seed_sower]
-masterwork = "파종이 범위 안의 맨 흙과 잔디를 경작지로 갈고 씨앗을 심습니다."
+masterwork = "핫바의 괭이로 범위 안의 맨 흙과 잔디도 갈아 줍니다. 블록당 내구도 1."
 usage = "씨앗을 들고 웅크리기 + 우클릭."
 name = "씨앗 파종자"
 description = "든 씨앗으로 근처 경작지와 영혼 모래 밭에 심습니다."
@@ -5446,7 +5445,7 @@ tasted = "음식 {count}종 맛봄"
 title = "새로운 맛"
 
 [adapt.herbalism.spore_bloom]
-masterwork = "개화에 더 이상 허기가 들지 않습니다."
+masterwork = "개화가 두 배 빠르게 퍼집니다."
 usage = "웅크린 채 균사체나 회백토에 버섯 놓기."
 name = "포자 개화"
 description = "버섯으로 균사체나 회백토 위에 통제된 개화 지대를 퍼뜨립니다."
@@ -5579,7 +5578,7 @@ lore3 = "최대 중첩 시 추가 피해"
 lore = ["최대 중첩", "중첩당 추가 피해", "최대 중첩 시 추가 피해"]
 
 [adapt.hunter.big_game]
-masterwork = "피해 보너스가 모든 보스급 몹에게 적용됩니다."
+masterwork = "피해 보너스가 호글린, 조글린, 피글린 야수, 가스트, 소환사, 북극곰, 브리즈에게도 적용됩니다."
 name = "대형 사냥감 사냥꾼"
 description = "대형 몹과 보스급 몹에게 보너스 피해를 주고 추가 드롭을 얻습니다."
 lore1 = "대형 사냥감 대상 추가 피해"
@@ -5894,7 +5893,7 @@ lore1 = "화염 피해 무효 확률"
 lore = ["화염 피해 무효 확률"]
 
 [adapt.nether.lava_walker]
-masterwork = "용암 위를 걸어도 허기가 들지 않습니다."
+masterwork = "용암 걷기로 얻는 화염 저항이 4초 대신 10초 지속됩니다."
 usage = "용암 위로 걷기. 웅크려서 아래로 내려가기가 켜져 있으면 웅크려 용암 속으로 가라앉기."
 name = "용암 보행자"
 description = "음식이 바닥날 때까지 허기를 소모해 용암 위를 걷습니다."
@@ -5989,7 +5988,7 @@ lore3 = "추가 머리 확률"
 lore = ["보너스 뼈", "보너스 석탄", "추가 머리 확률"]
 
 [adapt.pickaxe.auto_smelt]
-masterwork = "고대 잔해도 네더라이트 파편으로 제련됩니다. 하나당 하나이며 추가 판정은 없습니다."
+masterwork = "제련된 드롭은 불에 강해 용암이나 불에 타지 않습니다."
 name = "자동 제련"
 description = "캔 광석이 자동으로 제련되며, 일정 확률로 주괴가 하나 더 나옵니다."
 lore1 = "철, 금, 구리 광석이 주괴를 떨어뜨림"
@@ -6110,7 +6109,7 @@ lore3 = "석탄과 구리는 희미하게, 철은 중간, 금은 밝게, 다이�
 lore = ["곡괭이 레벨에 따른 발광 범위(블록)", "곡괭이 레벨당 범위", "석탄과 구리는 희미하게, 철은 중간, 금은 밝게, 다이아몬드는 가장 밝게 빛남"]
 
 [adapt.ranged.arrow_recovery]
-masterwork = "블록에 박힌 화살이 곧장 인벤토리로 돌아옵니다."
+masterwork = "8블록 이내의 블록에 박힌 화살이 곧장 인벤토리로 돌아옵니다."
 name = "화살 회수"
 description = "적을 처치하면 화살을 회수합니다."
 lore1 = "명중 시 화살이 돌아올 확률"
@@ -6312,7 +6311,7 @@ lore = ["레벨 1: 수동적 몹과 적대적 몹", "레벨 2: 주민과 대형 
 needs_level = "엔더 표식 고정 {level} 필요"
 
 [adapt.rift.void_skin]
-masterwork = "탈출에 더 이상 엔더 진주가 들지 않습니다."
+masterwork = "탈출 후 저항 효과가 두 배 오래 지속됩니다."
 name = "공허 피부"
 description = "치명적인 피해를 받으면 대신 안전한 곳으로 점멸하고 잠시 저항을 얻습니다. 엔더 진주를 소모하며, 재사용 대기시간이 길지만 레벨이 오르면 줄어듭니다."
 lore1 = "모든 치명적 피해에 탈출 발동"
@@ -6467,7 +6466,7 @@ lore2 = "물고기 끌어당김 범위(블록)"
 lore = ["행운 보너스", "물고기 끌어당김 범위(블록)"]
 
 [adapt.seaborn.hydro_jet]
-masterwork = "제트에 허기가 들지 않습니다."
+masterwork = "제트가 25% 더 세게 밀어 줍니다."
 usage = "수영 질주 중 웅크리기를 짧게 누르기"
 name = "하이드로 제트"
 description = "물줄기를 타고 앞으로 돌진합니다. 허기와 충전 하나를 소모합니다."
@@ -6494,7 +6493,7 @@ lore4 = "뇌우 속 번개 사이 타격 횟수"
 lore = ["번개 피해", "번개 사이 타격 횟수", "뇌우 속 번개 피해", "뇌우 속 번개 사이 타격 횟수"]
 
 [adapt.seaborn.rain_fed]
-masterwork = "젖어 있는 동안 자연 회복과 허기 효과가 허기를 소모하지 않습니다."
+masterwork = "젖어 있는 동안 1분마다 하트 1칸을 회복합니다."
 name = "비의 양분"
 description = "물속이나 빗속에 있는 동안 이동, 채굴, 전투에 허기가 들지 않고, 음식과 포화도가 천천히 다시 찹니다."
 lore1 = "분당 허기와 포화도 회복량"
@@ -6599,7 +6598,6 @@ quip = "세상은 생각보다 넓다"
 unlock_quip_1 = "호기심이 또 보답했다"
 unlock_quip_2 = "아무도 안 보는 곳을 봤다"
 masterwork_capstone = "{range}블록 이내의 연구된 생물을 벽 너머로 보며, 매 전투에서 그 생물에 대한 첫 공격은 치명타가 된다."
-scholar_skip = "학자: 제외한 스킬 {n}"
 
 [adapt.skill.discovery.group]
 exploring = "탐험"
@@ -6665,10 +6663,10 @@ foragers_table = "채집가의 식탁"
 [adapt.skill.herbalism.mastery_perk]
 tended_ground = "꽃을 들고 있으면 성장의 오라가 바라보는 곳에서 최대 {blocks}블록 거리까지 작용한다."
 field_hand = "다시 심기를 한 번 할 때마다 씨앗 파종자의 재사용 대기시간이 초기화됩니다. 퇴비 연쇄가 {blocks}블록 더 멀리 닿는다."
-foragers_table = "배부른 상태로 먹으면 음식을 최대 {food}까지 저장한다. 굶주린 방패는 저장분을 먼저 쓴다."
+foragers_table = "배고픈 하마 식사가 배부름을 넘기면 {seconds}초 동안 저항 I을 얻는다."
 
 [adapt.skill.hunter]
-masterwork_perk = "피의 질주: 맞을 때마다 맞을 때 얻는 혜택이 한 단계씩 올라가며 최대 +{stacks}, {time} 동안 유지됩니다. 반격하면 시간이 갱신됩니다. 맞을 때 얻는 혜택에 허기가 들지 않고 독에 걸리지도 않습니다."
+masterwork_perk = "피의 질주: 맞을 때마다 맞을 때 얻는 혜택이 한 단계씩 올라가며 최대 +{stacks}, {time} 동안 유지됩니다. 반격하면 시간이 갱신됩니다."
 masterwork_capstone = "피의 질주 중첩이 {stacks}이 되면 내 공격이 공격자를 {factor}배 멀리 밀어냅니다."
 name = "사냥"
 icon = "☠"
@@ -6734,7 +6732,7 @@ ore_reader = "채석 감각 스캔 후 {seconds}초 동안 빛나는 광부의 �
 
 [adapt.skill.ranged]
 masterwork_perk = "예고 사격: 끝까지 당긴 채 {time} 버티면 집중 상태가 됩니다. 그 화살은 항상 대상을 고정시키고, {pierce}명을 더 관통하며, 심장 추적자처럼 유도됩니다."
-masterwork_capstone = "예고 사격은 강한 당김의 둔화를 무시합니다."
+masterwork_capstone = "예고 사격: 끝까지 당긴 채 {time}만 버티면 집중 상태가 됩니다."
 name = "원거리"
 icon = "🏹"
 description = "거리가 승리의 열쇠이자, 생존의 열쇠입니다. 투사체를 명중시켜 레벨을 올리세요."
@@ -7025,15 +7023,22 @@ tonic_rack = "강장제 선반"
 
 [adapt.skill.brewing.mastery_perk]
 poisoners_rack = "해로운 양조물 여섯 종의 투척 물약은 {radius}블록 구름을 {time} 동안 남긴다."
-tonic_rack = "강장제 다섯 종 중 하나를 마시면 지속 중인 다른 강장제가 그 지속 시간으로 갱신된다."
+tonic_rack = "포화를 제외하고 마신 강장제의 지속 시간이 {share} 늘어난다."
 
 [adapt.skill.architect.mastery]
 high_steel = "고공 철골"
 site_stores = "현장 창고"
 
 [adapt.skill.architect.mastery_perk]
-high_steel = "{range}블록 이내에 머무는 동안 임시 비계와 기초가 사라지지 않습니다."
+high_steel = "{range}블록 이내에 머무는 동안 임시 비계와 기초가 시간이 지난 뒤에도 최대 {hold}초 더 유지됩니다."
 site_stores = "석공의 지우개는 이어진 내 설치 블록 한 줄을 최대 {blocks}블록까지 한 번에 회수합니다."
+
+[adapt.skill.discovery.scholar]
+open = "스킬 선택"
+skip = "건너뛰기"
+feed = "공급"
+skipped = "건너뜀"
+full = "가득 참"
 
 [adapt.skill.discovery.mastery]
 field_guide = "현장 안내서"
@@ -7318,7 +7323,7 @@ lore2 = "반격 피해 보너스"
 lore = ["반격 기회 시간", "반격 피해 보너스"]
 
 [adapt.sword.crimson_cyclone]
-masterwork = "회오리에 더 이상 허기도 검 내구도도 들지 않습니다."
+masterwork = "회오리가 25% 더 멀리 닿습니다."
 name = "진홍빛 회오리"
 description = "검 치명타가 대상 주변에 출혈 베기를 터뜨립니다."
 lore1 = "회오리 반경"
@@ -7354,7 +7359,7 @@ lore2 = "피해 감소"
 lore = ["추가 피해", "피해 감소"]
 
 [adapt.sword.whetstone_ritual]
-masterwork = "의식에 더 이상 경험치 레벨도 검 내구도도 들지 않습니다."
+masterwork = "연마 효과가 두 배 오래 지속됩니다."
 usage = "검을 들고 숫돌을 웅크리기 + 우클릭"
 name = "숫돌 의식"
 description = "내구도와 경험치 레벨을 들여 검에 일시적인 날카로움 강화 효과를 벼려 넣습니다."
@@ -7424,7 +7429,7 @@ lore2 = "오라 효과 단계"
 lore = ["오라 반경", "오라 효과 단계"]
 
 [adapt.taming.beast_recall]
-masterwork = "소환에 허기가 들지 않고 재사용 대기시간이 절반이 됩니다."
+masterwork = "소환 재사용 대기시간이 절반이 됩니다."
 usage = "목줄을 들고 웅크리기 + 우클릭."
 name = "야수 소환"
 description = "가장 가까운 길들인 동료를 근처 안전한 곳으로 불러옵니다. 부를 때마다 허기를 소모합니다."
@@ -7708,7 +7713,7 @@ lore3 = "나약함은 높은 레벨에서 해금됩니다"
 lore = ["최대 구속 단계", "최대 나약함 단계", "나약함은 높은 레벨에서 해금됩니다"]
 
 [adapt.unarmed.shockwave_clap]
-masterwork = "박수에 허기가 들지 않고, 밀어내는 모든 것에 약한 피해를 줍니다."
+masterwork = "박수가 밀어내는 모든 것에 약한 피해를 줍니다."
 usage = "웅크린 채 허공을 치기"
 name = "충격파 박수"
 description = "손뼉으로 충격파를 일으켜 원뿔 범위의 적을 밀쳐 냅니다. 손뼉마다 허기를 소모합니다."
@@ -7727,7 +7732,7 @@ lore2 = "부드러운 블록 주먹 성급함"
 lore = ["고정 주먹 피해", "부드러운 블록 주먹 성급함"]
 
 [adapt.unarmed.grapple]
-masterwork = "던지기에 탈진이 쌓이지 않고, 내던진 대상이 작은 충격파와 함께 착지합니다."
+masterwork = "내던진 대상이 작은 충격파와 함께 착지합니다."
 usage = "웅크려 주먹으로 붙잡은 뒤, 다시 치거나 웅크리기를 풀어 내던지기"
 name = "붙잡기"
 description = "몹이나 플레이어(보스 제외)를 붙잡아 바라보는 곳으로 내던집니다. 플레이어 붙잡기는 PvP 보호를 따릅니다. 던질 때마다 탈진이 쌓입니다."
@@ -7737,7 +7742,7 @@ lore3 = "투척당 탈진"
 lore = ["내던지기 힘", "붙잡기 재사용 대기시간", "투척당 탈진"]
 
 [adapt.unarmed.second_wind]
-masterwork = "맨손으로 처치하면 콤보 체인 유지 시간도 갱신됩니다."
+masterwork = "맨손으로 처치하면 다음 타격까지 콤보 체인 유지 시간이 평소보다 2초 길어집니다."
 name = "기력 회복"
 description = "맨손으로 처치하면 허기가 회복되고 잠시 재생을 얻습니다."
 lore1 = "회복되는 허기"
@@ -35911,7 +35916,7 @@ searching = "{structure} 탐색 중"
 search_found = "{structure} 발견: {direction}, {distance}블록"
 search_none = "{range}블록 이내 탐험한 지역에 미발견 {structure} 없음"
 new_waypoint = "새 웨이포인트"
-name_prompt = "지금 서 있는 곳의 웨이포인트 이름을 입력하세요."
+name_prompt = "웨이포인트 이름"
 waypoint_added = "웨이포인트 {name} 설정됨"
 waypoints_full = "웨이포인트 가득 참 ({max})"
 pins_full = "고정 가득 참 ({max})"
@@ -36138,7 +36143,7 @@ anvil = "몹에게 모루 떨어뜨리기, 모루와 숫돌 사용"
 [adapt.xp_guide.nether]
 ore = "네더 석영, 네더 금, 고대 잔해 채굴"
 kill = "네더 몹, 위더 스켈레톤, 위더 처치"
-wither = "위더 공격과 위더 피해 받기"
+wither = "위더 공격과 위더 스켈레톤이나 위더에게 위더 피해 받기"
 rose = "위더 장미 부수기"
 
 [adapt.xp_guide.pickaxe]
@@ -36146,7 +36151,7 @@ combat = "곡괭이로 몹 공격"
 mine = "곡괭이로 채굴, 광석과 심층암 광석이 가장 많이"
 
 [adapt.xp_guide.ranged]
-shoot = "화살 쏘기"
+shoot = "생물에 명중한 화살"
 hit = "화살로 맞히기, 멀수록 더 많이"
 kill = "활이나 쇠뇌를 들고 몹 처치"
 
@@ -36287,10 +36292,27 @@ confirm_learn = "습득 확인"
 confirm_reset = "초기화 확인"
 confirm_unmutate = "변이 해제 확인"
 confirm_mutate = "변이 확인"
+unmasterwork = "마스터워크 취소"
+confirm_unmasterwork = "취소 확인"
 get_book = "책 메뉴 받기"
 
 [adapt.gui.recipe]
 brew_needs = "연료 블레이즈 가루 {fuel}개 · 재료는 손으로"
+
+[adapt.tool.menu]
+close = "닫기"
+
+[adapt.window]
+crafting_table = "휴대용 제작대"
+grindstone = "휴대용 숫돌"
+anvil = "휴대용 모루"
+stonecutter = "휴대용 석재 절단기"
+cartography_table = "휴대용 지도 제작대"
+loom = "휴대용 베틀"
+ender_chest = "균열 엔더 상자"
+rift_container = "균열 접근"
+pocket_stand = "휴대용 양조기"
+long_arm = "긴 팔 연구"
 
 [adapt.tool.enchanting.runed_book]
 name = "룬 책"
@@ -42947,7 +42969,8 @@ usage = "상자를 바라보며 포트키로 물을 웅크리기 + 좌클릭."
 name = "원격 화물"
 description = "유물 포트키로 내 골렘을 연결하면 골렘이 불러온 상태인 동안 같은 월드 어디서든 그 화물을 엽니다. 연결하면 포트키의 기존 링크가 대체됩니다. 포트키는 원격 접근에서 얻습니다."
 lore1 = "동시에 연결하는 골렘 수"
-title = "골렘 화물"
+title = "골렘 화물 (꺼내기 전용)"
+empty = "이 골렘은 아무것도 나르고 있지 않습니다."
 usage = "포트키로 골렘을 웅크리기 + 우클릭."
 
 [adapt.mutated.signature.rift.ranged.first]
@@ -43741,7 +43764,7 @@ lore1 = "막는 타격 비율"
 
 [adapt.mutated.signature.stealth.pickaxe.first]
 name = "도둑의 곡괭이"
-description = "함정 감지가 표시하는 함정을 캐면 작동하지 않고 아이템으로 떨어집니다. 철사 덫과 압력판, 그다음 빈 덫 상자, 그다음 스컬크 감지체와 비명체."
+description = "함정 감지가 표시하는 함정을 캐면 작동하지 않고 아이템으로 떨어집니다. 철사 덫과 압력판, 그다음 빈 덫 상자, 그다음 섬세한 손길로 스컬크 감지체와 비명체."
 lore1 = "얻을 수 있는 함정 종류"
 usage = "함정 감지가 보여 주는 함정을 웅크린 채 곡괭이로 캐기."
 
@@ -45269,7 +45292,7 @@ content = "Adapt 콘텐츠가 맞지 않습니다. 내 쪽에 없거나 다른 �
 lost = "Adapt 모드가 응답하지 않습니다: {reason}. 계속 플레이하려면 다시 접속하세요."
 
 [adapt.architect.gravity_shift]
-masterwork = "전환에 허기가 들지 않고, 세계 중력으로 돌아온 뒤에도 기다릴 필요가 없습니다."
+masterwork = "세계 중력으로 돌아온 뒤에 기다릴 필요가 없습니다."
 unlimited = "월드 중력 밖에서 시간 제한 없음"
 usage = "시프트와 방향키로 그쪽 벽으로 전환, 월드 바닥 쪽 방향키로 일반 중력으로 복귀"
 name = "중력 전환"

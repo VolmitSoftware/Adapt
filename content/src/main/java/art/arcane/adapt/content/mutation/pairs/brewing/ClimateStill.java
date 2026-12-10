@@ -63,7 +63,7 @@ public final class ClimateStill extends PairAbility<ClimateStill.Config> {
 
   @Override
   public void onTick() {
-    warp.tick(ROUND_TICKS, this::ownerLevel, (BrewingStandRef stand, UUID owner, int level) ->
+    warp.tick(ROUND_TICKS, this::ownerEffectLevel, (BrewingStandRef stand, UUID owner, int level) ->
         hot(stand.block()) ? byLevel(getConfig().fasterByLevel, level) : 0D);
   }
 

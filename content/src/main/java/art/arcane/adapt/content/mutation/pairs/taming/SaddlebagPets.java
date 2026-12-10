@@ -18,6 +18,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.crafting.CraftingBackpacks;
 import art.arcane.adapt.content.adaptation.taming.TamingFetch;
 import art.arcane.adapt.content.item.BackpackItem;
+import art.arcane.adapt.content.menu.StoreClaims;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.content.skill.TamingDeclarations;
@@ -33,11 +34,15 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Taming leading Crafting, first ability: click a wolf, llama or horse you own with a Boutilier backpack to strap it on
@@ -50,6 +55,9 @@ public final class SaddlebagPets extends PairAbility<SaddlebagPets.Config> {
   private static final Id WOLF = Id.minecraft("wolf");
   private static final int ROW = 9;
   private static final int MAX_WINDOW = 54;
+  private static final String SKIN = "taming:saddlebag";
+  /** The bag is a strapped-on backpack, so it borrows the backpack's art. */
+  private static final String KIT = "crafting";
   private final WolfErrands errands = new WolfErrands();
 
   public SaddlebagPets(MutationSlot slot) {
@@ -132,40 +140,107 @@ public final class SaddlebagPets extends PairAbility<SaddlebagPets.Config> {
       return;
     }
     e.setCancelled(true);
-    int size = Math.min(MAX_WINDOW, ((slots + ROW - 1) / ROW) * ROW);
-    StorageView view = AdaptApi.platform().menus().openStorage(player,
-        Text.key(PairMessages.signatureKey(getSlot()) + ".title").resolve(player), size,
-        (StorageView closed) -> stow(player, pet, closed));
-    if (view == null) {
+    StoreClaims.Claim claim = StoreClaims.claim(player.uuid(), pet.uuid());
+    if (claim == null) {
       return;
     }
+    int size = Math.min(MAX_WINDOW, ((slots + ROW - 1) / ROW) * ROW);
+    MenuSkin skin = size == ROW ? MenuSkin.dispenserStorage(SKIN, KIT) : MenuSkin.storage(SKIN, KIT, size / ROW);
+    AtomicBoolean stowed = new AtomicBoolean();
+    StorageView view = AdaptApi.platform().menus().openStorage(player,
+        Text.key(PairMessages.signatureKey(getSlot()) + ".title").resolve(player), size, skin,
+        (StorageView closed) -> {
+          if (claim.active() && stowed.compareAndSet(false, true)) {
+            stow(player, pet, claim, closed);
+          }
+        });
+    if (view == null) {
+      claim.release();
+      return;
+    }
+    claim.shown(view);
     List<ItemRef> held = PetSaddlebags.empty(pet);
     for (int slot = 0; slot < held.size(); slot++) {
       if (slot < view.size()) {
         view.inventory().setItem(slot, held.get(slot));
       } else {
-        handBack(player, held.get(slot));
+        give(player, List.of(held.get(slot)));
       }
     }
   }
 
-  private static void stow(PlayerRef owner, EntityRef pet, StorageView view) {
-    int slots = PetSaddlebags.slots(pet);
+  /**
+   * Writes the closed bag back on the pet's own thread, holding the claim until it lands. When the pet is gone first,
+   * or the write is refused, the bag goes to the owner on their thread, or drops where the owner closed it.
+   */
+  private static void stow(PlayerRef owner, EntityRef pet, StoreClaims.Claim claim, StorageView view) {
+    List<ItemRef> stacks = new ArrayList<>();
     for (ItemRef stack : view.inventory().contents()) {
-      if (stack == null || stack.isEmpty()) {
-        continue;
+      if (stack != null && !stack.isEmpty()) {
+        stacks.add(stack.copy());
       }
-      ItemRef left = pet.isValid() ? PetSaddlebags.add(pet, stack, slots) : stack;
-      if (left != null) {
-        handBack(owner, left);
+    }
+    Loc at = owner.location();
+    Runnable handBack = once(() -> {
+      claim.release();
+      handBack(owner, at, stacks);
+    });
+    Runnable write = () -> {
+      if (!pet.isValid()) {
+        handBack.run();
+        return;
+      }
+      claim.release();
+      int slots = PetSaddlebags.slots(pet);
+      List<ItemRef> left = new ArrayList<>();
+      for (ItemRef stack : stacks) {
+        ItemRef rest = PetSaddlebags.add(pet, stack, slots);
+        if (rest != null) {
+          left.add(rest);
+        }
+      }
+      if (!left.isEmpty()) {
+        handBack(owner, at, left);
+      }
+    };
+    if (!AdaptApi.scheduler().runEntity(pet, write, handBack)) {
+      handBack.run();
+    }
+  }
+
+  private static void handBack(PlayerRef owner, Loc at, List<ItemRef> stacks) {
+    Runnable spill = once(() -> spill(owner, at, stacks));
+    if (!AdaptApi.scheduler().runEntity(owner, () -> give(owner, stacks), spill)) {
+      spill.run();
+    }
+  }
+
+  private static void give(PlayerRef owner, List<ItemRef> stacks) {
+    for (ItemRef stack : stacks) {
+      for (ItemRef left : owner.inventory().addItem(stack)) {
+        WolfErrands.drop(owner.location(), owner.uuid(), left);
       }
     }
   }
 
-  private static void handBack(PlayerRef owner, ItemRef stack) {
-    for (ItemRef left : owner.inventory().addItem(stack)) {
-      WolfErrands.drop(owner.location(), owner.uuid(), left);
+  private static void spill(PlayerRef owner, Loc at, List<ItemRef> stacks) {
+    boolean scheduled = AdaptApi.scheduler().runAt(at, () -> {
+      for (ItemRef stack : stacks) {
+        WolfErrands.drop(at, owner.uuid(), stack);
+      }
+    });
+    if (!scheduled) {
+      AdaptApi.log().warn("Saddlebag could not return " + stacks.size() + " stacks at " + at + ".");
     }
+  }
+
+  private static Runnable once(Runnable task) {
+    AtomicBoolean ran = new AtomicBoolean();
+    return () -> {
+      if (ran.compareAndSet(false, true)) {
+        task.run();
+      }
+    };
   }
 
   @Override

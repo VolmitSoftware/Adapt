@@ -31,6 +31,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
@@ -110,7 +111,9 @@ public class ExcavationDropToInventory extends SimpleAdaptation<ExcavationDropTo
       if (!e.items().remove(i)) {
         continue;
       }
-      xp(p, 2);
+      if (!Mutations.farmed(e.block())) {
+        xp(p, 2);
+      }
       addStat(p, "excavation.drop-to-inv.items-caught", 1);
       ExcavationFidelity.flyIn(stack, e.block().center(), p, null);
       List<ItemRef> leftovers = p.inventory().addItem(stack);

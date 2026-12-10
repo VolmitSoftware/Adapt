@@ -44,7 +44,7 @@ public final class HandWraps extends PairAbility<HandWraps.Config> {
     statLore(v, Format.f(byLevel(getConfig().damageByLevel, level), 1), 1);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
     if (RECIPE.equals(e.recipeKey())) {
       e.setResult(getActiveLevel(e.player()) > 0 ? Wraps.create(getConfig().punches)

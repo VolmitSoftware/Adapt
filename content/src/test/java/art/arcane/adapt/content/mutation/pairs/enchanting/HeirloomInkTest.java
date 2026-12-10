@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillSwords;
@@ -8,6 +9,7 @@ import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.PrepareAnvilEvent;
 import art.arcane.adapt.platform.event.inventory.SlotKind;
@@ -79,6 +81,41 @@ class HeirloomInkTest {
     bench.advance(1);
 
     assertThat(bench.player.level()).isEqualTo(27);
+  }
+
+  @Test
+  void aPrepareRefiredWithinTheCooldownKeepsTheQuoteUntilTheTake() {
+    bench.ability("enchanting", "swords", AbilitySlot.SECOND, 3);
+    PairCooldowns.set(bench.handler("enchanting", "swords", AbilitySlot.SECOND, HeirloomInk.class), 60_000L);
+    bench.player.setLevel(30);
+    anvil(heirloom(), 5);
+
+    assertThat(anvil(heirloom(), 5).repairCost()).isLessThan(5);
+    take();
+    bench.player.setLevel(25);
+    bench.advance(1);
+
+    assertThat(bench.player.level()).isEqualTo(27);
+  }
+
+  @Test
+  void theCooldownStartsWhenTheResultIsTaken() {
+    bench.ability("enchanting", "swords", AbilitySlot.SECOND, 3);
+    PairCooldowns.set(bench.handler("enchanting", "swords", AbilitySlot.SECOND, HeirloomInk.class), 60_000L);
+    int quoted = anvil(heirloom(), 8).repairCost();
+    take();
+
+    assertThat(anvil(heirloom(), 8).repairCost()).isGreaterThan(quoted);
+  }
+
+  @Test
+  void aJobLeftUntakenSpendsNoCooldown() {
+    bench.ability("enchanting", "swords", AbilitySlot.SECOND, 3);
+    PairCooldowns.set(bench.handler("enchanting", "swords", AbilitySlot.SECOND, HeirloomInk.class), 60_000L);
+    anvil(heirloom(), 8);
+    bench.adapt.post(new InventoryCloseEvent(bench.player, InventoryKind.ANVIL));
+
+    assertThat(anvil(heirloom(), 8).repairCost()).isLessThanOrEqualTo(4);
   }
 
   @Test

@@ -175,6 +175,28 @@ class TragoulMasteriesTest {
   }
 
   @Test
+  void bonecallerGuardsChaseASensedMobPastTheirLeash() {
+    buy(Bonecaller.ID);
+    learnTop(TragoulDeathSense.class);
+    TragoulSkeletalServant pack = learn(TragoulSkeletalServant.class, 1);
+    ServantTestRaise.ServantTestMob guard = ServantTestRaise.raise(pack, player, new Loc(world, 11.5D, 61D, 0.5D), 1200);
+    TragoulDeathSense sense = learnTop(TragoulDeathSense.class);
+    sense.onTick();
+    platform.scheduler().advance(1);
+    FakeLiving wounded = zombie(14.5D);
+    wounded.setAttributeBase(Attributes.MAX_HEALTH, 20D);
+    wounded.setHealth(5D);
+    adapt.post(new EntityDamageEvent(wounded, DamageCause.FALL, Id.minecraft("fall"), 1D, FinalDamage.IDENTITY));
+    sense.onTick();
+    platform.scheduler().advance(8);
+    assertThat(guard.target()).as("sent after the sensed mob").isEqualTo(wounded);
+
+    platform.scheduler().advance(60);
+
+    assertThat(guard.target()).as("still chasing past the leash").isEqualTo(wounded);
+  }
+
+  @Test
   void servantsIgnoreASensedMobOutOfTheirReachWithoutBonecaller() {
     ServantTestRaise.ServantTestMob servant = sensedHunt();
 

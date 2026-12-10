@@ -291,7 +291,7 @@ class ExcavationMasteriesTest {
     player.setSneaking(true);
     player.setFoodLevel(20);
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     for (int tick = 0; tick < 30 && balls().isEmpty(); tick++) {
       platform.scheduler().advance(1);
     }

@@ -101,7 +101,7 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
     return crate;
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
     if (!crate.isRecipe(e.recipeKey())) {
       return;
@@ -122,7 +122,7 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
     e.setResult(crate.create(shown));
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(CraftItemEvent e) {
     if (!crate.isRecipe(e.recipeKey()) || e.isCancelled()) {
       return;

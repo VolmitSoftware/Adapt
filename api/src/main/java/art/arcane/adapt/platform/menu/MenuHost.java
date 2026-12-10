@@ -1,12 +1,12 @@
 package art.arcane.adapt.platform.menu;
 
+import art.arcane.adapt.platform.entity.CraftingStation;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 
 /** Opens chest menus. Menu clicks never reach {@code InventoryClickEvent} listeners. */
 @ApiStatus.AvailableSince("1.0.0")
@@ -39,14 +39,32 @@ public interface MenuHost {
   }
 
   /**
-   * Opens {@code block}'s own container for the viewer as {@link PlayerRef#openBlockInventory} does. When it opens as a
-   * plain chest window (a chest, large chest or barrel), clients that can draw {@code skin} applied to its row count
-   * over it; any other window opens plain. The skin only paints: the block keeps its items and the window its slots and
-   * clicks. Returns the opened window's top inventory, or null when nothing opened. Call where the block may be read.
+   * Opens {@code block}'s own container for the viewer from any distance, as {@link PlayerRef#openBlockInventory} does,
+   * under {@code title}, dressed with {@code look} by clients that can (see {@link WindowLook}); null {@code look} opens
+   * it plain. The block keeps its items and the window its slots and clicks. Returns the opened window's top inventory,
+   * or null when nothing opened. Call where the block may be read.
    */
   @ApiStatus.AvailableSince("1.0.0")
-  default InventoryRef openContainer(PlayerRef viewer, BlockRef block, IntFunction<MenuSkin> skin) {
-    return viewer.openBlockInventory(block);
+  default InventoryRef openContainer(PlayerRef viewer, BlockRef block, String title, WindowLook look) {
+    return viewer.openBlockInventory(block, title);
+  }
+
+  /**
+   * Opens {@code station}'s window without its block under {@code title}, dressed with {@code look} by clients that can;
+   * null {@code look} opens it plain. False when nothing opened. Call on the viewer's owning thread.
+   */
+  @ApiStatus.AvailableSince("1.0.0")
+  default boolean openStation(PlayerRef viewer, CraftingStation station, String title, WindowLook look) {
+    return viewer.openStation(station, title);
+  }
+
+  /**
+   * Opens the viewer's ender chest under {@code title}, dressed with {@code look} by clients that can; null {@code look}
+   * opens it plain. Returns the window's top inventory, or null when nothing opened. Call on the viewer's owning thread.
+   */
+  @ApiStatus.AvailableSince("1.0.0")
+  default InventoryRef openEnderChest(PlayerRef viewer, String title, WindowLook look) {
+    return viewer.openEnderChest(title);
   }
 
   /** The viewer's open storage window, or null when their open container is anything else. */

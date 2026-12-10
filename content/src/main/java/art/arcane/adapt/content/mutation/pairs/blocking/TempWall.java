@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
@@ -31,7 +32,7 @@ final class TempWall {
       "suspicious_sand", "sandstone", "gravel", "coarse_dirt", "suspicious_gravel", "coarse_dirt");
   private static final Set<String> FALLING = Set.of("anvil", "chipped_anvil", "damaged_anvil", "dragon_egg",
       "pointed_dripstone", "scaffolding");
-  private final Set<Spot> standing = ConcurrentHashMap.newKeySet();
+  private final Map<Spot, Id> standing = new ConcurrentHashMap<>();
   private final Set<Spot> registered = ConcurrentHashMap.newKeySet();
 
   /** Raises {@code type} at the block where the player may build; false when the spot is taken or protected. */
@@ -48,7 +49,7 @@ final class TempWall {
     if (GuardFx.registered() && BlockingDeclarations.RAMPART_EARTH.place(block, lifetimeTicks)) {
       BlockingDeclarations.RAMPART_EARTH.write(block, type.toString());
       registered.add(spot);
-      standing.add(spot);
+      stand(spot, block, type);
       AdaptApi.scheduler().runAt(block.location(), () -> {
         if (BlockingDeclarations.RAMPART_EARTH.is(block)) {
           BlockingDeclarations.RAMPART_EARTH.setState(block, "phase", 1);
@@ -61,7 +62,7 @@ final class TempWall {
       return false;
     }
     block.setType(standIn, false);
-    standing.add(spot);
+    stand(spot, block, standIn);
     return true;
   }
 
@@ -84,9 +85,10 @@ final class TempWall {
   /** Takes the block down; true when it still stood as {@code type}, or as a registered wall that may have gone itself. */
   boolean lower(BlockRef block, Id type) {
     Spot spot = Spot.of(block);
-    if (!standing.remove(spot)) {
+    if (standing.remove(spot) == null) {
       return false;
     }
+    TemporaryBlocks.release(block);
     if (registered.remove(spot)) {
       BlockingDeclarations.RAMPART_EARTH.remove(block);
       return true;
@@ -98,8 +100,13 @@ final class TempWall {
     return true;
   }
 
+  private void stand(Spot spot, BlockRef block, Id type) {
+    standing.put(spot, type);
+    TemporaryBlocks.hold(block);
+  }
+
   boolean stands(BlockRef block) {
-    return standing.contains(Spot.of(block));
+    return standing.containsKey(Spot.of(block));
   }
 
   void guard(BlockBreakEvent e) {
@@ -121,9 +128,13 @@ final class TempWall {
     exploded.removeIf(this::stands);
   }
 
+  /** Takes every standing block down; call when the owner stops. */
   void clear() {
-    standing.clear();
-    registered.clear();
+    for (Map.Entry<Spot, Id> stood : standing.entrySet()) {
+      BlockRef block = stood.getKey().world().blockAt(stood.getKey().pos());
+      Id type = stood.getValue();
+      AdaptApi.scheduler().runAt(block.location(), () -> lower(block, type));
+    }
   }
 
   private record Spot(WorldRef world, BlockPos pos) {

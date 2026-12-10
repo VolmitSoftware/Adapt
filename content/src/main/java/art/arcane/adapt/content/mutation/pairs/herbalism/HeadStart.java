@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismCompostCascade;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismField;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
+import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -29,7 +30,7 @@ import java.util.List;
  * Herbalism leading Chronos, first ability: crops Harvest &amp; Replant or Compost Cascade replants come back a few
  * stages grown instead of from seed.
  */
-public final class HeadStart extends PairAbility<HeadStart.Config> {
+public final class HeadStart extends PairAbility<HeadStart.Config> implements HarvestMoon.PickHook {
   private static final Id COMPOSTER = Id.minecraft("composter");
 
   public HeadStart(MutationSlot slot) {
@@ -50,11 +51,6 @@ public final class HeadStart extends PairAbility<HeadStart.Config> {
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     if (getActiveLevel(player) <= 0) {
-      return;
-    }
-    BlockRef target = HerbalismParts.replantTarget(e);
-    if (target != null) {
-      watch(player, HerbalismG2Parts.replantReach(player, target));
       return;
     }
     BlockRef composter = e.clickedBlock();
@@ -78,6 +74,14 @@ public final class HeadStart extends PairAbility<HeadStart.Config> {
           }
         });
     watch(player, crops);
+  }
+
+  @Override
+  public void picked(PlayerRef player, BlockRef target, boolean farmed, List<HarvestMoon.Pick> picks) {
+    List<BlockRef> natural = HerbalismG2Parts.naturalReplants(picks);
+    if (getActiveLevel(player) > 0 && !natural.isEmpty()) {
+      fire(player, null, natural.get(0).center(), false, new Replanted(natural));
+    }
   }
 
   private void watch(PlayerRef player, List<HerbalismG2Parts.Watched> crops) {

@@ -33,6 +33,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
@@ -123,8 +124,9 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
 
     int currentDamage = press.damageBefore();
     int newDamage = press.damageAfter();
-    if (press.xpSpent() < rates.maxXpSpend() && masterworked(p)) {
-      XpMending.mendArmor(this, p, rates.repairPerXp(), rates.maxXpSpend() - press.xpSpent());
+    if (newDamage > 0 && masterworked(p)) {
+      HudStatus.show(p, TextFormat.AQUA + Text.key("adapt.discovery.better_mending.remaining")
+          .withMarkup("xp", String.valueOf((int) Math.ceil(newDamage / rates.repairPerXp()))).resolve());
     }
     FxArgs glint = FxArgs.builder().integer("from", currentDamage).integer("to", newDamage).build();
     CueTimelines.follow(this, p, DiscoveryDeclarations.CUE_MEND_GLINT, glint, FxKind.AESTHETIC, p, 8, () -> timeline(p, FxKind.AESTHETIC, p)

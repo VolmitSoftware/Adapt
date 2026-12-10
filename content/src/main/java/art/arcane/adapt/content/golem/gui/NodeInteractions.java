@@ -2,6 +2,7 @@ package art.arcane.adapt.content.golem.gui;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.golem.ChannelMask;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
@@ -119,7 +120,8 @@ public final class NodeInteractions {
     PlayerInventoryRef inventory = player.inventory();
     ItemRef mainHand = inventory.mainHand();
     NodeGestures.Action action = NodeGestures.route(click, player.isSneaking(), isCrook(mainHand), isCrook(inventory.offHand()), mainHand.type());
-    if (action == NodeGestures.Action.NONE) {
+    if (action == NodeGestures.Action.NONE || click == NodeGestures.Click.RIGHT
+        && !UseDebounce.mayUse(player, new UseDebounce.Target.Block(key.world(), key.x(), key.y(), key.z()))) {
       return;
     }
     if (!record.owner().equals(player.uuid())) {

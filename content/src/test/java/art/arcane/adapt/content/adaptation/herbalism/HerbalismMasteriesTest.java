@@ -93,7 +93,7 @@ class HerbalismMasteriesTest {
         .isEqualTo(10);
     assertThat(Masteries.perk(herbalism, Masteries.group(herbalism, TendedGround.ID))).contains("5 blocks");
     assertThat(Masteries.perk(herbalism, Masteries.group(herbalism, FieldHand.ID))).contains("4 blocks");
-    assertThat(Masteries.perk(herbalism, Masteries.group(herbalism, ForagersTable.ID))).contains("6 food");
+    assertThat(Masteries.perk(herbalism, Masteries.group(herbalism, ForagersTable.ID))).contains("5 seconds");
     assertThat(Masteries.capstoneText(herbalism)).contains("192", "128", "nether wart", "cocoa");
   }
 
@@ -168,7 +168,7 @@ class HerbalismMasteriesTest {
   }
 
   @Test
-  void foragersTableBanksFoodEatenPastFullAndHungryShieldSpendsItFirst() {
+  void foragersTableNeverLetsHungryShieldSpendFoodEatenPastFull() {
     buy(ForagersTable.ID);
     pantry();
     player.setFoodLevel(20);
@@ -179,25 +179,30 @@ class HerbalismMasteriesTest {
     EntityDamageEvent hit = hurt(4D);
 
     assertThat(hit.damage()).isLessThan(4D);
-    assertThat(food()).isCloseTo(before, within(1.0E-4D));
+    assertThat(before - food()).isCloseTo(4D - hit.damage(), within(1.0E-4D));
   }
 
   @Test
-  void theBankHoldsSixFoodAtMost() {
+  void foragersTableHardensYouWhenAMealOverflows() {
     buy(ForagersTable.ID);
     pantry();
     player.setFoodLevel(20);
-    eat("cooked_beef");
-    eat("cooked_beef");
-    eat("cooked_beef");
-    player.setSaturation(20F);
-    double before = food();
 
-    EntityDamageEvent hit = hurt(40D);
+    eat("bread");
 
-    double absorbed = 40D - hit.damage();
-    assertThat(absorbed).isGreaterThan(6D);
-    assertThat(before - food()).isCloseTo(absorbed - 6D, within(1.0E-4D));
+    assertThat(player.effect(Id.minecraft("resistance"))).isNotNull();
+    assertThat(player.effect(Id.minecraft("resistance")).durationTicks()).isEqualTo(100);
+  }
+
+  @Test
+  void foragersTableIgnoresAMealThatFits() {
+    buy(ForagersTable.ID);
+    pantry();
+    player.setFoodLevel(4);
+
+    eat("bread");
+
+    assertThat(player.effect(Id.minecraft("resistance"))).isNull();
   }
 
   @Test

@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -108,6 +109,7 @@ public final class BackfillVein extends PairAbility<BackfillVein.Config> {
         break;
       }
       block.setType(fill, true);
+      XpProvenance.recordPlacement(block);
       filled++;
       fx(block.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
           .particle(Particles.CLOUD, 2, 0, 0, 0, 0.2D, 0.01D);
@@ -147,6 +149,7 @@ public final class BackfillVein extends PairAbility<BackfillVein.Config> {
       return;
     }
     block.setType(fill, true);
+    XpProvenance.recordPlacement(block);
     cue(block.center(), new FxCue(PickaxesDeclarations.CUE_BACKFILL, FxArgs.builder().id("block", fill).build()),
         FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.CLOUD, 2, 0, 0, 0, 0.2D, 0.01D)

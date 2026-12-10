@@ -44,6 +44,7 @@ import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -106,25 +107,13 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
       return;
     }
 
-    int level = getActiveLevel(defender);
-    if (level <= 0 || !BlockingShields.held(this, defender)) {
-      return;
-    }
-
     long now = System.currentTimeMillis();
-    if (!parry.timed(defender, getWindowMillis(level) + Turnabout.easing(this, defender), now)) {
+    if (!parries(defender, e.damager(), now)) {
       return;
     }
 
-    if (getStorageLong(defender, "perfectGuardNext", 0L) > now) {
-      return;
-    }
-
+    int level = getActiveLevel(defender);
     LivingRef attacker = BlockingParry.attacker(e.damager());
-    if (!BlockingParry.faces(defender, e.damager(), getConfig().minFacingAlignment)) {
-      return;
-    }
-
     e.setCancelled(true);
     parry.consume(defender);
     boolean masterworked = masterworked(defender);
@@ -151,6 +140,15 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     int staggerAmplifier = getStaggerAmplifier(level);
     double knockback = getConfig().staggerKnockback;
     AdaptApi.scheduler().runEntity(staggered, () -> applyStagger(defender, staggered, origin, staggerTicks, staggerAmplifier, knockback, !masterworked));
+  }
+
+  /** Whether a hit on {@code defender} from {@code damager} at {@code now} lands in a ready Perfect Guard it faces. */
+  boolean parries(PlayerRef defender, EntityRef damager, long now) {
+    int level = getActiveLevel(defender);
+    return level > 0 && BlockingShields.held(this, defender)
+        && parry.timed(defender, getWindowMillis(level) + Turnabout.easing(this, defender), now)
+        && getStorageLong(defender, "perfectGuardNext", 0L) <= now
+        && BlockingParry.faces(defender, damager, getConfig().minFacingAlignment);
   }
 
   /** Masterwork: a landed parry opens the Riposte, readies Bulwark Bash and sets off Counter Guard's strike-back. */

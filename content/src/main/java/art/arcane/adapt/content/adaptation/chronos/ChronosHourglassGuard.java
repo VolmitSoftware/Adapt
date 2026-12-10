@@ -45,14 +45,17 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.motion.RideTracker;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityMountEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
@@ -77,6 +80,8 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
   private final ChronosHourglass hourglass = new ChronosHourglass(this, playerState());
   private final Map<UUID, Long> cooldownReadyNotify = playerState();
   private final ChronosRecallHistory history = new ChronosRecallHistory(playerState(), playerState());
+  private final RideTracker rides = new RideTracker(playerState(), (EntityRef vehicle) -> true,
+      (PlayerRef rider, EntityRef vehicle, double distance) -> capture(rider));
   private final ChronosRewindJump jump = new ChronosRewindJump(playerState());
 
   public ChronosHourglassGuard() {
@@ -142,7 +147,18 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
   /** Masterworked: the trail a killing blow rewinds along. */
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
-    PlayerRef p = e.player();
+    capture(e.player());
+  }
+
+  /** Bukkit fires no move event for a passenger of a living mount they do not steer, so the tick samples rides. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityMountEvent e) {
+    if (e.entity() instanceof PlayerRef p && hasActiveAdaptation(p)) {
+      rides.mounted(p, e.mount());
+    }
+  }
+
+  private void capture(PlayerRef p) {
     if (masterworked(p) && !jump.pending(p.uuid()) && getActiveLevel(p) > 0) {
       history.capture(p, getConfig().masterworkSnapshotIntervalMillis, getConfig().masterworkRewindMillis + 2000L);
     }
@@ -316,6 +332,7 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
   public void onTick() {
     long now = System.currentTimeMillis();
     hourglass.prune(now);
+    rides.tick(this::withPlayerThread);
 
     if (!cooldownReadyNotify.isEmpty()) {
       for (UUID id : cooldownReadyNotify.keySet()) {

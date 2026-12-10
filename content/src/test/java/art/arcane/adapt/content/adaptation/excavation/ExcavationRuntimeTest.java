@@ -10,6 +10,7 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.motion.MotionPort;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.engine.data.WorldDataPort;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.xp.XpProvenance;
@@ -40,6 +41,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeItemEntity;
+import art.arcane.adapt.testkit.FakePlacements;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeWorld;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -156,6 +159,34 @@ class ExcavationRuntimeTest {
     assertThat(caught).isTrue();
   }
 
+  private double dropToInventoryXp(boolean placed) {
+    learn(ExcavationDropToInventory.class, 1);
+    AdaptPorts.install(WorldDataPort.class, new FakePlacements());
+    BlockRef dirt = world.set(0, 60, 0, "dirt").blockAt(0, 60, 0);
+    if (placed) {
+      XpProvenance.recordPlacement(dirt);
+    }
+    List<ItemEntityRef> entities = new ArrayList<>();
+    entities.add(world.createItemEntity(dirt.center().position(), FakeItem.of("dirt")));
+    double before = profile.getData().getSkillLine("excavation").getXp();
+
+    adapt.post(new BlockDropItemEvent(player, dirt, FakeBlockState.of("dirt"), entities));
+    profile.getData().getSkillLine("excavation").flushXpPool(null);
+
+    assertThat(stat("excavation.drop-to-inv.items-caught")).isEqualTo(1D);
+    return profile.getData().getSkillLine("excavation").getXp() - before;
+  }
+
+  @Test
+  void dropToInventoryPaysNoXpForAPlacedBlock() {
+    assertThat(dropToInventoryXp(true)).isZero();
+  }
+
+  @Test
+  void dropToInventoryPaysXpForNaturalGround() {
+    assertThat(dropToInventoryXp(false)).isPositive();
+  }
+
   @Test
   void softFallReducesFallDamageOnSoftGround() {
     learn(ExcavationSoftFall.class, 1);
@@ -228,6 +259,18 @@ class ExcavationRuntimeTest {
         omniTool("iron_pickaxe", "iron_shovel")));
 
     adapt.post(drop);
+
+    assertThat(world.items()).hasSize(2);
+  }
+
+  @Test
+  void omniToolSplitsASneakDropNotYetInTheWorld() {
+    learn(ExcavationOmniTool.class, 3);
+    FakeItemEntity entity = (FakeItemEntity) world.createItemEntity(player.location().position(),
+        omniTool("iron_pickaxe", "iron_shovel"));
+    entity.setValid(false);
+
+    adapt.post(sneakDrop(entity));
 
     assertThat(world.items()).hasSize(2);
   }
@@ -369,7 +412,7 @@ class ExcavationRuntimeTest {
     player.setSneaking(true);
     player.setFoodLevel(20);
     adapt.post(new PlayerInteractEvent(player, action, Hand.MAIN_HAND, player.inventory().mainHand(), block,
-        block == null ? null : BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        block == null ? null : BlockFace.UP, null, block == null ? UseResult.DENY : UseResult.DEFAULT, UseResult.DEFAULT));
   }
 
   @Test
@@ -393,7 +436,7 @@ class ExcavationRuntimeTest {
     player.setFoodLevel(0);
 
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(stat("excavation.earth-mover.waves-unleashed")).isZero();
     assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Too hungry"));

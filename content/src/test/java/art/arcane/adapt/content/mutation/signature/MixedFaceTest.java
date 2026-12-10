@@ -75,6 +75,29 @@ class MixedFaceTest {
   }
 
   @Test
+  void aStandingDigOfOneDirtInAStoneWallClearsThreeFacesWithTheHotbarPickaxe() {
+    bench.signature("excavation", "pickaxe", 3);
+    bench.upgrade("excavation", Landshaper.class, 3);
+    bench.player.setSneaking(false);
+    bench.player.inventory().setHeldSlot(1);
+    for (int z = 2; z <= 4; z++) {
+      for (int x = -1; x <= 1; x++) {
+        for (int y = 59; y <= 61; y++) {
+          bench.world.set(x, y, z, "stone");
+        }
+      }
+    }
+
+    swing(DIRT);
+    bench.advance(10);
+
+    for (BlockRef block : List.of(bench.world.blockAt(-1, 59, 2), bench.world.blockAt(1, 61, 2),
+        bench.world.blockAt(0, 60, 4))) {
+      assertThat(block.type()).isEqualTo(AIR);
+    }
+  }
+
+  @Test
   void nothingMoreBreaksWithoutTheLearnedSignature() {
     bench.kit.mutate("excavation", "pickaxe");
     bench.upgrade("pickaxe", Earthshaker.class, 1);

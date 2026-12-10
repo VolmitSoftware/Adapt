@@ -57,6 +57,7 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.Environment;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
@@ -149,7 +150,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
       return;
     }
 
-    int hungerCost = masterworked(p) ? 0 : Math.max(0, getConfig().hungerCost);
+    int hungerCost = Math.max(0, getConfig().hungerCost);
     if (hungerCost > 0 && p.foodLevel() < hungerCost) {
       cue(p.eyeLocation(), new FxCue(DiscoveryDeclarations.CUE_MAP_FIZZLE, FxArgs.builder().id("sound", Sounds.BLOCK_NOTE_BLOCK_BASS)
               .number("pitch", 0.6D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
@@ -158,14 +159,16 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
       return;
     }
 
-    Loc target = locateNearestStructure(p, p.world(), p.location(), getSearchRange(level));
+    int range = masterworked(p) ? (int) Math.round(getSearchRange(level) * getConfig().masterworkSearchRangeMultiplier)
+        : getSearchRange(level);
+    Loc target = locateNearestStructure(p, p.world(), p.location(), range);
     cooldowns.mark(p.uuid(), cooldownMillis);
     if (target == null) {
       cue(p.eyeLocation(), new FxCue(DiscoveryDeclarations.CUE_MAP_FIZZLE, FxArgs.builder().id("sound", Sounds.BLOCK_NOTE_BLOCK_BASS)
               .number("pitch", 0.5D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.5F));
-      report(p, TextFormat.GRAY, Text.key("adapt.discovery.cartographer_pulse.not_found").withMarkup("range", Format.f(getSearchRange(level))));
+      report(p, TextFormat.GRAY, Text.key("adapt.discovery.cartographer_pulse.not_found").withMarkup("range", Format.f(range)));
       return;
     }
 
@@ -227,9 +230,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent event) {
-    UUID playerId = event.player().uuid();
-    cooldowns.clear(playerId);
-    MarkViews.clearViewer(getId().toString(), playerId);
+    MarkViews.clearViewer(getId().toString(), event.player().uuid());
   }
 
   @Override
@@ -238,13 +239,27 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     super.unregister();
   }
 
-  public Loc locateNearestStructure(PlayerRef player, WorldRef world, Loc from, int rangeBlocks) {
+  public @Nullable Loc locateNearestStructure(PlayerRef player, WorldRef world, Loc from, int rangeBlocks) {
     int radiusChunks = Math.max(1, Math.min(MAX_SEARCH_RADIUS_CHUNKS, (int) Math.ceil(rangeBlocks / 16D)));
     try {
-      return world.locateNearestStructure(from, searchedType(preference(player, STRUCTURES), world.environment()), radiusChunks, false);
+      return withinRange(from, world.locateNearestStructure(from, searchedType(preference(player, STRUCTURES), world.environment()),
+          radiusChunks, false), rangeBlocks);
     } catch (Throwable t) {
       return null;
     }
+  }
+
+  /**
+   * The found structure when it lies within {@code rangeBlocks} horizontally of {@code from}, else null. The game reads a
+   * search radius as rings of its structure placement grid, so a find can lie far past the radius it was given.
+   */
+  public static @Nullable Loc withinRange(Loc from, @Nullable Loc found, double rangeBlocks) {
+    if (found == null) {
+      return null;
+    }
+    double dx = found.x() - from.x();
+    double dz = found.z() - from.z();
+    return (dx * dx) + (dz * dz) <= rangeBlocks * rangeBlocks ? found : null;
   }
 
   /** The chosen structure kind, or by default the one of the dimension: fortresses, end cities, else settlements. */
@@ -282,6 +297,8 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     double xpPerPulse = 25;
     @ConfigDoc(value = "Food points consumed per compass pulse.", impact = "Higher values make each pulse cost more hunger; 0 disables the cost.")
     int hungerCost = 2;
+    @ConfigDoc(value = "Masterwork: multiplier on the search range of a masterworked pulse.", impact = "Higher values let masterworked players find structures farther away.")
+    double masterworkSearchRangeMultiplier = 1.5;
 
     public Config() {
       baseCost = 2;

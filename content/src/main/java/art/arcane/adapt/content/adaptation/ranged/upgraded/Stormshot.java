@@ -80,7 +80,7 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
     statLore(v, quiver.capacity(level), 5);
   }
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.NORMAL)
   public void on(ProjectileLaunchEvent e) {
     ProjectileRef arrow = e.projectile();
     if (RangedHeartseeker.isSeekingProjectile(arrow) || STORM_LEVEL.has(arrow)

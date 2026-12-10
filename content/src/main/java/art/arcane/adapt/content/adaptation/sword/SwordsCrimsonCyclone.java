@@ -42,6 +42,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -127,27 +128,25 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
     if (!cooldowns.isReady(playerId, cooldownTicks * 50L)) {
       return;
     }
-    boolean masterworked = masterworked(p);
-    int hungerCost = masterworked ? 0 : getHungerCost(level);
+    int hungerCost = getHungerCost(level);
     if (p.foodLevel() < hungerCost) {
       return;
     }
 
-    if (!masterworked && !applyDurabilityCost(p, hand, getDurabilityCost(level))) {
+    if (!applyDurabilityCost(p, hand, getDurabilityCost(level))) {
       return;
     }
 
     double damage = getBaseDamage(level);
     int targetFxLimit = preferenceEnabled(p, SwordPreferences.VISUALS) ? getTargetFxLimit() : 0;
-    if (hungerCost > 0) {
-      p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
-    }
+    p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
     cooldowns.mark(playerId, cooldownTicks * 50L);
     Bladedance.surge(this, p);
 
     e.setDamage(e.damage() + damage);
     int candidateLimit = getCandidateLimit();
-    cyclone.release(new SwordCyclone.Strike(p, primaryTarget, level, getRadius(level), damage, candidateLimit,
+    double radius = masterworked(p) ? getRadius(level) * Math.max(1D, getConfig().masterworkRadiusMultiplier) : getRadius(level);
+    cyclone.release(new SwordCyclone.Strike(p, primaryTarget, level, radius, damage, candidateLimit,
         SwordCyclone.affectedLimit(getConfig().maxAffectedPerActivation, candidateLimit), targetFxLimit,
         getConfig().ignorePassiveMobs || preferenceEnabled(p, SwordPreferences.IGNORE_PASSIVE),
         getConfig().ignorePassiveMobs, getBleedDamagePerProc(level), getBleedTicks(level),
@@ -219,19 +218,21 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
     return critical;
   }
 
+  /**
+   * Wears the sword in place: the attack still holds that stack and wears it after this event, and replacing the slot
+   * here would split the cost and the attack's own wear across two stacks.
+   */
   private boolean applyDurabilityCost(PlayerRef player, ItemRef hand, int durabilityCost) {
     int max = AdaptApi.platform().host().items().maxDurability(hand.type());
     if (max <= 0) {
       return true;
     }
 
-    int next = hand.damage() + durabilityCost;
-    if (next >= max) {
+    if (hand.damage() + durabilityCost >= max) {
       return false;
     }
 
-    hand.setDamage(next);
-    player.inventory().setMainHand(hand);
+    player.damageEquipment(EquipmentSlot.MAIN_HAND, durabilityCost);
     return true;
   }
 
@@ -252,11 +253,11 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
   }
 
   private int getHungerCost(int level) {
-    return Math.max(1, (int) Math.round(getConfig().hungerCostBase - (getLevelPercent(level) * getConfig().hungerCostFactor)));
+    return Math.max(1, (int) Math.round(getConfig().hungerCostBase - (costLevelPercent(level) * getConfig().hungerCostFactor)));
   }
 
   private int getDurabilityCost(int level) {
-    return Math.max(1, (int) Math.round(getConfig().durabilityCostBase - (getLevelPercent(level) * getConfig().durabilityCostFactor)));
+    return Math.max(1, (int) Math.round(getConfig().durabilityCostBase - (costLevelPercent(level) * getConfig().durabilityCostFactor)));
   }
 
   private int getCooldownTicks(int level) {
@@ -314,6 +315,8 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
     int maxAffectedPerActivation = 12;
     @ConfigDoc(value = "Maximum hit targets that receive individual crimson spark effects.", impact = "Lower values reduce particle dispatch while preserving the cyclone ring; values are clamped to an absolute maximum of 12.")
     int maxTargetFxPerActivation = 9;
+    @ConfigDoc(value = "Masterwork: multiplies the cyclone radius.", impact = "Higher values reach farther targets; hunger and durability are still paid.")
+    double masterworkRadiusMultiplier = 1.25D;
 
     public Config() {
       baseCost = 5;

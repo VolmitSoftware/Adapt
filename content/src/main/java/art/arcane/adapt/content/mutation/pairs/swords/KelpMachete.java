@@ -49,7 +49,7 @@ public final class KelpMachete extends PairAbility<KelpMachete.Config> {
     statLore(v, Format.f(byLevel(getConfig().reachMultiplierByLevel, level), 1) + "x", 1);
   }
 
-  @Handle(priority = EventPriority.LOW, ignoreCancelled = false)
+  @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (getActiveLevel(e.player()) <= 0 || !e.player().isInWater()) {
       return;

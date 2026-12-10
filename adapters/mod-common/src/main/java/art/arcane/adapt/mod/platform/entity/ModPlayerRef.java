@@ -314,8 +314,8 @@ public final class ModPlayerRef extends ModLivingRef implements PlayerRef {
     }
 
     @Override
-    public void openStation(CraftingStation station) {
-        ModStations.open(handle(), station);
+    public boolean openStation(CraftingStation station, String title) {
+        return ModStations.open(handle(), station, title);
     }
 
     @Override
@@ -332,12 +332,12 @@ public final class ModPlayerRef extends ModLivingRef implements PlayerRef {
     }
 
     @Override
-    public InventoryRef openBlockInventory(BlockRef block) {
+    public InventoryRef openBlockInventory(BlockRef block, String title) {
         ServerPlayer player = handle();
         ServerLevel level = ModRefs.world(block.world());
         BlockPos pos = ModRefs.pos(block.pos());
         MenuProvider provider = level.getBlockState(pos).getMenuProvider(level, pos);
-        if (provider == null || player.openMenu(provider).isEmpty()) {
+        if (provider == null || player.openMenu(ModStations.titled(provider, title)).isEmpty()) {
             return null;
         }
         Set<BlockEntity> containers = new HashSet<>();
@@ -356,13 +356,13 @@ public final class ModPlayerRef extends ModLivingRef implements PlayerRef {
     }
 
     @Override
-    public InventoryRef openEnderChest() {
+    public InventoryRef openEnderChest(String title) {
         ServerPlayer player = handle();
         PlayerEnderChestContainer container = player.getEnderChestInventory();
         container.setActiveChest(null);
         OptionalInt opened = player.openMenu(new SimpleMenuProvider(
             (int containerId, Inventory inventory, Player viewer) -> ChestMenu.threeRows(containerId, inventory, container),
-            Component.translatable("container.enderchest")));
+            Component.literal(title)));
         return opened.isEmpty() ? null : new ModMenuInventoryRef(player.containerMenu);
     }
 

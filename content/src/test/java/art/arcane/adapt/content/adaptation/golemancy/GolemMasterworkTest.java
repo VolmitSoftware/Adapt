@@ -316,8 +316,9 @@ class GolemMasterworkTest extends AdaptTestBase {
     PreferenceStore preferences = mock(PreferenceStore.class);
     when(owner.preferences()).thenReturn(preferences);
     when(preferences.saved(Id.adapt("golem/masterwork"), "aura")).thenReturn(Optional.empty());
+    when(owner.uuid()).thenReturn(OWNER);
     GolemMasterwork learned = spy(adaptation);
-    doReturn(1).when(learned).getLevel(owner);
+    doReturn(1).when(learned).ownerEffectLevel(OWNER);
 
     assertThat(learned.showsAura(owner)).isTrue();
 
@@ -368,7 +369,7 @@ class GolemMasterworkTest extends AdaptTestBase {
   private GolemMasterwork learned(int level) {
     GolemMasterwork learned = spy(adaptation);
     lenient().doReturn(level).when(learned).ownerLevel(any(UUID.class));
-    lenient().doReturn(level).when(learned).getLevel(any(PlayerProfile.class));
+    lenient().doReturn(level).when(learned).ownerEffectLevel(any(UUID.class));
     return learned;
   }
 

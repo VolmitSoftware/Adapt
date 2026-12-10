@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.protection.Protector;
@@ -59,8 +60,10 @@ class CaveInTest {
     assertThat(bench.world.blockAt(1, Y, 0).type()).isEqualTo(STONE);
     assertThat(bench.world.blockAt(0, Y + 2, 0).type()).isEqualTo(STONE);
     assertThat(bench.world.blockAt(0, Y, 0).isAir()).isTrue();
+    assertThat(TemporaryBlocks.isHeld(bench.world.blockAt(1, Y, 0))).as("no skill may mine the shell").isTrue();
     bench.advance(41);
     assertThat(bench.world.blockAt(1, Y, 0).isAir()).isTrue();
+    assertThat(TemporaryBlocks.isHeld(bench.world.blockAt(1, Y, 0))).isFalse();
     assertThat(bench.world.blockAt(0, Y + 2, 0).isAir()).isTrue();
   }
 

@@ -7,7 +7,7 @@ import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Optional;
 
-/** One creature or block held at a holder's hand or at a fixed point. */
+/** One creature held at a holder's hand or at a fixed point. */
 @ApiStatus.Experimental
 public interface Hold {
   /** The player or mob holding; for a fixed hold, the anchor entity. */
@@ -18,10 +18,8 @@ public interface Hold {
     return Optional.empty();
   }
 
-  /** The held creature; empty for a held block. */
+  /** The held creature. */
   Optional<EntityRef> target();
-
-  boolean isBlock();
 
   /** Mass from bounding box volume and maximum health; it sets hold time, holder slow and throw force. */
   double mass();

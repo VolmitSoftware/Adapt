@@ -71,7 +71,7 @@ public final class LowGlide extends PairAbility<LowGlide.Config> {
       }
     }
     Loc to = e.to();
-    if (to == null || !player.isSprinting() || player.isSneaking()) {
+    if (to == null || !player.isSprinting() || player.vehicle() != null || player.isSneaking()) {
       return;
     }
     sprints.put(player.uuid(), new Step(to.x() - e.from().x(), to.z() - e.from().z(), System.currentTimeMillis()));

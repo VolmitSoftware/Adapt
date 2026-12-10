@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.platform.event.player.UseResult;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,6 +67,16 @@ class HeavyLandingTest {
     assertThat(zombie.damageTaken()).isPositive();
     assertThat(fall(zombie, 4D).damage()).isCloseTo(5D, within(1.0E-9D));
     assertThat(fall(zombie, 4D).damage()).isEqualTo(4D);
+  }
+
+  @Test
+  void aWavePaperPostsOnADeniedBlockStillWeighsTheLanding() {
+    FakeLiving zombie = learn(1);
+
+    Ground.sneakUseDeniedBlock(bench, UseResult.DEFAULT);
+    bench.advance(4);
+
+    assertThat(fall(zombie, 4D).damage()).isCloseTo(5D, within(1.0E-9D));
   }
 
   @Test

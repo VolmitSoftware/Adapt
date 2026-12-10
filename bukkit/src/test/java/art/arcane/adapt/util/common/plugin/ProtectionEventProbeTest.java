@@ -5,6 +5,7 @@ import art.arcane.volmlib.util.event.ProtectionProbe;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -14,6 +15,7 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
@@ -26,11 +28,13 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.PluginManager;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -46,6 +50,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ProtectionEventProbeTest {
+  private final ProbeListeners listeners = new ProbeListeners();
+
+  @AfterEach
+  void unregister() {
+    listeners.close();
+  }
+
   @Test
   void blockMutationProbesDispatchMarkedStandardEventsAndHonorDenial() {
     Player player = mock(Player.class);
@@ -55,7 +66,6 @@ class ProtectionEventProbeTest {
     Block block = mock(Block.class);
     BlockState state = mock(BlockState.class);
     Location location = mock(Location.class);
-    PluginManager pluginManager = mock(PluginManager.class);
     List<Event> events = new ArrayList<>();
     when(player.isOnline()).thenReturn(true);
     when(player.getWorld()).thenReturn(world);
@@ -64,8 +74,7 @@ class ProtectionEventProbeTest {
     when(block.getWorld()).thenReturn(world);
     when(block.getLocation()).thenReturn(location);
     when(block.getState()).thenReturn(state);
-    doAnswer(invocation -> {
-      Event event = invocation.getArgument(0);
+    listeners.every(EventPriority.NORMAL, (Event event) -> {
       assertThat(ProtectionEventProbe.isActive(event)).isTrue();
       assertThat(ProtectionProbe.isProbe(event)).as("other plugins can tell the probe from a real action").isTrue();
       events.add(event);
@@ -74,13 +83,11 @@ class ProtectionEventProbeTest {
       } else if (event instanceof BlockPlaceEvent blockPlaceEvent) {
         blockPlaceEvent.setBuild(false);
       }
-      return null;
-    }).when(pluginManager).callEvent(any(Event.class));
+    });
 
     boolean breakAllowed;
     boolean placeAllowed;
     try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
-      bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
       breakAllowed = ProtectionEventProbe.attemptBlockBreakProbe(player, block);
       placeAllowed = ProtectionEventProbe.attemptBlockPlaceProbe(player, block);
     }
@@ -102,12 +109,13 @@ class ProtectionEventProbeTest {
 
   @Test
   void crossWorldSyntheticBlockUseRemainsAvailableOffFolia() {
+    List<Event> seen = new ArrayList<>();
+    listeners.every(EventPriority.NORMAL, seen::add);
     Player player = mock(Player.class);
     PlayerInventory inventory = mock(PlayerInventory.class);
     World playerWorld = mock(World.class);
     World blockWorld = mock(World.class);
     Block block = mock(Block.class);
-    PluginManager pluginManager = mock(PluginManager.class);
     when(player.isOnline()).thenReturn(true);
     when(player.getWorld()).thenReturn(playerWorld);
     when(player.getInventory()).thenReturn(inventory);
@@ -117,12 +125,11 @@ class ProtectionEventProbeTest {
     try (MockedStatic<J> scheduling = mockStatic(J.class);
          MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
       scheduling.when(J::isFoliaThreading).thenReturn(false);
-      bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
       allowed = ProtectionEventProbe.attemptBlockUse(player, block);
     }
 
     assertThat(allowed).isTrue();
-    verify(pluginManager).callEvent(any(PlayerInteractEvent.class));
+    assertThat(seen).singleElement().isInstanceOf(PlayerInteractEvent.class);
   }
 
   @Test
@@ -147,11 +154,12 @@ class ProtectionEventProbeTest {
 
   @Test
   void physicalMutationProbesRejectACrossWorldTarget() {
+    List<Event> seen = new ArrayList<>();
+    listeners.every(EventPriority.NORMAL, seen::add);
     Player player = mock(Player.class);
     World playerWorld = mock(World.class);
     World blockWorld = mock(World.class);
     Block block = mock(Block.class);
-    PluginManager pluginManager = mock(PluginManager.class);
     when(player.isOnline()).thenReturn(true);
     when(player.getWorld()).thenReturn(playerWorld);
     when(block.getWorld()).thenReturn(blockWorld);
@@ -161,28 +169,25 @@ class ProtectionEventProbeTest {
     try (MockedStatic<J> scheduling = mockStatic(J.class);
          MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
       scheduling.when(J::isFoliaThreading).thenReturn(false);
-      bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
       breakAllowed = ProtectionEventProbe.attemptBlockBreakProbe(player, block);
       placeAllowed = ProtectionEventProbe.attemptBlockPlaceProbe(player, block);
     }
 
     assertThat(breakAllowed).isFalse();
     assertThat(placeAllowed).isFalse();
-    verify(pluginManager, never()).callEvent(any(Event.class));
+    assertThat(seen).isEmpty();
   }
 
   @Test
   void itemPickupDispatchesThePaperPickupEventSequence() {
     Player player = mock(Player.class);
     Item item = mock(Item.class);
-    PluginManager pluginManager = mock(PluginManager.class);
     List<Class<? extends Event>> eventTypes = new ArrayList<>();
     List<Integer> remainingAmounts = new ArrayList<>();
     List<Integer> visibleAmounts = new ArrayList<>();
     when(player.getCanPickupItems()).thenReturn(true);
     AtomicReference<ItemStack> itemStack = stubEligiblePickup(player, item, 8);
-    doAnswer(invocation -> {
-      Event event = invocation.getArgument(0);
+    listeners.every(EventPriority.NORMAL, (Event event) -> {
       assertThat(ProtectionEventProbe.isActive(event)).isTrue();
       eventTypes.add(event.getClass());
       visibleAmounts.add(item.getItemStack().getAmount());
@@ -193,12 +198,10 @@ class ProtectionEventProbeTest {
       } else if (event instanceof EntityPickupItemEvent entityEvent) {
         remainingAmounts.add(entityEvent.getRemaining());
       }
-      return null;
-    }).when(pluginManager).callEvent(any(Event.class));
+    });
 
     boolean allowed;
     try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
-      bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
       allowed = ProtectionEventProbe.attemptItemPickup(player, item, 7);
     }
 
@@ -222,25 +225,22 @@ class ProtectionEventProbeTest {
     );
 
     for (Class<? extends Event> deniedStage : stages) {
+      listeners.close();
       Player player = mock(Player.class);
       Item item = mock(Item.class);
-      PluginManager pluginManager = mock(PluginManager.class);
-      List<Class<? extends Event>> dispatched = new ArrayList<>();
+        List<Class<? extends Event>> dispatched = new ArrayList<>();
       when(player.getCanPickupItems()).thenReturn(true);
       stubEligiblePickup(player, item, 8);
-      doAnswer(invocation -> {
-        Event event = invocation.getArgument(0);
+      listeners.every(EventPriority.NORMAL, (Event event) -> {
         dispatched.add(event.getClass());
         if (deniedStage.isInstance(event)) {
           ((Cancellable) event).setCancelled(true);
         }
-        return null;
-      }).when(pluginManager).callEvent(any(Event.class));
+      });
 
       boolean allowed;
       try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
-        bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
-        allowed = ProtectionEventProbe.attemptItemPickup(player, item, -3);
+          allowed = ProtectionEventProbe.attemptItemPickup(player, item, -3);
       }
 
       assertThat(allowed).as(deniedStage.getSimpleName()).isFalse();
@@ -253,19 +253,15 @@ class ProtectionEventProbeTest {
   void itemPickupHonorsPlayersWithPickupDisabled() {
     Player player = mock(Player.class);
     Item item = mock(Item.class);
-    PluginManager pluginManager = mock(PluginManager.class);
     List<Class<? extends Event>> dispatched = new ArrayList<>();
     when(player.getCanPickupItems()).thenReturn(false);
     stubEligiblePickup(player, item, 1);
-    doAnswer(invocation -> {
-      Event event = invocation.getArgument(0);
+    listeners.every(EventPriority.NORMAL, (Event event) -> {
       dispatched.add(event.getClass());
-      return null;
-    }).when(pluginManager).callEvent(any(Event.class));
+    });
 
     boolean allowed;
     try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
-      bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
       allowed = ProtectionEventProbe.attemptItemPickup(player, item, 0);
     }
 
@@ -280,18 +276,14 @@ class ProtectionEventProbeTest {
   void itemPickupWithNoCapacityOnlyDispatchesTheAttemptEvent() {
     Player player = mock(Player.class);
     Item item = mock(Item.class);
-    PluginManager pluginManager = mock(PluginManager.class);
     List<Class<? extends Event>> dispatched = new ArrayList<>();
     stubEligiblePickup(player, item, 8);
-    doAnswer(invocation -> {
-      Event event = invocation.getArgument(0);
+    listeners.every(EventPriority.NORMAL, (Event event) -> {
       dispatched.add(event.getClass());
-      return null;
-    }).when(pluginManager).callEvent(any(Event.class));
+    });
 
     boolean allowed;
     try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
-      bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
       allowed = ProtectionEventProbe.attemptItemPickup(player, item, 8);
     }
 
@@ -303,21 +295,17 @@ class ProtectionEventProbeTest {
   void entityItemPickupDispatchesOnlyTheEntityPickupEventWithTheMobAsPicker() {
     IronGolem golem = mock(IronGolem.class);
     Item item = mock(Item.class);
-    PluginManager pluginManager = mock(PluginManager.class);
     List<Event> dispatched = new ArrayList<>();
     List<Integer> visibleAmounts = new ArrayList<>();
     AtomicReference<ItemStack> itemStack = stubEligibleMobPickup(golem, item, 8);
-    doAnswer(invocation -> {
-      Event event = invocation.getArgument(0);
+    listeners.every(EventPriority.NORMAL, (Event event) -> {
       assertThat(ProtectionEventProbe.isActive(event)).isTrue();
       dispatched.add(event);
       visibleAmounts.add(item.getItemStack().getAmount());
-      return null;
-    }).when(pluginManager).callEvent(any(Event.class));
+    });
 
     boolean allowed;
     try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class); MockedStatic<J> scheduling = mockStatic(J.class)) {
-      bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
       scheduling.when(() -> J.isOwnedByCurrentRegion(item)).thenReturn(true);
       allowed = ProtectionEventProbe.attemptEntityItemPickup(golem, item, 7);
     }
@@ -336,16 +324,11 @@ class ProtectionEventProbeTest {
   void entityItemPickupHonorsACancelledEventAndRestoresTheStack() {
     IronGolem golem = mock(IronGolem.class);
     Item item = mock(Item.class);
-    PluginManager pluginManager = mock(PluginManager.class);
     AtomicReference<ItemStack> itemStack = stubEligibleMobPickup(golem, item, 8);
-    doAnswer(invocation -> {
-      ((Cancellable) invocation.getArgument(0)).setCancelled(true);
-      return null;
-    }).when(pluginManager).callEvent(any(Event.class));
+    listeners.every(EventPriority.NORMAL, (Event event) -> ((Cancellable) event).setCancelled(true));
 
     boolean allowed;
     try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class); MockedStatic<J> scheduling = mockStatic(J.class)) {
-      bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
       scheduling.when(() -> J.isOwnedByCurrentRegion(item)).thenReturn(true);
       allowed = ProtectionEventProbe.attemptEntityItemPickup(golem, item, 0);
     }
@@ -356,15 +339,15 @@ class ProtectionEventProbeTest {
 
   @Test
   void entityItemPickupNeedsTheItemInTheCurrentRegionAndSomethingToTake() {
+    List<Event> seen = new ArrayList<>();
+    listeners.every(EventPriority.NORMAL, seen::add);
     IronGolem golem = mock(IronGolem.class);
     Item item = mock(Item.class);
-    PluginManager pluginManager = mock(PluginManager.class);
     stubEligibleMobPickup(golem, item, 8);
 
     boolean foreign;
     boolean nothing;
     try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class); MockedStatic<J> scheduling = mockStatic(J.class)) {
-      bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
       foreign = ProtectionEventProbe.attemptEntityItemPickup(golem, item, 0);
       scheduling.when(() -> J.isOwnedByCurrentRegion(item)).thenReturn(true);
       nothing = ProtectionEventProbe.attemptEntityItemPickup(golem, item, 8);
@@ -372,7 +355,7 @@ class ProtectionEventProbeTest {
 
     assertThat(foreign).isFalse();
     assertThat(nothing).isFalse();
-    verify(pluginManager, never()).callEvent(any(Event.class));
+    assertThat(seen).isEmpty();
   }
 
   @Test
@@ -381,7 +364,6 @@ class ProtectionEventProbeTest {
     Item item = mock(Item.class);
     World world = mock(World.class);
     Location source = mock(Location.class);
-    PluginManager pluginManager = mock(PluginManager.class);
     List<Class<? extends Event>> dispatched = new ArrayList<>();
     AtomicReference<ItemStack> itemStack = new AtomicReference<>(stubStack(Material.STONE, 8));
     when(player.isOnline()).thenReturn(true);
@@ -396,15 +378,12 @@ class ProtectionEventProbeTest {
       itemStack.set(replacement.clone());
       return null;
     }).when(item).setItemStack(any(ItemStack.class));
-    doAnswer(invocation -> {
-      Event event = invocation.getArgument(0);
+    listeners.every(EventPriority.NORMAL, (Event event) -> {
       dispatched.add(event.getClass());
-      return null;
-    }).when(pluginManager).callEvent(any(Event.class));
+    });
 
     boolean allowed;
     try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
-      bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
       allowed = ProtectionEventProbe.attemptBlockDropPickup(player, item, 4, source);
     }
 
@@ -419,10 +398,11 @@ class ProtectionEventProbeTest {
 
   @Test
   void livePickupRejectsAnUnspawnedItemWithoutDispatching() {
+    List<Event> seen = new ArrayList<>();
+    listeners.every(EventPriority.NORMAL, seen::add);
     Player player = mock(Player.class);
     Item item = mock(Item.class);
     World world = mock(World.class);
-    PluginManager pluginManager = mock(PluginManager.class);
     when(player.isOnline()).thenReturn(true);
     when(player.getWorld()).thenReturn(world);
     when(item.getWorld()).thenReturn(world);
@@ -430,16 +410,15 @@ class ProtectionEventProbeTest {
 
     boolean allowed;
     try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
-      bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
       allowed = ProtectionEventProbe.attemptItemPickup(player, item, 0);
     }
 
     assertThat(allowed).isFalse();
-    verify(pluginManager, never()).callEvent(any(Event.class));
+    assertThat(seen).isEmpty();
   }
 
   @Test
-  void dispatchAlwaysClearsTheScopedProbeMarker() {
+  void announceAlwaysClearsTheScopedProbeMarker() {
     Player player = mock(Player.class);
     Block block = mock(Block.class);
     PlayerInteractEvent event = new PlayerInteractEvent(
@@ -452,12 +431,118 @@ class ProtectionEventProbeTest {
 
     try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
       bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
-      assertThatThrownBy(() -> ProtectionEventProbe.dispatch(event))
+      assertThatThrownBy(() -> ProtectionEventProbe.announce(event))
           .isInstanceOf(IllegalStateException.class)
           .hasMessage("listener failure");
     }
 
     assertThat(ProtectionEventProbe.isActive(event)).isFalse();
+  }
+
+  @Test
+  void aFailingListenerDoesNotStopTheProbeOrLeaveItMarked() {
+    Player player = mock(Player.class);
+    Block block = mock(Block.class);
+    PlayerInteractEvent event = new PlayerInteractEvent(
+        player, Action.RIGHT_CLICK_BLOCK, null, block, BlockFace.UP, EquipmentSlot.HAND);
+    List<EventPriority> reached = new ArrayList<>();
+    listeners.every(EventPriority.LOW, (Event seen) -> {
+      throw new IllegalStateException("listener failure");
+    });
+    listeners.every(EventPriority.HIGH, (Event seen) -> {
+      assertThat(ProtectionEventProbe.isActive(seen)).isTrue();
+      reached.add(EventPriority.HIGH);
+    });
+
+    ProtectionEventProbe.probe(event);
+
+    assertThat(reached).containsExactly(EventPriority.HIGH);
+    assertThat(ProtectionEventProbe.isActive(event)).isFalse();
+  }
+
+  @Test
+  void probesNeverReachMonitorListeners() {
+    Player player = mock(Player.class);
+    PlayerInventory inventory = mock(PlayerInventory.class);
+    World world = mock(World.class);
+    Block block = mock(Block.class);
+    when(player.isOnline()).thenReturn(true);
+    when(player.getWorld()).thenReturn(world);
+    when(player.getInventory()).thenReturn(inventory);
+    ItemStack held = stubStack(Material.STONE, 1);
+    BlockState state = mock(BlockState.class);
+    when(inventory.getItemInMainHand()).thenReturn(held);
+    when(block.getWorld()).thenReturn(world);
+    when(block.getState()).thenReturn(state);
+    List<Event> asked = new ArrayList<>();
+    List<Event> observed = new ArrayList<>();
+    listeners.every(EventPriority.HIGHEST, asked::add);
+    listeners.every(EventPriority.MONITOR, observed::add);
+
+    try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+      assertThat(ProtectionEventProbe.attemptBlockBreakProbe(player, block)).isTrue();
+      assertThat(ProtectionEventProbe.attemptBlockPlaceProbe(player, block)).isTrue();
+      assertThat(ProtectionEventProbe.attemptBlockUse(player, block)).isTrue();
+    }
+
+    assertThat(asked).hasSize(3);
+    assertThat(observed).as("reward and logging plugins watch MONITOR for real actions").isEmpty();
+  }
+
+  @Test
+  void aNonOpCannotBreakPlaceOrUseInsideSpawnProtection() {
+    Player player = spawnPlayer(false);
+    Block inside = spawnBlock(3, 3);
+    List<Event> seen = new ArrayList<>();
+    listeners.every(EventPriority.NORMAL, seen::add);
+
+    try (MockedStatic<Bukkit> bukkit = spawnServer(16, true)) {
+      assertThat(ProtectionEventProbe.attemptBlockBreakProbe(player, inside)).isFalse();
+      assertThat(ProtectionEventProbe.attemptBlockPlaceProbe(player, inside)).isFalse();
+      assertThat(ProtectionEventProbe.attemptBlockUse(player, inside)).isFalse();
+      assertThat(ProtectionEventProbe.attemptBlockBreak(player, inside)).isFalse();
+    }
+
+    assertThat(seen).isEmpty();
+    verify(player, never()).breakBlock(any(Block.class));
+  }
+
+  @Test
+  void spawnProtectionSparesOpsTheEdgeBeyondTheRadiusAndServersWithoutOps() {
+    Player member = spawnPlayer(false);
+    Player op = spawnPlayer(true);
+    Block inside = spawnBlock(3, 3);
+    Block edge = spawnBlock(16, -16);
+    Block beyond = spawnBlock(17, 0);
+    when(member.breakBlock(beyond)).thenReturn(true);
+
+    try (MockedStatic<Bukkit> bukkit = spawnServer(16, true)) {
+      assertThat(ProtectionEventProbe.attemptBlockBreakProbe(op, inside)).isTrue();
+      assertThat(ProtectionEventProbe.attemptBlockBreakProbe(member, edge)).isFalse();
+      assertThat(ProtectionEventProbe.attemptBlockBreakProbe(member, beyond)).isTrue();
+      assertThat(ProtectionEventProbe.attemptBlockBreak(member, beyond)).isTrue();
+    }
+    try (MockedStatic<Bukkit> bukkit = spawnServer(16, false)) {
+      assertThat(ProtectionEventProbe.attemptBlockBreakProbe(member, inside)).isTrue();
+    }
+    try (MockedStatic<Bukkit> bukkit = spawnServer(0, true)) {
+      assertThat(ProtectionEventProbe.attemptBlockBreakProbe(member, inside)).isTrue();
+    }
+  }
+
+  @Test
+  void spawnProtectionCoversOnlyTheMainWorld() {
+    Player player = spawnPlayer(false);
+    World nether = mock(World.class);
+    when(player.getWorld()).thenReturn(nether);
+    Block block = mock(Block.class);
+    when(block.getWorld()).thenReturn(nether);
+    when(block.getX()).thenReturn(0);
+    when(block.getZ()).thenReturn(0);
+
+    try (MockedStatic<Bukkit> bukkit = spawnServer(16, true)) {
+      assertThat(ProtectionEventProbe.attemptBlockBreakProbe(player, block)).isTrue();
+    }
   }
 
   @Test
@@ -474,6 +559,42 @@ class ProtectionEventProbeTest {
     });
 
     assertThat(ProtectionEventProbe.remainingAfterPickup(inventory, requested)).isEqualTo(24);
+  }
+
+  private final World overworld = mock(World.class);
+
+  private Player spawnPlayer(boolean op) {
+    Player player = mock(Player.class);
+    PlayerInventory inventory = mock(PlayerInventory.class);
+    when(player.isOnline()).thenReturn(true);
+    when(player.isOp()).thenReturn(op);
+    when(player.getWorld()).thenReturn(overworld);
+    when(player.getInventory()).thenReturn(inventory);
+    return player;
+  }
+
+  private Block spawnBlock(int dx, int dz) {
+    Block block = mock(Block.class);
+    when(block.getWorld()).thenReturn(overworld);
+    when(block.getX()).thenReturn(100 + dx);
+    when(block.getZ()).thenReturn(-40 + dz);
+    BlockState state = mock(BlockState.class);
+    when(block.getState()).thenReturn(state);
+    return block;
+  }
+
+  private MockedStatic<Bukkit> spawnServer(int radius, boolean anyOps) {
+    Location spawn = mock(Location.class);
+    when(spawn.getBlockX()).thenReturn(100);
+    when(spawn.getBlockZ()).thenReturn(-40);
+    when(overworld.getSpawnLocation()).thenReturn(spawn);
+    List<World> worlds = List.of(overworld, mock(World.class));
+    MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class);
+    bukkit.when(Bukkit::getSpawnRadius).thenReturn(radius);
+    bukkit.when(Bukkit::getWorlds).thenReturn(worlds);
+    Set<OfflinePlayer> operators = anyOps ? Set.of(mock(OfflinePlayer.class)) : Set.of();
+    bukkit.when(Bukkit::getOperators).thenReturn(operators);
+    return bukkit;
   }
 
   private AtomicReference<ItemStack> stubEligiblePickup(Player player, Item item, int amount) {

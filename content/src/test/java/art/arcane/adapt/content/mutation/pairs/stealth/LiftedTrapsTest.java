@@ -59,4 +59,26 @@ class LiftedTrapsTest {
     bench.world.set(pos, FakeBlockState.of("stone_pressure_plate"));
     return bench.breakBlock(bench.world.blockAt(pos));
   }
+
+  @Test
+  void aTrapInLandYouMayNotBreakIsNotLifted() {
+    bench.ability("stealth", "architect", AbilitySlot.SECOND, 1);
+    bench.player.setSneaking(true);
+    bench.platform.protection().deny(true);
+
+    assertThat(mine(2).isCancelled()).isFalse();
+    assertThat(bench.world.blockAt(new BlockPos(2, SignatureBench.Y, 0)).type()).isEqualTo(Id.minecraft("stone_pressure_plate"));
+    assertThat(bench.player.inventory().contains(Id.minecraft("stone_pressure_plate"), 1)).isFalse();
+  }
+
+  @Test
+  void sculkNeedsSilkTouchToBeLifted() {
+    bench.ability("stealth", "architect", AbilitySlot.SECOND, 3);
+    bench.player.setSneaking(true);
+    BlockPos pos = new BlockPos(2, SignatureBench.Y, 0);
+    bench.world.set(pos, FakeBlockState.of("sculk_sensor"));
+
+    assertThat(bench.breakBlock(bench.world.blockAt(pos)).isCancelled()).isFalse();
+    assertThat(bench.player.inventory().contains(Id.minecraft("sculk_sensor"), 1)).isFalse();
+  }
 }

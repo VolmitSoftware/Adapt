@@ -27,6 +27,7 @@ import art.arcane.adapt.pack.layout.TextSpec;
 import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.text.LegacyText;
 import art.arcane.adapt.pack.text.Placement;
+import art.arcane.adapt.pack.text.TextScripts;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuClick;
@@ -63,6 +64,8 @@ final class PackSkillScreen {
   static final String MUTATE = "mutate";
   /** Mutate's place on the row under the identity row while Masterwork holds the action place. */
   static final String MUTATE_UNDER = "mutate.under";
+  /** The masterworked label in the action place: the whole slot block on two lines, as no button art frames it. */
+  static final String MASTERWORKED = "masterworked";
   /** The control that opens the skill's guide, on pages of skills that have one. */
   static final String GUIDE = "guide";
   static final String LEARN = "learn:";
@@ -141,7 +144,8 @@ final class PackSkillScreen {
     TextSpec learnedSpec = page.layout().text(guided ? "learned.guide" : "learned");
     if (learnedSpec != null) {
       String words = AdaptLanguage.text(GuiMessages.PACK_LEARNED_COUNT, trusted("learned", learned), trusted("total", total));
-      boolean fits = page.resources().metrics().fits(LegacyText.plain(words), learnedSpec.width());
+      String plain = LegacyText.plain(words);
+      boolean fits = TextScripts.movable(plain) && page.resources().metrics().fits(plain, learnedSpec.width());
       page.text(learnedSpec.coloured(SkillInk.of(skill.color())), fits ? words : learned + "/" + total);
     }
     page.foot((MenuClick click) -> screens.back(viewer, new Route.Skills()), leaf, count,
@@ -176,7 +180,7 @@ final class PackSkillScreen {
     if (identity != Identity.ALONE) {
       page.text(nameSpec, name);
     }
-    Placement levelPlaced = page.text(identity.level, AdaptLanguage.text(GuiMessages.PACK_LEVEL, trusted("level", level)));
+    Placement levelPlaced = page.name(identity.level, AdaptLanguage.text(GuiMessages.PACK_LEVEL, trusted("level", level)));
     TextSpec levelSpec = page.layout().text(identity.level);
     BarSpec xp = page.layout().bar(identity.bar);
     if (identity == Identity.BESIDE && xp != null && levelSpec != null) {
@@ -196,7 +200,7 @@ final class PackSkillScreen {
         boolean armed = frame.state().armed(SPLIT, screens.now());
         String label = AdaptLanguage.text(armed ? GuiMessages.PACK_CONFIRM_UNMUTATE : GuiMessages.PACK_UNMUTATE);
         PackSlot slot = page.layout().slot(MUTATE);
-        page.text(MUTATE, label);
+        page.name(MUTATE, label);
         page.button(MUTATE, mutateFace(page, MUTATE), PageBuilder.named(label), (MenuClick click) -> screens.unmutate(viewer, skill.id(), slot),
             armed, PackMutateScreen.SEAL_COOLDOWN);
       }
@@ -221,7 +225,7 @@ final class PackSkillScreen {
           (MenuClick click) -> frame.screens().refuse(frame.viewer(), reason), false, null);
       return;
     }
-    page.text(role, label);
+    page.name(role, label);
     page.button(role, mutateFace(page, role), PageBuilder.named(label, List.of(PackLabels.RED + AdaptLanguage.text(MasterworkMessages.ONE_PATH))),
         (MenuClick click) -> frame.screens().route(frame.viewer(), new Route.Mutate(skill.id())), false, null);
   }
@@ -248,8 +252,13 @@ final class PackSkillScreen {
             (MenuClick click) -> screens.masterwork(viewer, skill.id()), false, null);
       }
       case MASTERWORKED -> {
-        page.name(spec == null ? null : spec.coloured(PackLabels.GOLD_INK), AdaptLanguage.text(MasterworkMessages.MASTERWORKED));
-        page.group(page.layout().slots(MUTATE), PageBuilder.named(PackSkillsScreen.title(frame, skill), gains),
+        TextSpec done = page.layout().text(MASTERWORKED);
+        String label = AdaptLanguage.text(MasterworkMessages.MASTERWORKED);
+        page.name(done == null ? null : done.coloured(PackLabels.GOLD_INK), label);
+        List<String> lore = new ArrayList<>();
+        lore.add(PackLabels.coloured(PackArt.MASTERWORK_GOLD, label));
+        lore.addAll(gains);
+        page.group(page.layout().slots(MUTATE), PageBuilder.named(PackSkillsScreen.title(frame, skill), lore),
             (MenuClick click) -> screens.masterwork(viewer, skill.id()), page.resources().invisible(page.kit()));
       }
       case LEVEL_TOO_LOW, MUTATED -> {
@@ -429,11 +438,17 @@ final class PackSkillScreen {
       }
     }
     if (!tools.isEmpty()) {
-      heading(page, "tools.heading", "tools.rule", AdaptLanguage.text(GuiMessages.PACK_TOOLS), ink, Integer.MAX_VALUE);
+      String toolsHeading = AdaptLanguage.text(GuiMessages.PACK_TOOLS);
+      boolean headed = heading(page, "tools.heading", "tools.rule", toolsHeading, ink, Integer.MAX_VALUE).placed();
       List<PackSlot> seats = page.layout().slots("tools");
       for (int index = 0; index < tools.size() && index < seats.size(); index++) {
         ToolView tool = tools.get(index);
-        page.put(seats.get(index), PageBuilder.icon(tool.icon(), PackLabels.coloured(ink, tool.name()), toolLines(frame, tool)),
+        List<String> lore = new ArrayList<>();
+        if (!headed) {
+          lore.add(PackLabels.GREY + toolsHeading);
+        }
+        lore.addAll(toolLines(frame, tool));
+        page.put(seats.get(index), PageBuilder.icon(tool.icon(), PackLabels.coloured(ink, tool.name()), lore),
             (MenuClick click) -> screens.route(viewer, new Route.Adaptation(tool.adaptationId())),
             page.resources().icon(tool.icon(), page.kit(), false));
       }
@@ -456,16 +471,20 @@ final class PackSkillScreen {
     return lore;
   }
 
-  /** A heading in {@code colour} and its rule running on from it to the rule's end, or to {@code end} when that is nearer. */
-  private static void heading(PageBuilder page, String role, String rule, String text, int colour, int end) {
+  /**
+   * A heading in {@code colour} and its rule running on from it to the rule's end, or to {@code end} when that is nearer;
+   * how the heading was placed.
+   */
+  private static Placement heading(PageBuilder page, String role, String rule, String text, int colour, int end) {
     TextSpec spec = page.layout().text(role);
     BarSpec bar = page.layout().bar(rule);
     if (spec == null) {
-      return;
+      return Placement.EMPTY;
     }
-    Placement placed = page.text(spec.coloured(colour), text);
+    Placement placed = page.name(spec.coloured(colour), text);
     BarSpec run = bar == null ? null : bar.from(spec.x() + placed.width() + PackFrame.RULE_GAP);
     page.rule(run == null ? null : run.to(end));
+    return placed;
   }
 
   /** A tool's tooltip: the adaptation level its recipe unlocks at, green once reached. */
@@ -673,22 +692,13 @@ final class PackSkillScreen {
     int ink = SkillInk.of(skill.color());
     BarSpec box = card.bar(PackArt.BOX);
     if (box != null) {
-      box(page, box, row, level, boosted(frame, skill, level, adaptation.maxLevel()), adaptation.maxLevel(), ink);
+      box(page, box, row, level, frame.catalog().effectLevel(frame.player(), adaptation, level), adaptation.maxLevel(), ink);
     }
     boolean faded = row == Row.CLOSED;
     MenuIcon icon = PageBuilder.icon(adaptation.icon(), PackLabels.coloured(ink, adaptation.name()), detail(frame, adaptation));
     page.group(card.cells(), icon, (MenuClick click) -> click(frame, adaptation, click.kind()),
         page.resources().icon(adaptation.icon(), page.kit(), faded));
     return new Named(inBox(card.text("name"), box, maxed), PackLabels.coloured(faded ? PackLabels.FAINT : PackLabels.INK, adaptation.name()));
-  }
-
-  /**
-   * The level a masterworked skill's adaptation acts at ({@link MasterworkView#boostedLevel}); {@code level} otherwise
-   * and for a skill with masterwork groups, which gain no levels.
-   */
-  static int boosted(PackFrame frame, SkillView skill, int level, int max) {
-    return skill.masteries().isEmpty() && masterwork(CatalogIndex.line(frame.player(), skill.id())).masterworked()
-        ? frame.catalog().catalog().masterwork().boostedLevel(level, max) : level;
   }
 
   /**

@@ -25,6 +25,7 @@
   "adapt.screen.one_path": "Capolavoro o mutazione, mai entrambi. Permanente.",
   "adapt.screen.mutate_closed": "Chiuso dal capolavoro",
   "adapt.screen.mutate_warning": "Permanente. Niente capolavoro per entrambe le abilità.",
+  "adapt.screen.mutate_no_leads": "Nessuna abilità può ancora guidare una mutazione",
   "adapt.screen.masterwork_perk": "Vantaggio",
   "adapt.screen.masterwork_adaptations": "Adattamenti",
   "adapt.screen.masterwork_when_learned": "Una volta appreso",

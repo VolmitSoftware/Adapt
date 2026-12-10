@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -59,7 +60,7 @@ class PickaxeQuarrySenseTierRefusalTest {
 
     PlayerInteractEvent event = sense();
 
-    assertThat(event.isCancelled()).isFalse();
+    assertThat(event.useItem()).isNotEqualTo(UseResult.DENY);
     assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Needs an iron pickaxe or better"));
   }
 
@@ -76,12 +77,30 @@ class PickaxeQuarrySenseTierRefusalTest {
   void anIronPickaxeScansWithoutARefusal() {
     player.holding(FakeItem.tool("iron_pickaxe", 250));
 
-    assertThat(sense().isCancelled()).isTrue();
+    assertThat(sense().useItem()).isEqualTo(UseResult.DENY);
+    assertThat(player.actionBars()).noneSatisfy((String bar) -> assertThat(bar).contains("Needs an iron pickaxe"));
+  }
+
+  @Test
+  void anIronPickaxeScansFromAClickPaperPostsOnADeniedBlock() {
+    player.holding(FakeItem.tool("iron_pickaxe", 250));
+
+    PlayerInteractEvent event = adapt.post(Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DEFAULT));
+
+    assertThat(event.useItem()).isEqualTo(UseResult.DENY);
+  }
+
+  @Test
+  void aDeniedItemUseOnADeniedBlockDoesNotScan() {
+    player.holding(FakeItem.tool("stone_pickaxe", 131));
+
+    adapt.post(Clicks.onDeniedBlock(player, Hand.MAIN_HAND, UseResult.DENY));
+
     assertThat(player.actionBars()).noneSatisfy((String bar) -> assertThat(bar).contains("Needs an iron pickaxe"));
   }
 
   private PlayerInteractEvent sense() {
     return adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

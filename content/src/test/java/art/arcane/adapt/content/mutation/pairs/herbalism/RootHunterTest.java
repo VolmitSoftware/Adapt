@@ -39,6 +39,7 @@ class RootHunterTest {
 
   @AfterEach
   void stop() {
+    FakeBreakWaves.uninstall();
     bench.close();
   }
 
@@ -50,6 +51,17 @@ class RootHunterTest {
 
     assertThat(treasures()).isPositive();
     assertThat(bench.player.heardSounds()).isNotEmpty();
+  }
+
+  @Test
+  void aCarrotSweptAsAWaveUnearthsTreasure() {
+    FakeBreakWaves.install();
+    learn(1).getConfig().shareByLevel = new double[]{100D, 100D, 100D};
+
+    harvest("carrots");
+    bench.advance(20);
+
+    assertThat(treasures()).isPositive();
   }
 
   @Test

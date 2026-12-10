@@ -28,6 +28,7 @@ import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -69,7 +70,8 @@ public final class ShatteringShot extends PairAbility<ShatteringShot.Config> {
     if (e.isCancelled() || player == null || flights.size() >= TRACKED_LIMIT || getActiveLevel(player) <= 0) {
       return;
     }
-    flights.put(e.projectile().uuid(), new Flight(e.projectile(), player, AdaptApi.clock().tick() + getConfig().flightTicks));
+    flights.put(e.projectile().uuid(), new Flight(e.projectile(), player, AdaptApi.clock().tick() + getConfig().flightTicks,
+        e.projectile().location().position()));
   }
 
   @Override
@@ -86,17 +88,32 @@ public final class ShatteringShot extends PairAbility<ShatteringShot.Config> {
     }
   }
 
+  /**
+   * Looks for a potion along the whole path the arrow flew since the last sweep, not only where it is now: an arrow
+   * covers about three blocks a tick, so a potion between two sweeps would otherwise be passed through unseen.
+   */
   private void sweep(Flight flight) {
     ProjectileRef arrow = flight.arrow();
+    Vec3 from = flight.lastSeen();
+    Vec3 to = arrow.location().position();
     double reach = getConfig().catchRadius + (arrow.velocity().length() * 0.5D);
-    for (EntityRef entity : arrow.world().entitiesIn(Box.around(arrow.location().position(), reach, reach, reach),
-        (EntityRef candidate) -> THROWN_POTIONS.contains(candidate.type()))) {
-      if (entity instanceof ProjectileRef potion && potion.isValid()) {
+    Box path = new Box(from.x(), from.y(), from.z(), to.x(), to.y(), to.z()).expand(reach);
+    for (EntityRef entity : arrow.world().entitiesIn(path, (EntityRef candidate) -> THROWN_POTIONS.contains(candidate.type()))) {
+      if (entity instanceof ProjectileRef potion && potion.isValid()
+          && distanceToPath(potion.location().position(), from, to) <= reach) {
         flights.remove(arrow.uuid());
         AdaptApi.scheduler().runEntity(flight.owner(), () -> fire(flight.owner(), null, potion.location(), false, potion));
         return;
       }
     }
+    flights.replace(arrow.uuid(), flight, new Flight(arrow, flight.owner(), flight.untilTick(), to));
+  }
+
+  private static double distanceToPath(Vec3 point, Vec3 from, Vec3 to) {
+    Vec3 step = to.subtract(from);
+    double length = step.lengthSquared();
+    double along = length <= 0D ? 0D : Math.max(0D, Math.min(1D, point.subtract(from).dot(step) / length));
+    return point.distance(from.add(step.multiply(along)));
   }
 
   @Override
@@ -119,7 +136,7 @@ public final class ShatteringShot extends PairAbility<ShatteringShot.Config> {
     return Outcome.INSTANT;
   }
 
-  private record Flight(ProjectileRef arrow, PlayerRef owner, long untilTick) {
+  private record Flight(ProjectileRef arrow, PlayerRef owner, long untilTick, Vec3 lastSeen) {
   }
 
   @ConfigDescription("An arrow that meets a thrown splash potion in the air breaks it there with a wider cloud.")

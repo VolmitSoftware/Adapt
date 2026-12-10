@@ -10,6 +10,7 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -130,7 +131,7 @@ public final class Overclock extends Signature<Overclock.Config> {
     PlayerRef player = use.player();
     Set<UUID> golems = golemsNear(player, player.location(), getConfig().golemRadius);
     if (golems.isEmpty() || !ChronosRestoration.spendCharge(player.inventory(), getConfig().bottleSeconds)) {
-      player.sendActionBar(golems.isEmpty()
+      HudStatus.show(player, golems.isEmpty()
           ? Text.key(PairMessages.signatureKey(getSlot()) + ".no_golems").resolve(player)
           : Text.key(PairMessages.signatureKey(getSlot()) + ".no_time")
               .with("seconds", Format.f(getConfig().bottleSeconds, 0)).resolve(player));

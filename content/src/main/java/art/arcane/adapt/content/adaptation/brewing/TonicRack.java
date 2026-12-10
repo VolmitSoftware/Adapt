@@ -4,48 +4,38 @@ import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** The Mastery of the five tonics: drinking one refreshes the drinker's other running tonics to its duration. */
+/** The Mastery of the five tonics: a tonic the player drinks runs a share of its brewed time longer. */
 public final class TonicRack {
   public static final Id ID = Id.adapt("brewing/tonic_rack");
   public static final List<Id> MEMBERS = List.of(BrewingAbsorption.ID, BrewingHealthBoost.ID, BrewingResistance.ID,
       BrewingSaturation.ID, BrewingHaste.ID);
-  private static final Id SATURATION = Id.minecraft("saturation");
-  /** The effects of Bottled Absorption, Life, Resistance, Saturation and Haste. */
+  /**
+   * The effects of Bottled Absorption, Life, Resistance and Haste. Saturation feeds every tick it runs, so its
+   * dose is never stretched.
+   */
   private static final Set<Id> TONICS = Set.of(Id.minecraft("absorption"), Id.minecraft("health_boost"),
-      Id.minecraft("resistance"), SATURATION, Id.minecraft("haste"));
+      Id.minecraft("resistance"), Id.minecraft("haste"));
 
   private TonicRack() {
   }
 
   /**
-   * Refreshes the tonics in {@code running} that still run on {@code player} and are not in this drink to the drink's
-   * tonic duration, never shortening one, then adds the drink's tonics to {@code running}.
+   * Lengthens each tonic in {@code drunk} that now runs on {@code player} at the drunk level by {@code share} of its
+   * brewed time. Only the potion's own effects change; other running effects keep their time.
    */
-  public static void drink(PlayerRef player, List<EffectInstance> drunk, Set<Id> running) {
-    Set<Id> poured = new HashSet<>();
-    int duration = 0;
+  public static void lengthen(PlayerRef player, List<EffectInstance> drunk, double share) {
     for (EffectInstance effect : drunk) {
-      if (TONICS.contains(effect.type())) {
-        poured.add(effect.type());
-        duration = Math.max(duration, effect.durationTicks());
+      if (!TONICS.contains(effect.type()) || effect.isInfinite()) {
+        continue;
+      }
+      EffectInstance current = player.effect(effect.type());
+      int bonus = (int) Math.round(effect.durationTicks() * Math.max(0D, share));
+      if (current != null && !current.isInfinite() && current.amplifier() == effect.amplifier() && bonus > 0) {
+        player.setEffectDuration(effect.type(), current.durationTicks() + bonus);
       }
     }
-    if (poured.isEmpty()) {
-      return;
-    }
-    running.removeIf((Id type) -> !player.hasEffect(type));
-    for (Id type : running) {
-      EffectInstance current = player.effect(type);
-      // Saturation feeds every tick it runs, so its one-tick dose is never stretched.
-      if (!poured.contains(type) && !SATURATION.equals(type) && current != null && !current.isInfinite()
-          && current.durationTicks() < duration) {
-        player.setEffectDuration(type, duration);
-      }
-    }
-    running.addAll(poured);
   }
 }

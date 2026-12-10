@@ -170,7 +170,7 @@ public class EnchantingLapisReturn extends SimpleAdaptation<EnchantingLapisRetur
   }
 
   private double getRefundChance(int level) {
-    return Math.min(getConfig().maxRefundChance, getConfig().refundChanceBase + (getLevelPercent(level) * getConfig().refundChanceFactor));
+    return Math.min(getConfig().maxRefundChance, getConfig().refundChanceBase + (costLevelPercent(level) * getConfig().refundChanceFactor));
   }
 
   private void lapisRefundFx(EnchantItemEvent e, Loc drop) {

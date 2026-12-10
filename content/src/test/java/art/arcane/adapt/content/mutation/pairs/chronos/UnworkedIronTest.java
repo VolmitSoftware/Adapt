@@ -25,6 +25,21 @@ class UnworkedIronTest {
   @TempDir
   Path data;
 
+  @Test
+  void theBlockUseThatFollowsABottleClickOnACalfBottlesNoAnvil() {
+    bench.ability("chronos", "enchanting", AbilitySlot.SECOND, 1);
+    WatchBench.learnTimeLord(bench);
+    AuraBench.bottle(bench, 100D);
+
+    AuraBench.clickCalf(bench);
+    double afterCalf = AuraBench.stored(bench);
+    bench.advance(1);
+    AuraBench.use(bench, anvil());
+
+    assertThat(afterCalf).isLessThan(100D);
+    assertThat(AuraBench.stored(bench)).isEqualTo(afterCalf);
+  }
+
   private SignatureBench bench;
 
   @BeforeEach

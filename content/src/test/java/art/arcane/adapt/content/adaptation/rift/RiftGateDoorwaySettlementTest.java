@@ -10,9 +10,14 @@ import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.content.item.BoundEyeOfEnder;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.server.ResourcesReloadedEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -105,6 +110,21 @@ class RiftGateDoorwaySettlementTest {
     platform.scheduler().advance(gate.getConfig().doorwayOpenTicks + 5);
 
     assertThat(boundEyes()).as("eye after the doorway closed").isZero();
+  }
+
+  @Test
+  void aBoundEyeClickOnACraftingTableWithoutSneakingOpensTheTable() {
+    ItemRef eye = BoundEyeOfEnder.withData(new Loc(platform.world(), 40.5D, 64D, 0.5D));
+    caster.inventory().setMainHand(eye);
+    platform.world().set(2, 64, 0, "crafting_table");
+
+    PlayerInteractEvent click = adapt.post(new PlayerInteractEvent(caster, InteractAction.RIGHT_CLICK_BLOCK,
+        Hand.MAIN_HAND, eye, platform.world().blockAt(2, 64, 0), BlockFace.WEST, null, UseResult.DEFAULT,
+        UseResult.DEFAULT));
+
+    assertThat(click.useBlock()).isEqualTo(UseResult.DEFAULT);
+    assertThat(click.useItem()).isEqualTo(UseResult.DENY);
+    assertThat(boundEyes()).isEqualTo(1);
   }
 
   private int boundEyes() {

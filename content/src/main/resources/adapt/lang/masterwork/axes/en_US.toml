@@ -30,7 +30,7 @@ masterwork = "Clears twice the radius and twice the leaves."
 masterwork = "Takes down a full large tree in one break."
 
 [axe.iris_feller]
-masterwork = "Felling costs no hunger."
+masterwork = "Felling recharges in 15 seconds instead of 30."
 
 [axe.throwing_axe]
 masterwork = "The returning axe hits every creature on its way back."

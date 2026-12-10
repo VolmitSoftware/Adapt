@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
+import art.arcane.adapt.platform.event.block.BlockPistonEvent;
+import art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent;
+import art.arcane.adapt.platform.value.BlockFace;
+import java.util.List;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
@@ -126,5 +130,29 @@ class GoToGroundTest {
 
   private Id at(int y) {
     return hunter.bench.world.blockAt(0, y, 0).type();
+  }
+
+  @Test
+  void aPistonCannotPushTheLidAway() {
+    hunter.learn(AbilitySlot.FIRST, 1);
+    ground("dirt");
+    hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
+
+    BlockPistonEvent pushed = hunter.bench.adapt.post(new BlockPistonEvent(hunter.bench.world.blockAt(-1, Y, 0),
+        BlockFace.EAST, true, new ArrayList<>(List.of(hunter.bench.world.blockAt(0, Y, 0)))));
+
+    assertThat(pushed.isCancelled()).isTrue();
+  }
+
+  @Test
+  void anEndermanCannotTakeTheLid() {
+    hunter.learn(AbilitySlot.FIRST, 1);
+    ground("dirt");
+    hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
+
+    EntityChangeBlockEvent taken = hunter.bench.adapt.post(new EntityChangeBlockEvent(hunter.bench.player,
+        hunter.bench.world.blockAt(0, Y, 0), FakeBlockState.of("air")));
+
+    assertThat(taken.isCancelled()).isTrue();
   }
 }

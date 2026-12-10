@@ -158,7 +158,7 @@ public class StealthSnatch extends SimpleAdaptation<StealthSnatch.Config> {
     if (activeSessions.containsKey(playerId)) {
       return;
     }
-    double range = getRange(getLevelPercent(p));
+    double range = getRange(getLevelPercent(getActiveLevel(p)));
     FxAttach reach = Fx.attach(this, p, new FxCue(StealthDeclarations.cue("snatch_radius"), FxArgs.builder()
         .number("radius", range).build()), FxKind.FUNCTIONAL, p);
     if (reach.active()) {
@@ -193,7 +193,7 @@ public class StealthSnatch extends SimpleAdaptation<StealthSnatch.Config> {
   }
 
   private void snatch(PlayerRef player) {
-    double factor = getLevelPercent(player);
+    double factor = getLevelPercent(getActiveLevel(player));
 
     if (factor == 0) {
       return;

@@ -11,6 +11,7 @@ import art.arcane.adapt.platform.PlatformLog;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.AnimalOps;
+import art.arcane.adapt.platform.entity.CraftingStation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -28,6 +29,7 @@ import art.arcane.adapt.platform.menu.MenuHost;
 import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
+import art.arcane.adapt.platform.menu.WindowLook;
 import art.arcane.adapt.platform.permission.PermissionDefault;
 import art.arcane.adapt.platform.permission.PermissionHost;
 import art.arcane.adapt.platform.permission.PermissionRegistration;
@@ -57,7 +59,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 
 /**
  * The forwarding views behind {@link HostPlatform#consumer()}. Each implements only the consumer interface, so a cast
@@ -453,8 +454,18 @@ final class ConsumerViews {
     }
 
     @Override
-    public InventoryRef openContainer(PlayerRef viewer, BlockRef block, IntFunction<MenuSkin> skin) {
-      return menus.openContainer(viewer, block, skin);
+    public InventoryRef openContainer(PlayerRef viewer, BlockRef block, String title, WindowLook look) {
+      return menus.openContainer(viewer, block, title, look);
+    }
+
+    @Override
+    public boolean openStation(PlayerRef viewer, CraftingStation station, String title, WindowLook look) {
+      return menus.openStation(viewer, station, title, look);
+    }
+
+    @Override
+    public InventoryRef openEnderChest(PlayerRef viewer, String title, WindowLook look) {
+      return menus.openEnderChest(viewer, title, look);
     }
 
     @Override

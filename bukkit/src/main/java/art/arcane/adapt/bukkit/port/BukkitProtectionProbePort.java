@@ -67,7 +67,7 @@ final class BukkitProtectionProbePort implements ProtectionProbePort {
     }
     StructureGrowEvent event = new StructureGrowEvent(bukkitOrigin.getLocation(), type, false, bukkitPlayer,
         new ArrayList<>(states));
-    ProtectionEventProbe.dispatch(event);
+    ProtectionEventProbe.announce(event);
     if (event.isCancelled() || event.getBlocks().size() != states.size()) {
       return false;
     }
@@ -115,7 +115,7 @@ final class BukkitProtectionProbePort implements ProtectionProbePort {
     Block placedAgainst = against == null ? null : BukkitRefs.block(against);
     BlockPlaceEvent event = new BlockPlaceEvent(bukkitBlock, replacedState, placedAgainst == null ? bukkitBlock : placedAgainst,
         BukkitRefs.item(item), bukkitPlayer, true, EquipmentSlot.HAND);
-    ProtectionEventProbe.dispatch(event);
+    ProtectionEventProbe.announce(event);
     return !event.isCancelled() && event.canBuild();
   }
 
@@ -129,7 +129,7 @@ final class BukkitProtectionProbePort implements ProtectionProbePort {
     BlockBreakEvent event = new BlockBreakEvent(bukkitBlock, bukkitPlayer);
     event.setDropItems(false);
     event.setExpToDrop(0);
-    ProtectionEventProbe.dispatch(event);
+    ProtectionEventProbe.announce(event);
     return !event.isCancelled();
   }
 

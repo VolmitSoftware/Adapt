@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -55,10 +56,11 @@ public final class SpotterParrot extends PairAbility<SpotterParrot.Config> {
     return !spotting.isEmpty();
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, e.item()) || spotting.containsKey(player.uuid())
+    if (!e.startsItemUse() || !ShotFilter.launcher(getConfig().launchers, e.item()) || spotting.containsKey(player.uuid())
         || getActiveLevel(player) <= 0 || !hasParrot(player)) {
       return;
     }
@@ -76,7 +78,7 @@ public final class SpotterParrot extends PairAbility<SpotterParrot.Config> {
   @Override
   public Outcome run(BlockUse use) {
     spotting.put(use.player().uuid(), new Spotting(use.player(), use.level(), new HashMap<>()));
-    AdaptApi.scheduler().runEntity(use.player(), () -> refresh(use.player()));
+    AdaptApi.scheduler().runEntity(use.player(), () -> refresh(use.player()), 1L);
     return Outcome.INSTANT;
   }
 

@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -46,6 +48,23 @@ class BreachingDashTest {
 
     assertThat(bench.world.blockAt(0, SignatureBench.Y, 1).isAir()).isTrue();
     assertThat(bench.world.blockAt(0, SignatureBench.Y + 1, 1).isAir()).isFalse();
+  }
+
+  @Test
+  void aDashLeavesATemporaryBlockStanding() {
+    learn(1);
+    bench.player.holding(FakeItem.tool("iron_pickaxe", 250));
+    bench.world.set(0, SignatureBench.Y, 1, "stone");
+    BlockRef fill = bench.world.blockAt(0, SignatureBench.Y, 1);
+    TemporaryBlocks.hold(fill);
+    try {
+      AgilityParents.sprintJump(bench);
+      AgilityParents.leftClickAir(bench);
+
+      assertThat(fill.isAir()).isFalse();
+    } finally {
+      TemporaryBlocks.release(fill);
+    }
   }
 
   @Test

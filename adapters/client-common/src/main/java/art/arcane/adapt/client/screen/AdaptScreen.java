@@ -517,6 +517,7 @@ public abstract class AdaptScreen extends KitScreen {
             case Route.Skill skill -> "skill:" + skill.skillId();
             case Route.Adaptation adaptation -> "adaptation:" + adaptation.adaptationId();
             case Route.Mutate mutate -> "mutate:" + mutate.skillId();
+            case Route.MutateLeads ignored -> "mutate-leads";
             case Route.Masterwork masterwork -> "masterwork:" + masterwork.skillId();
             case Route.Guide guide -> guide.pageId().isEmpty() ? "guide:" + guide.skillId() : "guide:" + guide.skillId() + ":" + guide.pageId();
         };

@@ -55,7 +55,7 @@ public class KineticsQuakeGuard extends SimpleAdaptation<KineticsQuakeGuard.Conf
     statLore(v, Format.f(getSafeFall(level), 1), 3);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     if (!(e.entity() instanceof PlayerRef p)) {
       return;

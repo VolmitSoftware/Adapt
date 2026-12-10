@@ -103,6 +103,18 @@ class UnarmedDisarmTest {
     assertThat(drowned.equipment(EquipmentSlot.MAIN_HAND).type().isAir()).isTrue();
   }
 
+  @Test
+  void wornArmorDropsOnlyAtTheMobsDropChance() {
+    FakeLiving zombie = zombie();
+    zombie.setEquipment(EquipmentSlot.HEAD, FakeItem.of("iron_helmet"));
+    zombie.setEquipmentDropChance(EquipmentSlot.HEAD, Float.MIN_VALUE);
+
+    adapt.post(punch(zombie));
+
+    assertThat(platform.world().items()).isEmpty();
+    assertThat(zombie.equipment(EquipmentSlot.HEAD).type().isAir()).isTrue();
+  }
+
   private FakeLiving zombie() {
     FakeLiving zombie = new FakeLiving(Id.minecraft("zombie"), new Loc(platform.world(), 1.5D, 61D, 0.5D));
     zombie.trait(EntityTrait.MONSTER);

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.discovery;
 
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBlocking;
@@ -70,6 +71,24 @@ class AimedWarningTest {
     assertThat(arrow().isCancelled()).isFalse();
   }
 
+  @Test
+  void aShieldRaisedOnABlockWhoseUseIsDeniedStillTurnsTheArrowBack() {
+    warn(1);
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DEFAULT));
+    bench.player.setBlocking(true);
+
+    assertThat(arrow().isCancelled()).isTrue();
+  }
+
+  @Test
+  void aRaiseWhoseItemUseIsDeniedLetsTheArrowThrough() {
+    warn(1);
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DENY));
+    bench.player.setBlocking(true);
+
+    assertThat(arrow().isCancelled()).isFalse();
+  }
+
   private void warn(int level) {
     bench.ability("discovery", "blocking", AbilitySlot.SECOND, level);
     bench.handler("discovery", "blocking", AbilitySlot.SECOND, AimedWarning.class).onTick();
@@ -78,7 +97,7 @@ class AimedWarningTest {
 
   private void raise() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     bench.player.setBlocking(true);
   }
 

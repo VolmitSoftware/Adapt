@@ -99,7 +99,7 @@ public final class RunningBlink extends PairAbility<RunningBlink.Config> {
 
   /** The refilled mid-air charges as a row of pips above the hotbar, where the client draws HUD widgets. */
   private static void showCharges(PlayerRef player, Skyrunner skyrunner) {
-    int max = skyrunner.getMidAirCharges(skyrunner.getLevel(player));
+    int max = skyrunner.getMidAirCharges(skyrunner.getActiveLevel(player));
     if (max <= 0) {
       return;
     }

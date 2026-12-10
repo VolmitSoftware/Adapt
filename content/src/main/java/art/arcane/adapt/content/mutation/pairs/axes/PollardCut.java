@@ -52,7 +52,7 @@ public final class PollardCut extends PairAbility<PollardCut.Config> {
     statLore(v, byLevel(getConfig().plantsByLevel, level), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     if ((e.action() != InteractAction.LEFT_CLICK_AIR && e.action() != InteractAction.LEFT_CLICK_BLOCK)) {
       return;

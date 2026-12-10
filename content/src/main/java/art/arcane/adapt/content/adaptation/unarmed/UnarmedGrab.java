@@ -249,9 +249,7 @@ public final class UnarmedGrab {
 
     Throw tuning = throwAtLevel.apply(owner.getActiveLevel(player));
     cooldown.mark(player.uuid(), tuning.cooldownMillis());
-    if (!owner.masterworked(player)) {
-      player.setExhaustion(player.exhaustion() + (float) tuning.exhaustion());
-    }
+    player.setExhaustion(player.exhaustion() + (float) tuning.exhaustion());
     UnarmedGrapple.throwFx(owner, player);
     onHurled.hurled(player, target);
   }

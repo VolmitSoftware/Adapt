@@ -38,6 +38,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
@@ -84,6 +85,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 import art.arcane.adapt.content.fx.TradeLooks;
@@ -293,7 +295,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     // Vanilla bundle use dies here whether or not the player learned the
     // adaptation, so an unlearned backpack is dormant instead of a bundle.
     e.setUseItem(UseResult.DENY);
-    if (p.isSneaking() || !hasActiveAdaptation(p) || itemUseAlreadyDenied) {
+    if (p.isSneaking() || !hasActiveAdaptation(p) || itemUseAlreadyDenied || BlockClicks.opensBlock(e)) {
       return;
     }
 
@@ -313,8 +315,8 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     if (p.isSneaking() || !hasActiveAdaptation(p)) {
       return;
     }
-    if (e.action() == InteractAction.RIGHT_CLICK_BLOCK
-        && (e.isCancelled() || e.clickedBlock() == null || items().isInteractable(e.clickedBlock().type()))) {
+    if (e.action() == InteractAction.RIGHT_CLICK_BLOCK && (e.isCancelled() || e.clickedBlock() == null)
+        || BlockClicks.opensBlock(e)) {
       return;
     }
     int slot = carriedSlot(p);
@@ -377,10 +379,9 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
         : openSlotView(p, id, capacity, stored, live);
 
     view.storedBytes = BackpackItem.storedBytes(hand);
+    view.saved = stored;
     views.put(p.uuid(), view);
-    MenuSkin skin = live
-        ? liveSkin(view, view.mode == BackpackItem.Mode.BUNDLE ? BackpackItem.heapWeight(view.heap) : view.kept.length)
-        : skin(view.mode, view.size);
+    MenuSkin skin = windowSkin(view, view.mode == BackpackItem.Mode.BUNDLE ? BackpackItem.heapWeight(view.heap) : view.kept.length);
     StorageView window = AdaptApi.platform().menus().openStorage(p, Text.key("adapt.items.backpack.name").resolve(),
         view.size, skin, this::windowClosed);
     if (window == null) {
@@ -407,29 +408,22 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   }
 
   /**
-   * How clients that can draw it dress the window: slots as stores in one panel, or the bundle's shown stacks as stores
-   * over a nav row whose arrows are buttons, its count a readout and its filler page. A 9-slot window opens as a
-   * dispenser and wears the slot skin on its 3 by 3 grid. Null for any other size.
+   * How clients that can draw it dress the window: slots as stores in one panel, or the bundle's stacks shown by
+   * {@code layout} as stores over a nav row whose arrows are buttons, its count a readout and its filler page; rows the
+   * layout does not use are absent. {@code note} is the count on the title line, which clients that draw no skin read
+   * in the title. A 9-slot window opens as a dispenser and wears the slot skin on its 3 by 3 grid. Null for any other
+   * size.
    */
-  static MenuSkin skin(BackpackItem.Mode mode, int size) {
-    MenuSkin.Builder skin = mode == BackpackItem.Mode.BUNDLE
-        ? bundleSkin(size, BackpackItem.BundleLayout.fixed(size))
-        : slotSkin(size);
-    return skin == null ? null : skin.build();
+  static MenuSkin skin(BackpackItem.Mode mode, int size, BackpackItem.BundleLayout layout, String note) {
+    MenuSkin.Builder skin = mode == BackpackItem.Mode.BUNDLE ? bundleSkin(size, layout) : slotSkin(size);
+    return skin == null ? null : skin.note(note).build();
   }
 
-  /**
-   * The skin a client that draws skins sees, redrawn on every change: the window's skin with the count on its title
-   * line, and a bundle view showing only the rows its layout uses.
-   */
-  private static MenuSkin liveSkin(BackpackView view, int used) {
+  /** The skin of the open window, redrawn on every change: the count of what it holds against what it can. */
+  private static MenuSkin windowSkin(BackpackView view, int used) {
     boolean bundle = view.mode == BackpackItem.Mode.BUNDLE;
-    MenuSkin.Builder skin = bundle ? bundleSkin(view.size, view.layout) : slotSkin(view.size);
-    if (skin == null) {
-      return null;
-    }
     int total = bundle ? BackpackItem.capacityWeight(view.capacity) : view.size;
-    return skin.note(used + "/" + total).build();
+    return skin(view.mode, view.size, view.layout, used + "/" + total);
   }
 
   private static MenuSkin.Builder slotSkin(int size) {
@@ -596,7 +590,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
       return;
     }
 
-    if (views.get(p.uuid()) != view) {
+    if (views.get(p.uuid()) != view || lostBacking(p, view)) {
       e.setCancelled(true);
       return;
     }
@@ -635,6 +629,18 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     return click == ClickKind.RIGHT || click == ClickKind.SHIFT_RIGHT;
   }
 
+  /**
+   * Whether the backpack left the player while its window was open (taken by another feature or plugin). The window
+   * then stops taking clicks and closes, so nothing shown in it can be taken out next to the copy the backpack carries.
+   */
+  private boolean lostBacking(PlayerRef p, BackpackView view) {
+    if (backing(p, view.backpackId) != null) {
+      return false;
+    }
+    persist(p, view);
+    return true;
+  }
+
   private boolean guardsBackingItem(PlayerRef p, BackpackView view, InventoryClickEvent e) {
     String id = view.backpackId;
     if (!clickedView(e, view) && isBacking(e.currentItem(), id)) {
@@ -664,7 +670,42 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
       return;
     }
 
+    saveFloor(p, view, e);
     markDirty(p, view);
+  }
+
+  /**
+   * Writes the window without every stack {@code e} can take out of it, before the click lands. The platform applies
+   * the click after its handlers and the full write waits a tick, so until then the backing never also carries a stack
+   * the player may already hold; if the backing leaves in that tick, {@link #abandon} pays out what the window holds
+   * beyond this write.
+   */
+  private void saveFloor(PlayerRef p, BackpackView view, InventoryClickEvent e) {
+    ItemRef[] floor = slotContents(view.inventory);
+    boolean taking = false;
+    for (int index = 0; index < floor.length; index++) {
+      if (floor[index] != null && mayTake(e.action(), e.rawSlot() == index, e.cursor(), floor[index])) {
+        floor[index] = null;
+        taking = true;
+      }
+    }
+    ItemRef backing = taking ? backing(p, view.backpackId) : null;
+    if (backing == null) {
+      return;
+    }
+    BackpackItem.write(backing, BackpackItem.Data.of(view.backpackId, view.mode, view.capacity, BackpackItem.countStored(floor)),
+        floor);
+    view.storedBytes = BackpackItem.storedBytes(backing);
+    view.saved = floor;
+  }
+
+  /** Whether a click with {@code action} can move {@code stack} out of its window slot, {@code clicked} or not. */
+  static boolean mayTake(InventoryAction action, boolean clicked, ItemRef cursor, ItemRef stack) {
+    return switch (action) {
+      case UNKNOWN -> true;
+      case COLLECT_TO_CURSOR -> clicked || isEmpty(cursor) || cursor.isSimilar(stack);
+      default -> clicked;
+    };
   }
 
   private ItemRef incomingSlotDeposit(PlayerRef p, BackpackView view, InventoryClickEvent e) {
@@ -705,7 +746,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
       return;
     }
 
-    if (views.get(p.uuid()) != view || view.mode == BackpackItem.Mode.BUNDLE) {
+    if (views.get(p.uuid()) != view || view.mode == BackpackItem.Mode.BUNDLE || lostBacking(p, view)) {
       e.setCancelled(true);
       return;
     }
@@ -757,9 +798,24 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
       return;
     }
 
+    // A number key or swap-hands puts that stack into the heap the way a click puts the cursor in; the shown copy never
+    // leaves the window.
+    if (e.click() == ClickKind.NUMBER_KEY) {
+      int hotbar = e.hotbarButton();
+      if (hotbar >= 0) {
+        ItemRef held = p.inventory().item(hotbar);
+        deposit(p, view, held, held.amount(), (ItemRef rest) -> p.inventory().setItem(hotbar, rest));
+      }
+      return;
+    }
+    if (e.click() == ClickKind.SWAP_OFFHAND) {
+      deposit(p, view, p.inventory().offHand(), p.inventory().offHand().amount(), p.inventory()::setOffHand);
+      return;
+    }
+
     ItemRef cursor = e.cursor();
     if (!isEmpty(cursor)) {
-      depositCursor(p, view, cursor, isRightClick(e.click()) ? 1 : cursor.amount());
+      deposit(p, view, cursor, isRightClick(e.click()) ? 1 : cursor.amount(), p.inventory()::setCursor);
       return;
     }
 
@@ -775,24 +831,25 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     };
   }
 
-  private void depositCursor(PlayerRef p, BackpackView view, ItemRef cursor, int amount) {
-    if (!acceptsDeposit(p, view, cursor)) {
+  /** Moves up to {@code amount} of {@code source} into the heap and hands what is left to {@code rest}. */
+  private void deposit(PlayerRef p, BackpackView view, ItemRef source, int amount, Consumer<ItemRef> rest) {
+    if (isEmpty(source) || !acceptsDeposit(p, view, source)) {
       return;
     }
 
-    int accepted = acceptableAmount(view, cursor, amount);
+    int accepted = acceptableAmount(view, source, amount);
     if (accepted <= 0) {
       decline(p, Text.key("adapt.crafting.backpacks.deny_full"));
       return;
     }
 
-    view.heap = BackpackItem.deposit(view.heap, detach(cursor), accepted);
+    view.heap = BackpackItem.deposit(view.heap, detach(source), accepted);
     cue(p.eyeLocation(), FxCue.of(CraftingDeclarations.CUE_BACKPACK_INSERT), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
         (FxEmitter emitter) -> {
         });
-    ItemRef remainder = cursor.copy();
-    remainder.setAmount(cursor.amount() - accepted);
-    p.inventory().setCursor(remainder.amount() <= 0 ? items().empty() : remainder);
+    ItemRef remainder = source.copy();
+    remainder.setAmount(source.amount() - accepted);
+    rest.accept(remainder.amount() <= 0 ? items().empty() : remainder);
     commitBundle(p, view);
   }
 
@@ -1054,6 +1111,12 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
       used = BackpackItem.countStored(contents);
     }
 
+    ItemRef backing = backing(p, view.backpackId);
+    if (backing == null) {
+      abandon(p, view, contents);
+      return;
+    }
+
     List<ItemRef> evicted = new ArrayList<>();
     ItemRef[] read = contents;
     contents = trimToCeiling(contents, getConfig().maxStoredBytes, evicted);
@@ -1077,42 +1140,70 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
       used = BackpackItem.countStored(contents);
     }
 
-    ItemRef backing = backing(p, view.backpackId);
-    if (backing == null) {
-      AdaptApi.log().warn("Backpack " + view.backpackId + " left " + p.uuid()
-          + " while open; returning its contents.");
-      for (ItemRef stack : contents) {
-        deliver(p, stack);
-      }
-      for (ItemRef stack : evicted) {
-        deliver(p, stack);
-      }
-      // The view is now a phantom copy of what was just delivered. Empty it and
-      // close it, or the displayed stacks could be taken out a second time.
-      view.heap = new ArrayList<>();
-      for (int index = 0; index < view.inventory.size(); index++) {
-        view.inventory.clear(index);
-      }
-      if (views.remove(p.uuid(), view) && p.isOnline()) {
-        AdaptApi.scheduler().runEntity(p, p::closeInventory);
-      }
-      return;
-    }
-
     // Mutated in place rather than swapped back through the inventory so a
     // death drop snapshot taken from this same stack still carries the write.
     BackpackItem.write(backing, BackpackItem.Data.of(view.backpackId, view.mode, view.capacity, used), contents);
     look(backing, view.mode, used, view.capacity, views.get(p.uuid()) == view);
     view.storedBytes = BackpackItem.storedBytes(backing);
-    if (view.live) {
-      MenuSkin skin = liveSkin(view, used);
-      if (skin != null) {
-        view.window.reskin(skin);
-      }
+    view.saved = contents;
+    MenuSkin skin = windowSkin(view, used);
+    if (skin != null) {
+      view.window.reskin(skin);
     }
     for (ItemRef stack : evicted) {
       deliver(p, stack);
     }
+  }
+
+  /**
+   * The backpack left the player while its window was open. The stack still carries what was last written to it, so
+   * only what the window gained since then comes back; the window is emptied and closed so nothing in it is taken twice.
+   */
+  private void abandon(PlayerRef p, BackpackView view, ItemRef[] contents) {
+    AdaptApi.log().warn("Backpack " + view.backpackId + " left " + p.uuid() + " while open; returning what it had not saved.");
+    for (ItemRef stack : unsaved(contents, view.saved)) {
+      deliver(p, stack);
+    }
+    view.heap = new ArrayList<>();
+    for (int index = 0; index < view.inventory.size(); index++) {
+      view.inventory.clear(index);
+    }
+    if (views.remove(p.uuid(), view) && p.isOnline()) {
+      AdaptApi.scheduler().runEntity(p, p::closeInventory);
+    }
+  }
+
+  /** What {@code contents} holds beyond {@code saved}, matched by similar stacks whatever the arrangement. */
+  static List<ItemRef> unsaved(ItemRef[] contents, ItemRef[] saved) {
+    List<ItemRef> left = new ArrayList<>();
+    List<Integer> amounts = new ArrayList<>();
+    for (ItemRef stack : saved) {
+      if (!isEmpty(stack)) {
+        left.add(stack);
+        amounts.add(stack.amount());
+      }
+    }
+    List<ItemRef> owed = new ArrayList<>();
+    for (ItemRef stack : contents) {
+      if (isEmpty(stack)) {
+        continue;
+      }
+      int amount = stack.amount();
+      for (int index = 0; index < left.size() && amount > 0; index++) {
+        int remaining = amounts.get(index);
+        if (remaining > 0 && left.get(index).isSimilar(stack)) {
+          int matched = Math.min(amount, remaining);
+          amounts.set(index, remaining - matched);
+          amount -= matched;
+        }
+      }
+      if (amount > 0) {
+        ItemRef rest = stack.copy();
+        rest.setAmount(amount);
+        owed.add(rest);
+      }
+    }
+    return owed;
   }
 
   /**
@@ -1491,6 +1582,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     private List<BackpackItem.HeapSlot> heap = new ArrayList<>();
     private int page;
     private int storedBytes;
+    private ItemRef[] saved = new ItemRef[0];
 
     private BackpackView(String backpackId, BackpackItem.Mode mode, int capacity, boolean live) {
       this.backpackId = backpackId;

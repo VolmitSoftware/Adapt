@@ -64,6 +64,9 @@ permissions:
   adapt.debug:
     description: Allows Adapt debug tools including debug mode and config migration
     default: op
+  adapt.debug.others:
+    description: Allows turning debug mode on or off for other players
+    default: op
   adapt.configurator:
     description: Allows using the config editor, reloading configs and resetting them to defaults
     default: op

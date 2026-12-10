@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -111,7 +112,7 @@ public final class HideWall extends PairAbility<HideWall.Config> {
     int lost = 0;
     for (EntityRef entity : player.nearbyEntities(reach, reach, reach)) {
       if (entity instanceof MobRef mob && hunting(mob, player, now) && between(player, mob, wall)) {
-        mob.setTarget(null);
+        LoseTarget.drop(mob);
         hunts.remove(mob.uuid());
         hidden.put(mob.uuid(), new Hidden(player.uuid(), until));
         lost++;

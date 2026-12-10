@@ -25,7 +25,7 @@ wardens = "Hit a creature near your guard golem or skeleton: it is slowed {slow}
 masterwork = "You can keep one more masterwork golem."
 
 [golemancy.animus_binding]
-masterwork = "Binding a golem costs no experience levels."
+masterwork = "The binding ritual takes half as long."
 
 [golemancy.frost_frame]
 masterwork = "When a frost golem's snowball freezes a target, it throws a bonus snowball at another hostile nearby."

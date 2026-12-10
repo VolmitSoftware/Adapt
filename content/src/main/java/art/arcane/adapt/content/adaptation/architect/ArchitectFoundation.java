@@ -149,7 +149,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
     }
 
     PlayerRef p = e.player();
-    if (!holding(p) && preference(p, CONTROL) == Control.HOLD) {
+    if (p.vehicle() != null || !holding(p) && preference(p, CONTROL) == Control.HOLD) {
       return;
     }
 
@@ -242,7 +242,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
     temporaryBlocks.spare(e.blocks());
   }
 
-  @Handle(priority = EventPriority.HIGHEST)
+  @Handle(priority = EventPriority.LOWEST)
   public void on(BlockBreakEvent e) {
     temporaryBlocks.on(e);
   }

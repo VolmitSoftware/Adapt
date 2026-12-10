@@ -73,7 +73,6 @@ final class ThornsHits {
         return;
       }
       double before = target.health();
-      target.setNoDamageTicks(0);
       AbilityDamage.deal(target, damage, player);
       double drained = Math.max(0D, before - (target.isDead() ? 0D : target.health()));
       if (drained > 0D) {
@@ -103,7 +102,6 @@ final class ThornsHits {
     AdaptApi.scheduler().runEntity(target, () -> {
       if (target.isValid() && !target.isDead() && AdaptationDamageTargets.allows(target, false)
           && owner.canDamageTarget(player, target)) {
-        target.setNoDamageTicks(0);
         AbilityDamage.deal(target, damage, player);
       }
     });

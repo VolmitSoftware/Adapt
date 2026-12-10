@@ -25,6 +25,7 @@
   "adapt.screen.one_path": "Шедевр или мутация, не оба. Навсегда.",
   "adapt.screen.mutate_closed": "Закрыто шедевром",
   "adapt.screen.mutate_warning": "Навсегда. Без шедевра для обоих навыков.",
+  "adapt.screen.mutate_no_leads": "Пока ни один навык не может возглавить мутацию",
   "adapt.screen.masterwork_perk": "Преимущество",
   "adapt.screen.masterwork_adaptations": "Адаптации",
   "adapt.screen.masterwork_when_learned": "После изучения",

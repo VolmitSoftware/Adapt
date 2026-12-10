@@ -27,6 +27,7 @@ import art.arcane.adapt.util.common.compat.PaperApi;
 import art.arcane.adapt.util.common.compat.PaperCompat;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -327,11 +328,17 @@ final class EntityTranslations {
     }
   };
 
-  /** Hands back the arrow a bow already drew when a handler cancels the shot, as the mod loaders do. */
+  /**
+   * Hands back the arrow a bow already drew when a handler cancels the shot, as the mod loaders do. Bukkit reports
+   * every shot as consuming, so an arrow the bow never took (Infinity, creative) is told apart by its creative-only
+   * pickup, which vanilla gives exactly those arrows.
+   */
   private static void refundArrow(org.bukkit.event.entity.EntityShootBowEvent event) {
     ItemStack ammo = event.getConsumable();
     if (!(event.getEntity() instanceof Player player) || ammo == null || PaperApi.isEmpty(ammo)
-        || event.getBow() == null || event.getBow().getType() != Material.BOW) {
+        || event.getBow() == null || event.getBow().getType() != Material.BOW
+        || (event.getProjectile() instanceof AbstractArrow arrow
+        && arrow.getPickupStatus() == AbstractArrow.PickupStatus.CREATIVE_ONLY)) {
       return;
     }
     ItemStack back = ammo.clone();

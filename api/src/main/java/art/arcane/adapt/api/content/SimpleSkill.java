@@ -176,12 +176,20 @@ public abstract non-sealed class SimpleSkill<T extends SkillConfig> extends Simp
 
   /** Adds a Mastery a player who masterworked this skill can buy; see {@link Mastery}. */
   protected final void registerMastery(Id id, Text label, List<Id> members, Mastery.Voice voice) {
-    masteries.add(new Mastery(id, label, members, voice, false));
+    masteries.add(new Mastery(id, label, members, List.of(), voice, false));
+  }
+
+  /**
+   * Adds a Mastery whose joint effect runs through {@code carriers}, some of its members: a server where none of
+   * them is registered does not offer it.
+   */
+  protected final void registerMastery(Id id, Text label, List<Id> members, List<Id> carriers, Mastery.Voice voice) {
+    masteries.add(new Mastery(id, label, members, carriers, voice, false));
   }
 
   /** Adds a Mastery that players who masterworked this skill before Masteries were bought hold at no cost. */
   protected final void registerInheritedMastery(Id id, Text label, List<Id> members, Mastery.Voice voice) {
-    masteries.add(new Mastery(id, label, members, voice, true));
+    masteries.add(new Mastery(id, label, members, List.of(), voice, true));
   }
 
   @Override

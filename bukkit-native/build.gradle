@@ -22,7 +22,7 @@ tasks.named('jar', Jar).configure {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
-    jvmArgs('-XX:+EnableDynamicAgentLoading')
+    jvmArgs('-XX:+EnableDynamicAgentLoading', '-Dnet.bytebuddy.experimental=true')
     testLogging {
         events('failed')
         exceptionFormat = 'full'

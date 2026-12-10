@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.ChunkPos;
@@ -64,6 +65,43 @@ class StasisKennelTest extends GolemAbilityTest {
     FakeLiving wolf = pet(2.5D);
 
     click(wolf);
+    bench.advance((int) (UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS) + 1);
+    click(wolf);
+
+    assertThat(wolf.hasAi()).isTrue();
+    assertThat(wolf.isInvulnerable()).isFalse();
+  }
+
+  @Test
+  void clicksInTheTicksAfterTheFreezeLeaveThePetHeld() {
+    learn(1);
+    rig.learn("golemancy", GrandOverseer.class, 1);
+    bench.player.holding(GolemItems.crook());
+    FakeLiving wolf = pet(2.5D);
+
+    click(wolf);
+    for (int tick = 1; tick <= 4; tick++) {
+      bench.advance(1);
+      assertThat(click(wolf).isCancelled()).isTrue();
+      assertThat(wolf.hasAi()).isFalse();
+      assertThat(wolf.isInvulnerable()).isTrue();
+    }
+  }
+
+  @Test
+  void aHeldFreezeClickNeverWakesThePetAndAFreshClickDoes() {
+    learn(1);
+    rig.learn("golemancy", GrandOverseer.class, 1);
+    bench.player.holding(GolemItems.crook());
+    FakeLiving wolf = pet(2.5D);
+    click(wolf);
+    for (int tick = 4; tick <= 40; tick += 4) {
+      bench.advance(4);
+      click(wolf);
+      assertThat(wolf.hasAi()).isFalse();
+    }
+
+    bench.advance((int) (UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS) + 1);
     click(wolf);
 
     assertThat(wolf.hasAi()).isTrue();

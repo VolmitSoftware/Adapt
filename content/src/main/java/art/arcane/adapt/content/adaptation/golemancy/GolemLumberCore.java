@@ -118,7 +118,7 @@ public class GolemLumberCore extends SimpleAdaptation<GolemLumberCore.Config> {
 
   @Override
   public boolean isPlayerPreferenceVisible(PlayerProfile player, PlayerPreference<?> preference) {
-    return preference != GolemancyPreferences.LEAF_SWEEP || GolemancyRules.unlocked(getLevel(player), getConfig().leafSweepLevel);
+    return preference != GolemancyPreferences.LEAF_SWEEP || GolemancyRules.unlocked(ownerEffectLevel(player.uuid()), getConfig().leafSweepLevel);
   }
 
   @Override

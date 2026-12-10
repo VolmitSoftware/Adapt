@@ -114,20 +114,13 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
         return;
       }
 
-      boolean masterwork = masterworked(p);
       if (!getConfig().useConsumable) {
-        if (masterwork) {
-          if (grantSpeedBurst(p, level, getConfig().baseEffectbyLevel * level, getConfig().stackBuff)) {
-            addStat(p, "hunter.speed.activations", 1);
-          }
-        } else if (p.foodLevel() == 0) {
+        if (p.foodLevel() == 0) {
           if (getConfig().poisonPenalty) {
-            addPotionStacks(p, POISON, getConfig().basePoisonFromLevel - level, getConfig().baseHungerDuration, getConfig().stackPoisonPenalty);
+            addPotionStacks(p, POISON, getConfig().basePoisonFromLevel - costLevel(level), getConfig().baseHungerDuration, getConfig().stackPoisonPenalty);
           }
-
-        } else if (grantSpeedBurst(p, level, getConfig().baseEffectbyLevel * level, getConfig().stackBuff)) {
-          addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - level, getConfig().baseHungerDuration * level, getConfig().stackHungerPenalty);
-          addStat(p, "hunter.speed.activations", 1);
+        } else {
+          fedBurst(p, level);
         }
       } else {
         Id mat = HunterConsumables.resolve(getConfig().consumable);
@@ -136,17 +129,15 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
             if (activateWithConsumable(p, mat, level)) {
               addStat(p, "hunter.speed.activations", 1);
             }
-          } else if (!masterwork) {
-            if (getConfig().poisonPenalty) {
-              addPotionStacks(p, POISON, getConfig().basePoisonFromLevel - level, getConfig().baseHungerDuration, getConfig().stackPoisonPenalty);
-            }
+          } else if (getConfig().poisonPenalty) {
+            addPotionStacks(p, POISON, getConfig().basePoisonFromLevel - costLevel(level), getConfig().baseHungerDuration, getConfig().stackPoisonPenalty);
           }
         }
       }
     }
   }
 
-  /** Masterwork: a kill sets off the speed burst with no hunger cost. */
+  /** Masterwork: a kill sets off the speed burst, paying the same Hunger as a burst from a hit taken. */
   @Handle
   public void on(EntityDeathEvent e) {
     PlayerRef killer = e.killer();
@@ -157,10 +148,18 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
     }
     AdaptApi.scheduler().runEntity(killer, () -> {
       int level = getActiveLevel(killer);
-      if (level > 0 && grantSpeedBurst(killer, level, getConfig().baseEffectbyLevel * level, getConfig().stackBuff)) {
-        addStat(killer, "hunter.speed.activations", 1);
+      if (level > 0 && !HunterStruck.suppressed(this, killer) && killer.foodLevel() > 0) {
+        fedBurst(killer, level);
       }
     });
+  }
+
+  /** Sets off the speed burst and charges its Hunger effect, as an unconsumed burst always does. */
+  private void fedBurst(PlayerRef p, int level) {
+    if (grantSpeedBurst(p, level, getConfig().baseEffectbyLevel * level, getConfig().stackBuff)) {
+      addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - costLevel(level), getConfig().baseHungerDuration * costLevel(level), getConfig().stackHungerPenalty);
+      addStat(p, "hunter.speed.activations", 1);
+    }
   }
 
   private boolean activateWithConsumable(PlayerRef p, Id material, int level) {

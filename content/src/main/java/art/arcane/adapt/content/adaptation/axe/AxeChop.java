@@ -167,7 +167,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
               .start();
       });
       if (BreakWavePort.current().available()) {
-        BlockRef top = AxeFelling.trunkTop(this, target, getRange(getLevel(p)));
+        BlockRef top = AxeFelling.trunkTop(this, target, getRange(getActiveLevel(p)));
         List<BlockRef> column = new ArrayList<>();
         for (int y = Math.max(target.y(), top.y() - chopCount(p) + 1); y <= top.y(); y++) {
           column.add(target.world().blockAt(target.x(), y, target.z()));
@@ -189,7 +189,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
     }
     int logsChopped = 0;
     for (int i = 0; i < chopCount(p); i++) {
-      if (AxeFelling.chopTop(this, target, getRange(getLevel(p)), p)) {
+      if (AxeFelling.chopTop(this, target, getRange(getActiveLevel(p)), p)) {
         logsChopped++;
         p.setCooldown(p.inventory().mainHand().type(), chopCooldownTicks(p));
         damageHand(p, chopWear(p));
@@ -234,11 +234,11 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
   }
 
   private int chopCooldownTicks(PlayerRef p) {
-    return masterworked(p) ? 0 : getCooldownTime(getLevelPercent(p));
+    return masterworked(p) ? 0 : getCooldownTime(getLearnedLevelPercent(p));
   }
 
   private int chopWear(PlayerRef p) {
-    return masterworked(p) ? 0 : getDamagePerBlock(getLevelPercent(p));
+    return masterworked(p) ? 0 : getDamagePerBlock(getLearnedLevelPercent(p));
   }
 
   private int getRange(int level) {

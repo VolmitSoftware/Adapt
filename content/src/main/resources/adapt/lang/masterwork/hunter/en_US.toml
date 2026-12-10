@@ -2,7 +2,7 @@
 # ([skill.hunter.mastery_perk] <mastery> is a Mastery's joint effect), and [hunter.<adaptation>] masterwork
 
 [skill.hunter]
-masterwork_perk = "Bloodrush: each hit you take raises your Struck boons one level, up to +{stacks}, for {time}; hitting back refreshes it. Struck boons cost no hunger and never poison you."
+masterwork_perk = "Bloodrush: each hit you take raises your Struck boons one level, up to +{stacks}, for {time}; hitting back refreshes it."
 masterwork_capstone = "At {stacks} Bloodrush stacks, your hits knock attackers back {factor}x as far."
 
 [skill.hunter.mastery]
@@ -46,7 +46,7 @@ masterwork = "Each of your hits while Strength lasts renews it."
 masterwork = "Switching targets keeps each mob's stacks for a while."
 
 [hunter.big_game]
-masterwork = "The damage bonus counts every boss-class mob."
+masterwork = "The damage bonus also counts hoglins, zoglins, piglin brutes, ghasts, evokers, polar bears and breezes."
 
 [hunter.blood_trail]
 masterwork = "Trails start below three quarters health instead of half."

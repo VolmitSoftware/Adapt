@@ -37,16 +37,16 @@ masterwork = "A hit at full Combo Chain stacks always disarms. Needs Combo Chain
 masterwork = "When a pressured target dies, its slowness and weakness jump to the nearest enemy."
 
 [unarmed.shockwave_clap]
-masterwork = "The clap costs no hunger and lightly damages everything it pushes."
+masterwork = "The clap lightly damages everything it pushes."
 
 [unarmed.iron_fists]
 masterwork = "Punching a soft block breaks it instantly."
 
 [unarmed.grapple]
-masterwork = "Throws cost no exhaustion, and a hurled target lands with a small shockwave."
+masterwork = "A hurled target lands with a small shockwave."
 
 [unarmed.second_wind]
-masterwork = "A bare-hand kill also refreshes your Combo Chain window. Needs Combo Chain."
+masterwork = "A bare-hand kill holds your Combo Chain window open 2 seconds longer, until your next hit. Needs Combo Chain."
 
 [unarmed.meditation]
 masterwork = "Meditation starts again 2 seconds after a fight and tolerates a little drift."

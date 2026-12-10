@@ -137,8 +137,7 @@ public class HunterJumpBoost extends SimpleAdaptation<HunterJumpBoost.Config> {
       return;
     }
 
-    boolean masterwork = masterworked(p);
-    if (!masterwork && !preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())) {
+    if (!preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())) {
       return;
     }
     int level = HunterStruck.raised(this, p, getActiveLevel(p));
@@ -149,15 +148,11 @@ public class HunterJumpBoost extends SimpleAdaptation<HunterJumpBoost.Config> {
     }
 
     if (!getConfig().useConsumable) {
-      if (masterwork) {
-        if (applyJumpBuff(p, level)) {
-          recordActivation(p);
-        }
-      } else if (p.foodLevel() == 0) {
+      if (p.foodLevel() == 0) {
         starvePenalty(p, level);
       } else if (applyJumpBuff(p, level)) {
-        addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - level,
-            getConfig().baseHungerDuration * level, getConfig().stackHungerPenalty);
+        addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - costLevel(level),
+            getConfig().baseHungerDuration * costLevel(level), getConfig().stackHungerPenalty);
         recordActivation(p);
       }
       return;
@@ -168,9 +163,7 @@ public class HunterJumpBoost extends SimpleAdaptation<HunterJumpBoost.Config> {
       return;
     }
     if (!p.inventory().contains(material, 1)) {
-      if (!masterwork) {
-        starvePenalty(p, level);
-      }
+      starvePenalty(p, level);
       return;
     }
     if (!canApplyJumpBuff(p, level) || !activateWithConsumable(p, material, level)) {
@@ -251,7 +244,7 @@ public class HunterJumpBoost extends SimpleAdaptation<HunterJumpBoost.Config> {
 
   private void starvePenalty(PlayerRef p, int level) {
     if (getConfig().poisonPenalty) {
-      addPotionStacks(p, POISON, getConfig().basePoisonFromLevel - level,
+      addPotionStacks(p, POISON, getConfig().basePoisonFromLevel - costLevel(level),
           getConfig().baseHungerDuration, getConfig().stackPoisonPenalty);
     }
     starveFx(p);

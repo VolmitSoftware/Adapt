@@ -67,6 +67,10 @@ public final class LastingSurvey extends PairAbility<LastingSurvey.Config> {
     if (known == null) {
       return;
     }
+    if (getActiveLevel(player) <= 0) {
+      surveys.remove(player.uuid());
+      return;
+    }
     long now = System.currentTimeMillis();
     known.removeIf((Survey survey) -> survey.expiresAt() < now);
     double near = getConfig().returnRadius * getConfig().returnRadius;

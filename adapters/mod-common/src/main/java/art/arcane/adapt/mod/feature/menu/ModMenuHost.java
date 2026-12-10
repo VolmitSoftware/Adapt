@@ -9,13 +9,13 @@ import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.platform.menu.MenuSession;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.world.BlockRef;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -23,6 +23,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -32,6 +35,7 @@ import java.util.function.Consumer;
 
 /** Adapt chest menus as vanilla chest windows that refuse every click (see {@link AdaptChestMenu}). */
 public final class ModMenuHost implements HostMenus {
+    private static final int SINGLE_ROWS = 3;
     private final Map<UUID, Session> sessions = new ConcurrentHashMap<>();
     private final Map<UUID, StorageView> storages = new ConcurrentHashMap<>();
 
@@ -56,14 +60,20 @@ public final class ModMenuHost implements HostMenus {
 
     @Override
     public StorageView openStorage(PlayerRef viewer, String title, int size, Consumer<StorageView> onClose) {
+        return openStorage(viewer, title, size, null, onClose);
+    }
+
+    /** Opens the window plain: these clients draw no skin, so the title carries the skin's note. */
+    @Override
+    public StorageView openStorage(PlayerRef viewer, String title, int size, MenuSkin skin, Consumer<StorageView> onClose) {
         ServerPlayer player = ModRefs.player(viewer);
-        ModStorageView view = new ModStorageView(viewer, size, (StorageView closed) -> {
+        ModStorageView view = new ModStorageView(viewer, size, title, (StorageView closed) -> {
             storages.remove(viewer.uuid(), closed);
             if (onClose != null) {
                 onClose.accept(closed);
             }
         });
-        if (!view.open(player, title)) {
+        if (!view.open(player, skin == null ? title : skin.vanillaTitle(title))) {
             return null;
         }
         storages.put(viewer.uuid(), view);
@@ -71,19 +81,23 @@ public final class ModMenuHost implements HostMenus {
     }
 
     @Override
-    public ChestWindow chestWindow(BlockRef block) {
+    public ContainerWindow containerWindow(BlockRef block) {
         ServerLevel level = ModRefs.world(block.world());
         BlockPos pos = ModRefs.pos(block.pos());
+        if (level.getBlockState(pos).getMenuProvider(level, pos) == null) {
+            return null;
+        }
         BlockEntity entity = level.getBlockEntity(pos);
-        if (!(entity instanceof ChestBlockEntity) && !(entity instanceof BarrelBlockEntity)) {
-            return null;
+        if (entity instanceof ChestBlockEntity) {
+            return ContainerWindow.chest(block.containerHalves().size() > 1 ? ChestMenu.MAX_ROWS : SINGLE_ROWS);
         }
-        MenuProvider provider = level.getBlockState(pos).getMenuProvider(level, pos);
-        if (provider == null) {
-            return null;
+        if (entity instanceof BarrelBlockEntity || entity instanceof ShulkerBoxBlockEntity) {
+            return ContainerWindow.chest(SINGLE_ROWS);
         }
-        int rows = entity instanceof ChestBlockEntity && block.containerHalves().size() > 1 ? ChestMenu.MAX_ROWS : 3;
-        return new ChestWindow(rows, provider.getDisplayName().getString());
+        if (entity instanceof DispenserBlockEntity) {
+            return ContainerWindow.DISPENSER;
+        }
+        return entity instanceof HopperBlockEntity ? ContainerWindow.HOPPER : ContainerWindow.STATION;
     }
 
     @Override
@@ -98,6 +112,10 @@ public final class ModMenuHost implements HostMenus {
             session.close();
         }
         sessions.clear();
+        for (StorageView view : new ArrayList<>(storages.values())) {
+            view.close();
+        }
+        storages.clear();
     }
 
     private final class Session implements MenuSession {

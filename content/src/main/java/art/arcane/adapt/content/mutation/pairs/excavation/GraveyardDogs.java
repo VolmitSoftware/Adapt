@@ -87,7 +87,7 @@ public final class GraveyardDogs extends PairAbility<GraveyardDogs.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     UUID digger = Graves.digger(e.entity());
     EntityRef by = e.directDamager();

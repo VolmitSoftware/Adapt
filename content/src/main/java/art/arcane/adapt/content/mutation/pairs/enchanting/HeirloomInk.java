@@ -15,6 +15,7 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.PrepareAnvilEvent;
@@ -41,15 +42,14 @@ public final class HeirloomInk extends PairAbility<HeirloomInk.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(PrepareAnvilEvent e) {
     PlayerRef player = e.player();
-    if (player != null) {
-      quoted.remove(player.uuid());
-    }
+    quoted.remove(player.uuid());
+    dropQuote(player);
     ItemRef sword = e.inputs().isEmpty() ? null : e.inputs().getFirst();
-    if (player == null || e.repairCost() <= 1 || !ItemKinds.isSword(sword) || SwordsHeirloomEdge.bankedBonus(sword) <= 0D
+    if (e.repairCost() <= 1 || !ItemKinds.isSword(sword) || SwordsHeirloomEdge.bankedBonus(sword) <= 0D
         || getActiveLevel(player) <= 0) {
       return;
     }
-    fire(player, null, player.location(), false, e);
+    quote(player, null, player.location(), false, e);
   }
 
   @Override
@@ -72,18 +72,20 @@ public final class HeirloomInk extends PairAbility<HeirloomInk.Config> {
   }
 
   /**
-   * Paper can charge the anvil's own cost even after the prepare event lowered it, so the levels charged for the
-   * taken result are checked a tick later and anything above the quoted cost is handed back.
+   * Taking the result spends the quote. Paper can charge the anvil's own cost even after the prepare event lowered it,
+   * so the levels charged for the taken result are checked a tick later and anything above the quoted cost is handed
+   * back.
    */
   @Handle(priority = EventPriority.MONITOR)
   public void on(InventoryClickEvent e) {
     PlayerRef player = e.player();
     Integer quote = quoted.get(player.uuid());
     if (quote == null || e.viewKind() != InventoryKind.ANVIL || e.rawSlot() != ANVIL_RESULT_SLOT
-        || e.currentItem() == null || e.currentItem().isEmpty()) {
+        || e.action() == InventoryAction.NOTHING || e.currentItem() == null || e.currentItem().isEmpty()) {
       return;
     }
     quoted.remove(player.uuid());
+    spendQuote(player);
     int before = player.level();
     AdaptApi.scheduler().runEntity(player, () -> {
       int overcharged = (before - player.level()) - quote;

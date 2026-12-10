@@ -6,6 +6,7 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
@@ -13,6 +14,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.testkit.FakeEntity;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
@@ -77,6 +79,28 @@ class RewoundThrowTest {
     assertThat(rewind().useItem()).isEqualTo(UseResult.DEFAULT);
   }
 
+  @Test
+  void aClockClickPaperPostsOnADeniedBlockStillRewinds() {
+    bench.ability("chronos", "axes", AbilitySlot.FIRST, 1);
+    bench.upgrade("axes", Worldsplitter.class, 1);
+    throwAndLand(10.5D);
+
+    assertThat(rewindOnDeniedBlock(UseResult.DEFAULT).useItem()).isEqualTo(UseResult.DENY);
+
+    assertThat(bench.player.hasCooldown(IRON_AXE)).isFalse();
+  }
+
+  @Test
+  void aDeniedClockUseOnADeniedBlockDoesNotRewind() {
+    bench.ability("chronos", "axes", AbilitySlot.FIRST, 1);
+    bench.upgrade("axes", Worldsplitter.class, 1);
+    throwAndLand(10.5D);
+
+    rewindOnDeniedBlock(UseResult.DENY);
+
+    assertThat(bench.player.hasCooldown(IRON_AXE)).isTrue();
+  }
+
   private void throwAndLand(double x) {
     bench.player.holding(FakeItem.tool(IRON_AXE, 250));
     clicks.click(InteractAction.LEFT_CLICK_AIR);
@@ -96,5 +120,11 @@ class RewoundThrowTest {
     bench.player.holding(new FakeItem(RecallKitBench.CLOCK, 1));
     bench.player.setSneaking(true);
     return clicks.click(InteractAction.RIGHT_CLICK_AIR);
+  }
+
+  private PlayerInteractEvent rewindOnDeniedBlock(UseResult useItem) {
+    bench.player.holding(new FakeItem(RecallKitBench.CLOCK, 1));
+    bench.player.setSneaking(true);
+    return bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, useItem));
   }
 }

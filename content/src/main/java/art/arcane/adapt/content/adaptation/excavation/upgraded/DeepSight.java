@@ -129,14 +129,14 @@ public class DeepSight extends SkillUpgrade<DeepSight.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityRemoveEvent e) {
     if (e.entity().type().equals(BLOCK_DISPLAY)) {
       markers.forget(e.entity().uuid());
     }
   }
 
-  @Handle(ignoreCancelled = false)
+  @Handle
   public void on(PlayerQuitEvent e) {
     UUID playerId = e.player().uuid();
     activeScans.remove(playerId);

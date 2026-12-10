@@ -29,6 +29,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
@@ -182,6 +183,36 @@ class SwordsMasteriesTest {
     hit(creeper(2.5D, 0.5D), 2D);
 
     assertThat(stacks()).isEqualTo(1);
+  }
+
+  @Test
+  void aMasterworkedCycloneWearsTheSwordTheAttackSwingsInPlace() {
+    platform.items().durability("iron_sword", 250);
+    learn(SwordsCrimsonCyclone.class, 1);
+    player.setSneaking(true);
+    ItemRef swung = player.inventory().mainHand();
+
+    adapt.post(new EntityDamageByEntityEvent(creeper(2.5D, 0.5D), player, player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("player_attack"), 2D, true, FinalDamage.IDENTITY));
+
+    assertThat(player.foodLevel()).isLessThan(20);
+    assertThat(player.inventory().mainHand()).isSameAs(swung);
+    assertThat(swung.damage()).isPositive();
+  }
+
+  @Test
+  void aMasterworkedMaxLevelCycloneCostsWhatThePlainMaxLevelCostsAndNoLess() {
+    platform.items().durability("iron_sword", 250);
+    SwordsCrimsonCyclone cyclone = find(SwordsCrimsonCyclone.class);
+    learn(SwordsCrimsonCyclone.class, cyclone.getMaxLevel());
+    player.setSneaking(true);
+    ItemRef swung = player.inventory().mainHand();
+
+    adapt.post(new EntityDamageByEntityEvent(creeper(2.5D, 0.5D), player, player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("player_attack"), 2D, true, FinalDamage.IDENTITY));
+
+    assertThat(swung.damage()).isEqualTo(2);
+    assertThat(player.foodLevel()).isEqualTo(19);
   }
 
   @Test
@@ -378,7 +409,7 @@ class SwordsMasteriesTest {
   @Test
   void aMasteryTheSkillDoesNotDeclareIsUnavailable() {
     Mastery venomed = Masteries.group(swords, VenomedEdge.ID);
-    Mastery foreign = new Mastery(Id.adapt("axes/forest_lord"), venomed.label(), venomed.members(), venomed.voice(), false);
+    Mastery foreign = new Mastery(Id.adapt("axes/forest_lord"), venomed.label(), venomed.members(), venomed.carriers(), venomed.voice(), false);
     long knowledge = profile.getData().getSkillLine("swords").getKnowledge();
 
     assertThat(Masteries.buy(profile.getData(), swords, foreign)).isEqualTo(Masteries.Purchase.UNAVAILABLE);

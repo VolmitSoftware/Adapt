@@ -69,7 +69,6 @@ public final class EchoTrident extends PairAbility<EchoTrident.Config> {
     if (!player.isOnline() || target.isDead() || !target.isValid()) {
       return;
     }
-    target.setNoDamageTicks(0);
     AbilityDamage.deal(target, damage, player);
     cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.ECHO_TRIDENT,
             FxArgs.builder().vector("from", player.eyeLocation().position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,

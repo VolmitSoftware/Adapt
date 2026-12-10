@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.decoy.Decoy;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -20,7 +21,6 @@ import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -167,7 +167,8 @@ public final class DecoyArcher extends PairAbility<DecoyArcher.Config> {
    * it over instead.
    */
   private @Nullable LivingRef drawn(EntityRef decoy, PlayerRef owner) {
-    double lure = StealthKit.lureRadius(decoy);
+    Decoy registered = StealthKit.registered(decoy);
+    double lure = registered == null ? 0D : registered.spec().lureRadius();
     Loc at = decoy.location();
     for (EntityRef entity : StealthCore.nearbyEntities(at, getConfig().range,
         (EntityRef candidate) -> candidate instanceof MobRef)) {
@@ -177,8 +178,8 @@ public final class DecoyArcher extends PairAbility<DecoyArcher.Config> {
       }
       LivingRef target = mob.target();
       Loc where = mob.location();
-      boolean lured = (mob.has(EntityTrait.MONSTER) || mob.has(EntityTrait.ENEMY))
-          && withinLure(where.x() - at.x(), where.y() - at.y(), where.z() - at.z(), lure);
+      boolean lured = withinLure(where.x() - at.x(), where.y() - at.y(), where.z() - at.z(), lure)
+          && registered.spec().lures().test(mob);
       if (draws(target == null ? null : target.uuid(), decoy.uuid(), owner.uuid(), lured)) {
         return mob;
       }

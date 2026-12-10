@@ -4,19 +4,15 @@ import art.arcane.adapt.api.hold.Hold;
 import art.arcane.adapt.api.hold.HoldPort;
 import art.arcane.adapt.api.hold.HoldSpec;
 import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.api.internal.HostPlatform;
 import art.arcane.adapt.client.link.FidelityChannels;
 import art.arcane.adapt.client.protocol.fidelity.MotionFrame;
-import art.arcane.adapt.mod.platform.ModPlatform;
 import art.arcane.adapt.mod.registry.ModRegistries;
 import art.arcane.adapt.mod.registry.entity.AdaptHoldAnchor;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -90,26 +86,6 @@ public final class ModHoldPort implements HoldPort {
             return null;
         }
         return living;
-    }
-
-    @Override
-    public Optional<Hold> beginBlock(PlayerRef holder, BlockRef block, HoldSpec spec) {
-        if (!available() || holder == null || block == null || runtime.busy(holder)) {
-            return Optional.empty();
-        }
-        if (block.isAir() || block.isLiquid() || block.blockEntityData() != null) {
-            return Optional.empty();
-        }
-        HostPlatform platform = ModPlatform.platform();
-        if (platform == null || !platform.protection().allows(holder, ProtectionCheck.BLOCK_BREAK, block.location(), null)) {
-            return Optional.empty();
-        }
-        double mass = HoldMath.blockMass(block.hardness());
-        double maxMass = Math.min(spec.maxMass(), runtime.settings().massCap());
-        if (!HoldMath.holdable(mass, maxMass)) {
-            return Optional.empty();
-        }
-        return runtime.beginBlock(holder, block, spec, mass, maxMass);
     }
 
     @Override

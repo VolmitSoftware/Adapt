@@ -86,7 +86,8 @@ class AxeThrowingAxeRecoveryTest extends AdaptTestBase {
             false,
             true,
             recoveryKey,
-            AxeThrow.flightDeadline(System.nanoTime(), 80L)
+            AxeThrow.flightDeadline(System.nanoTime(), 80L),
+            null
         )
     );
 
@@ -124,7 +125,8 @@ class AxeThrowingAxeRecoveryTest extends AdaptTestBase {
         false,
         true,
         recoveryKey,
-        deadline
+        deadline,
+        null
     );
     Loc sourceLocation = new Loc(mock(WorldRef.class), 1D, 2D, 3D);
     when(source.location()).thenReturn(sourceLocation);
@@ -161,7 +163,8 @@ class AxeThrowingAxeRecoveryTest extends AdaptTestBase {
         false,
         false,
         Id.adapt("throwing_axe_recovery_" + sourceId),
-        AxeThrow.flightDeadline(System.nanoTime(), 80L)
+        AxeThrow.flightDeadline(System.nanoTime(), 80L),
+        null
     );
     Loc sourceLocation = new Loc(mock(WorldRef.class), 1D, 2D, 3D);
     when(source.location()).thenReturn(sourceLocation);
@@ -229,7 +232,8 @@ class AxeThrowingAxeRecoveryTest extends AdaptTestBase {
         false,
         true,
         recoveryKey,
-        AxeThrow.flightDeadline(System.nanoTime(), 80L)
+        AxeThrow.flightDeadline(System.nanoTime(), 80L),
+        null
     );
 
     when(scheduler.runAt(same(impact), any(Runnable.class), anyLong()))
@@ -282,7 +286,8 @@ class AxeThrowingAxeRecoveryTest extends AdaptTestBase {
         false,
         true,
         recoveryKey,
-        AxeThrow.flightDeadline(System.nanoTime(), 80L)
+        AxeThrow.flightDeadline(System.nanoTime(), 80L),
+        null
     );
 
     when(host.player(ownerId)).thenReturn(owner);
@@ -370,7 +375,7 @@ class AxeThrowingAxeRecoveryTest extends AdaptTestBase {
     when(flying.entity()).thenReturn(entity);
     when(flying.active()).thenReturn(true);
     inFlight(adaptation).put(axeId, new AxeThrow.ThrownAxe(ownerId, axe, 9D, false, false, false,
-        Id.adapt("throwing_axe_recovery_" + axeId.toString().replace("-", "")), AxeThrow.flightDeadline(System.nanoTime(), 80L)));
+        Id.adapt("throwing_axe_recovery_" + axeId.toString().replace("-", "")), AxeThrow.flightDeadline(System.nanoTime(), 80L), null));
     moddedField(throwing, "moddedInFlight").put(axeId, flying);
     moddedField(null, "MODDED_AXES").put(axeId, ownerId);
     moddedField(null, "MODDED_TYPES").put(axeId, type);

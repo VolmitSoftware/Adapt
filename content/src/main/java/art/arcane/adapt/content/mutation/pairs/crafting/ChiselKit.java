@@ -70,7 +70,7 @@ public final class ChiselKit extends PairAbility<ChiselKit.Config> {
     return true;
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
     if (RECIPE.equals(e.recipeKey())) {
       int level = getActiveLevel(e.player());

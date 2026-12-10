@@ -102,7 +102,7 @@ public final class SkippingStone extends PairAbility<SkippingStone.Config> {
       if (water && skipped < blocks) {
         onWater = true;
         Vec3 velocity = player.velocity();
-        skipped += Math.max(velocity.withY(0D).length(), 0.1D);
+        skipped += Math.max(player.movement().withY(0D).length(), 0.1D);
         if (surface == null) {
           MotionPush.velocity(player, velocity.withY(Math.max(velocity.y(), 0D) + getConfig().skipLift));
         }

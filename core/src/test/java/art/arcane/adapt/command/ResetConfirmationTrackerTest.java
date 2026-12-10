@@ -18,7 +18,7 @@ class ResetConfirmationTrackerTest {
   @Test
   void consumesAMatchingConfirmationOnlyOnce() {
     ResetConfirmationTracker tracker = new ResetConfirmationTracker(TIMEOUT_MILLIS);
-    UUID senderId = UUID.randomUUID();
+    String senderId = UUID.randomUUID().toString();
     UUID targetId = UUID.randomUUID();
 
     assertThat(tracker.confirmOrRecord(senderId, targetId, 1_000L)).isFalse();
@@ -29,8 +29,8 @@ class ResetConfirmationTrackerTest {
   @Test
   void expiresAtTheExactTimeoutAndPrunesAbandonedSenders() {
     ResetConfirmationTracker tracker = new ResetConfirmationTracker(TIMEOUT_MILLIS);
-    UUID abandonedSender = UUID.randomUUID();
-    UUID activeSender = UUID.randomUUID();
+    String abandonedSender = UUID.randomUUID().toString();
+    String activeSender = UUID.randomUUID().toString();
     UUID targetId = UUID.randomUUID();
 
     assertThat(tracker.confirmOrRecord(abandonedSender, targetId, 1_000L)).isFalse();
@@ -43,7 +43,7 @@ class ResetConfirmationTrackerTest {
   @Test
   void changingTheTargetRequiresANewConfirmation() {
     ResetConfirmationTracker tracker = new ResetConfirmationTracker(TIMEOUT_MILLIS);
-    UUID senderId = UUID.randomUUID();
+    String senderId = UUID.randomUUID().toString();
     UUID firstTarget = UUID.randomUUID();
     UUID secondTarget = UUID.randomUUID();
 
@@ -55,7 +55,7 @@ class ResetConfirmationTrackerTest {
   @Test
   void rejectedDispatchCanRestoreConsumedConfirmation() {
     ResetConfirmationTracker tracker = new ResetConfirmationTracker(TIMEOUT_MILLIS);
-    UUID senderId = UUID.randomUUID();
+    String senderId = UUID.randomUUID().toString();
     UUID targetId = UUID.randomUUID();
 
     assertThat(tracker.confirmOrRecord(senderId, targetId, 1_000L)).isFalse();
@@ -68,7 +68,7 @@ class ResetConfirmationTrackerTest {
   @Test
   void concurrentConfirmationsCanConsumeThePendingResetOnlyOnce() throws Exception {
     ResetConfirmationTracker tracker = new ResetConfirmationTracker(TIMEOUT_MILLIS);
-    UUID senderId = UUID.randomUUID();
+    String senderId = UUID.randomUUID().toString();
     UUID targetId = UUID.randomUUID();
     assertThat(tracker.confirmOrRecord(senderId, targetId, 1_000L)).isFalse();
 

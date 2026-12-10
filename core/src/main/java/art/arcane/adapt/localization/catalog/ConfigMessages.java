@@ -13,6 +13,7 @@ public final class ConfigMessages {
   public static final TextKey FAILED_SET_VALUE = AdaptKeys.text("config.gui.failed_set_value", "Failed to set config value at &f{path}");
   public static final TextKey FAILED_PERSIST_UPDATE = AdaptKeys.text("config.gui.failed_persist_update", "Failed to persist config update: &f{error}");
   public static final TextKey RELOAD_REVERTED = AdaptKeys.text("config.gui.reload_reverted", "Config reload failed. Reverted file changes.");
+  public static final TextKey FILE_DOES_NOT_PARSE = AdaptKeys.text("config.gui.file_does_not_parse", "{file} does not parse: &f{error}");
   public static final TextKey UPDATED_VALUE = AdaptKeys.text("config.gui.updated_value", "Updated &f{path}&7 [{before}&7 -> {after}&7]");
   public static final TextKey TYPE_BOOLEAN = AdaptKeys.text("config.type.boolean", "Boolean");
   public static final TextKey TYPE_NUMBER = AdaptKeys.text("config.type.number", "Number");
@@ -35,10 +36,12 @@ public final class ConfigMessages {
   public static final TextKey LEFT_CLICK_TOGGLE = AdaptKeys.text("config.gui.left_click_toggle", "Left click: toggle");
   public static final TextKey LEFT_CLICK_NEXT_VALUE = AdaptKeys.text("config.gui.left_click_next_value", "Left click: next value");
   public static final TextKey RIGHT_CLICK_PREVIOUS_VALUE = AdaptKeys.text("config.gui.right_click_previous_value", "Right click: previous value");
-  public static final TextKey LEFT_CLICK_EDIT_CHAT = AdaptKeys.text("config.gui.left_click_edit_chat", "Left click: edit in chat");
-  public static final TextKey INPUT_UNAVAILABLE = AdaptKeys.text("config.gui.input_unavailable", "Config input service is unavailable.");
+  public static final TextKey LEFT_CLICK_EDIT = AdaptKeys.text("config.gui.left_click_edit", "Left click: edit");
+  public static final TextKey LEFT_CLICK_OPEN = AdaptKeys.text("config.gui.left_click_open", "Left click: open");
+  public static final TextKey RIGHT_CLICK_REMOVE = AdaptKeys.text("config.gui.right_click_remove", "Right click: remove");
+  public static final TextKey ADD_ENTRY = AdaptKeys.text("config.gui.add_entry", "Add entry");
+  public static final TextKey NEW_KEY = AdaptKeys.text("config.gui.new_key", "New key");
   public static final TextKey LEFT_CLICK_OPEN_SECTION = AdaptKeys.text("config.gui.left_click_open_section", "Left click: open section");
-  public static final TextKey READ_ONLY = AdaptKeys.text("config.gui.read_only", "Read-only");
   public static final TextKey UNSUPPORTED_TYPE = AdaptKeys.text("config.gui.unsupported_type", "Unsupported type");
   public static final TextKey CATEGORY_UI = AdaptKeys.text("config.category.ui", "UI");
   public static final TextKey CATEGORY_AUDIO = AdaptKeys.text("config.category.audio", "Audio");
@@ -92,11 +95,8 @@ public final class ConfigMessages {
   public static final TextKey HELP_ESCAPE = AdaptKeys.text("config.gui.help_escape", "ESC: back to parent page");
   public static final TextKey NAV_OPEN_SECTION = AdaptKeys.text("config.gui.nav_open_section", "LMB: open section");
   public static final TextKey ENTER_VALUE = AdaptKeys.text("config.input.enter_value", "&bEnter value for &f{label}");
-  public static final TextKey INPUT_PATH = AdaptKeys.text("config.input.path", "&bPath: &f{path}");
-  public static final TextKey EXPECTED_TYPE = AdaptKeys.text("config.input.expected_type", "&bExpected type: &f{type}");
   public static final TextKey TYPE_CANCEL = AdaptKeys.text("config.input.type_cancel", "&7Type &fcancel &7to abort.");
   public static final TextKey INPUT_TIMED_OUT = AdaptKeys.text("config.input.timed_out", "Config input timed out.");
-  public static final TextKey EDIT_CANCELLED = AdaptKeys.text("config.input.edit_cancelled", "Config edit cancelled.");
   public static final TextKey TRY_AGAIN_OR_CANCEL = AdaptKeys.text("config.input.try_again_or_cancel", "&7Try again or type &fcancel&7.");
   public static final TextKey UNKNOWN_TARGET_TYPE = AdaptKeys.text("config.input.unknown_target_type", "Unknown target type.");
   public static final TextKey EXPECTED_ONE_CHARACTER = AdaptKeys.text("config.input.expected_one_character", "Expected exactly one character.");
@@ -110,7 +110,6 @@ public final class ConfigMessages {
   public static final TextKey NULL = AdaptKeys.text("config.summary.null", "null");
   public static final TextKey MAP_SIZE = AdaptKeys.text("config.summary.map", "map({count})");
   public static final TextKey LIST_SIZE = AdaptKeys.text("config.summary.list", "list({count})");
-  public static final TextKey ARRAY = AdaptKeys.text("config.summary.array", "array");
 
   private ConfigMessages() {
   }
@@ -121,6 +120,7 @@ public final class ConfigMessages {
     builder.add(FAILED_SET_VALUE);
     builder.add(FAILED_PERSIST_UPDATE);
     builder.add(RELOAD_REVERTED);
+    builder.add(FILE_DOES_NOT_PARSE);
     builder.add(UPDATED_VALUE);
     builder.add(TYPE_BOOLEAN);
     builder.add(TYPE_NUMBER);
@@ -140,10 +140,12 @@ public final class ConfigMessages {
     builder.add(LEFT_CLICK_TOGGLE);
     builder.add(LEFT_CLICK_NEXT_VALUE);
     builder.add(RIGHT_CLICK_PREVIOUS_VALUE);
-    builder.add(LEFT_CLICK_EDIT_CHAT);
-    builder.add(INPUT_UNAVAILABLE);
+    builder.add(LEFT_CLICK_EDIT);
+    builder.add(LEFT_CLICK_OPEN);
+    builder.add(RIGHT_CLICK_REMOVE);
+    builder.add(ADD_ENTRY);
+    builder.add(NEW_KEY);
     builder.add(LEFT_CLICK_OPEN_SECTION);
-    builder.add(READ_ONLY);
     builder.add(UNSUPPORTED_TYPE);
     builder.add(CATEGORY_UI);
     builder.add(CATEGORY_AUDIO);
@@ -188,11 +190,8 @@ public final class ConfigMessages {
     builder.add(HELP_ESCAPE);
     builder.add(NAV_OPEN_SECTION);
     builder.add(ENTER_VALUE);
-    builder.add(INPUT_PATH);
-    builder.add(EXPECTED_TYPE);
     builder.add(TYPE_CANCEL);
     builder.add(INPUT_TIMED_OUT);
-    builder.add(EDIT_CANCELLED);
     builder.add(TRY_AGAIN_OR_CANCEL);
     builder.add(UNKNOWN_TARGET_TYPE);
     builder.add(EXPECTED_ONE_CHARACTER);
@@ -206,6 +205,5 @@ public final class ConfigMessages {
     builder.add(NULL);
     builder.add(MAP_SIZE);
     builder.add(LIST_SIZE);
-    builder.add(ARRAY);
   }
 }

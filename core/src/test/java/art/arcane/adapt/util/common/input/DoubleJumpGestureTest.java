@@ -2,6 +2,7 @@ package art.arcane.adapt.util.common.input;
 
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.platform.event.player.PlayerInput;
+import art.arcane.adapt.platform.event.player.PlayerInputEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleFlightEvent;
 import art.arcane.adapt.testkit.FakeGameContent;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -34,6 +35,7 @@ class DoubleJumpGestureTest {
   private boolean jumpKey;
   private boolean reportLate;
   private boolean countWater;
+  private TestAdapt adapt;
 
   @AfterEach
   void tearDown() {
@@ -73,6 +75,19 @@ class DoubleJumpGestureTest {
       assertThat(move(gesture, player, true)).isFalse();
       assertThat(move(gesture, player, false)).isFalse();
       assertThat(move(gesture, player, true)).isTrue();
+    });
+  }
+
+  @Test
+  void inputPacketTapBetweenTwoMovesNearTheTopOfAJumpCounts() {
+    withInput(false, (player, gesture) -> {
+      ground(player, gesture);
+      player.setOnGround(false);
+      press(player, true);
+      assertThat(gesture.update(player, countWater)).isFalse();
+      press(player, false);
+      press(player, true);
+      assertThat(gesture.update(player, countWater)).isTrue();
     });
   }
 
@@ -255,6 +270,11 @@ class DoubleJumpGestureTest {
     return gesture.update(player, countWater);
   }
 
+  private void press(FakePlayer player, boolean down) {
+    jumpKey = down;
+    adapt.post(new PlayerInputEvent(player, new PlayerInput(false, false, false, false, down, false, player.isSprinting())));
+  }
+
   private void withInput(boolean legacy, GestureCheck check) {
     TestPlatform platform = TestPlatform.builder(dataFolder).build();
     platform.host().runGame(legacy ? FakeGameContent.v1_20_1() : FakeGameContent.v26_3());
@@ -262,7 +282,8 @@ class DoubleJumpGestureTest {
       AdaptPorts.install(PlayerInputPort.class, player -> new PlayerInput(false, false, false, false, jumpKey, false,
           player.isSprinting()));
     }
-    try (TestAdapt adapt = TestAdapt.start(platform, List.of())) {
+    try (TestAdapt started = TestAdapt.start(platform, List.of())) {
+      adapt = started;
       FakePlayer player = platform.player("Jumper", 0.5, 64, 0.5);
       try {
         check.run(player, new DoubleJumpGesture());

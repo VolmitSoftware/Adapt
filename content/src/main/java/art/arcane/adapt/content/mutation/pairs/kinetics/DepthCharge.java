@@ -94,7 +94,7 @@ public final class DepthCharge extends PairAbility<DepthCharge.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && p.isInWater() && getActiveLevel(p) > 0 && KineticsKit.learned(KineticsWindburst.ID, p) > 0) {

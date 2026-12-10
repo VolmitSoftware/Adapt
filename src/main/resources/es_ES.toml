@@ -3164,7 +3164,7 @@ lore1 = "Daño de caída pagado con comida"
 lore2 = "Ventana de voltereta antes de aterrizar"
 lore3 = "Tiempo de recarga de la voltereta"
 lore = ["Daño de caída pagado con comida", "Ventana de voltereta antes de aterrizar", "Tiempo de recarga de la voltereta"]
-masterwork = "La voltereta absorbe su parte de la caída sin gastar comida."
+masterwork = "La voltereta se mantiene preparada el doble de tiempo, así que puedes agacharte antes durante la caída."
 
 [adapt.agility.slipstream_slide]
 usage = "Pulsa agacharse mientras esprintas"
@@ -3174,7 +3174,7 @@ lore1 = "Velocidad de deslizamiento (bloques/s)"
 lore2 = "Tiempo de recarga del deslizamiento"
 lore3 = "Nivel máximo: ralentiza a los mobs que atraviesas al deslizarte"
 lore = ["Velocidad de deslizamiento (bloques/s)", "Tiempo de recarga del deslizamiento", "Nivel máximo: ralentiza a los mobs que atraviesas al deslizarte"]
-masterwork = "Los deslizamientos no gastan hambre, y un Aterrizaje rodado logrado reinicia la recarga del deslizamiento."
+masterwork = "Un Aterrizaje rodado logrado reinicia la recarga del deslizamiento."
 hungry = "Demasiada hambre"
 
 [adapt.agility.air_dash]
@@ -3184,7 +3184,7 @@ description = "Lánzate hacia delante por el aire con velocidad puramente horizo
 lore1 = "Velocidad del impulso (bloques/s)"
 lore2 = "Cargas de impulso en el aire"
 lore = ["Velocidad del impulso (bloques/s)", "Cargas de impulso en el aire"]
-masterwork = "El impulso no gasta hambre y se activa desde cualquier salto, no solo desde un salto en carrera."
+masterwork = "El impulso se activa desde cualquier salto, no solo desde un salto en carrera."
 hungry = "Demasiada hambre"
 
 [adapt.agility.cat_reflexes]
@@ -3215,7 +3215,7 @@ name = "Maratonista"
 description = "Esprintar gasta menos saturación, así que corres más lejos antes de tener hambre."
 lore1 = "Reducción del consumo de saturación al correr"
 lore = ["Reducción del consumo de saturación al correr"]
-masterwork = "Correr y saltar en carrera no gastan nada de saturación."
+masterwork = "Correr te da Velocidad I."
 
 [adapt.agility.kip_up]
 usage = "Salta justo después de recibir un golpe"
@@ -3448,7 +3448,7 @@ lore5 = "Recarga tras empezar una tala"
 lore6 = "La tala se detiene cuando sueltas"
 lore7 = "La tala se detiene si cambias de hacha"
 lore = ["Probabilidad de conservar durabilidad por tronco", "La durabilidad restante del hacha y el hambre limitan cuántos troncos pueden caer", "El árbol se erosiona hacia fuera desde el corte", "Puntos de hambre por tronco", "Tiempo de recarga tras empezar una tala", "La tala se detiene cuando sueltas", "La tala se detiene si cambias de hacha"]
-masterwork = "Talar no gasta hambre."
+masterwork = "Talar se recarga en 15 segundos en vez de 30."
 
 [adapt.axe.throwing_axe]
 usage = "Clic izquierdo al aire con un hacha"
@@ -3610,7 +3610,7 @@ lore1 = "Porcentaje de daño redirigido"
 lore2 = "Alcance de interposición"
 lore3 = "Umbral de salud baja del aliado"
 lore = ["Porcentaje de daño redirigido", "Alcance de interposición", "Umbral de salud baja del aliado"]
-masterwork = "Interponer no gasta hambre y llega el doble de lejos."
+masterwork = "Interponer llega el doble de lejos."
 
 [adapt.brewing.lingering]
 name = "Brebaje Persistente"
@@ -3750,7 +3750,7 @@ trigger_join = "{first} + {second}"
 trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "El Parpadeo manual tiene prioridad sobre el Retorno con doble salto"
-masterwork = "El retorno ya no gasta el reloj, y las criaturas cerca del lugar donde desapareciste quedan ralentizadas."
+masterwork = "Las criaturas cerca del lugar donde desapareciste quedan ralentizadas."
 
 [adapt.chronos.time_bomb]
 usage = "Haz clic derecho con la bomba para lanzarla."
@@ -3862,6 +3862,7 @@ unable_open_section = "No se pudo abrir la sección de configuración: &f{path}"
 failed_set_value = "No se pudo establecer el valor de configuración en &f{path}"
 failed_persist_update = "No se pudo guardar la actualización de configuración: &f{error}"
 reload_reverted = "La recarga de la configuración falló. Se revirtieron los cambios del archivo."
+file_does_not_parse = "No se puede analizar {file}: &f{error}"
 updated_value = "Actualizado &f{path}&7 [{before}&7 -> {after}&7]"
 value = "Valor: &b{value}"
 path = "Ruta: {path}"
@@ -3871,10 +3872,7 @@ state_disabled = "Estado: desactivado"
 left_click_toggle = "Clic izquierdo: alternar"
 left_click_next_value = "Clic izquierdo: siguiente valor"
 right_click_previous_value = "Clic derecho: valor anterior"
-left_click_edit_chat = "Clic izquierdo: editar en el chat"
-input_unavailable = "El servicio de entrada de configuración no está disponible."
 left_click_open_section = "Clic izquierdo: abrir sección"
-read_only = "Solo lectura"
 unsupported_type = "Tipo no compatible"
 no_settings = "No hay ajustes en esta sección"
 configure_path = "Configurar: &f{path}"
@@ -3905,6 +3903,11 @@ page = "Página: {page}/{pages}"
 help_left_click = "Clic izquierdo: abrir/editar/alternar"
 help_escape = "ESC: volver a la página anterior"
 nav_open_section = "Clic izquierdo: abrir sección"
+left_click_edit = "Clic izquierdo: editar"
+left_click_open = "Clic izquierdo: abrir"
+right_click_remove = "Clic derecho: quitar"
+add_entry = "Añadir entrada"
+new_key = "Clave nueva"
 
 [adapt.config.gui.contains_settings]
 one = "Contiene {count} ajuste"
@@ -3947,11 +3950,8 @@ general = "General"
 
 [adapt.config.input]
 enter_value = "&bIntroduce un valor para &f{label}"
-path = "&bRuta: &f{path}"
-expected_type = "&bTipo esperado: &f{type}"
 type_cancel = "&7Escribe &fcancel &7para cancelar."
 timed_out = "Se agotó el tiempo de entrada de configuración."
-edit_cancelled = "Se canceló la edición de la configuración."
 try_again_or_cancel = "&7Inténtalo de nuevo o escribe &fcancel&7."
 unknown_target_type = "Tipo de destino desconocido."
 expected_one_character = "Se esperaba exactamente un carácter."
@@ -3967,7 +3967,6 @@ unnamed = "Sin nombre"
 null = "nulo"
 map = "mapa({count})"
 list = "lista({count})"
-array = "lista"
 
 [adapt.crafting.deconstruction]
 usage = "Suelta el objeto y luego agáchate + clic derecho sobre él con unas tijeras"
@@ -4017,7 +4016,7 @@ lore2 = "Los objetos dejados dentro se pierden al cerrar"
 lore3 = "Mesas válidas: yunque, mesa de trabajo, afilador, mesa de cartografía, cortapiedras, telar"
 lore = ["¡CUALQUIER OBJETO QUE OLVIDES EN LA MESA AL CERRARLA SE PIERDE PARA SIEMPRE!", "Los objetos dejados dentro se pierden al cerrar"]
 lore4 = "Hambre consumida por cada estación portátil abierta"
-masterwork = "Las estaciones portátiles no gastan hambre y se pueden reabrir tras 2 segundos."
+masterwork = "Las estaciones portátiles se pueden reabrir tras 2 segundos."
 
 [adapt.crafting.skulls]
 name = "Calaveras fabricables"
@@ -4115,7 +4114,8 @@ lore1 = "Mejores precios cuestan niveles de experiencia"
 lore2 = "Probabilidad de mejores precios"
 lore3 = "Niveles de experiencia gastados"
 lore = ["Mejores precios cuestan niveles de experiencia", "Probabilidad de mejores precios", "Niveles de experiencia gastados"]
-masterwork = "Los mejores precios ya no cuestan niveles de experiencia."
+masterwork = "Cuando los mejores precios no salen, tu barra de acción te lo dice."
+no_deal = "Esta vez no hay mejores precios"
 needs = "Necesita {levels} niveles"
 
 [adapt.discovery.better_mending]
@@ -4126,7 +4126,8 @@ lore1 = "Durabilidad por punto de experiencia"
 lore2 = "Puntos de experiencia máx. por reparación"
 lore3 = "Tiempo de recarga de la reparación"
 lore = ["Durabilidad por punto de experiencia", "Puntos de experiencia máx. por reparación", "Tiempo de recarga de la reparación"]
-masterwork = "Una pulsación que termina de reparar el objeto en mano gasta el resto de su cupo de XP en la armadura con Reparación que llevas."
+masterwork = "Tras una pulsación, tu barra de acción muestra la XP que falta para reparar del todo el objeto."
+remaining = "{xp} de XP para reparar del todo"
 
 [adapt.discovery.archaeologist]
 name = "Arqueólogo"
@@ -4146,7 +4147,7 @@ lore1 = "Alcance de búsqueda de estructuras"
 lore2 = "Tiempo de recarga del pulso"
 lore = ["Alcance de búsqueda de estructuras", "Tiempo de recarga del pulso"]
 lore_cost_hunger = "Coste de hambre por pulso"
-masterwork = "Los pulsos ya no gastan hambre."
+masterwork = "Los pulsos buscan un 50 % más lejos."
 
 [adapt.discovery.insight]
 name = "Perspicacia"
@@ -4257,7 +4258,7 @@ lore1 = "Tiempo de recarga de la renovación"
 lore2 = "Coste de lapislázuli"
 lore = ["Tiempo de recarga de la renovación", "Coste de lapislázuli"]
 lore_cost_xp = "Coste en niveles de experiencia"
-masterwork = "Renovar solo cuesta lapislázuli, sin niveles de XP."
+masterwork = "Agáchate y haz clic derecho al aire para renovar una mesa que ves desde lejos, no solo a 5 bloques."
 needs = "Necesita {lapis} de lapislázuli y {levels} niveles"
 
 [adapt.enchanting.bookshelf_attunement]
@@ -4308,7 +4309,7 @@ saved = "Objeto vinculado al alma recuperado"
 cooling = "Vínculo de alma recargándose"
 cooling_message = "Vínculo de alma recargándose: {duration}"
 lore = ["Niveles de experiencia por rescate", "Tiempo de recarga de revinculación"]
-masterwork = "Conservar el objeto vinculado al morir no cuesta niveles de XP."
+masterwork = "Un objeto conservado vuelve a tu mano principal cuando está vacía."
 failed = "Vínculo de alma fallido: se necesitaban {levels} niveles"
 
 [adapt.enchanting.arcane_siphon]
@@ -4430,7 +4431,7 @@ lore4 = "Duración de la lentitud"
 lore5 = "Tiempo de recarga de la ola"
 lore6 = "Coste de hambre"
 lore = ["Radio de la ola", "Multiplicador de daño de la pala", "Fuerza de empuje", "Duración de la lentitud", "Tiempo de recarga de la ola", "Coste de hambre"]
-masterwork = "Las ondas no gastan hambre, y cada terrón de Lanzaterrones que golpea a una criatura resta 2 segundos a la recarga."
+masterwork = "Cada terrón de Lanzaterrones que golpea a una criatura resta 2 segundos a la recarga."
 
 [adapt.excavation.burrow]
 hungry = "Demasiada hambre"
@@ -4442,7 +4443,7 @@ lore2 = "Durabilidad por bloque"
 lore3 = "Tiempo de recarga de la madriguera"
 lore = ["Profundidad máxima de la madriguera", "Durabilidad por bloque", "Tiempo de recarga de la madriguera", "Coste de hambre"]
 lore4 = "Coste de hambre"
-masterwork = "Las madrigueras no gastan hambre, y saltar en el fondo de un pozo recién cavado te impulsa de vuelta arriba."
+masterwork = "Saltar en el fondo de un pozo recién cavado te impulsa de vuelta arriba."
 
 [adapt.excavation.grave_digger]
 name = "Sepulturero"
@@ -4729,7 +4730,7 @@ lore3 = "Niveles para vincular un gólem de Escarcha"
 lore4 = "Niveles para vincular un gólem de Cobre"
 lore5 = "Niveles para vincular un gólem de Hierro"
 lore = ["Gólems que puedes tener", "Segundos por ritual de vínculo", "Niveles para vincular un gólem de Escarcha", "Niveles para vincular un gólem de Cobre", "Niveles para vincular un gólem de Hierro"]
-masterwork = "Vincular un gólem no cuesta niveles de experiencia."
+masterwork = "El ritual de vinculación dura la mitad."
 
 [adapt.golemancy.frost_frame]
 name = "Armazón de Escarcha"
@@ -5094,10 +5095,8 @@ removed = "Nodo de {node} retirado"
 remove_failed = "Ahora mismo no se puede retirar este nodo"
 not_owner = "Este nodo pertenece a otro jugador"
 gone = "Este nodo ya no está aquí"
-tag_prompt = "Escribe en el chat una etiqueta de objeto, como #logs"
+tag_prompt = "Etiqueta de objeto, como #logs"
 tag_invalid = "{tag} no es una etiqueta de objeto"
-tag_cancelled = "Entrada de etiqueta cancelada"
-tag_timed_out = "La entrada de etiqueta ha caducado"
 
 [adapt.golemancy.node_gui]
 position = "Bloque: {x}, {y}, {z}"
@@ -5335,7 +5334,7 @@ lore1 = "Radio del aura"
 lore2 = "Fuerza del Aura de Crecimiento"
 lore3 = "Coste de comida por crecimiento"
 lore = ["Radio del aura", "Fuerza del Aura de Crecimiento", "Coste de comida por crecimiento"]
-masterwork = "El aura ya no gasta hambre."
+masterwork = "El aura llega un 25 % más lejos."
 
 [adapt.herbalism.hippo]
 name = "Hipopótamo del Herbalista"
@@ -5407,7 +5406,7 @@ lore1 = "Radio de plantación"
 lore2 = "Máximo de cultivos por uso"
 lore3 = "Tiempo de recarga de siembra"
 lore = ["Radio de plantación", "Máximo de cultivos por uso", "Tiempo de recarga de siembra"]
-masterwork = "Sembrar ara la tierra y la hierba desnudas a tu alcance y las planta."
+masterwork = "Sembrar también ara la tierra y la hierba desnudas a tu alcance con una azada en la barra rápida, 1 de durabilidad por bloque."
 
 [adapt.herbalism.compost_cascade]
 usage = "Agáchate + clic derecho en un compostador."
@@ -5454,7 +5453,7 @@ lore2 = "Radio de floración"
 lore3 = "Tiempo de recarga de la floración"
 lore4 = "Coste de champiñones"
 lore = ["Puntos de suelo por floración", "Radio de floración", "Tiempo de recarga de la floración", "Coste de champiñones", "Comida por floración"]
-masterwork = "Las floraciones ya no gastan hambre."
+masterwork = "Las floraciones se extienden el doble de rápido."
 lore5 = "Comida por floración"
 
 [adapt.hunter.adrenaline]
@@ -5584,7 +5583,7 @@ description = "Inflige daño extra y obtén más botín de los mobs grandes y de
 lore1 = "Daño adicional contra la caza mayor"
 lore2 = "Probabilidad de botín extra contra la caza mayor"
 lore = ["Daño adicional contra la caza mayor", "Probabilidad de botín extra contra la caza mayor"]
-masterwork = "La bonificación de daño cuenta a toda criatura de clase jefe."
+masterwork = "La bonificación de daño también cuenta a hoglins, zoglins, piglins brutos, ghasts, invocadores, osos polares y breezes."
 
 [adapt.hunter.blood_trail]
 name = "Rastro de sangre"
@@ -5900,7 +5899,7 @@ description = "Camina sobre la lava a cambio de hambre, hasta que se te acabe la
 lore1 = "Velocidad al caminar sobre lava"
 lore2 = "Coste de hambre por empujón"
 lore = ["Velocidad al caminar sobre lava", "Coste de hambre por empujón"]
-masterwork = "Caminar sobre lava ya no gasta hambre."
+masterwork = "La Resistencia al Fuego de caminar sobre lava dura 10 segundos en vez de 4."
 hungry = "Demasiada hambre para la lava"
 
 [adapt.nether.ghast_ward]
@@ -5994,7 +5993,7 @@ description = "Los minerales minados se funden solos, con probabilidad de un lin
 lore1 = "El mineral de hierro, oro y cobre suelta lingotes"
 lore2 = "% de probabilidad de un lingote extra"
 lore = ["El mineral de hierro, oro y cobre suelta lingotes", "% de probabilidad de un lingote extra"]
-masterwork = "Los escombros ancestrales también se funden en fragmentos de netherita, uno por uno y sin tirada extra."
+masterwork = "Los objetos fundidos son ignífugos y no se queman en lava ni en fuego."
 
 [adapt.pickaxe.chisel]
 usage = "Haz clic derecho en un mineral con un pico sin Toque de seda ni Reparación"
@@ -6116,7 +6115,7 @@ lore1 = "Probabilidad de recuperar una flecha al acertar"
 lore2 = "Probabilidad: "
 chance = "Probabilidad: {chance}"
 lore = ["Probabilidad de recuperar una flecha al acertar", "Probabilidad: "]
-masterwork = "Las flechas clavadas en bloques vuelven directas a tu inventario."
+masterwork = "Las flechas clavadas en bloques a 8 bloques o menos de ti vuelven directas a tu inventario."
 
 [adapt.ranged.web_shot]
 name = "Trampa de telaraña"
@@ -6318,7 +6317,7 @@ lore1 = "Cualquier daño letal activa la huida"
 lore2 = "Tiempo de recarga de la huida"
 lore3 = "Cuesta una perla de Ender"
 lore = ["Cualquier daño letal activa la huida", "Tiempo de recarga de la huida", "Cuesta una perla de Ender"]
-masterwork = "La huida ya no cuesta una perla de ender."
+masterwork = "La resistencia tras una huida dura el doble."
 
 [adapt.rift.pearl_rebound]
 name = "Rebote de perla"
@@ -6473,7 +6472,7 @@ description = "Sal disparado hacia delante con un chorro de agua. Cuesta hambre 
 lore1 = "Fuerza del impulso"
 lore2 = "Cargas de propulsión"
 lore = ["Fuerza del impulso", "Cargas de propulsión"]
-masterwork = "Los chorros no gastan hambre."
+masterwork = "Los chorros empujan un 25 % más fuerte."
 
 [adapt.seaborn.brine_skin]
 name = "Piel salina"
@@ -6499,7 +6498,7 @@ description = "Mientras estás en el agua o bajo la lluvia, moverte, minar y luc
 lore1 = "Comida y saturación por minuto"
 lore2 = "Sigues saciado al secarte"
 lore = ["Comida y saturación por minuto", "Sigues saciado al secarte"]
-masterwork = "Mientras estás mojado, la regeneración natural y el efecto Hambre no gastan hambre."
+masterwork = "Mientras estás mojado, te curas 1 corazón cada minuto."
 
 [adapt.skill.agility]
 name = "Agilidad"
@@ -6599,7 +6598,6 @@ unlock_quip_1 = "La curiosidad volvió a dar frutos"
 unlock_quip_2 = "Miraste donde nadie mira"
 masterwork_perk = "Naturalista: una especie cuya bonificación de Notas sobre el terreno está en su tope queda Estudiada. Perspicacia la lee entera al instante, la ves a través de las paredes a {range} bloques o menos, y su primer golpe contra ti en cada combate no hace nada. Un combate termina tras {fight} sin un golpe de esa criatura."
 masterwork_capstone = "Ves a las criaturas Estudiadas a través de las paredes a menos de {range} bloques, y tu primer golpe a una en cada combate es un golpe crítico."
-scholar_skip = "Erudito: habilidad omitida {n}"
 
 [adapt.skill.discovery.group]
 exploring = "Exploración"
@@ -6665,7 +6663,7 @@ foragers_table = "Mesa del recolector"
 [adapt.skill.herbalism.mastery_perk]
 tended_ground = "Con una flor en la mano, el Aura de Crecimiento actúa donde miras, hasta a {blocks} bloques."
 field_hand = "Cada barrido de replantado reinicia la recarga de Sembrador. La Cascada de compost llega {blocks} bloques más lejos."
-foragers_table = "Comer estando lleno guarda hasta {food} de comida. El Escudo Hambriento gasta primero esa reserva."
+foragers_table = "Una comida del Hipopótamo Hambriento que pasa de lleno da Resistencia I durante {seconds} segundos."
 
 [adapt.skill.hunter]
 name = "Cazador"
@@ -6674,7 +6672,7 @@ description = "La caza trata del viaje, no del resultado. Sube de nivel matando 
 quip = "Lo importante es el viaje. Y el botín."
 unlock_quip_1 = "Algo ahí fuera debería preocuparse"
 unlock_quip_2 = "Ahora cazas con más rencor"
-masterwork_perk = "Furia de sangre: cada golpe que recibes sube un nivel tus bendiciones al recibir golpes, hasta +{stacks}, durante {time}; devolver el golpe lo renueva. Las bendiciones al recibir golpes no gastan hambre y nunca te envenenan."
+masterwork_perk = "Furia de sangre: cada golpe que recibes sube un nivel tus bendiciones al recibir golpes, hasta +{stacks}, durante {time}; devolver el golpe lo renueva."
 masterwork_capstone = "Con {stacks} acumulaciones de Furia de sangre, tus golpes empujan a los atacantes {factor} veces más lejos."
 
 [adapt.skill.hunter.group]
@@ -6740,7 +6738,7 @@ quip = "La distancia es un lenguaje de amor"
 unlock_quip_1 = "Apunta fino, falla fino"
 unlock_quip_2 = "Bastante cerca es bastante lejos"
 masterwork_perk = "Disparo cantado: mantén la tensión completa durante {time} para concentrarte. El disparo siempre clava, atraviesa {pierce} objetivos más y se fija como Buscacorazones."
-masterwork_capstone = "Un Disparo cantado ignora la ralentización de Tensado pesado."
+masterwork_capstone = "Disparo cantado: mantén la tensión completa solo {time} para concentrarte."
 
 [adapt.skill.ranged.mastery]
 long_draw = "Tensión larga"
@@ -7025,15 +7023,22 @@ tonic_rack = "Estante de tónicos"
 
 [adapt.skill.brewing.mastery_perk]
 poisoners_rack = "Las pociones arrojadizas de los seis brebajes dañinos dejan una nube de {radius} bloques durante {time}."
-tonic_rack = "Beber uno de los cinco tónicos renueva tus otros tónicos activos a su duración."
+tonic_rack = "Cada tónico que bebes, salvo Saturación, dura un {share} más."
 
 [adapt.skill.architect.mastery]
 high_steel = "Acero en altura"
 site_stores = "Almacén de obra"
 
 [adapt.skill.architect.mastery_perk]
-high_steel = "Tus andamios y cimientos temporales nunca se deshacen mientras estés a {range} bloques o menos."
+high_steel = "Tus andamios y cimientos temporales duran hasta {hold} segundos más de lo normal mientras estés a {range} bloques o menos."
 site_stores = "Borrador del cantero recupera de una vez toda una fila conectada de tus colocaciones, hasta {blocks} bloques."
+
+[adapt.skill.discovery.scholar]
+open = "Elegir habilidades"
+skip = "Omitir"
+feed = "Alimentar"
+skipped = "Omitida"
+full = "Llena"
 
 [adapt.skill.discovery.mastery]
 field_guide = "Guía de Campo"
@@ -7324,7 +7329,7 @@ lore1 = "Radio del ciclón"
 lore2 = "Daño del ciclón"
 lore3 = "Tiempo de recarga del ciclón"
 lore = ["Radio del ciclón", "Daño del ciclón", "Tiempo de recarga del ciclón", "Coste de hambre", "Coste de durabilidad de la espada"]
-masterwork = "El ciclón ya no gasta hambre ni durabilidad de la espada."
+masterwork = "El ciclón llega un 25 % más lejos."
 lore4 = "Coste de hambre"
 lore5 = "Coste de durabilidad de la espada"
 
@@ -7360,7 +7365,7 @@ description = "Afila tu espada con un filo temporal a cambio de durabilidad y ni
 lore1 = "Daño adicional en golpes de espada"
 lore2 = "Duración de la mejora"
 lore = ["Daño adicional en golpes de espada", "Duración de la mejora", "Coste de durabilidad de la espada", "Coste en niveles de XP", "Tiempo de recarga del ritual"]
-masterwork = "El ritual ya no cuesta niveles de experiencia ni durabilidad de la espada."
+masterwork = "El afilado dura el doble."
 lore4 = "Coste en niveles de XP"
 lore5 = "Tiempo de recarga del ritual"
 lore3 = "Coste de durabilidad de la espada"
@@ -7431,7 +7436,7 @@ lore1 = "Radio de llamada"
 lore2 = "Tiempo de recarga de la llamada"
 lore = ["Radio de llamada", "Tiempo de recarga de la llamada"]
 lore_cost_hunger = "Coste de hambre por llamada"
-masterwork = "Las llamadas no gastan hambre y la recarga se reduce a la mitad."
+masterwork = "La recarga de las llamadas se reduce a la mitad."
 hungry = "Demasiada hambre"
 no_pet = "Ninguna mascota que llamar"
 no_spot = "Ningún sitio seguro"
@@ -7716,7 +7721,7 @@ lore2 = "Fuerza de empuje"
 lore3 = "Tiempo de recarga de la palmada"
 lore = ["Alcance de la onda expansiva", "Fuerza de empuje", "Tiempo de recarga de la palmada", "Coste de hambre"]
 lore4 = "Coste de hambre"
-masterwork = "La palmada no gasta hambre y daña levemente todo lo que empuja."
+masterwork = "La palmada daña levemente todo lo que empuja."
 
 [adapt.unarmed.iron_fists]
 name = "Puños de hierro"
@@ -7734,7 +7739,7 @@ lore1 = "Fuerza del lanzamiento"
 lore2 = "Tiempo de recarga del agarre"
 lore3 = "Agotamiento por lanzamiento"
 lore = ["Fuerza del lanzamiento", "Tiempo de recarga del agarre", "Agotamiento por lanzamiento"]
-masterwork = "Los lanzamientos no gastan agotamiento, y un objetivo arrojado aterriza con una pequeña onda expansiva."
+masterwork = "Un objetivo arrojado aterriza con una pequeña onda expansiva."
 
 [adapt.unarmed.second_wind]
 name = "Segundo aire"
@@ -7742,7 +7747,7 @@ description = "Las muertes a mano desnuda restauran el hambre y dan un breve est
 lore1 = "Hambre restaurada"
 lore2 = "Duración de la regeneración"
 lore = ["Hambre restaurada", "Duración de la regeneración"]
-masterwork = "Una muerte a mano desnuda también renueva tu ventana de Cadena de combos."
+masterwork = "Una muerte a mano desnuda mantiene abierta tu ventana de Cadena de combos 2 segundos más hasta tu siguiente golpe."
 
 [adapt.unarmed.meditation]
 usage = "Sigue agachado, quieto y con las manos vacías"
@@ -35911,7 +35916,7 @@ searching = "Buscando {structure}"
 search_found = "{structure} encontrada: {direction}, {distance} bloques"
 search_none = "Ninguna {structure} sin descubrir en tierra explorada a menos de {range} bloques"
 new_waypoint = "Nuevo punto de ruta"
-name_prompt = "Escribe un nombre para un punto de ruta donde estás."
+name_prompt = "Nombre del punto de ruta"
 waypoint_added = "Punto de ruta {name} creado"
 waypoints_full = "Puntos de ruta llenos ({max})"
 pins_full = "Fijados llenos ({max})"
@@ -36138,7 +36143,7 @@ anvil = "Dejar caer yunques sobre mobs, y usar yunques y afiladoras"
 [adapt.xp_guide.nether]
 ore = "Minar cuarzo del Nether, oro del Nether y escombros ancestrales"
 kill = "Matar mobs del Nether, esqueletos del Wither y al Wither"
-wither = "Golpear al Wither y recibir daño de Wither"
+wither = "Golpear al Wither y recibir daño de Wither de esqueletos Wither o del Wither"
 rose = "Romper rosas del Wither"
 
 [adapt.xp_guide.pickaxe]
@@ -36146,7 +36151,7 @@ combat = "Golpear mobs con un pico"
 mine = "Minar con un pico, sobre todo menas y menas de pizarra profunda"
 
 [adapt.xp_guide.ranged]
-shoot = "Disparar flechas"
+shoot = "Flechas que impactan a una criatura"
 hit = "Acertar con flechas, más desde más lejos"
 kill = "Matar mobs con un arco o ballesta en la mano"
 
@@ -36287,10 +36292,27 @@ confirm_learn = "Confirmar aprender"
 confirm_reset = "Confirmar restablecer"
 confirm_unmutate = "Confirmar reversión"
 confirm_mutate = "Confirmar mutar"
+unmasterwork = "Deshacer obra maestra"
+confirm_unmasterwork = "Confirmar deshacer"
 get_book = "Conseguir los menús de libro"
 
 [adapt.gui.recipe]
 brew_needs = "Combustible: {fuel} de polvo de blaze · Ingrediente a mano"
+
+[adapt.tool.menu]
+close = "Cerrar"
+
+[adapt.window]
+crafting_table = "Mesa de crafteo portátil"
+grindstone = "Piedra de afilar portátil"
+anvil = "Yunque portátil"
+stonecutter = "Cortapiedras portátil"
+cartography_table = "Mesa de cartografía portátil"
+loom = "Telar portátil"
+ender_chest = "Cofre de Ender de la Grieta"
+rift_container = "Acceso a la Grieta"
+pocket_stand = "Soporte de Bolsillo"
+long_arm = "Estudio del Brazo Largo"
 
 [adapt.tool.enchanting.runed_book]
 name = "Libro rúnico"
@@ -42947,7 +42969,8 @@ usage = "Agáchate + clic izquierdo en el agua con un Traslador, mirando al cofr
 name = "Carga Remota"
 description = "Vincula a uno de tus gólems con un Traslador Relicario y abre su carga desde cualquier punto de su mundo mientras esté cargado. Vincularlo sustituye el enlace del Traslador. La Llave de Portal viene de Acceso Remoto."
 lore1 = "Gólems vinculados a la vez"
-title = "Carga del Gólem"
+title = "Carga del Gólem (solo retirar)"
+empty = "Este gólem no lleva nada."
 usage = "Agáchate + clic derecho en un gólem con un Traslador."
 
 [adapt.mutated.signature.rift.ranged.first]
@@ -43741,7 +43764,7 @@ lore1 = "Parte del golpe bloqueada"
 
 [adapt.mutated.signature.stealth.pickaxe.first]
 name = "Pico del Ladrón"
-description = "Las trampas de Sentido de trampas que minas caen como objetos sin activarse: cables trampa y placas de presión, luego cofres trampa vacíos, luego sensores y chilladores de sculk."
+description = "Las trampas de Sentido de trampas que minas caen como objetos sin activarse: cables trampa y placas de presión, luego cofres trampa vacíos, luego, con Toque de seda, sensores y chilladores de sculk."
 lore1 = "Grupos de trampas que puedes tomar"
 usage = "Agáchate y mina con un pico una trampa que te muestre Sentido de trampas."
 
@@ -45279,7 +45302,7 @@ lore3 = "Gira a una pared a 3 bloques o menos"
 lore4 = "Gira hacia caras a 8 bloques o menos"
 lore5 = "Los giros no necesitan una cara cerca"
 lore = ["Segundos sin la gravedad del mundo", "Bloques de caída perdonados tras un cambio", "Gira a una pared a 3 bloques o menos", "Gira hacia caras a 8 bloques o menos", "Los giros no necesitan una cara cerca"]
-masterwork = "Cambiar no gasta hambre y no hay espera al volver a la gravedad normal."
+masterwork = "No hay espera al volver a la gravedad normal."
 
 [adapt.skill.architect.group]
 building = "Construcción"

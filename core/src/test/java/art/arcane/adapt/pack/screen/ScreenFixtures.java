@@ -30,7 +30,7 @@ import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.client.view.ToolView;
 import art.arcane.adapt.client.view.XpGuideView;
-import art.arcane.adapt.pack.surface.PackPrompts;
+import art.arcane.adapt.api.internal.MenuPrompts;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.util.common.misc.MenuSounds;
 
@@ -143,11 +143,16 @@ final class ScreenFixtures {
 
   /** {@code catalog} with Agility's two adaptations in the Mastery Leaps and the capstone Falls heal. */
   static CatalogIndex withLeaps(CatalogIndex catalog) {
+    return withLeaps(catalog, "");
+  }
+
+  /** {@link #withLeaps(CatalogIndex)} with Leaps' own menu under {@code menu}, or none for an empty label. */
+  static CatalogIndex withLeaps(CatalogIndex catalog, String menu) {
     CatalogView view = catalog.catalog();
     List<SkillView> skills = new ArrayList<>();
     for (SkillView skill : view.skills()) {
       skills.add(skill.id().equals("adapt:agility") ? new SkillView(skill.id(), skill.name(), skill.description(), skill.icon(), skill.color(),
-          skill.enabled(), skill.rowGroups(), skill.preferences(), skill.adaptations(), List.of(leaps())) : skill);
+          skill.enabled(), skill.rowGroups(), skill.preferences(), skill.adaptations(), List.of(leaps(menu))) : skill);
     }
     List<MasterworkView.Entry> entries = new ArrayList<>();
     for (MasterworkView.Entry entry : view.masterwork().skills()) {
@@ -161,7 +166,13 @@ final class ScreenFixtures {
 
   /** The Mastery Leaps: Super Jump and Wall Jump. */
   static MasteryView leaps() {
-    return new MasteryView(LEAPS, "Leaps", JUMP_ICON, List.of("adapt:agility/super_jump", "adapt:agility/wall_jump"), "Soft landings");
+    return leaps("");
+  }
+
+  /** The Mastery Leaps whose own menu opens under {@code menu}, or none for an empty label. */
+  static MasteryView leaps(String menu) {
+    return new MasteryView(LEAPS, "Leaps", JUMP_ICON, List.of("adapt:agility/super_jump", "adapt:agility/wall_jump"), "Soft landings",
+        menu);
   }
 
   /** {@code player} holding the Mastery Leaps. */
@@ -201,17 +212,26 @@ final class ScreenFixtures {
         new RecipeView("adapt:agility/super_jump", RecipeView.Kind.SHAPELESS, 3, "", 0, List.of(feather), pads));
   }
 
+  static final MutationWords WORDS = new MutationWords("Mutate", "Lead", "Partner", "Gains", "Loses", "Hold to mutate",
+      "This cannot be undone", "Swap lead", "Level {level}");
+  static final String SUMMARY = "Level 4 · 3 knowledge";
+  /** The name of the skill the Agility spread mutates into. */
+  static final String RESULT = "Blink Runner";
+
   static MutationSpreadView spread(String partner) {
-    MutationWords words = new MutationWords("Mutate", "Lead", "Partner", "Gains", "Loses", "Hold to mutate",
-        "This cannot be undone", "Swap lead", "Level {level}");
+    return spread(partner, WORDS, SUMMARY);
+  }
+
+  /** The Agility spread with {@code partner}, or alone for an empty one, in {@code words} under {@code summary}. */
+  static MutationSpreadView spread(String partner, MutationWords words, String summary) {
     MutationEntry gain = new MutationEntry("adapt:agility/upgrade/blink_jump", JUMP_ICON, "Blink Jump",
         "Sneak and jump to blink forward through space, passing through thin walls. Each blink costs one ender pearl and has a cooldown.\n13 knowledge", 0);
     MutationEntry lost = new MutationEntry("adapt:agility/super_jump", JUMP_ICON, "Super Jump I", "", 1);
     MutationSide lead = new MutationSide("adapt:agility", 5, List.of(gain), List.of(), List.of(), List.of(lost), "");
     MutationSide side = partner.isEmpty() ? MutationSide.NONE : new MutationSide(partner, 4, List.of(), List.of(), List.of(),
         List.of(), "1 Rift level");
-    return new MutationSpreadView("adapt:agility", partner, partner.isEmpty() ? "" : "Blink Runner",
-        partner.isEmpty() ? "" : "Level 4 · 3 knowledge", partner.isEmpty() ? List.of() : List.of(gain), lead, side,
+    return new MutationSpreadView("adapt:agility", partner, partner.isEmpty() ? "" : RESULT,
+        partner.isEmpty() ? "" : summary, partner.isEmpty() ? List.of() : List.of(gain), lead, side,
         List.of(new MutationCandidate("adapt:rift", 4, MutationCandidate.State.ELIGIBLE, ""),
             new MutationCandidate("adapt:agility", 5, MutationCandidate.State.ALREADY_MUTATED, "Already mutated")),
         words, "");
@@ -232,6 +252,8 @@ final class ScreenFixtures {
     List<ToolView> tools = List.of();
     List<RecipeView> recipes = ScreenFixtures.recipes();
     Map<String, GuideView> guides = Map.of();
+    MutationWords words = WORDS;
+    String summary = SUMMARY;
     final List<String> calls = new ArrayList<>();
     final List<Route> routes = new ArrayList<>();
     PackScreens screens;
@@ -324,7 +346,7 @@ final class ScreenFixtures {
     @Override
     public MutationSpreadView spread(PlayerRef viewer, String lead, String partner) {
       calls.add("spread " + lead + " " + partner);
-      return lead.equals("adapt:agility") ? ScreenFixtures.spread(partner) : null;
+      return lead.equals("adapt:agility") ? ScreenFixtures.spread(partner, words, summary) : null;
     }
 
     @Override
@@ -356,7 +378,7 @@ final class ScreenFixtures {
     @Override
     public Mutation mutate(PlayerRef viewer, String lead, String partner) {
       calls.add("mutate " + lead + " " + partner);
-      return new Mutation(false, "Not now", ScreenFixtures.spread(partner));
+      return new Mutation(false, "Not now", ScreenFixtures.spread(partner, words, summary));
     }
 
     @Override
@@ -379,6 +401,12 @@ final class ScreenFixtures {
     }
 
     @Override
+    public boolean openMasteryMenu(PlayerRef viewer, String skillId, String masteryId) {
+      calls.add("openMasteryMenu " + skillId + " " + masteryId);
+      return true;
+    }
+
+    @Override
     public Masterwork masterwork(PlayerRef viewer, String skillId) {
       calls.add("masterwork " + skillId);
       fingerprint++;
@@ -393,6 +421,7 @@ final class ScreenFixtures {
         case Route.Skill skill -> screens.openSkill(viewer, skill.skillId());
         case Route.Adaptation adaptation -> screens.openAdaptation(viewer, adaptation.adaptationId());
         case Route.Mutate mutate -> screens.openMutate(viewer, mutate.skillId());
+        case Route.MutateLeads ignored -> screens.openMutateLeads(viewer);
         case Route.Masterwork masterwork -> screens.openMasterwork(viewer, masterwork.skillId());
         case Route.Guide ignored -> {
         }
@@ -433,7 +462,7 @@ final class ScreenFixtures {
   }
 
   /** Prompts answered with a fixed text, or cancelled when it is null. */
-  static final class Prompts implements PackPrompts {
+  static final class Prompts implements MenuPrompts {
     String answer;
     final List<String> asked = new ArrayList<>();
 

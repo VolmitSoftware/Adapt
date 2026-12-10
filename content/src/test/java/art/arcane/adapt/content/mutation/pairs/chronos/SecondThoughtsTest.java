@@ -61,6 +61,18 @@ class SecondThoughtsTest {
   }
 
   @Test
+  void anUndoneEnchantKeepsTheOffersSeenBeforeIt() {
+    bench.ability("chronos", "enchanting", AbilitySlot.THIRD, 1);
+    bench.player.setEnchantmentSeed(1234);
+    enchant();
+    bench.player.setEnchantmentSeed(5678);
+
+    rewind();
+
+    assertThat(bench.player.enchantmentSeed()).isEqualTo(1234);
+  }
+
+  @Test
   void withoutARewindTheEnchantStays() {
     bench.ability("chronos", "enchanting", AbilitySlot.THIRD, 3);
     enchant();

@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmokePellet;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
@@ -73,7 +74,7 @@ public final class CoveringSmoke extends PairAbility<CoveringSmoke.Config> {
     double radius = getConfig().loseRadius;
     for (EntityRef entity : player.nearbyEntities(radius, radius, radius)) {
       if (entity instanceof MobRef mob && mob.target() == player) {
-        mob.setTarget(null);
+        LoseTarget.drop(mob);
       }
     }
     FieldPort fields = FieldPort.current();

@@ -23,7 +23,7 @@ masterwork = "A negated wither tick also strips the Wither effect from you."
 masterwork = "The negate roll also covers lava contact damage, at half the chance."
 
 [nether.lava_walker]
-masterwork = "Walking on lava no longer costs hunger."
+masterwork = "Fire Resistance from lava walking lasts 10 seconds instead of 4."
 
 [nether.ghast_ward]
 masterwork = "Blaze fireballs are softened too, at the ghast projectile reduction."

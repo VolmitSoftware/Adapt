@@ -89,7 +89,7 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
     statLore(v, getConfig().riposteKills + " / " + getConfig().lungeKills + " / " + getConfig().verdictKills, 5);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(PrepareAnvilEvent e) {
     PlayerRef p = e.player();
     String rename = e.renameText();
@@ -110,7 +110,7 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
     e.setResult(result);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     PlayerRef p = e.killer();
     LivingRef victim = e.entity();

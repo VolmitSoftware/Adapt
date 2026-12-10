@@ -37,9 +37,11 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Agility leading Ranged, third ability: a shot you sidestep marks its shooter, and your next arrow at it within a few
@@ -50,10 +52,42 @@ public final class ReturnFire extends PairAbility<ReturnFire.Config> {
   private final AgilityMoves.DodgeSpotter dodges = new AgilityMoves.DodgeSpotter();
   private final Map<UUID, Mark> marks = playerState();
   private final Map<UUID, Release> releases = playerState();
+  private final Map<UUID, Seek> seeking = new ConcurrentHashMap<>();
 
   public ReturnFire(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tipped_arrow"));
     requires(Untouchable.ID);
+    setInterval(50);
+  }
+
+  @Override
+  public boolean hasTickDemand() {
+    return !seeking.isEmpty();
+  }
+
+  /**
+   * Turns each seeking arrow once. Steering starts here rather than in the shot event, where Paper has not spawned
+   * the arrow yet.
+   */
+  @Override
+  public void onTick() {
+    long now = AdaptApi.clock().tick();
+    Iterator<Seek> it = seeking.values().iterator();
+    while (it.hasNext()) {
+      Seek seek = it.next();
+      if (now > seek.untilTick() || !seek.arrow().isValid() || seek.arrow().isInBlock() || !seek.target().isValid()
+          || seek.target().isDead()) {
+        it.remove();
+        continue;
+      }
+      AdaptApi.scheduler().runEntity(seek.arrow(), () -> steer(seek, seek.untilTick() - now));
+    }
+  }
+
+  @Override
+  public void unregister() {
+    seeking.clear();
+    super.unregister();
   }
 
   @Override
@@ -123,14 +157,13 @@ public final class ReturnFire extends PairAbility<ReturnFire.Config> {
       bolt.get().home(target, getConfig().turnPerTick * 90.0D);
       return;
     }
-    seek(player, arrow, target, getConfig().seekTicks);
+    seeking.put(arrow.uuid(), new Seek(player, arrow, target, AdaptApi.clock().tick() + getConfig().seekTicks));
   }
 
-  /** Bends the arrow toward the marked shooter each tick while both are still around. */
-  private void seek(PlayerRef player, ProjectileRef arrow, EntityRef target, int ticksLeft) {
-    if (ticksLeft <= 0 || !arrow.isValid() || arrow.isInBlock() || !target.isValid() || target.isDead()) {
-      return;
-    }
+  /** Bends the arrow a step toward the marked shooter. */
+  private void steer(Seek seek, long ticksLeft) {
+    ProjectileRef arrow = seek.arrow();
+    EntityRef target = seek.target();
     Vec3 velocity = arrow.velocity();
     double speed = Math.max(velocity.length(), getConfig().minSpeed);
     Vec3 toward = target.location().position().add(0D, target.height() / 2D, 0D).subtract(arrow.location().position());
@@ -140,9 +173,11 @@ public final class ReturnFire extends PairAbility<ReturnFire.Config> {
       arrow.setVelocity(steered.normalize().multiply(speed));
     }
     if (ticksLeft % 3 == 0) {
-      cue(arrow.location(), AgilityMoves.cue(CUE_SEEK, this), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.END_ROD, 1, 0D));
+      cue(arrow.location(), AgilityMoves.cue(CUE_SEEK, this), FxPriority.TRAIL, FxKind.AESTHETIC, seek.player(), (FxEmitter fx) -> fx.burst(Particles.END_ROD, 1, 0D));
     }
-    AdaptApi.scheduler().runEntity(arrow, () -> seek(player, arrow, target, ticksLeft - 1), 1L);
+  }
+
+  private record Seek(PlayerRef player, ProjectileRef arrow, EntityRef target, long untilTick) {
   }
 
   private record Mark(LivingRef shooter, long at) {

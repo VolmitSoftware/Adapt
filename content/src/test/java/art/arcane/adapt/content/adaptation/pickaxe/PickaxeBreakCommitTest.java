@@ -96,7 +96,7 @@ class PickaxeBreakCommitTest {
     assertThat(prepareAnnotation.priority()).isEqualTo(EventPriority.MONITOR);
     assertThat(prepareAnnotation.ignoreCancelled()).isTrue();
     assertThat(commitAnnotation.priority()).isEqualTo(EventPriority.HIGHEST);
-    assertThat(commitAnnotation.ignoreCancelled()).isFalse();
+    assertThat(commitAnnotation.ignoreCancelled()).isTrue();
 
     String source = Files.readString(REPAIR_SOURCE);
     assertThat(source)

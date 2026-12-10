@@ -259,6 +259,21 @@ class SkillMasterworksTest {
   }
 
   @Test
+  void aSkillWithMasteriesRaisesItsAdaptationsAndTheChestLevelLineShowsIt() {
+    level(SWORDS);
+    assertThat(registry.getSkill("swords").getMasteries()).isNotEmpty();
+    Adaptation<?> adaptation = registry.getSkill("swords").getAdaptations().stream()
+        .filter((Adaptation<?> candidate) -> candidate.getMaxLevel() >= 2)
+        .findFirst().orElseThrow();
+    runtime.getData().getSkillLine("swords").setAdaptation(adaptation, 1);
+    profile.masterwork(SWORDS);
+
+    assertThat(SkillMasterworks.bonusLevels(runtime.getData(), adaptation)).isEqualTo(1);
+    assertThat(adaptation.getActiveLevel(player)).isEqualTo(2);
+    assertThat(C.stripColor(MasterworkGui.levelLine(adaptation, runtime.getData(), 1))).endsWith(" +I");
+  }
+
+  @Test
   void anAdaptationThatDoesNotScalePastItsMaxGetsTheBonusOnlyUpToItsMax() {
     level(AXES);
     Adaptation<?> chop = registry.getSkill("axes").getAdaptations().stream()

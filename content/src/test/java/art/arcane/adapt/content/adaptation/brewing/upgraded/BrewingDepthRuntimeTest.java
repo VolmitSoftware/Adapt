@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.brewing.upgraded;
 
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -458,6 +459,17 @@ class BrewingDepthRuntimeTest {
   }
 
   @Test
+  void aPotionRenamedPastTheCueTextLimitStillLoadsAndPicks() {
+    bandolier();
+    player.inventory().setItem(5, haste("H".repeat(FxArgs.MAX_TEXT + 6)));
+
+    use();
+
+    assertThat(player.inventory().item(5).isEmpty()).isTrue();
+    assertThat(BrewingDoses.find(player)).isNotNull();
+  }
+
+  @Test
   void aPotionDrunkTwiceFromTheBandolierComesOutNamedWithItsEffectsAndTwoDosesLeft() {
     AlchemistsBandolier bandolier = bandolier();
     player.inventory().setItem(5, haste("Bottled Haste"));
@@ -603,7 +615,7 @@ class BrewingDepthRuntimeTest {
 
   private PlayerInteractEvent use() {
     return adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private int count(Id type) {

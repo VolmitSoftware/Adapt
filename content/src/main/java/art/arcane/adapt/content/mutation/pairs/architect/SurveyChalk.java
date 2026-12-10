@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 
 import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -55,6 +56,7 @@ public final class SurveyChalk extends PairAbility<SurveyChalk.Config> {
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @ReceiveCancelledEvents
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     if (getActiveLevel(player) <= 0 || ChalkWandItem.read(player.inventory().mainHand()) == null) {

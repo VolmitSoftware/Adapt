@@ -18,6 +18,7 @@ import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeInventory;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
@@ -100,14 +101,38 @@ class EnchantingGrindstoneRecoveryRuntimeTest {
     assertThat(books()).hasSize(1);
   }
 
+  @Test
+  void aRefusedTakeWithTheInputLiftedBackPaysNothing() {
+    profile.getData().getSkillLine("enchanting").setAdaptation(recovery, 3);
+    for (int slot = 0; slot < 36; slot++) {
+      player.inventory().setItem(slot, FakeItem.of("stone_axe"));
+    }
+    FakeItem sword = FakeItem.tool("diamond_sword", 1561).enchant("sharpness", 4);
+    FakeInventory grindstone = new FakeInventory();
+    grindstone.setItem(0, sword);
+    player.openMenu(grindstone, null);
+
+    adapt.post(new InventoryClickEvent(player, InventoryKind.GRINDSTONE, InventoryKind.GRINDSTONE, 2, 2,
+        SlotKind.RESULT, ClickKind.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY, -1,
+        FakeItem.tool("diamond_sword", 1561), FakeItem.empty()));
+    grindstone.setItem(0, null);
+    player.inventory().setCursor(sword);
+    platform.scheduler().advance(1);
+
+    assertThat(books()).isEmpty();
+    assertThat(platform.world().items()).noneSatisfy(
+        (FakeItemEntity drop) -> assertThat(drop.item().type()).isEqualTo(ENCHANTED_BOOK));
+  }
+
   private void grind(ItemRef enchanted) {
     FakeInventory grindstone = new FakeInventory();
     grindstone.setItem(0, enchanted);
     player.openMenu(grindstone, null);
+    ItemRef result = FakeItem.tool(enchanted.type().path(), 250);
     adapt.post(new InventoryClickEvent(player, InventoryKind.GRINDSTONE, InventoryKind.GRINDSTONE, 2, 2,
-        SlotKind.RESULT, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1, FakeItem.tool(enchanted.type().path(), 250),
-        FakeItem.empty()));
+        SlotKind.RESULT, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1, result, FakeItem.empty()));
     grindstone.setItem(0, null);
+    player.inventory().setCursor(result.copy());
     platform.scheduler().advance(1);
   }
 

@@ -25,6 +25,9 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -37,7 +40,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>Skills and adaptations get the component gating: protection probes are skipped, cancelled events are skipped
  * unless the method carries
  * {@link ReceiveCancelledEvents} (the {@code @Handle} cancelled flag is not consulted for them, as the Bukkit
- * registrar never consulted {@code @EventHandler}'s), adaptation handlers count toward the ability telemetry and the
+ * registrar never consulted {@code @EventHandler}'s, and a component declaring it false without the annotation is
+ * refused at registration, see {@link #cancelledFlagMisuse(Class)}), adaptation handlers count toward the ability telemetry and the
  * event-handler op count, move and jump handlers of an adaptation only run for online learners unless marked
  * {@link RunsWithoutLearnedAdaptation} (a signature's learners are the players holding the learned mutated
  * ability whose slot it fills, see {@link AdaptServer#hasOnlineLearner(java.util.UUID, String)}), and {@link EventPriority#HIGHEST} damage handlers run inside the
@@ -124,6 +128,12 @@ public class ComponentRegistrar {
     if (!declares) {
       return false;
     }
+    if (isComponent(owner)) {
+      String misuse = cancelledFlagMisuse(type);
+      if (misuse != null) {
+        throw new IllegalStateException(misuse);
+      }
+    }
     owners.add(owner);
     AnnotatedHandlers.register(bus, owner, decorator(owner));
     return true;
@@ -135,6 +145,29 @@ public class ComponentRegistrar {
     }
     bus.register(damageDispatcher, EntityDamageEvent.class, EventPriority.HIGHEST, false, damageDispatcher::onDamage);
     damageDispatcherRegistered = true;
+  }
+
+  /**
+   * Why a skill's, adaptation's or signature's handlers are refused, or null. {@code @Handle(ignoreCancelled = false)}
+   * is not read for them, so a handler declaring it without {@link ReceiveCancelledEvents} would silently miss the
+   * cancelled events its author asked for. {@code @Handle} defaults to true, so only a declared false is caught.
+   */
+  public static @Nullable String cancelledFlagMisuse(Class<?> type) {
+    List<HandlerMethod> methods;
+    try {
+      methods = AnnotatedHandlers.of(type);
+    } catch (LinkageError | TypeNotPresentException unreadable) {
+      return null;
+    }
+    List<String> flagged = new ArrayList<>();
+    for (HandlerMethod method : methods) {
+      if (!method.ignoreCancelled() && !method.isAnnotationPresent(ReceiveCancelledEvents.class)) {
+        flagged.add(method.describe());
+      }
+    }
+    return flagged.isEmpty() ? null : String.join(", ", flagged)
+        + " declares @Handle(ignoreCancelled = false), which skill, adaptation and signature handlers do not read."
+        + " Mark the method @ReceiveCancelledEvents to receive cancelled events, or remove the flag.";
   }
 
   /** Cancelled events reach a component handler only when it is marked {@link ReceiveCancelledEvents}. */

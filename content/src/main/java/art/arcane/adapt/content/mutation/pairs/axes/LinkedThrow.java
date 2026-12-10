@@ -45,7 +45,7 @@ public final class LinkedThrow extends PairAbility<LinkedThrow.Config> {
    * A throw that broke the axe leaves the hand empty and no recovery stamp behind; the flying copy still carries the
    * axe as it was before the throw.
    */
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     if (getActiveLevel(player) <= 0) {

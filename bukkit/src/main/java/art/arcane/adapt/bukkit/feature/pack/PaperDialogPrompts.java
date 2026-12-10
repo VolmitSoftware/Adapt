@@ -1,9 +1,12 @@
 package art.arcane.adapt.bukkit.feature.pack;
 
+import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.bukkit.platform.BukkitText;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
+import art.arcane.adapt.engine.gui.DialogPrompts;
 import art.arcane.adapt.pack.surface.PromptValues;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.util.common.scheduling.J;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.dialog.DialogResponseView;
@@ -25,12 +28,37 @@ import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 import java.util.function.IntConsumer;
 
-/** Prompts as Paper Dialogs over the open window; Escape is off so exactly one of Confirm and Cancel answers. Paper only. */
-final class PaperDialogPrompts {
+/**
+ * Prompts as Paper Dialogs over the open window, for vanilla and pack clients alike; Escape is off so exactly one of
+ * Confirm and Cancel answers. Paper only: installed as the {@link DialogPrompts} port when the server has Dialogs.
+ */
+public final class PaperDialogPrompts implements DialogPrompts {
   private static final String KEY = "value";
   private static final int BUTTON_WIDTH = 100;
 
-  void text(Player player, String title, String current, int maxLength, Consumer<String> answer, Runnable cancelled) {
+  @Override
+  public boolean available(PlayerRef viewer) {
+    Player player = BukkitRefs.player(viewer);
+    return player != null && player.isOnline();
+  }
+
+  @Override
+  public void text(PlayerRef viewer, String title, String current, int maxLength, Consumer<String> answer, Runnable cancelled) {
+    text(BukkitRefs.player(viewer), title, current, maxLength, answer, cancelled);
+  }
+
+  @Override
+  public void number(PlayerRef viewer, String title, double current, Double min, Double max, Double step, DoubleConsumer answer,
+                     Runnable cancelled) {
+    number(BukkitRefs.player(viewer), title, current, min, max, step, answer, cancelled);
+  }
+
+  @Override
+  public void choice(PlayerRef viewer, String title, List<String> options, int current, IntConsumer answer, Runnable cancelled) {
+    choice(BukkitRefs.player(viewer), title, options, current, answer, cancelled);
+  }
+
+  private void text(Player player, String title, String current, int maxLength, Consumer<String> answer, Runnable cancelled) {
     DialogInput input = DialogInput.text(KEY, label(title))
         .labelVisible(false)
         .initial(current == null ? "" : current)
@@ -42,8 +70,8 @@ final class PaperDialogPrompts {
     }, cancelled);
   }
 
-  void number(Player player, String title, double current, Double min, Double max, Double step, DoubleConsumer answer,
-              Runnable cancelled) {
+  private void number(Player player, String title, double current, Double min, Double max, Double step, DoubleConsumer answer,
+                      Runnable cancelled) {
     if (min == null || max == null) {
       DialogInput input = DialogInput.text(KEY, label(title)).labelVisible(false).initial(format(current)).build();
       show(player, title, input, (DialogResponseView response) -> {
@@ -67,7 +95,7 @@ final class PaperDialogPrompts {
     }, cancelled);
   }
 
-  void choice(Player player, String title, List<String> options, int current, IntConsumer answer, Runnable cancelled) {
+  private void choice(Player player, String title, List<String> options, int current, IntConsumer answer, Runnable cancelled) {
     List<SingleOptionDialogInput.OptionEntry> entries = new ArrayList<>(options.size());
     for (int index = 0; index < options.size(); index++) {
       entries.add(SingleOptionDialogInput.OptionEntry.create(Integer.toString(index), label(options.get(index)), index == current));

@@ -9,7 +9,9 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,6 +51,23 @@ class FineChalkTest {
   }
 
   @Test
+  void aBlockClickThatChalkLineTakesStillLengthensTheReach() {
+    craft.ability(AbilitySlot.THIRD, 1, FineChalk.class);
+    craft.learn("architect", "architect/chalk_line", 1, ArchitectChalkLine.class);
+    base = reach();
+    ItemRef wand = Forging.mark(ChalkWandItem.create(ChalkWandItem.Mode.LINE), 20);
+    craft.bench.player.holding(wand);
+    craft.bench.world.set(0, 60, 2, "stone");
+
+    PlayerInteractEvent click = craft.bench.adapt.post(new PlayerInteractEvent(craft.bench.player,
+        InteractAction.LEFT_CLICK_BLOCK, Hand.MAIN_HAND, wand, craft.bench.world.blockAt(0, 60, 2), BlockFace.UP, null,
+        UseResult.DEFAULT, UseResult.DEFAULT));
+
+    assertThat(click.isUseDenied()).isTrue();
+    assertThat(reach()).isEqualTo(base + 8D);
+  }
+
+  @Test
   void aPlainWandDoesNotReachFurther() {
     craft.ability(AbilitySlot.THIRD, 3, FineChalk.class);
     craft.learn("architect", "architect/chalk_line", 1, ArchitectChalkLine.class);
@@ -79,6 +98,6 @@ class FineChalkTest {
   private void click(ItemRef wand) {
     craft.bench.player.holding(wand);
     craft.bench.adapt.post(new PlayerInteractEvent(craft.bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        wand, null, null, null, null, null));
+        wand, null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

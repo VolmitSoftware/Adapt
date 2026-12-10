@@ -29,11 +29,22 @@ public final class Turnabout {
     return guard.mastery(defender, ID) ? Math.max(0L, guard.getConfig().masteryTurnaboutWindowMillis) : 0L;
   }
 
-  /** Sends an arrow {@code defender} parried back at the creature that shot it, as the defender's own shot. */
+  /**
+   * Whether Perfect Guard parries this projectile and sends it back, so Mirror Block leaves it to Perfect Guard instead
+   * of mirroring it first.
+   */
+  static boolean returns(PlayerRef defender, ProjectileRef projectile, long now) {
+    return AdaptApi.content().adaptation(BlockingPerfectGuard.ID).orElse(null) instanceof BlockingPerfectGuard guard
+        && returnable(guard, defender, projectile) && guard.parries(defender, projectile, now);
+  }
+
+  /**
+   * Sends an arrow {@code defender} parried back at the creature that shot it, as the defender's own shot. The server
+   * reverses and damps an arrow whose hit was refused right after the damage event, so the return waits a tick.
+   */
   static void sendBack(BlockingPerfectGuard guard, PlayerRef defender, EntityRef damager) {
-    if (!(damager instanceof ProjectileRef projectile) || TRIDENT.equals(projectile.type()) || !RangedProjectiles.isArrowLike(projectile)
-        || !(projectile.shooter() instanceof LivingRef shooter) || shooter.uuid().equals(defender.uuid())
-        || BlockingMirror.reflected(projectile) || !guard.mastery(defender, ID)) {
+    if (!(damager instanceof ProjectileRef projectile) || !returnable(guard, defender, projectile)
+        || !(projectile.shooter() instanceof LivingRef shooter)) {
       return;
     }
     double speed = Math.max(LEAST_SPEED, projectile.velocity().length());
@@ -47,6 +58,12 @@ public final class Turnabout {
       }
       RangedProjectiles.redirect(projectile, defender);
       projectile.setVelocity(aim.normalize().multiply(speed));
-    });
+    }, 1L);
+  }
+
+  private static boolean returnable(BlockingPerfectGuard guard, PlayerRef defender, ProjectileRef projectile) {
+    return !TRIDENT.equals(projectile.type()) && RangedProjectiles.isArrowLike(projectile)
+        && projectile.shooter() instanceof LivingRef shooter && !shooter.uuid().equals(defender.uuid())
+        && !BlockingMirror.reflected(projectile) && guard.mastery(defender, ID);
   }
 }

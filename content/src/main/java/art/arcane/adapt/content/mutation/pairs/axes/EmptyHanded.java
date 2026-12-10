@@ -56,7 +56,7 @@ public final class EmptyHanded extends PairAbility<EmptyHanded.Config> {
     statLore(v, Format.duration(byLevel(getConfig().windowMillisByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     thrown(e.player());
   }

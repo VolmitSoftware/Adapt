@@ -100,6 +100,11 @@ public final class SignatureBench {
     return type.cast(adaptation.getSignature());
   }
 
+  /** Whether the engine would run {@code signature} for the bench player now: false while its cooldown runs. */
+  public boolean ready(Signature<?> signature) {
+    return registry.getMutationEngine().ready(signature, player);
+  }
+
   public BlockBreakEvent breakBlock(BlockRef block) {
     return adapt.post(new BlockBreakEvent(player, block, true, 0));
   }

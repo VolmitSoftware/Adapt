@@ -2240,6 +2240,28 @@ class GolemWorkerTest extends AdaptTestBase {
   }
 
   @Test
+  void aBreakerThatWindsUpBeforeItBreaksReportsTheFinishedBreakToTheStatSink() {
+    List<String> stats = new ArrayList<>();
+    GolemWorkStats.setSink(new RecordingStats(stats));
+    brain.handle().setCores(List.of(GolemCoreType.BREAKER));
+    nodeBehavior(NodeType.BREAKER, (golem, task) -> golem.actIndex() == 0 ? GolemActResult.WORKING : GolemActResult.DONE);
+    NodeKey breaker = new NodeKey(WORLD, 3, 64, 0, BlockFace.UP);
+    platform.nodes.put(breaker, NodeRecord.builder(OWNER, NodeType.BREAKER, BlockFace.UP).build());
+    GolemTask rock = GolemTask.builder(breaker, NodeType.BREAKER, "break", GolemTarget.block(WORLD, 2, 64, 0)).build();
+    board.offer(rock, 16);
+    brain.start();
+
+    platform.runDelayed();
+    position.set(at(1, 64, 0));
+    for (int i = 0; i < 12; i++) {
+      pulse(250L);
+    }
+
+    assertThat(rock.isClosed()).isTrue();
+    assertThat(stats).containsExactly("completed:break");
+  }
+
+  @Test
   void aRancherRepeatsItsLastJobAndLeavesAnUnfinishedOneOpen() {
     brain.handle().setCores(List.of(GolemCoreType.RANCHER));
     List<String> acted = new ArrayList<>();

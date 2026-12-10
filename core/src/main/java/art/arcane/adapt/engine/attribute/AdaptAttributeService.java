@@ -358,7 +358,22 @@ public final class AdaptAttributeService extends TickedObject {
       removed += emulator.dropLeftoverEffects(target);
     }
     tracker.prune(target.uuid());
+    clampAbsorption(target);
     return removed;
+  }
+
+  /**
+   * Absorption banked under an Adapt max-absorption modifier is saved with the entity, but the transient modifier is
+   * not, so the game never clamps it after a relog.
+   */
+  private static void clampAbsorption(LivingRef target) {
+    if (!target.hasAttribute(Attributes.MAX_ABSORPTION)) {
+      return;
+    }
+    double max = Math.max(0D, target.attributeValue(Attributes.MAX_ABSORPTION));
+    if (target.absorption() > max) {
+      target.setAbsorption(max);
+    }
   }
 
   boolean sweepEverything(Collection<? extends PlayerRef> onlinePlayers, long timeoutMillis) {

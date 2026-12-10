@@ -88,9 +88,9 @@ final class PackGuideScreen {
     int ink = SkillInk.of(skill.color());
     String title = AdaptLanguage.text(GuideMessages.TITLE);
     PageBuilder page = frame.page(INDEX, skill.id(), 0, List.of(skill.name(), title));
-    page.put(page.layout().slot("icon"), PageBuilder.icon(skill.icon(), PackLabels.coloured(ink, skill.name()), List.of()), null,
-        page.resources().icon(skill.icon(), page.kit(), false));
-    page.name("title", PackLabels.coloured(ink, title));
+    boolean titled = page.name("title", PackLabels.coloured(ink, title)).placed();
+    page.put(page.layout().slot("icon"), PageBuilder.icon(skill.icon(), PackLabels.coloured(ink, skill.name()),
+        titled ? List.of() : List.of(PackLabels.GREY + title)), null, page.resources().icon(skill.icon(), page.kit(), false));
     List<PanelRows.Cell> cells = new PanelRows(null, List.of(), rows(frame, skill, guide), null, Map.of(), false).cells();
     List<List<PanelRows.Cell>> leaves = leaves(cells, page.layout().cards().size(), gap(page.layout().cards()));
     int leaf = Math.min(frame.state().page, leaves.size() - 1);

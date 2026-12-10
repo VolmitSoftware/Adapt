@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.adaptation.pickaxe.upgraded;
 
+import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.client.link.FidelityChannels;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -23,6 +26,7 @@ import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeWorld;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
+import art.arcane.adapt.testkit.ThrowingPresentation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -104,6 +108,23 @@ class ProspectorsChargeTest {
     assertThat(opened).isGreaterThanOrEqualTo(19);
     assertThat(pickaxe.damage()).isEqualTo(opened * earthshaker.getConfig().durabilityPerBonusBlock);
     assertThat(collected()).contains(Id.minecraft("iron_ore"), STONE);
+  }
+
+  @Test
+  void aFuseCueThatFailsStillLetsTheSpentChargeGoOff() {
+    Earthshaker earthshaker = mutateAndLearn(1);
+    holdCharges(earthshaker, 4);
+    AdaptPorts.install(ServerTier.class, ServerTier.MODDED);
+    RuntimeException failure = ThrowingPresentation.install(FidelityChannels.Transport.class);
+
+    press(center());
+    AdaptPorts.uninstall(FidelityChannels.Transport.class);
+    assertThat(player.inventory().mainHand().amount()).isEqualTo(3);
+    player.inventory().setHeldSlot(3);
+    platform.scheduler().advance(FUSE + 20);
+
+    assertThat(center().isAir()).isTrue();
+    assertThat(platform.log().errors()).contains(failure);
   }
 
   @Test

@@ -1,6 +1,7 @@
 package art.arcane.adapt.engine.protection;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
@@ -16,7 +17,8 @@ import java.util.function.Function;
 /**
  * The protection host core hands to everyone: the platform's host answers whether the actor and world are there and
  * breaks blocks; every rule comes from the registered protectors, the same way on every platform. A known adaptation
- * answers through its own protector set, anything else through the protectors enabled by default.
+ * answers through its own protector set, anything else through the protectors enabled by default. A block held by
+ * {@link TemporaryBlocks} is never broken.
  */
 public final class ProtectionDispatch implements ProtectionHost {
   private final ProtectionHost platform;
@@ -29,7 +31,8 @@ public final class ProtectionDispatch implements ProtectionHost {
 
   @Override
   public boolean allows(PlayerRef actor, ProtectionCheck check, Loc at, @Nullable Id adaptation) {
-    if (!platform.allows(actor, check, at, adaptation)) {
+    if ((check == ProtectionCheck.BLOCK_BREAK && TemporaryBlocks.isHeld(at))
+        || !platform.allows(actor, check, at, adaptation)) {
       return false;
     }
     Adaptation<?> owner = adaptation == null ? null : adaptations.apply(adaptation);
@@ -54,6 +57,6 @@ public final class ProtectionDispatch implements ProtectionHost {
 
   @Override
   public boolean attemptBreak(PlayerRef actor, BlockRef block) {
-    return platform.attemptBreak(actor, block);
+    return !TemporaryBlocks.isHeld(block) && platform.attemptBreak(actor, block);
   }
 }

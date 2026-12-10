@@ -45,6 +45,7 @@ import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.item.ChronoTimeBombItem;
 import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.motion.RideTracker;
 import art.arcane.adapt.content.mutation.pairs.chronos.RecallKit;
 import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.EngineFeature;
@@ -64,6 +65,7 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityMountEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
@@ -117,6 +119,8 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   private static final Map<UUID, Long> TELEPORT_XP_SUPPRESS_UNTIL = new ConcurrentHashMap<>();
 
   private final ChronosRecallHistory history = new ChronosRecallHistory(playerState(), playerState());
+  private final RideTracker rides = new RideTracker(playerState(), (EntityRef vehicle) -> true,
+      (PlayerRef rider, EntityRef vehicle, double distance) -> captureSnapshot(rider));
   private Subscription bound = Subscription.NONE;
   private final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
   /** Masterworked: the slow left on the chasers at the spot a recall leaves. */
@@ -518,7 +522,9 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   }
 
   private void captureSnapshot(PlayerRef p) {
-    history.capture(p, getConfig().snapshotIntervalMillis, getMaximumHistoryMillis());
+    if (isRecallEligible(p) && !(KernelGrants.available() && rewinding.containsKey(p.uuid()))) {
+      history.capture(p, getConfig().snapshotIntervalMillis, getMaximumHistoryMillis());
+    }
   }
 
   private Snapshot findSnapshot(PlayerRef p, long rewindMillis) {
@@ -854,7 +860,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   }
 
   boolean consumeRecallClock(PlayerRef p) {
-    if (!getConfig().consumeClock || masterworked(p)) {
+    if (!getConfig().consumeClock) {
       return true;
     }
 
@@ -1444,12 +1450,15 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
-    PlayerRef p = e.player();
-    if (!isRecallEligible(p) || KernelGrants.available() && rewinding.containsKey(p.uuid())) {
-      return;
-    }
+    captureSnapshot(e.player());
+  }
 
-    captureSnapshot(p);
+  /** Bukkit fires no move event for a passenger of a living mount they do not steer, so the tick samples rides. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityMountEvent e) {
+    if (e.entity() instanceof PlayerRef p && hasActiveAdaptation(p)) {
+      rides.mounted(p, e.mount());
+    }
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -1477,6 +1486,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
 
   @Override
   public void onTick() {
+    rides.tick(this::withPlayerThread);
     long now = System.currentTimeMillis();
     for (UUID id : cooldownReadyNotify.keySet()) {
       PlayerRef p = AdaptApi.platform().host().player(id);

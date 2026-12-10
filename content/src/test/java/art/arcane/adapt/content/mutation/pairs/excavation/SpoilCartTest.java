@@ -91,6 +91,7 @@ class SpoilCartTest {
     body.setAttributeBase(art.arcane.adapt.api.attribute.Attributes.ATTACK_DAMAGE, 10D);
     art.arcane.adapt.content.golem.GolemHandle handle = org.mockito.Mockito.mock(art.arcane.adapt.content.golem.GolemHandle.class);
     art.arcane.adapt.content.golem.GolemState state = org.mockito.Mockito.mock(art.arcane.adapt.content.golem.GolemState.class);
+    org.mockito.Mockito.when(handle.owner()).thenReturn(bench.player.uuid());
     org.mockito.Mockito.when(handle.entity()).thenReturn(body);
     org.mockito.Mockito.when(handle.state()).thenReturn(state);
     org.mockito.Mockito.when(state.cores()).thenReturn(List.of(core));
@@ -110,6 +111,20 @@ class SpoilCartTest {
 
     assertThat(bench.world.items()).isEmpty();
     assertThat(bench.world.blockAt(9, 60, 9).container().contains(Id.minecraft("dirt"), 1)).isTrue();
+  }
+
+  @Test
+  void aHomeChestTheOwnerMayNoLongerOpenTakesNoSpoil() {
+    learn(1);
+    bench.world.set(9, 60, 9, "chest");
+    golem(art.arcane.adapt.content.golem.GolemCoreType.GATHERER, 3.5D, 0.5D,
+        art.arcane.adapt.content.golem.GolemAnchor.of(bench.world.uid(), 9, 60, 9));
+
+    try (art.arcane.adapt.content.golem.LockedContainers claim = art.arcane.adapt.content.golem.LockedContainers.register()) {
+      Ground.dig(bench, 0, 60, 3, "dirt");
+    }
+
+    assertThat(bench.world.blockAt(9, 60, 9).container().contains(Id.minecraft("dirt"), 1)).isFalse();
   }
 
   @Test

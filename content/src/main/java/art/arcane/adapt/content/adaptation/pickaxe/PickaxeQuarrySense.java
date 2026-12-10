@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -56,7 +57,6 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemOps;
@@ -69,6 +69,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.api.world.BlockScan;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.fx.TradeLooks;
 
 import java.util.ArrayList;
@@ -127,10 +128,10 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 3);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
-    InteractAction action = e.action();
-    if (action != InteractAction.RIGHT_CLICK_BLOCK && action != InteractAction.RIGHT_CLICK_AIR) {
+    if (!e.startsItemUse()) {
       return;
     }
 
@@ -143,7 +144,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
       return;
     }
     if (!p.isSneaking()) {
-      if (e.clickedBlock() != null && items().isInteractable(e.clickedBlock().type())) {
+      if (BlockClicks.opensBlock(e)) {
         return;
       }
       for (Adaptation<?> sibling : getSkill().getAdaptations()) {
@@ -414,7 +415,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     }
   }
 
-  @Handle(ignoreCancelled = false)
+  @Handle
   public void on(PlayerQuitEvent e) {
     UUID playerId = e.player().uuid();
     markerGenerations.merge(playerId, 1L, Long::sum);
@@ -559,7 +560,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
 
   private double getDurabilityCostPercent(int level) {
     return Math.max(getConfig().minDurabilityCostPercent,
-        getConfig().durabilityCostPercentBase - (getLevelPercent(level) * getConfig().durabilityCostPercentFactor));
+        getConfig().durabilityCostPercentBase - (costLevelPercent(level) * getConfig().durabilityCostPercentFactor));
   }
 
   private static ItemOps items() {

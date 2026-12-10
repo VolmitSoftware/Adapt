@@ -87,7 +87,6 @@ public final class FinalParry extends ShieldAbility<FinalParry.Config> {
     double lethal = attacker.health() + attacker.absorption() + getConfig().overkill;
     AdaptApi.scheduler().runEntity(attacker, () -> {
       if (attacker.isValid() && !attacker.isDead()) {
-        attacker.setNoDamageTicks(0);
         AbilityDamage.deal(attacker, lethal, defender);
         nova.request(defender, attacker, false);
       }

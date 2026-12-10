@@ -67,7 +67,6 @@ public final class HammerAndAnvil extends ShieldAbility<HammerAndAnvil.Config> {
       if (!target.isValid() || target.isDead()) {
         return;
       }
-      target.setNoDamageTicks(0);
       AbilityDamage.deal(target, damage, p);
       target.setVelocity(target.velocity().withY(getConfig().launch));
     }, 4);

@@ -91,6 +91,14 @@ public final class ClientActions {
         return state.version() >= ClientProtocol.MASTERIES_VERSION && send(new ClientFrame.BuyMastery(skillId, masteryId));
     }
 
+    /**
+     * Asks the server to open the own menu of the bought Mastery {@code masteryId} of {@code skillId}. Sends nothing to
+     * a server older than {@link ClientProtocol#MASTERY_MENU_VERSION}.
+     */
+    public boolean openMastery(String skillId, String masteryId) {
+        return state.version() >= ClientProtocol.MASTERY_MENU_VERSION && send(new ClientFrame.OpenMastery(skillId, masteryId));
+    }
+
     public boolean panelClick(int sessionId, int revision, int slot, ClickKind click) {
         return send(new ClientFrame.PanelClick(sessionId, revision, slot, click));
     }

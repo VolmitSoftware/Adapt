@@ -7,10 +7,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class CrookGestures<T> {
   public static final long LINK_WINDOW_MILLIS = 30_000L;
-  public static final long ENTITY_CLICK_ECHO_MILLIS = 150L;
 
   private final Map<UUID, Link<T>> links = new ConcurrentHashMap<>();
-  private final Map<UUID, Long> entityClicks = new ConcurrentHashMap<>();
 
   public static Action onEntity(boolean ownGolem, boolean sneaking, boolean packs) {
     if (!ownGolem) {
@@ -19,12 +17,12 @@ public final class CrookGestures<T> {
     return sneaking && packs ? Action.PACK : Action.GOLEM_GUI;
   }
 
-  public static Action onAir(boolean sneaking, boolean entityClickEcho) {
-    return sneaking && !entityClickEcho ? Action.ROSTER_GUI : Action.NONE;
+  public static Action onAir(boolean sneaking, boolean trailsBind) {
+    return sneaking && !trailsBind ? Action.ROSTER_GUI : Action.NONE;
   }
 
-  public static Action onLeftAir(boolean sneaking, boolean entityClickEcho) {
-    if (entityClickEcho) {
+  public static Action onLeftAir(boolean sneaking, boolean trailsBind) {
+    if (trailsBind) {
       return Action.NONE;
     }
     return sneaking ? Action.CYCLE_SIGNAL : Action.SEND_SIGNAL;
@@ -54,18 +52,8 @@ public final class CrookGestures<T> {
     links.remove(player);
   }
 
-  public void entityClicked(UUID player, long nowMillis) {
-    entityClicks.put(player, nowMillis);
-  }
-
-  public boolean isEntityClickEcho(UUID player, long nowMillis) {
-    Long clickedAt = entityClicks.get(player);
-    return clickedAt != null && nowMillis - clickedAt <= ENTITY_CLICK_ECHO_MILLIS;
-  }
-
   public void forget(UUID player) {
     links.remove(player);
-    entityClicks.remove(player);
   }
 
   public enum Action {

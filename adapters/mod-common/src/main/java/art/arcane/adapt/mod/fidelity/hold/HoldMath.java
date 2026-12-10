@@ -7,8 +7,6 @@ import art.arcane.adapt.platform.value.Vec3;
 public final class HoldMath {
     public static final double VOLUME_MASS = 50.0D;
     public static final double HEALTH_MASS = 2.0D;
-    public static final double BLOCK_BASE_MASS = 40.0D;
-    public static final double HARDNESS_MASS = 10.0D;
     public static final int UNTIMED_LIMIT = 200;
     public static final int MIN_LIMIT = 20;
     public static final double PLAYER_LIMIT_SHARE = 0.5D;
@@ -34,14 +32,6 @@ public final class HoldMath {
     public static double mass(double width, double height, double maxHealth) {
         double volume = Math.max(0.0D, width) * Math.max(0.0D, width) * Math.max(0.0D, height);
         return volume * VOLUME_MASS + Math.max(0.0D, maxHealth) * HEALTH_MASS;
-    }
-
-    /** Mass of a full block; an unbreakable block (negative hardness) is infinitely heavy. */
-    public static double blockMass(float hardness) {
-        if (hardness < 0.0F || !Float.isFinite(hardness)) {
-            return Double.POSITIVE_INFINITY;
-        }
-        return BLOCK_BASE_MASS + hardness * HARDNESS_MASS;
     }
 
     public static boolean holdable(double mass, double maxMass) {

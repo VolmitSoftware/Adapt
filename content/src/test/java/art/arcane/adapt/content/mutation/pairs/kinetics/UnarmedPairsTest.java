@@ -126,6 +126,6 @@ class UnarmedPairsTest {
 
   private void swing() {
     k.bench.adapt.post(new PlayerInteractEvent(k.bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        k.bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        k.bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

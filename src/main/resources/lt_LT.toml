@@ -3157,7 +3157,7 @@ lore2 = "Bėgimo laikas iki didžiausio greičio"
 lore = ["Didžiausias greitis", "Bėgimo laikas iki didžiausio greičio"]
 
 [adapt.agility.roll_landing]
-masterwork = "Kūlis sugeria savo kritimo dalį nekainuodamas maisto."
+masterwork = "Kūlis lieka paruoštas dvigubai ilgiau, todėl kritimo metu gali pritūpti anksčiau."
 usage = "Pritūpkite prieš pat nusileidimą"
 name = "Nusileidimas su kūliu"
 description = "Laiku nusileidę dalį kritimo žalos paverskite alkiu."
@@ -3167,7 +3167,7 @@ lore3 = "Kūlio pakartotinio naudojimo laikas"
 lore = ["Kritimo žala, apmokama maistu", "Kūlio langas prieš nusileidimą", "Kūlio atsistatymo laikas"]
 
 [adapt.agility.slipstream_slide]
-masterwork = "Slydimas nekainuoja alkio, o sėkmingas Nusileidimas su kūliu atnaujina slydimo laukimo laiką."
+masterwork = "Sėkmingas Nusileidimas su kūliu atnaujina slydimo laukimo laiką."
 usage = "Bėgdami trumpai paspauskite sėlinimą"
 name = "Slydimas oro srautu"
 description = "Slyskite žeme bėgimo greičiu, išlaikydami pagreitį pro 1 bloko angas."
@@ -3178,7 +3178,7 @@ lore = ["Slydimo greitis (blokai/sek.)", "Slydimo pakartotinio naudojimo laikas"
 hungry = "Per daug alkanas"
 
 [adapt.agility.air_dash]
-masterwork = "Proveržis nekainuoja alkio ir paruošiamas po bet kokio šuolio, ne tik po šuolio bėgant."
+masterwork = "Proveržis paruošiamas po bet kokio šuolio, ne tik po šuolio bėgant."
 usage = "Po šuolio bėgant spustelėkite kairiuoju orą"
 name = "Oro proveržis"
 description = "Šokite pirmyn per orą grynai horizontaliu greičiu."
@@ -3211,7 +3211,7 @@ lore1 = "Šuolio per tvorą aukštis (blokais)"
 lore = ["Šuolio per tvorą aukštis (blokais)"]
 
 [adapt.agility.marathoner]
-masterwork = "Bėgimas ir šuoliai bėgant visai nekainuoja sotumo."
+masterwork = "Bėgimas suteikia jums Greitį I."
 name = "Maratonininkas"
 description = "Bėgimas eikvoja mažiau sotumo, todėl nubėgate toliau, kol užklumpa alkis."
 lore1 = "Sotumo eikvojimo sprintuojant sumažinimas"
@@ -3437,7 +3437,7 @@ lore3 = "Veikia su grobiu į inventorių"
 lore = ["Iškerta sujungtus rąstus", "Nuotolis blokais", "Veikia su grobiu į inventorių"]
 
 [adapt.axe.iris_feller]
-masterwork = "Medžių kirtimas nekainuoja alkio."
+masterwork = "Medžių kirtimas atsikrauna per 15 sekundžių, o ne per 30."
 usage = "Sėlindami sudaužykite Iris medį ir toliau sėlinkite laikydami kirvį"
 name = "Iris medkirtys"
 description = "Nukirskite Iris medį leisdami jam ardytis į išorę, už alkio kainą už rąstą."
@@ -3603,7 +3603,7 @@ lore = ["2 lygis suteikia 1 200 patvarumo."]
 needs_level = "Reikia Falangos meistro {level} lygio"
 
 [adapt.blocking.interpose]
-masterwork = "Užstojimas nekainuoja alkio ir siekia dvigubai toliau."
+masterwork = "Užstojimas siekia dvigubai toliau."
 usage = "Sėlinkite ir blokuokite šalia sužeisto sąjungininko"
 name = "Užstojimas"
 description = "Nukreipkite dalį sužeisto sąjungininko žalos į savo skydą, kiekvieną kartą už truputį alkio."
@@ -3726,7 +3726,7 @@ lore = ["Artimos kovos atakos uždeda kaupiamą lėtumą", "Lėtumo trukmės rib
 lore_cost_hunger = "Alkio kaina už smūgį"
 
 [adapt.chronos.instant_recall]
-masterwork = "Sugrįžimas nebesunaudoja laikrodžio, o padarai prie vietos, iš kurios išnykote, sulėtinami."
+masterwork = "Padarai prie vietos, iš kurios išnykote, sulėtinami."
 usage = "Suaktyvinkite daikte nurodytu deriniu, pavyzdžiui, laikrodžio paspaudimu."
 name = "Akimirksnio sugrįžimas"
 description = "Atsukite laiką į neseną akimirką, atkūrę gyvybę ir alkį. Kainuoja laikrodį ir dalį likusios gyvybės, bet niekada jūsų nenužudo."
@@ -3862,6 +3862,7 @@ unable_open_section = "Nepavyko atverti konfigūracijos sekcijos: &f{path}"
 failed_set_value = "Nepavyko nustatyti konfigūracijos reikšmės &f{path}"
 failed_persist_update = "Nepavyko išsaugoti konfigūracijos pakeitimo: &f{error}"
 reload_reverted = "Konfigūracijos perkrovimas nepavyko. Failų pakeitimai atšaukti."
+file_does_not_parse = "Nepavyksta išanalizuoti {file}: &f{error}"
 updated_value = "Atnaujinta &f{path}&7 [{before}&7 -> {after}&7]"
 value = "Vertė: &b{value}"
 path = "Kelias: {path}"
@@ -3871,10 +3872,7 @@ state_disabled = "Būsena: išjungta"
 left_click_toggle = "Kairysis spustelėjimas: perjungti"
 left_click_next_value = "Kairysis spustelėjimas: kita reikšmė"
 right_click_previous_value = "Dešinysis spustelėjimas: ankstesnė reikšmė"
-left_click_edit_chat = "Kairysis spustelėjimas: redaguoti pokalbyje"
-input_unavailable = "Konfigūracijos įvesties paslauga neprieinama."
 left_click_open_section = "Kairysis spustelėjimas: atverti skyrių"
-read_only = "Tik skaitymui"
 unsupported_type = "Nepalaikomas tipas"
 no_settings = "Šiame skyriuje nėra nustatymų"
 configure_path = "Konfigūruoti: &f{path}"
@@ -3905,6 +3903,11 @@ page = "Puslapis: {page}/{pages}"
 help_left_click = "KPM: atverti / redaguoti / perjungti"
 help_escape = "ESC: atgal į ankstesnį puslapį"
 nav_open_section = "KPM: atverti skyrių"
+left_click_edit = "Kairysis spustelėjimas: redaguoti"
+left_click_open = "Kairysis spustelėjimas: atidaryti"
+right_click_remove = "Dešinysis spustelėjimas: pašalinti"
+add_entry = "Pridėti įrašą"
+new_key = "Naujas raktas"
 
 [adapt.config.gui.contains_settings]
 one = "Yra {count} nustatymas"
@@ -3947,11 +3950,8 @@ general = "Bendra"
 
 [adapt.config.input]
 enter_value = "&bĮveskite reikšmę laukui &f{label}"
-path = "&bKelias: &f{path}"
-expected_type = "&bTikėtinas tipas: &f{type}"
 type_cancel = "&7Įveskite &fcancel&7, kad nutrauktumėte."
 timed_out = "Baigėsi konfigūracijos įvesties laikas."
-edit_cancelled = "Konfigūracijos redagavimas atšauktas."
 try_again_or_cancel = "&7Bandykite dar kartą arba įveskite &fcancel&7."
 unknown_target_type = "Nežinomas taikinio tipas."
 expected_one_character = "Tikėtasi tiksliai vieno simbolio."
@@ -3967,7 +3967,6 @@ unnamed = "Nepavadinta"
 null = "null"
 map = "žodynas({count})"
 list = "sąrašas({count})"
-array = "masyvas"
 
 [adapt.crafting.deconstruction]
 masterwork = "Kirpimas taip pat išardo kiekvieną išardomą daiktą 2 blokų spinduliu, su tuo pačiu išeiga ir žirklių nusidėvėjimu už daiktą."
@@ -4010,7 +4009,7 @@ next_page = "Kitas puslapis"
 unreadable = "Ši kuprinė supakuota kita serverio laida, todėl čia jos atidaryti negalima."
 
 [adapt.crafting.stations]
-masterwork = "Nešiojami stalai nekainuoja alkio ir vėl atidaromi po 2 sekundžių."
+masterwork = "Nešiojami stalai vėl atidaromi po 2 sekundžių."
 usage = "Laikydami stalą spustelėkite orą"
 name = "Nešiojami stalai"
 description = "Atidarykite priekalą, darbastalį, tekėlą, akmenpjovę, kartografijos stalą ar stakles jų nepadėję. Kiekvienas atidarymas kainuoja alkio."
@@ -4109,7 +4108,8 @@ lore = ["Žalos sumažinimas", "Sunaudoti patirties lygiai", "Tik su mažai gyvy
 needs = "Reikia {levels} lygių"
 
 [adapt.discovery.villager]
-masterwork = "Geresnės kainos nebekainuoja patirties lygių."
+masterwork = "Kai geresnės kainos neišeina, veiksmų juosta tau tai praneša."
+no_deal = "Šį kartą geresnių kainų nėra"
 name = "Kaimiečių trauka"
 description = "Atidarę kaimiečio mainus galite gauti geresnes kainas už patirties lygius."
 lore1 = "Geresnės kainos kainuoja patirties lygius"
@@ -4119,7 +4119,8 @@ lore = ["Geresnės kainos kainuoja patirties lygius", "Geresnių kainų tikimyb�
 needs = "Reikia {levels} lygių"
 
 [adapt.discovery.better_mending]
-masterwork = "Paspaudimas, kuris sutaiso laikomą daiktą, likusią XP dalį išleidžia dėvimiems šarvams su Taisymu."
+masterwork = "Po paspaudimo veiksmų juosta rodo, kiek XP dar reikia daiktui visiškai sutaisyti."
+remaining = "{xp} XP iki visiško sutaisymo"
 usage = "Sėlinimas + spustelėkite kairiuoju laikydami Taisymo daiktą"
 name = "Geresnis taisymas"
 description = "Naudokite sukauptą XP, kad sutaisytumėte rankoje esantį Taisymo daiktą."
@@ -4137,7 +4138,7 @@ lore3 = "Apdovanojimo pakartotinio naudojimo laikas"
 lore = ["Papildomo apdovanojimo tikimybė", "Tikimybė, kad premija reta", "Apdovanojimo pakartotinio naudojimo laikas"]
 
 [adapt.discovery.cartographer_pulse]
-masterwork = "Impulsai nebekainuoja alkio."
+masterwork = "Impulsai ieško 50 % toliau."
 usage = "Sėlinimas + spustelėkite dešiniuoju su kompasu"
 name = "Kartografo impulsas"
 not_found = "Kompaso impulsas: per {range} blokų struktūrų nerasta."
@@ -4250,7 +4251,7 @@ saved_message = "- Sutaupyta lygių: {levels}"
 lore = ["Priekalo kainos sumažinimas"]
 
 [adapt.enchanting.offer_reroll]
-masterwork = "Perrinkimas kainuoja tik lazuritą, be XP lygių."
+masterwork = "Pritūpęs ir spustelėjęs dešiniuoju į orą perrenki stalą, kurį matai iš toli, ne tik per 5 blokus."
 usage = "Sėlinimas + spustelėkite dešiniuoju kerėjimo stalą"
 name = "Pasiūlymų perrinkimas"
 description = "Perridenkite kerėjimo stalo pasiūlymus. Kiekvienas perridenimas kainuoja lazurito ir XP lygių."
@@ -4298,7 +4299,7 @@ lore = ["Užkeikimo praradimo tikimybė", "Kaina patirties lygiais"]
 needs = "Reikia {levels} lygių"
 
 [adapt.enchanting.soul_link]
-masterwork = "Susieto daikto išsaugojimas mirus nekainuoja XP lygių."
+masterwork = "Išsaugotas daiktas grįžta į pagrindinę ranką, kai ji tuščia."
 usage = "Sėlinimas + spustelėkite dešiniuoju priekalą laikydami daiktą; naujas ryšys pakeičia senąjį"
 name = "Sielos ryšys"
 description = "Susiekite užkeiktą daiktą su siela, kad jis išliktų po mirties, ribojant XP lygių rezervu."
@@ -4420,7 +4421,7 @@ lore = ["Kritimo žalos sumažinimas", "Taikoma nusileidus ant žemių, smėlio,
 
 [adapt.excavation.earth_mover]
 hungry = "Per daug alkanas"
-masterwork = "Bangos nekainuoja alkio, o kiekvienas į padarą pataikęs Grumstų svaidytojo grumstas sutrumpina laukimo laiką 2 sekundėmis."
+masterwork = "Kiekvienas į padarą pataikęs Grumstų svaidytojo grumstas sutrumpina laukimo laiką 2 sekundėmis."
 usage = "Sėlinkite ir spustelėkite dešiniuoju orą su kastuvu."
 name = "Žemių stūmiklis"
 description = "Paleidžia žemės bangą, kuri žeidžia, atmeta ir lėtina priešiškus padarus. Žala priklauso nuo kastuvo, o kiekviena banga kainuoja alkio."
@@ -4434,7 +4435,7 @@ lore = ["Bangos spindulys", "Kastuvo žalos daugiklis", "Atmetimo jėga", "Sulė
 
 [adapt.excavation.burrow]
 hungry = "Per daug alkanas"
-masterwork = "Urvas nekainuoja alkio, o šuolis naujos šachtos dugne iššauna jus atgal į viršų."
+masterwork = "Šuolis naujos šachtos dugne iššauna jus atgal į viršų."
 usage = "Sėlinkite ir spustelėkite dešiniuoju minkštą gruntą su kastuvu."
 name = "Urvas"
 description = "Greitai kasa tiesiai žemyn per minkštą gruntą, sustodamas prieš pavojus. Kainuoja alkio ir įrankio patvarumo."
@@ -4720,7 +4721,7 @@ interrupted = "Sujungimas nutrūko"
 bound = "Jūsų {body} golemas sujungtas. Valdykite jį spustelėdami dešiniuoju mygtuku su lazda"
 
 [adapt.golemancy.animus_binding]
-masterwork = "Golemo surišimas nekainuoja patirties lygių."
+masterwork = "Surišimo ritualas trunka perpus trumpiau."
 usage = "Sėlinimas + spustelėkite dešiniuoju golemą laikydami Animus šerdį"
 name = "Animus sujungimas"
 description = "Susiekite golemą su savimi kaip kompanioną Animus šerdimi."
@@ -5094,10 +5095,8 @@ removed = "Mazgas pašalintas: {node}"
 remove_failed = "Šio mazgo dabar pašalinti negalima"
 not_owner = "Šis mazgas priklauso kitam žaidėjui"
 gone = "Šio mazgo čia nebėra"
-tag_prompt = "Pokalbyje įveskite daikto žymą, pavyzdžiui, #logs"
+tag_prompt = "Daikto žyma, pavyzdžiui, #logs"
 tag_invalid = "{tag} nėra daikto žyma"
-tag_cancelled = "Žymos įvedimas atšauktas"
-tag_timed_out = "Baigėsi žymos įvedimo laikas"
 
 [adapt.golemancy.node_gui]
 position = "Blokas: {x}, {y}, {z}"
@@ -5329,7 +5328,7 @@ complete = "Įliejimas baigtas"
 failed = "Įliejimas nepavyko, jūsų lygiai grąžinti"
 
 [adapt.herbalism.growth_aura]
-masterwork = "Aura nebekainuoja alkio."
+masterwork = "Aura siekia 25 % toliau."
 name = "Augimo aura"
 description = "Auginkite gamtą aplink save aura. Sustoja, kai alkis žemiau pusės."
 lore1 = "Auros spindulys"
@@ -5400,7 +5399,7 @@ lore1 = "Pasodinimo iš naujo spindulys blokais"
 lore = ["Pasodinimo iš naujo spindulys blokais"]
 
 [adapt.herbalism.seed_sower]
-masterwork = "Sėjant, plika žemė ir žolė aplink suariama į dirbamą žemę ir apsodinama."
+masterwork = "Sėjant greitosios juostos kaupliu suariama ir plika žemė bei žolė aplink, 1 patvarumas už bloką."
 usage = "Sėlinimas + spustelėkite dešiniuoju su sėklomis."
 name = "Sėklų sėjėjas"
 description = "Apsėkite netoliese esančią dirbamą žemę ir sielų smėlio lysves laikomomis sėklomis."
@@ -5446,7 +5445,7 @@ tasted = "Paragauta maisto rūšių: {count}"
 title = "Naujas skonis"
 
 [adapt.herbalism.spore_bloom]
-masterwork = "Žydėjimas nebekainuoja alkio."
+masterwork = "Žydėjimai plinta dvigubai greičiau."
 usage = "Sėlinimas + padėkite grybą ant grybienos ar podzolio."
 name = "Sporų žydėjimas"
 description = "Grybais skleiskite kontroliuojamus žydėjimo lopus per grybieną ar podzolį."
@@ -5579,7 +5578,7 @@ lore3 = "Žalos priedas esant visoms krūvoms"
 lore = ["Didžiausias krūvų skaičius", "Žalos priedas už krūvą", "Žalos priedas esant visoms krūvoms"]
 
 [adapt.hunter.big_game]
-masterwork = "Žalos premija taikoma kiekvienam bosų klasės padarui."
+masterwork = "Žalos premija taikoma ir hoglinams, zoglinams, piglinams brutalams, ghastams, iššaukėjams, baltiesiems lokiams ir breezams."
 name = "Stambių žvėrių medžiotojas"
 description = "Darykite papildomą žalą stambiems ir bosų klasės padarams ir gaukite iš jų daugiau grobio."
 lore1 = "Papildoma žala stambiems žvėrims"
@@ -5894,7 +5893,7 @@ lore1 = "Ugnies žalos atšaukimo tikimybė"
 lore = ["Ugnies žalos atšaukimo tikimybė"]
 
 [adapt.nether.lava_walker]
-masterwork = "Vaikščiojimas lava nebekainuoja alkio."
+masterwork = "Atsparumas ugniai iš vaikščiojimo lava trunka 10 sekundžių, o ne 4."
 usage = "Užlipkite ant lavos. Kai įjungta „Sėlinti, kad prakristumėte“, sėlinkite, kad į ją nugrimztumėte."
 name = "Lavos vaikštūnas"
 description = "Žinkite per lavą už alkio kainą, kol baigsis maistas."
@@ -5989,7 +5988,7 @@ lore3 = "Papildomos kaukolės tikimybė"
 lore = ["Papildomi kaulai", "Papildomos anglys", "Papildomos kaukolės tikimybė"]
 
 [adapt.pickaxe.auto_smelt]
-masterwork = "Senovinės nuolaužos taip pat išlydomos į netherito laužą, vienas už vieną, be papildomos tikimybės."
+masterwork = "Išlydyti daiktai atsparūs ugniai ir nesudega lavoje ar ugnyje."
 name = "Automatinis lydymas"
 description = "Iškastos rūdos išsilydo automatiškai, su tikimybe gauti papildomą luitą."
 lore1 = "Geležies, aukso ir vario rūda duoda luitus"
@@ -6110,7 +6109,7 @@ lore3 = "Anglis ir varis švyti blankiai, geležis vidutiniškai, auksas ryškia
 lore = ["Švytėjimo nuotolis blokais pagal Kirtiklio lygį", "Nuotolis už Kirtiklio lygį", "Anglis ir varis švyti blankiai, geležis vidutiniškai, auksas ryškiai, deimantas ryškiausiai"]
 
 [adapt.ranged.arrow_recovery]
-masterwork = "Į blokus įsmigusios strėlės skrenda tiesiai atgal į inventorių."
+masterwork = "Į blokus ne toliau kaip 8 blokų atstumu įsmigusios strėlės skrenda tiesiai atgal į inventorių."
 name = "Strėlių atgavimas"
 description = "Atgaukite strėles nužudę priešą."
 lore1 = "Tikimybė atgauti strėlę po pataikymo"
@@ -6312,7 +6311,7 @@ lore = ["1 lygis: taikūs ir priešiški padarai", "2 lygis: kaimiečiai ir dide
 needs_level = "Reikia Enderio žymos užrakto {level}"
 
 [adapt.rift.void_skin]
-masterwork = "Pabėgimas nebekainuoja Enderio perlo."
+masterwork = "Atsparumas po pabėgimo trunka dvigubai ilgiau."
 name = "Tuštumos oda"
 description = "Mirtina žala vietoj to perkelia jus į saugią vietą ir suteikia trumpą atsparumą. Kainuoja Enderio perlą, ilgas atsistatymo laikas trumpėja su lygiu."
 lore1 = "Bet kokia mirtina žala sukelia pabėgimą"
@@ -6467,7 +6466,7 @@ lore2 = "Žuvų traukimo siekis (blokai)"
 lore = ["Sėkmės priedas", "Žuvų traukimo siekis (blokai)"]
 
 [adapt.seaborn.hydro_jet]
-masterwork = "Reaktyvai nekainuoja alkio."
+masterwork = "Reaktyvai stumia 25 % stipriau."
 usage = "Bakstelėkite sėlinimą plaukdami bėgimu"
 name = "Hidroreaktyvas"
 description = "Lėkite pirmyn vandens srove. Kainuoja alkio ir krūvį."
@@ -6494,7 +6493,7 @@ lore4 = "Smūgiai tarp žaibų per perkūniją"
 lore = ["Žaibo žala", "Smūgiai tarp žaibų", "Žaibo žala per perkūniją", "Smūgiai tarp žaibų per perkūniją"]
 
 [adapt.seaborn.rain_fed]
-masterwork = "Kol esate šlapi, natūrali regeneracija ir alkio poveikis nekainuoja alkio."
+masterwork = "Kol esate šlapi, kas minutę pasigydote 1 širdį."
 name = "Lietaus maitinamas"
 description = "Kol esate vandenyje ar lyjant, judėjimas, kasimas ir kova nekainuoja alkio, o maistas ir sotumas lėtai pasipildo."
 lore1 = "Maistas ir sotumas per minutę"
@@ -6599,7 +6598,6 @@ quip = "Pasaulis didesnis, nei manei"
 unlock_quip_1 = "Smalsumas vėl atsipirko"
 unlock_quip_2 = "Pažiūrėjai ten, kur niekas nežiūri"
 masterwork_capstone = "Matai Ištirtas būtybes pro sienas {range} blokų atstumu, o tavo pirmas smūgis vienai iš jų kiekvienoje kovoje yra kritinis smūgis."
-scholar_skip = "Mokslininkas: praleistas įgūdis {n}"
 
 [adapt.skill.discovery.group]
 exploring = "Tyrinėjimas"
@@ -6665,10 +6663,10 @@ foragers_table = "Rinkėjo stalas"
 [adapt.skill.herbalism.mastery_perk]
 tended_ground = "Laikant gėlę, Augimo aura veikia ten, kur žiūri, iki {blocks} blokų atstumu."
 field_hand = "Kiekvienas atsodinimo praėjimas atstato Sėklų sėjėjo laukimo laiką. Komposto kaskada siekia {blocks} blokais toliau."
-foragers_table = "Valgant sočiam sutaupoma iki {food} maisto. Alkanas skydas pirmiausia naudoja sutaupytą maistą."
+foragers_table = "Alkano hipopotamo valgis, viršijantis sotumą, {seconds} sekundėms suteikia atsparumą I."
 
 [adapt.skill.hunter]
-masterwork_perk = "Kraujo antplūdis: kiekvienas gautas smūgis vienu lygiu pakelia jūsų smūgio palaimas, iki +{stacks}, {time}; atsakomasis smūgis tai atnaujina. Smūgio palaimos nekainuoja alkio ir niekada jūsų neapnuodija."
+masterwork_perk = "Kraujo antplūdis: kiekvienas gautas smūgis vienu lygiu pakelia jūsų smūgio palaimas, iki +{stacks}, {time}; atsakomasis smūgis tai atnaujina."
 masterwork_capstone = "Turint {stacks} Kraujo antplūdžio krūvius, tavo smūgiai atstumia užpuolikus {factor} kartus toliau."
 name = "Medžiotojas"
 icon = "☠"
@@ -6734,7 +6732,7 @@ ore_reader = "Po Karjero nuojautos skenavimo Švytinčio kalnakasio nuotolis {se
 
 [adapt.skill.ranged]
 masterwork_perk = "Paskelbtas šūvis: laikykite visiškai įtemptą lanką {time}, kad susikauptumėte. Šūvis visada prisega, pramuša dar {pierce} taikinius ir nusitaiko kaip Širdžių ieškotojas."
-masterwork_capstone = "Paskelbtas šūvis nepaiso Sunkaus įtempimo sulėtinimo."
+masterwork_capstone = "Paskelbtas šūvis: laikykite visiškai įtemptą lanką tik {time}, kad susikauptumėte."
 name = "Nuotolinė kova"
 icon = "🏹"
 description = "Atstumas – raktas į pergalę ir raktas į išlikimą. Lygį keliate pataikydami sviediniais."
@@ -7025,15 +7023,22 @@ tonic_rack = "Toniko lentyna"
 
 [adapt.skill.brewing.mastery_perk]
 poisoners_rack = "Šešių kenksmingų gėrimų metami eliksyrai palieka {radius} blokų debesį {time}."
-tonic_rack = "Išgėrus vieną iš penkių tonikų, kiti veikiantys tonikai atnaujinami iki jo trukmės."
+tonic_rack = "Kiekvienas išgertas tonikas, išskyrus Sotumą, trunka {share} ilgiau."
 
 [adapt.skill.architect.mastery]
 high_steel = "Aukštuminis plienas"
 site_stores = "Statybvietės sandėlis"
 
 [adapt.skill.architect.mastery_perk]
-high_steel = "Jūsų laikini pastoliai ir pamatai niekada neišnyksta, kol esate ne toliau kaip {range} blokų atstumu."
+high_steel = "Jūsų laikini pastoliai ir pamatai išlieka iki {hold} sekundžių ilgiau, kol esate ne toliau kaip {range} blokų atstumu."
 site_stores = "Meisono trintuvas vienu kartu susigrąžina visą sujungtą tavo padėtų blokų eilę, iki {blocks} blokų."
+
+[adapt.skill.discovery.scholar]
+open = "Pasirinkti įgūdžius"
+skip = "Praleisti"
+feed = "Maitinti"
+skipped = "Praleista"
+full = "Pilna"
 
 [adapt.skill.discovery.mastery]
 field_guide = "Lauko vadovas"
@@ -7318,7 +7323,7 @@ lore2 = "Atsakomojo smūgio žalos premija"
 lore = ["Atsakomojo smūgio langas", "Atsakomojo smūgio žalos premija"]
 
 [adapt.sword.crimson_cyclone]
-masterwork = "Ciklonas nebekainuoja alkio ir kardo patvarumo."
+masterwork = "Ciklonas pasiekia 25 % toliau."
 name = "Raudonasis ciklonas"
 description = "Kritinis kardo smūgis paleidžia kraujuojantį kirtį aplink taikinį."
 lore1 = "Ciklono spindulys"
@@ -7354,7 +7359,7 @@ lore2 = "Žalos sumažinimas"
 lore = ["Papildoma žala", "Žalos sumažinimas"]
 
 [adapt.sword.whetstone_ritual]
-masterwork = "Ritualas nebekainuoja patirties lygių ir kardo patvarumo."
+masterwork = "Pagaląstumas trunka dvigubai ilgiau."
 usage = "Sėlinkite ir spustelėkite dešiniuoju tekėlą su kardu"
 name = "Galąstuvo ritualas"
 description = "Užgaląskite laikiną aštrumo stiprinimą kardui už patvarumą ir XP lygius."
@@ -7424,7 +7429,7 @@ lore2 = "Auros efekto lygis"
 lore = ["Auros spindulys", "Auros efekto lygis"]
 
 [adapt.taming.beast_recall]
-masterwork = "Atšaukimas nekainuoja alkio, o laukimo laikas perpus trumpesnis."
+masterwork = "Atšaukimo laukimo laikas perpus trumpesnis."
 usage = "Sėlinimas + spustelėkite dešiniuoju su pavadėliu."
 name = "Žvėrių atšaukimas"
 description = "Atšaukite artimiausią prijaukintą kompanioną į saugią vietą šalia. Kiekvienas atšaukimas kainuoja alkio."
@@ -7708,7 +7713,7 @@ lore3 = "Silpnumas atrakinamas aukštesniais lygiais"
 lore = ["Didžiausias Lėtumo lygis", "Didžiausias Silpnumo lygis", "Silpnumas atrakinamas aukštesniais lygiais"]
 
 [adapt.unarmed.shockwave_clap]
-masterwork = "Plojimas nekainuoja alkio ir lengvai sužeidžia viską, ką atstumia."
+masterwork = "Plojimas lengvai sužeidžia viską, ką atstumia."
 usage = "Sėlinkite ir smokite į orą"
 name = "Smūginės bangos plojimas"
 description = "Suplokite smūgio banga, atmetančia priešus kūgyje. Kiekvienas plojimas kainuoja alkio."
@@ -7727,7 +7732,7 @@ lore2 = "Skubumas mušant minkštus blokus"
 lore = ["Fiksuota smūgio kumščiu žala", "Skubumas mušant minkštus blokus"]
 
 [adapt.unarmed.grapple]
-masterwork = "Metimai nevargina, o nusviestas taikinys nusileidžia su nedidele smūgine banga."
+masterwork = "Nusviestas taikinys nusileidžia su nedidele smūgine banga."
 usage = "Sėlindami smokite, kad sugriebtumėte, tada smokite dar kartą arba atleiskite sėlinimą, kad mestumėte"
 name = "Sugriebimas"
 description = "Sugriebkite padarą ar žaidėją (ne bosą) ir meskite jį ten, kur žiūrite. Žaidėjų sugriebimas paiso PvP apsaugos. Kiekvienas metimas prideda išsekimo."
@@ -7737,7 +7742,7 @@ lore3 = "Išsekimas už metimą"
 lore = ["Metimo jėga", "Sugriebimo atsistatymo laikas", "Išsekimas už metimą"]
 
 [adapt.unarmed.second_wind]
-masterwork = "Nužudymas plikomis rankomis taip pat atnaujina Kombinacijų grandinės langą."
+masterwork = "Nužudymas plikomis rankomis iki kito smūgio palaiko Kombinacijų grandinės langą atvirą 2 sekundėmis ilgiau."
 name = "Antrasis vėjas"
 description = "Nužudymai plikomis rankomis atkuria alkį ir suteikia trumpą regeneracijos pliūpsnį."
 lore1 = "Atkuriamas alkis"
@@ -35911,7 +35916,7 @@ searching = "Ieškoma: {structure}"
 search_found = "Rasta {structure}: {direction}, {distance} blokų"
 search_none = "Ištirtose žemėse per {range} blokų nėra nerastų {structure}"
 new_waypoint = "Naujas kelio taškas"
-name_prompt = "Įveskite kelio taško pavadinimą vietai, kur stovite."
+name_prompt = "Kelio taško pavadinimas"
 waypoint_added = "Kelio taškas {name} nustatytas"
 waypoints_full = "Kelio taškų pilna ({max})"
 pins_full = "Prisegimų pilna ({max})"
@@ -36138,7 +36143,7 @@ anvil = "Priekalų metimas ant padarų ir priekalų bei tekėlų naudojimas"
 [adapt.xp_guide.nether]
 ore = "Pragaro kvarco, Pragaro aukso ir senovinių nuolaužų kasimas"
 kill = "Pragaro padarų, viterio skeletų ir Viterio žudymas"
-wither = "Viterio mušimas ir viterio žalos gavimas"
+wither = "Viterio mušimas ir viterio žalos gavimas iš viterio skeletų ar Viterio"
 rose = "Viterio rožių ardymas"
 
 [adapt.xp_guide.pickaxe]
@@ -36146,7 +36151,7 @@ combat = "Padarų mušimas kirtikliu"
 mine = "Kasimas kirtikliu, daugiausia už rūdas ir giluminio skalūno rūdas"
 
 [adapt.xp_guide.ranged]
-shoot = "Šaudymas strėlėmis"
+shoot = "Strėlės, pataikančios į padarą"
 hit = "Pataikymas strėlėmis, daugiau iš toliau"
 kill = "Padarų žudymas su lanku ar arbaletu rankoje"
 
@@ -36287,10 +36292,27 @@ confirm_learn = "Patvirtinti mokymąsi"
 confirm_reset = "Patvirtinti atstatymą"
 confirm_unmutate = "Patvirtinti atšaukimą"
 confirm_mutate = "Patvirtinti mutaciją"
+unmasterwork = "Atšaukti šedevrą"
+confirm_unmasterwork = "Patvirtinti atšaukimą"
 get_book = "Gauti knygos meniu"
 
 [adapt.gui.recipe]
 brew_needs = "Kuras: {fuel} liepsnos miltelių · ingredientas rankomis"
+
+[adapt.tool.menu]
+close = "Uždaryti"
+
+[adapt.window]
+crafting_table = "Nešiojamas dirbtuvių stalas"
+grindstone = "Nešiojamas galąstuvas"
+anvil = "Nešiojamas priekalas"
+stonecutter = "Nešiojamas akmens pjovimo stalas"
+cartography_table = "Nešiojamas kartografijos stalas"
+loom = "Nešiojamos staklės"
+ender_chest = "Plyšio Pabaigos skrynia"
+rift_container = "Plyšio prieiga"
+pocket_stand = "Kišeninis stovas"
+long_arm = "Ilgos rankos studija"
 
 [adapt.tool.enchanting.runed_book]
 name = "Runų knyga"
@@ -42947,7 +42969,8 @@ usage = "Sėlinimas + spustelėkite kairiuoju vandenį su portalo raktu, žiūr�
 name = "Nuotolinis krovinys"
 description = "Susiekite vieną iš savo golemų su Relikvijoriaus portalo raktu, tada atidarykite jo krovinį iš bet kurios jo pasaulio vietos, kol jis įkeltas. Susiejimas pakeičia rakto ryšį. Portalo raktas gaunamas iš Nuotolinės prieigos."
 lore1 = "Vienu metu susieti golemai"
-title = "Golemo krovinys"
+title = "Golemo krovinys (tik paimti)"
+empty = "Šis golemas nieko neneša."
 usage = "Sėlinimas + spustelėkite dešiniuoju golemą su portalo raktu."
 
 [adapt.mutated.signature.rift.ranged.first]
@@ -43741,7 +43764,7 @@ lore1 = "Užblokuota smūgio dalis"
 
 [adapt.mutated.signature.stealth.pickaxe.first]
 name = "Įsilaužėlio kirtiklis"
-description = "Spąstų nuojautos spąstai, kuriuos iškasate, iškrenta kaip daiktai nesuveikę: spąstų virvės ir spaudžiamosios plokštės, tada tuščios spąstų skrynios, tada skulko jutikliai ir klyksniai."
+description = "Spąstų nuojautos spąstai, kuriuos iškasate, iškrenta kaip daiktai nesuveikę: spąstų virvės ir spaudžiamosios plokštės, tada tuščios spąstų skrynios, tada, su Šilko prisilietimu, skulko jutikliai ir klyksniai."
 lore1 = "Spąstų grupės, kurias galite paimti"
 usage = "Sėlinkite ir kirtikliu iškaskite spąstus, kuriuos rodo Spąstų nuojauta."
 
@@ -45269,7 +45292,7 @@ content = "Adapt turinys nesutampa. Tavo pusėje trūksta arba skiriasi: {namesp
 lost = "Adapt modas nustojo atsakinėti: {reason}. Prisijunk iš naujo, kad galėtum žaisti toliau."
 
 [adapt.architect.gravity_shift]
-masterwork = "Gravitacijos posūkis nekainuoja alkio, o grįžus prie pasaulio gravitacijos laukti nereikia."
+masterwork = "Grįžus prie pasaulio gravitacijos laukti nereikia."
 unlimited = "Ne pasaulio gravitacijoje laiko riba netaikoma"
 usage = "Shift ir rodyklės klavišas pasuka ant sienos ta kryptimi; rodyklė pasaulio grindų link grąžina įprastą gravitaciją"
 name = "Gravitacijos posūkis"

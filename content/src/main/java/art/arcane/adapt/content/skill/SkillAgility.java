@@ -115,7 +115,7 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     registerAdaptation(AgilityKipUp.ID, AgilityKipUp::new);
     registerMastery(LongStride.ID, Text.key("adapt.skill.agility.mastery.long_stride"), LongStride.MEMBERS,
         new Mastery.Voice(Sounds.ENTITY_HORSE_GALLOP, 0.7F));
-    registerMastery(Freerunner.ID, Text.key("adapt.skill.agility.mastery.freerunner"), Freerunner.MEMBERS,
+    registerMastery(Freerunner.ID, Text.key("adapt.skill.agility.mastery.freerunner"), Freerunner.MEMBERS, Freerunner.CARRIERS,
         new Mastery.Voice(Sounds.BLOCK_LADDER_STEP, 0.84F));
     registerMastery(MomentumLine.ID, Text.key("adapt.skill.agility.mastery.momentum_line"), MomentumLine.MEMBERS,
         new Mastery.Voice(Sounds.ENTITY_PHANTOM_FLAP, 0.94F));
@@ -327,7 +327,7 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
       endFlow(p);
       return;
     }
-    if (e.changedPosition()) {
+    if (e.changedPosition() && p.vehicle() == null) {
       flows.put(p.uuid(), new Flow(flow.move(), flow.stacks(), flow.movedAt(), now, flow.speedUntil()));
       refreshFlowSpeed(p, now);
     }

@@ -3,7 +3,10 @@ package art.arcane.adapt.platform.event;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.world.BlockRef;
 import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Proxy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -32,6 +35,25 @@ class PlayerInteractEventTest {
     event.setCancelled(false);
     assertEquals(UseResult.DEFAULT, event.useBlock());
     assertEquals(UseResult.DEFAULT, event.useItem());
+  }
+
+  @Test
+  void airItemUseTakesAirAndDeniedBlocksButNotBlocksThatTookTheClick() {
+    BlockRef block = (BlockRef) Proxy.newProxyInstance(BlockRef.class.getClassLoader(), new Class<?>[] {BlockRef.class},
+        (proxy, method, args) -> {
+          throw new UnsupportedOperationException(method.getName());
+        });
+
+    assertTrue(click(InteractAction.RIGHT_CLICK_AIR, null, UseResult.DENY, UseResult.DEFAULT).startsAirItemUse());
+    assertTrue(click(InteractAction.RIGHT_CLICK_BLOCK, block, UseResult.DENY, UseResult.DEFAULT).startsAirItemUse());
+    assertFalse(click(InteractAction.RIGHT_CLICK_BLOCK, block, UseResult.DEFAULT, UseResult.DEFAULT).startsAirItemUse());
+    assertFalse(click(InteractAction.RIGHT_CLICK_BLOCK, block, UseResult.DENY, UseResult.DENY).startsAirItemUse());
+    assertFalse(click(InteractAction.RIGHT_CLICK_AIR, null, UseResult.DENY, UseResult.DENY).startsAirItemUse());
+    assertFalse(click(InteractAction.LEFT_CLICK_AIR, null, UseResult.DENY, UseResult.DEFAULT).startsAirItemUse());
+  }
+
+  private static PlayerInteractEvent click(InteractAction action, BlockRef block, UseResult useBlock, UseResult useItem) {
+    return new PlayerInteractEvent(Stubs.player(), action, null, null, block, null, null, useBlock, useItem);
   }
 
   @Test

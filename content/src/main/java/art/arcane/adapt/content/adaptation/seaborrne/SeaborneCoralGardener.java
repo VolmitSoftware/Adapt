@@ -132,7 +132,7 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
     statLore(v, Format.pc(getGrowthChance(level), 0), 2);
   }
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.NORMAL)
   public void on(ResourcesReloadedEvent e) {
     CORAL_BLOCK_TAG.invalidate();
     CORAL_TAG.invalidate();

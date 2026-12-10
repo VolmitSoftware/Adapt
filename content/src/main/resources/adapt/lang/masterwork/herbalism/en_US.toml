@@ -13,10 +13,10 @@ foragers_table = "Forager's Table"
 [skill.herbalism.mastery_perk]
 tended_ground = "Hold a flower: Growth Aura works where you look, up to {blocks} blocks away."
 field_hand = "Each replant sweep resets Seed Sower's cooldown. Compost Cascade reaches {blocks} blocks farther."
-foragers_table = "Eating while full banks up to {food} food. Hungry Shield spends the bank first."
+foragers_table = "A Hungry Hippo meal that runs past full gives Resistance I for {seconds} seconds."
 
 [herbalism.growth_aura]
-masterwork = "The aura no longer costs hunger."
+masterwork = "The aura reaches 25% farther."
 
 [herbalism.hippo]
 masterwork = "A listed meal also clears Hunger and Poison."
@@ -34,7 +34,7 @@ masterwork = "Lucky drops go straight into your inventory."
 masterwork = "A harvest sweep also sows empty farmland in its radius from seeds in your inventory."
 
 [herbalism.seed_sower]
-masterwork = "Sowing tills bare dirt and grass in range into farmland and plants it."
+masterwork = "Sowing also tills bare dirt and grass in range with a hoe on your hotbar, 1 durability per block."
 
 [herbalism.compost_cascade]
 masterwork = "The maturing step pushes every tracked immature crop in range once."
@@ -46,4 +46,4 @@ masterwork = "Falls are softened on sand, gravel, clay, mud, nylium, soul sand a
 masterwork = "While you hold a flower, your herded bees swarm any mob that targets you and blind it."
 
 [herbalism.spore_bloom]
-masterwork = "Blooms no longer cost hunger."
+masterwork = "Blooms spread twice as fast."

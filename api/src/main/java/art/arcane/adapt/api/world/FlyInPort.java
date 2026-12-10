@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.world;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
@@ -18,7 +19,7 @@ public interface FlyInPort {
   };
 
   static FlyInPort current() {
-    return Engine.port(FlyInPort.class, NONE);
+    return Presentation.port(FlyInPort.class, Engine.port(FlyInPort.class, NONE));
   }
 
   default boolean available() {

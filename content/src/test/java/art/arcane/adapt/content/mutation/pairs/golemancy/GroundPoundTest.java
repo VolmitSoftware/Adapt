@@ -10,6 +10,7 @@ import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /** Golemancy leading Kinetics, second ability: Ground Pound throws punched packs away from you. */
 class GroundPoundTest extends GolemAbilityTest {
@@ -65,5 +66,18 @@ class GroundPoundTest extends GolemAbilityTest {
     rig.hit(zombie, golem.mob(), 5D);
 
     assertThat(zombie.velocity()).isEqualTo(Vec3.ZERO);
+  }
+
+  @Test
+  void thePunchedMobsThrowOutlastsTheKnockbackOfThePunch() {
+    learn(1);
+    GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D);
+    FakeLiving zombie = mob("zombie", 5.5D, 0.5D);
+
+    rig.strike(zombie, golem.mob(), 5D);
+    GolemRig.knockBack(zombie, golem.mob());
+    bench.advance(1);
+
+    assertThat(zombie.velocity().y()).isCloseTo(handler(GroundPound.class).getConfig().lift, within(1.0E-9D));
   }
 }

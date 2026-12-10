@@ -6,6 +6,7 @@ import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.mod.platform.data.AdaptMobAwareness;
 import art.arcane.adapt.mod.platform.data.AdaptSunBurn;
 import art.arcane.adapt.mod.platform.mixin.CopperGolemAccess;
+import art.arcane.adapt.mod.platform.mixin.MobAccess;
 import art.arcane.adapt.platform.entity.CopperGolemState;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -13,6 +14,9 @@ import art.arcane.adapt.platform.entity.ai.MobGoalsRef;
 import art.arcane.adapt.platform.value.Loc;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.RangedAttackMob;
@@ -35,9 +39,27 @@ public class ModMobRef extends ModLivingRef implements MobRef {
         return target == null ? null : ModRefs.living(target);
     }
 
+    /**
+     * Brain-driven mobs (axolotls, piglins, hoglins, wardens, frogs and the rest) attack whatever their attack target
+     * memory holds and ignore the target field, so for them the memory is written and the field follows it. The brain
+     * mixin posts the one target event for that write.
+     */
     @Override
     public void setTarget(LivingRef target) {
-        mob().setTarget(target == null ? null : ModRefs.living(target));
+        Mob mob = mob();
+        LivingEntity living = target == null ? null : ModRefs.living(target);
+        Brain<?> brain = mob.getBrain();
+        if (!brain.checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED)) {
+            mob.setTarget(living);
+            return;
+        }
+        if (living == null) {
+            brain.eraseMemory(MemoryModuleType.ATTACK_TARGET);
+        } else {
+            brain.setMemory(MemoryModuleType.ATTACK_TARGET, living);
+            brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+        }
+        ((MobAccess) mob).adapt$setTargetField(brain.getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null));
     }
 
     @Override

@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillStealth;
@@ -54,6 +55,20 @@ class ShadowRuneTest {
 
     assertThat(offers.offers().get(2).enchantment()).isEqualTo(SWIFT_SNEAK);
     assertThat(taken.enchantsToAdd()).containsKey(SWIFT_SNEAK);
+  }
+
+  @Test
+  void theEnchantStartsTheCooldownAndThePreparesDoNot() {
+    bench.ability("enchanting", "stealth", AbilitySlot.FIRST, 1);
+    ShadowRune rune = bench.handler("enchanting", "stealth", AbilitySlot.FIRST, ShadowRune.class);
+    PairCooldowns.set(rune, 60_000L);
+    bench.player.setSneaking(true);
+
+    assertThat(prepare().offers().get(2).enchantment()).isEqualTo(SWIFT_SNEAK);
+    assertThat(prepare().offers().get(2).enchantment()).isEqualTo(SWIFT_SNEAK);
+    assertThat(bench.ready(rune)).isTrue();
+    Moves.enchant(bench, FakeItem.tool("iron_leggings", 225), 2, 30, new HashMap<>(Map.of(Id.minecraft("protection"), 3)));
+    assertThat(bench.ready(rune)).isFalse();
   }
 
   @Test

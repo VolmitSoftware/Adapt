@@ -59,7 +59,8 @@ public final class StoneStride extends PairAbility<StoneStride.Config> {
     PlayerRef player = e.player();
     UUID id = player.uuid();
     long now = AgilityMoves.now();
-    if (!player.isSprinting() || now - sampledAt.getOrDefault(id, Long.MIN_VALUE / 2) < getConfig().sampleTicks) {
+    if (!player.isSprinting() || player.vehicle() != null
+        || now - sampledAt.getOrDefault(id, Long.MIN_VALUE / 2) < getConfig().sampleTicks) {
       return;
     }
     int level = getActiveLevel(player);

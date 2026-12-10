@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.platform.event.player.UseResult;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,6 +65,25 @@ class AmbushLaunchTest {
     double launched = bench.kit.hit(bench.player, zombie, 4D, false).damage();
 
     assertThat(launched).isCloseTo(8D * 2.3D, within(1.0E-9D));
+  }
+
+  @Test
+  void aWavePaperPostsOnADeniedBlockStillLaunches() {
+    FakeLiving zombie = learn(3);
+
+    Ground.sneakUseDeniedBlock(bench, UseResult.DEFAULT);
+    double launched = bench.kit.hit(bench.player, zombie, 4D, false).damage();
+
+    assertThat(launched).isCloseTo(8D * 2.3D, within(1.0E-9D));
+  }
+
+  @Test
+  void aDeniedItemUseSendsNoWave() {
+    FakeLiving zombie = learn(3);
+
+    Ground.sneakUseDeniedBlock(bench, UseResult.DENY);
+
+    assertThat(bench.kit.hit(bench.player, zombie, 4D, false).damage()).isLessThan(8D * 1.65D);
   }
 
   @Test

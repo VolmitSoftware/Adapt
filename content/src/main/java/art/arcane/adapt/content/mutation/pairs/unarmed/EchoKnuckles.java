@@ -47,8 +47,8 @@ public final class EchoKnuckles extends PairAbility<EchoKnuckles.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef victim)
-        || getActiveLevel(player) <= 0 || !UnarmedKit.bareHanded(player)) {
+    if (e.isCancelled() || AbilityDamage.dealing() || !(e.damager() instanceof PlayerRef player)
+        || !(e.entity() instanceof LivingRef victim) || getActiveLevel(player) <= 0 || !UnarmedKit.bareHanded(player)) {
       return;
     }
     int stacks = UnarmedKit.stacks(player);

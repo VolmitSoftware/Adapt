@@ -163,7 +163,7 @@ class LearnRulesTest {
         for (SkillView skill : base.skills()) {
             skills.add(skill.id().equals("rift") ? new SkillView(skill.id(), skill.name(), skill.description(), skill.icon(), skill.color(),
                     skill.enabled(), skill.rowGroups(), skill.preferences(), skill.adaptations(),
-                    List.of(new MasteryView("rift-paths", "Paths", skill.icon(), List.of("rift-gate", "rift-resistance"), "")))
+                    List.of(new MasteryView("rift-paths", "Paths", skill.icon(), List.of("rift-gate", "rift-resistance"), "", "")))
                     : skill);
         }
         return new CatalogIndex(new CatalogView(base.revision(), base.locale(), skills, base.preferences(), base.masterwork()), Map.of());

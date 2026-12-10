@@ -35,14 +35,14 @@ final class UnarmedMoves {
   PlayerInteractEvent clap() {
     bench.player.setSneaking(true);
     return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   /** A bare swing at the air, not sneaking. */
   PlayerInteractEvent swing() {
     bench.player.setSneaking(false);
     return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   /** Gives Seismic Throw, grabs {@code target} with a sneaking hit and hurls it with the next hit. */

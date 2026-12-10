@@ -183,6 +183,12 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     combo.hold(p, getMaxStacks(level), getComboWindowMillis(level), System.currentTimeMillis());
   }
 
+  /** Restarts the window of the player's live combo, {@code extensionMillis} longer than usual until the next hit. */
+  public void extend(PlayerRef p, long extensionMillis) {
+    int level = getActiveLevel(p);
+    combo.extend(p, getMaxStacks(level), getComboWindowMillis(level), extensionMillis, System.currentTimeMillis());
+  }
+
   /** The combo stacks Rushdown opens with, for its perk text. */
   public int rushdownOpeningStacks() {
     return getConfig().masteryRushdownOpeningStacks;

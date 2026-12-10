@@ -28,6 +28,8 @@ import art.arcane.adapt.platform.value.Vec3;
 /** Kinetics leading Hunter, second ability: Dead Zone reaches farther the lower your health is. */
 public final class DesperateZone extends PairAbility<DesperateZone.Config> {
   private static final Id CUE_ZONE = Id.adapt("kinetics/desperate_zone");
+  /** The shove lands on the attacker's next tick: a hit with knockback slows its attacker right after the damage event. */
+  private static final long SHOVE_DELAY_TICKS = 1L;
   private static final double SHOVE_DAMPING = 0.2D;
 
   public DesperateZone(MutationSlot slot) {
@@ -74,7 +76,7 @@ public final class DesperateZone extends PairAbility<DesperateZone.Config> {
       if (attacker.isValid()) {
         attacker.setVelocity(attacker.velocity().multiply(SHOVE_DAMPING).add(shove));
       }
-    });
+    }, SHOVE_DELAY_TICKS);
     double missing = 1D - Math.max(0D, Math.min(1D, p.health() / Math.max(1D, p.maxHealth())));
     Vec3 toward = attacker.location().position().subtract(p.location().position());
     double yaw = Math.toDegrees(Math.atan2(-toward.x(), toward.z()));

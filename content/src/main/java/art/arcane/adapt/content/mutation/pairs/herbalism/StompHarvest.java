@@ -41,7 +41,7 @@ public final class StompHarvest extends PairAbility<StompHarvest.Config> {
     statLore(v, byLevel(getConfig().radiusByLevel, level), 2);
   }
 
-  @Handle(priority = EventPriority.LOWEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.LOWEST)
   public void on(PlayerInteractEvent e) {
     BlockRef ground = e.clickedBlock();
     if (e.action() != InteractAction.PHYSICAL || ground == null || !FARMLAND.equals(ground.type())) {

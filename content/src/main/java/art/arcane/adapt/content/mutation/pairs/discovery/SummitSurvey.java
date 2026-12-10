@@ -81,6 +81,10 @@ public final class SummitSurvey extends PairAbility<SummitSurvey.Config> {
     return hop == KineticsMoonJump.Hop.ALWAYS || (hop == KineticsMoonJump.Hop.SNEAK && player.isSneaking());
   }
 
+  /**
+   * Waits for the top of the hop: the tick the server's velocity stops rising. The client's moves come in batches, so
+   * a flat move tick does not mean the climb is over.
+   */
   private void awaitApex(PlayerRef player, int polls) {
     if (!player.isOnline() || player.isOnGround()) {
       return;

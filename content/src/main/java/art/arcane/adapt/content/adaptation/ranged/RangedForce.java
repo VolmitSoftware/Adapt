@@ -185,7 +185,7 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
     return distanceSquared > 900D;
   }
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.NORMAL)
   public void on(ProjectileLaunchEvent e) {
     ProjectileRef projectile = e.projectile();
     if (RangedHeartseeker.isSeekingProjectile(projectile)) {

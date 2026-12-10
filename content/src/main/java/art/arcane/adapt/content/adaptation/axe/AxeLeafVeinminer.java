@@ -117,7 +117,7 @@ public class AxeLeafVeinminer extends SimpleAdaptation<AxeLeafVeinminer.Config> 
     BlockRef block = e.block();
     BlockStateRef leafData = block.state();
     double scale = masterworked(p) ? getConfig().masterworkReachMultiplier : 1D;
-    int radius = (int) Math.round(getRadius(getLevel(p)) * scale) + Woodsman.reach(this, p);
+    int radius = (int) Math.round(getRadius(getActiveLevel(p)) * scale) + Woodsman.reach(this, p);
     int maxBlocks = Math.max(1, (int) Math.floor(getConfig().maxBlocks * scale * preference(p, AxePreferences.WORK).multiplier()));
     Set<BlockRef> blockMap = AxeFelling.floodFoliage(this, p, block, radius, maxBlocks);
 

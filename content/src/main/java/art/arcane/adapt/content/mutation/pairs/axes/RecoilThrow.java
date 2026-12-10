@@ -37,7 +37,7 @@ public final class RecoilThrow extends PairAbility<RecoilThrow.Config> {
     statLore(v, Format.pc(byLevel(getConfig().pushShareByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     if (player.isOnGround() || getActiveLevel(player) <= 0) {

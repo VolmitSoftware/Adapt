@@ -19,6 +19,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** Discovery leading Kinetics, second ability: Summit Survey lists structures at a Moon Jump's top. */
 class SummitSurveyTest {
+  /** Server velocity Y per tick of a bot's jump on Paper 26.3, from the takeoff tick until the tick before landing. */
+  private static final double[] LIVE_HOP_VELOCITY = {0.42D, 0.3332D, 0.248136D, 0.164773D, 0.083078D, 0.003016D,
+      -0.075444D, -0.152335D, -0.227688D, -0.301535D, -0.373904D, -0.444826D};
+  /** The same ticks' positions; the client's moves come in batches, so some rising ticks do not move at all. */
+  private static final double[] LIVE_HOP_Y = {-56D, -55.2468D, -55.2468D, -54.998664D, -54.833891D, -54.747797D,
+      -54.823241D, -54.823241D, -55.203264D, -55.203264D, -55.504799D, -55.878703D};
+  private static final int FIRST_FALLING_TICK = 6;
+
   @TempDir
   Path data;
 
@@ -45,6 +53,27 @@ class SummitSurveyTest {
     jump();
 
     assertThat(DiscoveryBench.cued(bench)).isTrue();
+  }
+
+  @Test
+  void aLiveHopSetsTheSurveyOffOnceItStopsRisingThoughAMoveTickReadsFlat() {
+    learn(1);
+    bench.upgrade("kinetics", Featherweight.class, 1);
+    bench.player.setVelocity(new Vec3(0D, LIVE_HOP_VELOCITY[0], 0D));
+    bench.player.setMovement(Vec3.ZERO);
+    bench.adapt.post(new PlayerJumpEvent(bench.player, bench.player.location()));
+
+    int firstCue = -1;
+    for (int tick = 1; tick < LIVE_HOP_VELOCITY.length && firstCue < 0; tick++) {
+      bench.player.setVelocity(new Vec3(0D, LIVE_HOP_VELOCITY[tick], 0D));
+      bench.player.setMovement(new Vec3(0D, LIVE_HOP_Y[tick] - LIVE_HOP_Y[tick - 1], 0D));
+      bench.advance(1);
+      if (DiscoveryBench.cued(bench)) {
+        firstCue = tick;
+      }
+    }
+
+    assertThat(firstCue).isBetween(FIRST_FALLING_TICK, LIVE_HOP_VELOCITY.length - 1);
   }
 
   @Test

@@ -135,27 +135,27 @@ public class HuntersWeb extends SkillUpgrade<HuntersWeb.Config> {
     AdaptApi.scheduler().runEntity(player, () -> rewardCage(player, target));
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(ChunkEvent e) {
     webs.onChunk(e);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockPistonEvent e) {
     webs.onPiston(e);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockExplodeEvent e) {
     webs.onExplode(e);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityExplodeEvent e) {
     webs.onExplode(e);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.LOWEST)
   public void on(BlockBreakEvent e) {
     webs.onBreak(e);
   }

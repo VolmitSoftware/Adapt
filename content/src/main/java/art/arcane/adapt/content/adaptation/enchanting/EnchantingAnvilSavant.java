@@ -99,7 +99,8 @@ public class EnchantingAnvilSavant extends SimpleAdaptation<EnchantingAnvilSavan
       return;
     }
 
-    int reduced = Math.max(getConfig().minimumCost, (int) Math.ceil(current * (1D - getCostReduction(level))));
+    // Rounding down takes a level off every small job and never saves less than the advertised share.
+    int reduced = Math.max(Math.max(1, getConfig().minimumCost), (int) Math.floor(current * (1D - getCostReduction(level))));
     e.setRepairCost(reduced);
     int saved = current - reduced;
     if (saved > 0) {

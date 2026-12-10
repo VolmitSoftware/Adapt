@@ -47,6 +47,7 @@ class BrewingMasteriesTest {
   private static final Id POISON = Id.minecraft("poison");
   private static final Id RESISTANCE = Id.minecraft("resistance");
   private static final Id HASTE = Id.minecraft("haste");
+  private static final Id SATURATION = Id.minecraft("saturation");
 
   @TempDir
   Path data;
@@ -66,6 +67,7 @@ class BrewingMasteriesTest {
     platform.host().effect(POISON, EffectCategory.HARMFUL, false);
     platform.host().effect(RESISTANCE, EffectCategory.BENEFICIAL, false);
     platform.host().effect(HASTE, EffectCategory.BENEFICIAL, false);
+    platform.host().effect(SATURATION, EffectCategory.BENEFICIAL, true);
     world = platform.world();
     player = platform.player("Brewer", 0.5D, 61D, 0.5D);
     adapt = TestAdapt.start(platform, List.of(SkillBrewing.class));
@@ -145,14 +147,39 @@ class BrewingMasteriesTest {
   }
 
   @Test
-  void tonicRackRefreshesARunningTonicToTheDurationOfTheOneDrunk() {
+  void tonicRackLeavesAnotherRunningTonicAtItsOwnTime() {
     buy(TonicRack.ID);
-    drink(EffectInstance.of(RESISTANCE, 1200, 0));
-    player.addEffect(EffectInstance.of(RESISTANCE, 200, 0));
+    player.addEffect(EffectInstance.of(RESISTANCE, 100, 0));
 
-    drink(EffectInstance.of(HASTE, 1200, 0));
+    drink(EffectInstance.of(HASTE, 3600, 0));
+    platform.scheduler().advance(2);
 
-    assertThat(player.effect(RESISTANCE).durationTicks()).isEqualTo(1200);
+    assertThat(player.effect(RESISTANCE).durationTicks()).isEqualTo(100);
+  }
+
+  @Test
+  void tonicRackLengthensTheTonicDrunkByAQuarter() {
+    buy(TonicRack.ID);
+
+    drinkAndApply(EffectInstance.of(HASTE, 1200, 0));
+
+    assertThat(player.effect(HASTE).durationTicks()).isEqualTo(1500);
+  }
+
+  @Test
+  void aTonicKeepsItsBrewedTimeWithoutTonicRack() {
+    drinkAndApply(EffectInstance.of(HASTE, 1200, 0));
+
+    assertThat(player.effect(HASTE).durationTicks()).isEqualTo(1200);
+  }
+
+  @Test
+  void tonicRackNeverLengthensSaturation() {
+    buy(TonicRack.ID);
+
+    drinkAndApply(EffectInstance.of(SATURATION, 20, 0));
+
+    assertThat(player.effect(SATURATION).durationTicks()).isEqualTo(20);
   }
 
   @Test
@@ -265,6 +292,12 @@ class BrewingMasteriesTest {
     thrown.setShooter(player);
     thrown.setItem(potion);
     return thrown;
+  }
+
+  private void drinkAndApply(EffectInstance effect) {
+    drink(effect);
+    player.addEffect(effect);
+    platform.scheduler().advance(2);
   }
 
   private void drink(EffectInstance effect) {

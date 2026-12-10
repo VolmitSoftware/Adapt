@@ -1,12 +1,12 @@
 package art.arcane.adapt.engine.fx;
 
-import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.engine.bridge.FxBridge;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -211,8 +211,7 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
     if (!failureReported.compareAndSet(false, true)) {
       return;
     }
-    AdaptLog.error("FX timeline for '" + label + "' failed; cancelling it.");
-    AdaptLog.error(error);
+    Presentation.failed("timeline " + label, error);
   }
 
   private void anchorRetired() {
@@ -307,7 +306,8 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
     return priority;
   }
 
-  private static FxTimeline dead() {
+  /** A timeline that never draws: it starts cancelled. */
+  public static FxTimeline dead() {
     FxTimeline timeline = new FxTimeline("invalid", false, false, Fx.WHITE, null, 0, 0, 0, null);
     timeline.cancelled = true;
     return timeline;

@@ -120,6 +120,11 @@ public class BukkitLivingRef extends BukkitEntityRef implements LivingRef {
   }
 
   @Override
+  public double lastHurtAmount() {
+    return living().getLastDamage();
+  }
+
+  @Override
   public void setLastHurtAmount(double amount) {
     living().setLastDamage(amount);
   }

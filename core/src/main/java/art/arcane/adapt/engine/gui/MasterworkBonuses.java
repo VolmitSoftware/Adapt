@@ -7,12 +7,13 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.api.player.MasterworkResult;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.client.server.ScreenActions;
 import art.arcane.adapt.client.view.MasterworkGains;
 import art.arcane.adapt.client.view.MasterworkPage;
 import art.arcane.adapt.client.view.MutationEntry;
 import art.arcane.adapt.engine.component.ComponentHost;
-import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.masterwork.MasterworkSummary;
 import art.arcane.adapt.engine.notification.AdaptHud;
@@ -24,6 +25,7 @@ import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.MasterworkMessages;
 import art.arcane.adapt.localization.catalog.MutationMessages;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuLayout;
@@ -101,7 +103,7 @@ public final class MasterworkBonuses {
         .setRole(MenuRole.HEADER));
     GuiFrame.body(window, layout.page(shown), (GuiFrame.Cell<MasterworkPage.Entry> cell) -> cell.heading()
         ? heading(sections.get(cell.group()))
-        : entry(cell.item(), opener(player, skill, cell.item(), shown))
+        : menuLabel(skill, cell.item(), entry(cell.item(), opener(player, skill, cell.item(), shown)))
             .setSection(sections.get(cell.group()).heading()));
     GuiFrame.back(window, () -> ComponentHost.of(skill).openGui(player));
     GuiFrame.pager(window, shown, layout.pageCount(), total, (int target) -> open(player, skill, target, false));
@@ -236,23 +238,44 @@ public final class MasterworkBonuses {
    */
   private static Runnable opener(PlayerRef player, Skill<?> skill, MasterworkPage.Entry entry, int page) {
     boolean capstone = MasterworkPage.CAPSTONE.equals(entry.id());
+    if (menu(skill, entry) != null) {
+      return () -> {
+        AdaptCore core = AdaptCore.current();
+        if (core == null || core.getAdaptServer() == null || !ScreenActions.openMasteryMenu(core.getAdaptServer().getSkillRegistry(),
+            player, SkillHost.lineKey(skill), entry.id().substring(MasterworkPage.MASTERY.length()))) {
+          MenuSounds.play(player, MenuSounds.Action.REFUSE);
+        }
+      };
+    }
     if (capstone || entry.id().startsWith(MasterworkPage.MASTERY)) {
       return entry.tone() != MasterworkPage.Tone.OFFER ? null : () -> {
-        AdaptPlayer adaptPlayer = adaptPlayer(player);
-        Id id = capstone ? null : Id.tryParse(entry.id().substring(MasterworkPage.MASTERY.length()));
-        Mastery mastery = id == null ? null : Masteries.group(skill, id);
-        if (adaptPlayer != null && (capstone || mastery != null)) {
-          Masteries.Purchase purchase = capstone ? Masteries.buyCapstone(adaptPlayer.getData(), skill)
-              : Masteries.buy(adaptPlayer.getData(), skill, mastery);
-          if (purchase != Masteries.Purchase.BOUGHT) {
-            MenuSounds.play(player, MenuSounds.Action.REFUSE);
-          }
+        AdaptCore core = AdaptCore.current();
+        Masteries.Purchase purchase = core == null || core.getAdaptServer() == null ? null
+            : ScreenActions.buyMastery(core.getAdaptServer().getSkillRegistry(), player, adaptPlayer(player),
+                SkillHost.lineKey(skill), capstone ? null : entry.id().substring(MasterworkPage.MASTERY.length()));
+        if (purchase != Masteries.Purchase.BOUGHT) {
+          MenuSounds.play(player, MenuSounds.Action.REFUSE);
         }
         open(player, skill, page, false);
       };
     }
     Adaptation<?> adaptation = SkillMutations.find(skill, entry.id());
     return adaptation == null ? null : () -> ComponentHost.of(adaptation).openGui(player);
+  }
+
+  /** The label of the own menu of the bought Mastery {@code entry} names, or null when it is none. */
+  private static String menu(Skill<?> skill, MasterworkPage.Entry entry) {
+    if (entry.tone() != MasterworkPage.Tone.GAIN || !entry.id().startsWith(MasterworkPage.MASTERY)) {
+      return null;
+    }
+    Id mastery = Id.tryParse(entry.id().substring(MasterworkPage.MASTERY.length()));
+    return mastery == null ? null : skill.masteryMenu(mastery).map((Text label) -> label.resolve()).orElse(null);
+  }
+
+  /** {@code element} with the label of its Mastery's own menu as its click action and last line, when it has one. */
+  private static GuiElement menuLabel(Skill<?> skill, MasterworkPage.Entry entry, GuiElement element) {
+    String label = menu(skill, entry);
+    return label == null ? element : element.setActionLabel(ClickKind.LEFT, label).addLore(TextFormat.GREEN + label);
   }
 
   private static AdaptPlayer adaptPlayer(PlayerRef player) {

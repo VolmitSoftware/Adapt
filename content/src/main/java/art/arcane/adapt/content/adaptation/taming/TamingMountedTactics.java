@@ -49,6 +49,7 @@ import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.motion.RideTracker;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -97,7 +98,7 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
   private static final Id LAVA = Id.minecraft("lava");
   private static final Id FIRE_RESISTANCE = Id.minecraft("fire_resistance");
   private static final Id RESISTANCE = Id.minecraft("resistance");
-  private final Map<UUID, Loc> lastMountedLocation = playerState();
+  private final RideTracker rides = new RideTracker(playerState(), (EntityRef vehicle) -> true, this::rode);
   private final Map<UUID, Boolean> wasSprinting = playerState();
   private final Map<UUID, Long> nextRefreshAt = playerState();
   private final Map<UUID, Long> nextBuffAssertAt = playerState();
@@ -155,11 +156,12 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
 
   @Override
   public boolean hasTickDemand() {
-    return !queuedPlayers.isEmpty() || !activeQueue.isEmpty();
+    return !queuedPlayers.isEmpty() || !activeQueue.isEmpty() || rides.riding();
   }
 
   @Override
   public void onTick() {
+    rides.tick(this::withPlayerThread);
     long now = System.currentTimeMillis();
     int attempts = Math.min(REFRESH_BATCH_SIZE, queuedPlayers.size());
     for (int i = 0; i < attempts; i++) {
@@ -218,6 +220,7 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     refreshFromEvent(e.player(), null, null);
+    rides.moved(e.player(), e.to());
   }
 
   @Handle
@@ -301,14 +304,8 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
       hearCharges();
     }
 
+    rides.mounted(p, vehicle);
     Loc current = p.location();
-    Loc last = lastMountedLocation.put(id, current);
-    if (last != null && last.sameWorld(current)) {
-      double distance = last.distance(current);
-      if (distance > 0.1 && distance < 100) {
-        addStat(p, "taming.mounted-tactics.distance", distance);
-      }
-    }
 
     boolean sprinting = sprintingOverride == null ? p.isSprinting() : sprintingOverride;
     Boolean sprintingBefore = wasSprinting.put(id, sprinting);
@@ -360,6 +357,12 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
     return true;
   }
 
+  private void rode(PlayerRef p, EntityRef vehicle, double distance) {
+    if (preferenceEnabled(p, TamingPreferences.HANDLING) && mountedLevel(p, vehicle) > 0) {
+      addStat(p, "taming.mounted-tactics.distance", distance);
+    }
+  }
+
   private void queuePlayer(UUID id) {
     if (nextRefreshAt.containsKey(id) && queuedPlayers.add(id)) {
       activeQueue.add(id);
@@ -374,7 +377,7 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
   }
 
   private void clearPlayerState(UUID id) {
-    lastMountedLocation.remove(id);
+    rides.forget(id);
     wasSprinting.remove(id);
     nextBuffAssertAt.remove(id);
     clearRefreshSchedule(id);

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ExactIngredient;
 import art.arcane.adapt.api.item.ExactItemResolver;
@@ -236,6 +237,30 @@ class GolemNodeWeavingExecutionTest extends AdaptTestBase {
     order.verify(service).place(click.player, click.block, BlockFace.UP, NodeType.DEPOSIT, click.adaptation);
     order.verify(click.held).setAmount(1);
     order.verify(click.player).saveData();
+  }
+
+  @Test
+  void aPlacedNodeRefusesTheUsesThatTrailItsClick() {
+    NodeService service = mock(NodeService.class);
+    runtime.when(GolemancyRuntime::nodes).thenReturn(Optional.of(service));
+    Click click = click(true, Hand.MAIN_HAND, 2);
+    when(service.place(click.player, click.block, BlockFace.UP, NodeType.DEPOSIT, click.adaptation)).thenReturn(NodePlacementVerdict.READY);
+
+    click.fire();
+
+    assertThat(UseDebounce.mayUse(click.player, UseDebounce.Target.of(click.block))).isFalse();
+  }
+
+  @Test
+  void aRefusedPlacementLeavesTheNextUseFree() {
+    NodeService service = mock(NodeService.class);
+    runtime.when(GolemancyRuntime::nodes).thenReturn(Optional.of(service));
+    Click click = click(true, Hand.MAIN_HAND, 2);
+    when(service.place(click.player, click.block, BlockFace.UP, NodeType.DEPOSIT, click.adaptation)).thenReturn(NodePlacementVerdict.OCCUPIED);
+
+    click.fire();
+
+    assertThat(UseDebounce.mayUse(click.player, UseDebounce.Target.of(click.block))).isTrue();
   }
 
   @Test

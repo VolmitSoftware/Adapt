@@ -209,8 +209,7 @@ public final class EmberSkim extends PairAbility<EmberSkim.Config> {
       boolean overLava = LAVA.equals(feet.type()) || LAVA.equals(feet.relative(BlockFace.DOWN).type());
       if (overLava) {
         Vec3 velocity = player.velocity();
-        double horizontal = velocity.withY(0D).length();
-        skimmed += Math.max(horizontal, 0.1D);
+        skimmed += Math.max(player.movement().withY(0D).length(), 0.1D);
         if (surface == null) {
           MotionPush.velocity(player, velocity.withY(Math.max(velocity.y(), 0D) + getConfig().skimLift));
         }

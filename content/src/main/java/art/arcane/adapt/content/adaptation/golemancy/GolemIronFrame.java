@@ -150,7 +150,7 @@ public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
   public boolean isPlayerPreferenceVisible(PlayerProfile player, PlayerPreference<?> preference) {
     Config config = getConfig();
     return preference != GolemancyPreferences.SWEEPING_FISTS
-        || IronFrameRules.sweepTargets(config.sweepTargetsByLevel, getLevel(player), config.sweepLevel) > 0;
+        || IronFrameRules.sweepTargets(config.sweepTargetsByLevel, ownerEffectLevel(player.uuid()), config.sweepLevel) > 0;
   }
 
   @Override
@@ -181,7 +181,7 @@ public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
     if (bound.isEmpty()) {
       return;
     }
-    double bonus = IronFrameRules.ingotHealBonus(getConfig().ingotHealBonusByLevel, ownerLevel(bound.get().owner()));
+    double bonus = IronFrameRules.ingotHealBonus(getConfig().ingotHealBonusByLevel, ownerEffectLevel(bound.get().owner()));
     if (bonus <= 0D) {
       return;
     }
@@ -246,7 +246,7 @@ public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
   }
 
   int ownerLevel(GolemHandle handle) {
-    return ownerLevel(handle.owner());
+    return ownerEffectLevel(handle.owner());
   }
 
   PlayerRef owner(GolemHandle handle) {

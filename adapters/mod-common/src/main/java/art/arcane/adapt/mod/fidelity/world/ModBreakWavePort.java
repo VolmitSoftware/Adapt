@@ -7,6 +7,7 @@ import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.util.common.scheduling.Tasks;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,7 +16,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Staged breaking: paces the server breaks and sends the wave to tracking clients. */
+/**
+ * Staged breaking: paces the server breaks and sends the wave to tracking clients. A block whose type changed while it
+ * was staged is left alone, so a swapped block is never broken or paid out as the claimed one.
+ */
 public final class ModBreakWavePort implements BreakWavePort {
     private static final int MAX_BLOCKS = 512;
 
@@ -30,10 +34,12 @@ public final class ModBreakWavePort implements BreakWavePort {
             return false;
         }
         List<BlockRef> blocks = new ArrayList<>(ordered.size());
+        List<Id> claimed = new ArrayList<>(ordered.size());
         List<BlockPos> positions = new ArrayList<>(ordered.size());
         for (BlockRef block : ordered) {
             if (block != null) {
                 blocks.add(block);
+                claimed.add(block.type());
                 positions.add(block.pos());
             }
         }
@@ -47,10 +53,11 @@ public final class ModBreakWavePort implements BreakWavePort {
         AtomicInteger remaining = new AtomicInteger(blocks.size());
         for (int index = 0; index < blocks.size(); index++) {
             BlockRef block = blocks.get(index);
+            Id type = claimed.get(index);
             int delay = (index / spec.blocksPerTick()) + spec.stageTicks();
             Runnable step = () -> {
                 try {
-                    breakOne(breaker, block, spec);
+                    breakOne(breaker, block, type, spec);
                 } finally {
                     if (remaining.decrementAndGet() == 0 && spec.onDone() != null) {
                         spec.onDone().run();
@@ -68,8 +75,8 @@ public final class ModBreakWavePort implements BreakWavePort {
         return true;
     }
 
-    private static void breakOne(PlayerRef breaker, BlockRef block, BreakWaveSpec spec) {
-        if (block.isAir()) {
+    static void breakOne(PlayerRef breaker, BlockRef block, Id claimed, BreakWaveSpec spec) {
+        if (block.isAir() || !block.type().equals(claimed)) {
             return;
         }
         if (spec.onBreak() != null) {

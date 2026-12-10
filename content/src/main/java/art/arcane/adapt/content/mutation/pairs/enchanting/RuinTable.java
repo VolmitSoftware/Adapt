@@ -64,10 +64,11 @@ public final class RuinTable extends PairAbility<RuinTable.Config> {
   public void on(PrepareItemEnchantEvent e) {
     PlayerRef player = e.player();
     picks.clear(player);
+    dropQuote(player);
     if (getActiveLevel(player) <= 0 || treasure(e.table()) == null) {
       return;
     }
-    fire(player, null, e.table().center(), false, e);
+    quote(player, null, e.table().center(), false, e);
   }
 
   @Override
@@ -98,6 +99,7 @@ public final class RuinTable extends PairAbility<RuinTable.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EnchantItemEvent e) {
     picks.apply(e);
+    spendQuote(e.player());
   }
 
   @Handle(priority = EventPriority.MONITOR)

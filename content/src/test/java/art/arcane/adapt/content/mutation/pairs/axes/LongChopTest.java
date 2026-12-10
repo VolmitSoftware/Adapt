@@ -8,6 +8,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -72,6 +73,26 @@ class LongChopTest {
     assertThat(axes.bench.world.blockAt(0, 62, 6).isAir()).isFalse();
   }
 
+  @Test
+  void aClickPaperPostsOnADeniedBlockStillReaches() {
+    axes.bench.ability("axes", "rift", AbilitySlot.SECOND, 1);
+    column(6);
+
+    axes.bench.adapt.post(Clicks.onDeniedBlock(axes.bench.player, Hand.MAIN_HAND, UseResult.DEFAULT));
+
+    assertThat(axes.bench.world.blockAt(0, 64, 6).isAir()).isTrue();
+  }
+
+  @Test
+  void aDeniedItemUseOnADeniedBlockDoesNotReach() {
+    axes.bench.ability("axes", "rift", AbilitySlot.SECOND, 1);
+    column(6);
+
+    axes.bench.adapt.post(Clicks.onDeniedBlock(axes.bench.player, Hand.MAIN_HAND, UseResult.DENY));
+
+    assertThat(axes.bench.world.blockAt(0, 64, 6).type()).isEqualTo(LOG);
+  }
+
   private void column(int z) {
     for (int y = 61; y <= 64; y++) {
       axes.bench.world.set(0, y, z, "oak_log");
@@ -80,6 +101,6 @@ class LongChopTest {
 
   private void reach() {
     axes.bench.adapt.post(new PlayerInteractEvent(axes.bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        axes.bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        axes.bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

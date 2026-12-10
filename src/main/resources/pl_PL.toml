@@ -3157,7 +3157,7 @@ lore2 = "Czas sprintu do prędkości maksymalnej"
 lore = ["Maksymalna prędkość", "Czas sprintu do prędkości maksymalnej"]
 
 [adapt.agility.roll_landing]
-masterwork = "Przewrót pochłania swoją część upadku bez kosztu głodu."
+masterwork = "Przewrót pozostaje uzbrojony dwa razy dłużej, więc możesz kucnąć wcześniej w trakcie upadku."
 usage = "Kucnij tuż przed lądowaniem"
 name = "Lądowanie z Przewrotem"
 description = "Zamień część obrażeń od upadku na koszt głodu dzięki dobrze wyczutemu lądowaniu."
@@ -3167,7 +3167,7 @@ lore3 = "Czas odnowienia przewrotu"
 lore = ["Obrażenia od upadku pokrywane z głodu", "Okno przewrotu przed lądowaniem", "Czas odnowienia przewrotu"]
 
 [adapt.agility.slipstream_slide]
-masterwork = "Ślizgi nie kosztują głodu, a udane Lądowanie z Przewrotem resetuje czas odnowienia ślizgu."
+masterwork = "Udane Lądowanie z Przewrotem resetuje czas odnowienia ślizgu."
 usage = "Stuknij skradanie podczas sprintu"
 name = "Ślizg w strudze"
 description = "Ślizgaj się po ziemi z prędkością sprintu, zachowując pęd nad szczelinami szerokimi na 1 blok."
@@ -3178,7 +3178,7 @@ lore = ["Prędkość ślizgu (bloki/s)", "Czas odnowienia ślizgu", "Maksymalny 
 hungry = "Zbyt głodny"
 
 [adapt.agility.air_dash]
-masterwork = "Zryw nie kosztuje głodu i uzbraja się po każdym skoku, nie tylko po skoku w biegu."
+masterwork = "Zryw uzbraja się po każdym skoku, nie tylko po skoku w biegu."
 usage = "LPM w powietrze po skoku ze sprintu"
 name = "Zryw Powietrzny"
 description = "Wykonaj zryw do przodu w powietrzu z czysto poziomą prędkością."
@@ -3211,7 +3211,7 @@ lore1 = "Wysokość skoku przez płot (bloki)"
 lore = ["Wysokość skoku przez płot (bloki)"]
 
 [adapt.agility.marathoner]
-masterwork = "Bieg i skoki w biegu w ogóle nie zużywają nasycenia."
+masterwork = "Bieg daje ci Szybkość I."
 name = "Maratoner"
 description = "Sprint zużywa mniej nasycenia, więc biegniesz dalej, zanim dopadnie cię głód."
 lore1 = "Zmniejszenie zużycia nasycenia podczas sprintu"
@@ -3437,7 +3437,7 @@ lore3 = "Działa z Łupami do Ekwipunku"
 lore = ["Ścina połączone pnie", "Zasięg w blokach", "Działa z Łupami do Ekwipunku"]
 
 [adapt.axe.iris_feller]
-masterwork = "Ścinanie nie kosztuje głodu."
+masterwork = "Ścinanie odnawia się w 15 sekund zamiast 30."
 usage = "Skradając się, zetnij drzewo Iris i dalej skradaj się z siekierą w ręce"
 name = "Drwal Iris"
 description = "Zetnij drzewo Iris, pozwalając mu rozpadać się na zewnątrz, kosztem głodu za każdy pień."
@@ -3603,7 +3603,7 @@ lore = ["Poziom 2 nadaje 1200 wytrzymałości."]
 needs_level = "Wymaga Wytwórcy Falangi na poziomie {level}"
 
 [adapt.blocking.interpose]
-masterwork = "Osłona nie kosztuje głodu i sięga dwa razy dalej."
+masterwork = "Osłona sięga dwa razy dalej."
 usage = "Skradaj się i blokuj w pobliżu rannego sojusznika"
 name = "Osłona"
 description = "Przekieruj część obrażeń rannego sojusznika na swoją tarczę, za każdym razem kosztem odrobiny głodu."
@@ -3726,7 +3726,7 @@ lore = ["Ataki wręcz nakładają kumulujące się spowolnienie", "Limit czasu s
 lore_cost_hunger = "Koszt głodu za trafienie"
 
 [adapt.chronos.instant_recall]
-masterwork = "Przywołanie nie zużywa już zegara, a moby przy miejscu, z którego zniknąłeś, zostają spowolnione."
+masterwork = "Moby przy miejscu, z którego zniknąłeś, zostają spowolnione."
 usage = "Wyzwól kombinacją pokazaną na przedmiocie, np. kliknięciem zegara."
 name = "Natychmiastowe Przywołanie"
 description = "Cofnij się do niedawnej chwili z przywróconym zdrowiem i głodem. Kosztuje zegar i część pozostałego zdrowia, ale nigdy cię nie zabije."
@@ -3862,6 +3862,7 @@ unable_open_section = "Nie można otworzyć sekcji konfiguracji: &f{path}"
 failed_set_value = "Nie udało się ustawić wartości konfiguracji w &f{path}"
 failed_persist_update = "Nie udało się zapisać zmiany konfiguracji: &f{error}"
 reload_reverted = "Przeładowanie konfiguracji nie powiodło się. Przywrócono poprzednią zawartość pliku."
+file_does_not_parse = "Nie można przetworzyć pliku {file}: &f{error}"
 updated_value = "Zaktualizowano &f{path}&7 [{before}&7 -> {after}&7]"
 value = "Wartość: &b{value}"
 path = "Ścieżka: {path}"
@@ -3871,10 +3872,7 @@ state_disabled = "Stan: wyłączone"
 left_click_toggle = "Lewy przycisk: przełącz"
 left_click_next_value = "Lewy przycisk: następna wartość"
 right_click_previous_value = "Prawy przycisk: poprzednia wartość"
-left_click_edit_chat = "Lewy przycisk: edytuj na czacie"
-input_unavailable = "Usługa wprowadzania konfiguracji jest niedostępna."
 left_click_open_section = "Lewy przycisk: otwórz sekcję"
-read_only = "Tylko odczyt"
 unsupported_type = "Typ nieobsługiwany"
 no_settings = "Brak ustawień w tej sekcji"
 configure_path = "Konfiguruj: &f{path}"
@@ -3905,6 +3903,11 @@ page = "Strona: {page}/{pages}"
 help_left_click = "LPM: otwórz/edytuj/przełącz"
 help_escape = "ESC: powrót do strony nadrzędnej"
 nav_open_section = "LPM: otwórz sekcję"
+left_click_edit = "Lewy przycisk: edytuj"
+left_click_open = "Lewy przycisk: otwórz"
+right_click_remove = "Prawy przycisk: usuń"
+add_entry = "Dodaj wpis"
+new_key = "Nowy klucz"
 
 [adapt.config.gui.contains_settings]
 one = "Zawiera {count} ustawienie"
@@ -3947,11 +3950,8 @@ general = "Ogólne"
 
 [adapt.config.input]
 enter_value = "&bWprowadź wartość dla &f{label}"
-path = "&bŚcieżka: &f{path}"
-expected_type = "&bOczekiwany typ: &f{type}"
 type_cancel = "&7Wpisz &fcancel&7, aby przerwać."
 timed_out = "Upłynął czas na wprowadzenie wartości konfiguracji."
-edit_cancelled = "Anulowano edycję konfiguracji."
 try_again_or_cancel = "&7Spróbuj ponownie lub wpisz &fcancel&7."
 unknown_target_type = "Nieznany typ celu."
 expected_one_character = "Oczekiwano dokładnie jednego znaku."
@@ -3967,7 +3967,6 @@ unnamed = "Bez nazwy"
 null = "null"
 map = "mapa({count})"
 list = "lista({count})"
-array = "tablica"
 
 [adapt.crafting.deconstruction]
 masterwork = "Cięcie rozbiera też każdy nadający się łup w promieniu 2 bloków, z tym samym uzyskiem i zużyciem nożyc na przedmiot."
@@ -4010,7 +4009,7 @@ next_page = "Następna strona"
 unreadable = "Ten plecak spakowano w innym wydaniu serwera i nie da się go tutaj otworzyć."
 
 [adapt.crafting.stations]
-masterwork = "Przenośne stoły nie kosztują głodu i można je otworzyć ponownie po 2 sekundach."
+masterwork = "Przenośne stoły można otworzyć ponownie po 2 sekundach."
 usage = "Kliknij w powietrze, trzymając stół"
 name = "Przenośne Stoły"
 description = "Otwieraj kowadło, stół rzemieślniczy, szlifierkę, przecinarkę, stół kartograficzny lub krosno bez stawiania. Każde otwarcie kosztuje głód."
@@ -4109,7 +4108,8 @@ lore = ["Zmniejszenie obrażeń", "Zużyte poziomy doświadczenia", "Tylko przy 
 needs = "Wymaga {levels} poziomów"
 
 [adapt.discovery.villager]
-masterwork = "Lepsze ceny nie kosztują już poziomów doświadczenia."
+masterwork = "Gdy lepsze ceny nie wejdą, pasek akcji ci o tym powie."
+no_deal = "Tym razem bez lepszych cen"
 name = "Przyciąganie Osadników"
 description = "Otwarcie wymian osadnika może dać ci lepsze ceny kosztem poziomów doświadczenia."
 lore1 = "Lepsze ceny kosztują poziomy doświadczenia"
@@ -4119,7 +4119,8 @@ lore = ["Lepsze ceny kosztują poziomy doświadczenia", "Szansa na lepsze ceny",
 needs = "Wymaga {levels} poziomów"
 
 [adapt.discovery.better_mending]
-masterwork = "Naciśnięcie, które w pełni naprawi trzymany przedmiot, wydaje resztę puli XP na noszony pancerz z Naprawą."
+masterwork = "Po naciśnięciu pasek akcji pokazuje, ile XP brakuje do pełnej naprawy przedmiotu."
+remaining = "{xp} XP do pełnej naprawy"
 usage = "Skradanie + LPM, trzymając przedmiot z Naprawą"
 name = "Lepsza Naprawa"
 description = "Wydaj zgromadzone XP, by naprawić przedmiot z Naprawą w dłoni."
@@ -4137,7 +4138,7 @@ lore3 = "Czas odnowienia nagrody"
 lore = ["Szansa na dodatkową nagrodę", "Szansa, że bonus jest rzadki", "Czas odnowienia nagrody"]
 
 [adapt.discovery.cartographer_pulse]
-masterwork = "Pulsy nie kosztują już głodu."
+masterwork = "Pulsy szukają o 50% dalej."
 usage = "Skradanie + PPM z kompasem"
 name = "Puls Kartografa"
 not_found = "Impuls kompasu: nie znaleziono struktury w promieniu {range} bloków."
@@ -4250,7 +4251,7 @@ saved_message = "- {levels} zaoszczędzonych poziomów"
 lore = ["Zmniejszenie kosztów kowadła"]
 
 [adapt.enchanting.offer_reroll]
-masterwork = "Ponowne losowanie kosztuje tylko lazuryt, bez poziomów XP."
+masterwork = "Skradając się, kliknij prawym w powietrze, by przelosować stół widoczny z daleka, nie tylko w zasięgu 5 bloków."
 usage = "Skradanie + PPM na stół do zaklinania"
 name = "Ponowne Losowanie Ofert"
 description = "Losuj ponownie oferty stołu do zaklinania. Każde losowanie kosztuje lazuryt i poziomy XP."
@@ -4298,7 +4299,7 @@ lore = ["Szansa utraty zaklęcia", "Koszt w poziomach doświadczenia"]
 needs = "Wymaga {levels} poziomów"
 
 [adapt.enchanting.soul_link]
-masterwork = "Zachowanie powiązanego przedmiotu po śmierci nie kosztuje poziomów XP."
+masterwork = "Zachowany przedmiot wraca do głównej ręki, gdy jest pusta."
 usage = "Skradanie + PPM na kowadło, trzymając przedmiot; nowa więź zastępuje starą"
 name = "Więź Duszy"
 description = "Powiąż duszą zaczarowany przedmiot, by przetrwał śmierć, w zamian za zapas poziomów XP."
@@ -4420,7 +4421,7 @@ lore = ["Zmniejszenie obrażeń od upadku", "Działa przy lądowaniu na ziemi, p
 
 [adapt.excavation.earth_mover]
 hungry = "Zbyt głodny"
-masterwork = "Fale nie kosztują głodu, a każda gruda Ciskacza grud trafiająca moba skraca czas odnowienia o 2 sekundy."
+masterwork = "Każda gruda Ciskacza grud trafiająca moba skraca czas odnowienia o 2 sekundy."
 usage = "Skradanie + PPM w powietrze z łopatą."
 name = "Przesuwacz Ziemi"
 description = "Posyła falę ziemi, która rani, odrzuca i spowalnia wrogie moby. Obrażenia zależą od łopaty, a każda fala kosztuje głód."
@@ -4434,7 +4435,7 @@ lore = ["Promień fali", "Mnożnik obrażeń łopaty", "Siła odrzutu", "Czas sp
 
 [adapt.excavation.burrow]
 hungry = "Zbyt głodny"
-masterwork = "Nory nie kosztują głodu, a skok na dnie świeżego szybu wyrzuca cię z powrotem na górę."
+masterwork = "Skok na dnie świeżego szybu wyrzuca cię z powrotem na górę."
 usage = "Skradanie + PPM na miękki grunt z łopatą."
 name = "Nora"
 description = "Szybko kopie prosto w dół przez miękki grunt, zatrzymując się przed zagrożeniami. Kosztuje głód i wytrzymałość narzędzia."
@@ -4720,7 +4721,7 @@ interrupted = "Wiązanie zostało przerwane"
 bound = "Twój golem typu {body} jest związany. Kliknij go prawym przyciskiem z laską, aby nim zarządzać"
 
 [adapt.golemancy.animus_binding]
-masterwork = "Wiązanie golema nie kosztuje poziomów doświadczenia."
+masterwork = "Rytuał wiązania trwa o połowę krócej."
 usage = "Skradanie + PPM na golema, trzymając Rdzeń Animusa"
 name = "Wiązanie animusa"
 description = "Zwiąż golema ze sobą jako towarzysza za pomocą Rdzenia Animusa."
@@ -5094,10 +5095,8 @@ removed = "Usunięto węzeł: {node}"
 remove_failed = "Tego węzła nie można teraz usunąć"
 not_owner = "Ten węzeł należy do innego gracza"
 gone = "Tego węzła już tu nie ma"
-tag_prompt = "Wpisz na czacie tag przedmiotu, np. #logs"
+tag_prompt = "Tag przedmiotu, np. #logs"
 tag_invalid = "{tag} nie jest tagiem przedmiotu"
-tag_cancelled = "Anulowano wpisywanie tagu"
-tag_timed_out = "Czas na wpisanie tagu minął"
 
 [adapt.golemancy.node_gui]
 position = "Blok: {x}, {y}, {z}"
@@ -5329,7 +5328,7 @@ complete = "Nasycanie zakończone"
 failed = "Nasycanie nie powiodło się, a twoje poziomy zostały zwrócone"
 
 [adapt.herbalism.growth_aura]
-masterwork = "Aura nie kosztuje już głodu."
+masterwork = "Aura sięga o 25% dalej."
 name = "Aura Wzrostu"
 description = "Rozwijaj przyrodę wokół siebie w aurze. Wstrzymuje się poniżej połowy głodu."
 lore1 = "Promień aury"
@@ -5400,7 +5399,7 @@ lore1 = "Promień ponownego sadzenia w blokach"
 lore = ["Promień ponownego sadzenia w blokach"]
 
 [adapt.herbalism.seed_sower]
-masterwork = "Siew zamienia gołą ziemię i trawę w zasięgu w pole uprawne i je obsiewa."
+masterwork = "Siew zaorywa też gołą ziemię i trawę w zasięgu motyką z paska, 1 wytrzymałości na blok."
 usage = "Skradanie + PPM z nasionami."
 name = "Siewca"
 description = "Obsadzaj pobliskie pola uprawne i grządki piasku dusz trzymanymi nasionami."
@@ -5446,7 +5445,7 @@ tasted = "Spróbowane potrawy: {count}"
 title = "Nowy smak"
 
 [adapt.herbalism.spore_bloom]
-masterwork = "Rozkwity nie kosztują już głodu."
+masterwork = "Rozkwity rozprzestrzeniają się dwa razy szybciej."
 usage = "Skradanie + postaw grzyb na grzybni lub bielicy."
 name = "Rozkwit Zarodników"
 description = "Rozsiewaj kontrolowane plamy rozkwitu na grzybni lub bielicy za pomocą grzybów."
@@ -5579,7 +5578,7 @@ lore3 = "Premia do obrażeń przy pełnych ładunkach"
 lore = ["Maksymalna liczba ładunków", "Premia do obrażeń na ładunek", "Premia do obrażeń przy pełnych ładunkach"]
 
 [adapt.hunter.big_game]
-masterwork = "Bonus do obrażeń obejmuje każdego moba klasy bossa."
+masterwork = "Bonus do obrażeń obejmuje też hogliny, zogliny, piglinów brutali, ghasty, przywoływaczy, niedźwiedzie polarne i breezy."
 name = "Łowca Grubej Zwierzyny"
 description = "Zadawaj dodatkowe obrażenia i zbieraj więcej łupów z dużych mobów i bossów."
 lore1 = "Dodatkowe obrażenia przeciw grubej zwierzynie"
@@ -5894,7 +5893,7 @@ lore1 = "Szansa na anulowanie obrażeń od ognia"
 lore = ["Szansa na anulowanie obrażeń od ognia"]
 
 [adapt.nether.lava_walker]
-masterwork = "Chodzenie po lawie nie kosztuje już głodu."
+masterwork = "Odporność na Ogień z chodzenia po lawie trwa 10 sekund zamiast 4."
 usage = "Wejdź na lawę. Gdy opcja „Skradaj się, aby opaść w dół” jest włączona, skradaj się, by w niej zatonąć."
 name = "Kroczący po Lawie"
 description = "Kroczysz po lawie kosztem głodu, dopóki nie skończy ci się jedzenie."
@@ -5989,7 +5988,7 @@ lore3 = "Szansa na dodatkową czaszkę"
 lore = ["Dodatkowe kości", "Dodatkowy węgiel", "Szansa na dodatkową czaszkę"]
 
 [adapt.pickaxe.auto_smelt]
-masterwork = "Starożytne szczątki też przetapiają się w odłamki netherytu, jeden za jeden, bez dodatkowego rzutu."
+masterwork = "Przetopione przedmioty są ognioodporne i nie płoną w lawie ani w ogniu."
 name = "Autotopienie"
 description = "Wydobyte rudy przetapiają się automatycznie, z szansą na dodatkową sztabkę."
 lore1 = "Ruda żelaza, złota i miedzi daje sztabki"
@@ -6110,7 +6109,7 @@ lore3 = "Węgiel i miedź świecą słabo, żelazo średnio, złoto jasno, diame
 lore = ["Zasięg świecenia w blokach, zależnie od poziomu Kilofa", "Zasięg na poziom Kilofa", "Węgiel i miedź świecą słabo, żelazo średnio, złoto jasno, diament najjaśniej"]
 
 [adapt.ranged.arrow_recovery]
-masterwork = "Strzały wbite w bloki wracają prosto do ekwipunku."
+masterwork = "Strzały wbite w bloki do 8 bloków od ciebie wracają prosto do ekwipunku."
 name = "Odzyskiwanie Strzał"
 description = "Odzyskuj strzały po zabiciu wroga."
 lore1 = "Szansa na odzyskanie strzały po trafieniu"
@@ -6312,7 +6311,7 @@ lore = ["Poziom 1: pasywne i wrogie moby", "Poziom 2: osadnicy i duże cele", "P
 needs_level = "Wymaga Znacznika Endu {level}"
 
 [adapt.rift.void_skin]
-masterwork = "Ucieczka nie kosztuje już perły Endu."
+masterwork = "Odporność po ucieczce trwa dwa razy dłużej."
 name = "Skóra Pustki"
 description = "Śmiertelne obrażenia zamiast tego przenoszą cię w bezpieczne miejsce i dają krótką odporność. Kosztuje perłę Endu; długi czas odnowienia skraca się z poziomem."
 lore1 = "Każde śmiertelne obrażenie uruchamia ucieczkę"
@@ -6467,7 +6466,7 @@ lore2 = "Zasięg przyciągania ryb (bloki)"
 lore = ["Premia do Szczęścia", "Zasięg przyciągania ryb (bloki)"]
 
 [adapt.seaborn.hydro_jet]
-masterwork = "Strumienie nie kosztują głodu."
+masterwork = "Strumienie pchają o 25% mocniej."
 usage = "Stuknij skradanie podczas pływania sprintem"
 name = "Strumień Wodny"
 description = "Wystrzel do przodu na strumieniu wody. Kosztuje głód i ładunek."
@@ -6494,7 +6493,7 @@ lore4 = "Trafienia między piorunami podczas burzy"
 lore = ["Obrażenia od pioruna", "Trafienia między piorunami", "Obrażenia od pioruna podczas burzy", "Trafienia między piorunami podczas burzy"]
 
 [adapt.seaborn.rain_fed]
-masterwork = "Gdy jesteś mokry, naturalna regeneracja i efekt Głodu nie kosztują głodu."
+masterwork = "Gdy jesteś mokry, co minutę leczysz 1 serce."
 name = "Karmiony deszczem"
 description = "Gdy jesteś w wodzie lub deszczu, ruch, kopanie i walka nie kosztują głodu, a jedzenie i nasycenie powoli się uzupełniają."
 lore1 = "Jedzenie i nasycenie na minutę"
@@ -6599,7 +6598,6 @@ quip = "Świat jest większy, niż myślałeś"
 unlock_quip_1 = "Ciekawość znów się opłaciła"
 unlock_quip_2 = "Patrzysz tam, gdzie nikt nie patrzy"
 masterwork_capstone = "Widzisz Zbadane stworzenia przez ściany w promieniu {range} bloków, a twoje pierwsze uderzenie w jedno z nich w każdej walce jest trafieniem krytycznym."
-scholar_skip = "Uczony: pominięta umiejętność {n}"
 
 [adapt.skill.discovery.group]
 exploring = "Eksploracja"
@@ -6665,10 +6663,10 @@ foragers_table = "Stół zbieracza"
 [adapt.skill.herbalism.mastery_perk]
 tended_ground = "Gdy trzymasz kwiat, Aura Wzrostu działa tam, gdzie patrzysz, do {blocks} bloków dalej."
 field_hand = "Każde przejście ponownego sadzenia resetuje czas odnowienia Siewcy. Kaskada Kompostu sięga o {blocks} bloki dalej."
-foragers_table = "Jedzenie po najedzeniu się odkłada do {food} jedzenia. Głodna Tarcza najpierw zużywa ten zapas."
+foragers_table = "Posiłek Głodnego Hipopotama ponad pełny pasek daje Odporność I na {seconds} sekund."
 
 [adapt.skill.hunter]
-masterwork_perk = "Szał Krwi: każdy otrzymany cios podnosi twoje premie po ciosie o jeden poziom, do +{stacks}, na {time}; oddanie ciosu to odświeża. Premie po ciosie nie kosztują głodu i nigdy cię nie zatruwają."
+masterwork_perk = "Szał Krwi: każdy otrzymany cios podnosi twoje premie po ciosie o jeden poziom, do +{stacks}, na {time}; oddanie ciosu to odświeża."
 masterwork_capstone = "Przy {stacks} ładunkach Szału Krwi twoje ciosy odrzucają napastników {factor} razy dalej."
 name = "Łowca"
 icon = "☠"
@@ -6734,7 +6732,7 @@ ore_reader = "Po skanie Zmysłu Kamieniołomu zasięg Świetlistego Górnika jes
 
 [adapt.skill.ranged]
 masterwork_perk = "Zapowiedziany Strzał: trzymaj pełne naciągnięcie przez {time}, by się skupić. Strzał zawsze przyszpila, przebija {pierce} celów więcej i namierza jak Poszukiwacz serc."
-masterwork_capstone = "Zapowiedziany Strzał ignoruje spowolnienie Mocnego Naciągu."
+masterwork_capstone = "Zapowiedziany Strzał: trzymaj pełne naciągnięcie tylko przez {time}, by się skupić."
 name = "Dystansowy"
 icon = "🏹"
 description = "Dystans to klucz do zwycięstwa i klucz do przetrwania. Zdobywaj poziomy, trafiając pociskami."
@@ -7025,15 +7023,22 @@ tonic_rack = "Półka toników"
 
 [adapt.skill.brewing.mastery_perk]
 poisoners_rack = "Miotane mikstury sześciu szkodliwych wywarów zostawiają chmurę o promieniu {radius} bloków na {time}."
-tonic_rack = "Wypicie jednego z pięciu toników odnawia twoje pozostałe działające toniki do jego czasu trwania."
+tonic_rack = "Każdy wypity tonik poza Nasyceniem działa o {share} dłużej."
 
 [adapt.skill.architect.mastery]
 high_steel = "Stal na wysokości"
 site_stores = "Magazyn budowy"
 
 [adapt.skill.architect.mastery_perk]
-high_steel = "Twoje tymczasowe rusztowania i fundamenty nigdy się nie rozpadają, dopóki jesteś w promieniu {range} bloków."
+high_steel = "Twoje tymczasowe rusztowania i fundamenty stoją do {hold} sekund dłużej, dopóki jesteś w promieniu {range} bloków."
 site_stores = "Gumka Murarza zabiera naraz cały połączony rząd twoich postawionych bloków, do {blocks} bloków."
+
+[adapt.skill.discovery.scholar]
+open = "Wybierz umiejętności"
+skip = "Pomiń"
+feed = "Zasil"
+skipped = "Pominięto"
+full = "Pełne"
 
 [adapt.skill.discovery.mastery]
 field_guide = "Przewodnik Terenowy"
@@ -7318,7 +7323,7 @@ lore2 = "Premia do obrażeń riposty"
 lore = ["Okno riposty", "Premia do obrażeń riposty"]
 
 [adapt.sword.crimson_cyclone]
-masterwork = "Cyklon nie kosztuje już głodu ani wytrzymałości miecza."
+masterwork = "Cyklon sięga o 25% dalej."
 name = "Szkarłatny Cyklon"
 description = "Krytyczne trafienie mieczem wyzwala krwawiące cięcie wokół celu."
 lore1 = "Promień cyklonu"
@@ -7354,7 +7359,7 @@ lore2 = "Redukcja obrażeń"
 lore = ["Dodatkowe obrażenia", "Redukcja obrażeń"]
 
 [adapt.sword.whetstone_ritual]
-masterwork = "Rytuał nie kosztuje już poziomów doświadczenia ani wytrzymałości miecza."
+masterwork = "Naostrzenie trwa dwa razy dłużej."
 usage = "Skradanie + PPM mieczem na szlifierkę"
 name = "Rytuał Osełki"
 description = "Naostrz miecz tymczasowym wzmocnieniem ostrości kosztem wytrzymałości i poziomów XP."
@@ -7424,7 +7429,7 @@ lore2 = "Poziom efektu aury"
 lore = ["Promień aury", "Poziom efektu aury"]
 
 [adapt.taming.beast_recall]
-masterwork = "Przywołania nie kosztują głodu, a czas odnowienia jest o połowę krótszy."
+masterwork = "Czas odnowienia przywołań jest o połowę krótszy."
 usage = "Skradanie + PPM ze smyczą."
 name = "Przywołanie Bestii"
 description = "Przywołaj najbliższego oswojonego towarzysza w bezpieczne miejsce obok. Każde przywołanie kosztuje głód."
@@ -7708,7 +7713,7 @@ lore3 = "Osłabienie odblokowuje się na wyższych poziomach"
 lore = ["Maks. poziom Spowolnienia", "Maks. poziom Osłabienia", "Osłabienie odblokowuje się na wyższych poziomach"]
 
 [adapt.unarmed.shockwave_clap]
-masterwork = "Klaśnięcie nie kosztuje głodu i lekko rani wszystko, co odpycha."
+masterwork = "Klaśnięcie lekko rani wszystko, co odpycha."
 usage = "Skradanie + uderzenie w powietrze"
 name = "Klaśnięcie Uderzeniowe"
 description = "Klaśnij falą uderzeniową, która odrzuca wrogów w stożku. Każde klaśnięcie kosztuje głód."
@@ -7727,7 +7732,7 @@ lore2 = "Pośpiech przy uderzaniu miękkich bloków"
 lore = ["Stałe obrażenia ciosu", "Pośpiech przy uderzaniu miękkich bloków"]
 
 [adapt.unarmed.grapple]
-masterwork = "Rzuty nie męczą, a rzucony cel ląduje z małą falą uderzeniową."
+masterwork = "Rzucony cel ląduje z małą falą uderzeniową."
 usage = "Uderz, skradając się, by chwycić, potem uderz ponownie lub puść skradanie, by rzucić"
 name = "Chwyt"
 description = "Chwyć moba lub gracza (nie bossa) i rzuć nim tam, gdzie patrzysz. Chwyty graczy respektują ochronę PvP. Każdy rzut dodaje wyczerpania."
@@ -7737,7 +7742,7 @@ lore3 = "Wyczerpanie za rzut"
 lore = ["Siła rzutu", "Czas odnowienia chwytu", "Wyczerpanie za rzut"]
 
 [adapt.unarmed.second_wind]
-masterwork = "Zabójstwo gołymi rękami odświeża też okno Łańcucha Combo."
+masterwork = "Zabójstwo gołymi rękami utrzymuje okno Łańcucha Combo otwarte o 2 sekundy dłużej, aż do następnego trafienia."
 name = "Drugi Oddech"
 description = "Zabójstwa gołymi rękami przywracają głód i dają krótki zryw regeneracji."
 lore1 = "Przywrócony głód"
@@ -35911,7 +35916,7 @@ searching = "Szukanie: {structure}"
 search_found = "Znaleziono {structure}: {direction}, {distance} bloków"
 search_none = "Brak nieodkrytej struktury {structure} na zbadanym terenie w promieniu {range} bloków"
 new_waypoint = "Nowy punkt trasy"
-name_prompt = "Wpisz nazwę punktu trasy w miejscu, w którym stoisz."
+name_prompt = "Nazwa punktu trasy"
 waypoint_added = "Ustawiono punkt trasy {name}"
 waypoints_full = "Punkty trasy pełne ({max})"
 pins_full = "Przypięcia pełne ({max})"
@@ -36138,7 +36143,7 @@ anvil = "Zrzucanie kowadeł na moby oraz używanie kowadeł i szlifierek"
 [adapt.xp_guide.nether]
 ore = "Wydobywanie kwarcu netherowego, netherowego złota i pradawnych szczątków"
 kill = "Zabijanie mobów Netheru, witherowych szkieletów i Withera"
-wither = "Uderzanie Withera i otrzymywanie obrażeń od obumierania"
+wither = "Uderzanie Withera i otrzymywanie obrażeń od obumierania od witherowych szkieletów lub Withera"
 rose = "Niszczenie witherowych róż"
 
 [adapt.xp_guide.pickaxe]
@@ -36146,7 +36151,7 @@ combat = "Uderzanie mobów kilofem"
 mine = "Kopanie kilofem, najwięcej za rudy i rudy łupkowe"
 
 [adapt.xp_guide.ranged]
-shoot = "Strzelanie strzałami"
+shoot = "Strzały, które trafiają stworzenie"
 hit = "Trafianie strzałami, więcej z większej odległości"
 kill = "Zabijanie mobów z łukiem lub kuszą w ręce"
 
@@ -36287,10 +36292,27 @@ confirm_learn = "Potwierdź naukę"
 confirm_reset = "Potwierdź reset"
 confirm_unmutate = "Potwierdź cofnięcie"
 confirm_mutate = "Potwierdź mutację"
+unmasterwork = "Cofnij arcydzieło"
+confirm_unmasterwork = "Potwierdź cofnięcie"
 get_book = "Zdobądź menu księgi"
 
 [adapt.gui.recipe]
 brew_needs = "Paliwo: {fuel} proszku płomyka · Składnik ręcznie"
+
+[adapt.tool.menu]
+close = "Zamknij"
+
+[adapt.window]
+crafting_table = "Przenośny stół rzemieślniczy"
+grindstone = "Przenośna szlifierka"
+anvil = "Przenośne kowadło"
+stonecutter = "Przenośna przecinarka do kamienia"
+cartography_table = "Przenośny stół kartograficzny"
+loom = "Przenośne krosna"
+ender_chest = "Skrzynia Endu Szczeliny"
+rift_container = "Dostęp do Szczeliny"
+pocket_stand = "Kieszonkowy Statyw"
+long_arm = "Studium Długiego Ramienia"
 
 [adapt.tool.enchanting.runed_book]
 name = "Runiczna księga"
@@ -42947,7 +42969,8 @@ usage = "Skradanie + LPM Świstoklikiem w wodę, patrząc na skrzynię."
 name = "Zdalny Ładunek"
 description = "Zwiąż jednego ze swoich golemów Relikwiarzowym Świstoklikiem, a potem otwieraj jego ładunek z dowolnego miejsca w jego świecie, gdy jest załadowany. Związanie zastępuje poprzednie powiązanie Świstoklika. Klucz Portalu pochodzi ze Zdalnego Dostępu."
 lore1 = "Jednocześnie związane golemy"
-title = "Ładunek Golema"
+title = "Ładunek Golema (tylko pobieranie)"
+empty = "Ten golem nic nie niesie."
 usage = "Skradanie + PPM Świstoklikiem na golema."
 
 [adapt.mutated.signature.rift.ranged.first]
@@ -43741,7 +43764,7 @@ lore1 = "Część zablokowanego ciosu"
 
 [adapt.mutated.signature.stealth.pickaxe.first]
 name = "Kilof włamywacza"
-description = "Pułapki Zmysłu Pułapek, które wydobędziesz, wypadają jako przedmioty bez aktywacji: linki i płyty naciskowe, potem puste skrzynie-pułapki, potem czujniki i wyjce sculkowe."
+description = "Pułapki Zmysłu Pułapek, które wydobędziesz, wypadają jako przedmioty bez aktywacji: linki i płyty naciskowe, potem puste skrzynie-pułapki, potem, z Jedwabnym dotykiem, czujniki i wyjce sculkowe."
 lore1 = "Grupy pułapek, które możesz zabrać"
 usage = "Skradaj się i wydobądź kilofem pułapkę pokazaną przez Zmysł Pułapek."
 
@@ -45269,7 +45292,7 @@ content = "Zawartość Adapt się nie zgadza. U ciebie brakuje lub różni się:
 lost = "Mod Adapt przestał odpowiadać: {reason}. Połącz się ponownie, aby grać dalej."
 
 [adapt.architect.gravity_shift]
-masterwork = "Zmiana nie kosztuje głodu i nie ma czekania po powrocie do grawitacji świata."
+masterwork = "Nie ma czekania po powrocie do grawitacji świata."
 unlimited = "Brak limitu czasu poza grawitacją świata"
 usage = "Shift i strzałka obracają na ścianę w tym kierunku; strzałka w stronę podłoża świata przywraca zwykłą grawitację"
 name = "Zmiana grawitacji"

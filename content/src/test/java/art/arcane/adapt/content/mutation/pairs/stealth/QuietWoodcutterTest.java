@@ -6,6 +6,7 @@ import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeAnimals;
 import art.arcane.adapt.testkit.FakeBlockState;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,6 +49,22 @@ class QuietWoodcutterTest {
 
     assertThat(hunter.target()).isNull();
     assertThat(PairTests.veiled(bench)).isTrue();
+  }
+
+  @Test
+  void choppingWhileMeldedKeepsAProvokedHunterOff() {
+    bench.ability("stealth", "axes", AbilitySlot.THIRD, 1);
+    StealthPairMob hunter = StealthPairMob.at(bench.world, 6.5D, SignatureBench.Y, 0.5D);
+    FakeAnimals animals = bench.platform.host().animals();
+    animals.provoke(hunter, bench.player);
+    PairTests.meld(bench);
+    bench.player.holding(bench.platform.host().items().create(Id.minecraft("iron_axe")));
+
+    chop();
+    bench.advance(2);
+    animals.tickTargeting(hunter);
+
+    assertThat(hunter.target()).isNull();
   }
 
   @Test

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillNether;
@@ -68,6 +69,32 @@ class BlackstoneLibraryTest {
     assertThat(prepare().offers().getFirst().cost()).isEqualTo(5);
   }
 
+  @Test
+  void theBlackstoneShowsOnEveryPrepareAndOnlyTheEnchantStartsTheCooldown() {
+    bench.ability("enchanting", "nether", AbilitySlot.FIRST, 1);
+    BlackstoneLibrary library = bench.handler("enchanting", "nether", AbilitySlot.FIRST, BlackstoneLibrary.class);
+    library.getConfig().leanByLevel = new double[]{0D, 0D, 0D};
+    PairCooldowns.set(library, 60_000L);
+    ring(4);
+
+    assertThat(prepare().offers().getFirst().cost()).isEqualTo(9);
+    assertThat(prepare().offers().getFirst().cost()).isEqualTo(9);
+    assertThat(bench.ready(library)).isTrue();
+    enchant();
+    assertThat(bench.ready(library)).isFalse();
+  }
+
+  @Test
+  void anEnchantFromATableWithoutNetherStoneStartsNoCooldown() {
+    bench.ability("enchanting", "nether", AbilitySlot.FIRST, 1);
+    BlackstoneLibrary library = bench.handler("enchanting", "nether", AbilitySlot.FIRST, BlackstoneLibrary.class);
+    PairCooldowns.set(library, 60_000L);
+
+    assertThat(prepare().offers().getFirst().cost()).isEqualTo(5);
+    enchant();
+    assertThat(bench.ready(library)).isTrue();
+  }
+
   private void ring(int blocks) {
     int[] xs = {0, 1, 3, 4};
     for (int i = 0; i < blocks; i++) {
@@ -77,5 +104,9 @@ class BlackstoneLibraryTest {
 
   private PrepareItemEnchantEvent prepare() {
     return Moves.prepare(bench, FakeItem.tool("iron_sword", 250), new EnchantOffer(Id.minecraft("sharpness"), 1, 5));
+  }
+
+  private void enchant() {
+    Moves.enchant(bench, FakeItem.tool("iron_sword", 250), 0, 9, new HashMap<>(Map.of(Id.minecraft("sharpness"), 1)));
   }
 }

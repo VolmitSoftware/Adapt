@@ -257,7 +257,7 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
     Loc from = e.from();
     Loc to = e.to();
     PlayerRef p = e.player();
-    if (to != null && from.sameWorld(to)) {
+    if (to != null && from.sameWorld(to) && p.vehicle() == null) {
       double dx = to.x() - from.x();
       double dz = to.z() - from.z();
       recentMovement.put(p.uuid(), new MovementSample((dx * dx) + (dz * dz), System.currentTimeMillis()));

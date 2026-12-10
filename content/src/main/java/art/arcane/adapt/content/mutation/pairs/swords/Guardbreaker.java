@@ -70,6 +70,7 @@ public final class Guardbreaker extends PairAbility<Guardbreaker.Config> {
       AdaptApi.scheduler().runEntity(blocker, () -> {
         if (blocker.isOnline() && !blocker.isDead()) {
           blocker.setCooldown(SHIELD, Math.max(blocker.cooldownTicks(SHIELD), ticks));
+          blocker.stopUsingItem();
           ItemVariants.flashShield(blocker, ItemVariants.GUARDBREAKER, ticks);
         }
       }, 1L);

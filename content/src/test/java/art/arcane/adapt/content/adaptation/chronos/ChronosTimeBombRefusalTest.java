@@ -41,9 +41,9 @@ class ChronosTimeBombRefusalTest {
     bench.player.holding(ChronoTimeBombItem.withData());
 
     PlayerInteractEvent e = bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR,
-        Hand.MAIN_HAND, bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        Hand.MAIN_HAND, bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
-    assertThat(e.isCancelled()).isTrue();
+    assertThat(e.useItem()).isEqualTo(UseResult.DENY);
     assertThat(bench.player.actionBars()).last().asString().contains("Frozen Moment");
   }
 
@@ -52,7 +52,7 @@ class ChronosTimeBombRefusalTest {
     bench.player.holding(ChronoTimeBombItem.withData());
 
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR,
-        Hand.MAIN_HAND, bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        Hand.MAIN_HAND, bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(bench.player.actionBars()).last().asString().contains("Time Bomb");
   }

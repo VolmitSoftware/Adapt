@@ -148,17 +148,17 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     statLore(v, Format.f(getSegments(level)), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     stopAimingSession(e.player());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerChangedWorldEvent e) {
     stopAimingSession(e.player());
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerDeathEvent e) {
     if (e.platformCancelled()) {
       return;
@@ -176,7 +176,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
    * the release still counts as aimed, and a bow lowered without a shot still ends the preview. A client arc stays
    * only while the sight binding keeps a preview up.
    */
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerStopUsingItemEvent e) {
     PlayerRef p = e.player();
     AimingSession released = activeSessions.get(p.uuid());
@@ -246,7 +246,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     restartAfterItemChange(p);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef p = e.player();
     if (!BindingRoute.vanilla(p, RangedDeclarations.BIND_TRAJECTORY_SIGHT)) {
@@ -318,7 +318,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     return activeSessions.containsKey(p.uuid()) || clientSights.containsKey(p.uuid());
   }
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.NORMAL)
   public void on(EntityDeathEvent e) {
     if (!e.platformCancelled() && e.entity().killer() instanceof PlayerRef p && hasActiveAdaptation(p)) {
       LastDamage lastDamage = e.entity().lastDamage();

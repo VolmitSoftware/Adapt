@@ -4,7 +4,9 @@ import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.mod.platform.entity.ModInventoryRef;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
+import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -29,15 +31,32 @@ final class ModStorageView implements StorageView {
     private final StorageContainer container;
     private final Consumer<StorageView> onClose;
     private final AtomicBoolean closed = new AtomicBoolean();
+    private final String title;
+    private String shownTitle;
     private AbstractContainerMenu menu;
 
-    ModStorageView(PlayerRef viewer, int size, Consumer<StorageView> onClose) {
+    ModStorageView(PlayerRef viewer, int size, String title, Consumer<StorageView> onClose) {
         this.viewer = Objects.requireNonNull(viewer, "viewer");
         this.container = new StorageContainer(size);
+        this.title = title;
         this.onClose = onClose;
     }
 
+    /** Retitles the open window in place, its contents and cursor sent again, when the skin's note changed. */
+    @Override
+    public void reskin(MenuSkin skin) {
+        String next = skin.vanillaTitle(title);
+        ServerPlayer player = ModRefs.player(viewer);
+        if (next.equals(shownTitle) || !isOpen()) {
+            return;
+        }
+        shownTitle = next;
+        player.connection.send(new ClientboundOpenScreenPacket(menu.containerId, menu.getType(), MenuIcons.plain(next)));
+        menu.sendAllDataToRemote();
+    }
+
     boolean open(ServerPlayer player, String title) {
+        shownTitle = title;
         int rows = container.getContainerSize() / 9;
         player.openMenu(new SimpleMenuProvider((int id, Inventory inventory, Player who) -> {
             AbstractContainerMenu created = rows == 1

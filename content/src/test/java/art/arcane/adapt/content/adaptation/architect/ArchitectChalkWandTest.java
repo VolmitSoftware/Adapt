@@ -197,6 +197,49 @@ class ArchitectChalkWandTest {
         .containsExactlyInAnyOrderElementsOf(ArchitectChalkGeometry.boxEdges(new Point(0, Y, 0), new Point(3, Y + 3, 2)));
   }
 
+  @Test
+  void theOffHandHalfOfAChalkClickOnABlockIsCancelledSoItPlacesNothing() {
+    learn(1);
+    player.holding(ChalkWandItem.create(Mode.LINE));
+    player.inventory().setOffHand(new FakeItem(Id.minecraft("stone_bricks"), 64));
+    BlockRef ground = platform.world().blockAt(0, Y - 1, 0);
+
+    PlayerInteractEvent main = click(InteractAction.RIGHT_CLICK_BLOCK, ground);
+    PlayerInteractEvent off = offHandClick(InteractAction.RIGHT_CLICK_BLOCK, ground);
+
+    assertThat(main.isCancelled()).isTrue();
+    assertThat(off.useItem()).isEqualTo(UseResult.DENY);
+    assertThat(off.useBlock()).isEqualTo(UseResult.DENY);
+  }
+
+  @Test
+  void theOffHandHalfOfATapeClickOnABlockIsCancelled() {
+    learn(1);
+    player.holding(ChalkWandItem.createTape());
+    player.inventory().setOffHand(new FakeItem(Id.minecraft("stone_bricks"), 64));
+
+    PlayerInteractEvent off = offHandClick(InteractAction.RIGHT_CLICK_BLOCK, platform.world().blockAt(0, Y - 1, 0));
+
+    assertThat(off.useItem()).isEqualTo(UseResult.DENY);
+  }
+
+  @Test
+  void anOffHandUseOnTheAirTheWandLeavesAloneStillGoesThrough() {
+    learn(1);
+    player.holding(ChalkWandItem.create(Mode.LINE));
+    player.inventory().setOffHand(new FakeItem(Id.minecraft("bread"), 1));
+
+    PlayerInteractEvent off = offHandClick(InteractAction.RIGHT_CLICK_AIR, null);
+
+    assertThat(off.useItem()).isEqualTo(UseResult.DEFAULT);
+  }
+
+  private PlayerInteractEvent offHandClick(InteractAction action, BlockRef block) {
+    UseResult blockUse = block == null ? UseResult.DENY : UseResult.DEFAULT;
+    return adapt.post(new PlayerInteractEvent(player, action, Hand.OFF_HAND, player.inventory().offHand(), block,
+        block == null ? null : BlockFace.UP, null, blockUse, UseResult.DEFAULT));
+  }
+
   private void learn(int level) {
     profile.getData().getSkillLine("architect").setAdaptation(chalk, level);
   }

@@ -34,8 +34,12 @@ import java.util.function.Consumer;
 
 /** Enchanting's cue, layer, fly-in and table-offer calls, each with what it does today as the fallback. */
 public final class EnchantingCues {
-  /** At most this many glyph streams in one cue. */
-  static final int MAX_STREAMS = 8;
+  /** A stream cue's arguments besides its streams: the particle, the count and the tint. */
+  private static final int STREAM_HEADER = 3;
+  /** Each stream's arguments: its x, y and z offsets and its point count. */
+  private static final int STREAM_ENTRIES = 4;
+  /** As many glyph streams as fit in one cue's arguments. */
+  static final int MAX_STREAMS = (FxArgs.MAX_ENTRIES - STREAM_HEADER) / STREAM_ENTRIES;
   private static final int STREAM_POINTS = 6;
 
   private EnchantingCues() {

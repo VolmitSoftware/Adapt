@@ -94,13 +94,6 @@ final class StealthKit {
     return entity != null && StealthShadowDecoy.isDecoy(entity) ? StealthShadowDecoy.MINION_KIND.ownerOf(entity) : null;
   }
 
-  /** How far the registered decoy {@code decoy} lures monsters; 0 for the Bukkit stand or no decoy. */
-  static double lureRadius(EntityRef decoy) {
-    StealthShadowDecoy decoys = decoys();
-    Decoy registered = decoys == null ? null : decoys.registeredDecoy(decoy);
-    return registered == null ? 0D : registered.spec().lureRadius();
-  }
-
   /** Whether {@code decoy} is a registered decoy entity rather than the Bukkit stand. */
   static boolean registeredDecoy(EntityRef decoy) {
     StealthShadowDecoy decoys = decoys();

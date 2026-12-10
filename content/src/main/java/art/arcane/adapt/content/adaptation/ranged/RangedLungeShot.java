@@ -133,7 +133,7 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
         Map.of("speed", getSpeed(getLevelPercent(getActiveLevel(p)))));
   }
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.NORMAL)
   public void on(ProjectileLaunchEvent e) {
     ProjectileRef projectile = e.projectile();
     if (RangedHeartseeker.isSeekingProjectile(projectile) || RangedProjectiles.isCopy(projectile)) {

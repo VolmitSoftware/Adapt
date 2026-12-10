@@ -54,7 +54,7 @@ final class BoneLatticeGui {
       return;
     }
     PlayerProfile adaptPlayer = frame.adaptPlayer(player).orElse(null);
-    int level = frame.ownerLevel(player.uuid());
+    int level = frame.ownerEffectLevel(player.uuid());
     if (adaptPlayer == null || (level < 1 && adaptPlayer.section(GolemRoster.section()).lattice().isEmpty())) {
       RosterGui.open(player, rosterPage);
       return;
@@ -77,7 +77,7 @@ final class BoneLatticeGui {
   }
 
   private static int maxTier(GolemBoneFrame frame, PlayerRef player) {
-    return frame.runicAugments().map(runic -> runic.maxTier(runic.ownerLevel(player.uuid()))).orElse(0);
+    return frame.runicAugments().map(runic -> runic.maxTier(runic.ownerEffectLevel(player.uuid()))).orElse(0);
   }
 
   private static void place(GolemWindow window, View view) {

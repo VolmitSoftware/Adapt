@@ -190,7 +190,7 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
 
   @Override
   public void onLevelChanged(PlayerRef player, int level) {
-    GolemancySupport.recordOwnerLevel(getId().toString(), player.uuid(), level);
+    GolemancySupport.recordOwnerLevel(getId().toString(), player.uuid(), ownerEffectLevel(player.uuid()));
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -198,7 +198,7 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     PlayerRef player = e.player();
     PlayerProfile owner = AdaptApi.players().find(player.uuid()).orElse(null);
     if (owner != null) {
-      GolemancySupport.recordOwnerLevel(getId().toString(), player.uuid(), getLevel(owner));
+      GolemancySupport.recordOwnerLevel(getId().toString(), player.uuid(), ownerEffectLevel(player.uuid()));
     }
   }
 
@@ -207,7 +207,7 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     if (player == null) {
       return handle.ownerLevel(getId().toString());
     }
-    int level = getLevel(player);
+    int level = ownerEffectLevel(handle.owner());
     handle.recordOwnerLevel(getId().toString(), level);
     return level;
   }
@@ -218,7 +218,7 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
   }
 
   GolemRuneLayout layout(GolemBody body, UUID owner, boolean masterwork) {
-    return layout(body, ownerLevel(owner), GolemLoans.runePerks(this, owner, null, masterwork, GolemMastery.perks(owner, masterwork)).extraRuneSlots());
+    return layout(body, ownerEffectLevel(owner), GolemLoans.runePerks(this, owner, null, masterwork, GolemMastery.perks(owner, masterwork)).extraRuneSlots());
   }
 
   ActiveRunes runes(GolemHandle handle) {

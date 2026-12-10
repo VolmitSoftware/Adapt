@@ -127,7 +127,7 @@ public class SwordsMachete extends SimpleAdaptation<SwordsMachete.Config> {
     return (getLevelPercent(level) * getConfig().radiusFactor) + getConfig().radiusBase;
   }
 
-  @Handle(ignoreCancelled = false)
+  @Handle
   public void on(PlayerInteractEvent e) {
     InteractAction action = e.action();
     if ((action != InteractAction.LEFT_CLICK_AIR && action != InteractAction.LEFT_CLICK_BLOCK) || e.hand() != Hand.MAIN_HAND) {
@@ -145,7 +145,7 @@ public class SwordsMachete extends SimpleAdaptation<SwordsMachete.Config> {
     int wild = 0;
     Loc ctr = p.eyeLocation().add(p.location().direction().multiply(2.25)).add(0, -0.5, 0);
 
-    int lvl = getLevel(p);
+    int lvl = getActiveLevel(p);
     boolean masterworked = masterworked(p);
     int vertical = (int) Math.floor(getRadius(lvl));
     int horizontal = (int) Math.round(getRadius(lvl));

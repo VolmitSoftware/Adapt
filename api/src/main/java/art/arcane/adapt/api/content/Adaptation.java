@@ -269,6 +269,12 @@ public interface Adaptation<T extends AdaptationConfig> extends ContentComponent
   /** The learned level of an online player by id; 0 when they are offline. */
   int ownerLevel(UUID owner);
 
+  /**
+   * {@link #ownerLevel} raised by the masterwork bonus the active level carries: the level an effect reads where no
+   * active level is live, such as a golem or summon acting for its owner.
+   */
+  int ownerEffectLevel(UUID owner);
+
   /** Whether the learned level is above 0. */
   default boolean hasAdaptation(PlayerRef player) {
     return getLevel(player) > 0;
@@ -316,8 +322,12 @@ public interface Adaptation<T extends AdaptationConfig> extends ContentComponent
     return 0;
   }
 
-  /** Learned level as a fraction of the maximum, 0 to 1; 0 while the adaptation or its skill is disabled. */
-  default double getLevelPercent(PlayerRef player) {
+  /**
+   * Learned level as a fraction of the maximum, 0 to 1, without the masterwork bonus; 0 while the adaptation or its
+   * skill is disabled. For costs, cooldowns and tool wear. An effect reads
+   * {@code getLevelPercent(getActiveLevel(player))}.
+   */
+  default double getLearnedLevelPercent(PlayerRef player) {
     if (!isEnabled() || !getSkill().isEnabled()) {
       return 0D;
     }
@@ -334,6 +344,20 @@ public interface Adaptation<T extends AdaptationConfig> extends ContentComponent
       return 0D;
     }
     return Math.max(0D, (double) level / maxLevel);
+  }
+
+  /**
+   * {@code level} held at {@link #getMaxLevel()}: the level a cost, or a saving on what a use consumes, reads, so a
+   * masterwork bonus level never makes the adaptation cheaper to use than at its max level.
+   */
+  default int costLevel(int level) {
+    int maxLevel = getMaxLevel();
+    return maxLevel > 0 ? Math.min(level, maxLevel) : level;
+  }
+
+  /** {@link #getLevelPercent(int)} of {@link #costLevel(int)}: never above 1. */
+  default double costLevelPercent(int level) {
+    return getLevelPercent(costLevel(level));
   }
 
   /** Online players who have learned this adaptation, for tick loops. */

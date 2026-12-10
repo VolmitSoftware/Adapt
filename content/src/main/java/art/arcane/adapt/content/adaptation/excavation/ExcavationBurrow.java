@@ -170,7 +170,7 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
 
     boolean masterworked = masterworked(p);
     int hungerCost = getConfig().hungerCost;
-    if (!masterworked && p.foodLevel() - hungerCost < (preferenceEnabled(p, FOOD_RESERVE) ? 8 : 0)) {
+    if (p.foodLevel() - hungerCost < (preferenceEnabled(p, FOOD_RESERVE) ? 8 : 0)) {
       HudStatus.show(p, this, Text.key("adapt.excavation.burrow.hungry"));
       return;
     }
@@ -203,9 +203,7 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     } else {
       excavation.spendEarth(p);
     }
-    if (!masterworked) {
-      p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
-    }
+    p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
     e.setCancelled(true);
 
     ExcavationFidelity.cue(this, p.location(), "burrow", FxArgs.builder().integer("depth", planSize)

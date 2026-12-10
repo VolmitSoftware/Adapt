@@ -86,7 +86,7 @@ public class WreckingHand extends SkillUpgrade<WreckingHand.Config> {
   /** How many undoable builds a new build of this player's keeps: Wrecking Hand's count, or one without it. */
   public static int kept(PlayerRef player) {
     WreckingHand hand = find();
-    int level = hand == null ? 0 : hand.getLevel(player);
+    int level = hand == null ? 0 : hand.ownerEffectLevel(player.uuid());
     return level > 0 ? hand.getUndoBatches(level) : 1;
   }
 

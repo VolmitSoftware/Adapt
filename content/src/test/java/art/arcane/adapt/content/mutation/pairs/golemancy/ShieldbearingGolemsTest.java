@@ -5,9 +5,12 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.skill.SkillBlocking;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeContainer;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakeProjectile;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -61,5 +64,24 @@ class ShieldbearingGolemsTest extends GolemAbilityTest {
     FakeLiving skeleton = mob("skeleton", 12.5D, 0.5D);
 
     assertThat(rig.shot(bench.player, skeleton, "arrow", 5D).isCancelled()).isFalse();
+  }
+
+  @Test
+  void theReturnedShotOutlastsTheDeflectOfTheRefusedHit() {
+    learn(3);
+    GolemRig.Golem guardian = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D);
+    rig.homeChest(guardian, 4, 5).setItem(0, FakeItem.tool("shield", 336));
+    FakeLiving skeleton = mob("skeleton", 12.5D, 0.5D);
+    FakeProjectile arrow = rig.projectile(skeleton, "arrow");
+
+    EntityDamageByEntityEvent shot = rig.landed(bench.player, arrow, 5D);
+    // A refused arrow hit is deflected straight after the event: its velocity reversed and damped.
+    arrow.setVelocity(arrow.velocity().multiply(-0.1D));
+    bench.advance(1);
+
+    assertThat(shot.isCancelled()).isTrue();
+    Vec3 toShooter = skeleton.eyeLocation().position().subtract(arrow.location().position()).normalize();
+    assertThat(arrow.velocity().normalize().dot(toShooter)).isGreaterThan(0.9D);
+    assertThat(arrow.velocity().length()).isGreaterThanOrEqualTo(handler(ShieldbearingGolems.class).getConfig().returnSpeed);
   }
 }

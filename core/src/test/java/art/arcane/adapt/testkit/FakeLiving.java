@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /** Living entity with health, effects, attribute modifiers and equipment. */
 public class FakeLiving extends FakeEntity implements LivingRef {
@@ -55,6 +56,10 @@ public class FakeLiving extends FakeEntity implements LivingRef {
 
   public FakeLiving(Id type, Loc location) {
     super(type, location);
+  }
+
+  protected FakeLiving(Id type, Loc location, UUID uuid) {
+    super(type, location, uuid);
   }
 
   /** Damage dealt through {@link #damage} so far. */
@@ -136,6 +141,7 @@ public class FakeLiving extends FakeEntity implements LivingRef {
     lastHurtAmount = amount;
   }
 
+  @Override
   public double lastHurtAmount() {
     return lastHurtAmount;
   }

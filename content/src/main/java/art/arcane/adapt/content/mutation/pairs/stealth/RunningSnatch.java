@@ -50,7 +50,7 @@ public final class RunningSnatch extends PairAbility<RunningSnatch.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
-    if (!player.isSprinting()) {
+    if (!player.isSprinting() || player.vehicle() != null) {
       sprintingSince.remove(player.uuid());
       return;
     }

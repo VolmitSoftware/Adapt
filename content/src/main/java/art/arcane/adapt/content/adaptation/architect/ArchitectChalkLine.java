@@ -241,6 +241,10 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent event) {
     Hand handSlot = event.hand();
+    if (handSlot == Hand.OFF_HAND) {
+      denyOffHandHalf(event);
+      return;
+    }
     if (handSlot != null && handSlot != Hand.MAIN_HAND) {
       return;
     }
@@ -334,6 +338,21 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       addStat(player, "architect.chalk-line.guides-drafted", 1);
       Mutations.landed(this, player);
       xp(player, getConfig().xpPerGuide);
+    }
+  }
+
+  /** The client repeats a chalk click with the off hand; denying that half keeps it from placing the off-hand block. */
+  private void denyOffHandHalf(PlayerInteractEvent event) {
+    PlayerRef player = event.player();
+    ItemRef main = player.inventory().mainHand();
+    if (!ChalkWandItem.isTape(main) && ChalkWandItem.read(main) == null) {
+      return;
+    }
+    InteractAction action = event.action();
+    boolean onBlock = action == InteractAction.LEFT_CLICK_BLOCK || action == InteractAction.RIGHT_CLICK_BLOCK;
+    boolean reached = (action == InteractAction.LEFT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_AIR) && farHit(player) != null;
+    if (onBlock || reached) {
+      event.setCancelled(true);
     }
   }
 

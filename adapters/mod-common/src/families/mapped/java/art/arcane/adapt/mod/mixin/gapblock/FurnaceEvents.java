@@ -1,6 +1,7 @@
 package art.arcane.adapt.mod.mixin.gapblock;
 
 import art.arcane.adapt.mod.event.block.BlockHooks;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.core.BlockPos;
@@ -17,11 +18,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Furnaces, smokers and blast furnaces finishing one item. The smelt is decided inside burn, after the result is
- * assembled and before the output slot is read; a cancel makes burn report nothing burned, so the recipe is not credited.
+ * Furnaces, smokers and blast furnaces lighting from their fuel and finishing one item. The smelt is decided inside
+ * burn, after the result is assembled and before the output slot is read; a cancel makes burn report nothing burned, so
+ * the recipe is not credited.
  */
 @Mixin(AbstractFurnaceBlockEntity.class)
 public abstract class FurnaceEvents {
+    @Unique
+    private static final int FUEL_SLOT = 1;
     @Unique
     private static ServerLevel adapt$level;
     @Unique
@@ -37,6 +41,12 @@ public abstract class FurnaceEvents {
     private static void adapt$ticked(CallbackInfo callback) {
         adapt$level = null;
         adapt$pos = null;
+    }
+
+    @ModifyExpressionValue(method = "serverTick", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;getBurnDuration(Lnet/minecraft/world/item/ItemStack;)I"))
+    private static int adapt$fueling(int duration, @Local(argsOnly = true) AbstractFurnaceBlockEntity furnace) {
+        return adapt$level == null ? duration : BlockHooks.fueling(adapt$level, adapt$pos, furnace.getItem(FUEL_SLOT), duration);
     }
 
     @Inject(method = "burn", cancellable = true, at = @At(value = "INVOKE",

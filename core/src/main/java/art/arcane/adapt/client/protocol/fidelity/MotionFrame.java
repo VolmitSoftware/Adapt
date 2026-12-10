@@ -82,7 +82,7 @@ public sealed interface MotionFrame {
   }
 
   /** Who holds what, to every tracking client; {@code targetEntityId} -1 ends the hold. */
-  record HoldState(int holderEntityId, int targetEntityId, boolean block, Vec3 handOffset, float struggle)
+  record HoldState(int holderEntityId, int targetEntityId, Vec3 handOffset, float struggle)
       implements ToClient {
     @Override
     public int opcode() {

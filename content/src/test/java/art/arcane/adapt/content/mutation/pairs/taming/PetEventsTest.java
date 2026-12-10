@@ -112,6 +112,7 @@ class PetEventsTest {
 
     assertThat(errands.idleWolf(bench.player, 8D, spot, (MobRef mob) -> true)).isSameAs(wolf);
     assertThat(errands.send(bench.player, wolf, spot, bone.uuid(), 1.2D, 10_000L, WolfErrands.item(bone, WolfErrands.toInventory()))).isTrue();
+    bench.advance(1);
     assertThat(wolf.pathedTo()).isEqualTo(spot);
     assertThat(errands.claimed(bone.uuid())).isTrue();
 

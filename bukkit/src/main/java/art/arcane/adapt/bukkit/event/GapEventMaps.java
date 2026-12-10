@@ -1,6 +1,7 @@
 package art.arcane.adapt.bukkit.event;
 
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
+import art.arcane.adapt.bukkit.platform.InventoryBlocks;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -18,14 +19,12 @@ import art.arcane.adapt.util.common.compat.PaperApi;
 import org.bukkit.Keyed;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
-import org.bukkit.block.DoubleChest;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.entity.EntityExhaustionEvent.ExhaustionReason;
 import org.bukkit.event.player.PlayerAnimationType;
-import org.bukkit.inventory.BlockInventoryHolder;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -133,20 +132,10 @@ final class GapEventMaps {
     return inventory == null ? null : BukkitRefs.inventory(inventory);
   }
 
-  /** Block that holds the inventory; the left half for double chests; null for entity and virtual inventories. */
+  /** Block that holds the inventory; the left half for double chests; null for Adapt windows, entity and virtual inventories. */
   static BlockRef holderBlock(Inventory inventory) {
-    if (inventory == null) {
-      return null;
-    }
-    InventoryHolder holder = PaperApi.holder(inventory);
-    if (holder instanceof DoubleChest chest) {
-      holder = PaperApi.leftSide(chest);
-    }
-    if (holder instanceof BlockInventoryHolder blockHolder) {
-      Block block = blockHolder.getBlock();
-      return block == null ? null : BukkitRefs.block(block);
-    }
-    return null;
+    Block block = InventoryBlocks.block(inventory);
+    return block == null ? null : BukkitRefs.block(block);
   }
 
   /** Entity that holds the inventory (villager trades, minecarts, horses), or null. */

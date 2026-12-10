@@ -245,6 +245,21 @@ class PickaxeRuntimeTest {
   }
 
   @Test
+  void aSpawnerDropAClaimPluginCancelsTakesTheLiftedSpawnerBack() {
+    learn(PickaxeSilkSpawner.class, 2);
+    player.setSneaking(true);
+    adapt.bus().register(this, BlockDropItemEvent.class, EventPriority.HIGHEST,
+        (BlockDropItemEvent claimed) -> claimed.setCancelled(true));
+
+    BlockDropItemEvent event = adapt.post(drops(world.blockAt(0, 60, 0), "spawner", Id.minecraft("zombie")));
+
+    assertThat(event.isCancelled()).isTrue();
+    assertThat(event.items()).hasSize(1);
+    assertThat(event.items().getFirst().isValid()).isFalse();
+    assertThat(stat("pickaxe.silk-spawner.spawners-collected")).isZero();
+  }
+
+  @Test
   void veinminerBreaksTheConnectedVeinAcrossDeepslateOnTheNextTick() {
     learn(PickaxeVeinminer.class, 1);
     player.setSneaking(true);
@@ -307,9 +322,9 @@ class PickaxeRuntimeTest {
     world.set(3, 60, 0, "diamond_ore").set(-2, 61, 1, "stone");
 
     PlayerInteractEvent event = adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
-    assertThat(event.isCancelled()).isTrue();
+    assertThat(event.useItem()).isEqualTo(UseResult.DENY);
     adapt.awaitTicks(() -> !displays.shown.isEmpty(), 5_000L);
     assertThat(displays.shown).containsExactly("ore-3:60:0");
     assertThat(player.hasCooldown(Id.minecraft("iron_pickaxe"))).isTrue();
@@ -328,21 +343,21 @@ class PickaxeRuntimeTest {
     adapt.awaitTicks(() -> !displays.shown.isEmpty(), 5_000L);
 
     player.holding(FakeItem.tool("diamond_pickaxe", 250));
-    assertThat(sense().isCancelled()).as("another pickaxe type").isFalse();
+    assertThat(sense().useItem()).as("another pickaxe type").isNotEqualTo(UseResult.DENY);
 
     adapt.post(new PlayerQuitEvent(player));
     platform.scheduler().advance(2);
     player.setCooldown(Id.minecraft("iron_pickaxe"), 0);
     player.holding(FakeItem.tool("iron_pickaxe", 250));
     profile = adapt.join(player);
-    assertThat(sense().isCancelled()).as("after a relog").isFalse();
+    assertThat(sense().useItem()).as("after a relog").isNotEqualTo(UseResult.DENY);
     platform.scheduler().advance(5);
     assertThat(stat("pickaxe.quarry-sense.scans")).isEqualTo(1D);
   }
 
   private PlayerInteractEvent sense() {
     return adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   @Test
@@ -533,7 +548,7 @@ class PickaxeRuntimeTest {
   }
 
   @Test
-  void masterworkedAutosmeltTurnsEachAncientDebrisIntoOneScrap() {
+  void masterworkedAutosmeltLeavesAncientDebrisAlone() {
     learn(PickaxeAutosmelt.class, 4);
     masterwork();
     player.holding(FakeItem.tool("diamond_pickaxe", 1561));
@@ -542,8 +557,27 @@ class PickaxeRuntimeTest {
         FakeItem.of("ancient_debris")));
 
     assertThat(event.items()).hasSize(1);
-    assertThat(event.items().getFirst().item().type()).isEqualTo(Id.minecraft("netherite_scrap"));
-    assertThat(event.items().getFirst().item().amount()).isEqualTo(1);
+    assertThat(event.items().getFirst().item().type()).isEqualTo(Id.minecraft("ancient_debris"));
+  }
+
+  @Test
+  void masterworkedAutosmeltMakesSmeltedDropsFireproof() {
+    learn(PickaxeAutosmelt.class, 1);
+    masterwork();
+
+    BlockDropItemEvent event = adapt.post(drops(world.blockAt(0, 60, 0), "iron_ore", null, FakeItem.of("raw_iron")));
+
+    assertThat(event.items().getFirst().item().type()).isEqualTo(Id.minecraft("iron_ingot"));
+    assertThat(event.items().getFirst().isInvulnerable()).isTrue();
+  }
+
+  @Test
+  void autosmeltWithoutMasterworkLeavesSmeltedDropsBurnable() {
+    learn(PickaxeAutosmelt.class, 1);
+
+    BlockDropItemEvent event = adapt.post(drops(world.blockAt(0, 60, 0), "iron_ore", null, FakeItem.of("raw_iron")));
+
+    assertThat(event.items().getFirst().isInvulnerable()).isFalse();
   }
 
   @Test
@@ -599,6 +633,39 @@ class PickaxeRuntimeTest {
     assertThat(nearlyFull.item(1).amount()).isEqualTo(64);
     assertThat(player.enderChest().contains(Id.minecraft("raw_iron"), 1)).isTrue();
     assertThat(player.enderChest().contains(Id.minecraft("raw_iron"), 2)).isFalse();
+  }
+
+  @Test
+  void masterworkedDropToInventorySendsADropWithNoRoomAtAllToTheEnderChest() {
+    learn(PickaxeDropToInventory.class, 1);
+    masterwork();
+    FakeInventory full = new FakeInventory();
+    for (int slot = 0; slot < 36; slot++) {
+      full.setItem(slot, FakeItem.of("stone").copyWithAmount(64));
+    }
+    player.setInventory(full);
+    player.holding(FakeItem.tool("iron_pickaxe", 250));
+
+    BlockDropItemEvent event = adapt.post(drops(world.blockAt(0, 60, 0), "dirt", null, FakeItem.of("dirt")));
+
+    assertThat(event.items()).isEmpty();
+    assertThat(player.enderChest().contains(Id.minecraft("dirt"), 1)).isTrue();
+  }
+
+  @Test
+  void aDropWithNoRoomFallsAsUsualWithoutMasterwork() {
+    learn(PickaxeDropToInventory.class, 1);
+    FakeInventory full = new FakeInventory();
+    for (int slot = 0; slot < 36; slot++) {
+      full.setItem(slot, FakeItem.of("stone").copyWithAmount(64));
+    }
+    player.setInventory(full);
+    player.holding(FakeItem.tool("iron_pickaxe", 250));
+
+    BlockDropItemEvent event = adapt.post(drops(world.blockAt(0, 60, 0), "dirt", null, FakeItem.of("dirt")));
+
+    assertThat(event.items()).hasSize(1);
+    assertThat(player.enderChest().contains(Id.minecraft("dirt"), 1)).isFalse();
   }
 
   @Test

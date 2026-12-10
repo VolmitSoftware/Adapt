@@ -8,6 +8,7 @@ import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemTarget;
 import art.arcane.adapt.content.golem.GolemTask;
 import art.arcane.adapt.content.golem.GolemTaskBoard;
+import art.arcane.adapt.content.golem.GolemWorkStats;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -56,6 +57,23 @@ class BasaltBreakersTest extends GolemAbilityTest {
     assertThat(rocksLeft()).isEqualTo(3);
     assertThat(board.tasks(node)).hasSize(3);
     assertThat(chest.contains(Id.minecraft("netherrack"), 3)).isTrue();
+  }
+
+  @Test
+  void breaksTheBreakersOwnWorkFinishesReachTheAbility() {
+    learn(3);
+    bench.world.environment(Environment.NETHER, 0L);
+    GolemRig.Golem breaker = rig.golem(GolemBody.IRON, GolemCoreType.BREAKER, 3.5D, 1.5D);
+    rig.homeChest(breaker, 8, 8);
+    rockRow("netherrack");
+
+    for (int i = 0; i < 4; i++) {
+      GolemWorkStats.completed(breaker.handle(), GolemTask.builder(node, NodeType.BREAKER, GolemWork.BREAK,
+          GolemTarget.block(bench.world.uid(), 3, SignatureBench.Y, 4)).build());
+      bench.advance(2);
+    }
+
+    assertThat(rocksLeft()).isEqualTo(3);
   }
 
   @Test

@@ -48,7 +48,7 @@ public final class TrenchMachete extends PairAbility<TrenchMachete.Config> {
     statLore(v, byLevel(getConfig().blocksByLevel, level), 1);
   }
 
-  @Handle(priority = EventPriority.LOW, ignoreCancelled = false)
+  @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (getActiveLevel(e.player()) <= 0) {
       return;

@@ -6,6 +6,7 @@ import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemState;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.golem.LockedContainers;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.platform.entity.CraftingStation;
@@ -79,6 +80,19 @@ class WalkingWorkshopTest {
   }
 
   @Test
+  void aHomeChestTheOwnerMayNoLongerOpenOpensNoStation() {
+    craft.ability(AbilitySlot.THIRD, 1, WalkingWorkshop.class);
+    craft.bench.upgrade("crafting", FieldWorkshop.class, 1);
+    chest.setItem(4, FakeItem.of("crafting_table"));
+
+    try (LockedContainers claim = LockedContainers.register()) {
+      click();
+    }
+
+    assertThat(craft.bench.player.openStation()).isNull();
+  }
+
+  @Test
   void aCraftingTableInTheHomeChestOpensFromTheGolem() {
     craft.ability(AbilitySlot.THIRD, 1, WalkingWorkshop.class);
     craft.bench.upgrade("crafting", FieldWorkshop.class, 1);
@@ -87,6 +101,7 @@ class WalkingWorkshopTest {
     PlayerInteractEntityEvent e = click();
 
     assertThat(craft.bench.player.openStation()).isEqualTo(CraftingStation.WORKBENCH);
+    assertThat(craft.bench.player.openTitle()).isEqualTo("Portable Crafting Table");
     assertThat(e.isCancelled()).isTrue();
   }
 

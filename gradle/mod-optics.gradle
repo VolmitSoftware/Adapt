@@ -1,20 +1,36 @@
 import groovy.json.JsonSlurper
 
-// Shades Optics core and compiles the optics-gravity source module from the Wormholes checkout that
-// mod-optics.settings.gradle resolved. Adapt's copy lives under art.arcane.adapt.shadow.optics, so it never shares a
-// package with the copy Wormholes carries.
+// Builds Optics core in the :optics subproject and compiles the optics-gravity source module, both from the Wormholes
+// checkout that mod-optics.settings.gradle resolved; every output stays under this build's directory. Adapt's copy
+// lives under art.arcane.adapt.shadow.optics, so it never shares a package with the copy Wormholes carries.
 File wormholes = (File) gradle.ext.localWormholesDirectory
 String opticsTarget = adapt.minecraftVersion
 String opticsLoader = projectDir.name
 Map<String, Object> opticsTargetProperties = (Map<String, Object>) project.ext.targetProperties
 String gravityConfig = 'optics_gravity.mixins.json'
 String relocatedGravityConfig = 'adapt.optics_gravity.mixins.json'
+Provider<Directory> opticsBuildDirectory = layout.buildDirectory.dir('optics')
+Provider<JavaLanguageVersion> opticsLanguage = java.toolchain.languageVersion
+Provider<MinimalExternalModuleDependency> opticsFastutil = libs.fastutil
+
+project(':optics') { Project optics ->
+    optics.apply(plugin: 'java-library')
+    optics.layout.buildDirectory.set(opticsBuildDirectory)
+    optics.repositories.mavenCentral()
+    JavaPluginExtension opticsJava = optics.extensions.getByType(JavaPluginExtension)
+    opticsJava.toolchain.languageVersion.set(opticsLanguage)
+    // Main sources only. Minecraft ships fastutil at runtime, the one library Optics core needs.
+    opticsJava.sourceSets.named('main').configure { SourceSet main -> main.java.srcDirs = [new File(wormholes, 'optics/src/main/java')] }
+    optics.dependencies.addProvider('compileOnly', opticsFastutil)
+    optics.tasks.withType(JavaCompile).configureEach { JavaCompile task ->
+        task.options.release.set(opticsLanguage.map { JavaLanguageVersion language -> language.asInt() })
+        task.options.encoding = 'UTF-8'
+        task.options.compilerArgs.add('-parameters')
+    }
+}
 
 dependencies {
-    // Minecraft ships fastutil, the one library Optics core needs.
-    bundle('art.arcane:optics:local') {
-        transitive = false
-    }
+    bundle(project(':optics'))
 }
 
 File gravity = new File(wormholes, 'optics-gravity')

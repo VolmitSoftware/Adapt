@@ -134,6 +134,17 @@ public sealed interface ClientFrame {
     }
   }
 
+  /**
+   * Opens the own menu of a Mastery the player bought, see {@link art.arcane.adapt.client.view.MasteryView#menu()}. Only
+   * from version {@link ClientProtocol#MASTERY_MENU_VERSION}.
+   */
+  record OpenMastery(String skillId, String masteryId) implements ClientFrame {
+    public OpenMastery {
+      Objects.requireNonNull(skillId, "skillId");
+      Objects.requireNonNull(masteryId, "masteryId");
+    }
+  }
+
   /** The jump key went down or up, for servers before 1.21.2 that receive no player input packet. */
   record JumpKey(boolean down) implements ClientFrame {
   }

@@ -89,6 +89,8 @@ public final class GuiMessages {
   public static final TextKey PACK_CONFIRM_RESET = AdaptKeys.text("gui.pack.confirm_reset", "Confirm reset");
   public static final TextKey PACK_CONFIRM_UNMUTATE = AdaptKeys.text("gui.pack.confirm_unmutate", "Confirm unmutate");
   public static final TextKey PACK_CONFIRM_MUTATE = AdaptKeys.text("gui.pack.confirm_mutate", "Confirm mutate");
+  public static final TextKey PACK_UNMASTERWORK = AdaptKeys.text("gui.pack.unmasterwork", "Undo masterwork");
+  public static final TextKey PACK_CONFIRM_UNMASTERWORK = AdaptKeys.text("gui.pack.confirm_unmasterwork", "Confirm undo");
   public static final TextKey PACK_GET_BOOK = AdaptKeys.text("gui.pack.get_book", "Get the book menus");
 
   private GuiMessages() {
@@ -177,6 +179,8 @@ public final class GuiMessages {
     builder.add(PACK_CONFIRM_RESET);
     builder.add(PACK_CONFIRM_UNMUTATE);
     builder.add(PACK_CONFIRM_MUTATE);
+    builder.add(PACK_UNMASTERWORK);
+    builder.add(PACK_CONFIRM_UNMASTERWORK);
     builder.add(PACK_GET_BOOK);
   }
 }

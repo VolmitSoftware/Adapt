@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.content.skill.SkillEnchanting;
@@ -54,6 +55,21 @@ class RuinTableTest {
 
     assertThat(offers.offers().get(1).enchantment()).isEqualTo(SWIFT_SNEAK);
     assertThat(taken.enchantsToAdd()).containsEntry(SWIFT_SNEAK, 1);
+  }
+
+  @Test
+  void theEnchantStartsTheCooldownAndThePreparesDoNot() {
+    bench.ability("enchanting", "discovery", AbilitySlot.FIRST, 1);
+    RuinTable table = bench.handler("enchanting", "discovery", AbilitySlot.FIRST, RuinTable.class);
+    table.getConfig().chanceByLevel = new double[]{1D, 1D, 1D};
+    PairCooldowns.set(table, 60_000L);
+    city();
+
+    assertThat(prepare().offers().get(1).enchantment()).isEqualTo(SWIFT_SNEAK);
+    assertThat(prepare().offers().get(1).enchantment()).isEqualTo(SWIFT_SNEAK);
+    assertThat(bench.ready(table)).isTrue();
+    Moves.enchant(bench, FakeItem.tool("iron_leggings", 225), 1, 10, new HashMap<>(Map.of(Id.minecraft("protection"), 2)));
+    assertThat(bench.ready(table)).isFalse();
   }
 
   @Test

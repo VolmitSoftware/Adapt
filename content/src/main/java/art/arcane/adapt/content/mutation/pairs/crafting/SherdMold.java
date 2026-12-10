@@ -63,13 +63,13 @@ public final class SherdMold extends PairAbility<SherdMold.Config> {
     super.unregister();
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     LocalDate today = LocalDate.now();
     pressed.values().removeIf((Day day) -> !day.date().equals(today));
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
     if (RECIPE.equals(e.recipeKey())) {
       ItemRef sherd = sherd(e.matrix());

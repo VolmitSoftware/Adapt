@@ -78,7 +78,7 @@ public class SwordsCrescentGuard extends SimpleAdaptation<SwordsCrescentGuard.Co
     statLore(v, Format.duration(getDurationTicks(level) * 50D, 1), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     PlayerRef p = e.killer();
     if (p == null || GolemKillCredit.isGolemKill(e.entity())) {

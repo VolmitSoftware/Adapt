@@ -90,7 +90,7 @@ public final class FalseCorpse extends RitesSaveAbility<FalseCorpse.Config> {
   /** The registered Shadow Decoy left where the player fell, wearing their gear; null when none could stand. */
   private @Nullable EntityRef body(PlayerRef player, Loc at, int ticks) {
     DecoySpec spec = DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DECOY).lifetimeTicks(ticks).mimicEquipment().pose(DecoySpec.Pose.FALLEN)
-        .lureRadius(getConfig().pullRadius).build();
+        .lureRadius(getConfig().pullRadius, StealthShadowDecoy.lures(this, player)).build();
     Optional<Decoy> spawned = DecoyPort.current().spawn(player, at, spec);
     return spawned.map(Decoy::entity).orElse(null);
   }

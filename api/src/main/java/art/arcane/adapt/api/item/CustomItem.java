@@ -151,7 +151,8 @@ public final class CustomItem {
 
     /**
      * Whether {@code stack}, a stack of this item held in the main hand, claims the player's sneak and swap-hand
-     * gestures for itself, so mutation barters do not fire on them. False unless {@link Builder#claimsGestures} says so.
+     * gestures for itself, so mutation abilities do not fire on them: Swap Hands, a sneak toggle, and a left click or
+     * scroll while sneaking. False unless {@link Builder#claimsGestures} says so.
      */
     @ApiStatus.Experimental
     public boolean claimsGestures(ItemRef stack) {
@@ -346,7 +347,7 @@ public final class CustomItem {
 
     /**
      * Held in the main hand, the stacks that pass {@code rule} keep the player's sneak and swap-hand gestures for the
-     * item's own controls: mutation barters do not fire on them. The rule runs on every gesture, so it must be cheap.
+     * item's own controls: mutation abilities do not fire on them. The rule runs on every gesture, so it must be cheap.
      */
     @ApiStatus.Experimental
     public Builder<D> claimsGestures(Predicate<ItemRef> rule) {

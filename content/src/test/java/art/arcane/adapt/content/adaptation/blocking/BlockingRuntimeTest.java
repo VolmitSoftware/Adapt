@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -323,6 +324,32 @@ class BlockingRuntimeTest {
   }
 
   @Test
+  void shieldWallCoverOpensOnARaiseOnABlockWhoseUseIsDenied() {
+    try (FakeFields fields = FakeFields.install()) {
+      learn(BlockingShieldWall.class, 1);
+      player.setHandRaised(true);
+      player.setActiveItem(player.inventory().offHand());
+
+      adapt.post(Clicks.onDeniedBlock(player, Hand.OFF_HAND, UseResult.DEFAULT));
+
+      assertThat(fields.active()).hasSize(1);
+    }
+  }
+
+  @Test
+  void shieldWallCoverStaysClosedOnARaiseWhoseItemUseIsDenied() {
+    try (FakeFields fields = FakeFields.install()) {
+      learn(BlockingShieldWall.class, 1);
+      player.setHandRaised(true);
+      player.setActiveItem(player.inventory().offHand());
+
+      adapt.post(Clicks.onDeniedBlock(player, Hand.OFF_HAND, UseResult.DENY));
+
+      assertThat(fields.active()).isEmpty();
+    }
+  }
+
+  @Test
   void aParryNeedsAShieldThatCanRise() {
     learn(BlockingPerfectGuard.class, 5);
     FakeLiving zombie = zombie();
@@ -334,7 +361,7 @@ class BlockingRuntimeTest {
 
     player.setCooldown(BlockingShields.SHIELD, 0);
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, FakeItem.of("bow"), null,
-        null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, UseResult.DENY, UseResult.DEFAULT));
     assertThat(hit(zombie).isCancelled()).isFalse();
 
     raise();
@@ -738,7 +765,7 @@ class BlockingRuntimeTest {
     player.setHandRaised(true);
     player.setActiveItem(player.inventory().offHand());
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.OFF_HAND, player.inventory().offHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private void lower() {

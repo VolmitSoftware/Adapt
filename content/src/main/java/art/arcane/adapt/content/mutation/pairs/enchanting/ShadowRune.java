@@ -57,10 +57,11 @@ public final class ShadowRune extends PairAbility<ShadowRune.Config> {
   public void on(PrepareItemEnchantEvent e) {
     PlayerRef player = e.player();
     picks.clear(player);
+    dropQuote(player);
     if (!player.isSneaking() || getActiveLevel(player) <= 0 || !ItemKinds.isLeggings(e.item()) || e.offers().isEmpty()) {
       return;
     }
-    fire(player, null, e.table().center(), false, e);
+    quote(player, null, e.table().center(), false, e);
   }
 
   @Override
@@ -88,6 +89,7 @@ public final class ShadowRune extends PairAbility<ShadowRune.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EnchantItemEvent e) {
     picks.apply(e);
+    spendQuote(e.player());
   }
 
   @Handle(priority = EventPriority.MONITOR)

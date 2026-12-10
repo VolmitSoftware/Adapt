@@ -45,4 +45,4 @@ masterwork = "Armor repairs go to the most worn piece first."
 masterwork = "An axe blow no longer puts your raised shield on cooldown."
 
 [blocking.interpose]
-masterwork = "Interpose costs no hunger and reaches twice as far."
+masterwork = "Interpose reaches twice as far."

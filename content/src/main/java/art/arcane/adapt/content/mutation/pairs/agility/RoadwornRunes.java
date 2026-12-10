@@ -64,7 +64,8 @@ public final class RoadwornRunes extends PairAbility<RoadwornRunes.Config> {
     PlayerRef player = e.player();
     Loc from = e.from();
     Loc to = e.to();
-    if (!player.isSprinting() || to == null || !from.sameWorld(to) || getActiveLevel(player) <= 0
+    if (!player.isSprinting() || player.vehicle() != null || to == null || !from.sameWorld(to)
+        || getActiveLevel(player) <= 0
         || AgilityMoves.level(AgilityMoves.slipstream(), player) <= 0) {
       return;
     }

@@ -165,7 +165,13 @@ final class ModThrown implements Thrown, ProjectileRuntime.Ticking {
                     hit(new ThrownHit(this, null, struck, Loc.of(world, contact.point()), flight.velocity()));
                 }
             }
-            case LANDED -> body.land(flight.position(), spec.placeOnLand());
+            case LANDED -> {
+                if (block && !spec.placeOnLand() && spec.keeps() == null) {
+                    body.discard();
+                } else {
+                    body.land(flight.position(), spec.placeOnLand());
+                }
+            }
             case RETURNED -> {
                 Consumer<Thrown> onReturn = spec.onReturn();
                 if (onReturn != null) {
@@ -174,7 +180,7 @@ final class ModThrown implements Thrown, ProjectileRuntime.Ticking {
                 body.discard();
             }
             case EXPIRED -> {
-                if (block || spec.keeps() != null) {
+                if (spec.keeps() != null) {
                     body.land(flight.position(), false);
                 } else {
                     body.discard();

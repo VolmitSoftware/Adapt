@@ -18,13 +18,13 @@ import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosArmedThrows;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFieldDamage;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.adaptation.chronos.ChronosSoundFX;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasis;
-import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.input.BindingRoute;
@@ -154,7 +154,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     PlayerRef p = e.player();
     Hand hand = e.hand();
     if ((action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.RIGHT_CLICK_BLOCK)
-        || hand == null || !BindingRoute.bound() && !p.isSneaking() || ChronosStasisField.opensBlock(e)) {
+        || hand == null || !BindingRoute.bound() && !p.isSneaking() || BlockClicks.opensBlock(e)) {
       return;
     }
     ItemRef held = p.inventory().hand(hand);

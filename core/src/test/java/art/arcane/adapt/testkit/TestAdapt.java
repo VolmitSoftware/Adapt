@@ -18,10 +18,12 @@ import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.engine.world.PlayerDataPersistenceQueue;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.AdaptEvent;
 import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
+import art.arcane.adapt.util.common.io.SQLManager;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -30,11 +32,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.BooleanSupplier;
 
 /**
  * Runs a real {@link AdaptCore} runtime (ticker, player server, skills, attributes, advancements, bus listeners) on a
- * {@link TestPlatform}, skipping the services half (language download, HUD, SQL). Close it after the test.
+ * {@link TestPlatform}, skipping the services half (language download, HUD, and profile persistence unless started
+ * with {@link #startPersistent}). Close it after the test.
  */
 public final class TestAdapt implements AutoCloseable {
   private final TestPlatform platform;
@@ -42,6 +46,8 @@ public final class TestAdapt implements AutoCloseable {
   private final AdaptCore core;
   private final List<Throwable> handlerFailures = new ArrayList<>();
   private final List<AddonHandle> addons;
+  private SQLManager sql;
+  private PlayerDataPersistenceQueue persistence;
 
   private TestAdapt(TestPlatform platform, List<AddonHandle> addons) {
     this.platform = platform;
@@ -56,6 +62,22 @@ public final class TestAdapt implements AutoCloseable {
    * one addon per namespace. A skill type is either built in or declares its id in a static {@code ID} field.
    */
   public static TestAdapt start(TestPlatform platform, List<Class<? extends SimpleSkill<?>>> skillTypes) {
+    return start(platform, AdaptConfig.SqlSettings.Mode.JSON, false, addons(skillTypes));
+  }
+
+  /**
+   * Like {@link #start(TestPlatform, List)}, but with the persistence queue running as on a server, and profiles in
+   * {@code store}: json files, or the SQLite database under the platform's data folder with SQL ownership fences.
+   */
+  public static TestAdapt startPersistent(TestPlatform platform, AdaptConfig.SqlSettings.Mode store,
+                                          List<Class<? extends SimpleSkill<?>>> skillTypes) {
+    if (store == AdaptConfig.SqlSettings.Mode.MYSQL) {
+      throw new IllegalArgumentException("Tests run json or SQLite profile stores only");
+    }
+    return start(platform, store, true, addons(skillTypes));
+  }
+
+  private static AdaptAddon[] addons(List<Class<? extends SimpleSkill<?>>> skillTypes) {
     Map<String, List<BuiltinAddon.Entry>> byNamespace = new LinkedHashMap<>();
     for (Class<? extends SimpleSkill<?>> type : skillTypes) {
       BuiltinAddon.Entry entry = entry(type);
@@ -65,7 +87,7 @@ public final class TestAdapt implements AutoCloseable {
     for (Map.Entry<String, List<BuiltinAddon.Entry>> group : byNamespace.entrySet()) {
       addons.add(new SkillList(group.getKey(), List.copyOf(group.getValue())));
     }
-    return start(platform, addons.toArray(new AdaptAddon[0]));
+    return addons.toArray(new AdaptAddon[0]);
   }
 
   /**
@@ -73,9 +95,14 @@ public final class TestAdapt implements AutoCloseable {
    * addon) beside any already installed, and starts the core runtime. Closing uninstalls every addon.
    */
   public static TestAdapt start(TestPlatform platform, AdaptAddon... addons) {
+    return start(platform, AdaptConfig.SqlSettings.Mode.JSON, false, addons);
+  }
+
+  private static TestAdapt start(TestPlatform platform, AdaptConfig.SqlSettings.Mode store, boolean persistent,
+                                 AdaptAddon... addons) {
     Path data = platform.host().dataDirectory();
     AdaptEnvironment.install(platform.log(), () -> data);
-    useJsonStore();
+    selectStore(store);
     List<AddonHandle> handles = new ArrayList<>();
     for (AdaptAddon addon : addons) {
       Engine.addons().handle(HostKeys.key(), addon.namespace()).ifPresent(AddonHandle::uninstall);
@@ -85,6 +112,9 @@ public final class TestAdapt implements AutoCloseable {
     }
     TestAdapt adapt = new TestAdapt(platform, handles);
     try {
+      if (persistent) {
+        adapt.openPersistence(store);
+      }
       adapt.core.startRuntime();
     } catch (RuntimeException | Error failure) {
       adapt.close();
@@ -93,14 +123,60 @@ public final class TestAdapt implements AutoCloseable {
     return adapt;
   }
 
-  /** The runtime here never opens a database, so profiles stay in json files. */
-  private static void useJsonStore() {
+  private static void selectStore(AdaptConfig.SqlSettings.Mode store) {
     try {
       Field mode = AdaptConfig.SqlSettings.class.getDeclaredField("mode");
       mode.setAccessible(true);
-      mode.set(AdaptConfig.get().getSql(), AdaptConfig.SqlSettings.Mode.JSON);
+      mode.set(AdaptConfig.get().getSql(), store);
     } catch (ReflectiveOperationException failure) {
-      throw new IllegalStateException("Cannot select the json store", failure);
+      throw new IllegalStateException("Cannot select the " + store + " store", failure);
+    }
+  }
+
+  /** Opens the store and the persistence queue as the services half does on a server. */
+  private void openPersistence(AdaptConfig.SqlSettings.Mode store) {
+    SQLManager manager = new SQLManager();
+    if (store != AdaptConfig.SqlSettings.Mode.JSON && !manager.establishConnection()) {
+      throw new IllegalStateException(store + " store did not open");
+    }
+    sql = manager;
+    persistence = new PlayerDataPersistenceQueue(new PlayerDataPersistenceQueue.Host() {
+      @Override
+      public SQLManager sqlManager() {
+        return manager;
+      }
+
+      @Override
+      public void fenceLost(UUID playerId, UUID ownerToken, long epoch) {
+        if (core.getAdaptServer() != null) {
+          core.getAdaptServer().onPersistenceFenceLost(playerId, ownerToken, epoch);
+        }
+      }
+    });
+    setCoreField("sqlManager", manager);
+    setCoreField("playerDataPersistenceQueue", persistence);
+  }
+
+  private void closePersistence() {
+    if (persistence == null) {
+      return;
+    }
+    setCoreField("playerDataPersistenceQueue", null);
+    setCoreField("sqlManager", null);
+    persistence.flushAndShutdown(30_000L);
+    sql.closeConnection();
+    sql = null;
+    persistence = null;
+    selectStore(AdaptConfig.SqlSettings.Mode.JSON);
+  }
+
+  private void setCoreField(String name, Object value) {
+    try {
+      Field field = AdaptCore.class.getDeclaredField(name);
+      field.setAccessible(true);
+      field.set(core, value);
+    } catch (ReflectiveOperationException failure) {
+      throw new IllegalStateException("Cannot set AdaptCore." + name, failure);
     }
   }
 
@@ -187,6 +263,7 @@ public final class TestAdapt implements AutoCloseable {
     try {
       core.stopRuntime();
     } finally {
+      closePersistence();
       for (AddonHandle addon : Engine.addons().snapshot(HostKeys.key())) {
         addon.uninstall();
         if (!Id.ADAPT.equals(addon.namespace())) {

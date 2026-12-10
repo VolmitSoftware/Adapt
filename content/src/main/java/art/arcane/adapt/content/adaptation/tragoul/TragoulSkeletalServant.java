@@ -55,6 +55,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Markup;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
@@ -431,8 +432,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
         || !raiseStance(p)) {
       return false;
     }
-    if (action == InteractAction.RIGHT_CLICK_BLOCK && !p.isSneaking() && e.clickedBlock() != null
-        && AdaptApi.platform().host().items().isInteractable(e.clickedBlock().type())) {
+    if (BlockClicks.opensBlock(e)) {
       return false;
     }
     Long clicked = ENTITY_CLICKS.get(p.uuid());
@@ -554,7 +554,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       refusals.put(p.uuid(), now);
       sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, pitch, FxKind.FUNCTIONAL, p);
       if (reason != null) {
-        p.sendActionBar(reason.resolve(p));
+        HudStatus.show(p, this, reason);
       }
     }
   }
@@ -970,7 +970,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       return;
     }
     sfx(servant.location(), Sounds.ITEM_ARMOR_EQUIP_CHAIN, 0.8F, 1.0F, FxKind.FUNCTIONAL, p);
-    p.sendActionBar(Text.renderFor(p.uuid(), () -> TextFormat.GRAY + Markup.escape(Text.key("adapt.tragoul.preferences.slot_"
+    HudStatus.show(p, Text.renderFor(p.uuid(), () -> TextFormat.GRAY + Markup.escape(Text.key("adapt.tragoul.preferences.slot_"
         + (TragoulPreferences.SLOTS.indexOf(slot) + 1)).resolve()) + ": " + TextFormat.WHITE
         + Markup.escape(Text.key("adapt.tragoul.preferences." + chosen.name().toLowerCase(Locale.ROOT)).resolve())));
   }
@@ -1022,7 +1022,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       return;
     }
 
-    assignPackTarget(owner, attacker);
+    assignPackTarget(owner, attacker, false);
   }
 
   private void handleOwnerAttack(EntityDamageByEntityEvent e, LivingRef victim) {
@@ -1037,7 +1037,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       return;
     }
 
-    assignPackTarget(owner, victim);
+    assignPackTarget(owner, victim, false);
   }
 
   /** Bonecaller: sends the pack after {@code target} unless it is already fighting for its owner. */
@@ -1045,11 +1045,12 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     Threat threat = threats.get(owner.uuid());
     if (preference(owner, TragoulPreferences.STANCE) != TragoulPreferences.Stance.PASSIVE
         && (threat == null || System.currentTimeMillis() - threat.stamp() >= getThreatWindowMillis())) {
-      assignPackTarget(owner, target);
+      assignPackTarget(owner, target, true);
     }
   }
 
-  private void assignPackTarget(PlayerRef owner, LivingRef target) {
+  /** {@code sensed} marks a Bonecaller hunt, which the pack's guards chase past their leash. */
+  private void assignPackTarget(PlayerRef owner, LivingRef target, boolean sensed) {
     UUID ownerId = owner.uuid();
     CopyOnWriteArrayList<MobRef> pack = servants.get(ownerId);
     if (pack == null || pack.isEmpty()) {
@@ -1059,12 +1060,15 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     TargetRequest queued = latestTargetRequests.get(ownerId);
     long now = System.currentTimeMillis();
     if (queued == null && current != null && current.target().equals(target)) {
+      if (sensed) {
+        current.markSensed();
+      }
       current.refreshStamp(now);
       requestThreatRefresh(current, now);
       return;
     }
 
-    TargetRequest request = new TargetRequest(target, now);
+    TargetRequest request = new TargetRequest(target, now, sensed);
     latestTargetRequests.put(ownerId, request);
     if (activeTargetRequests.add(ownerId)) {
       scheduleTargetRequest(ownerId, owner);
@@ -1110,7 +1114,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
 
     if (snapshot != null && owner.isOnline() && getActiveLevel(owner) > 0 && canDamageSnapshotOwned(owner, snapshot)) {
-      publishThreatOwned(ownerId, owner, snapshot, request.requestedAt());
+      publishThreatOwned(ownerId, owner, snapshot, request.requestedAt(), request.sensed());
     }
     finishTargetRequestOwned(ownerId, owner, request);
   }
@@ -1136,15 +1140,18 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
   }
 
-  private void publishThreatOwned(UUID ownerId, PlayerRef owner, TargetSnapshot snapshot, long stamp) {
+  private void publishThreatOwned(UUID ownerId, PlayerRef owner, TargetSnapshot snapshot, long stamp, boolean sensed) {
     Threat previous = threats.get(ownerId);
     boolean newTarget = previous == null || !previous.target().equals(snapshot.entity());
     Threat current;
     if (newTarget) {
-      current = new Threat(ownerId, owner, snapshot, stamp);
+      current = new Threat(ownerId, owner, snapshot, stamp, sensed);
       threats.put(ownerId, current);
     } else {
       previous.update(snapshot, stamp);
+      if (sensed) {
+        previous.markSensed();
+      }
       current = previous;
     }
 
@@ -1469,12 +1476,19 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
    * its target and walks back to its owner, and a bowman steps away from a target that closed in. True when the pulse
    * ends there.
    */
+  /** Whether {@code servant} is chasing the wounded mob Bonecaller sent the pack after, which no leash cuts short. */
+  private boolean chasingSensed(MobRef servant, UUID ownerId) {
+    Threat threat = threats.get(ownerId);
+    LivingRef target = servant.target();
+    return threat != null && threat.sensed() && target != null && target.equals(threat.target());
+  }
+
   private boolean roleStepOwned(MobRef servant, ServantRecord record, UUID ownerId) {
     Loc here = servant.location();
     switch (record.role()) {
       case GUARD -> {
         Loc ownerAt = sightOwner(record, ownerId);
-        if (ServantRoles.strayed(distanceSquared(here, ownerAt), getConfig().guardLeashRadius)) {
+        if (ServantRoles.strayed(distanceSquared(here, ownerAt), getConfig().guardLeashRadius) && !chasingSensed(servant, ownerId)) {
           servant.setTarget(null);
           servant.pathTo(ownerAt, ServantPulse.PATH_SPEED);
           return true;
@@ -2176,8 +2190,10 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     private volatile TargetSnapshot snapshot;
     private volatile long stamp;
     private volatile long nextRefreshAt;
+    private volatile boolean sensed;
 
-    private Threat(UUID ownerId, PlayerRef owner, TargetSnapshot snapshot, long stamp) {
+    private Threat(UUID ownerId, PlayerRef owner, TargetSnapshot snapshot, long stamp, boolean sensed) {
+      this.sensed = sensed;
       this.ownerId = ownerId;
       this.owner = owner;
       this.snapshot = snapshot;
@@ -2187,6 +2203,14 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
 
     private UUID ownerId() {
       return ownerId;
+    }
+
+    private boolean sensed() {
+      return sensed;
+    }
+
+    private void markSensed() {
+      sensed = true;
     }
 
     private PlayerRef owner() {
@@ -2228,7 +2252,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
   }
 
-  private record TargetRequest(LivingRef target, long requestedAt) {
+  private record TargetRequest(LivingRef target, long requestedAt, boolean sensed) {
   }
 
   private record TargetSnapshot(MinionTargeting.Judged judged, boolean mob, boolean afflicted,

@@ -9,7 +9,9 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
@@ -56,6 +58,26 @@ class BrambleThrowTest {
   }
 
   @Test
+  void aThrownBushCannotBeHarvestedWhileItHolds() {
+    rig.learn(AbilitySlot.SECOND, 1, BrambleThrow.class);
+    rig.adaptation("architect", ArchitectBrickbat.class, 1);
+    FakeItem berries = FakeItem.of("sweet_berries");
+    berries.setAmount(3);
+    rig.bench.player.holding(berries);
+    FakeLiving zombie = rig.zombie(0.5D, SignatureBench.Y, 5.5D);
+
+    swing();
+    rig.bench.adapt.post(new ProjectileHitEvent(rig.balls().getFirst(), zombie, null, null));
+    BlockRef bush = rig.bench.world.blockAt(0, SignatureBench.Y, 5);
+    assertThat(bush.type()).isEqualTo(Id.minecraft("sweet_berry_bush"));
+    PlayerInteractEvent pick = rig.bench.adapt.post(new PlayerInteractEvent(rig.bench.player,
+        InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, rig.bench.player.inventory().mainHand(), bush, BlockFace.UP,
+        bush.center().position(), UseResult.DEFAULT, UseResult.DEFAULT));
+
+    assertThat(pick.useBlock()).isEqualTo(UseResult.DENY);
+  }
+
+  @Test
   void withoutTheAbilityNothingIsThrown() {
     rig.adaptation("architect", ArchitectBrickbat.class, 1);
     rig.bench.player.holding(FakeItem.of("cobweb"));
@@ -67,6 +89,6 @@ class BrambleThrowTest {
 
   private void swing() {
     rig.bench.adapt.post(new PlayerInteractEvent(rig.bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-        rig.bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        rig.bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 /**
  * How a thrown item or block flies. {@code style} is a declared entity style; {@code gravity} and {@code drag} are per
  * tick; {@code pierce} is how many creatures it passes through. A thrown block with {@code placeOnLand} lands as a
- * block where it can and drops as an item where it cannot. {@code keeps} is the real item the flight stands for, such as a
+ * block where it can; a thrown block never turns into an item. {@code keeps} is the real item the flight stands for, such as a
  * thrown trident or a dug clod: unless the flight is caught by {@code onReturn} or removed by its owner, it drops where
  * the flight comes down, expires or is cut short, so it is never lost.
  */

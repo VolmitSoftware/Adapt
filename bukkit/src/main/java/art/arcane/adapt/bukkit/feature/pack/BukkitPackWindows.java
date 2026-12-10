@@ -93,14 +93,6 @@ public final class BukkitPackWindows implements PackWindows {
     sessions.clear();
   }
 
-  /** Puts the viewer's open pack window away without its close callback. */
-  void putAway(Player player) {
-    SurfaceSession session = sessions.get(player.getUniqueId());
-    if (session != null) {
-      session.putAway();
-    }
-  }
-
   boolean canvasView(UUID viewer, InventoryView view) {
     SurfaceSession session = sessions.get(viewer);
     return session != null && session.window() instanceof CanvasPackWindow canvas && canvas.isOpen() && canvas.view() == view;

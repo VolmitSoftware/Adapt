@@ -57,8 +57,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public class PickaxeAutosmelt extends SimpleAdaptation<PickaxeAutosmelt.Config> {
   public static final Id ID = Id.adapt("pickaxe/autosmelt");
   private static final Id SILK_TOUCH = Id.minecraft("silk_touch");
-  private static final Id ANCIENT_DEBRIS = Id.minecraft("ancient_debris");
-  private static final Id NETHERITE_SCRAP = Id.minecraft("netherite_scrap");
 
   public PickaxeAutosmelt() {
     super(ID);
@@ -190,8 +188,7 @@ public class PickaxeAutosmelt extends SimpleAdaptation<PickaxeAutosmelt.Config> 
         || !preference(p, PickaxePreferences.MATERIALS).accepts(ore)) {
       return;
     }
-    boolean debris = ANCIENT_DEBRIS.equals(ore) && masterworked(p);
-    if ((getIngotFor(ore) == null && !debris) || e.items().isEmpty()) {
+    if (getIngotFor(ore) == null || e.items().isEmpty()) {
       return;
     }
 
@@ -208,28 +205,15 @@ public class PickaxeAutosmelt extends SimpleAdaptation<PickaxeAutosmelt.Config> 
       return;
     }
 
-    if (debris ? !smeltDebris(e, p) : !replaceRawDrops(e, ore, this, context.level())) {
+    if (!replaceRawDrops(e, ore, this, context.level())) {
       return;
     }
-    addStat(p, "pickaxe.autosmelt.ores-smelted", 1);
-  }
-
-  /** Turns each ancient debris drop into the same count of netherite scrap, as a furnace would, with no extra roll. */
-  private boolean smeltDebris(BlockDropItemEvent e, PlayerRef p) {
-    int smelted = 0;
-    for (ItemEntityRef item : e.items()) {
-      ItemRef stack = item.item();
-      if (!ANCIENT_DEBRIS.equals(stack.type())) {
-        continue;
+    if (masterworked(p)) {
+      for (ItemEntityRef item : e.items()) {
+        item.setInvulnerable(true);
       }
-      item.setItem(AdaptApi.platform().host().items().create(NETHERITE_SCRAP, stack.amount()));
-      smelted += stack.amount();
     }
-    if (smelted <= 0) {
-      return false;
-    }
-    smeltFx(p, e.block().location(), this, smelted);
-    return true;
+    addStat(p, "pickaxe.autosmelt.ores-smelted", 1);
   }
 
   @ConfigDescription("Automatically smelt mined ores with a chance for extra drops.")

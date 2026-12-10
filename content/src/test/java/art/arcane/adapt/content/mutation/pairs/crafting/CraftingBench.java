@@ -17,6 +17,7 @@ import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
@@ -35,8 +36,16 @@ final class CraftingBench {
   private final String partner;
 
   CraftingBench(Path data, Class<? extends SimpleSkill<?>> partnerSkill, String partner) {
+    this(data, partnerSkill, partner, List.of());
+  }
+
+  /** A bench that also registers {@code others}, for tests that need their items or handlers. */
+  CraftingBench(Path data, Class<? extends SimpleSkill<?>> partnerSkill, String partner,
+                List<Class<? extends SimpleSkill<?>>> others) {
     this.partner = partner;
-    bench = new SignatureBench(data, List.of(SkillCrafting.class, partnerSkill));
+    List<Class<? extends SimpleSkill<?>>> skills = new ArrayList<>(List.of(SkillCrafting.class, partnerSkill));
+    skills.addAll(others);
+    bench = new SignatureBench(data, skills);
   }
 
   void close() {
@@ -115,14 +124,14 @@ final class CraftingBench {
     bench.player.holding(held);
     bench.player.setSneaking(true);
     return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        held, null, null, null, null, null));
+        held, null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   /** A right-click at the air with {@code held} in the main hand. */
   PlayerInteractEvent use(ItemRef held) {
     bench.player.holding(held);
     return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        held, null, null, null, null, null));
+        held, null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   static ItemRef item(String path) {

@@ -5,10 +5,10 @@ import art.arcane.adapt.client.ui.kit.Hallmark;
 import art.arcane.adapt.client.ui.kit.UiEase;
 import art.arcane.adapt.client.ui.kit.UiRamp;
 import art.arcane.adapt.client.ui.kit.UiRect;
+import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.SkillLineView;
-import art.arcane.adapt.client.view.SkillView;
 
 /**
  * The mark of a masterworked skill in the book: a square frame in the skill's own colour with a darker rivet at each
@@ -29,16 +29,11 @@ final class MasterworkMark {
     }
 
     /**
-     * The levels a learned adaptation of {@code skillId} acts above {@code learned} once that skill is masterworked,
-     * capped at {@code maxLevel}; 0 for an unmasterworked skill, a skill with masterwork groups or an unlearned
-     * adaptation.
+     * The levels {@code adaptation}, held at {@code learned}, acts above it ({@link CatalogIndex#effectLevel}); 0 for an
+     * unmasterworked skill or an unlearned adaptation.
      */
-    static int bonus(CatalogIndex catalog, PlayerView player, String skillId, int learned, int maxLevel) {
-        SkillView skill = catalog == null ? null : catalog.skill(skillId);
-        if (skill == null || !skill.masteries().isEmpty() || !masterworked(player, skillId)) {
-            return 0;
-        }
-        return catalog.catalog().masterwork().boostedLevel(learned, maxLevel) - learned;
+    static int bonus(CatalogIndex catalog, PlayerView player, AdaptationView adaptation, int learned) {
+        return catalog == null ? 0 : catalog.effectLevel(player, adaptation, learned) - learned;
     }
 
     /**

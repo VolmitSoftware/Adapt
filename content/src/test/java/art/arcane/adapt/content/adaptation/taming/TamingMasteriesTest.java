@@ -267,8 +267,7 @@ class TamingMasteriesTest {
     player.setSneaking(true);
     FakeItem lead = FakeItem.of("lead");
     player.holding(lead);
-    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, lead, null, null, null,
-        UseResult.DEFAULT, UseResult.DEFAULT));
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, lead, null, null, null, UseResult.DENY, UseResult.DEFAULT));
     platform.scheduler().advance(5);
   }
 

@@ -14,6 +14,8 @@ import java.util.UUID;
 public interface CombatRuntime {
   void dealAbilityDamage(LivingRef target, double amount, EntityRef source);
 
+  void repeatAbilityDamage(LivingRef target, double amount, EntityRef source);
+
   boolean dealingAbilityDamage();
 
   void fixHit(long dispatchId);

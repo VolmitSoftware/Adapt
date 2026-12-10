@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.architect.ArchitectDemolition;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -129,7 +130,7 @@ public final class MortarDust extends PairAbility<MortarDust.Config> {
       if (lost >= getConfig().mostMobs || entity.location().distanceSquared(center) > radius * radius) {
         continue;
       }
-      ((MobRef) entity).setTarget(null);
+      LoseTarget.drop((MobRef) entity);
       blinded.put(entity.uuid(), new Blinded(player.uuid(), until));
       lost++;
     }

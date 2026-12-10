@@ -175,7 +175,7 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
     statLore(v, getReturnTargets(level), 5);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
     throwing.interact(e);
   }
@@ -193,27 +193,27 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
     throwing.projectileHit(e);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityRemoveEvent e) {
     throwing.entityRemoved(e);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     throwing.entityDamaged(e);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     throwing.entityDied(e);
   }
 
-  @Handle(ignoreCancelled = false)
+  @Handle
   public void on(PlayerJoinEvent e) {
     throwing.joined(e.player());
   }
 
-  @Handle(ignoreCancelled = false)
+  @Handle
   public void on(PlayerQuitEvent e) {
     throwing.quit(e.player());
   }

@@ -99,7 +99,7 @@ public class ExcavationMudlark extends SimpleAdaptation<ExcavationMudlark.Config
     statLore(v, getHasteAmplifier(level) + 1, 2);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockDamageEvent e) {
     PlayerRef p = e.player();
     if (!preferenceEnabled(p, HASTE)) {

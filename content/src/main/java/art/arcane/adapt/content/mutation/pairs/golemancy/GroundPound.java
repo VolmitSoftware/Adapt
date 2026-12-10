@@ -30,6 +30,8 @@ import java.util.List;
 
 /** Golemancy leading Kinetics, second ability: an iron golem's punch throws a small Windburst away from you. */
 public final class GroundPound extends PairAbility<GroundPound.Config> {
+  /** The throw lands on the mobs' next tick: the server knocks the struck mob back right after the damage event. */
+  private static final long THROW_DELAY_TICKS = 1L;
   private final Golems.Cooldowns golems = new Golems.Cooldowns();
 
   public GroundPound(MutationSlot slot) {
@@ -77,7 +79,7 @@ public final class GroundPound extends PairAbility<GroundPound.Config> {
       Vec3 flat = new Vec3(away.x(), 0D, away.z());
       Vec3 push = flat.length() < 1.0E-3D ? new Vec3(0D, 0D, 0D) : flat.normalize().multiply(speed);
       Vec3 throwing = push.add(0D, getConfig().lift, 0D);
-      AdaptApi.scheduler().runEntity(mob, () -> mob.setVelocity(throwing));
+      AdaptApi.scheduler().runEntity(mob, () -> mob.setVelocity(throwing), THROW_DELAY_TICKS);
     }
     if (!ShockPort.current().shock(struck.location(), new ShockSpec(getConfig().packRadius, speed, 6, owner))) {
       fx(struck.location(), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.GUST, 3, 0.4D);

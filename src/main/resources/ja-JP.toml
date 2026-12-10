@@ -3157,7 +3157,7 @@ lore2 = "最高速度までのダッシュ時間"
 lore = ["最高速度", "最高速度までのダッシュ時間"]
 
 [adapt.agility.roll_landing]
-masterwork = "受け身が落下の衝撃を和らげても満腹度を消費しない。"
+masterwork = "受け身の受付時間が2倍になり、落下中により早くしゃがめる。"
 usage = "着地の直前にスニーク"
 name = "受け身着地"
 description = "タイミングよく着地すると、落下ダメージの一部を満腹度の消費に変える。"
@@ -3167,7 +3167,7 @@ lore3 = "受け身クールダウン"
 lore = ["満腹度から支払う落下ダメージ", "着地前の受け身受付時間", "受け身のクールタイム"]
 
 [adapt.agility.slipstream_slide]
-masterwork = "滑走で満腹度を消費せず、受け身着地に成功すると滑走のクールダウンがリセットされる。"
+masterwork = "受け身着地に成功すると滑走のクールダウンがリセットされる。"
 usage = "ダッシュ中にスニークを軽く押す"
 name = "スリップストリーム滑走"
 description = "ダッシュの速さで地面を滑り、勢いを保ったまま1ブロックの隙間を抜ける。"
@@ -3178,7 +3178,7 @@ lore = ["滑走速度（ブロック/秒）", "滑走クールダウン", "最�
 hungry = "空腹すぎる"
 
 [adapt.agility.air_dash]
-masterwork = "ダッシュで満腹度を消費せず、ダッシュジャンプに限らずどのジャンプからでも使える。"
+masterwork = "ダッシュジャンプに限らず、どのジャンプからでもダッシュできる。"
 usage = "ダッシュジャンプ後に空中を左クリック"
 name = "空中ダッシュ"
 description = "純粋な水平方向の速度で空中を前方へダッシュする。"
@@ -3211,7 +3211,7 @@ lore1 = "フェンスを越える高さ(ブロック)"
 lore = ["フェンスを越える高さ(ブロック)"]
 
 [adapt.agility.marathoner]
-masterwork = "ダッシュとダッシュジャンプで隠し満腹度をまったく消費しない。"
+masterwork = "ダッシュ中は移動速度上昇Iを得る。"
 name = "マラソンランナー"
 description = "ダッシュによる隠し満腹度の消費が減り、空腹になるまでより遠くへ走れる。"
 lore1 = "ダッシュ時の隠し満腹度消費軽減"
@@ -3437,7 +3437,7 @@ lore3 = "斧ドロップ→インベントリと併用可"
 lore = ["つながった原木を掘る", "範囲(ブロック)", "斧ドロップ→インベントリと併用可"]
 
 [adapt.axe.iris_feller]
-masterwork = "伐採で満腹度を消費しない。"
+masterwork = "伐採のクールダウンが30秒ではなく15秒になる。"
 usage = "スニークしながらIrisの木を壊し、斧を持ったままスニークを続ける"
 name = "Iris伐採"
 description = "Irisの木を外側へ崩しながら伐採する。原木1つごとに満腹度を消費する。"
@@ -3603,7 +3603,7 @@ lore = ["レベル2で耐久値1,200になります。"]
 needs_level = "ファランクス職人レベル{level}が必要"
 
 [adapt.blocking.interpose]
-masterwork = "身代わり防御で満腹度を消費せず、届く距離が2倍になる。"
+masterwork = "身代わり防御の届く距離が2倍になる。"
 usage = "傷ついた味方の近くでスニークしながら防御"
 name = "身代わり防御"
 description = "傷ついた味方へのダメージの一部を自分の盾で引き受ける。そのたびに少し空腹になる。"
@@ -3726,7 +3726,7 @@ lore = ["近接攻撃で鈍足をスタック", "モブへの鈍足の持続時�
 lore_cost_hunger = "1回の攻撃あたりの空腹コスト"
 
 [adapt.chronos.instant_recall]
-masterwork = "リコールで時計がなくならず、消えた地点の近くのモブが鈍化する。"
+masterwork = "消えた地点の近くのモブが鈍化する。"
 usage = "アイテムに表示された操作で発動する。時計のクリックなど。"
 name = "インスタントリコール"
 description = "体力と満腹度を回復した状態で少し前の瞬間へ巻き戻る。時計と残り体力の一部を消費するが、これで死ぬことはない。"
@@ -3862,6 +3862,7 @@ unable_open_section = "設定セクションを開くことができません: &
 failed_set_value = "&f{path} の設定値を設定できませんでした"
 failed_persist_update = "設定の更新を保存できませんでした: &f{error}"
 reload_reverted = "設定のリロードに失敗しました。ファイルの変更を元に戻しました。"
+file_does_not_parse = "{file} を解析できません: &f{error}"
 updated_value = "&f{path}&7 を更新しました [{before}&7 -> {after}&7]"
 value = "値: &b{value}"
 path = "パス: {path}"
@@ -3871,10 +3872,7 @@ state_disabled = "状態: 無効"
 left_click_toggle = "左クリック:トグル"
 left_click_next_value = "左クリック:次の値"
 right_click_previous_value = "右クリック:前の値"
-left_click_edit_chat = "左クリック:チャットで編集"
-input_unavailable = "設定の入力サービスを利用できません。"
 left_click_open_section = "左クリック:セクションを開く"
-read_only = "読み取り専用"
 unsupported_type = "非対応の型"
 no_settings = "このセクションの設定はありません"
 configure_path = "設定: &f{path}"
@@ -3905,6 +3903,11 @@ page = "ページ: {page}/{pages}"
 help_left_click = "左クリック: 開く/編集/切り替え"
 help_escape = "ESC: 親ページに戻る"
 nav_open_section = "左クリック: セクションを開く"
+left_click_edit = "左クリック:編集"
+left_click_open = "左クリック:開く"
+right_click_remove = "右クリック:削除"
+add_entry = "エントリを追加"
+new_key = "新しいキー"
 
 [adapt.config.gui.contains_settings]
 one = "{count}個の設定を含む"
@@ -3947,11 +3950,8 @@ general = "一般"
 
 [adapt.config.input]
 enter_value = "&b値を入力: &f{label}"
-path = "&bパス: &f{path}"
-expected_type = "&b必要な型: &f{type}"
 type_cancel = "&7中止するには &fcancel &7と入力してください。"
 timed_out = "設定の入力がタイムアウトしました。"
-edit_cancelled = "設定の編集をキャンセルしました。"
 try_again_or_cancel = "&7もう一度入力するか、&fcancel&7と入力してください。"
 unknown_target_type = "不明な対象タイプです。"
 expected_one_character = "1文字だけ入力してください。"
@@ -3967,7 +3967,6 @@ unnamed = "名前なし"
 null = "なし"
 map = "マップ({count})"
 list = "リスト({count})"
-array = "配列"
 
 [adapt.crafting.deconstruction]
 masterwork = "1回の切断で2ブロック以内の分解できるドロップもすべて分解する。収量とハサミの消耗は1個ごとに同じ。"
@@ -4010,7 +4009,7 @@ next_page = "次のページ"
 unreadable = "このバックパックは別の版のサーバーで詰められたため、ここでは開けません。"
 
 [adapt.crafting.stations]
-masterwork = "ポータブル作業台は満腹度を消費せず、2秒後にまた開ける。"
+masterwork = "ポータブル作業台を2秒後にまた開ける。"
 usage = "作業台を持って空中をクリック"
 name = "ポータブルテーブル"
 description = "金床、作業台、砥石、石切台、製図台、機織り機を設置せずに開く。開くたびに満腹度を消費する。"
@@ -4109,7 +4108,8 @@ lore = ["ダメージ軽減", "消費する経験値レベル", "体力が低い
 needs = "{levels} レベルが必要"
 
 [adapt.discovery.villager]
-masterwork = "割引価格に経験値レベルを使わなくなる。"
+masterwork = "割引価格にならなかったときはアクションバーで知らせる。"
+no_deal = "今回は割引なし"
 name = "村人の魅了"
 description = "村人の取引を開くと、経験値レベルと引き換えに価格が良くなることがある。"
 lore1 = "より良い価格には経験値レベルが必要"
@@ -4119,7 +4119,8 @@ lore = ["より良い価格には経験値レベルが必要", "より良い価�
 needs = "{levels} レベルが必要"
 
 [adapt.discovery.better_mending]
-masterwork = "手に持ったアイテムを修理し終えたら、残りの経験値の割り当てを身に着けている修繕付き防具に使う。"
+masterwork = "修理のあと、アイテムを完全に直すのに必要な残りの経験値をアクションバーに表示する。"
+remaining = "完全修理まで経験値 {xp}"
 usage = "修繕付きのアイテムを持ってスニーク + 左クリック"
 name = "強化修繕"
 description = "蓄えた経験値を使い、手に持った修繕付きのアイテムを修理する。"
@@ -4137,7 +4138,7 @@ lore3 = "報酬クールダウン"
 lore = ["追加報酬確率", "ボーナスが希少になる確率", "報酬クールダウン"]
 
 [adapt.discovery.cartographer_pulse]
-masterwork = "探知波で満腹度を消費しない。"
+masterwork = "探知波の探索範囲が50%広がる。"
 usage = "コンパスを持ってスニーク + 右クリック"
 name = "地図師の探知波"
 not_found = "コンパス探知波: {range}ブロック以内に構造物が見つかりません。"
@@ -4250,7 +4251,7 @@ saved_message = "- {levels} レベル節約"
 lore = ["金床コスト削減"]
 
 [adapt.enchanting.offer_reroll]
-masterwork = "再抽選はラピスラズリだけで済み、経験値レベルを使わない。"
+masterwork = "スニークしながら空中を右クリックすると、5ブロック以内に限らず遠くに見えるエンチャントテーブルを再抽選できる。"
 usage = "スニークしながらエンチャントテーブルを右クリック"
 name = "エンチャント再抽選"
 description = "エンチャントテーブルの候補を再抽選する。再抽選ごとにラピスラズリと経験値レベルを消費する。"
@@ -4298,7 +4299,7 @@ lore = ["エンチャントを失う確率", "経験値レベルのコスト"]
 needs = "{levels} レベルが必要"
 
 [adapt.enchanting.soul_link]
-masterwork = "絆を結んだアイテムを死亡時に残しても経験値レベルを使わない。"
+masterwork = "残したアイテムは、メインハンドが空ならそこに戻る。"
 usage = "アイテムを持ってスニーク + 金床を右クリック。新しい絆は古い絆を置き換える"
 name = "魂の絆"
 description = "エンチャントされたアイテムを魂で結び、死んでも失わないようにする。経験値レベルの蓄えが必要。"
@@ -4420,7 +4421,7 @@ lore = ["落下ダメージ軽減", "土、砂、砂利、粘土、泥、ソウ�
 
 [adapt.excavation.earth_mover]
 hungry = "空腹すぎる"
-masterwork = "波は満腹度を消費せず、土くれ投げの土くれがモブに当たるたびにクールダウンが2秒縮む。"
+masterwork = "土くれ投げの土くれがモブに当たるたびにクールダウンが2秒縮む。"
 usage = "シャベルを持ってスニークしながら空中を右クリックする。"
 name = "大地移動"
 description = "大地の波を放ち、敵対モブにダメージ、ノックバック、鈍足を与える。ダメージはシャベルに応じて増え、波ごとに満腹度を消費する。"
@@ -4434,7 +4435,7 @@ lore = ["波半径", "シャベルダメージ倍率", "ノックバック力", 
 
 [adapt.excavation.burrow]
 hungry = "空腹すぎる"
-masterwork = "穴掘りで満腹度を消費せず、掘ったばかりの縦穴の底でジャンプすると一気に上まで戻る。"
+masterwork = "掘ったばかりの縦穴の底でジャンプすると一気に上まで戻る。"
 usage = "シャベルを持ってスニークしながら柔らかい地面を右クリックする。"
 name = "穴掘り"
 description = "柔らかい地面を真下へ素早く掘り進め、危険の手前で止まる。満腹度と道具の耐久値を消費する。"
@@ -4720,7 +4721,7 @@ interrupted = "結びつけが中断されました"
 bound = "{body}ゴーレムがあなたに結びつけられました。杖で右クリックして管理できます"
 
 [adapt.golemancy.animus_binding]
-masterwork = "ゴーレムとの絆に経験値レベルを使わない。"
+masterwork = "絆の儀式にかかる時間が半分になる。"
 usage = "アニムスコアを持ってスニークしながらゴーレムを右クリック"
 name = "アニムスの絆"
 description = "アニムスコアでゴーレムを仲間として自分に結びつける。"
@@ -5094,10 +5095,8 @@ removed = "{node}ノードを撤去しました"
 remove_failed = "このノードは今は撤去できません"
 not_owner = "このノードは別のプレイヤーのものです"
 gone = "このノードはもうここにありません"
-tag_prompt = "#logsのようなアイテムタグをチャットに入力してください"
+tag_prompt = "アイテムタグ(例:#logs)"
 tag_invalid = "{tag}はアイテムタグではありません"
-tag_cancelled = "タグの入力をキャンセルしました"
-tag_timed_out = "タグの入力が時間切れになりました"
 
 [adapt.golemancy.node_gui]
 position = "ブロック：{x}, {y}, {z}"
@@ -5329,7 +5328,7 @@ complete = "注入が完了しました"
 failed = "注入に失敗したため、レベルが返却されました"
 
 [adapt.herbalism.growth_aura]
-masterwork = "オーラで満腹度を消費しない。"
+masterwork = "オーラの範囲が25%広がる。"
 name = "成長のオーラ"
 description = "オーラで周囲の自然を育てる。満腹度が半分を下回ると停止する。"
 lore1 = "オーラの半径"
@@ -5400,7 +5399,7 @@ lore1 = "植え直しの半径(ブロック)"
 lore = ["植え直しの半径(ブロック)"]
 
 [adapt.herbalism.seed_sower]
-masterwork = "種まきで範囲内の土や草を耕して耕地にし、植え付ける。"
+masterwork = "ホットバーのクワで範囲内の土や草も耕す。1ブロックにつき耐久値1。"
 usage = "種を持ってスニークしながら右クリックする。"
 name = "種まき人"
 description = "持っている種で、近くの耕地とソウルサンドの区画に植える。"
@@ -5446,7 +5445,7 @@ tasted = "{count} 種類の食べ物を味わった"
 title = "新しい味"
 
 [adapt.herbalism.spore_bloom]
-masterwork = "開花で満腹度を消費しない。"
+masterwork = "ブルームが2倍の速さで広がる。"
 usage = "スニーク + 菌糸かポドゾルにキノコを置く。"
 name = "胞子開花"
 description = "キノコを使って、菌糸やポドゾルの上に制御された開花の区画を広げる。"
@@ -5579,7 +5578,7 @@ lore3 = "最大スタック時の追加ダメージ"
 lore = ["最大スタック数", "スタックごとの追加ダメージ", "最大スタック時の追加ダメージ"]
 
 [adapt.hunter.big_game]
-masterwork = "ダメージボーナスがすべてのボス級モブに効く。"
+masterwork = "ダメージボーナスがホグリン、ゾグリン、ピグリンブルート、ガスト、エヴォーカー、シロクマ、ブリーズにも効く。"
 name = "大物狩り"
 description = "大型やボス級のモブに追加ダメージを与え、追加のドロップを得る。"
 lore1 = "大物への追加ダメージ"
@@ -5894,7 +5893,7 @@ lore1 = "火のダメージを無効化する確率"
 lore = ["火のダメージを無効化する確率"]
 
 [adapt.nether.lava_walker]
-masterwork = "溶岩の上を歩いても満腹度を消費しない。"
+masterwork = "溶岩歩行で得る耐火が4秒ではなく10秒続く。"
 usage = "溶岩の上に歩いて乗る。「スニークで下へ降りる」が有効なら、スニークで溶岩に沈む。"
 name = "溶岩歩き"
 description = "食料が尽きるまで、満腹度と引き換えに溶岩の上を歩く。"
@@ -5989,7 +5988,7 @@ lore3 = "追加の頭蓋骨の確率"
 lore = ["追加の骨", "追加の石炭", "追加の頭蓋骨の確率"]
 
 [adapt.pickaxe.auto_smelt]
-masterwork = "古代の残骸もネザライトの欠片に精錬される。1個につき1個で、追加の判定はない。"
+masterwork = "精錬されたドロップは耐火になり、溶岩や火で燃えない。"
 name = "自動精錬"
 description = "採掘した鉱石が自動で精錬され、インゴットが1つ増えることがある。"
 lore1 = "鉄・金・銅の鉱石がインゴットをドロップ"
@@ -6110,7 +6109,7 @@ lore3 = "石炭と銅は弱く、鉄は中程度、金は明るく、ダイヤ�
 lore = ["ツルハシのレベルに応じた発光範囲（ブロック）", "ツルハシのレベルごとの範囲", "石炭と銅は弱く、鉄は中程度、金は明るく、ダイヤモンドは最も明るく光る"]
 
 [adapt.ranged.arrow_recovery]
-masterwork = "ブロックに刺さった矢がまっすぐインベントリに戻ってくる。"
+masterwork = "8ブロック以内のブロックに刺さった矢がまっすぐインベントリに戻ってくる。"
 name = "矢の回収"
 description = "敵を倒したあとに矢を回収する。"
 lore1 = "命中時に矢が戻る確率"
@@ -6312,7 +6311,7 @@ lore = ["レベル1：友好的および敵対モブ", "レベル2：村人と�
 needs_level = "エンダー・タグロック {level} が必要"
 
 [adapt.rift.void_skin]
-masterwork = "脱出にエンダーパールを使わなくなる。"
+masterwork = "脱出後の耐性効果が2倍長く続く。"
 name = "虚空の皮膚"
 description = "致死ダメージを受けると、代わりに安全な場所へブリンクし、短時間の耐性を得る。エンダーパールを1つ消費する。クールタイムは長いが、レベルが上がると短くなる。"
 lore1 = "あらゆる致命傷で脱出が発動"
@@ -6467,7 +6466,7 @@ lore2 = "魚を引き寄せる範囲(ブロック)"
 lore = ["幸運ボーナス", "魚を引き寄せる範囲(ブロック)"]
 
 [adapt.seaborn.hydro_jet]
-masterwork = "ジェットで満腹度を消費しない。"
+masterwork = "ジェットの推進力が25%強くなる。"
 usage = "ダッシュ泳ぎ中にスニークを軽く押す"
 name = "水流ジェット"
 description = "水流に乗って前方へ急加速する。満腹度とチャージを1つ消費する。"
@@ -6494,7 +6493,7 @@ lore4 = "雷雨中の落雷までの命中回数"
 lore = ["雷のダメージ", "落雷までの命中回数", "雷雨中の雷のダメージ", "雷雨中の落雷までの命中回数"]
 
 [adapt.seaborn.rain_fed]
-masterwork = "濡れている間は、自然回復と空腹の効果で満腹度を消費しない。"
+masterwork = "濡れている間、1分ごとにハート1個分回復する。"
 name = "雨の恵み"
 description = "水中や雨の中にいる間、移動、採掘、戦闘で満腹度を消費せず、満腹度と隠し満腹度がゆっくり回復する。"
 lore1 = "毎分の満腹度と隠し満腹度の回復量"
@@ -6599,7 +6598,6 @@ quip = "世界は思ったより広い"
 unlock_quip_1 = "好奇心がまた報われた"
 unlock_quip_2 = "誰も見ない所を見た"
 masterwork_capstone = "{range}ブロック以内の研究済みの生物が壁越しに見え、各戦闘でその生物への最初の攻撃はクリティカルヒットになる。"
-scholar_skip = "学者：除外スキル {n}"
 
 [adapt.skill.discovery.group]
 exploring = "探索"
@@ -6665,10 +6663,10 @@ foragers_table = "採集者の食卓"
 [adapt.skill.herbalism.mastery_perk]
 tended_ground = "花を持っていると、成長のオーラが視線の先、最大{blocks}ブロック先まで届く。"
 field_hand = "植え直しのたびに種まき人のクールダウンがリセットされる。連鎖コンポストの範囲が{blocks}ブロック広がる。"
-foragers_table = "満腹で食べると最大{food}の食料を蓄える。ハングリーシールドはまず蓄えを使う。"
+foragers_table = "ハングリーヒッポの食事で満腹を超えると、耐性Iを{seconds}秒得る。"
 
 [adapt.skill.hunter]
-masterwork_perk = "血の奔流：攻撃を受けるたびに、攻撃を受けて得る恩恵が1段階上がる（最大+{stacks}、{time}間）。反撃すると時間が更新される。攻撃を受けて得る恩恵は満腹度を消費せず、毒にもならない。"
+masterwork_perk = "血の奔流：攻撃を受けるたびに、攻撃を受けて得る恩恵が1段階上がる（最大+{stacks}、{time}間）。反撃すると時間が更新される。"
 masterwork_capstone = "血の奔流が{stacks}スタックになると、攻撃で相手を{factor}倍遠くへノックバックする。"
 name = "ハンター"
 icon = "☠"
@@ -6734,7 +6732,7 @@ ore_reader = "採石感知のスキャン後{seconds}秒間、光の採掘者の
 
 [adapt.skill.ranged]
 masterwork_perk = "狙い撃ち：最大まで引いたまま{time}保つと集中状態になる。その一射は必ず縫い止め、さらに{pierce}体を貫通し、ハートシーカーのように追尾する。"
-masterwork_capstone = "狙い撃ちは強弓の鈍化を受けない。"
+masterwork_capstone = "狙い撃ち：最大まで引いたまま{time}保つだけで集中状態になる。"
 name = "遠距離"
 icon = "🏹"
 description = "距離こそが勝利の鍵であり、生存の鍵である。飛び道具を命中させるとレベルが上がる。"
@@ -7025,15 +7023,22 @@ tonic_rack = "強壮薬の棚"
 
 [adapt.skill.brewing.mastery_perk]
 poisoners_rack = "6種の有害な醸造薬のスプラッシュは、{radius}ブロックの雲を{time}残す。"
-tonic_rack = "5種の強壮薬のどれかを飲むと、効果中の他の強壮薬がその効果時間まで延びる。"
+tonic_rack = "飲んだ強壮薬は満腹度回復を除き、効果時間が{share}延びる。"
 
 [adapt.skill.architect.mastery]
 high_steel = "高所鉄骨"
 site_stores = "現場倉庫"
 
 [adapt.skill.architect.mastery_perk]
-high_steel = "{range}ブロック以内にいる間、一時的な足場と基礎は消えない。"
+high_steel = "{range}ブロック以内にいる間、一時的な足場と基礎は時間切れ後も最大{hold}秒残る。"
 site_stores = "石工の消しゴムは、つながった自分の設置ブロックの列を最大{blocks}ブロックまで一度に回収する。"
+
+[adapt.skill.discovery.scholar]
+open = "スキルを選択"
+skip = "スキップ"
+feed = "投入"
+skipped = "スキップ済み"
+full = "満杯"
 
 [adapt.skill.discovery.mastery]
 field_guide = "フィールドガイド"
@@ -7318,7 +7323,7 @@ lore2 = "追加反撃ダメージ"
 lore = ["反撃猶予", "追加反撃ダメージ"]
 
 [adapt.sword.crimson_cyclone]
-masterwork = "旋風で満腹度も剣の耐久値も消費しない。"
+masterwork = "旋風の範囲が25%広がる。"
 name = "真紅の旋風"
 description = "剣の会心の一撃で、対象の周囲に出血させる斬撃を放つ。"
 lore1 = "旋風半径"
@@ -7354,7 +7359,7 @@ lore2 = "ダメージ軽減"
 lore = ["追加ダメージ", "ダメージ軽減"]
 
 [adapt.sword.whetstone_ritual]
-masterwork = "儀式で経験値レベルも剣の耐久値も消費しない。"
+masterwork = "研ぎの効果が2倍長く続く。"
 usage = "剣を持ってスニークしながら砥石を右クリック"
 name = "砥石の儀式"
 description = "耐久値と経験値レベルを使い、剣に一時的な鋭さの強化を研ぎ込む。"
@@ -7424,7 +7429,7 @@ lore2 = "オーラの効果レベル"
 lore = ["オーラ半径", "オーラの効果レベル"]
 
 [adapt.taming.beast_recall]
-masterwork = "呼び戻しで満腹度を消費せず、クールダウンが半分になる。"
+masterwork = "呼び戻しのクールダウンが半分になる。"
 usage = "リードを持ってスニーク + 右クリック。"
 name = "獣の呼び戻し"
 description = "最も近くの飼いならした仲間を近くの安全な場所へ呼び戻す。呼び戻すたびに満腹度を消費する。"
@@ -7708,7 +7713,7 @@ lore3 = "高レベルで弱体化を解禁"
 lore = ["最大鈍足レベル", "最大弱体化レベル", "高レベルで弱体化を解禁"]
 
 [adapt.unarmed.shockwave_clap]
-masterwork = "拍手で満腹度を消費せず、押しのけたものすべてに軽いダメージを与える。"
+masterwork = "拍手で押しのけたものすべてに軽いダメージを与える。"
 usage = "スニークしながら空中を殴る"
 name = "衝撃波の拍手"
 description = "手を打ち鳴らして衝撃波を起こし、前方の扇状範囲の敵をノックバックさせる。打つたびに満腹度を消費する。"
@@ -7727,7 +7732,7 @@ lore2 = "柔らかいブロックへの採掘速度上昇"
 lore = ["固定パンチダメージ", "柔らかいブロックへの採掘速度上昇"]
 
 [adapt.unarmed.grapple]
-masterwork = "投げで消耗せず、投げ飛ばした対象は着地時に小さな衝撃波を起こす。"
+masterwork = "投げ飛ばした対象は着地時に小さな衝撃波を起こす。"
 usage = "スニークしながら殴ってつかみ、もう一度攻撃するかスニークを離して投げる"
 name = "組み付き"
 description = "モブかプレイヤー（ボスを除く）をつかみ、見ている方向へ投げ飛ばす。プレイヤーへの組み付きはPvP保護に従う。投げるたびに消耗が増える。"
@@ -7737,7 +7742,7 @@ lore3 = "投げ1回あたりの消耗"
 lore = ["投げる力", "組み付きのクールタイム", "投げ1回あたりの消耗"]
 
 [adapt.unarmed.second_wind]
-masterwork = "素手で敵を倒すとコンボ連鎖の猶予も更新される。"
+masterwork = "素手で敵を倒すと、次の攻撃までコンボ連鎖の猶予が通常より2秒長くなる。"
 name = "再起の風"
 description = "素手で倒すと満腹度が回復し、短時間の再生を得る。"
 lore1 = "満腹度回復"
@@ -35911,7 +35916,7 @@ searching = "{structure} を探索中"
 search_found = "{structure} を発見: {direction}、{distance} ブロック"
 search_none = "探索済みの {range} ブロック以内に未発見の {structure} はありません"
 new_waypoint = "新しいウェイポイント"
-name_prompt = "今いる場所のウェイポイント名を入力してください。"
+name_prompt = "ウェイポイント名"
 waypoint_added = "ウェイポイント {name} を設定しました"
 waypoints_full = "ウェイポイントが上限です ({max})"
 pins_full = "ピンが上限です ({max})"
@@ -36138,7 +36143,7 @@ anvil = "モブに金床を落とす、金床と砥石を使う"
 [adapt.xp_guide.nether]
 ore = "ネザークォーツ、ネザー金、古代の残骸を採掘する"
 kill = "ネザーのモブ、ウィザースケルトン、ウィザーを倒す"
-wither = "ウィザーを攻撃し、衰弱のダメージを受ける"
+wither = "ウィザーを攻撃し、ウィザースケルトンかウィザーから衰弱のダメージを受ける"
 rose = "ウィザーローズを壊す"
 
 [adapt.xp_guide.pickaxe]
@@ -36146,7 +36151,7 @@ combat = "ツルハシでモブを攻撃する"
 mine = "ツルハシで採掘する、鉱石と深層岩の鉱石が最も多い"
 
 [adapt.xp_guide.ranged]
-shoot = "矢を射る"
+shoot = "生き物に命中した矢"
 hit = "矢を当てる、遠いほど多い"
 kill = "弓かクロスボウを持ってモブを倒す"
 
@@ -36287,10 +36292,27 @@ confirm_learn = "習得を確認"
 confirm_reset = "リセットを確認"
 confirm_unmutate = "変異の解除を確定"
 confirm_mutate = "変異を確認"
+unmasterwork = "マスターワークを取り消す"
+confirm_unmasterwork = "取り消しを確定"
 get_book = "本のメニューを使う"
 
 [adapt.gui.recipe]
 brew_needs = "燃料: ブレイズパウダー {fuel} 個 · 材料は手で投入"
+
+[adapt.tool.menu]
+close = "閉じる"
+
+[adapt.window]
+crafting_table = "携帯作業台"
+grindstone = "携帯砥石"
+anvil = "携帯金床"
+stonecutter = "携帯石切台"
+cartography_table = "携帯製図台"
+loom = "携帯機織り機"
+ender_chest = "リフトのエンダーチェスト"
+rift_container = "リフトアクセス"
+pocket_stand = "携帯醸造台"
+long_arm = "長い腕の研究"
 
 [adapt.tool.enchanting.runed_book]
 name = "ルーンの本"
@@ -42947,7 +42969,8 @@ usage = "ポートキーを持ってチェストを見ながら、水をスニ�
 name = "遠隔貨物"
 description = "ゴーレムを聖遺物ポートキーに紐付けると、読み込まれている間は同じワールドのどこからでもその積み荷を開ける。紐付けるとポートキーの以前のリンクは置き換わる。ポートキーはリモートアクセスから得られる。"
 lore1 = "同時に紐付けられるゴーレムの数"
-title = "ゴーレムの貨物"
+title = "ゴーレムの貨物(取り出し専用)"
+empty = "このゴーレムは何も運んでいない。"
 usage = "ポートキーを持ってゴーレムをスニーク + 右クリック。"
 
 [adapt.mutated.signature.rift.ranged.first]
@@ -43741,7 +43764,7 @@ lore1 = "防ぐ攻撃の割合"
 
 [adapt.mutated.signature.stealth.pickaxe.first]
 name = "泥棒のツルハシ"
-description = "罠感知の罠を掘ると、作動させずにアイテムとして落ちる。トリップワイヤーと感圧板、次に空のトラップチェスト、その後スカルクセンサーとスカルクシュリーカー。"
+description = "罠感知の罠を掘ると、作動させずにアイテムとして落ちる。トリップワイヤーと感圧板、次に空のトラップチェスト、その後シルクタッチでスカルクセンサーとスカルクシュリーカー。"
 lore1 = "取れる罠の種類"
 usage = "罠感知で見えた罠を、ツルハシを持ってスニークで採掘する。"
 
@@ -45269,7 +45292,7 @@ content = "Adapt のコンテンツが一致しません。あなたの側で欠
 lost = "Adapt MOD が応答しなくなりました: {reason}。プレイを続けるには再接続してください。"
 
 [adapt.architect.gravity_shift]
-masterwork = "シフトで満腹度を消費せず、通常の重力に戻った後の待ち時間もない。"
+masterwork = "通常の重力に戻った後の待ち時間がない。"
 unlimited = "ワールドの重力から外れても時間制限なし"
 usage = "シフトと矢印キーでその方向の壁へ。ワールドの床へ向く矢印で通常の重力に戻る"
 name = "重力シフト"

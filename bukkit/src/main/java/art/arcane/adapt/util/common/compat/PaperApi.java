@@ -19,6 +19,8 @@
 package art.arcane.adapt.util.common.compat;
 
 import art.arcane.adapt.Adapt;
+import com.destroystokyo.paper.entity.ai.Goal;
+import com.destroystokyo.paper.entity.ai.GoalType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Tool;
 import io.papermc.paper.registry.RegistryKey;
@@ -434,6 +436,16 @@ public final class PaperApi {
     }
     Location facing = eye.setDirection(direction);
     mob.setRotation(facing.getYaw(), facing.getPitch());
+  }
+
+  /** Stops the mob's running target goals so none hands back the target it remembers; Spigot has no goal API. */
+  public static void stopTargetGoals(Mob mob) {
+    if (!PAPER) {
+      return;
+    }
+    for (Goal<Mob> goal : Bukkit.getMobGoals().getRunningGoals(mob, GoalType.TARGET)) {
+      goal.stop();
+    }
   }
 
   public static void setShouldBurnInDay(Zombie zombie, boolean burns) {

@@ -178,7 +178,7 @@ class ArchitectBrickbatTest {
     FakeLiving zombie = zombie(0.5D, 61D, 9.5D);
 
     adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, player.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(onlyBall().velocity().z()).isPositive();
     assertThat(player.inventory().mainHand().amount()).isEqualTo(4);
@@ -190,7 +190,7 @@ class ArchitectBrickbatTest {
     learn(5);
 
     adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, player.inventory().mainHand(),
-        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(balls()).isEmpty();
     assertThat(player.inventory().mainHand().amount()).isEqualTo(5);

@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.content.item.BoundRedstoneTorch;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -14,7 +15,12 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
@@ -67,6 +73,20 @@ class ArchitectRuntimeTest {
       }
     }
     throw new AssertionError("No adaptation " + type.getSimpleName());
+  }
+
+  @Test
+  void aBoundTorchClickOnACraftingTableWithoutSneakingOpensTheTable() {
+    learn(ArchitectWirelessRedstone.class, 1);
+    world.set(6, 61, 0, "lever");
+    world.set(2, 61, 0, "crafting_table");
+    ItemRef torch = BoundRedstoneTorch.withData(new Loc(world, 6D, 61D, 0D), BlockFace.UP);
+    player.holding(torch);
+
+    PlayerInteractEvent click = adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK,
+        Hand.MAIN_HAND, torch, world.blockAt(2, 61, 0), BlockFace.WEST, null, UseResult.DEFAULT, UseResult.DEFAULT));
+
+    assertThat(click.useBlock()).isEqualTo(UseResult.DEFAULT);
   }
 
   @Test

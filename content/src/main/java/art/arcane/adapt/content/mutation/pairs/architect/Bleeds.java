@@ -25,7 +25,7 @@ final class Bleeds {
     for (int proc = 1; proc <= procs; proc++) {
       AdaptApi.scheduler().runEntity(target, () -> {
         if (target.isValid() && !target.isDead() && attacker.isOnline()) {
-          AbilityDamage.deal(target, perProc, attacker);
+          AbilityDamage.repeat(target, perProc, attacker);
           if (shown) {
             return;
           }

@@ -581,6 +581,7 @@ class RiftBlinkPreferencesTest {
       playerData.when(() -> PlayerDataAccess.data(any(PlayerRef.class))).thenReturn(data);
       playerData.when(() -> PlayerDataAccess.player(any(PlayerRef.class))).thenReturn(owner);
       when(owner.getData()).thenReturn(data);
+      when(owner.getPlayer()).thenReturn(player);
       when(owner.isRuntimeReady()).thenReturn(true);
       when(data.getPreferences()).thenReturn(preferences);
       Skill<?> skill = mock(Skill.class);

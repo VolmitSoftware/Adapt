@@ -1,6 +1,8 @@
 package art.arcane.adapt.bukkit.event;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
+import art.arcane.adapt.platform.AdaptScheduler;
 import art.arcane.adapt.platform.event.entity.EntityKnockbackEvent;
 import art.arcane.adapt.platform.event.entity.EntityPushedByEntityAttackEvent;
 import art.arcane.adapt.platform.event.entity.EntityWorldEvent;
@@ -13,6 +15,7 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.entity;
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.player;
@@ -22,7 +25,7 @@ import static art.arcane.adapt.bukkit.event.BukkitTranslations.cancel;
 /**
  * Stand-ins for Paper-only events, built from the nearest Bukkit event. Loaded only on servers without Paper's API, where
  * they post the same core events with less detail: jumps cannot be cancelled, crafts report one result per click, and
- * entities count as added when they spawn or their chunk loads.
+ * entities count as added a tick after they spawn or when their chunk loads.
  */
 @SuppressWarnings("removal")
 final class SpigotFallbackTranslations {
@@ -86,20 +89,33 @@ final class SpigotFallbackTranslations {
     }
   };
 
-  static final Translation<org.bukkit.event.entity.EntitySpawnEvent> ADD_ON_SPAWN = new Translation<>(
-      org.bukkit.event.entity.EntitySpawnEvent.class, List.of(EntityWorldEvent.class)) {
-    @Override
-    public boolean cancelled(org.bukkit.event.entity.EntitySpawnEvent event) {
-      return false;
-    }
+  static final Translation<org.bukkit.event.entity.EntitySpawnEvent> ADD_ON_SPAWN = addOnSpawn(AdaptApi::scheduler);
 
-    @Override
-    public void bridge(org.bukkit.event.entity.EntitySpawnEvent event, Poster poster) {
-      if (!event.isCancelled()) {
-        poster.post(new EntityWorldEvent(entity(event.getEntity()), EntityWorldEvent.Phase.ADD));
+  /**
+   * Spigot fires the spawn before the entity joins the world, so the add is posted a tick later and only for an entity
+   * that is then in the world, which is when Paper and the mod loaders post it.
+   */
+  static Translation<org.bukkit.event.entity.EntitySpawnEvent> addOnSpawn(Supplier<AdaptScheduler> scheduler) {
+    return new Translation<>(org.bukkit.event.entity.EntitySpawnEvent.class, List.of(EntityWorldEvent.class)) {
+      @Override
+      public boolean cancelled(org.bukkit.event.entity.EntitySpawnEvent event) {
+        return false;
       }
-    }
-  };
+
+      @Override
+      public void bridge(org.bukkit.event.entity.EntitySpawnEvent event, Poster poster) {
+        if (event.isCancelled()) {
+          return;
+        }
+        Entity spawned = event.getEntity();
+        scheduler.get().runGlobal(() -> {
+          if (spawned.isValid()) {
+            poster.post(new EntityWorldEvent(entity(spawned), EntityWorldEvent.Phase.ADD));
+          }
+        }, 1L);
+      }
+    };
+  }
 
   static final Translation<org.bukkit.event.world.EntitiesLoadEvent> ADD_ON_LOAD = BukkitTranslations.simple(
       org.bukkit.event.world.EntitiesLoadEvent.class, EntityWorldEvent.class, (event, poster) -> {

@@ -117,8 +117,7 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
       return;
     }
 
-    boolean masterwork = masterworked(p);
-    if (!masterwork && !preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())) {
+    if (!preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())) {
       return;
     }
     int level = HunterStruck.raised(this, p, getActiveLevel(p));
@@ -129,15 +128,11 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
     }
 
     if (!getConfig().useConsumable) {
-      if (masterwork) {
-        if (applyLuckBuff(p, level)) {
-          recordActivation(p);
-        }
-      } else if (p.foodLevel() == 0) {
+      if (p.foodLevel() == 0) {
         starvePenalty(p, level);
       } else if (applyLuckBuff(p, level)) {
-        addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - level,
-            getConfig().baseHungerDuration * level, getConfig().stackHungerPenalty);
+        addPotionStacks(p, HUNGER, getConfig().baseHungerFromLevel - costLevel(level),
+            getConfig().baseHungerDuration * costLevel(level), getConfig().stackHungerPenalty);
         recordActivation(p);
       }
       return;
@@ -148,9 +143,7 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
       return;
     }
     if (!p.inventory().contains(material, 1)) {
-      if (!masterwork) {
-        starvePenalty(p, level);
-      }
+      starvePenalty(p, level);
       return;
     }
     if (!canApplyLuckBuff(p, level) || !activateWithConsumable(p, material, level)) {
@@ -230,7 +223,7 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
 
   private void starvePenalty(PlayerRef p, int level) {
     if (getConfig().poisonPenalty) {
-      addPotionStacks(p, POISON, getConfig().basePoisonFromLevel - level,
+      addPotionStacks(p, POISON, getConfig().basePoisonFromLevel - costLevel(level),
           getConfig().baseHungerDuration, getConfig().stackPoisonPenalty);
       applyUnluckPenalty(p, level);
     }
@@ -256,7 +249,7 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
     }
 
     AdaptAttributeService.get().applyTimed(p, getId().toString(), "unluck", Attributes.LUCK,
-        unluckAmount(getConfig().basePoisonFromLevel, level), AttributeOperation.ADD_VALUE, durationTicks);
+        unluckAmount(getConfig().basePoisonFromLevel, costLevel(level)), AttributeOperation.ADD_VALUE, durationTicks);
     unluckUntil.put(p.uuid(), now + (durationTicks * 50L));
   }
 

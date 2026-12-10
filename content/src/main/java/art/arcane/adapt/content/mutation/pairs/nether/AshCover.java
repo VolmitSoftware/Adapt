@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
@@ -78,7 +79,7 @@ public final class AshCover extends PairAbility<AshCover.Config> {
     for (EntityRef nearby : player.world().nearbyEntities(player.location().position(), reach, reach, reach)) {
       if (nearby instanceof MobRef mob && SHOOTERS.contains(mob.type()) && mob.target() != null
           && mob.target().uuid().equals(player.uuid())) {
-        mob.setTarget(null);
+        LoseTarget.drop(mob);
       }
     }
     if (NetherKit.smoke(this, player.location().add(0D, 1D, 0D), NetherDeclarations.Cues.ASH_CLOUD, ASH,

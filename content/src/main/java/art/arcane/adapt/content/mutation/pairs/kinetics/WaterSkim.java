@@ -58,7 +58,7 @@ public final class WaterSkim extends PairAbility<WaterSkim.Config> {
       hold(p);
       return;
     }
-    if (overWater && p.isSprinting() && !p.isInWater() && getActiveLevel(p) > 0
+    if (overWater && p.isSprinting() && p.vehicle() == null && !p.isInWater() && getActiveLevel(p) > 0
         && KineticsKit.learned(KineticsSurfaceSkate.ID, p) > 0) {
       fire(p, null, p.location(), false);
     }
@@ -74,10 +74,11 @@ public final class WaterSkim extends PairAbility<WaterSkim.Config> {
     return Outcome.lasting(p, ticks);
   }
 
+  /** Carries the sprinter's own stride: the server-side velocity of a player never includes walking, so it would stall them. */
   private void hold(PlayerRef p) {
-    Vec3 velocity = p.velocity();
+    Vec3 stride = p.movement();
     if (SurfacePort.current().of(p, getId()).isEmpty()) {
-      MotionPush.velocity(p, new Vec3(velocity.x() * getConfig().glide, Math.max(0.02D, velocity.y()), velocity.z() * getConfig().glide));
+      MotionPush.velocity(p, new Vec3(stride.x() * getConfig().glide, Math.max(0.02D, stride.y()), stride.z() * getConfig().glide));
     }
     cue(p.location(), KineticsKit.cue(CUE_WAKE, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.SPLASH, 3, 0, 0, 0, 0.2D, 0D));
   }

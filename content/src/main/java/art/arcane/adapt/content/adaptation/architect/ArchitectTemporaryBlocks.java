@@ -4,6 +4,7 @@ import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -121,15 +122,15 @@ public final class ArchitectTemporaryBlocks {
     long generation = nextGeneration.incrementAndGet();
     try {
       block.setType(material, false);
-      activeBlocks.add(block);
+      hold(block);
       raisedGenerations.put(spot, generation);
       UUID raiser = held ? player.uuid() : null;
-      cleanupScheduled = AdaptApi.scheduler().runAt(location, () -> expire(block, spot, generation, raiser), Math.max(1, durationTicks));
+      cleanupScheduled = AdaptApi.scheduler().runAt(location, () -> expire(block, spot, generation, raiser, 0), Math.max(1, durationTicks));
       return cleanupScheduled;
     } finally {
       if (!cleanupScheduled) {
         raisedGenerations.remove(spot, generation);
-        activeBlocks.remove(block);
+        release(block);
         if (material.equals(block.type())) {
           block.setType(AIR, false);
         }
@@ -150,7 +151,7 @@ public final class ArchitectTemporaryBlocks {
     ArchitectDeclarations.FOUNDATION.setState(block, ArchitectDeclarations.PHASE, ArchitectDeclarations.FORMING);
     Spot spot = Spot.of(block);
     long generation = nextGeneration.incrementAndGet();
-    activeBlocks.add(block);
+    hold(block);
     raisedGenerations.put(spot, generation);
     ArchitectSurfaces.add(player, block.pos());
     Loc location = block.location();
@@ -160,7 +161,7 @@ public final class ArchitectTemporaryBlocks {
     AdaptApi.scheduler().runAt(location, () -> phase(block, spot, generation, ArchitectDeclarations.FADING), Math.max(1, ticks - 5));
     AdaptApi.scheduler().runAt(location, () -> {
       if (raisedGenerations.remove(spot, generation)) {
-        activeBlocks.remove(block);
+        release(block);
         ArchitectSurfaces.remove(player, block.pos());
         expired.accept(block);
       }
@@ -186,15 +187,16 @@ public final class ArchitectTemporaryBlocks {
 
   /**
    * Runs when a raise's timer ends; a block taken down early and raised again since belongs to the newer raise. While
-   * High Steel holds a block for {@code raiser}, the timer is checked again later instead.
+   * High Steel holds a block for {@code raiser}, the timer is checked again later instead, until the block has stood
+   * {@code heldSoFar} ticks past its timer up to the cap.
    */
-  private void expire(BlockRef block, Spot spot, long generation, @Nullable UUID raiser) {
+  private void expire(BlockRef block, Spot spot, long generation, @Nullable UUID raiser, int heldSoFar) {
     Long current = raisedGenerations.get(spot);
     if (current == null || current != generation) {
       return;
     }
-    int held = HighSteel.heldTicks(owner, raiser, block);
-    if (held > 0 && AdaptApi.scheduler().runAt(block.location(), () -> expire(block, spot, generation, raiser), held)) {
+    int held = HighSteel.heldTicks(owner, raiser, block, heldSoFar);
+    if (held > 0 && AdaptApi.scheduler().runAt(block.location(), () -> expire(block, spot, generation, raiser, heldSoFar + held), held)) {
       return;
     }
     if (raisedGenerations.remove(spot, generation)) {
@@ -204,7 +206,7 @@ public final class ArchitectTemporaryBlocks {
 
   public void remove(BlockRef block, boolean renderEffects) {
     raisedGenerations.remove(Spot.of(block));
-    activeBlocks.remove(block);
+    release(block);
     WorldRef world = block.world();
     if (!world.isChunkLoaded(block.x() >> 4, block.z() >> 4)) {
       return;
@@ -263,6 +265,7 @@ public final class ArchitectTemporaryBlocks {
     journal.stop();
     raisedGenerations.clear();
     for (BlockRef block : activeBlocks.clear()) {
+      TemporaryBlocks.release(block);
       AdaptApi.scheduler().runAt(block.location(), () -> remove(block, false));
     }
   }
@@ -270,10 +273,20 @@ public final class ArchitectTemporaryBlocks {
   /** A block left from before a restart: taken down when it still holds one of this journal's materials. */
   private void recover(BlockRef block) {
     raisedGenerations.remove(Spot.of(block));
-    activeBlocks.remove(block);
+    release(block);
     if (materials.contains(block.type())) {
       block.setType(AIR, false);
     }
+  }
+
+  private void hold(BlockRef block) {
+    activeBlocks.add(block);
+    TemporaryBlocks.hold(block);
+  }
+
+  private void release(BlockRef block) {
+    activeBlocks.remove(block);
+    TemporaryBlocks.release(block);
   }
 
   private record Spot(UUID worldId, BlockPos pos) {

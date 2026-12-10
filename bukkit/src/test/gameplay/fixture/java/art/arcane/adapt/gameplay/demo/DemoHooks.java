@@ -44,7 +44,11 @@ public final class DemoHooks implements Listener {
     private volatile int biteTicks;
     private volatile long biteUntil;
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    /**
+     * A cancelled prepare shows no offers. Paper fires one right after every enchant, pre-cancelled because the item is
+     * now enchanted, and it must not replace the offers the enchant was taken from.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void on(PrepareItemEnchantEvent event) {
         offers.put(event.getEnchanter().getUniqueId(), describe(event.getOffers()));
     }

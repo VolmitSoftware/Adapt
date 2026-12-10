@@ -35,6 +35,7 @@ class MonsoonFieldsTest {
 
   @AfterEach
   void stop() {
+    FakeBreakWaves.uninstall();
     bench.close();
   }
 
@@ -80,6 +81,23 @@ class MonsoonFieldsTest {
 
     HerbalismG1Fixtures.click(bench, wart);
     bench.advance(2);
+
+    assertThat(wart.state().age()).isEqualTo(1);
+  }
+
+  @Test
+  void aWetSweepBrokenAsAWaveReplantsAStageUp() {
+    FakeBreakWaves.install();
+    bench.ability("herbalism", "seaborne", AbilitySlot.FIRST, 2);
+    bench.upgrade("herbalism", HarvestMoon.class, 1);
+    bench.player.setInWater(true);
+    bench.player.holding(FakeItem.tool("iron_hoe", 250));
+    bench.world.set(new BlockPos(1, 60, 1), FakeBlockState.of("soul_sand"));
+    bench.world.set(new BlockPos(1, 61, 1), FakeBlockState.of("nether_wart").with("age", "7"));
+    BlockRef wart = bench.world.blockAt(1, 61, 1);
+
+    HerbalismG1Fixtures.click(bench, wart);
+    bench.advance(20);
 
     assertThat(wart.state().age()).isEqualTo(1);
   }

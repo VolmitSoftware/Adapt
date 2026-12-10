@@ -141,9 +141,16 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    UUID id = e.player().uuid();
-    lastSneakPress.remove(id);
-    cooldowns.clear(id);
+    lastSneakPress.remove(e.player().uuid());
+  }
+
+  /** When the player's last sneak press still waits for a second press to swap, the time of that press; else null. */
+  Long unpairedPress(PlayerRef player) {
+    return lastSneakPress.get(player.uuid());
+  }
+
+  long doubleTapWindowMillis() {
+    return getConfig().doubleTapWindowMillis;
   }
 
   public boolean reservesDoubleSneak(PlayerRef player) {
@@ -200,7 +207,7 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
   private void commitSwap(PlayerRef p, Loc playerOrigin, Loc playerDestination) {
     cooldowns.mark(p.uuid(), getCooldown(getActiveLevel(p)));
     if (masterworked(p)) {
-      shadowDecoy.get().extendRegistered(p.uuid(), getConfig().masterworkDecoyLifeTicks);
+      shadowDecoy.get().extendDecoy(p.uuid(), getConfig().masterworkDecoyLifeTicks);
     }
     if (getSkill() instanceof SkillStealth stealth) {
       stealth.swapSmoke(p, playerOrigin, playerDestination);

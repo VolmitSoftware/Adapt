@@ -284,7 +284,7 @@ class ChronosUpgradesRuntimeTest {
     FakeLiving zombie = platform.world().add(zombie(6.5D));
 
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     FakeProjectile shard = player.launched().getLast();
     shard.teleport(new Loc(platform.world(), 6.5D, 61D, 0.5D), TeleportCause.PLUGIN);
     platform.world().set(6, 60, 0, "stone");
@@ -376,7 +376,7 @@ class ChronosUpgradesRuntimeTest {
     player.setSneaking(true);
     player.holding(new FakeItem(AMETHYST_SHARD, 4));
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private void throwShardTo(double x) {

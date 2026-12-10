@@ -73,15 +73,23 @@ public final class RockBreaker extends PairAbility<RockBreaker.Config> {
     fire(player, null, block.center(), false, block);
   }
 
-  @Handle(priority = EventPriority.HIGH)
+  /**
+   * Pays the netherrack a bare hand cannot drop once the break went through: the drop waits a tick and only comes when
+   * the block is gone, so a break another plugin cancels pays nothing.
+   */
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();
     BlockRef block = e.block();
-    if (!e.isCancelled() && NETHERRACK.equals(block.type()) && !ItemKinds.isItem(player.inventory().mainHand())
-        && getActiveLevel(player) > 0) {
-      block.world().dropItemNaturally(block.center().position(),
-          AdaptApi.platform().host().items().create(NETHERRACK, 1));
+    if (e.protectionProbe() || !e.dropItems() || !NETHERRACK.equals(block.type())
+        || ItemKinds.isItem(player.inventory().mainHand()) || getActiveLevel(player) <= 0) {
+      return;
     }
+    AdaptApi.scheduler().runAt(block.location(), () -> {
+      if (!NETHERRACK.equals(block.type())) {
+        block.world().dropItemNaturally(block.center().position(), AdaptApi.platform().host().items().create(NETHERRACK, 1));
+      }
+    }, 1);
   }
 
   @Override

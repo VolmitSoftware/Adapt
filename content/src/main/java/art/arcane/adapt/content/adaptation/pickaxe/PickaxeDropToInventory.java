@@ -102,6 +102,11 @@ public class PickaxeDropToInventory extends SimpleAdaptation<PickaxeDropToInvent
         continue;
       }
       int remaining = p.inventory().remainingAfterAdd(stack);
+      if (enderOverflow && remaining > 0) {
+        ItemRef rest = stack.copy();
+        rest.setAmount(remaining);
+        remaining = p.enderChest().remainingAfterAdd(rest);
+      }
       if (!ProtectionProbes.attemptBlockDropPickup(p, i, remaining, e.block().location()) || i.isDead()) {
         continue;
       }

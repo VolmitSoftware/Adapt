@@ -76,6 +76,16 @@ import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.rift.RiftCues;
@@ -91,6 +101,8 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
   private static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
   private static final Id EYE_OF_ENDER = Id.minecraft("eye_of_ender");
   private static final Id END_CRYSTAL = Id.minecraft("end_crystal");
+  /** Marks an end crystal a player placed: breaking it pays no Rift XP. */
+  private static final DataKey<Byte> PLACED_CRYSTAL = DataKey.adapt("rift_placed_crystal", DataCodecs.BYTE);
   private static final Id ENDERMAN = Id.minecraft("enderman");
   private static final Id ENDERMITE = Id.minecraft("endermite");
   private static final Id ENDER_DRAGON = Id.minecraft("ender_dragon");
@@ -300,7 +312,9 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
   private void handleEntityDamageByEntity(PlayerRef p, EntityDamageByEntityEvent event) {
     EntityRef entity = event.entity();
     if (entity.type().equals(END_CRYSTAL)) {
-      rewardEndCrystalDestruction(p, entity);
+      if (!entity.data().has(PLACED_CRYSTAL)) {
+        rewardEndCrystalDestruction(p, entity);
+      }
       return;
     }
 
@@ -344,6 +358,32 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
     });
   }
 
+  /** Tags the crystal a right-click with an end crystal places, on the tick after it spawns. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInteractEvent e) {
+    BlockRef base = e.clickedBlock();
+    ItemRef held = e.item();
+    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || base == null || held == null
+        || !END_CRYSTAL.equals(held.type())) {
+      return;
+    }
+    Loc spot = base.location().add(0.5D, 1D, 0.5D);
+    Set<UUID> present = crystalsAt(spot).stream().map(EntityRef::uuid).collect(Collectors.toSet());
+    AdaptApi.scheduler().runAt(spot, () -> {
+      for (EntityRef crystal : crystalsAt(spot)) {
+        if (!present.contains(crystal.uuid())) {
+          crystal.data().set(PLACED_CRYSTAL, (byte) 1);
+        }
+      }
+    }, 1L);
+  }
+
+  private static List<EntityRef> crystalsAt(Loc spot) {
+    return spot.world().nearbyEntities(spot.position(), 1D, 1D, 1D).stream()
+        .filter((EntityRef entity) -> END_CRYSTAL.equals(entity.type()))
+        .toList();
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof PlayerRef p) {
@@ -353,7 +393,7 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     LivingRef victim = e.entity();
     PlayerRef p = victim.killer();

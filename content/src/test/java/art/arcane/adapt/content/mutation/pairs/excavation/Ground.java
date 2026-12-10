@@ -18,6 +18,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.AbilityHitLiving;
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 
@@ -182,6 +183,12 @@ final class Ground {
   static PlayerInteractEvent sneakUseAir(SignatureBench bench) {
     bench.player.setSneaking(true);
     return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+  }
+
+  /** The player sneak right-clicks the air as Paper posts it when its ray ends on a block: that block's use denied. */
+  static PlayerInteractEvent sneakUseDeniedBlock(SignatureBench bench, UseResult useItem) {
+    bench.player.setSneaking(true);
+    return bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, useItem));
   }
 }

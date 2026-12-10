@@ -76,7 +76,7 @@ public final class ColdSteep extends PairAbility<ColdSteep.Config> {
 
   @Override
   public void onTick() {
-    warp.tick(ROUND_TICKS, this::ownerLevel, (BrewingStandRef stand, UUID owner, int level) ->
+    warp.tick(ROUND_TICKS, this::ownerEffectLevel, (BrewingStandRef stand, UUID owner, int level) ->
         wet(stand.block()) ? byLevel(getConfig().speedByLevel, level) - 1D : 0D);
   }
 

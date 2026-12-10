@@ -31,13 +31,13 @@ masterwork = "Each wall kick gives back one Air Dash charge."
 masterwork = "Built-up speed survives a sneak tap."
 
 [agility.roll_landing]
-masterwork = "The roll absorbs its share of the fall without costing any food."
+masterwork = "The roll stays armed twice as long, so you can crouch earlier in the fall."
 
 [agility.slipstream_slide]
-masterwork = "Slides cost no hunger, and a successful Roll Landing resets the slide cooldown."
+masterwork = "A successful Roll Landing resets the slide cooldown."
 
 [agility.air_dash]
-masterwork = "Dashing costs no hunger and arms from any jump, not only a sprint-jump."
+masterwork = "Dashing arms from any jump, not only a sprint-jump."
 
 [agility.cat_reflexes]
 masterwork = "Projectiles can also be dodged while airborne, not only while sprinting."
@@ -49,7 +49,7 @@ masterwork = "Surfaces are protected at any pace, not only while sprinting."
 masterwork = "Vault also clears walls and fence gates."
 
 [agility.marathoner]
-masterwork = "Sprinting and sprint-jumping cost no saturation at all."
+masterwork = "Sprinting gives you Speed I."
 
 [agility.kip_up]
 masterwork = "A shot Cat Reflexes dodged also opens the recovery window."

@@ -498,7 +498,7 @@ public final class AdaptationScreen extends AdaptScreen {
             return;
         }
         List<LevelTrack.LevelState> states = new ArrayList<>();
-        int boosted = level + MasterworkMark.bonus(catalog, player, adaptation.skillId(), level, max);
+        int boosted = level + MasterworkMark.bonus(catalog, player, adaptation, level);
         for (int value = 1; value <= max; value++) {
             LevelTrack.Pip pip = value <= kept ? LevelTrack.Pip.KEPT : value <= level ? LevelTrack.Pip.LEARNED
                     : value <= boosted ? LevelTrack.Pip.BONUS : LevelTrack.Pip.EMPTY;
@@ -516,7 +516,7 @@ public final class AdaptationScreen extends AdaptScreen {
         }
         if (settings) {
             preferences.update(PreferenceOwner.ADAPTATION, adaptationId, adaptation.preferences(), adaptation.preferenceGroups(), player,
-                    level, level < 1 ? ScreenText.LEARN_FIRST.text() : null);
+                    catalog.effectLevel(player, adaptation, level), level < 1 ? ScreenText.LEARN_FIRST.text() : null);
             preferences.setEnabled(!pending());
         }
     }
@@ -560,7 +560,7 @@ public final class AdaptationScreen extends AdaptScreen {
     private void updateSummary(PlayerView player, AdaptationView adaptation, int level) {
         CatalogIndex catalog = router().index();
         String state = held != null && catalog != null ? heldState(catalog, level) : level == 0 ? ScreenText.NOT_LEARNED.text()
-                : MasterworkMark.levelWords(level, MasterworkMark.bonus(catalog, player, adaptation.skillId(), level, adaptation.maxLevel()),
+                : MasterworkMark.levelWords(level, MasterworkMark.bonus(catalog, player, adaptation, level),
                         adaptation.maxLevel());
         summary.set(UiIcons.adaptation(adaptation), adaptation.name(), state);
         description.setText(LegacyText.strip(adaptation.description()));

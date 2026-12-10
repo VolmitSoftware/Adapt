@@ -145,7 +145,7 @@ final class NetherBench {
     FakeItem held = FakeItem.of(item);
     bench.player.holding(held);
     return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, held, null,
-        null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   /** Puts lava under the player and gives them Hellwalker, so they stride over it. */

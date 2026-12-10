@@ -8,7 +8,6 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
@@ -33,9 +32,7 @@ final class Launches {
 
   /** Whether {@code e} is a click that sets off Earth Mover for someone who has it. */
   static boolean clicked(PlayerInteractEvent e) {
-    InteractAction action = e.action();
-    if ((action != InteractAction.RIGHT_CLICK_BLOCK && action != InteractAction.RIGHT_CLICK_AIR)
-        || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {
+    if (!e.startsItemUse() || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {
       return false;
     }
     PlayerRef player = e.player();

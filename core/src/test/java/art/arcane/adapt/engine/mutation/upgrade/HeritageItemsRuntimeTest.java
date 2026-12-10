@@ -120,12 +120,12 @@ class HeritageItemsRuntimeTest {
   void timeBombsStillThrowAndCraftForAMutatedChronomancerWithFrozenMoment() {
     FakePlayer player = mutated("Clock", "chronos", "excavation");
     player.holding(ChronoTimeBombItem.withData());
-    assertThat(throwBomb(player).isCancelled()).isTrue();
+    assertThat(throwBomb(player).useItem()).isEqualTo(UseResult.DENY);
 
     adapt.core().getAdaptServer().getPlayer(player).getData().getSkillLine("chronos")
         .setAdaptation(registry.getAdaptation(Id.adapt("chronos/upgrade/frozen_moment")), 1);
 
-    assertThat(throwBomb(player).isCancelled()).isFalse();
+    assertThat(throwBomb(player).useItem()).isNotEqualTo(UseResult.DENY);
     assertThat(craft(player, Id.adapt("chronos-time-bomb")).isCancelled()).isFalse();
   }
 
@@ -151,7 +151,7 @@ class HeritageItemsRuntimeTest {
 
   private PlayerInteractEvent throwBomb(FakePlayer player) {
     return adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   private CraftItemEvent craft(FakePlayer player, Id recipe) {

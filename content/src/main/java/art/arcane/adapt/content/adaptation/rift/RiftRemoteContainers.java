@@ -12,14 +12,18 @@ import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.integration.PluginContainer;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.world.Chunks;
+import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.menu.MenuSkin;
+import art.arcane.adapt.platform.menu.WindowLook;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -33,6 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -42,9 +47,10 @@ import java.util.function.Predicate;
  * unloads. Rift Access opens its bound pearl's container through it, Pocket Realm the containers beside its anchors.
  */
 public final class RiftRemoteContainers {
-  static final String SKIN = "rift:remote";
-  static final String KIT = "rift";
+  private static final String SKIN = "rift:remote";
+  private static final String TITLE = "adapt.window.rift_container";
   private static final int PENDING_OPEN_TIMEOUT_TICKS = 40;
+  private static final long BLOCK_WATCH_PERIOD_TICKS = 1L;
   private static final AtomicLong TICKET_OWNER_SEQUENCE = new AtomicLong();
   /** Which registries hold each chunk's shared ticket; the ticket goes when the last holder lets go. Guarded by itself. */
   private static final Map<RiftAccessViewRegistry.ChunkKey, Set<Long>> TICKET_HOLDERS = new HashMap<>();
@@ -282,12 +288,19 @@ public final class RiftRemoteContainers {
         }
         view = openedView;
       } else {
-        view = AdaptApi.platform().menus().openContainer(player, currentBlock, RiftRemoteContainers::skin);
+        view = AdaptApi.platform().menus().openContainer(player, currentBlock, Text.key(TITLE).resolve(player),
+            new WindowLook(SKIN, owner.getSkillId().path(), currentBlock.type()));
       }
 
       if (view == null || !activeViews.activate(session, view)) {
         closeViewIfCurrent(player, view);
         cancelSession(session);
+        return;
+      }
+      if (!watchBlocks(session, target, currentContainerBlocks)) {
+        closeViewIfCurrent(player, view);
+        cancelSession(session);
+        showOpenFailure(player);
         return;
       }
 
@@ -302,9 +315,42 @@ public final class RiftRemoteContainers {
     }
   }
 
-  /** The rift kit's dress for a remote chest of {@code rows}; the container keeps its items, slots and clicks. */
-  static MenuSkin skin(int rows) {
-    return MenuSkin.storage(SKIN, KIT, rows);
+  /**
+   * The remote view skips the vanilla reach check, and on Bukkit that also skips the check that the container is
+   * still there. /setblock, WorldEdit and other plugins replace blocks without an event, so every tick the open view
+   * re-reads its blocks and closes when one is no longer the container it opened.
+   */
+  private boolean watchBlocks(RiftAccessViewRegistry.Session session, Loc target, List<BlockRef> blocks) {
+    List<WatchedBlock> watched = new ArrayList<>(blocks.size());
+    for (BlockRef block : blocks) {
+      watched.add(new WatchedBlock(block, block.type()));
+    }
+    AtomicReference<TaskHandle> task = new AtomicReference<>();
+    TaskHandle handle = AdaptApi.scheduler().repeatAt(target, () -> {
+      if (!acceptingViews.get() || !activeViews.isCurrent(session)) {
+        stopWatching(task);
+        return;
+      }
+      for (WatchedBlock entry : watched) {
+        if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(entry.block().location())) {
+          continue;
+        }
+        if (!entry.block().type().equals(entry.type())) {
+          stopWatching(task);
+          blockChanged(entry.block());
+          return;
+        }
+      }
+    }, BLOCK_WATCH_PERIOD_TICKS, BLOCK_WATCH_PERIOD_TICKS);
+    task.set(handle);
+    return !handle.isCancelled();
+  }
+
+  private static void stopWatching(AtomicReference<TaskHandle> task) {
+    TaskHandle handle = task.get();
+    if (handle != null) {
+      handle.cancel();
+    }
   }
 
   private void closeViewIfCurrent(PlayerRef player, InventoryRef view) {
@@ -504,6 +550,9 @@ public final class RiftRemoteContainers {
       chunkAnchors.putIfAbsent(chunkKey(location), location);
     }
     return new ContainerTargets(Set.copyOf(blockKeys), Map.copyOf(chunkAnchors));
+  }
+
+  private record WatchedBlock(BlockRef block, Id type) {
   }
 
   record ContainerTargets(

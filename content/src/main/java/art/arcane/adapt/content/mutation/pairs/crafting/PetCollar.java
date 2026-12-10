@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.taming.TamingBeastRecall;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -67,7 +68,7 @@ public final class PetCollar extends PairAbility<PetCollar.Config> {
     statLore(v, Format.f(byLevel(getConfig().petsByLevel, level)), 1);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
     if (RECIPE.equals(e.recipeKey())) {
       e.setResult(getActiveLevel(e.player()) > 0 ? collar() : AdaptApi.platform().host().items().empty());
@@ -86,7 +87,7 @@ public final class PetCollar extends PairAbility<PetCollar.Config> {
     PlayerRef player = e.player();
     ItemRef held = player.inventory().mainHand();
     if (e.hand() != Hand.MAIN_HAND || held.data().get(COLLAR) == null || !(e.clicked() instanceof LivingRef pet)
-        || !player.uuid().equals(pet.tameOwner()) || getActiveLevel(player) <= 0) {
+        || !player.uuid().equals(pet.tameOwner()) || getActiveLevel(player) <= 0 || !UseDebounce.mayUse(e)) {
       return;
     }
     Set<String> pets = kept(player);
@@ -98,18 +99,20 @@ public final class PetCollar extends PairAbility<PetCollar.Config> {
     player.inventory().setMainHand(held.amount() > 1 ? held.copyWithAmount(held.amount() - 1)
         : AdaptApi.platform().host().items().empty());
     e.setCancelled(true);
+    UseDebounce.bound(e);
   }
 
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     if (e.hand() == Hand.MAIN_HAND && e.action().isRightClick() && e.clickedBlock() == null) {
-      recall(e.player());
+      recall(e);
     }
   }
 
-  private void recall(PlayerRef player) {
+  private void recall(PlayerInteractEvent e) {
+    PlayerRef player = e.player();
     if ((BindingRoute.bound() || player.isSneaking()) && player.inventory().mainHand().data().get(COLLAR) != null
-        && getActiveLevel(player) > 0 && Parents.learned(player, TamingBeastRecall.ID)) {
+        && getActiveLevel(player) > 0 && Parents.learned(player, TamingBeastRecall.ID) && UseDebounce.mayUse(e)) {
       fire(player, null, player.location(), false);
     }
   }

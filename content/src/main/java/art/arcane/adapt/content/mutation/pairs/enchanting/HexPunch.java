@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -200,7 +201,7 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
     } else {
       target.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0));
       if (target instanceof MobRef mob) {
-        mob.setTarget(null);
+        LoseTarget.drop(mob);
       }
     }
     EnchantingCues.play(this, target.location().add(0, 1D, 0), EnchantingDeclarations.CUE_HEX_STRIKE, FxArgs.EMPTY, FxPriority.COMBAT, player,

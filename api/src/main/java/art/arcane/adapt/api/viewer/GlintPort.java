@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.viewer;
 
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import org.jetbrains.annotations.ApiStatus;
@@ -15,7 +16,7 @@ public interface GlintPort {
   };
 
   static GlintPort current() {
-    return Engine.port(GlintPort.class, NONE);
+    return Presentation.port(GlintPort.class, Engine.port(GlintPort.class, NONE));
   }
 
   default boolean available() {

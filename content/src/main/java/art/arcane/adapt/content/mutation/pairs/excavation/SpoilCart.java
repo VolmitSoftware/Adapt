@@ -12,6 +12,7 @@ import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemHomeChest;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -63,10 +64,8 @@ public final class SpoilCart extends PairAbility<SpoilCart.Config> {
     }
     GolemAnchor anchor = haul.gatherer().state().homeChest();
     WorldRef world = use.player().world();
-    if (anchor == null || !anchor.world().equals(world.uid()) || !world.isChunkLoaded(anchor.x() >> 4, anchor.z() >> 4)) {
-      return Outcome.MISSED;
-    }
-    InventoryRef chest = world.blockAt(anchor.x(), anchor.y(), anchor.z()).container();
+    InventoryRef chest = anchor == null || !anchor.world().equals(world.uid()) ? null
+        : GolemHomeChest.inventory(haul.gatherer());
     if (chest == null) {
       return Outcome.MISSED;
     }

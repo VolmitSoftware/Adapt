@@ -19,14 +19,24 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Furnaces, smokers and blast furnaces finishing one item. Forge's {@code burn} is an instance method that assembles
- * the result itself, so a replaced result is handed to that assembly and a cancelled smelt skips {@code burn}, which
- * also skips crediting the recipe.
+ * Furnaces, smokers and blast furnaces lighting from their fuel and finishing one item. Forge's {@code burn} is an
+ * instance method that assembles the result itself, so a replaced result is handed to that assembly and a cancelled
+ * smelt skips {@code burn}, which also skips crediting the recipe.
  */
 @Mixin(AbstractFurnaceBlockEntity.class)
 public abstract class FurnaceEvents {
     @Unique
     private static ItemStack adapt$replacement;
+    @Unique
+    private static final int FUEL_SLOT = 1;
+
+    @ModifyExpressionValue(method = "serverTick(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;)V",
+        at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;getBurnDuration(Lnet/minecraft/world/item/ItemStack;)I"))
+    private static int adapt$fueling(int duration, @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos pos,
+                                     @Local(argsOnly = true) AbstractFurnaceBlockEntity furnace) {
+        return level instanceof ServerLevel serverLevel ? BlockHooks.fueling(serverLevel, pos, furnace.getItem(FUEL_SLOT), duration) : duration;
+    }
 
     @WrapOperation(method = "serverTick(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;)V",
         at = @At(value = "INVOKE",

@@ -49,9 +49,7 @@ public final class UnarmedHolds {
 
   /** Notes where a thrown creature struck, for whatever follows its flight. */
   public static void impacted(HoldImpact impact) {
-    if (impact.thrown() != null) {
-      IMPACTS.put(impact.thrown().uuid(), impact);
-    }
+    IMPACTS.put(impact.thrown().uuid(), impact);
   }
 
   /** The impact the creature made since last asked, or null. */

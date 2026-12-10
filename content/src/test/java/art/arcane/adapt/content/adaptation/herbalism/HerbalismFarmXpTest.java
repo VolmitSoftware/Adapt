@@ -161,6 +161,35 @@ class HerbalismFarmXpTest {
     assertThat(platform.world().blockAt(4, 61, 4).state().age()).isZero();
   }
 
+  private Id leafAfterCascade(boolean placed) {
+    HerbalismCompostCascade cascade = learn(HerbalismCompostCascade.class, 1);
+    cascade.getConfig().consumeLeaves = true;
+    cascade.getConfig().fillChanceBase = 1;
+    cascade.getConfig().maxFillChance = 1;
+    BlockPos composter = composter("0");
+    platform.world().set(new BlockPos(2, 61, 2), FakeBlockState.of("oak_leaves"));
+    BlockRef leaf = platform.world().blockAt(2, 61, 2);
+    if (placed) {
+      XpProvenance.recordPlacement(leaf);
+    }
+    player.inventory().setItem(9, new FakeItem(Id.minecraft("wheat_seeds"), 1));
+    player.setSneaking(true);
+
+    click(composter);
+
+    return platform.world().blockAt(2, 61, 2).type();
+  }
+
+  @Test
+  void theCascadeLeavesPlacedLeavesAlone() {
+    assertThat(leafAfterCascade(true)).isEqualTo(Id.minecraft("oak_leaves"));
+  }
+
+  @Test
+  void theCascadeCompostsNaturalLeaves() {
+    assertThat(leafAfterCascade(false)).isEqualTo(Id.minecraft("air"));
+  }
+
   @Test
   void placingOrBreakingVinesKelpOrPlacedPropagulesPaysNoHarvestXp() {
     for (String plant : List.of("twisting_vines", "weeping_vines", "cave_vines", "kelp", "mangrove_propagule")) {

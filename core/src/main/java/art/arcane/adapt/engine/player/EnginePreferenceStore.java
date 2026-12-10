@@ -8,6 +8,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -90,6 +91,23 @@ public final class EnginePreferenceStore implements PreferenceStore {
     }
   }
 
+  @Override
+  public void store(Id owner, String preference, @Nullable String value) {
+    Objects.requireNonNull(owner, "owner");
+    Objects.requireNonNull(preference, "preference");
+    profile.requireOwner();
+    boolean changed;
+    if (value == null) {
+      changed = profile.data().getPreferences().remove(owner.toString(), preference);
+    } else {
+      changed = !value.equals(profile.data().getPreferences().get(owner.toString(), preference));
+      profile.data().getPreferences().set(owner.toString(), preference, value);
+    }
+    if (changed) {
+      profile.runtime().requestSave();
+    }
+  }
+
   private String resolvedName(Id owner, String preference) {
     Objects.requireNonNull(owner, "owner");
     Skill<?> skill = skill(owner);
@@ -105,7 +123,7 @@ public final class EnginePreferenceStore implements PreferenceStore {
 
   private <E extends Enum<E>> E resolve(Adaptation<?> adaptation,
                                         art.arcane.adapt.api.preference.PlayerPreference<E> preference) {
-    return PlayerPreferences.resolve(adaptation, profile.data(), PlayerPreferences.editLevel(adaptation,
+    return PlayerPreferences.resolve(adaptation, profile.data(), PlayerPreferences.choiceLevel(adaptation,
         profile.runtime()), preference);
   }
 

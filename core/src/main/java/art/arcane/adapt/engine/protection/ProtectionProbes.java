@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.protection;
 
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -21,7 +22,8 @@ import java.util.Set;
 
 /**
  * Break and pickup attempts that run through every protection plugin, with the online, same-world and region
- * ownership checks Adapt applies before it acts for a player.
+ * ownership checks Adapt applies before it acts for a player. No break, break probe or removal touches a block held by
+ * {@link TemporaryBlocks}.
  */
 
 public final class ProtectionProbes {
@@ -41,7 +43,7 @@ public final class ProtectionProbes {
 
   /** True when no protection plugin vetoes the player breaking the block; the block stays. */
   public static boolean attemptBlockBreakProbe(PlayerRef player, BlockRef block) {
-    if (!canAttemptBlockAction(player, block) || !sameWorld(player, block)) {
+    if (TemporaryBlocks.isHeld(block) || !canAttemptBlockAction(player, block) || !sameWorld(player, block)) {
       return false;
     }
     return port().probeBreak(player, block);
@@ -49,7 +51,7 @@ public final class ProtectionProbes {
 
   /** Fires an ordinary break event every listener sees; true when nobody cancelled it. The block stays. */
   public static boolean callBlockBreak(PlayerRef player, BlockRef block) {
-    return port().callBreak(player, block);
+    return !TemporaryBlocks.isHeld(block) && port().callBreak(player, block);
   }
 
   /** True when no protection plugin vetoes the player using (right-clicking) the block. */
@@ -96,7 +98,7 @@ public final class ProtectionProbes {
    * it. True when allowed; the caller then removes the block without drops.
    */
   public static boolean callRemove(PlayerRef player, BlockRef block) {
-    if (!canAttemptBlockAction(player, block) || !sameWorld(player, block)) {
+    if (TemporaryBlocks.isHeld(block) || !canAttemptBlockAction(player, block) || !sameWorld(player, block)) {
       return false;
     }
     return port().callRemove(player, block);

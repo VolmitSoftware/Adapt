@@ -873,6 +873,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
     }
 
     List<SaveRequest> retryableFailures = new ArrayList<>();
+    List<FencedPlayerSnapshot> fencedOff = new ArrayList<>();
     for (int index = 0; index < batch.requests().size(); index++) {
       SaveRequest request = batch.requests().get(index);
       SQLManager.FencedWriteResult result = results.get(index);
@@ -889,7 +890,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
         try {
           if (result.status() == SQLManager.FencedWriteStatus.FENCED) {
             target.persistForShutdown(request.uuid(), request.json(), request.fencedSnapshot());
-            notifyFenceLost(request.fencedSnapshot());
+            fencedOff.add(request.fencedSnapshot());
           } else {
             target.completeCommittedWrite(request.fencedSnapshot());
           }
@@ -909,14 +910,25 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
         }
       }
     }
+    // The host takes its own player lock here, and it saves while holding that lock, so never call it under ours.
+    for (FencedPlayerSnapshot snapshot : fencedOff) {
+      notifyFenceLost(snapshot);
+    }
     return retryableFailures.isEmpty()
         ? SqlBatchOutcome.SUCCESS
         : retrySqlRequests(retryableFailures);
   }
 
   private void notifyFenceLost(FencedPlayerSnapshot snapshot) {
-    if (snapshot != null) {
+    if (snapshot == null) {
+      return;
+    }
+    try {
       host.fenceLost(snapshot.playerId(), snapshot.ownerToken(), snapshot.epoch());
+    } catch (Throwable error) {
+      AdaptEnvironment.warn("Failed to report the lost persistence fence for " + snapshot.playerId()
+          + ": " + error.getMessage());
+      AdaptEnvironment.error(error);
     }
   }
 

@@ -44,6 +44,9 @@ public final class FrameLimits {
   public static final int MAX_FRAMES_PER_SECOND = 60;
   public static final int VIOLATION_LIMIT = 3;
   public static final long VIOLATION_WINDOW_MILLIS = 10_000L;
+  /** Each negotiation resends the catalog and the art, so a player gets this many per window. */
+  public static final int MAX_NEGOTIATIONS = 3;
+  public static final long NEGOTIATION_WINDOW_MILLIS = 60_000L;
   public static final int MAX_INSIGHT_STATS = InsightView.MAX_STATS;
   public static final int MAX_INSIGHT_EFFECTS = InsightView.MAX_EFFECTS;
   public static final int MAX_INSIGHT_TAGS = InsightView.MAX_TAGS;

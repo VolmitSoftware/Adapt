@@ -147,7 +147,7 @@ public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> 
 
   @Override
   public boolean isPlayerPreferenceVisible(PlayerProfile player, PlayerPreference<?> preference) {
-    return preference != GolemancyPreferences.STATIC_OVERDRIVE || GolemancyRules.unlocked(getLevel(player), getConfig().overdriveLevel);
+    return preference != GolemancyPreferences.STATIC_OVERDRIVE || GolemancyRules.unlocked(ownerEffectLevel(player.uuid()), getConfig().overdriveLevel);
   }
 
   @Override
@@ -239,7 +239,7 @@ public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> 
 
   @Override
   public void onLevelChanged(PlayerRef player, int level) {
-    GolemancySupport.recordOwnerLevel(getId().toString(), player.uuid(), level);
+    GolemancySupport.recordOwnerLevel(getId().toString(), player.uuid(), ownerEffectLevel(player.uuid()));
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -247,7 +247,7 @@ public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> 
     PlayerRef player = e.player();
     AdaptApi.players().find(player).ifPresent((PlayerProfile owner) -> {
       owners.remember(owner);
-      GolemancySupport.recordOwnerLevel(getId().toString(), player.uuid(), getLevel(owner));
+      GolemancySupport.recordOwnerLevel(getId().toString(), player.uuid(), ownerEffectLevel(player.uuid()));
     });
   }
 
@@ -256,7 +256,7 @@ public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> 
     if (owner == null) {
       return handle.ownerLevel(getId().toString());
     }
-    int level = getLevel(owner);
+    int level = ownerEffectLevel(handle.owner());
     handle.recordOwnerLevel(getId().toString(), level);
     return level;
   }

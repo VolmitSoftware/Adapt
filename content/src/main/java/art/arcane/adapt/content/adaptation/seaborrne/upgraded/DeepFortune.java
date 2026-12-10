@@ -159,9 +159,8 @@ public class DeepFortune extends SkillUpgrade<DeepFortune.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    scanCooldowns.clear(e.player().uuid());
     shimmer.forget(e.player().uuid());
   }
 

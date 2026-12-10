@@ -3,7 +3,7 @@
 
 [skill.ranged]
 masterwork_perk = "Called Shot: hold a full draw for {time} to Focus. The shot always pins, pierces {pierce} more targets, and locks on as Heartseeker does."
-masterwork_capstone = "A Called Shot ignores Heavy Draw's slowdown."
+masterwork_capstone = "Called Shot: hold a full draw for only {time} to Focus."
 
 [skill.ranged.mastery]
 long_draw = "Long Draw"
@@ -18,7 +18,7 @@ hobbling_shots = "Shots fired sneaking always pin; shots fired mid-air always le
 skirmisher = "Lunge Shot's backward kick cancels your fall damage."
 
 [ranged.arrow_recovery]
-masterwork = "Arrows that stick in blocks fly straight back to your inventory."
+masterwork = "Arrows that stick in blocks within 8 blocks of you fly straight back to your inventory."
 
 [ranged.web_shot]
 masterwork = "Creatures inside the webs are also pinned."

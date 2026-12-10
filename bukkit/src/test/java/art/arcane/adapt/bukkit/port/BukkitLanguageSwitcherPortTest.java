@@ -1,10 +1,12 @@
 package art.arcane.adapt.bukkit.port;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.bukkit.command.BukkitCommandSource;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.server.ClientUiService;
+import art.arcane.adapt.engine.gui.DialogPrompts;
 import art.arcane.adapt.util.common.scheduling.Tasks;
 import art.arcane.volmlib.util.localization.BukkitLanguageSwitcher;
 import art.arcane.volmlib.util.localization.PluginLanguageService;
@@ -55,6 +57,31 @@ class BukkitLanguageSwitcherPortTest extends AdaptTestBase {
       tasks.verify(() -> Tasks.runEntity(any(), any(Runnable.class)));
     } finally {
       port.close();
+    }
+  }
+
+  @Test
+  void withPaperDialogsAVanillaClientEditsInTheMenuEditor() {
+    BukkitLanguageSwitcher chest = mock(BukkitLanguageSwitcher.class);
+    DialogPrompts dialogs = mock(DialogPrompts.class);
+    when(dialogs.available(any())).thenReturn(true);
+    Player vanillaPlayer = player();
+    AdaptPorts.install(DialogPrompts.class, dialogs);
+    BukkitLanguageSwitcherPort port = new BukkitLanguageSwitcherPort(plugin);
+    try (MockedStatic<BukkitLanguageSwitcher> registration = mockStatic(BukkitLanguageSwitcher.class);
+         MockedStatic<Tasks> tasks = SchedulerForwarding.mockTasks()) {
+      registration.when(() -> BukkitLanguageSwitcher.register(any(), any(), any(), any())).thenReturn(chest);
+      port.open(mock(PluginLanguageService.class));
+
+      port.command(new BukkitCommandSource(vanillaPlayer), EDIT);
+      port.command(new BukkitCommandSource(vanillaPlayer), new String[] {"server", "de_DE"});
+
+      verify(chest, never()).command(eq(vanillaPlayer), eq(EDIT));
+      verify(chest).command(eq(vanillaPlayer), eq(new String[] {"server", "de_DE"}));
+      tasks.verify(() -> Tasks.runEntity(any(), any(Runnable.class)));
+    } finally {
+      port.close();
+      AdaptPorts.uninstall(DialogPrompts.class);
     }
   }
 

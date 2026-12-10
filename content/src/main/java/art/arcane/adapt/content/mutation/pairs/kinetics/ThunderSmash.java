@@ -37,7 +37,7 @@ public final class ThunderSmash extends PairAbility<ThunderSmash.Config> {
     statLore(v, Format.f(getConfig().damage, 1), 1);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && getActiveLevel(p) > 0 && wet(p) && KineticsKit.learned(SeaborneStormStrike.ID, p) > 0) {

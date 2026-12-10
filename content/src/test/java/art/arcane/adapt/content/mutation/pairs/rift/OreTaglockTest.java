@@ -7,6 +7,7 @@ import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
@@ -56,7 +57,7 @@ class OreTaglockTest {
 
     PlayerInteractEvent toss = toss();
 
-    assertThat(toss.isCancelled()).isTrue();
+    assertThat(toss.useItem()).isEqualTo(UseResult.DENY);
     assertThat(ore.isAir()).isTrue();
     assertThat(bench.count(IRON_ORE)).isEqualTo(1);
     assertThat(bench.count(PEARL)).isZero();
@@ -142,6 +143,6 @@ class OreTaglockTest {
   private PlayerInteractEvent toss() {
     bench.player.setSneaking(false);
     return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, null, null));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

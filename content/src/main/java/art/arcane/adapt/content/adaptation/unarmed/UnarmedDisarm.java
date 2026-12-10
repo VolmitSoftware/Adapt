@@ -41,6 +41,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.crafting.CraftingBackpacks;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -144,19 +145,11 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
 
     ItemRef armor = null;
     if (!victimIsPlayer && preferenceEnabled(p, UnarmedPreferences.ARMOR) && ThreadLocalRandom.current().nextDouble() < getConfig().mobArmorDropChance) {
-      armor = takeRandomArmorPiece(victim, empty);
+      armor = takeRandomArmorPiece(p, victim, empty);
     }
 
     if (knocked == null && armor == null) {
       return;
-    }
-
-    if (armor != null) {
-      ItemEntityRef droppedArmor = victim.world().dropItemNaturally(victim.location().add(0, 0.4, 0).position(), armor);
-      droppedArmor.setPickupDelay(getConfig().pickupDelayTicks);
-      if (!UnarmedFx.flyTo(armor, victim.location().add(0, 1.0D, 0), droppedArmor.location())) {
-        spinTrail(droppedArmor, p);
-      }
     }
 
     targetLockUntil.put(victim.uuid(), now + getConfig().targetCooldownMillis);
@@ -185,7 +178,7 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
    */
   private @Nullable ItemRef knockHeld(PlayerRef p, LivingRef victim) {
     EquipmentSlot heldSlot = heldSlot(victim);
-    if (heldSlot == null) {
+    if (heldSlot == null || CraftingBackpacks.isOpen(victim.equipment(heldSlot))) {
       return null;
     }
     ItemRef knocked = victim.equipment(heldSlot).copy();
@@ -270,7 +263,8 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
     return Math.min(1, getConfig().chanceBase + (getLevelPercent(level) * getConfig().chanceFactor));
   }
 
-  private ItemRef takeRandomArmorPiece(LivingRef victim, ItemRef empty) {
+  /** Takes a random worn piece, landing it as an item at the mob's own drop chance as {@link #knockHeld} does. */
+  private ItemRef takeRandomArmorPiece(PlayerRef p, LivingRef victim, ItemRef empty) {
     int worn = 0;
     for (EquipmentSlot slot : ARMOR_SLOTS) {
       if (droppable(victim, slot)) {
@@ -291,6 +285,13 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
       if (pick == 0) {
         ItemRef taken = victim.equipment(slot).copy();
         victim.setEquipment(slot, empty);
+        if (dropsTaken(victim, slot)) {
+          ItemEntityRef dropped = victim.world().dropItemNaturally(victim.location().add(0, 0.4, 0).position(), taken);
+          dropped.setPickupDelay(getConfig().pickupDelayTicks);
+          if (!UnarmedFx.flyTo(taken, victim.location().add(0, 1.0D, 0), dropped.location())) {
+            spinTrail(dropped, p);
+          }
+        }
         return taken;
       }
       pick--;

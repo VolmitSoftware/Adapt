@@ -1,13 +1,21 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.PrepareResultEvent;
+import art.arcane.adapt.platform.event.inventory.SlotKind;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeContainer;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -85,6 +93,30 @@ class EtchedReforgeTest {
         List.of(book(), FakeItem.tool("iron_pickaxe", 250), FakeItem.of("iron_ingot")), FakeItem.of("enchanted_book")));
 
     assertThat(prepared.result().isEmpty()).isTrue();
+  }
+
+  @Test
+  void noEtchedResultIsShownWhileTheCooldownRuns() {
+    EtchedReforge reforge = craft.ability(AbilitySlot.FIRST, 1, EtchedReforge.class);
+    PairCooldowns.set(reforge, 60_000L);
+    FakeContainer table = new FakeContainer(4);
+    craft.bench.player.openMenu(table, new Loc(craft.bench.world, 2D, SignatureBench.Y, 0D));
+    assertThat(prepare(table).result().isEmpty()).isFalse();
+    craft.bench.adapt.post(new InventoryClickEvent(craft.bench.player, InventoryKind.SMITHING, InventoryKind.SMITHING, 3, 3,
+        SlotKind.RESULT, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1, table.item(3), FakeItem.empty()));
+    assertThat(table.item(1).isEmpty()).isTrue();
+
+    assertThat(prepare(table).result().isEmpty()).isTrue();
+  }
+
+  private PrepareResultEvent prepare(FakeContainer table) {
+    table.setItem(0, book());
+    table.setItem(1, FakeItem.tool("iron_pickaxe", 250));
+    table.setItem(2, FakeItem.of("iron_ingot"));
+    PrepareResultEvent prepared = craft.bench.adapt.post(new PrepareResultEvent(craft.bench.player, InventoryKind.SMITHING,
+        List.of(table.item(0), table.item(1), table.item(2)), FakeItem.of("enchanted_book")));
+    table.setItem(3, prepared.result());
+    return prepared;
   }
 
   private static ItemRef book() {

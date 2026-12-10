@@ -66,7 +66,7 @@ public final class EarthClap extends ClapAbility<EarthClap.Config> {
     for (int i = 0; i < torn.size() && !targets.isEmpty(); i++) {
       LivingRef target = targets.get(i % targets.size());
       if (!hurl(player, states.get(i), torn.get(i).center(), target, damage)) {
-        AbilityDamage.deal(target, damage, player);
+        AbilityDamage.repeat(target, damage, player);
       }
     }
     release(player, 0D);
@@ -80,7 +80,7 @@ public final class EarthClap extends ClapAbility<EarthClap.Config> {
     return ThrownPort.current().throwBlock(player, clod, start, velocity, ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_BLOCK)
         .onHit((ThrownHit hit) -> {
           if (hit.entity() != null && hit.entity().uuid().equals(target.uuid())) {
-            AbilityDamage.deal(target, damage, player);
+            AbilityDamage.repeat(target, damage, player);
           }
         }).build()).isPresent();
   }

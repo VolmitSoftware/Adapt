@@ -60,7 +60,7 @@ public final class DissectedGear extends PairAbility<DissectedGear.Config> {
     super.unregister();
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     LocalDate today = LocalDate.now();
     tallies.values().removeIf((Tally tally) -> !tally.counts(today));

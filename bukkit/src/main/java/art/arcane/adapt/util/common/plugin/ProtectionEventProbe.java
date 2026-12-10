@@ -19,11 +19,13 @@
 package art.arcane.adapt.util.common.plugin;
 
 import art.arcane.adapt.Adapt;
+import art.arcane.adapt.bukkit.event.BukkitEventBridge;
 import art.arcane.adapt.util.common.scheduling.J;
 import art.arcane.volmlib.util.event.ProtectionProbe;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
@@ -31,6 +33,8 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
+import org.bukkit.event.EventException;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
@@ -40,8 +44,10 @@ import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.RegisteredListener;
 
 import java.lang.reflect.Constructor;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -54,7 +60,37 @@ public final class ProtectionEventProbe {
   private ProtectionEventProbe() {
   }
 
-  public static void dispatch(Event event) {
+  /**
+   * Asks every listener below MONITOR about an action that is not happening: MONITOR listeners only observe outcomes,
+   * so reward and logging plugins there never see a probe.
+   */
+  public static void probe(Event event) {
+    boolean owner = ACTIVE_PROBES.add(event);
+    try {
+      for (RegisteredListener listener : event.getHandlers().getRegisteredListeners()) {
+        if (listener.getPriority() == EventPriority.MONITOR || !listener.getPlugin().isEnabled()) {
+          continue;
+        }
+        try {
+          listener.callEvent(event);
+        } catch (EventException | RuntimeException failure) {
+          Adapt.error("Could not pass protection probe " + event.getEventName() + " to "
+              + listener.getPlugin().getName(), failure);
+        }
+      }
+    } finally {
+      if (owner) {
+        ACTIVE_PROBES.remove(event);
+        BukkitEventBridge.endDispatch(event);
+      }
+    }
+  }
+
+  /**
+   * Fires an event for an action that does happen to every listener, MONITOR included, while Adapt's own skills
+   * skip it.
+   */
+  public static void announce(Event event) {
     boolean owner = ACTIVE_PROBES.add(event);
     try {
       Bukkit.getPluginManager().callEvent(event);
@@ -74,11 +110,11 @@ public final class ProtectionEventProbe {
   }
 
   public static boolean attemptBlockUse(Player player, Block block, EquipmentSlot hand) {
-    if (!canAttemptBlockAction(player, block)) {
+    if (!canAttemptBlockAction(player, block) || insideSpawnProtection(player, block)) {
       return false;
     }
     PlayerInteractEvent event = ProtectionProbe.blockInteract(player, block, hand);
-    dispatch(event);
+    probe(event);
     return event.useInteractedBlock() != Event.Result.DENY;
   }
 
@@ -87,12 +123,13 @@ public final class ProtectionEventProbe {
       return false;
     }
     PlayerInteractEntityEvent event = ProtectionProbe.entityInteract(player, entity);
-    dispatch(event);
+    probe(event);
     return !event.isCancelled();
   }
 
   public static boolean attemptBlockBreak(Player player, Block block) {
-    if (!canAttemptBlockAction(player, block) || player.getWorld() != block.getWorld()) {
+    if (!canAttemptBlockAction(player, block) || player.getWorld() != block.getWorld()
+        || insideSpawnProtection(player, block)) {
       return false;
     }
 
@@ -100,22 +137,24 @@ public final class ProtectionEventProbe {
   }
 
   public static boolean attemptBlockBreakProbe(Player player, Block block) {
-    if (!canAttemptBlockAction(player, block) || player.getWorld() != block.getWorld()) {
+    if (!canAttemptBlockAction(player, block) || player.getWorld() != block.getWorld()
+        || insideSpawnProtection(player, block)) {
       return false;
     }
 
     BlockBreakEvent event = ProtectionProbe.blockBreak(player, block);
-    dispatch(event);
+    probe(event);
     return !event.isCancelled();
   }
 
   public static boolean attemptBlockPlaceProbe(Player player, Block block) {
-    if (!canAttemptBlockAction(player, block) || player.getWorld() != block.getWorld()) {
+    if (!canAttemptBlockAction(player, block) || player.getWorld() != block.getWorld()
+        || insideSpawnProtection(player, block)) {
       return false;
     }
 
     BlockPlaceEvent event = ProtectionProbe.blockPlace(player, block, EquipmentSlot.HAND);
-    dispatch(event);
+    probe(event);
     return !event.isCancelled() && event.canBuild();
   }
 
@@ -142,7 +181,7 @@ public final class ProtectionEventProbe {
     item.setItemStack(visible);
     try {
       EntityPickupItemEvent event = new EntityPickupItemEvent(entity, item, normalizedRemaining);
-      dispatch(event);
+      probe(event);
       return !event.isCancelled();
     } finally {
       restorePickupStack(item, visible, original, true);
@@ -179,14 +218,14 @@ public final class ProtectionEventProbe {
     try {
       PlayerPickupItemEvent playerEvent = new PlayerPickupItemEvent(player, item, normalizedRemaining);
       playerEvent.setCancelled(!player.getCanPickupItems());
-      dispatch(playerEvent);
+      probe(playerEvent);
       if (playerEvent.isCancelled()) {
         return false;
       }
 
       EntityPickupItemEvent entityEvent = new EntityPickupItemEvent(player, item, normalizedRemaining);
       entityEvent.setCancelled(!player.getCanPickupItems());
-      dispatch(entityEvent);
+      probe(entityEvent);
       return !entityEvent.isCancelled();
     } finally {
       restorePickupStack(item, visible, original, requireLiveEntity);
@@ -209,6 +248,25 @@ public final class ProtectionEventProbe {
     return remaining;
   }
 
+  /**
+   * Vanilla spawn protection, which {@link Player#breakBlock(Block)} and synthetic events both skip: in the main world,
+   * once anyone is op, a non-op player may not break, place or use within the spawn radius.
+   */
+  public static boolean insideSpawnProtection(Player player, Block block) {
+    int radius = Bukkit.getSpawnRadius();
+    if (radius <= 0 || player.isOp()) {
+      return false;
+    }
+    World world = block.getWorld();
+    List<World> worlds = Bukkit.getWorlds();
+    if (world == null || worlds.isEmpty() || !worlds.get(0).equals(world)) {
+      return false;
+    }
+    Location spawn = world.getSpawnLocation();
+    int distance = Math.max(Math.abs(block.getX() - spawn.getBlockX()), Math.abs(block.getZ() - spawn.getBlockZ()));
+    return distance <= radius && !Bukkit.getOperators().isEmpty();
+  }
+
   private static boolean canAttemptBlockAction(Player player, Block block) {
     if (J.isFoliaThreading()) {
       if (!J.isOwnedByCurrentRegion(player) || !J.isOwnedByCurrentRegion(block.getLocation())) {
@@ -225,7 +283,7 @@ public final class ProtectionEventProbe {
     }
     try {
       Event event = ATTEMPT_PICKUP_CONSTRUCTOR.newInstance(player, item, remaining);
-      dispatch(event);
+      probe(event);
       return !(event instanceof Cancellable cancellable) || !cancellable.isCancelled();
     } catch (ReflectiveOperationException error) {
       Adapt.error(error);

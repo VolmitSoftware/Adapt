@@ -1,6 +1,11 @@
 package art.arcane.adapt.engine;
 
+import art.arcane.adapt.api.advancement.AdaptAdvancement;
+import art.arcane.adapt.api.advancement.Milestone;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
+import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.content.adaptation.chronos.ChronosInstantRecall;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -21,6 +26,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -30,6 +36,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
@@ -163,6 +170,37 @@ class ComponentCancellationRulesTest {
     }
   }
 
+  @Test
+  void aComponentHandlerDeclaringIgnoreCancelledFalseIsRejectedBeforeAnyHandlerRegisters() {
+    AdaptEventBus bus = new AdaptEventBus((owner, event, error) -> {
+      throw new AssertionError(error);
+    });
+    FlaggedComponent flagged = new FlaggedComponent();
+
+    IllegalStateException rejected = assertThrows(IllegalStateException.class,
+        () -> new ComponentRegistrar(bus).register(flagged));
+
+    assertTrue(rejected.getMessage().contains(FlaggedComponent.class.getName() + "#settle(Ping)"), rejected.getMessage());
+    assertTrue(rejected.getMessage().contains("@ReceiveCancelledEvents"), rejected.getMessage());
+    bus.post(new Ping());
+    assertEquals(List.of(), flagged.seen);
+  }
+
+  @Test
+  void aComponentHandlerMarkedReceiveCancelledEventsMayKeepTheFlag() {
+    AdaptEventBus bus = new AdaptEventBus((owner, event, error) -> {
+      throw new AssertionError(error);
+    });
+    MarkedComponent marked = new MarkedComponent();
+    Ping cancelled = new Ping();
+    cancelled.setCancelled(true);
+
+    assertTrue(new ComponentRegistrar(bus).register(marked));
+    bus.post(cancelled);
+
+    assertEquals(List.of("settle"), marked.seen);
+  }
+
   private static EntityDeathEvent death() {
     return new EntityDeathEvent(mock(LivingRef.class), null, null, null, DamageCause.CUSTOM, List.of(), 0);
   }
@@ -217,6 +255,85 @@ class ComponentCancellationRulesTest {
     @Handle(priority = EventPriority.HIGH)
     public void marked(Ping event) {
       seen.add("ping-marked");
+    }
+  }
+
+  abstract static class TestComponent implements ContentComponent {
+    final List<String> seen = new ArrayList<>();
+
+    @Override
+    public Id getId() {
+      return Id.of("test", "component");
+    }
+
+    @Override
+    public String getName() {
+      return "component";
+    }
+
+    @Override
+    public String getOwner() {
+      return "test";
+    }
+
+    @Override
+    public boolean isEnabled() {
+      return true;
+    }
+
+    @Override
+    public boolean areParticlesEnabled() {
+      return false;
+    }
+
+    @Override
+    public boolean areSoundsEnabled() {
+      return false;
+    }
+
+    @Override
+    public boolean isRuntimeRegistered() {
+      return false;
+    }
+
+    @Override
+    public List<PlatformNeed> getPlatformNeeds() {
+      return List.of();
+    }
+
+    @Override
+    public List<PlayerPreference<?>> getPlayerPreferences() {
+      return List.of();
+    }
+
+    @Override
+    public List<AdaptAdvancement> getAdvancements() {
+      return List.of();
+    }
+
+    @Override
+    public List<Milestone> getMilestones() {
+      return List.of();
+    }
+  }
+
+  static final class FlaggedComponent extends TestComponent {
+    @Handle(priority = EventPriority.LOW)
+    public void act(Ping event) {
+      seen.add("act");
+    }
+
+    @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+    public void settle(Ping event) {
+      seen.add("settle");
+    }
+  }
+
+  static final class MarkedComponent extends TestComponent {
+    @ReceiveCancelledEvents
+    @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+    public void settle(Ping event) {
+      seen.add("settle");
     }
   }
 

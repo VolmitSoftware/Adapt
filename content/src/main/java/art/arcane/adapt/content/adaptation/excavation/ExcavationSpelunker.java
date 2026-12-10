@@ -133,7 +133,7 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
     scanKey = BindingRoute.on(this, ExcavationDeclarations.SPELUNKER, (PlayerRef p) -> scan(p, true));
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerToggleSneakEvent e) {
     if (e.isSneaking() && BindingRoute.vanilla(e.player(), ExcavationDeclarations.SPELUNKER)) {
       scan(e.player(), false);
@@ -340,7 +340,7 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
             .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.4f, 0.65f));
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityRemoveEvent e) {
     if (e.entity().type().equals(BLOCK_DISPLAY)) {
       markers.forget(e.entity().uuid());
@@ -374,7 +374,7 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
     return new Rgb(255, 255, 255);
   }
 
-  @Handle(ignoreCancelled = false)
+  @Handle
   public void on(PlayerQuitEvent e) {
     UUID playerId = e.player().uuid();
     activeScans.remove(playerId);

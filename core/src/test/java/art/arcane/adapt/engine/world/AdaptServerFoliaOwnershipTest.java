@@ -1,5 +1,6 @@
 package art.arcane.adapt.engine.world;
 
+import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.engine.advancement.AdvancementManager;
@@ -20,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,7 +38,15 @@ class AdaptServerFoliaOwnershipTest extends AdaptTestBase {
     PlayerRef player = mock(PlayerRef.class);
     when(player.uuid()).thenReturn(playerId);
     when(core.getAdvancementManager()).thenReturn(mock(AdvancementManager.class));
-    AdaptPlayer adaptPlayer = new AdaptPlayer(player, new PlayerData());
+    AdaptConfig config = mock(AdaptConfig.class);
+    AdaptConfig.SqlSettings sqlSettings = mock(AdaptConfig.SqlSettings.class);
+    when(config.getSql()).thenReturn(sqlSettings);
+    when(sqlSettings.usesDatabase()).thenReturn(false);
+    AdaptPlayer adaptPlayer;
+    try (MockedStatic<AdaptConfig> configured = mockStatic(AdaptConfig.class)) {
+      configured.when(AdaptConfig::get).thenReturn(config);
+      adaptPlayer = new AdaptPlayer(player, new PlayerData());
+    }
     long onlineAt = 10_000L;
 
     assertThat(adaptPlayer.shouldUnload(onlineAt, true)).isFalse();

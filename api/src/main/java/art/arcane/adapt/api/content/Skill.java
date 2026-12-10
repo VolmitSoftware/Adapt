@@ -159,6 +159,22 @@ public interface Skill<T extends SkillConfig> extends ContentComponent {
   }
 
   /**
+   * The label of the button on the Mastery {@code mastery}'s card that opens its own menu once bought; empty when it
+   * has none.
+   */
+  default Optional<Text> masteryMenu(Id mastery) {
+    return Optional.empty();
+  }
+
+  /**
+   * Opens the menu {@link #masteryMenu} names for {@code player}. False when the Mastery has none or the player did not
+   * buy it. Call on the player's owning thread.
+   */
+  default boolean openMasteryMenu(PlayerRef player, Id mastery) {
+    return false;
+  }
+
+  /**
    * Grants XP at the player's position, with the floating number and ticker line.
    *
    * <p>Every {@code xp} variant does nothing while the skill is disabled, for a player whose data has not loaded, and

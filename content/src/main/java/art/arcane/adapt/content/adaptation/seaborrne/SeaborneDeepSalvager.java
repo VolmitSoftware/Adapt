@@ -62,7 +62,6 @@ import art.arcane.adapt.platform.world.BlockRef;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.Config> {
@@ -185,11 +184,9 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
     shimmer.scan(player, range, verticalRange, preference(player, CONTAINER_TYPES), durationTicks);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent event) {
-    UUID playerId = event.player().uuid();
-    shimmerCooldowns.clear(playerId);
-    shimmer.forget(playerId);
+    shimmer.forget(event.player().uuid());
   }
 
   @Override
@@ -198,7 +195,7 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
     super.unregister();
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(InventoryOpenEvent e) {
     PlayerRef p = e.player();
     BlockRef block = e.holderBlock();

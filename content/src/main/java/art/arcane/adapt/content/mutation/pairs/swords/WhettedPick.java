@@ -40,7 +40,7 @@ public final class WhettedPick extends PairAbility<WhettedPick.Config> {
     statLore(v, Format.pc(byLevel(getConfig().speedPerStepByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     if (getActiveLevel(player) <= 0 || !Honing.freshGrindstoneClick(e) || !ItemKinds.isPickaxe(player.inventory().mainHand())) {

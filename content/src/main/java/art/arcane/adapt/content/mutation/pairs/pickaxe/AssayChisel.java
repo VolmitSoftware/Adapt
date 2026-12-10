@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -78,7 +79,7 @@ public final class AssayChisel extends PairAbility<AssayChisel.Config> {
     for (BlockRef block : vein) {
       PickaxeQuarrySense.showOre(this, player, block.location(), block.type(), PickaxeQuarrySense.oreColor(block.type()), ticks);
     }
-    player.sendActionBar(Text.key(PairMessages.signatureKey(getSlot()) + ".count").with("count", vein.size() + 1)
+    HudStatus.show(player, Text.key(PairMessages.signatureKey(getSlot()) + ".count").with("count", vein.size() + 1)
         .resolve(player));
     return Outcome.INSTANT;
   }

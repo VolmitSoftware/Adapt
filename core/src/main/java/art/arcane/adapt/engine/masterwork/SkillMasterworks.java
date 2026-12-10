@@ -157,6 +157,19 @@ public final class SkillMasterworks {
   }
 
   /**
+   * {@code level} raised by the masterwork bonus when the adaptation's skill is masterworked, up to the bonus past the
+   * adaptation's max level, or up to the max level when it does not scale past it: the level its effects, and the
+   * unlocks and settings that pick between them, act at. 0 or less stays as it is. The active level applies it outside
+   * its cache so a masterwork shows on the next query.
+   */
+  public static int effectLevel(PlayerData data, Adaptation<?> adaptation, int level) {
+    if (level <= 0) {
+      return level;
+    }
+    return level + raisedLevels(data, adaptation, level);
+  }
+
+  /**
    * The levels the bonus adds to an adaptation learned at {@code level}: all of them when it scales past its max level,
    * else only up to its max level.
    */

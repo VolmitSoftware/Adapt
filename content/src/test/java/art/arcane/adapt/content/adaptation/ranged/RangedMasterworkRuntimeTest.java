@@ -79,6 +79,23 @@ class RangedMasterworkRuntimeTest {
   }
 
   @Test
+  void aMasterworkedArrowStuckOutOfReachStaysInTheWorld() {
+    learn(RangedArrowRecovery.class, 1);
+    masterwork();
+    FakeProjectile arrow = world.add(new FakeProjectile(ARROW, new Loc(world, 40D, 61D, 0.5D)));
+    arrow.setShooter(player);
+    arrow.setPickupRule(ArrowPickup.ALLOWED);
+    arrow.data().set(RECOVERY_KEY, (byte) 1);
+
+    adapt.post(new ProjectileHitEvent(arrow, null, world.blockAt(40, 60, 0), null));
+    platform.scheduler().advance(2);
+
+    assertThat(arrow.isValid()).isTrue();
+    assertThat(arrow.pickupRule()).isEqualTo(ArrowPickup.ALLOWED);
+    assertThat(player.inventory().contains(ARROW, 1)).isFalse();
+  }
+
+  @Test
   void anArrowStuckInABlockStaysForPickupWithoutMasterwork() {
     learn(RangedArrowRecovery.class, 1);
     FakeProjectile arrow = stuckArrow();

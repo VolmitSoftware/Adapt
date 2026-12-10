@@ -11,12 +11,12 @@ import art.arcane.adapt.client.view.GuideView;
 import art.arcane.adapt.client.view.MutationSpreadView;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.PreferenceOwner;
+import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
-import art.arcane.adapt.localization.catalog.MasterworkMessages;
 import art.arcane.adapt.pack.PackResources;
 import art.arcane.adapt.pack.menu.PackMenuHost;
-import art.arcane.adapt.pack.surface.PackPrompts;
+import art.arcane.adapt.api.internal.MenuPrompts;
 import art.arcane.adapt.pack.surface.PackSession;
 import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -50,13 +50,13 @@ public final class PackScreens {
   private final PackMenuHost host;
   private final PackViews views;
   private final PackActions actions;
-  private final PackPrompts prompts;
+  private final MenuPrompts prompts;
   private final PackClock clock;
   private final Speaker speaker;
   private final Map<UUID, Long> heard = new ConcurrentHashMap<>();
   private final Map<UUID, PackViewer> viewers = new ConcurrentHashMap<>();
 
-  public PackScreens(PackMenuHost host, PackViews views, PackActions actions, PackPrompts prompts, PackClock clock,
+  public PackScreens(PackMenuHost host, PackViews views, PackActions actions, MenuPrompts prompts, PackClock clock,
                      Speaker speaker) {
     this.host = Objects.requireNonNull(host, "host");
     this.views = Objects.requireNonNull(views, "views");
@@ -329,7 +329,7 @@ public final class PackScreens {
 
   /** Undoes the masterwork of {@code skillId} on the second click of the debug-mode undo at {@code slot}. */
   void unmasterwork(PlayerRef viewer, String skillId, PackSlot slot) {
-    armed(viewer, PackMasterworkScreen.UNDO, slot, MasterworkMessages.UNMASTERWORK_CONFIRM, () -> {
+    armed(viewer, PackMasterworkScreen.UNDO, slot, GuiMessages.PACK_CONFIRM_UNMASTERWORK, () -> {
       String text = actions.unmasterwork(viewer, skillId);
       if (text == null) {
         refuse(viewer, AdaptLanguage.text(GuiMessages.CLIENT_UNAVAILABLE));
@@ -338,6 +338,13 @@ public final class PackScreens {
       sound(viewer, MenuSounds.Action.BACK);
       notice(viewer, text);
     });
+  }
+
+  /** Opens the own menu of the bought Mastery {@code masteryId} of {@code skillId} in place of the page. */
+  void openMasteryMenu(PlayerRef viewer, String skillId, String masteryId) {
+    if (!actions.openMasteryMenu(viewer, skillId, masteryId)) {
+      refuse(viewer, AdaptLanguage.text(GuiMessages.CLIENT_UNAVAILABLE));
+    }
   }
 
   /** Buys the Mastery {@code masteryId} of {@code skillId}, or with a null id its capstone, and shows the page again. */
@@ -630,7 +637,7 @@ public final class PackScreens {
     state.fingerprint = views.fingerprint(viewer);
     state.catalogRevision = catalog.catalog().revision();
     if (!state.notice.isEmpty()) {
-      viewer.sendActionBar(state.notice);
+      AdaptHud.actionBar(viewer, state.notice);
     }
     ChestMenu menu = page.menu().toBuilder().onClose((MenuSession closing) -> closed(viewer, state, closing)).build();
     PackSession open = host.window(viewer);

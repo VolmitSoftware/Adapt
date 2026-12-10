@@ -41,6 +41,11 @@ final class WolfErrands {
   private static final double ARRIVE_SQUARED = 2.25D;
   private static final double DELIVER_SQUARED = 4D;
   private static final long STEP_TICKS = 5L;
+  /**
+   * A trip starts on the wolf's next tick: a bite sends it from inside the wolf's goal tick, where removing its follow
+   * goal breaks the selector the game is iterating.
+   */
+  private static final long BEGIN_DELAY_TICKS = 1L;
   private static final Id FOLLOW_OWNER = Id.minecraft("follow_owner");
   /** The wolf's follow goal priority in vanilla, for platforms that cannot read it back. */
   private static final int FOLLOW_OWNER_PRIORITY = 6;
@@ -140,7 +145,7 @@ final class WolfErrands {
       release(errand);
       return false;
     }
-    if (!AdaptApi.scheduler().runEntity(wolf, () -> begin(errand), () -> finish(errand))) {
+    if (!AdaptApi.scheduler().runEntity(wolf, () -> begin(errand), BEGIN_DELAY_TICKS, () -> finish(errand))) {
       finish(errand);
       return false;
     }

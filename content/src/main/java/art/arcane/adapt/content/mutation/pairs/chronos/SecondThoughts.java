@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Chronos leading Enchanting, third ability: a Second Chance rewind soon after you enchant undoes the enchant. The
- * item comes back plain, and the levels and lapis it cost return.
+ * item comes back plain, the levels and lapis it cost return, and the table shows the same offers as before.
  */
 public final class SecondThoughts extends RewindAbility<SecondThoughts.Config> {
   private static final Id LAPIS = Id.minecraft("lapis_lazuli");
@@ -54,7 +54,7 @@ public final class SecondThoughts extends RewindAbility<SecondThoughts.Config> {
     PlayerRef player = e.player();
     if (!e.isCancelled() && !e.enchantsToAdd().isEmpty() && getActiveLevel(player) > 0) {
       lastEnchant.put(player.uuid(), new Enchanted(e.item().type(), Map.copyOf(e.enchantsToAdd()), e.button() + 1,
-          System.currentTimeMillis()));
+          player.enchantmentSeed(), System.currentTimeMillis()));
     }
   }
 
@@ -77,6 +77,7 @@ public final class SecondThoughts extends RewindAbility<SecondThoughts.Config> {
         inventory.setItem(slot, item);
         drainGlint(player, inventory, slot);
         player.setLevel(player.level() + enchanted.cost());
+        player.setEnchantmentSeed(enchanted.seed());
         Loc hand = player.eyeLocation().add(player.eyeLocation().direction().multiply(0.6D)).add(0D, -0.4D, 0D);
         ChronosFidelity.fly(AdaptApi.platform().host().items().create(LAPIS, enchanted.cost()), hand, player);
         ChronosFidelity.accent(this, hand, ChronosCues.SAND_POUR, FxArgs.EMPTY, player);
@@ -112,7 +113,8 @@ public final class SecondThoughts extends RewindAbility<SecondThoughts.Config> {
     lastEnchant.remove(e.player().uuid());
   }
 
-  private record Enchanted(Id type, Map<Id, Integer> enchants, int cost, long at) {
+  /** {@code seed} is the enchanting seed before the enchant, so an undo brings back the offers already seen. */
+  private record Enchanted(Id type, Map<Id, Integer> enchants, int cost, int seed, long at) {
   }
 
   @ConfigDescription("A Second Chance rewind soon after enchanting undoes the enchant and gives back its price.")

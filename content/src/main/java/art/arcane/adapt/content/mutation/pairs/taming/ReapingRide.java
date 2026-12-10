@@ -37,6 +37,10 @@ import java.util.List;
  * you pass, as Harvest & Replant does from the saddle.
  */
 public final class ReapingRide extends PairAbility<ReapingRide.Config> {
+  private static final Id AIR = Id.minecraft("air");
+  /** A mount in a field stands on farmland, 15/16 high, so the crop block is the one half a block above its feet. */
+  private static final double CROP_PROBE_LIFT = 0.5D;
+
   public ReapingRide(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_hoe"));
     requires(HerbalismReplant.ID);
@@ -91,7 +95,7 @@ public final class ReapingRide extends PairAbility<ReapingRide.Config> {
     List<BlockRef> ripe = new ArrayList<>();
     for (int lane = 0; lane < width; lane++) {
       int offset = lane - ((width - 1) / 2);
-      Loc at = mount.location().add(side.x() * offset, 0D, side.z() * offset);
+      Loc at = mount.location().add(side.x() * offset, CROP_PROBE_LIFT, side.z() * offset);
       BlockRef crop = at.world().blockAt(at);
       if (ripe(player, crop)) {
         ripe.add(crop);
@@ -116,10 +120,22 @@ public final class ReapingRide extends PairAbility<ReapingRide.Config> {
         && canBlockBreak(player, crop.location());
   }
 
-  /** Harvests and replants {@code crop}; in a wave the drops fly to the rider and land at the rider's feet. */
+  /**
+   * Harvests and replants {@code crop}; in a wave the drops fly to the rider and land at the rider's feet. The replant
+   * takes one seed from the harvest, else one from the rider's inventory, else the ground is left bare.
+   */
   private void reap(PlayerRef player, BlockRef crop, boolean toInventory, boolean wave) {
     BlockStateRef state = crop.state();
+    Id seed = state.placementItem();
+    boolean replanted = false;
     for (ItemRef drop : crop.drops(player.inventory().mainHand(), player)) {
+      if (!replanted && drop.type().equals(seed) && drop.amount() > 0) {
+        drop.setAmount(drop.amount() - 1);
+        replanted = true;
+        if (drop.amount() <= 0) {
+          continue;
+        }
+      }
       if (wave && !toInventory && GuardFx.flyIn(drop, crop.center(), player)) {
         ItemEntityRef landed = player.world().dropItemNaturally(player.location().position(), drop);
         if (landed != null) {
@@ -139,7 +155,11 @@ public final class ReapingRide extends PairAbility<ReapingRide.Config> {
         }
       }
     }
-    crop.setState(state.with("age", "0"), false);
+    if (replanted || player.inventory().removeItem(seed, 1) == 1) {
+      crop.setState(state.with("age", "0"), false);
+    } else {
+      crop.setType(AIR, false);
+    }
     GuardFx.cue(this, crop.center(), TamingDeclarations.CUE_REAP, FxArgs.builder().build(), FxPriority.TRAIL, player,
         (FxEmitter fx) -> fx.burst(Particles.HAPPY_VILLAGER, 2, 0.3D));
   }

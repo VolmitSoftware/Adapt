@@ -7,6 +7,7 @@ import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.HurtCooldownMob;
 import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -64,6 +65,25 @@ class RedHaymakerTest {
     assertThat(zombie.damageTaken()).isCloseTo(2D, within(1.0E-6D));
     bench.advance(80);
     assertThat(zombie.damageTaken()).isCloseTo(4D, within(1.0E-6D));
+  }
+
+  @Test
+  void theBleedTakesTheHurtCooldownOfTheAttackersSwings() {
+    HurtCooldownMob guarded = HurtCooldownMob.zombie(bench.world, -0.5D, SignatureBench.Y, 2.5D);
+    learn(1);
+    tide(8D);
+    moves.finish(guarded, 1);
+    double finished = guarded.damageTaken();
+
+    for (int second = 0; second < 4; second++) {
+      guarded.tick(20);
+      bench.advance(19);
+      guarded.damage(5D, bench.player);
+      bench.advance(1);
+    }
+
+    assertThat(finished).isPositive();
+    assertThat(guarded.damageTaken()).isCloseTo(finished + 20D, within(1.0E-6D));
   }
 
   @Test

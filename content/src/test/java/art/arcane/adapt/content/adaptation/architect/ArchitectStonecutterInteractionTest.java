@@ -68,7 +68,7 @@ class ArchitectStonecutterInteractionTest {
         doReturn(null).when(adaptation).resolveInteractContext(eq(player), any(Loc.class), any());
         doReturn(0).when(adaptation).getActiveLevel(player);
         PlayerInteractEvent event = new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, null,
-            null, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT);
+            null, BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT);
         adaptation.on(event);
         if (permitted) verify(adaptation).resolveInteractContext(eq(player), any(Loc.class), any());
         else verify(adaptation, never()).resolveInteractContext(eq(player), any(Loc.class), any());
@@ -85,7 +85,7 @@ class ArchitectStonecutterInteractionTest {
         bench.player.setSneaking(true);
 
         bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-            bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+            bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
         assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains(reason));
     }
@@ -96,7 +96,7 @@ class ArchitectStonecutterInteractionTest {
         bench.player.setSneaking(true);
 
         bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
-            bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+            bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
         assertThat(bench.player.actionBars()).isEmpty();
     }

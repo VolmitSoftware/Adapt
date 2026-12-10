@@ -71,6 +71,7 @@ import art.arcane.adapt.content.adaptation.discovery.blocks.DiscoveryFuel;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.ExplorersLuck;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.Omniscience;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
+import art.arcane.adapt.content.motion.RideTracker;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -81,6 +82,7 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityMountEvent;
 import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
@@ -139,6 +141,8 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   private final Map<UUID, Map<UUID, Integer>> studiedGlows = playerState();
   private final Map<UUID, Map<UUID, Long>> fightHits = playerState();
   private final Map<UUID, Map<UUID, Long>> fightStrikes = playerState();
+  private final RideTracker rides = new RideTracker(playerState(), (EntityRef vehicle) -> true,
+      (PlayerRef rider, EntityRef vehicle, double distance) -> discoverChunk(rider, rider.location()));
   private int targetCursor;
 
 
@@ -343,6 +347,18 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     return Map.of("range", Format.f(getConfig().capstoneStudiedRange, 0));
   }
 
+  @Override
+  public Optional<Text> masteryMenu(Id mastery) {
+    return Scholar.ID.equals(mastery) && adaptation(DiscoveryUnity.class).isPresent() ? Optional.of(Scholar.menuLabel())
+        : Optional.empty();
+  }
+
+  @Override
+  public boolean openMasteryMenu(PlayerRef player, Id mastery) {
+    return Scholar.ID.equals(mastery)
+        && adaptation(DiscoveryUnity.class).map((DiscoveryUnity unity) -> Scholar.open(unity, player)).orElse(false);
+  }
+
   private <A extends Adaptation<?>> Optional<A> adaptation(Class<A> type) {
     for (Adaptation<?> adaptation : getAdaptations()) {
       if (type.isInstance(adaptation)) {
@@ -527,13 +543,23 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
       return;
     }
     PlayerRef p = e.player();
-    shouldReturnForPlayer(p, e, () -> {
-      PlayerProfile profile = getPlayer(p);
-      if (profile != null && profile.discoverChunk(to.world().uid(), to.chunkX(), to.chunkZ())) {
-        chunk.awardSilent(p, getConfig().discoverChunkXP);
-        found(p, to, true);
-      }
-    });
+    shouldReturnForPlayer(p, e, () -> discoverChunk(p, to));
+  }
+
+  /** Bukkit fires no move event for a passenger of a living mount they do not steer, so the tick samples rides. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityMountEvent e) {
+    if (e.entity() instanceof PlayerRef p) {
+      rides.mounted(p, e.mount());
+    }
+  }
+
+  private void discoverChunk(PlayerRef p, Loc at) {
+    PlayerProfile profile = getPlayer(p);
+    if (at.world() != null && profile != null && profile.discoverChunk(at.world().uid(), at.chunkX(), at.chunkZ())) {
+      chunk.awardSilent(p, getConfig().discoverChunkXP);
+      found(p, at, true);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -776,6 +802,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     if (!isEnabled()) {
       return;
     }
+    rides.tick(this::shouldReturnForPlayer);
 
     List<PlayerProfile> online = AdaptApi.players().online();
     int size = online.size();

@@ -6,6 +6,8 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.testkit.FakeBlockState;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,14 +36,17 @@ class ScarecrowDecoyTest {
   }
 
   @Test
-  void aDecoyLeftOnFarmlandIsLeftAgainLonger() {
+  void aDecoyLeftOnFarmlandIsStretchedWhereItStandsAndTendsTheCrops() {
     bench.ability("stealth", "herbalism", AbilitySlot.SECOND, 1);
-    assertThat(bench.handler("stealth", "herbalism", AbilitySlot.SECOND, ScarecrowDecoy.class)).isNotNull();
+    bench.handler("stealth", "herbalism", AbilitySlot.SECOND, ScarecrowDecoy.class).getConfig().growChance = 1D;
     bench.world.set(0, SignatureBench.Y - 1, 0, "farmland");
+    bench.world.set(1, SignatureBench.Y - 1, 0, "farmland");
+    bench.world.set(new BlockPos(1, SignatureBench.Y, 0), FakeBlockState.of("wheat").with("age", "0"));
 
     EntityRef first = PairTests.decoy(bench);
 
-    assertThat(standing().uuid()).isNotEqualTo(first.uuid());
+    assertThat(standing().uuid()).isEqualTo(first.uuid());
+    assertThat(bench.world.blockAt(1, SignatureBench.Y, 0).state().age()).isEqualTo(1);
   }
 
   @Test

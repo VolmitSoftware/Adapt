@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -58,14 +59,14 @@ public final class WorkshopGolems extends PairAbility<WorkshopGolems.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(InventoryCloseEvent e) {
     if (e.viewKind() == InventoryKind.WORKBENCH) {
       loans.settle(e.player());
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     loans.settle(e.player());
   }
@@ -86,12 +87,24 @@ public final class WorkshopGolems extends PairAbility<WorkshopGolems.Config> {
         continue;
       }
       BlockRef block = at.world().blockAt(chest.x(), chest.y(), chest.z());
-      InventoryRef inventory = block.location().distanceSquared(at) <= radius * radius ? block.container() : null;
+      InventoryRef inventory = block.location().distanceSquared(at) <= radius * radius && mayOpen(player, block)
+          ? block.container() : null;
       if (inventory != null && !chests.contains(inventory)) {
         chests.add(inventory);
       }
     }
     return loans.lend(player, chests, Integer.MAX_VALUE, getConfig().mostStacks) > 0 ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  /** Access can be lost after the chest was linked, so it is checked each time the chest would lend. */
+  private boolean mayOpen(PlayerRef player, BlockRef block) {
+    List<BlockRef> blocks = ProtectionProbes.containerBlocks(block, true);
+    for (BlockRef part : blocks) {
+      if (!canAccessChest(player, part.location())) {
+        return false;
+      }
+    }
+    return ProtectionProbes.attemptContainerOpen(player, blocks);
   }
 
   @ConfigDescription("Crafting tables lend the stacks of your golems' home chests nearby to your inventory while they are open.")

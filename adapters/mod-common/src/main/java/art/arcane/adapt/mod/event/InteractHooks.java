@@ -3,7 +3,9 @@ package art.arcane.adapt.mod.event;
 import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.mod.platform.world.ModBlockRef;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
@@ -12,6 +14,8 @@ import art.arcane.adapt.platform.event.player.PlayerBucketEmptyEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import net.minecraft.core.BlockPos;
@@ -114,9 +118,8 @@ public final class InteractHooks {
         }
         BlockPos pos = hit.getBlockPos();
         Vec3 offset = hit.getLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
-        PlayerInteractEvent event = ModEvents.post(new PlayerInteractEvent(ModRefs.player(player), InteractAction.RIGHT_CLICK_BLOCK,
-            ModConversions.hand(hand), ModRefs.item(stack), ModRefs.block(HookCompat.level(player), pos), ModConversions.face(hit.getDirection()),
-            ModRefs.vec(offset), UseResult.DEFAULT, UseResult.DEFAULT));
+        PlayerInteractEvent event = ModEvents.post(blockClick(ModRefs.player(player), ModConversions.hand(hand), ModRefs.item(stack),
+            ModRefs.block(HookCompat.level(player), pos), ModConversions.face(hit.getDirection()), ModRefs.vec(offset)));
         state.useBlock = event.useBlock();
         state.useItem = event.useItem();
         state.active = true;
@@ -133,15 +136,14 @@ public final class InteractHooks {
     /**
      * The use-item packet. As Paper does, it ray traces the player's view: on a block it reuses the
      * outcome of the block click for the same block, hand and item, else posts a right click on that
-     * block; on nothing it posts a right click on air. True when the item use was denied.
+     * block; on nothing it posts a right click on air. Only a packet that hit a block ends the block
+     * click. True when the item use was denied.
      */
     public static boolean rightClickAir(ServerPlayer player, InteractionHand hand) {
-        InteractState state = ((InteractState.Holder) player.gameMode).adapt$interactState();
-        boolean fired = state.fired;
-        state.fired = false;
         if (!ModEvents.listening(PlayerInteractEvent.class)) {
             return false;
         }
+        InteractState state = ((InteractState.Holder) player.gameMode).adapt$interactState();
         ItemStack stack = player.getItemInHand(hand);
         Vec3 eye = player.getEyePosition();
         Vec3 end = eye.add(player.getViewVector(1.0F).scale(HookCompat.blockReach(player)));
@@ -149,24 +151,52 @@ public final class InteractHooks {
         boolean denied;
         if (hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK) {
             BlockPos pos = blockHit.getBlockPos();
-            if (fired && pos.equals(state.pos) && state.hand == hand && HookCompat.sameItem(state.stack, stack)) {
+            boolean reused = reusesBlockClick(state.fired, state.pos, state.hand, HookCompat.sameItem(state.stack, stack), pos, hand);
+            state.fired = false;
+            if (reused) {
                 denied = state.useItem == UseResult.DENY;
             } else {
                 Vec3 offset = blockHit.getLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
-                PlayerInteractEvent event = ModEvents.post(new PlayerInteractEvent(ModRefs.player(player), InteractAction.RIGHT_CLICK_BLOCK,
-                    ModConversions.hand(hand), ModRefs.item(stack), ModRefs.block(HookCompat.level(player), pos), ModConversions.face(blockHit.getDirection()),
-                    ModRefs.vec(offset), UseResult.DEFAULT, UseResult.DEFAULT));
+                PlayerInteractEvent event = ModEvents.post(useItemClick(ModRefs.player(player), ModConversions.hand(hand), ModRefs.item(stack),
+                    ModRefs.block(HookCompat.level(player), pos), ModConversions.face(blockHit.getDirection()), ModRefs.vec(offset)));
                 denied = event.useItem() == UseResult.DENY;
             }
         } else {
-            PlayerInteractEvent event = ModEvents.post(new PlayerInteractEvent(ModRefs.player(player), InteractAction.RIGHT_CLICK_AIR,
-                ModConversions.hand(hand), ModRefs.item(stack), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+            PlayerInteractEvent event = ModEvents.post(useItemClick(ModRefs.player(player), ModConversions.hand(hand), ModRefs.item(stack),
+                null, null, null));
             denied = event.useItem() == UseResult.DENY;
         }
         if (denied) {
             player.containerMenu.sendAllDataToRemote();
         }
         return denied;
+    }
+
+    /** The right click on a block a use-item-on packet posts, before vanilla uses the block or the item. */
+    static PlayerInteractEvent blockClick(PlayerRef player, Hand hand, ItemRef item, BlockRef block, BlockFace face,
+                                          art.arcane.adapt.platform.value.Vec3 offset) {
+        return new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, hand, item, block, face, offset, UseResult.DEFAULT,
+            UseResult.DEFAULT);
+    }
+
+    /**
+     * Whether a use-item packet whose ray hit {@code hit} only completes the block click before it, as Paper decides:
+     * the click fired and was on the same block with the same hand and the same item, components included.
+     */
+    static boolean reusesBlockClick(boolean fired, BlockPos clicked, InteractionHand clickedHand, boolean sameItem, BlockPos hit,
+                                    InteractionHand hand) {
+        return fired && hit.equals(clicked) && clickedHand == hand && sameItem;
+    }
+
+    /**
+     * The right click a use-item packet posts when it does not complete the block click: on the block its ray hit, or
+     * on air when {@code block} is null. Either way the block use is denied, as Paper posts it, so handlers that ignore
+     * cancelled events see one block click per gesture.
+     */
+    static PlayerInteractEvent useItemClick(PlayerRef player, Hand hand, ItemRef item, BlockRef block, BlockFace face,
+                                            art.arcane.adapt.platform.value.Vec3 offset) {
+        InteractAction action = block == null ? InteractAction.RIGHT_CLICK_AIR : InteractAction.RIGHT_CLICK_BLOCK;
+        return new PlayerInteractEvent(player, action, hand, item, block, face, offset, UseResult.DENY, UseResult.DEFAULT);
     }
 
     /** Stepping on or into a block a player triggers (plates, tripwire, farmland, eggs, ore, sensors, dripleaf). True when a handler denied the block use. */

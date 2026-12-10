@@ -106,7 +106,7 @@ public final class ThornedMasonry extends PairAbility<ThornedMasonry.Config> {
         }
         AdaptApi.scheduler().runEntity(mob, () -> {
           double before = mob.health();
-          AbilityDamage.deal(mob, damage, owner);
+          AbilityDamage.repeat(mob, damage, owner);
           double lost = Math.max(0D, before - mob.health());
           if (lost > 0D) {
             AdaptApi.scheduler().runEntity(owner, () -> owner.heal(lost * share));

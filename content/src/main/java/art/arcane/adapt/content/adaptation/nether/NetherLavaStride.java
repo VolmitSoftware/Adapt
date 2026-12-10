@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.nether;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -37,7 +38,7 @@ public final class NetherLavaStride {
       return;
     }
     HUNGRY_AT.put(p.uuid(), now);
-    p.sendActionBar(TextFormat.GRAY + Text.key(HUNGRY).resolve(p));
+    HudStatus.show(p, TextFormat.GRAY + Text.key(HUNGRY).resolve(p));
   }
 
   public static void forget(UUID player) {

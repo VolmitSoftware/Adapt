@@ -81,7 +81,7 @@ public final class SpringbackRiposte extends PairAbility<SpringbackRiposte.Confi
 
   private void onKip(PlayerRef player) {
     EntityRef attacker = attackers.remove(player.uuid());
-    Vec3 jump = player.velocity().withY(0D);
+    Vec3 jump = AgilityMoves.thrown(player).withY(0D);
     if (attacker == null || !attacker.isValid() || jump.lengthSquared() <= 1.0E-4D) {
       return;
     }

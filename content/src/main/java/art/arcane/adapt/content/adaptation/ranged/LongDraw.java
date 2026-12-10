@@ -33,12 +33,7 @@ public final class LongDraw {
     }
   }
 
-  /** The capstone: a Called Shot {@code arrow} keeps Heavy Draw's damage but not its slowdown. */
-  public static void called(ProjectileRef arrow) {
-    DRAWN.set(arrow, true);
-  }
-
-  /** Whether {@code projectile} was loosed from a Long Draw or as a capstone Called Shot: Heavy Draw keeps its damage but not its slowdown. */
+  /** Whether {@code projectile} was loosed from a Long Draw: Heavy Draw keeps its damage but not its slowdown. */
   static boolean drawn(ProjectileRef projectile) {
     return DRAWN.getOrDefault(projectile, false);
   }

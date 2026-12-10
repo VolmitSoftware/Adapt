@@ -35,7 +35,10 @@ import art.arcane.adapt.content.golem.ServantFrame;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.item.OwnerBoundDrop;
 import art.arcane.adapt.content.golem.reveal.GolemLabelPolicy;
+import art.arcane.adapt.api.player.PlayerDirectory;
+import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.AdaptServer;
+import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -362,6 +365,41 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
   }
 
   @Test
+  void aMasterworkedBindingChargesTheMaxLevelTithe() {
+    Ritual plain = ritual(GolemCoreType.BLANK);
+    try (plain) {
+      plain.click(plain.ironGolem());
+      plain.finish();
+      verify(plain.owner).giveExpLevels(-1);
+    }
+    Ritual masterworked = ritual(GolemCoreType.BLANK);
+    try (masterworked) {
+      masterworked.masterwork();
+      masterworked.click(masterworked.ironGolem());
+      masterworked.finish();
+
+      verify(masterworked.owner).giveExpLevels(-1);
+    }
+  }
+
+  @Test
+  void aMasterworkedRitualTakesHalfAsLong() {
+    Ritual plain = ritual(GolemCoreType.BLANK);
+    try (plain) {
+      plain.click(plain.ironGolem());
+      plain.hud.verify(() -> HudStatus.duration(eq(plain.ownerId), eq(plain.learned), anyLong(), eq(2000L)));
+    }
+    Ritual masterworked = ritual(GolemCoreType.BLANK);
+    try (masterworked) {
+      masterworked.masterwork();
+
+      masterworked.click(masterworked.ironGolem());
+
+      masterworked.hud.verify(() -> HudStatus.duration(eq(masterworked.ownerId), eq(masterworked.learned), anyLong(), eq(1000L)));
+    }
+  }
+
+  @Test
   void theTithesTheLoreShowsAreTheTithesABindingCharges() {
     GolemAnimusBinding.Config config = adaptation.getConfig();
 
@@ -657,6 +695,7 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
     private final MockedStatic<OwnerBoundDrop> drops;
     private final MockedStatic<HudStatus> hud;
     private final MockedStatic<GolemScale> scales;
+    private final AdaptServer server = mock(AdaptServer.class);
 
     private Ritual(GolemAnimusBinding learned, GolemCoreType core) {
       this.learned = learned;
@@ -677,7 +716,6 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
       when(registry.bind(any(), any(), any(), any())).thenReturn(mock(GolemHandle.class));
       runtime.when(GolemancyRuntime::registry).thenReturn(Optional.of(registry));
       runtime.when(GolemancyRuntime::bindListener).thenReturn(mock(GolemBindListener.class));
-      AdaptServer server = mock(AdaptServer.class);
       when(GolemAnimusBindingExecutionTest.this.core.getAdaptServer()).thenReturn(server);
       scheduling = mockStatic(AdaptApi.class, CALLS_REAL_METHODS);
       scheduling.when(AdaptApi::scheduler).thenReturn(adaptScheduler);
@@ -724,6 +762,24 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
       when(golem.isAware()).thenReturn(true);
       when(golem.height()).thenReturn(1.9D);
       return golem;
+    }
+
+    private MobRef ironGolem() {
+      MobRef golem = golem("iron_golem");
+      when(golem.isPlayerCreated()).thenReturn(true);
+      return golem;
+    }
+
+    /** Masterworks Golemancy for the owner. */
+    private void masterwork() {
+      AdaptPlayer adaptPlayer = mock(AdaptPlayer.class);
+      PlayerData data = mock(PlayerData.class);
+      when(server.getOnlineAdaptPlayer(ownerId)).thenReturn(adaptPlayer);
+      when(adaptPlayer.getData()).thenReturn(data);
+      when(data.isMasterworked(SkillGolemancy.ID)).thenReturn(true);
+      PlayerDirectory players = mock(PlayerDirectory.class);
+      when(players.find(ownerId)).thenReturn(Optional.empty());
+      scheduling.when(AdaptApi::players).thenReturn(players);
     }
 
     private MobRef servant(UUID servantOwner) {

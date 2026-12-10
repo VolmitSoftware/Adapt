@@ -119,30 +119,30 @@ public class PlayerData {
   private Boolean mutationNoticeSent;
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
-  private List<String> masterworks;
+  private volatile List<String> masterworks;
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
   @EqualsAndHashCode.Exclude
   @ToString.Exclude
-  private transient volatile Set<Id> masterworkIds;
+  private transient volatile IdIndex masterworkIndex;
   /** Knowledge paid for each bought Mastery, by Mastery id. Saved even when empty: a file without it predates Masteries. */
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
-  private Map<String, Integer> masteries = new TreeMap<>();
+  private volatile Map<String, Integer> masteries = new TreeMap<>();
   /** Knowledge paid for each bought capstone, by skill id. */
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
-  private Map<String, Integer> capstones = new TreeMap<>();
+  private volatile Map<String, Integer> capstones = new TreeMap<>();
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
   @EqualsAndHashCode.Exclude
   @ToString.Exclude
-  private transient volatile Set<Id> masteryIds;
+  private transient volatile IdIndex masteryIndex;
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
   @EqualsAndHashCode.Exclude
   @ToString.Exclude
-  private transient volatile Set<Id> capstoneIds;
+  private transient volatile IdIndex capstoneIndex;
   private KMap<String, Double> stats = new KMap<>();
   private String last = "none";
   private KSet<String> advancements = new KSet<>();
@@ -851,12 +851,13 @@ public class PlayerData {
    * and is safe from any thread.
    */
   public boolean isMasterworked(Id skill) {
-    Set<Id> ids = masterworkIds;
-    if (ids == null) {
-      ids = parseMasterworks(masterworks);
-      masterworkIds = ids;
+    List<String> saved = masterworks;
+    IdIndex index = masterworkIndex;
+    if (index == null || index.source() != saved) {
+      index = new IdIndex(saved, parseMasterworks(saved));
+      masterworkIndex = index;
     }
-    return skill != null && ids.contains(skill);
+    return skill != null && index.ids().contains(skill);
   }
 
   /** The skills the player masterworked, sorted by id. */
@@ -896,28 +897,31 @@ public class PlayerData {
       saved.add(id.toString());
     }
     saved.sort(Comparator.naturalOrder());
-    masterworks = saved.isEmpty() ? null : List.copyOf(saved);
-    masterworkIds = Set.copyOf(ids);
+    List<String> stored = saved.isEmpty() ? null : List.copyOf(saved);
+    masterworks = stored;
+    masterworkIndex = new IdIndex(stored, Set.copyOf(ids));
   }
 
   /** Whether the player bought the Mastery; as cheap and as thread-safe as {@link #isMasterworked}. */
   public boolean hasMastery(Id mastery) {
-    Set<Id> ids = masteryIds;
-    if (ids == null) {
-      ids = parseMasterworks(List.copyOf(masteries.keySet()));
-      masteryIds = ids;
+    Map<String, Integer> owned = masteries;
+    IdIndex index = masteryIndex;
+    if (index == null || index.source() != owned) {
+      index = new IdIndex(owned, parseMasterworks(List.copyOf(owned.keySet())));
+      masteryIndex = index;
     }
-    return mastery != null && ids.contains(mastery);
+    return mastery != null && index.ids().contains(mastery);
   }
 
   /** Whether the player bought the capstone of the skill; as cheap and as thread-safe as {@link #isMasterworked}. */
   public boolean hasCapstone(Id skill) {
-    Set<Id> ids = capstoneIds;
-    if (ids == null) {
-      ids = parseMasterworks(List.copyOf(capstones.keySet()));
-      capstoneIds = ids;
+    Map<String, Integer> owned = capstones;
+    IdIndex index = capstoneIndex;
+    if (index == null || index.source() != owned) {
+      index = new IdIndex(owned, parseMasterworks(List.copyOf(owned.keySet())));
+      capstoneIndex = index;
     }
-    return skill != null && ids.contains(skill);
+    return skill != null && index.ids().contains(skill);
   }
 
   /** The Masteries the player bought, sorted by id. */
@@ -939,7 +943,6 @@ public class PlayerData {
     Map<String, Integer> updated = new TreeMap<>(masteries);
     updated.put(mastery.toString(), Math.max(0, paid));
     masteries = updated;
-    masteryIds = null;
   }
 
   /** Forgets a bought Mastery; returns the knowledge paid for it, 0 when it was not bought. */
@@ -950,7 +953,6 @@ public class PlayerData {
     Map<String, Integer> updated = new TreeMap<>(masteries);
     Integer paid = updated.remove(mastery.toString());
     masteries = updated;
-    masteryIds = null;
     return paid == null ? 0 : Math.max(0, paid);
   }
 
@@ -959,7 +961,6 @@ public class PlayerData {
     Map<String, Integer> updated = new TreeMap<>(capstones);
     updated.put(skill.toString(), Math.max(0, paid));
     capstones = updated;
-    capstoneIds = null;
   }
 
   /** Forgets a bought capstone; returns the knowledge paid for it, 0 when it was not bought. */
@@ -970,8 +971,14 @@ public class PlayerData {
     Map<String, Integer> updated = new TreeMap<>(capstones);
     Integer paid = updated.remove(skill.toString());
     capstones = updated;
-    capstoneIds = null;
     return paid == null ? 0 : Math.max(0, paid);
+  }
+
+  /**
+   * Ids parsed from the saved collection they came from. A reader racing a write may store an index of the replaced
+   * collection, so lookups rebuild whenever the source is no longer the live one.
+   */
+  private record IdIndex(Object source, Set<Id> ids) {
   }
 
   /** The saved masterworks as ids; entries that are not an id are dropped. */

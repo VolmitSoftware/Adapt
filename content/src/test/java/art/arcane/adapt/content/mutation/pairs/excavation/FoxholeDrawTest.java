@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.testkit.FakeUseTimes;
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
@@ -76,6 +80,34 @@ class FoxholeDrawTest {
     bench.player.teleport(new Loc(bench.world, 9.5D, 61D, 9.5D), TeleportCause.PLUGIN);
 
     assertThat(shoot().velocity().length()).isCloseTo(1D, within(1.0E-9D));
+  }
+
+  @Test
+  void drawingOnABlockWhoseUseIsDeniedInTheShaftSpeedsTheDraw() {
+    learn(1);
+    Ground.sink(bench);
+    toBottom();
+    bench.player.holding(FakeItem.of("bow"));
+
+    try (FakeUseTimes useTimes = FakeUseTimes.install()) {
+      bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DEFAULT));
+
+      assertThat(useTimes.scaled()).containsExactly(Id.minecraft("bow"));
+    }
+  }
+
+  @Test
+  void aDrawWhoseItemUseIsDeniedInTheShaftLeavesTheDrawAlone() {
+    learn(1);
+    Ground.sink(bench);
+    toBottom();
+    bench.player.holding(FakeItem.of("bow"));
+
+    try (FakeUseTimes useTimes = FakeUseTimes.install()) {
+      bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DENY));
+
+      assertThat(useTimes.scaled()).isEmpty();
+    }
   }
 
   private art.arcane.adapt.testkit.FakeProjectile shoot() {

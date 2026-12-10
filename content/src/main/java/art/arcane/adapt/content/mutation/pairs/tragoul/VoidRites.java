@@ -80,7 +80,6 @@ public final class VoidRites extends RitesSaveAbility<VoidRites.Config> {
       return;
     }
     double before = hunter.health() + hunter.absorption();
-    hunter.setNoDamageTicks(0);
     AbilityDamage.deal(hunter, amount, player);
     double lost = Math.max(0D, before - (hunter.isDead() ? 0D : hunter.health() + hunter.absorption()));
     TragoulCues.play(this, hunter.location().add(0, hunter.height() * 0.6D, 0), TragOulDeclarations.CUE_DRAIN,

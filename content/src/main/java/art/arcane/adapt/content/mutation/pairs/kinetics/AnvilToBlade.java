@@ -45,7 +45,7 @@ public final class AnvilToBlade extends PairAbility<AnvilToBlade.Config> {
     statLore(v, Format.pc(getConfig().bonus, 0), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
     int level = p == null ? 0 : getActiveLevel(p);

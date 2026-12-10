@@ -9,6 +9,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.preference.PreferencePolicy;
 import art.arcane.adapt.api.preference.PreferenceToggleGroup;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.adaptation.AdaptationUsage;
 import art.arcane.adapt.engine.masterwork.Masteries;
@@ -159,7 +160,7 @@ public final class CatalogViews {
 
   private static List<MasteryView> masteries(Skill<?> skill) {
     List<MasteryView> masteries = new ArrayList<>();
-    for (Mastery mastery : skill.getMasteries()) {
+    for (Mastery mastery : Masteries.offered(skill)) {
       List<Adaptation<?>> members = Masteries.members(skill, mastery);
       if (members.isEmpty()) {
         continue;
@@ -169,7 +170,7 @@ public final class CatalogViews {
         memberIds.add(member.getId().toString());
       }
       masteries.add(new MasteryView(mastery.id().toString(), plain(mastery.label().resolve()), ViewIcons.adaptation(members.getFirst()),
-          memberIds, plain(Masteries.perk(skill, mastery))));
+          memberIds, plain(Masteries.perk(skill, mastery)), skill.masteryMenu(mastery.id()).map((Text label) -> plain(label.resolve())).orElse("")));
     }
     return masteries;
   }

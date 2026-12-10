@@ -84,7 +84,7 @@ public final class FoundationPour extends Signature<FoundationPour.Config> {
     return Math.max(0L, getConfig().cooldownMillis);
   }
 
-  @Handle(priority = EventPriority.LOW, ignoreCancelled = false)
+  @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (e.protectionProbe() || e.hand() != Hand.MAIN_HAND
         || (e.action() != InteractAction.LEFT_CLICK_AIR && e.action() != InteractAction.LEFT_CLICK_BLOCK)) {

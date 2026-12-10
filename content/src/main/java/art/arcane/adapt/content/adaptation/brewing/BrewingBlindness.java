@@ -34,7 +34,7 @@ import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -116,7 +116,7 @@ public class BrewingBlindness extends SimpleAdaptation<BrewingBlindness.Config> 
   private void dropTargets(PotionSplashEvent e, PlayerRef thrower) {
     for (LivingRef living : e.affected().keySet()) {
       if (living instanceof MobRef mob && canDamageTarget(thrower, mob)) {
-        AdaptApi.scheduler().runEntity(mob, () -> mob.setTarget(null));
+        LoseTarget.drop(mob);
       }
     }
   }

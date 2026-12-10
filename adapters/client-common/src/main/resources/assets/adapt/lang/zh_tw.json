@@ -25,6 +25,7 @@
   "adapt.screen.one_path": "精工或變異，只能選一。永久。",
   "adapt.screen.mutate_closed": "因精工而關閉",
   "adapt.screen.mutate_warning": "永久。兩個技能都無法精工。",
+  "adapt.screen.mutate_no_leads": "目前沒有技能可以主導變異",
   "adapt.screen.masterwork_perk": "特長",
   "adapt.screen.masterwork_adaptations": "適應項",
   "adapt.screen.masterwork_when_learned": "習得後",

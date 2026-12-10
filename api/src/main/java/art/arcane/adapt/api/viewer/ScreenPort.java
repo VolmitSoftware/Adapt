@@ -2,6 +2,7 @@ package art.arcane.adapt.api.viewer;
 
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -17,7 +18,7 @@ public interface ScreenPort {
   };
 
   static ScreenPort current() {
-    return Engine.port(ScreenPort.class, NONE);
+    return Presentation.port(ScreenPort.class, Engine.port(ScreenPort.class, NONE));
   }
 
   default boolean renders(PlayerRef viewer) {

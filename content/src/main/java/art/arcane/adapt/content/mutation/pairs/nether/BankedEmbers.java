@@ -76,6 +76,9 @@ public final class BankedEmbers extends PairAbility<BankedEmbers.Config> {
       return;
     }
     PlayerRef player = e.player();
+    if (player.vehicle() != null) {
+      return;
+    }
     BlockRef feet = player.world().blockAt(player.location());
     if (HEAT.contains(feet.type()) || HEAT.contains(feet.relative(0, -1, 0).type())) {
       bank(player);

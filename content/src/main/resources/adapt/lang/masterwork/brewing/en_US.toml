@@ -11,7 +11,7 @@ tonic_rack = "Tonic Rack"
 
 [skill.brewing.mastery_perk]
 poisoners_rack = "Splash potions of the six harmful brews leave a {radius}-block cloud for {time}."
-tonic_rack = "Drinking one of the five tonics refreshes your other running tonics to its duration."
+tonic_rack = "Every tonic you drink except Saturation lasts {share} longer."
 
 [brewing.lingering]
 masterwork = "Drinking your own brew while its effect still runs adds the new time to what is left."

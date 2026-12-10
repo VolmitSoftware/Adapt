@@ -14,7 +14,8 @@ import art.arcane.adapt.platform.value.Vec3;
  * not act on replay; it passes when it is off cooldown, under the tuning's {@code maxSpeed} and spends no more charges
  * than the server holds, and keeps the client's spend so listeners and the server's charge count see it. Only a tick the
  * replay acted on is {@code replayed}: it alone may drive a mount or relax the move check, and only as far as its
- * {@code reach}, the validated arrival plus the speed the check let through.
+ * {@code reach}, the validated arrival plus the speed the check let through. A replayed displacement lands the body at
+ * the replay's {@code arrival}, never at the client's claim, which must stay near it.
  */
 public final class MotionValidation {
     static final double SLACK = 1.25D;
@@ -30,17 +31,17 @@ public final class MotionValidation {
      * an accepted verdict carries the state after it.
      */
     public record Verdict(boolean accepted, MotionState state, MotionResult result, String reason, boolean replayed,
-                          double reach) {
-        static Verdict replayed(MotionState state, MotionResult result, double reach) {
-            return new Verdict(true, state, result, "", true, reach);
+                          double reach, Vec3 arrival) {
+        static Verdict replayed(MotionState state, MotionResult result, double reach, Vec3 arrival) {
+            return new Verdict(true, state, result, "", true, reach, arrival);
         }
 
         static Verdict trusted(MotionState state, MotionResult result) {
-            return new Verdict(true, state, result, "", false, 0.0D);
+            return new Verdict(true, state, result, "", false, 0.0D, null);
         }
 
         static Verdict reject(MotionState state, String reason) {
-            return new Verdict(false, state, MotionResult.pass(state), reason, false, 0.0D);
+            return new Verdict(false, state, MotionResult.pass(state), reason, false, 0.0D, null);
         }
     }
 
@@ -51,8 +52,11 @@ public final class MotionValidation {
         }
         MotionResult replay = kernel.step(body, input, state, tuning);
         Vec3 displacement = replay.acted() ? replay.displacement() : null;
-        double drift = MAX_DRIFT + (displacement == null || !displacement.isFinite() ? 0.0D : displacement.length());
-        if (clientPosition.distance(body.position()) > drift) {
+        if (displacement != null && !displacement.isFinite()) {
+            return Verdict.reject(state, "not finite");
+        }
+        Vec3 arrival = displacement == null ? body.position() : body.position().add(displacement);
+        if (clientPosition.distance(arrival) > MAX_DRIFT) {
             return Verdict.reject(state, "drift");
         }
         double clientSpeed = clientVelocity.length();
@@ -71,11 +75,11 @@ public final class MotionValidation {
             MotionState next = replay.state().withCharges(replay.state().charges() - replay.chargeSpend());
             double moveReach = 0.0D;
             if (displacement != null) {
-                moveReach = clientPosition.distance(body.position()) + speedLimit;
+                moveReach = displacement.length() + speedLimit;
             } else if (replay.velocity() != null) {
                 moveReach = speedLimit;
             }
-            return Verdict.replayed(next, replay, moveReach);
+            return Verdict.replayed(next, replay, moveReach, displacement == null ? null : arrival);
         }
         MotionState aged = state.aged();
         if (aged.cooldownTicks() > 0) {

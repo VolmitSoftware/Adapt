@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -17,6 +18,7 @@ import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -84,6 +86,7 @@ public final class GoToGround extends PairAbility<GoToGround.Config> {
     Pit pit = new Pit(surface, feet, upper, lower, upperType, lowerType);
     int ticks = byLevel(getConfig().underTicksByLevel, use.level());
     pits.put(player.uuid(), pit);
+    TemporaryBlocks.hold(feet);
     if (drop(player, pit)) {
       shakeOff(player);
       HunterKit.boost(player, HunterKit.REGENERATION, 1, 1D, 0);
@@ -157,7 +160,7 @@ public final class GoToGround extends PairAbility<GoToGround.Config> {
   }
 
   /** The earth over the pit is held up by the ability, not mined: breaking it would give a block the restore puts back. */
-  @Handle(priority = EventPriority.HIGHEST)
+  @Handle(priority = EventPriority.LOWEST)
   public void on(BlockBreakEvent e) {
     for (Pit pit : pits.values()) {
       if (pit.lid(e.block())) {
@@ -173,7 +176,7 @@ public final class GoToGround extends PairAbility<GoToGround.Config> {
       if (entity instanceof MobRef mob) {
         LivingRef target = mob.target();
         if (target != null && target.uuid().equals(player.uuid())) {
-          AdaptApi.scheduler().runEntity(mob, () -> mob.setTarget(null));
+          LoseTarget.drop(mob);
         }
       }
     }
@@ -182,6 +185,7 @@ public final class GoToGround extends PairAbility<GoToGround.Config> {
   private record Pit(Loc surface, BlockRef feet, BlockRef upper, BlockRef lower, Id upperType, Id lowerType) {
     /** Takes the lid off and puts the two dug blocks back where they are still open. */
     void close() {
+      TemporaryBlocks.release(feet);
       if (upperType.equals(feet.type())) {
         feet.setType(AIR, false);
       }

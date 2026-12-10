@@ -34,7 +34,7 @@ masterwork = "A killing execution arms your Riposte Window for the next sword hi
 masterwork = "The riposte hit throws the attacker back and slows it."
 
 [sword.crimson_cyclone]
-masterwork = "The cyclone no longer costs hunger or sword durability."
+masterwork = "The cyclone reaches 25% farther."
 
 [sword.lunge_strike]
 masterwork = "A sprinting swing at a creature a few blocks past your reach lunges you to it."
@@ -46,7 +46,7 @@ masterwork = "Taking damage drops half your stacks instead of all of them."
 masterwork = "Only monsters targeting you count against the duel."
 
 [sword.whetstone_ritual]
-masterwork = "The ritual no longer costs experience levels or sword durability."
+masterwork = "The sharpening lasts twice as long."
 
 [sword.crescent_guard]
 masterwork = "Each sword kill while the guard is up raises the absorption one tier, up to two tiers above normal."

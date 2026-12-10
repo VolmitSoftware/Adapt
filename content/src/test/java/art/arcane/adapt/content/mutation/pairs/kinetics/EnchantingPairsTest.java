@@ -68,9 +68,10 @@ class EnchantingPairsTest {
     k.bench.world.set(0, SignatureBench.Y + 1, 5, "anvil");
 
     k.bench.adapt.post(new PlayerInteractEvent(k.bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        k.bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        k.bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(k.bench.player.openStation()).isEqualTo(CraftingStation.ANVIL);
+    assertThat(k.bench.player.openTitle()).isEqualTo("Long Arm Study");
   }
 
   @Test

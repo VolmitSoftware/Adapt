@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillPickaxes;
@@ -72,12 +73,34 @@ class SightedOreTest {
     assertThat(bench.player.heardSounds()).isEmpty();
   }
 
+  @Test
+  void drawingOnABlockWhoseUseIsDeniedStillFindsOre() {
+    bench.ability("ranged", "pickaxe", AbilitySlot.THIRD, 1);
+    roof();
+    bench.world.set(new BlockPos(0, SignatureBench.Y + 1, 6), FakeBlockState.of("iron_ore"));
+
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DEFAULT));
+
+    assertThat(bench.player.heardSounds()).isNotEmpty();
+  }
+
+  @Test
+  void aDrawWhoseItemUseIsDeniedFindsNothing() {
+    bench.ability("ranged", "pickaxe", AbilitySlot.THIRD, 1);
+    roof();
+    bench.world.set(new BlockPos(0, SignatureBench.Y + 1, 6), FakeBlockState.of("iron_ore"));
+
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DENY));
+
+    assertThat(bench.player.heardSounds()).isEmpty();
+  }
+
   private void roof() {
     bench.world.set(new BlockPos(0, SignatureBench.Y + 4, 0), FakeBlockState.of("stone"));
   }
 
   private void draw() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

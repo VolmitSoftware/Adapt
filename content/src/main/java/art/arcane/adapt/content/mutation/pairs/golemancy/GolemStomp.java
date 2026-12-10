@@ -26,6 +26,8 @@ import art.arcane.adapt.platform.value.Vec3;
 
 /** Golemancy leading Excavation, second ability: an iron golem's slam heaves the ground, throwing the mob up and slowing it. */
 public final class GolemStomp extends PairAbility<GolemStomp.Config> {
+  /** The throw lands on the target's next tick: the server knocks a struck mob back right after the damage event. */
+  private static final long THROW_DELAY_TICKS = 1L;
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private final Golems.Cooldowns golems = new Golems.Cooldowns();
 
@@ -67,9 +69,9 @@ public final class GolemStomp extends PairAbility<GolemStomp.Config> {
     double lift = getConfig().lift;
     AdaptApi.scheduler().runEntity(mob, () -> {
       Vec3 velocity = mob.velocity();
-      mob.setVelocity(new Vec3(velocity.x(), Math.max(velocity.y(), 0D) + lift, velocity.z()));
+      mob.setVelocity(new Vec3(velocity.x(), Math.max(velocity.y(), lift), velocity.z()));
       mob.addEffect(EffectInstance.of(SLOWNESS, ticks, getConfig().slowAmplifier));
-    });
+    }, THROW_DELAY_TICKS);
     if (!ShockPort.current().shock(mob.location(), new ShockSpec(1.5D, lift, 6, use.player()))) {
       fx(mob.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.POOF, 8, 0.5D);
     }

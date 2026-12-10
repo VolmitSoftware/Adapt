@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillCrafting;
@@ -77,8 +78,26 @@ class QuiverCraftTest {
     assertThat(bench.count(FLINT)).isEqualTo(3);
   }
 
+  @Test
+  void anEmptyDrawOnABlockWhoseUseIsDeniedStillCrafts() {
+    bench.ability("ranged", "crafting", AbilitySlot.FIRST, 1);
+
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DEFAULT));
+
+    assertThat(bench.count(ArrowShots.ARROW)).isEqualTo(2);
+  }
+
+  @Test
+  void aDrawWhoseItemUseIsDeniedCraftsNothing() {
+    bench.ability("ranged", "crafting", AbilitySlot.FIRST, 1);
+
+    bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DENY));
+
+    assertThat(bench.count(ArrowShots.ARROW)).isZero();
+  }
+
   private void draw() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

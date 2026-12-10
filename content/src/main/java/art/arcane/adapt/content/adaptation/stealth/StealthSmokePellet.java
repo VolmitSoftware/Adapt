@@ -158,7 +158,10 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
     pelletKey = BindingRoute.on(this, StealthDeclarations.SMOKE_PELLET, (PlayerRef p) -> pellet(p, false));
   }
 
-  /** Throws a pellet; {@code gesture} applies the double-sneak preference of the vanilla gesture. */
+  /**
+   * Throws a pellet; {@code gesture} applies the double-sneak preference of the vanilla gesture, whose press counts as
+   * sneaking because it fires before the server flips the player's sneak state.
+   */
   private void pellet(PlayerRef p, boolean gesture) {
     PlayerInventoryRef inventory = p.inventory();
     EquipmentSlot hand = gunpowderHand(
@@ -191,7 +194,7 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
       return;
     }
     cooldowns.mark(p.uuid(), getConfig().cooldownMillis);
-    throwRay(p, level);
+    throwRay(p, level, gesture || p.isSneaking());
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -230,7 +233,7 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
     });
   }
 
-  private void throwRay(PlayerRef p, int level) {
+  private void throwRay(PlayerRef p, int level, boolean sneaking) {
     Loc eye = p.eyeLocation();
     Vec3 direction = eye.direction().normalize();
     double raycastRange = computeRaycastRange(getConfig().raycastRange);
@@ -259,7 +262,6 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
       StealthSmoke.shakeOff(p, radius);
     }
     ItemRef pellet = AdaptApi.platform().host().items().create(GUNPOWDER_ITEM, 1);
-    boolean sneaking = p.isSneaking();
     if (StealthSmoke.lob(p, pellet, direction, (Loc landed) -> {
       smoke.release(p, landed, radius, pulses);
       SecondSelf.land(this, p, sneaking, landed);
