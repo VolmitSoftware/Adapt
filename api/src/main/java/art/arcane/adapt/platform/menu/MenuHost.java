@@ -59,6 +59,15 @@ public interface MenuHost {
   }
 
   /**
+   * Opens the same standalone station with the distance to its optional source block in the client's header.
+   * Call on the viewer's owning thread.
+   */
+  @ApiStatus.AvailableSince("1.0.0")
+  default boolean openStation(PlayerRef viewer, CraftingStation station, String title, WindowLook look, BlockRef source) {
+    return openStation(viewer, station, title, look);
+  }
+
+  /**
    * Opens the viewer's ender chest under {@code title}, dressed with {@code look} by clients that can; null {@code look}
    * opens it plain. Returns the window's top inventory, or null when nothing opened. Call on the viewer's owning thread.
    */

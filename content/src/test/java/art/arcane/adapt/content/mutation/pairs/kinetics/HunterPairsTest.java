@@ -141,6 +141,30 @@ class HunterPairsTest {
     assertThat(hit.damage()).isEqualTo(6D);
   }
 
+  @Test
+  void coiledFrameSpendsStoredHitsOnlyOnAnUncancelledBukkitSmash() {
+    k.learn(AbilitySlot.THIRD, 2, CoiledFrame.class);
+    k.bench.upgrade("hunter", BloodFrenzy.class, 1);
+    k.holdMace();
+    k.brace();
+    for (int i = 0; i < 3; i++) {
+      k.bench.adapt.post(new EntityDamageEvent(k.bench.player, DamageCause.ENTITY_ATTACK, Id.minecraft("mob_attack"), 2D,
+          FinalDamage.IDENTITY));
+    }
+    try (var platform = k.bukkit()) {
+      var cancelled = k.damage(zombie, "mace_smash", 6D);
+      cancelled.setCancelled(true);
+      assertThat(k.bench.adapt.post(cancelled).damage()).isEqualTo(6D);
+      assertThat(k.bench.adapt.post(k.damage(zombie, "player_attack", 6D)).damage()).isEqualTo(6D);
+
+      var hit = k.bench.adapt.post(k.damage(zombie, "mace_smash", 6D));
+      k.bench.adapt.post(hit);
+      k.smash(zombie, 4F);
+      assertThat(hit.damage()).isEqualTo(10D);
+      assertThat(k.bench.adapt.post(k.damage(zombie, "mace_smash", 6D)).damage()).isEqualTo(6D);
+    }
+  }
+
   private void hitBy(FakeLiving attacker) {
     k.bench.adapt.post(new EntityDamageByEntityEvent(k.bench.player, attacker, attacker, DamageCause.ENTITY_ATTACK,
         Id.minecraft("mob_attack"), 2D, false, FinalDamage.IDENTITY));

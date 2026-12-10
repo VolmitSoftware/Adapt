@@ -28,6 +28,21 @@ public interface MarkupPort {
   /** Legacy section text of trusted mixed markup. */
   String legacy(String mixedMarkup);
 
+  /** Native component JSON when the trusted notice contains translatable text, or null. */
+  default String noticeComponentJson(String mixedMarkup) {
+    return null;
+  }
+
+  /** Component JSON from a localized notice whose MiniMessage source is already prepared. */
+  default String preparedNoticeComponentJson(String miniMessage) {
+    return noticeComponentJson(miniMessage);
+  }
+
+  /** Escaped MiniMessage for the visible text of a serialized item name. */
+  default String literalComponentMarkup(String itemMarkup) {
+    return escapeTags(plain(itemMarkup));
+  }
+
   /** Plain text of trusted mixed markup. */
   String plain(String mixedMarkup);
 

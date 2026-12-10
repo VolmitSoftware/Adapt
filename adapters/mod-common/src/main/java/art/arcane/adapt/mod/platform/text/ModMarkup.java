@@ -3,6 +3,8 @@ package art.arcane.adapt.mod.platform.text;
 import art.arcane.adapt.localization.MarkupPort;
 import art.arcane.adapt.mod.platform.ModText;
 import art.arcane.adapt.util.common.format.C;
+import net.kyori.adventure.text.ComponentIteratorType;
+import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.minecraft.network.chat.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -36,6 +38,36 @@ public final class ModMarkup implements MarkupPort {
             return "";
         }
         return LEGACY.serialize(ModText.adventure(mixedMarkup));
+    }
+
+    @Override
+    public String noticeComponentJson(String mixedMarkup) {
+        try {
+            var component = ModText.adventure(mixedMarkup);
+            for (var part : component.iterable(ComponentIteratorType.DEPTH_FIRST)) {
+                if (part instanceof TranslatableComponent) {
+                    return ComponentJson.json(ModText.vanilla(component));
+                }
+            }
+            return null;
+        } catch (RuntimeException unreadable) {
+            return null;
+        }
+    }
+
+    @Override
+    public String preparedNoticeComponentJson(String miniMessage) {
+        try {
+            return ComponentJson.json(ModText.vanilla(MINI_MESSAGE.deserialize(miniMessage)));
+        } catch (RuntimeException unreadable) {
+            return null;
+        }
+    }
+
+    @Override
+    public String literalComponentMarkup(String itemMarkup) {
+        String visible = ModText.vanilla(MINI_MESSAGE.deserialize(itemMarkup)).getString();
+        return MINI_MESSAGE.serialize(net.kyori.adventure.text.Component.text(visible));
     }
 
     @Override

@@ -58,6 +58,44 @@ class StealthPairsTest {
   }
 
   @Test
+  void shadowDropUsesTheBukkitDamageEventOnceBeforeTheLateAttempt() {
+    k.learn(AbilitySlot.FIRST, 1, ShadowDrop.class);
+    k.bench.upgrade("stealth", DeathMark.class, 1);
+    k.holdMace();
+    FakeLiving target = k.zombie(1.5D, 0.5D);
+    try (var platform = k.bukkit()) {
+      var ordinary = k.bench.adapt.post(k.damage(target, "player_attack", 10D));
+      var smash = k.bench.adapt.post(k.damage(target, "mace_smash", 10D));
+      k.bench.adapt.post(smash);
+      k.smash(target, 4F);
+
+      assertThat(ordinary.damage()).isEqualTo(10D);
+      assertThat(smash.damage()).isCloseTo(13.5D, within(1.0E-9D));
+      assertThat(k.bench.adapt.post(k.damage(target, "player_attack", 10D)).damage()).isEqualTo(10D);
+    }
+  }
+
+  @Test
+  void nativeShadowDropKeepsAMismatchedTargetOutAndConsumesACancelledMatch() {
+    k.learn(AbilitySlot.FIRST, 1, ShadowDrop.class);
+    k.bench.upgrade("stealth", DeathMark.class, 1);
+    k.holdMace();
+    FakeLiving target = k.zombie(1.5D, 0.5D);
+    FakeLiving other = k.zombie(2.5D, 0.5D);
+    k.smash(target, 4F);
+    assertThat(k.bench.adapt.post(k.damage(other, "mace_smash", 10D)).damage()).isEqualTo(10D);
+    var matching = k.bench.adapt.post(k.damage(target, "mace_smash", 10D));
+    k.bench.adapt.post(matching);
+    assertThat(matching.damage()).isCloseTo(13.5D, within(1.0E-9D));
+
+    k.smash(target, 4F);
+    var cancelled = k.damage(target, "mace_smash", 10D);
+    cancelled.setCancelled(true);
+    assertThat(k.bench.adapt.post(cancelled).damage()).isEqualTo(10D);
+    assertThat(k.bench.adapt.post(k.damage(target, "mace_smash", 10D)).damage()).isEqualTo(10D);
+  }
+
+  @Test
   void lungeShadeTurnsAChasingMobBackToTheStart() {
     k.learn(AbilitySlot.SECOND, 1, LungeShade.class);
     k.bench.upgrade("stealth", PhantomDecoy.class, 1);

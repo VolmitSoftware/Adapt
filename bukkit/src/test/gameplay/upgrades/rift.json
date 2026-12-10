@@ -13,7 +13,7 @@
       "class": "PocketRealm",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/rift/upgraded/PocketRealm.java",
       "fuses": ["adapt:rift/inflated_pocket_dimension", "adapt:rift/void_magnet", "adapt:rift/enderchest"],
-      "triggers": ["PlayerToggleSneakEvent", "PlayerMoveEvent", "PlayerQuitEvent", "PlayerJoinEvent", "PlayerInteractEvent", "BlockPlaceEvent", "EntityDamageEvent", "BlockBreakEvent", "BlockExplodeEvent", "EntityExplodeEvent", "BlockPistonEvent", "EntityChangeBlockEvent", "InventoryCloseEvent", "ChunkEvent"]
+      "triggers": ["PlayerToggleSneakEvent", "PlayerMoveEvent", "PlayerQuitEvent", "PlayerJoinEvent", "PlayerInteractEvent", "BlockPlaceEvent", "EntityDamageEvent", "BlockBreakEvent", "BlockExplodeEvent", "EntityExplodeEvent", "BlockPistonEvent", "EntityChangeBlockEvent", "InventoryCloseEvent", "ChunkEvent", "BlockBurnEvent"]
     },
     {
       "name": "adapt:rift/upgrade/voidborn",

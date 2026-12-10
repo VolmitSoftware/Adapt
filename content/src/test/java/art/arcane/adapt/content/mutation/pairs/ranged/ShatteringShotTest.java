@@ -6,7 +6,10 @@ import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.item.PotionContents;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
@@ -78,6 +81,47 @@ class ShatteringShotTest {
     shot.onTick();
     bench.advance(1);
     arrow.moveTo(arrow.location().add(0D, 0D, 9D));
+    shot.onTick();
+    bench.advance(2);
+
+    assertThat(potion.isValid()).isFalse();
+    assertThat(zombie.hasEffect(SLOWNESS)).isTrue();
+  }
+
+  @Test
+  void anArrowThatCrossesAPotionAndHitsABlockInTheSameTickStillBurstsIt() {
+    bench.ability("ranged", "brewing", AbilitySlot.SECOND, 1);
+    ShatteringShot shot = bench.handler("ranged", "brewing", AbilitySlot.SECOND, ShatteringShot.class);
+    potion.moveTo(potion.location().add(0D, 0D, 5D));
+    BlockPos wall = potion.location().add(0D, 0D, 5D).position().toBlockPos();
+    bench.world.set(wall.x(), wall.y(), wall.z(), "stone");
+
+    FakeProjectile arrow = archery.loose();
+    shot.onTick();
+    bench.advance(1);
+    assertThat(potion.isValid()).isTrue();
+    archery.hitBlock(arrow, wall, BlockFace.NORTH);
+    arrow.setInBlock(true);
+    shot.onTick();
+    bench.advance(2);
+
+    assertThat(potion.isValid()).isFalse();
+    assertThat(zombie.hasEffect(SLOWNESS)).isTrue();
+  }
+
+  @Test
+  void aPiercingArrowCanBurstAPotionAfterHittingAnEntity() {
+    bench.ability("ranged", "brewing", AbilitySlot.SECOND, 1);
+    ShatteringShot shot = bench.handler("ranged", "brewing", AbilitySlot.SECOND, ShatteringShot.class);
+    potion.moveTo(potion.location().add(0D, 0D, 5D));
+    FakeLiving firstTarget = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 2.5D);
+
+    FakeProjectile arrow = archery.loose();
+    arrow.moveTo(arrow.location().add(0D, 0D, 1.5D));
+    bench.adapt.post(new ProjectileHitEvent(arrow, firstTarget, null, null));
+    assertThat(potion.isValid()).isTrue();
+
+    arrow.moveTo(arrow.location().add(0D, 0D, 4.5D));
     shot.onTick();
     bench.advance(2);
 

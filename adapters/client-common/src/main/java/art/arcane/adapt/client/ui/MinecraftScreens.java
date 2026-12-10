@@ -7,6 +7,10 @@ public final class MinecraftScreens {
     private MinecraftScreens() {
     }
 
+    public static Screen current(Minecraft minecraft) {
+        return minecraft.gui.screen();
+    }
+
     public static void show(Screen screen) {
         Minecraft.getInstance().gui.setScreen(screen);
     }

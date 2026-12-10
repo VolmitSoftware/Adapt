@@ -66,6 +66,28 @@ class BrewingPairsTest {
   }
 
   @Test
+  void brewedImpactAddsTheBukkitHeightAndDensityDeltaOnce() {
+    k.learn(AbilitySlot.FIRST, 1, BrewedImpact.class);
+    k.holdMace();
+    k.bench.player.inventory().mainHand().setEnchantment(Id.minecraft("density"), 2);
+    k.bench.player.addEffect(EffectInstance.of(Id.minecraft("jump_boost"), 200, 1));
+    k.bench.player.setFallDistance(2F);
+    FakeLiving target = k.zombie(1.5D, 0.5D);
+    try (var platform = k.bukkit()) {
+      var cancelled = k.damage(target, "mace_smash", 10D);
+      cancelled.setCancelled(true);
+      assertThat(k.bench.adapt.post(cancelled).damage()).isEqualTo(10D);
+      assertThat(k.bench.adapt.post(k.damage(target, "player_attack", 10D)).damage()).isEqualTo(10D);
+
+      var hit = k.bench.adapt.post(k.damage(target, "mace_smash", 10D));
+      k.bench.adapt.post(hit);
+      k.smash(target, 2F);
+      assertThat(hit.damage()).isEqualTo(18D);
+      assertThat(k.bench.player.fallDistance()).isCloseTo(2F, within(1.0E-4F));
+    }
+  }
+
+  @Test
   void tippedSpearGivesThePinnedTargetTheArrowsEffect() {
     k.learn(AbilitySlot.SECOND, 1, TippedSpear.class);
     k.bench.upgrade("kinetics", Lancer.class, 1);

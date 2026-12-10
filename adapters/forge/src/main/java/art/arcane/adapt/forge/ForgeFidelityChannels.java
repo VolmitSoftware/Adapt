@@ -12,9 +12,12 @@ import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.network.Channel;
 import net.minecraftforge.network.ChannelBuilder;
 
+import java.util.function.BiConsumer;
+
 /** Registers adapt:fx and adapt:motion as optional Forge payload channels and feeds the transport. */
 public final class ForgeFidelityChannels implements FidelityChannel {
     private static volatile ForgeFidelityChannels registered;
+    private static volatile BiConsumer<Connection, Runnable> orderedHeaders;
 
     private final Channel<CustomPacketPayload> fx;
     private final Channel<CustomPacketPayload> motion;
@@ -33,6 +36,11 @@ public final class ForgeFidelityChannels implements FidelityChannel {
                 .build();
         registered = new ForgeFidelityChannels(fx, motion);
         ModFidelityTransport.channel(registered);
+    }
+
+    /** Installs the client callback for Forge versions with a separate vanilla packet queue. */
+    public static void orderedHeaders(BiConsumer<Connection, Runnable> scheduler) {
+        orderedHeaders = scheduler;
     }
 
     /** Client side: sends one {@code adapt:motion} frame to the server on {@code connection}. */
@@ -62,7 +70,13 @@ public final class ForgeFidelityChannels implements FidelityChannel {
     private static void receive(FidelityPayload payload, CustomPayloadEvent.Context context) {
         context.setPacketHandled(true);
         if (context.isClientSide()) {
-            FidelityClientInbound.accept(payload.channel(), payload.data());
+            BiConsumer<Connection, Runnable> scheduler = orderedHeaders;
+            if (scheduler == null) {
+                FidelityClientInbound.accept(payload.channel(), payload.data());
+            } else {
+                Connection connection = context.getConnection();
+                FidelityClientInbound.accept(payload.channel(), payload.data(), task -> scheduler.accept(connection, task));
+            }
             return;
         }
         ServerPlayer sender = context.getSender();

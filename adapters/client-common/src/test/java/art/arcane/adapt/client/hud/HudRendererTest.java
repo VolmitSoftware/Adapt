@@ -399,6 +399,34 @@ class HudRendererTest {
     }
 
     @Test
+    void richNoticeMeasuresAndDrawsTheSameResolvedTextInFullAndCompactLayouts() {
+        HudFakes.Clock clock = new HudFakes.Clock();
+        String localized = "§bActive: Swiftness (1/3)";
+        HudModel rich = new HudModel(clock, ignored -> localized);
+        HudModel plain = new HudModel(clock);
+        rich.publish(new ServerFrame.HudPublish("adapt:notice", 90, 5000L, List.of(),
+                "§bActive: item.minecraft.potion.effect.swiftness (1/3)", "{\"translate\":\"potion\"}"));
+        plain.publish(new ServerFrame.HudPublish("adapt:notice", 90, 5000L, List.of(), localized));
+        clock.advance(500L);
+
+        for (boolean compact : List.of(false, true)) {
+            int width = compact ? 350 : 640;
+            int height = compact ? 210 : 360;
+            HudRenderer actual = new HudRenderer(rich, TEXT);
+            HudRenderer expected = new HudRenderer(plain, TEXT);
+            HudFakes.Draw actualDraw = new HudFakes.Draw(width, height, 2.0, true);
+            HudFakes.Draw expectedDraw = new HudFakes.Draw(width, height, 2.0, true);
+            actual.render(actualDraw, HudDefaults.layout());
+            expected.render(expectedDraw, HudDefaults.layout());
+            assertTrue(actual.placed("notices").drawn());
+            assertEquals(compact, actual.placed("notices").compact());
+            assertEquals(expected.placed("notices").box().width(), actual.placed("notices").box().width());
+            assertEquals(expectedDraw.texts(), actualDraw.texts());
+            assertTrue(actualDraw.texts().stream().anyMatch(text -> text.contains("Swiftness")));
+        }
+    }
+
+    @Test
     void qaReportListsWidgetBounds() {
         HudRenderer renderer = sampleRenderer();
         renderer.render(new HudFakes.Draw(480, 270, 2.0, false), HudDefaults.layout());

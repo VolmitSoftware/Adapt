@@ -118,12 +118,11 @@ public final class MasterworkMoment {
           .title(name)
           .subtitle(C.GOLD + AdaptLanguage.text(MasterworkMessages.MASTERWORKED))
           .build());
-      if (ToastNotification.shown(player)) {
-        notifications.add(new ToastNotification(ClientToasts.toast(ToastKind.MASTERWORK, IconRef.item(ICON),
-            host.masterworkTitle(), host.masterworkPerk(), SkillHost.lineKey(skill)), GROUP, List.of()));
-      } else {
-        notifications.add(MasterworkNotice.toast(skill));
-      }
+      Notification fallback = MasterworkNotice.toast(skill);
+      notifications.add(ToastNotification.shown(player)
+          ? new ToastNotification(ClientToasts.toast(ToastKind.MASTERWORK, IconRef.item(ICON),
+              host.masterworkTitle(), host.masterworkPerk(), SkillHost.lineKey(skill)), GROUP, List.of(fallback))
+          : fallback);
       adaptPlayer.getNot().queue(notifications.toArray(new Notification[0]));
     }
   }
@@ -139,10 +138,12 @@ public final class MasterworkMoment {
       try (LanguageAudience.Scope audience = LanguageAudience.open(recipient.uuid())) {
         String line = AdaptLanguage.text(MasterworkMessages.ANNOUNCE, untrusted("player", player.name()),
             trusted("skill", host.masterworkDisplayName(0) + C.GRAY));
+        Notification fallback = ActionBarNotification.builder().duration(3000).displayDurationMillis(3000)
+            .group(GROUP).title(C.GRAY + line).build();
         told.getNot().queue(ToastNotification.shown(recipient)
             ? new ToastNotification(ClientToasts.toast(ToastKind.MASTERWORK, IconRef.item(ICON), C.stripColor(line),
-                host.masterworkPerk(), SkillHost.lineKey(skill)), GROUP, List.of())
-            : ActionBarNotification.builder().duration(3000).displayDurationMillis(3000).group(GROUP).title(C.GRAY + line).build());
+                host.masterworkPerk(), SkillHost.lineKey(skill)), GROUP, List.of(fallback))
+            : fallback);
       }
     }
   }

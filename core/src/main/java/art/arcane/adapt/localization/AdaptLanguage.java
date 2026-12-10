@@ -1,5 +1,6 @@
 package art.arcane.adapt.localization;
 
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptEnvironment;
 import art.arcane.adapt.AdaptLog;
@@ -307,20 +308,31 @@ public final class AdaptLanguage {
     }
   }
 
+  /** Prepares the viewer's notice markup while retaining trusted component tags. */
+  public static String noticeMarkup(String defaultStyle, MessageKey key, MessageArgs arguments) {
+    return render(snapshot(), defaultStyle, key, arguments, true);
+  }
+
   private static String render(LocalizationSnapshot snapshot, String defaultStyle, MessageKey key,
                                MessageArgs arguments) {
+    return render(snapshot, defaultStyle, key, arguments, false);
+  }
+
+  private static String render(LocalizationSnapshot snapshot, String defaultStyle, MessageKey key,
+                               MessageArgs arguments, boolean noticeMarkup) {
+    boolean automaticGradients = AdaptConfig.get().isAutomaticGradients();
     MessageKey definition = definition(snapshot, key);
     if (definition instanceof TextKey textKey) {
       ResolvedText resolved = snapshot.resolve(textKey, arguments);
-      return renderTemplate(resolved.template(), resolved.arguments(), AdaptConfig.get().isAutomaticGradients(), defaultStyle);
+      return renderTemplate(resolved.template(), resolved.arguments(), automaticGradients, defaultStyle, noticeMarkup);
     }
     if (definition instanceof LinesKey linesKey) {
       ResolvedLines resolved = snapshot.resolve(linesKey, arguments);
-      return renderTemplate(String.join("\n", resolved.lines()), resolved.arguments(), AdaptConfig.get().isAutomaticGradients(), defaultStyle);
+      return renderTemplate(String.join("\n", resolved.lines()), resolved.arguments(), automaticGradients, defaultStyle, noticeMarkup);
     }
     if (definition instanceof PluralKey pluralKey) {
       ResolvedText resolved = snapshot.resolve(pluralKey, arguments);
-      return renderTemplate(resolved.template(), resolved.arguments(), AdaptConfig.get().isAutomaticGradients(), defaultStyle);
+      return renderTemplate(resolved.template(), resolved.arguments(), automaticGradients, defaultStyle, noticeMarkup);
     }
     return missing(key.id());
   }
@@ -1011,6 +1023,11 @@ public final class AdaptLanguage {
   }
 
   static String renderTemplate(String template, MessageArgs arguments, boolean automaticGradients, String defaultStyle) {
+    return renderTemplate(template, arguments, automaticGradients, defaultStyle, false);
+  }
+
+  private static String renderTemplate(String template, MessageArgs arguments, boolean automaticGradients,
+                                       String defaultStyle, boolean noticeMarkup) {
     MarkupPort markup = MarkupPort.current();
     String normalized = markup.normalize(template);
     boolean explicitColor = hasExplicitColor(markup, normalized);
@@ -1020,19 +1037,29 @@ public final class AdaptLanguage {
     for (MessageArgument argument : arguments.arguments().values()) {
       String token = "\uE000" + index + "\uE001";
       prepared = prepared.replace("{" + argument.name() + "}", token);
-      String value = String.valueOf(argument.value());
+      Object input = argument.value();
       String replacement;
-      if (argument.kind() != MessageArgumentKind.TRUSTED) {
+      if (input instanceof Text.ComponentLiteral literal) {
+        replacement = noticeMarkup ? markup.literalComponentMarkup(literal.markup())
+            : markup.escapeTags(escapeUntrusted(markup.legacy(literal.markup())));
+      } else if (argument.kind() != MessageArgumentKind.TRUSTED) {
+        String value = String.valueOf(input);
         replacement = markup.escapeTags(escapeUntrusted(value));
+      } else if (noticeMarkup) {
+        replacement = markup.normalize(String.valueOf(input));
       } else if (explicitColor) {
-        replacement = markup.escapeTags(markup.plain(value));
+        replacement = markup.escapeTags(markup.plain(String.valueOf(input)));
       } else {
-        replacement = markup.normalize(renderMarkup(markup, value, automaticGradients));
+        replacement = markup.normalize(renderMarkup(markup, String.valueOf(input), automaticGradients));
       }
       replacements.add(new RenderedArgument(token, replacement));
       index++;
     }
-    String rendered = markup.renderMiniMessage(applyReplacements(prepared, replacements));
+    String substituted = applyReplacements(prepared, replacements);
+    if (noticeMarkup) {
+      return substituted;
+    }
+    String rendered = markup.renderMiniMessage(substituted);
     return explicitColor ? C.RESET + rendered : rendered;
   }
 

@@ -128,6 +128,11 @@ public final class BrewingDoses {
     dose.put().accept(after);
   }
 
+  /** The original custom name, including the name on the saved bottle once opened. */
+  public static @Nullable String customName(ItemRef potion) {
+    return contents(potion).name();
+  }
+
   /** The name a potion goes by: its custom name, else its vanilla potion name, else its first effect; null if none. */
   public static @Nullable String name(ItemRef potion) {
     ItemRef brewed = brewed(potion);

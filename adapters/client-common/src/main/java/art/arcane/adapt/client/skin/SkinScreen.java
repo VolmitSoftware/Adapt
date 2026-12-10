@@ -33,6 +33,11 @@ public final class SkinScreen extends AbstractContainerScreen<AbstractContainerM
     }
 
     @Override
+    public SkinView view() {
+        return painter.view();
+    }
+
+    @Override
     public void apply(SkinView skin) {
         SkinPlan.Window before = painter.window();
         painter.apply(skin);
@@ -63,7 +68,7 @@ public final class SkinScreen extends AbstractContainerScreen<AbstractContainerM
     @Override
     public void added() {
         super.added();
-        SkinScreens.binding().shown(this);
+        SkinScreens.shown(this);
     }
 
     @Override

@@ -5986,6 +5986,7 @@
         "BlockExplodeEvent",
         "BlockPistonEvent",
         "ChunkEvent",
+        "EntityChangeBlockEvent",
         "EntityExplodeEvent",
         "InventoryCloseEvent",
         "PlayerInteractEvent",

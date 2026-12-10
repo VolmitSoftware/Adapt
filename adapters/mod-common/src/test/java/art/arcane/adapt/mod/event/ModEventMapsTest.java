@@ -13,6 +13,12 @@ import static art.arcane.adapt.platform.event.inventory.SlotKind.CONTAINER;
 import static art.arcane.adapt.platform.event.inventory.SlotKind.CRAFTING;
 import static art.arcane.adapt.platform.event.inventory.SlotKind.FUEL;
 import static art.arcane.adapt.platform.event.inventory.SlotKind.RESULT;
+import static art.arcane.adapt.platform.event.inventory.InventoryClickEvent.BundleTransfer.NONE;
+import static art.arcane.adapt.platform.event.inventory.InventoryClickEvent.BundleTransfer.TO_CURSOR;
+import static art.arcane.adapt.platform.event.inventory.InventoryClickEvent.BundleTransfer.TO_SLOT;
+import static art.arcane.adapt.mod.event.ModEventMaps.StackContents.BUNDLE;
+import static art.arcane.adapt.mod.event.ModEventMaps.StackContents.EMPTY;
+import static art.arcane.adapt.mod.event.ModEventMaps.StackContents.OTHER;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
@@ -21,6 +27,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * menu's own container; the output slots vanilla builds as anonymous classes are such slots too.
  */
 class ModEventMapsTest {
+    @Test
+    void bundleContentsMoveInTheDirectionUsedByTheVanillaClick() {
+        int occupiedButton = HookCompat.bundleOccupiedButton();
+        assertEquals(TO_SLOT, ModEventMaps.bundleTransfer(EMPTY, BUNDLE, 1));
+        assertEquals(TO_CURSOR, ModEventMaps.bundleTransfer(BUNDLE, EMPTY, 1));
+        assertEquals(TO_SLOT, ModEventMaps.bundleTransfer(BUNDLE, OTHER, occupiedButton));
+        assertEquals(TO_CURSOR, ModEventMaps.bundleTransfer(OTHER, BUNDLE, occupiedButton));
+        assertEquals(TO_CURSOR, ModEventMaps.bundleTransfer(BUNDLE, BUNDLE, occupiedButton));
+        assertEquals(NONE, ModEventMaps.bundleTransfer(OTHER, EMPTY, 1));
+    }
+
     @Test
     void aVillagersTradeOutputIsTheResultAndBothCostsAreCrafting() {
         assertTop(InventoryKind.MERCHANT, CRAFTING, CRAFTING, RESULT);

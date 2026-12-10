@@ -174,7 +174,9 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
         return;
       }
 
-      RollAbsorption absorption = computeRollAbsorption(e.damage(), getFallReduction(level), getHungerPerDamage(level), Math.max(0, p.foodLevel() - preference(p, FOOD_RESERVE).ordinal() * 4));
+      int availableFood = Math.max(0, p.foodLevel() - preference(p, FOOD_RESERVE).ordinal() * 4);
+      RollAbsorption absorption = computeRollAbsorption(e.damage(), getFallReduction(level),
+          getHungerPerDamage(p), availableFood);
       double absorbed = absorption.absorbed();
       if (absorbed <= 0) {
         return;
@@ -270,8 +272,9 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
     return fromY != null && toY != null && toY < fromY;
   }
 
-  private double getHungerPerDamage(int level) {
-    return Math.max(0.1, getConfig().hungerPerDamageBase - (costLevelPercent(level) * getConfig().hungerPerDamageReduction));
+  private double getHungerPerDamage(PlayerRef player) {
+    return Math.max(0.1, getConfig().hungerPerDamageBase
+        - (getLearnedLevelPercent(player) * getConfig().hungerPerDamageReduction));
   }
 
   private int getCooldownTicks(int level) {

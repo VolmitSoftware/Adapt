@@ -38,7 +38,7 @@ sourceSets.test.resources.srcDir('../core/src/test/resources')
 tasks.named('test', Test) {
     useJUnitPlatform()
     jvmArgs('-Dnet.bytebuddy.experimental=true')
-    maxHeapSize = '4g'
+    maxHeapSize = '2g'
     if (providers.gradleProperty('updatePlatformCatalog').isPresent()) {
         systemProperty('adapt.updatePlatformCatalog', 'true')
     }

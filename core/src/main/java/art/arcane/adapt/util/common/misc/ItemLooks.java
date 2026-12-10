@@ -134,7 +134,8 @@ public final class ItemLooks {
           look("rift-conduit-taglock", "ender_pearl"),
           look("rift-ender-taglock", "ender_pearl"),
           look("tragoul-blood-globe", "magma_cream"),
-          look("tragoul-bone-globe", "snowball")),
+          look("tragoul-bone-globe", "snowball"),
+          look("chisel", "flint")),
       block(300,
           look("golemancy-home-chest", "chest"),
           look("golemancy-carried", "chest")));

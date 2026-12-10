@@ -1,6 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
 import art.arcane.adapt.api.world.TemporaryBlocks;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataHolder;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBlockMarks;
 import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
 import art.arcane.adapt.platform.event.world.ChunkEvent;
@@ -55,6 +58,35 @@ class LavaFootingTest {
     rig.bench.advance(20 * 20 + 1);
     assertThat(lava.type()).isEqualTo(Id.minecraft("lava"));
     assertThat(TemporaryBlocks.isHeld(lava)).isFalse();
+  }
+
+  @Test
+  void theMeltDeadlineReleasesTheHoldAndRecoversUnloadedBasaltOnRevisit() {
+    rig.learn(AbilitySlot.FIRST, 1, LavaFooting.class);
+    rig.bench.upgrade("architect", Skyhook.class, 3);
+    BlockRef lava = rig.block(0, SignatureBench.Y - 1, 0, "lava");
+    DataKey<int[]> journal = DataKey.adapt("architect-lava-footing", DataCodecs.INT_ARRAY);
+    DataHolder storedChunkData = rig.bench.world.chunkData(0, 0);
+    rig.bench.player.setSneaking(true);
+    rig.bench.adapt.post(new PlayerMoveEvent(rig.bench.player, rig.bench.player.location(), rig.bench.player.location()));
+    assertThat(lava.type()).isEqualTo(Id.minecraft("smooth_basalt"));
+    assertThat(storedChunkData.get(journal)).hasSize(1);
+
+    rig.bench.player.moveTo(new Loc(rig.bench.world, 64.5D, SignatureBench.Y, 64.5D));
+    rig.bench.world.unloadChunk(0, 0);
+    rig.bench.advance(20 * 20 + 1);
+
+    assertThat(rig.bench.world.isChunkLoaded(0, 0)).isFalse();
+    assertThat(storedChunkData.get(journal)).hasSize(1);
+    assertThat(lava.type()).isEqualTo(Id.minecraft("smooth_basalt"));
+    assertThat(TemporaryBlocks.isHeld(lava)).isFalse();
+
+    rig.bench.world.loadChunkAsync(0, 0).join();
+    rig.bench.adapt.post(new ChunkEvent(rig.bench.world, new ChunkPos(0, 0), ChunkEvent.Phase.LOAD, false));
+    rig.bench.advance(2);
+
+    assertThat(lava.type()).isEqualTo(Id.minecraft("lava"));
+    assertThat(storedChunkData.get(journal)).isNull();
   }
 
   @Test

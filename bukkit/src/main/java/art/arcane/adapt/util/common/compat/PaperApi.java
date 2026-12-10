@@ -19,10 +19,12 @@
 package art.arcane.adapt.util.common.compat;
 
 import art.arcane.adapt.Adapt;
+import art.arcane.adapt.platform.GameVersion;
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Tool;
+import io.papermc.paper.event.entity.WaterBottleSplashEvent;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.TypedKey;
 import net.kyori.adventure.bossbar.BossBar;
@@ -61,6 +63,7 @@ import org.bukkit.entity.Zombie;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityDismountEvent;
+import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
@@ -98,6 +101,7 @@ import java.util.function.Consumer;
 public final class PaperApi {
   private static final String MARKER_CLASS = "io.papermc.paper.registry.RegistryAccess";
   private static final boolean PAPER = PaperCompat.hasClass(MARKER_CLASS);
+  private static final GameVersion SPLIT_WATER_SPLASH = new GameVersion(26, 3, 0);
   private static final long NANOS_PER_TICK = 50_000_000L;
   private static final long DEEP_SLEEP_TICKS = 100L;
   private static final long DAY_END_TICK = 12_542L;
@@ -129,6 +133,12 @@ public final class PaperApi {
       }
     }
     return false;
+  }
+
+  /** Paper 26.3 dispatches a water phase before the regular or lingering splash for the same projectile. */
+  public static boolean isSplitWaterSplashPhase(PotionSplashEvent event) {
+    return PAPER && event instanceof WaterBottleSplashEvent
+        && GameVersion.parse(minecraftVersion(Bukkit.getServer())).isAtLeast(SPLIT_WATER_SPLASH);
   }
 
   public static String minecraftVersion(Server server) {

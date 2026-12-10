@@ -1,10 +1,12 @@
 package art.arcane.adapt.client.server.hud;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.engine.notification.HudPriority;
 import art.arcane.adapt.engine.notification.HudSegment;
 import art.arcane.adapt.engine.notification.HudSlot;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.ServerFrame;
+import art.arcane.adapt.localization.MarkupPort;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -61,6 +63,31 @@ class ClientHudPortTest {
     assertThat(link.frames()).isEmpty();
     assertThat(delegate.published()).containsExactly(SEGMENT);
     assertThat(delegate.calls()).containsExactly("publish adapt:notice", "clear adapt:notice");
+  }
+
+  @Test
+  void translatableNoticeKeepsBothTheWireComponentAndTheDelegateText() {
+    String markup = "§bActive: <lang:item.minecraft.potion.effect.swiftness> (1/3)";
+    String fallback = "§bActive: item.minecraft.potion.effect.swiftness (1/3)";
+    String component = "{\"translate\":\"item.minecraft.potion.effect.swiftness\"}";
+    HudSegment notice = new HudSegment("adapt:notice", HudPriority.NOTICE, 2500L,
+        List.of(HudSlot.CENTER, HudSlot.RIGHT), fallback, markup);
+    MarkupPort markupPort = mock(MarkupPort.class);
+    when(markupPort.noticeComponentJson(markup)).thenReturn(component);
+    AdaptPorts.install(MarkupPort.class, markupPort);
+    try {
+      link.grant(PLAYER_ID, ClientProtocol.HUD);
+      port.publish(player, notice);
+      assertThat(link.frames()).containsExactly(new ServerFrame.HudPublish(
+          notice.purpose(), notice.priority(), notice.ttlMillis(), notice.slots(), fallback, component));
+      assertThat(delegate.published()).isEmpty();
+
+      link.withdraw(PLAYER_ID);
+      port.publish(player, notice);
+      assertThat(delegate.published()).containsExactly(notice);
+    } finally {
+      AdaptPorts.uninstall(MarkupPort.class);
+    }
   }
 
   @Test

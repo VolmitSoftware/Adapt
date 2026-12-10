@@ -2,6 +2,7 @@ package art.arcane.adapt.mod.event;
 
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.event.inventory.InventoryClickEvent.BundleTransfer;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.SlotKind;
 import art.arcane.adapt.platform.menu.ClickKind;
@@ -188,6 +189,41 @@ public final class ModEventMaps {
             case "PICKUP_ALL" -> ClickKind.DOUBLE_CLICK;
             default -> ClickKind.OTHER;
         };
+    }
+
+    enum StackContents {
+        EMPTY,
+        BUNDLE,
+        OTHER;
+
+        static StackContents of(ItemStack stack) {
+            if (stack.isEmpty()) {
+                return EMPTY;
+            }
+            return HookCompat.bundleContents(stack) ? BUNDLE : OTHER;
+        }
+    }
+
+    static BundleTransfer bundleTransfer(StackContents clicked, StackContents cursor, int button) {
+        // Vanilla lets the cursor item handle the click before the clicked item.
+        int occupiedButton = HookCompat.bundleOccupiedButton();
+        if (cursor == StackContents.BUNDLE) {
+            if (clicked == StackContents.EMPTY && button == 1) {
+                return BundleTransfer.TO_SLOT;
+            }
+            if (clicked != StackContents.EMPTY && button == occupiedButton) {
+                return BundleTransfer.TO_CURSOR;
+            }
+        }
+        if (clicked == StackContents.BUNDLE) {
+            if (cursor == StackContents.EMPTY && button == 1) {
+                return BundleTransfer.TO_CURSOR;
+            }
+            if (cursor != StackContents.EMPTY && button == occupiedButton) {
+                return BundleTransfer.TO_SLOT;
+            }
+        }
+        return BundleTransfer.NONE;
     }
 
     /** Bukkit's click-to-action table, computed before the click runs. */

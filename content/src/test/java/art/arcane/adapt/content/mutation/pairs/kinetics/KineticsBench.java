@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.SimpleSkill;
@@ -9,11 +10,18 @@ import art.arcane.adapt.content.adaptation.kinetics.KineticsHeavyFrame;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsQuakeGuard;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillKinetics;
+import art.arcane.adapt.platform.AdaptPlatform;
+import art.arcane.adapt.platform.PlatformFamily;
+import art.arcane.adapt.platform.PlatformHost;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.entity.EntityLungeEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -21,6 +29,13 @@ import art.arcane.adapt.testkit.MutationKit;
 
 import java.nio.file.Path;
 import java.util.List;
+import org.mockito.MockedStatic;
+
+import static org.mockito.AdditionalAnswers.delegatesTo;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 
 /** A Signature bench for one Kinetics pair, with the steps the Kinetics ability tests repeat. */
 final class KineticsBench {
@@ -56,6 +71,22 @@ final class KineticsBench {
 
   void holdSpear() {
     bench.player.holding(FakeItem.tool("iron_spear", 250));
+  }
+
+  MockedStatic<AdaptApi> bukkit() {
+    AdaptPlatform real = AdaptApi.platform();
+    PlatformHost host = mock(PlatformHost.class, delegatesTo(real.host()));
+    doReturn(PlatformFamily.BUKKIT).when(host).family();
+    AdaptPlatform platform = new AdaptPlatform(host, real.scheduler(), real.fx(), real.viewers(), real.menus(),
+        real.permissions(), real.protection(), real.recipes());
+    MockedStatic<AdaptApi> api = mockStatic(AdaptApi.class, CALLS_REAL_METHODS);
+    api.when(AdaptApi::platform).thenReturn(platform);
+    return api;
+  }
+
+  EntityDamageByEntityEvent damage(FakeLiving target, String type, double amount) {
+    return new EntityDamageByEntityEvent(target, bench.player, bench.player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft(type), amount, false, FinalDamage.IDENTITY);
   }
 
   EntityAttemptSmashAttackEvent smash(FakeLiving target, float fall) {

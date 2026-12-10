@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.menu.WindowLook;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
@@ -145,18 +146,23 @@ public final class ClientAwareMenuHost implements HostMenus {
     }
     InventoryRef opened = delegate.openContainer(viewer, block, title, drawn ? null : look);
     if (opened != null && look != null) {
-      header(viewer, look, viewer.location().sameWorld(block.location()) ? block.center().distance(viewer.location()) : 0D);
+      header(viewer, look, distance(viewer, block));
     }
     return opened;
   }
 
   @Override
   public boolean openStation(PlayerRef viewer, CraftingStation station, String title, WindowLook look) {
+    return openStation(viewer, station, title, look, null);
+  }
+
+  @Override
+  public boolean openStation(PlayerRef viewer, CraftingStation station, String title, WindowLook look, BlockRef source) {
     panels.closeNative(viewer);
     boolean drawn = look != null && link.skins(viewer.uuid());
-    boolean opened = delegate.openStation(viewer, station, title, drawn ? null : look);
+    boolean opened = delegate.openStation(viewer, station, title, drawn ? null : look, source);
     if (opened && look != null) {
-      header(viewer, look, 0D);
+      header(viewer, look, distance(viewer, source));
     }
     return opened;
   }
@@ -180,6 +186,15 @@ public final class ClientAwareMenuHost implements HostMenus {
     if (window.shape() != Shape.STATION) {
       skins.announce(viewer, window.rows(), window.skin(look.id(), look.kit()));
     }
+  }
+
+  private static double distance(PlayerRef viewer, BlockRef source) {
+    if (source == null) {
+      return 0D;
+    }
+    Loc from = viewer.location();
+    Loc to = source.center();
+    return from.sameWorld(to) ? from.distance(to) : 0D;
   }
 
   /** The kit header over the window just opened: its icon and, for a block opened from afar, how far away it is. */

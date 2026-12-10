@@ -4,6 +4,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.content.skill.SkillSeaborne;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeProjectile;
 import org.junit.jupiter.api.AfterEach;
@@ -64,6 +65,65 @@ class SkippingShotTest {
     bench.advance(1);
 
     assertThat(arrow.velocity().y()).isLessThan(0D);
+  }
+
+  @Test
+  void anArrowThatCrossesWaterBetweenTwoChecksStillSkips() {
+    bench.ability("ranged", "seaborne", AbilitySlot.THIRD, 1);
+    SkippingShot skip = bench.handler("ranged", "seaborne", AbilitySlot.THIRD, SkippingShot.class);
+    FakeProjectile arrow = archery.loose(1F, new Vec3(0D, -0.2D, 1D));
+    Vec3 start = arrow.location().position();
+    Vec3 flown = arrow.velocity();
+    BlockPos channel = start.add(flown.multiply(1.5D)).toBlockPos();
+    bench.world.set(channel.x(), channel.y(), channel.z(), "water");
+
+    skip.onTick();
+    bench.advance(1);
+    arrow.moveTo(arrow.location().add(flown.multiply(2D)));
+    skip.onTick();
+    bench.advance(1);
+
+    assertThat(arrow.velocity().y()).isGreaterThan(0D);
+  }
+
+  @Test
+  void aSolidBlockStopsTheLookaheadBeforeWater() {
+    bench.ability("ranged", "seaborne", AbilitySlot.THIRD, 1);
+    SkippingShot skip = bench.handler("ranged", "seaborne", AbilitySlot.THIRD, SkippingShot.class);
+    FakeProjectile arrow = archery.loose(1F, new Vec3(0D, -0.2D, 1D));
+    Vec3 start = arrow.location().position();
+    Vec3 motion = arrow.velocity();
+    BlockPos bank = start.add(motion.multiply(0.4D)).toBlockPos();
+    BlockPos water = start.add(motion.multiply(0.8D)).toBlockPos();
+    bench.world.set(bank.x(), bank.y(), bank.z(), "stone");
+    bench.world.set(water.x(), water.y(), water.z(), "water");
+
+    skip.onTick();
+    bench.advance(1);
+
+    assertThat(arrow.velocity()).isEqualTo(motion);
+    assertThat(bench.ready(skip)).isTrue();
+  }
+
+  @Test
+  void aQueuedCheckCannotSkipAnArrowAfterTheSkimWasRemoved() {
+    bench.ability("ranged", "seaborne", AbilitySlot.THIRD, 1);
+    SkippingShot skip = bench.handler("ranged", "seaborne", AbilitySlot.THIRD, SkippingShot.class);
+    FakeProjectile arrow = archery.loose(1F, new Vec3(0D, -0.2D, 1D));
+    Vec3 motion = arrow.velocity();
+    bench.platform.scheduler().regionized(true);
+    bench.platform.scheduler().foreign(arrow);
+    skip.onTick();
+    assertThat(bench.platform.scheduler().entityTaskDelays(arrow)).contains(0L);
+    arrow.setInBlock(true);
+    skip.onTick();
+    arrow.setInBlock(false);
+    arrow.setInWater(true);
+
+    bench.advance(1);
+
+    assertThat(arrow.velocity()).isEqualTo(motion);
+    assertThat(bench.ready(skip)).isTrue();
   }
 
   @Test

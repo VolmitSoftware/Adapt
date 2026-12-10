@@ -1,10 +1,28 @@
 package art.arcane.adapt.mod.platform.text;
 
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MarkupTest {
+    @Test
+    void noticeComponentsCarryParsedTranslationsAndLeaveAuthoredLiteralsAlone() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+
+        ModMarkup port = new ModMarkup();
+        String key = "item.minecraft.potion.effect.swiftness";
+        String translation = "<lang:" + key + ">";
+        String json = port.noticeComponentJson("§bActive: " + translation + " (1/3)");
+        assertTrue(json.contains("\"translate\":\"" + key + "\""));
+        assertNull(port.noticeComponentJson("§bActive: " + key + " (1/3)"));
+        assertNull(port.noticeComponentJson("§bActive: " + port.escapeTags(translation) + " (1/3)"));
+    }
+
     @Test
     void plainAndMiniMessagePassThrough() {
         assertEquals("hello <gradient:red:blue>world</gradient>", Markup.toMiniMessage("hello <gradient:red:blue>world</gradient>"));

@@ -69,12 +69,22 @@ public final class AdaptHud {
   }
 
   static void actionBar(PlayerRef player, String message, long durationMillis) {
+    publishActionBar(player, message, message, durationMillis, false);
+  }
+
+  public static void localizedNotice(PlayerRef player, String legacy, String markup) {
+    publishActionBar(player, legacy, markup, NOTICE_TTL_MILLIS, true);
+  }
+
+  private static void publishActionBar(PlayerRef player, String message, String markup, long durationMillis,
+                                       boolean preparedNoticeMarkup) {
     HudPort active = bar;
     if (active == null) {
       player.sendActionBar(message);
       return;
     }
-    active.publish(player, new HudSegment(NOTICE_PURPOSE, HudPriority.NOTICE, normalizeDisplayDuration(durationMillis), NOTICE_SLOTS, legacyText(message)));
+    active.publish(player, new HudSegment(NOTICE_PURPOSE, HudPriority.NOTICE, normalizeDisplayDuration(durationMillis),
+        NOTICE_SLOTS, legacyText(message), markup, preparedNoticeMarkup));
   }
 
   public static void xpTicker(PlayerRef player, String message) {

@@ -361,6 +361,12 @@ public final class FrameCodec {
           out.varLong(publish.ttlMillis());
           out.list(publish.slots(), FrameLimits.MAX_HUD_SLOTS, FrameWriter::enumValue);
           out.string(publish.text(), TEXT);
+          if (version >= ClientProtocol.HUD_COMPONENT_VERSION) {
+            out.bool(publish.componentJson() != null);
+            if (publish.componentJson() != null) {
+              out.string(publish.componentJson(), TEXT);
+            }
+          }
         }
         case ServerFrame.HudClear clear -> {
           out.u8(S2C_HUD_CLEAR);
@@ -509,7 +515,8 @@ public final class FrameCodec {
         case S2C_SKIN_OPEN -> new ServerFrame.SkinOpen(readSkin(in));
         case S2C_SKIN_UPDATE -> new ServerFrame.SkinUpdate(readSkin(in));
         case S2C_HUD_PUBLISH -> new ServerFrame.HudPublish(in.string(ID), in.i32(), in.varLong(),
-            in.list(FrameLimits.MAX_HUD_SLOTS, (FrameReader reader) -> reader.enumValue(HudSlot.class)), in.string(TEXT));
+            in.list(FrameLimits.MAX_HUD_SLOTS, (FrameReader reader) -> reader.enumValue(HudSlot.class)), in.string(TEXT),
+            version >= ClientProtocol.HUD_COMPONENT_VERSION && in.bool() ? in.string(TEXT) : null);
         case S2C_HUD_CLEAR -> new ServerFrame.HudClear(in.string(ID));
         case S2C_HUD_STATUS -> new ServerFrame.HudStatus(in.string(ID), in.enumValue(HudGlyph.class), in.string(ID),
             readIcon(in), in.string(TEXT), in.varLong(), in.varLong(), in.varInt(), in.varInt(), in.bool());

@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx;
 
+import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.client.protocol.ClientProtocolException;
 import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
 import art.arcane.adapt.client.protocol.fidelity.FxFrame;
@@ -68,7 +69,7 @@ public final class FidelityClientNet {
         return sender.send(encoded);
     }
 
-    static void receive(String channel, byte[] payload) {
+    static void receive(String channel, byte[] payload, Consumer<Runnable> orderedHeaders) {
         Object frame;
         try {
             frame = FidelityProtocol.MOTION_CHANNEL.equals(channel) ? MotionFrameCodec.decodeServer(payload)
@@ -80,7 +81,15 @@ public final class FidelityClientNet {
             }
             return;
         }
-        ClientFx.runOnClient(() -> dispatch(frame));
+        clientDispatcher(frame, ClientFx::runOnClient, orderedHeaders).accept(() -> dispatch(frame));
+    }
+
+    static Consumer<Runnable> clientDispatcher(Object frame, Consumer<Runnable> ordinary, Consumer<Runnable> orderedHeaders) {
+        if (orderedHeaders != null && (frame instanceof FxFrame.Hud hud && hud.widget().equals(HudWidgets.MENU_HEADER)
+                || frame instanceof FxFrame.HudClear clear && clear.widget().equals(HudWidgets.MENU_HEADER))) {
+            return orderedHeaders;
+        }
+        return ordinary;
     }
 
     @SuppressWarnings("unchecked")

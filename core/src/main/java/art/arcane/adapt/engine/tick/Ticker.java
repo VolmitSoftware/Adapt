@@ -56,10 +56,11 @@ public class Ticker {
   private final TickLoadWindow loadWindow;
   private final boolean refreshTelemetryClock;
   private final TaskHandle schedulerTask;
+  private final ThreadLocal<Long> dispatchMillis = new ThreadLocal<>();
   private long nextSequence;
 
   public Ticker() {
-    this(AdaptTelemetryClock::millis, true);
+    this(System::currentTimeMillis, true);
   }
 
   Ticker(LongSupplier clock) {
@@ -193,6 +194,12 @@ public class Ticker {
     return top;
   }
 
+  /** Inline work shares the due-check time. Work handed to an owner region starts its interval when it runs. */
+  long tickStartMillis() {
+    Long dispatchedAt = dispatchMillis.get();
+    return dispatchedAt == null ? clock.getAsLong() : dispatchedAt;
+  }
+
   static boolean isDue(long now, long lastTick, long interval) {
     if (now < lastTick) {
       return false;
@@ -219,11 +226,13 @@ public class Ticker {
         AbilityCheckTelemetry.recordServerTick(AdaptTelemetryClock.millis());
       }
       long now = clock.getAsLong();
+      dispatchMillis.set(now);
       drainDueRegistrations(now);
       for (int i = 0; i < dueRegistrations.size(); i++) {
         tickRegistration(dueRegistrations.get(i), now);
       }
     } finally {
+      dispatchMillis.remove();
       dueRegistrations.clear();
       ticking.set(false);
     }

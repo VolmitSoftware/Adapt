@@ -73,6 +73,7 @@ final class InventoryTranslations {
       Inventory top = event.getView().getTopInventory();
       MerchantRecipe trade = top instanceof MerchantInventory merchant ? merchant.getSelectedRecipe() : null;
       core.setViewContents(slots(top), trade == null ? List.of() : matrix(trade.getIngredients().toArray(new ItemStack[0])));
+      core.setBundleTransfer(bundleTransfer(event.getAction().name()));
       core.setCancelled(cancelled);
       poster.post(core);
       cancel(event, cancelled, core);
@@ -84,6 +85,16 @@ final class InventoryTranslations {
       }
     }
   };
+
+  private static InventoryClickEvent.BundleTransfer bundleTransfer(String action) {
+    return switch (action) {
+      case "PICKUP_FROM_BUNDLE", "PICKUP_ALL_INTO_BUNDLE", "PICKUP_SOME_INTO_BUNDLE" ->
+          InventoryClickEvent.BundleTransfer.TO_CURSOR;
+      case "PLACE_FROM_BUNDLE", "PLACE_ALL_INTO_BUNDLE", "PLACE_SOME_INTO_BUNDLE" ->
+          InventoryClickEvent.BundleTransfer.TO_SLOT;
+      default -> InventoryClickEvent.BundleTransfer.NONE;
+    };
+  }
 
   @SuppressWarnings("deprecation")
   private static void writeCursor(org.bukkit.event.inventory.InventoryClickEvent event, ItemStack cursor) {

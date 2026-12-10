@@ -63,7 +63,7 @@ class AdaptLanguageReferenceTest extends AdaptTestBase {
   void referenceFileCoversTheWholeCatalogWithoutValidationErrors() throws Exception {
     AdaptLanguage.initialize();
 
-    MessageCatalog catalog = AdaptMessages.catalog();
+    MessageCatalog catalog = AdaptLanguage.builtInCatalog();
     LocaleOverlay overlay = parseReference();
     LocalizationValidationResult validation = LocalizationValidator.validate(catalog, List.of(overlay));
 

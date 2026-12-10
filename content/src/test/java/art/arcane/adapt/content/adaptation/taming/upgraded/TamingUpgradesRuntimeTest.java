@@ -221,6 +221,25 @@ class TamingUpgradesRuntimeTest {
   }
 
   @Test
+  void alphaHealsAPetHitAtFullHealthOnceTheHitLands() {
+    mutate();
+    Alpha alpha = learn(Alpha.class, 1);
+    FakeLiving wolf = pet(2.5D);
+    alpha.onTick();
+    wolf.setAttributeBase(Attributes.MAX_HEALTH, 20D * 20D / wolf.attributeValue(Attributes.MAX_HEALTH));
+    double full = wolf.maxHealth();
+    assertThat(wolf.attributeValue(Attributes.MAX_HEALTH)).isCloseTo(full, within(1.0E-9D));
+    wolf.setHealth(full);
+
+    adapt.post(new EntityDamageByEntityEvent(wolf, player, player, DamageCause.ENTITY_ATTACK, Id.minecraft("player_attack"),
+        4D, false, FinalDamage.IDENTITY));
+    wolf.setHealth(full - 4D);
+    platform.scheduler().advance(1);
+
+    assertThat(wolf.health()).isGreaterThan(full - 4D);
+  }
+
+  @Test
   void alphaLeavesPetsAloneWithoutAMutation() {
     profile.getData().getSkillLine("taming").setAdaptation(upgrade(Alpha.class), 3);
     Alpha alpha = upgrade(Alpha.class);

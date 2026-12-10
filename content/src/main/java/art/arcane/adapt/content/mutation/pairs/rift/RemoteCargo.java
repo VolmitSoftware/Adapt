@@ -34,7 +34,9 @@ import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryDragEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -58,7 +60,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Rift leading Golemancy, third ability: sneak-right-click one of your golems with a Reliquary Portkey to bind it, then
  * use the Portkey anywhere in the golem's world to open its cargo. Every stack, on every page, leaves the golem while
- * the view is open; what you leave in the view goes back to it, and anything you put in comes back to you.
+ * the take-only view is open. What you leave in the view goes back to the golem.
  */
 public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
   private static final Id CUE = Id.adapt("rift/remote_cargo");
@@ -251,16 +253,28 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
         .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.6F, 1.0F));
   }
 
-  /** A page arrow flips the page; every other click on the nav row is refused. */
   @Handle(priority = EventPriority.HIGH)
   public void on(InventoryClickEvent e) {
-    StorageView window = AdaptApi.platform().menus().currentStorage(e.player());
-    Cargo cargo = views.get(e.player().uuid());
-    if (cargo == null || cargo.view != window || !cargo.paged() || e.rawSlot() < PAGE || e.rawSlot() >= MAX_SLOTS) {
+    Cargo cargo = currentCargo(e.player());
+    int slot = e.rawSlot();
+    if (cargo == null || slot < 0) {
       return;
     }
+    if (slot >= cargo.view.size()) {
+      if (e.action() == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
+        e.setCancelled(true);
+      }
+      return;
+    }
+    if (!cargo.paged() || slot < PAGE) {
+      if (placesInCargo(e)) {
+        e.setCancelled(true);
+      }
+      return;
+    }
+
     e.setCancelled(true);
-    int next = cargo.page + (e.rawSlot() == NAV_NEXT ? 1 : e.rawSlot() == NAV_PREV ? -1 : 0);
+    int next = cargo.page + (slot == NAV_NEXT ? 1 : slot == NAV_PREV ? -1 : 0);
     if (next == cargo.page || next < 0 || next >= cargo.pages()) {
       return;
     }
@@ -268,6 +282,49 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
     cargo.page = next;
     cargo.render();
     sfx(e.player().location(), Sounds.UI_BUTTON_CLICK, 0.3F, 1.4F, FxKind.AESTHETIC, e.player());
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(InventoryDragEvent e) {
+    Cargo cargo = currentCargo(e.player());
+    if (cargo == null) {
+      return;
+    }
+    for (int slot : e.rawSlots()) {
+      if (slot >= 0 && slot < cargo.view.size()) {
+        e.setCancelled(true);
+        return;
+      }
+    }
+  }
+
+  private @Nullable Cargo currentCargo(PlayerRef player) {
+    Cargo cargo = views.get(player.uuid());
+    return cargo != null && cargo.view == AdaptApi.platform().menus().currentStorage(player) ? cargo : null;
+  }
+
+  private static boolean placesInCargo(InventoryClickEvent click) {
+    return switch (click.bundleTransfer()) {
+      case TO_SLOT -> true;
+      case TO_CURSOR -> false;
+      case NONE -> placesStackInCargo(click);
+    };
+  }
+
+  private static boolean placesStackInCargo(InventoryClickEvent click) {
+    return switch (click.action()) {
+      case PLACE_ALL, PLACE_SOME, PLACE_ONE, SWAP_WITH_CURSOR, UNKNOWN -> true;
+      case HOTBAR_SWAP -> switch (click.click()) {
+        case NUMBER_KEY -> click.hotbarButton() < 0 || carriesItem(click.player().inventory().item(click.hotbarButton()));
+        case SWAP_OFFHAND -> carriesItem(click.player().inventory().offHand());
+        default -> true;
+      };
+      default -> false;
+    };
+  }
+
+  private static boolean carriesItem(@Nullable ItemRef item) {
+    return item != null && !item.isEmpty();
   }
 
   /** What is left on every page goes back to the golem; anything the player put in goes back to the player. */

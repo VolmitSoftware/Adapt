@@ -1,10 +1,13 @@
 package art.arcane.adapt.bukkit.platform.world;
 
+import art.arcane.adapt.TestVersion;
 import art.arcane.adapt.bukkit.platform.BukkitRegistries;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.ChunkStructures;
 import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
+import net.kyori.adventure.key.Key;
 import org.bukkit.Chunk;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -15,11 +18,12 @@ import org.bukkit.util.BoundingBox;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
-import org.mockito.invocation.InvocationOnMock;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -27,7 +31,11 @@ import static org.mockito.Mockito.when;
 class BukkitWorldRefStructuresTest {
   @BeforeAll
   static void initializeStructureConstants() {
-    RegistryAccess access = mock(RegistryAccess.class, (InvocationOnMock invocation) -> mock(Registry.class));
+    TestVersion.initializeRegistries();
+    doReturn(null).when(Registry.STRUCTURE_TYPE).getOrThrow(any(Key.class));
+    doReturn(null).when(Registry.STRUCTURE).getOrThrow(any(Key.class));
+    RegistryAccess access = mock(RegistryAccess.class);
+    when(access.getRegistry(RegistryKey.STRUCTURE)).thenReturn(Registry.STRUCTURE);
     try (MockedStatic<RegistryAccess> registryAccess = mockStatic(RegistryAccess.class)) {
       registryAccess.when(RegistryAccess::registryAccess).thenReturn(access);
       assertThat(StructureType.JIGSAW).isNull();

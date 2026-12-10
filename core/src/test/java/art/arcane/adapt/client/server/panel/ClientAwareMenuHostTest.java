@@ -679,6 +679,34 @@ class ClientAwareMenuHostTest {
   }
 
   @Test
+  void aRemoteAnvilUsesItsRealSourceAndPortableAndCrossWorldAnvilsHaveNoDistance() {
+    List<FxArgs> headers = new ArrayList<>();
+    AdaptPorts.install(ScreenPort.class, new ScreenPort() {
+      @Override
+      public boolean hud(PlayerRef viewer, Id widget, FxArgs args) {
+        headers.add(args);
+        return true;
+      }
+    });
+    WindowLook anvil = new WindowLook("kinetics:station", "kinetics", Id.minecraft("anvil"));
+    FakeWorld world = (FakeWorld) player.location().world();
+    BlockRef source = world.blockAt(1, 65, 7);
+    try (MockedEngine engine = new MockedEngine(mock(AdaptCore.class))) {
+      assertThat(host.openStation(player, CraftingStation.ANVIL, "Long Arm Study", anvil, source)).isTrue();
+      assertThat(host.openStation(player, CraftingStation.ANVIL, "Portable Anvil", anvil)).isTrue();
+      assertThat(host.openStation(player, CraftingStation.ANVIL, "Other World", anvil,
+          new FakeWorld("other").blockAt(1, 65, 7))).isTrue();
+    } finally {
+      AdaptPorts.uninstall(ScreenPort.class);
+    }
+
+    assertThat(delegate.stations).containsExactly(CraftingStation.ANVIL, CraftingStation.ANVIL, CraftingStation.ANVIL);
+    assertThat(headers).extracting(args -> args.id(HudWidgets.ICON_ID, null)).containsExactly(anvil.icon(), anvil.icon(), anvil.icon());
+    assertThat(headers).extracting(args -> args.number(HudWidgets.VALUE, -1D))
+        .containsExactly(player.location().distance(source.center()), 0D, 0D);
+  }
+
+  @Test
   void aHeaderThatFailsStillOpensEveryWindow() {
     ThrowingPresentation.install(ScreenPort.class);
     try (MockedEngine engine = new MockedEngine(mock(AdaptCore.class))) {

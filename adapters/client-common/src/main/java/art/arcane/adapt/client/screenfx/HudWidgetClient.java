@@ -56,6 +56,10 @@ public final class HudWidgetClient {
             return true;
         }
         if (frame instanceof FxFrame.Hud hud) {
+            if (hud.widget().equals(HudWidgets.MENU_HEADER)) {
+                MenuHeaderClient.show(MenuHeaderClient.activeMenu(), hud.args());
+                return true;
+            }
             int ticks = hud.args().integer(HudWidgets.TICKS, 0);
             String key = hud.widget() + "#" + hud.args().text(HudWidgets.KEY, "");
             SHOWN.put(key, new Shown(hud.widget(), hud.args(), now,
@@ -63,6 +67,10 @@ public final class HudWidgetClient {
             return true;
         }
         if (frame instanceof FxFrame.HudClear clear) {
+            if (clear.widget().equals(HudWidgets.MENU_HEADER)) {
+                MenuHeaderClient.clear(clear.key());
+                return true;
+            }
             if (clear.key() == null) {
                 SHOWN.values().removeIf((Shown shown) -> shown.widget().equals(clear.widget()));
             } else {
@@ -75,11 +83,15 @@ public final class HudWidgetClient {
 
     public static synchronized void reset() {
         SHOWN.clear();
+        MenuHeaderClient.clear(null);
         DetectionHud.instance().reset();
     }
 
     /** The args of the newest {@code widget} showing now, or null. */
     public static synchronized FxArgs newest(Id widget) {
+        if (HudWidgets.MENU_HEADER.equals(widget)) {
+            return MenuHeaderClient.args(MenuHeaderClient.activeMenu());
+        }
         long now = System.currentTimeMillis();
         FxArgs found = null;
         for (Shown shown : SHOWN.values()) {
@@ -88,12 +100,6 @@ public final class HudWidgetClient {
             }
         }
         return found;
-    }
-
-    /** Drops every {@code widget} shown more than {@code graceMillis} ago. */
-    public static synchronized void dropOlder(Id widget, long graceMillis) {
-        long cutoff = System.currentTimeMillis() - graceMillis;
-        SHOWN.values().removeIf((Shown shown) -> shown.widget().equals(widget) && shown.startedAt() < cutoff);
     }
 
     /** The widgets showing now, oldest first. */

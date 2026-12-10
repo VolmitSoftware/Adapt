@@ -61,6 +61,21 @@ class InventoryTranslationsTest {
   }
 
   @Test
+  void keepsTheDirectionOfBundleTransfersWithoutChangingTheLegacyAction() {
+    InventoryView view = view(top(Inventory.class, InventoryType.DISPENSER, mock(ItemStack.class)));
+    for (InventoryAction action : List.of(InventoryAction.PICKUP_FROM_BUNDLE, InventoryAction.PICKUP_ALL_INTO_BUNDLE,
+        InventoryAction.PICKUP_SOME_INTO_BUNDLE, InventoryAction.PLACE_FROM_BUNDLE, InventoryAction.PLACE_ALL_INTO_BUNDLE,
+        InventoryAction.PLACE_SOME_INTO_BUNDLE)) {
+      InventoryClickEvent projected = translate(new org.bukkit.event.inventory.InventoryClickEvent(view,
+          InventoryType.SlotType.CONTAINER, 0, ClickType.RIGHT, action));
+      assertThat(projected.bundleTransfer()).as(action.name())
+          .isEqualTo(action.name().startsWith("PICKUP") ? InventoryClickEvent.BundleTransfer.TO_CURSOR
+              : InventoryClickEvent.BundleTransfer.TO_SLOT);
+      assertThat(projected.action()).isEqualTo(art.arcane.adapt.platform.event.inventory.InventoryAction.UNKNOWN);
+    }
+  }
+
+  @Test
   void takingACartographyOutputCarriesTheMapAndThePaper() {
     ItemStack map = mock(ItemStack.class);
     ItemStack paper = mock(ItemStack.class);

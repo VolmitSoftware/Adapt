@@ -110,20 +110,12 @@ public final class ThroughCut extends PairAbility<ThroughCut.Config> {
         continue;
       }
       Vec3 middle = living.location().position().add(0D, living.height() * 0.5D, 0D);
-      if (distanceToSegment(middle, start, end) <= reach + (living.width() * 0.5D)) {
+      if (middle.distanceToSegment(start, end) <= reach + (living.width() * 0.5D)) {
         found.add(living);
       }
     }
     found.sort(Comparator.comparingDouble((LivingRef living) -> living.location().position().distanceSquared(start)));
     return found.size() > getConfig().maxTargets ? found.subList(0, Math.max(0, getConfig().maxTargets)) : found;
-  }
-
-  static double distanceToSegment(Vec3 point, Vec3 start, Vec3 end) {
-    Vec3 line = end.subtract(start);
-    double lengthSquared = line.lengthSquared();
-    double along = lengthSquared <= 0.000001D ? 0D
-        : Math.max(0D, Math.min(1D, point.subtract(start).dot(line) / lengthSquared));
-    return point.distance(start.add(line.multiply(along)));
   }
 
   static double swordDamage(Id sword) {

@@ -57,6 +57,11 @@ String irisCoordinate = providers.gradleProperty('irisCoordinate')
     .get()
 def platformUtilsConfiguration = configurations.create('platformUtilsLibrary')
 def advancementConfiguration = configurations.create('advancementLibrary')
+def distributionShrinkLibraries = configurations.create('distributionShrinkLibraries') {
+    canBeConsumed = false
+    canBeResolved = true
+    transitive = false
+}
 
 def shadowJarTask = tasks.named('shadowJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar)
 tasks.named('slimJar').get()
@@ -201,6 +206,8 @@ dependencies {
         transitive = false
     }
     implementation('de.crazydev22.slimjar.helper:spigot:2.1.9')
+    add(distributionShrinkLibraries.name, 'com.googlecode.concurrentlinkedhashmap:concurrentlinkedhashmap-lru:1.4.2')
+    add(distributionShrinkLibraries.name, 'org.xerial:sqlite-jdbc:3.49.1.0')
     add('platformUtilsLibrary', libs.platformUtils) {
         transitive = false
     }
@@ -290,7 +297,7 @@ tasks.named('test', Test) {
         excludeTags('media-export')
     }
     jvmArgs('-Dnet.bytebuddy.experimental=true')
-    maxParallelForks = Math.max(1, Runtime.runtime.availableProcessors().intdiv(2))
+    maxParallelForks = 1
     timeout = java.time.Duration.ofMinutes(10)
     testLogging {
         events('failed')
@@ -477,7 +484,12 @@ pluginPackaging {
             shrinkRules = [file('packaging/shrink.pro')]
             shrinkDontwarn = ['org.sqlite.**', 'net.minecraft.**', 'org.bukkit.craftbukkit.**', 'com.mojang.**',
                               'art.arcane.adapt.bukkit.canvas.server.**']
+            shrinkLibraries.from(distributionShrinkLibraries)
+            shrinkLibraries.from(provider {
+                project(':bukkit-native').configurations.compileClasspath.filter { library -> library.isFile() }
+            })
             shrinkRelocations = [
+                'art.arcane.volmlib.nativelib.scoreboard': "${lib}.arcane.volmlib.nativelib.scoreboard",
                 'net.byteflux.libby': "${lib}.libby",
                 'org.bstats': "${lib}.bstats"
             ]
@@ -495,4 +507,5 @@ tasks.register('buildSwiftSwamp', Copy) {
     rename { String ignored -> 'Adapt.jar' }
 }
 
+apply from: rootProject.file('gradle/compact-bukkit.gradle')
 apply from: rootProject.file('gradle/multiplexor.gradle')

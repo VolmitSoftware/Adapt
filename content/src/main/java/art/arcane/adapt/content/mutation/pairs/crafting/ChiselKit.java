@@ -21,8 +21,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.data.DataCodecs;
-import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -41,7 +40,8 @@ import art.arcane.adapt.platform.world.BlockRef;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
-import art.arcane.adapt.content.skill.CraftingDeclarations;
+
+import static art.arcane.adapt.content.skill.CraftingDeclarations.CHISEL_USES;
 
 /**
  * Crafting leading Pickaxe, third ability: flint and an iron nugget craft a chisel that chisels ore as Ore Chisel does,
@@ -50,7 +50,6 @@ import art.arcane.adapt.content.skill.CraftingDeclarations;
 public final class ChiselKit extends PairAbility<ChiselKit.Config> {
   static final Id RECIPE = Id.adapt("crafting-chisel");
   private static final Id FLINT = Id.minecraft("flint");
-  private static final DataKey<Integer> USES = DataKey.adapt("chisel_uses", DataCodecs.INT);
 
   public ChiselKit(MutationSlot slot) {
     super(slot, Config.class, FLINT);
@@ -86,14 +85,14 @@ public final class ChiselKit extends PairAbility<ChiselKit.Config> {
   }
 
   ItemRef chisel(int uses) {
-    ItemRef chisel = CraftingDeclarations.stack(CraftingDeclarations.CHISEL, FLINT);
+    ItemRef chisel = CraftingDeclarations.CHISEL.create(1);
     chisel.setDisplayName(TextFormat.WHITE + Text.key(getLocalizationKey() + ".name").resolve());
     return withUses(chisel, uses);
   }
 
   private static ItemRef withUses(ItemRef chisel, int uses) {
     ItemRef marked = chisel.copyWithAmount(1);
-    marked.data().set(USES, uses);
+    marked.data().set(CHISEL_USES, uses);
     List<String> lore = new ArrayList<>();
     lore.add(TextFormat.GRAY + "[" + uses + "]");
     marked.setLore(lore);
@@ -106,7 +105,7 @@ public final class ChiselKit extends PairAbility<ChiselKit.Config> {
     BlockRef ore = e.clickedBlock();
     ItemRef held = player.inventory().mainHand();
     if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND || ore == null
-        || held.data().get(USES) == null || !ItemKinds.isOre(ore.state()) || PickaxeChisel.getDropFor(ore.type()) == null
+        || held.data().get(CHISEL_USES) == null || !ItemKinds.isOre(ore.state()) || PickaxeChisel.getDropFor(ore.type()) == null
         || getActiveLevel(player) <= 0 || !Parents.learned(player, PickaxeChisel.ID)) {
       return;
     }
@@ -120,7 +119,7 @@ public final class ChiselKit extends PairAbility<ChiselKit.Config> {
     BlockRef ore = context(BlockRef.class);
     PlayerRef player = use.player();
     ItemRef held = player.inventory().mainHand();
-    Integer uses = held.data().get(USES);
+    Integer uses = held.data().get(CHISEL_USES);
     if (ore == null || uses == null || uses <= 0 || !canBlockBreak(player, ore.location())
         || !PickaxeChisel.admits(player, ore, held)) {
       return Outcome.MISSED;

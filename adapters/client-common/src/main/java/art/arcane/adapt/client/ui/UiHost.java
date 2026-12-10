@@ -23,4 +23,9 @@ public interface UiHost {
 
     /** The text for a translation key in the client's language, or the key when there is none. */
     String translate(String key);
+
+    /** Resolves a native notice component to styled drawing text, or null when it cannot be read. */
+    default String resolveNoticeComponent(String componentJson) {
+        return null;
+    }
 }

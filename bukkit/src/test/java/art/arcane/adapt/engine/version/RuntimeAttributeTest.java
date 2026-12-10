@@ -4,6 +4,7 @@ import art.arcane.volmlib.util.collection.KList;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.inventory.EquipmentSlotGroup;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -19,6 +20,22 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class RuntimeAttributeTest {
+  @Test
+  void keepsTheKeyWithSpigotsSlotGroupConstructor() throws NoSuchMethodException {
+    var constructor = AttributeModifier.class.getConstructor(
+        NamespacedKey.class, double.class, AttributeModifier.Operation.class, EquipmentSlotGroup.class);
+    NamespacedKey key = NamespacedKey.fromString("adaptbuff:adapt/kinetics/heavy_frame_plant-kb");
+
+    AttributeModifier modifier = RuntimeAttribute.tryCreateKeyed(
+        constructor, key, 0.6D, AttributeModifier.Operation.ADD_NUMBER);
+
+    assertThat(modifier).isNotNull();
+    assertThat(modifier.getKey()).isEqualTo(key);
+    assertThat(modifier.getSlotGroup()).isEqualTo(EquipmentSlotGroup.ANY);
+    assertThat(modifier.getAmount()).isEqualTo(0.6D);
+    assertThat(modifier.getOperation()).isEqualTo(AttributeModifier.Operation.ADD_NUMBER);
+  }
+
   @Test
   void transientModifierUsesNonPersistentAttributeApi() {
     AttributeInstance instance = mock(AttributeInstance.class);

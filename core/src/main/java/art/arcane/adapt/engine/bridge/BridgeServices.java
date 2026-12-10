@@ -133,20 +133,27 @@ final class BridgeServices {
 
   /** {@code text} in {@code locale}, nested texts included; a null locale is the language of the current render. */
   static String resolve(Text text, @Nullable String locale) {
+    return resolve(text, locale, null);
+  }
+
+  private static String resolve(Text text, @Nullable String locale, @Nullable String noticeStyle) {
     if (text.isLiteral()) {
-      return text.literal();
+      return noticeStyle == null ? text.literal() : MarkupPort.current().escapeTags(text.literal());
     }
     MessageKey key = AdaptLanguage.key(text.key());
     String selector = key instanceof PluralKey plural ? plural.selectorArgument() : null;
     MessageArgs.Builder arguments = MessageArgs.builder();
     for (Text.Argument argument : text.arguments()) {
       Object value = argument.value();
-      String shown = value instanceof Text nested ? resolve(nested, locale) : String.valueOf(value);
-      Object passed = argument.name().equals(selector) ? quantity(shown) : shown;
+      Object shown = value instanceof Text nested ? resolve(nested, locale, noticeStyle == null ? null : "") : value;
+      Object passed = argument.name().equals(selector) ? quantity(String.valueOf(shown)) : shown;
       arguments.add(argument.trusted() ? MessageArgument.trusted(argument.name(), passed)
           : MessageArgument.untrusted(argument.name(), passed));
     }
     MessageArgs fitted = TextArguments.fit(key, arguments.build());
+    if (noticeStyle != null) {
+      return AdaptLanguage.noticeMarkup(noticeStyle, key, fitted);
+    }
     return locale == null ? AdaptLanguage.text(key, fitted) : AdaptLanguage.text(locale, key, fitted);
   }
 
@@ -203,6 +210,13 @@ final class BridgeServices {
     public void actionBar(PlayerRef player, @Nullable Adaptation<?> source, String message) {
       Presentation.run(source == null ? "action bar" : source.getId() + " action bar",
           () -> AdaptHud.actionBar(player, message));
+    }
+
+    @Override
+    public void localizedNotice(PlayerRef player, String style, Text message) {
+      Presentation.run("action bar", () -> Text.renderFor(player.uuid(), () -> {
+        AdaptHud.localizedNotice(player, style + BridgeServices.resolve(message), BridgeServices.resolve(message, null, style));
+      }));
     }
 
     @Override

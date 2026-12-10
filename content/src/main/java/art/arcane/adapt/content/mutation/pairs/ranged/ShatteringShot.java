@@ -22,6 +22,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
@@ -29,9 +30,9 @@ import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -77,43 +78,65 @@ public final class ShatteringShot extends PairAbility<ShatteringShot.Config> {
   @Override
   public void onTick() {
     long now = AdaptApi.clock().tick();
-    Iterator<Flight> it = flights.values().iterator();
-    while (it.hasNext()) {
-      Flight flight = it.next();
+    for (Flight flight : flights.values()) {
       if (now > flight.untilTick() || !flight.arrow().isValid() || flight.arrow().isInBlock() || !flight.owner().isOnline()) {
-        it.remove();
+        flights.remove(flight.arrow().uuid(), flight);
         continue;
       }
       AdaptApi.scheduler().runEntity(flight.arrow(), () -> sweep(flight));
     }
   }
 
-  /**
-   * Looks for a potion along the whole path the arrow flew since the last sweep, not only where it is now: an arrow
-   * covers about three blocks a tick, so a potion between two sweeps would otherwise be passed through unseen.
-   */
+  /** Embedded arrows leave the tracker before the next sweep can check their last stretch. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ProjectileHitEvent e) {
+    if (e.isCancelled()) {
+      return;
+    }
+    Flight flight = flights.get(e.projectile().uuid());
+    if (flight == null || AdaptApi.clock().tick() > flight.untilTick() || !flight.owner().isOnline()) {
+      return;
+    }
+    ProjectileRef potion = potionAlong(flight.arrow(), flight.lastSeen(), e.projectile().location().position());
+    if (potion != null) {
+      shatter(flight, potion);
+    }
+  }
+
   private void sweep(Flight flight) {
     ProjectileRef arrow = flight.arrow();
-    Vec3 from = flight.lastSeen();
+    if (flights.get(arrow.uuid()) != flight) {
+      return;
+    }
     Vec3 to = arrow.location().position();
-    double reach = getConfig().catchRadius + (arrow.velocity().length() * 0.5D);
-    Box path = new Box(from.x(), from.y(), from.z(), to.x(), to.y(), to.z()).expand(reach);
-    for (EntityRef entity : arrow.world().entitiesIn(path, (EntityRef candidate) -> THROWN_POTIONS.contains(candidate.type()))) {
-      if (entity instanceof ProjectileRef potion && potion.isValid()
-          && distanceToPath(potion.location().position(), from, to) <= reach) {
-        flights.remove(arrow.uuid());
-        AdaptApi.scheduler().runEntity(flight.owner(), () -> fire(flight.owner(), null, potion.location(), false, potion));
-        return;
-      }
+    ProjectileRef potion = potionAlong(arrow, flight.lastSeen(), to);
+    if (potion != null) {
+      shatter(flight, potion);
+      return;
     }
     flights.replace(arrow.uuid(), flight, new Flight(arrow, flight.owner(), flight.untilTick(), to));
   }
 
-  private static double distanceToPath(Vec3 point, Vec3 from, Vec3 to) {
-    Vec3 step = to.subtract(from);
-    double length = step.lengthSquared();
-    double along = length <= 0D ? 0D : Math.max(0D, Math.min(1D, point.subtract(from).dot(step) / length));
-    return point.distance(from.add(step.multiply(along)));
+  /**
+   * A potion along the whole path the arrow flew from {@code from} to {@code to}, not only where it is now: an arrow
+   * covers about three blocks a tick, so a potion between two checks would otherwise be passed through unseen.
+   */
+  private @Nullable ProjectileRef potionAlong(ProjectileRef arrow, Vec3 from, Vec3 to) {
+    double reach = getConfig().catchRadius + (arrow.velocity().length() * 0.5D);
+    Box path = new Box(from.x(), from.y(), from.z(), to.x(), to.y(), to.z()).expand(reach);
+    for (EntityRef entity : arrow.world().entitiesIn(path, (EntityRef candidate) -> THROWN_POTIONS.contains(candidate.type()))) {
+      if (entity instanceof ProjectileRef potion && potion.isValid()
+          && potion.location().position().distanceToSegment(from, to) <= reach) {
+        return potion;
+      }
+    }
+    return null;
+  }
+
+  private void shatter(Flight flight, ProjectileRef potion) {
+    if (flights.remove(flight.arrow().uuid(), flight)) {
+      AdaptApi.scheduler().runEntity(flight.owner(), () -> fire(flight.owner(), null, potion.location(), false, potion));
+    }
   }
 
   @Override

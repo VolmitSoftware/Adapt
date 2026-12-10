@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
@@ -15,7 +16,9 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.PlatformFamily;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -25,6 +28,9 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /** Kinetics leading Brewing, first ability: Swiftness counts toward Charge Lance, and Jump Boost adds height to smashes. */
 public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
@@ -33,6 +39,9 @@ public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
   private static final Rgb LEAPING = new Rgb(253, 255, 132);
   private static final Id SPEED = Id.minecraft("speed");
   private static final Id JUMP_BOOST = Id.minecraft("jump_boost");
+  private static final Id MACE_SMASH = Id.minecraft("mace_smash");
+  private static final Id DENSITY = Id.minecraft("density");
+  private final Set<EntityDamageByEntityEvent> handled = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
   public BrewedImpact(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sugar"));
@@ -49,6 +58,13 @@ public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
     if (e.isCancelled()) {
       return;
     }
+    if (AdaptApi.platform().host().family() == PlatformFamily.BUKKIT && MACE_SMASH.equals(e.damageType())) {
+      if (e.damage() > 0D && e.damager() instanceof PlayerRef p && e.entity() instanceof LivingRef target
+          && ItemKinds.isMace(p.inventory().mainHand()) && getActiveLevel(p) > 0 && p.hasEffect(JUMP_BOOST) && handled.add(e)) {
+        fire(p, target, p.location(), false, new Smash(e, p.fallDistance()));
+      }
+      return;
+    }
     MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSpear);
     if (combat != null && combat.attacker().hasEffect(SPEED) && KineticsKit.learned(KineticsChargeLance.ID, combat.attacker()) > 0) {
       fire(combat.attacker(), combat.target(), combat.target().location(), false, e);
@@ -57,6 +73,9 @@ public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityAttemptSmashAttackEvent e) {
+    if (AdaptApi.platform().host().family() == PlatformFamily.BUKKIT) {
+      return;
+    }
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && getActiveLevel(p) > 0 && p.hasEffect(JUMP_BOOST)) {
       fire(p, e.target(), p.location(), false, e);
@@ -66,6 +85,19 @@ public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef p = use.player();
+    Smash smash = context(Smash.class);
+    if (smash != null) {
+      EffectInstance jump = p.effect(JUMP_BOOST);
+      if (jump == null) {
+        return Outcome.MISSED;
+      }
+      double extra = extraFall(jump, use.level());
+      double bonus = smashBonus(smash.fall() + extra) - smashBonus(smash.fall());
+      bonus += 0.5D * p.inventory().mainHand().enchantmentLevel(DENSITY) * extra;
+      smash.damage().setDamage(smash.damage().damage() + bonus);
+      burst(p, p.location().add(0D, 0.2D, 0D), LEAPING, Vec3.UP);
+      return Outcome.INSTANT;
+    }
     EntityDamageByEntityEvent hit = context(EntityDamageByEntityEvent.class);
     if (hit != null) {
       EffectInstance speed = p.effect(SPEED);
@@ -83,9 +115,20 @@ public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
     if (context(EntityAttemptSmashAttackEvent.class) == null || jump == null) {
       return Outcome.MISSED;
     }
-    p.setFallDistance((float) (p.fallDistance() + ((jump.amplifier() + 1) * byLevel(getConfig().blocksPerJumpLevelByLevel, use.level()))));
+    p.setFallDistance((float) (p.fallDistance() + extraFall(jump, use.level())));
     burst(p, p.location().add(0D, 0.2D, 0D), LEAPING, Vec3.UP);
     return Outcome.INSTANT;
+  }
+
+  private double extraFall(EffectInstance jump, int level) {
+    return (jump.amplifier() + 1) * byLevel(getConfig().blocksPerJumpLevelByLevel, level);
+  }
+
+  private static double smashBonus(double fall) {
+    return 4D * Math.min(fall, 3D) + 2D * Math.max(0D, Math.min(fall, 8D) - 3D) + Math.max(0D, fall - 8D);
+  }
+
+  private record Smash(EntityDamageByEntityEvent damage, double fall) {
   }
 
   private void burst(PlayerRef p, Loc at, Rgb tint, Vec3 direction) {

@@ -11,6 +11,7 @@ import art.arcane.adapt.bukkit.platform.BukkitNatives;
 import art.arcane.adapt.bukkit.platform.BukkitPlatform;
 import art.arcane.adapt.bukkit.platform.BukkitSupportedVersions;
 import art.arcane.adapt.bukkit.platform.data.BlockDataListener;
+import art.arcane.adapt.bukkit.port.BukkitClientLink;
 import art.arcane.adapt.bukkit.port.BukkitPorts;
 import art.arcane.adapt.content.BuiltinAddon;
 import art.arcane.adapt.content.integration.hiddenore.HiddenOreLink;
@@ -375,6 +376,11 @@ public final class AdaptLifecycle {
       runShutdownPhase("post-shutdown task", task::run);
     }
     postShutdown.clear();
+    runShutdownPhase("station headers", () -> {
+      if (!BukkitClientLink.drainStationHeaders(SHUTDOWN_CLEANUP_TIMEOUT_MS)) {
+        Adapt.warn("Station header cleanup was incomplete at shutdown.");
+      }
+    });
     AdaptCore running = core;
     if (running != null) {
       runShutdownPhase("core runtime", running::stopRuntime);

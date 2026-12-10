@@ -264,7 +264,7 @@ public abstract class TickedObject implements Ticked {
       return;
     }
 
-    lastTick.set(M.ms());
+    lastTick.set(tickStartMillis());
     consumeOne(burst);
     long executionStarted = System.nanoTime();
     try {
@@ -293,6 +293,12 @@ public abstract class TickedObject implements Ticked {
   }
 
   public void onTick() {
+  }
+
+  private static long tickStartMillis() {
+    AdaptCore core = AdaptCore.current();
+    Ticker ticker = core == null ? null : core.getTicker();
+    return ticker == null ? M.ms() : ticker.tickStartMillis();
   }
 
   static void runMeasuredOnTick(TickedObject tickedObject) {

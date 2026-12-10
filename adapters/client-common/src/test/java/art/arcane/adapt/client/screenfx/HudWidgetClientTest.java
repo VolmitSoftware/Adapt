@@ -15,6 +15,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HudWidgetClientTest {
@@ -162,11 +163,13 @@ class HudWidgetClientTest {
     }
 
     @Test
-    void menuHeaderOutlivesItsGraceOnlyWhileAScreenDraws() {
-        HudWidgetClient.accept(new FxFrame.Hud(HudWidgets.MENU_HEADER, FxArgs.builder().number(HudWidgets.VALUE, 40.0D)
-                .build()));
-        assertEquals(40.0D, HudWidgetClient.newest(HudWidgets.MENU_HEADER).number(HudWidgets.VALUE, 0.0D));
-        HudWidgetClient.dropOlder(HudWidgets.MENU_HEADER, -1L);
-        assertEquals(null, HudWidgetClient.newest(HudWidgets.MENU_HEADER));
+    void aHeaderReceivedWithoutAnActiveContainerLeavesOrdinaryWidgetsAlone() {
+        HudWidgetClient.accept(new FxFrame.Hud(HudWidgets.METER, FxArgs.builder().number(HudWidgets.VALUE, 0.5D).build()));
+        assertTrue(HudWidgetClient.accept(new FxFrame.Hud(HudWidgets.MENU_HEADER,
+                FxArgs.builder().number(HudWidgets.VALUE, 40.0D).build())));
+
+        assertNull(HudWidgetClient.newest(HudWidgets.MENU_HEADER));
+        assertEquals(List.of(HudWidgets.METER), HudWidgetClient.showing());
+        assertEquals(0.5D, HudWidgetClient.newest(HudWidgets.METER).number(HudWidgets.VALUE, 0.0D));
     }
 }

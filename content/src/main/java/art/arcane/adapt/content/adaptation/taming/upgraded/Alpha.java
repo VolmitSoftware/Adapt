@@ -252,7 +252,8 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
     regenCooldowns.mark(pet.uuid());
     int level = leader.level();
     double requested = getRegeneration(level) * (leader.near(pet.location(), getAuraRadius(level)) ? getConfig().nearMultiplier : 1D);
-    AdaptApi.scheduler().runEntity(pet, () -> regenerate(pet, ownerId, requested));
+    // A tick later, so the heal sees the health the hit left; inline it would read the pet before the damage lands.
+    AdaptApi.scheduler().runEntity(pet, () -> regenerate(pet, ownerId, requested), 1L);
   }
 
   private void regenerate(LivingRef pet, UUID ownerId, double requested) {

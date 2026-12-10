@@ -20,6 +20,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryDragEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.SlotKind;
 import art.arcane.adapt.platform.event.player.InteractAction;
@@ -53,6 +54,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -124,6 +126,108 @@ class RemoteCargoTest {
 
     assertThat(cargo).containsExactly(encode(DIRT, 5));
     assertThat(player.inventory().contains(IRON, 10)).isTrue();
+  }
+
+  @Test
+  void playerQuickMoveCannotDepositAndAWithdrawalSurvivesCloseAndReopen() {
+    List<String> cargo = openCargo();
+    int playerSlot = menus.view.size() + 1;
+    ItemRef foreign = new FakeItem(DIRT, 1);
+    assertThat(click(playerSlot, ClickKind.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY,
+        -1, foreign, FakeItem.empty())).as("shift transfer from player inventory").isTrue();
+    assertThat(click(playerSlot, ClickKind.LEFT, InventoryAction.PLACE_ONE,
+        -1, FakeItem.empty(), foreign)).as("ordinary place within player inventory").isFalse();
+    assertThat(click(0, ClickKind.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY,
+        -1, menus.view.inventory().item(0), FakeItem.empty())).as("shift withdrawal from cargo").isFalse();
+
+    take(0);
+    menus.close();
+    platform.scheduler().advance(10);
+    assertThat(cargo).containsExactly(encode(DIAMOND, 10));
+    assertThat(held(IRON)).isEqualTo(10);
+    open();
+    assertThat(menus.view.inventory().item(0).amount()).isEqualTo(10);
+    assertThat(menus.view.inventory().item(0).type()).isEqualTo(DIAMOND);
+    assertThat(held(IRON)).isEqualTo(10);
+  }
+
+  @Test
+  void cursorPlacementAndMergeCannotDepositIntoCargo() {
+    openCargo();
+    ItemRef current = menus.view.inventory().item(0);
+    ItemRef foreign = new FakeItem(DIRT, 1);
+    assertThat(click(2, ClickKind.LEFT, InventoryAction.PLACE_ALL,
+        -1, FakeItem.empty(), foreign)).as("placement in an empty cargo slot").isTrue();
+    assertThat(click(0, ClickKind.LEFT, InventoryAction.PLACE_SOME,
+        -1, current, new FakeItem(IRON, 64))).as("same-item merge into occupied cargo").isTrue();
+    assertThat(click(0, ClickKind.RIGHT, InventoryAction.PLACE_ONE,
+        -1, current, new FakeItem(IRON, 2))).as("placing one into an occupied cargo stack").isTrue();
+    assertThat(click(0, ClickKind.LEFT, InventoryAction.SWAP_WITH_CURSOR,
+        -1, current, foreign)).as("replacing occupied cargo").isTrue();
+    assertThat(click(0, ClickKind.RIGHT, InventoryAction.PICKUP_HALF,
+        -1, current, FakeItem.empty())).as("ordinary withdrawal").isFalse();
+  }
+
+  @Test
+  void hotbarAndOffhandReplacementCannotDepositIntoCargo() {
+    openCargo();
+    ItemRef current = menus.view.inventory().item(0);
+    player.inventory().setItem(3, new FakeItem(IRON, 1));
+    player.inventory().setOffHand(new FakeItem(DIRT, 1));
+    assertThat(click(0, ClickKind.NUMBER_KEY, InventoryAction.HOTBAR_SWAP,
+        3, current, FakeItem.empty())).as("occupied hotbar replacement").isTrue();
+    assertThat(click(0, ClickKind.SWAP_OFFHAND, InventoryAction.HOTBAR_SWAP,
+        -1, current, FakeItem.empty())).as("occupied offhand replacement").isTrue();
+    assertThat(click(0, ClickKind.NUMBER_KEY, InventoryAction.HOTBAR_SWAP,
+        4, current, FakeItem.empty())).as("withdrawal into an empty hotbar slot").isFalse();
+    player.inventory().setOffHand(FakeItem.empty());
+    assertThat(click(0, ClickKind.SWAP_OFFHAND, InventoryAction.HOTBAR_SWAP,
+        -1, current, FakeItem.empty())).as("withdrawal into the empty offhand").isFalse();
+  }
+
+  @Test
+  void mixedDragCannotMoveItemsIntoCargoButPlayerRowsStillAcceptDrags() {
+    openCargo();
+    int playerSlot = menus.view.size();
+    ItemRef dragged = new FakeItem(IRON, 5);
+    ItemRef remaining = new FakeItem(IRON, 1);
+    assertThat(adapt.post(new InventoryDragEvent(player, InventoryKind.DISPENSER, playerSlot,
+        Set.of(0, playerSlot), dragged, remaining)).isCancelled()).as("drag touching occupied cargo").isTrue();
+    assertThat(adapt.post(new InventoryDragEvent(player, InventoryKind.DISPENSER, playerSlot,
+        Set.of(2, 3), new FakeItem(DIRT, 2), null)).isCancelled()).as("drag that would empty the cursor").isTrue();
+    assertThat(adapt.post(new InventoryDragEvent(player, InventoryKind.DISPENSER, playerSlot,
+        Set.of(playerSlot, playerSlot + 1), dragged, remaining)).isCancelled()).as("drag within player inventory").isFalse();
+  }
+
+  @Test
+  void bundlesCanTakeContentsOutButCannotMoveContentsIntoCargo() {
+    openCargo();
+    ItemRef bundle = new FakeItem(Id.minecraft("bundle"), 1);
+    ItemRef iron = menus.view.inventory().item(0);
+    InventoryClickEvent take = new InventoryClickEvent(player, InventoryKind.DISPENSER, InventoryKind.DISPENSER,
+        0, 0, SlotKind.CONTAINER, ClickKind.LEFT, InventoryAction.UNKNOWN, -1, iron, bundle);
+    take.setBundleTransfer(InventoryClickEvent.BundleTransfer.TO_CURSOR);
+    assertThat(adapt.post(take).isCancelled()).as("withdrawal into a bundle on the cursor").isFalse();
+
+    InventoryClickEvent place = new InventoryClickEvent(player, InventoryKind.DISPENSER, InventoryKind.DISPENSER,
+        0, 0, SlotKind.CONTAINER, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1, bundle, iron);
+    place.setBundleTransfer(InventoryClickEvent.BundleTransfer.TO_SLOT);
+    assertThat(adapt.post(place).isCancelled()).as("deposit into a bundle in cargo").isTrue();
+  }
+
+  @Test
+  void aDifferentCurrentStorageViewKeepsItsOrdinaryMoveRules() {
+    openCargo();
+    View cargo = menus.view;
+    menus.view = new View(player, new FakeContainer(9), close -> {}, new ArrayList<>());
+    try {
+      assertThat(click(9, ClickKind.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY,
+          -1, new FakeItem(DIRT, 1), FakeItem.empty())).as("shift transfer in unrelated storage").isFalse();
+      assertThat(adapt.post(new InventoryDragEvent(player, InventoryKind.DISPENSER, 9, Set.of(0),
+          new FakeItem(DIRT, 2), new FakeItem(DIRT, 1))).isCancelled()).as("drag in unrelated storage").isFalse();
+    } finally {
+      menus.view = cargo;
+    }
   }
 
   @Test
@@ -211,6 +315,8 @@ class RemoteCargoTest {
     assertThat(menus.skin.cells().get(45)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.NONE));
     assertThat(menus.skin.cells().get(49)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.SHOW));
     assertThat(menus.skin.cells().get(53)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.BUTTON));
+    assertThat(click(54, ClickKind.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY,
+        -1, new FakeItem(DIAMOND, 1), FakeItem.empty())).as("no inbound shift transfer in paged cargo").isTrue();
     assertThat(click(49)).as("nav click 49 refused").isTrue();
 
     take(0);
@@ -562,6 +668,23 @@ class RemoteCargoTest {
 
   private static String encode(Id type, int amount) {
     return AdaptApi.platform().host().items().encode(new FakeItem(type, amount));
+  }
+
+  private List<String> openCargo() {
+    kit.mutate("rift", "golemancy");
+    kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
+    List<String> cargo = new ArrayList<>(List.of(encode(IRON, 10), encode(DIAMOND, 10)));
+    bind(golem(cargo, 300D));
+    open();
+    return cargo;
+  }
+
+  private boolean click(int rawSlot, ClickKind gesture, InventoryAction action, int hotbar, ItemRef current, ItemRef cursor) {
+    int size = menus.view.size();
+    boolean top = rawSlot < size;
+    InventoryKind kind = size == 9 ? InventoryKind.DISPENSER : InventoryKind.CHEST;
+    return adapt.post(new InventoryClickEvent(player, kind, top ? kind : InventoryKind.PLAYER,
+        top ? rawSlot : rawSlot - size, rawSlot, SlotKind.CONTAINER, gesture, action, hotbar, current, cursor)).isCancelled();
   }
 
   private boolean click(int slot) {

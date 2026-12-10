@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.event.entity.LingeringPotionSplashEvent;
 import art.arcane.adapt.platform.event.entity.PiglinBarterEvent;
 import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.util.common.compat.PaperApi;
 import org.bukkit.entity.AreaEffectCloud;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.ThrownPotion;
@@ -84,20 +85,31 @@ final class EntityGapTranslations {
         cancel(event, cancelled, core);
       });
 
-  static final Translation<org.bukkit.event.entity.PotionSplashEvent> POTION_SPLASH = BukkitTranslations.simple(
-      org.bukkit.event.entity.PotionSplashEvent.class, PotionSplashEvent.class, (event, poster) -> {
-        boolean cancelled = event.isCancelled();
-        ThrownPotion potion = event.getPotion();
-        Map<LivingRef, Double> affected = new LinkedHashMap<>();
-        for (LivingEntity entity : event.getAffectedEntities()) {
-          affected.put(living(entity), event.getIntensity(entity));
-        }
-        PotionSplashEvent core = new PotionSplashEvent(BukkitRefs.projectile(potion), GapEventMaps.itemOrEmpty(potion.getItem()),
-            GapEventMaps.effects(potion.getEffects()), affected);
-        core.setCancelled(cancelled);
-        poster.post(core);
-        cancel(event, cancelled, core);
-      });
+  static final Translation<org.bukkit.event.entity.PotionSplashEvent> POTION_SPLASH = new Translation<>(
+      org.bukkit.event.entity.PotionSplashEvent.class, List.of(PotionSplashEvent.class)) {
+    @Override
+    public Class<? extends AdaptEvent> target(org.bukkit.event.entity.PotionSplashEvent event) {
+      if (PaperApi.isSplitWaterSplashPhase(event)) {
+        return null;
+      }
+      return PotionSplashEvent.class;
+    }
+
+    @Override
+    public void bridge(org.bukkit.event.entity.PotionSplashEvent event, Poster poster) {
+      boolean cancelled = event.isCancelled();
+      ThrownPotion potion = event.getPotion();
+      Map<LivingRef, Double> affected = new LinkedHashMap<>();
+      for (LivingEntity entity : event.getAffectedEntities()) {
+        affected.put(living(entity), event.getIntensity(entity));
+      }
+      PotionSplashEvent core = new PotionSplashEvent(BukkitRefs.projectile(potion), GapEventMaps.itemOrEmpty(potion.getItem()),
+          GapEventMaps.effects(potion.getEffects()), affected);
+      core.setCancelled(cancelled);
+      poster.post(core);
+      cancel(event, cancelled, core);
+    }
+  };
 
   static final Translation<org.bukkit.event.entity.LingeringPotionSplashEvent> LINGERING_SPLASH = BukkitTranslations.simple(
       org.bukkit.event.entity.LingeringPotionSplashEvent.class, LingeringPotionSplashEvent.class, (event, poster) -> {

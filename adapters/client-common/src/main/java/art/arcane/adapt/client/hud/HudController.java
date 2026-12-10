@@ -29,7 +29,7 @@ public final class HudController {
     public HudController(UiHost host, HudLayoutStore store, HudClock clock, boolean preview) {
         this.host = Objects.requireNonNull(host, "host");
         this.store = Objects.requireNonNull(store, "store");
-        this.model = new HudModel(clock);
+        this.model = new HudModel(clock, host::resolveNoticeComponent);
         this.text = new HudText(host::translate);
         this.renderer = new HudRenderer(model, text);
         this.preview = preview ? new HudSamples() : null;

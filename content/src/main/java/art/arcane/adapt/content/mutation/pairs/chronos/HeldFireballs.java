@@ -45,7 +45,6 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
 
   private static final Set<Id> NETHER_FIRE = Set.of(Id.minecraft("fireball"), Id.minecraft("small_fireball"),
       Id.minecraft("wither_skull"));
-  private static final int SEARCH_TICKS = 5;
   private static final double FALLBACK_SPEED = 1D;
 
   private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this, this::opened);
@@ -84,13 +83,16 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
     Sighting sighting = context(Sighting.class);
     Catch held = sighting == null ? null : sighting.held();
     if (held == null || held.field.ended()
-        || held.shots.size() >= byLevel(getConfig().maxReturnedByLevel, use.level())) {
+        || held.shots.size() >= byLevel(getConfig().maxReturnedByLevel, use.level())
+        || !sighting.crossing().stillThere()) {
       return Outcome.MISSED;
     }
-    ProjectileRef fireball = sighting.fireball();
+    StasisKit.Crossing crossing = sighting.crossing();
+    ProjectileRef fireball = crossing.projectile();
     Vec3 velocity = fireball.velocity();
+    crossing.pullInside();
     boolean real = ChronosFidelity.hang(fireball, Math.max(1, held.field.ticks()));
-    held.shots.put(fireball.uuid(), new Shot(fireball, fireball.location(),
+    held.shots.put(fireball.uuid(), new Shot(fireball, crossing.holdAt(),
         velocity.length() > 0.05D ? velocity.length() : FALLBACK_SPEED, fireball.shooter(), real));
     if (real) {
       EntityRef shooter = fireball.shooter();
@@ -115,8 +117,8 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
     private final PlayerRef owner;
     private final int level;
     private final Map<UUID, Shot> shots = new ConcurrentHashMap<>();
+    private final StasisKit.ProjectileSweep sweep = new StasisKit.ProjectileSweep();
     private volatile TaskHandle task;
-    private int age;
 
     private Catch(StasisKit.Field field, PlayerRef owner, int level) {
       this.field = field;
@@ -141,13 +143,10 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
         fireball.teleport(shot.at(), TeleportCause.PLUGIN);
         fireball.setVelocity(Vec3.ZERO);
       }
-      if (age++ % SEARCH_TICKS != 0 || shots.size() >= byLevel(getConfig().maxReturnedByLevel, level)) {
-        return;
-      }
-      for (ProjectileRef fireball : StasisKit.projectiles(field, StasisKit.MAX_PINNED, HeldFireballs::netherFire)) {
-        if (!shots.containsKey(fireball.uuid()) && !owner.uuid().equals(fireball.shooterId())) {
-          fire(owner, null, fireball.location(), false, new Sighting(this, fireball));
-        }
+      int remaining = Math.min(StasisKit.MAX_PINNED, byLevel(getConfig().maxReturnedByLevel, level) - shots.size());
+      for (StasisKit.Crossing crossing : sweep.sample(field, remaining, (ProjectileRef projectile) -> netherFire(projectile)
+          && !shots.containsKey(projectile.uuid()) && !owner.uuid().equals(projectile.shooterId()))) {
+        fire(owner, null, crossing.observedAt(), false, new Sighting(this, crossing));
       }
     }
 
@@ -192,7 +191,7 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
     }
   }
 
-  private record Sighting(Catch held, ProjectileRef fireball) {
+  private record Sighting(Catch held, StasisKit.Crossing crossing) {
   }
 
   private record Shot(ProjectileRef fireball, Loc at, double speed, EntityRef shooter, boolean real) {

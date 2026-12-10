@@ -5,6 +5,7 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -14,6 +15,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -50,6 +53,72 @@ class HeldFireballsTest {
     bench.advance(1);
 
     assertThat(fireball.velocity()).isEqualTo(Vec3.ZERO);
+  }
+
+  @Test
+  void aFastFireballThatCrossesTheRimBetweenTicksIsHeldInside() {
+    learn(1);
+    FakeLiving ghast = ghast();
+    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
+    FakeProjectile fireball = shot("fireball", ghast, 4D);
+    Loc center = new Loc(bench.world, 2.5D, SignatureBench.Y, 0.5D);
+    Loc start = new Loc(bench.world, 4D, SignatureBench.Y, 8.9D);
+    Vec3 step = new Vec3(-3D, 0D, 0D);
+    Loc end = start.add(step);
+    fireball.moveTo(start);
+    fireball.setVelocity(step);
+    fireball.setTicksLived(20);
+    assertThat(start.distance(center)).isGreaterThan(8.5D);
+    assertThat(end.distance(center)).isGreaterThan(8.5D);
+
+    bench.advance(1);
+    assertThat(fireball.velocity()).isEqualTo(step);
+    fireball.moveTo(end);
+    fireball.setTicksLived(21);
+    bench.advance(1);
+
+    assertThat(fireball.velocity()).isEqualTo(Vec3.ZERO);
+    assertThat(fireball.location().distance(center)).isLessThanOrEqualTo(8.5D);
+  }
+
+  @Test
+  void aFireballSpawnedOutsideAndMovingAwayIsNotPulledBack() {
+    learn(1);
+    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
+    bench.advance(5);
+    FakeProjectile fireball = shot("fireball", ghast(), 11.5D);
+    Vec3 outward = new Vec3(2D, 0D, 0D);
+    fireball.setVelocity(outward);
+    Loc outside = fireball.location();
+
+    bench.advance(1);
+
+    assertThat(fireball.velocity()).isEqualTo(outward);
+    assertThat(fireball.location()).isEqualTo(outside);
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void aBounceOrTeleportOutsideDoesNotCountAsCrossing(boolean teleported) {
+    learn(1);
+    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
+    FakeProjectile fireball = shot("fireball", ghast(), teleported ? -7.5D : 11.5D);
+    fireball.setTicksLived(20);
+    bench.advance(5);
+
+    Loc outside = new Loc(bench.world, 13.5D, SignatureBench.Y + 1D, 0.5D);
+    if (teleported) {
+      fireball.teleport(outside, TeleportCause.PLUGIN);
+    } else {
+      fireball.moveTo(outside);
+    }
+    Vec3 outward = new Vec3(2D, 0D, 0D);
+    fireball.setVelocity(outward);
+    fireball.setTicksLived(21);
+    bench.advance(1);
+
+    assertThat(fireball.velocity()).isEqualTo(outward);
+    assertThat(fireball.location()).isEqualTo(outside);
   }
 
   @Test

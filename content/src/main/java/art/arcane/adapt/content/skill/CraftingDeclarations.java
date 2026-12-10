@@ -22,6 +22,7 @@ import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.platform.data.DataCodec;
 import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -49,8 +50,11 @@ public final class CraftingDeclarations {
       DataCodecs.STRING, (String species) -> List.of("<red>" + Text.key("adapt.mutated.signature.crafting.hunter.first.name").resolve()
           + ":</red> <gray>" + Format.capitalizeWords(Id.parse(species).path().replace('_', ' ')) + "</gray>"));
 
-  public static final CustomItem.Definition<CustomItem.Plain> CHISEL =
-      CustomItem.builder(AdaptIds.Items.CHISEL, Id.minecraft("flint")).maxStackSize(1).build();
+  private static final Id FLINT = Id.minecraft("flint");
+  public static final DataKey<Integer> CHISEL_USES = DataKey.adapt("chisel_uses", DataCodecs.INT);
+  public static final CustomItem.Definition<CustomItem.Plain> CHISEL = CustomItem.builder(AdaptIds.Items.CHISEL, FLINT)
+      .recognisedBy((ItemRef item) -> FLINT.equals(item.type()) && item.data().get(CHISEL_USES) != null)
+      .maxStackSize(1).build();
   public static final CustomItem.Definition<CustomItem.Plain> COLLAR =
       CustomItem.builder(AdaptIds.Items.COLLAR, Id.minecraft("leather")).maxStackSize(1).build();
   public static final CustomItem.Definition<CustomItem.Plain> HAND_WRAPS =

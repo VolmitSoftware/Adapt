@@ -27,6 +27,9 @@ import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -42,6 +45,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class SkippingShot extends PairAbility<SkippingShot.Config> {
   private static final Id WATER = Id.minecraft("water");
   private static final int FLIGHT_LIMIT = 48;
+  private static final double PATH_STEP = 0.25D;
   private final Map<UUID, Skim> skims = new ConcurrentHashMap<>();
 
   public SkippingShot(MutationSlot slot) {
@@ -74,7 +78,7 @@ public final class SkippingShot extends PairAbility<SkippingShot.Config> {
       return;
     }
     skims.put(ArrowShots.arrow(e).uuid(), new Skim(ArrowShots.arrow(e), player, byLevel(getConfig().skipsByLevel, getActiveLevel(player)),
-        AdaptApi.clock().tick() + getConfig().flightTicks));
+        AdaptApi.clock().tick() + getConfig().flightTicks, ArrowShots.arrow(e).location().position()));
   }
 
   @Override
@@ -87,11 +91,7 @@ public final class SkippingShot extends PairAbility<SkippingShot.Config> {
         it.remove();
         continue;
       }
-      AdaptApi.scheduler().runEntity(skim.arrow(), () -> {
-        if (touchesWater(skim.arrow())) {
-          fire(skim.owner(), null, skim.arrow().location(), false, skim);
-        }
-      });
+      AdaptApi.scheduler().runEntity(skim.arrow(), () -> check(skim));
     }
   }
 
@@ -110,23 +110,54 @@ public final class SkippingShot extends PairAbility<SkippingShot.Config> {
     double gain = 1D + getConfig().speedGainPerSkip;
     Vec3 skipped = new Vec3(v.x() * gain, Math.abs(v.y()) * getConfig().skipLift, v.z() * gain);
     arrow.setVelocity(skipped);
-    Loc at = arrow.location();
+    Loc at = use.center();
     if (ArrowShots.movable(arrow)) {
       arrow.teleport(new Loc(at.world(), at.x(), Math.floor(at.y()) + 1.05D, at.z(), at.yaw(), at.pitch()),
           TeleportCause.PLUGIN);
     }
-    skims.put(arrow.uuid(), new Skim(arrow, skim.owner(), skim.left() - 1, skim.untilTick()));
+    skims.put(arrow.uuid(), new Skim(arrow, skim.owner(), skim.left() - 1, skim.untilTick(), arrow.location().position()));
     cue(at, new FxCue(RangedPairCues.SKIPPING_SHOT, FxArgs.builder().vector("direction", skipped).build()), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(),
         (FxEmitter emitter) -> emitter.burst(Particles.SPLASH, 8, 0.3D));
     return Outcome.INSTANT;
   }
 
-  private static boolean touchesWater(ProjectileRef arrow) {
+  /**
+   * Looks for water along the path flown since the last check and on to where the arrow lands next tick, not only where
+   * it is now: at about three blocks a tick an arrow crosses a narrow channel, or reaches the bed of a shallow pond,
+   * between two checks.
+   */
+  private void check(Skim skim) {
+    ProjectileRef arrow = skim.arrow();
     Loc at = arrow.location();
-    return arrow.isInWater() || WATER.equals(at.world().blockAt(at).type());
+    Vec3 now = at.position();
+    Vec3 water = arrow.isInWater() ? now : firstWater(at.world(), skim.lastSeen(), now);
+    if (water == null) {
+      water = firstWater(at.world(), now, now.add(arrow.velocity()));
+    }
+    if (water != null) {
+      fire(skim.owner(), null, new Loc(at.world(), water.x(), water.y(), water.z(), at.yaw(), at.pitch()), false, skim);
+    }
+    skims.replace(arrow.uuid(), skim, new Skim(arrow, skim.owner(), skim.left(), skim.untilTick(), now));
   }
 
-  private record Skim(ProjectileRef arrow, PlayerRef owner, int left, long untilTick) {
+  /** The first point from {@code from} to {@code to} inside water, sampled every quarter block; null past a solid block. */
+  private static @Nullable Vec3 firstWater(WorldRef world, Vec3 from, Vec3 to) {
+    Vec3 step = to.subtract(from);
+    int samples = Math.max(1, (int) Math.ceil(step.length() / PATH_STEP));
+    for (int index = 0; index <= samples; index++) {
+      Vec3 point = from.add(step.multiply(index / (double) samples));
+      BlockRef block = world.blockAt(point.toBlockPos());
+      if (WATER.equals(block.type())) {
+        return point;
+      }
+      if (block.isSolid()) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  private record Skim(ProjectileRef arrow, PlayerRef owner, int left, long untilTick, Vec3 lastSeen) {
   }
 
   @ConfigDescription("An arrow loosed low over water skips off the surface, faster each time.")

@@ -79,7 +79,7 @@ public final class LongArmStudy extends PairAbility<LongArmStudy.Config> {
       InventoryRef opened = AdaptApi.platform().menus().openContainer(p, station, title, new WindowLook(kit + ":long_arm", kit, TABLE));
       return opened == null ? Outcome.MISSED : Outcome.INSTANT;
     }
-    return PortableStations.openWindow(this, p, CraftingStation.ANVIL, title) ? Outcome.INSTANT : Outcome.MISSED;
+    return PortableStations.openWindow(this, p, CraftingStation.ANVIL, title, station) ? Outcome.INSTANT : Outcome.MISSED;
   }
 
   @ConfigDescription("With a spear in your main hand, Phalanx Reach lets you use enchanting tables and anvils from farther away.")

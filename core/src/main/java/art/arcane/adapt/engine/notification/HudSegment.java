@@ -5,9 +5,19 @@ import java.util.Objects;
 
 /**
  * One purpose's text on the shared action bar. A newer segment with the same purpose replaces the older one; the
- * segment disappears {@code ttlMillis} after it was last published. Text is legacy section text.
+ * segment disappears {@code ttlMillis} after it was last published. Text is legacy section text. Notice markup is
+ * available to the native client port when it needs to retain translation nodes.
  */
-public record HudSegment(String purpose, int priority, long ttlMillis, List<HudSlot> slots, String text) {
+public record HudSegment(String purpose, int priority, long ttlMillis, List<HudSlot> slots, String text,
+                         String noticeMarkup, boolean preparedNoticeMarkup) {
+  public HudSegment(String purpose, int priority, long ttlMillis, List<HudSlot> slots, String text) {
+    this(purpose, priority, ttlMillis, slots, text, "", false);
+  }
+
+  public HudSegment(String purpose, int priority, long ttlMillis, List<HudSlot> slots, String text, String noticeMarkup) {
+    this(purpose, priority, ttlMillis, slots, text, noticeMarkup, false);
+  }
+
   public HudSegment {
     Objects.requireNonNull(purpose, "purpose");
     Objects.requireNonNull(slots, "slots");
@@ -23,5 +33,6 @@ public record HudSegment(String purpose, int priority, long ttlMillis, List<HudS
     }
     slots = List.copyOf(slots);
     text = text.replace('\n', ' ').replace('\r', ' ');
+    noticeMarkup = Objects.requireNonNullElse(noticeMarkup, "").replace('\n', ' ').replace('\r', ' ');
   }
 }

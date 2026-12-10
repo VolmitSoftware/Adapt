@@ -6,9 +6,12 @@ import art.arcane.adapt.client.protocol.SkinView;
 import art.arcane.adapt.client.skin.SkinPainter;
 import art.arcane.adapt.client.skin.SkinPlan;
 import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.ui.MinecraftScreens;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.value.Id;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.BrewingStandMenu;
 
@@ -20,7 +23,6 @@ import java.util.List;
  * stands and, for a brewing stand, its bubbles rising while it brews and its blaze fuel.
  */
 public final class MenuHeaderClient {
-    private static final long OPEN_GRACE_MILLIS = 1500L;
     private static final int WINDOW_WIDTH = 176;
     private static final int ICON_X = 2;
     private static final int ICON_Y = 2;
@@ -30,24 +32,66 @@ public final class MenuHeaderClient {
     private static final int FUEL = 0xFFE8A33D;
     private static final int FULL_BREW_TICKS = 400;
     private static final int FULL_FUEL = 20;
-    private static final long CLOSED_AFTER_MILLIS = 250L;
     private static volatile long lastScreenFrame;
+    private static Header header;
     private static SkinPainter plate;
+
+    record ActiveMenu(AbstractContainerMenu menu, Object world) {
+        boolean matches(ActiveMenu other) {
+            return other != null && other.menu == menu && other.world == world;
+        }
+    }
+
+    private record Header(ActiveMenu menu, FxArgs args) {
+    }
 
     private MenuHeaderClient() {
     }
 
+    static ActiveMenu activeMenu() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft == null || minecraft.player == null || minecraft.level == null
+                || !(MinecraftScreens.current(minecraft) instanceof AbstractContainerScreen<?> screen)
+                || screen.getMenu() == minecraft.player.inventoryMenu || screen.getMenu() != minecraft.player.containerMenu) {
+            return null;
+        }
+        return new ActiveMenu(screen.getMenu(), minecraft.level);
+    }
+
+    static void show(ActiveMenu menu, FxArgs args) {
+        header = menu == null ? null : new Header(menu, args);
+        lastScreenFrame = 0L;
+    }
+
+    static void clear(String key) {
+        if (key == null || header != null && key.equals(header.args().text(HudWidgets.KEY, ""))) {
+            header = null;
+            lastScreenFrame = 0L;
+        }
+    }
+
+    static FxArgs args(ActiveMenu active) {
+        tick(active);
+        return header == null ? null : header.args();
+    }
+
     /** Draws the header above a container screen whose top-left corner is {@code left}, {@code top}. */
     public static void render(UiDraw draw, int left, int top, AbstractContainerMenu menu) {
-        lastScreenFrame = System.currentTimeMillis();
-        FxArgs args = HudWidgetClient.newest(HudWidgets.MENU_HEADER);
-        if (args == null) {
+        if (header != null) {
+            render(draw, left, top, menu, activeMenu());
+        }
+    }
+
+    static void render(UiDraw draw, int left, int top, AbstractContainerMenu menu, ActiveMenu active) {
+        FxArgs args = args(active);
+        if (args == null || active.menu() != menu) {
             return;
         }
         paint(draw, left, top, args, PageTone.current());
         if (menu instanceof BrewingStandMenu stand) {
             brewing(draw, left + BUBBLES_X, top - SkinPlan.HEADER_HEIGHT + ICON_Y, stand.getBrewingTicks(), stand.getFuel());
         }
+        lastScreenFrame = System.currentTimeMillis();
     }
 
     /** The plate in the header's kit and tone, its item and its distance label. */
@@ -101,10 +145,16 @@ public final class MenuHeaderClient {
         draw.fill(x, y + 13, x + fuelWidth, y + 15, FUEL);
     }
 
-    /** Called each HUD frame: once no container screen has drawn for a moment, its header is dropped. */
+    /** Release the header when its container closes, even while no inventory contents are drawing. */
     public static void tick() {
-        if (System.currentTimeMillis() - lastScreenFrame > CLOSED_AFTER_MILLIS) {
-            HudWidgetClient.dropOlder(HudWidgets.MENU_HEADER, OPEN_GRACE_MILLIS);
+        if (header != null) {
+            tick(activeMenu());
+        }
+    }
+
+    static void tick(ActiveMenu active) {
+        if (header != null && !header.menu().matches(active)) {
+            clear(null);
         }
     }
 }

@@ -15,6 +15,13 @@ import java.util.Objects;
  */
 @ApiStatus.AvailableSince("1.0.0")
 public class InventoryClickEvent extends PlayerEvent {
+  /** Direction of a bundle-contents transfer between the cursor and the clicked slot. */
+  public enum BundleTransfer {
+    NONE,
+    TO_CURSOR,
+    TO_SLOT
+  }
+
   private final InventoryKind viewKind;
   private final InventoryKind clickedKind;
   private final int slot;
@@ -25,6 +32,7 @@ public class InventoryClickEvent extends PlayerEvent {
   private final int hotbarButton;
   private ItemRef currentItem;
   private ItemRef cursor;
+  private BundleTransfer bundleTransfer = BundleTransfer.NONE;
   private List<ItemRef> topItems = List.of();
   private List<ItemRef> selectedTradeCost = List.of();
   public InventoryClickEvent(PlayerRef player, InventoryKind viewKind, InventoryKind clickedKind, int slot, int rawSlot,
@@ -95,6 +103,16 @@ public class InventoryClickEvent extends PlayerEvent {
   /** What the click will do. */
   public InventoryAction action() {
     return action;
+  }
+
+  public BundleTransfer bundleTransfer() {
+    return bundleTransfer;
+  }
+
+  /** Filled by the platform bridge when the click acts on a bundle's contents. */
+  @ApiStatus.Internal
+  public void setBundleTransfer(BundleTransfer bundleTransfer) {
+    this.bundleTransfer = Objects.requireNonNull(bundleTransfer, "bundleTransfer");
   }
 
   /** Hotbar key 0-8 for number-key clicks, else -1. */

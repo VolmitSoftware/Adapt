@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 class SkinBindingTest {
     private long now = 1_000L;
     private final SkinBinding binding = new SkinBinding(() -> now);
+    private final Object world = new Object();
 
     private static SkinView skin(int skinId, int rows, String kit) {
         return new SkinView(skinId, rows, MenuSkin.builder("golemancy:golem", kit).build(), List.of());
@@ -22,9 +23,15 @@ class SkinBindingTest {
     private static final class RecordingTarget implements SkinBinding.Target {
         private final int skinId;
         private final List<SkinView> applied = new ArrayList<>();
+        private SkinView view;
 
         private RecordingTarget(int skinId) {
             this.skinId = skinId;
+        }
+
+        private RecordingTarget(SkinView view) {
+            this(view.skinId());
+            this.view = view;
         }
 
         @Override
@@ -33,7 +40,13 @@ class SkinBindingTest {
         }
 
         @Override
+        public SkinView view() {
+            return view;
+        }
+
+        @Override
         public void apply(SkinView skin) {
+            view = skin;
             applied.add(skin);
         }
     }
@@ -44,6 +57,50 @@ class SkinBindingTest {
         binding.open(skin);
         assertSame(skin, binding.claim(SkinPlan.Window.chest(3)));
         assertNull(binding.claim(SkinPlan.Window.chest(3)));
+    }
+
+    @Test
+    void aSecondOpenForTheVisibleMenuKeepsItsLatestSkin() {
+        SkinPlan.Window window = SkinPlan.Window.chest(3);
+        binding.open(skin(7, 3, "rift"));
+        RecordingTarget first = new RecordingTarget(binding.claim(window));
+        binding.shown(first, world);
+        SkinView updated = skin(7, 3, "tome");
+        binding.update(updated);
+
+        assertSame(updated, binding.claim(window, first, world));
+        assertNull(binding.claim(window));
+    }
+
+    @Test
+    void aClosedHiddenOrResetScreenCannotGiveItsSkinToAnotherOpen() {
+        SkinPlan.Window window = SkinPlan.Window.chest(3);
+        RecordingTarget old = new RecordingTarget(skin(7, 3, "rift"));
+        RecordingTarget other = new RecordingTarget(skin(8, 3, "tome"));
+        binding.shown(old, world);
+        assertNull(binding.claim(window, null, world));
+        assertNull(binding.claim(window, other, world));
+        assertNull(binding.claim(window, old, new Object()));
+
+        binding.hidden(old);
+        assertNull(binding.claim(window, old, world));
+
+        binding.shown(old, world);
+        binding.reset();
+        assertNull(binding.claim(window, old, world));
+    }
+
+    @Test
+    void aFreshSkinAnnouncementSupersedesEvenAnExactRetitle() {
+        SkinPlan.Window window = SkinPlan.Window.chest(3);
+        RecordingTarget old = new RecordingTarget(skin(7, 3, "rift"));
+        SkinView next = skin(8, 3, "tome");
+        binding.shown(old, world);
+        binding.open(next);
+        assertSame(next, binding.claim(window, old, world));
+
+        binding.open(skin(9, 2, "golemancy"));
+        assertNull(binding.claim(window, old, world));
     }
 
     @Test
@@ -86,7 +143,7 @@ class SkinBindingTest {
     @Test
     void updateReachesOnlyTheOpenChestOfTheSameSkin() {
         RecordingTarget target = new RecordingTarget(7);
-        binding.shown(target);
+        binding.shown(target, world);
         binding.update(skin(9, 3, "golemancy"));
         SkinView update = skin(7, 3, "tome");
         binding.update(update);
@@ -101,8 +158,8 @@ class SkinBindingTest {
     void hidingAReplacedScreenKeepsTheNewOne() {
         RecordingTarget first = new RecordingTarget(7);
         RecordingTarget second = new RecordingTarget(8);
-        binding.shown(first);
-        binding.shown(second);
+        binding.shown(first, world);
+        binding.shown(second, world);
         binding.hidden(first);
         binding.update(skin(8, 3, "golemancy"));
         assertEquals(1, second.applied.size());
@@ -120,7 +177,7 @@ class SkinBindingTest {
     @Test
     void resetForgetsTheWaitingSkinAndTheOpenChest() {
         RecordingTarget target = new RecordingTarget(7);
-        binding.shown(target);
+        binding.shown(target, world);
         binding.open(skin(8, 3, "golemancy"));
         binding.reset();
         binding.update(skin(7, 3, "golemancy"));

@@ -37,7 +37,7 @@ public record RuntimeAttribute(
     throw new IllegalStateException("No compatible AttributeModifier constructor found");
   }
 
-  private static AttributeModifier tryCreateKeyed(Constructor<?> constructor, NamespacedKey key, double amount, AttributeModifier.Operation operation) {
+  static AttributeModifier tryCreateKeyed(Constructor<?> constructor, NamespacedKey key, double amount, AttributeModifier.Operation operation) {
     Class<?>[] params = constructor.getParameterTypes();
     if (params.length < 3 || params.length > 4 || params[0] != NamespacedKey.class || params[1] != double.class || params[2] != AttributeModifier.Operation.class) {
       return null;
@@ -48,7 +48,7 @@ public record RuntimeAttribute(
     args[1] = amount;
     args[2] = operation;
     if (params.length == 4) {
-      Object slot = resolveEnum(params[3]);
+      Object slot = resolveSlot(params[3]);
       if (slot == null) {
         return null;
       }
@@ -74,7 +74,7 @@ public record RuntimeAttribute(
     args[2] = amount;
     args[3] = operation;
     if (params.length == 5) {
-      Object slot = resolveEnum(params[4]);
+      Object slot = resolveSlot(params[4]);
       if (slot == null) {
         return null;
       }
@@ -161,9 +161,14 @@ public record RuntimeAttribute(
     }
   }
 
-  private static Object resolveEnum(Class<?> type) {
+  private static Object resolveSlot(Class<?> type) {
     if (!type.isEnum()) {
-      return null;
+      // Bukkit's EquipmentSlotGroup defines ANY as a static field on a class.
+      try {
+        return type.cast(type.getField("ANY").get(null));
+      } catch (ReflectiveOperationException ignored) {
+        return null;
+      }
     }
 
     Object any = enumConstant(type, "ANY");

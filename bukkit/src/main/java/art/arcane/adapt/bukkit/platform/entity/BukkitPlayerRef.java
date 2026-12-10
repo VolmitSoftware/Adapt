@@ -314,8 +314,9 @@ public final class BukkitPlayerRef extends BukkitLivingRef implements PlayerRef 
       return false;
     }
     Player player = player();
-    player.openInventory(menu.create(player, title));
-    return true;
+    InventoryView view = menu.create(player, title);
+    player.openInventory(view);
+    return player.getOpenInventory() == view;
   }
 
   @Override

@@ -5,6 +5,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.BeforeAll;
@@ -59,11 +60,25 @@ class ShownSlotsTest {
         }
     }
 
+    @Test
+    void aRetitleMustMatchTheVisibleActiveMenusIdAndType() {
+        Menu visible = new Menu(MenuType.GENERIC_9x3, 4);
+        assertTrue(SkinScreens.sameContainer(visible, visible, MenuType.GENERIC_9x3, 4));
+        assertFalse(SkinScreens.sameContainer(visible, visible, MenuType.SHULKER_BOX, 4));
+        assertFalse(SkinScreens.sameContainer(visible, visible, MenuType.GENERIC_9x3, 5));
+        Menu reused = new Menu(MenuType.GENERIC_9x3, 4);
+        assertFalse(SkinScreens.sameContainer(visible, reused, MenuType.GENERIC_9x3, 4));
+    }
+
     private static final class Menu extends AbstractContainerMenu {
         private final Slot[] original = new Slot[CHEST + PLAYER];
 
         Menu() {
-            super(null, 1);
+            this(null, 1);
+        }
+
+        Menu(MenuType<?> type, int id) {
+            super(type, id);
             Container container = new Empty();
             for (int index = 0; index < CHEST; index++) {
                 original[index] = addSlot(new Slot(container, index, 8 + (index % 9) * 18, 18 + (index / 9) * 18));

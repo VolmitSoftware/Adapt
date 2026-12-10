@@ -94,6 +94,10 @@ public final class InventoryHooks {
                 ModEventMaps.slotKind(view, slot), click, action, hotbar, current, cursor);
         }
         viewContents(event, menu.slots, player.getInventory());
+        if ("PICKUP".equals(input) && slot != null) {
+            event.setBundleTransfer(ModEventMaps.bundleTransfer(ModEventMaps.StackContents.of(slot.getItem()),
+                ModEventMaps.StackContents.of(menu.getCarried()), button));
+        }
         boolean ownInventory = slot != null && slot.container == player.getInventory();
         if (adaptMenu(menu)) {
             postInMenu(event, menu instanceof AdaptChestMenu chest && chest.freePlayerInventory() && ownInventory);

@@ -10,12 +10,15 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -32,6 +35,8 @@ import java.util.function.Predicate;
 final class StasisKit {
   static final int MAX_PINNED = 16;
   static final Id AMETHYST_SHARD = Id.minecraft("amethyst_shard");
+  /** Fastest shot a field expects, in blocks a tick; a fully drawn arrow flies about three. */
+  private static final double MAX_SHOT_SPEED = 4D;
 
   private StasisKit() {
   }
@@ -77,22 +82,78 @@ final class StasisKit {
         && !ability.isProtectedFriendlyOwned(field.owner(), living) && !Minions.isMinion(living);
   }
 
-  /** Projectiles inside {@code field} that {@code accept} lets through, at most {@code limit}. */
-  static List<ProjectileRef> projectiles(Field field, int limit, Predicate<ProjectileRef> accept) {
-    List<ProjectileRef> found = new ArrayList<>();
-    Loc center = field.center();
-    double radius = field.radius();
-    for (EntityRef entity : center.world().entitiesIn(Box.around(center.position(), radius, radius, radius),
-        (EntityRef candidate) -> candidate instanceof ProjectileRef)) {
-      if (found.size() >= limit) {
-        break;
+  /** Remembers one tick of flight around a field so a shot can cross the rim between samples. */
+  static final class ProjectileSweep {
+    private static final int MAX_SAMPLES = 64;
+    // Position and velocity samples can differ slightly as drag and gravity are applied.
+    private static final double STEP_TOLERANCE_SQUARED = 0.25D * 0.25D;
+
+    private Map<UUID, Sample> previous = Map.of();
+
+    List<Crossing> sample(Field field, int limit, Predicate<ProjectileRef> accept) {
+      if (limit <= 0) {
+        previous = Map.of();
+        return List.of();
       }
-      if (entity instanceof ProjectileRef projectile && projectile.isValid() && !projectile.isDead()
-          && field.contains(projectile.location()) && accept.test(projectile)) {
-        found.add(projectile);
+      Map<UUID, Sample> current = new HashMap<>();
+      List<Crossing> found = new ArrayList<>();
+      Loc center = field.center();
+      double reach = field.radius() + MAX_SHOT_SPEED;
+      for (EntityRef entity : center.world().entitiesIn(Box.around(center.position(), reach, reach, reach),
+          (EntityRef candidate) -> candidate instanceof ProjectileRef)) {
+        if (found.size() >= limit) {
+          break;
+        }
+        if (!(entity instanceof ProjectileRef projectile) || !AdaptApi.scheduler().owns(projectile)
+            || !projectile.isValid() || projectile.isDead() || !accept.test(projectile)) {
+          continue;
+        }
+        Loc at = projectile.location();
+        if (!at.sameWorld(center)) {
+          continue;
+        }
+        if (field.contains(at)) {
+          found.add(new Crossing(projectile, at, at));
+          continue;
+        }
+        Sample now = new Sample(at, projectile.velocity(), projectile.ticksLived());
+        Sample before = previous.get(projectile.uuid());
+        if (before != null && now.continues(before)) {
+          Vec3 nearest = center.position().nearestOnSegment(before.at().position(), at.position());
+          if (nearest.distanceSquared(center.position()) <= field.radiusSquared) {
+            found.add(new Crossing(projectile, at, at.withPosition(nearest)));
+            continue;
+          }
+        }
+        if (current.size() < MAX_SAMPLES) {
+          current.put(projectile.uuid(), now);
+        }
+      }
+      previous = current;
+      return found;
+    }
+
+    private record Sample(Loc at, Vec3 velocity, int age) {
+      private boolean continues(Sample before) {
+        Vec3 step = at.position().subtract(before.at.position());
+        return age == before.age + 1 && at.sameWorld(before.at)
+            && step.lengthSquared() <= MAX_SHOT_SPEED * MAX_SHOT_SPEED
+            && step.distanceSquared(before.velocity) <= STEP_TOLERANCE_SQUARED && step.dot(velocity) > 0D;
       }
     }
-    return found;
+  }
+
+  record Crossing(ProjectileRef projectile, Loc observedAt, Loc holdAt) {
+    boolean stillThere() {
+      return AdaptApi.scheduler().owns(projectile) && AdaptApi.scheduler().owns(holdAt)
+          && projectile.isValid() && !projectile.isDead() && observedAt.equals(projectile.location());
+    }
+
+    void pullInside() {
+      if (!observedAt.equals(holdAt)) {
+        projectile.teleport(holdAt, TeleportCause.PLUGIN);
+      }
+    }
   }
 
   /** One Frozen Moment field as an ability saw it open. */

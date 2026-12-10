@@ -4,6 +4,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -30,6 +31,11 @@ public final class HudStatus {
   /** A short line above the hotbar. */
   public static void show(PlayerRef player, String message) {
     Engine.bridge().hud().actionBar(player, null, message);
+  }
+
+  /** A localized notice that keeps trusted markup available to the native client. */
+  public static void showLocalizedNotice(PlayerRef player, TextFormat style, Text message) {
+    Engine.bridge().hud().localizedNotice(player, style.toString(), message);
   }
 
   /** A low-priority line that stays until cleared or replaced, such as "Stealth: hidden". One per adaptation. */

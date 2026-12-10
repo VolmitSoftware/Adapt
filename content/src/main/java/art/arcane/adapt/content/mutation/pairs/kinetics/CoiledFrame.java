@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -7,6 +8,7 @@ import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -18,6 +20,8 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterStrength;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.PlatformFamily;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -32,6 +36,7 @@ import java.util.UUID;
 /** Kinetics leading Hunter, third ability: hits taken while braced are stored and spent on your next mace smash. */
 public final class CoiledFrame extends PairAbility<CoiledFrame.Config> {
   private static final Id CUE_UNWIND = Id.adapt("kinetics/coil_unwind");
+  private static final Id MACE_SMASH = Id.minecraft("mace_smash");
   private static final Id LAYER_COILS = LayerLook.declare(Id.adapt("kinetics/coiled_frame"), LayerLook.item(LayerLook.Anchor.HAND).withCount());
   private static final long RELEASE_MILLIS = 1000L;
   private final Map<UUID, Integer> stored = playerState();
@@ -65,23 +70,31 @@ public final class CoiledFrame extends PairAbility<CoiledFrame.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityAttemptSmashAttackEvent e) {
+    if (AdaptApi.platform().host().family() == PlatformFamily.BUKKIT) {
+      return;
+    }
     PlayerRef p = KineticsKit.smasher(e);
     if (p != null && getActiveLevel(p) > 0 && stored.getOrDefault(p.uuid(), 0) > 0) {
       fire(p, e.target(), p.location(), false);
     }
   }
 
-  @Handle(priority = EventPriority.HIGHEST)
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(EntityDamageByEntityEvent e) {
-    if (e.isCancelled() || !(e.damager() instanceof PlayerRef p) || releases.isEmpty()) {
+    if (!(e.damager() instanceof PlayerRef p) || !ItemKinds.isMace(p.inventory().mainHand())) {
+      return;
+    }
+    if (AdaptApi.platform().host().family() == PlatformFamily.BUKKIT) {
+      if (!e.isCancelled() && e.damage() > 0D && MACE_SMASH.equals(e.damageType()) && e.entity() instanceof LivingRef target
+          && getActiveLevel(p) > 0 && stored.getOrDefault(p.uuid(), 0) > 0) {
+        fire(p, target, p.location(), false, e);
+      }
       return;
     }
     Release release = releases.get(p.uuid());
-    if (release == null || !release.target().equals(e.entity().uuid()) || !ItemKinds.isMace(p.inventory().mainHand())) {
-      return;
-    }
-    releases.remove(p.uuid());
-    if (System.currentTimeMillis() - release.at() <= RELEASE_MILLIS) {
+    if (release != null && release.target().equals(e.entity().uuid()) && releases.remove(p.uuid(), release)
+        && !e.isCancelled() && System.currentTimeMillis() - release.at() <= RELEASE_MILLIS) {
       e.setDamage(e.damage() + release.bonus());
     }
   }
@@ -94,7 +107,13 @@ public final class CoiledFrame extends PairAbility<CoiledFrame.Config> {
     if (hits == null || hits <= 0 || use.target() == null) {
       return Outcome.MISSED;
     }
-    releases.put(p.uuid(), new Release(use.target().uuid(), hits * getConfig().damagePerHit, System.currentTimeMillis()));
+    double bonus = hits * getConfig().damagePerHit;
+    EntityDamageByEntityEvent damage = context(EntityDamageByEntityEvent.class);
+    if (damage != null) {
+      damage.setDamage(damage.damage() + bonus);
+    } else {
+      releases.put(p.uuid(), new Release(use.target().uuid(), bonus, System.currentTimeMillis()));
+    }
     cue(use.target().location().add(0, 1, 0), new FxCue(CUE_UNWIND, KineticsKit.args(this).integer("coils", hits).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.CRIT, 8, 0, 0, 0, 0.3D, 0.05D));
     return Outcome.INSTANT;
   }

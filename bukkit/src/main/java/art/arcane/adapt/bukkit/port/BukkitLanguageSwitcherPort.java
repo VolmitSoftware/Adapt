@@ -16,10 +16,9 @@ import org.bukkit.plugin.Plugin;
 import java.util.List;
 
 /**
- * VolmLib's switcher and chest editor for every player, except that a player with native panels or Paper dialogs
- * opens the message editor through {@link AdaptLanguageSwitcher}, the menu-based editor every other platform uses,
- * so its prompts never go to chat. Both editors save through {@link AdaptLanguage#editorOptions()} over the same
- * selections.
+ * VolmLib's switcher and chest editor for players using the plain chest route. Viewers with a supported menu and
+ * prompt route open the message editor through {@link AdaptLanguageSwitcher}. Both editors use the same language
+ * selections and save through {@link AdaptLanguage#editorOptions()}.
  */
 public final class BukkitLanguageSwitcherPort implements LanguageSwitcherPort {
   private final Plugin plugin;

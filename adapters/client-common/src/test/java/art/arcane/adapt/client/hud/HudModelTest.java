@@ -111,6 +111,17 @@ class HudModelTest {
     }
 
     @Test
+    void malformedAndMissingNoticeComponentsUseTheOriginalFallback() {
+        String fallback = "§bActive: item.minecraft.potion.effect.swiftness (1/3)";
+        HudModel resolving = new HudModel(clock, ignored -> null);
+        resolving.publish(new ServerFrame.HudPublish("adapt:notice", 10, 2000L, List.of(HudSlot.RIGHT), fallback, "{"));
+        assertEquals(fallback, resolving.notices().getFirst().text());
+
+        resolving.publish(notice("adapt:notice", 10, 2000L, fallback));
+        assertEquals(fallback, resolving.notices().getFirst().text());
+    }
+
+    @Test
     void republishingRefreshesTheTtlAndReplacesTheText() {
         model.publish(notice("adapt:status:x", 10, 2000L, "one"));
         clock.advance(1500L);

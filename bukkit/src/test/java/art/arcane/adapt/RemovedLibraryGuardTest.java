@@ -19,6 +19,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class RemovedLibraryGuardTest {
+  private static final Path BUKKIT_BUILD = Path.of("build.gradle");
+  private static final String SHRINK_ANALYSIS_MAP =
+      "add(distributionShrinkLibraries.name, 'com.googlecode.concurrentlinkedhashmap:concurrentlinkedhashmap-lru:1.4.2')";
   private static final List<Path> MAIN_ROOTS = List.of(Path.of("src/main"), Path.of("../core/src/main"), Path.of("../content/src/main"));
   private static final List<String> REMOVED_PACKAGES = List.of(
       "art.arcane.chrono",
@@ -26,6 +29,7 @@ class RemovedLibraryGuardTest {
       "art.arcane.curse",
       "art.arcane.amulet",
       "art.arcane.fukkit",
+      "com.googlecode.concurrentlinkedhashmap",
       "Fukkit.extensions",
       "Amulet.extensions"
   );
@@ -45,7 +49,7 @@ class RemovedLibraryGuardTest {
       "libs.lur"
   );
   private static final List<Path> BUILD_FILES = List.of(
-      Path.of("build.gradle"),
+      BUKKIT_BUILD,
       Path.of("packaging"),
       Path.of("../build.gradle"),
       Path.of("../settings.gradle"),
@@ -63,7 +67,8 @@ class RemovedLibraryGuardTest {
       "art.arcane.spatial.mantle.Mantle",
       "art.arcane.curse.Curse",
       "art.arcane.amulet.Amulet",
-      "art.arcane.fukkit.Fukkit"
+      "art.arcane.fukkit.Fukkit",
+      "com.googlecode.concurrentlinkedhashmap.ConcurrentLinkedHashMap"
   );
 
   @Test
@@ -87,7 +92,14 @@ class RemovedLibraryGuardTest {
       files.addAll(regularFiles(buildFile));
     }
 
-    assertThat(mentions(files, REMOVED_BUILD_WORDS, true)).isEmpty();
+    files.remove(BUKKIT_BUILD);
+    List<String> violations = mentions(files, REMOVED_BUILD_WORDS, true);
+    List<String> bukkitBuild = new ArrayList<>(
+        Files.readAllLines(BUKKIT_BUILD, StandardCharsets.ISO_8859_1).stream().map(String::strip).toList());
+    bukkitBuild.remove(SHRINK_ANALYSIS_MAP);
+    violations.addAll(mentions(BUKKIT_BUILD, String.join("\n", bukkitBuild), REMOVED_BUILD_WORDS, true));
+
+    assertThat(violations).isEmpty();
   }
 
   @Test
@@ -147,6 +159,7 @@ class RemovedLibraryGuardTest {
         || name.startsWith("chrono-")
         || name.startsWith("spatial-")
         || name.startsWith("curse-")
+        || name.startsWith("concurrentlinkedhashmap-")
         || name.startsWith(MANIFOLD));
   }
 
@@ -169,11 +182,17 @@ class RemovedLibraryGuardTest {
     List<String> found = new ArrayList<>();
     for (Path file : files) {
       String content = new String(Files.readAllBytes(file), StandardCharsets.ISO_8859_1);
-      String haystack = ignoreCase ? content.toLowerCase(Locale.ROOT) : content;
-      for (String needle : needles) {
-        if (haystack.contains(ignoreCase ? needle.toLowerCase(Locale.ROOT) : needle)) {
-          found.add(file + " mentions " + needle);
-        }
+      found.addAll(mentions(file, content, needles, ignoreCase));
+    }
+    return found;
+  }
+
+  private static List<String> mentions(Path file, String content, List<String> needles, boolean ignoreCase) {
+    List<String> found = new ArrayList<>();
+    String haystack = ignoreCase ? content.toLowerCase(Locale.ROOT) : content;
+    for (String needle : needles) {
+      if (haystack.contains(ignoreCase ? needle.toLowerCase(Locale.ROOT) : needle)) {
+        found.add(file + " mentions " + needle);
       }
     }
     return found;

@@ -45,6 +45,20 @@ class FrameGoldenTest {
     }
   }
 
+  @Test
+  void serversKeepTheOriginalNoticeBytesForEveryOlderClientVersion() throws Exception {
+    ServerFrame.HudPublish legacy = (ServerFrame.HudPublish) FrameSamples.server().get("server-hud-publish");
+    ServerFrame.HudPublish rich = new ServerFrame.HudPublish(legacy.purpose(), legacy.priority(), legacy.ttlMillis(),
+        legacy.slots(), legacy.text(), "{\"translate\":\"item.minecraft.potion.effect.swiftness\"}");
+    byte[] oldBytes = golden("server-hud-publish-v15");
+    for (int version = ClientProtocol.MIN_VERSION; version < ClientProtocol.HUD_COMPONENT_VERSION; version++) {
+      assertThat(FrameCodec.encodeServer(rich, version)).containsExactly(oldBytes);
+      assertThat(FrameCodec.decodeServer(oldBytes, version)).isEqualTo(legacy);
+    }
+    int current = ClientProtocol.HUD_COMPONENT_VERSION;
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(rich, current), current)).isEqualTo(rich);
+  }
+
   private static byte[] golden(String name) throws IOException {
     try (InputStream in = FrameGoldenTest.class.getResourceAsStream("/client-protocol/" + name + ".hex")) {
       assertThat(in).as("golden vector " + name).isNotNull();

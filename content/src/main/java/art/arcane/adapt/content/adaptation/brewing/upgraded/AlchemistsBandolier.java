@@ -312,7 +312,13 @@ public final class AlchemistsBandolier extends MutationTool<AlchemistsBandolier.
       radial.id(HudWidgets.ICON_ID + slot, slotIcon(potions.get(slot)));
     }
     ScreenPort.current().hud(player, HudWidgets.RADIAL, radial.build());
-    HudStatus.show(player, TextFormat.AQUA + Text.key("adapt.tool.brewing.bandolier.active").withMarkup("potion", name(potions.get(index))).withMarkup("slot", Integer.toString(index + 1)).withMarkup("count", Integer.toString(potions.size())).resolve());
+    HudStatus.showLocalizedNotice(player, TextFormat.AQUA, activeNotice(potions.get(index), index, potions.size()));
+  }
+
+  static Text activeNotice(ItemRef potion, int index, int count) {
+    Text notice = Text.key("adapt.tool.brewing.bandolier.active").with("slot", index + 1).with("count", count);
+    String customName = BrewingDoses.customName(potion);
+    return customName == null ? notice.withMarkup("potion", name(potion)) : notice.withComponentLiteral("potion", customName);
   }
 
   /** A slot's icon in the radial: the potion's first effect, or its bottle when it shows no effect. */

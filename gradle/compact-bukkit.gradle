@@ -1,0 +1,53 @@
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import javax.inject.Inject
+import org.gradle.jvm.toolchain.JavaLauncher
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+import org.gradle.process.ExecOperations
+
+abstract class ReleaseCompactionProcess {
+    @Inject
+    abstract ExecOperations getExecOperations()
+}
+
+if (providers.gradleProperty('compactRelease').map { it.toBoolean() }.getOrElse(false)) {
+    File runtimeOrderSource = project.file('packaging/CompactRuntimeOrder.java')
+    def compaction = objects.newInstance(ReleaseCompactionProcess)
+    Provider<JavaLauncher> launcher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    afterEvaluate {
+        tasks.named('packedJar').configure { task ->
+            Class<?> xz = task.class.classLoader.loadClass('org.tukaani.xz.XZOutputStream')
+            File xzLibrary = new File(xz.protectionDomain.codeSource.location.toURI())
+            long cap = task.maximumBytes.get()
+            task.maximumBytes.set(Long.MAX_VALUE)
+            task.inputs.file(runtimeOrderSource).withPathSensitivity(PathSensitivity.RELATIVE)
+            task.doLast {
+                File artifact = task.outputJar.get().asFile
+                if (artifact.length() < cap) {
+                    return
+                }
+                File temporary = new File(artifact.parentFile, "${artifact.name}.compacting")
+                try {
+                    compaction.execOperations.exec {
+                        executable = launcher.get().executablePath.asFile
+                        args '-Xms256m', '-Xmx2g', '-XX:ActiveProcessorCount=2',
+                             '--class-path', xzLibrary.absolutePath, runtimeOrderSource.absolutePath,
+                             artifact.absolutePath, temporary.absolutePath
+                    }
+                    if (!temporary.isFile() || temporary.length() >= cap) {
+                        throw new GradleException("Packed Bukkit jar exceeds ${cap} bytes after compaction: ${temporary.length()}")
+                    }
+                    Files.move(temporary.toPath(), artifact.toPath(), StandardCopyOption.REPLACE_EXISTING,
+                            StandardCopyOption.ATOMIC_MOVE)
+                } catch (Exception failure) {
+                    Files.deleteIfExists(artifact.toPath())
+                    throw failure
+                } finally {
+                    Files.deleteIfExists(temporary.toPath())
+                }
+            }
+        }
+    }
+}

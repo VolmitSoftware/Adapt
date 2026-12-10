@@ -19,9 +19,10 @@ public final class ClientProtocol {
    * perk and the stat lines of an adaptation's levels past its max, and takes {@link Route.Masterwork} and
    * {@link ClientFrame.Unmasterwork}. Version 14 carries each skill's Masteries and capstone, their costs and the ones
    * a player bought, and takes {@link ClientFrame.BuyMastery}; it no longer carries masterwork groups. Version 15
-   * carries the label of a Mastery's own menu and takes {@link ClientFrame.OpenMastery}.
+   * carries the label of a Mastery's own menu and takes {@link ClientFrame.OpenMastery}. Version 16 adds an optional
+   * translatable component to {@link ServerFrame.HudPublish}.
    */
-  public static final int VERSION = 15;
+  public static final int VERSION = 16;
   /**
    * The oldest wire version this codec still serves: such a session gets every frame in that version's form and no
    * masterwork state.
@@ -44,6 +45,8 @@ public final class ClientProtocol {
   public static final int MASTERIES_VERSION = 14;
   /** The first wire version that carries a Mastery's menu label and takes {@link ClientFrame.OpenMastery}. */
   public static final int MASTERY_MENU_VERSION = 15;
+  /** The first wire version that can carry a structured HUD notice alongside its legacy text. */
+  public static final int HUD_COMPONENT_VERSION = 16;
 
   public static final int SCREENS = 1;
   public static final int PANEL = 1 << 1;

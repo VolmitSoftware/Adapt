@@ -26,6 +26,7 @@ import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
@@ -168,6 +169,14 @@ public final class HookCompat {
 
     static double entityReach(ServerPlayer player) {
         return player.gameMode.getGameModeForPlayer() == GameType.CREATIVE ? FAR_PICK_RANGE : ENTITY_PICK_RANGE;
+    }
+
+    static boolean bundleContents(ItemStack stack) {
+        return stack.getItem() instanceof BundleItem;
+    }
+
+    static int bundleOccupiedButton() {
+        return 1;
     }
 
     static boolean sameItem(ItemStack first, ItemStack second) {

@@ -110,6 +110,8 @@ class ScholarPickerTest {
     assertThat(menu.theme()).isEqualTo(SkillDiscovery.ID);
     assertThat(menu.title()).isEqualTo("Scholar");
     MenuButton header = header(menu);
+    assertThat(header.icon().name()).isEqualTo("Scholar 0/5");
+    assertThat(header.meta().label()).isEqualTo("Scholar");
     assertThat(header.meta().value()).isEqualTo("0/5");
     List<MenuButton> skills = skills(menu);
     assertThat(skills).extracting((MenuButton button) -> button.icon().name())
@@ -134,14 +136,19 @@ class ScholarPickerTest {
     MenuButton stealth = skill(shown, "stealth");
     assertThat(stealth.hint()).isEqualTo(MenuHint.toggle(true));
     assertThat(stealth.icon().glint()).isTrue();
+    assertThat(stealth.icon().lore()).containsExactly("Skipped");
     assertThat(stealth.meta().value()).isEqualTo("Skipped");
     assertThat(stealth.meta().actions()).containsEntry(ClickKind.LEFT, "Feed");
+    assertThat(header(shown).icon().name()).isEqualTo("Scholar 1/5");
     assertThat(header(shown).meta().value()).isEqualTo("1/5");
 
     click("stealth");
 
     assertThat(profile.getData().getPreferences().get(UNITY, "scholar-skip-1")).isNull();
     assertThat(skill(last(), "stealth").hint()).isEqualTo(MenuHint.toggle(false));
+    assertThat(skill(last(), "stealth").icon().glint()).isFalse();
+    assertThat(skill(last(), "stealth").icon().lore()).isEmpty();
+    assertThat(header(last()).icon().name()).isEqualTo("Scholar 0/5");
     assertThat(header(last()).meta().value()).isEqualTo("0/5");
   }
 
@@ -152,19 +159,32 @@ class ScholarPickerTest {
       click(skill);
     }
     ChestMenu full = last();
+    assertThat(header(full).icon().name()).isEqualTo("Scholar 5/5");
     assertThat(header(full).meta().value()).isEqualTo("5/5");
+    assertThat(skill(full, "swords").icon().lore()).containsExactly("Full");
+    assertThat(skill(full, "swords").icon().glint()).isFalse();
     assertThat(skill(full, "swords").meta().value()).isEqualTo("Full");
     assertThat(skill(full, "swords").meta().role()).isEqualTo(MenuRole.INFO);
 
     click("swords");
 
-    for (int slot = 1; slot <= 5; slot++) {
-      assertThat(profile.getData().getPreferences().get(UNITY, "scholar-skip-" + slot)).isNotEqualTo("SWORDS");
+    List<String> picks = List.of("AGILITY", "AXES", "DISCOVERY", "HUNTER", "STEALTH");
+    for (int index = 0; index < picks.size(); index++) {
+      assertThat(profile.getData().getPreferences().get(UNITY, "scholar-skip-" + (index + 1))).isEqualTo(picks.get(index));
     }
+    assertThat(header(last()).icon().name()).isEqualTo("Scholar 5/5");
     assertThat(skill(last(), "swords").hint()).isEqualTo(MenuHint.toggle(false));
     assertThat(player.heardSounds()).contains(Sounds.BLOCK_NOTE_BLOCK_BASS);
     assertThat(player.messages()).isEmpty();
     assertThat(player.actionBars()).isEmpty();
+
+    click("stealth");
+
+    assertThat(header(last()).icon().name()).isEqualTo("Scholar 4/5");
+    assertThat(header(last()).meta().value()).isEqualTo("4/5");
+    assertThat(skill(last(), "swords").icon().lore()).isEmpty();
+    assertThat(skill(last(), "swords").meta().value()).isEmpty();
+    assertThat(skill(last(), "swords").meta().role()).isEqualTo(MenuRole.SETTING);
   }
 
   @Test

@@ -33,8 +33,9 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
-/** Masterworked Roll Landing, Slipstream Slide and Air Dash cost what they cost at max level. */
+/** Agility masterwork costs and their accompanying effects. */
 class AgilityMasterworkCostTest {
   @TempDir
   Path data;
@@ -68,15 +69,31 @@ class AgilityMasterworkCostTest {
   }
 
   @Test
-  void aMasterworkedRollSpendsTheSameFoodAsAMaxLevelRoll() {
+  void aMasterworkedRollSpendsFiveFoodAndPreventsMoreDamage() {
     learnMax(AgilityRollLanding.class);
     masterwork();
 
-    roll(plain, 0L);
-    roll(master, 0L);
+    EntityDamageEvent plainFall = roll(plain, 0L, 9D);
+    EntityDamageEvent masterFall = roll(master, 0L, 9D);
 
-    assertThat(20 - plain.foodLevel()).isPositive();
-    assertThat(master.foodLevel()).isEqualTo(plain.foodLevel());
+    assertThat(20 - plain.foodLevel()).isEqualTo(4);
+    assertThat(20 - master.foodLevel()).isEqualTo(5);
+    assertThat(plainFall.damage()).isCloseTo(3.15D, within(1.0E-9D));
+    assertThat(masterFall.damage()).isCloseTo(2.376D, within(1.0E-9D));
+  }
+
+  @Test
+  void aMasterworkedRollBelowMaxPaysTheRateForTheBoughtLevel() {
+    AgilityRollLanding landing = learnMax(AgilityRollLanding.class);
+    masterProfile.getData().getSkillLine("agility").setAdaptation(landing, 4);
+    masterwork();
+
+    assertThat(landing.getLevel(master)).isEqualTo(4);
+    assertThat(landing.getActiveLevel(master)).isEqualTo(5);
+    EntityDamageEvent masterFall = roll(master, 0L, 9D);
+
+    assertThat(20 - master.foodLevel()).isEqualTo(5);
+    assertThat(masterFall.damage()).isCloseTo(3.15D, within(1.0E-9D));
   }
 
   @Test
@@ -169,6 +186,10 @@ class AgilityMasterworkCostTest {
   }
 
   private EntityDamageEvent roll(FakePlayer player, long waitMillis) {
+    return roll(player, waitMillis, 10D);
+  }
+
+  private EntityDamageEvent roll(FakePlayer player, long waitMillis, double damage) {
     player.setOnGround(false);
     player.setFallDistance(12F);
     player.setSneaking(true);
@@ -181,7 +202,7 @@ class AgilityMasterworkCostTest {
         throw new AssertionError(e);
       }
     }
-    EntityDamageEvent fall = adapt.post(new EntityDamageEvent(player, DamageCause.FALL, Id.minecraft("fall"), 10D,
+    EntityDamageEvent fall = adapt.post(new EntityDamageEvent(player, DamageCause.FALL, Id.minecraft("fall"), damage,
         FinalDamage.IDENTITY));
     player.setSneaking(false);
     player.setFallDistance(0F);
@@ -215,11 +236,12 @@ class AgilityMasterworkCostTest {
     adapt.post(new PlayerMoveEvent(player, at, at));
   }
 
-  private <A extends Adaptation<?>> void learnMax(Class<A> type) {
-    Adaptation<?> adaptation = agility.getAdaptations().stream().filter(type::isInstance).findFirst().orElseThrow();
+  private <A extends Adaptation<?>> A learnMax(Class<A> type) {
+    A adaptation = agility.getAdaptations().stream().filter(type::isInstance).map(type::cast).findFirst().orElseThrow();
     for (AdaptPlayer profile : List.of(plainProfile, masterProfile)) {
       profile.getData().getSkillLine("agility").setAdaptation(adaptation, adaptation.getMaxLevel());
     }
+    return adaptation;
   }
 
   private void masterwork() {

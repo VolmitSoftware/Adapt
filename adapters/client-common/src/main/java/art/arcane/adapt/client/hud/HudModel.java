@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.UnaryOperator;
 
 /**
  * What the HUD shows: the session's {@link HudSink}, plus the catalog and player view, on the client thread. The model stays inactive (and the
@@ -47,6 +48,7 @@ public final class HudModel implements HudSink {
     };
 
     private final HudClock clock;
+    private final UnaryOperator<String> noticeComponent;
     private final Map<String, SkillView> skills = new HashMap<>();
     private final List<SkillView> skillOrder = new ArrayList<>();
     private final Map<String, HudSkillState> states = new HashMap<>();
@@ -63,7 +65,12 @@ public final class HudModel implements HudSink {
     private long xpWindowMillis = 3000L;
 
     public HudModel(HudClock clock) {
+        this(clock, ignored -> null);
+    }
+
+    HudModel(HudClock clock, UnaryOperator<String> noticeComponent) {
         this.clock = Objects.requireNonNull(clock, "clock");
+        this.noticeComponent = Objects.requireNonNull(noticeComponent, "noticeComponent");
     }
 
     public HudClock clock() {
@@ -89,6 +96,12 @@ public final class HudModel implements HudSink {
     public void publish(ServerFrame.HudPublish frame) {
         active = true;
         String text = frame.text();
+        if (frame.componentJson() != null) {
+            String resolved = noticeComponent.apply(frame.componentJson());
+            if (resolved != null && !resolved.isBlank()) {
+                text = resolved;
+            }
+        }
         if (text.isBlank()) {
             clear(frame.purpose());
             return;

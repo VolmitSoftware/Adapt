@@ -58,6 +58,11 @@ public final class Text {
     return withArgument(new Argument(name, markup, true));
   }
 
+  /** Adds the visible text of a serialized item name without applying its markup to the notice. */
+  public Text withComponentLiteral(String name, String markup) {
+    return withArgument(new Argument(name, new ComponentLiteral(markup), false));
+  }
+
   /** Adds another message as an argument; it is resolved in the same language as this one. */
   public Text with(String name, Text nested) {
     return withArgument(new Argument(name, Objects.requireNonNull(nested, "nested"), true));
@@ -153,9 +158,17 @@ public final class Text {
     return new Text(key, literal, List.copyOf(extended));
   }
 
+  /** A serialized item name whose visible text is an untrusted argument. */
+  @ApiStatus.Internal
+  public record ComponentLiteral(String markup) {
+    public ComponentLiteral {
+      Objects.requireNonNull(markup, "markup");
+    }
+  }
+
   /**
-   * One named argument. {@code value} is a {@link String} or a nested {@link Text}; an untrusted value is escaped
-   * before it is placed in the message.
+   * One named argument. {@code value} is a {@link String}, a nested {@link Text} or a {@link ComponentLiteral}.
+   * An untrusted value is escaped before it is placed in the message.
    *
    * @param name    the placeholder it fills, {@code {name}} in the message; not empty
    * @param value   a {@link String} or a nested {@link Text}

@@ -83,6 +83,19 @@ public record Vec3(double x, double y, double z) {
     return Math.sqrt(distanceSquared(other));
   }
 
+  /** The point of the segment from {@code from} to {@code to} nearest to this one; {@code from} when the segment is a point. */
+  public Vec3 nearestOnSegment(Vec3 from, Vec3 to) {
+    Vec3 step = to.subtract(from);
+    double length = step.lengthSquared();
+    double along = length <= 1.0E-12D ? 0D : Math.max(0D, Math.min(1D, subtract(from).dot(step) / length));
+    return from.add(step.multiply(along));
+  }
+
+  /** Distance to the segment from {@code from} to {@code to}, for a check along a path flown between two samples. */
+  public double distanceToSegment(Vec3 from, Vec3 to) {
+    return distance(nearestOnSegment(from, to));
+  }
+
   /** Unit vector in the same direction, or {@link #ZERO} when the length is zero or not finite. */
   public Vec3 normalize() {
     double length = length();

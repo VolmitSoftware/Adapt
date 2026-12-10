@@ -85,9 +85,13 @@ public sealed interface ServerFrame {
     }
   }
 
-  /** Text segment for the HUD, mirroring core {@code HudSegment}; text is legacy section text. */
-  record HudPublish(String purpose, int priority, long ttlMillis, List<HudSlot> slots, String text)
+  /** HUD notice with legacy section text and, where available, a translatable vanilla text component. */
+  record HudPublish(String purpose, int priority, long ttlMillis, List<HudSlot> slots, String text, String componentJson)
       implements ServerFrame {
+    public HudPublish(String purpose, int priority, long ttlMillis, List<HudSlot> slots, String text) {
+      this(purpose, priority, ttlMillis, slots, text, null);
+    }
+
     public HudPublish {
       Objects.requireNonNull(purpose, "purpose");
       Objects.requireNonNull(text, "text");

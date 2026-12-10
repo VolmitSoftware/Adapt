@@ -36,7 +36,9 @@ tasks.withType(JavaCompile).configureEach {
     if (targetProperties.obfuscated) {
         options.compilerArgs.addAll(['-Xmaxerrs', '100000', '-XDshould-stop.ifError=FLOW'])
         options.fork = true
-        options.forkOptions.memoryMaximumSize = '6g'
+        options.forkOptions.memoryInitialSize = '256m'
+        options.forkOptions.memoryMaximumSize = '2g'
+        options.forkOptions.jvmArgs = (options.forkOptions.jvmArgs ?: []) + ['-XX:ActiveProcessorCount=2']
     }
 }
 repositories {
@@ -147,10 +149,19 @@ sourceSets.test.java.exclude { FileTreeElement entry ->
 }
 tasks.named('test', Test).configure {
     useJUnitPlatform()
+    minHeapSize = '256m'
+    maxHeapSize = '2g'
+    maxParallelForks = 1
+    jvmArgs('-XX:ActiveProcessorCount=2')
     testLogging {
         events('failed')
         exceptionFormat = 'full'
     }
+}
+tasks.withType(JavaExec).configureEach {
+    minHeapSize = '256m'
+    maxHeapSize = '2g'
+    jvmArgs('-XX:ActiveProcessorCount=2')
 }
 ext.distributionTask = tasks.named('shadowJar', AbstractArchiveTask)
 ext.distributionJar = tasks.named('shadowJar').flatMap { task -> task.archiveFile }

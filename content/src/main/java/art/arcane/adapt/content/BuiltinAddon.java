@@ -179,6 +179,7 @@ public final class BuiltinAddon implements AdaptAddon {
     KeenEyeGlimmers.declare(registrar);
     NodeCodec.declare(registrar);
     PlinthSlotCodec.declare(registrar);
+    registrar.item(CraftingDeclarations.CHISEL);
     registrar.item(MergedItems.OMNI_TOOL);
     registrar.item(MergedItems.MULTI_ARMOR);
     registrar.listener(new GolemancyLifecycle());

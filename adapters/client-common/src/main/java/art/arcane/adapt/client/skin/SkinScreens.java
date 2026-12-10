@@ -39,7 +39,9 @@ public final class SkinScreens {
             return false;
         }
         SkinPlan.Window window = window(type);
-        SkinView skin = current.claim(window);
+        SkinScreen previous = MinecraftScreens.current(minecraft) instanceof SkinScreen shown
+                && sameContainer(shown.getMenu(), player.containerMenu, type, containerId) ? shown : null;
+        SkinView skin = current.claim(window, previous, minecraft.level);
         if (skin == null) {
             return false;
         }
@@ -48,6 +50,14 @@ public final class SkinScreens {
         player.containerMenu = menu;
         MinecraftScreens.show(screen);
         return true;
+    }
+
+    static boolean sameContainer(AbstractContainerMenu visible, AbstractContainerMenu active, MenuType<?> type, int containerId) {
+        return visible == active && visible.containerId == containerId && visible.getType() == type;
+    }
+
+    static void shown(SkinScreen screen) {
+        binding.shown(screen, Minecraft.getInstance().level);
     }
 
     /** Sends a field's text for the open skin. */

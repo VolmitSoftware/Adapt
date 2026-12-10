@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.WindowLook;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
 
 /** Opens a workstation without placing it, as Portable Tables does, leaving the effects to the owner. */
 public final class PortableStations {
@@ -76,8 +77,13 @@ public final class PortableStations {
 
   /** Opens {@code station} as {@link #openWindow(Adaptation, PlayerRef, CraftingStation)} does, under {@code title}. */
   public static boolean openWindow(Adaptation<?> owner, PlayerRef p, CraftingStation station, String title) {
+    return openWindow(owner, p, station, title, null);
+  }
+
+  /** Opens a standalone station with the source block's distance in the native header. */
+  public static boolean openWindow(Adaptation<?> owner, PlayerRef p, CraftingStation station, String title, BlockRef source) {
     String kit = owner.getSkillId().path();
-    return AdaptApi.platform().menus().openStation(p, station, title, new WindowLook(kit + ":station", kit, item(station)));
+    return AdaptApi.platform().menus().openStation(p, station, title, new WindowLook(kit + ":station", kit, item(station)), source);
   }
 
   /** The block item of {@code station}. */

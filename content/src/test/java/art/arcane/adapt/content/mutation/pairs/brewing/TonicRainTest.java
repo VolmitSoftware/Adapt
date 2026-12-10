@@ -5,6 +5,8 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillHerbalism;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -66,6 +68,29 @@ class TonicRainTest {
     BlockRef wheat = crop(3, 3);
 
     splashAt(wheat, BrewTestKit.brewed(bench.player, Potions.Type.SPLASH, "poison"));
+
+    assertThat(wheat.state().age()).isEqualTo(1);
+  }
+
+  @Test
+  void theSameHealingSplashFromAnotherBrewerDoesNotGrowCrops() {
+    bench.ability("brewing", "herbalism", AbilitySlot.SECOND, 3);
+    BlockRef wheat = crop(3, 3);
+    var other = bench.platform.player("OtherBrewer", 6.5D, SignatureBench.Y, 6.5D);
+
+    splashAt(wheat, BrewTestKit.brewed(other, Potions.Type.SPLASH, "healing"));
+
+    assertThat(wheat.state().age()).isEqualTo(1);
+  }
+
+  @Test
+  void aCancelledHealingSplashDoesNotGrowCrops() {
+    bench.ability("brewing", "herbalism", AbilitySlot.SECOND, 3);
+    BlockRef wheat = crop(3, 3);
+    bench.adapt.bus().register(this, PotionSplashEvent.class, EventPriority.HIGHEST,
+        event -> event.setCancelled(true));
+
+    splashAt(wheat, BrewTestKit.brewed(bench.player, Potions.Type.SPLASH, "healing"));
 
     assertThat(wheat.state().age()).isEqualTo(1);
   }

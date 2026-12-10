@@ -10,6 +10,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.menu.MenuEntry;
 import art.arcane.adapt.content.menu.MenuSheet;
 import art.arcane.adapt.content.skill.SkillDiscovery;
+import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.fx.SoundCategory;
 import art.arcane.adapt.platform.menu.ChestMenu;
@@ -43,6 +44,7 @@ public final class Scholar {
   static final int MOST = 5;
   private static final String SLOT = "scholar-skip-";
   private static final Id HEADER = Id.minecraft("enchanted_book");
+  private static final Id NETHER_WART = Id.minecraft("nether_wart");
 
   private Scholar() {
   }
@@ -88,21 +90,27 @@ public final class Scholar {
     boolean full = picked.size() >= most;
     List<Skill<?>> skills = skills();
     int skillRows = Math.max(1, (skills.size() + MenuSheet.WIDTH - 1) / MenuSheet.WIDTH);
+    String title = Text.key("adapt.skill.discovery.mastery.scholar").resolve();
+    String count = picked.size() + "/" + most;
+    String skipped = Text.key("adapt.skill.discovery.scholar.skipped").resolve();
+    String fullLabel = Text.key("adapt.skill.discovery.scholar.full").resolve();
     MenuSheet sheet = MenuSheet.plain(1 + skillRows).layout(MenuLayout.GRID).theme(SkillDiscovery.ID)
-        .title(Text.key("adapt.skill.discovery.mastery.scholar").resolve());
-    sheet.set(0, 0, MenuEntry.of(HEADER).name(Text.key("adapt.skill.discovery.mastery.scholar").resolve())
-        .value(picked.size() + "/" + most).role(MenuRole.HEADER));
+        .title(title);
+    sheet.set(0, 0, MenuEntry.of(HEADER).name(title + " " + count).nativeName(title)
+        .value(count).role(MenuRole.HEADER));
     for (int index = 0; index < skills.size(); index++) {
       Skill<?> skill = skills.get(index);
       boolean chosen = picked.containsValue(skill.getId());
-      MenuEntry entry = MenuEntry.of(skill.getIcon().item()).name(skill.getDisplayName()).glint(chosen)
+      // The Nether Star has intrinsic glint that older clients cannot suppress.
+      Id icon = skill.getId().equals(SkillNether.ID) ? NETHER_WART : skill.getIcon().item();
+      MenuEntry entry = MenuEntry.of(icon).name(skill.getDisplayName()).glint(chosen)
           .hint(MenuHint.toggle(chosen))
           .on(ClickKind.LEFT, (MenuClick click) -> toggle(unity, click, skill.getId()));
       if (chosen) {
-        entry.role(MenuRole.SETTING).value(Text.key("adapt.skill.discovery.scholar.skipped").resolve())
+        entry.role(MenuRole.SETTING).lore(skipped).value(skipped)
             .label(ClickKind.LEFT, Text.key("adapt.skill.discovery.scholar.feed").resolve());
       } else if (full) {
-        entry.role(MenuRole.INFO).value(Text.key("adapt.skill.discovery.scholar.full").resolve());
+        entry.role(MenuRole.INFO).lore(fullLabel).value(fullLabel);
       } else {
         entry.role(MenuRole.SETTING).label(ClickKind.LEFT, Text.key("adapt.skill.discovery.scholar.skip").resolve());
       }

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.Toast;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
@@ -14,6 +15,10 @@ import java.util.UUID;
 @ApiStatus.Internal
 public interface HudRuntime {
   void actionBar(PlayerRef player, @Nullable Adaptation<?> source, String message);
+
+  default void localizedNotice(PlayerRef player, String style, Text message) {
+    actionBar(player, null, style + message.resolve(player));
+  }
 
   void ambient(PlayerRef player, String purpose, String message);
 

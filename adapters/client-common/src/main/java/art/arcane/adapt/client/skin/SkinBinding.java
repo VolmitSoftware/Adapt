@@ -20,13 +20,18 @@ public final class SkinBinding implements SkinSink {
     public interface Target {
         int skinId();
 
+        SkinView view();
+
         void apply(SkinView skin);
+    }
+
+    private record Shown(Target target, Object world) {
     }
 
     private final LongSupplier clock;
     private SkinView pending;
     private long pendingSince;
-    private Target open;
+    private Shown open;
 
     public SkinBinding(LongSupplier clock) {
         this.clock = Objects.requireNonNull(clock, "clock");
@@ -40,8 +45,8 @@ public final class SkinBinding implements SkinSink {
 
     @Override
     public void update(SkinView skin) {
-        if (open != null && open.skinId() == skin.skinId()) {
-            open.apply(skin);
+        if (open != null && open.target().skinId() == skin.skinId()) {
+            open.target().apply(skin);
             return;
         }
         SkinView waiting = pending();
@@ -62,17 +67,26 @@ public final class SkinBinding implements SkinSink {
      * nothing waits afterwards.
      */
     public SkinView claim(SkinPlan.Window window) {
+        return claim(window, null, null);
+    }
+
+    /** Claims an announcement, or keeps the visible skin when the caller has matched the same active container. */
+    SkinView claim(SkinPlan.Window window, Target retitled, Object world) {
         SkinView waiting = pending();
         pending = null;
+        if (waiting == null && retitled != null && world != null
+                && open != null && open.target() == retitled && open.world() == world) {
+            waiting = retitled.view();
+        }
         return waiting != null && window != null && waiting.rows() == window.rows() && window.fits(waiting.skin()) ? waiting : null;
     }
 
-    public void shown(Target target) {
-        open = Objects.requireNonNull(target, "target");
+    void shown(Target target, Object world) {
+        open = new Shown(Objects.requireNonNull(target, "target"), world);
     }
 
     public void hidden(Target target) {
-        if (open == target) {
+        if (open != null && open.target() == target) {
             open = null;
         }
     }

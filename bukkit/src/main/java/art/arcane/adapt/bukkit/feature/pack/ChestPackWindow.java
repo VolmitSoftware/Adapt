@@ -1,5 +1,6 @@
 package art.arcane.adapt.bukkit.feature.pack;
 
+import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.pack.surface.CarriedCursor;
 import art.arcane.adapt.pack.surface.SlotFrame;
 import art.arcane.adapt.pack.surface.SurfaceSession;
@@ -20,9 +21,9 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 /**
- * A pack window through the Bukkit API alone: chest rows over the live player inventory, a component title on Paper
- * (plain text on Spigot), a new window for every new title, which keeps the stack on the cursor. Clicks arrive through
- * {@link PackWindowListener}.
+ * Chest rows over the live player inventory. Paper opens them with a component title. Spigot opens them through Bukkit
+ * and then updates the title of the same container when the native title path is available. Replacing a window keeps the
+ * stack on the cursor. Clicks arrive through {@link PackWindowListener}.
  */
 final class ChestPackWindow implements SurfaceWindow, InventoryHolder {
   private final BukkitPackWindows windows;
@@ -57,6 +58,9 @@ final class ChestPackWindow implements SurfaceWindow, InventoryHolder {
       return view != null && window.isOpen();
     };
     boolean opened = replacing ? CarriedCursor.carry(new Hand(viewer), show) : show.getAsBoolean();
+    if (opened && !PaperApi.isPaper()) {
+      windows.retitle(BukkitRefs.player(viewer), title);
+    }
     return opened ? window : null;
   }
 

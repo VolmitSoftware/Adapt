@@ -372,6 +372,7 @@ public final class FakeWorld implements WorldRef {
 
   @Override
   public CompletableFuture<Void> loadChunkAsync(int chunkX, int chunkZ) {
+    unloadedChunks.remove(new ChunkPos(chunkX, chunkZ));
     return CompletableFuture.completedFuture(null);
   }
 
@@ -393,6 +394,9 @@ public final class FakeWorld implements WorldRef {
 
   @Override
   public DataHolder chunkData(int chunkX, int chunkZ) {
+    if (!isChunkLoaded(chunkX, chunkZ)) {
+      return null;
+    }
     return chunkData.computeIfAbsent(new ChunkPos(chunkX, chunkZ), (ChunkPos ignored) -> new MemoryData());
   }
 

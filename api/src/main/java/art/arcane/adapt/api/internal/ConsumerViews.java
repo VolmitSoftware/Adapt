@@ -464,6 +464,11 @@ final class ConsumerViews {
     }
 
     @Override
+    public boolean openStation(PlayerRef viewer, CraftingStation station, String title, WindowLook look, BlockRef source) {
+      return menus.openStation(viewer, station, title, look, source);
+    }
+
+    @Override
     public InventoryRef openEnderChest(PlayerRef viewer, String title, WindowLook look) {
       return menus.openEnderChest(viewer, title, look);
     }

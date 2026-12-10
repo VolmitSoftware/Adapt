@@ -98,7 +98,7 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
     Tide tide = new Tide(field, use.player(), heldTicks);
     tides.add(tide);
     tide.stilled = TimePort.current().scaleFluids(field.center(), field.radius(), 0D, heldTicks);
-    tide.task = AdaptApi.scheduler().repeatAt(field.center(), tide::pulse, 0L, PULSE_TICKS);
+    tide.task = AdaptApi.scheduler().repeatAt(field.center(), tide::tick, 0L, 1L);
     field.onEnd(tide::stop);
     double radius = field.radius();
     FxArgs size = FxArgs.builder().number("radius", radius).number("inner", radius * 0.35D)
@@ -121,9 +121,11 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
     private final PlayerRef owner;
     private final Map<UUID, Held> tridents = new ConcurrentHashMap<>();
     private final AtomicBoolean stopped = new AtomicBoolean();
+    private final StasisKit.ProjectileSweep sweep = new StasisKit.ProjectileSweep();
     private volatile TaskHandle task;
     private volatile boolean stilled;
     private int ticksLeft;
+    private int age;
 
     private Tide(StasisKit.Field field, PlayerRef owner, int ticks) {
       this.field = field;
@@ -131,30 +133,45 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
       this.ticksLeft = ticks;
     }
 
-    private void pulse() {
+    private void tick() {
       if (field.ended() || ticksLeft <= 0) {
         stop();
         return;
       }
-      ticksLeft -= PULSE_TICKS;
+      if (age++ % PULSE_TICKS == 0) {
+        pulse();
+      }
+      int remaining = StasisKit.MAX_PINNED - tridents.size();
+      for (StasisKit.Crossing crossing : sweep.sample(field, remaining, (ProjectileRef projectile) ->
+          projectile.type().equals(TRIDENT) && !tridents.containsKey(projectile.uuid()))) {
+        if (!crossing.stillThere()) {
+          continue;
+        }
+        ProjectileRef trident = crossing.projectile();
+        Vec3 velocity = trident.velocity();
+        crossing.pullInside();
+        boolean frozen = ChronosFidelity.hang(trident, ticksLeft);
+        tridents.put(trident.uuid(), new Held(trident, velocity, trident.hasGravity(), frozen));
+        if (!frozen) {
+          trident.setGravity(false);
+          trident.setVelocity(Vec3.ZERO);
+        }
+      }
+      ticksLeft--;
+    }
+
+    private void pulse() {
       for (LivingRef living : StasisKit.pinned(StoppedTide.this, field, StasisKit.MAX_PINNED)) {
         if (living.isInWater() && canPVE(owner, living.location())
             && !ChronosTime.freeze(living, PULSE_TICKS + 2)) {
           living.setVelocity(Vec3.ZERO);
         }
       }
-      for (ProjectileRef trident : StasisKit.projectiles(field, StasisKit.MAX_PINNED,
-          (ProjectileRef projectile) -> projectile.type().equals(TRIDENT))) {
-        if (tridents.containsKey(trident.uuid())) {
-          if (!tridents.get(trident.uuid()).frozen()) {
-            trident.setVelocity(Vec3.ZERO);
-          }
-          continue;
-        }
-        boolean frozen = ChronosFidelity.hang(trident, Math.max(1, ticksLeft + PULSE_TICKS));
-        tridents.put(trident.uuid(), new Held(trident, trident.velocity(), trident.hasGravity(), frozen));
-        if (!frozen) {
-          trident.setGravity(false);
+      for (Held held : tridents.values()) {
+        ProjectileRef trident = held.trident();
+        if (!trident.isValid() || trident.isDead()) {
+          tridents.remove(trident.uuid(), held);
+        } else if (!held.frozen() && AdaptApi.scheduler().owns(trident) && field.contains(trident.location())) {
           trident.setVelocity(Vec3.ZERO);
         }
       }

@@ -3,6 +3,7 @@ package art.arcane.adapt.localization;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.internal.MenuPrompts;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.command.CommandHelpPort;
@@ -10,6 +11,7 @@ import art.arcane.adapt.command.CommandMenu;
 import art.arcane.adapt.command.CommandSource;
 import art.arcane.adapt.command.PlayerCommandSource;
 import art.arcane.adapt.engine.gui.DialogPrompts;
+import art.arcane.adapt.pack.screen.PackScreens;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.permission.PermissionDefault;
 import art.arcane.adapt.platform.permission.PermissionHost;
@@ -105,9 +107,8 @@ public final class AdaptLanguageSwitcher implements LanguageSwitcherPort {
   }
 
   /**
-   * True when {@code /adapt language <arguments>} opens the message editor for a player who answers its prompts
-   * outside chat: a client with native panels, or a server whose {@link DialogPrompts} reach the player. A platform
-   * with its own chat-prompting chest editor hands those players to this switcher.
+   * True when {@code /adapt language <arguments>} opens the Adapt message editor for a player with native panels,
+   * available dialogs, or delivered pack menus and an available prompt route.
    */
   public static boolean opensCoreEditor(CommandSource source, String[] arguments) {
     if (arguments.length < 2 || !arguments[0].equalsIgnoreCase("server") || !arguments[1].equalsIgnoreCase("edit")) {
@@ -121,8 +122,13 @@ public final class AdaptLanguageSwitcher implements LanguageSwitcherPort {
     if (clients != null && clients.has(player.get().uuid(), ClientProtocol.PANEL)) {
       return true;
     }
+    PlayerRef viewer = player.get();
     DialogPrompts dialogs = AdaptPorts.get(DialogPrompts.class, null);
-    return dialogs != null && dialogs.available(player.get());
+    if (dialogs != null && dialogs.available(viewer)) {
+      return true;
+    }
+    PackScreens packs = PackScreens.current();
+    return packs != null && packs.book(viewer) && MenuPrompts.current().available(viewer);
   }
 
   @Override

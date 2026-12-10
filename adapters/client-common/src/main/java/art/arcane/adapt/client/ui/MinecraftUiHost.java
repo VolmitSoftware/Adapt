@@ -1,9 +1,16 @@
 package art.arcane.adapt.client.ui;
 
+import art.arcane.adapt.mod.platform.ModText;
+import art.arcane.adapt.mod.platform.text.ComponentJson;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.sounds.SoundEvents;
+
+import java.util.Optional;
 
 public final class MinecraftUiHost implements UiHost {
     private final MinecraftUiInput input = new MinecraftUiInput();
@@ -49,6 +56,20 @@ public final class MinecraftUiHost implements UiHost {
     @Override
     public String translate(String key) {
         return Language.getInstance().getOrDefault(key);
+    }
+
+    @Override
+    public String resolveNoticeComponent(String componentJson) {
+        Component component = ComponentJson.component(componentJson);
+        if (component == null) {
+            return null;
+        }
+        MutableComponent resolved = Component.empty();
+        component.visit((style, text) -> {
+            resolved.append(Component.literal(text).withStyle(style));
+            return Optional.empty();
+        }, Style.EMPTY);
+        return ModText.legacy(resolved);
     }
 
     void shown(MinecraftUiScreen screen) {
