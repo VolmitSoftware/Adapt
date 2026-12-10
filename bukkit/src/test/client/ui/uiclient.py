@@ -113,11 +113,22 @@ from typing import Callable, Iterator
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_bridge  # noqa: E402
 import launcher  # noqa: E402
+import offline_adapt  # noqa: E402
 
 ROOT: Path = build_bridge.ROOT
 PREFIX: str = 'cuh-adapt-'
 INSTANCES: Path = build_bridge.OUTPUT / 'instances'
-MULTIPLEXOR: Path = Path(os.environ.get('ADAPT_UI_MULTIPLEXOR', str(ROOT.parent / 'ServerMultiplexor')))
+def default_multiplexor(root: Path) -> Path:
+    """The ServerMultiplexor beside the checkout: the first ancestor whose sibling holds start.sh, so a worktree under
+    .worktrees/<name> finds the same one as the main checkout."""
+    for ancestor in (root, *root.parents):
+        candidate: Path = ancestor.parent / 'ServerMultiplexor'
+        if (candidate / 'start.sh').is_file():
+            return candidate
+    return root.parent / 'ServerMultiplexor'
+
+
+MULTIPLEXOR: Path = Path(os.environ.get('ADAPT_UI_MULTIPLEXOR') or default_multiplexor(ROOT))
 RUNS: Path = build_bridge.OUTPUT / 'runs'
 WATCHER: Path = build_bridge.OUTPUT / 'tools' / 'window-watch'
 CLIENT_LOCK: Path = Path(os.environ.get('ADAPT_UI_CLIENT_LOCK', str(Path(tempfile.gettempdir()) / 'adapt-ui-client.lock')))
@@ -818,14 +829,14 @@ def launch(target: Target, output: Path | None = None, client_adapt: Path | None
            server_adapt: Path | None = None, properties: list[str] | None = None,
            client_mods: list[Path] | None = None, server_mods: list[Path] | None = None,
            singleplayer: str = '', prefix: str = PREFIX, gui_scale: int = 2, options: list[str] | None = None,
-           server_setup: Callable[[Path], None] | None = None) -> Iterator[Session]:
+           server_setup: Callable[[Path], None] | None = None, run_name: str = '') -> Iterator[Session]:
     """Creates the server and the hidden client, yields a connected-ready Session, then tears everything down. With
     singleplayer set no server is created and the client quick-plays that local world on its integrated server; a world
     that does not exist yet fails quick play, and Session.create_world then makes a new one from the world list.
     prefix names the client instance and the server, and teardown only deletes names that start with it. gui_scale (0 is
     auto) and options (extra options.txt lines) shape the client. server_setup runs on the server folder after the jars
-    are copied and before the server starts."""
-    run_name: str = f'{target.label}-{int(time.time())}-{secrets.token_hex(2)}'
+    are copied and before the server starts. run_name, when given, replaces the generated part after the prefix."""
+    run_name = run_name or f'{target.label}-{int(time.time())}-{secrets.token_hex(2)}'
     output = (output or RUNS / run_name).resolve()
     output.mkdir(parents=True, exist_ok=True)
     report: dict = {'target': target.__dict__, 'run': run_name, 'output': str(output), 'status': 'failed', 'started': time.time()}
@@ -943,6 +954,7 @@ def start_server(target: Target, mux: Multiplexor, server_name: str, server_jar:
     report['serverDir'] = str(server)
     if server_setup is not None:
         server_setup(server)
+    offline_adapt.seed(server)
     environment: dict[str, str] = {**os.environ, 'JVM_ARGS': '-XX:+UseG1GC', 'HEAP_SIZE': '3G'}
     with machine_lock('multiplexor', 600):
         subprocess.run([str(MULTIPLEXOR / 'start.sh'), '--consumer', mux.consumer, 'runtime', 'start', server_name, '--no-console'],

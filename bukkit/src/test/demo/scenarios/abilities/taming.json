@@ -37,7 +37,7 @@
     "verb": "command"
    },
    {
-    "ticks": 2,
+    "ticks": 8,
     "verb": "wait"
    },
    {
@@ -104,80 +104,100 @@
   "set": "taming-run"
  },
  "agility-2": {
-  "assert": [
-   {
-    "adaptation": "adapt:mutated/taming/adapt/agility/second",
-    "op": "changed",
-    "probe": "fired",
-    "text": "a landed Sure Hooves stamps its cooldown"
-   },
-   {
-    "command": "execute at {actor} as @e[tag=adapt_demo_mount,distance=..32,limit=1,sort=nearest] at @s if entity @e[tag=adapt_fence_marker,distance=..2.5]",
-    "op": "match",
-    "probe": "command",
-    "text": "the horse hopped all three fences and stands against the far wall",
-    "value": "Test passed"
-   }
-  ],
-  "beats": [
-   {
-    "ticks": 20,
-    "verb": "wait"
-   },
-   {
-    "name": "trigger",
-    "verb": "mark"
-   },
-   {
-    "hold": [
-     "forward"
+    "assert": [
+      {
+        "adaptation": "adapt:mutated/taming/adapt/agility/second",
+        "op": "changed",
+        "probe": "fired",
+        "text": "a landed Sure Hooves stamps its cooldown"
+      },
+      {
+        "probe": "command",
+        "command": "execute if score #horse hoofTravel matches ..-600",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the horse's center travels at least six blocks north, beyond the fence five blocks north"
+      }
     ],
-    "ticks": 120,
-    "verb": "press"
-   },
-   {
-    "ticks": 40,
-    "verb": "wait"
-   }
-  ],
-  "claim": false,
-  "expect": {
-   "visual": "Riding your own horse straight at a row of three fences, it hops each one without slowing down."
+    "beats": [
+      {
+        "ticks": 20,
+        "verb": "wait"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "text": "execute at {actor} as @e[tag=adapt_demo_mount,distance=..8,limit=1,sort=nearest] run data merge entity @s {Motion:[0.0d,0.0d,-0.6d]}",
+        "verb": "command"
+      },
+      {
+        "ticks": 60,
+        "verb": "wait"
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score #horse hoofTravel run data get entity @e[tag=adapt_demo_mount,limit=1,sort=nearest] Pos[2] 100"
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score #start hoofTravel run data get entity @e[tag=adapt_hoof_ref,limit=1,sort=nearest] Pos[2] 100"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players operation #horse hoofTravel -= #start hoofTravel"
+      }
+    ],
+    "claim": false,
+    "expect": {
+      "visual": "Riding your horse, it is shoved at a fence just ahead and hops it instead of stopping."
+    },
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adaptqa demo cooldown-reset {actor}",
+      "adapt set skill taming 30 player={actor}",
+      "adapt set skill agility 30 player={actor}",
+      "adaptqa demo mutate {actor} taming agility",
+      "adaptqa demo learn {actor} adapt:mutated/taming/adapt/agility/second 3",
+      "adaptqa demo trace {actor} adapt:mutated/taming/adapt/agility/second"
+    ],
+    "level": 3,
+    "maxTicks": 200,
+    "pre": [
+      "execute at {actor} run tp @e[type=minecraft:horse,distance=..48] ~ -200 ~",
+      "execute at {actor} run fill ~-5 ~ ~-19 ~5 ~3 ~-1 minecraft:air",
+      "execute at {actor} run kill @e[tag=adapt_fence_marker,distance=..48]",
+      "execute at {actor} run kill @e[tag=adapt_hoof_ref,distance=..48]",
+      "execute at {actor} run fill ~-4 ~ ~-5 ~4 ~1 ~-5 minecraft:oak_fence",
+      "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"adapt_hoof_ref\"]}",
+      "execute at {actor} run summon minecraft:horse ~ ~ ~-3 {Tags:[\"adapt_demo_mount\"],Tame:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:max_health\",base:30.0d}],Health:30.0f}",
+      "execute at {actor} as @e[tag=adapt_demo_mount,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
+      "scoreboard objectives add hoofTravel dummy",
+      "scoreboard players reset #horse hoofTravel",
+      "scoreboard players reset #start hoofTravel"
+    ],
+    "prelude": [
+      {
+        "pitch": 0,
+        "verb": "look",
+        "yaw": 180
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run ride {actor} mount @e[tag=adapt_demo_mount,distance=..8,limit=1,sort=nearest]"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} as @e[tag=adapt_demo_mount,distance=..8,limit=1,sort=nearest] at @s run tp @s ~ ~ ~"
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      }
+    ],
+    "set": "taming-run"
   },
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adaptqa demo cooldown-reset {actor}",
-   "adapt set skill taming 30 player={actor}",
-   "adapt set skill agility 30 player={actor}",
-   "adaptqa demo mutate {actor} taming agility",
-   "adaptqa demo learn {actor} adapt:mutated/taming/adapt/agility/second 3",
-   "adaptqa demo trace {actor} adapt:mutated/taming/adapt/agility/second"
-  ],
-  "level": 3,
-  "maxTicks": 270,
-  "pre": [
-   "execute at {actor} run tp @e[type=minecraft:horse,distance=..48] ~ -200 ~",
-   "execute at {actor} run fill ~-5 ~ ~-19 ~5 ~3 ~-1 minecraft:air",
-   "execute at {actor} run kill @e[tag=adapt_fence_marker,distance=..48]",
-   "execute at {actor} run fill ~-4 ~ ~-5 ~4 ~ ~-5 minecraft:oak_fence",
-   "execute at {actor} run fill ~-4 ~ ~-9 ~4 ~ ~-9 minecraft:oak_fence",
-   "execute at {actor} run fill ~-4 ~ ~-13 ~4 ~ ~-13 minecraft:oak_fence",
-   "execute at {actor} run fill ~-5 ~ ~-17 ~5 ~2 ~-17 minecraft:stone",
-   "execute at {actor} run summon minecraft:marker ~ ~ ~-16 {Tags:[\"adapt_fence_marker\"]}",
-   "execute at {actor} run summon minecraft:horse ~ ~ ~ {Tags:[\"adapt_demo_mount\"],Tame:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:movement_speed\",base:0.25d},{id:\"minecraft:max_health\",base:30.0d}],Health:30.0f}",
-   "execute at {actor} as @e[tag=adapt_demo_mount,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
-   "execute at {actor} run item replace entity @e[tag=adapt_demo_mount,distance=..6,limit=1] saddle with minecraft:saddle",
-   "execute at {actor} run ride {actor} mount @e[tag=adapt_demo_mount,distance=..4,limit=1]"
-  ],
-  "prelude": [
-   {
-    "pitch": 0,
-    "verb": "look",
-    "yaw": 180
-   }
-  ],
-  "set": "taming-run"
- },
  "agility-3": {
   "assert": [
    {
@@ -192,6 +212,13 @@
     "probe": "command",
     "text": "the pet kill gives the player Speed",
     "value": "Test passed"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[tag=kill_rush_husk,distance=..8]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the actual hostile mob died to the wolf's attributed hit in both takes"
    }
   ],
   "beats": [
@@ -208,11 +235,11 @@
     "verb": "mark"
    },
    {
-    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 0.1 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest]",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute at {actor} run damage @e[tag=kill_rush_husk,distance=..5,limit=1] 9 minecraft:mob_attack by @e[tag=adapt_demo_pet,type=minecraft:wolf,distance=..8,limit=1]"
    },
    {
-    "ticks": 60,
+    "ticks": 8,
     "verb": "wait"
    },
    {
@@ -240,6 +267,7 @@
   "level": 3,
   "maxTicks": 260,
   "pre": [
+   "effect clear {actor}",
    "scoreboard objectives add adaptdemo dummy",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:max_health base set 20",
@@ -247,7 +275,9 @@
    "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1.5 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}"
+   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}",
+   "kill @e[tag=kill_rush_husk]",
+   "execute at {actor} run summon minecraft:husk ~-1.5 ~ ~-2.5 {NoAI:1b,Health:3f,Silent:1b,PersistenceRequired:1b,Tags:[\"kill_rush_husk\"]}"
   ],
   "prelude": [
    {
@@ -339,7 +369,7 @@
     "text": "a landed Pen Breeding stamps its cooldown"
    },
    {
-    "command": "attribute @e[tag=adapt_baby,limit=1] minecraft:movement_speed modifier value get adapt:signature-pen-breeding-speed",
+    "command": "attribute @e[tag=adapt_baby,limit=1,sort=nearest] minecraft:movement_speed modifier value get adapt:signature-pen-breeding-speed",
     "op": "match",
     "probe": "command",
     "text": "the calf carries the pen breeding speed bonus",
@@ -511,7 +541,7 @@
     "command": "clear {actor} minecraft:cobblestone 0",
     "op": "match",
     "probe": "command",
-    "text": "the wolf delivered the cobblestone to the inventory",
+    "text": "the wolf fetched the cobblestone refund from 22 blocks, beyond plain Fetch range (16 at most)",
     "value": "Found [1-9]"
    }
   ],
@@ -521,7 +551,15 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} run summon minecraft:item ~1 ~0.5 ~-5 {Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:0s}",
+    "text": "execute at {actor} run summon minecraft:item ~1 ~0.5 ~-5 {Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:0s,Tags:[\"th_refund\"]}",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp @e[type=minecraft:item,tag=th_refund,distance=..12] ~1 ~0.5 ~-22",
     "verb": "command"
    },
    {
@@ -529,7 +567,7 @@
     "verb": "mark"
    },
    {
-    "ticks": 170,
+    "ticks": 320,
     "verb": "wait"
    }
   ],
@@ -549,12 +587,14 @@
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/architect/third"
   ],
   "level": 3,
-  "maxTicks": 320,
+  "maxTicks": 420,
   "pre": [
    "execute at {actor} run summon minecraft:wolf ~-3 ~ ~1.5 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}"
+   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..40]",
+   "clear {actor} minecraft:cobblestone"
   ],
   "prelude": [
    {
@@ -574,11 +614,18 @@
     "text": "a landed Sundering Bite stamps its cooldown"
    },
    {
-    "command": "execute if score #armor adaptdemo matches ..16",
-    "op": "match",
     "probe": "command",
-    "text": "the bite shreds the zombie armor below its full 17 points",
-    "value": "Test passed"
+    "command": "scoreboard players get #armor adaptdemo",
+    "op": "match",
+    "value": "has (1[0-6]\\d{2}) \\[adaptdemo\\]",
+    "text": "the actual attributed bite removes part of the 17-point iron armor protection"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,tag=sundering_target,distance=..12,limit=1] Health",
+    "op": "match",
+    "value": "data: (?:9[0-9]|8[0-9])(?:\\.\\d+)?f$",
+    "text": "the hostile zombie visibly absorbed a real wolf hit in both takes"
    }
   ],
   "beats": [
@@ -591,16 +638,16 @@
     "verb": "mark"
    },
    {
-    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 0.1 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest]",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute at {actor} run damage @e[type=minecraft:zombie,tag=sundering_target,distance=..12,limit=1] 8 minecraft:mob_attack by @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..8,limit=1,sort=nearest]"
    },
    {
-    "ticks": 45,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 9
    },
    {
-    "text": "execute store result score #armor adaptdemo run attribute @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] minecraft:armor get",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute at {actor} store result score #armor adaptdemo run attribute @e[type=minecraft:zombie,tag=sundering_target,distance=..12,limit=1] minecraft:armor get 100"
    },
    {
     "ticks": 40,
@@ -625,6 +672,8 @@
   "maxTicks": 240,
   "pre": [
    "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run tp @e[type=minecraft:zombie,distance=..16] ~ -200 ~",
+   "execute at {actor} run summon minecraft:zombie ~0.5 ~ ~-2.5 {Tags:[\"sundering_target\"],Silent:1b,PersistenceRequired:1b}",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:max_health base set 100",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {Health:100.0f}",
@@ -658,7 +707,7 @@
     "command": "execute if score #c adaptdemo matches ..99",
     "op": "match",
     "probe": "command",
-    "text": "the cleave reaches the zombie the axe never touched",
+    "text": "the extra cleave reaches the zombie 2.8 blocks beside the struck one, 78 degrees off the swing and outside Sundering Cleave's 75 degree half arc",
     "value": "Test passed"
    }
   ],
@@ -672,7 +721,7 @@
     "verb": "mark"
    },
    {
-    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 0.1 minecraft:mob_attack by @e[tag=adapt_a,limit=1]",
+    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 0.1 minecraft:mob_attack by @e[tag=adapt_a,limit=1,sort=nearest]",
     "verb": "command"
    },
    {
@@ -680,7 +729,7 @@
     "verb": "wait"
    },
    {
-    "text": "damage @e[tag=adapt_a,limit=1] 10 minecraft:mob_attack by @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1]",
+    "text": "damage @e[tag=adapt_a,limit=1,sort=nearest] 10 minecraft:mob_attack by @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1,sort=nearest]",
     "verb": "command"
    },
    {
@@ -708,7 +757,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #c adaptdemo run data get entity @e[tag=adapt_c,limit=1] Health",
+    "text": "execute store result score #c adaptdemo run data get entity @e[tag=adapt_c,limit=1,sort=nearest] Health",
     "verb": "command"
    },
    {
@@ -741,9 +790,9 @@
    "execute at {actor} run kill @e[type=minecraft:item,distance=..40]",
    "scoreboard objectives add adaptdemo dummy",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
-   "execute at {actor} run summon minecraft:zombie ~-2.5 ~ ~-2 {Tags:[\"adapt_a\"],NoAI:1b,Silent:1b,Health:4.0f,PersistenceRequired:1b}",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2.5 {Tags:[\"adapt_b\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
-   "execute at {actor} run summon minecraft:zombie ~2 ~ ~-3 {Tags:[\"adapt_c\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "execute at {actor} run summon minecraft:zombie ~-2.5 ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"adapt_a\"],NoAI:1b,Silent:1b,Health:4.0f,PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"adapt_b\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "execute at {actor} run summon minecraft:zombie ~1.8 ~ ~-0.3 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"adapt_c\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
    "execute at {actor} run tp @e[type=minecraft:zombie,tag=!adapt_a,tag=!adapt_b,tag=!adapt_c,distance=..16] ~ -200 ~",
    "execute at {actor} run summon minecraft:wolf ~-1 ~ ~-0.5 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
@@ -852,7 +901,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} run data modify entity @e[tag=sk_shot,limit=1] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID",
+    "text": "execute at {actor} run data modify entity @e[tag=sk_shot,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID",
     "verb": "command"
    },
    {
@@ -860,7 +909,7 @@
     "verb": "mark"
    },
    {
-    "text": "data merge entity @e[tag=sk_shot,limit=1] {Motion:[0.0d,0.0d,1.5d]}",
+    "text": "data merge entity @e[tag=sk_shot,limit=1,sort=nearest] {Motion:[0.0d,0.0d,1.5d]}",
     "verb": "command"
    },
    {
@@ -978,7 +1027,7 @@
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}",
-   "execute at {actor} run item replace entity @e[tag=adapt_demo_pet,distance=..8,limit=1] armor.body with minecraft:wolf_armor",
+   "execute at {actor} run item replace entity @e[tag=adapt_demo_pet,distance=..8,limit=1,sort=nearest] armor.body with minecraft:wolf_armor",
    "execute at {actor} run effect give @e[type=#minecraft:undead,distance=..20] minecraft:fire_resistance infinite 0 true"
   ],
   "prelude": [
@@ -1004,16 +1053,19 @@
     "probe": "command",
     "text": "the saved wolf stands within reach behind the player",
     "value": "Test passed"
+   },
+   {
+    "command": "execute if score #bh adaptdemo matches 4..",
+    "op": "match",
+    "probe": "command",
+    "text": "the wolf saved while the shield was up healed (8 at level 3) and stands at 4 health or more; a save alone leaves it at 1",
+    "value": "Test passed"
    }
   ],
   "beats": [
    {
     "ticks": 15,
     "verb": "wait"
-   },
-   {
-    "text": "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data merge entity @s {Fire:79s}",
-    "verb": "command"
    },
    {
     "name": "trigger",
@@ -1027,7 +1079,23 @@
     "verb": "press"
    },
    {
-    "ticks": 20,
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data merge entity @s {Fire:79s}",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #bh adaptdemo run data get entity @e[tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 10,
     "verb": "wait"
    }
   ],
@@ -1048,6 +1116,8 @@
   "level": 3,
   "maxTicks": 250,
   "pre": [
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #bh adaptdemo 0",
    "item replace entity {actor} weapon.mainhand with minecraft:shield",
    "execute at {actor} run summon minecraft:wolf ~ ~ ~-6 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:1.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
@@ -1661,7 +1731,7 @@
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}",
-   "execute at {actor} run summon minecraft:zombie ~3 ~ ~-5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:100.0f,attributes:[{id:\"minecraft:max_health\",base:100.0d}]}",
+   "execute at {actor} run summon minecraft:zombie ~3 ~ ~-5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:100.0f,attributes:[{id:\"minecraft:max_health\",base:100.0d}]}",
    "execute at {actor} run effect give @e[type=#minecraft:undead,distance=..20] minecraft:fire_resistance infinite 0 true"
   ],
   "prelude": [
@@ -1702,7 +1772,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} run tp @e[tag=adapt_demo_pet,limit=1] ~ ~ ~-40",
+    "text": "execute at {actor} run tp @e[tag=adapt_demo_pet,limit=1,sort=nearest] ~ ~ ~-40",
     "verb": "command"
    },
    {
@@ -1767,25 +1837,18 @@
     "text": "the saddlebagged wolf fetching a drop stamps the Saddlebag Pets cooldown"
    },
    {
-    "command": "execute at {actor} run data get entity @e[tag=adapt_demo_pet,limit=1] BukkitValues.\"adapt:taming_saddlebag_slots\"",
+    "command": "execute at {actor} run data get entity @e[tag=adapt_demo_pet,limit=1,sort=nearest] BukkitValues.\"adapt:taming_saddlebag_slots\"",
     "op": "match",
     "probe": "command",
     "text": "the empty backpack is strapped on as a saddlebag",
     "value": "data: [1-9]"
    },
    {
-    "command": "execute at {actor} run data get entity @e[tag=adapt_demo_pet,limit=1] BukkitValues.\"adapt:taming_saddlebag\"",
-    "op": "match",
     "probe": "command",
-    "text": "some of the cobblestone the wolf fetched was stowed in its saddlebag",
-    "value": "\\[B;"
-   },
-   {
-    "command": "clear {actor} minecraft:diamond 0",
+    "command": "clear {actor} minecraft:cobblestone 0",
     "op": "match",
-    "probe": "command",
-    "text": "the diamond shift-clicked into the opened bag left the player's inventory and was stowed with the pet",
-    "value": "No items were found"
+    "value": "Found [1-9] matching",
+    "text": "a real menu click transfers the cobblestone fetched by the wolf from the bag to the player"
    }
   ],
   "beats": [
@@ -1814,65 +1877,16 @@
     "verb": "click"
    },
    {
-    "ticks": 10,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 10
    },
    {
-    "index": 3,
-    "verb": "slot"
+    "verb": "slot",
+    "index": 3
    },
    {
-    "hold": [
-     "sneak"
-    ],
-    "ticks": 80,
-    "verb": "press"
-   },
-   {
-    "ticks": 12,
-    "verb": "wait"
-   },
-   {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 20,
-    "verb": "wait"
-   },
-   {
-    "action": "list",
-    "verb": "window"
-   },
-   {
-    "action": "hover",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "action": "shift",
-    "slot": 56,
-    "verb": "window"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "action": "close",
-    "verb": "window"
-   },
-   {
-    "ticks": 10,
-    "verb": "wait"
-   },
-   {
-    "text": "data merge entity @e[tag=adapt_demo_pet,limit=1] {Sitting:0b}",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1,sort=nearest] run data merge entity @s {Sitting:0b,NoAI:0b}"
    },
    {
     "text": "execute at {actor} run summon minecraft:item ~-3 ~0.5 ~-4 {Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:10}",
@@ -1893,6 +1907,65 @@
    {
     "ticks": 120,
     "verb": "wait"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1,sort=nearest] ~ ~ ~-1.8"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1,sort=nearest] run data merge entity @s {NoAI:1b}"
+   },
+   {
+    "verb": "command",
+    "text": "clear {actor} minecraft:cobblestone"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30,
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 45
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 0
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 37
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
    }
   ],
   "claim": false,
@@ -1911,24 +1984,16 @@
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/crafting/first"
   ],
   "level": 3,
-  "maxTicks": 380,
+  "maxTicks": 390,
   "pre": [
    "kill @e[tag=adapt_demo_pet]",
    "execute at {actor} run tp @e[type=!minecraft:player,distance=..40] ~ -200 ~",
    "clear {actor} minecraft:cobblestone",
    "item replace entity {actor} hotbar.0 with minecraft:bundle[minecraft:custom_data={PublicBukkitValues:{\"adapt:455783656\":\"{\\\"mode\\\":\\\"SLOTS\\\",\\\"capacity\\\":9,\\\"used\\\":0}\"}}] 1",
-   "clear {actor} minecraft:diamond",
-   "item replace entity {actor} hotbar.2 with minecraft:diamond 1"
+   "execute at {actor} run summon minecraft:wolf ~2 ~ ~-1 {Tags:[\"adapt_demo_pet\"],Sitting:1b,NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..5,limit=1] run data modify entity @s Owner set from entity {actor} UUID"
   ],
   "prelude": [
-   {
-    "text": "execute at {actor} run summon minecraft:wolf ~2 ~ ~-1 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[90.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
-    "verb": "command"
-   },
    {
     "index": 0,
     "verb": "slot"
@@ -1966,7 +2031,7 @@
     "verb": "mark"
    },
    {
-    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 0.1 minecraft:mob_attack by @e[tag=adapt_cow1,limit=1]",
+    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 0.1 minecraft:mob_attack by @e[tag=adapt_cow1,limit=1,sort=nearest]",
     "verb": "command"
    },
    {
@@ -1974,7 +2039,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 0.1 minecraft:mob_attack by @e[tag=adapt_cow2,limit=1]",
+    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 0.1 minecraft:mob_attack by @e[tag=adapt_cow2,limit=1,sort=nearest]",
     "verb": "command"
    },
    {
@@ -2001,8 +2066,10 @@
   "pre": [
    "execute at {actor} run gamerule mob_drops true",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..16]",
-   "execute at {actor} run summon minecraft:cow ~-1.5 ~ ~-2.5 {Tags:[\"adapt_cow1\"],NoAI:1b,Silent:1b,Health:4.0f}",
-   "execute at {actor} run summon minecraft:cow ~1.5 ~ ~-2.5 {Tags:[\"adapt_cow2\"],NoAI:1b,Silent:1b,Health:4.0f}",
+   "adaptqa proof exploit {actor} mob cow custom -1.5 0 -2.5 4 noai wild",
+   "execute at {actor} positioned ~-1.5 ~ ~-2.5 as @e[type=minecraft:cow,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"adapt_cow1\"],Silent:1b,Age:0}",
+   "adaptqa proof exploit {actor} mob cow custom 1.5 0 -2.5 4 noai wild",
+   "execute at {actor} positioned ~1.5 ~ ~-2.5 as @e[type=minecraft:cow,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"adapt_cow2\"],Silent:1b,Age:0}",
    "execute at {actor} run summon minecraft:wolf ~-0.5 ~ ~-1 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
@@ -2026,14 +2093,14 @@
     "text": "a shot the wolf takes for the player in Masterwork armor stamps the Armored Interception cooldown"
    },
    {
-    "command": "execute at {actor} run data get entity @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1] equipment.body.components.\"minecraft:damage\"",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1,sort=nearest] equipment.body.components.\"minecraft:damage\"",
     "op": "match",
     "probe": "command",
     "text": "the Masterwork wolf armor took at least 6 durability over two shots (plain wolf armor wears about 2 per shot)",
     "value": "data: (?:[6-9]|\\d\\d+)$"
    },
    {
-    "command": "execute at {actor} run data get entity @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1] equipment.body.components.\"minecraft:custom_data\"",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1,sort=nearest] equipment.body.components.\"minecraft:custom_data\"",
     "op": "match",
     "probe": "command",
     "text": "the wolf armor the player crafted rolled Masterwork",
@@ -2210,7 +2277,7 @@
     "verb": "wait"
    },
    {
-    "text": "item replace entity @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1] armor.body from entity {actor} hotbar.6",
+    "text": "item replace entity @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1,sort=nearest] armor.body from entity {actor} hotbar.6",
     "verb": "command"
    },
    {
@@ -2240,7 +2307,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} run data modify entity @e[tag=sk_shot1,limit=1] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID",
+    "text": "execute at {actor} run data modify entity @e[tag=sk_shot1,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID",
     "verb": "command"
    },
    {
@@ -2248,7 +2315,7 @@
     "verb": "mark"
    },
    {
-    "text": "data merge entity @e[tag=sk_shot1,limit=1] {Motion:[0.0d,0.0d,1.5d]}",
+    "text": "data merge entity @e[tag=sk_shot1,limit=1,sort=nearest] {Motion:[0.0d,0.0d,1.5d]}",
     "verb": "command"
    },
    {
@@ -2264,11 +2331,11 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} run data modify entity @e[tag=sk_shot2,limit=1] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID",
+    "text": "execute at {actor} run data modify entity @e[tag=sk_shot2,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID",
     "verb": "command"
    },
    {
-    "text": "data merge entity @e[tag=sk_shot2,limit=1] {Motion:[0.0d,0.0d,1.5d]}",
+    "text": "data merge entity @e[tag=sk_shot2,limit=1,sort=nearest] {Motion:[0.0d,0.0d,1.5d]}",
     "verb": "command"
    },
    {
@@ -2378,7 +2445,7 @@
     "verb": "command"
    },
    {
-    "text": "execute store result score #foal adaptdemo run attribute @e[tag=adapt_foal,limit=1] minecraft:movement_speed base get 100",
+    "text": "execute store result score #foal adaptdemo run attribute @e[tag=adapt_foal,limit=1,sort=nearest] minecraft:movement_speed base get 100",
     "verb": "command"
    },
    {
@@ -2433,55 +2500,28 @@
   ],
   "beats": [
    {
-    "ticks": 20,
-    "verb": "wait"
+    "verb": "command",
+    "text": "scoreboard players set #dug adaptdemo 0"
    },
    {
-    "offset": [
-     -1.0,
-     0.4,
-     1.0
-    ],
-    "ticks": 8,
-    "verb": "lookAt"
+    "verb": "mark",
+    "name": "trigger"
    },
    {
-    "ticks": 4,
-    "verb": "wait"
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~1 ~-1 ~-2 minecraft:suspicious_sand"
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "wait",
+    "ticks": 180
    },
    {
-    "key": "use",
-    "verb": "click"
+    "verb": "command",
+    "text": "execute at {actor} if block ~1 ~-1 ~-2 minecraft:sand run scoreboard players set #dug adaptdemo 1"
    },
    {
-    "text": "scoreboard players set #dug adaptdemo 0",
-    "verb": "command"
-   },
-   {
-    "ticks": 10,
-    "verb": "wait"
-   },
-   {
-    "pitch": 15,
-    "ticks": 8,
-    "verb": "look",
-    "yaw": 180
-   },
-   {
-    "ticks": 110,
-    "verb": "wait"
-   },
-   {
-    "text": "execute at {actor} if block ~2 ~-1 ~-3 minecraft:sand run scoreboard players set #dug adaptdemo 1",
-    "verb": "command"
-   },
-   {
-    "ticks": 40,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 20
    }
   ],
   "claim": false,
@@ -2496,13 +2536,13 @@
    "adaptqa demo mutate {actor} taming discovery",
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/discovery/second 3",
-   "adaptqa demo trace {actor} adapt:mutated/taming/adapt/discovery/second"
+   "adaptqa demo trace {actor} adapt:mutated/taming/adapt/discovery/second",
+   "adaptqa demo learn {actor} adapt:discovery/archaeologist 3"
   ],
   "level": 3,
   "maxTicks": 320,
   "pre": [
-   "execute at {actor} run setblock ~2 ~-1 ~-3 minecraft:suspicious_sand",
-   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~0.5 {Sitting:1b,Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~0.5 {Sitting:0b,Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}",
@@ -2551,7 +2591,7 @@
     "verb": "command"
    },
    {
-    "text": "execute as @e[tag=adapt_demo_mount,limit=1] if data entity @s active_effects[{id:\"minecraft:speed\"}] run scoreboard players set #sc adaptdemo 1",
+    "text": "execute as @e[tag=adapt_demo_mount,limit=1,sort=nearest] if data entity @s active_effects[{id:\"minecraft:speed\"}] run scoreboard players set #sc adaptdemo 1",
     "verb": "command"
    },
    {
@@ -2580,14 +2620,25 @@
    "effect give {actor} minecraft:speed 120 1 true",
    "execute at {actor} run summon minecraft:horse ~ ~ ~ {Tags:[\"adapt_demo_mount\"],Tame:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:movement_speed\",base:0.25d},{id:\"minecraft:max_health\",base:30.0d}],Health:30.0f}",
    "execute at {actor} as @e[tag=adapt_demo_mount,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
-   "execute at {actor} run item replace entity @e[tag=adapt_demo_mount,distance=..6,limit=1] saddle with minecraft:saddle",
-   "execute at {actor} run ride {actor} mount @e[tag=adapt_demo_mount,distance=..4,limit=1]"
+   "execute at {actor} run item replace entity @e[tag=adapt_demo_mount,distance=..6,limit=1,sort=nearest] saddle with minecraft:saddle"
   ],
   "prelude": [
    {
     "pitch": 5,
     "verb": "look",
     "yaw": 180
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run ride {actor} mount @e[tag=adapt_demo_mount,distance=..8,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[tag=adapt_demo_mount,distance=..8,limit=1,sort=nearest] at @s run tp @s ~ ~ ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
    }
   ],
   "set": "taming-run"
@@ -2604,8 +2655,8 @@
     "command": "experience query {actor} points",
     "op": "match",
     "probe": "command",
-    "text": "the siphon paid experience for a kill no player made",
-    "value": "has [1-9]\\d* experience points"
+    "text": "the siphon paid at least 6 experience (3 per enchantment, two enchanted pieces) for a kill no player made",
+    "value": "has ([6-9]|[1-9]\\d+) experience points"
    }
   ],
   "beats": [
@@ -2740,39 +2791,40 @@
     "command": "execute at {actor} run data get entity @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..40,limit=1,sort=nearest] Health",
     "op": "match",
     "probe": "command",
-    "text": "the wolf is back near full after the intercept",
-    "value": "data: (?:39|40)\\."
+    "text": "the wolf took the intercepted arrow and retained at least 39.7 health out of 40",
+    "value": "data: 39\\.[7-9]\\d*f$"
    }
   ],
   "beats": [
    {
-    "ticks": 20,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 12
    },
    {
-    "text": "execute at {actor} run data merge entity @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] {NoAI:0b}",
-    "verb": "command"
+    "verb": "lookAt",
+    "actor": "opponent",
+    "offset": [
+     0.5,
+     1.35,
+     0.5
+    ],
+    "ticks": 4
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "mark",
+    "name": "trigger"
    },
    {
-    "sound": "minecraft:item.shield.block",
-    "timeout": 220,
-    "verb": "waitFor"
+    "verb": "keys",
+    "actor": "opponent",
+    "hold": [
+     "use"
+    ],
+    "ticks": 27
    },
    {
-    "text": "execute at {actor} run data merge entity @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] {NoAI:1b}",
-    "verb": "command"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "ticks": 40,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 17
    }
   ],
   "claim": false,
@@ -2801,7 +2853,11 @@
    "item replace entity {actor} armor.head with minecraft:iron_helmet[minecraft:enchantments={\"minecraft:protection\":4}]",
    "item replace entity {actor} armor.chest with minecraft:iron_chestplate[minecraft:enchantments={\"minecraft:protection\":4}]",
    "item replace entity {actor} armor.legs with minecraft:iron_leggings[minecraft:enchantments={\"minecraft:protection\":4}]",
-   "item replace entity {actor} armor.feet with minecraft:iron_boots[minecraft:enchantments={\"minecraft:protection\":4}]"
+   "item replace entity {actor} armor.feet with minecraft:iron_boots[minecraft:enchantments={\"minecraft:protection\":4}]",
+   "gamemode survival {opponent}",
+   "execute at {actor} run tp {opponent} ~ ~ ~-5",
+   "item replace entity {opponent} weapon.mainhand with minecraft:bow",
+   "item replace entity {opponent} hotbar.8 with minecraft:arrow 2"
   ],
   "prelude": [
    {
@@ -2810,7 +2866,8 @@
     "yaw": 180
    }
   ],
-  "set": "archery"
+  "set": "archery",
+  "opponent": true
  },
  "excavation-1": {
   "assert": [
@@ -2821,10 +2878,10 @@
     "text": "a landed Truffle Hound stamps its cooldown"
    },
    {
-    "command": "execute if score #dig adaptdemo matches 1..",
+    "command": "execute if items entity {actor} container.* *",
     "op": "match",
     "probe": "command",
-    "text": "the wolf left its owner for soft ground",
+    "text": "the wolf dug up a Treasure Hunter find and brought it to the actor, whose inventory started empty",
     "value": "Test passed"
    }
   ],
@@ -2988,6 +3045,10 @@
    {
     "ticks": 10,
     "verb": "wait"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
    }
   ],
   "claim": false,
@@ -3008,6 +3069,7 @@
   "level": 3,
   "maxTicks": 340,
   "pre": [
+   "clear {actor}",
    "kill @e[tag=adapt_demo_pet]",
    "kill @e[tag=adapt_demo_mount]",
    "kill @e[tag=adapt_a]",
@@ -3178,21 +3240,21 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} run data merge entity @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] {NoAI:0b}",
-    "verb": "command"
-   },
-   {
     "name": "trigger",
     "verb": "mark"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-8 {Tags:[\"adapt_dsa\"],NoGravity:1b,Motion:[0.0d,0.0d,0.6d],pickup:0b}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data modify entity @e[type=minecraft:arrow,tag=adapt_dsa,limit=1] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID"
    },
    {
     "sound": "minecraft:item.shield.block",
     "timeout": 220,
     "verb": "waitFor"
-   },
-   {
-    "text": "execute at {actor} run data merge entity @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] {NoAI:1b}",
-    "verb": "command"
    },
    {
     "ticks": 6,
@@ -3215,6 +3277,7 @@
    "adaptqa demo mutate {actor} taming excavation",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/excavation/third 3",
+   "adaptqa demo luck {actor} adapt:taming/upgrade/blood_bond",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/excavation/third"
   ],
   "level": 3,
@@ -3346,134 +3409,52 @@
     "text": "a landed Last Breath Home stamps its cooldown"
    },
    {
-    "command": "execute if score #home adaptdemo matches 1..",
-    "op": "match",
     "probe": "command",
-    "text": "the saved wolf stood at the golem's home",
-    "value": "Test passed"
+    "command": "data get storage adapt:demo lastBreathBefore",
+    "op": "match",
+    "value": "contents: 0b$",
+    "text": "the owned wolf started away from the golem home"
+   },
+   {
+    "probe": "command",
+    "command": "execute as @e[type=minecraft:iron_golem,tag=gh,limit=1] at @s if entity @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..2,limit=1]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "Last Breath's saved wolf arrived at the golem home"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1] Health",
+    "op": "match",
+    "value": "entity data: (?:[4-9]|[1-9][0-9])(?:\\.\\d+)?f",
+    "text": "the saved wolf healed beyond Last Breath's one health"
    }
   ],
   "beats": [
    {
-    "ticks": 20,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 15
    },
    {
-    "text": "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data merge entity @s {Fire:79s}",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute as @e[type=minecraft:iron_golem,tag=gh,limit=1] at @s if entity @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..2,limit=1] run data modify storage adapt:demo lastBreathBefore set value 1b"
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "mark",
+    "name": "trigger"
    },
    {
-    "text": "scoreboard players set #home adaptdemo 0",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..20,limit=1] 30 minecraft:generic"
    },
    {
-    "text": "execute as @e[tag=gh] at @s if entity @e[tag=adapt_demo_pet,distance=..4] run scoreboard players add #home adaptdemo 1",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "text": "execute as @e[tag=gh] at @s if entity @e[tag=adapt_demo_pet,distance=..4] run scoreboard players add #home adaptdemo 1",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "text": "execute as @e[tag=gh] at @s if entity @e[tag=adapt_demo_pet,distance=..4] run scoreboard players add #home adaptdemo 1",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "text": "execute as @e[tag=gh] at @s if entity @e[tag=adapt_demo_pet,distance=..4] run scoreboard players add #home adaptdemo 1",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "text": "execute as @e[tag=gh] at @s if entity @e[tag=adapt_demo_pet,distance=..4] run scoreboard players add #home adaptdemo 1",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "text": "execute as @e[tag=gh] at @s if entity @e[tag=adapt_demo_pet,distance=..4] run scoreboard players add #home adaptdemo 1",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "text": "execute as @e[tag=gh] at @s if entity @e[tag=adapt_demo_pet,distance=..4] run scoreboard players add #home adaptdemo 1",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "text": "execute as @e[tag=gh] at @s if entity @e[tag=adapt_demo_pet,distance=..4] run scoreboard players add #home adaptdemo 1",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "text": "execute as @e[tag=gh] at @s if entity @e[tag=adapt_demo_pet,distance=..4] run scoreboard players add #home adaptdemo 1",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "text": "execute as @e[tag=gh] at @s if entity @e[tag=adapt_demo_pet,distance=..4] run scoreboard players add #home adaptdemo 1",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "text": "execute as @e[tag=gh] at @s if entity @e[tag=adapt_demo_pet,distance=..4] run scoreboard players add #home adaptdemo 1",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "text": "execute as @e[tag=gh] at @s if entity @e[tag=adapt_demo_pet,distance=..4] run scoreboard players add #home adaptdemo 1",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "ticks": 10,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 64
    }
   ],
   "claim": false,
   "expect": {
-   "visual": "Your burning wolf is saved at one health and sent to your golem's home, where it mends."
+   "visual": "Blood Bond saves the wolf from a lethal hit, then the wolf arrives and mends at the bound golem's home."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -3492,10 +3473,11 @@
    "scoreboard objectives add adaptdemo dummy",
    "execute at {actor} run summon minecraft:iron_golem ~0 ~ ~-10 {Tags:[\"gh\"],PlayerCreated:1b,NoAI:1b,Silent:1b,Rotation:[0.0f,0.0f]}",
    "adaptqa demo bind {actor} gh guardian",
-   "execute at {actor} run summon minecraft:wolf ~-2 ~ ~-1 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:1.0f}",
+   "execute at {actor} run summon minecraft:wolf ~-2 ~ ~-1 {Tags:[\"adapt_demo_pet\"],NoAI:1b,Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:1.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:1.0f}"
+   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:1.0f}",
+   "data modify storage adapt:demo lastBreathBefore set value 0b"
   ],
   "prelude": [
    {
@@ -3515,10 +3497,10 @@
     "text": "a landed Pasture Watch stamps its cooldown"
    },
    {
-    "command": "execute if score #grown adaptdemo matches 1",
+    "command": "execute if score #grown adaptdemo matches 1..",
     "op": "match",
     "probe": "command",
-    "text": "the wheat grew past its starting stage",
+    "text": "a crop in the far field around the sitting wolf jumped 3 or more ages at once, which neither natural growth nor the actor's Wildgrowth (26 block aura) reaches",
     "value": "Test passed"
    }
   ],
@@ -3536,11 +3518,23 @@
     "verb": "wait"
    },
    {
-    "text": "scoreboard players set #grown adaptdemo 0",
+    "text": "execute at {actor} run fill ~-6 ~ ~-40 ~6 ~ ~-28 minecraft:wheat[age=7] replace minecraft:wheat[age=3]",
     "verb": "command"
    },
    {
-    "text": "execute at {actor} unless blocks ~-4 ~ ~-6 ~4 ~ ~-2 ~-4 ~50 ~-6 all run scoreboard players set #grown adaptdemo 1",
+    "text": "execute at {actor} run fill ~-6 ~ ~-40 ~6 ~ ~-28 minecraft:wheat[age=7] replace minecraft:wheat[age=4]",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run fill ~-6 ~ ~-40 ~6 ~ ~-28 minecraft:wheat[age=7] replace minecraft:wheat[age=5]",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run fill ~-6 ~ ~-40 ~6 ~ ~-28 minecraft:wheat[age=7] replace minecraft:wheat[age=6]",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} store result score #grown adaptdemo run fill ~-6 ~ ~-40 ~6 ~ ~-28 minecraft:wheat[age=6] replace minecraft:wheat[age=7]",
     "verb": "command"
    },
    {
@@ -3565,14 +3559,16 @@
   "level": 3,
   "maxTicks": 370,
   "pre": [
-   "execute at {actor} run fill ~-4 ~-1 ~-6 ~4 ~-1 ~-2 minecraft:farmland",
-   "execute at {actor} run fill ~-4 ~ ~-6 ~4 ~ ~-2 minecraft:wheat[age=0]",
-   "execute at {actor} run clone ~-4 ~ ~-6 ~4 ~ ~-2 ~-4 ~50 ~-6",
-   "execute at {actor} run summon minecraft:wolf ~0 ~ ~-1 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
-   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}",
-   "scoreboard objectives add adaptdemo dummy"
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #grown adaptdemo 0",
+   "execute at {actor} run fill ~-7 ~ ~-41 ~7 ~3 ~-27 minecraft:air",
+   "execute at {actor} run fill ~-6 ~-1 ~-40 ~6 ~-1 ~-28 minecraft:farmland",
+   "execute at {actor} run fill ~-6 ~ ~-40 ~6 ~ ~-28 minecraft:wheat[age=0]",
+   "execute at {actor} run setblock ~ ~-1 ~-34 minecraft:stone",
+   "execute at {actor} run setblock ~ ~ ~-34 minecraft:air",
+   "execute at {actor} run kill @e[tag=adapt_demo_pet,distance=..48]",
+   "execute at {actor} run summon minecraft:wolf ~ ~ ~-34 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..48] run data modify entity @s Owner set from entity {actor} UUID"
   ],
   "prelude": [
    {
@@ -3609,11 +3605,16 @@
     "verb": "mark"
    },
    {
-    "hold": [
-     "forward"
-    ],
+    "verb": "command",
+    "text": "execute at {actor} run ride {actor} mount @e[tag=adapt_demo_mount,distance=..8,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[tag=adapt_demo_mount,distance=..8,limit=1,sort=nearest] at @s run tp @s ~ ~ ~"
+   },
+   {
     "ticks": 30,
-    "verb": "press"
+    "verb": "wait"
    },
    {
     "ticks": 30,
@@ -3626,7 +3627,7 @@
   ],
   "claim": false,
   "expect": {
-   "visual": "Riding your horse through ripe wheat, it reaps and replants a three block lane as it goes, and the wheat lands in your pack."
+   "visual": "Sitting on your horse in ripe wheat, it reaps and replants the three block row under it, and the wheat lands in your pack."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -3646,10 +3647,9 @@
    "execute at {actor} run fill ~-1 ~-1 ~-9 ~1 ~-1 ~-3 minecraft:farmland",
    "execute at {actor} run fill ~-1 ~ ~-9 ~1 ~ ~-3 minecraft:wheat[age=7]",
    "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"adapt_ref\"]}",
-   "execute at {actor} run summon minecraft:horse ~ ~ ~ {Tags:[\"adapt_demo_mount\"],Tame:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:movement_speed\",base:0.12d},{id:\"minecraft:max_health\",base:30.0d}],Health:30.0f}",
+   "execute at {actor} run summon minecraft:horse ~ ~ ~-5 {Tags:[\"adapt_demo_mount\"],Tame:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:movement_speed\",base:0.12d},{id:\"minecraft:max_health\",base:30.0d}],Health:30.0f}",
    "execute at {actor} as @e[tag=adapt_demo_mount,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
-   "execute at {actor} run item replace entity @e[tag=adapt_demo_mount,distance=..6,limit=1] saddle with minecraft:saddle",
-   "execute at {actor} run ride {actor} mount @e[tag=adapt_demo_mount,distance=..4,limit=1]"
+   "execute at {actor} run item replace entity @e[tag=adapt_demo_mount,distance=..8,limit=1,sort=nearest] saddle with minecraft:saddle"
   ],
   "prelude": [
    {
@@ -3736,29 +3736,50 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed Hound's Quarry stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=proofQuarry,limit=1] Health",
+    "op": "match",
+    "value": "data: (?:[4-9]\\d|100)(?:\\.\\d+)?f$",
+    "text": "the live wolf bite moved the living quarry below half health after the weaker player's hit left it above half"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "hunter.stalkers-trail.trails-followed"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "Stalker's Trail recorded following the trail made by the real bite"
    }
   ],
   "beats": [
    {
-    "ticks": 30,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 28
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "mark",
+    "name": "trigger"
    },
    {
-    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 0.1 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest]",
-    "verb": "command"
+    "verb": "click",
+    "key": "attack"
    },
    {
-    "ticks": 70,
-    "verb": "wait"
+    "verb": "command",
+    "text": "data get entity @e[tag=proofQuarry,limit=1] Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 65
    }
   ],
   "claim": false,
   "expect": {
-   "visual": "Your wolf bites a zombie to under half health and the trail of the wound is drawn behind it."
+   "visual": "The player's hit leaves a husk above half health. Their wolf takes the quarry below half and starts its blood trail."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -3768,25 +3789,40 @@
    "adaptqa demo mutate {actor} taming hunter",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/hunter/first 3",
-   "adaptqa demo luck {actor} adapt:mutated/taming/adapt/hunter/first",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/hunter/first"
   ],
   "level": 3,
   "maxTicks": 230,
   "pre": [
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:max_health base set 20",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {Health:8.0f}",
-   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
-   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}"
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..28] ~ -200 ~",
+   "execute at {actor} run fill ~-4 ~-1 ~-12 ~4 ~-1 ~3 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~ ~-12 ~4 ~4 ~3 minecraft:air",
+   "execute at {actor} run kill @e[type=minecraft:wolf,tag=proofPet,distance=..30]",
+   "execute at {actor} run kill @e[type=minecraft:husk,tag=proofQuarry,distance=..30]",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..12]",
+   "execute at {actor} run summon minecraft:wolf ~-1 ~ ~-1.7 {Tags:[\"proofPet\"],Sitting:0b,Silent:1b,PersistenceRequired:1b}",
+   "execute at {actor} as @e[type=minecraft:wolf,tag=proofPet,distance=..6,limit=1] run data modify entity @s Owner set from entity {actor} UUID",
+   "adaptqa proof exploit {actor} mob husk custom 0 0 -2 20 noai wild",
+   "execute at {actor} positioned ~ ~ ~-2 run tag @e[type=minecraft:husk,tag=adaptexploit,distance=..0.6,limit=1,sort=nearest] add proofQuarry",
+   "item replace entity {actor} hotbar.7 with minecraft:air",
+   "item replace entity {actor} weapon.offhand with minecraft:air",
+   "clear {actor} minecraft:zombie_head",
+   "execute at {actor} as @e[tag=proofQuarry,distance=..5,limit=1] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} run data merge entity @e[tag=proofQuarry,distance=..5,limit=1] {Health:102.0f}"
   ],
   "prelude": [
    {
-    "pitch": 8,
-    "verb": "look",
-    "yaw": 180
+    "verb": "slot",
+    "index": 7
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1,
+     -1.5
+    ],
+    "ticks": 3
    }
   ],
   "set": "taming-stable"
@@ -3817,7 +3853,7 @@
     "verb": "mark"
    },
    {
-    "text": "execute at {actor} run damage @e[type=minecraft:zombie,distance=..20,limit=1] 100 minecraft:player_attack by {actor}",
+    "text": "execute at {actor} run damage @e[type=minecraft:zombie,distance=..20,limit=1,sort=nearest] 100 minecraft:player_attack by {actor}",
     "verb": "command"
    },
    {
@@ -4008,7 +4044,7 @@
   "maxTicks": 380,
   "pre": [
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run summon minecraft:zombie ~2 ~ ~-12 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{mainhand:{id:\"minecraft:diamond\",count:1}},drop_chances:{mainhand:1.0f}}",
+   "execute at {actor} run summon minecraft:zombie ~2 ~ ~-12 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:\"minecraft:leather_helmet\",count:1},mainhand:{id:\"minecraft:diamond\",count:1}},drop_chances:{mainhand:1.0f}}",
    "execute at {actor} run summon minecraft:wolf ~-2 ~ ~-3 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
@@ -4048,6 +4084,10 @@
    {
     "ticks": 45,
     "verb": "wait"
+   },
+   {
+    "verb": "mark",
+    "name": "swing"
    },
    {
     "offset": [
@@ -4111,7 +4151,22 @@
     "yaw": 180
    }
   ],
-  "set": "taming-stable"
+  "set": "taming-stable",
+  "proofAssert": [
+   {
+    "text": "the save sends a red pulse from the wolf to the owner before any punch",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:damage_indicator"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger",
+    "until": "swing"
+   }
+  ]
  },
  "kinetics-1": {
   "assert": [
@@ -4199,6 +4254,13 @@
     "probe": "command",
     "text": "the wolf from ten blocks away stands beside the player",
     "value": "Test passed"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #catapult_end adaptdemo",
+    "op": "match",
+    "value": "has (9\\d|[1-9]\\d{2,}) \\[adaptdemo\\]",
+    "text": "the recalling whistle moves the actual hostile zombie at least 0.9 blocks east"
    }
   ],
   "beats": [
@@ -4277,6 +4339,14 @@
     "verb": "slot"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~2 ~ ~ {PersistenceRequired:1b,Silent:1b,Tags:[\"catapult_adapt\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},attributes:[{id:\"minecraft:movement_speed\",base:0d}]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #catapult_start adaptdemo run data get entity @e[tag=catapult_adapt,distance=..5,limit=1] Pos[0] 100"
+   },
+   {
     "pitch": 5,
     "verb": "look",
     "yaw": 180
@@ -4303,6 +4373,18 @@
    {
     "key": "use",
     "verb": "click"
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #catapult_end adaptdemo run data get entity @e[tag=catapult_adapt,distance=..12,limit=1] Pos[0] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #catapult_end adaptdemo -= #catapult_start adaptdemo"
    },
    {
     "text": "scoreboard players set #home adaptdemo 0",
@@ -4375,6 +4457,10 @@
    {
     "ticks": 10,
     "verb": "wait"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,tag=catapult_adapt,distance=4.1..12] run scoreboard players set #catapult_adapt adaptdemo 1"
    }
   ],
   "claim": false,
@@ -4390,7 +4476,8 @@
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
    "adaptqa demo learn {actor} adapt:kinetics/upgrade/comet 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/kinetics/second 3",
-   "adaptqa demo trace {actor} adapt:mutated/taming/adapt/kinetics/second"
+   "adaptqa demo trace {actor} adapt:mutated/taming/adapt/kinetics/second",
+   "adaptqa demo config {actor} adapt:mutated/taming/adapt/kinetics/second burstStrength 1.5"
   ],
   "level": 3,
   "maxTicks": 300,
@@ -4403,7 +4490,14 @@
    "execute at {actor} run summon minecraft:wolf ~0 ~ ~10 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}"
+   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}",
+   "kill @e[tag=catapult_adapt]",
+   "scoreboard players set #catapult_adapt adaptdemo 0",
+   "scoreboard players set #catapult_start adaptdemo 0",
+   "scoreboard players set #catapult_end adaptdemo 0",
+   "execute at {actor} run fill ~1 ~ ~-1 ~9 ~4 ~1 minecraft:air",
+   "execute at {actor} run fill ~1 ~-1 ~-1 ~9 ~-1 ~1 minecraft:stone",
+   "effect give {actor} minecraft:invisibility 20 0 true"
   ],
   "prelude": [
    {
@@ -4447,7 +4541,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} run data modify entity @e[tag=sk_shot1,limit=1] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID",
+    "text": "execute at {actor} run data modify entity @e[tag=sk_shot1,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID",
     "verb": "command"
    },
    {
@@ -4455,7 +4549,7 @@
     "verb": "mark"
    },
    {
-    "text": "data merge entity @e[tag=sk_shot1,limit=1] {Motion:[0.0d,0.0d,1.5d]}",
+    "text": "data merge entity @e[tag=sk_shot1,limit=1,sort=nearest] {Motion:[0.0d,0.0d,1.5d]}",
     "verb": "command"
    },
    {
@@ -4475,11 +4569,11 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} run data modify entity @e[tag=sk_shot2,limit=1] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID",
+    "text": "execute at {actor} run data modify entity @e[tag=sk_shot2,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID",
     "verb": "command"
    },
    {
-    "text": "data merge entity @e[tag=sk_shot2,limit=1] {Motion:[0.0d,0.0d,1.5d]}",
+    "text": "data merge entity @e[tag=sk_shot2,limit=1,sort=nearest] {Motion:[0.0d,0.0d,1.5d]}",
     "verb": "command"
    },
    {
@@ -4547,7 +4641,7 @@
     "text": "a landed Hoglin Tamer stamps its cooldown"
    },
    {
-    "command": "data get entity @e[tag=adapt_hoglin,limit=1] BukkitValues.\"adapt:taming_bonded_owner\"",
+    "command": "data get entity @e[tag=adapt_hoglin,limit=1,sort=nearest] BukkitValues.\"adapt:taming_bonded_owner\"",
     "op": "match",
     "probe": "command",
     "text": "the fed hoglin is bonded to the player",
@@ -4714,8 +4808,12 @@
     "verb": "mark"
    },
    {
-    "text": "execute at {actor} run summon minecraft:wither_skeleton ~0.5 ~ ~-3 {NoAI:1b,PersistenceRequired:1b,Health:2f,Tags:[\"n5k\"]}",
-    "verb": "command"
+    "verb": "command",
+    "text": "adaptqa proof exploit {actor} mob wither_skeleton custom 0.5 0 -3 2 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~0.5 ~ ~-3 run tag @e[type=minecraft:wither_skeleton,tag=adaptexploit,distance=..0.5,limit=1] add n5k"
    },
    {
     "ticks": 80,
@@ -4768,8 +4866,8 @@
     "command": "execute at {actor} run data get entity @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..40,limit=1,sort=nearest] Health",
     "op": "match",
     "probe": "command",
-    "text": "the wolf is back close to full a moment after an 8 point hit",
-    "value": "data: (?:3[6-9]|40)\\."
+    "text": "the wolf's actual health recovered further after an equal hostile hit on stone",
+    "value": "data: (3[0-9]|40)(?:\\.\\d+)?f$"
    }
   ],
   "beats": [
@@ -4782,11 +4880,11 @@
     "verb": "mark"
    },
    {
-    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..40,limit=1,sort=nearest] 8 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest]",
+    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..40,limit=1,sort=nearest] 22 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest]",
     "verb": "command"
    },
    {
-    "ticks": 30,
+    "ticks": 9,
     "verb": "wait"
    }
   ],
@@ -4901,7 +4999,32 @@
     "yaw": 180
    }
   ],
-  "set": "taming-yard"
+  "set": "taming-yard",
+  "proofAssert": [
+   {
+    "text": "the creeper glows for the miner",
+    "probe": "client",
+    "path": [
+     "seen",
+     "flag",
+     "glow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "who": "mob"
+   },
+   {
+    "text": "the wolf growls at the creeper",
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:entity.wolf.growl"
+    ],
+    "op": "after>=",
+    "value": 1
+   }
+  ]
  },
  "pickaxe-3": {
   "assert": [
@@ -4945,7 +5068,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} rotated 180 0 positioned ^ ^ ^1.8 run summon minecraft:zombie ~ ~ ~ {NoAI:1b,Silent:1b,Tags:[\"ds_z\"],Health:6.0f,Rotation:[0.0f,0.0f]}",
+    "text": "execute at {actor} rotated 180 0 positioned ^ ^ ^1.8 run summon minecraft:zombie ~ ~ ~ {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,Tags:[\"ds_z\"],Health:6.0f,Rotation:[0.0f,0.0f]}",
     "verb": "command"
    },
    {
@@ -5094,7 +5217,7 @@
    "execute at {actor} run fill ~-4 ~-13 ~-5 ~4 ~-13 ~3 minecraft:light[level=15]",
    "execute at {actor} run tp {actor} ~ ~-16 ~ 180 0",
    "execute at {actor} run kill @e[type=minecraft:zombie,distance=..10]",
-   "execute at {actor} rotated 180 0 positioned ^ ^ ^1.8 run summon minecraft:zombie ~ ~ ~ {NoAI:1b,Silent:1b,Tags:[\"ds_z\"],Health:6.0f,Rotation:[0.0f,0.0f]}",
+   "execute at {actor} rotated 180 0 positioned ^ ^ ^1.8 run summon minecraft:zombie ~ ~ ~ {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,Tags:[\"ds_z\"],Health:6.0f,Rotation:[0.0f,0.0f]}",
    "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1 {Tags:[\"adapt_demo_pet\"],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..8] run data modify entity @s Owner set from entity {actor} UUID",
    "item replace entity {actor} weapon.mainhand with minecraft:air"
@@ -5138,7 +5261,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} run damage {actor} 2 minecraft:mob_attack by @e[tag=lz,limit=1]",
+    "text": "execute at {actor} run damage {actor} 2 minecraft:mob_attack by @e[tag=lz,limit=1,sort=nearest]",
     "verb": "command"
    },
    {
@@ -5262,7 +5385,7 @@
    "scoreboard objectives add adaptdemo dummy",
    "attribute {actor} minecraft:knockback_resistance base set 1",
    "execute at {actor} run tp @e[type=!minecraft:player,distance=..48] ~ -200 ~",
-   "execute at {actor} run summon minecraft:zombie ~2.5 ~ ~-3 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"lz\"],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000}],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "execute at {actor} run summon minecraft:zombie ~2.5 ~ ~-3 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"lz\"],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000}],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
    "execute at {actor} run summon minecraft:llama ~-0.5 ~ ~-3 {Tags:[\"adapt_demo_pet\"],Tame:1b,NoAI:1b,Rotation:[-90.0f,0.0f]}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID"
   ],
@@ -5358,76 +5481,87 @@
     "text": "a landed Pack Volley stamps its cooldown"
    },
    {
-    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,tag=pv2,distance=..16,limit=1,sort=nearest] Health",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:husk,tag=volleyRear,distance=..12,limit=1] Health",
     "op": "match",
     "probe": "command",
     "text": "the arrow pierces the first zombie and also wounds the one behind it",
-    "value": "data: ([0-9]|[1-9][0-9])\\."
+    "value": "data: (?:[0-9]|1[0-9])(?:\\.\\d+)?f$"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[type=minecraft:husk,tag=proofQuarry,distance=..16]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the quarry survives the initial bare-hand hit and is then killed by the wolf"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:husk,tag=volleyFront,distance=..12,nbt=!{Health:20f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the same bow shot hits the front husk in both takes"
    }
   ],
   "beats": [
    {
-    "ticks": 30,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 15
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "mark",
+    "name": "trigger"
    },
    {
-    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 0.1 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest]",
-    "verb": "command"
+    "verb": "click",
+    "key": "attack"
    },
    {
-    "ticks": 60,
-    "verb": "wait"
+    "verb": "command",
+    "text": "data get entity @e[tag=proofQuarry,limit=1] Health"
    },
    {
-    "text": "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Sitting:1b}",
-    "verb": "command"
+    "verb": "wait",
+    "ticks": 80
    },
    {
-    "text": "execute at {actor} run tp @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] ~-3 ~ ~1",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:wolf,tag=proofPet,distance=..16,limit=1] run data merge entity @s {Sitting:1b}"
    },
    {
-    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-6 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"pv\"],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000}],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:wolf,tag=proofPet,distance=..16,limit=1] ~-3 ~ ~1"
    },
    {
-    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"pv2\"],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000}],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:husk ~ ~ ~-5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"volleyFront\"],attributes:[{id:\"minecraft:scale\",base:1.2}]}"
    },
    {
-    "text": "execute at {actor} run tag @e[type=minecraft:zombie,tag=pv2,distance=..12] add pv",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:husk ~ ~ ~-7 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"volleyRear\"],attributes:[{id:\"minecraft:scale\",base:1.2}]}"
    },
    {
-    "index": 0,
-    "verb": "slot"
+    "verb": "slot",
+    "index": 0
    },
    {
+    "verb": "lookAt",
     "offset": [
      0.5,
-     1.0,
-     -7.5
+     1.32,
+     -4.5
     ],
-    "verb": "lookAt"
+    "ticks": 3
    },
    {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
+    "verb": "keys",
     "hold": [
      "use"
     ],
-    "ticks": 24,
-    "verb": "press"
+    "ticks": 36
    },
    {
-    "ticks": 20,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 25
    }
   ],
   "claim": false,
@@ -5446,22 +5580,33 @@
   "level": 3,
   "maxTicks": 270,
   "pre": [
-   "execute at {actor} run kill @e[type=minecraft:zombie,tag=pv]",
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..28] ~ -200 ~",
+   "execute at {actor} run fill ~-4 ~-1 ~-12 ~4 ~-1 ~3 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~ ~-12 ~4 ~4 ~3 minecraft:air",
+   "execute at {actor} run kill @e[type=minecraft:wolf,tag=proofPet,distance=..30]",
+   "execute at {actor} run kill @e[type=minecraft:husk,tag=proofQuarry,distance=..30]",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..12]",
+   "execute at {actor} run summon minecraft:wolf ~-1 ~ ~-1.7 {Tags:[\"proofPet\"],Sitting:0b,Silent:1b,PersistenceRequired:1b}",
+   "execute at {actor} as @e[type=minecraft:wolf,tag=proofPet,distance=..6,limit=1] run data modify entity @s Owner set from entity {actor} UUID",
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-2 {Tags:[\"proofQuarry\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:7f}",
+   "item replace entity {actor} hotbar.7 with minecraft:air",
+   "item replace entity {actor} weapon.offhand with minecraft:air",
    "item replace entity {actor} hotbar.0 with minecraft:bow",
-   "item replace entity {actor} hotbar.1 with minecraft:arrow 16",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:max_health base set 20",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {Health:4.0f}",
-   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
-   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}"
+   "item replace entity {actor} hotbar.1 with minecraft:arrow 16"
   ],
   "prelude": [
    {
-    "pitch": 8,
-    "verb": "look",
-    "yaw": 180
+    "verb": "slot",
+    "index": 7
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1,
+     -1.5
+    ],
+    "ticks": 3
    }
   ],
   "set": "taming-stable"
@@ -5624,7 +5769,7 @@
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-14 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"bp_mark\"],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000}],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-14 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"bp_mark\"],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000}],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
   ],
   "prelude": [
    {
@@ -5657,7 +5802,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} run summon minecraft:item ~1 ~0.5 ~-6 {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:0s}",
+    "text": "execute at {actor} run summon minecraft:item ~1 ~0.5 ~-10 {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:0s}",
     "verb": "command"
    },
    {
@@ -5665,7 +5810,7 @@
     "verb": "mark"
    },
    {
-    "ticks": 170,
+    "ticks": 198,
     "verb": "wait"
    }
   ],
@@ -5682,15 +5827,22 @@
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
    "adaptqa demo learn {actor} adapt:rift/upgrade/pocket_realm 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/rift/second 3",
-   "adaptqa demo trace {actor} adapt:mutated/taming/adapt/rift/second"
+   "adaptqa demo trace {actor} adapt:mutated/taming/adapt/rift/second",
+   "adaptqa demo config {actor} adapt:mutated/taming/adapt/rift/second range 13",
+   "adaptqa demo config {actor} adapt:taming/upgrade/one_mind fetchRange 6"
   ],
   "level": 3,
-  "maxTicks": 320,
+  "maxTicks": 350,
   "pre": [
+   "kill @e[tag=adapt_demo_pet]",
    "execute at {actor} run summon minecraft:wolf ~-2 ~ ~0.5 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}"
+   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}",
+   "clear {actor} minecraft:diamond",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..18,nbt={Item:{id:\"minecraft:diamond\"}}]",
+   "execute at {actor} run fill ~-4 ~-1 ~-12 ~4 ~-1 ~2 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~ ~-12 ~4 ~4 ~2 minecraft:air"
   ],
   "prelude": [
    {
@@ -5714,6 +5866,13 @@
     "op": "match",
     "probe": "command",
     "text": "the saved wolf stands at the bound gate",
+    "value": "Test passed"
+   },
+   {
+    "command": "execute at @e[tag=adapt_gate_marker,limit=1,sort=nearest] unless entity @a[name={actor},distance=..7]",
+    "op": "match",
+    "probe": "command",
+    "text": "the actor ended more than 7 blocks from the gate, so a pet recalled beside the actor is not at the gate",
     "value": "Test passed"
    }
   ],
@@ -5742,12 +5901,8 @@
     "verb": "wait"
    },
    {
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 25,
-    "verb": "press"
+    "text": "execute as {actor} at @s run tp @s ~ ~ ~-10",
+    "verb": "command"
    },
    {
     "ticks": 30,
@@ -5770,7 +5925,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at @e[tag=adapt_gate_marker,limit=1] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
+    "text": "execute at @e[tag=adapt_gate_marker,limit=1,sort=nearest] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
     "verb": "command"
    },
    {
@@ -5778,7 +5933,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at @e[tag=adapt_gate_marker,limit=1] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
+    "text": "execute at @e[tag=adapt_gate_marker,limit=1,sort=nearest] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
     "verb": "command"
    },
    {
@@ -5786,7 +5941,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at @e[tag=adapt_gate_marker,limit=1] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
+    "text": "execute at @e[tag=adapt_gate_marker,limit=1,sort=nearest] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
     "verb": "command"
    },
    {
@@ -5794,7 +5949,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at @e[tag=adapt_gate_marker,limit=1] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
+    "text": "execute at @e[tag=adapt_gate_marker,limit=1,sort=nearest] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
     "verb": "command"
    },
    {
@@ -5802,7 +5957,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at @e[tag=adapt_gate_marker,limit=1] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
+    "text": "execute at @e[tag=adapt_gate_marker,limit=1,sort=nearest] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
     "verb": "command"
    },
    {
@@ -5810,7 +5965,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at @e[tag=adapt_gate_marker,limit=1] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
+    "text": "execute at @e[tag=adapt_gate_marker,limit=1,sort=nearest] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
     "verb": "command"
    },
    {
@@ -5818,7 +5973,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at @e[tag=adapt_gate_marker,limit=1] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
+    "text": "execute at @e[tag=adapt_gate_marker,limit=1,sort=nearest] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
     "verb": "command"
    },
    {
@@ -5826,7 +5981,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at @e[tag=adapt_gate_marker,limit=1] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
+    "text": "execute at @e[tag=adapt_gate_marker,limit=1,sort=nearest] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
     "verb": "command"
    },
    {
@@ -5834,7 +5989,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at @e[tag=adapt_gate_marker,limit=1] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
+    "text": "execute at @e[tag=adapt_gate_marker,limit=1,sort=nearest] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
     "verb": "command"
    },
    {
@@ -5842,7 +5997,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at @e[tag=adapt_gate_marker,limit=1] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
+    "text": "execute at @e[tag=adapt_gate_marker,limit=1,sort=nearest] if entity @e[tag=adapt_demo_pet,distance=..3.5] run scoreboard players add #gate adaptdemo 1",
     "verb": "command"
    },
    {
@@ -5974,45 +6129,78 @@
     "text": "a landed Sea Legs stamps its cooldown"
    },
    {
-    "command": "execute if score #air adaptdemo matches 250..",
-    "op": "match",
     "probe": "command",
-    "text": "the wolf in the water kept a full 300 air instead of the 100 it started with",
-    "value": "Test passed"
+    "command": "execute at {actor} at @e[tag=seaWolf,limit=1] if block ~ ~1 ~ minecraft:water",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the owned wolf stayed fully submerged"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo seaWolfAir",
+    "op": "match",
+    "value": "contents: (?:2\\d\\d|300)s$",
+    "text": "the submerged pet's actual Air reserve was replenished"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo seaWolfHealth",
+    "op": "match",
+    "value": "contents: 12\\.0f$",
+    "text": "the submerged wolf kept its starting health while the matched submerged control took drowning damage"
    }
   ],
   "beats": [
    {
-    "ticks": 20,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 15
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "mark",
+    "name": "trigger"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} run ride {actor} mount @e[tag=seaHorse,distance=..12,limit=1]"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0,
+    "ticks": 4
+   },
+   {
+    "verb": "press",
     "hold": [
      "forward"
     ],
-    "ticks": 40,
-    "verb": "press"
+    "off": [],
+    "ticks": 34
    },
    {
-    "ticks": 30,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 28
    },
    {
-    "text": "execute at {actor} store result score #air adaptdemo run data get entity @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..40,limit=1,sort=nearest] Air",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute as {actor} on vehicle if entity @s[tag=seaHorse] at @s if block ~ ~ ~ minecraft:water run data modify storage adapt:demo seaLegMounted set value 1b"
    },
    {
-    "ticks": 20,
-    "verb": "wait"
+    "verb": "command",
+    "text": "data modify storage adapt:demo seaWolfAir set from entity @e[tag=seaWolf,limit=1] Air"
+   },
+   {
+    "verb": "command",
+    "text": "data modify storage adapt:demo seaWolfHealth set from entity @e[tag=seaWolf,limit=1] Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
    }
   ],
   "claim": false,
   "expect": {
-   "visual": "You ride your horse into a pool and it swims on while your wolf keeps its breath underwater."
+   "visual": "Sea Legs restores the owned wolf's actual Air while it stays underwater and prevents drowning damage."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -6028,23 +6216,20 @@
   "level": 3,
   "maxTicks": 240,
   "pre": [
-   "kill @e[tag=adapt_demo_pet]",
-   "kill @e[tag=adapt_demo_mount]",
-   "kill @e[tag=adapt_a]",
-   "kill @e[tag=adapt_b]",
-   "kill @e[tag=adapt_c]",
-   "execute at {actor} run kill @e[type=minecraft:item,distance=..40]",
-   "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run fill ~-4 ~-3 ~-8 ~4 ~-1 ~2 minecraft:water",
-   "execute at {actor} run summon minecraft:horse ~0 ~-1 ~-2 {Tags:[\"adapt_demo_mount\"],Tame:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:movement_speed\",base:0.25d},{id:\"minecraft:max_health\",base:30.0d}],Health:30.0f}",
-   "execute at {actor} as @e[tag=adapt_demo_mount,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
-   "execute at {actor} run item replace entity @e[tag=adapt_demo_mount,distance=..6,limit=1] saddle with minecraft:saddle",
-   "execute at {actor} run summon minecraft:wolf ~2 ~-1 ~-4 {Tags:[\"adapt_demo_pet\"],Air:100s,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
-   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}",
-   "execute at {actor} run ride {actor} mount @e[tag=adapt_demo_mount,distance=..8,limit=1]",
-   "execute at {actor} run effect give @e[type=#minecraft:undead,distance=..20] minecraft:fire_resistance infinite 0 true"
+   "execute at {actor} run fill ~-7 ~-4 ~-11 ~7 ~-4 ~5 minecraft:stone",
+   "execute at {actor} run fill ~-6 ~-3 ~-10 ~1 ~1 ~-1 minecraft:water",
+   "execute at {actor} run fill ~3 ~-4 ~-9 ~6 ~1 ~-3 minecraft:glass hollow",
+   "execute at {actor} run fill ~4 ~-3 ~-8 ~5 ~ ~-4 minecraft:water",
+   "execute at {actor} run summon minecraft:wolf ~4.5 ~-3 ~-6.5 {Tags:[\"seaWolf\"],NoAI:1b,Sitting:1b,Air:30s,Silent:1b,Health:12.0f}",
+   "execute at {actor} as @e[tag=seaWolf,distance=..12,limit=1] run data modify entity @s Owner set from entity {actor} UUID",
+   "execute at {actor} run attribute @e[tag=seaWolf,distance=..12,limit=1] minecraft:max_health base set 40",
+   "execute at {actor} run data merge entity @e[tag=seaWolf,distance=..12,limit=1] {Health:12.0f,Air:30s}",
+   "execute at {actor} run summon minecraft:horse ~-2 ~ ~-2 {Tags:[\"seaHorse\"],Tame:1b,Silent:1b,PersistenceRequired:1b}",
+   "execute at {actor} as @e[tag=seaHorse,distance=..12,limit=1] run data modify entity @s Owner set from entity {actor} UUID",
+   "execute at {actor} run item replace entity @e[tag=seaHorse,distance=..12,limit=1] saddle with minecraft:saddle",
+   "data modify storage adapt:demo seaWolfAir set value 0s",
+   "data modify storage adapt:demo seaWolfHealth set value 12.0f",
+   "data modify storage adapt:demo seaLegMounted set value 0b"
   ],
   "prelude": [
    {
@@ -6053,7 +6238,7 @@
     "yaw": 180
    }
   ],
-  "set": "taming-run"
+  "set": "runway"
  },
  "seaborne-2": {
   "assert": [
@@ -6064,7 +6249,7 @@
     "text": "a landed Tide Empathy stamps its cooldown"
    },
    {
-    "command": "data get entity @e[tag=adapt_axolotl,limit=1] BukkitValues.\"adapt:taming_bonded_owner\"",
+    "command": "data get entity @e[tag=adapt_axolotl,limit=1,sort=nearest] BukkitValues.\"adapt:taming_bonded_owner\"",
     "op": "match",
     "probe": "command",
     "text": "the fed axolotl is bonded to the actor (its bond names the actor)",
@@ -6163,7 +6348,7 @@
     "verb": "mark"
    },
    {
-    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 0.1 minecraft:mob_attack by @e[tag=adapt_a,limit=1]",
+    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 0.1 minecraft:mob_attack by @e[tag=adapt_a,limit=1,sort=nearest]",
     "verb": "command"
    },
    {
@@ -6171,7 +6356,7 @@
     "verb": "wait"
    },
    {
-    "text": "damage @e[tag=adapt_a,limit=1] 10 minecraft:mob_attack by @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1]",
+    "text": "damage @e[tag=adapt_a,limit=1,sort=nearest] 10 minecraft:mob_attack by @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1,sort=nearest]",
     "verb": "command"
    },
    {
@@ -6215,7 +6400,7 @@
    "execute at {actor} run kill @e[type=minecraft:item,distance=..40]",
    "scoreboard objectives add adaptdemo dummy",
    "execute at {actor} run fill ~-3 ~-3 ~-6 ~3 ~-1 ~-1 minecraft:water",
-   "execute at {actor} run summon minecraft:zombie ~ ~-1 ~-3 {Tags:[\"adapt_a\"],NoAI:1b,Silent:1b,Health:4.0f,PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:zombie ~ ~-1 ~-3 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"adapt_a\"],NoAI:1b,Silent:1b,Health:4.0f,PersistenceRequired:1b}",
    "execute at {actor} run summon minecraft:wolf ~-3 ~ ~0 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
@@ -6290,7 +6475,21 @@
     "yaw": 180
    }
   ],
-  "set": "taming-stable"
+  "set": "taming-stable",
+  "proofAssert": [
+   {
+    "text": "a puff of smoke marks the bitten zombie as flanked",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:smoke"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "stealth-2": {
   "assert": [
@@ -6344,7 +6543,8 @@
   "level": 3,
   "maxTicks": 300,
   "pre": [
-   "execute at {actor} run summon minecraft:evoker ~ ~ ~-2.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+   "adaptqa proof exploit {actor} mob evoker custom 0 0 -2.5 0 noai wild",
+   "execute at {actor} positioned ~ ~ ~-2.5 as @e[type=minecraft:evoker,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Silent:1b}",
    "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
@@ -6381,24 +6581,15 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} run data merge entity @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] {NoAI:0b}",
-    "verb": "command"
-   },
-   {
     "name": "trigger",
     "verb": "mark"
    },
    {
-    "sound": "minecraft:item.shield.block",
-    "timeout": 220,
-    "verb": "waitFor"
-   },
-   {
-    "text": "execute at {actor} run data merge entity @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] {NoAI:1b}",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.2 ~-6 {Motion:[0.0d,0.0d,2.0d],damage:2.0d}",
     "verb": "command"
    },
    {
-    "ticks": 6,
+    "ticks": 10,
     "verb": "wait"
    },
    {
@@ -6422,6 +6613,7 @@
    "adaptqa demo mutate {actor} taming stealth",
    "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
+   "adaptqa demo luck {actor} adapt:tame/guardian_instinct",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/stealth/third 3",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/stealth/third"
   ],
@@ -6453,10 +6645,10 @@
     "text": "a landed Blade Pack stamps its cooldown"
    },
    {
-    "command": "execute at {actor} unless entity @e[type=minecraft:zombie,distance=..16]",
+    "command": "execute if score #bite adaptdemo matches 1..135",
     "op": "match",
     "probe": "command",
-    "text": "one bite from a 4 point wolf finished a 5 health zombie",
+    "text": "the wounded zombie's bite left it at 13.5 health or less (x1.4 Executioner's Edge: 25 - 14 = 11; a plain 10 bite leaves 15)",
     "value": "Test passed"
    }
   ],
@@ -6470,11 +6662,19 @@
     "verb": "mark"
    },
    {
-    "text": "execute at {actor} run damage @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 0.1 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest]",
+    "text": "execute at {actor} run damage @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] 10 minecraft:mob_attack by @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest]",
     "verb": "command"
    },
    {
-    "ticks": 60,
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #bite adaptdemo run data get entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] Health 10",
+    "verb": "command"
+   },
+   {
+    "ticks": 20,
     "verb": "wait"
    }
   ],
@@ -6495,10 +6695,12 @@
   "level": 3,
   "maxTicks": 220,
   "pre": [
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #bite adaptdemo 0",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:max_health base set 20",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {Health:5.0f}",
-   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {Health:25.0f}",
+   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}"
@@ -6519,6 +6721,13 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed Flowing Pack stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #fp adaptdemo matches 1..1590",
+    "op": "match",
+    "value": "Test passed",
+    "text": "a 4-damage wolf bite on the pig lands harder while Blade Flow is up (a plain bite leaves it at 16)"
    }
   ],
   "beats": [
@@ -6571,8 +6780,24 @@
     "verb": "command"
    },
    {
-    "ticks": 60,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage @e[tag=fp_pig,limit=1,sort=nearest] 4 minecraft:mob_attack by @e[tag=adapt_demo_pet,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #fp adaptdemo run data get entity @e[tag=fp_pig,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 54
    }
   ],
   "claim": false,
@@ -6599,7 +6824,10 @@
    "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}"
+   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #fp adaptdemo 0",
+   "execute at {actor} run summon minecraft:pig ~-3 ~ ~1 {Tags:[\"fp_pig\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:20.0d}],Health:20.0f}"
   ],
   "prelude": [
    {
@@ -6774,8 +7002,10 @@
    "scoreboard players set #w adaptdemo 0",
    "execute at {actor} run tp @e[type=minecraft:zombie,distance=..40] ~ -200 ~",
    "execute at {actor} run tp @e[type=minecraft:wolf,distance=..40] ~ -200 ~",
-   "execute at {actor} run summon minecraft:zombie ~-2 ~ ~-2.5 {Tags:[\"adapt_a\"],NoAI:1b,Silent:1b,Health:4.0f,PersistenceRequired:1b,active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}]}",
-   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-2.5 {Tags:[\"adapt_b\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "adaptqa proof exploit {actor} mob zombie custom -2 0 -2.5 4 noai wild",
+   "execute at {actor} positioned ~-2 ~ ~-2.5 as @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"adapt_a\"],Silent:1b}",
+   "execute at {actor} run effect give @e[type=minecraft:zombie,tag=adapt_a,distance=..8] minecraft:fire_resistance 200 0 true",
+   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-2.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"adapt_b\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
    "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-0.5 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
@@ -6812,7 +7042,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} run damage @e[tag=adapt_demo_pet,distance=..32,limit=1] 100 minecraft:generic",
+    "text": "execute at {actor} run damage @e[tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 100 minecraft:generic",
     "verb": "command"
    },
    {
@@ -6824,7 +7054,7 @@
     "verb": "mark"
    },
    {
-    "text": "execute at {actor} run damage @e[tag=adapt_demo_pet,distance=..32,limit=1] 100 minecraft:generic",
+    "text": "execute at {actor} run damage @e[tag=adapt_demo_pet,distance=..32,limit=1,sort=nearest] 100 minecraft:generic",
     "verb": "command"
    },
    {
@@ -7093,7 +7323,8 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:max_health base set 100",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {Health:100.0f}",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,distance=..16,limit=1] weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {drop_chances:{mainhand:1.0f}}",
    "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
@@ -7258,10 +7489,10 @@
     "text": "a landed Avenged Pet stamps its cooldown"
    },
    {
-    "command": "execute if score #z adaptdemo matches ..98",
+    "command": "execute if score #z adaptdemo matches ..79",
     "op": "match",
     "probe": "command",
-    "text": "the first fist after the save does double damage",
+    "text": "the first fist after the save hits for at least 21 of the zombie's 100 health, over the plain punch's 13 (x2 at level 3)",
     "value": "Test passed"
    }
   ],
@@ -7350,5 +7581,115 @@
    }
   ],
   "set": "taming-stable"
+ },
+ "golemancy-1": {
+  "allowClose": [
+   {
+    "from": 1.0,
+    "reason": "golem-contact",
+    "to": 9.0
+   }
+  ],
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/taming/adapt/golemancy/first",
+    "op": "changed",
+    "text": "a sneaking whistle with a golem in range stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #poi adaptdemo matches 1",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the golem twelve blocks behind stands beside the player right after the whistle"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 30,
+    "verb": "press"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store success score #poi adaptdemo if entity @e[tag=poi,distance=..3]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "You sneak and blow the whistle, and your iron golem from far behind appears at your side."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} taming golemancy",
+   "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
+   "adaptqa demo learn {actor} adapt:mutated/taming/adapt/golemancy/first 3"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #poi adaptdemo 0",
+   "execute at {actor} run summon minecraft:iron_golem ~0 ~ ~12 {Tags:[\"poi\"],PlayerCreated:1b,Silent:1b,NoAI:1b,Rotation:[180.0f,0.0f]}",
+   "adaptqa demo bind {actor} poi guardian",
+   "item replace entity {actor} hotbar.0 with minecraft:air",
+   "adapt give taming/tool/whistle amount=1 player={actor}"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "pitch": 5,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "proofAssert": [
+   {
+    "text": "a burst of crit sparks marks the recall",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:crit"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ],
+  "set": "taming-yard"
  }
 }

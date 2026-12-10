@@ -231,6 +231,8 @@ export const kineticsBehaviorCases = new Map([
     ['adapt:kinetics/impale_pin', {
         stage: 'kinetic-pin', sound: 'minecraft:block.chain.place', soundVolume: 0.45, soundPitch: 0.65, particle: 'dust', particleColor: 0xB7D4E8,
         prepare: input => prepare(input, 'wooden_spear'), trigger: spearHit,
+        // The slowness tier grows with level; the auto-picked mob attribute (follow_range) is randomized per mob.
+        quantity: ({ active }) => Math.max(0, ...primary(active.after).effects.filter(effect => effect.type === 'slowness').map(effect => effect.amplifier + 1)),
         verify: ({ context, unlearned, active }) => {
             context.expect(!primary(unlearned.after).effects.some(effect => effect.type === 'slowness'), 'Control spear hit at sweet range grants no slow')
             context.expect(primary(active.after).effects.some(effect => effect.type === 'slowness' && effect.amplifier === 2), 'Natural learned sweet-range hit pins actual target with Slowness III')

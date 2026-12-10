@@ -8,6 +8,7 @@ if [[ "$mode" == "--help" ]]; then
     echo 'smoke checks implemented adaptation cases and reports incomplete coverage explicitly.'
     echo 'skills verifies natural XP earnings, payout, reconnect, and full server restart retention for all skills.'
     echo 'All modes build, create an isolated Paper instance, retain reports, and delete the instance.'
+    echo 'ADAPT_QA_SKIP_BUILD=1 stages the existing build/libs jars instead of running gradlew build prepareGameplay.'
     echo 'ADAPT_DEMO_MULTIPLEXOR names the Multiplexor workspace when no workspace argument is given.'
     echo 'ADAPT_QA_MC_VERSION selects the server version (default: 26.1.2); the gameplay harness must support its protocol.'
     echo 'Full mode also loads local Iris and Gloss builds; override with ADAPT_QA_IRIS_JAR and ADAPT_QA_GLOSS_JAR.'
@@ -18,7 +19,7 @@ fi
 case "$mode" in full|smoke|skills) ;; *) echo "Unknown mode: $mode" >&2; exit 2 ;; esac
 
 project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
-multiplexor_root="${2:-${ADAPT_DEMO_MULTIPLEXOR:-$(dirname "$project_root")/ServerMultiplexor}}"
+multiplexor_root="${2:-${ADAPT_DEMO_MULTIPLEXOR:-$(d="$project_root"; while [[ "$d" != / && ! -x "$d/../ServerMultiplexor/start.sh" ]]; do d="$(dirname "$d")"; done; echo "$(dirname "$d")/ServerMultiplexor")}}"
 if [[ ! -x "$multiplexor_root/start.sh" ]]; then
     echo "Multiplexor entrypoint missing: $multiplexor_root/start.sh" >&2
     exit 2
@@ -60,7 +61,17 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-(cd "$project_root" && ./gradlew build prepareGameplay) > "$output/build.log" 2>&1
+if [[ "${ADAPT_QA_SKIP_BUILD:-0}" == 1 ]]; then
+    staged="$project_root/build/gameplay/plugins"
+    mkdir -p "$staged"
+    built="$(ls -t "$project_root"/build/libs/Adapt\ v*\ \[CraftBukkit\]\ *.jar 2>/dev/null | head -1)"
+    [[ -f "$built" && -f "$project_root/build/libs/AdaptGameplayFixture.jar" ]] \
+        || { echo "ADAPT_QA_SKIP_BUILD=1 needs build/libs jars: ./gradlew :bukkit:packedJar :bukkit:gameplayFixtureJar -x test" >&2; exit 2; }
+    cp "$built" "$staged/Adapt.jar"
+    cp "$project_root/build/libs/AdaptGameplayFixture.jar" "$staged/AdaptGameplayFixture.jar"
+else
+    (cd "$project_root" && ./gradlew build prepareGameplay) > "$output/build.log" 2>&1
+fi
 mux gameplay doctor --json > "$output/doctor.json"
 mux server create "$instance" --type paper --mc "$minecraft_version" --auto-build --isolated
 created=true

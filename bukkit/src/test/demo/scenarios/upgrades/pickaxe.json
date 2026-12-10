@@ -1,60 +1,86 @@
 {
  "adapt:pickaxe/upgrade/motherlode": {
-  "set": "pickaxe-vein",
-  "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"
-  ],
-  "prelude": [
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.5,
-     -2.0
-    ]
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 20
+   "set": "arena",
+   "pre": [
+     "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe[minecraft:enchantments={efficiency:5}]",
+     "execute at {actor} run fill ~-3 ~ ~-4 ~3 ~5 ~-1 minecraft:air",
+     "execute at {actor} run fill ~-3 ~-1 ~-4 ~3 ~-1 ~1 minecraft:stone",
+     "execute at {actor} run fill ~-1 ~ ~-2 ~1 ~2 ~-2 minecraft:diamond_ore",
+     "effect give {actor} minecraft:haste 20 7 true"
+   ],
+   "prelude": [],
+   "beats": [
+     {
+       "verb": "wait",
+       "ticks": 9
+     },
+     {
+       "verb": "press",
+       "hold": [
+         "sneak"
+       ],
+       "ticks": 90
+     },
+     {
+       "verb": "wait",
+       "ticks": 5
+     },
+     {
+       "verb": "lookAt",
+       "offset": [
+         0.5,
+         1.55,
+         -1.5
+       ],
+       "ticks": 3
+     },
+     {
+       "verb": "click",
+       "key": "attack"
+     },
+     {
+       "verb": "wait",
+       "ticks": 12
+     }
+   ],
+   "expect": {
+     "visual": "One break of a diamond ore takes the whole 11-ore vein with it."
    },
-   {
-    "verb": "keys",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 18
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   }
-  ],
-  "expect": {
-   "visual": "One break of a diamond ore takes the whole 11-ore vein with it."
-  },
-  "maxTicks": 200,
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill pickaxe 30 player={actor}",
-   "adapt set skill brewing 30 player={actor}",
-   "adaptqa demo mutate {actor} pickaxe brewing",
-   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5"
-  ],
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "pickaxe.motherlode.ores-mined"
-    ],
-    "op": "delta>=",
-    "value": 8,
-    "text": "one break mines at least eight ores of the vein"
-   }
-  ]
+   "maxTicks": 200,
+   "level": 5,
+   "grants": [
+     "adapt unmutate all player={actor}",
+     "adapt set skill pickaxe 30 player={actor}",
+     "adapt set skill brewing 30 player={actor}",
+     "adaptqa demo mutate {actor} pickaxe brewing",
+     "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5"
+   ],
+   "assert": [
+     {
+       "probe": "snapshot",
+       "path": [
+         "stats",
+         "pickaxe.motherlode.ores-mined"
+       ],
+       "op": "delta>=",
+       "value": 8,
+       "text": "one break mines at least eight ores of the vein"
+     },
+     {
+       "probe": "command",
+       "op": "match",
+       "value": "Test passed",
+       "text": "a neighboring ore away from the crosshair was mined",
+       "command": "execute at {actor} if block ~1 ~2 ~-2 minecraft:air"
+     },
+     {
+       "probe": "command",
+       "op": "match",
+       "command": "execute at {actor} if block ~ ~1 ~-2 minecraft:air",
+       "value": "Test passed",
+       "text": "the actual dig removed the ore under the crosshair"
+     }
+   ]
  },
  "adapt:pickaxe/upgrade/earthshaker": {
   "set": "pickaxe-tunnel",
@@ -76,6 +102,7 @@
    {
     "verb": "keys",
     "hold": [
+     "sneak",
      "attack"
     ],
     "ticks": 55
@@ -111,184 +138,75 @@
   ]
  },
  "adapt:pickaxe/upgrade/eternal_pick": {
-  "set": "pickaxe-floor",
-  "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:damage=200]"
-  ],
-  "prelude": [
-   {
-    "verb": "lookAt",
-    "offset": [
-     -0.5,
-     0.0,
-     -0.5
-    ]
-   }
-  ],
-  "beats": [
-   {
-    "verb": "keys",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 14
+   "set": "arena",
+   "pre": [
+     "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe[minecraft:damage=200,minecraft:enchantments={efficiency:5}]",
+     "execute at {actor} run fill ~-3 ~ ~-4 ~3 ~5 ~-1 minecraft:air",
+     "execute at {actor} run fill ~-3 ~-1 ~-4 ~3 ~-1 ~1 minecraft:stone",
+     "execute at {actor} run setblock ~ ~ ~-1 minecraft:stone",
+     "effect give {actor} minecraft:haste 20 1 true"
+   ],
+   "prelude": [
+     {
+       "verb": "lookAt",
+       "offset": [
+         0.5,
+         0.5,
+         -0.01
+       ]
+     }
+   ],
+   "beats": [
+     {
+       "verb": "wait",
+       "ticks": 9
+     },
+     {
+       "verb": "click",
+       "key": "attack"
+     },
+     {
+       "verb": "wait",
+       "ticks": 12
+     }
+   ],
+   "expect": {
+     "visual": "The damaged pickaxe repairs as the floor stones break."
    },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.0,
-     -0.5
-    ],
-    "ticks": 6
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 14
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     1.5,
-     0.0,
-     -0.5
-    ],
-    "ticks": 6
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 14
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     1.5,
-     0.0,
-     -1.5
-    ],
-    "ticks": 6
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 14
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.0,
-     -1.5
-    ],
-    "ticks": 6
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 14
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -0.5,
-     0.0,
-     -1.5
-    ],
-    "ticks": 6
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 14
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -0.5,
-     0.0,
-     -2.5
-    ],
-    "ticks": 6
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 14
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.0,
-     -2.5
-    ],
-    "ticks": 6
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 14
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     1.5,
-     0.0,
-     -2.5
-    ],
-    "ticks": 6
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 14
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
-   }
-  ],
-  "expect": {
-   "visual": "The damaged pickaxe repairs as the floor stones break."
-  },
-  "maxTicks": 398,
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill pickaxe 30 player={actor}",
-   "adapt set skill brewing 30 player={actor}",
-   "adaptqa demo mutate {actor} pickaxe brewing",
-   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5"
-  ],
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "pickaxe.eternal-pick.durability-restored"
-    ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "mined blocks restore durability to the damaged pickaxe"
-   }
-  ]
+   "maxTicks": 398,
+   "level": 5,
+   "grants": [
+     "adapt unmutate all player={actor}",
+     "adapt set skill pickaxe 30 player={actor}",
+     "adapt set skill brewing 30 player={actor}",
+     "adaptqa demo mutate {actor} pickaxe brewing",
+     "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5"
+   ],
+   "assert": [
+     {
+       "probe": "snapshot",
+       "path": [
+         "stats",
+         "pickaxe.eternal-pick.durability-restored"
+       ],
+       "op": "delta>=",
+       "value": 1,
+       "text": "mined blocks restore durability to the damaged pickaxe"
+     },
+     {
+       "probe": "command",
+       "op": "match",
+       "value": "Test passed",
+       "text": "the bot physically removed the only staged stone block",
+       "command": "execute at {actor} if block ~ ~ ~-1 minecraft:air"
+     },
+     {
+       "probe": "command",
+       "op": "match",
+       "value": "entity data: (\\d{1,2}|1\\d{2})$",
+       "command": "data get entity {actor} SelectedItem.components.\"minecraft:damage\"",
+       "text": "the same pickaxe has less damage than its starting value of 200"
+     }
+   ]
  }
 }

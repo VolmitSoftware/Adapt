@@ -217,8 +217,8 @@
       "pitch": 12
     },
     "pre": [
-      "execute at {actor} run summon minecraft:zombie ~ ~ ~4 {NoAI:1b,Silent:1b}",
-      "execute at {actor} run summon minecraft:zombie ~2.5 ~ ~5 {NoAI:1b,Silent:1b}",
+      "execute at {actor} run summon minecraft:zombie ~ ~ ~4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b}",
+      "execute at {actor} run summon minecraft:zombie ~2.5 ~ ~5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b}",
       "execute at {actor} as @e[type=minecraft:zombie,distance=..14] run attribute @s minecraft:movement_speed base set 0"
     ],
     "prelude": [

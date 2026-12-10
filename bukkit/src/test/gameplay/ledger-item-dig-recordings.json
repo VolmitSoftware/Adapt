@@ -1,0 +1,1028 @@
+{
+ "source": "hidden Fabric 26.1.2 client through ViaVersion and ViaBackwards to Paper 26.3; one list per client tick (split on tick_end)",
+ "registry": {
+  "blocks": {
+   "dirt": {
+    "hardness": 0.5,
+    "material": "mineable/shovel",
+    "harvestTools": null
+   },
+   "stone": {
+    "hardness": 1.5,
+    "material": "mineable/pickaxe",
+    "harvestTools": {
+     "914": true,
+     "919": true,
+     "924": true,
+     "929": true,
+     "934": true,
+     "939": true,
+     "944": true
+    }
+   }
+  },
+  "items": {
+   "iron_pickaxe": 934,
+   "diamond_pickaxe": 939
+  },
+  "materials": {
+   "mineable/pickaxe": {
+    "934": 6,
+    "939": 8
+   },
+   "mineable/shovel": {}
+  },
+  "effects": {
+   "Haste": {
+    "id": 2
+   },
+   "MiningFatigue": {
+    "id": 3
+   },
+   "ConduitPower": {
+    "id": 28
+   }
+  }
+ },
+ "cases": [
+  {
+   "case": "dig-dirt-hand",
+   "source": "run 2",
+   "scene": {
+    "block": {
+     "name": "dirt",
+     "position": [
+      92,
+      -59,
+      102
+     ],
+     "face": 2
+    },
+    "held": null,
+    "effects": [],
+    "destroyDelay": 0,
+    "firstSequence": 1
+   },
+   "inputs": [
+    {
+     "tick": 0,
+     "hold": true
+    },
+    {
+     "tick": 1,
+     "click": true
+    }
+   ],
+   "ticks": [
+    [
+     {
+      "p": "PlayerAction",
+      "action": "START_DESTROY_BLOCK",
+      "pos": [
+       92,
+       -59,
+       102
+      ],
+      "direction": "north",
+      "sequence": 1
+     },
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     },
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "PlayerAction",
+      "action": "STOP_DESTROY_BLOCK",
+      "pos": [
+       92,
+       -59,
+       102
+      ],
+      "direction": "north",
+      "sequence": 2
+     },
+     {
+      "p": "Punch"
+     }
+    ]
+   ],
+   "events": [
+    {
+     "tick": 310,
+     "type": "PlayerInteractEvent",
+     "action": "LEFT_CLICK_BLOCK",
+     "hand": "HAND",
+     "block": "DIRT",
+     "cancelled": false
+    },
+    {
+     "tick": 310,
+     "type": "BlockDamageEvent",
+     "block": "DIRT",
+     "instaBreak": false
+    },
+    {
+     "tick": 325,
+     "type": "BlockBreakEvent",
+     "block": "DIRT",
+     "cancelled": false
+    },
+    {
+     "tick": 325,
+     "type": "PlayerInteractEvent",
+     "action": "LEFT_CLICK_AIR",
+     "hand": "HAND",
+     "block": "null",
+     "cancelled": true
+    }
+   ]
+  },
+  {
+   "case": "dig-stone-iron",
+   "source": "run 2",
+   "scene": {
+    "block": {
+     "name": "stone",
+     "position": [
+      95,
+      -59,
+      102
+     ],
+     "face": 2
+    },
+    "held": {
+     "name": "iron_pickaxe",
+     "type": 934
+    },
+    "effects": [],
+    "destroyDelay": 5,
+    "firstSequence": 3
+   },
+   "inputs": [
+    {
+     "tick": 0,
+     "hold": true
+    },
+    {
+     "tick": 1,
+     "click": true
+    }
+   ],
+   "ticks": [
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "PlayerAction",
+      "action": "START_DESTROY_BLOCK",
+      "pos": [
+       95,
+       -59,
+       102
+      ],
+      "direction": "north",
+      "sequence": 3
+     },
+     {
+      "p": "Punch"
+     },
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "PlayerAction",
+      "action": "STOP_DESTROY_BLOCK",
+      "pos": [
+       95,
+       -59,
+       102
+      ],
+      "direction": "north",
+      "sequence": 4
+     },
+     {
+      "p": "Punch"
+     }
+    ]
+   ],
+   "events": [
+    {
+     "tick": 402,
+     "type": "PlayerInteractEvent",
+     "action": "LEFT_CLICK_BLOCK",
+     "hand": "HAND",
+     "block": "STONE",
+     "cancelled": false
+    },
+    {
+     "tick": 402,
+     "type": "BlockDamageEvent",
+     "block": "STONE",
+     "instaBreak": false
+    },
+    {
+     "tick": 413,
+     "type": "BlockBreakEvent",
+     "block": "STONE",
+     "cancelled": false
+    },
+    {
+     "tick": 413,
+     "type": "PlayerInteractEvent",
+     "action": "LEFT_CLICK_AIR",
+     "hand": "HAND",
+     "block": "null",
+     "cancelled": true
+    }
+   ]
+  },
+  {
+   "case": "dig-stone-iron-haste2",
+   "source": "run 2",
+   "scene": {
+    "block": {
+     "name": "stone",
+     "position": [
+      98,
+      -59,
+      102
+     ],
+     "face": 2
+    },
+    "held": {
+     "name": "iron_pickaxe",
+     "type": 934
+    },
+    "effects": [
+     {
+      "name": "Haste",
+      "amplifier": 1
+     }
+    ],
+    "destroyDelay": 5,
+    "firstSequence": 5
+   },
+   "inputs": [
+    {
+     "tick": 0,
+     "hold": true
+    },
+    {
+     "tick": 1,
+     "click": true
+    }
+   ],
+   "ticks": [
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "PlayerAction",
+      "action": "START_DESTROY_BLOCK",
+      "pos": [
+       98,
+       -59,
+       102
+      ],
+      "direction": "north",
+      "sequence": 5
+     },
+     {
+      "p": "Punch"
+     },
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "PlayerAction",
+      "action": "STOP_DESTROY_BLOCK",
+      "pos": [
+       98,
+       -59,
+       102
+      ],
+      "direction": "north",
+      "sequence": 6
+     },
+     {
+      "p": "Punch"
+     }
+    ]
+   ],
+   "events": [
+    {
+     "tick": 485,
+     "type": "PlayerInteractEvent",
+     "action": "LEFT_CLICK_BLOCK",
+     "hand": "HAND",
+     "block": "STONE",
+     "cancelled": false
+    },
+    {
+     "tick": 485,
+     "type": "BlockDamageEvent",
+     "block": "STONE",
+     "instaBreak": false
+    },
+    {
+     "tick": 494,
+     "type": "BlockBreakEvent",
+     "block": "STONE",
+     "cancelled": false
+    },
+    {
+     "tick": 494,
+     "type": "PlayerInteractEvent",
+     "action": "LEFT_CLICK_AIR",
+     "hand": "HAND",
+     "block": "null",
+     "cancelled": true
+    }
+   ]
+  },
+  {
+   "case": "dig-stone-diamond-eff5",
+   "source": "run 2",
+   "scene": {
+    "block": {
+     "name": "stone",
+     "position": [
+      101,
+      -59,
+      102
+     ],
+     "face": 2
+    },
+    "held": {
+     "name": "diamond_pickaxe",
+     "type": 939,
+     "enchants": [
+      {
+       "name": "efficiency",
+       "lvl": 5
+      }
+     ]
+    },
+    "effects": [],
+    "destroyDelay": 5,
+    "firstSequence": 7
+   },
+   "inputs": [
+    {
+     "tick": 0,
+     "hold": true
+    },
+    {
+     "tick": 1,
+     "click": true
+    }
+   ],
+   "ticks": [
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "PlayerAction",
+      "action": "START_DESTROY_BLOCK",
+      "pos": [
+       101,
+       -59,
+       102
+      ],
+      "direction": "north",
+      "sequence": 7
+     },
+     {
+      "p": "Punch"
+     },
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "PlayerAction",
+      "action": "STOP_DESTROY_BLOCK",
+      "pos": [
+       101,
+       -59,
+       102
+      ],
+      "direction": "north",
+      "sequence": 8
+     },
+     {
+      "p": "Punch"
+     }
+    ]
+   ],
+   "events": [
+    {
+     "tick": 566,
+     "type": "PlayerInteractEvent",
+     "action": "LEFT_CLICK_BLOCK",
+     "hand": "HAND",
+     "block": "STONE",
+     "cancelled": false
+    },
+    {
+     "tick": 566,
+     "type": "BlockDamageEvent",
+     "block": "STONE",
+     "instaBreak": false
+    },
+    {
+     "tick": 571,
+     "type": "BlockBreakEvent",
+     "block": "STONE",
+     "cancelled": false
+    },
+    {
+     "tick": 571,
+     "type": "PlayerInteractEvent",
+     "action": "LEFT_CLICK_AIR",
+     "hand": "HAND",
+     "block": "null",
+     "cancelled": true
+    }
+   ]
+  },
+  {
+   "case": "dig-abort-stone-iron",
+   "source": "run 2",
+   "scene": {
+    "block": {
+     "name": "stone",
+     "position": [
+      104,
+      -59,
+      102
+     ],
+     "face": 2
+    },
+    "held": {
+     "name": "iron_pickaxe",
+     "type": 934
+    },
+    "effects": [],
+    "destroyDelay": 5,
+    "firstSequence": 9
+   },
+   "inputs": [
+    {
+     "tick": 0,
+     "hold": true
+    },
+    {
+     "tick": 1,
+     "click": true
+    },
+    {
+     "tick": 4,
+     "hold": false
+    }
+   ],
+   "ticks": [
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "PlayerAction",
+      "action": "START_DESTROY_BLOCK",
+      "pos": [
+       104,
+       -59,
+       102
+      ],
+      "direction": "north",
+      "sequence": 9
+     },
+     {
+      "p": "Punch"
+     },
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "PlayerAction",
+      "action": "ABORT_DESTROY_BLOCK",
+      "pos": [
+       104,
+       -59,
+       102
+      ],
+      "direction": "down",
+      "sequence": 0
+     }
+    ]
+   ],
+   "events": [
+    {
+     "tick": 643,
+     "type": "PlayerInteractEvent",
+     "action": "LEFT_CLICK_BLOCK",
+     "hand": "HAND",
+     "block": "STONE",
+     "cancelled": false
+    },
+    {
+     "tick": 643,
+     "type": "BlockDamageEvent",
+     "block": "STONE",
+     "instaBreak": false
+    },
+    {
+     "tick": 646,
+     "type": "BlockDamageAbortEvent",
+     "block": "STONE"
+    }
+   ]
+  },
+  {
+   "case": "tap-then-hold-dirt-hand",
+   "source": "run 1: the click landed a tick before the key went down",
+   "scene": {
+    "block": {
+     "name": "dirt",
+     "position": [
+      92,
+      -59,
+      102
+     ],
+     "face": 2
+    },
+    "held": null,
+    "effects": [],
+    "destroyDelay": 0,
+    "firstSequence": 1
+   },
+   "inputs": [
+    {
+     "tick": 0,
+     "click": true
+    },
+    {
+     "tick": 1,
+     "hold": true
+    }
+   ],
+   "ticks": [
+    [
+     {
+      "p": "PlayerAction",
+      "action": "START_DESTROY_BLOCK",
+      "pos": [
+       92,
+       -59,
+       102
+      ],
+      "direction": "north",
+      "sequence": 1
+     },
+     {
+      "p": "Punch"
+     },
+     {
+      "p": "PlayerAction",
+      "action": "ABORT_DESTROY_BLOCK",
+      "pos": [
+       92,
+       -59,
+       102
+      ],
+      "direction": "down",
+      "sequence": 0
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [
+     {
+      "p": "PlayerAction",
+      "action": "STOP_DESTROY_BLOCK",
+      "pos": [
+       92,
+       -59,
+       102
+      ],
+      "direction": "north",
+      "sequence": 2
+     },
+     {
+      "p": "Punch"
+     }
+    ]
+   ],
+   "events": [
+    {
+     "tick": 315,
+     "type": "PlayerInteractEvent",
+     "action": "LEFT_CLICK_BLOCK",
+     "hand": "HAND",
+     "block": "DIRT",
+     "cancelled": false
+    },
+    {
+     "tick": 315,
+     "type": "BlockDamageEvent",
+     "block": "DIRT",
+     "instaBreak": false
+    },
+    {
+     "tick": 315,
+     "type": "BlockDamageAbortEvent",
+     "block": "DIRT"
+    },
+    {
+     "tick": 329,
+     "type": "BlockBreakEvent",
+     "block": "DIRT",
+     "cancelled": false
+    },
+    {
+     "tick": 330,
+     "type": "PlayerInteractEvent",
+     "action": "LEFT_CLICK_AIR",
+     "hand": "HAND",
+     "block": "null",
+     "cancelled": true
+    }
+   ]
+  }
+ ],
+ "attacks": {
+  "attack-sword-after-2": {
+   "ticks": [
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     {
+      "p": "Punch"
+     },
+     {
+      "p": "Attack"
+     }
+    ]
+   ],
+   "events": [
+    {
+     "tick": 729,
+     "type": "EntityDamageByEntityEvent",
+     "entity": "ZOMBIE",
+     "cause": "ENTITY_ATTACK",
+     "damage": 4.586879253387451,
+     "finalDamage": 4.513489246368408,
+     "cooldownAfter": 0.039999995,
+     "cancelled": false
+    }
+   ]
+  },
+  "attack-sword-after-20": {
+   "ticks": [
+    [
+     {
+      "p": "Punch"
+     }
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     {
+      "p": "Punch"
+     },
+     {
+      "p": "Attack"
+     }
+    ]
+   ],
+   "events": [
+    {
+     "tick": 825,
+     "type": "EntityDamageByEntityEvent",
+     "entity": "ZOMBIE",
+     "cause": "ENTITY_ATTACK",
+     "damage": 6.0,
+     "finalDamage": 5.904000282287598,
+     "cooldownAfter": 0.039999995,
+     "cancelled": false
+    }
+   ]
+  }
+ }
+}

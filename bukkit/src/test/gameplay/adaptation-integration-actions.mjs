@@ -65,6 +65,10 @@ export const integrationBehaviorCases = new Map([
     ['adapt:discovery/insight', {
         stage: 'integration-insight', integration: 'gloss', trigger: insight, negativeWindowTicks: 12,
         description: 'looking at a mob adds live attributes to a real private Gloss overlay and clears them when looking away',
+        quantity: ({ active }) => {
+            const text = active.shown.map(entry => entry.text).join('\n')
+            return Number(/\bSpeed\s+[0-9]/.test(text)) + Number(/\bJump\s+[0-9]/.test(text))
+        },
         async verify({ context, unlearned, active }) {
             const text = entries => entries.map(entry => entry.text).join('\n')
             const control = text(unlearned.shown)
@@ -89,7 +93,9 @@ export const integrationBehaviorCases = new Map([
                 'Only the learned Iris run charges exactly two hunger per actual removed log')
             context.expect(active.after.integration.toolDamage >= 0 && active.after.integration.toolDamage <= 4,
                 'Real axe durability remains within the per-log preservation bounds')
-            return { assertions: ['real Iris service validates initial tree provenance', 'unlearned ordinary player breaks only one log', 'learned natural break fells and recovers all four logs while charging eight food points'], measurements: { unlearned, active } }
+            return { assertions: ['real Iris service validates initial tree provenance', 'unlearned ordinary player breaks only one log', 'learned natural break fells and recovers all four logs while charging eight food points'],
+                measurements: { scaling: 'the preservation roll per log makes the tool damage luck within its bounds; felling and hunger are the same at every level',
+                    unlearned: JSON.stringify(unlearned), active: JSON.stringify(active) } }
         },
     }],
 ])

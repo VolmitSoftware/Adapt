@@ -1,7 +1,10 @@
+import { randomBytes } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { adaptConfigDirectory } from './adapt-config.mjs'
 import { doubleJump } from './client-input.mjs'
+import { decodeSoundPacket } from './feedback.mjs'
+import { fixtureJson } from './fixture-json.mjs'
 import { versionEntry } from './version-catalog.mjs'
 
 async function equipSwords({ actor, opponent, equip }) {
@@ -102,6 +105,8 @@ export const chronosBehaviorCases = new Map([
     ['adapt:chronos/borrowed_time', {
         stage: 'chronos-combat', negativeWindowTicks: 1, prepare: equipSwords,
         sound: 'minecraft:block.sculk_catalyst.bloom', soundVolume: 0.4, soundPitch: 0.8, particle: 'soul', particleCount: 4,
+        // The deferred share grows with level; the total is conserved by design, so its difference is float noise.
+        quantity: ({ active }) => active.deferred,
         async trigger(input) {
             const before = await input.snapshot()
             const immediate = await receiveDamage(input)
@@ -149,13 +154,27 @@ export const chronosBehaviorCases = new Map([
     ['adapt:chronos/rewind', {
         stage: 'agility', negativeWindowTicks: 1,
         sound: 'minecraft:block.amethyst_cluster.place', soundVolume: 0.5, soundPitch: 1.6, particle: 'reverse_portal',
-        async trigger({ actor, context }) {
+        async trigger({ actor, context, snapshot }) {
             const start = actor.bot.entity.position.clone()
             const swap = () => actor.bot._client.write('block_dig', { status: 6, location: { x: 0, y: 0, z: 0 }, face: 0, sequence: 0 })
             actor.bot.setControlState('sneak', true)
             await actor.bot.waitForTicks(3)
-            swap()
-            await actor.bot.waitForTicks(4)
+            // The rewind cooldown (45 s less 4 s per level) outlives the level reset, so a scaling run that follows a
+            // successful one is refused until it ends: while learned, press again until the mark is actually set.
+            const learned = ((await snapshot()).learned?.['adapt:chronos/rewind'] ?? 0) > 0
+            let marked = false
+            const onSound = packet => { if (decodeSoundPacket(actor.bot.registry, packet).name === 'block.amethyst_cluster.place') marked = true }
+            actor.bot._client.on('sound_effect', onSound)
+            try {
+                swap()
+                await actor.bot.waitForTicks(4)
+                for (let waited = 0; learned && !marked && waited < 900; waited += 20) {
+                    await actor.bot.waitForTicks(20)
+                    swap()
+                    await actor.bot.waitForTicks(4)
+                }
+            } finally { actor.bot._client.removeListener('sound_effect', onSound) }
+            context.expect(!learned || marked, 'Learned first hand swap sets the rewind mark once the cooldown allows')
             await actor.bot.look(0, 0, true)
             actor.bot.setControlState('forward', true)
             await actor.bot.waitForTicks(35)
@@ -232,10 +251,17 @@ chronosBehaviorCases.set('adapt:chronos/temporal_echo', {
         return { assertions: ['unlearned shot creates one arrow', 'learned shot creates an additional delayed arrow', 'both shots consume exactly one arrow item'], measurements: { unlearned, active } }
     },
 })
+const deathSavePrefix = randomBytes(3).toString('hex')
+let deathSaveSequence = 0
+
 chronosBehaviorCases.set('adapt:chronos/hourglass_guard', {
     stage: 'chronos-lethal', negativeWindowTicks: 1, prepare: equipSwords,
     sound: 'minecraft:block.bell.use', soundVolume: 0.7, soundPitch: 0.5, particle: 'flash',
     async trigger(input) {
+        // The death-save cooldown (3 to 8 minutes) is persisted and survives qa reset, so an earlier level's save would block this trial.
+        const token = `hg${deathSavePrefix}${(++deathSaveSequence).toString(36)}`
+        const reply = await fixtureJson(input.context, `/adaptqa proof durability ${input.actor.bot.username} deathsave chronos_hourglass_guard ${token}`, `PROOF ${token}`, 20000)
+        input.context.expect(reply.ready === true, 'Hourglass Guard death save is ready before the lethal hit')
         let deaths = 0
         const onDeath = () => { deaths++ }
         input.actor.bot.on('death', onDeath)
@@ -263,13 +289,26 @@ chronosBehaviorCases.set('adapt:chronos/instant_recall', {
         const origin = actor.bot.entity.position.clone()
         await actor.bot.waitForTicks(110)
         const before = await snapshot()
+        const learned = (before.learned?.['adapt:chronos/instant_recall'] ?? 0) > 0
+        const settle = async (home, clocksBefore) => {
+            if (!learned) {
+                await actor.bot.waitForTicks(25)
+                return
+            }
+            for (let ticks = 0; ticks < 60; ticks += 3) {
+                if (count() < clocksBefore && actor.bot.game.gameMode === 'survival'
+                    && actor.bot.entity.position.distanceTo(home) < 0.6) return
+                await actor.bot.waitForTicks(3)
+            }
+        }
         const clocks = count()
         await walkAway(actor)
         const distance = actor.bot.entity.position.distanceTo(origin)
         context.expect(distance > 3, 'Recall trial walks away from a naturally recorded position')
         actor.bot.activateItem()
-        await actor.bot.waitForTicks(70)
+        await actor.bot.waitForTicks(3)
         actor.bot.deactivateItem()
+        await settle(origin, clocks)
         const after = await snapshot()
         const result = { distance, returnedDistance: actor.bot.entity.position.distanceTo(origin), consumed: clocks - count(), healthBefore: before.health, healthAfter: after.health, gameMode: actor.bot.game.gameMode }
         result.doubleJump = await withRecallConfig(context, 'enableDoubleJumpTrigger', async () => {
@@ -282,7 +321,7 @@ chronosBehaviorCases.set('adapt:chronos/instant_recall', {
             context.expect(jumpDistance > 3, 'Double jump trial walks away from a naturally recorded position')
             const jump = await doubleJump(actor.bot)
             context.expect(jump.airborne, 'Double jump leaves the ground')
-            await actor.bot.waitForTicks(70)
+            await settle(jumpOrigin, jumpClocks)
             return { jump, distance: jumpDistance, returnedDistance: actor.bot.entity.position.distanceTo(jumpOrigin), consumed: jumpClocks - count(), gameMode: actor.bot.game.gameMode }
         })
         return result
@@ -302,23 +341,65 @@ for (const [name, stage, item, amplifier] of [
     ['adapt:chronos/time_bomb', 'chronos-bomb', 'lingering_potion', 2],
 ]) chronosBehaviorCases.set(name, {
     stage, negativeWindowTicks: 1,
-    sound: 'minecraft:block.note_block.bass', soundVolume: 0.8, soundPitch: 0.6, particle: 'flash', particleCount: 1,
+    sound: 'minecraft:block.note_block.bass', soundVolume: 0.8, soundPitch: 0.6,
+    // The stasis cast cue draws the dome rig and its fallback four end rods. Paper has no field port, so the time bomb
+    // deploys its legacy field, whose cue is ten enchant particles; the flash belongs to the modded real field.
+    ...amplifier === 5 ? { particle: 'end_rod', particleCount: 4, quantity: ({ active }) => active.lockedTicks } : { particle: 'enchant', particleCount: 10 },
     async trigger({ actor, equip, snapshot }) {
         await equip(item)
         const count = () => actor.bot.inventory.items().filter(value => value.name === item).reduce((sum, value) => sum + value.count, 0)
-        const before = await snapshot()
+        let before = await snapshot()
+        const learned = (before.learned?.[name] ?? 0) > 0
+        if (amplifier === 5 && learned) {
+            // A field cast late in the previous trial can still cover the freshly staged cow (base speed 0.2); start once it is free.
+            for (let waited = 0; before.chronos.movementSpeed < 0.19 && waited < 400; waited += 5) {
+                await actor.bot.waitForTicks(5)
+                before = await snapshot()
+            }
+        }
         const items = count()
         actor.bot.setControlState('sneak', true)
         await actor.bot.look(0, item === 'amethyst_shard' ? 0 : -0.8, true)
         await actor.bot.waitForTicks(3)
-        actor.bot.activateItem()
-        await actor.bot.waitForTicks(40)
-        actor.bot.deactivateItem()
+        if (amplifier !== 5) {
+            actor.bot.activateItem()
+            await actor.bot.waitForTicks(40)
+            actor.bot.deactivateItem()
+            actor.bot.setControlState('sneak', false)
+            const during = await snapshot()
+            await actor.bot.waitForTicks(240)
+            const after = await snapshot()
+            return { consumed: items - count(), before: before.chronos, during: during.chronos, after: after.chronos }
+        }
+        // The stasis cooldown (20 s at every level) outlives the level reset, so a learned scaling run that follows a cast
+        // presses again until the cooldown ends; the shard leaving the inventory marks the cast.
+        let castTick = null
+        for (let waited = 0; waited < (learned ? 480 : 40) && castTick === null;) {
+            actor.bot.activateItem()
+            for (let held = 0; held < 40 && castTick === null; held += 5, waited += 5) {
+                await actor.bot.waitForTicks(5)
+                if (count() < items) castTick = (await snapshot()).chronos.serverTick
+            }
+            actor.bot.deactivateItem()
+        }
         actor.bot.setControlState('sneak', false)
-        const during = await snapshot()
-        await actor.bot.waitForTicks(240)
-        const after = await snapshot()
-        return { consumed: items - count(), before: before.chronos, during: during.chronos, after: after.chronos }
+        // The lock lands on a field pulse after the cast; take the first slowed reading as the during state.
+        let during = await snapshot()
+        for (let waited = 0; castTick !== null && during.chronos.movementSpeed >= before.chronos.movementSpeed && waited < 100; waited += 5) {
+            await actor.bot.waitForTicks(5)
+            during = await snapshot()
+        }
+        // Field duration grows with level (6 s plus 1.5 s per level); time from the cast until the mob moves freely again.
+        let after = during
+        while (after.chronos.movementSpeed !== before.chronos.movementSpeed && after.chronos.serverTick - (castTick ?? after.chronos.serverTick) < 600) {
+            await actor.bot.waitForTicks(5)
+            after = await snapshot()
+        }
+        const slowed = during.chronos.movementSpeed < before.chronos.movementSpeed
+        const lockedTicks = castTick !== null && slowed ? after.chronos.serverTick - castTick : 0
+        await actor.bot.waitForTicks(20)
+        after = await snapshot()
+        return { consumed: items - count(), lockedTicks, before: before.chronos, during: during.chronos, after: after.chronos }
     },
     async verify({ context, unlearned, active }) {
         context.expect(unlearned.consumed === 0 && unlearned.during.movementSpeed === unlearned.before.movementSpeed, 'Unlearned interaction creates no temporal field or item cost')
@@ -334,12 +415,18 @@ for (const [name, stage, item, amplifier] of [
 chronosBehaviorCases.set('adapt:chronos/time_bottle', {
     stage: 'chronos-bottle', negativeWindowTicks: 1,
     sound: 'minecraft:block.lever.click', soundVolume: 0.55, soundPitch: 0.8 + 60 / 175, particle: 'composter', particleCount: 6,
-    async trigger({ actor, equip, snapshot }) {
+    async prepare({ context, actor, opponent }) {
+        await context.command(`/execute at ${actor.bot.username} run tp ${opponent.bot.username} ~-4 ~ ~`, /Teleported/, 5000)
+        await context.waitUntil(() => opponent.bot.entity.position.x < actor.bot.entity.position.x - 2,
+            { label: 'the other player is west of the actor, clear of the wheat to the east', timeoutMs: 4000 })
+    },
+    async trigger({ context, actor, equip, snapshot }) {
         await equip('potion')
         const before = (await snapshot()).chronos
         await actor.bot.waitForTicks(65)
         const charged = (await snapshot()).chronos
         const crop = actor.bot.blockAt(actor.bot.entity.position.offset(2, 0, 0).floored())
+        context.expect(crop?.name === 'wheat', 'The natural Time Bottle click targets the staged wheat')
         await actor.bot.activateBlock(crop)
         await actor.bot.waitForTicks(4)
         return { before, charged, after: (await snapshot()).chronos }
@@ -355,6 +442,8 @@ chronosBehaviorCases.set('adapt:chronos/time_bottle', {
 chronosBehaviorCases.set('adapt:chronos/accelerate', {
     stage: 'adapt:chronos/accelerate', negativeWindowTicks: 1,
     sound: 'minecraft:block.amethyst_block.chime', soundVolume: 0.3, soundPitch: 1.6, particle: 'enchant', particleCount: 2,
+    // Cook progress gained beyond the elapsed ticks grows with level (more samples, larger boost); raw progress is start noise.
+    quantity: ({ unlearned, active }) => active.excessCookTicks - unlearned.excessCookTicks,
     async trigger({ actor, snapshot }) {
         const before = (await snapshot()).chronos
         await actor.bot.waitForTicks(360)

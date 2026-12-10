@@ -6,6 +6,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
@@ -33,21 +34,23 @@ final class PlateSearch {
     private volatile boolean cancelled;
     private int cursor;
 
-    private PlateSearch(World world, PlateSurvey survey, int radius, int step) {
+    private PlateSearch(World world, PlateSurvey survey, int radius, int step, Set<Candidate> rejected) {
         this.world = world;
         this.survey = survey;
         this.radius = radius;
         this.step = step;
         this.candidates = candidates(radius, step);
+        this.candidates.removeAll(rejected);
         this.verdicts = new AtomicReferenceArray<>(candidates.size());
         this.worker = Thread.ofPlatform().daemon().name("Adapt demo plate search").unstarted(this::scan);
     }
 
-    static PlateSearch start(World world, int radius, int step, PlateSurvey survey) {
+    /** Starts a search that never offers a candidate in {@code rejected} (sites whose plate already failed). */
+    static PlateSearch start(World world, int radius, int step, PlateSurvey survey, Set<Candidate> rejected) {
         if (radius < 0 || step < 1) {
             throw new IllegalArgumentException("Locate needs a radius of at least 0 and a step of at least 1");
         }
-        PlateSearch search = new PlateSearch(world, survey, radius, step);
+        PlateSearch search = new PlateSearch(world, survey, radius, step, Set.copyOf(rejected));
         search.worker.start();
         return search;
     }

@@ -12,6 +12,8 @@ function count(actor, name) {
     return actor.bot.inventory.slots.reduce((sum, item) => sum + (item?.name === name ? item.count : 0), 0)
 }
 
+const total = contents => Object.values(contents ?? {}).reduce((sum, amount) => sum + amount, 0)
+
 const effect = (state, name) => state.effects.some(entry => entry.type === `minecraft:${name}`)
 
 function prepare(item) {
@@ -123,7 +125,8 @@ async function pocket(input) {
     actor.bot.setControlState('sneak', true)
     try {
         await actor.bot.waitForTicks(3)
-        await actor.bot.tossStack(actor.bot.heldItem)
+        // The store binding is sneak plus the drop key (RiftDeclarations.POCKET_STORE); an inventory-screen toss is not that gesture.
+        actor.bot._client.write('block_dig', { status: 3, location: { x: 0, y: 0, z: 0 }, face: 0, sequence: 0 })
         await actor.bot.waitForTicks(10)
         return { before, pulled, afterPull, after: await snapshot() }
     } finally {
@@ -306,6 +309,10 @@ async function conduit(input) {
     const { actor, context, snapshot } = input
     const source = await block(input, 3, 100, -2)
     const destination = await block(input, 3, 100, 2)
+    // 455 items exceed the max-level throughput (384), so each level moves its own amount.
+    for (let slot = 1; slot <= 7; slot++) {
+        await context.command(`/execute at ${actor.bot.username} run item replace block 3 100 -2 container.${slot} with minecraft:cobblestone 64`, /Replaced/i, 5000)
+    }
     const before = await snapshot()
     actor.bot.setControlState('sneak', true)
     try {
@@ -350,6 +357,8 @@ export const riftBehaviorCases = new Map([
     }],
     ['adapt:rift/blink', {
         stage: 'adapt:rift/blink', trigger: blink, negativeWindowTicks: 10,
+        // Blink distance grows with level; the landing fall damage is not the scaled quantity.
+        quantity: ({ active }) => active.after.rift.teleport ? Math.hypot(active.after.rift.teleport.toX - active.after.rift.teleport.fromX, active.after.rift.teleport.toZ - active.after.rift.teleport.fromZ) : 0,
         description: 'a natural double jump teleports the player along their aim',
         sound: 'minecraft:entity.enderman.teleport', soundVolume: 0.5, soundPitch: 1, particle: 'reverse_portal',
         async verify({ context, unlearned, active }) {
@@ -457,12 +466,17 @@ export const riftBehaviorCases = new Map([
     }],
     ['adapt:rift/conduit', {
         stage: 'adapt:rift/conduit', prepare: prepare('ender_pearl'), trigger: conduit, negativeWindowTicks: 10,
+        // Items moved per close is the level-scaled throughput (48 + 336 x level / max).
+        quantity: ({ active }) => total(active.after.rift.chests['2']),
         description: 'natural pearl capture and binding links two chests that transfer items on close',
         sound: 'minecraft:block.conduit.activate', soundVolume: 0.6, soundPitch: 1.1, particle: 'reverse_portal',
         async verify({ context, unlearned, active }) {
-            context.expect(unlearned.after.rift.chests['-2'].DIAMOND === 7 && (unlearned.after.rift.chests['2'].DIAMOND ?? 0) === 0, 'Unlearned gestures leave both physical chest inventories unchanged')
-            context.expect((active.after.rift.chests['-2'].DIAMOND ?? 0) === 0 && active.after.rift.chests['2'].DIAMOND === 7, 'Closing naturally linked source transfers all seven diamonds to the physical partner chest')
-            return report(['unlearned chest gestures do not transfer contents', 'natural learned linking and source close transfer exactly seven diamonds'], unlearned, active)
+            const stocked = total(active.before.rift.chests['-2'])
+            context.expect(stocked === 455 && total(unlearned.before.rift.chests['-2']) === 455, 'Source chest holds 7 diamonds and 448 cobblestone in both trials')
+            context.expect(total(unlearned.after.rift.chests['-2']) === 455 && total(unlearned.after.rift.chests['2']) === 0, 'Unlearned gestures leave both physical chest inventories unchanged')
+            const moved = total(active.after.rift.chests['2'])
+            context.expect(moved === 384 && total(active.after.rift.chests['-2']) + moved === stocked, `Closing the naturally linked source moves exactly the max-level throughput of 384 items, conserved (moved ${moved})`)
+            return report(['unlearned chest gestures do not transfer contents', 'natural learned linking and source close move the max-level throughput between physical chests'], unlearned, active)
         },
     }],
 ])

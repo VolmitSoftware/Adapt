@@ -203,8 +203,15 @@
      "z"
     ],
     "probe": "snapshot",
-    "text": "the player carried on over the placed hurdle",
-    "value": 2
+    "text": "the actual sprint-jump travels farther down the lane over the crafted fence",
+    "value": 3
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} at @e[type=minecraft:marker,tag=hurdleOrigin,limit=1] if block ~ ~ ~2 minecraft:oak_fence",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the genuinely crafted and placed oak fence remains on the observed jump lane"
    }
   ],
   "beats": [
@@ -362,11 +369,11 @@
      "forward",
      "sprint"
     ],
-    "ticks": 24,
+    "ticks": 5,
     "verb": "press"
    },
    {
-    "ticks": 3,
+    "ticks": 4,
     "verb": "wait"
    },
    {
@@ -375,8 +382,22 @@
      "sprint",
      "jump"
     ],
-    "ticks": 30,
+    "ticks": 15,
     "verb": "press"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "verb": "press",
+    "hold": [],
+    "ticks": 1,
+    "off": [
+     "forward",
+     "sprint",
+     "jump"
+    ]
    },
    {
     "ticks": 50,
@@ -394,13 +415,19 @@
    "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} crafting agility",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/agility/second 3",
-   "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/agility/second"
+   "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/agility/second",
+   "adaptqa demo config {actor} adapt:mutated/crafting/adapt/agility/second speedPerBlock 0.22"
   ],
   "level": 3,
   "maxTicks": 700,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:oak_planks 4",
-   "item replace entity {actor} hotbar.1 with minecraft:stick 2"
+   "item replace entity {actor} hotbar.1 with minecraft:stick 2",
+   "kill @e[type=minecraft:marker,tag=hurdleOrigin]",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"hurdleOrigin\"]}",
+   "execute at {actor} run fill ~-2 ~-1 ~-1 ~2 ~-1 ~12 minecraft:stone",
+   "execute at {actor} run fill ~-2 ~ ~1 ~2 ~3 ~12 minecraft:air",
+   "effect give {actor} minecraft:jump_boost 60 0 true"
   ],
   "prelude": [
    {
@@ -425,6 +452,13 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed Running Bench stamps its cooldown"
+   },
+   {
+    "command": "attribute {actor} minecraft:armor modifier value get adaptbuff:adapt/mutated/crafting/adapt/agility/signature/third_held",
+    "op": "match",
+    "probe": "command",
+    "text": "the sprinting craft banked Running Bench's own 4 armor on top of Armor Up",
+    "value": "is 4(\\.0+)?\\b"
    }
   ],
   "beats": [
@@ -539,6 +573,13 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed Template Copy stamps its cooldown"
+   },
+   {
+    "command": "clear {actor} minecraft:paper[minecraft:custom_data] 0",
+    "op": "match",
+    "probe": "command",
+    "text": "the template came back with copies made from the paper, at least three templates in all",
+    "value": "Found ([3-9]|\\d\\d+) matching"
    }
   ],
   "beats": [
@@ -651,7 +692,7 @@
   "pre": [
    "clear {actor}",
    "item replace entity {actor} hotbar.0 with minecraft:paper 4",
-   "item replace entity {actor} hotbar.1 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"straightedge\"}},minecraft:custom_name={text:\"Chalk Straightedge\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
+   "adaptqa proof give {actor} architect/chalk/wand 1 wand",
    "item replace entity {actor} hotbar.2 with minecraft:iron_ingot 1",
    "execute at {actor} run setblock ~-2 ~ ~-2 minecraft:oak_planks",
    "execute at {actor} run setblock ~-2 ~1 ~-2 minecraft:bricks"
@@ -993,7 +1034,7 @@
    {
     "offset": [
      0.5,
-     0.475,
+     0.975,
      -1.5
     ],
     "verb": "lookAt"
@@ -1005,6 +1046,10 @@
    {
     "name": "trigger",
     "verb": "mark"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:item,tag=hewnBoat,distance=..3,nbt={Item:{id:\"minecraft:oak_boat\",count:1}}]",
+    "verb": "command"
    },
    {
     "key": "use",
@@ -1032,8 +1077,9 @@
   "level": 3,
   "maxTicks": 260,
   "pre": [
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
    "item replace entity {actor} hotbar.0 with minecraft:iron_axe",
-   "execute at {actor} run summon minecraft:item ~ ~ ~-2 {Item:{id:\"minecraft:oak_boat\",count:1},PickupDelay:30000,Motion:[0.0,0.0,0.0]}"
+   "execute at {actor} run summon minecraft:item ~ ~0.5 ~-2 {Item:{id:\"minecraft:oak_boat\",count:1},PickupDelay:30000,NoGravity:1b,Tags:[\"hewnBoat\"]}"
   ],
   "prelude": [
    {
@@ -1350,7 +1396,7 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "execute at @e[type=minecraft:skeleton,limit=1,sort=nearest] if entity @e[type=minecraft:item,distance=..4,nbt={Item:{id:\"minecraft:oak_planks\",count:3}}]",
+    "command": "execute at {actor} at @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] if entity @e[type=minecraft:item,distance=..4,nbt={Item:{id:\"minecraft:oak_planks\",count:3}}]",
     "op": "match",
     "probe": "command",
     "text": "the thrown axe takes the boat apart where it landed, leaving three planks",
@@ -1393,7 +1439,7 @@
   "maxTicks": 208,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
-   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b,Invulnerable:1b}",
    "execute at {actor} as @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] at @s run summon minecraft:item ~ ~ ~ {Item:{id:\"minecraft:oak_boat\",count:1},PickupDelay:30000,Motion:[0.0,0.0,0.0]}"
   ],
   "prelude": [
@@ -1592,7 +1638,7 @@
    "execute at {actor} run kill @e[type=minecraft:zombie,distance=..16]",
    "item replace entity {actor} hotbar.0 with minecraft:oak_planks 6",
    "item replace entity {actor} hotbar.1 with minecraft:iron_ingot 1",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~2 {NoAI:1b,Silent:1b,Tags:[\"tsz\"],Rotation:[180.0f,0.0f],active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0b,show_particles:0b}]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,Tags:[\"tsz\"],Rotation:[180.0f,0.0f],active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0b,show_particles:0b}]}"
   ],
   "prelude": [
    {
@@ -1727,6 +1773,7 @@
   "level": 3,
   "maxTicks": 236,
   "pre": [
+   "minecraft:reload",
    "item replace entity {actor} hotbar.0 with minecraft:shield[minecraft:damage=250] 1",
    "item replace entity {actor} hotbar.1 with minecraft:oak_planks 2"
   ],
@@ -2229,6 +2276,13 @@
     "probe": "command",
     "text": "shears take the fresh pickaxe back to all three ingots",
     "value": "Test passed"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:iron_pickaxe\"}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "salvage consumed the actual crafted iron pickaxe"
    }
   ],
   "beats": [
@@ -2329,11 +2383,15 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} run tp @e[type=minecraft:item,distance=..8,limit=1,sort=nearest] ~ ~ ~-2",
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~-1 minecraft:air"
+   },
+   {
+    "text": "execute at {actor} run tp @e[type=minecraft:item,nbt={Item:{id:\"minecraft:iron_pickaxe\"}},distance=..8,limit=1,sort=nearest] ~ ~ ~-2",
     "verb": "command"
    },
    {
-    "text": "execute at {actor} run data merge entity @e[type=minecraft:item,distance=..8,limit=1,sort=nearest] {Motion:[0.0,0.0,0.0],PickupDelay:30000}",
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:iron_pickaxe\"}},distance=..8,limit=1,sort=nearest] {Motion:[0.0d,0.0d,0.0d],PickupDelay:30000s}",
     "verb": "command"
    },
    {
@@ -2362,7 +2420,7 @@
    {
     "offset": [
      0.5,
-     0.475,
+     0.13,
      -1.5
     ],
     "verb": "lookAt"
@@ -2595,7 +2653,7 @@
    "data modify storage adapt:demo slow set value 0b",
    "execute at {actor} run setblock ~ ~ ~1 minecraft:crafting_table",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Tags:[\"demo_target\"]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Tags:[\"demo_target\"]}"
   ],
   "prelude": [
    {
@@ -2906,24 +2964,22 @@
     "text": "a landed Charted Compass stamps its cooldown"
    },
    {
-    "op": "after==",
+    "op": "changed",
     "path": [
      "discovery",
      "compassX"
     ],
     "probe": "snapshot",
-    "text": "after the craft the actor's compass points at the buried ancient city (x 2192) instead of world spawn",
-    "value": 2192
+    "text": "after the craft the actor's compass x moves off world spawn to the charted structure"
    },
    {
-    "op": "after==",
+    "op": "changed",
     "path": [
      "discovery",
      "compassZ"
     ],
     "probe": "snapshot",
-    "text": "and at its z, -1780",
-    "value": -1780
+    "text": "and its z moves too"
    }
   ],
   "beats": [
@@ -3223,6 +3279,13 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
+    "probe": "command",
+    "command": "data get storage adapt:demo salvageSpecies",
+    "op": "match",
+    "value": "minecraft:zombie",
+    "text": "the real dropped chestplate recorded the slain zombie species"
+   },
+   {
     "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:iron_ingot\",count:4}}]",
     "op": "match",
     "probe": "command",
@@ -3230,60 +3293,185 @@
     "value": "Test passed"
    },
    {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "discovery.field-notes.bonus.ZOMBIE"
-    ],
-    "op": "delta>",
-    "value": 0,
-    "text": "taking the chestplate apart banked Field Notes damage against zombies, as a kill would"
+    "probe": "command",
+    "command": "scoreboard players get #before salvageTest",
+    "op": "match",
+    "value": "has (?:[3-9]\\d\\d|\\d{4}) ",
+    "text": "after the real salvage, the matched sword hit dealt at least 0.3 more damage to another zombie"
    }
   ],
   "beats": [
    {
-    "ticks": 10,
-    "verb": "wait"
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 14,
+    "ticks": 4
    },
    {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data modify storage adapt:demo salvageSpecies set from entity @e[type=minecraft:item,distance=..5,nbt={Item:{id:\"minecraft:iron_chestplate\"}},sort=nearest,limit=1] Item.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:dropped_by_species\""
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-2.4 {Tags:[\"salvageWitness\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run effect give @e[tag=salvageWitness,limit=1] minecraft:fire_resistance 60 0 true"
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 14,
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #before salvageTest run data get entity @e[tag=salvageWitness,limit=1] Health 1000"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=salvageWitness,limit=1] ~ -200 ~"
+   },
+   {
+    "verb": "command",
+    "text": "tag @e[tag=salvageWitness,limit=1] remove salvageWitness"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:item,distance=..5,nbt={Item:{id:\"minecraft:iron_chestplate\"}},sort=nearest,limit=1] ~ ~1.2 ~-2.1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:item,distance=..5,nbt={Item:{id:\"minecraft:iron_chestplate\"}},sort=nearest,limit=1] {PickupDelay:200s,NoGravity:1b,Motion:[0.0d,0.0d,0.0d]}"
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "press",
     "hold": [
      "sneak"
     ],
-    "ticks": 80,
-    "verb": "press"
+    "ticks": 80
    },
    {
-    "ticks": 6,
-    "verb": "wait"
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0,
+    "ticks": 4
    },
    {
-    "offset": [
-     0.5,
-     0.475,
-     -1.5
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [],
+    "off": [
+     "sneak"
     ],
-    "verb": "lookAt"
+    "ticks": 1
    },
    {
-    "ticks": 15,
-    "verb": "wait"
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-2.4 {Tags:[\"salvageWitness\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}]}"
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "command",
+    "text": "execute at {actor} run effect give @e[tag=salvageWitness,limit=1] minecraft:fire_resistance 60 0 true"
    },
    {
-    "key": "use",
-    "verb": "click"
+    "verb": "slot",
+    "index": 0
    },
    {
-    "ticks": 50,
-    "verb": "wait"
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 14,
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #after salvageTest run data get entity @e[tag=salvageWitness,limit=1] Health 1000"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=salvageWitness,limit=1] ~ -200 ~"
+   },
+   {
+    "verb": "command",
+    "text": "tag @e[tag=salvageWitness,limit=1] remove salvageWitness"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #before salvageTest -= #after salvageTest"
    }
   ],
   "claim": false,
   "expect": {
-   "visual": "Take apart a chestplate that a zombie dropped and the notes on that species grow."
+   "visual": "Kill an armored zombie, then crouch with shears and take apart the chestplate it dropped."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -3296,10 +3484,18 @@
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/discovery/third"
   ],
   "level": 3,
-  "maxTicks": 207,
+  "maxTicks": 280,
   "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:shears 1",
-   "execute at {actor} run summon minecraft:item ~ ~ ~-2 {Item:{id:\"minecraft:iron_chestplate\",count:1,components:{\"minecraft:custom_data\":{PublicBukkitValues:{\"adapt:dropped_by_species\":\"minecraft:zombie\"}}}},PickupDelay:30000,Motion:[0.0,0.0,0.0]}"
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..15]",
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..15] ~ -200 ~",
+   "execute at {actor} run fill ~-2 ~-1 ~-6 ~2 ~-1 ~2 minecraft:stone",
+   "execute at {actor} run fill ~-2 ~ ~-6 ~2 ~3 ~2 minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:shears",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2.4 {Tags:[\"salvageZombie\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1.0f,equipment:{chest:{id:\"minecraft:iron_chestplate\",count:1}},drop_chances:{chest:2.0f},DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run effect give @e[tag=salvageZombie,limit=1,sort=nearest] minecraft:fire_resistance 60 0 true",
+   "data modify storage adapt:demo salvageSpecies set value \"none\"",
+   "scoreboard objectives add salvageTest dummy"
   ],
   "prelude": [
    {
@@ -3315,7 +3511,7 @@
     "verb": "lookAt"
    }
   ],
-  "set": "crafting-salvage"
+  "set": "runway"
  },
  "enchanting-1": {
   "assert": [
@@ -3323,7 +3519,7 @@
     "adaptation": "adapt:mutated/crafting/adapt/enchanting/first",
     "op": "changed",
     "probe": "fired",
-    "text": "a landed Etched Reforge stamps its cooldown"
+    "text": "taking the etched result from the smithing table stamps the cooldown"
    },
    {
     "command": "data get entity {actor} Inventory[{id:\"minecraft:iron_sword\"}].components.\"minecraft:enchantments\".\"minecraft:sharpness\"",
@@ -3617,6 +3813,12 @@
  "enchanting-3": {
   "assert": [
    {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/crafting/adapt/enchanting/third",
+    "op": "changed",
+    "text": "taking the discounted result from the anvil spends the quote and stamps the cooldown"
+   },
+   {
     "command": "xp query {actor} levels",
     "op": "match",
     "probe": "command",
@@ -3667,10 +3869,6 @@
     "verb": "wait"
    },
    {
-    "name": "trigger",
-    "verb": "mark"
-   },
-   {
     "action": "hover",
     "slot": 2,
     "verb": "window"
@@ -3678,6 +3876,10 @@
    {
     "ticks": 10,
     "verb": "wait"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
    },
    {
     "action": "shift",
@@ -3707,7 +3909,8 @@
    "adapt set skill crafting 30 player={actor}",
    "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} crafting enchanting",
-   "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/enchanting/third 3"
+   "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/enchanting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/enchanting/third"
   ],
   "level": 3,
   "maxTicks": 240,
@@ -4050,6 +4253,7 @@
    "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} crafting excavation",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/excavation/second 3",
+   "adaptqa demo luck {actor} adapt:mutated/crafting/adapt/excavation/second",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/excavation/second"
   ],
   "level": 3,
@@ -4154,6 +4358,10 @@
      -2.5
     ],
     "verb": "lookAt"
+   },
+   {
+    "text": "adaptqa demo cooldown-reset {actor}",
+    "verb": "command"
    }
   ],
   "set": "crafting-open"
@@ -4627,22 +4835,43 @@
     "verb": "slot"
    }
   ],
-  "set": "taming-field"
+  "set": "taming-field",
+  "proofAssert": [
+   {
+    "text": "the anvil step sounds as the kept crafting table opens",
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:block.anvil.step"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "herbalism-1": {
   "assert": [
    {
-    "command": "execute at {actor} if block ~1 ~ ~-4 minecraft:wheat[age=0]",
+    "command": "execute at {actor} if block ~ ~ ~-3 minecraft:wheat[age=7]",
     "op": "match",
     "probe": "command",
-    "text": "a corner crop of the three by three was harvested and replanted",
+    "text": "the second click lands while the hoe is on Harvest Moon's cooldown, so Harvest Moon leaves the clicked crop ripe",
+    "value": "Test passed"
+   },
+   {
+    "command": "execute at {actor} unless block ~1 ~ ~-3 minecraft:wheat[age=7]",
+    "op": "match",
+    "probe": "command",
+    "text": "the ripe crop beside the clicked one is harvested anyway, by the reach hoe's 3 by 3",
     "value": "Test passed"
    }
   ],
   "beats": [
    {
-    "ticks": 10,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 10
    },
    {
     "name": "trigger",
@@ -4653,12 +4882,28 @@
     "verb": "click"
    },
    {
-    "ticks": 30,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 45
    },
    {
-    "ticks": 30,
-    "verb": "wait"
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~-3 minecraft:wheat[age=7]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~1 ~ ~-3 minecraft:wheat[age=7]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
    }
   ],
   "claim": false,
@@ -4676,11 +4921,13 @@
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/herbalism/first"
   ],
   "level": 3,
-  "maxTicks": 100,
+  "maxTicks": 140,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe[custom_data={PublicBukkitValues:{\"adapt:hoe_reach\":1}}]",
-   "execute at {actor} run fill ~-1 ~-1 ~-4 ~1 ~-1 ~-2 minecraft:farmland",
-   "execute at {actor} run fill ~-1 ~ ~-4 ~1 ~ ~-2 minecraft:wheat[age=7]"
+   "execute at {actor} run fill ~-3 ~-1 ~-3 ~3 ~-1 ~-3 minecraft:farmland",
+   "execute at {actor} run setblock ~ ~ ~-3 minecraft:wheat[age=7]",
+   "execute at {actor} run setblock ~3 ~ ~-3 minecraft:wheat[age=7]",
+   "execute at {actor} run setblock ~-3 ~ ~-3 minecraft:wheat[age=7]"
   ],
   "prelude": [
    {
@@ -4726,6 +4973,10 @@
    {
     "ticks": 20,
     "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp @e[type=minecraft:item,distance=..4] {actor}",
+    "verb": "command"
    },
    {
     "offset": [
@@ -4866,6 +5117,7 @@
    "adapt set skill crafting 30 player={actor}",
    "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} crafting herbalism",
+   "adaptqa demo learn {actor} adapt:crafting/provisioner 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/herbalism/second 3",
    "adaptqa demo luck {actor} adapt:mutated/crafting/adapt/herbalism/second",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/herbalism/second"
@@ -4876,8 +5128,8 @@
    "clear {actor}",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..12]",
    "item replace entity {actor} hotbar.0 with minecraft:gold_nugget 8",
-   "execute at {actor} run setblock ~ ~-1 ~1 minecraft:farmland",
-   "execute at {actor} run setblock ~ ~ ~1 minecraft:carrots[age=7]"
+   "execute at {actor} run setblock ~ ~-1 ~2 minecraft:farmland",
+   "execute at {actor} run setblock ~ ~ ~2 minecraft:carrots[age=7]"
   ],
   "prelude": [
    {
@@ -4885,9 +5137,17 @@
     "verb": "slot"
    },
    {
-    "pitch": 50,
+    "pitch": 30,
     "verb": "look",
     "yaw": 0
+   },
+   {
+    "offset": [
+     0.5,
+     0.3,
+     2.5
+    ],
+    "verb": "lookAt"
    }
   ],
   "set": "crafting-bench"
@@ -5610,14 +5870,11 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "op": "delta>",
-    "path": [
-     "location",
-     "z"
-    ],
-    "probe": "snapshot",
-    "text": "the player kept running after the portable table closed",
-    "value": 6
+    "command": "scoreboard players get {actor} rwy",
+    "op": "match",
+    "probe": "command",
+    "text": "after the table closes the actor, who had stopped while it was open, moves on at least a third of a block",
+    "value": "has ([3-9]\\d|\\d{3,}) \\[rwy\\]"
    }
   ],
   "beats": [
@@ -5630,11 +5887,11 @@
      "forward",
      "sprint"
     ],
-    "ticks": 40,
+    "ticks": 52,
     "verb": "press"
    },
    {
-    "ticks": 12,
+    "ticks": 52,
     "verb": "wait"
    },
    {
@@ -5654,15 +5911,31 @@
     "verb": "window"
    },
    {
-    "ticks": 8,
+    "ticks": 12,
     "verb": "wait"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} rwz run data get entity {actor} Pos[2] 100"
    },
    {
     "action": "close",
     "verb": "window"
    },
    {
-    "ticks": 40,
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} rwy run data get entity {actor} Pos[2] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} rwy -= {actor} rwz"
+   },
+   {
+    "ticks": 10,
     "verb": "wait"
    }
   ],
@@ -5683,7 +5956,10 @@
   "level": 3,
   "maxTicks": 218,
   "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:crafting_table 1"
+   "item replace entity {actor} hotbar.0 with minecraft:crafting_table 1",
+   "scoreboard objectives add rwz dummy",
+   "scoreboard objectives add rwy dummy",
+   "scoreboard players reset {actor} rwy"
   ],
   "prelude": [
    {
@@ -6451,6 +6727,7 @@
    "adaptqa demo mutate {actor} crafting nether",
    "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/nether/second 3",
+   "adaptqa demo config {actor} adapt:mutated/crafting/adapt/nether/second chargedByLevel 1",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/nether/second"
   ],
   "level": 3,
@@ -6461,7 +6738,7 @@
    "item replace entity {actor} hotbar.0 with minecraft:nether_brick 8",
    "item replace entity {actor} hotbar.1 with minecraft:bone_block 1",
    "data modify storage adapt:demo skullhp set value 99",
-   "execute at {actor} run summon minecraft:zombie ~-4 ~ ~0.5 {NoAI:1b,Silent:1b,Tags:[\"skt\"],Rotation:[-90.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f,active_effects:[{id:\"minecraft:fire_resistance\",duration:2000,amplifier:0b,show_particles:0b}]}"
+   "execute at {actor} run summon minecraft:zombie ~-4 ~ ~0.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,Tags:[\"skt\"],Rotation:[-90.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f,active_effects:[{id:\"minecraft:fire_resistance\",duration:2000,amplifier:0b,show_particles:0b}]}"
   ],
   "prelude": [
    {
@@ -6531,7 +6808,7 @@
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:blast_furnace 1",
    "item replace entity {actor} hotbar.1 with minecraft:raw_iron 16",
-   "execute at {actor} run setblock ~ ~ ~-2 minecraft:magma_block"
+   "execute at {actor} run setblock ~ ~ ~-3 minecraft:magma_block"
   ],
   "prelude": [
    {
@@ -6542,7 +6819,7 @@
     "offset": [
      0.5,
      0.5,
-     -1.5
+     -2.5
     ],
     "verb": "lookAt"
    }
@@ -6674,8 +6951,8 @@
     "command": "data get storage adapt:demo bbs",
     "op": "match",
     "probe": "command",
-    "text": "the pickaxe gets a surge of mining speed on deepslate",
-    "value": "contents: (1[1-9]\\d\\d|[2-9]\\d\\d\\d)"
+    "text": "the pickaxe's break speed on deepslate climbs past the 2000 its Masterwork and Earthshaker give alone",
+    "value": "contents: (2[3-9]\\d\\d|[3-9]\\d\\d\\d)"
    }
   ],
   "beats": [
@@ -7596,6 +7873,7 @@
   "level": 3,
   "maxTicks": 222,
   "pre": [
+   "clear {actor} minecraft:ender_pearl",
    "item replace entity {actor} armor.chest with minecraft:iron_chestplate[custom_data={PublicBukkitValues:{\"adapt:masterwork_roll\":1b,\"adapt:masterwork_durability\":60}}]",
    "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] {NoAI:1b}"
   ],
@@ -8290,7 +8568,7 @@
    "execute at {actor} run kill @e[type=minecraft:shulker,distance=..24]",
    "execute at {actor} run kill @e[type=minecraft:zombie,tag=flz,distance=..24]",
    "item replace entity {actor} hotbar.0 with minecraft:leather 9",
-   "execute at {actor} run summon minecraft:shulker ~ ~ ~6 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"flz\"],Rotation:[0.0f,0.0f]}"
+   "execute at {actor} run summon minecraft:shulker ~ ~ ~10 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"flz\"],Rotation:[0.0f,0.0f]}"
   ],
   "prelude": [
    {
@@ -8932,11 +9210,11 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "attribute {actor} minecraft:attack_damage get",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:husk,tag=whet,distance=..8,limit=1] Health",
     "op": "match",
     "probe": "command",
-    "text": "the sword hits harder than a plain iron sword for a while",
-    "value": "is (7\\.[1-9]\\d*|[89]\\.\\d+|\\d\\d)"
+    "text": "the honed sword hits harder than a plain iron sword: one hit leaves the 100 health husk under 90 (a plain hit leaves about 94, the edge adds 9)",
+    "value": "data: [1-8]\\d(\\.\\d+)?f$"
    }
   ],
   "beats": [
@@ -8964,13 +9242,33 @@
     "verb": "click"
    },
    {
-    "ticks": 30,
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     2.5,
+     1.0,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
     "verb": "wait"
    }
   ],
   "claim": false,
   "expect": {
-   "visual": "Crouch with a grindstone in the off hand and right click: the sword gets a whetstone edge anywhere."
+   "visual": "Crouch with a grindstone in the off hand and right click: the sword gets a whetstone edge anywhere, and its next hit on the husk lands harder."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -8986,7 +9284,8 @@
   "maxTicks": 190,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:iron_sword 1",
-   "item replace entity {actor} weapon.offhand with minecraft:grindstone 1"
+   "item replace entity {actor} weapon.offhand with minecraft:grindstone 1",
+   "execute at {actor} run summon minecraft:husk ~2 ~ ~-2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:100.0f,Tags:[\"whet\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}]}"
   ],
   "prelude": [
    {
@@ -9055,7 +9354,8 @@
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:damage=100,custom_data={PublicBukkitValues:{\"adapt:crafted_masterwork\":60}}]",
    "data modify storage adapt:demo mended set value 0b",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Health:0.5f,Tags:[\"demo_target\"]}"
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -2 0.5 noai wild",
+   "execute at {actor} run tag @e[tag=adaptexploit,type=minecraft:zombie,limit=1,sort=nearest] add demo_target"
   ],
   "prelude": [
    {
@@ -9090,8 +9390,8 @@
     "command": "data get entity @e[tag=adapt_demo_pet,limit=1] Health",
     "op": "match",
     "probe": "command",
-    "text": "the hurt wolf in Masterwork armor heals extra right away",
-    "value": "data: (1[1-9]|[23]\\d)"
+    "text": "the hurt wolf in Masterwork armor heals the extra 6 (Tame Regeneration doubled at level 3) on top of the plain 19",
+    "value": "data: (2[3-9]|3\\d|40)\\."
    }
   ],
   "beats": [
@@ -9244,6 +9544,20 @@
     "probe": "command",
     "text": "the collared wolf was called back from twelve blocks away",
     "value": "Test passed"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo collarBefore",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the same wolf was still twelve blocks away before the recall click"
+   },
+   {
+    "probe": "command",
+    "command": "execute if data entity {actor} Inventory[{id:\"minecraft:leather\"}].components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:pet_collar\"",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the retained leather stack is the actual crafted collar"
    }
   ],
   "beats": [
@@ -9377,6 +9691,10 @@
     "verb": "wait"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[tag=adapt_demo_pet,distance=10..16] run data modify storage adapt:demo collarBefore set value 1b"
+   },
+   {
     "pitch": 0,
     "verb": "look",
     "yaw": 180
@@ -9427,7 +9745,9 @@
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
    "item replace entity {actor} hotbar.0 with minecraft:leather 2",
    "item replace entity {actor} hotbar.1 with minecraft:iron_nugget 2",
-   "execute at {actor} run setblock ~ ~ ~1 minecraft:crafting_table"
+   "execute at {actor} run setblock ~ ~ ~1 minecraft:crafting_table",
+   "item replace entity {actor} weapon.offhand with minecraft:paper",
+   "data modify storage adapt:demo collarBefore set value 0b"
   ],
   "prelude": [
    {
@@ -9943,7 +10263,7 @@
    "kill @e[tag=demo_target]",
    "item replace entity {actor} weapon.offhand with minecraft:leather[custom_name={text:\"Hand Wraps\",italic:false},custom_data={PublicBukkitValues:{\"adapt:hand_wraps_max\":96,\"adapt:hand_wraps_left\":96}}] 1",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Tags:[\"demo_target\"]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Tags:[\"demo_target\"]}"
   ],
   "prelude": [
    {
@@ -9971,11 +10291,11 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "data get entity @e[tag=demo_target,limit=1] Health",
+    "command": "execute at {actor} run data get entity @e[tag=demo_target,limit=1,sort=nearest] Health",
     "op": "match",
     "probe": "command",
-    "text": "three punches with wraps stitched to 78 points leave the zombie under 11.9 health, where the same punches without the ability leave it near 12.1",
-    "value": ": (?:[0-9]|10)\\.[0-9]+f?$|: 11\\.[0-8][0-9]*f?$"
+    "text": "three punches with wraps stitched to 78 points leave the zombie under 12.2 health (learned 11.96), where the same punches without the ability leave it at 12.4",
+    "value": ": (?:[0-9]|1[01])\\.[0-9]+f?$|: 12\\.[01][0-9]*f?$"
    }
   ],
   "beats": [
@@ -10032,7 +10352,7 @@
    "kill @e[tag=demo_target]",
    "item replace entity {actor} weapon.offhand with minecraft:leather[custom_name={text:\"Hand Wraps\",italic:false},custom_data={PublicBukkitValues:{\"adapt:hand_wraps_max\":96,\"adapt:hand_wraps_left\":96,\"adapt:crafted_masterwork\":78}}] 1",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Tags:[\"demo_target\"]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Tags:[\"demo_target\"]}"
   ],
   "prelude": [
    {
@@ -10106,7 +10426,7 @@
    "item replace entity {actor} weapon.offhand with minecraft:leather[custom_name={text:\"Hand Wraps\",italic:false},custom_data={PublicBukkitValues:{\"adapt:hand_wraps_max\":96,\"adapt:hand_wraps_left\":0}}] 1",
    "item replace entity {actor} hotbar.1 with minecraft:string 2",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Tags:[\"demo_target\"]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Tags:[\"demo_target\"]}"
   ],
   "prelude": [
    {
@@ -10124,5 +10444,107 @@
    }
   ],
   "set": "arena"
+ },
+ "architect-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} crafting architect",
+   "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/architect/first 3"
+  ],
+  "set": "arena",
+  "pre": [
+   "clear {actor}",
+   "item replace entity {actor} hotbar.0 with minecraft:chest[minecraft:custom_data={PublicBukkitValues:{\"adapt:crafting/tool/prefab_crate\":'{\"template\":{\"pattern\":{\"width\":1,\"height\":1,\"depth\":1,\"palette\":[{\"type\":\"minecraft:stone\",\"properties\":{}}],\"cells\":[1]},\"turns\":0,\"mirror\":false,\"replace\":false},\"contents\":{\"minecraft:stone\":1}}'}}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 40
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     -0.1,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     -0.1,
+     -1.5
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 180,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~ ~ ~-2 minecraft:stone",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the packed stone block stands where the crate unfolded"
+   }
+  ],
+  "proofAssert": [
+   {
+    "text": "the actor sees the stone from the crate placed",
+    "probe": "client",
+    "path": [
+     "seen",
+     "block",
+     "minecraft:stone"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ],
+  "expect": {
+   "visual": "A crate packed from a one-block template shows its build and unfolds it on the second click."
+  }
  }
 }

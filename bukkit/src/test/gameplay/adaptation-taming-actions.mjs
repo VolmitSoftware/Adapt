@@ -28,20 +28,36 @@ async function hitPet(input) {
     return { before, after: (await input.snapshot()).taming.pet }
 }
 
+// Search radius is 20 + 38 x level / 5: 27.6 at L1, 42.8 at L3, 58 at L5. Probing farthest first finds the reach
+// with one successful recall, since a recall that finds no pet sets no cooldown.
+const RECALL_PROBES = [52, 38, 24]
+
 async function recall(input) {
-    const { actor, snapshot } = input
+    const { actor, context, snapshot } = input
     const before = await snapshot()
-    actor.bot.setControlState('sneak', true)
-    try {
-        await actor.bot.waitForTicks(3)
-        await actor.bot.lookAt(actor.bot.entity.position.offset(0, 3, -10), true)
-        actor.bot.activateItem()
-        actor.bot.deactivateItem()
-        await actor.bot.waitForTicks(25)
-    } finally {
-        actor.bot.setControlState('sneak', false)
+    const origin = before.location
+    let after = before
+    let reach = 0
+    for (const distance of RECALL_PROBES) {
+        await context.command(`/execute at ${actor.bot.username} run tp @e[type=minecraft:wolf,sort=nearest,limit=1] ${origin.x + distance} ${origin.y} ${origin.z}`, /Teleported/i, 5000)
+        await actor.bot.waitForTicks(5)
+        actor.bot.setControlState('sneak', true)
+        try {
+            await actor.bot.waitForTicks(3)
+            await actor.bot.lookAt(actor.bot.entity.position.offset(0, 3, -10), true)
+            actor.bot.activateItem()
+            actor.bot.deactivateItem()
+            await actor.bot.waitForTicks(25)
+        } finally {
+            actor.bot.setControlState('sneak', false)
+        }
+        after = await snapshot()
+        if (Math.hypot(after.taming.pet.x - after.location.x, after.taming.pet.z - after.location.z) < 3) {
+            reach = distance
+            break
+        }
     }
-    return { before, after: await snapshot() }
+    return { before, after, reach }
 }
 
 async function fetch(input) {
@@ -166,7 +182,7 @@ export const tamingBehaviorCases = new Map([
     ['adapt:tame/health', {
         stage: 'taming-passive', negativeWindowTicks: 20, trigger: passive,
         description: 'owned wolf receives its maximum-health multiplier during normal scheduler passes',
-        sound: 'minecraft:block.note_block.chime', soundVolume: 0.4, soundPitch: 1.5, particle: 'happy_villager',
+        sound: 'minecraft:block.note_block.chime', soundVolume: 0.4, soundPitch: 1.5, particle: 'heart', particleCount: 1, rig: {},
         async verify({ context, unlearned, active }) {
             const ratio = active.attributes['minecraft:max_health'] / unlearned.attributes['minecraft:max_health']
             context.expect(Math.abs(ratio - 4.07) < 0.01, 'Owned pet maximum health gains the configured 307% bonus')
@@ -177,6 +193,7 @@ export const tamingBehaviorCases = new Map([
         stage: 'taming-passive', negativeWindowTicks: 20, trigger: passive,
         description: 'owned wolf receives its attack-damage multiplier during normal scheduler passes',
         sound: 'minecraft:entity.wolf.growl', soundVolume: 0.5, soundPitch: 0.8, particle: 'dust', particleColor: 0xB0202A,
+        particleAbsent: 'the pack-might cue draws a red collar display rig, not dust', rig: {},
         async verify({ context, unlearned, active }) {
             const ratio = active.attributes['minecraft:attack_damage'] / unlearned.attributes['minecraft:attack_damage']
             context.expect(Math.abs(ratio - 1.73) < 0.01, 'Owned pet attack damage gains the configured 73% bonus')
@@ -186,6 +203,8 @@ export const tamingBehaviorCases = new Map([
     ['adapt:tame/pack_leader_aura', {
         stage: 'taming-passive', negativeWindowTicks: 20, trigger: passive,
         description: 'nearby owned wolf gains movement speed and regeneration',
+        // The aura's amplifier grows with level; the auto-picked follow_range is randomized per wolf.
+        quantity: ({ active }) => (active.effects['minecraft:regeneration'] ?? -1) + 1,
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.effects['minecraft:regeneration'] === undefined, 'Unlearned wolf has no regeneration')
             context.expect(active.effects['minecraft:regeneration'] >= 0, 'Learned aura gives the actual wolf regeneration')
@@ -205,10 +224,12 @@ export const tamingBehaviorCases = new Map([
     }],
     ['adapt:tame/beast_recall', {
         stage: 'taming-recall', negativeWindowTicks: 20, prepare: async ({ equip }) => equip('lead'), trigger: recall,
+        quantity: ({ active }) => active.reach,
         description: 'sneak right-click with a lead recalls a distant owned wolf',
         sound: 'minecraft:item.lead.break', soundVolume: 0.6, soundPitch: 1.2, particle: 'reverse_portal',
         async verify({ context, unlearned, active }) {
-            context.expect(unlearned.after.taming.pet.x > 8, 'Unlearned lead use leaves distant pet in place')
+            context.expect(unlearned.reach === 0 && unlearned.after.taming.pet.x - unlearned.after.location.x > 20, 'Unlearned lead use leaves distant pet in place at every probe distance')
+            context.expect(active.reach === 52, `Max-level recall reaches the 52-block probe inside its 58-block radius (reached ${active.reach})`)
             context.expect(Math.hypot(active.after.taming.pet.x - active.after.location.x, active.after.taming.pet.z - active.after.location.z) < 3, 'Learned lead use moves actual pet beside owner')
             context.expect(active.after.food < active.before.food, 'Successful recall charges its hunger cost')
             return assertionResult(['unlearned lead use does not recall pet', 'learned pet teleports beside owner and charges hunger'], unlearned, active)
@@ -240,6 +261,8 @@ export const tamingBehaviorCases = new Map([
         stage: 'taming-last-breath', negativeWindowTicks: 20, prepare: async ({ equip }) => equip('wooden_sword'), trigger: hitPet,
         description: 'a lethal real sword hit saves the owned wolf at one health',
         sound: 'minecraft:item.totem.use', soundVolume: 0.7, soundPitch: 1.2, particle: 'totem_of_undying',
+        // Level only shortens the per-pet cooldown, so one trial measures the save itself; the auto-picked follow_range is randomized per wolf.
+        quantity: ({ active }) => (active.after?.alive ? 1 : 0),
         async verify({ context, unlearned, active }) {
             context.expect(!unlearned.after || !unlearned.after.alive, 'Control lethal sword hit kills the wolf')
             context.expect(active.after?.alive && active.after.health === 1, 'Learned lethal hit leaves the actual wolf alive at one health')
@@ -249,7 +272,7 @@ export const tamingBehaviorCases = new Map([
     ['adapt:tame/alphas_command', {
         stage: 'taming-alpha', negativeWindowTicks: 20, prepare: async ({ equip }) => equip('bone'), trigger: alpha,
         description: 'sneak bone strike commands the sitting wolf to focus the target',
-        sound: 'minecraft:entity.wolf.growl', soundVolume: 0.8, soundPitch: 0.9, particle: 'happy_villager',
+        sound: 'minecraft:entity.wolf.growl', soundVolume: 0.8, soundPitch: 0.9, particle: 'crit', particleCount: 4, rig: {},
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.bonesUsed === 0 && unlearned.after.taming.pet.sitting, 'Unlearned strike neither spends bone nor unsits wolf')
             context.expect(active.bonesUsed === 1 && !active.after.taming.pet.sitting, 'Learned command consumes one bone and unsits wolf')
@@ -286,7 +309,7 @@ export const tamingBehaviorCases = new Map([
     ['adapt:tame/battle_bond', {
         stage: 'taming-battle', negativeWindowTicks: 20, trigger: petKill,
         description: 'a natural owned-wolf kill buffs both the owner and its pet',
-        sound: 'minecraft:block.beacon.power_select', soundVolume: 0.8, soundPitch: 1.25, particle: 'dust',
+        sound: 'minecraft:block.beacon.power_select', soundVolume: 0.8, soundPitch: 1.25, particle: 'electric_spark', particleCount: 5, rig: {},
         async verify({ context, unlearned, active }) {
             const effect = (state, key) => state.effects.some(entry => entry.type === key)
             context.expect(!effect(unlearned, 'minecraft:strength'), 'Unlearned wolf kill gives owner no strength')

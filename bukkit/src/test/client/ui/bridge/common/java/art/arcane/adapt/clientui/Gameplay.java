@@ -217,6 +217,30 @@ public final class Gameplay {
         player.xRotO = clamped;
     }
 
+    /** The Adapt layers the server sent for the local player (LayerClient, read reflectively; empty without Adapt). */
+    private static JsonArray layers(Minecraft client) {
+        JsonArray result = new JsonArray();
+        if (client.player == null) {
+            return result;
+        }
+        try {
+            Class<?> owner = Class.forName("art.arcane.adapt.client.layer.LayerClient");
+            Object found = owner.getMethod("layers", int.class).invoke(null, client.player.getId());
+            if (found instanceof java.util.List<?> list) {
+                for (Object layer : list) {
+                    JsonObject entry = new JsonObject();
+                    entry.addProperty("layer", String.valueOf(layer.getClass().getMethod("layer").invoke(layer)));
+                    entry.addProperty("item", String.valueOf(layer.getClass().getMethod("item").invoke(layer)));
+                    entry.addProperty("expiresAt", ((Number) layer.getClass().getMethod("expiresAt").invoke(layer)).longValue());
+                    result.add(entry);
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException absent) {
+            return result;
+        }
+        return result;
+    }
+
     static void describe(Minecraft client, JsonObject player) {
         if (client.player != null) {
             player.addProperty("yaw", client.player.getYRot());
@@ -230,6 +254,7 @@ public final class Gameplay {
         player.add("jumpTrace", jumpTrace);
         player.add("entityTrace", entityTrace);
         player.add("effectTrace", effectTrace);
+        player.add("layers", layers(client));
         player.addProperty("entityTraceRunning", tick <= entityTraceEnd);
         player.addProperty("jumpSequenceRunning", jumps != null);
         HitResult hit = client.hitResult;

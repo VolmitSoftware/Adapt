@@ -76,15 +76,21 @@
       "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
       "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:max_health base set 200",
       "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {Health:200f}",
-      "execute at {actor} as @e[type=!minecraft:player,type=!minecraft:zombie,distance=..96] run tp @s ~ -200 ~"
+      "execute at {actor} as @e[type=!minecraft:player,type=!minecraft:zombie,distance=..96] run tp @s ~ -200 ~",
+      "effect give {actor} minecraft:jump_boost 30 1 true",
+      "execute at {actor} run fill ~-4 ~-1 ~-6 ~4 ~-1 ~2 minecraft:stone",
+      "execute at {actor} run tp @e[type=minecraft:zombie,distance=..18] ~ -200 ~",
+      "execute at {actor} run summon minecraft:husk ~0 ~ ~-2.2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200f,Tags:[\"tempest_primary\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}]}",
+      "execute at {actor} run summon minecraft:husk ~1.4 ~ ~-2.3 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200f,Tags:[\"tempest_neighbor\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}]}",
+      "execute at {actor} run summon minecraft:husk ~-1.4 ~ ~-2.3 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200f,Tags:[\"tempest_other\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}]}"
     ],
     "prelude": [
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.7,
-          -2.0
+          1.1,
+          -1.7
         ]
       }
     ],
@@ -142,14 +148,14 @@
       },
       {
         "verb": "wait",
-        "ticks": 6
+        "ticks": 13
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          1.0,
-          -2.0
+          1.1,
+          -1.7
         ]
       },
       {
@@ -175,6 +181,13 @@
         "op": "delta>=",
         "value": 2,
         "text": "the full-stack critical slash strikes more than the primary zombie"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} run data get entity @e[tag=tempest_neighbor,distance=..8,limit=1] Health",
+        "op": "match",
+        "value": "data: (?:19[0-9]|1[0-8][0-9])(?:\\.\\d+)?f$",
+        "text": "the connected critical slash also damages a second real mob the actor never aimed at"
       }
     ]
   },
@@ -246,6 +259,73 @@
         "op": "delta>=",
         "value": 2,
         "text": "each hit on the lone foe counts as a Duelist's Verdict duel hit"
+      }
+    ]
+  },
+  "adapt:swords/upgrade/witherblade#overcharge": {
+    "set": "sparring",
+    "level": 3,
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill swords 30 player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo mutate {actor} swords ranged",
+      "adaptqa demo learn {actor} adapt:swords/upgrade/witherblade 3"
+    ],
+    "camera": {
+      "x": 5.3,
+      "y": 2.4,
+      "z": 1.25,
+      "yaw": 115,
+      "pitch": 15
+    },
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
+      "give {actor} minecraft:arrow 5"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
+      }
+    ],
+    "expect": {
+      "visual": "One sword hit spends an arrow and withers the zombie for half again as long."
+    },
+    "maxTicks": 160,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:arrow 0",
+        "op": "match",
+        "value": "Found 4 ",
+        "text": "the overcharge spends one arrow, the Ranged Fuel"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,sort=nearest,limit=1] active_effects[{id:\"minecraft:wither\"}].duration",
+        "op": "match",
+        "value": "data: (?:10[1-9]|1[1-4]\\d|150)$",
+        "text": "the wither outlasts the 100 ticks a level 3 hit gives without the overcharge (150 ticks with it)"
       }
     ]
   }

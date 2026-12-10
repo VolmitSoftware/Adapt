@@ -21,7 +21,7 @@
     "verb": "wait"
    },
    {
-    "text": "effect give {actor} minecraft:levitation 5 0 true",
+    "text": "effect give {actor} minecraft:levitation 12 0 true",
     "verb": "command"
    },
    {
@@ -37,20 +37,88 @@
     "hold": [
      "sneak"
     ],
-    "ticks": 5,
-    "verb": "keys"
+    "ticks": 120,
+    "verb": "press"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
    },
    {
     "name": "trigger",
     "verb": "mark"
    },
    {
-    "hold": [
-     "sneak",
-     "attack"
-    ],
-    "ticks": 90,
-    "verb": "keys"
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
    },
    {
     "text": "execute store result score #y1 adaptdemo run data get entity {actor} Pos[1]",
@@ -84,11 +152,12 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe",
    "enchant {actor} minecraft:efficiency 5",
+   "effect give {actor} minecraft:haste 60 9 true",
    "execute at {actor} run fill ~ ~2 ~ ~ ~14 ~ minecraft:netherrack",
    "scoreboard objectives add adaptdemo dummy",
    "execute store result score #y0 adaptdemo run data get entity {actor} Pos[1]",
    "scoreboard objectives add adaptdemo dummy",
-   "execute store result score #y1 adaptdemo run data get entity {actor} Pos[1]"
+   "scoreboard players set #y1 adaptdemo 0"
   ],
   "prelude": [
    {
@@ -129,14 +198,22 @@
     "verb": "lookAt"
    },
    {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 5,
+    "verb": "keys"
+   },
+   {
     "name": "trigger",
     "verb": "mark"
    },
    {
     "hold": [
+     "sneak",
      "attack"
     ],
-    "ticks": 30,
+    "ticks": 110,
     "verb": "keys"
    },
    {
@@ -190,7 +267,7 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/agility/second"
   ],
   "level": 3,
-  "maxTicks": 412,
+  "maxTicks": 482,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "scoreboard objectives add adaptdemo dummy",
@@ -333,6 +410,14 @@
     "ticks": 8
    },
    {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=cb,limit=1] run tp {actor} ~3 ~ ~-9"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
     "verb": "lookAt",
     "offset": [
      0.5,
@@ -352,6 +437,14 @@
    {
     "verb": "wait",
     "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=cb,limit=1] run tp {actor} ~ ~ ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
    },
    {
     "verb": "command",
@@ -417,6 +510,8 @@
    "item replace entity {actor} hotbar.1 with minecraft:diamond_pickaxe",
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"cb\"]}",
+   "execute at {actor} run setblock ~ ~ ~-6 minecraft:stone",
+   "execute at {actor} run setblock ~ ~ ~-8 minecraft:stone",
    "attribute {actor} minecraft:block_interaction_range base set 12"
   ],
   "prelude": [
@@ -480,7 +575,7 @@
      "sneak",
      "attack"
     ],
-    "ticks": 30,
+    "ticks": 100,
     "verb": "keys"
    },
    {
@@ -507,7 +602,7 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/architect/third"
   ],
   "level": 3,
-  "maxTicks": 331,
+  "maxTicks": 401,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "item replace entity {actor} hotbar.1 with minecraft:cobblestone 32"
@@ -823,6 +918,7 @@
    },
    {
     "hold": [
+     "sneak",
      "attack"
     ],
     "ticks": 30,
@@ -864,9 +960,10 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
-   "execute at {actor} run summon minecraft:zombie ~0 ~ ~3 {Silent:1b,PersistenceRequired:1b,Tags:[\"pk_behind\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~ ~3 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,Tags:[\"pk_behind\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
    "execute at {actor} as @e[tag=pk_behind,distance=..24] run item replace entity @s armor.head with minecraft:iron_helmet",
-   "scoreboard objectives add adaptdemo dummy"
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #hp adaptdemo 0"
   ],
   "prelude": [
    {
@@ -1079,6 +1176,16 @@
     "probe": "command",
     "text": "the Stone Skin stacks were up when the axe struck the raised shield",
     "value": "Test passed"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "guard",
+     "shieldCooldown"
+    ],
+    "op": "after<=",
+    "value": 10,
+    "text": "Stone Steady cuts 60 ticks off the axe's 100-tick shield disable, so the shield is ready again 60 ticks after the blow while a plain block still has about 40 ticks left"
    }
   ],
   "beats": [
@@ -1112,10 +1219,6 @@
    {
     "ticks": 40,
     "verb": "wait"
-   },
-   {
-    "ticks": 50,
-    "verb": "wait"
    }
   ],
   "claim": false,
@@ -1137,7 +1240,7 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
-   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-2 {Silent:1b,PersistenceRequired:1b,Tags:[\"pk_axeman\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,Tags:[\"pk_axeman\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
    "execute at {actor} as @e[tag=pk_axeman,distance=..24] run item replace entity @s armor.head with minecraft:iron_helmet",
    "execute at {actor} as @e[tag=pk_axeman,distance=..8] run item replace entity @s weapon.mainhand with minecraft:iron_axe"
   ],
@@ -1176,18 +1279,12 @@
    },
    {
     "offset": [
-     0.5,
+     -2.5,
      1.5,
      -2.0
     ],
+    "ticks": 8,
     "verb": "lookAt"
-   },
-   {
-    "hold": [
-     "sneak"
-    ],
-    "ticks": 5,
-    "verb": "keys"
    },
    {
     "name": "trigger",
@@ -1262,11 +1359,12 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/brewing/first"
   ],
   "level": 3,
-  "maxTicks": 436,
+  "maxTicks": 506,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "effect give {actor} minecraft:speed 60 0 true",
    "execute at {actor} run fill ~3 ~0 ~-3 ~3 ~2 ~-3 minecraft:coal_ore",
+   "execute at {actor} run fill ~-3 ~0 ~-3 ~-3 ~2 ~-3 minecraft:coal_ore",
    "scoreboard objectives add adaptdemo dummy",
    "execute store result score #bv0 adaptdemo run data get entity {actor} active_effects[0].duration",
    "scoreboard objectives add adaptdemo dummy",
@@ -1275,10 +1373,11 @@
   "prelude": [
    {
     "offset": [
-     0.5,
+     -2.5,
      1.5,
      -2.0
     ],
+    "ticks": 8,
     "verb": "lookAt"
    }
   ],
@@ -1384,14 +1483,22 @@
     "verb": "lookAt"
    },
    {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 5,
+    "verb": "keys"
+   },
+   {
     "name": "trigger",
     "verb": "mark"
    },
    {
     "hold": [
+     "sneak",
      "attack"
     ],
-    "ticks": 30,
+    "ticks": 100,
     "verb": "keys"
    },
    {
@@ -1418,7 +1525,7 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/brewing/third"
   ],
   "level": 3,
-  "maxTicks": 319,
+  "maxTicks": 389,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe",
    "item replace entity {actor} hotbar.1 with minecraft:blaze_powder 2",
@@ -1680,6 +1787,13 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed Lasting Survey stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..20,nbt={Glowing:1b}]",
+    "op": "match",
+    "value": "Test passed\\. Count: (?:[4-9]|\\d{2,})",
+    "text": "the scanned ores still glow 250 ticks after the scan, past Quarry Sense's own 180-tick outline, inside Lasting Survey's 480"
    }
   ],
   "beats": [
@@ -1715,7 +1829,7 @@
     "verb": "click"
    },
    {
-    "ticks": 130,
+    "ticks": 230,
     "verb": "wait"
    }
   ],
@@ -1734,7 +1848,7 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/chronos/third"
   ],
   "level": 3,
-  "maxTicks": 198,
+  "maxTicks": 340,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"
   ],
@@ -1780,14 +1894,22 @@
     "verb": "lookAt"
    },
    {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 5,
+    "verb": "keys"
+   },
+   {
     "name": "trigger",
     "verb": "mark"
    },
    {
     "hold": [
+     "sneak",
      "attack"
     ],
-    "ticks": 30,
+    "ticks": 100,
     "verb": "keys"
    },
    {
@@ -1814,7 +1936,7 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/crafting/first"
   ],
   "level": 3,
-  "maxTicks": 322,
+  "maxTicks": 392,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"
   ],
@@ -2113,6 +2235,13 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed Seam Survey stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} align xyz positioned ~-3 ~1 ~-4 if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..0.5]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the scan outlines the budding amethyst, which Quarry Sense alone never marks"
    }
   ],
   "beats": [
@@ -2197,8 +2326,8 @@
     "command": "experience query {actor} levels",
     "op": "match",
     "probe": "command",
-    "text": "the appraised head pays at least sixteen experience points, two whole levels from zero",
-    "value": "has (?:[2-9]|\\d{2,}) experience levels"
+    "text": "Trophy Polish's 19 points leave two levels; Polished Relic's 20 more reach a third",
+    "value": "has (?:[3-9]|\\d{2,}) experience levels"
    }
   ],
   "beats": [
@@ -2317,7 +2446,8 @@
   "level": 3,
   "maxTicks": 200,
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
+   "execute at {actor} run fill ~-2 ~ ~-3 ~-1 ~2 ~-3 minecraft:iron_ore"
   ],
   "prelude": [
    {
@@ -2329,7 +2459,33 @@
     "verb": "lookAt"
    }
   ],
-  "set": "pickaxe-orewall"
+  "set": "pickaxe-orewall",
+  "proofAssert": [
+   {
+    "text": "the chiselled iron ore's six-block vein behind it lights up as one private display per block",
+    "probe": "client",
+    "path": [
+     "seen",
+     "spawn",
+     "minecraft:block_display"
+    ],
+    "op": "after>=",
+    "value": 6,
+    "since": "trigger"
+   },
+   {
+    "text": "the vein displays glow for the actor",
+    "probe": "client",
+    "path": [
+     "seen",
+     "flag",
+     "glow"
+    ],
+    "op": "after>=",
+    "value": 6,
+    "since": "trigger"
+   }
+  ]
  },
  "enchanting-1": {
   "assert": [
@@ -2376,7 +2532,7 @@
      "sneak",
      "attack"
     ],
-    "ticks": 40,
+    "ticks": 100,
     "verb": "keys"
    },
    {
@@ -2414,7 +2570,7 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/enchanting/first"
   ],
   "level": 3,
-  "maxTicks": 316,
+  "maxTicks": 376,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe",
    "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:silk_touch\":1}]",
@@ -2604,14 +2760,22 @@
     "verb": "lookAt"
    },
    {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 5,
+    "verb": "keys"
+   },
+   {
     "name": "trigger",
     "verb": "mark"
    },
    {
     "hold": [
+     "sneak",
      "attack"
     ],
-    "ticks": 30,
+    "ticks": 100,
     "verb": "keys"
    },
    {
@@ -2634,7 +2798,7 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/enchanting/third"
   ],
   "level": 3,
-  "maxTicks": 438,
+  "maxTicks": 508,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "xp set {actor} 0 levels",
@@ -2656,17 +2820,18 @@
  "excavation-1": {
   "assert": [
    {
-    "adaptation": "adapt:mutated/pickaxe/adapt/excavation/first",
-    "op": "changed",
-    "probe": "fired",
-    "text": "a landed Pick and Sieve stamps its cooldown"
+    "probe": "command",
+    "op": "match",
+    "command": "scoreboard players get #sv adaptdemo",
+    "value": "has ([4-9]\\d\\d|[1-9]\\d{3,}) ",
+    "text": "during the clay dig the product raised block break speed to at least four times normal"
    },
    {
-    "command": "execute if score #sv adaptdemo matches 400..",
-    "op": "match",
     "probe": "command",
-    "text": "the pickaxe digs soft clay at a multiple of its normal break speed",
-    "value": "Test passed"
+    "op": "match",
+    "command": "execute at {actor} if block ~-1 ~ ~-2 minecraft:air",
+    "value": "Test passed",
+    "text": "the genuine pickaxe dig broke the targeted clay"
    }
   ],
   "beats": [
@@ -2676,9 +2841,9 @@
    },
    {
     "offset": [
-     -1.5,
+     -0.5,
      0.5,
-     -1.0
+     -1.01
     ],
     "ticks": 3,
     "verb": "lookAt"
@@ -2691,23 +2856,7 @@
     "hold": [
      "attack"
     ],
-    "ticks": 8,
-    "verb": "keys"
-   },
-   {
-    "offset": [
-     -0.5,
-     0.5,
-     -1.0
-    ],
-    "ticks": 3,
-    "verb": "lookAt"
-   },
-   {
-    "hold": [
-     "attack"
-    ],
-    "ticks": 4,
+    "ticks": 20,
     "verb": "keys"
    },
    {
@@ -2715,11 +2864,8 @@
     "verb": "command"
    },
    {
-    "hold": [
-     "attack"
-    ],
-    "ticks": 6,
-    "verb": "keys"
+    "verb": "wait",
+    "ticks": 4
    },
    {
     "ticks": 20,
@@ -2738,7 +2884,8 @@
    "adaptqa demo mutate {actor} pickaxe excavation",
    "adaptqa demo learn {actor} adapt:excavation/upgrade/gravekeeper 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/excavation/first 3",
-   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/excavation/first"
+   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/excavation/first",
+   "adaptqa demo luck {actor} adapt:mutated/pickaxe/adapt/excavation/first"
   ],
   "level": 3,
   "maxTicks": 250,
@@ -3024,7 +3171,7 @@
     "hold": [
      "attack"
     ],
-    "ticks": 50
+    "ticks": 100
    },
    {
     "verb": "wait",
@@ -3051,7 +3198,7 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/golemancy/first"
   ],
   "level": 3,
-  "maxTicks": 300,
+  "maxTicks": 350,
   "pre": [
    "execute at {actor} run gamerule show_advancement_messages false",
    "execute at {actor} run kill @e[type=minecraft:iron_golem,distance=..16]",
@@ -3476,6 +3623,13 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed Lush Sense stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} align xyz positioned ~-2 ~2 ~-3 if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..0.5]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the scan outlines the rooted dirt, which Quarry Sense alone never marks"
    }
   ],
   "beats": [
@@ -3663,6 +3817,7 @@
    },
    {
     "hold": [
+     "sneak",
      "attack"
     ],
     "ticks": 40,
@@ -3691,7 +3846,7 @@
   "maxTicks": 170,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
-   "execute at {actor} run summon minecraft:zombie ~0 ~ ~3 {Silent:1b,PersistenceRequired:1b,Tags:[\"pk_listen\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~ ~3 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,Tags:[\"pk_listen\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
    "execute at {actor} as @e[tag=pk_listen,distance=..24] run item replace entity @s armor.head with minecraft:iron_helmet"
   ],
   "prelude": [
@@ -3701,7 +3856,33 @@
     "yaw": 180
    }
   ],
-  "set": "pickaxe-tunnel"
+  "set": "pickaxe-tunnel",
+  "proofAssert": [
+   {
+    "text": "the zombie behind the miner gets a private red outline display",
+    "probe": "client",
+    "path": [
+     "seen",
+     "spawn",
+     "minecraft:block_display"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   },
+   {
+    "text": "the outline glows through the rock",
+    "probe": "client",
+    "path": [
+     "seen",
+     "flag",
+     "glow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "hunter-2": {
   "assert": [
@@ -3886,7 +4067,7 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone",
-   "execute at {actor} run summon minecraft:zombie ~ ~1 ~-2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"pk_pit\"]}",
+   "execute at {actor} run summon minecraft:zombie ~ ~1 ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"pk_pit\"]}",
    "execute at {actor} as @e[tag=pk_pit,distance=..24] run item replace entity @s armor.head with minecraft:iron_helmet",
    "scoreboard objectives add adaptdemo dummy",
    "scoreboard players set #pit adaptdemo 0"
@@ -3991,7 +4172,7 @@
   "maxTicks": 330,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe",
-   "execute at {actor} run fill ~ ~-16 ~ ~ ~-1 ~ minecraft:stone",
+   "execute at {actor} run fill ~-1 ~-18 ~-1 ~1 ~-1 ~1 minecraft:stone",
    "scoreboard objectives add adaptdemo dummy",
    "execute store result score #y0 adaptdemo run data get entity {actor} Pos[1]",
    "scoreboard objectives add adaptdemo dummy",
@@ -4015,10 +4196,10 @@
     "text": "a landed Quarry Quake stamps its cooldown"
    },
    {
-    "command": "execute if score #qt adaptdemo matches 100..",
+    "command": "execute if score #qt adaptdemo matches 750..",
     "op": "match",
     "probe": "command",
-    "text": "the smash braces the miner with armor toughness from the Stone Skin stacks",
+    "text": "two Stone Skin stacks add 2 toughness to Quake Guard's 6, past the 6 the brace gives alone",
     "value": "Test passed"
    }
   ],
@@ -4102,7 +4283,7 @@
   "maxTicks": 300,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:mace",
-   "execute at {actor} run summon minecraft:zombie ~ ~-5 ~-2.3 {Silent:1b,PersistenceRequired:1b,NoAI:1b,Tags:[\"pk_smash\"],attributes:[{id:\"minecraft:max_health\",base:200.0d}],Health:200.0f}",
+   "execute at {actor} run summon minecraft:zombie ~ ~-5 ~-2.3 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,NoAI:1b,Tags:[\"pk_smash\"],attributes:[{id:\"minecraft:max_health\",base:200.0d}],Health:200.0f}",
    "effect give {actor} minecraft:resistance 60 1 true",
    "scoreboard objectives add adaptdemo dummy",
    "execute store result score #qt adaptdemo run attribute {actor} minecraft:armor_toughness get 100"
@@ -4168,7 +4349,7 @@
      "sneak",
      "attack"
     ],
-    "ticks": 30,
+    "ticks": 110,
     "verb": "keys"
    },
    {
@@ -4349,14 +4530,15 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/kinetics/third"
   ],
   "level": 3,
-  "maxTicks": 400,
+  "maxTicks": 470,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "execute at {actor} run fill ~-2 ~0 ~-3 ~3 ~3 ~-2 minecraft:stone",
    "execute at {actor} run fill ~0 ~1 ~-2 ~1 ~2 ~-2 minecraft:diamond_ore",
-   "execute at {actor} run summon minecraft:zombie ~3 ~ ~-1 {Silent:1b,PersistenceRequired:1b,Tags:[\"pk_burst\"],attributes:[{id:\"minecraft:max_health\",base:20.0d}],Health:20.0f}",
+   "execute at {actor} run summon minecraft:zombie ~3 ~ ~-1 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,Tags:[\"pk_burst\"],attributes:[{id:\"minecraft:max_health\",base:20.0d}],Health:20.0f}",
    "execute at {actor} as @e[tag=pk_burst,distance=..24] run item replace entity @s armor.head with minecraft:iron_helmet",
    "execute at {actor} as @e[tag=pk_burst,distance=..24] run attribute @s minecraft:attack_damage base set 0",
+   "execute at {actor} as @e[tag=pk_burst,distance=..24] run attribute @s minecraft:movement_speed base set 0",
    "scoreboard objectives add adaptdemo dummy",
    "scoreboard players set #burst adaptdemo 0"
   ],
@@ -4604,31 +4786,40 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} if block ~-2 ~ ~ minecraft:air",
+    "command": "execute at {actor} if block ~ ~1 ~-2 minecraft:air",
     "op": "match",
     "value": "Test passed",
-    "text": "the nether gold ore beside the piglins was mined"
+    "text": "the gold ore was actually dug"
    },
    {
     "probe": "command",
-    "command": "data get storage adapt:demo pp",
+    "command": "data get storage adapt:demo passTargetBefore",
     "op": "match",
     "value": "contents: 0b",
-    "text": "none of the three piglins turned on the player in the four seconds after the gold ore broke"
+    "text": "the real piglin initially tolerated the actor in gold armor"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo passTargetAfter",
+    "op": "match",
+    "value": "contents: 0b",
+    "text": "Piglin Pass prevented the piglin from choosing the miner after the real gold break"
    }
   ],
   "beats": [
    {
-    "verb": "wait",
-    "ticks": 20
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 3,
+    "ticks": 4
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     -1.5,
-     0.5,
-     0.5
-    ]
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[tag=passPiglin,distance=..12,limit=1] on target if entity @s[name={actor}] run data modify storage adapt:demo passTargetBefore set value 1b"
    },
    {
     "verb": "mark",
@@ -4639,67 +4830,27 @@
     "hold": [
      "attack"
     ],
+    "ticks": 27
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[tag=passPiglin,distance=..12,limit=1] on target if entity @s[name={actor}] run data modify storage adapt:demo passTargetAfter set value 1b"
+   },
+   {
+    "verb": "wait",
     "ticks": 20
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.4,
-     -2.0
-    ]
+    "verb": "command",
+    "text": "execute at {actor} as @e[tag=passPiglin,distance=..12,limit=1] on target if entity @s[name={actor}] run data modify storage adapt:demo passTargetAfter set value 1b"
    },
    {
     "verb": "wait",
-    "ticks": 12
+    "ticks": 20
    },
    {
     "verb": "command",
-    "text": "execute as @e[type=minecraft:piglin,tag=pp] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo pp set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 12
-   },
-   {
-    "verb": "command",
-    "text": "execute as @e[type=minecraft:piglin,tag=pp] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo pp set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 12
-   },
-   {
-    "verb": "command",
-    "text": "execute as @e[type=minecraft:piglin,tag=pp] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo pp set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 12
-   },
-   {
-    "verb": "command",
-    "text": "execute as @e[type=minecraft:piglin,tag=pp] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo pp set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 12
-   },
-   {
-    "verb": "command",
-    "text": "execute as @e[type=minecraft:piglin,tag=pp] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo pp set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 12
-   },
-   {
-    "verb": "command",
-    "text": "execute as @e[type=minecraft:piglin,tag=pp] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo pp set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
+    "text": "execute at {actor} as @e[tag=passPiglin,distance=..12,limit=1] on target if entity @s[name={actor}] run data modify storage adapt:demo passTargetAfter set value 1b"
    }
   ],
   "claim": false,
@@ -4719,12 +4870,15 @@
   "level": 3,
   "maxTicks": 260,
   "pre": [
+   "execute at {actor} run fill ~-4 ~-1 ~-6 ~4 ~-1 ~3 minecraft:blackstone",
+   "execute at {actor} run fill ~-4 ~ ~-6 ~4 ~4 ~3 minecraft:air",
+   "execute at {actor} run tp @e[type=minecraft:piglin,distance=..16] ~ -200 ~",
    "item replace entity {actor} armor.head with minecraft:golden_helmet",
-   "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe",
-   "execute at {actor} as @e[type=minecraft:piglin,distance=..8] run attribute @s minecraft:movement_speed base set 0",
-   "execute at {actor} as @e[type=minecraft:piglin,distance=..8] run tag @s add pp",
-   "execute at {actor} run setblock ~-2 ~ ~ minecraft:nether_gold_ore",
-   "data modify storage adapt:demo pp set value 0b"
+   "item replace entity {actor} hotbar.0 with minecraft:netherite_pickaxe",
+   "execute at {actor} run summon minecraft:piglin ~2.6 ~ ~-2 {Tags:[\"passPiglin\"],Silent:1b,IsImmuneToZombification:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],equipment:{mainhand:{id:\"minecraft:crossbow\",count:1}}}",
+   "execute at {actor} run setblock ~ ~1 ~-2 minecraft:nether_gold_ore",
+   "data modify storage adapt:demo passTargetBefore set value 0b",
+   "data modify storage adapt:demo passTargetAfter set value 0b"
   ],
   "prelude": [
    {
@@ -4813,7 +4967,7 @@
   "maxTicks": 319,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe",
-   "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~2 ~-5 minecraft:netherrack",
+   "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~2 ~-5 minecraft:stone",
    "execute at {actor} run setblock ~ ~ ~-3 minecraft:lava",
    "scoreboard objectives add adaptdemo dummy",
    "scoreboard players set #seal adaptdemo 0"
@@ -4828,8 +4982,7 @@
     "verb": "lookAt"
    }
   ],
-  "set": "arena",
-  "world": "minecraft:the_nether"
+  "set": "arena"
  },
  "ranged-1": {
   "assert": [
@@ -4858,11 +5011,19 @@
     "yaw": 180
    },
    {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 5,
+    "verb": "keys"
+   },
+   {
     "name": "trigger",
     "verb": "mark"
    },
    {
     "hold": [
+     "sneak",
      "attack"
     ],
     "ticks": 60,
@@ -4885,13 +5046,14 @@
    "adaptqa demo mutate {actor} pickaxe ranged",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/ranged/first 3",
-   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/ranged/first"
+   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/ranged/first",
+   "adaptqa demo luck {actor} adapt:mutated/pickaxe/adapt/ranged/first"
   ],
   "level": 3,
   "maxTicks": 180,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
-   "execute at {actor} run summon minecraft:zombie ~3 ~ ~1 {Silent:1b,PersistenceRequired:1b,Tags:[\"pk_shard\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
+   "execute at {actor} run summon minecraft:zombie ~3 ~ ~1 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,Tags:[\"pk_shard\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
    "execute at {actor} as @e[tag=pk_shard,distance=..24] run item replace entity @s armor.head with minecraft:iron_helmet"
   ],
   "prelude": [
@@ -4993,8 +5155,8 @@
     "command": "data get entity @e[type=minecraft:zombie,tag=pk_target,limit=1] Health",
     "op": "match",
     "probe": "command",
-    "text": "the arrow from the stone footing hits the target",
-    "value": "data: \\d{1,2}(?:\\.\\d+)?f"
+    "text": "a half-drawn arrow deals a fixed 3, leaving 97.2 on the leather-helmed zombie; four Stone Skin stacks add 20% and take it below 96.9",
+    "value": "data: (?:(?:\\d|[1-8]\\d|9[0-5])\\.\\d+|96\\.[0-8]\\d*)f"
    }
   ],
   "beats": [
@@ -5003,14 +5165,14 @@
     "verb": "wait"
    },
    {
-    "text": "effect give {actor} minecraft:resistance 30 2 true",
+    "text": "effect give {actor} minecraft:resistance 30 3 true",
     "verb": "command"
    },
    {
     "offset": [
      0.5,
      1.0,
-     -9.5
+     -3.5
     ],
     "verb": "lookAt"
    },
@@ -5022,7 +5184,7 @@
     "hold": [
      "use"
     ],
-    "ticks": 24,
+    "ticks": 10,
     "verb": "keys"
    },
    {
@@ -5054,15 +5216,14 @@
    "item replace entity {actor} weapon.mainhand with minecraft:bow",
    "item replace entity {actor} hotbar.1 with minecraft:arrow 16",
    "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:stone",
-   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-10 {Silent:1b,PersistenceRequired:1b,Tags:[\"pk_target\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
-   "execute at {actor} as @e[tag=pk_target,distance=..24] run item replace entity @s armor.head with minecraft:iron_helmet"
+   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,Tags:[\"pk_target\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}"
   ],
   "prelude": [
    {
     "offset": [
      0.5,
      1.0,
-     -9.5
+     -3.5
     ],
     "verb": "lookAt"
    }
@@ -5114,7 +5275,7 @@
      "sneak",
      "attack"
     ],
-    "ticks": 30,
+    "ticks": 100,
     "verb": "keys"
    },
    {
@@ -5141,7 +5302,7 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/rift/first"
   ],
   "level": 3,
-  "maxTicks": 331,
+  "maxTicks": 401,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "item replace entity {actor} container.1 with minecraft:dirt 64",
@@ -5971,6 +6132,13 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed Salvage Scan stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at @e[type=minecraft:marker,tag=pk_sunk,limit=1] if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..0.5]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the underwater scan outlines the sunken chest, which Quarry Sense alone never marks"
    }
   ],
   "beats": [
@@ -6031,6 +6199,8 @@
    "execute at {actor} run fill ~-4 ~0 ~-6 ~4 ~3 ~1 minecraft:water",
    "execute at {actor} run setblock ~3 ~0 ~-4 minecraft:chest",
    "execute at {actor} run setblock ~-3 ~0 ~-5 minecraft:barrel",
+   "kill @e[type=minecraft:marker,tag=pk_sunk]",
+   "execute at {actor} align xyz run summon minecraft:marker ~3 ~ ~-4 {Tags:[\"pk_sunk\"]}",
    "effect give {actor} minecraft:water_breathing 120 0 true",
    "effect give {actor} minecraft:conduit_power 120 0 true"
   ],
@@ -6055,10 +6225,10 @@
     "text": "a landed Quench Strike stamps its cooldown"
    },
    {
-    "command": "execute at {actor} if block ~ ~ ~-3 minecraft:obsidian",
+    "command": "execute at {actor} if block ~ ~2 ~-2 minecraft:obsidian",
     "op": "match",
     "probe": "command",
-    "text": "the lava behind the mined block is quenched to obsidian",
+    "text": "the lava source behind the mined ceiling block turns to obsidian; no water can reach it, so without the ability it stays lava",
     "value": "Test passed"
    }
   ],
@@ -6070,8 +6240,8 @@
    {
     "offset": [
      0.5,
-     0.5,
-     -1.5
+     2.3,
+     -0.7
     ],
     "verb": "lookAt"
    },
@@ -6083,7 +6253,7 @@
     "hold": [
      "attack"
     ],
-    "ticks": 30,
+    "ticks": 40,
     "verb": "keys"
    },
    {
@@ -6097,7 +6267,7 @@
   ],
   "claim": false,
   "expect": {
-   "visual": "Mining a block that touches lava while standing in water turns the lava to obsidian."
+   "visual": "Standing in a flooded pocket, the miner breaks the ceiling block beside a lava pocket and the lava sets into obsidian."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -6109,13 +6279,15 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/seaborne/third"
   ],
   "level": 3,
-  "maxTicks": 170,
+  "maxTicks": 190,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe",
    "enchant {actor} minecraft:efficiency 5",
-   "execute at {actor} run fill ~-2 ~-1 ~-4 ~2 ~2 ~-2 minecraft:stone",
-   "execute at {actor} run fill ~-1 ~0 ~-1 ~1 ~1 ~1 minecraft:water",
-   "execute at {actor} run setblock ~ ~ ~-3 minecraft:lava",
+   "execute at {actor} run fill ~-3 ~-1 ~-4 ~3 ~4 ~3 minecraft:stone hollow",
+   "execute at {actor} run fill ~-2 ~2 ~-3 ~2 ~3 ~2 minecraft:stone",
+   "execute at {actor} run fill ~-2 ~0 ~-3 ~2 ~1 ~-2 minecraft:stone",
+   "execute at {actor} run fill ~-2 ~0 ~-1 ~2 ~1 ~2 minecraft:water",
+   "execute at {actor} run setblock ~ ~2 ~-2 minecraft:lava",
    "effect give {actor} minecraft:water_breathing 120 0 true",
    "effect give {actor} minecraft:conduit_power 120 0 true"
   ],
@@ -6123,8 +6295,8 @@
    {
     "offset": [
      0.5,
-     0.5,
-     -1.5
+     2.3,
+     -0.7
     ],
     "verb": "lookAt"
    }
@@ -6305,7 +6477,7 @@
   "maxTicks": 170,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
-   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-2 {Silent:1b,PersistenceRequired:1b,Tags:[\"pk_prey\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,Tags:[\"pk_prey\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
    "execute at {actor} as @e[tag=pk_prey,distance=..24] run item replace entity @s armor.head with minecraft:iron_helmet"
   ],
   "prelude": [
@@ -6436,6 +6608,10 @@
     "verb": "wait"
    },
    {
+    "text": "execute store result score #wv0 adaptdemo run attribute {actor} minecraft:attack_damage get 100",
+    "verb": "command"
+   },
+   {
     "offset": [
      0.5,
      1.5,
@@ -6459,7 +6635,7 @@
      "sneak",
      "attack"
     ],
-    "ticks": 30,
+    "ticks": 100,
     "verb": "keys"
    },
    {
@@ -6498,16 +6674,15 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/swords/first"
   ],
   "level": 3,
-  "maxTicks": 331,
+  "maxTicks": 401,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
    "execute at {actor} run fill ~-4 ~0 ~-4 ~4 ~4 ~-3 minecraft:stone",
    "execute at {actor} run fill ~-1 ~0 ~-4 ~1 ~2 ~-3 minecraft:diamond_ore",
    "scoreboard objectives add adaptdemo dummy",
-   "execute store result score #wv adaptdemo run attribute {actor} minecraft:attack_damage get 100",
-   "scoreboard objectives add adaptdemo dummy",
-   "execute store result score #wv0 adaptdemo run attribute {actor} minecraft:attack_damage get 100"
+   "scoreboard players set #wv adaptdemo 0",
+   "scoreboard players set #wv0 adaptdemo 0"
   ],
   "prelude": [
    {
@@ -7400,6 +7575,9 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run setblock ~ ~1 ~-3 minecraft:barrier",
+   "execute at {actor} run setblock ~-1 ~1 ~-2 minecraft:barrier",
+   "execute at {actor} run setblock ~1 ~1 ~-2 minecraft:barrier",
    "scoreboard objectives add adaptdemo dummy"
   ],
   "prelude": [
@@ -7575,7 +7753,7 @@
   "maxTicks": 400,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
-   "execute at {actor} run summon minecraft:zombie ~0 ~ ~3 {Silent:1b,PersistenceRequired:1b,Tags:[\"pk_punch\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~ ~3 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,Tags:[\"pk_punch\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
    "execute at {actor} as @e[tag=pk_punch,distance=..24] run item replace entity @s armor.head with minecraft:iron_helmet",
    "item replace entity {actor} hotbar.8 with minecraft:air"
   ],
@@ -7811,7 +7989,7 @@
   "maxTicks": 170,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
-   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-4 {Silent:1b,PersistenceRequired:1b,Tags:[\"pk_slide\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,Tags:[\"pk_slide\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
    "execute at {actor} as @e[tag=pk_slide,distance=..24] run item replace entity @s armor.head with minecraft:iron_helmet",
    "scoreboard objectives add adaptdemo dummy",
    "scoreboard players set #slide adaptdemo 0"
@@ -7831,5 +8009,105 @@
    }
   ],
   "set": "arena"
+ },
+ "architect-1": {
+  "assert": [
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:stone_bricks 0",
+    "op": "match",
+    "value": "Found ([0-9]|[1-5][0-9]) matching",
+    "text": "the stone walls and ceiling around the bore are swapped for bricks from the off-hand stack of 64"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:torch 0",
+    "op": "match",
+    "value": "Found 1 matching",
+    "text": "one of the two carried torches goes down in the tunnel"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "sneak",
+     "attack"
+    ],
+    "ticks": 30,
+    "verb": "press"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Sneak-boring into the rock lines the new tunnel's walls and ceiling with the off-hand bricks and sets a torch on its floor."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} pickaxe architect",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5",
+   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/architect/first 3"
+  ],
+  "level": 3,
+  "maxTicks": 170,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
+   "item replace entity {actor} weapon.offhand with minecraft:stone_bricks 64",
+   "give {actor} minecraft:torch 2",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "pickaxe-tunnel",
+  "proofAssert": [
+   {
+    "text": "stone around the bore turns into the off-hand bricks",
+    "probe": "client",
+    "path": [
+     "seen",
+     "block",
+     "minecraft:stone_bricks"
+    ],
+    "op": "after>=",
+    "value": 5,
+    "since": "trigger"
+   },
+   {
+    "text": "a torch is set on the tunnel floor",
+    "probe": "client",
+    "path": [
+     "seen",
+     "block",
+     "minecraft:torch"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  }
 }

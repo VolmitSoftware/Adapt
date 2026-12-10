@@ -123,7 +123,7 @@ const customRecipes = [
 ]
 
 export const brewingBehaviorCases = new Map(customRecipes.map(recipe => [recipe.name, {
-    stage: recipe.name.replace('brewing-', 'brew-'),
+    stage: `brew-${recipe.name.slice(recipe.name.indexOf('/') + 1)}`,
     sound: `minecraft:${recipe.sound}`, soundVolume: recipe.soundVolume, soundPitch: recipe.soundPitch, particle: recipe.particle, particleOffset: recipe.particleOffset,
     negativeWindowTicks: 1,
     trigger: input => brew(input, { ...recipe, custom: true }),
@@ -134,6 +134,8 @@ brewingBehaviorCases.set('adapt:brewing/lingering', {
     stage: 'brew-lingering', negativeWindowTicks: 1,
     sound: 'minecraft:entity.ender_dragon.flap', soundVolume: 0.3, soundPitch: 1.2, particle: 'dragon_breath',
     trigger: input => brew(input, { name: 'adapt:brewing/lingering', ingredient: 'sugar', custom: false }),
+    // The added Speed duration grows with level; brew time is noise and must not be the scaled quantity.
+    quantity: ({ active }) => active.received.effects.find(candidate => candidate.name === 'Speed')?.duration ?? 0,
     verify: input => {
         verifyVanilla(input)
         const effect = input.active.received.effects.find(candidate => candidate.name === 'Speed')

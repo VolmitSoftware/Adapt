@@ -140,7 +140,8 @@
    "adapt set skill enchanting 30 player={actor}",
    "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting ranged",
-   "adaptqa demo learn {actor} adapt:enchanting/upgrade/arcane_hand 5"
+   "adaptqa demo learn {actor} adapt:enchanting/upgrade/arcane_hand 5",
+   "adaptqa demo config {actor} adapt:enchanting/upgrade/arcane_hand libraryChanceBase 1"
   ],
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",

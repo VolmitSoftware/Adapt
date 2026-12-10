@@ -1,0 +1,960 @@
+{
+ "source": "hidden Fabric 26.1.2 client through ViaVersion and ViaBackwards to Paper 26.3; packets as the server handles them, one client tick",
+ "notes": [
+  "26.3 has no swing packet: a main-hand arm_animation arrives as Punch, an off-hand one is dropped"
+ ],
+ "cases": [
+  {
+   "case": "a-paper-stone",
+   "scene": {
+    "main": "paper",
+    "off": null,
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 17.223436,
+    "block": {
+     "name": "stone",
+     "position": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "intersect": [
+      100.5,
+      -59.0,
+      102.5003
+     ]
+    }
+   },
+   "packets": [
+    {
+     "p": "UseItemOn",
+     "hand": "MAIN_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.0,
+      102.5003
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 1
+    },
+    {
+     "p": "UseItem",
+     "hand": "MAIN_HAND",
+     "seq": 2,
+     "rot": [
+      0.0,
+      17.22
+     ]
+    },
+    {
+     "p": "UseItemOn",
+     "hand": "OFF_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.0,
+      102.5003
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 3
+    }
+   ]
+  },
+  {
+   "case": "b-template-stone",
+   "scene": {
+    "main": "paper",
+    "off": null,
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 17.223436,
+    "block": {
+     "name": "stone",
+     "position": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "intersect": [
+      100.5,
+      -59.0,
+      102.5003
+     ]
+    }
+   },
+   "packets": [
+    {
+     "p": "UseItemOn",
+     "hand": "MAIN_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.0,
+      102.5003
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 1
+    },
+    {
+     "p": "UseItem",
+     "hand": "MAIN_HAND",
+     "seq": 2,
+     "rot": [
+      0.0,
+      17.22
+     ]
+    },
+    {
+     "p": "UseItemOn",
+     "hand": "OFF_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.0,
+      102.5003
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 3
+    }
+   ]
+  },
+  {
+   "case": "c-paper-chest",
+   "scene": {
+    "main": "paper",
+    "off": null,
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 20.430363,
+    "block": {
+     "name": "chest",
+     "position": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "intersect": [
+      100.5,
+      -59.125,
+      102.5001
+     ]
+    }
+   },
+   "packets": [
+    {
+     "p": "UseItemOn",
+     "hand": "MAIN_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.125,
+      102.5001
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 7
+    },
+    {
+     "p": "Punch"
+    }
+   ]
+  },
+  {
+   "case": "d-sneak-paper-chest",
+   "scene": {
+    "main": "paper",
+    "off": null,
+    "sneak": true,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 11.172136,
+    "block": {
+     "name": "chest",
+     "position": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "intersect": [
+      100.5,
+      -59.125,
+      102.5008
+     ]
+    }
+   },
+   "packets": [
+    {
+     "p": "UseItemOn",
+     "hand": "MAIN_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.125,
+      102.5008
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 8
+    },
+    {
+     "p": "UseItem",
+     "hand": "MAIN_HAND",
+     "seq": 9,
+     "rot": [
+      0.0,
+      11.17
+     ]
+    },
+    {
+     "p": "UseItemOn",
+     "hand": "OFF_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.125,
+      102.5008
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 10
+    }
+   ]
+  },
+  {
+   "case": "e-stone-stone",
+   "scene": {
+    "main": "stone",
+    "off": null,
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 17.223436,
+    "block": {
+     "name": "stone",
+     "position": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "intersect": [
+      100.5,
+      -59.0,
+      102.5003
+     ]
+    }
+   },
+   "packets": [
+    {
+     "p": "UseItemOn",
+     "hand": "MAIN_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.0,
+      102.5003
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 11
+    },
+    {
+     "p": "Punch"
+    }
+   ]
+  },
+  {
+   "case": "f1-empty-offstone-stone",
+   "scene": {
+    "main": null,
+    "off": "stone",
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 17.223436,
+    "block": {
+     "name": "stone",
+     "position": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "intersect": [
+      100.5,
+      -59.0,
+      102.5003
+     ]
+    }
+   },
+   "packets": [
+    {
+     "p": "UseItemOn",
+     "hand": "MAIN_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.0,
+      102.5003
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 12
+    },
+    {
+     "p": "UseItemOn",
+     "hand": "OFF_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.0,
+      102.5003
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 13
+    }
+   ]
+  },
+  {
+   "case": "f2-paper-offpaper-stone",
+   "scene": {
+    "main": "paper",
+    "off": "paper",
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 17.223436,
+    "block": {
+     "name": "stone",
+     "position": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "intersect": [
+      100.5,
+      -59.0,
+      102.5003
+     ]
+    }
+   },
+   "packets": [
+    {
+     "p": "UseItemOn",
+     "hand": "MAIN_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.0,
+      102.5003
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 14
+    },
+    {
+     "p": "UseItem",
+     "hand": "MAIN_HAND",
+     "seq": 15,
+     "rot": [
+      0.0,
+      17.22
+     ]
+    },
+    {
+     "p": "UseItemOn",
+     "hand": "OFF_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.0,
+      102.5003
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 16
+    },
+    {
+     "p": "UseItem",
+     "hand": "OFF_HAND",
+     "seq": 17,
+     "rot": [
+      0.0,
+      17.22
+     ]
+    }
+   ]
+  },
+  {
+   "case": "f3-paper-offstone-stone",
+   "scene": {
+    "main": "paper",
+    "off": "stone",
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 17.223436,
+    "block": {
+     "name": "stone",
+     "position": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "intersect": [
+      100.5,
+      -59.0,
+      102.5003
+     ]
+    }
+   },
+   "packets": [
+    {
+     "p": "UseItemOn",
+     "hand": "MAIN_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.0,
+      102.5003
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 18
+    },
+    {
+     "p": "UseItem",
+     "hand": "MAIN_HAND",
+     "seq": 19,
+     "rot": [
+      0.0,
+      17.22
+     ]
+    },
+    {
+     "p": "UseItemOn",
+     "hand": "OFF_HAND",
+     "pos": [
+      100,
+      -60,
+      102
+     ],
+     "face": "UP",
+     "loc": [
+      100.5,
+      -59.0,
+      102.5003
+     ],
+     "inside": false,
+     "worldBorderHit": false,
+     "seq": 20
+    }
+   ]
+  },
+  {
+   "case": "g1-zombie-wall",
+   "scene": {
+    "main": "paper",
+    "off": null,
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 20.777334,
+    "block": {
+     "name": "stone",
+     "position": [
+      100,
+      -60,
+      104
+     ],
+     "face": "NORTH",
+     "intersect": [
+      100.5,
+      -59.70778830233038,
+      104.0
+     ]
+    },
+    "entity": {
+     "id": 216,
+     "name": "zombie",
+     "position": [
+      100.5,
+      -60,
+      102.5
+     ],
+     "width": 0.6,
+     "height": 1.95
+    }
+   },
+   "packets": [
+    {
+     "p": "Interact",
+     "hand": "MAIN_HAND",
+     "entity": 216,
+     "loc": [
+      0.0,
+      0.9751,
+      -0.3
+     ],
+     "sneak": false
+    },
+    {
+     "p": "UseItem",
+     "hand": "MAIN_HAND",
+     "seq": 4,
+     "rot": [
+      0.0,
+      20.78
+     ]
+    },
+    {
+     "p": "Interact",
+     "hand": "OFF_HAND",
+     "entity": 216,
+     "loc": [
+      0.0,
+      0.9751,
+      -0.3
+     ],
+     "sneak": false
+    }
+   ]
+  },
+  {
+   "case": "g2-zombie-air",
+   "scene": {
+    "main": "paper",
+    "off": null,
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 20.777334,
+    "entity": {
+     "id": 246,
+     "name": "zombie",
+     "position": [
+      100.5,
+      -60,
+      102.5
+     ],
+     "width": 0.6,
+     "height": 1.95
+    }
+   },
+   "packets": [
+    {
+     "p": "Interact",
+     "hand": "MAIN_HAND",
+     "entity": 246,
+     "loc": [
+      0.0,
+      0.9751,
+      -0.3
+     ],
+     "sneak": false
+    },
+    {
+     "p": "UseItem",
+     "hand": "MAIN_HAND",
+     "seq": 5,
+     "rot": [
+      0.0,
+      20.78
+     ]
+    },
+    {
+     "p": "Interact",
+     "hand": "OFF_HAND",
+     "entity": 246,
+     "loc": [
+      0.0,
+      0.9751,
+      -0.3
+     ],
+     "sneak": false
+    }
+   ]
+  },
+  {
+   "case": "g3-villager",
+   "scene": {
+    "main": "paper",
+    "off": null,
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 20.777334,
+    "entity": {
+     "id": 179,
+     "name": "villager",
+     "position": [
+      100.5,
+      -60,
+      102.5
+     ],
+     "width": 0.6,
+     "height": 1.95
+    }
+   },
+   "packets": [
+    {
+     "p": "Interact",
+     "hand": "MAIN_HAND",
+     "entity": 179,
+     "loc": [
+      0.0,
+      0.9751,
+      -0.3
+     ],
+     "sneak": false
+    },
+    {
+     "p": "Punch"
+    }
+   ]
+  },
+  {
+   "case": "g4-zombie-3.8",
+   "scene": {
+    "main": "paper",
+    "off": null,
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 10.441642,
+    "entity": {
+     "id": 1,
+     "name": "zombie",
+     "position": [
+      100.5,
+      -60,
+      104.3
+     ],
+     "width": 0.6,
+     "height": 1.95
+    }
+   },
+   "packets": [
+    {
+     "p": "UseItem",
+     "hand": "MAIN_HAND",
+     "seq": 6,
+     "rot": [
+      0.0,
+      10.44
+     ]
+    }
+   ]
+  },
+  {
+   "case": "g5-zombie-wall-offpaper",
+   "scene": {
+    "main": "paper",
+    "off": "paper",
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 20.777334,
+    "block": {
+     "name": "stone",
+     "position": [
+      100,
+      -60,
+      104
+     ],
+     "face": "NORTH",
+     "intersect": [
+      100.5,
+      -59.70778830233038,
+      104.0
+     ]
+    },
+    "entity": {
+     "id": 261,
+     "name": "zombie",
+     "position": [
+      100.5,
+      -60,
+      102.5
+     ],
+     "width": 0.6,
+     "height": 1.95
+    }
+   },
+   "packets": [
+    {
+     "p": "Interact",
+     "hand": "MAIN_HAND",
+     "entity": 261,
+     "loc": [
+      0.0,
+      0.9751,
+      -0.3
+     ],
+     "sneak": false
+    },
+    {
+     "p": "UseItem",
+     "hand": "MAIN_HAND",
+     "seq": 7,
+     "rot": [
+      0.0,
+      20.78
+     ]
+    },
+    {
+     "p": "Interact",
+     "hand": "OFF_HAND",
+     "entity": 261,
+     "loc": [
+      0.0,
+      0.9751,
+      -0.3
+     ],
+     "sneak": false
+    },
+    {
+     "p": "UseItem",
+     "hand": "OFF_HAND",
+     "seq": 8,
+     "rot": [
+      0.0,
+      20.78
+     ]
+    }
+   ]
+  },
+  {
+   "case": "g6-rottenflesh-zombie-wall",
+   "scene": {
+    "main": "rotten_flesh",
+    "off": null,
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": 20.777334,
+    "block": {
+     "name": "stone",
+     "position": [
+      100,
+      -60,
+      104
+     ],
+     "face": "NORTH",
+     "intersect": [
+      100.5,
+      -59.70778830233038,
+      104.0
+     ]
+    },
+    "entity": {
+     "id": 272,
+     "name": "zombie",
+     "position": [
+      100.5,
+      -60,
+      102.5
+     ],
+     "width": 0.6,
+     "height": 1.95
+    }
+   },
+   "packets": [
+    {
+     "p": "Interact",
+     "hand": "MAIN_HAND",
+     "entity": 272,
+     "loc": [
+      0.0,
+      0.9751,
+      -0.3
+     ],
+     "sneak": false
+    },
+    {
+     "p": "UseItem",
+     "hand": "MAIN_HAND",
+     "seq": 9,
+     "rot": [
+      0.0,
+      20.78
+     ]
+    },
+    {
+     "p": "Interact",
+     "hand": "OFF_HAND",
+     "entity": 272,
+     "loc": [
+      0.0,
+      0.9751,
+      -0.3
+     ],
+     "sneak": false
+    }
+   ]
+  },
+  {
+   "case": "h-paper-air",
+   "scene": {
+    "main": "paper",
+    "off": null,
+    "sneak": false,
+    "position": [
+     100.5,
+     -60.0,
+     100.5
+    ],
+    "yaw": 0.0,
+    "pitch": -60.0
+   },
+   "packets": [
+    {
+     "p": "UseItem",
+     "hand": "MAIN_HAND",
+     "seq": 32,
+     "rot": [
+      0.0,
+      -60.0
+     ]
+    }
+   ]
+  }
+ ]
+}

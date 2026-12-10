@@ -1,0 +1,216 @@
+{
+  "absent:architect/gravity_shift@26.3": {
+    "kind": "adaptation",
+    "skill": "architect",
+    "target": "adapt:architect/gravity_shift",
+    "control": "adapt:architect/foundation",
+    "gate": "Bukkit has no gravity frames (EngineFeature.GRAVITY_FRAMES)",
+    "versions": [
+      "26.3"
+    ],
+    "surfaces": [
+      "skillMenu",
+      "masterworkMenu",
+      "learn",
+      "permissions"
+    ]
+  },
+  "absent:golem/copper_frame@1.21.1": {
+    "kind": "adaptation",
+    "skill": "golemancy",
+    "target": "adapt:golem/copper_frame",
+    "control": "adapt:golem/frost_frame",
+    "gate": "copper golems arrive in Minecraft 1.21.9",
+    "versions": [
+      "1.21.1"
+    ],
+    "lane": "modded",
+    "reference": "26.1.2",
+    "surfaces": [
+      "skillMenu",
+      "masterworkMenu",
+      "learn",
+      "permissions"
+    ]
+  },
+  "absent:golem/sorter_core@1.21.1": {
+    "kind": "adaptation",
+    "skill": "golemancy",
+    "target": "adapt:golem/sorter_core",
+    "control": "adapt:golem/gatherer_core",
+    "gate": "copper golems arrive in Minecraft 1.21.9",
+    "versions": [
+      "1.21.1"
+    ],
+    "lane": "modded",
+    "reference": "26.1.2",
+    "surfaces": [
+      "skillMenu",
+      "masterworkMenu",
+      "learn",
+      "permissions",
+      "guide",
+      "give",
+      "recipe"
+    ],
+    "guide": {
+      "target": [
+        "sort",
+        "core-sorter",
+        "node-input"
+      ],
+      "control": [
+        "gather",
+        "core-gatherer"
+      ]
+    },
+    "give": {
+      "target": [
+        "golemancy/core/sorter",
+        "golemancy/node/input",
+        "golemancy/node/filter"
+      ],
+      "control": [
+        "golemancy/core/gatherer"
+      ]
+    },
+    "recipes": {
+      "target": [
+        "adapt:golemancy-sorter-core",
+        "adapt:golemancy-input-node",
+        "adapt:golemancy-filter-node"
+      ],
+      "control": [
+        "adapt:golemancy-gatherer-core"
+      ]
+    }
+  },
+  "absent:mastery/golemancy/logistics@1.21.1": {
+    "kind": "mastery",
+    "skill": "golemancy",
+    "target": "adapt:golemancy/logistics",
+    "control": "adapt:golemancy/golems",
+    "gate": "without copper golems (Minecraft 1.21.9) only one member is registered",
+    "versions": [
+      "1.21.1"
+    ],
+    "lane": "modded",
+    "reference": "26.1.2",
+    "surfaces": [
+      "masterworkMenu"
+    ]
+  },
+  "absent:golem/copper_frame@1.20.1": {
+    "kind": "adaptation",
+    "skill": "golemancy",
+    "target": "adapt:golem/copper_frame",
+    "control": "adapt:golem/frost_frame",
+    "gate": "copper golems arrive in Minecraft 1.21.9",
+    "versions": [
+      "1.20.1"
+    ],
+    "lane": "modded",
+    "reference": "26.1.2",
+    "surfaces": [
+      "skillMenu",
+      "masterworkMenu",
+      "learn",
+      "permissions"
+    ]
+  },
+  "absent:golem/sorter_core@1.20.1": {
+    "kind": "adaptation",
+    "skill": "golemancy",
+    "target": "adapt:golem/sorter_core",
+    "control": "adapt:golem/gatherer_core",
+    "gate": "copper golems arrive in Minecraft 1.21.9",
+    "versions": [
+      "1.20.1"
+    ],
+    "lane": "modded",
+    "reference": "26.1.2",
+    "surfaces": [
+      "skillMenu",
+      "masterworkMenu",
+      "learn",
+      "permissions",
+      "guide",
+      "give",
+      "recipe"
+    ],
+    "guide": {
+      "target": [
+        "sort",
+        "core-sorter",
+        "node-input"
+      ],
+      "control": [
+        "gather",
+        "core-gatherer"
+      ]
+    },
+    "give": {
+      "target": [
+        "golemancy/core/sorter",
+        "golemancy/node/input",
+        "golemancy/node/filter"
+      ],
+      "control": [
+        "golemancy/core/gatherer"
+      ]
+    },
+    "recipes": {
+      "target": [
+        "adapt:golemancy-sorter-core",
+        "adapt:golemancy-input-node",
+        "adapt:golemancy-filter-node"
+      ],
+      "control": [
+        "adapt:golemancy-gatherer-core"
+      ]
+    }
+  },
+  "absent:mastery/golemancy/logistics@1.20.1": {
+    "kind": "mastery",
+    "skill": "golemancy",
+    "target": "adapt:golemancy/logistics",
+    "control": "adapt:golemancy/golems",
+    "gate": "without copper golems (Minecraft 1.21.9) only one member is registered",
+    "versions": [
+      "1.20.1"
+    ],
+    "lane": "modded",
+    "reference": "26.1.2",
+    "surfaces": [
+      "masterworkMenu"
+    ]
+  },
+  "absent:item/mixed_splash@26.3": {
+    "kind": "item",
+    "skill": "brewing",
+    "item": "adapt:mixed_splash",
+    "target": "adapt:mixed_splash",
+    "control": "adapt:brewing/tool/bandolier",
+    "gate": "Mixed Splash is registered only where declared content exists (modded); on Bukkit the Witch's Shelf mix stays a vanilla splash potion",
+    "versions": [
+      "26.3"
+    ],
+    "surfaces": [
+      "give",
+      "registry",
+      "mix"
+    ],
+    "give": {
+      "target": [
+        "mixed_splash",
+        "adapt:mixed_splash"
+      ],
+      "control": [
+        "brewing/tool/bandolier"
+      ]
+    },
+    "registry": {
+      "control": "minecraft:splash_potion"
+    }
+  }
+}

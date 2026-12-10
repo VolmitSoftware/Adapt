@@ -13,7 +13,9 @@
       "execute at {actor} run gamerule show_advancement_messages false",
       "adaptqa demo give {actor} 0 blank_core 1",
       "adaptqa demo give {actor} 1 crook 1",
-      "execute at {actor} run summon minecraft:snow_golem ~0 ~0 ~-2.5 {Tags:[\"adapt-qa-golemancy-golem\"],Rotation:[0.0f,0.0f],NoAI:1b}"
+      "execute at {actor} run fill ~-2 ~-1 ~-4 ~2 ~-1 ~1 minecraft:packed_ice",
+      "execute at {actor} run fill ~-2 ~ ~-4 ~2 ~2 ~1 minecraft:air",
+      "execute at {actor} run summon minecraft:snow_golem ~0 ~0 ~-2 {Tags:[\"adapt-qa-golemancy-golem\"],Rotation:[0.0f,0.0f],NoAI:1b}"
     ],
     "prelude": [
       {
@@ -24,8 +26,8 @@
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.9,
-          -2.0
+          1.4,
+          -1.5
         ]
       }
     ],
@@ -50,21 +52,8 @@
         "key": "use"
       },
       {
-        "verb": "waitFor",
-        "timeout": 60,
-        "sound": "minecraft:block.enchantment_table.use"
-      },
-      {
         "verb": "wait",
-        "ticks": 53
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run data merge entity @e[type=minecraft:snow_golem,limit=1,sort=nearest] {NoAI:0b}"
-      },
-      {
-        "verb": "wait",
-        "ticks": 20
+        "ticks": 100
       },
       {
         "verb": "slot",
@@ -72,7 +61,7 @@
       },
       {
         "verb": "wait",
-        "ticks": 40
+        "ticks": 15
       }
     ],
     "expect": {
@@ -154,48 +143,43 @@
       },
       {
         "verb": "wait",
-        "ticks": 14
+        "ticks": 24
       },
       {
-        "verb": "waitUi",
-        "screen": "panel",
-        "timeout": 80
+        "verb": "window",
+        "action": "click",
+        "slot": 75
       },
       {
         "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "waitUi",
-        "widget": "slot-12",
-        "timeout": 60
-      },
-      {
-        "verb": "point",
-        "widget": "slot-12",
         "ticks": 8
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 38
       },
       {
         "verb": "wait",
         "ticks": 16
       },
       {
-        "verb": "waitUi",
-        "widget": "slot-2",
-        "timeout": 60
+        "verb": "window",
+        "action": "click",
+        "slot": 76
       },
       {
-        "verb": "point",
-        "widget": "slot-2",
+        "verb": "wait",
         "ticks": 8
       },
       {
-        "verb": "wait",
-        "ticks": 16
+        "verb": "window",
+        "action": "click",
+        "slot": 19
       },
       {
         "verb": "wait",
-        "ticks": 20
+        "ticks": 36
       },
       {
         "verb": "screenKey",
@@ -203,11 +187,7 @@
       },
       {
         "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "wait",
-        "ticks": 30
+        "ticks": 40
       }
     ],
     "expect": {
@@ -250,8 +230,10 @@
     ],
     "pre": [
       "execute at {actor} run gamerule show_advancement_messages false",
+      "execute at {actor} run fill ~-5 ~-1 ~-38 ~6 ~-1 ~7 minecraft:stone",
+      "execute at {actor} run fill ~-5 ~ ~-38 ~6 ~7 ~7 minecraft:air",
       "adaptqa demo give {actor} 1 crook 1",
-      "execute at {actor} run summon minecraft:iron_golem ~-1.5 ~0 ~-2.0 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"go\"],PlayerCreated:1b,Rotation:[0.0f,0.0f],NoAI:1b}",
+      "execute at {actor} run summon minecraft:iron_golem ~2 ~ ~2 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"go\"],PlayerCreated:1b,Rotation:[0.0f,0.0f],NoAI:1b}",
       "adaptqa demo bind {actor} go blank",
       "execute at {actor} run summon minecraft:husk ~0 ~0 ~-34 {Tags:[\"sicprey\"],NoAI:1b,PersistenceRequired:1b,Rotation:[0.0f,0.0f]}"
     ],
@@ -331,13 +313,49 @@
       },
       {
         "verb": "wait",
-        "ticks": 260
+        "ticks": 160
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 340
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp {actor} ~ ~7 ~"
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": -85
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 16
       }
     ],
     "expect": {
       "visual": "The Crook marks a husk 34 blocks away and the iron golem crosses the plate to kill it."
     },
-    "maxTicks": 420,
+    "maxTicks": 720,
     "camera": {
       "x": 30.0,
       "y": 8.0,
@@ -348,9 +366,9 @@
     "assert": [
       {
         "probe": "command",
-        "command": "execute if entity @e[type=minecraft:husk,tag=sicprey]",
+        "command": "execute unless entity @e[type=minecraft:husk,tag=sicprey,distance=..48]",
         "op": "match",
-        "value": "Test failed",
+        "value": "Test passed",
         "text": "the Sic signal reaches a husk 34 blocks away, past the 24 block base range, and the golem kills it"
       }
     ]

@@ -1,5 +1,8 @@
 import { createRequire } from 'node:module'
 import { serverSeesJumpKey, vanillaFlightToggle } from './client-input.mjs'
+import { vanillaClicks } from './vanilla-clicks.mjs'
+import { vanillaMovement } from './vanilla-movement.mjs'
+import { caseGuard } from './case-scope.mjs'
 
 const ADD = new Set(['on', 'addListener', 'once', 'prependListener', 'prependOnceListener'])
 const REMOVE = new Set(['removeListener', 'off'])
@@ -111,14 +114,21 @@ export function resilientCreateBot(createBot, { stallMs = 12000, attempts = 3, s
 /**
  * Replaces the harness's mineflayer createBot (resolved from the harness entry script) with the resilient one. Against
  * servers that never see the jump key, every bot also asks to fly on a double tap of jump, as the vanilla client does.
+ * Every bot's right clicks go out as the vanilla client sends them (vanilla-clicks.mjs), and it moves under the movement
+ * attributes the client reads (vanilla-movement.mjs). A bot's chat and packets stop for work of an aborted case
+ * (case-scope.mjs).
  */
 export function installResilientConnect(entry = process.argv[1], settings = {}) {
     const mineflayer = createRequire(entry)('mineflayer')
     if (mineflayer.createBot.resilientConnect) return
     const resilient = resilientCreateBot(mineflayer.createBot.bind(mineflayer), settings)
-    const wrapped = serverSeesJumpKey() ? resilient : options => {
+    const flightToggle = !serverSeesJumpKey()
+    const wrapped = options => {
         const bot = resilient(options)
-        bot.loadPlugin(vanillaFlightToggle)
+        bot.loadPlugin(vanillaClicks)
+        bot.loadPlugin(vanillaMovement)
+        bot.loadPlugin(caseGuard)
+        if (flightToggle) bot.loadPlugin(vanillaFlightToggle)
         return bot
     }
     wrapped.resilientConnect = true

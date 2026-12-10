@@ -1,3 +1,6 @@
+import { randomBytes } from 'node:crypto'
+import { fixtureJson } from './fixture-json.mjs'
+
 function point(actor, x, y, z) {
     return actor.bot.entity.position.clone().set(x, y, z)
 }
@@ -8,6 +11,11 @@ function count(actor, name) {
 
 function report(assertions, unlearned, active) {
     return { assertions, measurements: { unlearned, active } }
+}
+
+/** Measurements with no numeric leaf, for a case whose trigger cannot observe the quantity its level scales. */
+function qualitative(assertions, reason, unlearned, active) {
+    return { assertions, measurements: { scaling: reason, unlearned: JSON.stringify(unlearned), active: JSON.stringify(active) } }
 }
 
 function prepare(item) {
@@ -93,7 +101,8 @@ async function chalk(input) {
     const { actor, opponent, snapshot } = input
     const owned = new Set()
     const other = new Set()
-    const collect = set => entity => { if (entity.name === 'block_display') set.add(entity.id) }
+    const line = point(actor, 2.5, 100.5, 0.5)
+    const collect = set => entity => { if (entity.name === 'block_display' && entity.position.distanceTo(line) <= 4) set.add(entity.id) }
     const ownerListener = collect(owned)
     const otherListener = collect(other)
     actor.bot.on('entitySpawn', ownerListener)
@@ -110,7 +119,9 @@ async function chalk(input) {
         actor.bot.activateItem()
         actor.bot.deactivateItem()
         await actor.bot.waitForTicks(5)
-        return { drawn, cleared: await snapshot(), ownerDisplays: owned.size, observerDisplays: other.size }
+        // Stage scenery near the line spawns for both bots; a private guide is the displays only the owner was sent.
+        const shared = [...owned].filter(id => other.has(id)).length
+        return { drawn, cleared: await snapshot(), ownerDisplays: owned.size - shared, observerDisplays: other.size - shared, sharedDisplays: shared }
     } finally {
         actor.bot.clearControlStates()
         actor.bot.off('entitySpawn', ownerListener)
@@ -120,6 +131,11 @@ async function chalk(input) {
 
 async function elevator(input) {
     const { actor, snapshot, context } = input
+    const approach = point(actor, 1.5, 100, 0.5)
+    await context.command(`/tp ${actor.bot.username} 1.5 100 0.5`, /Teleported/)
+    await context.waitUntil(() => actor.bot.entity.position.distanceTo(approach) < 0.05, {
+        label: 'actor stands beside the recessed elevator support', timeoutMs: 5000,
+    })
     const lower = actor.bot.blockAt(point(actor, 2, 98, 0))
     const upper = actor.bot.blockAt(point(actor, 3, 102, 0))
     await actor.bot.activateBlock(lower, point(actor, 0, 1, 0))
@@ -275,13 +291,15 @@ export const utilityBehaviorCases = new Map([
             const dodges = active.after.utility.events.filter(event => event.type === 'projectile' && event.cancelled && event.sprinting)
             context.expect(new Set(control.map(event => event.projectileId)).size >= 20 && control.every(event => !event.cancelled), 'Twenty unlearned real arrows remain uncancelled')
             context.expect(dodges.length > 0, `Learned sprinting must cancel an actual projectile hit; ${active.eligibleHits} eligible hits, no-dodge risk ${active.noDodgeRisk}`)
-            return report(['twenty natural unlearned projectile hits cause damage', 'learned sprinting cancels actual incoming projectile damage'], unlearned, active)
+            return qualitative(['twenty natural unlearned projectile hits cause damage', 'learned sprinting cancels actual incoming projectile damage'],
+                'dodge chance scales with level; the trial stops at the first dodge, so it measures no rate', unlearned, active)
         },
     }],
     ['adapt:agility/wall_jump', {
         stage: 'utility-wall', trigger: wall, negativeWindowTicks: 10,
         description: 'an airborne sneak latches to a real wall and releasing sneak kicks upward',
         sound: 'minecraft:item.armor.equip_leather', soundVolume: 0.9, soundPitch: 0.92, particle: 'cloud',
+        quantity: ({ unlearned, active }) => active.kicked.location.y - unlearned.kicked.location.y,
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.latched.attributes['minecraft:gravity'] === unlearned.before.attributes['minecraft:gravity'], 'Unlearned wall contact keeps normal gravity')
             context.expect(active.latched.attributes['minecraft:gravity'] < active.before.attributes['minecraft:gravity'], 'Learned actual wall latch suppresses gravity')
@@ -298,13 +316,15 @@ export const utilityBehaviorCases = new Map([
             context.expect(unlearned.drawn.utility.chalkPoints.length === 0 && unlearned.ownerDisplays === 0, 'Unlearned wand cannot store a plan or show guides')
             context.expect(active.drawn.utility.chalkPoints.length === 2 && active.ownerDisplays > 0 && active.observerDisplays === 0, 'Learned actual endpoints create private client-visible guide displays')
             context.expect(active.cleared.utility.chalkPoints.length === 0, 'Sneak use clears the actual saved wand plan')
-            return report(['unlearned wand is denied', 'learned two-point guide is stored on the real item and displayed privately', 'sneak use clears the saved plan'], unlearned, active)
+            return qualitative(['unlearned wand is denied', 'learned two-point guide is stored on the real item and displayed privately', 'sneak use clears the saved plan'],
+                'the guide is identical at every level; the only numeric leaf is discovery experience, which pays once and does not scale', unlearned, active)
         },
     }],
     ['adapt:architect/elevator', {
         stage: 'utility-elevator', prepare: prepare('note_block'), trigger: elevator, negativeWindowTicks: 10,
         description: 'two naturally placed elevator items link and carry the player up and down',
         sound: 'minecraft:entity.enderman.teleport', soundVolume: 0.6, soundPitch: 1.2, particle: 'portal',
+        quantity: ({ active }) => active.ascended.location.y - active.placed.location.y,
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.remaining === 2 && unlearned.placed.utility.lowerElevator === 'AIR' && unlearned.placed.utility.upperElevator === 'AIR', 'Unlearned placement denies both prepared elevator blocks')
             context.expect(active.remaining === 0 && active.placed.utility.lowerElevator === 'NOTE_BLOCK' && active.placed.utility.upperElevator === 'NOTE_BLOCK', 'Learned natural placements create two real elevator blocks')
@@ -324,13 +344,13 @@ export const utilityBehaviorCases = new Map([
         },
     }],
     ['adapt:stealth/cutpurse', {
-        stage: 'utility-cutpurse', prerequisites: [{ name: 'adapt:stealth/silent_step', level: 1 }], trigger: cutpurse, negativeWindowTicks: 10,
-        description: 'bounded undetected fist hits steal real loot from a surviving Vindicator',
-        sound: 'minecraft:entity.item.pickup', soundVolume: 0.6, soundPitch: 1.5, particle: 'enchant',
+        stage: 'utility-cutpurse', prerequisites: [{ name: 'adapt:stealth/silent_step', level: 1 }], trigger: cutpurse, negativeWindowTicks: 10,        description: 'bounded undetected fist hits steal real loot from a surviving Vindicator',
+        sound: 'minecraft:entity.item.pickup', soundVolume: 0.6, soundPitch: 1.5, particle: 'enchant', particleCount: 1, particleOffset: 0,
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.trials === 32 && unlearned.emeralds + unlearned.axes === 0, 'Thirty-two unlearned undetected hits grant no loot')
             context.expect(active.emeralds + active.axes > 0 && active.after.utility.target.health > 0, `Learned hits steal actual loot without killing the mob; no-emerald risk ${active.noEmeraldRiskAtLimit}`)
-            return report(['unlearned surviving target yields no loot', 'learned natural undetected hits transfer loot from a living target'], unlearned, active)
+            return qualitative(['unlearned surviving target yields no loot', 'learned natural undetected hits transfer loot from a living target'],
+                'steal chance, loot quality and stack cap scale with level; one random Vindicator loot roll per trial shows none of them', unlearned, active)
         },
     }],
     ['adapt:stealth/shadow_decoy', {
@@ -347,16 +367,22 @@ export const utilityBehaviorCases = new Map([
     }],
     ['adapt:stealth/decoy_swap', {
         stage: 'utility-decoy', prerequisites: [{ name: 'adapt:stealth/shadow_decoy', level: 1 }],
-        prepare: async ({ actor }) => { actor.bot.clearControlStates(); await actor.bot.waitForTicks(365) },
+        prepare: async ({ context, actor, snapshot }) => {
+            actor.bot.clearControlStates()
+            const token = `c${randomBytes(3).toString('hex')}`
+            await fixtureJson(context, `/adaptqa proof cooldowns ${actor.bot.username} ${token}`, `PROOF ${token}`)
+            await context.waitUntil(async () => (await snapshot()).utility.anchors.length === 0, { label: 'the control decoy anchor expired', timeoutMs: 15000, intervalMs: 250 })
+        },
         trigger: swap, negativeWindowTicks: 10,
         description: 'double tapping sneak exchanges the actual player and prerequisite decoy positions',
-        sound: 'minecraft:entity.enderman.teleport', soundVolume: 0.6, soundPitch: 1.5,
+        sound: 'minecraft:entity.enderman.teleport', soundVolume: 0.5, soundPitch: 1.2,
         particle: 'reverse_portal', particleCount: 14, particleOffset: 0.35,
         async verify({ context, unlearned, active }) {
             context.expect(Math.abs(unlearned.after.location.z - unlearned.departed.location.z) < 0.6, 'Without swap, double sneak leaves the player at the walked position')
             context.expect(Math.abs(active.after.location.z - active.initial.utility.anchors[0].z) < 0.6, 'Learned swap carries player to actual old decoy position')
             context.expect(Math.abs(active.after.utility.anchors[0].z - active.departed.location.z) < 0.6, 'Learned swap moves actual decoy to the player departure position')
-            return report(['prerequisite decoy alone does not teleport its owner', 'learned double-sneak exchanges both real positions'], unlearned, active)
+            return qualitative(['prerequisite decoy alone does not teleport its owner', 'learned double-sneak exchanges both real positions'],
+                'swap range and cooldown scale with level; one in-range swap shows neither', unlearned, active)
         },
     }],
     ['adapt:stealth/enderveil', {
@@ -383,7 +409,8 @@ export const utilityBehaviorCases = new Map([
             const footsteps = state => state.after.utility.events.filter(event => event.type === 'vibration' && event.gameEvent === 'minecraft:step')
             context.expect(footsteps(unlearned).some(event => !event.cancelled), 'Ordinary natural footsteps reach the actual sculk sensor')
             context.expect(footsteps(active).length > 0 && footsteps(active).every(event => event.cancelled), 'Every observed learned footstep vibration is cancelled at the real sensor')
-            return report(['unlearned footsteps reach sculk', 'learned maximum-level movement suppresses actual received step events'], unlearned, active)
+            return qualitative(['unlearned footsteps reach sculk', 'learned maximum-level movement suppresses actual received step events'],
+                'below maximum level only sneaking movement is suppressed, by chance; this walk is unsneaked', unlearned, active)
         },
     }],
 ])

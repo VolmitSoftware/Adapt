@@ -88,8 +88,8 @@
     "command": "data get entity @e[type=minecraft:iron_golem,tag=gs,limit=1] Health",
     "op": "match",
     "probe": "command",
-    "text": "the guard golem is still above half health after two skeletons shot at it, because some arrows are dodged",
-    "value": "data: ([5-9]\\d|1\\d\\d)(\\.\\d+)?f"
+    "text": "the guard golem ends at its full 150 health: with every read shot dodged (1 s per-golem cooldown) no arrow lands, where a plain guard takes one or more",
+    "value": "data: 150(\\.0+)?f$"
    }
   ],
   "beats": [
@@ -108,7 +108,7 @@
   ],
   "claim": false,
   "expect": {
-   "visual": "Two skeletons shoot at your guard golem while it sidesteps some of the arrows."
+   "visual": "A skeleton shoots at your guard golem while it sidesteps the arrows."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -126,8 +126,8 @@
   "pre": [
    "execute at {actor} run summon minecraft:iron_golem ~0 ~0 ~-5 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gs\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
    "adaptqa demo bind {actor} gs guardian",
-   "execute at {actor} run summon minecraft:skeleton ~-3 ~0 ~-16 {Rotation:[180.0f,0.0f],equipment:{mainhand:{id:\"minecraft:bow\",count:1},head:{id:\"minecraft:iron_helmet\",count:1}},drop_chances:{head:0.0f,mainhand:0.0f}}",
-   "execute at {actor} run summon minecraft:skeleton ~3 ~0 ~-16 {Rotation:[180.0f,0.0f],equipment:{mainhand:{id:\"minecraft:bow\",count:1},head:{id:\"minecraft:iron_helmet\",count:1}},drop_chances:{head:0.0f,mainhand:0.0f}}"
+   "effect give {actor} minecraft:invisibility 60 0 true",
+   "execute at {actor} run summon minecraft:skeleton ~-3 ~0 ~-16 {Rotation:[180.0f,0.0f],equipment:{mainhand:{id:\"minecraft:bow\",count:1},head:{id:\"minecraft:iron_helmet\",count:1}},drop_chances:{head:0.0f,mainhand:0.0f}}"
   ],
   "prelude": [
    {
@@ -323,11 +323,22 @@
    "execute at {actor} run fill ~-3 ~ ~-13 ~3 ~4 ~-2 minecraft:air",
    "execute at {actor} run fill ~-3 ~ ~-7 ~3 ~1 ~-5 minecraft:twisting_vines_plant",
    "execute at {actor} run fill ~-3 ~2 ~-7 ~3 ~2 ~-5 minecraft:twisting_vines",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-11 {Tags:[\"gct\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}]}",
-   "execute at {actor} run summon minecraft:iron_golem ~0 ~0 ~-4 {Tags:[\"gc\"],Rotation:[180.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
-   "adaptqa demo bind {actor} gc guardian"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-11 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"gct\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}]}",
+   "execute at {actor} run summon minecraft:iron_golem ~0 ~0 ~-4 {Tags:[\"gc\"],Rotation:[180.0f,0.0f],NoAI:1b,PlayerCreated:1b}"
   ],
   "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo bind {actor} gc guardian"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
    {
     "pitch": 0,
     "verb": "look",
@@ -403,7 +414,8 @@
    },
    {
     "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "input": "sneakUse"
    },
    {
     "ticks": 100,
@@ -599,6 +611,13 @@
     "probe": "command",
     "text": "the log column touching the oak is felled with it, which a plain Lumber golem leaves standing",
     "value": "contents: 1b"
+   },
+   {
+    "command": "data get entity @e[type=minecraft:husk,tag=wx,limit=1] Health",
+    "op": "match",
+    "probe": "command",
+    "text": "the husk standing near the working Lumber golem took at least one thrown axe (6 damage), which a plain Lumber golem never throws",
+    "value": "data: ([0-8]?\\d|9[0-4])(\\.\\d+)?f$"
    }
   ],
   "beats": [
@@ -680,6 +699,8 @@
    "execute at {actor} run place feature minecraft:oak ~1 ~ ~-5",
    "execute at {actor} run setblock ~1 ~-1 ~-3 minecraft:stone",
    "execute at {actor} run fill ~2 ~ ~-6 ~2 ~3 ~-6 minecraft:oak_log",
+   "execute at {actor} run kill @e[type=minecraft:husk,tag=wx]",
+   "execute at {actor} run summon minecraft:husk ~-2 ~ ~-8 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"wx\"],attributes:[{id:\"minecraft:max_health\",base:100d}],Health:100f}",
    "execute at {actor} run setblock ~-3 ~ ~-2 minecraft:chest",
    "execute at {actor} run kill @e[type=minecraft:marker,tag=dchest]",
    "execute at {actor} run summon minecraft:marker ~-3 ~ ~-2 {Tags:[\"dchest\"]}",
@@ -795,8 +816,15 @@
     "command": "data get entity @e[type=minecraft:husk,tag=hb,limit=1] Health",
     "op": "match",
     "probe": "command",
-    "text": "the second husk, standing behind the one the golem punches, is hurt by the cleave cone",
-    "value": "data: ([0-9]|[1-9]\\d|1[0-8]\\d)(\\.\\d+)?f"
+    "text": "the second husk, standing behind the one the golem punches, is hurt",
+    "value": "data: ([0-9]{1,3}|9[0-8][0-9])(\\.\\d+)?f$"
+   },
+   {
+    "command": "execute if entity @e[type=minecraft:husk,tag=gcs,scores={gcs=..1}]",
+    "op": "match",
+    "probe": "command",
+    "text": "a husk the golem punches has its armor shredded from 2 to 1 or less by golem Sunder stacks (1 armor each, up to 4), which plain golem punches never do",
+    "value": "Test passed"
    }
   ],
   "beats": [
@@ -815,6 +843,10 @@
    {
     "ticks": 220,
     "verb": "wait"
+   },
+   {
+    "text": "execute as @e[type=minecraft:husk,tag=gcs] store result score @s gcs run attribute @s minecraft:armor get",
+    "verb": "command"
    },
    {
     "ticks": 20,
@@ -841,8 +873,11 @@
   "pre": [
    "execute at {actor} run summon minecraft:iron_golem ~0 ~0 ~-3 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gk\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
    "adaptqa demo bind {actor} gk guardian",
-   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-8 {Tags:[\"ha\"],NoAI:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200}],drop_chances:{head:0.0f}}",
-   "execute at {actor} run summon minecraft:husk ~1 ~0 ~-9.5 {Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200}],Tags:[\"hb\"],NoAI:1b,drop_chances:{head:0.0f}}"
+   "execute at {actor} run kill @e[type=minecraft:husk,tag=gcs]",
+   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-8 {Tags:[\"ha\",\"gcs\"],NoAI:1b,Health:1000.0f,attributes:[{id:\"minecraft:max_health\",base:1000}],drop_chances:{head:0.0f}}",
+   "execute at {actor} run summon minecraft:husk ~1 ~0 ~-9.5 {Health:1000.0f,attributes:[{id:\"minecraft:max_health\",base:1000}],Tags:[\"hb\",\"gcs\"],NoAI:1b,drop_chances:{head:0.0f}}",
+   "scoreboard objectives add gcs dummy",
+   "scoreboard players reset * gcs"
   ],
   "prelude": [
    {
@@ -1546,7 +1581,8 @@
    },
    {
     "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "input": "sneakUse"
    },
    {
     "ticks": 40,
@@ -1906,6 +1942,7 @@
    "adaptqa demo mutate {actor} golemancy chronos",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/grand_overseer 3",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/chronos/second 3",
    "adaptqa demo config {actor} adapt:mutated/golemancy/adapt/chronos/second bankedMillisPerHourByLevel 3600000",
    "adaptqa demo trace {actor} adapt:mutated/golemancy/adapt/chronos/second"
@@ -2043,7 +2080,8 @@
    },
    {
     "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "input": "interaction"
    },
    {
     "hold": [
@@ -2605,6 +2643,7 @@
    "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy crafting",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/grand_overseer 1",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/crafting/third 3",
    "adaptqa demo trace {actor} adapt:mutated/golemancy/adapt/crafting/third"
   ],
@@ -2641,6 +2680,13 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed ability stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..48]",
+    "op": "match",
+    "probe": "command",
+    "text": "the scouting golem outlines the cache chest with a private display",
+    "value": "Test passed"
    }
   ],
   "beats": [
@@ -2942,7 +2988,8 @@
    },
    {
     "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "input": "interaction"
    },
    {
     "hold": [
@@ -2970,8 +3017,8 @@
     "command": "attribute @e[type=minecraft:iron_golem,tag=gz,limit=1] minecraft:armor get",
     "op": "match",
     "probe": "command",
-    "text": "the golem inside the stone chamber carries armor, which an iron golem does not have on its own",
-    "value": " is ([1-9]|0\\.0*[1-9])"
+    "text": "the golem inside the stone chamber carries more than the 10 armor its iron frame gives, the extra being World Armor drawn from the stone around it",
+    "value": " is (1[1-9]|[2-9]\\d|\\d{3,})(\\.\\d+)?$| is 10\\.\\d*[1-9]\\d*$"
    }
   ],
   "beats": [
@@ -3031,7 +3078,14 @@
     "adaptation": "adapt:mutated/golemancy/adapt/enchanting/first",
     "op": "changed",
     "probe": "fired",
-    "text": "a landed ability stamps its cooldown"
+    "text": "enchanting the item spends the quote and stamps the cooldown"
+   },
+   {
+    "command": "adaptqa demo offers {actor}",
+    "op": "match",
+    "probe": "command",
+    "text": "the golem essence raises the top offer above the 2 levels a shelfless table can show (offers as previewed before the enchant)",
+    "value": "OFFERS (?:[3-9]|[12]\\d|30):"
    }
   ],
   "beats": [
@@ -3088,6 +3142,15 @@
    {
     "ticks": 50,
     "verb": "wait"
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
    },
    {
     "action": "close",
@@ -3246,11 +3309,11 @@
     "verb": "mark"
    },
    {
-    "text": "execute at {actor} as @e[type=minecraft:snow_golem,tag=go,distance=..8,limit=1] at @s run summon minecraft:experience_orb ~1 ~0.3 ~ {Value:15s}",
+    "text": "execute at {actor} as @e[type=minecraft:snow_golem,tag=go,distance=..8,limit=1] at @s run summon minecraft:experience_orb ~1 ~0.3 ~-6 {Value:15s}",
     "verb": "command"
    },
    {
-    "text": "execute at {actor} as @e[type=minecraft:snow_golem,tag=go,distance=..8,limit=1] at @s run summon minecraft:experience_orb ~-1 ~0.3 ~ {Value:15s}",
+    "text": "execute at {actor} as @e[type=minecraft:snow_golem,tag=go,distance=..8,limit=1] at @s run summon minecraft:experience_orb ~-1 ~0.3 ~-6 {Value:15s}",
     "verb": "command"
    },
    {
@@ -3270,6 +3333,10 @@
     "ticks": 20,
     "verb": "look",
     "yaw": 180
+   },
+   {
+    "text": "adaptqa demo preference {actor} adapt:golem/gatherer_core absorb-orbs ON",
+    "verb": "command"
    }
   ],
   "claim": false,
@@ -3292,7 +3359,8 @@
    "kill @e[type=minecraft:snow_golem,tag=go]",
    "experience set {actor} 0 points",
    "execute at {actor} run summon minecraft:snow_golem ~0 ~0 ~-3.5 {Tags:[\"adapt-qa-golemancy-golem\",\"go\"],Rotation:[0.0f,0.0f],NoAI:1b}",
-   "adaptqa demo bind {actor} go gatherer"
+   "adaptqa demo bind {actor} go gatherer",
+   "adaptqa demo preference {actor} adapt:golem/gatherer_core absorb-orbs OFF"
   ],
   "prelude": [
    {
@@ -3344,7 +3412,8 @@
    },
    {
     "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "input": "interaction"
    },
    {
     "hold": [
@@ -3966,10 +4035,10 @@
     "verb": "wait"
    },
    {
-    "pitch": 16.5,
+    "pitch": 23.4,
     "ticks": 6,
     "verb": "look",
-    "yaw": -166.0
+    "yaw": -164.5
    },
    {
     "ticks": 3,
@@ -4107,10 +4176,10 @@
     "text": "a landed ability stamps its cooldown"
    },
    {
-    "command": "execute unless entity @e[type=minecraft:husk,tag=hq]",
+    "command": "execute unless entity @e[type=minecraft:cow,tag=hq]",
     "op": "match",
     "probe": "command",
-    "text": "the wounded husk is finished off by the guardian golem sent after it",
+    "text": "the cow wounded below half health is run down by the Guardian sent after it; a Guardian left to itself never attacks a cow",
     "value": "Test passed"
    }
   ],
@@ -4163,7 +4232,8 @@
   "maxTicks": 320,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-2.2 {Tags:[\"hq\"],NoAI:1b,Health:12.0f,drop_chances:{head:0.0f}}",
+   "execute at {actor} run kill @e[type=minecraft:cow,tag=hq]",
+   "execute at {actor} run summon minecraft:cow ~0 ~0 ~-2.2 {Tags:[\"hq\"],NoAI:1b,Health:21.0f,attributes:[{id:\"minecraft:max_health\",base:40}]}",
    "execute at {actor} run summon minecraft:iron_golem ~5 ~0 ~-5 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gt\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
    "adaptqa demo bind {actor} gt guardian"
   ],
@@ -4358,18 +4428,30 @@
    "execute at {actor} run fill ~-3 ~-1 ~-8 ~4 ~-1 ~0 minecraft:grass_block",
    "execute at {actor} run fill ~-3 ~ ~-9 ~5 ~3 ~-2 minecraft:air",
    "execute at {actor} run setblock ~1 ~-1 ~-3 minecraft:stone",
-   "execute at {actor} run summon minecraft:pig ~-0.5 ~ ~-3.5 {NoAI:1b,Tags:[\"cpig\"]}",
-   "execute at {actor} run summon minecraft:pig ~-0.5 ~ ~-4.5 {NoAI:1b,Tags:[\"cpig\"]}",
-   "execute at {actor} run summon minecraft:pig ~-0.5 ~ ~-5.5 {NoAI:1b,Tags:[\"cpig\"]}",
-   "execute at {actor} run summon minecraft:pig ~0.5 ~ ~-3.5 {NoAI:1b,Tags:[\"cpig\"]}",
-   "execute at {actor} run summon minecraft:pig ~0.5 ~ ~-4.5 {NoAI:1b,Tags:[\"cpig\"]}",
-   "execute at {actor} run summon minecraft:pig ~0.5 ~ ~-5.5 {NoAI:1b,Tags:[\"cpig\"]}",
-   "execute at {actor} run summon minecraft:pig ~1.5 ~ ~-3.5 {NoAI:1b,Tags:[\"cpig\"]}",
-   "execute at {actor} run summon minecraft:pig ~1.5 ~ ~-4.5 {NoAI:1b,Tags:[\"cpig\"]}",
-   "execute at {actor} run summon minecraft:pig ~1.5 ~ ~-5.5 {NoAI:1b,Tags:[\"cpig\"]}",
-   "execute at {actor} run summon minecraft:pig ~2.5 ~ ~-3.5 {NoAI:1b,Tags:[\"cpig\"]}",
-   "execute at {actor} run summon minecraft:pig ~2.5 ~ ~-4.5 {NoAI:1b,Tags:[\"cpig\"]}",
-   "execute at {actor} run summon minecraft:pig ~2.5 ~ ~-5.5 {NoAI:1b,Tags:[\"cpig\"]}",
+   "adaptqa proof exploit {actor} mob pig custom -0.5 0 -3.5 0 noai wild",
+   "execute at {actor} positioned ~-0.5 ~ ~-3.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
+   "adaptqa proof exploit {actor} mob pig custom -0.5 0 -4.5 0 noai wild",
+   "execute at {actor} positioned ~-0.5 ~ ~-4.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
+   "adaptqa proof exploit {actor} mob pig custom -0.5 0 -5.5 0 noai wild",
+   "execute at {actor} positioned ~-0.5 ~ ~-5.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
+   "adaptqa proof exploit {actor} mob pig custom 0.5 0 -3.5 0 noai wild",
+   "execute at {actor} positioned ~0.5 ~ ~-3.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
+   "adaptqa proof exploit {actor} mob pig custom 0.5 0 -4.5 0 noai wild",
+   "execute at {actor} positioned ~0.5 ~ ~-4.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
+   "adaptqa proof exploit {actor} mob pig custom 0.5 0 -5.5 0 noai wild",
+   "execute at {actor} positioned ~0.5 ~ ~-5.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
+   "adaptqa proof exploit {actor} mob pig custom 1.5 0 -3.5 0 noai wild",
+   "execute at {actor} positioned ~1.5 ~ ~-3.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
+   "adaptqa proof exploit {actor} mob pig custom 1.5 0 -4.5 0 noai wild",
+   "execute at {actor} positioned ~1.5 ~ ~-4.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
+   "adaptqa proof exploit {actor} mob pig custom 1.5 0 -5.5 0 noai wild",
+   "execute at {actor} positioned ~1.5 ~ ~-5.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
+   "adaptqa proof exploit {actor} mob pig custom 2.5 0 -3.5 0 noai wild",
+   "execute at {actor} positioned ~2.5 ~ ~-3.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
+   "adaptqa proof exploit {actor} mob pig custom 2.5 0 -4.5 0 noai wild",
+   "execute at {actor} positioned ~2.5 ~ ~-4.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
+   "adaptqa proof exploit {actor} mob pig custom 2.5 0 -5.5 0 noai wild",
+   "execute at {actor} positioned ~2.5 ~ ~-5.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
    "execute at {actor} run setblock ~-3 ~ ~-2 minecraft:chest",
    "execute at {actor} run kill @e[type=minecraft:marker,tag=dchest]",
    "execute at {actor} run summon minecraft:marker ~-3 ~ ~-2 {Tags:[\"dchest\"]}",
@@ -4392,14 +4474,21 @@
     "verb": "press"
    },
    {
+    "text": "execute at {actor} run tp {actor} ~0.5 ~ ~-1.8",
+    "verb": "command"
+   },
+   {
     "ticks": 3,
     "verb": "wait"
    },
    {
-    "pitch": 21.1,
+    "offset": [
+     1.5,
+     -0.1,
+     -2.5
+    ],
     "ticks": 6,
-    "verb": "look",
-    "yaw": -161.6
+    "verb": "lookAt"
    },
    {
     "ticks": 3,
@@ -4410,7 +4499,15 @@
     "verb": "click"
    },
    {
-    "ticks": 12,
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp {actor} ~-0.5 ~ ~1.8",
+    "verb": "command"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -4470,10 +4567,13 @@
     "verb": "wait"
    },
    {
-    "pitch": 35.9,
+    "offset": [
+     1.5,
+     -0.1,
+     -2.5
+    ],
     "ticks": 6,
-    "verb": "look",
-    "yaw": -153.4
+    "verb": "lookAt"
    },
    {
     "ticks": 4,
@@ -4481,7 +4581,8 @@
    },
    {
     "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "input": "interaction"
    },
    {
     "ticks": 24,
@@ -4537,8 +4638,8 @@
     "command": "data get entity @e[type=minecraft:ravager,tag=rv,limit=1] Health",
     "op": "match",
     "probe": "command",
-    "text": "the ravager has lost health to the golem blows",
-    "value": "data: ([0-9]{1,3})(\\.\\d+)?f"
+    "text": "the golem blows take the ravager below 740 health: about 10 big-game hits near double strength (observed 367 lost) against about 190 from plain blows",
+    "value": "data: ([0-9]{1,2}|[1-6][0-9]{2}|7[0-3][0-9])(\\.\\d+)?f"
    }
   ],
   "beats": [
@@ -4615,6 +4716,13 @@
     "probe": "command",
     "text": "the player lives through the twenty block drop",
     "value": "data: [12]\\d\\.\\d+f$|data: [1-9]\\.\\d+f$"
+   },
+   {
+    "command": "scoreboard players get #rise gkp",
+    "op": "match",
+    "probe": "command",
+    "text": "after landing on the golem the actor is thrown back up at least 5 blocks above the floor it fell to (bounce 2x the fall, capped 24); a plain landing does not rise",
+    "value": "has ([5-9]\\d\\d|[1-9]\\d{3,}) \\[gkp\\]"
    }
   ],
   "beats": [
@@ -4642,11 +4750,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4654,11 +4770,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4666,11 +4790,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4678,11 +4810,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4690,11 +4830,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4702,11 +4850,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4714,11 +4870,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4726,11 +4890,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4738,11 +4910,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4750,11 +4930,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4762,11 +4950,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4774,11 +4970,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4786,11 +4990,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4798,11 +5010,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4810,11 +5030,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4822,11 +5050,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4834,11 +5070,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4846,11 +5090,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4858,11 +5110,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4870,11 +5130,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4882,11 +5150,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4894,11 +5170,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4906,11 +5190,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4918,11 +5210,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4930,11 +5230,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4942,11 +5250,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4954,11 +5270,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4966,11 +5290,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4978,11 +5310,19 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
    },
    {
-    "ticks": 3,
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -4990,8 +5330,60 @@
     "verb": "command"
    },
    {
-    "text": "scoreboard players operation #max gkp > #yy gkp",
+    "text": "scoreboard players operation #low gkp < #yy gkp",
     "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #yy gkp run data get entity {actor} Pos[1] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #low gkp < #yy gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #yy gkp run data get entity {actor} Pos[1] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #low gkp < #yy gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #yy gkp -= #low gkp",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #rise gkp > #yy gkp",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
    },
    {
     "ticks": 10,
@@ -5020,8 +5412,9 @@
    "execute at {actor} run summon minecraft:iron_golem ~ ~-20 ~-2.4 {NoAI:1b,Silent:1b,PlayerCreated:1b,Tags:[\"gk_g\"]}",
    "adaptqa demo bind {actor} gk_g guardian",
    "scoreboard objectives add gkp dummy",
-   "scoreboard players set #max gkp 0",
-   "scoreboard players set #yy gkp 0"
+   "scoreboard players set #yy gkp 0",
+   "scoreboard players set #low gkp 1000000",
+   "scoreboard players set #rise gkp 0"
   ],
   "prelude": [
    {
@@ -5046,6 +5439,13 @@
     "probe": "command",
     "text": "the husk the golem punched is hurt",
     "value": "data: ([0-9]{1,3})(\\.\\d+)?f"
+   },
+   {
+    "command": "execute at {actor} positioned ~ ~ ~-9.5 if entity @e[type=minecraft:sheep,tag=sp,distance=2..]",
+    "op": "match",
+    "probe": "command",
+    "text": "the sheep standing 1.5 blocks behind the punched husk is thrown with its pack (4 blocks at level 3) at least 2 blocks from where it stood; the golem never punches the sheep and it cannot walk",
+    "value": "Test passed"
    }
   ],
   "beats": [
@@ -5089,8 +5489,9 @@
   "pre": [
    "execute at {actor} run summon minecraft:iron_golem ~0 ~0 ~-3 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gp\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
    "adaptqa demo bind {actor} gp guardian",
-   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-8 {Health:1000.0f,attributes:[{id:\"minecraft:max_health\",base:1000}],Tags:[\"hp\"],drop_chances:{head:0.0f},active_effects:[{id:\"minecraft:slowness\",amplifier:2,duration:2400,show_particles:0b}]}",
-   "execute at {actor} run summon minecraft:husk ~1.5 ~0 ~-8.5 {Health:1000.0f,attributes:[{id:\"minecraft:max_health\",base:1000}],Tags:[\"hq\"],drop_chances:{head:0.0f},active_effects:[{id:\"minecraft:slowness\",amplifier:2,duration:2400,show_particles:0b}]}"
+   "execute at {actor} run kill @e[type=minecraft:sheep,tag=sp]",
+   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-8 {Health:1000.0f,attributes:[{id:\"minecraft:max_health\",base:1000}],Tags:[\"hp\"],NoAI:1b,drop_chances:{head:0.0f}}",
+   "execute at {actor} run summon minecraft:sheep ~0 ~0 ~-9.5 {Tags:[\"sp\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
   ],
   "prelude": [
    {
@@ -5128,6 +5529,15 @@
    {
     "ticks": 10,
     "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -2.5
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
    },
    {
     "name": "trigger",
@@ -5189,8 +5599,8 @@
    {
     "offset": [
      0.5,
-     1.2,
-     -2.0
+     0.5,
+     -2.5
     ],
     "verb": "lookAt"
    }
@@ -5340,8 +5750,8 @@
     "command": "data get storage adapt:demo n",
     "op": "match",
     "probe": "command",
-    "text": "the Breaker with Basalt Breakers leaves 18 or fewer of the 50 netherrack in the window, where a plain Breaker leaves about 21",
-    "value": "contents: ([0-9]|1[0-8])$"
+    "text": "the Breaker with Basalt Breakers leaves 38 or fewer of the 50 netherrack in the window, where a plain Breaker leaves about 42",
+    "value": "contents: ([0-9]|[12][0-9]|3[0-8])$"
    }
   ],
   "beats": [
@@ -5369,7 +5779,8 @@
    },
    {
     "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "input": "interaction"
    },
    {
     "hold": [
@@ -5393,7 +5804,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} store result storage adapt:demo n int 1 run clone ~-2 ~-2 ~-6 ~2 ~-1 ~-2 ~-2 ~8 ~-6 filtered minecraft:netherrack",
+    "text": "execute at @e[type=minecraft:marker,tag=dchest,limit=1] store result storage adapt:demo n int 1 run clone ~1 ~-2 ~-4 ~5 ~-1 ~0 ~1 ~8 ~-4 filtered minecraft:netherrack",
     "verb": "command"
    },
    {
@@ -5552,8 +5963,7 @@
     "yaw": 180
    }
   ],
-  "set": "nether-quarry",
-  "world": "minecraft:the_nether"
+  "set": "nether-quarry"
  },
  "nether-3": {
   "assert": [
@@ -5666,7 +6076,8 @@
    },
    {
     "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "input": "interaction"
    },
    {
     "hold": [
@@ -5859,11 +6270,14 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "data get storage adapt:demo gk",
     "op": "match",
-    "probe": "command",
-    "text": "after the golem's first break the ore around it shows as glowing ore markers for the owner, which a plain Breaker never shows",
-    "value": "contents: 1b"
+    "path": [
+     "marks",
+     "seenSummary"
+    ],
+    "probe": "client",
+    "text": "after the golem's first break the diamond ore around it shows to the owner as cyan ore boxes the client draws, which a plain Breaker never shows",
+    "value": "adapt:mutated/golemancy/adapt/pickaxe/(signature/)?second (BOX|GHOST) #5ae6eb"
    }
   ],
   "beats": [
@@ -5891,7 +6305,8 @@
    },
    {
     "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "input": "interaction"
    },
    {
     "hold": [
@@ -5911,127 +6326,7 @@
     "yaw": 200
    },
    {
-    "ticks": 60,
-    "verb": "wait"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:diamond_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:coal_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:iron_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:copper_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:gold_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "ticks": 60,
-    "verb": "wait"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:diamond_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:coal_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:iron_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:copper_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:gold_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "ticks": 60,
-    "verb": "wait"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:diamond_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:coal_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:iron_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:copper_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:gold_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "ticks": 60,
-    "verb": "wait"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:diamond_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:coal_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:iron_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:copper_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:gold_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "ticks": 60,
-    "verb": "wait"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:diamond_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:coal_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:iron_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:copper_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,distance=..24,nbt={block_state:\"minecraft:gold_ore\"}] run data modify storage adapt:demo gk set value 1b",
-    "verb": "command"
-   },
-   {
-    "ticks": 20,
+    "ticks": 320,
     "verb": "wait"
    }
   ],
@@ -6068,8 +6363,7 @@
    "execute at {actor} run summon minecraft:marker ~-3 ~ ~-2 {Tags:[\"dchest\"]}",
    "execute at {actor} run summon minecraft:iron_golem ~1.9 ~0 ~-1.7 {Tags:[\"gb\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
    "adaptqa demo bind {actor} gb breaker",
-   "execute at {actor} run data merge block ~-3 ~ ~-2 {Items:[]}",
-   "data modify storage adapt:demo gk set value 0b"
+   "execute at {actor} run data merge block ~-3 ~ ~-2 {Items:[]}"
   ],
   "prelude": [
    {
@@ -6227,7 +6521,8 @@
    },
    {
     "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "input": "interaction"
    },
    {
     "hold": [
@@ -6487,8 +6782,8 @@
     "command": "data get entity @e[type=minecraft:husk,tag=hp,limit=1] active_effects",
     "op": "match",
     "probe": "command",
-    "text": "the husk is pinned by slowness from the frost golem snowballs",
-    "value": "minecraft:slowness"
+    "text": "the husk is pinned by a stronger slowness than the plain frost golem snowballs give",
+    "value": "minecraft:slowness\", duration: \\d+, amplifier: [1-9]b"
    }
   ],
   "beats": [
@@ -6597,6 +6892,7 @@
   "pre": [
    "execute at {actor} run summon minecraft:iron_golem ~0 ~0 ~-4 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gr\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
    "adaptqa demo bind {actor} gr guardian",
+   "effect give {actor} minecraft:invisibility 60 0 true",
    "execute at {actor} run summon minecraft:skeleton ~0 ~0 ~-12 {Tags:[\"sk\"],Rotation:[0.0f,0.0f],equipment:{mainhand:{id:\"minecraft:bow\",count:1},head:{id:\"minecraft:iron_helmet\",count:1}},drop_chances:{head:0.0f,mainhand:0.0f}}"
   ],
   "prelude": [
@@ -6656,7 +6952,8 @@
    },
    {
     "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "input": "interaction"
    },
    {
     "ticks": 10,
@@ -6900,11 +7197,13 @@
     "verb": "wait"
    },
    {
-    "hold": [
-     "sneak"
+    "offset": [
+     0.5,
+     0.45,
+     -2.0
     ],
-    "ticks": 20,
-    "verb": "press"
+    "ticks": 8,
+    "verb": "lookAt"
    },
    {
     "ticks": 4,
@@ -6919,7 +7218,16 @@
     "verb": "click"
    },
    {
-    "ticks": 60,
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "action": "click",
+    "slot": 25,
+    "verb": "window"
+   },
+   {
+    "ticks": 80,
     "verb": "wait"
    },
    {
@@ -6945,9 +7253,38 @@
   "level": 3,
   "maxTicks": 260,
   "pre": [
-   "execute at {actor} run summon minecraft:snow_golem ~0 ~0 ~-2.5 {Tags:[\"adapt-qa-golemancy-golem\",\"gs\"],Rotation:[0.0f,0.0f],NoAI:1b}",
-   "adaptqa demo bind {actor} gs blank",
-   "adaptqa demo give {actor} 1 crook 1"
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "clear {actor}",
+   "item replace entity {actor} enderchest.0 with minecraft:air",
+   "item replace entity {actor} enderchest.1 with minecraft:air",
+   "item replace entity {actor} enderchest.2 with minecraft:air",
+   "item replace entity {actor} enderchest.3 with minecraft:air",
+   "item replace entity {actor} enderchest.4 with minecraft:air",
+   "item replace entity {actor} enderchest.5 with minecraft:air",
+   "item replace entity {actor} enderchest.6 with minecraft:air",
+   "item replace entity {actor} enderchest.7 with minecraft:air",
+   "item replace entity {actor} enderchest.8 with minecraft:air",
+   "item replace entity {actor} enderchest.9 with minecraft:air",
+   "item replace entity {actor} enderchest.10 with minecraft:air",
+   "item replace entity {actor} enderchest.11 with minecraft:air",
+   "item replace entity {actor} enderchest.12 with minecraft:air",
+   "item replace entity {actor} enderchest.13 with minecraft:air",
+   "item replace entity {actor} enderchest.14 with minecraft:air",
+   "item replace entity {actor} enderchest.15 with minecraft:air",
+   "item replace entity {actor} enderchest.16 with minecraft:air",
+   "item replace entity {actor} enderchest.17 with minecraft:air",
+   "item replace entity {actor} enderchest.18 with minecraft:air",
+   "item replace entity {actor} enderchest.19 with minecraft:air",
+   "item replace entity {actor} enderchest.20 with minecraft:air",
+   "item replace entity {actor} enderchest.21 with minecraft:air",
+   "item replace entity {actor} enderchest.22 with minecraft:air",
+   "item replace entity {actor} enderchest.23 with minecraft:air",
+   "item replace entity {actor} enderchest.24 with minecraft:air",
+   "item replace entity {actor} enderchest.25 with minecraft:air",
+   "item replace entity {actor} enderchest.26 with minecraft:air",
+   "adaptqa demo give {actor} 1 crook 1",
+   "execute at {actor} run summon minecraft:iron_golem ~0 ~0 ~-2.5 {Tags:[\"gs\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
+   "adaptqa demo bind {actor} gs rancher"
   ],
   "prelude": [
    {
@@ -6955,12 +7292,9 @@
     "verb": "slot"
    },
    {
-    "offset": [
-     0.5,
-     0.45,
-     -2.0
-    ],
-    "verb": "lookAt"
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
    }
   ],
   "set": "taming-field"
@@ -7622,6 +7956,7 @@
    "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy stealth",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 1",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/stealth/third 3",
    "adaptqa demo trace {actor} adapt:mutated/golemancy/adapt/stealth/third"
   ],
@@ -7899,6 +8234,10 @@
     "verb": "mark"
    },
    {
+    "text": "execute at {actor} run setblock ~-2 ~ ~-4 minecraft:grindstone",
+    "verb": "command"
+   },
+   {
     "ticks": 160,
     "verb": "wait"
    },
@@ -7929,8 +8268,7 @@
    "execute at {actor} run setblock ~-3 ~ ~-2 minecraft:chest",
    "execute at {actor} run summon minecraft:marker ~-3 ~ ~-2 {Tags:[\"dchest\"]}",
    "adaptqa demo give {actor} 1 crook 1",
-   "execute at {actor} run data merge block ~-3 ~ ~-2 {Items:[{Slot:0b,id:\"minecraft:iron_sword\",count:1}]}",
-   "execute at {actor} run setblock ~-2 ~ ~-4 minecraft:grindstone"
+   "execute at {actor} run data merge block ~-3 ~ ~-2 {Items:[{Slot:0b,id:\"minecraft:iron_sword\",count:1}]}"
   ],
   "prelude": [
    {
@@ -8010,10 +8348,10 @@
     "text": "a landed ability stamps its cooldown"
    },
    {
-    "command": "execute unless entity @e[type=minecraft:husk,tag=hs]",
+    "command": "execute unless entity @e[type=minecraft:pig,tag=hs]",
     "op": "match",
     "probe": "command",
-    "text": "the Guardian golem was sent after the husk that hurt the tamed wolf and killed it",
+    "text": "the Guardian golem was sent after the pig that hurt the tamed wolf and killed it; a Guardian left to itself never attacks a pig",
     "value": "Test passed"
    }
   ],
@@ -8027,7 +8365,7 @@
     "verb": "mark"
    },
    {
-    "text": "damage @e[type=minecraft:wolf,tag=wf,limit=1] 1 minecraft:mob_attack by @e[type=minecraft:husk,tag=hs,limit=1]",
+    "text": "damage @e[type=minecraft:wolf,tag=wf,limit=1] 1 minecraft:mob_attack by @e[type=minecraft:pig,tag=hs,limit=1]",
     "verb": "command"
    },
    {
@@ -8064,7 +8402,8 @@
    "adaptqa demo bind {actor} gw guardian",
    "execute at {actor} run summon minecraft:wolf ~-2 ~0 ~-4 {Tags:[\"wf\"],NoAI:1b}",
    "execute at {actor} run data modify entity @e[type=minecraft:wolf,tag=wf,limit=1] Owner set from entity {actor} UUID",
-   "execute at {actor} run summon minecraft:husk ~-2 ~0 ~-6 {Tags:[\"hs\"],NoAI:1b,drop_chances:{head:0.0f}}"
+   "execute at {actor} run kill @e[type=minecraft:pig,tag=hs]",
+   "execute at {actor} run summon minecraft:pig ~-2 ~0 ~-6 {Tags:[\"hs\"],NoAI:1b}"
   ],
   "prelude": [
    {
@@ -8292,7 +8631,8 @@
   "pre": [
    "execute at {actor} run summon minecraft:iron_golem ~3 ~0 ~-3 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gp\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
    "adaptqa demo bind {actor} gp guardian",
-   "execute at {actor} run summon minecraft:husk ~3 ~0 ~-5 {Tags:[\"hs\"],NoAI:1b,drop_chances:{head:0.0f}}"
+   "adaptqa proof exploit {actor} mob husk custom 3 0 -5 0 noai wild",
+   "execute at {actor} run tag @e[type=minecraft:husk,distance=..8,limit=1,sort=nearest] add hs"
   ],
   "prelude": [
    {
@@ -8317,6 +8657,13 @@
     "probe": "command",
     "text": "the husk soaked up several golem punches",
     "value": "data: ([0-9]{1,3})(\\.\\d+)?f"
+   },
+   {
+    "command": "scoreboard players get #min gbm",
+    "op": "match",
+    "probe": "command",
+    "text": "the last punch of a combo hurls the husk away from the golem at 0.35 blocks a tick or more after ground drag (hurl speed 1.1 reads 0.45 to 0.6); a plain golem punch reads about 0.22",
+    "value": "has -(3[5-9]|[4-9]\\d|[1-9]\\d{2,}) \\[gbm\\]"
    }
   ],
   "beats": [
@@ -8333,7 +8680,903 @@
     "verb": "command"
    },
    {
-    "ticks": 240,
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #m gbm run data get entity @e[type=minecraft:husk,tag=hs,limit=1] Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #min gbm < #m gbm",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
     "verb": "wait"
    },
    {
@@ -8360,7 +9603,10 @@
   "pre": [
    "execute at {actor} run summon minecraft:iron_golem ~0 ~0 ~-3 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gb\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
    "adaptqa demo bind {actor} gb guardian",
-   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-6 {Tags:[\"hs\"],NoAI:1b,drop_chances:{head:0.0f},Health:1000.0f,attributes:[{id:\"minecraft:max_health\",base:1000}]}"
+   "execute at {actor} run kill @e[type=minecraft:husk,tag=hs]",
+   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-6 {Tags:[\"hs\"],PersistenceRequired:1b,drop_chances:{head:0.0f},Health:1000.0f,attributes:[{id:\"minecraft:max_health\",base:1000},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:spawn_reinforcements\",base:0.0d}]}",
+   "scoreboard objectives add gbm dummy",
+   "scoreboard players set #min gbm 0"
   ],
   "prelude": [
    {
@@ -8378,6 +9624,13 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed ability stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if entity @e[type=minecraft:husk,distance=..10,nbt={Motion:[0.35d]}]",
+    "op": "match",
+    "probe": "command",
+    "text": "the clap throws the husks up at its 0.35 upward speed",
+    "value": "Test passed"
    }
   ],
   "beats": [
@@ -8388,6 +9641,18 @@
    {
     "name": "trigger",
     "verb": "mark"
+   },
+   {
+    "text": "execute at {actor} run summon minecraft:husk ~-2 ~0 ~-2 {Tags:[\"h1\"],NoAI:1b,drop_chances:{head:0.0f}}",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run summon minecraft:husk ~2 ~0 ~-2 {Tags:[\"h2\"],NoAI:1b,drop_chances:{head:0.0f}}",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run summon minecraft:husk ~0 ~0 ~-3.5 {Tags:[\"h3\"],NoAI:1b,drop_chances:{head:0.0f}}",
+    "verb": "command"
    },
    {
     "ticks": 60,
@@ -8416,10 +9681,7 @@
   "maxTicks": 200,
   "pre": [
    "execute at {actor} run summon minecraft:iron_golem ~4 ~0 ~-4 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gc\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
-   "adaptqa demo bind {actor} gc guardian",
-   "execute at {actor} run summon minecraft:husk ~-2 ~0 ~-2 {Tags:[\"h1\"],NoAI:1b,drop_chances:{head:0.0f}}",
-   "execute at {actor} run summon minecraft:husk ~2 ~0 ~-2 {Tags:[\"h2\"],NoAI:1b,drop_chances:{head:0.0f}}",
-   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-3.5 {Tags:[\"h3\"],NoAI:1b,drop_chances:{head:0.0f}}"
+   "adaptqa demo bind {actor} gc guardian"
   ],
   "prelude": [
    {
@@ -8442,8 +9704,8 @@
     "command": "data get entity @e[type=minecraft:husk,tag=hs,limit=1] Health",
     "op": "match",
     "probe": "command",
-    "text": "the husk was hurt by the owner's bare-fist punch",
-    "value": "data: 1\\d(\\.\\d+)?f"
+    "text": "the owner's bare-fist punch right after the golem was hit lands as a Sucker Punch (at least 0.2 x fist extra), leaving the husk at 18.9 or less where a plain punch leaves 19.06",
+    "value": "data: ([0-9]|1[0-7])(\\.\\d+)?f$|data: 18\\.[0-8]\\d*f$"
    }
   ],
   "beats": [
@@ -8508,5 +9770,436 @@
    }
   ],
   "set": "taming-field"
+ },
+ "architect-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} golemancy architect",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3",
+   "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/architect/first 3"
+  ],
+  "set": "taming-field",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "clear {actor}",
+   "item replace entity {actor} hotbar.0 with minecraft:paper[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect/tool/masons_template\":\"{}\"}},minecraft:custom_name={text:\"Mason's Template\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true]",
+   "adaptqa demo give {actor} 1 crook 1",
+   "adaptqa demo give {actor} 4 node/deposit 2",
+   "execute at {actor} run fill ~-2 ~ ~-4 ~ ~1 ~-3 minecraft:air",
+   "execute at {actor} run fill ~1 ~ ~-2 ~2 ~ ~-3 minecraft:stone_bricks",
+   "execute at {actor} run summon minecraft:snow_golem ~0 ~0 ~-2.5 {Tags:[\"adapt-qa-golemancy-golem\",\"gm\"],Rotation:[0.0f,0.0f],NoAI:1b}",
+   "adaptqa demo bind {actor} gm harvester",
+   "execute at {actor} run setblock ~-3 ~ ~-2 minecraft:chest",
+   "execute at {actor} run kill @e[type=minecraft:marker,tag=dchest]",
+   "execute at {actor} run summon minecraft:marker ~-3 ~ ~-2 {Tags:[\"dchest\"]}",
+   "execute at {actor} run data merge block ~-3 ~ ~-2 {Items:[{Slot:0b,id:\"minecraft:stone_bricks\",count:16}]}"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.45,
+     -2.0
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "look",
+    "yaw": 128.7,
+    "pitch": 13.5,
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "slot",
+    "index": 4
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -2.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 8
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:snow_golem,tag=gm,limit=1] ~2 ~ ~"
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.98,
+     -1.5
+    ],
+    "ticks": 6
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     0.98,
+     -2.5
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     -0.02,
+     -2.5
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     0.9,
+     0.5
+    ],
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/golemancy/adapt/architect/first",
+    "op": "changed",
+    "text": "a landed Builder Golem stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~-1 ~ ~-3 minecraft:stone_bricks",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the golem lays the copied stamp at the previewed anchor from the Deposit Node chest"
+   }
+  ],
+  "expect": {
+   "visual": "Copy a brick patch with the Mason's Template, preview it on the ground, then hand the template to your golem: it lays the stamp with bricks from its Deposit Node chest."
+  },
+  "allowClose": [
+   {
+    "from": 0.0,
+    "reason": "golem-contact",
+    "to": 5.0
+   }
+  ]
+ },
+ "taming-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} golemancy taming",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/taming/first 3"
+  ],
+  "set": "taming-field",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "clear {actor}",
+   "execute at {actor} run summon minecraft:iron_golem ~1.9 ~0 ~-1.7 {Tags:[\"gw\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
+   "adaptqa demo bind {actor} gw rancher",
+   "execute at {actor} run summon minecraft:wolf ~-2 ~0 ~-4 {Tags:[\"kw\"],NoAI:1b}",
+   "execute at {actor} run data modify entity @e[type=minecraft:wolf,tag=kw,limit=1] Owner set from entity {actor} UUID",
+   "execute at {actor} run data merge entity @e[type=minecraft:wolf,tag=kw,limit=1] {Health:3.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:wolf,tag=kw,limit=1] {Health:3.0f}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 240
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/golemancy/adapt/taming/first",
+    "op": "changed",
+    "text": "a landed Kennel Core stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute unless data entity @e[type=minecraft:wolf,tag=kw,limit=1] {Health:3.0f}",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the Rancher golem's next round heals the wounded tamed wolf above 3 health"
+   }
+  ],
+  "expect": {
+   "visual": "Your Rancher golem keeps your pets: each round it heals the wounded wolf grazing near its home."
+  },
+  "allowClose": [
+   {
+    "from": 0.0,
+    "reason": "golem-contact",
+    "to": 5.0
+   }
+  ]
+ },
+ "tragoul-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} golemancy tragoul",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/tragoul/first 3"
+  ],
+  "set": "taming-field",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "clear {actor}",
+   "item replace entity {actor} hotbar.0 with minecraft:bone 16",
+   "adaptqa demo give {actor} 1 core/guardian 1"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:skeleton,distance=..16,sort=nearest,limit=1] run tp @s ~ ~ ~-2"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:skeleton,distance=..4,sort=nearest,limit=1] {NoAI:1b}"
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 180,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "adaptqa demo near {actor}",
+    "op": "match",
+    "value": "nearest=[0-4]\\.",
+    "text": "the servant handed the core is bound as a bone golem beside the player"
+   },
+   {
+    "probe": "command",
+    "command": "execute unless items entity {actor} container.1 *",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the golem core left the hand when the servant took it"
+   }
+  ],
+  "expect": {
+   "visual": "Raise a skeletal servant with bones, then hand it a golem core: it takes the core and works as a bone golem."
+  },
+  "allowClose": [
+   {
+    "from": 0.0,
+    "reason": "golem-contact",
+    "to": 5.0
+   }
+  ]
  }
 }

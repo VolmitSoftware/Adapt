@@ -212,9 +212,16 @@ async function bark(input) {
 }
 
 async function chop(input) {
-    const block = input.actor.bot.blockAt(input.actor.bot.entity.position.clone().set(2, 100, 0))
-    await input.actor.bot.activateBlock(block)
-    await input.actor.bot.waitForTicks(8)
+    const { bot } = input.actor
+    const block = bot.blockAt(bot.entity.position.clone().set(2, 100, 0))
+    bot.setControlState('sneak', true)
+    try {
+        await bot.waitForTicks(3)
+        await bot.activateBlock(block, { x: -1, y: 0, z: 0 })
+        await bot.waitForTicks(8)
+    } finally {
+        bot.setControlState('sneak', false)
+    }
     return { blocks: logBlocks(input.actor) }
 }
 
@@ -230,6 +237,8 @@ export const defenseBehaviorCases = new Map([
     ['adapt:unarmed/pressure_point', {
         stage: 'defense-unarmed', sound: 'minecraft:block.pointed_dripstone.land', soundVolume: 0.6, soundPitch: 1.6, particle: 'wax_on',
         prepare, trigger: pressure,
+        // Slowness caps at I below level 3 and weakness unlocks at 60%, so the scaled quantity is the stacked debuff strength.
+        quantity: ({ active }) => ['slowness', 'weakness'].reduce((total, type) => total + ((effect(active.second.after, type)?.amplifier ?? -1) + 1), 0),
         verify: ({ context, unlearned, active }) => {
             context.expect(!effect(unlearned.second.after, 'slowness') && !effect(unlearned.second.after, 'weakness'), 'Control punches apply no debuffs')
             context.expect(effect(active.first.after, 'slowness')?.amplifier === 0, 'First pressure strike applies Slowness I')
@@ -241,6 +250,7 @@ export const defenseBehaviorCases = new Map([
     ['adapt:unarmed/second_wind', {
         stage: 'defense-kill', sound: 'minecraft:entity.player.levelup', soundVolume: 0.5, soundPitch: 1.7, particle: 'heart',
         prepare, trigger: kill,
+        quantity: ({ unlearned, active }) => (active.after.food - active.before.food) - (unlearned.after.food - unlearned.before.food),
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.after.food === unlearned.before.food && !effect(unlearned.after, 'regeneration'), 'Control bare-hand kill restores no food or regeneration')
             context.expect(active.after.food > active.before.food && Boolean(effect(active.after, 'regeneration')), 'Learned bare-hand kill restores food and grants regeneration')
@@ -250,6 +260,8 @@ export const defenseBehaviorCases = new Map([
     ['adapt:unarmed/grapple', {
         stage: 'defense-unarmed', sound: 'minecraft:entity.player.attack.knockback', soundVolume: 0.9, soundPitch: 1.2, particle: 'cloud',
         prepare, trigger: grapple,
+        // Level raises the hurl force; the throw distance the verify asserts is the quantity, not incidental xp or damage leaves.
+        quantity: ({ active }) => active?.throwDistance ?? Number.NaN,
         verify: ({ context, unlearned, active }) => {
             context.expect(active.throwDistance > unlearned.throwDistance + 2, 'Releasing sneak after learned grab throws target beyond normal punch knockback')
             return result(['natural sneak punch followed by release throws the victim farther than control'], unlearned, active)
@@ -265,12 +277,13 @@ export const defenseBehaviorCases = new Map([
         },
     }],
     ['adapt:sword/bloody_blade', {
-        stage: 'defense-sword', sound: 'minecraft:entity.player.attack.strong', soundVolume: 0.6, soundPitch: 0.8, particle: 'dust', particleColor: 0x9E1414,
+        stage: 'defense-sword', sound: 'minecraft:entity.player.attack.strong', soundVolume: 0.6, soundPitch: 0.8, particle: 'smoke',
         prepare: input => prepare(input, 'wooden_sword'), trigger: bleed,
         verify: ({ context, unlearned, active }) => {
             context.expect(Math.abs(unlearned.later.health - unlearned.after.health) < 0.01, 'Control target health stays constant after initial hit')
             context.expect(active.later.health < active.after.health - 0.1, 'Bleeding causes additional health loss without another attack')
-            return result(['learned sword hit continues damaging target after the initial strike'], unlearned, active)
+            return { ...result(['learned sword hit continues damaging target after the initial strike'], unlearned, active),
+                particleAbsent: 'the wound is a block-display rig and smoke plays only when the bleeding victim dies' }
         },
     }],
     ['adapt:sword/blade_flow', {

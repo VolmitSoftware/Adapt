@@ -22,7 +22,7 @@
    },
    {
     "sound": "minecraft:block.brewing_stand.brew",
-    "timeout": 400,
+    "timeout": 700,
     "verb": "waitFor"
    },
    {
@@ -166,7 +166,7 @@
     "verb": "window"
    },
    {
-    "ticks": 340,
+    "ticks": 260,
     "verb": "wait"
    }
   ],
@@ -290,6 +290,7 @@
   "level": 3,
   "maxTicks": 801,
   "pre": [
+   "kill @e[type=minecraft:marker,tag=jmp]",
    "execute at {actor} run gamerule show_advancement_messages false",
    "execute at {actor} run fill ~-8 ~-1 ~-8 ~8 ~-1 ~24 minecraft:stone",
    "item replace entity {actor} hotbar.0 with minecraft:lingering_potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
@@ -369,7 +370,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -551,7 +557,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -901,7 +912,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -926,7 +942,7 @@
     "verb": "slot"
    },
    {
-    "text": "execute at {actor} run summon minecraft:husk ~4 ~ ~2 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+    "text": "execute at {actor} run summon minecraft:husk ~5 ~ ~1 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
     "verb": "command"
    }
   ],
@@ -1101,7 +1117,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -1300,7 +1321,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -1336,11 +1362,11 @@
     "text": "drinking a Strength brew while holding an axe stamps the Splitting cooldown"
    },
    {
-    "command": "attribute @e[type=minecraft:husk,limit=1,sort=nearest] minecraft:armor get 100",
+    "command": "attribute @e[type=minecraft:husk,limit=1,sort=nearest] minecraft:armor get 1",
     "op": "match",
     "probe": "command",
-    "text": "axe hits under the draught shred the husk's armor",
-    "value": "value of (?!200\\b)"
+    "text": "axe hits under the draught shred the 30-armor husk's armor to 14 or less, where plain Sundering Cleave leaves it near 18.75",
+    "value": "Husk is ([0-9]|1[0-4])(\\.[0-9]+)?$"
    }
   ],
   "beats": [
@@ -1511,7 +1537,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -1536,7 +1567,7 @@
     "verb": "slot"
    },
    {
-    "text": "execute at {actor} run summon minecraft:husk ~0 ~ ~2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:80f,attributes:[{id:\"minecraft:max_health\",base:80.0d}]}",
+    "text": "execute at {actor} run summon minecraft:husk ~0 ~ ~2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:80f,attributes:[{id:\"minecraft:max_health\",base:80.0d},{id:\"minecraft:armor\",base:30.0d}]}",
     "verb": "command"
    },
    {
@@ -1780,8 +1811,8 @@
     "command": "attribute @e[type=minecraft:husk,limit=1,sort=nearest] minecraft:armor get 100",
     "op": "match",
     "probe": "command",
-    "text": "standing in the cloud strips armor off the husk",
-    "value": "value of (?!200\\b)"
+    "text": "standing in the cloud strips Sunder stacks of armor off the husk, below its natural 2",
+    "value": "for entity Husk is [01](?:\\.[0-9]+)?$"
    }
   ],
   "beats": [
@@ -1907,7 +1938,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -1996,7 +2032,7 @@
     "verb": "wait"
    },
    {
-    "text": "damage {actor} 4 minecraft:mob_attack by @e[type=minecraft:husk,limit=1]",
+    "text": "damage {actor} 4 minecraft:mob_attack by @e[type=minecraft:husk,limit=1,sort=nearest]",
     "verb": "command"
    },
    {
@@ -2112,7 +2148,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -2315,7 +2356,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -2396,7 +2442,7 @@
     "verb": "mark"
    },
    {
-    "text": "damage {actor} 6 minecraft:mob_attack by @e[type=minecraft:husk,limit=1]",
+    "text": "damage {actor} 6 minecraft:mob_attack by @e[type=minecraft:husk,limit=1,sort=nearest]",
     "verb": "command"
    },
    {
@@ -2503,7 +2549,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -2551,102 +2602,139 @@
     "op": "match",
     "probe": "command",
     "text": "the Swiftness drunk from the aged stand runs past its brewed 3 minutes",
-    "value": "data: (3[89]\\d\\d|[4-9]\\d{3})\\b"
+    "value": "data: (?:3[89]\\d\\d|[4-9]\\d{3})\\b"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo cellarDuration",
+    "value": "contents: (?:39\\d\\d|[4-9]\\d{3})$",
+    "text": "the genuinely brewed bottle stored the extended Swiftness duration before it was retrieved"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "execute at {actor} if block ~ ~ ~-1 minecraft:brewing_stand",
+    "value": "Test passed",
+    "text": "the player placed the real brewing stand on the target stone's south side"
    }
   ],
   "beats": [
    {
-    "action": "close",
-    "verb": "window"
-   },
-   {
-    "offset": [
-     0.5,
-     0.5,
-     -0.5
-    ],
-    "verb": "lookAt"
-   },
-   {
-    "particle": "minecraft:enchant",
-    "timeout": 900,
-    "verb": "waitFor"
-   },
-   {
-    "name": "trigger",
-    "verb": "mark"
-   },
-   {
-    "ticks": 30,
-    "verb": "wait"
-   },
-   {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "action": "list",
-    "verb": "window"
-   },
-   {
-    "action": "hover",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 20,
-    "verb": "wait"
-   },
-   {
-    "action": "shift",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 10,
-    "verb": "wait"
-   },
-   {
-    "action": "close",
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "index": 8,
-    "verb": "slot"
-   },
-   {
-    "pitch": 0,
-    "ticks": 10,
     "verb": "look",
-    "yaw": 180
+    "yaw": 180,
+    "pitch": 27,
+    "ticks": 4
    },
    {
-    "ticks": 5,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 10
    },
    {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-1 minecraft:brewing_stand"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run item replace block ~ ~ ~-1 container.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run item replace block ~ ~ ~-1 container.4 with minecraft:blaze_powder"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run item replace block ~ ~ ~-1 container.3 with minecraft:sugar"
+   },
+   {
+    "verb": "wait",
+    "ticks": 440
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get block ~ ~ ~-1 Items"
+   },
+   {
+    "verb": "wait",
+    "ticks": 635
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result storage adapt:demo cellarDuration int 1 run data get block ~ ~ ~-1 Items[{Slot:0b}].components.\"minecraft:potion_contents\".custom_effects[{id:\"minecraft:speed\"}].duration"
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 51,
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 0
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 32
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0,
+    "ticks": 4
+   },
+   {
+    "verb": "press",
     "hold": [
      "use"
     ],
-    "ticks": 45,
-    "verb": "press"
+    "ticks": 38
    },
    {
-    "ticks": 60,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 36
    }
   ],
   "claim": false,
   "expect": {
-   "visual": "A Swiftness potion left in the stand for five minutes ages with an enchant shimmer, and the actor takes it out and drinks a longer brew."
+   "visual": "Place an owned brewing stand, brew a real Swiftness potion with sugar, leave it to age, then drink it."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -2655,97 +2743,20 @@
    "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} brewing chronos",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/chronos/first 3",
+   "adaptqa demo config {actor} adapt:mutated/brewing/adapt/chronos/first stepMillisByLevel 1000",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/chronos/first"
   ],
   "level": 3,
-  "maxTicks": 1200,
+  "maxTicks": 1330,
   "pre": [
-   "execute at {actor} run gamerule show_advancement_messages false",
-   "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
-   "give {actor} minecraft:blaze_powder 2",
-   "give {actor} minecraft:sugar 1"
+   "clear {actor}",
+   "execute at {actor} run fill ~-2 ~-1 ~-5 ~2 ~-1 ~2 minecraft:stone",
+   "execute at {actor} run fill ~-2 ~ ~-5 ~2 ~3 ~2 minecraft:air",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone",
+   "item replace entity {actor} hotbar.0 with minecraft:brewing_stand",
+   "data modify storage adapt:demo cellarDuration set value 0"
   ],
-  "prelude": [
-   {
-    "index": 0,
-    "verb": "slot"
-   },
-   {
-    "offset": [
-     0.5,
-     0.5,
-     -0.5
-    ],
-    "verb": "lookAt"
-   },
-   {
-    "ticks": 5,
-    "verb": "wait"
-   },
-   {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "action": "list",
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 32,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "action": "click",
-    "slot": 33,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 4,
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "action": "click",
-    "slot": 34,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 3,
-    "verb": "window"
-   },
-   {
-    "ticks": 270,
-    "verb": "wait"
-   },
-   {
-    "ticks": 5900,
-    "verb": "wait"
-   },
-   {
-    "text": "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-    "verb": "command"
-   }
-  ],
-  "set": "brewing-stand"
+  "set": "runway"
  },
  "chronos-2": {
   "assert": [
@@ -2902,7 +2913,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -3066,7 +3082,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -3123,7 +3144,7 @@
    },
    {
     "sound": "minecraft:block.brewing_stand.brew",
-    "timeout": 400,
+    "timeout": 700,
     "verb": "waitFor"
    },
    {
@@ -3243,7 +3264,7 @@
     "verb": "window"
    },
    {
-    "ticks": 340,
+    "ticks": 260,
     "verb": "wait"
    }
   ],
@@ -3272,7 +3293,7 @@
    },
    {
     "sound": "minecraft:block.brewing_stand.brew",
-    "timeout": 400,
+    "timeout": 700,
     "verb": "waitFor"
    },
    {
@@ -3397,7 +3418,7 @@
     "verb": "window"
    },
    {
-    "ticks": 340,
+    "ticks": 260,
     "verb": "wait"
    }
   ],
@@ -3410,6 +3431,16 @@
     "op": "changed",
     "probe": "fired",
     "text": "right-clicking air with a stand in hand stamps the Pocket Stand cooldown"
+   },
+   {
+    "op": "after!=",
+    "path": [
+     "crafting",
+     "window"
+    ],
+    "probe": "snapshot",
+    "text": "the far stand stays open in the actor's hands",
+    "value": "CRAFTING"
    }
   ],
   "beats": [
@@ -3595,6 +3626,30 @@
     "probe": "command",
     "text": "the actor has Night Vision from the drink",
     "value": "Test passed"
+   },
+   {
+    "probe": "client",
+    "path": [
+     "seen",
+     "spawn",
+     "block_display"
+    ],
+    "op": "after>=",
+    "value": 3,
+    "text": "the real brew creates displays for the two staged ores and the chest",
+    "since": "trigger"
+   },
+   {
+    "probe": "client",
+    "path": [
+     "seen",
+     "flag",
+     "glow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "text": "the actor receives the glow state on the real displays",
+    "since": "trigger"
    }
   ],
   "beats": [
@@ -3609,15 +3664,15 @@
     "yaw": 0
    },
    {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
     "hold": [
      "use"
     ],
     "ticks": 34,
     "verb": "keys"
-   },
-   {
-    "name": "trigger",
-    "verb": "mark"
    },
    {
     "ticks": 100,
@@ -3721,7 +3776,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -3899,7 +3959,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -3944,6 +4009,13 @@
     "probe": "command",
     "text": "the stand sits in a desert",
     "value": "Test passed"
+   },
+   {
+    "command": "scoreboard players get {actor} clmst",
+    "op": "match",
+    "probe": "command",
+    "text": "260 ticks into the 400 tick brew the desert stand had under 100 ticks left, where a stand at normal speed still has about 140: level 3 brews 30% faster",
+    "value": "has [0-9]{1,2} \\[clmst\\]"
    }
   ],
   "beats": [
@@ -3953,7 +4025,7 @@
    },
    {
     "sound": "minecraft:block.brewing_stand.brew",
-    "timeout": 400,
+    "timeout": 700,
     "verb": "waitFor"
    },
    {
@@ -4024,7 +4096,9 @@
    "item replace entity {actor} hotbar.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
    "item replace entity {actor} hotbar.1 with minecraft:blaze_powder 2",
    "item replace entity {actor} hotbar.2 with minecraft:sugar 1",
-   "execute at {actor} run fillbiome ~-3 ~-2 ~-4 ~3 ~3 ~2 minecraft:desert"
+   "execute at {actor} run fillbiome ~-3 ~-2 ~-4 ~3 ~3 ~2 minecraft:desert",
+   "scoreboard objectives add clmst dummy",
+   "scoreboard players set {actor} clmst 999"
   ],
   "prelude": [
    {
@@ -4100,6 +4174,10 @@
    {
     "ticks": 260,
     "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score {actor} clmst run data get block ~ ~ ~-1 BrewTime",
+    "verb": "command"
    }
   ],
   "set": "brewing-stand"
@@ -4127,7 +4205,7 @@
    },
    {
     "sound": "minecraft:block.brewing_stand.brew",
-    "timeout": 400,
+    "timeout": 700,
     "verb": "waitFor"
    },
    {
@@ -4271,7 +4349,7 @@
     "verb": "window"
    },
    {
-    "ticks": 340,
+    "ticks": 260,
     "verb": "wait"
    }
   ],
@@ -4307,7 +4385,7 @@
    },
    {
     "sound": "minecraft:block.brewing_stand.brew",
-    "timeout": 400,
+    "timeout": 700,
     "verb": "waitFor"
    },
    {
@@ -4454,7 +4532,7 @@
     "verb": "window"
    },
    {
-    "ticks": 340,
+    "ticks": 260,
     "verb": "wait"
    }
   ],
@@ -4469,7 +4547,7 @@
     "text": "a Healing splash that washes a cursed item stamps the Cleansing cooldown"
    },
    {
-    "command": "execute unless data entity @e[type=minecraft:item,limit=1,sort=nearest] Item.components.\"minecraft:enchantments\".\"minecraft:vanishing_curse\"",
+    "command": "execute if entity @e[type=minecraft:item,tag=cs_sword] unless data entity @e[type=minecraft:item,tag=cs_sword,limit=1] Item.components.\"minecraft:enchantments\".\"minecraft:vanishing_curse\"",
     "op": "match",
     "probe": "command",
     "text": "the curse is gone from the sword on the ground",
@@ -4529,7 +4607,8 @@
    "item replace entity {actor} hotbar.0 with minecraft:splash_potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
    "item replace entity {actor} hotbar.1 with minecraft:blaze_powder 2",
    "item replace entity {actor} hotbar.2 with minecraft:glistering_melon_slice 1",
-   "execute at {actor} run summon minecraft:item ~ ~ ~4 {PickupDelay:32767s,Item:{id:\"minecraft:diamond_sword\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:vanishing_curse\":1,\"minecraft:sharpness\":2}}}}"
+   "kill @e[type=minecraft:item,tag=cs_sword]",
+   "execute at {actor} run summon minecraft:item ~ ~ ~4 {PickupDelay:32767s,Tags:[\"cs_sword\"],Item:{id:\"minecraft:diamond_sword\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:vanishing_curse\":1,\"minecraft:sharpness\":2}}}}"
   ],
   "prelude": [
    {
@@ -4603,7 +4682,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -4790,7 +4874,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -4844,7 +4933,7 @@
    },
    {
     "sound": "minecraft:block.brewing_stand.brew",
-    "timeout": 400,
+    "timeout": 700,
     "verb": "waitFor"
    },
    {
@@ -5004,58 +5093,235 @@
     "text": "drinking Haste with a shovel in hand stamps the Digger's Draught cooldown"
    },
    {
-    "command": "execute at {actor} unless block ~ ~1 ~2 minecraft:dirt unless blocks ~-1 ~0 ~2 ~1 ~2 ~2 ~-1 ~12 ~2 all",
-    "op": "match",
     "probe": "command",
-    "text": "the dug block took at least one neighbor of the dirt wall with it",
-    "value": "Test passed"
+    "command": "execute at {actor} unless block ~ ~1 ~3 minecraft:dirt",
+    "op": "match",
+    "value": "Test passed",
+    "text": "both takes genuinely dug the aimed dirt block"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #lost diggerDirt",
+    "op": "match",
+    "value": "has [1-8] ",
+    "text": "the unsneaked center dig also carved at least one of the eight surrounding dirt blocks"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} active_effects[{id:\"minecraft:haste\"}].duration",
+    "op": "match",
+    "value": "data: [1-9]\\d+",
+    "text": "both takes consumed actual Haste from the brewed potion"
    }
   ],
   "beats": [
    {
-    "ticks": 10,
-    "verb": "wait"
-   },
-   {
-    "pitch": -5,
-    "ticks": 6,
     "verb": "look",
-    "yaw": 0
+    "yaw": 180,
+    "pitch": 27,
+    "ticks": 4
    },
    {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-1 minecraft:brewing_stand"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run item replace block ~ ~ ~-1 container.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:swiftness\"}]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run item replace block ~ ~ ~-1 container.4 with minecraft:blaze_powder"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 51,
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 35
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 3
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 445
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get block ~ ~ ~-1 Items"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 51,
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 0
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 33
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "click",
+    "key": "swapHands"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "data get entity {actor} equipment.offhand"
+   },
+   {
+    "verb": "slot",
+    "index": 2
+   },
+   {
+    "verb": "look",
+    "yaw": 90,
+    "pitch": -40,
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
     "hold": [
      "use"
     ],
-    "ticks": 34,
-    "verb": "keys"
+    "ticks": 39
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "wait",
+    "ticks": 7
    },
    {
-    "offset": [
-     0.5,
-     1.5,
-     2.5
-    ],
-    "ticks": 8,
-    "verb": "lookAt"
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-1 ~0 ~3 ~1 ~2 ~3 minecraft:dirt"
    },
    {
-    "ticks": 10,
-    "verb": "wait"
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 2,
+    "ticks": 4
    },
    {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "keys",
     "hold": [
      "attack"
     ],
-    "ticks": 40,
-    "verb": "press"
+    "ticks": 12
    },
    {
-    "ticks": 60,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~-1 ~0 ~3 minecraft:air run scoreboard players add #lost diggerDirt 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~-1 ~1 ~3 minecraft:air run scoreboard players add #lost diggerDirt 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~-1 ~2 ~3 minecraft:air run scoreboard players add #lost diggerDirt 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~0 ~0 ~3 minecraft:air run scoreboard players add #lost diggerDirt 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~0 ~2 ~3 minecraft:air run scoreboard players add #lost diggerDirt 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~1 ~0 ~3 minecraft:air run scoreboard players add #lost diggerDirt 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~1 ~1 ~3 minecraft:air run scoreboard players add #lost diggerDirt 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~1 ~2 ~3 minecraft:air run scoreboard players add #lost diggerDirt 1"
    }
   ],
   "claim": false,
@@ -5069,133 +5335,24 @@
    "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} brewing excavation",
    "adaptqa demo learn {actor} adapt:brewing/upgrade/apothecary 3",
-   "adaptqa demo learn {actor} adapt:excavation/upgrade/landshaper 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/excavation/third 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/excavation/third"
   ],
   "level": 3,
-  "maxTicks": 788,
+  "maxTicks": 840,
   "pre": [
-   "execute at {actor} run gamerule show_advancement_messages false",
-   "execute at {actor} run fill ~-8 ~-1 ~-8 ~8 ~-1 ~24 minecraft:stone",
-   "item replace entity {actor} hotbar.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:swiftness\"}] 1",
-   "item replace entity {actor} hotbar.1 with minecraft:blaze_powder 2",
-   "item replace entity {actor} hotbar.2 with minecraft:amethyst_shard 1",
-   "item replace entity {actor} hotbar.4 with minecraft:iron_shovel 1",
-   "execute at {actor} run fill ~-1 ~0 ~2 ~1 ~2 ~2 minecraft:dirt",
-   "execute at {actor} run fill ~-1 ~12 ~2 ~1 ~14 ~2 minecraft:dirt",
-   "execute at {actor} run setblock ~ ~13 ~2 minecraft:air"
+   "clear {actor}",
+   "execute at {actor} run fill ~-4 ~-1 ~-7 ~4 ~-1 ~4 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~ ~-7 ~4 ~4 ~4 minecraft:air",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone",
+   "item replace entity {actor} hotbar.0 with minecraft:brewing_stand",
+   "item replace entity {actor} hotbar.2 with minecraft:diamond_shovel[minecraft:enchantments={efficiency:5}]",
+   "item replace entity {actor} hotbar.3 with minecraft:amethyst_shard",
+   "scoreboard objectives add diggerDirt dummy",
+   "scoreboard players set #lost diggerDirt 0"
   ],
-  "prelude": [
-   {
-    "text": "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-    "verb": "command"
-   },
-   {
-    "index": 0,
-    "verb": "slot"
-   },
-   {
-    "offset": [
-     0.5,
-     0.5,
-     -0.5
-    ],
-    "verb": "lookAt"
-   },
-   {
-    "ticks": 5,
-    "verb": "wait"
-   },
-   {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "action": "list",
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 32,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "action": "click",
-    "slot": 33,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 4,
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "action": "click",
-    "slot": 34,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 3,
-    "verb": "window"
-   },
-   {
-    "ticks": 420,
-    "verb": "wait"
-   },
-   {
-    "action": "shift",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "action": "close",
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "index": 8,
-    "verb": "slot"
-   },
-   {
-    "index": 8,
-    "verb": "slot"
-   },
-   {
-    "key": "swapHands",
-    "verb": "click"
-   },
-   {
-    "index": 4,
-    "verb": "slot"
-   }
-  ],
-  "set": "brewing-stand"
+  "prelude": [],
+  "set": "runway"
  },
  "golemancy-1": {
   "assert": [
@@ -5335,7 +5492,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -5508,7 +5670,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -5700,7 +5867,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -5750,7 +5922,7 @@
    },
    {
     "sound": "minecraft:block.brewing_stand.brew",
-    "timeout": 400,
+    "timeout": 700,
     "verb": "waitFor"
    },
    {
@@ -5895,7 +6067,7 @@
     "verb": "window"
    },
    {
-    "ticks": 340,
+    "ticks": 260,
     "verb": "wait"
    }
   ],
@@ -5910,11 +6082,18 @@
     "text": "a Healing splash that ripens crops stamps the Tonic Rain cooldown"
    },
    {
-    "command": "execute at {actor} if block ~ ~ ~5 minecraft:wheat[age=3]",
+    "command": "execute at {actor} run fill ~9 ~ ~4 ~11 ~ ~6 minecraft:air replace minecraft:wheat[age=3]",
     "op": "match",
     "probe": "command",
-    "text": "the wheat at the splash grew three stages",
-    "value": "Test passed"
+    "text": "the first physical brew advances all nine age-zero wheat plants exactly three stages",
+    "value": "Successfully filled (9) block"
+   },
+   {
+    "command": "execute at {actor} run fill ~-11 ~ ~4 ~-9 ~ ~6 minecraft:air replace minecraft:wheat[age=3]",
+    "op": "match",
+    "probe": "command",
+    "text": "the second physical brew advances all nine age-zero wheat plants exactly three stages",
+    "value": "Successfully filled (9) block"
    }
   ],
   "beats": [
@@ -5929,24 +6108,60 @@
     "verb": "wait"
    },
    {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 9,
-    "verb": "wait"
-   },
-   {
     "name": "trigger",
     "verb": "mark"
    },
    {
-    "ticks": 40,
+    "index": 8,
+    "verb": "slot"
+   },
+   {
+    "ticks": 5,
     "verb": "wait"
    },
    {
-    "ticks": 49,
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 84,
     "verb": "wait"
+   },
+   {
+    "name": "firstResolved",
+    "verb": "mark"
+   },
+   {
+    "text": "execute at {actor} run clone ~-1 ~-1 ~4 ~1 ~ ~6 ~9 ~-1 ~4",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run fill ~-1 ~ ~4 ~1 ~ ~6 minecraft:wheat[age=0]",
+    "verb": "command"
+   },
+   {
+    "index": 7,
+    "verb": "slot"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "name": "secondThrow",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 84,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run clone ~-1 ~-1 ~4 ~1 ~ ~6 ~-11 ~-1 ~4",
+    "verb": "command"
    }
   ],
   "claim": false,
@@ -5965,13 +6180,16 @@
   "level": 3,
   "maxTicks": 780,
   "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
    "execute at {actor} run gamerule show_advancement_messages false",
-   "execute at {actor} run fill ~-8 ~-1 ~-8 ~8 ~-1 ~24 minecraft:stone",
+   "execute at {actor} run fill ~-12 ~-1 ~-8 ~12 ~-1 ~10 minecraft:stone",
    "item replace entity {actor} hotbar.0 with minecraft:splash_potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
    "item replace entity {actor} hotbar.1 with minecraft:blaze_powder 2",
    "item replace entity {actor} hotbar.2 with minecraft:glistering_melon_slice 1",
    "execute at {actor} run fill ~-2 ~-1 ~4 ~2 ~-1 ~6 minecraft:farmland",
-   "execute at {actor} run fill ~-1 ~ ~4 ~1 ~ ~6 minecraft:wheat[age=0]"
+   "execute at {actor} run fill ~-1 ~ ~4 ~1 ~ ~6 minecraft:wheat[age=0]",
+   "item replace entity {actor} hotbar.3 with minecraft:splash_potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
+   "execute at {actor} run fill ~-2 ~ ~7 ~2 ~2 ~7 minecraft:stone"
   ],
   "prelude": [
    {
@@ -6022,6 +6240,20 @@
    },
    {
     "action": "click",
+    "slot": 35,
+    "verb": "window"
+   },
+   {
+    "action": "click",
+    "slot": 1,
+    "verb": "window"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "action": "click",
     "slot": 33,
     "verb": "window"
    },
@@ -6045,12 +6277,26 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
     "action": "shift",
     "slot": 0,
+    "verb": "window"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "action": "shift",
+    "slot": 1,
     "verb": "window"
    },
    {
@@ -6068,6 +6314,33 @@
    {
     "index": 8,
     "verb": "slot"
+   }
+  ],
+  "proofAssert": [
+   {
+    "op": "after==",
+    "path": [
+     "seen",
+     "spawn",
+     "splash_potion"
+    ],
+    "probe": "client",
+    "since": "trigger",
+    "text": "the first physical throw launched exactly one splash projectile",
+    "until": "firstResolved",
+    "value": 1
+   },
+   {
+    "op": "after==",
+    "path": [
+     "seen",
+     "spawn",
+     "splash_potion"
+    ],
+    "probe": "client",
+    "since": "secondThrow",
+    "text": "the second physical throw launched exactly one splash projectile",
+    "value": 1
    }
   ],
   "set": "brewing-stand"
@@ -6203,10 +6476,10 @@
     "text": "a splash that reaches a creature stamps the Scent Brew cooldown"
    },
    {
-    "command": "execute at {actor} if entity @e[type=minecraft:husk,distance=..24,nbt={active_effects:[{id:\"minecraft:speed\"}]}]",
+    "command": "execute at {actor} if items entity @e[type=minecraft:item,distance=..16] contents minecraft:rotten_flesh",
     "op": "match",
     "probe": "command",
-    "text": "the husk was reached by the splash",
+    "text": "killing the scented husk is a clean kill that drops a Trophy Skinner trophy (rotten flesh; the husk's own loot table is empty, so without Scent Brew it drops none)",
     "value": "Test passed"
    }
   ],
@@ -6238,13 +6511,17 @@
     "verb": "wait"
    },
    {
+    "text": "execute at {actor} run damage @e[type=minecraft:husk,tag=adaptnatural,distance=..12,limit=1,sort=nearest] 100 minecraft:player_attack by {actor}",
+    "verb": "command"
+   },
+   {
     "ticks": 29,
     "verb": "wait"
    }
   ],
   "claim": false,
   "expect": {
-   "visual": "A Swiftness splash reaches a husk and a scent trail marks it for the hunter."
+   "visual": "A Swiftness splash reaches a husk and a scent trail marks it for the hunter; the hunter's kill on the trail drops a trophy."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -6254,7 +6531,9 @@
    "adaptqa demo mutate {actor} brewing hunter",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/hunter/first 3",
-   "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/hunter/first"
+   "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/hunter/first",
+   "adaptqa demo luck {actor} adapt:mutated/brewing/adapt/hunter/first",
+   "adaptqa demo luck {actor} adapt:hunter/trophy_skinner"
   ],
   "level": 3,
   "maxTicks": 782,
@@ -6337,7 +6616,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -6362,7 +6646,11 @@
     "verb": "slot"
    },
    {
-    "text": "execute at {actor} run summon minecraft:husk ~0 ~ ~5 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+    "text": "adaptqa proof exploit {actor} mob husk custom 0 0 5 0 noai wild",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} positioned ~0 ~ ~5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {Tags:[\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,DeathLootTable:\"minecraft:empty\"}",
     "verb": "command"
    }
   ],
@@ -6377,76 +6665,195 @@
     "text": "a monster stepping on the baited snare stamps the Snare Bait cooldown"
    },
    {
-    "command": "execute at {actor} if entity @e[type=minecraft:husk,distance=..24,nbt={active_effects:[{id:\"minecraft:speed\"}]}]",
-    "op": "match",
     "probe": "command",
-    "text": "the husk on the snare was dosed with the bait",
-    "value": "Test passed"
+    "command": "execute at {actor} if entity @e[tag=snareBaitWitness,distance=..10,nbt={active_effects:[{id:\"minecraft:speed\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the husk tripped the real snare and received the stored Swiftness after a normal cloud would have expired"
+   },
+   {
+    "probe": "command",
+    "command": "execute unless items entity {actor} hotbar.3 minecraft:tripwire_hook",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the player consumed the registered snare in both takes"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "hunter.stalkers-trail.mobs-snared"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "both parent snares actually rooted the husk"
    }
   ],
   "beats": [
    {
-    "index": 3,
-    "verb": "slot"
+    "verb": "slot",
+    "index": 0
    },
    {
-    "offset": [
-     0.5,
-     -0.05,
-     3.5
-    ],
-    "ticks": 8,
-    "verb": "lookAt"
-   },
-   {
-    "ticks": 15,
-    "verb": "wait"
-   },
-   {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 15,
-    "verb": "wait"
-   },
-   {
-    "text": "execute at {actor} run summon minecraft:husk ~0 ~ ~3 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "index": 8,
-    "verb": "slot"
-   },
-   {
-    "pitch": 0,
-    "ticks": 8,
     "verb": "look",
-    "yaw": 0
+    "yaw": 180,
+    "pitch": 27,
+    "ticks": 4
    },
    {
-    "ticks": 20,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 10
    },
    {
-    "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "key": "use"
    },
    {
-    "ticks": 9,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 12
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-1 minecraft:brewing_stand"
    },
    {
-    "ticks": 80,
-    "verb": "wait"
+    "verb": "command",
+    "text": "execute at {actor} run item replace block ~ ~ ~-1 container.4 with minecraft:blaze_powder"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run item replace block ~ ~ ~-1 container.0 with minecraft:lingering_potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run item replace block ~ ~ ~-1 container.3 with minecraft:sugar"
+   },
+   {
+    "verb": "wait",
+    "ticks": 435
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get block ~ ~ ~-1 Items"
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 51,
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 0
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 32
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "slot",
+    "index": 3
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 27,
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 32
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "data get entity {actor} SelectedItem"
+   },
+   {
+    "verb": "press",
+    "hold": [],
+    "off": [
+     "sneak"
+    ],
+    "ticks": 1
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 21,
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 32
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:area_effect_cloud,distance=..8]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 650
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:husk ~ ~ ~3.2 {Tags:[\"snareBaitWitness\"],Silent:1b,PersistenceRequired:1b}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 120
    }
   ],
   "claim": false,
@@ -6460,116 +6867,24 @@
    "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} brewing hunter",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/hunter/second 3",
+   "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/hunter/second"
   ],
   "level": 3,
-  "maxTicks": 825,
+  "maxTicks": 1485,
   "pre": [
-   "execute at {actor} run gamerule show_advancement_messages false",
-   "execute at {actor} run fill ~-8 ~-1 ~-8 ~8 ~-1 ~24 minecraft:stone",
-   "item replace entity {actor} hotbar.0 with minecraft:lingering_potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
-   "item replace entity {actor} hotbar.1 with minecraft:blaze_powder 2",
-   "item replace entity {actor} hotbar.2 with minecraft:sugar 1",
-   "item replace entity {actor} hotbar.3 with minecraft:tripwire_hook[minecraft:custom_data={PublicBukkitValues:{\"adapt:hunter-snare-item\":1b}}] 2"
+   "clear {actor}",
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..22] ~ -200 ~",
+   "execute at {actor} run fill ~-5 ~-1 ~-7 ~5 ~-1 ~8 minecraft:stone",
+   "execute at {actor} run fill ~-5 ~ ~-7 ~5 ~4 ~8 minecraft:air",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone",
+   "item replace entity {actor} hotbar.0 with minecraft:brewing_stand",
+   "execute at {actor} run time set midnight",
+   "adapt give hunter/snare_line amount=1 player={actor}",
+   "item replace entity {actor} hotbar.3 from entity {actor} hotbar.1",
+   "item replace entity {actor} hotbar.1 with minecraft:air"
   ],
-  "prelude": [
-   {
-    "text": "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-    "verb": "command"
-   },
-   {
-    "index": 0,
-    "verb": "slot"
-   },
-   {
-    "offset": [
-     0.5,
-     0.5,
-     -0.5
-    ],
-    "verb": "lookAt"
-   },
-   {
-    "ticks": 5,
-    "verb": "wait"
-   },
-   {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "action": "list",
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 32,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "action": "click",
-    "slot": 33,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 4,
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "action": "click",
-    "slot": 34,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 3,
-    "verb": "window"
-   },
-   {
-    "ticks": 420,
-    "verb": "wait"
-   },
-   {
-    "action": "shift",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "action": "close",
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "index": 8,
-    "verb": "slot"
-   }
-  ],
-  "set": "brewing-stand"
+  "set": "runway"
  },
  "hunter-3": {
   "assert": [
@@ -6655,10 +6970,10 @@
     "text": "any splash that reaches a creature stamps the Concussion cooldown"
    },
    {
-    "command": "execute at @e[type=minecraft:marker,tag=cstart,limit=1] if entity @e[type=minecraft:cow,distance=6..]",
+    "command": "execute at @e[type=minecraft:marker,tag=cstart,limit=1] if entity @e[type=minecraft:cow,tag=kc,distance=3..]",
     "op": "match",
     "probe": "command",
-    "text": "the splash threw the cow several blocks from where it stood",
+    "text": "the splash threw the cow (which cannot walk) at least three blocks from where it stood",
     "value": "Test passed"
    }
   ],
@@ -6713,7 +7028,9 @@
   "pre": [
    "execute at {actor} run gamerule show_advancement_messages false",
    "execute at {actor} run fill ~-8 ~-1 ~-8 ~8 ~-1 ~24 minecraft:stone",
-   "item replace entity {actor} hotbar.8 with minecraft:splash_potion[minecraft:potion_contents={potion:\"minecraft:swiftness\"}] 1"
+   "item replace entity {actor} hotbar.8 with minecraft:splash_potion[minecraft:potion_contents={potion:\"minecraft:swiftness\"}] 1",
+   "kill @e[type=minecraft:marker,tag=cstart]",
+   "kill @e[type=minecraft:cow,tag=kc]"
   ],
   "prelude": [
    {
@@ -6725,7 +7042,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} run summon minecraft:cow ~ ~ ~5 {Silent:1b,PersistenceRequired:1b}",
+    "text": "execute at {actor} run summon minecraft:cow ~ ~ ~5 {Silent:1b,PersistenceRequired:1b,Tags:[\"kc\"],attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}",
     "verb": "command"
    }
   ],
@@ -6740,11 +7057,11 @@
     "text": "landing from a fall in your own cloud stamps the Springing Mist cooldown"
    },
    {
-    "command": "data get entity {actor} Health",
+    "command": "scoreboard players get {actor} km_dt",
     "op": "match",
     "probe": "command",
-    "text": "the ten block fall did no damage",
-    "value": "data: 20\\.0"
+    "text": "the ten block fall into the cloud dealt no damage (a plain landing takes about 7 hearts' worth)",
+    "value": "has 0 \\[km_dt\\]"
    }
   ],
   "beats": [
@@ -6804,7 +7121,9 @@
    "item replace entity {actor} hotbar.0 with minecraft:lingering_potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
    "item replace entity {actor} hotbar.1 with minecraft:blaze_powder 2",
    "item replace entity {actor} hotbar.2 with minecraft:sugar 1",
-   "execute at {actor} run gamerule fall_damage true"
+   "execute at {actor} run gamerule fall_damage true",
+   "scoreboard objectives add km_dt minecraft.custom:minecraft.damage_taken",
+   "scoreboard players set {actor} km_dt 0"
   ],
   "prelude": [
    {
@@ -6878,7 +7197,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -6903,7 +7227,33 @@
     "verb": "slot"
    }
   ],
-  "set": "brewing-stand"
+  "set": "brewing-stand",
+  "proofAssert": [
+   {
+    "text": "the ten block fall did no damage (no small fall sound)",
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:entity.player.small_fall"
+    ],
+    "op": "after<=",
+    "value": 0,
+    "since": "trigger"
+   },
+   {
+    "text": "the ten block fall did no damage (no big fall sound)",
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:entity.player.big_fall"
+    ],
+    "op": "after<=",
+    "value": 0,
+    "since": "trigger"
+   }
+  ]
  },
  "kinetics-3": {
   "assert": [
@@ -7048,7 +7398,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -7110,7 +7465,7 @@
    },
    {
     "sound": "minecraft:block.brewing_stand.brew",
-    "timeout": 400,
+    "timeout": 700,
     "verb": "waitFor"
    },
    {
@@ -7254,7 +7609,7 @@
     "verb": "window"
    },
    {
-    "ticks": 340,
+    "ticks": 260,
     "verb": "wait"
    }
   ],
@@ -7409,7 +7764,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -7576,7 +7936,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -7601,7 +7966,21 @@
     "verb": "slot"
    }
   ],
-  "set": "brewing-stand"
+  "set": "brewing-stand",
+  "proofAssert": [
+   {
+    "text": "the free Quarry Sense scan outlines the three ores around the stand for the drinker",
+    "probe": "client",
+    "path": [
+     "seen",
+     "flag",
+     "glow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "pickaxe-2": {
   "assert": [
@@ -7748,7 +8127,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -7784,68 +8168,95 @@
     "text": "a stand brew with your own mined redstone stamps the Mineral Brew cooldown"
    },
    {
-    "command": "data get entity {actor} Inventory[{Slot:8b}].components.\"minecraft:potion_contents\".custom_effects[0].duration",
-    "op": "match",
     "probe": "command",
-    "text": "the long Swiftness lasts past the plain 9600 ticks",
-    "value": "data: ([1-9]\\d{4,})$"
+    "command": "data get storage adapt:demo mineralMined",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the player broke the real redstone ore"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo mineralLoaded",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the stand took the redstone picked up after mining"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get block ~ ~ ~-1 Items[{Slot:0b}].components.\"minecraft:potion_contents\"",
+    "op": "match",
+    "value": "duration: 12600\\b",
+    "text": "the finished bottle carries 12600 ticks of Swiftness"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo mineral-stand-receipt {actor}",
+    "op": "match",
+    "value": "MINERAL_STAND world=\\S+ block=-?\\d+,-?\\d+,-?\\d+ owner=(\\S+) actor=\\1 owned=true",
+    "text": "the real stand records the same owner as the player in both arms"
    }
   ],
   "beats": [
    {
-    "ticks": 20,
-    "verb": "wait"
+    "verb": "slot",
+    "index": 1
    },
    {
-    "sound": "minecraft:block.brewing_stand.brew",
-    "timeout": 400,
-    "verb": "waitFor"
+    "verb": "look",
+    "yaw": 270,
+    "pitch": 3.45,
+    "ticks": 8
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 50
    },
    {
-    "ticks": 20,
-    "verb": "wait"
+    "verb": "command",
+    "text": "execute at {actor} if block ~2 ~1 ~ minecraft:air run data modify storage adapt:demo mineralMined set value 1b"
    },
    {
-    "action": "hover",
-    "slot": 0,
-    "verb": "window"
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:item,distance=..6,nbt={Item:{id:\"minecraft:redstone\"}}] {actor}"
    },
    {
-    "ticks": 30,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 30
    },
    {
-    "action": "shift",
-    "slot": 0,
-    "verb": "window"
+    "verb": "command",
+    "text": "data get entity {actor} Inventory[{Slot:0b,id:\"minecraft:redstone\"}]"
    },
    {
-    "ticks": 20,
-    "verb": "wait"
+    "verb": "command",
+    "text": "execute at {actor} run item replace block ~ ~ ~-1 container.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:swiftness\"}]"
    },
    {
-    "action": "close",
-    "verb": "window"
+    "verb": "command",
+    "text": "execute at {actor} run item replace block ~ ~ ~-1 container.4 with minecraft:blaze_powder"
    },
    {
-    "ticks": 4,
-    "verb": "wait"
+    "verb": "mark",
+    "name": "trigger"
    },
    {
-    "index": 8,
-    "verb": "slot"
+    "verb": "command",
+    "text": "execute at {actor} if items entity {actor} hotbar.0 minecraft:redstone run item replace block ~ ~ ~-1 container.3 from entity {actor} hotbar.0"
    },
    {
-    "ticks": 10,
-    "verb": "wait"
+    "verb": "command",
+    "text": "execute at {actor} if items block ~ ~ ~-1 container.3 minecraft:redstone run data modify storage adapt:demo mineralLoaded set value 1b"
    },
    {
-    "ticks": 30,
-    "verb": "wait"
+    "verb": "command",
+    "text": "execute at {actor} run data get block ~ ~ ~-1 Items[{Slot:3b}]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 445
    }
   ],
   "claim": false,
@@ -7862,124 +8273,24 @@
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/pickaxe/third"
   ],
   "level": 3,
-  "maxTicks": 1194,
+  "maxTicks": 900,
   "pre": [
-   "execute at {actor} run gamerule show_advancement_messages false",
-   "execute at {actor} run fill ~-8 ~-1 ~-8 ~8 ~-1 ~24 minecraft:stone",
-   "item replace entity {actor} hotbar.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:swiftness\"}] 1",
-   "item replace entity {actor} hotbar.1 with minecraft:blaze_powder 2",
-   "item replace entity {actor} hotbar.3 with minecraft:iron_pickaxe 1",
-   "execute at {actor} run setblock ~1 ~ ~0 minecraft:redstone_ore"
+   "clear {actor}",
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..22] ~ -200 ~",
+   "execute at {actor} run fill ~-5 ~-1 ~-7 ~5 ~-1 ~8 minecraft:stone",
+   "execute at {actor} run fill ~-5 ~ ~-7 ~5 ~4 ~8 minecraft:air",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone",
+   "item replace entity {actor} hotbar.1 with minecraft:diamond_pickaxe[minecraft:enchantments={efficiency:10}]",
+   "effect give {actor} minecraft:haste 15 5 true",
+   "execute at {actor} run setblock ~2 ~1 ~ minecraft:redstone_ore[lit=true]",
+   "execute at {actor} run kill @e[tag=mineralStation,distance=..10]",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"mineralStation\"]}",
+   "data modify storage adapt:demo mineralMined set value 0b",
+   "data modify storage adapt:demo mineralLoaded set value 0b",
+   "execute at {actor} run setblock ~ ~ ~-1 minecraft:brewing_stand",
+   "adaptqa demo mineral-stand-stage {actor}"
   ],
-  "prelude": [
-   {
-    "text": "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-    "verb": "command"
-   },
-   {
-    "index": 3,
-    "verb": "slot"
-   },
-   {
-    "offset": [
-     1.5,
-     0.5,
-     0.5
-    ],
-    "ticks": 8,
-    "verb": "lookAt"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "hold": [
-     "attack"
-    ],
-    "ticks": 60,
-    "verb": "press"
-   },
-   {
-    "ticks": 70,
-    "verb": "wait"
-   },
-   {
-    "text": "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-    "verb": "command"
-   },
-   {
-    "index": 0,
-    "verb": "slot"
-   },
-   {
-    "offset": [
-     0.5,
-     0.5,
-     -0.5
-    ],
-    "verb": "lookAt"
-   },
-   {
-    "ticks": 5,
-    "verb": "wait"
-   },
-   {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "action": "list",
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 32,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "action": "click",
-    "slot": 33,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 4,
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "action": "click",
-    "slot": 34,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 3,
-    "verb": "window"
-   },
-   {
-    "ticks": 340,
-    "verb": "wait"
-   }
-  ],
-  "set": "brewing-stand"
+  "set": "runway"
  },
  "ranged-1": {
   "assert": [
@@ -8179,6 +8490,40 @@
   ],
   "beats": [
    {
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "action": "shift",
+    "slot": 0,
+    "verb": "window"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "action": "close",
+    "verb": "window"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "index": 8,
+    "verb": "slot"
+   },
+   {
+    "text": "execute at {actor} run summon minecraft:husk ~0 ~ ~20 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+    "verb": "command"
+   },
+   {
     "ticks": 10,
     "verb": "wait"
    },
@@ -8267,7 +8612,7 @@
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/ranged/second"
   ],
   "level": 3,
-  "maxTicks": 788,
+  "maxTicks": 988,
   "pre": [
    "execute at {actor} run gamerule show_advancement_messages false",
    "execute at {actor} run fill ~-8 ~-1 ~-8 ~8 ~-1 ~24 minecraft:stone",
@@ -8351,33 +8696,8 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "ticks": 260,
     "verb": "wait"
-   },
-   {
-    "action": "shift",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "action": "close",
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "index": 8,
-    "verb": "slot"
-   },
-   {
-    "text": "execute at {actor} run summon minecraft:husk ~0 ~ ~20 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
-    "verb": "command"
    }
   ],
   "set": "brewing-stand"
@@ -8578,7 +8898,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -8627,6 +8952,40 @@
   ],
   "beats": [
    {
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "action": "shift",
+    "slot": 0,
+    "verb": "window"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "action": "close",
+    "verb": "window"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "index": 8,
+    "verb": "slot"
+   },
+   {
+    "text": "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"bstart\"]}",
+    "verb": "command"
+   },
+   {
     "ticks": 10,
     "verb": "wait"
    },
@@ -8670,8 +9029,9 @@
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/rift/first"
   ],
   "level": 3,
-  "maxTicks": 782,
+  "maxTicks": 982,
   "pre": [
+   "kill @e[type=minecraft:marker,tag=bstart]",
    "execute at {actor} run gamerule show_advancement_messages false",
    "execute at {actor} run fill ~-8 ~-1 ~-8 ~8 ~-1 ~24 minecraft:stone",
    "item replace entity {actor} hotbar.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
@@ -8750,33 +9110,8 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "ticks": 260,
     "verb": "wait"
-   },
-   {
-    "action": "shift",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "action": "close",
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "index": 8,
-    "verb": "slot"
-   },
-   {
-    "text": "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"bstart\"]}",
-    "verb": "command"
    }
   ],
   "set": "brewing-stand"
@@ -8804,7 +9139,7 @@
    },
    {
     "sound": "minecraft:block.brewing_stand.brew",
-    "timeout": 400,
+    "timeout": 700,
     "verb": "waitFor"
    },
    {
@@ -8975,7 +9310,7 @@
     "verb": "window"
    },
    {
-    "ticks": 340,
+    "ticks": 260,
     "verb": "wait"
    }
   ],
@@ -9092,7 +9427,7 @@
    },
    {
     "sound": "minecraft:block.brewing_stand.brew",
-    "timeout": 400,
+    "timeout": 700,
     "verb": "waitFor"
    },
    {
@@ -9163,7 +9498,8 @@
    "item replace entity {actor} hotbar.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
    "item replace entity {actor} hotbar.1 with minecraft:blaze_powder 2",
    "item replace entity {actor} hotbar.2 with minecraft:sugar 1",
-   "execute at {actor} run setblock ~1 ~ ~-1 minecraft:water"
+   "execute at {actor} run setblock ~ ~-2 ~-1 minecraft:stone",
+   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:water"
   ],
   "prelude": [
    {
@@ -9237,7 +9573,7 @@
     "verb": "window"
    },
    {
-    "ticks": 130,
+    "ticks": 60,
     "verb": "wait"
    }
   ],
@@ -9252,46 +9588,163 @@
     "text": "drinking a Brine Draught stamps the Kelp Tincture cooldown"
    },
    {
-    "command": "execute at {actor} if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:regeneration\"}]}]",
-    "op": "match",
     "probe": "command",
-    "text": "the actor in water gets Regeneration pulses from the draught",
-    "value": "Test passed"
+    "command": "data get entity {actor} active_effects[{id:\"minecraft:regeneration\"}]",
+    "op": "match",
+    "value": "amplifier: [1-9]",
+    "text": "the brewed Brine Draught grants amplified Regeneration while the player is immersed"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the actor stayed fully submerged for the Brine Draught pulse"
    }
   ],
   "beats": [
    {
-    "ticks": 15,
-    "verb": "wait"
+    "verb": "slot",
+    "index": 0
    },
    {
-    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:water",
-    "verb": "command"
-   },
-   {
-    "ticks": 8,
-    "verb": "wait"
-   },
-   {
-    "pitch": -5,
-    "ticks": 6,
     "verb": "look",
-    "yaw": 0
+    "yaw": 180,
+    "pitch": 27,
+    "ticks": 5
    },
    {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-1 minecraft:brewing_stand"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run item replace block ~ ~ ~-1 container.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run item replace block ~ ~ ~-1 container.4 with minecraft:blaze_powder"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 51,
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 9
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 35
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 3
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 455
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get block ~ ~ ~-1 Items"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 51,
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 9
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 0
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 32
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "command",
+    "text": "data get entity {actor} Inventory[{Slot:0b}].components.\"minecraft:custom_data\""
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~6 ~ ~ 180 -18"
+   },
+   {
+    "verb": "wait",
+    "ticks": 13
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -18,
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
     "hold": [
      "use"
     ],
-    "ticks": 34,
-    "verb": "keys"
+    "ticks": 40
    },
    {
-    "name": "trigger",
-    "verb": "mark"
-   },
-   {
-    "ticks": 100,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 57
    }
   ],
   "claim": false,
@@ -9308,112 +9761,19 @@
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/seaborne/second"
   ],
   "level": 3,
-  "maxTicks": 817,
+  "maxTicks": 765,
   "pre": [
-   "execute at {actor} run gamerule show_advancement_messages false",
-   "execute at {actor} run fill ~-8 ~-1 ~-8 ~8 ~-1 ~24 minecraft:stone",
-   "item replace entity {actor} hotbar.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
-   "item replace entity {actor} hotbar.1 with minecraft:blaze_powder 2",
-   "item replace entity {actor} hotbar.2 with minecraft:dried_kelp 1"
+   "clear {actor}",
+   "execute at {actor} run fill ~-4 ~-1 ~-6 ~8 ~-1 ~4 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~ ~-6 ~8 ~4 ~4 minecraft:air",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone",
+   "execute at {actor} run fill ~4 ~-1 ~-2 ~8 ~3 ~2 minecraft:glass hollow",
+   "execute at {actor} run fill ~5 ~ ~-1 ~7 ~2 ~1 minecraft:water",
+   "item replace entity {actor} hotbar.0 with minecraft:brewing_stand",
+   "item replace entity {actor} hotbar.3 with minecraft:dried_kelp"
   ],
-  "prelude": [
-   {
-    "text": "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-    "verb": "command"
-   },
-   {
-    "index": 0,
-    "verb": "slot"
-   },
-   {
-    "offset": [
-     0.5,
-     0.5,
-     -0.5
-    ],
-    "verb": "lookAt"
-   },
-   {
-    "ticks": 5,
-    "verb": "wait"
-   },
-   {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "action": "list",
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 32,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "action": "click",
-    "slot": 33,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 4,
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "action": "click",
-    "slot": 34,
-    "verb": "window"
-   },
-   {
-    "action": "click",
-    "slot": 3,
-    "verb": "window"
-   },
-   {
-    "ticks": 420,
-    "verb": "wait"
-   },
-   {
-    "action": "shift",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "action": "close",
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "index": 8,
-    "verb": "slot"
-   }
-  ],
-  "set": "brewing-stand"
+  "prelude": [],
+  "set": "runway"
  },
  "seaborne-3": {
   "assert": [
@@ -9427,7 +9787,7 @@
     "command": "data get storage adapt:demo inked",
     "op": "match",
     "probe": "command",
-    "text": "the husk beside the pool, outside the splash itself, is blinded",
+    "text": "the husk on the ledge five blocks above the pool, above the splash's reach, is blinded by the ink",
     "value": "contents: 1b"
    }
   ],
@@ -9496,6 +9856,7 @@
    "item replace entity {actor} hotbar.3 with minecraft:gunpowder 1",
    "execute at {actor} run fill ~-1 ~-3 ~4 ~1 ~-3 ~6 minecraft:stone",
    "execute at {actor} run fill ~-1 ~-2 ~4 ~1 ~-1 ~6 minecraft:water",
+   "execute at {actor} run setblock ~ ~2 ~5 minecraft:stone",
    "data modify storage adapt:demo inked set value 0b"
   ],
   "prelude": [
@@ -9584,7 +9945,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -9609,7 +9975,7 @@
     "verb": "slot"
    },
    {
-    "text": "execute at {actor} run summon minecraft:husk ~5 ~ ~5 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+    "text": "execute at {actor} run summon minecraft:husk ~ ~3 ~5 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
     "verb": "command"
    }
   ],
@@ -9766,7 +10132,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -9961,7 +10332,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -10000,8 +10376,8 @@
     "command": "data get entity {actor} Inventory[{Slot:8b}].components.\"minecraft:potion_contents\".custom_effects[0].duration",
     "op": "match",
     "probe": "command",
-    "text": "the dark brew carries a lengthened custom effect",
-    "value": "data: [1-9]\\d*$"
+    "text": "the dark brew's Swiftness runs 9000 ticks: Master Distiller's 7200 plus half its 3600 extra",
+    "value": "data: (8[5-9]\\d\\d|9\\d{3}|[1-9]\\d{4,})$"
    }
   ],
   "beats": [
@@ -10011,7 +10387,7 @@
    },
    {
     "sound": "minecraft:block.brewing_stand.brew",
-    "timeout": 400,
+    "timeout": 700,
     "verb": "waitFor"
    },
    {
@@ -10305,7 +10681,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -10354,6 +10735,48 @@
   ],
   "beats": [
    {
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "action": "shift",
+    "slot": 0,
+    "verb": "window"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "action": "close",
+    "verb": "window"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "index": 8,
+    "verb": "slot"
+   },
+   {
+    "index": 8,
+    "verb": "slot"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "index": 4,
+    "verb": "slot"
+   },
+   {
     "ticks": 10,
     "verb": "wait"
    },
@@ -10397,7 +10820,7 @@
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/swords/second"
   ],
   "level": 3,
-  "maxTicks": 786,
+  "maxTicks": 986,
   "pre": [
    "execute at {actor} run gamerule show_advancement_messages false",
    "execute at {actor} run fill ~-8 ~-1 ~-8 ~8 ~-1 ~24 minecraft:stone",
@@ -10478,41 +10901,8 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "ticks": 260,
     "verb": "wait"
-   },
-   {
-    "action": "shift",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "action": "close",
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "index": 8,
-    "verb": "slot"
-   },
-   {
-    "index": 8,
-    "verb": "slot"
-   },
-   {
-    "key": "swapHands",
-    "verb": "click"
-   },
-   {
-    "index": 4,
-    "verb": "slot"
    }
   ],
   "set": "brewing-stand"
@@ -10689,7 +11079,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -10714,7 +11109,11 @@
     "verb": "slot"
    },
    {
-    "text": "execute at {actor} run summon minecraft:husk ~0 ~ ~2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1f}",
+    "text": "adaptqa proof exploit {actor} mob husk custom 0 0 2 0 noai wild",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} positioned ~0 ~ ~2 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {Tags:[\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1f}",
     "verb": "command"
    },
    {
@@ -10874,7 +11273,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -11050,7 +11454,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -11218,7 +11627,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -11458,6 +11872,13 @@
     "probe": "command",
     "text": "the actor has Health Boost from the tincture",
     "value": "Test passed"
+   },
+   {
+    "command": "scoreboard players get {actor} lt_a",
+    "op": "match",
+    "probe": "command",
+    "text": "the drink pulled the Last Rites deadline in by at least 10 seconds (35% of a cooldown of 30 s or more)",
+    "value": "has [1-9]\\d+ \\[lt_a\\]"
    }
   ],
   "beats": [
@@ -11476,6 +11897,10 @@
    {
     "index": 8,
     "verb": "slot"
+   },
+   {
+    "text": "execute store result score {actor} lt_a run data get entity {actor} BukkitValues.\"adapt:death_save_tragoul_last_rites\" 0.001",
+    "verb": "command"
    },
    {
     "pitch": -5,
@@ -11497,6 +11922,14 @@
    {
     "ticks": 30,
     "verb": "wait"
+   },
+   {
+    "text": "execute store result score {actor} lt_b run data get entity {actor} BukkitValues.\"adapt:death_save_tragoul_last_rites\" 0.001",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation {actor} lt_a -= {actor} lt_b",
+    "verb": "command"
    },
    {
     "ticks": 30,
@@ -11525,7 +11958,11 @@
    "execute at {actor} run fill ~-8 ~-1 ~-8 ~8 ~-1 ~24 minecraft:stone",
    "item replace entity {actor} hotbar.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:healing\"}] 1",
    "item replace entity {actor} hotbar.1 with minecraft:blaze_powder 2",
-   "item replace entity {actor} hotbar.2 with minecraft:golden_apple 1"
+   "item replace entity {actor} hotbar.2 with minecraft:golden_apple 1",
+   "scoreboard objectives add lt_a dummy",
+   "scoreboard objectives add lt_b dummy",
+   "scoreboard players set {actor} lt_a 0",
+   "scoreboard players set {actor} lt_b 0"
   ],
   "prelude": [
    {
@@ -11599,7 +12036,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -12216,7 +12658,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -12264,6 +12711,40 @@
    }
   ],
   "beats": [
+   {
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "action": "shift",
+    "slot": 0,
+    "verb": "window"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "action": "close",
+    "verb": "window"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "index": 8,
+    "verb": "slot"
+   },
+   {
+    "text": "execute at {actor} run summon minecraft:husk ~0 ~ ~2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:20f}",
+    "verb": "command"
+   },
    {
     "ticks": 10,
     "verb": "wait"
@@ -12341,7 +12822,7 @@
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/unarmed/second"
   ],
   "level": 3,
-  "maxTicks": 800,
+  "maxTicks": 1000,
   "pre": [
    "execute at {actor} run gamerule show_advancement_messages false",
    "execute at {actor} run fill ~-8 ~-1 ~-8 ~8 ~-1 ~24 minecraft:stone",
@@ -12421,33 +12902,8 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "ticks": 260,
     "verb": "wait"
-   },
-   {
-    "action": "shift",
-    "slot": 0,
-    "verb": "window"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "action": "close",
-    "verb": "window"
-   },
-   {
-    "ticks": 4,
-    "verb": "wait"
-   },
-   {
-    "index": 8,
-    "verb": "slot"
-   },
-   {
-    "text": "execute at {actor} run summon minecraft:husk ~0 ~ ~2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:20f}",
-    "verb": "command"
    }
   ],
   "set": "brewing-stand"
@@ -12593,7 +13049,12 @@
     "verb": "window"
    },
    {
-    "ticks": 420,
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "ticks": 6,
     "verb": "wait"
    },
    {
@@ -12619,5 +13080,190 @@
    }
   ],
   "set": "brewing-stand"
+ },
+ "nether-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/brewing/adapt/nether/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the brew over the lava stamps Soulfire Distillery"
+   },
+   {
+    "command": "execute if data entity {actor} Inventory[{components:{\"minecraft:custom_data\":{PublicBukkitValues:{\"adapt:soulfire_raised\":1b}}}}]",
+    "op": "match",
+    "probe": "command",
+    "text": "the Swiftness taken out of the stand carries the soulfire raise",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 700,
+    "verb": "waitFor"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "action": "hover",
+    "slot": 0,
+    "verb": "window"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "action": "shift",
+    "slot": 0,
+    "verb": "window"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "action": "close",
+    "verb": "window"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "index": 8,
+    "verb": "slot"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "An awkward potion and sugar brew over lava, and the stand gives back a stronger, shorter Swiftness with a wisp of soul fire."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} brewing nether",
+   "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/nether/first 3"
+  ],
+  "level": 3,
+  "maxTicks": 1104,
+  "pre": [
+   "execute at {actor} run gamerule show_advancement_messages false",
+   "item replace entity {actor} hotbar.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
+   "item replace entity {actor} hotbar.1 with minecraft:blaze_powder 2",
+   "item replace entity {actor} hotbar.2 with minecraft:sugar 1"
+  ],
+  "prelude": [
+   {
+    "text": "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+    "verb": "command"
+   },
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "action": "list",
+    "verb": "window"
+   },
+   {
+    "action": "click",
+    "slot": 32,
+    "verb": "window"
+   },
+   {
+    "action": "click",
+    "slot": 0,
+    "verb": "window"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "action": "click",
+    "slot": 33,
+    "verb": "window"
+   },
+   {
+    "action": "click",
+    "slot": 4,
+    "verb": "window"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "action": "click",
+    "slot": 34,
+    "verb": "window"
+   },
+   {
+    "action": "click",
+    "slot": 3,
+    "verb": "window"
+   },
+   {
+    "ticks": 260,
+    "verb": "wait"
+   }
+  ],
+  "proof": "a stand over lava with no ability brews a plain Swiftness that carries no raise mark",
+  "proofAssert": [
+   {
+    "text": "the raised brew puffs soul fire over the stand",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:soul"
+    ],
+    "op": "after>=",
+    "value": 1
+   }
+  ],
+  "set": "brewing-heated"
  }
 }

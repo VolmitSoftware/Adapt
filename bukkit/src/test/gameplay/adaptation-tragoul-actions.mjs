@@ -1,3 +1,6 @@
+import { randomBytes } from 'node:crypto'
+import { fixtureJson } from './fixture-json.mjs'
+
 function count(actor, name) {
     return actor.bot.inventory.items().filter(item => item.name === name).reduce((total, item) => total + item.count, 0)
 }
@@ -68,6 +71,16 @@ function verifySecondary({ context, unlearned, active }) {
     context.expect(active.secondaryBefore === unlearned.secondaryBefore && active.secondaryAfter < active.secondaryBefore,
         'Learned attack damages the separate unstruck mob')
     return { assertions: ['unlearned attack leaves the secondary mob unharmed', 'learned attack damages the secondary mob without another player strike'], measurements: { unlearned, active } }
+}
+
+const deathSavePrefix = randomBytes(3).toString('hex')
+let deathSaveSequence = 0
+
+/** Clears the actor's persisted Last Rites deadline: it survives qa reset, so an earlier level's save would block the next trial. */
+async function readyLastRites(input) {
+    const token = `ls${deathSavePrefix}${(++deathSaveSequence).toString(36)}`
+    const reply = await fixtureJson(input.context, `/adaptqa proof durability ${input.actor.bot.username} deathsave tragoul_last_rites ${token}`, `PROOF ${token}`, 20000)
+    input.context.expect(reply.ready === true, 'Last Rites death save is ready before the lethal hit')
 }
 
 async function lastRites(input) {
@@ -144,7 +157,8 @@ async function summon(input) {
 async function sense(input) {
     const target = await primaryEntity(input)
     await strikePrimary(input)
-    await input.actor.bot.waitForTicks(50)
+    // Sense runs on 500 ms owner and 250 ms target passes; poll the client glow flag instead of one fixed wait.
+    for (let ticks = 0; ticks < 100 && !(input.actor.bot.entities[target.id]?.metadata?.[0] & 0x40); ticks += 5) await input.actor.bot.waitForTicks(5)
     const state = await input.snapshot()
     const clientTarget = input.actor.bot.entities[target.id]
     input.context.expect(Boolean(clientTarget) && !state.tragoul.targets.primary.dead, 'Wounded sense target remains alive and visible')
@@ -216,6 +230,7 @@ export const tragoulBehaviorCases = new Map([
         stage: 'tragoul-qa-globe', negativeWindowTicks: 1,
         prepare: input => prepare(input, 'wooden_sword'), trigger: input => secondaryDamage(input, false), verify: verifySecondary,
         sound: 'minecraft:entity.wither.shoot', soundVolume: 0.4, soundPitch: 1.6, particle: 'soul', particleCount: 1,
+        particleAbsent: 'soul tethers draw only for the cue client; others see the blood-glass globe rig', rig: {},
     }],
     ['adapt:tragoul/corpse_explosion', {
         stage: 'tragoul-qa-nova', negativeWindowTicks: 1,
@@ -226,6 +241,8 @@ export const tragoulBehaviorCases = new Map([
         stage: 'tragoul-qa-lance', negativeWindowTicks: 1,
         prepare: input => prepare(input, 'wooden_sword'), trigger: input => secondaryDamage(input, true),
         sound: 'minecraft:item.trident.riptide_1', soundVolume: 0.6, soundPitch: 1.3, particle: 'sculk_soul',
+        // Lance damage is level-flat; level lowers the owner's health cost (selfDamageAtFirstLevel to selfDamageAtMaxLevel).
+        quantity: ({ active }) => (active.secondaryBefore - active.secondaryAfter) - (active.ownerBefore - active.ownerAfter),
         verify: input => {
             const evidence = verifySecondary(input)
             input.context.expect(input.active.ownerAfter < input.active.ownerBefore && input.unlearned.ownerAfter === input.unlearned.ownerBefore,
@@ -236,7 +253,7 @@ export const tragoulBehaviorCases = new Map([
     }],
     ['adapt:tragoul/last_rites', {
         stage: 'tragoul-qa-rites', negativeWindowTicks: 1,
-        prepare: input => prepare(input, 'wooden_sword', true), trigger: lastRites,
+        prepare: async input => { await readyLastRites(input); await prepare(input, 'wooden_sword', true) }, trigger: lastRites,
         sound: 'minecraft:item.totem.use', soundVolume: 0.8, soundPitch: 1.5, particle: 'sculk_soul',
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.deaths === 1, 'Unlearned lethal sword hit kills the player')
@@ -250,6 +267,7 @@ export const tragoulBehaviorCases = new Map([
         stage: 'tragoul-qa-plague', negativeWindowTicks: 1,
         prepare: input => prepare(input), trigger: plague,
         sound: 'minecraft:entity.zombie.infect', soundVolume: 0.6, soundPitch: 1.4, particle: 'spore_blossom_air',
+        quantity: ({ active }) => Math.max(0, ...active.secondaryEffects.filter(effect => effect.type === 'minecraft:poison').map(effect => effect.duration)),
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.secondaryEffects.length === 0, 'Unlearned poisoned kill does not infect the separate mob')
             context.expect(active.secondaryEffects.some(effect => effect.type === 'minecraft:poison' && effect.amplifier > active.primaryPoison.amplifier),
@@ -260,7 +278,7 @@ export const tragoulBehaviorCases = new Map([
     ['adapt:tragoul/skeletal_servant', {
         stage: 'tragoul-qa-servant', negativeWindowTicks: 1,
         prepare: input => prepare(input, 'bone'), trigger: summon,
-        sound: 'minecraft:block.bone_block.place', soundVolume: 0.6, soundPitch: 0.7, particle: 'soul',
+        sound: 'minecraft:block.bone_block.place', soundVolume: 0.6, soundPitch: 0.7, particle: 'sculk_soul', particleCount: 2,
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.consumedBones === 0 && unlearned.servants.length === 0 && unlearned.targetAfterServant === unlearned.targetAfterStrike,
                 'Unlearned bone interaction summons nothing and causes no later target damage')

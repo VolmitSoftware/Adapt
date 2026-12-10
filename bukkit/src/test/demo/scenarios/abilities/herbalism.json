@@ -167,44 +167,85 @@
     "text": "a landed Grown Footholds stamps its cooldown"
    },
    {
-    "command": "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~9 ~2 minecraft:vine replace minecraft:vine",
-    "op": "match",
     "probe": "command",
-    "text": "vines were grown on the wall face under the climber",
-    "value": "Successfully filled"
+    "command": "data get storage adapt:demo grownFootholds",
+    "op": "match",
+    "value": "contents: 1$",
+    "text": "a new vine actually grew against the wall during the climb"
    }
   ],
   "beats": [
    {
-    "ticks": 30,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 10
    },
    {
+    "verb": "press",
     "hold": [
      "forward"
     ],
-    "ticks": 5,
-    "verb": "keys"
+    "ticks": 8,
+    "off": []
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "wait",
+    "ticks": 7
    },
    {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
     "hold": [
-     "sneak",
-     "back"
+     "forward",
+     "jump"
     ],
-    "ticks": 70,
-    "verb": "press"
+    "ticks": 10,
+    "off": []
    },
    {
-    "ticks": 90,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 5
    },
    {
-    "ticks": 15,
-    "verb": "wait"
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sneak"
+    ],
+    "ticks": 50,
+    "off": [
+     "jump"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=footholdsStart,limit=1] if block ~ ~0 ~-1 minecraft:vine[north=true] run data modify storage adapt:demo grownFootholds set value 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=footholdsStart,limit=1] if block ~ ~1 ~-1 minecraft:vine[north=true] run data modify storage adapt:demo grownFootholds set value 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=footholdsStart,limit=1] if block ~ ~2 ~-1 minecraft:vine[north=true] run data modify storage adapt:demo grownFootholds set value 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=footholdsStart,limit=1] if block ~ ~3 ~-1 minecraft:vine[north=true] run data modify storage adapt:demo grownFootholds set value 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=footholdsStart,limit=1] if block ~ ~4 ~-1 minecraft:vine[north=true] run data modify storage adapt:demo grownFootholds set value 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=footholdsStart,limit=1] if block ~ ~5 ~-1 minecraft:vine[north=true] run data modify storage adapt:demo grownFootholds set value 1"
    }
   ],
   "claim": false,
@@ -225,15 +266,19 @@
   "level": 3,
   "maxTicks": 220,
   "pre": [
-   "execute at {actor} run gamerule fall_damage false",
-   "execute at {actor} run gamerule random_tick_speed 0",
-   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"
+   "execute at {actor} run fill ~-2 ~-1 ~-3 ~2 ~-1 ~2 minecraft:stone",
+   "execute at {actor} run fill ~-2 ~ ~-1 ~2 ~5 ~2 minecraft:air",
+   "execute at {actor} run fill ~-2 ~ ~-2 ~2 ~6 ~-2 minecraft:stone",
+   "execute at {actor} run fill ~-2 ~-6 ~-2 ~2 ~-2 ~-2 minecraft:stone",
+   "execute at {actor} run kill @e[type=minecraft:marker,tag=footholdsStart,distance=..20]",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"footholdsStart\"]}",
+   "data modify storage adapt:demo grownFootholds set value 0"
   ],
   "prelude": [
    {
-    "pitch": 0,
     "verb": "look",
-    "yaw": 180
+    "yaw": 180,
+    "pitch": 0
    }
   ],
   "set": "herbalism-ledge"
@@ -268,53 +313,13 @@
     "verb": "wait"
    },
    {
-    "offset": [
-     2.5,
-     0.25,
-     -2.5
-    ],
-    "verb": "lookAt"
-   },
-   {
-    "ticks": 2,
-    "verb": "wait"
-   },
-   {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
-    "offset": [
-     1.5,
-     0.25,
-     -3.5
-    ],
-    "verb": "lookAt"
-   },
-   {
-    "ticks": 2,
-    "verb": "wait"
-   },
-   {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 6,
-    "verb": "wait"
-   },
-   {
     "index": 1,
     "verb": "slot"
    },
    {
     "offset": [
      0.5,
-     0.25,
+     0.0,
      -2.5
     ],
     "ticks": 4,
@@ -376,7 +381,7 @@
    {
     "offset": [
      1.5,
-     0.25,
+     0.0,
      -2.5
     ],
     "verb": "lookAt"
@@ -393,11 +398,25 @@
     "text": "a landed Row Sowing stamps its cooldown"
    },
    {
-    "command": "execute at @e[type=minecraft:marker,tag=rs,limit=1] if block ~15 ~ ~-2 minecraft:wheat",
+    "command": "execute at @e[type=minecraft:marker,tag=rs,limit=1,sort=nearest] if block ~15 ~ ~-2 minecraft:wheat",
     "op": "match",
     "probe": "command",
     "text": "seeds stand at the far end of the chalk guide, past what Seed Sower reaches alone",
     "value": "Test passed"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "execute at @e[type=minecraft:marker,tag=rs,limit=1,sort=nearest] if block ~ ~ ~-2 minecraft:wheat",
+    "value": "Test passed",
+    "text": "the clicked seed first establishes a planted near end"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get entity {actor} SelectedItem.count",
+    "value": "entity data: ([1-9]|[1-5]\\d|6[0-3])$",
+    "text": "the planted row spent real seeds from the held stack of 64"
    }
   ],
   "beats": [
@@ -414,27 +433,17 @@
     "verb": "wait"
    },
    {
-    "pitch": 10,
-    "ticks": 6,
-    "verb": "look",
-    "yaw": -90
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=rs,limit=1,sort=nearest] run tp {actor} ~17 ~ ~"
    },
    {
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 60,
-    "verb": "press"
-   },
-   {
-    "ticks": 64,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 6
    },
    {
     "offset": [
      18.5,
-     -0.02,
+     -0.08,
      -1.5
     ],
     "ticks": 10,
@@ -453,35 +462,21 @@
     "verb": "wait"
    },
    {
-    "pitch": 10,
-    "ticks": 6,
-    "verb": "look",
-    "yaw": 90
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=rs,limit=1,sort=nearest] run tp {actor} ~ ~ ~"
    },
    {
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 60,
-    "verb": "press"
+    "verb": "wait",
+    "ticks": 6
    },
    {
-    "ticks": 64,
-    "verb": "wait"
-   },
-   {
+    "verb": "lookAt",
     "offset": [
      0.5,
-     0.25,
-     -1.5
+     1.45,
+     1.05
     ],
-    "ticks": 8,
-    "verb": "lookAt"
-   },
-   {
-    "text": "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 64",
-    "verb": "command"
+    "ticks": 3
    },
    {
     "index": 1,
@@ -493,6 +488,10 @@
     ],
     "ticks": 40,
     "verb": "press"
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 64"
    },
    {
     "ticks": 8,
@@ -507,7 +506,7 @@
     "verb": "click"
    },
    {
-    "ticks": 50,
+    "ticks": 85,
     "verb": "wait"
    }
   ],
@@ -533,9 +532,12 @@
    "item replace entity {actor} hotbar.0 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"straightedge\"}},minecraft:custom_name={text:\"Chalk Straightedge\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
    "execute at {actor} run gamerule random_tick_speed 0",
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-5 ~-2 ~-3 ~22 ~-2 ~2 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~-1 ~-1 ~22 ~-1 ~1 minecraft:grass_block",
    "execute at {actor} run fill ~-3 ~-1 ~-2 ~19 ~-1 ~-2 minecraft:farmland[moisture=7]",
    "execute at {actor} run kill @e[type=minecraft:marker,tag=rs]",
-   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"rs\"]}"
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"rs\"]}",
+   "execute at @e[type=minecraft:marker,tag=rs,limit=1,sort=nearest] run setblock ~ ~1 ~1 minecraft:stone"
   ],
   "prelude": [
    {
@@ -545,7 +547,7 @@
    {
     "offset": [
      -1.5,
-     -0.02,
+     -0.08,
      -1.5
     ],
     "verb": "lookAt"
@@ -562,66 +564,94 @@
     "text": "a landed Planter Boxes pulse stamps its cooldown"
    },
    {
-    "command": "execute at {actor} if block ~3 ~1 ~-2 minecraft:wheat unless block ~3 ~1 ~-2 minecraft:wheat[age=0]",
+    "command": "execute at {actor} if block ~1 ~1 ~-2 minecraft:wheat unless block ~1 ~1 ~-2 minecraft:wheat[age=0]",
     "op": "match",
     "probe": "command",
     "text": "the wheat the player sowed on soil they placed has grown past seed",
     "value": "Test passed"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo planterSown",
+    "value": "contents: 1$",
+    "text": "both runs planted wheat by hand on the raised bed"
    }
   ],
   "beats": [
    {
-    "ticks": 10,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 12
    },
    {
-    "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "key": "use"
    },
    {
-    "ticks": 8,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 8
    },
    {
-    "index": 1,
-    "verb": "slot"
+    "verb": "slot",
+    "index": 1
    },
    {
+    "verb": "lookAt",
     "offset": [
-     3.5,
+     1.5,
      0.98,
      -1.5
     ],
-    "ticks": 4,
-    "verb": "lookAt"
+    "ticks": 3
    },
    {
-    "ticks": 4,
-    "verb": "wait"
+    "verb": "click",
+    "key": "use"
    },
    {
-    "key": "use",
-    "verb": "click"
+    "verb": "wait",
+    "ticks": 6
    },
    {
-    "ticks": 8,
-    "verb": "wait"
+    "verb": "command",
+    "text": "item replace entity {actor} weapon.offhand with minecraft:wheat_seeds 1"
    },
    {
-    "index": 2,
-    "verb": "slot"
+    "verb": "wait",
+    "ticks": 4
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "slot",
+    "index": 2
    },
    {
-    "key": "use",
-    "verb": "click"
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.92,
+     -1.5
+    ],
+    "ticks": 3
    },
    {
-    "ticks": 170,
-    "verb": "wait"
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store success storage adapt:demo planterSown int 1 if block ~1 ~1 ~-2 minecraft:wheat"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 95
    }
   ],
   "claim": false,
@@ -644,23 +674,28 @@
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:dirt 4",
    "item replace entity {actor} hotbar.1 with minecraft:diamond_hoe",
-   "item replace entity {actor} hotbar.2 with minecraft:wheat_seeds 1",
    "execute at {actor} run gamerule random_tick_speed 0",
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-   "execute at {actor} run fill ~-2 ~-1 ~-5 ~2 ~-1 ~-1 minecraft:stone"
+   "execute at {actor} run fill ~-2 ~ ~-3 ~2 ~3 ~-1 minecraft:air",
+   "execute at {actor} run fill ~-2 ~-1 ~-3 ~2 ~-1 ~1 minecraft:stone",
+   "data modify storage adapt:demo planterSown set value 0",
+   "item replace entity {actor} hotbar.2 with minecraft:air",
+   "execute at {actor} run fill ~-2 ~-1 ~-6 ~2 ~-1 ~-4 minecraft:stone",
+   "execute at {actor} run fill ~ ~3 ~-3 ~2 ~3 ~-1 minecraft:sea_lantern"
   ],
   "prelude": [
    {
-    "index": 0,
-    "verb": "slot"
+    "verb": "slot",
+    "index": 0
    },
    {
+    "verb": "lookAt",
     "offset": [
-     3.5,
-     0.0,
+     1.5,
+     -0.02,
      -1.5
     ],
-    "verb": "lookAt"
+    "ticks": 3
    }
   ],
   "set": "herbalism-farmland"
@@ -677,7 +712,7 @@
     "command": "execute if score #o od matches 1..",
     "op": "match",
     "probe": "command",
-    "text": "the shaken orchard drops saplings, sticks or apples into the inventory (64 leaf rolls over 8 trees)",
+    "text": "the shaken orchard drops saplings or sticks into the inventory (64 leaf rolls over 8 trees); apples are left out because Harvest Moon luck also drops them",
     "value": "Test passed"
    }
   ],
@@ -707,15 +742,7 @@
     "verb": "command"
    },
    {
-    "text": "execute store result score #a od if items entity {actor} container.* minecraft:apple",
-    "verb": "command"
-   },
-   {
     "text": "scoreboard players operation #o od += #s od",
-    "verb": "command"
-   },
-   {
-    "text": "scoreboard players operation #o od += #a od",
     "verb": "command"
    },
    {
@@ -745,7 +772,6 @@
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "clear {actor} minecraft:oak_sapling",
    "clear {actor} minecraft:stick",
-   "clear {actor} minecraft:apple",
    "execute at {actor} run fill ~3 ~2 ~-8 ~9 ~4 ~0 minecraft:oak_leaves[persistent=true]",
    "execute at {actor} run fill ~4 ~ ~-7 ~4 ~3 ~-7 minecraft:oak_log",
    "execute at {actor} run fill ~4 ~ ~-4 ~4 ~3 ~-4 minecraft:oak_log",
@@ -778,6 +804,13 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed Grove Aura pulse stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless block ~2 ~ ~-3 minecraft:oak_sapling[stage=0] unless block ~-2 ~ ~-3 minecraft:birch_sapling[stage=0] unless block ~ ~ ~-5 minecraft:spruce_sapling[stage=0]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "every sapling has aged past stage 0 with random ticks off"
    }
   ],
   "beats": [
@@ -854,7 +887,7 @@
     "hold": [
      "attack"
     ],
-    "ticks": 14,
+    "ticks": 6,
     "verb": "keys"
    },
    {
@@ -1061,6 +1094,7 @@
    "adapt set skill herbalism 30 player={actor}",
    "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism blocking",
+   "adaptqa demo learn {actor} adapt:herbalism/spore_bloom 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/blocking/second 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/blocking/second"
   ],
@@ -1074,7 +1108,7 @@
    {
     "offset": [
      0.5,
-     0.25,
+     0.0,
      -2.5
     ],
     "verb": "lookAt"
@@ -1089,15 +1123,6 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed Rooted Shield stamps its cooldown"
-   },
-   {
-    "op": "after>=",
-    "path": [
-     "health"
-    ],
-    "probe": "snapshot",
-    "text": "a zombie hitting from outside the vanilla shield arc does no damage",
-    "value": 20
    }
   ],
   "beats": [
@@ -1113,12 +1138,12 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} run damage {actor} 6 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..20,limit=1,sort=nearest]",
-    "verb": "command"
-   },
-   {
     "name": "trigger",
     "verb": "mark"
+   },
+   {
+    "text": "execute at {actor} run damage {actor} 6 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..20,limit=1,sort=nearest]",
+    "verb": "command"
    },
    {
     "ticks": 110,
@@ -1144,7 +1169,7 @@
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "execute at {actor} run setblock ~ ~-1 ~ minecraft:grass_block",
    "execute at {actor} run kill @e[type=minecraft:zombie,distance=..8]",
-   "execute at {actor} run summon minecraft:zombie ~2.5 ~ ~1.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b}"
+   "execute at {actor} run summon minecraft:zombie ~2.5 ~ ~1.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b}"
   ],
   "prelude": [
    {
@@ -1153,7 +1178,21 @@
     "yaw": 180
    }
   ],
-  "set": "sparring"
+  "set": "sparring",
+  "proofAssert": [
+   {
+    "text": "a zombie hitting from outside the vanilla shield arc does no damage (no hurt packet reaches the actor)",
+    "probe": "client",
+    "path": [
+     "seen",
+     "damage",
+     "self"
+    ],
+    "op": "after<=",
+    "value": 0,
+    "since": "trigger"
+   }
+  ]
  },
  "brewing-1": {
   "assert": [
@@ -1486,7 +1525,7 @@
    {
     "offset": [
      0.5,
-     0.25,
+     0.0,
      -2.5
     ],
     "verb": "lookAt"
@@ -1820,8 +1859,8 @@
      "food"
     ],
     "probe": "snapshot",
-    "text": "a crafted loaf fills more than the five points a loaf gives on its own",
-    "value": 7
+    "text": "a crafted loaf fills the plain 10 plus Hand-Baked Meals' 3 at level 3",
+    "value": 13
    }
   ],
   "beats": [
@@ -2077,7 +2116,7 @@
     "command": "scoreboard players get {actor} hc",
     "op": "match",
     "probe": "command",
-    "text": "the sweep yields more than the 143 wheat the field's 143 ripe plants drop without the ability, since wheat past the 64th banks extra yield",
+    "text": "after a first sweep banks 143 wheat, the second sweep of the regrown field yields more than the 143 its ripe plants drop without the ability",
     "value": "has (14[4-9]|1[5-9]\\d|[2-9]\\d\\d) \\[hc\\]"
    }
   ],
@@ -2085,6 +2124,30 @@
    {
     "ticks": 30,
     "verb": "wait"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   },
+   {
+    "verb": "command",
+    "text": "clear {actor} minecraft:wheat"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run kill @e[type=minecraft:item,distance=..32]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-7 ~ ~-2 ~7 ~ ~-16 minecraft:wheat[age=7]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
    },
    {
     "name": "trigger",
@@ -2130,7 +2193,7 @@
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/discovery/first"
   ],
   "level": 3,
-  "maxTicks": 250,
+  "maxTicks": 340,
   "pre": [
    "clear {actor}",
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe",
@@ -2203,7 +2266,21 @@
     "yaw": 180
    }
   ],
-  "set": "herbalism-seedlings"
+  "set": "herbalism-seedlings",
+  "proofAssert": [
+   {
+    "text": "ripe wheat in the field is outlined (glowing) for the actor",
+    "probe": "client",
+    "path": [
+     "seen",
+     "flag",
+     "glow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "discovery-3": {
   "assert": [
@@ -2334,7 +2411,21 @@
     "verb": "wait"
    }
   ],
-  "set": "arena"
+  "set": "arena",
+  "proofAssert": [
+   {
+    "text": "the fifth new food adds a Herbalist's Hippo meal pulse of composter specks",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:composter"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "enchanting-1": {
   "assert": [
@@ -2693,11 +2784,35 @@
     "text": "a landed Shovel Sowing stamps its cooldown"
    },
    {
-    "command": "execute at {actor} if block ~ ~-1 ~-4 minecraft:farmland if block ~ ~ ~-4 minecraft:wheat",
-    "op": "match",
+    "probe": "client",
+    "path": [
+     "seen",
+     "block",
+     "farmland"
+    ],
+    "op": "after>=",
+    "value": 3,
+    "text": "the genuine sneak-use turns the staged grass into farmland",
+    "since": "trigger"
+   },
+   {
+    "probe": "client",
+    "path": [
+     "seen",
+     "block",
+     "wheat"
+    ],
+    "op": "after>=",
+    "value": 3,
+    "text": "the converted ground receives real wheat crops",
+    "since": "trigger"
+   },
+   {
     "probe": "command",
-    "text": "the grass was tilled into farmland and sown in the same click",
-    "value": "Test passed"
+    "command": "data get entity {actor} Inventory[{Slot:1b}].components.\"minecraft:damage\"",
+    "op": "match",
+    "value": "entity data: ([1-9]\\d*)$",
+    "text": "the same hotbar shovel acquired real durability wear while tilling the new crop rows"
    }
   ],
   "beats": [
@@ -2850,7 +2965,7 @@
     "text": "a Harvest Moon sweep near a Harvester golem stamps the Harvest Crew cooldown"
    },
    {
-    "command": "execute at @e[type=minecraft:marker,tag=dchest,limit=1] if items block ~ ~ ~ container.* minecraft:wheat",
+    "command": "execute at @e[type=minecraft:marker,tag=dchest,limit=1,sort=nearest] if items block ~ ~ ~ container.* minecraft:wheat",
     "op": "match",
     "probe": "command",
     "text": "the swept wheat landed in the Deposit Node chest",
@@ -3004,7 +3119,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} run tp @e[type=minecraft:snow_golem,tag=gh,limit=1] ~3 ~ ~-4",
+    "text": "execute at {actor} run tp @e[type=minecraft:snow_golem,tag=gh,limit=1,sort=nearest] ~3 ~ ~-4",
     "verb": "command"
    },
    {
@@ -3043,14 +3158,14 @@
     "text": "a landed Shared Compost stamps its cooldown"
    },
    {
-    "command": "execute at @e[type=minecraft:marker,tag=scchest,limit=1] if items block ~ ~ ~ container.* minecraft:bone_meal",
+    "command": "execute at @e[type=minecraft:marker,tag=scchest,limit=1,sort=nearest] if items block ~ ~ ~ container.* minecraft:bone_meal",
     "op": "match",
     "probe": "command",
     "text": "bone meal for the Harvester came back into the Deposit Node chest",
     "value": "Test passed"
    },
    {
-    "command": "execute at @e[type=minecraft:marker,tag=scchest,limit=1] unless items block ~ ~ ~ container.* minecraft:beetroot_seeds",
+    "command": "execute at @e[type=minecraft:marker,tag=scchest,limit=1,sort=nearest] unless items block ~ ~ ~ container.* minecraft:beetroot_seeds",
     "op": "match",
     "probe": "command",
     "text": "the delivered seeds were taken out of the Deposit Node chest into the composter",
@@ -3178,8 +3293,8 @@
     "command": "execute at {actor} run attribute @e[type=minecraft:snow_golem,distance=..12,limit=1,sort=nearest] minecraft:max_health get",
     "op": "match",
     "probe": "command",
-    "text": "the snow golem built under the grown pumpkin has half again the usual health",
-    "value": "is 6\\.0"
+    "text": "the snow golem built with a homegrown pumpkin has six maximum health",
+    "value": "is (6)(?:\\.0)?$"
    }
   ],
   "beats": [
@@ -3252,10 +3367,10 @@
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "item replace entity {actor} hotbar.0 with minecraft:diamond_axe",
    "item replace entity {actor} hotbar.1 with minecraft:carved_pumpkin 1",
-   "execute at {actor} run setblock ~-2 ~ ~-3 minecraft:pumpkin",
    "execute at {actor} run setblock ~ ~ ~-3 minecraft:snow_block",
    "execute at {actor} run setblock ~ ~1 ~-3 minecraft:snow_block",
    "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~1 ~1 minecraft:stone",
+   "execute at {actor} run setblock ~-2 ~2 ~ minecraft:pumpkin",
    "execute at {actor} run tp {actor} ~ ~2 ~"
   ],
   "prelude": [
@@ -3265,9 +3380,9 @@
    },
    {
     "offset": [
-     -1.5,
-     0.5,
-     -2.5
+     -2,
+     2.5,
+     0
     ],
     "verb": "lookAt"
    }
@@ -3455,32 +3570,47 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed Blood Meal stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~-6 ~ ~-9 minecraft:wheat[age=1] if block ~-5 ~ ~-5 minecraft:wheat[age=1] if block ~-3 ~ ~-2 minecraft:wheat[age=1]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the kill ages the wheat around the body exactly one stage while hunger keeps Wildgrowth from growing it"
    }
   ],
   "beats": [
    {
-    "ticks": 40,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 100
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:wheat[age=0] replace minecraft:wheat"
    },
    {
-    "key": "attack",
-    "verb": "click"
+    "verb": "wait",
+    "ticks": 10
    },
    {
-    "ticks": 14,
-    "verb": "wait"
+    "verb": "mark",
+    "name": "trigger"
    },
    {
-    "key": "attack",
-    "verb": "click"
+    "verb": "click",
+    "key": "attack"
    },
    {
-    "ticks": 100,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
    }
   ],
   "claim": false,
@@ -3498,12 +3628,13 @@
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/hunter/third"
   ],
   "level": 3,
-  "maxTicks": 234,
+  "maxTicks": 300,
   "pre": [
    "execute at {actor} run gamerule random_tick_speed 0",
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_sword",
-   "execute at {actor} run summon minecraft:chicken ~ ~ ~-2 {NoAI:1b,PersistenceRequired:1b}"
+   "adaptqa proof exploit {actor} mob chicken custom 0 0 -2 0 noai wild",
+   "effect give {actor} minecraft:hunger 5 255 true"
   ],
   "prelude": [
    {
@@ -3713,11 +3844,11 @@
  "kinetics-3": {
   "assert": [
    {
-    "command": "execute at {actor} unless block ~ ~ ~ minecraft:wheat[age=0]",
-    "op": "match",
     "probe": "command",
-    "text": "the crop where the skater came to rest has grown past seed",
-    "value": "Test passed"
+    "command": "data get storage adapt:demo grew",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "a wheat seedling on the skated row grew past seed under a glass roof that keeps Wildgrowth's surface-only aura off the field (random ticks are off)"
    }
   ],
   "beats": [
@@ -3740,6 +3871,42 @@
    {
     "ticks": 40,
     "verb": "wait"
+   },
+   {
+    "verb": "command",
+    "text": "execute positioned as {actor} at @e[type=minecraft:marker,tag=hk_o,sort=nearest,limit=1] if block ~ ~ ~-2 minecraft:wheat unless block ~ ~ ~-2 minecraft:wheat[age=0] run data modify storage adapt:demo grew set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute positioned as {actor} at @e[type=minecraft:marker,tag=hk_o,sort=nearest,limit=1] if block ~ ~ ~-3 minecraft:wheat unless block ~ ~ ~-3 minecraft:wheat[age=0] run data modify storage adapt:demo grew set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute positioned as {actor} at @e[type=minecraft:marker,tag=hk_o,sort=nearest,limit=1] if block ~ ~ ~-4 minecraft:wheat unless block ~ ~ ~-4 minecraft:wheat[age=0] run data modify storage adapt:demo grew set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute positioned as {actor} at @e[type=minecraft:marker,tag=hk_o,sort=nearest,limit=1] if block ~ ~ ~-5 minecraft:wheat unless block ~ ~ ~-5 minecraft:wheat[age=0] run data modify storage adapt:demo grew set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute positioned as {actor} at @e[type=minecraft:marker,tag=hk_o,sort=nearest,limit=1] if block ~ ~ ~-6 minecraft:wheat unless block ~ ~ ~-6 minecraft:wheat[age=0] run data modify storage adapt:demo grew set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute positioned as {actor} at @e[type=minecraft:marker,tag=hk_o,sort=nearest,limit=1] if block ~ ~ ~-7 minecraft:wheat unless block ~ ~ ~-7 minecraft:wheat[age=0] run data modify storage adapt:demo grew set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute positioned as {actor} at @e[type=minecraft:marker,tag=hk_o,sort=nearest,limit=1] if block ~ ~ ~-8 minecraft:wheat unless block ~ ~ ~-8 minecraft:wheat[age=0] run data modify storage adapt:demo grew set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute positioned as {actor} at @e[type=minecraft:marker,tag=hk_o,sort=nearest,limit=1] if block ~ ~ ~-9 minecraft:wheat unless block ~ ~ ~-9 minecraft:wheat[age=0] run data modify storage adapt:demo grew set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute positioned as {actor} at @e[type=minecraft:marker,tag=hk_o,sort=nearest,limit=1] if block ~ ~ ~-10 minecraft:wheat unless block ~ ~ ~-10 minecraft:wheat[age=0] run data modify storage adapt:demo grew set value 1b"
    },
    {
     "ticks": 10,
@@ -3765,7 +3932,11 @@
   "pre": [
    "execute at {actor} run gamerule random_tick_speed 0",
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-   "execute at {actor} run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:wheat[age=0] replace minecraft:wheat"
+   "execute at {actor} run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:wheat[age=0] replace minecraft:wheat",
+   "execute at {actor} run fill ~-8 ~3 ~-12 ~7 ~3 ~1 minecraft:glass replace minecraft:air",
+   "execute at {actor} run kill @e[type=minecraft:marker,tag=hk_o,distance=..64]",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"hk_o\"]}",
+   "data modify storage adapt:demo grew set value 0b"
   ],
   "prelude": [
    {
@@ -4327,7 +4498,7 @@
    "item replace entity {actor} hotbar.8 with minecraft:arrow 32",
    "item replace entity {actor} weapon.offhand with minecraft:dandelion",
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-6 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-6 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b}",
    "execute at {actor} run summon minecraft:bee ~2 ~1.5 ~-1 {PersistenceRequired:1b}",
    "execute at {actor} run summon minecraft:bee ~-2 ~1.5 ~-1 {PersistenceRequired:1b}",
    "execute at {actor} run summon minecraft:bee ~1 ~2 ~1 {PersistenceRequired:1b}",
@@ -4364,6 +4535,13 @@
     "probe": "command",
     "text": "the arrow stands in the farmland",
     "value": "Test passed"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo grew",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "wheat within two blocks of the stuck arrow grew past seed (random ticks are off, Wildgrowth's own reach is cut to the actor's side)"
    }
   ],
   "beats": [
@@ -4387,8 +4565,20 @@
     "verb": "mark"
    },
    {
-    "ticks": 150,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 140
+   },
+   {
+    "verb": "command",
+    "text": "execute positioned as {actor} at @e[type=minecraft:arrow,distance=..14,sort=nearest,limit=1] run fill ~-2 ~ ~-2 ~2 ~1 ~2 minecraft:air replace minecraft:wheat[age=0]"
+   },
+   {
+    "verb": "command",
+    "text": "execute positioned as {actor} at @e[type=minecraft:arrow,distance=..14,sort=nearest,limit=1] store success storage adapt:demo grew byte 1 run fill ~-2 ~ ~-2 ~2 ~1 ~2 minecraft:air replace minecraft:wheat"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
    }
   ],
   "claim": false,
@@ -4402,6 +4592,8 @@
    "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism ranged",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo config {actor} adapt:herbalism/upgrade/wildgrowth radiusBase 1",
+   "adaptqa demo config {actor} adapt:herbalism/upgrade/wildgrowth radiusPerLevel 0",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/ranged/second 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/ranged/second"
   ],
@@ -4411,7 +4603,8 @@
    "item replace entity {actor} hotbar.0 with minecraft:bow",
    "item replace entity {actor} hotbar.8 with minecraft:arrow 32",
    "execute at {actor} run gamerule random_tick_speed 0",
-   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "data modify storage adapt:demo grew set value 0b"
   ],
   "prelude": [
    {
@@ -4464,7 +4657,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} run data modify entity @e[tag=fq1,limit=1] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID",
+    "text": "execute at {actor} run data modify entity @e[tag=fq1,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID",
     "verb": "command"
    },
    {
@@ -4472,7 +4665,7 @@
     "verb": "mark"
    },
    {
-    "text": "data merge entity @e[tag=fq1,limit=1] {Motion:[0.0d,0.0d,1.5d]}",
+    "text": "data merge entity @e[tag=fq1,limit=1,sort=nearest] {Motion:[0.0d,0.0d,1.5d]}",
     "verb": "command"
    },
    {
@@ -4677,6 +4870,7 @@
    "enchant {actor} minecraft:efficiency 5",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
    "execute at {actor} run setblock ~2 ~-1 ~-3 minecraft:end_stone",
+   "execute at {actor} run setblock ~2 ~ ~-3 minecraft:air",
    "execute at {actor} run setblock ~2 ~ ~-3 minecraft:chorus_flower[age=5]",
    "scoreboard objectives add hcl dummy",
    "scoreboard objectives add hclt dummy",
@@ -4690,9 +4884,9 @@
    },
    {
     "offset": [
-     2.5,
+     2,
      0.5,
-     -2.5
+     -3
     ],
     "verb": "lookAt"
    }
@@ -4708,33 +4902,36 @@
     "text": "a landed Monsoon Fields stamps its cooldown"
    },
    {
-    "command": "execute at {actor} if block ~ ~ ~-2 minecraft:wheat[age=1]",
+    "command": "execute at {actor} if block ~ ~1 ~-2 minecraft:wheat[age=1]",
     "op": "match",
     "probe": "command",
     "text": "wheat replanted while wet comes back one stage up instead of from seed",
     "value": "Test passed"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "execute at {actor} if block ~ ~ ~ minecraft:water",
+    "value": "Test passed",
+    "text": "the actor is standing in the wet cell during the harvest"
    }
   ],
   "beats": [
    {
-    "ticks": 40,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 14
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "mark",
+    "name": "trigger"
    },
    {
-    "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "key": "use"
    },
    {
-    "ticks": 100,
-    "verb": "wait"
-   },
-   {
-    "text": "execute at {actor} run weather clear",
-    "verb": "command"
+    "verb": "wait",
+    "ticks": 20
    }
   ],
   "claim": false,
@@ -4755,19 +4952,23 @@
   "maxTicks": 220,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe",
-   "execute at {actor} run gamerule random_tick_speed 0",
-   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-   "execute at {actor} run fillbiome ~-16 ~-6 ~-16 ~16 ~10 ~16 minecraft:plains",
-   "execute at {actor} run weather rain 3000"
+   "gamerule random_tick_speed 0",
+   "execute at {actor} run fill ~-3 ~ ~-6 ~3 ~2 ~1 minecraft:air",
+   "execute at {actor} run fill ~-1 ~-1 ~-2 ~1 ~-1 ~1 minecraft:stone",
+   "execute at {actor} run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:stone",
+   "execute at {actor} run setblock ~ ~ ~ minecraft:water",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:farmland[moisture=7]",
+   "execute at {actor} run setblock ~ ~1 ~-2 minecraft:wheat[age=7]"
   ],
   "prelude": [
    {
+    "verb": "lookAt",
     "offset": [
      0.5,
-     0.5,
+     1.65,
      -1.5
     ],
-    "verb": "lookAt"
+    "ticks": 3
    }
   ],
   "set": "herbalism-wheat"
@@ -4781,11 +4982,11 @@
     "text": "a landed Fish Fertilizer stamps its cooldown"
    },
    {
-    "command": "execute at {actor} if block ~ ~ ~-3 minecraft:composter[level=8]",
+    "command": "clear {actor} minecraft:cod 0",
     "op": "match",
     "probe": "command",
-    "text": "raw fish filled the composter to the top",
-    "value": "Test passed"
+    "text": "raw fish filled the composter to the top at four layers each, so one or two of the eight cod are gone (the cascade then empties the full composter into bone meal)",
+    "value": "Found [67] "
    }
   ],
   "beats": [
@@ -4865,6 +5066,22 @@
     "probe": "snapshot",
     "text": "standing in water the hit is soaked down to almost nothing",
     "value": 19
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} foodLevel",
+    "op": "match",
+    "value": "data: \\d+",
+    "text": "the actor's food right after the soaked hit (the rain shield refunds food)"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "saturation"
+    ],
+    "op": "delta>=",
+    "value": -1.5,
+    "text": "the rain shield hands back the saturation Hungry Shield took for the soaked hit, so at most one point of ordinary exhaustion is gone where Hungry Shield alone takes about four"
    }
   ],
   "beats": [
@@ -4885,12 +5102,8 @@
     "verb": "hit"
    },
    {
-    "ticks": 100,
-    "verb": "wait"
-   },
-   {
-    "ticks": 10,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 3
    }
   ],
   "claim": false,
@@ -5022,7 +5235,7 @@
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "item replace entity {actor} weapon.mainhand with minecraft:dandelion",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b}",
    "execute at {actor} run summon minecraft:bee ~2 ~1.5 ~-1 {PersistenceRequired:1b}",
    "execute at {actor} run summon minecraft:bee ~-2 ~1.5 ~-1 {PersistenceRequired:1b}",
    "execute at {actor} run summon minecraft:bee ~1 ~2 ~1 {PersistenceRequired:1b}",
@@ -5055,8 +5268,8 @@
   ],
   "beats": [
    {
-    "ticks": 40,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 65
    },
    {
     "name": "trigger",
@@ -5067,59 +5280,13 @@
     "verb": "click"
    },
    {
-    "ticks": 14,
-    "verb": "wait"
-   },
-   {
-    "offset": [
-     -0.5,
-     0.5,
-     -1.5
-    ],
-    "ticks": 3,
-    "verb": "lookAt"
-   },
-   {
-    "ticks": 2,
-    "verb": "wait"
-   },
-   {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 14,
-    "verb": "wait"
-   },
-   {
-    "offset": [
-     -1.5,
-     0.5,
-     -1.5
-    ],
-    "ticks": 3,
-    "verb": "lookAt"
-   },
-   {
-    "ticks": 2,
-    "verb": "wait"
-   },
-   {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 40,
-    "verb": "wait"
-   },
-   {
-    "ticks": 22,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 30
    }
   ],
   "claim": false,
   "expect": {
-   "visual": "Harvest & Replant while sneaking makes no sound and does not break Shadowmeld."
+   "visual": "Sneaking under Umbral Form, the player harvests and replants one ripe crop while its neighbour stays ripe."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -5128,6 +5295,7 @@
    "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism stealth",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 5",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/stealth/second 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/stealth/second"
   ],
@@ -5135,15 +5303,17 @@
   "maxTicks": 220,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe",
-   "effect give {actor} minecraft:invisibility 60 0 true",
    "execute at {actor} run gamerule random_tick_speed 0",
-   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-3 ~ ~-6 ~3 ~ ~-2 minecraft:air replace minecraft:wheat",
+   "execute at {actor} run fill ~ ~-1 ~-2 ~1 ~-1 ~-2 minecraft:farmland[moisture=7]",
+   "execute at {actor} run fill ~ ~ ~-2 ~1 ~ ~-2 minecraft:wheat[age=7]"
   ],
   "prelude": [
    {
     "offset": [
      0.5,
-     0.5,
+     0.75,
      -1.5
     ],
     "verb": "lookAt"
@@ -5256,11 +5426,11 @@
     "text": "a landed Swarm Blade stamps its cooldown"
    },
    {
-    "command": "execute at {actor} as @e[type=minecraft:zombie,distance=..14,limit=1,sort=nearest] at @s if entity @e[type=minecraft:bee,distance=..3]",
-    "op": "match",
     "probe": "command",
-    "text": "the bees swarmed the zombie the sword struck",
-    "value": "Test passed"
+    "command": "execute if score #sh adaptdemo matches 3..",
+    "op": "match",
+    "value": "Test passed",
+    "text": "after the sword hit the swarming bees sting the zombie for three or more health (a zombie takes no poison, so the stings are the effect)"
    }
   ],
   "beats": [
@@ -5277,11 +5447,27 @@
     "verb": "click"
    },
    {
-    "ticks": 80,
+    "ticks": 3,
     "verb": "wait"
    },
    {
-    "ticks": 20,
+    "verb": "command",
+    "text": "execute at {actor} store result score #sh adaptdemo run data get entity @e[type=minecraft:zombie,distance=..14,sort=nearest,limit=1] Health 1"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #sa adaptdemo run data get entity @e[type=minecraft:zombie,distance=..14,sort=nearest,limit=1] Health 1"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #sh adaptdemo -= #sa adaptdemo"
+   },
+   {
+    "ticks": 10,
     "verb": "wait"
    }
   ],
@@ -5305,10 +5491,14 @@
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_sword",
    "item replace entity {actor} weapon.offhand with minecraft:dandelion",
    "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:100f}",
    "execute at {actor} run tp @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] ~ ~ ~-2",
    "execute at {actor} run summon minecraft:bee ~2 ~1.5 ~-1 {PersistenceRequired:1b}",
    "execute at {actor} run summon minecraft:bee ~-2 ~1.5 ~-1 {PersistenceRequired:1b}",
-   "execute at {actor} run summon minecraft:bee ~1 ~2 ~1 {PersistenceRequired:1b}"
+   "execute at {actor} run summon minecraft:bee ~1 ~2 ~1 {PersistenceRequired:1b}",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players reset #sh adaptdemo"
   ],
   "prelude": [
    {
@@ -5346,6 +5536,10 @@
    {
     "name": "trigger",
     "verb": "mark"
+   },
+   {
+    "text": "item replace entity {actor} weapon.mainhand with minecraft:diamond_sword",
+    "verb": "command"
    },
    {
     "ticks": 12,
@@ -5425,7 +5619,7 @@
   "level": 3,
   "maxTicks": 234,
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:diamond_sword",
+   "item replace entity {actor} weapon.mainhand with minecraft:air",
    "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
    "execute at {actor} run fill ~-3 ~-1 ~-5 ~4 ~-1 ~1 minecraft:grass_block",
    "execute as @e[type=minecraft:zombie] run tag @s remove adapt_slow"
@@ -5446,6 +5640,16 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed Rooted Stance stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "z"
+    ],
+    "op": "delta<=",
+    "value": 4.5,
+    "text": "halved knockback keeps the actor within 4.5 blocks of the start while the zombie keeps hitting"
    }
   ],
   "beats": [
@@ -5645,10 +5849,10 @@
     "text": "a landed Grave Compost stamps its cooldown"
    },
    {
-    "command": "execute at {actor} if block ~ ~ ~-3 minecraft:composter[level=8]",
+    "command": "execute at {actor} positioned ~ ~ ~-3 unless entity @e[type=minecraft:item,distance=..4,nbt={Item:{id:\"minecraft:rotten_flesh\"}}] unless entity @e[type=minecraft:item,distance=..4,nbt={Item:{id:\"minecraft:bone\"}}]",
     "op": "match",
     "probe": "command",
-    "text": "rotten flesh and bones, which the composter never takes alone, filled it",
+    "text": "rotten flesh and bones, which the composter never takes alone, went into it (the cascade then empties the full composter into bone meal)",
     "value": "Test passed"
    }
   ],
@@ -5732,10 +5936,10 @@
     "value": 10
    },
    {
-    "command": "execute at {actor} unless blocks ~-7 ~-1 ~-11 ~6 ~ ~-1 ~-7 ~-9 ~-11 all",
+    "command": "execute if score #bf adaptdemo matches 3..",
     "op": "match",
     "probe": "command",
-    "text": "the wheat field kept growing after the player went hungry (compared with a copy taken once food was gone)",
+    "text": "the wheat field, set back to seed once food was gone, grew again: three or more plants past seed with random ticks off and Wildgrowth held at its food floor",
     "value": "Test passed"
    }
   ],
@@ -5790,7 +5994,7 @@
     "yaw": 180
    },
    {
-    "text": "execute at {actor} run clone ~-7 ~-1 ~-11 ~6 ~ ~-1 ~-7 ~-9 ~-11",
+    "text": "execute at {actor} run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:wheat[age=0] replace minecraft:wheat",
     "verb": "command"
    },
    {
@@ -5800,6 +6004,10 @@
    {
     "ticks": 100,
     "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #bf adaptdemo run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:wheat[age=0] replace minecraft:wheat",
+    "verb": "command"
    }
   ],
   "claim": false,
@@ -5813,6 +6021,8 @@
    "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism tragoul",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo config {actor} adapt:herbalism/upgrade/wildgrowth radiusBase 6",
+   "adaptqa demo config {actor} adapt:herbalism/upgrade/wildgrowth radiusPerLevel 0",
    "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/tragoul/second 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/tragoul/second"
@@ -5822,7 +6032,9 @@
   "pre": [
    "execute at {actor} run gamerule random_tick_speed 0",
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword"
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players reset #bf adaptdemo"
   ],
   "prelude": [
    {
@@ -5830,7 +6042,15 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} run summon minecraft:husk ~ ~ ~2 {Tags:[\"bfh\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:200.0d}],Health:200.0f,DeathLootTable:\"minecraft:empty\"}",
+    "text": "adaptqa proof exploit {actor} mob husk custom 0 0 2 0 noai wild",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:husk,distance=..4] run attribute @s minecraft:max_health base set 200",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:husk,distance=..4] run data merge entity @s {Silent:1b,PersistenceRequired:1b,Health:200.0f,DeathLootTable:\"minecraft:empty\"}",
     "verb": "command"
    },
    {
@@ -6165,6 +6385,16 @@
     "op": "changed",
     "probe": "fired",
     "text": "a landed Planted Feet stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "z"
+    ],
+    "op": "delta<=",
+    "value": 4.5,
+    "text": "knockback cut by 70% keeps the actor within 4.5 blocks of the start while the zombie keeps hitting"
    }
   ],
   "beats": [
@@ -6220,5 +6450,191 @@
    }
   ],
   "set": "sparring"
+ },
+ "rift-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism rift",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/rift/first 3"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "item replace entity {actor} enderchest.0 with minecraft:air",
+   "item replace entity {actor} enderchest.1 with minecraft:air",
+   "item replace entity {actor} enderchest.2 with minecraft:air",
+   "item replace entity {actor} enderchest.3 with minecraft:air",
+   "item replace entity {actor} enderchest.4 with minecraft:air",
+   "item replace entity {actor} enderchest.5 with minecraft:air",
+   "item replace entity {actor} enderchest.6 with minecraft:air",
+   "item replace entity {actor} enderchest.7 with minecraft:air",
+   "item replace entity {actor} enderchest.8 with minecraft:air",
+   "item replace entity {actor} enderchest.9 with minecraft:air",
+   "item replace entity {actor} enderchest.10 with minecraft:air",
+   "item replace entity {actor} enderchest.11 with minecraft:air",
+   "item replace entity {actor} enderchest.12 with minecraft:air",
+   "item replace entity {actor} enderchest.13 with minecraft:air",
+   "item replace entity {actor} enderchest.14 with minecraft:air",
+   "item replace entity {actor} enderchest.15 with minecraft:air",
+   "item replace entity {actor} enderchest.16 with minecraft:air",
+   "item replace entity {actor} enderchest.17 with minecraft:air",
+   "item replace entity {actor} enderchest.18 with minecraft:air",
+   "item replace entity {actor} enderchest.19 with minecraft:air",
+   "item replace entity {actor} enderchest.20 with minecraft:air",
+   "item replace entity {actor} enderchest.21 with minecraft:air",
+   "item replace entity {actor} enderchest.22 with minecraft:air",
+   "item replace entity {actor} enderchest.23 with minecraft:air",
+   "item replace entity {actor} enderchest.24 with minecraft:air",
+   "item replace entity {actor} enderchest.25 with minecraft:air",
+   "item replace entity {actor} enderchest.26 with minecraft:air",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_hoe",
+   "execute at {actor} run fill ~-1 ~-1 ~-5 ~1 ~-1 ~-3 minecraft:farmland",
+   "execute at {actor} run fill ~-1 ~ ~-5 ~1 ~ ~-3 minecraft:wheat[age=7]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 120,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} enderchest.* minecraft:wheat",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the swept wheat went through the void into the ender chest"
+   }
+  ],
+  "expect": {
+   "visual": "A Harvest Moon sweep over ripe wheat sends the harvest straight into your ender chest."
+  }
+ },
+ "taming-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism taming",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/taming/first 3"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run kill @e[type=minecraft:wolf,distance=..24]",
+   "clear {actor}",
+   "item replace entity {actor} hotbar.1 with minecraft:beef 4",
+   "execute at {actor} run setblock ~ ~-1 ~-2 minecraft:farmland",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:wheat[age=7]",
+   "execute at {actor} run summon minecraft:wolf ~2 ~0 ~-3 {Tags:[\"sw\"],NoAI:1b}",
+   "execute at {actor} run data modify entity @e[type=minecraft:wolf,tag=sw,limit=1,sort=nearest] Owner set from entity {actor} UUID",
+   "execute at {actor} run data merge entity @e[type=minecraft:wolf,tag=sw,limit=1,sort=nearest] {Health:3.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.3,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 120,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/herbalism/adapt/taming/first",
+    "op": "changed",
+    "text": "a landed Shepherd's Field stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:beef 0",
+    "op": "match",
+    "value": "Found 3 matching",
+    "text": "one beef from the inventory fed the tamed wolf"
+   },
+   {
+    "probe": "command",
+    "command": "execute unless data entity @e[type=minecraft:wolf,tag=sw,limit=1,sort=nearest] {Health:3.0f}",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the fed wolf healed above 3 health"
+   }
+  ],
+  "expect": {
+   "visual": "Harvesting a ripe wheat feeds your wounded wolf a beef from your inventory, and it heals and grazes in place."
+  }
  }
 }

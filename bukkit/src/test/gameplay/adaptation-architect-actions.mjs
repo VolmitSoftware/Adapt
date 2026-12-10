@@ -17,6 +17,7 @@ export const architectBehaviorCases = new Map([
     ['adapt:architect/steady_hands', {
         stage: 'build-bridge', attribute: 'minecraft:knockback_resistance', negativeWindowTicks: 10,
         sound: 'minecraft:block.wool.step', soundVolume: 0.3, soundPitch: 1.2, particle: 'dust',
+        rig: {}, particleOptional: 'the bridging cue draws a blueprint display rig, not dust',
         trigger: place,
     }],
     ['adapt:architect/supply_line', {
@@ -47,9 +48,17 @@ export const architectBehaviorCases = new Map([
             await actor.bot.waitForTicks(3)
             const target = actor.bot.entity.position.clone().set(2, 101, 1)
             const started = Date.now()
-            await actor.bot.dig(actor.bot.blockAt(target))
-            await context.waitUntil(() => actor.bot.blockAt(target)?.name === 'air', { label: 'placed stone removed', timeoutMs: 10000 })
+            const digging = actor.bot.dig(actor.bot.blockAt(target)).catch(error => error)
+            try {
+                await context.waitUntil(() => actor.bot.blockAt(target)?.name === 'air', {
+                    label: 'the physically clicked stone is gone', timeoutMs: 10000, intervalMs: 25,
+                })
+            } finally {
+                actor.bot.stopDigging()
+                await digging
+            }
             const elapsedMillis = Date.now() - started
+            await context.command(`/execute at ${actor.bot.username} if block 2 101 1 minecraft:air`, /Test passed/, 5000)
             await actor.bot.waitForTicks(8)
             return { elapsedMillis, stone: actor.bot.inventory.items().filter(item => item.name === 'stone').reduce((sum, item) => sum + item.count, 0) }
         },
@@ -57,7 +66,10 @@ export const architectBehaviorCases = new Map([
             context.expect(unlearned.elapsedMillis > 3000 && active.elapsedMillis < unlearned.elapsedMillis / 2,
                 'Learned demolition breaks placed stone much faster than bare-hand mining')
             context.expect(unlearned.stone === 3 && active.stone === 4, 'Learned demolition returns exactly the placed stone')
-            return { assertions: ['unlearned bare-hand stone mining gives no stone', 'learned demolition instantly breaks the placed stone and restores its original item'], measurements: { unlearned, active } }
+            return {
+                assertions: ['unlearned bare-hand stone mining gives no stone', 'learned demolition instantly breaks the placed stone and restores its original item'],
+                measurements: { scaling: 'the recent-placement window scales with level; an immediate break is instant at every level', unlearned: JSON.stringify(unlearned), active: JSON.stringify(active) },
+            }
         },
     }],
     ['adapt:architect/gravity_shift', {
@@ -73,15 +85,25 @@ function unpressable() {
     throw new Error('Gravity Shift needs the Adapt client mod key bindings; protocol bots cannot press them')
 }
 
+// Scaffold lifetime is 5 to 30 s by level (ArchitectScaffolder.Config); the control watches one second past the longest.
+const SCAFFOLD_CONTROL_TICKS = 620
+
 architectBehaviorCases.set('adapt:architect/scaffolder', {
     stage: 'build-bridge', negativeWindowTicks: 1,
     sound: 'minecraft:block.deepslate.place', soundVolume: 0.6, soundPitch: 1.6, particle: 'reverse_portal',
     async trigger(input) {
         await place(input)
-        await input.actor.bot.waitForTicks(640)
-        const target = input.actor.bot.entity.position.clone().set(2, 101, 1)
-        return { block: input.actor.bot.blockAt(target)?.name, stone: input.actor.bot.inventory.items().filter(item => item.name === 'stone').reduce((sum, item) => sum + item.count, 0) }
+        const { actor } = input
+        const target = actor.bot.entity.position.clone().set(2, 101, 1)
+        let lifetimeTicks = null
+        for (let waited = 0; waited < SCAFFOLD_CONTROL_TICKS; waited += 2) {
+            if (actor.bot.blockAt(target)?.name === 'air') { lifetimeTicks = waited; break }
+            await actor.bot.waitForTicks(2)
+        }
+        await actor.bot.waitForTicks(10)
+        return { block: actor.bot.blockAt(target)?.name, lifetimeTicks, stone: actor.bot.inventory.items().filter(item => item.name === 'stone').reduce((sum, item) => sum + item.count, 0) }
     },
+    quantity: ({ active }) => active.lifetimeTicks ?? 0,
     async verify({ context, unlearned, active }) {
         context.expect(unlearned.block === 'stone' && unlearned.stone === 3, 'Unlearned placement persists beyond the full scaffold lifetime')
         context.expect(active.block === 'air' && active.stone === 4, 'Learned scaffold dissolves and refunds exactly one stone')

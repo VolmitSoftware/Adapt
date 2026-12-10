@@ -27,10 +27,14 @@ function block(input, x = 2, z = 0) {
     return input.actor.bot.blockAt(input.actor.bot.entity.position.clone().set(x, 100, z))
 }
 
+// Eight completed brushes keep one level run (about five seconds per brush) inside the case budget, which also covers the
+// control and the L1/mid scaling runs. At max level the bonus roll is 55%, so eight learned misses happen 0.2% of the time.
+const BRUSH_TRIALS = 8
+
 async function brush(input) {
     const bonus = new Set(['diamond', 'emerald', 'gold_ingot', 'amethyst_shard', 'brick', 'clay_ball', 'bone', 'flint', 'string', 'coal'])
     const completed = []
-    for (let attempt = 0; attempt < 12; attempt++) {
+    for (let attempt = 0; attempt < BRUSH_TRIALS; attempt++) {
         if (attempt > 0) {
             await input.context.command(`/execute at ${input.actor.bot.username} run setblock 2 100 0 minecraft:suspicious_sand{item:${itemStackNbt('paper', 1)}} replace`, /Changed the block|block.*changed/i, 5000)
             await input.context.waitUntil(() => block(input)?.name === 'suspicious_sand', {
@@ -48,10 +52,16 @@ async function brush(input) {
                 label: `natural brushing completes trial ${attempt + 1} at the nearby input block`, timeoutMs: 9000,
             })
         } finally { input.actor.bot.deactivateItem() }
-        await input.actor.bot.waitForTicks(60)
-        const after = await input.snapshot()
-        const paper = [...after.knowledge.inventory, ...after.knowledge.drops]
+        const paperOf = state => [...state.knowledge.inventory, ...state.knowledge.drops]
             .filter(item => item.type === 'minecraft:paper').reduce((sum, item) => sum + item.amount, 0)
+        let after
+        await input.context.waitUntil(async () => paperOf(after = await input.snapshot()) >= attempt + 1, {
+            label: `brush trial ${attempt + 1} releases its paper loot`, timeoutMs: 3000, intervalMs: 250,
+        }).catch(() => {})
+        // The bonus roll pays into the inventory on the completion tick or the next pending check; give it a few ticks.
+        await input.actor.bot.waitForTicks(10)
+        after = await input.snapshot()
+        const paper = paperOf(after)
         input.context.expect(paper === attempt + 1, 'Every completed natural brush releases its one ordinary paper loot item')
         completed.push({ type: input.actor.bot.blockAt(target.position)?.name, paper })
         const rewards = after.knowledge.inventory.filter(item => bonus.has(item.type.replace('minecraft:', '')))
@@ -125,12 +135,14 @@ async function lapis(input) {
         try {
             const sword = table.items().find(item => item.name === 'iron_sword' && !enchanted(item))
             input.context.expect(Boolean(sword), 'Natural enchanting has a fresh unenchanted sword')
+            const fuel = table.items().find(item => item.name === 'lapis_lazuli' && item.count >= 3)
+            input.context.expect(Boolean(fuel), 'Three lapis are available for the third enchanting offer')
             await table.putTargetItem(sword)
-            await table.putLapis(table.items().find(item => item.name === 'lapis_lazuli'))
-            await input.context.waitUntil(() => table.enchantments.some(option => option.level > 0), {
-                label: 'natural enchantment offer is ready', timeoutMs: 5000,
+            await table.putLapis(fuel)
+            const option = 2
+            await input.context.waitUntil(() => table.enchantments[option]?.level > 0, {
+                label: 'three-lapis natural enchantment offer is ready', timeoutMs: 5000,
             })
-            const option = table.enchantments.findIndex(value => value.level > 0)
             await table.enchant(option)
             await input.actor.bot.waitForTicks(2)
             const output = await table.takeTargetItem()
@@ -173,19 +185,30 @@ async function soul(input) {
     } finally { input.actor.bot.off('death', onDeath) }
 }
 
+// Each villager interaction rolls the session chance (level percent squared: 4% at L1, 36% at L3, certain at max), so a
+// trial reopens the trading screen until a session starts, up to this many times, and trades on the last opening.
+const VILLAGER_OPENINGS = 24
+
 async function villager(input) {
     const before = await input.snapshot()
     const entity = input.actor.bot.entities[before.discovery.targets[0].entityId]
-    const merchant = await input.actor.bot.openVillager(entity)
-    try {
-        await input.actor.bot.waitForTicks(5)
-        const opened = await input.snapshot()
-        await merchant.trade(0, 1)
-        await input.actor.bot.waitForTicks(5)
-        const after = await input.snapshot()
-        return { emeraldCost: count(before, 'emerald') - count(after, 'emerald'), bread: count(after, 'bread'),
-            levelsPaid: before.knowledge.level - opened.knowledge.level, effects: opened.effects }
-    } finally { merchant.close() }
+    for (let opening = 1; ; opening++) {
+        const merchant = await input.actor.bot.openVillager(entity)
+        try {
+            await input.actor.bot.waitForTicks(5)
+            const opened = await input.snapshot()
+            const session = opened.knowledge.level < before.knowledge.level || opened.effects.some(effect => effect.type === 'minecraft:hero_of_the_village')
+            if (!session && opening < VILLAGER_OPENINGS) continue
+            await merchant.trade(0, 1)
+            await input.actor.bot.waitForTicks(5)
+            const after = await input.snapshot()
+            return { emeraldCost: count(before, 'emerald') - count(after, 'emerald'), bread: count(after, 'bread'),
+                levelsPaid: before.knowledge.level - opened.knowledge.level, effects: opened.effects, openings: opening }
+        } finally {
+            merchant.close()
+            await input.actor.bot.waitForTicks(2)
+        }
+    }
 }
 
 async function glimmer(input) {
@@ -264,9 +287,11 @@ export const discoveryBehaviorCases = new Map([
     ['adapt:discovery/archaeologist', {
         stage: 'discovery-qa-brush', negativeWindowTicks: 1, prepare: input => prepare(input, 'brush'), trigger: brush,
         sound: 'minecraft:item.brush.brushing.sand.complete', soundVolume: 1, soundPitch: 1.15, particle: 'enchant', particleCount: 3,
+        // The bonus is a chance roll, so the scaled quantity is whether a level finds one; trial counts are luck, not level.
+        quantity: ({ active }) => active.rewards.length > 0 ? 1 : 0,
         verify: ({ context, unlearned, active }) => {
-            context.expect(unlearned.attempts === 12 && unlearned.rewards.length === 0, 'Twelve unlearned completed brushes yield no bonus material')
-            context.expect(active.attempts > 0 && active.attempts <= 12 && active.rewards.length > 0, 'Learned completed brushing yields an actual bonus item within twelve trials')
+            context.expect(unlearned.attempts === BRUSH_TRIALS && unlearned.rewards.length === 0, 'Eight unlearned completed brushes yield no bonus material')
+            context.expect(active.attempts > 0 && active.attempts <= BRUSH_TRIALS && active.rewards.length > 0, 'Learned completed brushing yields an actual bonus item within eight trials')
             return result(['unlearned completed brushing has no bonus item', 'learned natural brushing creates a source-listed bonus item'], unlearned, active)
         },
     }],
@@ -276,12 +301,16 @@ export const discoveryBehaviorCases = new Map([
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.kills === 20 && unlearned.books.length === 0, 'Twenty unlearned enchanted-mob kills produce no enchanted book')
             context.expect(active.kills > 0 && active.books.some(item => item.enchantments['minecraft:protection'] === 4), 'Learned natural kill drops a Protection IV book from Protection II gear')
-            return result(['unlearned natural kills produce no book', 'learned kill siphons and upgrades the actual equipped enchantment'], unlearned, active)
+            const shown = result(['unlearned natural kills produce no book', 'learned kill siphons and upgrades the actual equipped enchantment'], unlearned, active)
+            return { assertions: shown.assertions, measurements: { scaling: 'the siphon is a per-kill roll; the kill count that first drops a book is luck and cannot order the levels',
+                unlearned: JSON.stringify(unlearned), active: JSON.stringify(active) } }
         },
     }],
     ['adapt:enchanting/grindstone_recovery', {
         stage: 'discovery-qa-grind', negativeWindowTicks: 1, prepare: input => prepare(input), trigger: grind,
         sound: 'minecraft:block.grindstone.use', soundVolume: 0.95, soundPitch: 1.15, particle: 'flash', particleCount: 1,
+        // Recovery is a chance roll per grind, so the scaled quantity is whether a level recovers a book; attempt counts are luck.
+        quantity: ({ active }) => active.books.length > 0 ? 1 : 0,
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.attempts === 30 && unlearned.books.length === 0, 'Thirty unlearned grindstone outputs return no enchantment book')
             context.expect(active.books.some(item => item.enchantments['minecraft:sharpness'] === 2), 'Learned ordinary grindstone output also recovers Sharpness II on a book')
@@ -289,11 +318,26 @@ export const discoveryBehaviorCases = new Map([
         },
     }],
     ['adapt:enchanting/lapis_return', {
-        stage: 'discovery-qa-lapis', negativeWindowTicks: 1, prepare: input => prepare(input), trigger: lapis,
+        stage: 'discovery-qa-lapis', negativeWindowTicks: 1, trigger: lapis,
+        prepare: async input => {
+            const player = input.actor.bot.username
+            const { context } = input
+            await context.command(`/give ${player} minecraft:lapis_lazuli 32`, /Gave /, 5000)
+            await context.command(`/experience set ${player} 128 levels`, /experience level/i, 5000)
+            // Power the ordinary third offer and leave the aisle between the actor and the table clear.
+            for (const shelf of ['4 100 -2 4 101 2', '1 100 -2 3 100 -2', '1 100 2 3 100 2']) {
+                await context.command(`/execute at ${player} run fill ${shelf} minecraft:bookshelf`)
+            }
+            await prepare(input)
+        },
         sound: 'minecraft:block.amethyst_block.chime', soundVolume: 0.7, soundPitch: 0.9, particle: 'glow', particleCount: 3,
+        // The refund amount scales with level when the payment is at least three. The attempts depend on the chance roll.
+        quantity: ({ active }) => active.refund,
         verify: ({ context, unlearned, active }) => {
-            context.expect(unlearned.attempts === 30 && unlearned.refund === 0, 'Thirty unlearned enchants consume exactly their ordinary lapis costs')
-            context.expect(active.attempts > 0 && active.refund > 0 && active.refund <= active.spent, 'Completed natural enchanting refunds at most the actual lapis paid')
+            context.expect(unlearned.attempts === 30 && unlearned.spent === 90 && unlearned.refund === 0,
+                'Thirty unlearned enchants consume exactly three lapis each')
+            context.expect(active.attempts > 0 && active.spent === active.attempts * 3 && active.refund > 0 && active.refund <= 3,
+                'A completed natural enchant refunds no more than the three lapis it paid')
             return result(['unlearned enchanting consumes ordinary lapis', 'completed enchanting refunds paid lapis without increasing the prepayment balance'], unlearned, active)
         },
     }],
@@ -311,6 +355,8 @@ export const discoveryBehaviorCases = new Map([
     ['adapt:discovery/villager_att', {
         stage: 'discovery-qa-villager', negativeWindowTicks: 1, prepare: input => prepare(input), trigger: villager,
         sound: 'minecraft:entity.villager.celebrate', soundVolume: 1, soundPitch: 1, particle: 'wax_on', particleCount: 2,
+        // The hero discount grows with level; how many openings it took is chance, not level.
+        quantity: ({ unlearned, active }) => unlearned.emeraldCost - active.emeraldCost,
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.bread === 1 && unlearned.emeraldCost === 20 && unlearned.levelsPaid === 0, 'Unlearned real trade pays its ordinary twenty emeralds without level cost')
             context.expect(active.bread === 1 && active.emeraldCost < 20 && active.levelsPaid === 1 && active.effects.some(effect => effect.type === 'minecraft:hero_of_the_village'),
@@ -329,6 +375,8 @@ export const discoveryBehaviorCases = new Map([
     }],
     ['adapt:discovery/polymath', {
         stage: 'discovery-qa-polymath', negativeWindowTicks: 1, prepare: input => prepare(input), trigger: polymath,
+        // The per-skill bonus scales with level; the boost count only tracks ticks in the sample window.
+        quantity: ({ active }) => active.multiplier - 1,
         sound: 'minecraft:block.amethyst_block.chime', soundVolume: 0.25, soundPitch: 1.9, particle: 'enchant', particleCount: 4,
         verify: ({ context, unlearned, active }) => {
             context.expect(Object.keys(active.qualifyingLevels).length > 0
@@ -347,5 +395,6 @@ export const discoveryBehaviorCases = new Map([
             input.actor.bot.clearControlStates()
         },
         sound: 'minecraft:entity.player.levelup', soundVolume: 0.5, soundPitch: 1.4, particle: 'dust', particleColor: 0x00FFFF, particleCount: 1,
+        rig: {}, particleAbsent: 'the discovery cue draws a TradeLooks ping rig, not this particle',
     }],
 ])

@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { resilientCreateBot } from './bot-connect.mjs'
 
-const multiplexor = process.env.ADAPT_QA_MULTIPLEXOR ?? join(dirname(fileURLToPath(import.meta.url)), '../../../../../ServerMultiplexor')
+const multiplexor = process.env.ADAPT_QA_MULTIPLEXOR ?? siblingMultiplexor(join(dirname(fileURLToPath(import.meta.url)), '../../../..'))
 const actorsModule = join(multiplexor, 'MultiplexorApp/tool/mineflayer/src/scenario_actors.mjs')
 const settings = { stallMs: 60, pollMs: 5, settleMs: 5 }
 
@@ -52,6 +52,13 @@ async function manager(createBot) {
     return { actors, failures, plugin }
 }
 
+function siblingMultiplexor(project) {
+  for (let directory = project; dirname(directory) !== directory; directory = dirname(directory)) {
+    const candidate = join(dirname(directory), 'ServerMultiplexor')
+    if (existsSync(join(candidate, 'start.sh'))) return candidate
+  }
+  return join(dirname(project), 'ServerMultiplexor')
+}
 const skip = existsSync(actorsModule) ? false : `Multiplexor actor manager missing: ${actorsModule}`
 
 test('a connect stalled in the configuration phase is torn down and reconnected before the scenario sees it', { skip }, async () => {

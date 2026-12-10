@@ -44,6 +44,9 @@ async function melee(input, attacker, victim) {
     return { before, after: await input.snapshot(victim) }
 }
 
+const TEMPER_STAT = 'blocking.tempered-guard.durability-repaired'
+const repairedOf = state => state.stats?.[TEMPER_STAT] ?? 0
+
 async function repeatedBlocks(input, temper) {
     await shield(input, input.opponent.bot.entity.position.offset(0, 1, 0))
     const before = await input.snapshot()
@@ -57,14 +60,15 @@ async function repeatedBlocks(input, temper) {
             after = await input.snapshot()
             attackerAfter = await input.snapshot(input.opponent)
             input.context.expect(after.health > 0 && attackerAfter.health > 0, 'Shield trials keep both players alive')
-            if (temper ? after.guard.boots.damage < before.guard.boots.damage : attackerAfter.health < attackerBefore.health) {
+            // A temper restores the shield first and only spills into armor past its wear cap, so the repair stat is the signal.
+            if (temper ? repairedOf(after) > repairedOf(before) : attackerAfter.health < attackerBefore.health) {
                 trials++
                 break
             }
             await input.actor.bot.waitForTicks(13)
         }
     } finally { input.actor.bot.deactivateItem() }
-    return { before, after, attackerBefore, attackerAfter, trials }
+    return { before, after, attackerBefore, attackerAfter, trials, repaired: repairedOf(after) - repairedOf(before), shieldWear: after.guard.offhand.damage - before.guard.offhand.damage }
 }
 
 async function perfect(input) {
@@ -140,6 +144,17 @@ async function interpose(input) {
 }
 
 async function wall(input) {
+    // Shield Wall shelters an ally within half its arc of the incoming arrow, and level 1's arc is 78 degrees. From the
+    // staged 45 degree offset only level 3 and up cover the ally, so the ally sidesteps half a block toward the blocker.
+    const ally = input.opponent.bot
+    await ally.lookAt(ally.entity.position.offset(0, ally.entity.height, 4), true)
+    ally.setControlState('sneak', true)
+    ally.setControlState('forward', true)
+    try {
+        await input.context.waitUntil(() => ally.entity.position.z >= 0.95, { label: 'ally sidesteps into the level 1 shield arc', timeoutMs: 3000, intervalMs: 10 })
+    } finally { ally.clearControlStates() }
+    await ally.waitForTicks(8)
+    input.context.expect(ally.entity.position.z > 0.85 && ally.entity.position.z < 1.2, 'Ally stands half a block toward the blocker, clear of its body')
     const before = await input.snapshot(input.opponent)
     const shooter = Object.values(input.actor.bot.entities).find(entity => entity.name === 'skeleton')
     input.context.expect(Boolean(shooter), 'Shield Wall has a natural skeleton archer')
@@ -332,6 +347,12 @@ export const guardBehaviorCases = new Map([
     ['adapt:blocking/counter_guard', {
         stage: 'guard-block', sound: 'minecraft:item.trident.return', soundVolume: 0.7, soundPitch: 1.3, particle: 'end_rod',
         prepare: input => prepare(input), trigger: input => repeatedBlocks(input, false),
+        // Reflected damage is the level's base plus 0.28 per stored stack, one stack per block (BlockingCounterGuard config);
+        // the trial stops at the first reflection, so removing up to 4 stacks (level 1's cap) leaves the per-level base.
+        quantity: ({ active }) => {
+            const reflected = active.attackerBefore.health - active.attackerAfter.health
+            return reflected > 0 ? reflected - 0.28 * Math.min(active.trials, 4) : 0
+        },
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.attackerAfter.health === unlearned.attackerBefore.health, 'Control shield blocks do not hurt attacker')
             context.expect(active.attackerAfter.health < active.attackerBefore.health, 'Counter Guard deals real reflected health damage')
@@ -340,11 +361,13 @@ export const guardBehaviorCases = new Map([
     }],
     ['adapt:blocking/tempered_guard', {
         stage: 'guard-temper', sound: 'minecraft:block.anvil.land', soundVolume: 0.25, soundPitch: 1.8, particle: 'wax_on',
-        prepare: input => prepare(input), trigger: input => repeatedBlocks(input, true),
+        prepare: input => prepare(input), trigger: input => repeatedBlocks(input, true), quantity: ({ active }) => Number(active?.repaired),
         verify: ({ context, unlearned, active }) => {
-            context.expect(unlearned.after.guard.boots.damage === unlearned.before.guard.boots.damage, 'Control blocked hits do not repair armor')
-            context.expect(active.after.guard.boots.damage < active.before.guard.boots.damage, 'Natural shield durability damage triggers actual armor repair')
-            return report(['bounded natural blocks repair worn equipment; chance0.55, no-proc bound0.45^20'], unlearned, active)
+            context.expect(unlearned.repaired === 0 && unlearned.after.guard.boots.damage === unlearned.before.guard.boots.damage, 'Control blocked hits repair nothing')
+            context.expect(unlearned.shieldWear > 0, 'Control blocked hits wear the shield')
+            context.expect(active.repaired > 0, 'Natural shield durability damage triggers an actual temper repair')
+            context.expect(active.shieldWear < active.trials * unlearned.shieldWear / unlearned.trials, 'The tempered shield wears less per blocked hit than the control shield')
+            return report(['bounded natural blocks temper the worn shield; chance0.55, no-proc bound0.45^20'], unlearned, active)
         },
     }],
     ['adapt:blocking/mirror_block', {
@@ -353,12 +376,19 @@ export const guardBehaviorCases = new Map([
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.reflected === null, 'Control blocked arrows keep their original shooter')
             context.expect(active.reflected?.shooter === active.actor && active.reflected.clientVelocityX > 0, 'Reflected natural arrow belongs to defender and travels back on client')
-            return report(['natural bow projectile changes shooter and reverses client velocity; chance0.45, no-proc bound0.55^30'], unlearned, active)
+            return { assertions: ['natural bow projectile changes shooter and reverses client velocity; chance0.45, no-proc bound0.55^30'],
+                measurements: { scaling: 'the reflect chance is a per-arrow roll; the trial count that first reflects is luck and cannot order the levels',
+                    unlearned: JSON.stringify(unlearned), active: JSON.stringify(active) } }
         },
     }],
     ['adapt:blocking/interpose', {
         stage: 'guard-interpose', sound: 'minecraft:item.shield.block', soundVolume: 0.8, soundPitch: 0.9, particle: 'end_rod', particleCount: 1, particleOffset: 0,
         prepare: input => prepare(input), trigger: interpose,
+        // The share of the ally's contact hit moved onto the shield grows with level; shield wear depends on the item, not the level.
+        quantity: ({ active }) => {
+            const hit = active.allyAfter.guard.firstHit
+            return hit.originalDamage > 0 ? 1 - hit.damage / hit.originalDamage : 0
+        },
         verify: ({ context, unlearned, active }) => {
             context.expect(active.allyAfter.guard.firstHit.cause === 'CONTACT' && unlearned.allyAfter.guard.firstHit.cause === 'CONTACT', 'Both allies naturally contact same cactus')
             context.expect(active.allyAfter.guard.firstHit.damage < unlearned.allyAfter.guard.firstHit.damage, 'Guard reduces actual low-health ally contact damage')
@@ -386,8 +416,8 @@ export const guardBehaviorCases = new Map([
             }
             context.expect(!unlearned.after.guard.targets.secondary.effects.includes('minecraft:slowness'), 'Control jumping strike does not stun adjacent target')
             context.expect(active.after.guard.targets.primary.effects.includes('minecraft:slowness') && active.after.guard.targets.secondary.effects.includes('minecraft:slowness'), 'Learned bash stuns both natural targets')
-            context.expect(active.after.guard.shieldCooldown > 0, 'Bash applies actual shield cooldown')
-            return report(['natural recent-sprint falling strike stuns primary and nearby targets and consumes shield cooldown'], unlearned, active)
+            context.expect(active.after.guard.shieldCooldown === 0, 'Bash keeps its own cooldown and leaves the shield usable')
+            return report(['natural recent-sprint falling strike stuns primary and nearby targets without locking the shield'], unlearned, active)
         },
     }],
     ['adapt:blocking/multiarmor', {
@@ -454,13 +484,16 @@ export const guardBehaviorCases = new Map([
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.after.guard.targets.disarm.hand.type === 'minecraft:iron_sword', 'Control punches leave mob weapon equipped')
             context.expect(active.after.guard.targets.disarm.hand.type === 'minecraft:air', 'Learned natural punch disarms mob')
-            context.expect([...active.after.guard.inventory, ...active.after.guard.drops].some(value => value.type === 'minecraft:iron_sword'), 'Disarmed weapon becomes actual dropped or collected item')
-            return report(['bounded natural punches remove and drop mob equipment; chance0.22, no-proc bound0.78^80'], unlearned, active)
+            // UnarmedDisarm.knockHeld lands the weapon only at the mob's own death drop chance, so a disarm never yields more than a kill.
+            context.expect([...active.after.guard.inventory, ...active.after.guard.drops].filter(value => value.type === 'minecraft:iron_sword').length <= 1, 'The disarmed weapon lands at most once')
+            return report(['bounded natural punches remove mob equipment, landing it at most once at the mob drop chance; chance0.22, no-proc bound0.78^80'], unlearned, active)
         },
     }],
     ['adapt:unarmed/shockwave_clap', {
         stage: 'guard-clap', sound: 'minecraft:block.bell.resonate', soundVolume: 0.7, soundPitch: 1.4, particle: 'explosion',
         prepare: input => prepare(input), trigger: clap,
+        // Clap force scales with level; the push distance follows it.
+        quantity: ({ active }) => active.pushedDistance,
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.pushedDistance < 0.2, 'Control sneak swing does not move nearby player')
             context.expect(active.pushedDistance > 2 && active.before.food - active.after.food === 2, 'Learned clap pushes nearby player and consumes hunger')

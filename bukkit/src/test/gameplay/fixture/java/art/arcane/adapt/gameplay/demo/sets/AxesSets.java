@@ -1,5 +1,7 @@
 package art.arcane.adapt.gameplay.demo.sets;
 
+import art.arcane.adapt.bukkit.platform.BukkitRefs;
+import art.arcane.adapt.engine.xp.XpProvenance;
 import art.arcane.adapt.gameplay.demo.DemoGeometry;
 import art.arcane.adapt.gameplay.demo.DemoSet;
 import art.arcane.adapt.gameplay.demo.DemoSetProvider;
@@ -8,6 +10,7 @@ import java.util.List;
 import org.bukkit.Axis;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.block.data.Orientable;
 import org.bukkit.block.data.type.Leaves;
 
@@ -64,11 +67,16 @@ public final class AxesSets implements DemoSetProvider {
                     if (canopyCorner(dy, radius, dx, dz)) {
                         continue;
                     }
-                    world.getBlockAt(x + dx, y + dy, trunkZ + dz).setBlockData(leaves, false);
+                    Block leaf = world.getBlockAt(x + dx, y + dy, trunkZ + dz);
+                    leaf.setBlockData(leaves, false);
+                    XpProvenance.clearPlacementRecord(BukkitRefs.block(leaf));
                 }
             }
         }
         DemoGeometry.fill(world, Material.OAK_LOG, x, y, trunkZ, x, y + TRUNK_HEIGHT - 1, trunkZ);
+        for (int dy = 0; dy < TRUNK_HEIGHT; dy++) {
+            XpProvenance.clearPlacementRecord(BukkitRefs.block(world.getBlockAt(x, y + dy, trunkZ)));
+        }
     }
 
     private static boolean canopyCorner(int dy, int radius, int dx, int dz) {

@@ -47,14 +47,16 @@ NATIVE_DIG_TICKS: int = 12
 
 
 def runtime_names(container: bytes) -> list[str]:
-    """Entry names of a VolmLib compact runtime container: magic, count, then a UTF name and an int size per entry."""
+    """Entry names of a VolmLib compact runtime container: magic, count, then a UTF name per entry followed by an int
+    size (VPK1) or an int size and an int flags word (VPK2)."""
     count: int = struct.unpack_from('>i', container, 4)[0]
+    trailer: int = 8 if container[:4] == b'VPK2' else 4
     offset: int = 8
     names: list[str] = []
     for _ in range(count):
         length: int = struct.unpack_from('>H', container, offset)[0]
         names.append(container[offset + 2:offset + 2 + length].decode('utf-8'))
-        offset += 2 + length + 4
+        offset += 2 + length + trailer
     return names
 
 

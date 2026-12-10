@@ -25,6 +25,10 @@
     "verb": "command"
    },
    {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
     "hold": [
      "sneak"
     ],
@@ -63,7 +67,7 @@
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/agility/first"
   ],
   "level": 3,
-  "maxTicks": 240,
+  "maxTicks": 244,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "attribute {actor} minecraft:fall_damage_multiplier base set 0",
@@ -91,7 +95,7 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "execute at @e[type=minecraft:armor_stand,tag=axstart,limit=1] if entity @a[name={actor},distance=3..]",
+    "command": "execute at @e[type=minecraft:armor_stand,tag=axstart,limit=1,sort=nearest] if entity @a[name={actor},distance=3..]",
     "op": "match",
     "probe": "command",
     "text": "the thrown axe sticks in the wall and pulls the actor at least three blocks toward it",
@@ -252,7 +256,7 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "data modify storage adapt:demo axspeed set value 0b",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
   ],
   "prelude": [
    {
@@ -510,11 +514,11 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "execute if score #cow adaptdemo matches ..293",
+    "command": "scoreboard players get #cow adaptdemo",
     "op": "match",
     "probe": "command",
-    "text": "three axe hits with a shield up stack Guard, and the next smash spends them for extra damage on the cow",
-    "value": "Test passed"
+    "text": "three axe hits with a shield up stack Guard, and the next smash spends them: the 300-health cow is left under 290",
+    "value": "has (2[0-8]\\d|1\\d\\d|\\d{1,2}) \\["
    }
   ],
   "beats": [
@@ -559,6 +563,10 @@
     "verb": "command"
    },
    {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
     "hold": [
      "sneak"
     ],
@@ -578,7 +586,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1,sort=nearest] Health",
     "verb": "command"
    },
    {
@@ -601,12 +609,12 @@
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/blocking/first"
   ],
   "level": 3,
-  "maxTicks": 240,
+  "maxTicks": 244,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "attribute {actor} minecraft:fall_damage_multiplier base set 0",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
    "execute at {actor} run summon minecraft:cow ~2 ~ ~-2.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
    "scoreboard objectives add adaptdemo dummy"
   ],
@@ -718,6 +726,14 @@
     "verb": "wait"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-1.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
     "offset": [
      0.5,
      1.2,
@@ -777,8 +793,7 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "attribute {actor} minecraft:block_break_speed base set 64",
-   "item replace entity {actor} weapon.offhand with minecraft:shield",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-1.5 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
+   "item replace entity {actor} weapon.offhand with minecraft:shield"
   ],
   "prelude": [
    {
@@ -927,7 +942,7 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "data get entity @e[type=minecraft:husk,limit=1] active_effects",
+    "command": "data get entity @e[type=minecraft:husk,limit=1,sort=nearest] active_effects",
     "op": "match",
     "probe": "command",
     "text": "the flask in the off hand shatters on the husk and slows it",
@@ -1014,6 +1029,57 @@
    {
     "offset": [
      -0.5,
+     3.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     3.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     1.5,
+     3.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
      2.5,
      -2.5
     ],
@@ -1083,57 +1149,6 @@
     "offset": [
      0.5,
      1.5,
-     -2.5
-    ],
-    "ticks": 3,
-    "verb": "lookAt"
-   },
-   {
-    "key": "attack",
-    "verb": "click"
-   },
-   {
-    "ticks": 10,
-    "verb": "wait"
-   },
-   {
-    "offset": [
-     1.5,
-     1.5,
-     -2.5
-    ],
-    "ticks": 3,
-    "verb": "lookAt"
-   },
-   {
-    "key": "attack",
-    "verb": "click"
-   },
-   {
-    "ticks": 10,
-    "verb": "wait"
-   },
-   {
-    "offset": [
-     -0.5,
-     0.5,
-     -2.5
-    ],
-    "ticks": 3,
-    "verb": "lookAt"
-   },
-   {
-    "key": "attack",
-    "verb": "click"
-   },
-   {
-    "ticks": 10,
-    "verb": "wait"
-   },
-   {
-    "offset": [
-     0.5,
-     0.5,
      -2.5
     ],
     "ticks": 3,
@@ -1175,7 +1190,7 @@
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "attribute {actor} minecraft:block_break_speed base set 64",
    "item replace entity {actor} weapon.offhand with minecraft:glass_bottle",
-   "execute at {actor} run fill ~-1 ~ ~-3 ~1 ~2 ~-3 minecraft:oak_log"
+   "execute at {actor} run fill ~-1 ~1 ~-3 ~1 ~3 ~-3 minecraft:oak_log"
   ],
   "prelude": [
    {
@@ -1260,7 +1275,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #dur adaptdemo run data get entity @e[type=minecraft:zombie,limit=1] active_effects[0].duration",
+    "text": "execute store result score #dur adaptdemo run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] active_effects[0].duration",
     "verb": "command"
    },
    {
@@ -1287,7 +1302,7 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,active_effects:[{id:\"minecraft:speed\",duration:3000,amplifier:0},{id:\"minecraft:strength\",duration:3000,amplifier:0}]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,active_effects:[{id:\"minecraft:speed\",duration:3000,amplifier:0},{id:\"minecraft:strength\",duration:3000,amplifier:0}]}"
   ],
   "prelude": [
    {
@@ -1322,6 +1337,10 @@
    {
     "text": "execute at {actor} run tp {actor} ~ ~9 ~",
     "verb": "command"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
    },
    {
     "hold": [
@@ -1366,7 +1385,7 @@
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/chronos/first"
   ],
   "level": 3,
-  "maxTicks": 240,
+  "maxTicks": 244,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "attribute {actor} minecraft:fall_damage_multiplier base set 0",
@@ -1427,7 +1446,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #amp adaptdemo run data get entity @e[type=minecraft:husk,limit=1] active_effects[0].amplifier",
+    "text": "execute store result score #amp adaptdemo run data get entity @e[type=minecraft:husk,limit=1,sort=nearest] active_effects[0].amplifier",
     "verb": "command"
    },
    {
@@ -1474,10 +1493,10 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "execute if score #hp adaptdemo matches 13..",
+    "command": "execute if score #hp adaptdemo matches 15..",
     "op": "match",
     "probe": "command",
-    "text": "a hit that breaks the last Bark Hide stack is partly deferred as debt, so far less health is lost than the full ten",
+    "text": "a hit that breaks the last Bark Hide stack is partly deferred as debt: at least 15 health is left right after it (about 16.9 with the ability, 13.9 without)",
     "value": "Test passed"
    }
   ],
@@ -1548,7 +1567,8 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "attribute {actor} minecraft:block_break_speed base set 64",
-   "scoreboard objectives add adaptdemo dummy"
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #hp adaptdemo 0"
   ],
   "prelude": [
    {
@@ -1695,12 +1715,14 @@
   "maxTicks": 336,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -2 0 noai wild",
+   "execute at {actor} positioned ~ ~ ~-2 run attribute @e[type=minecraft:zombie,distance=..0.6,limit=1,sort=nearest] minecraft:max_health base set 400",
+   "execute at {actor} positioned ~ ~ ~-2 run data merge entity @e[type=minecraft:zombie,distance=..0.6,limit=1,sort=nearest] {Health:400.0f,IsBaby:0b}",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.head with minecraft:iron_helmet",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.chest with minecraft:iron_chestplate",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.legs with minecraft:iron_leggings",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.feet with minecraft:iron_boots"
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.head with minecraft:iron_helmet",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.chest with minecraft:iron_chestplate",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.legs with minecraft:iron_leggings",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.feet with minecraft:iron_boots"
   ],
   "prelude": [
    {
@@ -1938,7 +1960,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #arm adaptdemo run attribute @e[type=minecraft:zombie,limit=1] minecraft:armor get 100",
+    "text": "execute store result score #arm adaptdemo run attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:armor get 100",
     "verb": "command"
    },
    {
@@ -1966,11 +1988,11 @@
    "item replace entity {actor} hotbar.0 with minecraft:iron_axe",
    "item replace entity {actor} hotbar.1 with minecraft:iron_axe",
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.head with minecraft:netherite_helmet",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.chest with minecraft:netherite_chestplate",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.legs with minecraft:netherite_leggings",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.feet with minecraft:netherite_boots"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.head with minecraft:netherite_helmet",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.chest with minecraft:netherite_chestplate",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.legs with minecraft:netherite_leggings",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.feet with minecraft:netherite_boots"
   ],
   "prelude": [
    {
@@ -2060,7 +2082,21 @@
     "verb": "lookAt"
    }
   ],
-  "set": "axes-tree"
+  "set": "axes-tree",
+  "proofAssert": [
+   {
+    "text": "the chest and spawner hidden near the felled tree glimmer (glow) for the actor",
+    "probe": "client",
+    "path": [
+     "seen",
+     "flag",
+     "glow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "discovery-2": {
   "assert": [
@@ -2071,7 +2107,7 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "data get entity @e[type=minecraft:husk,limit=1] Health",
+    "command": "data get entity @e[type=minecraft:husk,limit=1,sort=nearest] Health",
     "op": "match",
     "probe": "command",
     "text": "the thrown axe struck the husk that the readout reads out",
@@ -2131,7 +2167,21 @@
     "yaw": 180
    }
   ],
-  "set": "arena"
+  "set": "arena",
+  "proofAssert": [
+   {
+    "text": "the struck husk's readout (health, armor, distance) stays on the actor's action bar, refreshed several times",
+    "probe": "client",
+    "path": [
+     "seen",
+     "actionbar",
+     "❤"
+    ],
+    "op": "after>=",
+    "value": 3,
+    "since": "trigger"
+   }
+  ]
  },
  "discovery-3": {
   "assert": [
@@ -2295,7 +2345,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #fire adaptdemo run data get entity @e[type=minecraft:husk,limit=1] Fire",
+    "text": "execute store result score #fire adaptdemo run data get entity @e[type=minecraft:husk,limit=1,sort=nearest] Fire",
     "verb": "command"
    },
    {
@@ -2388,7 +2438,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #prea adaptdemo run data get entity @e[type=minecraft:zombie,tag=axa,limit=1] Health 100",
+    "text": "execute store result score #prea adaptdemo run data get entity @e[type=minecraft:zombie,tag=axa,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
@@ -2404,7 +2454,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #posta adaptdemo run data get entity @e[type=minecraft:zombie,tag=axa,limit=1] Health 100",
+    "text": "execute store result score #posta adaptdemo run data get entity @e[type=minecraft:zombie,tag=axa,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
@@ -2449,7 +2499,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #preb adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1] Health 100",
+    "text": "execute store result score #preb adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
@@ -2461,7 +2511,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #postb adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1] Health 100",
+    "text": "execute store result score #postb adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
@@ -2518,16 +2568,16 @@
    "scoreboard objectives add adaptdemo dummy",
    "scoreboard players set #c100 adaptdemo 100",
    "scoreboard players set #c42 adaptdemo 42",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axa\"]}",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~2.5 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axb\"]}",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axa,limit=1] armor.head with minecraft:iron_helmet[minecraft:enchantments={\"minecraft:protection\":4}]",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axa,limit=1] armor.chest with minecraft:iron_chestplate[minecraft:enchantments={\"minecraft:protection\":4}]",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axa,limit=1] armor.legs with minecraft:iron_leggings[minecraft:enchantments={\"minecraft:protection\":4}]",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axa,limit=1] armor.feet with minecraft:iron_boots[minecraft:enchantments={\"minecraft:protection\":4}]",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axb,limit=1] armor.head with minecraft:iron_helmet",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axb,limit=1] armor.chest with minecraft:iron_chestplate",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axb,limit=1] armor.legs with minecraft:iron_leggings",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axb,limit=1] armor.feet with minecraft:iron_boots"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axa\"]}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~2.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axb\"]}",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axa,limit=1,sort=nearest] armor.head with minecraft:iron_helmet[minecraft:enchantments={\"minecraft:protection\":4}]",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axa,limit=1,sort=nearest] armor.chest with minecraft:iron_chestplate[minecraft:enchantments={\"minecraft:protection\":4}]",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axa,limit=1,sort=nearest] armor.legs with minecraft:iron_leggings[minecraft:enchantments={\"minecraft:protection\":4}]",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axa,limit=1,sort=nearest] armor.feet with minecraft:iron_boots[minecraft:enchantments={\"minecraft:protection\":4}]",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axb,limit=1,sort=nearest] armor.head with minecraft:iron_helmet",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axb,limit=1,sort=nearest] armor.chest with minecraft:iron_chestplate",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axb,limit=1,sort=nearest] armor.legs with minecraft:iron_leggings",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axb,limit=1,sort=nearest] armor.feet with minecraft:iron_boots"
   ],
   "prelude": [
    {
@@ -2777,6 +2827,10 @@
     "verb": "command"
    },
    {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
     "hold": [
      "sneak"
     ],
@@ -2819,7 +2873,7 @@
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/excavation/second"
   ],
   "level": 3,
-  "maxTicks": 240,
+  "maxTicks": 244,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "attribute {actor} minecraft:fall_damage_multiplier base set 0",
@@ -2864,7 +2918,7 @@
      "attack"
     ],
     "ticks": 24,
-    "verb": "press"
+    "verb": "keys"
    },
    {
     "ticks": 6,
@@ -2942,6 +2996,10 @@
     "verb": "command"
    },
    {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
     "hold": [
      "sneak"
     ],
@@ -2961,7 +3019,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1,sort=nearest] Health",
     "verb": "command"
    },
    {
@@ -2985,7 +3043,7 @@
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/golemancy/first"
   ],
   "level": 3,
-  "maxTicks": 240,
+  "maxTicks": 244,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "attribute {actor} minecraft:fall_damage_multiplier base set 0",
@@ -3037,7 +3095,7 @@
    },
    {
     "verb": "command",
-    "text": "execute store success storage adapt:demo cart int 1 at @e[type=minecraft:snow_golem,tag=axgolem,limit=1] if entity @e[type=minecraft:item,distance=..2]"
+    "text": "execute store success storage adapt:demo cart int 1 at @e[type=minecraft:snow_golem,tag=axgolem,limit=1,sort=nearest] if entity @e[type=minecraft:item,distance=..2]"
    },
    {
     "ticks": 120,
@@ -3089,7 +3147,7 @@
  "golemancy-3": {
   "assert": [
    {
-    "command": "data get entity @e[type=minecraft:iron_golem,limit=1] AbsorptionAmount",
+    "command": "data get entity @e[type=minecraft:iron_golem,limit=1,sort=nearest] AbsorptionAmount",
     "op": "match",
     "probe": "command",
     "text": "chopped logs put bark absorption on the nearby golem",
@@ -3537,7 +3595,7 @@
     "verb": "lookAt"
    },
    {
-    "text": "execute store result score #prea adaptdemo run data get entity @e[type=minecraft:zombie,tag=axa,limit=1] Health 100",
+    "text": "execute store result score #prea adaptdemo run data get entity @e[type=minecraft:zombie,tag=axa,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
@@ -3549,7 +3607,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #posta adaptdemo run data get entity @e[type=minecraft:zombie,tag=axa,limit=1] Health 100",
+    "text": "execute store result score #posta adaptdemo run data get entity @e[type=minecraft:zombie,tag=axa,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
@@ -3566,7 +3624,7 @@
     "verb": "lookAt"
    },
    {
-    "text": "execute store result score #preb adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1] Health 100",
+    "text": "execute store result score #preb adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
@@ -3578,7 +3636,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #postb adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1] Health 100",
+    "text": "execute store result score #postb adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
@@ -3621,8 +3679,8 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-4.5 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axa\"]}",
-   "execute at {actor} run summon minecraft:zombie ~-1.5 ~ ~-4.5 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axb\"]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-4.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axa\"]}",
+   "execute at {actor} run summon minecraft:zombie ~-1.5 ~ ~-4.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axb\"]}"
   ],
   "prelude": [
    {
@@ -3696,7 +3754,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1,sort=nearest] Health",
     "verb": "command"
    },
    {
@@ -3745,11 +3803,25 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "execute if score #da adaptdemo > #db adaptdemo",
-    "op": "match",
     "probe": "command",
-    "text": "the second hit does more to the wounded zombie the first hit marked than to the healthy one beside it",
-    "value": "Test passed"
+    "command": "execute if score #db adaptdemo matches 741..841",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the healthy zombie takes only the Cleave side hit, 8.1 of the 9 axe damage after armor (7.91)"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #da adaptdemo matches 1023..1123",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the marked zombie takes that side hit plus exactly one 3-damage wound bite, 7.91 + 2.82 = 10.73 after armor"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #latel adaptdemo = #postl adaptdemo",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the marked zombie's health stays flat for 20 ticks after the bite, so the bite does not repeat"
    }
   ],
   "beats": [
@@ -3774,11 +3846,11 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #prel adaptdemo run data get entity @e[type=minecraft:zombie,tag=axl,limit=1] Health 100",
+    "text": "execute store result score #prel adaptdemo run data get entity @e[type=minecraft:zombie,tag=axl,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
-    "text": "execute store result score #prer adaptdemo run data get entity @e[type=minecraft:zombie,tag=axr,limit=1] Health 100",
+    "text": "execute store result score #prer adaptdemo run data get entity @e[type=minecraft:zombie,tag=axr,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
@@ -3794,11 +3866,11 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #postl adaptdemo run data get entity @e[type=minecraft:zombie,tag=axl,limit=1] Health 100",
+    "text": "execute store result score #postl adaptdemo run data get entity @e[type=minecraft:zombie,tag=axl,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
-    "text": "execute store result score #postr adaptdemo run data get entity @e[type=minecraft:zombie,tag=axr,limit=1] Health 100",
+    "text": "execute store result score #postr adaptdemo run data get entity @e[type=minecraft:zombie,tag=axr,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
@@ -3818,8 +3890,16 @@
     "verb": "command"
    },
    {
-    "ticks": 103,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #latel adaptdemo run data get entity @e[type=minecraft:zombie,tag=axl,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 83
    }
   ],
   "claim": false,
@@ -3842,9 +3922,9 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axp\"]}",
-   "execute at {actor} run summon minecraft:zombie ~-1.7 ~ ~-2.7 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:40.0f,Tags:[\"axl\"]}",
-   "execute at {actor} run summon minecraft:zombie ~1.7 ~ ~-2.7 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:90.0f,Tags:[\"axr\"]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axp\"]}",
+   "execute at {actor} run summon minecraft:zombie ~-1.7 ~ ~-2.7 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:40.0f,Tags:[\"axl\"]}",
+   "execute at {actor} run summon minecraft:zombie ~1.7 ~ ~-2.7 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:90.0f,Tags:[\"axr\"]}"
   ],
   "prelude": [
    {
@@ -3897,7 +3977,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:husk,limit=1] Health",
+    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:husk,limit=1,sort=nearest] Health",
     "verb": "command"
    },
    {
@@ -3962,6 +4042,10 @@
     "verb": "command"
    },
    {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
     "hold": [
      "sneak"
     ],
@@ -3981,7 +4065,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1,sort=nearest] Health",
     "verb": "command"
    },
    {
@@ -4004,7 +4088,7 @@
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/kinetics/second"
   ],
   "level": 3,
-  "maxTicks": 240,
+  "maxTicks": 244,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "attribute {actor} minecraft:fall_damage_multiplier base set 0",
@@ -4224,7 +4308,7 @@
    {
     "offset": [
      0.5,
-     0.5,
+     1.5,
      -3.5
     ],
     "verb": "lookAt"
@@ -4265,6 +4349,10 @@
     "verb": "command"
    },
    {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
     "hold": [
      "sneak"
     ],
@@ -4284,7 +4372,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #fire adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Fire",
+    "text": "execute store result score #fire adaptdemo run data get entity @e[type=minecraft:cow,limit=1,sort=nearest] Fire",
     "verb": "command"
    },
    {
@@ -4311,7 +4399,7 @@
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/nether/second"
   ],
   "level": 3,
-  "maxTicks": 240,
+  "maxTicks": 244,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "attribute {actor} minecraft:fall_damage_multiplier base set 0",
@@ -4335,6 +4423,12 @@
  },
  "nether-3": {
   "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/nether/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
    {
     "command": "execute if score #hp adaptdemo matches 13..",
     "op": "match",
@@ -4374,7 +4468,7 @@
     "verb": "mark"
    },
    {
-    "text": "damage {actor} 14 minecraft:explosion",
+    "text": "execute at {actor} run damage {actor} 14 minecraft:explosion by @e[type=minecraft:creeper,tag=axb,limit=1,sort=nearest]",
     "verb": "command"
    },
    {
@@ -4409,7 +4503,9 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "attribute {actor} minecraft:block_break_speed base set 64",
-   "scoreboard objectives add adaptdemo dummy"
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #hp adaptdemo 0",
+   "execute at {actor} run summon minecraft:creeper ~ ~ ~-6 {NoAI:1b,Silent:1b,Tags:[\"axb\"]}"
   ],
   "prelude": [
    {
@@ -4652,9 +4748,9 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "data modify storage adapt:demo axres set value 0b",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axp\"]}",
-   "execute at {actor} run summon minecraft:zombie ~-1.7 ~ ~-2.7 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axl\"]}",
-   "execute at {actor} run summon minecraft:zombie ~1.7 ~ ~-2.7 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axr\"]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axp\"]}",
+   "execute at {actor} run summon minecraft:zombie ~-1.7 ~ ~-2.7 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axl\"]}",
+   "execute at {actor} run summon minecraft:zombie ~1.7 ~ ~-2.7 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axr\"]}"
   ],
   "prelude": [
    {
@@ -4707,7 +4803,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1] Health",
+    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1,sort=nearest] Health",
     "verb": "command"
    },
    {
@@ -4734,8 +4830,8 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-7 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axa\"]}",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-12 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f,Tags:[\"axb\"]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-7 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axa\"]}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-12 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f,Tags:[\"axb\"]}"
   ],
   "prelude": [
    {
@@ -4755,7 +4851,7 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "execute at @e[type=minecraft:armor_stand,tag=axstart,limit=1] if entity @a[name={actor},distance=0.8..]",
+    "command": "execute at @e[type=minecraft:armor_stand,tag=axstart,limit=1,sort=nearest] if entity @a[name={actor},distance=0.8..]",
     "op": "match",
     "probe": "command",
     "text": "a throw made in the air kicks the actor back, since a plain jump and throw never moves it sideways",
@@ -4876,7 +4972,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1,sort=nearest] Health",
     "verb": "command"
    },
    {
@@ -5315,10 +5411,24 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,tag=jc_b,distance=..24,limit=1] Health",
+    "command": "execute if score #ja adaptdemo matches ..39171",
     "op": "match",
-    "value": "data: 3\\d\\d\\.",
-    "text": "the cleave after the jet also cuts the zombie off to the side, out of the swing"
+    "value": "Test passed",
+    "text": "the jetted axe hit lands on the zombie in the lane, 9 damage, 8.78 after armor"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #jb1 adaptdemo matches 39513..39613",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the cleave ring strikes the zombie off to the side exactly once for half the hit, 4.5, 4.37 after armor, so hit plus ring is 13.15"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #jb2 adaptdemo = #jb1 adaptdemo",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the side zombie's health stays flat for 20 ticks after the ring, so the strike does not repeat"
    }
   ],
   "beats": [
@@ -5421,7 +5531,23 @@
    },
    {
     "verb": "wait",
-    "ticks": 50
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #jb1 adaptdemo run data get entity @e[type=minecraft:zombie,tag=jc_b,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #ja adaptdemo run data get entity @e[type=minecraft:zombie,tag=jc_a,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #jb2 adaptdemo run data get entity @e[type=minecraft:zombie,tag=jc_b,limit=1,sort=nearest] Health 100"
    },
    {
     "verb": "command",
@@ -5445,6 +5571,7 @@
   "level": 3,
   "maxTicks": 240,
   "pre": [
+   "scoreboard objectives add adaptdemo dummy",
    "kill @e[type=minecraft:marker,tag=jcm]",
    "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"jcm\"]}",
    "effect give {actor} minecraft:water_breathing 120 0 true",
@@ -5459,7 +5586,7 @@
   "prelude": [
    {
     "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=jcm,limit=1] run tp {actor} ~ ~-3 ~ 180 0"
+    "text": "execute at @e[type=minecraft:marker,tag=jcm,limit=1,sort=nearest] run tp {actor} ~ ~-3 ~ 180 0"
    },
    {
     "verb": "wait",
@@ -5481,7 +5608,14 @@
     "command": "data get storage adapt:demo ward",
     "op": "match",
     "value": "contents: 1b",
-    "text": "a log chopped while the ward is paused by a hit still adds a heart of ward"
+    "text": "the log adds two absorption points above the four measured in the level-zero take"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~-1 ~1 ~-3 minecraft:air",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the first aimed log actually broke in both takes"
    }
   ],
   "beats": [
@@ -5531,42 +5665,12 @@
     "text": "scoreboard players operation #wb adq -= #wa adq"
    },
    {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
     "verb": "command",
-    "text": "execute if score #wb adq matches 150.. run data modify storage adapt:demo ward set value 1b"
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.5,
-     -2.5
-    ],
-    "ticks": 3
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 12
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     1.5,
-     1.5,
-     -2.5
-    ],
-    "ticks": 3
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
+    "text": "execute if score #wb adq matches 550.. run data modify storage adapt:demo ward set value 1b"
    }
   ],
   "claim": false,
@@ -5581,7 +5685,9 @@
    "adaptqa demo mutate {actor} axes seaborne",
    "adaptqa demo learn {actor} adapt:seaborne/upgrade/leviathan 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/seaborne/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/seaborne/third"
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/seaborne/third",
+   "adaptqa demo config {actor} adapt:seaborne/pressure_diver gainPerSecondAtLevelOne 0",
+   "adaptqa demo config {actor} adapt:seaborne/pressure_diver gainPerSecondAtTopLevel 0"
   ],
   "level": 3,
   "maxTicks": 260,
@@ -5657,7 +5763,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:husk,limit=1] Health",
+    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:husk,limit=1,sort=nearest] Health",
     "verb": "command"
    },
    {
@@ -5939,7 +6045,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #t1 adaptdemo run data get entity @e[type=minecraft:zombie,tag=axl,limit=1] Health 100",
+    "text": "execute store result score #t1 adaptdemo run data get entity @e[type=minecraft:zombie,tag=axl,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
@@ -5947,7 +6053,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #t2 adaptdemo run data get entity @e[type=minecraft:zombie,tag=axl,limit=1] Health 100",
+    "text": "execute store result score #t2 adaptdemo run data get entity @e[type=minecraft:zombie,tag=axl,limit=1,sort=nearest] Health 100",
     "verb": "command"
    },
    {
@@ -5974,8 +6080,8 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axp\"]}",
-   "execute at {actor} run summon minecraft:zombie ~-1.7 ~ ~-2.7 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axl\"]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axp\"]}",
+   "execute at {actor} run summon minecraft:zombie ~-1.7 ~ ~-2.7 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axl\"]}"
   ],
   "prelude": [
    {
@@ -5995,11 +6101,11 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "execute if score #arm adaptdemo matches ..300",
+    "command": "scoreboard players get #arm adaptdemo",
     "op": "match",
     "probe": "command",
-    "text": "the counter hit after a block strips the zombie's armor with several Sunder stacks at once",
-    "value": "Test passed"
+    "text": "the counter hit after a block strips the zombie's armor to 3 or less (x100) with several Sunder stacks at once; one plain Sunder stack leaves about 8",
+    "value": "has ([0-9]{1,2}|[12][0-9]{2}|300) \\["
    }
   ],
   "beats": [
@@ -6061,7 +6167,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #arm adaptdemo run attribute @e[type=minecraft:zombie,limit=1] minecraft:armor get 100",
+    "text": "execute store result score #arm adaptdemo run attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:armor get 100",
     "verb": "command"
    },
    {
@@ -6089,10 +6195,11 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #arm adaptdemo 9999",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.chest with minecraft:iron_chestplate",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.legs with minecraft:iron_leggings"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.chest with minecraft:iron_chestplate",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.legs with minecraft:iron_leggings"
   ],
   "prelude": [
    {
@@ -6189,7 +6296,7 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
   ],
   "prelude": [
    {
@@ -6264,7 +6371,15 @@
     "verb": "command"
    },
    {
-    "ticks": 86,
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=5..] run data modify storage adapt:demo axwolf set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 80,
     "verb": "wait"
    }
   ],
@@ -6327,6 +6442,10 @@
     "verb": "command"
    },
    {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
     "hold": [
      "sneak"
     ],
@@ -6346,7 +6465,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1,sort=nearest] Health",
     "verb": "command"
    },
    {
@@ -6369,7 +6488,7 @@
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/taming/second"
   ],
   "level": 3,
-  "maxTicks": 240,
+  "maxTicks": 244,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "attribute {actor} minecraft:fall_damage_multiplier base set 0",
@@ -6396,7 +6515,7 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "data get entity @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1] AbsorptionAmount",
+    "command": "data get entity @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1,sort=nearest] AbsorptionAmount",
     "op": "match",
     "probe": "command",
     "text": "four chopped logs wrap the wolf in bark absorption",
@@ -6525,10 +6644,10 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "execute if score #hp adaptdemo matches ..38",
+    "command": "execute if score #hp adaptdemo matches ..34",
     "op": "match",
     "probe": "command",
-    "text": "a creature the swing killed sends a lance of blood into the hostile zombie nearest to it",
+    "text": "the cow the swing killed sends a 4 damage lance of blood into the zombie nearest it (zombie at 34 or less; about 36 without the lance)",
     "value": "Test passed"
    }
   ],
@@ -6566,7 +6685,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:zombie,tag=axe,limit=1] Health",
+    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:zombie,tag=axe,limit=1,sort=nearest] Health",
     "verb": "command"
    },
    {
@@ -6593,9 +6712,13 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {attributes:[{id:\"minecraft:max_health\",base:400.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:400.0f}",
-   "execute at {actor} run summon minecraft:cow ~-1.7 ~ ~-2.7 {attributes:[{id:\"minecraft:max_health\",base:12.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:12.0f,Tags:[\"axs\"]}",
-   "execute at {actor} run summon minecraft:zombie ~4.5 ~ ~-5.5 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f,Tags:[\"axe\"]}"
+   "adaptqa proof exploit {actor} mob cow custom 0 0 -2 0 noai wild",
+   "adaptqa proof exploit {actor} mob cow custom -1.7 0 -2.7 0 noai wild",
+   "execute at {actor} positioned ~ ~ ~-2 run attribute @e[type=minecraft:cow,distance=..0.6,limit=1,sort=nearest] minecraft:max_health base set 400",
+   "execute at {actor} positioned ~ ~ ~-2 run data merge entity @e[type=minecraft:cow,distance=..0.6,limit=1,sort=nearest] {Health:400.0f}",
+   "execute at {actor} positioned ~-1.7 ~ ~-2.7 run tag @e[type=minecraft:cow,distance=..0.6,limit=1,sort=nearest] add axs",
+   "scoreboard players set #hp adaptdemo 999",
+   "execute at {actor} run summon minecraft:zombie ~4.5 ~ ~-5.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f,Tags:[\"axe\"]}"
   ],
   "prelude": [
    {
@@ -6648,7 +6771,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1] Health",
+    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1,sort=nearest] Health",
     "verb": "command"
    },
    {
@@ -6675,8 +6798,8 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {NoAI:1b,Health:4.0f,Tags:[\"axa\"]}",
-   "execute at {actor} run summon minecraft:zombie ~5 ~ ~-10.5 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f,Tags:[\"axb\"]}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Health:4.0f,Tags:[\"axa\"]}",
+   "execute at {actor} run summon minecraft:zombie ~5 ~ ~-10.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f,Tags:[\"axb\"]}",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run effect give @s minecraft:fire_resistance 60 0 true"
   ],
   "prelude": [
@@ -6863,10 +6986,10 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "execute if score #arm adaptdemo matches ..450",
+    "command": "execute if score #arm adaptdemo matches ..700",
     "op": "match",
     "probe": "command",
-    "text": "the bare-handed punch right after a throw shreds the zombie's armor with a Sunder stack",
+    "text": "the bare-handed punch right after a throw shreds the zombie's armor with a Sunder stack: one level 3 stack takes 3.75 off its 9 armor (5.25), against 9 without the ability",
     "value": "Test passed"
    },
    {
@@ -6920,7 +7043,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #arm adaptdemo run attribute @e[type=minecraft:zombie,limit=1] minecraft:armor get 100",
+    "text": "execute store result score #arm adaptdemo run attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:armor get 100",
     "verb": "command"
    },
    {
@@ -6948,8 +7071,8 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run summon minecraft:zombie ~-1.5 ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
-   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.chest with minecraft:iron_chestplate"
+   "execute at {actor} run summon minecraft:zombie ~-1.5 ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.chest with minecraft:iron_chestplate"
   ],
   "prelude": [
    {
@@ -7054,6 +7177,10 @@
     "verb": "command"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:cow ~ ~ ~-1.8 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}"
+   },
+   {
     "ticks": 4,
     "verb": "wait"
    },
@@ -7083,7 +7210,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1,sort=nearest] Health",
     "verb": "command"
    },
    {
@@ -7111,7 +7238,7 @@
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "attribute {actor} minecraft:block_break_speed base set 64",
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run summon minecraft:cow ~ ~ ~-1.8 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}"
+   "scoreboard players set #cow adaptdemo 999"
   ],
   "prelude": [
    {
@@ -7121,5 +7248,154 @@
    }
   ],
   "set": "axes-woodpile"
+ },
+ "architect-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} axes architect",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/architect/first 3"
+  ],
+  "set": "axes-tree",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
+   "clear {actor} minecraft:stripped_oak_log"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 80
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 130
+   }
+  ],
+  "maxTicks": 240,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:stripped_oak_log 0",
+    "op": "match",
+    "value": "Found [1-9]",
+    "text": "the felled logs reach the inventory stripped"
+   }
+  ],
+  "expect": {
+   "visual": "A sneaking axe swing fells the tree and its logs land in your inventory already stripped."
+  }
+ },
+ "herbalism-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} axes herbalism",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/herbalism/first 3"
+  ],
+  "set": "axes-tree",
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "item replace entity {actor} hotbar.1 with minecraft:oak_sapling 4",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
+   "execute at {actor} run setblock ~3 ~-1 ~-1 minecraft:grass_block",
+   "execute at {actor} run setblock ~3 ~ ~-1 minecraft:oak_sapling[stage=0]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 80
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 130
+   }
+  ],
+  "maxTicks": 240,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~3 ~ ~-1 minecraft:oak_sapling[stage=1]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the young oak sapling beside the stump grows one stage"
+   }
+  ],
+  "expect": {
+   "visual": "Felling the tree with a sneaking axe swing replants the stump from your saplings and grows the sapling beside it a stage."
+  }
  }
 }

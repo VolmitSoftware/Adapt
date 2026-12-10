@@ -1,6 +1,7 @@
 package art.arcane.adapt.gameplay;
 
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
+import art.arcane.adapt.gameplay.proof.ProofTeleport;
 import art.arcane.adapt.platform.world.WorldRef;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -49,7 +50,7 @@ public final class IntegrationFixtures {
             cow.setAI(false);
             cow.setCustomName("Insight Cow");
             cow.addScoreboardTag("adapt-qa-integration-target");
-            opponent.teleportAsync(new Location(world, 0.5, 100, 6.5));
+            ProofTeleport.to(opponent, new Location(world, 0.5, 100, 6.5));
             return true;
         }
         if (!name.equals("integration-iris") && !name.equals("integration-iris-latch")) {
@@ -100,8 +101,8 @@ public final class IntegrationFixtures {
         actor.setFoodLevel(20);
         actor.setSaturation(0);
         actor.getInventory().addItem(new ItemStack(Material.IRON_AXE));
-        actor.teleportAsync(new Location(treeWorld, 0.5, 100, 0.5));
-        opponent.teleportAsync(new Location(treeWorld, 0.5, 100, 6.5));
+        ProofTeleport.to(actor, new Location(treeWorld, 0.5, 100, 0.5));
+        ProofTeleport.to(opponent, new Location(treeWorld, 0.5, 100, 6.5));
         return true;
     }
 

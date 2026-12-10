@@ -47,7 +47,7 @@ export const behaviorCases = new Map([
     ['adapt:agility/super_jump', {
         stage: 'agility',
         attribute: 'minecraft:jump_strength',
-        sound: 'minecraft:item.armor.equip_leather', particle: 'cloud',
+        sound: 'minecraft:item.armor.equip_leather', particle: 'cloud', particleAbsent: 'the sneak charge draws crack and gust rigs, no cloud particles',
         soundVolume: 0.3, soundPitch: 0.35,
         trigger: sneak,
     }],
@@ -86,7 +86,7 @@ export const behaviorCases = new Map([
     ['adapt:seaborne/turtles_mining_speed', {
         stage: 'seaborne',
         attribute: 'minecraft:submerged_mining_speed',
-        sound: 'minecraft:block.amethyst_block.hit', particle: 'crit',
+        sound: 'minecraft:block.amethyst_block.hit', particle: 'bubble', particleCount: 6, rig: {},
         soundVolume: 0.4, soundPitch: 1.5,
         trigger: underwater,
     }],

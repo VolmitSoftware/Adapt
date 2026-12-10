@@ -1,6 +1,6 @@
 {
   "adapt:kinetics/upgrade/comet": {
-    "set": "kinetics-smash",
+    "set": "arena",
     "level": 5,
     "grants": [
       "adapt unmutate all player={actor}",
@@ -11,68 +11,54 @@
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:mace",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:max_health base set 200",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..12] run data merge entity @s {Health:200.0f}",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:movement_speed base set 0"
+      "execute at {actor} run fill ~-4 ~-1 ~-5 ~4 ~-1 ~2 minecraft:stone",
+      "execute at {actor} run fill ~-4 ~ ~-5 ~4 ~8 ~2 minecraft:air",
+      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..20] ~ -200 ~",
+      "execute at {actor} run summon minecraft:cow ~0 ~ ~-1.25 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"cometPrimary\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}",
+      "execute at {actor} run summon minecraft:cow ~-2 ~ ~-2.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"cometNeighbor\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}",
+      "execute at {actor} run summon minecraft:cow ~2 ~ ~-2.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"cometNeighbor\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}",
+      "execute at {actor} run summon minecraft:cow ~0 ~ ~-4.0 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"cometNeighbor\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}"
     ],
     "prelude": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 50
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.95,
+          -0.75
+        ],
+        "ticks": 3
       }
     ],
     "beats": [
       {
-        "verb": "press",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 6
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp {actor} ~ ~6 ~"
       },
       {
         "verb": "wait",
-        "ticks": 12
+        "ticks": 8
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.7,
-          -1.8
-        ]
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
+          0.95,
+          -0.75
+        ],
         "ticks": 2
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.7,
-          -1.8
-        ]
-      },
-      {
         "verb": "click",
         "key": "attack"
       },
       {
         "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
+        "ticks": 28
       }
     ],
     "expect": {
@@ -92,10 +78,17 @@
       },
       {
         "probe": "command",
-        "command": "execute at {actor} if entity @e[type=minecraft:cow,distance=..16,nbt=!{Health:200.0f}]",
         "op": "match",
-        "value": "Count: ([3-9]|[1-9][0-9])",
-        "text": "at least three cows are hurt, so the wave reached cows the smash itself did not hit"
+        "command": "execute at {actor} if entity @e[type=minecraft:cow,tag=cometNeighbor,distance=..12,nbt=!{Health:200.0f}]",
+        "value": "Count: ([2-3])$",
+        "text": "the shockwave damaged at least two cows beyond the primary target"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "execute at {actor} if entity @e[type=minecraft:cow,tag=cometPrimary,distance=..12,nbt=!{Health:200.0f}]",
+        "value": "Test passed",
+        "text": "the mace attack reached the primary cow"
       }
     ]
   },
@@ -160,7 +153,8 @@
       },
       {
         "verb": "click",
-        "key": "attack"
+        "key": "attack",
+        "input": "stab"
       },
       {
         "verb": "wait",

@@ -7,7 +7,8 @@
       "adapt set skill herbalism 30 player={actor}",
       "adapt set skill unarmed 30 player={actor}",
       "adaptqa demo mutate {actor} herbalism unarmed",
-      "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3"
+      "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+      "adaptqa demo config {actor} adapt:herbalism/upgrade/harvest_moon bonusChanceBase 100"
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe"
@@ -135,6 +136,7 @@
       "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3"
     ],
     "pre": [
+      "execute at {actor} run gamerule fall_damage true",
       "item replace entity {actor} weapon.mainhand with minecraft:apple 4"
     ],
     "prelude": [

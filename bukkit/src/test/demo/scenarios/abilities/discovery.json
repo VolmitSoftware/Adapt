@@ -83,8 +83,8 @@
     "probe": "command",
     "command": "scoreboard players get {actor} dsp",
     "op": "match",
-    "value": "has [1-9]\\d* \\[dsp\\]",
-    "text": "the pulse draws direction lines in the world"
+    "value": "has ([3-9]|\\d{2,}) \\[dsp\\]",
+    "text": "the pulse from up high draws yellow Lookout lines toward more than one structure"
    }
   ],
   "expect": {
@@ -340,8 +340,8 @@
     "probe": "command",
     "command": "scoreboard players get {actor} dsp",
     "op": "match",
-    "value": "has [1-9]\\d* \\[dsp\\]",
-    "text": "the chalk guide is drawn as lines along the ground"
+    "value": "has ([4-9]|\\d{2,}) \\[dsp\\]",
+    "text": "the white chalk guide is drawn as several segments along the ground"
    }
   ],
   "expect": {
@@ -460,9 +460,16 @@
    {
     "verb": "keys",
     "hold": [
+     "sneak"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "keys",
+    "hold": [
      "forward"
     ],
-    "ticks": 55
+    "ticks": 70
    },
    {
     "verb": "mark",
@@ -471,9 +478,24 @@
    {
     "verb": "keys",
     "hold": [
+     "sneak"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "retry"
+   },
+   {
+    "verb": "keys",
+    "hold": [
      "forward"
     ],
-    "ticks": 55
+    "ticks": 40
    },
    {
     "verb": "wait",
@@ -491,7 +513,22 @@
   ],
   "expect": {
    "visual": "Walking into a biome the actor has never seen refills the Magic Foundation budget."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "after the new biome the actor sneaks again inside the five second Magic Foundation cooldown and the foundation charges up, which only happens once Overlook Platform cleared that cooldown",
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:block.note_block.hat"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger",
+    "until": "retry"
+   }
+  ]
  },
  "axes-1": {
   "level": 3,
@@ -510,7 +547,7 @@
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "attribute {actor} minecraft:block_break_speed base set 64",
    "adapt clear stats player={actor}",
-   "execute at {actor} run setblock ~ ~1 ~-2 minecraft:cherry_log"
+   "execute at {actor} run setblock ~ ~1 ~-2 minecraft:sand"
   ],
   "prelude": [
    {
@@ -523,6 +560,14 @@
    {
     "verb": "wait",
     "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~-2 minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~1 ~-2 minecraft:cherry_log"
    },
    {
     "verb": "lookAt",
@@ -921,7 +966,7 @@
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "effect give {actor} minecraft:resistance 60 4 true",
    "execute at {actor} run tp @e[type=!minecraft:player,distance=..32] ~ -200 ~",
-   "execute at {actor} run summon minecraft:skeleton ~ ~ ~-6 {Tags:[\"aw\"],PersistenceRequired:1b,Silent:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Rotation:[0f,0f],active_effects:[{id:\"minecraft:fire_resistance\",duration:-1,show_particles:0b}],equipment:{mainhand:{id:\"minecraft:bow\",count:1}}}",
+   "execute at {actor} run summon minecraft:skeleton ~ ~ ~-6 {Tags:[\"aw\"],PersistenceRequired:1b,Silent:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Rotation:[0f,0f],active_effects:[{id:\"minecraft:fire_resistance\",duration:-1,show_particles:0b}],equipment:{head:{id:\"minecraft:leather_helmet\",count:1},mainhand:{id:\"minecraft:bow\",count:1}}}",
    "data modify storage adapt:demo aw set value 190",
    "execute at {actor} run fill ~-2 ~ ~-4 ~2 ~3 ~-4 minecraft:barrier"
   ],
@@ -954,13 +999,13 @@
    },
    {
     "verb": "wait",
-    "ticks": 14
+    "ticks": 18
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     1.5,
+     6.6,
      -5.5
     ]
    },
@@ -1264,7 +1309,10 @@
   "pre": [
    "adapt clear stats player={actor}",
    "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
-   "execute at {actor} run summon minecraft:blaze ~ ~ ~-2 {NoAI:1b,Silent:1b,Health:1.0f}"
+   "adaptqa proof exploit {actor} mob blaze custom 0 0 -2 1 noai wild",
+   "execute at {actor} as @e[type=minecraft:blaze,distance=..4] run data merge entity @s {Silent:1b}",
+   "scoreboard objectives add dbp dummy",
+   "scoreboard players reset {actor} dbp"
   ],
   "prelude": [
    {
@@ -1301,6 +1349,14 @@
    {
     "verb": "wait",
     "ticks": 60
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:blaze_powder\"}}] run scoreboard players set {actor} dbp 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} container.* minecraft:blaze_powder run scoreboard players set {actor} dbp 1"
    }
   ],
   "maxTicks": 190,
@@ -1313,9 +1369,9 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:blaze_powder\"}}]",
+    "command": "scoreboard players get {actor} dbp",
     "op": "match",
-    "value": "Test passed",
+    "value": "has 1 \\[dbp\\]",
     "text": "blaze powder dropped, which a blaze never drops by itself"
    }
   ],
@@ -1421,6 +1477,7 @@
    "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} discovery chronos",
    "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/chronos/second 3",
    "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/chronos/second"
   ],
@@ -1539,7 +1596,7 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:clock",
    "execute at {actor} run kill @e[type=minecraft:zombie,distance=..24]",
-   "execute at {actor} run setblock ~ ~ ~-3 minecraft:spawner{Delay:100s,MinSpawnDelay:100s,MaxSpawnDelay:200s,RequiredPlayerRange:16s,SpawnData:{entity:{id:\"minecraft:zombie\",NoAI:1b,Silent:1b}}}"
+   "execute at {actor} run setblock ~ ~ ~-3 minecraft:spawner{Delay:160s,MinSpawnDelay:400s,MaxSpawnDelay:800s,RequiredPlayerRange:16s,SpawnData:{entity:{id:\"minecraft:zombie\",NoAI:1b,Silent:1b},custom_spawn_rules:{block_light_limit:[0,15],sky_light_limit:[0,15]}}}"
   ],
   "prelude": [
    {
@@ -2135,7 +2192,20 @@
   ],
   "expect": {
    "visual": "Looking at an armoured zombie lists the enchantments on its gear."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the action bar lists the helmet's Protection enchantment",
+    "probe": "client",
+    "path": [
+     "seen",
+     "actionbar",
+     "Protection"
+    ],
+    "op": "after>=",
+    "value": 1
+   }
+  ]
  },
  "excavation-1": {
   "level": 3,
@@ -2270,10 +2340,15 @@
    "clear {actor}",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
    "item replace entity {actor} weapon.mainhand with minecraft:brush",
-   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:suspicious_sand",
+   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:air",
+   "execute at {actor} run summon minecraft:falling_block ~ ~ ~-1 {BlockState:{Name:\"minecraft:sand\"},Time:1,DropItem:0b}",
    "adaptqa demo preference {actor} adapt:discovery/archaeologist enabled OFF"
   ],
   "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:suspicious_sand"
+   },
    {
     "verb": "look",
     "yaw": 180,
@@ -2469,6 +2544,13 @@
     "op": "match",
     "value": "Test passed",
     "text": "World Armor is higher once the actor stands in a shaft they dug"
+   },
+   {
+    "probe": "command",
+    "command": "attribute {actor} minecraft:armor modifier value get adaptbuff:adapt/mutated/discovery/adapt/excavation/signature/third_armor",
+    "op": "match",
+    "value": "is (?!0(\\.0+)?$)\\d+(\\.\\d+)?$",
+    "text": "Earthen Armor adds its own armor layer for the soft ground around the shaft the actor dug"
    }
   ],
   "expect": {
@@ -2528,7 +2610,15 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3.5 ~ ~-4.5 {Tags:[\"sz\"],NoAI:1b,Silent:1b,Health:2.0f,active_effects:[{id:\"minecraft:fire_resistance\",duration:-1,show_particles:0b}]}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3.5 0 -4.5 2 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3.5 ~ ~-4.5 as @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"sz\"],Silent:1b,IsBaby:0b}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run effect give @e[type=minecraft:zombie,tag=sz,distance=..12] minecraft:fire_resistance infinite 0 true"
    },
    {
     "verb": "mark",
@@ -2589,104 +2679,60 @@
   ],
   "set": "discovery-structure-approach",
   "pre": [
-   "execute at {actor} rotated ~ 0 positioned ^ ^ ^195 run spreadplayers ~ ~ 0 1 false {actor}",
+   "execute at {actor} run fillbiome ~-3 ~-3 ~-3 ~3 ~3 ~3 minecraft:plains",
+   "execute at {actor} run kill @e[type=minecraft:iron_golem,tag=actualEscort,distance=..20]",
    "adapt clear stats player={actor}",
-   "adapt clear discoveries player={actor}",
-   "effect give {actor} minecraft:night_vision 60 0 true"
+   "adapt clear discoveries player={actor}"
   ],
-  "prelude": [
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 10
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   },
-   {
-    "verb": "command",
-    "text": "kill @e[type=minecraft:iron_golem,tag=eg]"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:iron_golem ~2 ~ ~2 {Tags:[\"eg\"],PlayerCreated:1b,NoAI:1b}"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "command",
-    "text": "adaptqa demo bind {actor} eg blank"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-3 ~-1 ~-3 ~3 ~4 ~3 minecraft:deepslate"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:air"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run kill @e[type=!minecraft:player,distance=..12]"
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   }
-  ],
+  "prelude": [],
   "beats": [
    {
     "verb": "wait",
-    "ticks": 40
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:iron_golem,tag=eg,distance=..16,limit=1] at {actor} positioned ~ -200 ~ run tp @s ~2 ~ ~2"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run data merge entity @e[type=minecraft:iron_golem,tag=eg,distance=..6,limit=1] {NoAI:1b}"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run tp {actor} ~ ~ ~"
+    "ticks": 28
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "wait",
-    "ticks": 30
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:iron_golem ~2 ~ ~ {Tags:[\"actualEscort\"],PlayerCreated:1b,NoAI:1b}"
    },
    {
     "verb": "command",
-    "text": "execute store result storage adapt:demo eg int 1 run attribute @e[tag=eg,limit=1] minecraft:movement_speed get 1000"
-   },
-   {
-    "verb": "look",
-    "yaw": 135,
-    "pitch": 30,
-    "ticks": 20
+    "text": "adaptqa demo bind {actor} actualEscort blank"
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 5
    },
    {
     "verb": "command",
-    "text": "kill @e[tag=eg]"
+    "text": "adaptqa proof golem {actor} mode follow escort-mode"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[tag=actualEscort,distance=..10,limit=1] run data merge entity @s {Health:20f}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify storage adapt:demo eg set value 0"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fillbiome ~-3 ~-3 ~-3 ~3 ~3 ~3 minecraft:the_void"
    },
    {
     "verb": "wait",
-    "ticks": 20
+    "ticks": 24
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result storage adapt:demo eg int 1 run attribute @e[tag=actualEscort,distance=..10,limit=1] minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result storage adapt:demo escortHealth int 1 run data get entity @e[tag=actualEscort,distance=..10,limit=1] Health"
    }
   ],
   "maxTicks": 300,
@@ -2703,10 +2749,17 @@
     "op": "match",
     "value": "contents: (3[3-9]\\d|[4-9]\\d\\d)$",
     "text": "the following golem's speed rises from 0.25 to about 0.35 once the actor reaches a new biome and structure"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo escortHealth",
+    "op": "match",
+    "value": "contents: 2[5-9]$",
+    "text": "the genuinely wounded following golem gains health on discovery"
    }
   ],
   "expect": {
-   "visual": "Dropping into a buried ancient city with a following golem, the first visit heals the golem and speeds it up."
+   "visual": "The ground around the actor and a following golem turns into a biome the actor has never seen, and the first visit heals the golem and speeds it up."
   }
  },
  "golemancy-3": {
@@ -2724,8 +2777,8 @@
   ],
   "set": "arena",
   "pre": [
-   "data modify storage adapt:demo pgc set value 2000",
-   "data modify storage adapt:demo pgc0 set value 2000",
+   "data modify storage adapt:demo pgc set value -1",
+   "data modify storage adapt:demo pgc0 set value -1",
    "execute at {actor} run tp @e[type=!minecraft:player,distance=..32] ~ -200 ~",
    "execute at {actor} run summon minecraft:iron_golem ~-3 ~ ~-1.5 {Tags:[\"pgg\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
    "adaptqa demo bind {actor} pgg guardian"
@@ -2744,7 +2797,15 @@
   "beats": [
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-6 {Tags:[\"pgc\"],NoAI:1b,Silent:1b,Health:20.0f,CustomName:\"Marked\",active_effects:[{id:\"minecraft:fire_resistance\",duration:-1,show_particles:0b}]}"
+    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-6 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"pgc\"],NoAI:1b,Silent:1b,Health:20.0f,CustomName:\"Marked\",active_effects:[{id:\"minecraft:fire_resistance\",duration:-1,show_particles:0b}]}"
+   },
+   {
+    "verb": "command",
+    "text": "attribute @e[type=minecraft:zombie,tag=pgc,limit=1] minecraft:max_health base set 200"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:zombie,tag=pgc,limit=1] Health set value 200.0f"
    },
    {
     "verb": "wait",
@@ -2795,6 +2856,13 @@
   "maxTicks": 320,
   "assert": [
    {
+    "probe": "command",
+    "command": "data get storage adapt:demo pgc0",
+    "op": "match",
+    "value": "contents: 20000$",
+    "text": "the marked zombie began at 200 health"
+   },
+   {
     "probe": "fired",
     "adaptation": "adapt:mutated/discovery/adapt/golemancy/third",
     "op": "changed",
@@ -2804,8 +2872,8 @@
     "probe": "command",
     "command": "data get storage adapt:demo pgc",
     "op": "match",
-    "value": "contents: (1?[0-9]\\d\\d|\\d{1,2})$",
-    "text": "the guardian golem goes for the named zombie the actor stared at and hurts it (guardians leave named mobs alone otherwise)"
+    "value": "contents: ([1-9]\\d{0,3}|1\\d{4})$",
+    "text": "the living marked zombie lost health after the bound guardian attacked it"
    }
   ],
   "expect": {
@@ -2895,7 +2963,9 @@
   ],
   "set": "discovery-dig",
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:brush"
+   "item replace entity {actor} weapon.mainhand with minecraft:brush",
+   "scoreboard objectives add dsv dummy",
+   "scoreboard players reset {actor} dsv"
   ],
   "prelude": [
    {
@@ -2937,6 +3007,18 @@
    {
     "verb": "wait",
     "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} container.* minecraft:torchflower_seeds run scoreboard players set {actor} dsv 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} container.* minecraft:pitcher_pod run scoreboard players set {actor} dsv 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} container.* minecraft:sniffer_egg run scoreboard players set {actor} dsv 1"
    }
   ],
   "maxTicks": 250,
@@ -2955,6 +3037,13 @@
     ],
     "op": "changed",
     "text": "a seed or a sniffer egg joined the inventory"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsv",
+    "op": "match",
+    "value": "has 1 \\[dsv\\]",
+    "text": "torchflower seeds, a pitcher pod or a sniffer egg is in the pack"
    }
   ],
   "expect": {
@@ -2979,7 +3068,9 @@
    "item replace entity {actor} weapon.mainhand with minecraft:compass",
    "item replace entity {actor} weapon.offhand with minecraft:cactus",
    "scoreboard objectives add dsp dummy",
-   "scoreboard players reset {actor} dsp"
+   "scoreboard players reset {actor} dsp",
+   "execute at {actor} run fillbiome ~-16 ~-8 ~-16 ~16 ~7 ~16 minecraft:plains",
+   "execute at {actor} run fillbiome ~12 ~-8 ~-4 ~21 ~7 ~7 minecraft:badlands"
   ],
   "prelude": [
    {
@@ -3041,17 +3132,42 @@
     "probe": "snapshot",
     "path": [
      "discovery",
+     "compassX"
+    ],
+    "op": "after==",
+    "value": 3088,
+    "text": "the compass X points to the staged badlands sample"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "discovery",
      "compassZ"
     ],
-    "op": "changed",
-    "text": "the compass now points at the nearest badlands"
+    "op": "after==",
+    "value": 3072,
+    "text": "the compass Z points to the staged badlands sample"
    },
    {
     "probe": "command",
     "command": "scoreboard players get {actor} dsp",
     "op": "match",
-    "value": "has [1-9]\\d* \\[dsp\\]",
-    "text": "a line points toward the badlands"
+    "value": "has ([2-9]|[1-9]\\d+) \\[dsp\\]",
+    "text": "a second line, toward the badlands, joins the pulse's structure line"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "execute at {actor} if biome ~ ~ ~ minecraft:plains",
+    "value": "Test passed",
+    "text": "the cactus holder starts outside its native biome"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "execute at {actor} if biome ~16 ~ ~ minecraft:badlands",
+    "value": "Test passed",
+    "text": "the expected compass destination is a real badlands sample"
    }
   ],
   "expect": {
@@ -3075,7 +3191,9 @@
   "set": "discovery-pasture",
   "pre": [
    "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
-   "execute at {actor} run data merge entity @e[type=minecraft:pig,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+   "execute at {actor} run data merge entity @e[type=minecraft:pig,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp"
   ],
   "prelude": [
    {
@@ -3106,8 +3224,44 @@
     "name": "trigger"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,limit=1,sort=nearest] at @s run tp @s ~-0.6 ~ ~"
+   },
+   {
     "verb": "wait",
-    "ticks": 70
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,limit=1,sort=nearest] at @s run tp @s ~-0.6 ~ ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,limit=1,sort=nearest] at @s run tp @s ~-0.6 ~ ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,limit=1,sort=nearest] at @s run tp @s ~-0.6 ~ ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} dsp if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
    }
   ],
   "maxTicks": 210,
@@ -3117,11 +3271,32 @@
     "adaptation": "adapt:mutated/discovery/adapt/hunter/first",
     "op": "changed",
     "text": "two seconds of study mark the cow and stamp the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsp",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[dsp\\]",
+    "text": "the marked cow drags a Blood Trail line behind it as it moves"
    }
   ],
   "expect": {
    "visual": "Holding a look on a cow for two seconds marks it, and it starts leaving a blood trail."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the actor is sent the Blood Trail line pieces the marked cow leaves as it moves",
+    "probe": "client",
+    "path": [
+     "seen",
+     "spawn",
+     "minecraft:block_display"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "hunter-2": {
   "level": 3,
@@ -3141,7 +3316,7 @@
    "scoreboard objectives add armb dummy",
    "scoreboard objectives add arma dummy",
    "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:obsidian hollow",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-1 {NoAI:1b,Silent:1b}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-1 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b}",
    "effect give {actor} minecraft:night_vision 60 0 true"
   ],
   "prelude": [
@@ -3178,7 +3353,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 60
+    "ticks": 20
    }
   ],
   "maxTicks": 218,
@@ -3195,6 +3370,13 @@
     "op": "match",
     "value": "Test passed",
     "text": "armor is higher right after the hit"
+   },
+   {
+    "probe": "command",
+    "command": "attribute {actor} minecraft:armor modifier value get adaptbuff:adapt/mutated/discovery/adapt/hunter/signature/second_armor",
+    "op": "match",
+    "value": "is 3(\\.0+)?$",
+    "text": "Cornered in Stone's own +3 armor is on right after the hit"
    }
   ],
   "expect": {
@@ -3479,6 +3661,8 @@
   ],
   "set": "discovery-frontier",
   "pre": [
+   "adapt clear stats player={actor}",
+   "adapt clear discoveries player={actor}",
    "attribute {actor} minecraft:fall_damage_multiplier base set 1",
    "execute at {actor} run gamerule fall_damage true"
   ],
@@ -3487,6 +3671,18 @@
     "verb": "look",
     "yaw": 180,
     "pitch": 15
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~5 ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "effect give {actor} minecraft:instant_health 1 0"
    },
    {
     "verb": "wait",
@@ -3554,6 +3750,7 @@
   "world": "minecraft:the_nether",
   "pre": [
    "scoreboard objectives add dsp dummy",
+   "scoreboard objectives add dsn dummy",
    "scoreboard players reset {actor} dsp",
    "execute at {actor} run fill ~-4 ~ ~-26 ~4 ~3 ~-1 minecraft:air",
    "execute at {actor} run fill ~-4 ~-1 ~-26 ~4 ~-1 ~-1 minecraft:netherrack",
@@ -3597,7 +3794,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+    "text": "execute at {actor} store result score {actor} dsn if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} dsp > {actor} dsn"
    },
    {
     "verb": "wait",
@@ -3605,7 +3806,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+    "text": "execute at {actor} store result score {actor} dsn if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} dsp > {actor} dsn"
    },
    {
     "verb": "wait",
@@ -3613,7 +3818,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+    "text": "execute at {actor} store result score {actor} dsn if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} dsp > {actor} dsn"
    },
    {
     "verb": "wait",
@@ -3621,7 +3830,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+    "text": "execute at {actor} store result score {actor} dsn if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} dsp > {actor} dsn"
    },
    {
     "verb": "wait",
@@ -3629,7 +3842,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+    "text": "execute at {actor} store result score {actor} dsn if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} dsp > {actor} dsn"
    },
    {
     "verb": "wait",
@@ -3637,7 +3854,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+    "text": "execute at {actor} store result score {actor} dsn if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} dsp > {actor} dsn"
    },
    {
     "verb": "wait",
@@ -3645,7 +3866,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+    "text": "execute at {actor} store result score {actor} dsn if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} dsp > {actor} dsn"
    },
    {
     "verb": "wait",
@@ -3653,7 +3878,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+    "text": "execute at {actor} store result score {actor} dsn if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} dsp > {actor} dsn"
    },
    {
     "verb": "wait",
@@ -3661,7 +3890,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+    "text": "execute at {actor} store result score {actor} dsn if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} dsp > {actor} dsn"
    },
    {
     "verb": "wait",
@@ -3669,7 +3902,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+    "text": "execute at {actor} store result score {actor} dsn if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} dsp > {actor} dsn"
    },
    {
     "verb": "wait",
@@ -3688,8 +3925,8 @@
     "probe": "command",
     "command": "scoreboard players get {actor} dsp",
     "op": "match",
-    "value": "has [1-9]\\d* \\[dsp\\]",
-    "text": "the debris and the chest are outlined"
+    "value": "has ([2-9]|\\d{2,}) \\[dsp\\]",
+    "text": "the debris and the chest are outlined; without the ability only the chest is"
    }
   ],
   "expect": {
@@ -3860,1171 +4097,92 @@
    "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} discovery pickaxe",
    "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/pickaxe/first 3",
-   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/pickaxe/first"
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/pickaxe/first",
+   "adaptqa demo config {actor} adapt:mutated/discovery/adapt/pickaxe/first minedPerFamilyByLevel 3"
   ],
   "set": "arena",
   "pre": [
    "clear {actor}",
-   "execute at {actor} run tp @e[type=!minecraft:player,distance=..24] ~ -200 ~",
-   "execute at {actor} run kill @e[type=minecraft:block_display,distance=..24]",
-   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
-   "effect give {actor} minecraft:haste 60 10 true",
-   "execute at {actor} run fill ~-3 ~ ~-2 ~3 ~4 ~-4 minecraft:coal_ore",
-   "execute at {actor} run fill ~4 ~ ~-6 ~6 ~2 ~-6 minecraft:coal_ore",
-   "execute at {actor} run fill ~-3 ~ ~-5 ~3 ~4 ~-5 minecraft:stone",
+   "execute at {actor} run kill @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..16]",
+   "execute at {actor} run fill ~-4 ~-1 ~-8 ~4 ~-1 ~5 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~ ~-8 ~4 ~4 ~5 minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={efficiency:10}]",
+   "effect give {actor} minecraft:haste 30 5 true",
+   "execute at {actor} run fill ~-1 ~1 ~-2 ~1 ~1 ~-2 minecraft:coal_ore",
    "scoreboard objectives add pe dummy",
    "scoreboard players set {actor} pe 0"
   ],
-  "prelude": [
+  "prelude": [],
+  "beats": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.5,
+     -1.5
+    ],
+    "ticks": 7
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -1.5
+    ],
+    "ticks": 7
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.5,
+     -1.5
+    ],
+    "ticks": 7
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-2 ~ ~-4 ~2 ~3 ~-4 minecraft:stone"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~1 ~-6 minecraft:coal_ore"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~2 ~1 ~-6 minecraft:iron_ore"
+   },
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 0
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -2.5,
-     0.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -1.5,
-     0.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -0.5,
-     0.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     1.5,
-     0.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     2.5,
-     0.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     3.5,
-     0.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -2.5,
-     1.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -1.5,
-     1.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -0.5,
-     1.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     1.5,
-     1.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     2.5,
-     1.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     3.5,
-     1.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -2.5,
-     2.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -1.5,
-     2.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -0.5,
-     2.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     2.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     1.5,
-     2.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     2.5,
-     2.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     3.5,
-     2.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -2.5,
-     3.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -1.5,
-     3.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -0.5,
-     3.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     3.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     1.5,
-     3.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     2.5,
-     3.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     3.5,
-     3.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -2.5,
-     4.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -1.5,
-     4.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -0.5,
-     4.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     4.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     1.5,
-     4.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     2.5,
-     4.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     3.5,
-     4.5,
-     -1.95
-    ]
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "look",
-    "yaw": 0,
-    "pitch": -80
-   },
-   {
-    "verb": "wait",
-    "ticks": 60
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 20
-   },
-   {
-    "verb": "look",
-    "yaw": 200,
-    "pitch": 10,
-    "ticks": 20
+    "pitch": 0,
+    "ticks": 6
    },
    {
     "verb": "mark",
@@ -5032,15 +4190,11 @@
    },
    {
     "verb": "wait",
-    "ticks": 60
+    "ticks": 78
    },
    {
     "verb": "command",
-    "text": "execute at {actor} store result score {actor} pe if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..16]"
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
+    "text": "execute at {actor} positioned ~ ~1 ~-6 store result score {actor} pe if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..1]"
    }
   ],
   "maxTicks": 300,
@@ -5058,15 +4212,22 @@
      "discovery.pairs.prospectors-eye.mined.coal_ore"
     ],
     "op": "after>=",
-    "value": 64,
-    "text": "the actor mined at least 64 coal ore before the take"
+    "value": 3,
+    "text": "the learned actor mined the three blocks needed to qualify the coal ore family"
    },
    {
     "probe": "command",
     "command": "scoreboard players get {actor} pe",
     "op": "match",
     "value": "has [1-9]\\d* \\[pe\\]",
-    "text": "the coal ore ahead is outlined, which nothing else draws without the ability"
+    "text": "a real block display outlines the qualifying coal ore behind the wall"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~-1 ~1 ~-2 minecraft:air if block ~ ~1 ~-2 minecraft:air if block ~1 ~1 ~-2 minecraft:air",
+    "op": "match",
+    "value": "Test passed",
+    "text": "all three staged ore blocks were mined in the take"
    }
   ],
   "expect": {
@@ -5150,8 +4311,8 @@
     "probe": "command",
     "command": "scoreboard players get {actor} dsp",
     "op": "match",
-    "value": "has [1-9]\\d* \\[dsp\\]",
-    "text": "a line points at the iron ore"
+    "value": "has ([2-9]|\\d{2,}) \\[dsp\\]",
+    "text": "a light gray Lode Compass line points at the iron ore"
    }
   ],
   "expect": {
@@ -5301,7 +4462,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 80
+    "ticks": 30
    },
    {
     "verb": "command",
@@ -5320,6 +4481,13 @@
     "op": "match",
     "value": "Test passed",
     "text": "armor is higher after the mining stacks build up"
+   },
+   {
+    "probe": "command",
+    "command": "attribute {actor} minecraft:armor modifier value get adaptbuff:adapt/mutated/discovery/adapt/pickaxe/signature/third_armor",
+    "op": "match",
+    "value": "is (?!0(\\.0+)?$)\\d+(\\.\\d+)?$",
+    "text": "Stone Bound adds its own armor layer while Stone Skin stacks are up"
    }
   ],
   "expect": {
@@ -5343,7 +4511,7 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:bow",
    "item replace entity {actor} hotbar.1 with minecraft:arrow 16",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {NoAI:1b,Silent:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
   ],
   "prelude": [
    {
@@ -5482,11 +4650,23 @@
     "text": "the flare shot stamps the cooldown"
    },
    {
+    "probe": "client",
+    "path": [
+     "seen",
+     "spawn",
+     "arrow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "text": "the pulse launches a real flare arrow before it leaves the observer",
+    "since": "trigger"
+   },
+   {
     "probe": "command",
-    "command": "execute at {actor} if entity @e[type=minecraft:arrow,distance=..300]",
     "op": "match",
-    "value": "Test passed",
-    "text": "a flare arrow is in the world"
+    "command": "clear {actor} minecraft:arrow 0",
+    "value": "Found (15) matching item",
+    "text": "launching the flare spends one of the 16 staged arrows"
    }
   ],
   "expect": {
@@ -5510,7 +4690,8 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:bow",
    "item replace entity {actor} hotbar.1 with minecraft:arrow 16",
-   "execute at {actor} run summon minecraft:husk ~ ~ ~-22 {NoAI:1b,Silent:1b,Health:1.0f,PersistenceRequired:1b}"
+   "adaptqa proof exploit {actor} mob husk custom 0 0 -22 0 noai wild",
+   "execute at {actor} positioned ~ ~ ~-22 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {Tags:[\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,Health:1.0f,PersistenceRequired:1b}"
   ],
   "prelude": [
    {
@@ -5563,6 +4744,16 @@
     "adaptation": "adapt:mutated/discovery/adapt/ranged/third",
     "op": "changed",
     "text": "the far kill stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.field-notes.bonus.HUSK"
+    ],
+    "op": "delta>=",
+    "value": 0.45,
+    "text": "the far bow kill banks two Field Notes kills of husk, 0.5, where Explorer's Luck alone banks 0.25"
    }
   ],
   "expect": {
@@ -5674,7 +4865,33 @@
   ],
   "expect": {
    "visual": "The actor picks a structure kind with sneaking left clicks and throws an ender eye toward the nearest one."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "after the throw the action bar names the picked kind, jigsaw, with its bearing",
+    "probe": "client",
+    "path": [
+     "seen",
+     "actionbar",
+     "jigsaw"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   },
+   {
+    "text": "no vanilla Eye of Ender flies off toward a stronghold",
+    "probe": "client",
+    "path": [
+     "seen",
+     "spawn",
+     "eye_of_ender"
+    ],
+    "op": "after==",
+    "value": 0,
+    "since": "trigger"
+   }
+  ]
  },
  "rift-2": {
   "level": 3,
@@ -5767,41 +4984,174 @@
   ],
   "set": "discovery-structure-approach",
   "pre": [
-   "execute at {actor} rotated ~ 0 positioned ^ ^ ^195 run spreadplayers ~ ~ 0 1 false {actor}",
+   "execute at {actor} run kill @e[type=minecraft:marker,tag=arOrigin]",
+   "execute at {actor} run kill @e[type=minecraft:marker,tag=arGrid]",
+   "execute at {actor} run kill @e[type=minecraft:marker,tag=arVisit]",
+   "execute at {actor} run kill @e[type=minecraft:marker,tag=arSafe]",
    "clear {actor}",
    "item replace entity {actor} hotbar.8 with minecraft:ender_pearl 4",
-   "effect clear {actor}",
-   "effect give {actor} minecraft:night_vision 60 0 true"
+   "item replace entity {actor} weapon.mainhand with minecraft:book[minecraft:custom_data={PublicBukkitValues:{\"adapt:discovery/tool/explorers_atlas\":\"INSTANCE\"}}]",
+   "scoreboard objectives add arproof dummy",
+   "scoreboard players set #pocket arproof 0",
+   "scoreboard players set #return arproof 0",
+   "scoreboard players set #pearls arproof 0",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"arOrigin\"]}",
+   "tp @e[tag=arOrigin,limit=1] {actor}",
+   "execute at @e[tag=arOrigin,limit=1] run forceload add ~ ~"
   ],
   "prelude": [
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 10
+    "verb": "command",
+    "text": "execute as @e[tag=arOrigin] at @s rotated ~ 0 positioned ^ ^ ^130 run forceload add ~-96 ~-96 ~96 ~96"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arOrigin] at @s rotated ~ 0 positioned ^ ^ ^310 run forceload add ~-96 ~-96 ~96 ~96"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arOrigin] at @s rotated ~ 0 positioned ^ ^ ^490 run forceload add ~-96 ~-96 ~96 ~96"
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 300
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-3 ~-1 ~-3 ~3 ~4 ~3 minecraft:deepslate"
+    "text": "execute as @e[tag=arOrigin] at @s rotated ~ 0 positioned ~ ~10 ~ run summon minecraft:marker ^ ^ ^40 {Tags:[\"arGrid\"]}"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:air"
+    "text": "execute as @e[tag=arGrid] at @s rotated as @e[tag=arOrigin] rotated ~ 0 run summon minecraft:marker ^ ^ ^8 {Tags:[\"arGrid\"]}"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -150 ~ run fill ~-15 ~-6 ~-15 ~15 ~6 ~15 minecraft:deepslate"
+    "text": "execute as @e[tag=arGrid] at @s rotated as @e[tag=arOrigin] rotated ~ 0 run summon minecraft:marker ^ ^ ^16 {Tags:[\"arGrid\"]}"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -150 ~ run fill ~ ~ ~ ~ ~1 ~ minecraft:air"
+    "text": "execute as @e[tag=arGrid] at @s rotated as @e[tag=arOrigin] rotated ~ 0 run summon minecraft:marker ^ ^ ^32 {Tags:[\"arGrid\"]}"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run kill @e[type=!minecraft:player,distance=..12]"
+    "text": "execute as @e[tag=arGrid] at @s rotated as @e[tag=arOrigin] rotated ~ 0 run summon minecraft:marker ^ ^ ^64 {Tags:[\"arGrid\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arGrid] at @s rotated as @e[tag=arOrigin] rotated ~ 0 run summon minecraft:marker ^ ^ ^128 {Tags:[\"arGrid\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arGrid] at @s rotated as @e[tag=arOrigin] rotated ~ 0 run summon minecraft:marker ^ ^ ^256 {Tags:[\"arGrid\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arGrid] at @s rotated as @e[tag=arOrigin] rotated ~ 0 run summon minecraft:marker ^8 ^ ^ {Tags:[\"arGrid\",\"arLeft\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arGrid,tag=!arLeft] at @s rotated as @e[tag=arOrigin] rotated ~ 0 run summon minecraft:marker ^-8 ^ ^ {Tags:[\"arGrid\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arGrid] at @s run summon minecraft:marker ~ ~-5 ~ {Tags:[\"arGrid\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arGrid] at @s run summon minecraft:marker ~ ~-10 ~ {Tags:[\"arGrid\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arGrid] at @s run summon minecraft:marker ~ ~-20 ~ {Tags:[\"arGrid\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arGrid] at @s run summon minecraft:marker ~ ~-40 ~ {Tags:[\"arGrid\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arGrid] at @s run summon minecraft:marker ~ ~-80 ~ {Tags:[\"arGrid\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arGrid] at @s if predicate {type:\"minecraft:location_check\",predicate:{structures:\"#minecraft:village\"}} run tag @s add arFound"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arGrid] at @s if predicate {type:\"minecraft:location_check\",predicate:{structures:[\"pillager_outpost\",\"trial_chambers\",\"ancient_city\",\"trail_ruins\",\"mineshaft\"]}} run tag @s add arFound"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arGrid] at @s if predicate {type:\"minecraft:location_check\",predicate:{structures:\"minecraft:abandoned_camp_forest\"}} run tag @s add arFound"
+   },
+   {
+    "verb": "command",
+    "text": "execute if entity @e[tag=arFound]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[tag=arOrigin] run tag @e[tag=arFound,limit=1,sort=nearest] add arPick"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[tag=arPick] run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:deepslate_bricks"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[tag=arPick] run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "tag @e[tag=arPick,limit=1] add arVisit"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[tag=arPick] run tp {actor} ~ ~ ~ 180 10"
+   },
+   {
+    "verb": "command",
+    "text": "tag @e[tag=arVisit,limit=1] remove arGrid"
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[tag=arGrid]"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arOrigin] at @s rotated ~ 0 positioned ^ ^ ^130 run forceload remove ~-96 ~-96 ~96 ~96"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arOrigin] at @s rotated ~ 0 positioned ^ ^ ^310 run forceload remove ~-96 ~-96 ~96 ~96"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=arOrigin] at @s rotated ~ 0 positioned ^ ^ ^490 run forceload remove ~-96 ~-96 ~96 ~96"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[tag=arOrigin] run forceload remove ~ ~"
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[tag=arOrigin]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=arVisit,limit=1] run forceload add ~ ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 90
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "click",
+    "key": "use"
    },
    {
     "verb": "wait",
@@ -5810,28 +5160,48 @@
   ],
   "beats": [
    {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run tp {actor} ~ ~ ~"
+    "verb": "window",
+    "action": "close"
    },
    {
     "verb": "wait",
-    "ticks": 60
+    "ticks": 5
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -150 ~ run tp {actor} ~ ~ ~"
+    "text": "execute at @e[type=minecraft:marker,tag=arVisit,limit=1] positioned ~224 ~90 ~ run forceload add ~-17 ~-17 ~17 ~17"
    },
    {
     "verb": "wait",
-    "ticks": 20
+    "ticks": 80
    },
    {
     "verb": "command",
-    "text": "execute store result storage adapt:demo ar int 1 run data get entity {actor} Pos[1]"
+    "text": "execute at @e[type=minecraft:marker,tag=arVisit,limit=1] positioned ~224 ~90 ~ run summon minecraft:marker ~ ~ ~ {Tags:[\"arSafe\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=arSafe,limit=1] run fill ~-17 ~-5 ~-17 ~17 ~5 ~17 minecraft:deepslate"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=arSafe,limit=1] run fill ~ ~ ~ ~ ~1 ~ minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=arSafe,limit=1] run tp {actor} ~ ~ ~"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=arSafe,limit=1] if entity @a[name={actor},distance=..1] if block ~ ~-1 ~ minecraft:deepslate if block ~ ~2 ~ minecraft:deepslate run scoreboard players set #pocket arproof 1"
+   },
+   {
+    "verb": "command",
+    "text": "data get entity @e[tag=arVisit,limit=1] Pos"
+   },
+   {
+    "verb": "command",
+    "text": "data get entity @e[tag=arSafe,limit=1] Pos"
    },
    {
     "verb": "mark",
@@ -5843,50 +5213,86 @@
    },
    {
     "verb": "wait",
-    "ticks": 60
+    "ticks": 100
+   },
+   {
+    "verb": "command",
+    "text": "execute store success score #return arproof at @e[type=minecraft:marker,tag=arVisit,limit=1] positioned ~-128 -64 ~-128 if entity @a[name={actor},dx=256,dy=383,dz=256]"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #pearls arproof run clear {actor} minecraft:ender_pearl 0"
+   },
+   {
+    "verb": "command",
+    "text": "data get entity {actor} Pos"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[tag=arSafe,limit=1] run forceload remove ~-17 ~-17 ~17 ~17"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[tag=arVisit,limit=1] run forceload remove ~ ~"
    },
    {
     "verb": "look",
-    "yaw": 0,
-    "pitch": 0,
-    "ticks": 20
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "click",
+    "key": "use"
    },
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 20
    }
   ],
-  "maxTicks": 320,
+  "maxTicks": 360,
   "assert": [
    {
     "probe": "fired",
     "adaptation": "adapt:mutated/discovery/adapt/rift/third",
     "op": "changed",
-    "text": "a landed Atlas Recall stamps its cooldown"
+    "text": "Atlas Recall stamps its cooldown when it redirects Void Skin"
    },
    {
-    "probe": "snapshot",
-    "path": [
-     "location",
-     "z"
-    ],
-    "op": "after<=",
-    "value": -1765,
-    "text": "the lethal hit in a sealed pocket, with no safe spot nearby, sends the actor to the ancient city in their Atlas (z about -1772) instead of world spawn"
+    "probe": "command",
+    "command": "scoreboard players get #return arproof",
+    "op": "match",
+    "value": "has 1 \\[arproof\\]",
+    "text": "Void Skin lands within 128 blocks horizontally of the recorded structure"
    },
    {
-    "probe": "snapshot",
+    "probe": "command",
+    "command": "scoreboard players get #pocket arproof",
+    "op": "match",
+    "value": "has 1 \\[arproof\\]",
+    "text": "the actor took lethal damage from the prepared sealed pocket"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #pearls arproof",
+    "op": "match",
+    "value": "has 3 \\[arproof\\]",
+    "text": "Void Skin consumed one ender pearl"
+   },
+   {
+    "probe": "client",
     "path": [
-     "location",
-     "z"
+     "container",
+     "slots",
+     9,
+     "item"
     ],
-    "op": "after>=",
-    "value": -1780,
-    "text": "and the actor lands right over the city's centre"
+    "op": "match",
+    "value": "^(?:minecraft:)?filled_map$",
+    "text": "the Explorer’s Atlas contains a recorded structure in its first entry"
    }
   ],
   "expect": {
-   "visual": "After walking into a buried ancient city, the actor takes a lethal hit sealed in solid rock; Void Skin finds no safe spot and, instead of world spawn, blinks the actor up onto the ground over the city."
+   "visual": "The actor records a native structure in the Explorer’s Atlas, then takes a lethal hit in a sealed pocket. Atlas Recall redirects the Void Skin escape to the ground over that structure."
   }
  },
  "seaborne-1": {
@@ -5957,8 +5363,8 @@
     "probe": "command",
     "command": "scoreboard players get {actor} dsp",
     "op": "match",
-    "value": "has [1-9]\\d* \\[dsp\\]",
-    "text": "the sunken chest is outlined"
+    "value": "has ([2-9]|\\d{2,}) \\[dsp\\]",
+    "text": "the sunken chest is outlined by the underwater pulse as well as by the parent outline"
    }
   ],
   "expect": {
@@ -5979,11 +5385,18 @@
   ],
   "set": "arena",
   "pre": [
+   "clear {actor}",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
    "item replace entity {actor} weapon.mainhand with minecraft:brush",
    "execute at {actor} run fill ~-2 ~ ~-3 ~2 ~2 ~1 minecraft:water",
-   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:suspicious_sand{item:{id:\"minecraft:gold_nugget\"}}"
+   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:air",
+   "execute at {actor} run summon minecraft:falling_block ~ ~ ~-1 {BlockState:{Name:\"minecraft:sand\"},Time:1,DropItem:0b}"
   ],
   "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:suspicious_sand"
+   },
    {
     "verb": "look",
     "yaw": 180,
@@ -6039,13 +5452,11 @@
     "text": "the finished block stamps the cooldown"
    },
    {
-    "probe": "snapshot",
-    "path": [
-     "knowledge",
-     "inventory"
-    ],
-    "op": "changed",
-    "text": "the wet brush gave extra finds"
+    "probe": "command",
+    "command": "clear {actor} * 0",
+    "op": "match",
+    "value": "Found ([3-9]|[1-9][0-9]+) matching",
+    "text": "the wet brush yielded an extra item beyond the brush and the base find"
    }
   ],
   "expect": {
@@ -6128,6 +5539,16 @@
     "op": "delta<",
     "value": 0,
     "text": "the repair spends experience levels"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "level"
+    ],
+    "op": "delta>=",
+    "value": -3,
+    "text": "the wet repair costs at most 3 levels, half what plain Better Mending spends"
    }
   ],
   "expect": {
@@ -6149,7 +5570,8 @@
   ],
   "set": "sparring",
   "pre": [
-   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:0b,Tags:[\"us\"]}"
   ],
   "prelude": [
    {
@@ -6188,7 +5610,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 60
+    "ticks": 10
    }
   ],
   "maxTicks": 195,
@@ -6198,11 +5620,38 @@
     "adaptation": "adapt:mutated/discovery/adapt/stealth/first",
     "op": "changed",
     "text": "sneaking while studying the zombie stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if entity @e[type=minecraft:zombie,tag=us]",
+    "op": "match",
+    "value": "^Test passed",
+    "text": "the studied zombie is still there"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo target {actor} us",
+    "op": "match",
+    "value": "TARGET us none$",
+    "text": "the studied zombie no longer targets the actor"
    }
   ],
   "expect": {
    "visual": "Sneaking and watching a zombie that can see the actor makes it lose track of them."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "a puff of smoke over the studied zombie shows it lost track of the actor",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:smoke"
+    ],
+    "op": "after>=",
+    "value": 1
+   }
+  ]
  },
  "stealth-2": {
   "level": 3,
@@ -6230,7 +5679,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 1 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 as @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"fnk\"],Silent:1b,IsBaby:0b}"
    },
    {
     "verb": "command",
@@ -6242,7 +5695,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 1 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 as @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"fnk\"],Silent:1b,IsBaby:0b}"
    },
    {
     "verb": "command",
@@ -6254,7 +5711,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 1 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 as @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"fnk\"],Silent:1b,IsBaby:0b}"
    },
    {
     "verb": "command",
@@ -6266,7 +5727,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 1 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 as @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"fnk\"],Silent:1b,IsBaby:0b}"
    },
    {
     "verb": "command",
@@ -6278,7 +5743,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 1 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 as @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"fnk\"],Silent:1b,IsBaby:0b}"
    },
    {
     "verb": "command",
@@ -6290,7 +5759,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 1 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 as @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"fnk\"],Silent:1b,IsBaby:0b}"
    },
    {
     "verb": "command",
@@ -6302,7 +5775,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 1 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 as @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"fnk\"],Silent:1b,IsBaby:0b}"
    },
    {
     "verb": "command",
@@ -6314,7 +5791,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 1 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 as @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"fnk\"],Silent:1b,IsBaby:0b}"
    },
    {
     "verb": "command",
@@ -6326,7 +5807,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 1 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 as @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"fnk\"],Silent:1b,IsBaby:0b}"
    },
    {
     "verb": "command",
@@ -6338,7 +5823,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 1 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 as @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {Tags:[\"adaptexploit\",\"fnk\"],Silent:1b,IsBaby:0b}"
    },
    {
     "verb": "command",
@@ -6354,7 +5843,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-2.5 {Tags:[\"bnz\"],NoAI:1b,Silent:1b,Rotation:[0.0f,0.0f],Health:60.0f,attributes:[{id:\"minecraft:max_health\",base:60.0d}],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000,show_particles:0b}]}"
+    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-2.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"bnz\"],NoAI:1b,Silent:1b,Rotation:[0.0f,0.0f],Health:60.0f,attributes:[{id:\"minecraft:max_health\",base:60.0d}],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000,show_particles:0b}]}"
    },
    {
     "verb": "wait",
@@ -6483,11 +5972,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 40
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
+    "ticks": 30
    }
   ],
   "maxTicks": 190,
@@ -6507,6 +5992,13 @@
     "op": "delta>=",
     "value": 1,
     "text": "the critical hit is cushioned"
+   },
+   {
+    "probe": "command",
+    "command": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:invisibility\"}]}]",
+    "op": "match",
+    "value": "^Test passed",
+    "text": "the smoke cloud turns the actor invisible"
    }
   ],
   "expect": {
@@ -6615,7 +6107,9 @@
    "xp add {actor} 10 levels",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] run attribute @s minecraft:max_health base set 100",
-   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b,Health:100.0f}"
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b,Health:100.0f}",
+   "scoreboard objectives add hpb dummy",
+   "scoreboard objectives add hpa dummy"
   ],
   "prelude": [
    {
@@ -6636,6 +6130,10 @@
    {
     "verb": "wait",
     "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "damage {actor} 8 minecraft:generic"
    },
    {
     "verb": "lookAt",
@@ -6669,12 +6167,28 @@
     "ticks": 2
    },
    {
+    "verb": "command",
+    "text": "execute store result score {actor} hpb run data get entity {actor} Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players add {actor} hpb 250"
+   },
+   {
     "verb": "mark",
     "name": "trigger"
    },
    {
     "verb": "click",
     "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} hpa run data get entity {actor} Health 100"
    },
    {
     "verb": "wait",
@@ -6702,6 +6216,13 @@
     "op": "delta>=",
     "value": 1,
     "text": "the critical hit is cushioned"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score {actor} hpa >= {actor} hpb",
+    "op": "match",
+    "value": "^Test passed$",
+    "text": "the iron sword hit (6) after the save heals the actor at least 2.5 of its 3"
    }
   ],
   "expect": {
@@ -6726,8 +6247,8 @@
    "scoreboard objectives add armb dummy",
    "scoreboard objectives add arma dummy",
    "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:obsidian hollow",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-1 {NoAI:1b,Silent:1b,Tags:[\"dsa\"]}",
-   "execute at {actor} run summon minecraft:zombie ~1 ~ ~-1 {NoAI:1b,Silent:1b,Tags:[\"dsb\"]}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-1 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,Tags:[\"dsa\"]}",
+   "execute at {actor} run summon minecraft:zombie ~1 ~ ~-1 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,Tags:[\"dsb\"]}",
    "effect give {actor} minecraft:night_vision 60 0 true"
   ],
   "prelude": [
@@ -6775,6 +6296,13 @@
     "op": "match",
     "value": "Test passed",
     "text": "armor is higher once only one foe is left in the room"
+   },
+   {
+    "probe": "command",
+    "command": "attribute {actor} minecraft:armor modifier value get adaptbuff:adapt/mutated/discovery/adapt/swords/signature/third_armor",
+    "op": "match",
+    "value": "is (?!0(\\.0+)?$)\\d+(\\.\\d+)?$",
+    "text": "Ground Truth adds its own armor layer once only one foe is left"
    }
   ],
   "expect": {
@@ -6854,8 +6382,8 @@
     "probe": "command",
     "command": "scoreboard players get {actor} dsp",
     "op": "match",
-    "value": "has [1-9]\\d* \\[dsp\\]",
-    "text": "the chest near the wolf is outlined"
+    "value": "has ([2-9]|[1-9]\\d+) \\[dsp\\]",
+    "text": "the chest beside the wolf carries Pack Scouts' outline as well as Keen Eye's"
    }
   ],
   "expect": {
@@ -6877,14 +6405,15 @@
    "adaptqa demo config {actor} adapt:tame/wild_empathy tamingOddsFactor 0",
    "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/taming/second 3",
    "adaptqa demo config {actor} adapt:mutated/discovery/adapt/taming/second bonusByLevel 1",
+   "adaptqa demo config {actor} adapt:mutated/discovery/adapt/taming/second cooldownMillisByLevel 0",
    "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/taming/second"
   ],
   "set": "discovery-pasture",
   "pre": [
    "execute at {actor} run tp {actor} ~ ~ ~2.5 180 0",
    "execute at {actor} run kill @e[type=minecraft:parrot,tag=dw]",
-   "execute at {actor} run summon minecraft:parrot ~ ~ ~-2.2 {NoAI:1b,Silent:1b,Tags:[\"dw\"],PersistenceRequired:1b}",
-   "item replace entity {actor} hotbar.0 with minecraft:wheat_seeds 1"
+   "scoreboard objectives add dtame dummy",
+   "scoreboard players set #owned dtame 0"
   ],
   "prelude": [
    {
@@ -6899,25 +6428,26 @@
   ],
   "beats": [
    {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.45,
-     0.3
-    ],
-    "ticks": 20
-   },
-   {
-    "verb": "wait",
-    "ticks": 50
-   },
-   {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:parrot ~ ~ ~-2.2 {NoAI:1b,Silent:1b,Tags:[\"studiedParrot0\"],PersistenceRequired:1b}"
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} hotbar.0 with minecraft:wheat_seeds 1"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 27,
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 65
    },
    {
     "verb": "click",
@@ -6925,10 +6455,120 @@
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:parrot,tag=studiedParrot0,distance=..10,limit=1] if data entity @s Owner run scoreboard players add #owned dtame 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:parrot,tag=studiedParrot0,distance=..10,limit=1] ~6 ~ ~"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:parrot ~ ~ ~-2.2 {NoAI:1b,Silent:1b,Tags:[\"studiedParrot1\"],PersistenceRequired:1b}"
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} hotbar.0 with minecraft:wheat_seeds 1"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 27,
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 65
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:parrot,tag=studiedParrot1,distance=..10,limit=1] if data entity @s Owner run scoreboard players add #owned dtame 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:parrot,tag=studiedParrot1,distance=..10,limit=1] ~6 ~ ~"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:parrot ~ ~ ~-2.2 {NoAI:1b,Silent:1b,Tags:[\"studiedParrot2\"],PersistenceRequired:1b}"
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} hotbar.0 with minecraft:wheat_seeds 1"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 27,
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 65
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:parrot,tag=studiedParrot2,distance=..10,limit=1] if data entity @s Owner run scoreboard players add #owned dtame 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:parrot,tag=studiedParrot2,distance=..10,limit=1] ~6 ~ ~"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:parrot ~ ~ ~-2.2 {NoAI:1b,Silent:1b,Tags:[\"studiedParrot3\"],PersistenceRequired:1b}"
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} hotbar.0 with minecraft:wheat_seeds 1"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 27,
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 65
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:parrot,tag=studiedParrot3,distance=..10,limit=1] if data entity @s Owner run scoreboard players add #owned dtame 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:parrot,tag=studiedParrot3,distance=..10,limit=1] ~6 ~ ~"
    }
   ],
-  "maxTicks": 200,
+  "maxTicks": 470,
   "assert": [
    {
     "probe": "fired",
@@ -6938,14 +6578,21 @@
    },
    {
     "probe": "command",
-    "command": "data get entity @e[type=minecraft:parrot,tag=dw,limit=1] Owner",
+    "command": "scoreboard players get #owned dtame",
     "op": "match",
-    "value": "entity data: \\[I;",
-    "text": "the parrot you studied took the seed and is tamed, though Wild Empathy's own odds are zero"
+    "value": "has 4 ",
+    "text": "all four individually studied parrots acquired an owner after one seed each"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:wheat_seeds 0",
+    "op": "match",
+    "value": "No items",
+    "text": "the last genuine feed consumed its seed"
    }
   ],
   "expect": {
-   "visual": "You hold your gaze on a wild parrot for a moment, then offer a seed and it joins you at once."
+   "visual": "Study four wild parrots separately, then tame each with one seed using the boosted study roll."
   }
  },
  "taming-3": {
@@ -6968,7 +6615,8 @@
    "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1.5 {Silent:1b,Sitting:1b,PersistenceRequired:1b,Tags:[\"adapt_demo_pet\"]}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} run kill @e[type=minecraft:zombie,distance=..16]",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-3 {NoAI:1b,Silent:1b,Health:1.0f,active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}]}"
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -3 0 noai wild",
+   "execute at {actor} positioned ~ ~ ~-3 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {Tags:[\"adaptexploit\",\"adaptnatural\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,Health:1.0f,active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}]}"
   ],
   "prelude": [
    {
@@ -7128,7 +6776,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 0 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"fnk\",\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,Health:1.0f}"
    },
    {
     "verb": "command",
@@ -7140,7 +6792,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 0 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"fnk\",\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,Health:1.0f}"
    },
    {
     "verb": "command",
@@ -7152,7 +6808,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 0 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"fnk\",\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,Health:1.0f}"
    },
    {
     "verb": "command",
@@ -7164,7 +6824,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 0 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"fnk\",\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,Health:1.0f}"
    },
    {
     "verb": "command",
@@ -7176,7 +6840,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 0 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"fnk\",\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,Health:1.0f}"
    },
    {
     "verb": "command",
@@ -7188,7 +6856,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 0 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"fnk\",\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,Health:1.0f}"
    },
    {
     "verb": "command",
@@ -7200,7 +6872,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 0 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"fnk\",\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,Health:1.0f}"
    },
    {
     "verb": "command",
@@ -7212,7 +6888,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 0 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"fnk\",\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,Health:1.0f}"
    },
    {
     "verb": "command",
@@ -7224,7 +6904,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 0 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"fnk\",\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,Health:1.0f}"
    },
    {
     "verb": "command",
@@ -7236,7 +6920,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 3 0 3 0 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~3 ~ ~3 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"fnk\",\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,Health:1.0f}"
    },
    {
     "verb": "command",
@@ -7248,7 +6936,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {Tags:[\"lbz\"],NoAI:1b,Silent:1b,Health:80.0f,attributes:[{id:\"minecraft:max_health\",base:80.0d}],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000,show_particles:0b}]}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 0 0 -2 0 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ ~ ~-2 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"lbz\",\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,Health:80.0f,attributes:[{id:\"minecraft:max_health\",base:80.0d}],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000,show_particles:0b}]}"
    },
    {
     "verb": "command",
@@ -7412,62 +7104,55 @@
    {
     "verb": "wait",
     "ticks": 40
+   }
+  ],
+  "beats": [
+   {
+    "verb": "mark",
+    "name": "trigger"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-3 ~-1 ~-3 ~3 ~4 ~3 minecraft:deepslate"
+    "text": "execute at {actor} positioned ~ -35 ~ run place structure minecraft:ancient_city ~ ~ ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:air"
+    "text": "execute at {actor} positioned ~ -35 ~ run fill ~-3 ~-1 ~-3 ~3 ~4 ~3 minecraft:deepslate"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run kill @e[type=!minecraft:player,distance=..12]"
+    "text": "execute at {actor} positioned ~ -35 ~ run fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -35 ~ run kill @e[type=!minecraft:player,distance=..12]"
    },
    {
     "verb": "wait",
     "ticks": 10
    },
    {
-    "verb": "wait",
-    "ticks": 40
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 20
-   },
-   {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run tp {actor} ~ ~ ~"
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
+    "text": "execute at {actor} positioned ~ -35 ~ run tp {actor} ~ ~ ~"
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 45
    },
    {
-    "verb": "look",
-    "yaw": 90,
-    "pitch": 20,
-    "ticks": 20
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..5] run data modify storage adapt:demo ps set value 1b"
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 6
    },
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 45
    }
   ],
   "maxTicks": 300,
@@ -7479,11 +7164,23 @@
     "text": "a landed Pilgrim's Servant stamps its cooldown"
    },
    {
+    "probe": "client",
+    "path": [
+     "seen",
+     "spawn",
+     "skeleton"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger",
+    "text": "a real skeletal servant spawns after the actor discovers the new structure"
+   },
+   {
     "probe": "command",
-    "command": "data get storage adapt:demo ps",
     "op": "match",
-    "value": "contents: 1b",
-    "text": "stepping into the buried ancient city for the first time raises a Skeletal Servant beside the actor, with no bones spent"
+    "command": "clear {actor} minecraft:bone 0",
+    "value": "No items were found",
+    "text": "the free servant requires no bone in the player's inventory"
    }
   ],
   "expect": {
@@ -7508,7 +7205,7 @@
    "scoreboard objectives add adaptdemo dummy",
    "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:obsidian hollow",
    "item replace entity {actor} weapon.mainhand with minecraft:air",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-1 {NoAI:1b,Silent:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-1 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
    "effect give {actor} minecraft:night_vision 60 0 true"
   ],
   "prelude": [
@@ -7692,22 +7389,36 @@
     "ticks": 20
    },
    {
-    "verb": "keys",
-    "hold": [
-     "use"
-    ],
-    "ticks": 35
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "keys",
-    "hold": [
-     "use"
-    ],
-    "ticks": 35
+    "verb": "click",
+    "key": "use"
    },
    {
     "verb": "wait",
@@ -7734,6 +7445,165 @@
   ],
   "expect": {
    "visual": "With empty hands the actor brushes a suspicious block away in a few quick strokes and keeps what it hid."
+  }
+ },
+ "enchanting-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill discovery 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery enchanting",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/enchanting/first 3"
+  ],
+  "set": "discovery-cache",
+  "pre": [
+   "execute at {actor} run setblock ~-3 ~ ~-2 minecraft:chest[facing=south]{LootTable:\"minecraft:chests/stronghold_library\"}",
+   "execute at {actor} run setblock ~-1 ~ ~-2 minecraft:chest[facing=south]{LootTable:\"minecraft:chests/stronghold_library\"}",
+   "execute at {actor} run setblock ~1 ~ ~-2 minecraft:chest[facing=south]{LootTable:\"minecraft:chests/stronghold_library\"}",
+   "execute at {actor} run setblock ~3 ~ ~-2 minecraft:chest[facing=south]{LootTable:\"minecraft:chests/stronghold_library\"}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -2.5,
+     0.5,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     0.5,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.5,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     3.5,
+     0.5,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [],
+  "proofAssert": [
+   {
+    "text": "enchanting glyphs rise from the chest whose book went up a level",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:enchant"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ],
+  "expect": {
+   "visual": "Opening a library chest for the first time lifts the enchantments on one of its books a level."
   }
  }
 }

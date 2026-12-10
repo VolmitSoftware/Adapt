@@ -1,3 +1,5 @@
+import { serverId } from './version-ids.mjs'
+
 async function prepareMelee({ context, actor, opponent, equip }, weapon) {
     actor.bot.clearControlStates()
     opponent.bot.clearControlStates()
@@ -47,6 +49,21 @@ async function verifyDamageIncrease({ context, unlearned, active }) {
     return {
         assertions: ['natural unlearned attack deals baseline damage', 'same grounded attack deals more target-health damage after learning'],
         measurements: { unlearned, active },
+    }
+}
+
+/**
+ * Executioner's Edge fires at or below 27.5% health on level 1 (thresholdBase + level percent x thresholdFactor). The stage
+ * leaves the opponent at 10 of 20, inside only the top level's window, so its maximum health doubles for the strike.
+ */
+async function lowHealthStrike(input) {
+    const { context, opponent } = input
+    const attribute = `minecraft:${serverId('attribute', 'max_health')}`
+    await context.command(`/attribute ${opponent.bot.username} ${attribute} base set 40`, /[Bb]ase value/, 5000)
+    try {
+        return await strike(input)
+    } finally {
+        await context.command(`/attribute ${opponent.bot.username} ${attribute} base set 20`, /[Bb]ase value/, 5000)
     }
 }
 
@@ -111,7 +128,7 @@ export const combatBehaviorCases = new Map([
     ['adapt:sword/executioners_edge', {
         stage: 'sword-low-health',
         sound: 'minecraft:block.note_block.pling', soundVolume: 0.5, soundPitch: 1.4, particle: 'dust',
-        prepare: input => prepareMelee(input, 'wooden_sword'), trigger: strike, verify: verifyDamageIncrease,
+        prepare: input => prepareMelee(input, 'wooden_sword'), trigger: lowHealthStrike, verify: verifyDamageIncrease,
     }],
     ['adapt:sword/crescent_guard', {
         stage: 'hunter', effect: 'minecraft:absorption',
@@ -145,7 +162,9 @@ export const combatBehaviorCases = new Map([
     }],
     ['adapt:axe/sunder', {
         stage: 'axes-armored',
-        sound: 'minecraft:item.shield.break', soundVolume: 0.5, soundPitch: 1.2, particle: 'dust',
+        // The shred cue draws an orange glass halo rig (GearRigs.halo) in place of the old dust ring.
+        sound: 'minecraft:item.shield.break', soundVolume: 0.5, soundPitch: 1.2, rig: {},
+        particle: 'crit', particleCount: 4, particleSpeed: 0.05, particleOptional: 'the halo rig is the shred cue; the fallback crit burst plays only without it',
         prepare: input => prepareMelee(input, 'wooden_axe'), trigger: sunder, verify: verifySunder,
     }],
 ])

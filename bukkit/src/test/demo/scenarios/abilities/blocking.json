@@ -13,6 +13,7 @@
   ],
   "set": "sparring",
   "pre": [
+   "scoreboard objectives add adaptdemo dummy",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
    "data modify storage adapt:demo hop set value 0b",
@@ -45,6 +46,10 @@
     "ticks": 25
    },
    {
+    "verb": "command",
+    "text": "execute store result score #z0 adaptdemo run data get entity {actor} Pos[2] 100"
+   },
+   {
     "verb": "mark",
     "name": "trigger"
    },
@@ -58,7 +63,15 @@
    },
    {
     "verb": "command",
-    "text": "execute as {actor} if entity @s[x=2000,y=40,z=-1278.4,dx=100,dy=60,dz=30] run data modify storage adapt:demo hopback set value 1b"
+    "text": "execute store result score #z1 adaptdemo run data get entity {actor} Pos[2] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #z1 adaptdemo -= #z0 adaptdemo"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #z1 adaptdemo matches 40.. run data modify storage adapt:demo hopback set value 1b"
    },
    {
     "verb": "wait",
@@ -382,7 +395,7 @@
   "prelude": [
    {
     "verb": "command",
-    "text": "execute at {actor} run tp @e[type=minecraft:zombie,distance=..8,limit=1] ~4 ~ ~-3"
+    "text": "execute at {actor} run tp @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] ~4 ~ ~-3"
    },
    {
     "verb": "slot",
@@ -455,7 +468,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 7
+    "ticks": 9
    },
    {
     "verb": "mark",
@@ -935,7 +948,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 7
+    "ticks": 9
    },
    {
     "verb": "mark",
@@ -1018,14 +1031,25 @@
    {
     "verb": "press",
     "hold": [
-     "sneak",
      "use"
     ],
     "ticks": 72
    },
    {
     "verb": "wait",
-    "ticks": 25
+    "ticks": 2
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 23
    },
    {
     "verb": "hit",
@@ -1102,57 +1126,69 @@
    "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/brewing/first 3",
    "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/brewing/first"
   ],
-  "set": "sparring",
+  "set": "arena",
   "pre": [
+   "clear {actor}",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
-   "data modify storage adapt:demo catch set value 0b"
+   "execute at {actor} run fill ~-2 ~-1 ~-7 ~2 ~-1 ~2 minecraft:stone",
+   "execute at {actor} run fill ~-2 ~ ~-7 ~2 ~4 ~2 minecraft:air",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..16] ~ -200 ~",
+   "gamemode survival {opponent}",
+   "execute at {actor} run tp {opponent} ~ ~ ~-4.8",
+   "item replace entity {opponent} hotbar.0 with minecraft:splash_potion[minecraft:potion_contents={potion:\"minecraft:poison\"}]",
+   "effect clear {actor} minecraft:poison",
+   "effect clear {opponent} minecraft:poison"
   ],
   "prelude": [
    {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.2,
-     -2.5
-    ]
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
    }
   ],
   "beats": [
    {
     "verb": "wait",
-    "ticks": 15
+    "ticks": 12
    },
    {
     "verb": "press",
     "hold": [
      "use"
     ],
-    "ticks": 100
+    "ticks": 90
    },
    {
     "verb": "wait",
-    "ticks": 25
+    "ticks": 12
+   },
+   {
+    "verb": "slot",
+    "index": 0,
+    "actor": "opponent"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     0.5
+    ],
+    "ticks": 3,
+    "actor": "opponent"
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:splash_potion ~ ~1.5 ~-1.8 {Motion:[0.0d,0.0d,0.6d],Item:{id:\"minecraft:splash_potion\",count:1,components:{\"minecraft:potion_contents\":{potion:\"minecraft:strong_swiftness\"}}}}"
+    "verb": "click",
+    "key": "use",
+    "actor": "opponent"
    },
    {
     "verb": "wait",
-    "ticks": 25
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} if entity @s[nbt={active_effects:[{id:\"minecraft:speed\"}]}] run data modify storage adapt:demo catch set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 60
+    "ticks": 22
    }
   ],
   "maxTicks": 195,
@@ -1165,15 +1201,23 @@
    },
    {
     "probe": "command",
-    "command": "data get storage adapt:demo catch",
     "op": "match",
-    "value": "contents: 1b",
-    "text": "the player gains the potion Speed from the shield"
+    "command": "execute if data entity {opponent} active_effects[{id:\"minecraft:poison\"}]",
+    "value": "Test passed",
+    "text": "the reflected poison splash reaches the original thrower"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "execute unless data entity {actor} active_effects[{id:\"minecraft:poison\"}]",
+    "value": "Test passed",
+    "text": "the player behind the shield remains free of poison"
    }
   ],
   "expect": {
-   "visual": "A helpful splash potion thrown at the raised shield is caught and taken in."
-  }
+   "visual": "The raised shield sends an incoming poison potion back to the player who threw it."
+  },
+  "opponent": true
  },
  "brewing-2": {
   "level": 3,
@@ -1436,7 +1480,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -1705,14 +1749,25 @@
    {
     "verb": "press",
     "hold": [
-     "sneak",
      "use"
     ],
     "ticks": 110
    },
    {
     "verb": "wait",
-    "ticks": 25
+    "ticks": 2
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 108
+   },
+   {
+    "verb": "wait",
+    "ticks": 23
    },
    {
     "verb": "hit",
@@ -1767,8 +1822,8 @@
     "probe": "command",
     "command": "data get storage adapt:demo familiar",
     "op": "match",
-    "value": "contents: (11[5-9]0|1[2-5]\\d0|1600)$",
-    "text": "the hit from behind costs less than the full 10 points but is never cut below 4"
+    "value": "contents: (1[45]\\d0|1600)$",
+    "text": "the remembered zombie's hit from behind is cut: at least 14 health is left, where an uncut hit leaves 13.6"
    }
   ],
   "expect": {
@@ -1961,7 +2016,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=va,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=va,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -1973,7 +2028,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=vb,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=vb,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -1985,7 +2040,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=vc,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=vc,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -2160,13 +2215,13 @@
   "set": "sparring",
   "pre": [
    "item replace entity {actor} weapon.offhand with minecraft:shield",
-   "execute at {actor} run summon minecraft:zombie ~3 ~ ~4 {NoAI:1b,Silent:1b,Tags:[\"kf_seed\"]}",
-   "execute at {actor} run summon minecraft:zombie ~3 ~ ~4 {NoAI:1b,Silent:1b,Tags:[\"kf_seed\"]}",
-   "execute at {actor} run summon minecraft:zombie ~3 ~ ~4 {NoAI:1b,Silent:1b,Tags:[\"kf_seed\"]}",
-   "execute at {actor} run summon minecraft:zombie ~3 ~ ~4 {NoAI:1b,Silent:1b,Tags:[\"kf_seed\"]}",
-   "execute at {actor} run summon minecraft:zombie ~3 ~ ~4 {NoAI:1b,Silent:1b,Tags:[\"kf_seed\"]}",
-   "execute at {actor} run summon minecraft:zombie ~3 ~ ~4 {NoAI:1b,Silent:1b,Tags:[\"kf_seed\"]}",
-   "execute as @e[tag=kf_seed] run damage @s 100 minecraft:player_attack by {actor}",
+   "adaptqa proof exploit {actor} mob zombie custom 3 0 4 0 noai wild",
+   "adaptqa proof exploit {actor} mob zombie custom 3 0 4 0 noai wild",
+   "adaptqa proof exploit {actor} mob zombie custom 3 0 4 0 noai wild",
+   "adaptqa proof exploit {actor} mob zombie custom 3 0 4 0 noai wild",
+   "adaptqa proof exploit {actor} mob zombie custom 3 0 4 0 noai wild",
+   "adaptqa proof exploit {actor} mob zombie custom 3 0 4 0 noai wild",
+   "execute at {actor} positioned ~3 ~ ~4 as @e[type=minecraft:zombie,distance=..2] run damage @s 100 minecraft:player_attack by {actor}",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..12]",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
@@ -2625,7 +2680,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 5
    }
   ],
   "maxTicks": 335,
@@ -2638,10 +2693,10 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt=!{Fire:-1s}]",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] Fire",
     "op": "match",
-    "value": "Test passed",
-    "text": "the zombie is on fire"
+    "value": "data: ([1-9]\\d*)s$",
+    "text": "the counter leaves the sword wielder burning from its own Fire Aspect enchantment"
    }
   ],
   "expect": {
@@ -2847,8 +2902,9 @@
      "offhand",
      "damage"
     ],
-    "op": "changed",
-    "text": "the shield durability moves as hits wear and mend it"
+    "op": "after<=",
+    "text": "after sixteen blocked hits the Unbreaking shield is mended back to its starting wear of 120 or less (a plain shield wears to about 137)",
+    "value": 120
    }
   ],
   "expect": {
@@ -2917,7 +2973,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 7
+    "ticks": 9
    },
    {
     "verb": "mark",
@@ -2950,9 +3006,9 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} if items entity @e[type=minecraft:zombie,distance=..10,limit=1] weapon.mainhand minecraft:iron_sword[enchantments={\"minecraft:sharpness\":2}]",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] equipment.mainhand.components.\"minecraft:enchantments\"",
     "op": "match",
-    "value": "Test passed",
+    "value": "\"minecraft:sharpness\": 2\\b",
     "text": "the zombie's Sharpness III sword reads Sharpness II"
    }
   ],
@@ -3097,7 +3153,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 7
+    "ticks": 9
    },
    {
     "verb": "mark",
@@ -3263,9 +3319,9 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt=!{Health:100.0f}]",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] Health",
     "op": "match",
-    "value": "Test passed",
+    "value": "data: [1-9]?\\d\\.\\d+f$",
     "text": "the clod hurts the zombie, which nothing else touches"
    }
   ],
@@ -3434,7 +3490,7 @@
     "probe": "command",
     "command": "execute at {actor} as @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] run data get entity @s Health",
     "op": "match",
-    "value": "entity data: 8\\d\\.",
+    "value": "entity data: ([1-8]?\\d)\\.",
     "text": "the zombie loses over 10 health: the counter plus the golem punch"
    }
   ],
@@ -3496,7 +3552,7 @@
    },
    {
     "verb": "command",
-    "text": "damage @e[tag=gb,limit=1] 4 minecraft:generic"
+    "text": "damage @e[tag=gb,limit=1,sort=nearest] 4 minecraft:generic"
    },
    {
     "verb": "wait",
@@ -3504,7 +3560,7 @@
    },
    {
     "verb": "command",
-    "text": "damage @e[tag=gb,limit=1] 4 minecraft:generic"
+    "text": "damage @e[tag=gb,limit=1,sort=nearest] 4 minecraft:generic"
    },
    {
     "verb": "wait",
@@ -3605,7 +3661,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 7
+    "ticks": 9
    },
    {
     "verb": "mark",
@@ -3631,6 +3687,13 @@
     "adaptation": "adapt:mutated/blocking/adapt/golemancy/third",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..12,nbt={Motion:[0.9d]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the golem punch throws the bashed zombie up at 0.9, far above the bash lift"
    }
   ],
   "expect": {
@@ -4159,7 +4222,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 7
+    "ticks": 9
    },
    {
     "verb": "mark",
@@ -4319,7 +4382,7 @@
   "pre": [
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b}",
-   "execute at {actor} run tp @e[type=minecraft:skeleton,distance=..24,limit=1] ~ ~ ~-25",
+   "execute at {actor} run tp @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] ~ ~ ~-25",
    "data modify storage adapt:demo spring set value 0"
   ],
   "prelude": [
@@ -4355,7 +4418,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -4394,8 +4457,8 @@
     "probe": "command",
     "command": "data get storage adapt:demo spring",
     "op": "match",
-    "value": "contents: -\\d+$",
-    "text": "the arrow now moves away from the player"
+    "value": "contents: -\\d{5,}$",
+    "text": "the arrow flies back off the shield at 1 block a tick or more (a plain shield bounce leaves about 0.2)"
    }
   ],
   "expect": {
@@ -4449,6 +4512,10 @@
      "sprint"
     ],
     "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
    },
    {
     "verb": "click",
@@ -4545,10 +4612,10 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} if entity @e[type=minecraft:cow,tag=fbc,distance=..14,scores={fbh=..183}]",
+    "command": "execute at {actor} if entity @e[type=minecraft:cow,tag=fbc,distance=..14,scores={fbh=..189}]",
     "op": "match",
     "value": "Test passed",
-    "text": "the bash that lands at the end of the drop takes at least 17 off the cow, where the same bash without the ability takes 15"
+    "text": "the bash that lands at the end of the 2.7 block drop takes at least 11 off the cow, where the same bash without the ability takes 9"
    }
   ],
   "expect": {
@@ -4570,7 +4637,8 @@
   ],
   "set": "arena",
   "pre": [
-   "item replace entity {actor} weapon.offhand with minecraft:shield"
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run gamerule fall_damage true"
   ],
   "prelude": [
    {
@@ -4606,6 +4674,10 @@
    {
     "verb": "wait",
     "ticks": 80
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run gamerule fall_damage false"
    },
    {
     "verb": "wait",
@@ -4717,7 +4789,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 50
+    "ticks": 20
    }
   ],
   "maxTicks": 196,
@@ -4730,10 +4802,10 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt=!{Fire:-1s}]",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] Fire",
     "op": "match",
-    "value": "Test passed",
-    "text": "the zombie is on fire"
+    "value": "data: ([1-9]\\d*)s$",
+    "text": "the zombie that struck the raised shield still has positive fire ticks"
    }
   ],
   "expect": {
@@ -4889,7 +4961,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 7
+    "ticks": 9
    },
    {
     "verb": "mark",
@@ -5385,7 +5457,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=va,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=va,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -5397,7 +5469,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=vb,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=vb,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -5479,7 +5551,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -5514,7 +5586,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -5549,7 +5621,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -5584,7 +5656,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -5680,7 +5752,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -5703,7 +5775,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -5726,7 +5798,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -5749,7 +5821,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1,sort=nearest] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
    },
    {
     "verb": "wait",
@@ -5771,7 +5843,21 @@
   ],
   "expect": {
    "visual": "The shield parries an arrow that lands well after it was raised."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "end rod sparks flash at the actor as the shield reads the arrow",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:end_rod"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "rift-1": {
   "level": 3,
@@ -6193,8 +6279,9 @@
   "pre": [
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
-   "execute at {actor} run fill ~-1 ~ ~-1 ~1 ~1 ~1 minecraft:water",
-   "data modify storage adapt:demo ink set value 0b"
+   "data modify storage adapt:demo ink set value 0b",
+   "execute at {actor} run fillbiome ~-8 ~-2 ~-8 ~8 ~6 ~8 minecraft:plains",
+   "weather rain 3000"
   ],
   "prelude": [
    {
@@ -6291,6 +6378,10 @@
    {
     "verb": "wait",
     "ticks": 17
+   },
+   {
+    "verb": "command",
+    "text": "weather clear"
    }
   ],
   "maxTicks": 255,
@@ -6306,7 +6397,7 @@
     "command": "data get storage adapt:demo ink",
     "op": "match",
     "value": "contents: 1b",
-    "text": "the parried zombie is blinded"
+    "text": "the zombie parried in the rain is blinded (rain keeps the actor wet without the water that sets off Ink Veil)"
    }
   ],
   "expect": {
@@ -6359,7 +6450,7 @@
     "hold": [
      "use"
     ],
-    "ticks": 200
+    "ticks": 300
    },
    {
     "verb": "wait",
@@ -6463,10 +6554,74 @@
    },
    {
     "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
     "ticks": 30
    }
   ],
-  "maxTicks": 272,
+  "maxTicks": 420,
   "assert": [
    {
     "probe": "fired",
@@ -6484,6 +6639,17 @@
     "op": "delta>",
     "value": 0,
     "text": "the blocked hits wear the shield, the mends are the rolls"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "guard",
+     "offhand",
+     "damage"
+    ],
+    "op": "delta<",
+    "value": 131,
+    "text": "twenty blocked hits wear the shield under the 140 they cost dry-rolled, so at least two wet repair rolls mended it"
    }
   ],
   "expect": {
@@ -6931,14 +7097,25 @@
    {
     "verb": "press",
     "hold": [
-     "sneak",
      "use"
     ],
     "ticks": 70
    },
    {
     "verb": "wait",
-    "ticks": 20
+    "ticks": 2
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 68
+   },
+   {
+    "verb": "wait",
+    "ticks": 18
    },
    {
     "verb": "command",
@@ -7091,7 +7268,7 @@
    },
    {
     "verb": "command",
-    "text": "execute store result storage adapt:demo flow int 100 run attribute {actor} minecraft:attack_speed get 100"
+    "text": "execute store result storage adapt:demo flow int 1 run attribute {actor} minecraft:attack_speed get 100"
    },
    {
     "verb": "wait",
@@ -7114,8 +7291,8 @@
     "probe": "command",
     "command": "data get storage adapt:demo flow",
     "op": "match",
-    "value": "contents: ([2-9]\\d\\d|\\d{4,})$",
-    "text": "attack speed climbs past the 1.6 of a bare sword"
+    "value": "contents: (16[6-9]|1[7-9]\\d|[2-9]\\d\\d|\\d{4,})$",
+    "text": "attack speed climbs past the 1.6 of a bare sword (stored x100; control 159, learned 207)"
    }
   ],
   "expect": {
@@ -7169,14 +7346,25 @@
    {
     "verb": "press",
     "hold": [
-     "sneak",
      "use"
     ],
     "ticks": 100
    },
    {
     "verb": "wait",
-    "ticks": 25
+    "ticks": 2
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 98
+   },
+   {
+    "verb": "wait",
+    "ticks": 23
    },
    {
     "verb": "mark",
@@ -7184,7 +7372,7 @@
    },
    {
     "verb": "command",
-    "text": "damage @e[tag=adapt_demo_pet,limit=1] 6 minecraft:generic"
+    "text": "damage @e[tag=adapt_demo_pet,limit=1,sort=nearest] 6 minecraft:generic"
    },
    {
     "verb": "wait",
@@ -7248,7 +7436,7 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
-   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1.0 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1.0 {Tags:[\"adapt_demo_pet\"],Sitting:1b,NoAI:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
    "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
   ],
   "prelude": [
@@ -7299,7 +7487,7 @@
    },
    {
     "verb": "command",
-    "text": "damage @e[tag=adapt_demo_pet,limit=1] 3 minecraft:mob_attack by @e[type=minecraft:zombie,limit=1,sort=nearest]"
+    "text": "damage @e[tag=adapt_demo_pet,limit=1,sort=nearest] 3 minecraft:mob_attack by @e[type=minecraft:zombie,limit=1,sort=nearest]"
    },
    {
     "verb": "wait",
@@ -7871,7 +8059,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 7
+    "ticks": 9
    },
    {
     "verb": "mark",
@@ -8135,6 +8323,123 @@
   ],
   "expect": {
    "visual": "A parry that spends counter stacks also presses slowness into the zombie."
+  }
+ },
+ "taming-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill blocking 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking taming",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/taming/first 3"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:air",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} run summon minecraft:wolf ~ ~ ~2.5 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run attribute @s minecraft:max_health base set 40",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Health set value 40.0f"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~0.4 ~1.2 {Motion:[0.0d,0.0d,1.5d]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "settled"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 160,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "execute at {actor} as @e[tag=adapt_demo_pet,limit=1,sort=nearest] run data get entity @s Health",
+    "op": "match",
+    "value": "entity data: 40\\.",
+    "text": "the wolf behind the raised shield keeps full health"
+   }
+  ],
+  "proofAssert": [
+   {
+    "text": "sparks flash at the wolf where the arrow is turned aside",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:crit"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   },
+   {
+    "text": "the wolf takes no hurt flash from the arrow",
+    "probe": "client",
+    "path": [
+     "seen",
+     "damage",
+     "mob"
+    ],
+    "op": "after<=",
+    "value": 0,
+    "since": "trigger",
+    "until": "settled"
+   }
+  ],
+  "expect": {
+   "visual": "An arrow fired at the wolf sitting behind the raised shield does it no harm."
   }
  }
 }

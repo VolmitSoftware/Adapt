@@ -30,9 +30,12 @@ class GameplayRunScriptTest(unittest.TestCase):
         self.assertIn('Multiplexor entrypoint missing: ' + argument + '/start.sh', result.stderr)
 
     def test_the_sibling_workspace_is_still_the_default(self) -> None:
+        # The script takes the nearest ancestor's sibling ServerMultiplexor (a worktree finds the main checkout's sibling).
+        found = next((directory.parent / 'ServerMultiplexor' for directory in [ROOT, *ROOT.parents]
+                      if (directory.parent / 'ServerMultiplexor' / 'start.sh').exists()), None)
+        if found is not None:
+            self.skipTest(f'{found} exists here, so the script would start a run')
         expected = str(ROOT.parent / 'ServerMultiplexor')
-        if (ROOT.parent / 'ServerMultiplexor' / 'start.sh').exists():
-            self.skipTest('the sibling workspace exists here, so the script would start a run')
         result = run_script('smoke')
         self.assertEqual(result.returncode, 2)
         self.assertIn('Multiplexor entrypoint missing: ' + expected + '/start.sh', result.stderr)

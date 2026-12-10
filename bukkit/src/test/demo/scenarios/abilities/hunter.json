@@ -96,7 +96,8 @@
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
    "adaptqa demo learn {actor} adapt:mutated/hunter/adapt/agility/second 3",
    "adaptqa demo luck {actor} adapt:mutated/hunter/adapt/agility/second",
-   "adaptqa demo trace {actor} adapt:mutated/hunter/adapt/agility/second"
+   "adaptqa demo trace {actor} adapt:mutated/hunter/adapt/agility/second",
+   "adaptqa demo config {actor} adapt:mutated/hunter/adapt/agility/second extraChanceByLevel 1"
   ],
   "set": "runway",
   "pre": [
@@ -109,7 +110,8 @@
    "execute at {actor} run gamerule mob_drops true",
    "scoreboard objectives add rkd dummy",
    "scoreboard players set {actor} rkd 0",
-   "execute at {actor} run effect clear {actor}"
+   "execute at {actor} run effect clear {actor}",
+   "execute at {actor} run fill ~-4 ~-1 ~-60 ~4 ~-1 ~2 minecraft:stone"
   ],
   "prelude": [
    {
@@ -125,7 +127,7 @@
    },
    {
     "verb": "look",
-    "yaw": 160,
+    "yaw": 180,
     "pitch": 0
    },
    {
@@ -134,19 +136,19 @@
      "forward",
      "sprint"
     ],
-    "ticks": 120
+    "ticks": 100
    },
    {
     "verb": "wait",
-    "ticks": 25
+    "ticks": 54
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ^ ^ ^1.8 {NoAI:1b,Silent:1b,Health:1.0f,Tags:[\"rkv\"]}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 0 0 -2.9 1 noai wild"
    },
    {
     "verb": "wait",
-    "ticks": 1
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -197,7 +199,7 @@
     "ticks": 20
    }
   ],
-  "maxTicks": 360,
+  "maxTicks": 450,
   "assert": [
    {
     "probe": "fired",
@@ -230,9 +232,9 @@
    "adaptqa demo learn {actor} adapt:mutated/hunter/adapt/agility/third 3",
    "adaptqa demo trace {actor} adapt:mutated/hunter/adapt/agility/third"
   ],
-  "set": "hunter-duel",
+  "set": "runway",
   "pre": [
-   "execute at {actor} run tp @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] ~9 ~ ~",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
    "effect give {actor} minecraft:invisibility 60 0 true"
   ],
   "prelude": [
@@ -245,35 +247,35 @@
   "beats": [
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 26
    },
    {
-    "verb": "press",
+    "verb": "keys",
     "hold": [
      "forward",
      "sprint"
     ],
-    "ticks": 70
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
+    "ticks": 20
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "tap",
-    "key": "sneak",
+    "verb": "keys",
+    "hold": [
+     "forward",
+     "sprint",
+     "sneak"
+    ],
     "ticks": 3
    },
    {
     "verb": "wait",
-    "ticks": 110
+    "ticks": 50
    }
   ],
-  "maxTicks": 240,
+  "maxTicks": 180,
   "assert": [
    {
     "probe": "fired",
@@ -288,8 +290,8 @@
      "z"
     ],
     "op": "delta<",
-    "value": -8,
-    "text": "the invisible slide carries the player well past a plain sprint start"
+    "value": -10.2,
+    "text": "the invisible slide, pushed 1.5x at its start, carries the player past 10.2 blocks from the start (same run without Ghost Slide about 9.64, with it about 10.79)"
    }
   ],
   "expect": {
@@ -431,7 +433,21 @@
   ],
   "expect": {
    "visual": "A wounded cow leaves a blood trail and the trail is chalked as ash marks on the ground that stay after it ends."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the chalk marks on the trail puff white ash for the hunter",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:white_ash"
+    ],
+    "op": "after>=",
+    "value": 2,
+    "since": "trigger"
+   }
+  ]
  },
  "architect-3": {
   "level": 3,
@@ -450,7 +466,11 @@
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:stone 8",
    "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
-   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] run attribute @s minecraft:knockback_resistance base set 1",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {Health:100f}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] run effect give @s minecraft:fire_resistance 60 0 true"
   ],
   "prelude": [
    {
@@ -509,7 +529,23 @@
    },
    {
     "verb": "wait",
-    "ticks": 116
+    "ticks": 16
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
    }
   ],
   "maxTicks": 240,
@@ -526,10 +562,17 @@
     "op": "match",
     "value": "Test passed",
     "text": "the stone block the player placed is under the zombie"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: ([0-6]?\\d|7[0-7])(\\.\\d+)?f$",
+    "text": "three sword hits on the zombie standing on the placed stone take it below 78 of 100 health (about 20 without the faster ramp, about 24 with it)"
    }
   ],
   "expect": {
-   "visual": "The player lays a stone block, a zombie stands on it, and sword hits on it build the Apex Predator ramp faster."
+   "visual": "The player lays a stone block, a zombie stands on it, and three sword hits on it climb the Apex Predator ramp faster."
   }
  },
  "axes-1": {
@@ -706,6 +749,13 @@
     "adaptation": "adapt:mutated/hunter/adapt/axes/second",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} active_effects[{id:\"minecraft:regeneration\"}].duration",
+    "op": "match",
+    "value": "data: ([3-9]\\d|\\d{3,})$",
+    "text": "the spent bark layer stretches Blood Frenzy's 120 tick regeneration by 60 ticks, so it still runs at the end (alone it has under 10 ticks left)"
    }
   ],
   "expect": {
@@ -978,6 +1028,13 @@
     "adaptation": "adapt:mutated/hunter/adapt/blocking/first",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} weapon.offhand minecraft:shield[minecraft:damage~{damage:{max:8}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "at least one of the three front hits is stopped before the shield takes it (three blocked hits wear the shield 12)"
    }
   ],
   "expect": {
@@ -1051,6 +1108,13 @@
     "adaptation": "adapt:mutated/hunter/adapt/blocking/second",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} weapon.offhand minecraft:shield[minecraft:damage~{damage:{max:6}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the golem hits wear the shield 6 or less (two plain blocked hits wear it 12)"
    }
   ],
   "expect": {
@@ -1139,6 +1203,13 @@
     "adaptation": "adapt:mutated/hunter/adapt/blocking/third",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:cow,distance=..32,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "(data: [0-3](\\.\\d+)?f$|^No entity was found)",
+    "text": "the sent-back arrow bends onto the fleeing cow and wounds it below the 4 health the sword left"
    }
   ],
   "expect": {
@@ -1166,12 +1237,12 @@
    "data modify storage adapt:demo eye set value 0b",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "execute at {actor} run kill @e[type=minecraft:zombie,distance=..8]",
-   "execute at {actor} run summon minecraft:spider ~-1.915 ~ ~-1.607 {NoAI:1b,Silent:1b,Health:0.5f}",
-   "execute at {actor} run summon minecraft:spider ~-1.250 ~ ~-2.165 {NoAI:1b,Silent:1b,Health:0.5f}",
-   "execute at {actor} run summon minecraft:spider ~-0.434 ~ ~-2.462 {NoAI:1b,Silent:1b,Health:0.5f}",
-   "execute at {actor} run summon minecraft:spider ~0.434 ~ ~-2.462 {NoAI:1b,Silent:1b,Health:0.5f}",
-   "execute at {actor} run summon minecraft:spider ~1.250 ~ ~-2.165 {NoAI:1b,Silent:1b,Health:0.5f}",
-   "execute at {actor} run summon minecraft:spider ~1.915 ~ ~-1.607 {NoAI:1b,Silent:1b,Health:0.5f}"
+   "adaptqa proof exploit {actor} mob spider custom -1.915 0 -1.607 0.5 noai wild",
+   "adaptqa proof exploit {actor} mob spider custom -1.250 0 -2.165 0.5 noai wild",
+   "adaptqa proof exploit {actor} mob spider custom -0.434 0 -2.462 0.5 noai wild",
+   "adaptqa proof exploit {actor} mob spider custom 0.434 0 -2.462 0.5 noai wild",
+   "adaptqa proof exploit {actor} mob spider custom 1.250 0 -2.165 0.5 noai wild",
+   "adaptqa proof exploit {actor} mob spider custom 1.915 0 -1.607 0.5 noai wild"
   ],
   "prelude": [],
   "beats": [
@@ -1508,7 +1579,7 @@
    "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 100",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {NoAI:1b,Health:100f}",
-   "execute at {actor} run summon minecraft:zombie ~-1.6 ~ ~-2.2 {NoAI:1b,Silent:1b,Tags:[\"other\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100f}"
+   "execute at {actor} run summon minecraft:zombie ~-1.6 ~ ~-2.2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,Tags:[\"other\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100f}"
   ],
   "prelude": [
    {
@@ -1595,6 +1666,13 @@
     "adaptation": "adapt:mutated/hunter/adapt/chronos/first",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,tag=!other,distance=..8,limit=1] Health",
+    "op": "match",
+    "value": "data: (7[0-2]|[0-6]\\d)(\\.\\d+)?f$",
+    "text": "the return hit keeps the 3 stacks, leaving the first zombie near 72 (a reset ramp leaves it near 74)"
    }
   ],
   "expect": {
@@ -1614,14 +1692,15 @@
    "adaptqa demo learn {actor} adapt:mutated/hunter/adapt/chronos/second 3",
    "adaptqa demo trace {actor} adapt:mutated/hunter/adapt/chronos/second"
   ],
-  "set": "hunter-duel",
+  "set": "runway",
   "pre": [
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..25] ~ -200 ~",
+   "execute at {actor} run fill ~-4 ~-1 ~-16 ~4 ~-1 ~4 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~ ~-16 ~4 ~4 ~4 minecraft:air",
    "effect clear {actor}",
-   "damage {actor} 8 minecraft:magic",
    "effect give {actor} minecraft:instant_health 1 3 true",
-   "attribute {actor} minecraft:knockback_resistance base set 1",
-   "scoreboard objectives add hmk dummy",
-   "scoreboard players set #d hmk 9999"
+   "execute at {actor} run summon minecraft:husk ~2 ~ ~-5 {Tags:[\"huntedHit\"],NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+   "scoreboard objectives add hmk dummy"
   ],
   "prelude": [
    {
@@ -1636,23 +1715,39 @@
   ],
   "beats": [
    {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0,
+    "ticks": 4
+   },
+   {
     "verb": "wait",
-    "ticks": 70
+    "ticks": 80
    },
    {
     "verb": "command",
-    "text": "execute store result score #a hmk run data get entity {actor} Pos[2] 100"
+    "text": "execute store result score #start hmk run data get entity {actor} Pos[2] 100"
    },
    {
     "verb": "press",
     "hold": [
-     "forward"
+     "forward",
+     "sprint"
     ],
-    "ticks": 14
+    "off": [],
+    "ticks": 22
    },
    {
     "verb": "wait",
-    "ticks": 18
+    "ticks": 24
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #walk hmk run data get entity {actor} Pos[2] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #walk hmk -= #start hmk"
    },
    {
     "verb": "mark",
@@ -1660,22 +1755,27 @@
    },
    {
     "verb": "command",
-    "text": "damage {actor} 22 minecraft:generic"
+    "text": "execute at {actor} run damage {actor} 16 minecraft:mob_attack by @e[type=minecraft:husk,tag=huntedHit,distance=..12,limit=1]"
+   },
+   {
+    "verb": "command",
+    "text": "data get entity {actor} Health"
    },
    {
     "verb": "wait",
-    "ticks": 12
+    "ticks": 155
    },
    {
     "verb": "press",
     "hold": [
      "sneak"
     ],
-    "ticks": 8
+    "off": [],
+    "ticks": 18
    },
    {
     "verb": "wait",
-    "ticks": 2
+    "ticks": 4
    },
    {
     "verb": "click",
@@ -1687,22 +1787,14 @@
    },
    {
     "verb": "command",
-    "text": "execute store result score #d hmk run data get entity {actor} Pos[2] 100"
+    "text": "execute store result score #actual hmk run data get entity {actor} Pos[2] 100"
    },
    {
     "verb": "command",
-    "text": "scoreboard players operation #d hmk -= #a hmk"
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "command",
-    "text": "attribute {actor} minecraft:knockback_resistance base set 0"
+    "text": "scoreboard players operation #actual hmk -= #start hmk"
    }
   ],
-  "maxTicks": 300,
+  "maxTicks": 380,
   "assert": [
    {
     "probe": "fired",
@@ -1712,10 +1804,24 @@
    },
    {
     "probe": "command",
-    "command": "scoreboard players get #d hmk",
+    "command": "scoreboard players get #walk hmk",
     "op": "match",
-    "value": "has -?([0-9]|[1-6][0-9]) \\[",
-    "text": "the sneak swap rewinds the player to where they stood before walking three blocks north (within 0.7 blocks)"
+    "value": "has -(?:[3-9]\\d\\d|\\d{4}) ",
+    "text": "both players sprinted at least three blocks away before the heavy hit"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #actual hmk",
+    "op": "match",
+    "value": "has -?(?:[0-9]|[1-8][0-9]) ",
+    "text": "the genuine sneak swap restored the actor to the marked location before the run"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Health",
+    "op": "match",
+    "value": "data: (?:19|20)(?:\\.\\d+)?f$",
+    "text": "the same rewind restored the actor's real pre-hit health"
    }
   ],
   "expect": {
@@ -1789,8 +1895,8 @@
     "probe": "command",
     "command": "data get entity {actor} Inventory[{Slot:1b}].components.\"minecraft:custom_data\"",
     "op": "match",
-    "value": "storedSeconds[^0-9]*(6[1-9]|[7-9][0-9]|[0-9]{3,})",
-    "text": "the clean kill banked extra seconds in the time bottle"
+    "value": "storedSeconds[^0-9]*([7-9][0-9]|[0-9]{3,})",
+    "text": "the clean kill banked extra seconds in the time bottle, 70 or more from 60 (Time Lord alone adds about 3 over the take)"
    }
   ],
   "expect": {
@@ -1988,7 +2094,7 @@
    "item replace entity {actor} hotbar.1 with minecraft:iron_ingot 3",
    "item replace entity {actor} hotbar.2 with minecraft:stick 2",
    "execute at {actor} run setblock ~2 ~ ~1 minecraft:crafting_table",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-1.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-1.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}]}"
   ],
   "prelude": [
    {
@@ -2417,7 +2523,21 @@
   ],
   "expect": {
    "visual": "A wild ravager stands out of sight and the action bar points to it with its distance and bearing."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the action bar reads out the ravager big game quarry with its distance (a vanilla client gets the text readout, not the outline)",
+    "probe": "client",
+    "path": [
+     "seen",
+     "actionbar",
+     "ravager:_"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "discovery-2": {
   "level": 3,
@@ -2454,13 +2574,6 @@
   ],
   "beats": [
    {
-    "verb": "press",
-    "hold": [
-     "sneak"
-    ],
-    "ticks": 120
-   },
-   {
     "verb": "wait",
     "ticks": 36
    },
@@ -2494,7 +2607,7 @@
    }
   ],
   "expect": {
-   "visual": "Sneaking, the player kills the first zombie they have ever noted and it is a clean trophy kill with a better chance of its head."
+   "visual": "Standing, the player kills the first zombie they have ever noted and it still counts as a clean trophy kill with a better chance of its head."
   }
  },
  "discovery-3": {
@@ -2540,16 +2653,16 @@
     "ticks": 20
    },
    {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
     "verb": "command",
     "text": "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] {NoAI:0b}"
    },
    {
     "verb": "wait",
     "ticks": 20
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
    },
    {
     "verb": "wait",
@@ -2567,7 +2680,21 @@
   ],
   "expect": {
    "visual": "A zombie walks into the snare and the action bar points to the caught zombie with its distance."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the action bar reads out the zombie caught in the snare with its distance (a vanilla client gets the text readout, not the edge marker)",
+    "probe": "client",
+    "path": [
+     "seen",
+     "actionbar",
+     "snared_zombie:_"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "enchanting-1": {
   "level": 3,
@@ -2667,10 +2794,10 @@
    "clear {actor} minecraft:enchanted_book",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "execute at {actor} run kill @e[type=minecraft:zombie,distance=..8]",
-   "execute at {actor} run summon minecraft:iron_golem ~-1.915 ~ ~-1.607 {NoAI:1b,Silent:1b,Health:0.5f}",
-   "execute at {actor} run summon minecraft:iron_golem ~-1.250 ~ ~-2.165 {NoAI:1b,Silent:1b,Health:0.5f}",
-   "execute at {actor} run summon minecraft:iron_golem ~-0.434 ~ ~-2.462 {NoAI:1b,Silent:1b,Health:0.5f}",
-   "execute at {actor} run summon minecraft:iron_golem ~0.434 ~ ~-2.462 {NoAI:1b,Silent:1b,Health:0.5f}",
+   "adaptqa proof exploit {actor} mob iron_golem custom -1.915 0 -1.607 0.5 noai wild",
+   "adaptqa proof exploit {actor} mob iron_golem custom -1.250 0 -2.165 0.5 noai wild",
+   "adaptqa proof exploit {actor} mob iron_golem custom -0.434 0 -2.462 0.5 noai wild",
+   "adaptqa proof exploit {actor} mob iron_golem custom 0.434 0 -2.462 0.5 noai wild",
    "data modify storage adapt:demo tome set value 0b"
   ],
   "prelude": [],
@@ -2848,7 +2975,21 @@
   ],
   "expect": {
    "visual": "A zombie in enchanted armor is wounded and the action bar names the enchantments on its gear while the player follows the trail."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the action bar names the trailed zombie's helmet enchantment (a vanilla client gets the text readout, not the floating text)",
+    "probe": "client",
+    "path": [
+     "seen",
+     "actionbar",
+     "zombie:_protection"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "excavation-1": {
   "level": 3,
@@ -2994,6 +3135,13 @@
     "adaptation": "adapt:mutated/hunter/adapt/excavation/second",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: (7[0-6]|[0-6]\\d)(\\.\\d+)?f$",
+    "text": "three hits from the shaft take the 100 health zombie below 77 (a plain ramp leaves it near 80)"
    }
   ],
   "expect": {
@@ -3039,7 +3187,7 @@
   "beats": [
    {
     "verb": "wait",
-    "ticks": 20
+    "ticks": 320
    },
    {
     "verb": "command",
@@ -3066,7 +3214,7 @@
     "ticks": 40
    }
   ],
-  "maxTicks": 195,
+  "maxTicks": 500,
   "assert": [
    {
     "probe": "fired",
@@ -3397,6 +3545,13 @@
     "adaptation": "adapt:mutated/hunter/adapt/herbalism/first",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} as @e[type=minecraft:bee,distance=..16] on target if entity @s[type=minecraft:zombie]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the bee is set on the zombie that hit the player"
    }
   ],
   "expect": {
@@ -3419,7 +3574,6 @@
   "set": "hunter-snare",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:tripwire_hook[minecraft:custom_data={PublicBukkitValues:{\"adapt:hunter-snare-item\":1b}},minecraft:custom_name={text:\"Hunter's Snare\",color:\"green\",italic:false}] 2",
-   "item replace entity {actor} weapon.offhand with minecraft:wheat 4",
    "execute at {actor} run summon minecraft:cow ~6 ~ ~-4 {Silent:1b}",
    "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] {NoAI:1b}"
   ],
@@ -3436,7 +3590,15 @@
   "beats": [
    {
     "verb": "wait",
-    "ticks": 34
+    "ticks": 32
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} weapon.offhand with minecraft:wheat 4"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
    },
    {
     "verb": "mark",
@@ -3448,7 +3610,15 @@
    },
    {
     "verb": "wait",
-    "ticks": 150
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} weapon.offhand with minecraft:air"
+   },
+   {
+    "verb": "wait",
+    "ticks": 148
    }
   ],
   "maxTicks": 276,
@@ -3464,7 +3634,7 @@
     "command": "execute at {actor} if entity @e[type=minecraft:cow,distance=..4]",
     "op": "match",
     "value": "Test passed",
-    "text": "the cow wandered to the baited snare"
+    "text": "the cow wandered to the baited snare (the wheat is held only for the placing click, so the player does not tempt it)"
    }
   ],
   "expect": {
@@ -3489,7 +3659,8 @@
   "pre": [
    "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
    "execute at {actor} run setblock ~ ~-1 ~ minecraft:grass_block",
-   "data modify storage adapt:demo res2 set value 0b"
+   "data modify storage adapt:demo res2 set value 0b",
+   "data modify storage adapt:demo res2a set value -1"
   ],
   "prelude": [
    {
@@ -3520,6 +3691,10 @@
     "text": "execute as {actor} if entity @s[nbt={active_effects:[{id:\"minecraft:resistance\"}]}] run data modify storage adapt:demo res2 set value 1b"
    },
    {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo res2a int 1 run data get entity {actor} active_effects[{id:\"minecraft:resistance\"}].amplifier"
+   },
+   {
     "verb": "wait",
     "ticks": 106
    }
@@ -3538,6 +3713,13 @@
     "op": "match",
     "value": "contents: 1b",
     "text": "the hit on grass leaves Resistance running"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo res2a",
+    "op": "match",
+    "value": "contents: ([4-9])$",
+    "text": "the hit on grass lifts the Resistance a level, to amplifier 4 (plain Hunter's Resistance at level 5 stops at 3)"
    }
   ],
   "expect": {
@@ -3561,7 +3743,8 @@
   "set": "hunter-duel",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
-   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "attribute {actor} minecraft:knockback_resistance base set 1"
   ],
   "prelude": [
    {
@@ -3584,12 +3767,8 @@
     "ticks": 10
    },
    {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 8
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~ ~1.5"
    },
    {
     "verb": "wait",
@@ -3609,11 +3788,16 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
     "ticks": 109
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0"
    }
   ],
   "maxTicks": 240,
@@ -3623,6 +3807,13 @@
     "adaptation": "adapt:mutated/hunter/adapt/kinetics/first",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[type=minecraft:zombie,distance=..8]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the spear hit lands with Lancer's full charge on top and kills the 20 health zombie (the plain frenzied hit leaves it near 4)"
    }
   ],
   "expect": {
@@ -3651,7 +3842,7 @@
   "prelude": [
    {
     "verb": "command",
-    "text": "execute at {actor} run tp @e[type=minecraft:iron_golem,distance=..12] ~ -200 ~"
+    "text": "execute at {actor} run kill @e[type=minecraft:iron_golem,distance=..12]"
    },
    {
     "verb": "command",
@@ -3797,8 +3988,13 @@
     "ticks": 2
    },
    {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -3813,12 +4009,9 @@
     ]
    },
    {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -3836,7 +4029,21 @@
   ],
   "expect": {
    "visual": "A spear lunge at a cow already bleeding on the blood trail pulls the player straight onto it."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the homing lunge onto the trailed cow bursts crit sparks at the player",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:crit"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "nether-1": {
   "level": 3,
@@ -3950,14 +4157,14 @@
   ],
   "set": "hunter-duel",
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
    "execute at {actor} run kill @e[type=minecraft:zombie,distance=..8]",
-   "execute at {actor} run summon minecraft:wither_skeleton ~-1.915 ~ ~-1.607 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:0.5f}",
-   "execute at {actor} run summon minecraft:wither_skeleton ~-1.250 ~ ~-2.165 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:0.5f}",
-   "execute at {actor} run summon minecraft:wither_skeleton ~-0.434 ~ ~-2.462 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:0.5f}",
-   "execute at {actor} run summon minecraft:wither_skeleton ~0.434 ~ ~-2.462 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:0.5f}",
-   "execute at {actor} run summon minecraft:wither_skeleton ~1.250 ~ ~-2.165 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:0.5f}",
-   "execute at {actor} run summon minecraft:wither_skeleton ~1.915 ~ ~-1.607 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:0.5f}",
+   "adaptqa proof exploit {actor} mob wither_skeleton custom -1.915 0 -1.607 0.5 noai wild",
+   "adaptqa proof exploit {actor} mob wither_skeleton custom -1.250 0 -2.165 0.5 noai wild",
+   "adaptqa proof exploit {actor} mob wither_skeleton custom -0.434 0 -2.462 0.5 noai wild",
+   "adaptqa proof exploit {actor} mob wither_skeleton custom 0.434 0 -2.462 0.5 noai wild",
+   "adaptqa proof exploit {actor} mob wither_skeleton custom 1.250 0 -2.165 0.5 noai wild",
+   "adaptqa proof exploit {actor} mob wither_skeleton custom 1.915 0 -1.607 0.5 noai wild",
    "clear {actor} minecraft:wither_skeleton_skull"
   ],
   "prelude": [],
@@ -4095,12 +4302,12 @@
     "probe": "command",
     "command": "clear {actor} minecraft:wither_skeleton_skull 0",
     "op": "match",
-    "value": "Found [1-9]",
-    "text": "a clean wither skeleton kill drops its skull, which Hunter sends to the inventory"
+    "value": "Found ([5-9]|[1-9]\\d) ",
+    "text": "each clean wither skeleton kill drops its skull into the inventory: five or more skulls from six kills (plain rolls rarely give more than one or two)"
    }
   ],
   "expect": {
-   "visual": "A sword sweep through a ring of wither skeletons kills each in one clean blow, and the kills drop wither skeleton skulls."
+   "visual": "Crouched axe blows through a ring of wither skeletons kill each in one clean blow, and the kills drop wither skeleton skulls."
   },
   "world": "minecraft:the_nether"
  },
@@ -4572,6 +4779,14 @@
     "text": "execute at {actor} run fill ~-2 ~ ~-1 ~2 ~3 ~-1 minecraft:stone"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..32,limit=1,sort=nearest] run data merge entity @s {NoAI:1b}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:cow,distance=..32,limit=1,sort=nearest] ~ ~ ~-3"
+   },
+   {
     "verb": "wait",
     "ticks": 10
    },
@@ -4581,7 +4796,15 @@
    },
    {
     "verb": "wait",
-    "ticks": 103
+    "ticks": 45
+   },
+   {
+    "verb": "mark",
+    "name": "hidden"
+   },
+   {
+    "verb": "wait",
+    "ticks": 58
    }
   ],
   "maxTicks": 240,
@@ -4594,8 +4817,23 @@
    }
   ],
   "expect": {
-   "visual": "A wall of stone rises between the player and the wounded cow and the cow shows as a red glow through it."
-  }
+   "visual": "A wall of stone rises between the player and the wounded cow, which stands still behind it and shows as a red glow through the stone."
+  },
+  "proofAssert": [
+   {
+    "text": "the still cow behind the stone wall glows for the hunter after its trail display has faded",
+    "probe": "client",
+    "path": [
+     "seen",
+     "flag",
+     "glow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "hidden",
+    "who": "mob"
+   }
+  ]
  },
  "pickaxe-3": {
   "level": 3,
@@ -4614,7 +4852,8 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
    "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
-   "execute at {actor} run setblock ~ ~ ~-1 minecraft:stone"
+   "execute at {actor} run setblock ~ ~ ~-1 minecraft:stone",
+   "data modify storage adapt:demo hide set value 0b"
   ],
   "prelude": [
    {
@@ -4643,6 +4882,10 @@
     "ticks": 30
    },
    {
+    "verb": "command",
+    "text": "effect give {actor} minecraft:resistance 1 0 true"
+   },
+   {
     "verb": "mark",
     "name": "trigger"
    },
@@ -4652,7 +4895,15 @@
    },
    {
     "verb": "wait",
-    "ticks": 115
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} if entity @s[nbt={active_effects:[{id:\"minecraft:resistance\"}]}] run data modify storage adapt:demo hide set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 75
    }
   ],
   "maxTicks": 240,
@@ -4662,11 +4913,33 @@
     "adaptation": "adapt:mutated/hunter/adapt/pickaxe/third",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo hide",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "two seconds after the hit the player still has the 4 second Stone Skin resistance; the 1 second resistance given before the hit (which keeps Hunter Resistance off) is gone"
    }
   ],
   "expect": {
    "visual": "Mid dig, a zombie hit adds a layer of Stone Skin to the player."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the hit taken right after the dig gives the player Stone Skin resistance",
+    "probe": "client",
+    "path": [
+     "seen",
+     "effect",
+     "Resistance"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger",
+    "who": "self"
+   }
+  ]
  },
  "ranged-2": {
   "level": 3,
@@ -4685,7 +4958,8 @@
    "item replace entity {actor} weapon.mainhand with minecraft:bow",
    "give {actor} minecraft:arrow 16",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 100",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {NoAI:1b,Health:100f}"
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {NoAI:1b,Health:100f}",
+   "data remove storage adapt:demo pin"
   ],
   "prelude": [
    {
@@ -4705,7 +4979,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 6
+    "ticks": 14
    },
    {
     "verb": "lookAt",
@@ -4728,15 +5002,15 @@
    },
    {
     "verb": "wait",
-    "ticks": 24
+    "ticks": 32
    },
    {
     "verb": "command",
-    "text": "execute at {actor} store result storage adapt:demo pin int 1000 run attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:movement_speed get"
+    "text": "execute at {actor} store result storage adapt:demo pin int 1 run attribute @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] minecraft:movement_speed get 1000"
    },
    {
     "verb": "wait",
-    "ticks": 94
+    "ticks": 86
    }
   ],
   "maxTicks": 240,
@@ -4752,7 +5026,7 @@
     "command": "data get storage adapt:demo pin",
     "op": "match",
     "value": "contents: 0$",
-    "text": "the arrow pinned the zombie in place"
+    "text": "the arrow pinned the zombie: its movement speed reads 0 (plain zombie 230 per mille)"
    }
   ],
   "expect": {
@@ -4775,7 +5049,8 @@
   "set": "hunter-golem",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:bow",
-   "give {actor} minecraft:arrow 16"
+   "give {actor} minecraft:arrow 16",
+   "execute at {actor} as @e[type=minecraft:iron_golem,distance=..8] run data merge entity @s {NoAI:1b}"
   ],
   "prelude": [
    {
@@ -4815,6 +5090,13 @@
     "adaptation": "adapt:mutated/hunter/adapt/ranged/third",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:iron_golem,distance=..8,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: (90\\.(?!0f)\\d+|[1-8]?\\d(\\.\\d+)?)f$",
+    "text": "the arrow takes 9.6 or more from the 100 health golem (a plain full-draw arrow takes 6 to 10 whole points)"
    }
   ],
   "expect": {
@@ -4836,9 +5118,13 @@
   ],
   "set": "hunter-wound",
   "pre": [
+   "execute at {actor} run fill ~-23 ~-1 ~-4 ~3 ~-1 ~4 minecraft:stone",
+   "execute at {actor} run fill ~-23 ~ ~-4 ~3 ~7 ~4 minecraft:air",
+   "execute at {actor} run fill ~-21 ~ ~-2 ~-21 ~6 ~2 minecraft:stone",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 4",
-   "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b,Health:8f,Tags:[\"prey\"]}"
+   "execute at {actor} run attribute @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] minecraft:max_health base set 100",
+   "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b,Health:53f,Tags:[\"prey\"]}"
   ],
   "prelude": [
    {
@@ -4870,6 +5156,10 @@
    {
     "verb": "wait",
     "ticks": 14
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get entity @e[type=minecraft:cow,tag=prey,limit=1] Health"
    },
    {
     "verb": "slot",
@@ -4904,6 +5194,13 @@
     "adaptation": "adapt:mutated/hunter/adapt/rift/first",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:cow,tag=prey,distance=..12]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the bleeding cow was pulled to the pearl's landing, about 20 blocks west, where the player arrived"
    }
   ],
   "expect": {
@@ -4924,21 +5221,44 @@
    "adaptqa demo learn {actor} adapt:mutated/hunter/adapt/rift/second 3",
    "adaptqa demo trace {actor} adapt:mutated/hunter/adapt/rift/second"
   ],
-  "set": "hunter-retreat",
+  "set": "hunter-duel",
   "pre": [
-   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "item replace entity {actor} hotbar.8 with minecraft:ender_pearl 4"
   ],
   "prelude": [
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 38
+    "pitch": 0
    }
   ],
   "beats": [
    {
     "verb": "wait",
     "ticks": 34
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
    },
    {
     "verb": "mark",
@@ -4950,7 +5270,35 @@
    },
    {
     "verb": "wait",
-    "ticks": 116
+    "ticks": 2
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 0,
+    "ticks": 3
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
    }
   ],
   "maxTicks": 240,
@@ -4960,10 +5308,20 @@
     "adaptation": "adapt:mutated/hunter/adapt/rift/second",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "rift.phase-step.blinks"
+    ],
+    "op": "delta>=",
+    "value": 2,
+    "text": "the hit makes the blink ready again, so a second blink lands inside Phase Step's cooldown"
    }
   ],
   "expect": {
-   "visual": "A zombie hit sets off Blood Frenzy and the player's Phase Step blink is ready to use again at once."
+   "visual": "The player blinks away, a zombie hit sets off Blood Frenzy, and Phase Step is ready again at once, so the player blinks straight back."
   }
  },
  "rift-3": {
@@ -5049,6 +5407,13 @@
     "adaptation": "adapt:mutated/hunter/adapt/rift/third",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..12]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the snared zombie was moved to the pearl's landing, about 34 blocks west, where the player arrived"
    }
   ],
   "expect": {
@@ -5282,7 +5647,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~ ~-1 ~-2 {NoAI:1b,Silent:1b,Health:0.5f,Tags:[\"seaz\"],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000,show_particles:0b}]}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 0 -1 -2 0.5 noai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tag @e[tag=adaptexploit,type=minecraft:zombie,limit=1,sort=nearest] add seaz"
    },
    {
     "verb": "wait",
@@ -5383,7 +5752,8 @@
   "set": "hunter-duel",
   "pre": [
    "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
-   "data modify storage adapt:demo invis set value 0b"
+   "data modify storage adapt:demo invis set value 0b",
+   "data modify storage adapt:demo amb set value 0b"
   ],
   "prelude": [
    {
@@ -5414,8 +5784,56 @@
     "text": "execute as {actor} if entity @s[nbt={active_effects:[{id:\"minecraft:invisibility\"}]}] run data modify storage adapt:demo invis set value 1b"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:0b}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] 1 minecraft:player_attack by {actor}"
+   },
+   {
     "verb": "wait",
-    "ticks": 106
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo amb set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo amb set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo amb set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo amb set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo amb set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 86
    }
   ],
   "maxTicks": 240,
@@ -5432,6 +5850,13 @@
     "op": "match",
     "value": "contents: 1b",
     "text": "the hit leaves the player invisible and the attackers drop them"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo amb",
+    "op": "match",
+    "value": "contents: 0b",
+    "text": "the zombie the hidden player strikes right after the ambush cannot take them as its target"
    }
   ],
   "expect": {
@@ -5519,7 +5944,8 @@
   "pre": [
    "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
    "effect give {actor} minecraft:invisibility 60 0 true",
-   "data modify storage adapt:demo mend set value 0b"
+   "data modify storage adapt:demo mend set value 0b",
+   "data modify storage adapt:demo menddur set value 0"
   ],
   "prelude": [
    {
@@ -5550,6 +5976,10 @@
     "text": "execute as {actor} if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run data modify storage adapt:demo mend set value 1b"
    },
    {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo menddur int 1 run data get entity {actor} active_effects[{id:\"minecraft:regeneration\"}].duration"
+   },
+   {
     "verb": "wait",
     "ticks": 106
    }
@@ -5568,6 +5998,13 @@
     "op": "match",
     "value": "contents: 1b",
     "text": "the hit while hidden leaves Regeneration running"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo menddur",
+    "op": "match",
+    "value": "contents: (1[89]\\d|[2-9]\\d\\d|\\d{4,})$",
+    "text": "ten ticks after the hit the Regeneration still has 180 or more ticks, doubled from Blood Frenzy's own 120 to 150"
    }
   ],
   "expect": {
@@ -5749,14 +6186,18 @@
    "adaptqa demo learn {actor} adapt:sword/lunge_strike 5",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
    "adaptqa demo learn {actor} adapt:mutated/hunter/adapt/swords/second 3",
+   "adaptqa demo config {actor} adapt:mutated/hunter/adapt/swords/second surgePerBlock 0.6",
    "adaptqa demo trace {actor} adapt:mutated/hunter/adapt/swords/second"
   ],
-  "set": "hunter-wound",
+  "set": "runway",
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b,Health:7f}",
-   "scoreboard objectives add adaptdemo dummy",
-   "scoreboard players set #tc0 adaptdemo 0"
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..20] ~ -200 ~",
+   "execute at {actor} run fill ~-3 ~-1 ~-18 ~3 ~-1 ~6 minecraft:stone",
+   "execute at {actor} run fill ~-3 ~ ~-18 ~3 ~5 ~6 minecraft:air",
+   "execute at {actor} run summon minecraft:husk ~0.35 ~ ~-2.6 {Tags:[\"trailCloserHusk\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:90.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}]}",
+   "item replace entity {actor} hotbar.0 with minecraft:air",
+   "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+   "scoreboard objectives add tcloser dummy"
   ],
   "prelude": [
    {
@@ -5770,8 +6211,13 @@
   ],
   "beats": [
    {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 15
+   },
+   {
     "verb": "wait",
-    "ticks": 15
+    "ticks": 24
    },
    {
     "verb": "click",
@@ -5779,19 +6225,23 @@
    },
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 15
    },
    {
     "verb": "command",
-    "text": "execute store result score #tc0 adaptdemo run data get entity {actor} Pos[2] 10"
+    "text": "data get entity @e[tag=trailCloserHusk,limit=1] Health"
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.7,
-     -2.5
-    ]
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~ ~2 180 12"
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 23
    },
    {
     "verb": "press",
@@ -5799,11 +6249,15 @@
      "forward",
      "sprint"
     ],
-    "ticks": 14
+    "ticks": 23
    },
    {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 9
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #start tcloser run data get entity {actor} Pos[2] 100"
    },
    {
     "verb": "mark",
@@ -5814,20 +6268,29 @@
     "key": "attack"
    },
    {
-    "verb": "wait",
-    "ticks": 50
-   },
-   {
-    "verb": "command",
-    "text": "execute store result score #tc adaptdemo run data get entity {actor} Pos[2] 10"
-   },
-   {
-    "verb": "command",
-    "text": "scoreboard players operation #tc0 adaptdemo -= #tc adaptdemo"
+    "verb": "press",
+    "hold": [],
+    "off": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 2
    },
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #end tcloser run data get entity {actor} Pos[2] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #start tcloser -= #end tcloser"
+   },
+   {
+    "verb": "command",
+    "text": "data get entity @e[tag=trailCloserHusk,limit=1] Health"
    }
   ],
   "maxTicks": 240,
@@ -5840,10 +6303,17 @@
    },
    {
     "probe": "command",
-    "command": "execute if score #tc0 adaptdemo matches 65..",
+    "command": "data get entity @e[tag=trailCloserHusk,limit=1] Health",
     "op": "match",
-    "value": "Test passed",
-    "text": "the sprinting sword hit on the trailed cow carries the hunter at least 6.5 blocks (Lunge Strike alone about 5.5)"
+    "value": "data: 8[0-5](?:\\.\\d+)?f$",
+    "text": "the wounded, trailed husk took the second genuine sword hit"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #start tcloser",
+    "op": "match",
+    "value": "has (?:[6-9]\\d\\d|\\d{4}) ",
+    "text": "the sprinting sword hit carried the player at least six blocks from the strike"
    }
   ],
   "expect": {
@@ -5875,7 +6345,7 @@
    },
    {
     "verb": "command",
-    "text": "damage {actor} 12 minecraft:generic"
+    "text": "damage {actor} 16 minecraft:generic"
    },
    {
     "verb": "wait",
@@ -5928,8 +6398,8 @@
     "probe": "command",
     "command": "data get storage adapt:demo wither",
     "op": "match",
-    "value": "contents: ([6-9]\\d|[1-9]\\d{2,})$",
-    "text": "the wither wound on the zombie outlasts the plain Witherblade timer"
+    "value": "contents: (1[3-9]\\d|[2-9]\\d\\d|\\d{4,})$",
+    "text": "the wither wound on the zombie runs at least 10 ticks past the plain Witherblade timer of 120, from the missing health"
    }
   ],
   "expect": {
@@ -6172,8 +6642,8 @@
     "probe": "command",
     "command": "data get entity @e[type=minecraft:cow,tag=kin,limit=1] Health",
     "op": "match",
-    "value": "data: [0-9](\\.\\d+)?f$",
-    "text": "the second cow standing nearby took part of the hit"
+    "value": "data: [0-4](\\.\\d+)?f$",
+    "text": "the second cow standing nearby took part of the hit: under 5 health left (6 without the ability)"
    }
   ],
   "expect": {
@@ -6270,6 +6740,7 @@
    "adaptqa demo learn {actor} adapt:tragoul/bone_harvest 5",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
    "adaptqa demo learn {actor} adapt:mutated/hunter/adapt/tragoul/third 3",
+   "adaptqa demo luck {actor} adapt:mutated/hunter/adapt/tragoul/third",
    "adaptqa demo trace {actor} adapt:mutated/hunter/adapt/tragoul/third"
   ],
   "set": "hunter-trophy",
@@ -6411,7 +6882,21 @@
   ],
   "expect": {
    "visual": "Sneaking, the player drops a ring of zombies in clean kills and a bone harvest globe drops with the trophies."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "more globes drop than the six kills could give from Bone Harvest alone",
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:block.amethyst_block.chime"
+    ],
+    "op": "after>=",
+    "value": 7,
+    "since": "trigger"
+   }
+  ]
  },
  "unarmed-1": {
   "level": 3,
@@ -6673,11 +7158,13 @@
    "adaptqa demo mutate {actor} hunter unarmed",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
    "adaptqa demo learn {actor} adapt:mutated/hunter/adapt/unarmed/third 3",
+   "adaptqa demo luck {actor} adapt:hunter/upgrade/stalkers_trail",
    "adaptqa demo trace {actor} adapt:mutated/hunter/adapt/unarmed/third"
   ],
   "set": "hunter-trophy",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:air",
+   "clear {actor} minecraft:rotten_flesh",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {NoAI:1b,Health:0.5f}"
   ],
   "prelude": [],
@@ -6792,6 +7279,10 @@
     "ticks": 12
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:item,distance=..8] {actor}"
+   },
+   {
     "verb": "wait",
     "ticks": 40
    }
@@ -6803,10 +7294,198 @@
     "adaptation": "adapt:mutated/hunter/adapt/unarmed/third",
     "op": "changed",
     "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:rotten_flesh 0",
+    "op": "match",
+    "value": "Found ([2-9]\\d|\\d{3,}) matching",
+    "text": "every bare-hand kill rolls a 5 flesh trophy (chance forced), so the pack holds 20 or more flesh; six zombies drop 12 at most alone"
    }
   ],
   "expect": {
    "visual": "The player punches a ring of zombies down bare-handed and trophies drop as if from clean kills."
+  }
+ },
+ "ranged-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill hunter 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} hunter ranged",
+   "adaptqa demo learn {actor} adapt:mutated/hunter/adapt/ranged/first 3"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:bow",
+   "item replace entity {actor} weapon.offhand with minecraft:compass[minecraft:custom_data={PublicBukkitValues:{\"adapt:hunter/tool/trackers_compass\":'{\"kinds\":[\"minecraft:cow\"],\"selected\":0,\"killed\":[]}'}}]",
+   "item replace entity {actor} hotbar.8 with minecraft:arrow 16",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-10 {NoAI:1b,Tags:[\"adapt_q\"]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.6,
+     1.3,
+     -9.5
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[tag=adapt_q,distance=..40,nbt={Health:10.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the arrow loosed beside the cow curves onto it"
+   }
+  ],
+  "proofAssert": [
+   {
+    "text": "the compass's cow glows for the hunter",
+    "probe": "client",
+    "path": [
+     "seen",
+     "flag",
+     "glow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "who": "mob"
+   },
+   {
+    "text": "the called arrow strikes the cow it was not aimed straight at",
+    "probe": "client",
+    "path": [
+     "seen",
+     "damage",
+     "mob"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ],
+  "expect": {
+   "visual": "With a Tracker's Compass set on cows in the off hand, the far cow glows gold, and an arrow loosed a little wide of it bends onto it."
+  }
+ },
+ "taming-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill hunter 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} hunter taming",
+   "adaptqa demo learn {actor} adapt:mutated/hunter/adapt/taming/first 3"
+  ],
+  "set": "taming-field",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:air",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-8 {NoAI:1b,Tags:[\"adapt_q\"]}",
+   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1.5 {Tags:[\"adapt_demo_pet\"]}",
+   "execute at {actor} run summon minecraft:wolf ~1.5 ~ ~1.5 {Tags:[\"adapt_demo_pet\"]}",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} weapon.mainhand with minecraft:compass[minecraft:custom_data={PublicBukkitValues:{\"adapt:hunter/tool/trackers_compass\":'{\"kinds\":[\"minecraft:cow\"],\"selected\":0,\"killed\":[]}'}}]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/hunter/adapt/taming/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[tag=adapt_q,distance=..40,nbt={Health:10.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the wolves run down the compass's cow on their own"
+   }
+  ],
+  "proofAssert": [
+   {
+    "text": "the pet wolves bite the cow the player never touched",
+    "probe": "client",
+    "path": [
+     "seen",
+     "damage",
+     "mob"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ],
+  "expect": {
+   "visual": "With a Tracker's Compass set on cows in hand, the player's two wolves run off and bring down the nearby cow on their own."
   }
  }
 }

@@ -1,10 +1,13 @@
 package art.arcane.adapt.clientui;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.component.ItemLore;
 
 final class SlotLooks {
     private SlotLooks() {
@@ -22,6 +25,14 @@ final class SlotLooks {
         CustomModelData data = stack.get(DataComponents.CUSTOM_MODEL_DATA);
         if (data != null) {
             entry.addProperty("customModelData", String.valueOf(data));
+        }
+        ItemLore lore = stack.get(DataComponents.LORE);
+        if (lore != null && !lore.lines().isEmpty()) {
+            JsonArray lines = new JsonArray();
+            for (Component line : lore.lines()) {
+                lines.add(line.getString());
+            }
+            entry.add("lore", lines);
         }
     }
 }

@@ -43,6 +43,15 @@ function usage() {
     'void-skin-absorption-baseline (reproduces a fixed bug on the old runtime).',
     'Same environment overrides as platform-run.sh; set ADAPT_QA_PREFIX to name instances. Unit logs and the plan are kept in',
     'build/gameplay/reports/suite-<platform>-<mc>-<epoch>-<pid>/.',
+    '',
+    'Ledger mode: bash bukkit/src/test/gameplay/platform-suite.sh [paper 26.3] --ledger <ids file|all> [--shards N] [--only-failed] [--ids a,b] [--ids-file f]',
+    '  Plans the ids (one per line, or a JSON array; "all" = every ledger id) with ledger-plan.mjs into build/proof/runs/<runId>/:',
+    '  ids that passed with an unchanged code hash are skipped, one skill (mutations by lead skill) stays on one shard.',
+    '  --only-failed keeps ids whose latest result is fail or blocked; --ids/--ids-file replace the ids file\'s list.',
+    '  Each non-empty shard runs platform-run.sh <platform> <mc> ledger-run with ADAPT_QA_PREFIX=adapt-proof-<shard>-, concurrently.',
+    '  Results: build/proof/results/<runId>-shard-<n>.json, reports in build/proof/reports/<runId>/. After the workers exit, any',
+    '  instance of this run still listed (adapt-proof-<shard>-<platform>-<mc>-r<pid>-*) is deleted, then ledger-plan.mjs summary prints.',
+    '  Defaults: paper 26.3. Exit status is non-zero when an id failed, a shard never reported an id, or an instance was left behind.',
   ]
   console.log(lines.join('\n'))
 }

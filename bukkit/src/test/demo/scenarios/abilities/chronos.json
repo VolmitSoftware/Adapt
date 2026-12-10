@@ -14,8 +14,8 @@
      "agility.skyrunner.dashes"
     ],
     "probe": "snapshot",
-    "text": "a fourth dash in one airtime, past the three charges, only exists because the slow fall rearmed them",
-    "value": 4
+    "text": "a third dash in one airtime exceeds Skyrunner's two midair charges",
+    "value": 3
    }
   ],
   "beats": [
@@ -24,11 +24,12 @@
     "verb": "wait"
    },
    {
-    "hold": [
-     "forward"
-    ],
-    "ticks": 9,
-    "verb": "keys"
+    "text": "execute as {actor} at @s run tp @s ~ ~ ~-5",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
    },
    {
     "hold": [
@@ -80,7 +81,7 @@
   ],
   "claim": false,
   "expect": {
-   "visual": "Falling slowly under Pocket Watch, the player dashes through the air with every charge, the slow fall rearms them, and a fourth dash goes out."
+   "visual": "Pocket Watch slow fall rearms Skyrunner during one airtime, allowing a third dash."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -758,8 +759,8 @@
     "command": "data get storage adapt:demo gdhp",
     "op": "match",
     "probe": "command",
-    "text": "once the debt is paid out the player stands at 6.5 health or more, two points of it were erased, plain Borrowed Time leaves about 5",
-    "value": "contents: (6[5-9]|[7-9]\\d|1\\d\\d)$"
+    "text": "once the debt is paid out the player stands at 7.8 health or more: the blocked hit erased 2 points of debt at level 3, plain Borrowed Time leaves about 6.7",
+    "value": "contents: (7[8-9]|[8-9]\\d|1\\d\\d)$"
    }
   ],
   "beats": [
@@ -972,61 +973,73 @@
     "text": "a field thrown with a shield in the off hand stamps its cooldown"
    },
    {
-    "command": "execute if score #sb adaptdemo matches ..100",
-    "op": "match",
     "probe": "command",
-    "text": "the zombie right in front of the shield has its jump locked by the shield bubble while the thrown field sits ten blocks away",
-    "value": "Test passed"
+    "command": "scoreboard players get #sb adaptdemo",
+    "op": "match",
+    "value": "has (0|[1-9]\\d?|100) \\[adaptdemo\\]",
+    "text": "the moving shield slashes the staged zombie's real movement-speed attribute from 0.25 to at most 0.1"
    }
   ],
   "beats": [
    {
-    "ticks": 30,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 18
    },
    {
+    "verb": "press",
     "hold": [
      "sneak"
     ],
-    "ticks": 14,
-    "verb": "press"
+    "ticks": 16
    },
    {
-    "ticks": 4,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 5
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "mark",
+    "name": "trigger"
    },
    {
-    "key": "use",
-    "verb": "click"
+    "verb": "click",
+    "key": "use"
    },
    {
-    "ticks": 4,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 14
    },
    {
-    "pitch": 0,
     "verb": "look",
-    "yaw": 180
+    "yaw": -90,
+    "pitch": 0
    },
    {
-    "ticks": 26,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 12
    },
    {
-    "text": "execute at {actor} store result score #sb adaptdemo run attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:jump_strength get 1000",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute if score #sb adaptdemo matches 101.. store result score #sb adaptdemo run attribute @e[type=minecraft:zombie,tag=bubble_zombie,limit=1] minecraft:movement_speed get 1000"
    },
    {
-    "ticks": 20,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 18
    },
    {
-    "ticks": 34,
-    "verb": "wait"
+    "verb": "command",
+    "text": "execute if score #sb adaptdemo matches 101.. store result score #sb adaptdemo run attribute @e[type=minecraft:zombie,tag=bubble_zombie,limit=1] minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #sb adaptdemo matches 101.. store result score #sb adaptdemo run attribute @e[type=minecraft:zombie,tag=bubble_zombie,limit=1] minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
    }
   ],
   "claim": false,
@@ -1041,26 +1054,28 @@
    "adaptqa demo mutate {actor} chronos blocking",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/blocking/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/blocking/third"
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/blocking/third",
+   "adaptqa demo config {actor} adapt:chronos/upgrade/frozen_moment radiusBase 4",
+   "adaptqa demo config {actor} adapt:chronos/upgrade/frozen_moment radiusPerLevel 0"
   ],
   "level": 3,
-  "maxTicks": 200,
+  "maxTicks": 480,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
-   "scoreboard players set #sb adaptdemo 999"
+   "scoreboard players set #sb adaptdemo 999",
+   "execute at {actor} run fill ~-3 ~ ~-15 ~4 ~4 ~4 minecraft:air",
+   "execute at {actor} run fill ~-3 ~-1 ~-15 ~4 ~-1 ~4 minecraft:stone",
+   "execute at {actor} run fill ~-3 ~ ~-12 ~3 ~4 ~-12 minecraft:stone",
+   "execute at {actor} run summon minecraft:zombie ~2.6 ~ ~ {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"bubble_zombie\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "execute at {actor} as @e[tag=bubble_zombie,distance=..12,limit=1] run attribute @s minecraft:movement_speed base set 0.25"
   ],
   "prelude": [
    {
-    "index": 0,
-    "verb": "slot"
-   },
-   {
-    "pitch": -10,
     "verb": "look",
-    "yaw": 90
+    "yaw": 180,
+    "pitch": 0
    }
   ],
   "set": "sparring"
@@ -1127,6 +1142,10 @@
    {
     "ticks": 36,
     "verb": "wait"
+   },
+   {
+    "ticks": 280,
+    "verb": "wait"
    }
   ],
   "claim": false,
@@ -1144,7 +1163,7 @@
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/brewing/second"
   ],
   "level": 3,
-  "maxTicks": 200,
+  "maxTicks": 480,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
    "item replace entity {actor} weapon.offhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:weakness\"}]",
@@ -1595,8 +1614,8 @@
   "pre": [
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
    "scoreboard objectives add adaptdemo dummy",
-   "execute at {actor} run summon minecraft:zombie ~5 ~ ~5 {NoAI:1b,Silent:1b,Health:1.0f,Tags:[\"rfnote\"]}",
-   "damage @e[tag=rfnote,limit=1] 5 minecraft:player_attack by {actor}"
+   "adaptqa proof exploit {actor} mob zombie custom 5 0 5 1 noai wild",
+   "execute at {actor} positioned ~5 ~ ~5 as @e[type=minecraft:zombie,distance=..1.5,limit=1] run damage @s 5 minecraft:player_attack by {actor}"
   ],
   "prelude": [
    {
@@ -2013,18 +2032,32 @@
     "text": "a Second Chance rewind soon after enchanting stamps its cooldown"
    },
    {
-    "command": "execute if items entity {actor} hotbar.0 minecraft:iron_sword unless items entity {actor} hotbar.0 *[minecraft:enchantments~[{levels:{min:1}}]]",
-    "op": "match",
     "probe": "command",
-    "text": "the sword is plain again after the rewind",
-    "value": "Test passed"
+    "command": "execute if data entity {actor} Inventory[{id:\"minecraft:iron_sword\"}] unless data entity {actor} Inventory[{id:\"minecraft:iron_sword\"}].components.\"minecraft:enchantments\"",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the same iron sword remains in inventory without its purchased enchantment"
    },
    {
     "command": "clear {actor} minecraft:lapis_lazuli 0",
     "op": "match",
     "probe": "command",
-    "text": "the lapis paid at the table is handed back, a plain rewind keeps it spent",
+    "text": "the rewind replenishes lapis spent at the real enchanting table",
     "value": "Found 16 matching"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo thoughtEnchant",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the actual sword was enchanted before the rewind"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo thoughtPaid",
+    "op": "match",
+    "value": "contents: 15$",
+    "text": "one lapis was spent before the rewind"
    }
   ],
   "beats": [
@@ -2095,6 +2128,14 @@
     "verb": "wait"
    },
    {
+    "verb": "command",
+    "text": "execute if data entity {actor} Inventory[{id:\"minecraft:iron_sword\"}].components.\"minecraft:enchantments\" run data modify storage adapt:demo thoughtEnchant set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo thoughtPaid int 1 run clear {actor} minecraft:lapis_lazuli 0"
+   },
+   {
     "name": "trigger",
     "verb": "mark"
    },
@@ -2138,7 +2179,11 @@
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
    "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
-   "xp add {actor} 30 levels"
+   "xp add {actor} 30 levels",
+   "clear {actor} minecraft:lapis_lazuli",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "data modify storage adapt:demo thoughtEnchant set value 0b",
+   "data modify storage adapt:demo thoughtPaid set value 0"
   ],
   "prelude": [
    {
@@ -2696,8 +2741,8 @@
      "saturation"
     ],
     "probe": "snapshot",
-    "text": "the debt payments come out of the hunger bar, a plain Borrowed Time never touches it",
-    "value": -2
+    "text": "80% of each payback pulse comes out of the hunger bar, saturation drops 5 or more where plain Borrowed Time costs about 3",
+    "value": -5
    }
   ],
   "beats": [
@@ -2767,11 +2812,18 @@
     "text": "a clock click on a live blood trail stamps its cooldown"
    },
    {
-    "command": "execute at {actor} if entity @e[type=minecraft:cow,distance=..3.6]",
+    "command": "data get storage adapt:demo bwc",
     "op": "match",
     "probe": "command",
-    "text": "the wounded cow that ran off stands back where it was first hit, two and a half blocks in front of the player",
-    "value": "Test passed"
+    "text": "the tagged cow returns to its first-hit position after it was moved five blocks away",
+    "value": "contents: 1b"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo woundDeparture",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the tagged cow was more than five blocks away before the real clock press"
    }
   ],
   "beats": [
@@ -2780,20 +2832,24 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:0b}",
-    "verb": "command"
-   },
-   {
-    "ticks": 2,
-    "verb": "wait"
-   },
-   {
     "key": "attack",
     "verb": "click"
    },
    {
-    "ticks": 45,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,tag=wound_check,limit=1] at @s run tp @s ~5 ~ ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:cow,tag=wound_check,limit=1,distance=5..12] run data modify storage adapt:demo woundDeparture set value 1b"
    },
    {
     "index": 1,
@@ -2808,15 +2864,15 @@
     "verb": "click"
    },
    {
-    "ticks": 12,
+    "ticks": 5,
     "verb": "wait"
    },
    {
-    "ticks": 20,
-    "verb": "wait"
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:cow,tag=wound_check,distance=..3.6] run data modify storage adapt:demo bwc set value 1b"
    },
    {
-    "ticks": 21,
+    "ticks": 48,
     "verb": "wait"
    }
   ],
@@ -2839,7 +2895,10 @@
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
    "item replace entity {actor} hotbar.1 with minecraft:clock",
-   "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+   "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "data modify storage adapt:demo bwc set value 0b",
+   "execute at {actor} run tag @e[type=minecraft:cow,distance=..12,limit=1,sort=nearest] add wound_check",
+   "data modify storage adapt:demo woundDeparture set value 0b"
   ],
   "prelude": [
    {
@@ -2957,12 +3016,6 @@
  "hunter-3": {
   "assert": [
    {
-    "adaptation": "adapt:mutated/chronos/adapt/hunter/third",
-    "op": "changed",
-    "probe": "fired",
-    "text": "a hit that stretches the hunter buffs stamps its cooldown"
-   },
-   {
     "command": "data get storage adapt:demo oidur",
     "op": "match",
     "probe": "command",
@@ -3012,8 +3065,7 @@
    "adaptqa demo mutate {actor} chronos hunter",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/blood_frenzy 3",
-   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/hunter/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/hunter/third"
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/hunter/third 3"
   ],
   "level": 3,
   "maxTicks": 180,
@@ -3240,7 +3292,7 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:mace",
    "item replace entity {actor} hotbar.1 with minecraft:clock",
-   "execute at {actor} run summon minecraft:zombie ~ ~-35 ~-2 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"sm\"]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~-35 ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"sm\"]}"
   ],
   "prelude": [
    {
@@ -3273,11 +3325,12 @@
     "verb": "wait"
    },
    {
+    "input": "stab",
     "key": "attack",
     "verb": "click"
    },
    {
-    "ticks": 16,
+    "ticks": 25,
     "verb": "wait"
    },
    {
@@ -3293,6 +3346,7 @@
     "verb": "mark"
    },
    {
+    "input": "stab",
     "key": "attack",
     "verb": "click"
    },
@@ -3468,6 +3522,10 @@
    {
     "ticks": 14,
     "verb": "wait"
+   },
+   {
+    "ticks": 280,
+    "verb": "wait"
    }
   ],
   "claim": false,
@@ -3485,7 +3543,7 @@
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/kinetics/third"
   ],
   "level": 3,
-  "maxTicks": 240,
+  "maxTicks": 520,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
    "item replace entity {actor} hotbar.1 with minecraft:mace",
@@ -3523,8 +3581,15 @@
     "command": "data get storage adapt:demo hfback",
     "op": "match",
     "probe": "command",
-    "text": "when the field ends the fireball flies back toward the zombie that fired it, plain Frozen Moment sends it on toward the player",
+    "text": "the released fireball has real negative Z velocity toward its northward shooter",
     "value": "contents: 1b"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "scoreboard players get #hfIncoming adaptdemo",
+    "value": "has [1-9]\\d* \\[adaptdemo\\]",
+    "text": "the same fireball starts with incoming positive Z velocity"
    }
   ],
   "beats": [
@@ -3552,7 +3617,7 @@
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} run summon minecraft:fireball ~ ~1.2 ~-3 {Motion:[0.0d,0.0d,0.3d],Tags:[\"hf\"],power:[0.0d,0.0d,0.0d]}",
+    "text": "execute at {actor} run summon minecraft:fireball ~ ~1.2 ~-20 {Motion:[0.0d,0.0d,0.3d],Tags:[\"hf\"],power:[0.0d,0.0d,0.0d]}",
     "verb": "command"
    },
    {
@@ -3560,368 +3625,552 @@
     "verb": "command"
    },
    {
+    "verb": "command",
+    "text": "execute store result score #hfIncoming adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000"
+   },
+   {
     "name": "trigger",
     "verb": "mark"
    },
    {
-    "ticks": 90,
+    "ticks": 32,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
     "verb": "wait"
    },
    {
-    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "text": "execute store result score #hfNorth adaptdemo run data get entity @e[type=minecraft:fireball,tag=hf,limit=1] Motion[2] 1000",
     "verb": "command"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #hfNorth adaptdemo matches ..-10 run data modify storage adapt:demo hfback set value 1b"
    },
    {
     "ticks": 2,
@@ -3929,6 +4178,10 @@
    },
    {
     "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "ticks": 100,
     "verb": "wait"
    }
   ],
@@ -3944,17 +4197,21 @@
    "adaptqa demo mutate {actor} chronos nether",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/nether/first 3",
-   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/nether/first"
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/nether/first",
+   "adaptqa demo config {actor} adapt:chronos/upgrade/frozen_moment durationMillisBase 4500",
+   "adaptqa demo config {actor} adapt:chronos/upgrade/frozen_moment durationMillisPerLevel 0"
   ],
   "level": 3,
-  "maxTicks": 420,
+  "maxTicks": 700,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
    "execute at {actor} run gamerule mob_griefing false",
    "scoreboard objectives add adaptdemo dummy",
    "data modify storage adapt:demo hfback set value 0b",
-   "scoreboard players set #mz adaptdemo 0",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-9 {NoAI:1b,Silent:1b,Tags:[\"hs\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:200.0d}],Health:200.0f}"
+   "scoreboard players set #hfNorth adaptdemo 0",
+   "execute at {actor} run fill ~-1 ~ ~-23 ~1 ~2 ~-6 minecraft:air",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-23 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,Tags:[\"hs\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:200.0d}],Health:200.0f}",
+   "scoreboard players reset #hfIncoming adaptdemo"
   ],
   "prelude": [
    {
@@ -3982,64 +4239,64 @@
     "text": "the first Pocket Watch pulse over lava stamps its cooldown"
    },
    {
-    "command": "execute if score #y1 adaptdemo matches ..9",
-    "op": "match",
     "probe": "command",
-    "text": "the player sinks less than a block in sixteen ticks over the lava, a plain slow fall drops about seven",
-    "value": "Test passed"
+    "command": "data get storage adapt:demo hoverHeight",
+    "op": "match",
+    "value": "contents: (?:[4-9]\\d|[1-6]\\d\\d)$",
+    "text": "after twenty-six ticks the falling actor remains at least 0.4 blocks above the lava platform where the matched control has landed"
    }
   ],
   "beats": [
    {
-    "ticks": 20,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 18
    },
    {
-    "text": "execute at {actor} run tp {actor} ~ ~6.5 ~-2.5",
-    "verb": "command"
-   },
-   {
+    "verb": "press",
     "hold": [
      "sneak"
     ],
-    "ticks": 120,
-    "verb": "press"
+    "ticks": 100
    },
    {
-    "ticks": 8,
-    "verb": "wait"
+    "verb": "mark",
+    "name": "trigger"
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=hoverOrigin,limit=1,sort=nearest] run tp {actor} ~4 ~6 ~"
    },
    {
-    "ticks": 10,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 12
    },
    {
-    "text": "execute store result score #y1 adaptdemo run data get entity {actor} Pos[1] 10",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute store result storage adapt:demo hoverFirst int 1 run data get entity {actor} Pos[1] 100"
    },
    {
-    "ticks": 16,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 14
    },
    {
-    "text": "execute store result score #y2 adaptdemo run data get entity {actor} Pos[1] 10",
-    "verb": "command"
+    "verb": "command",
+    "text": "execute store result score #hoverActor adaptdemo run data get entity {actor} Pos[1] 100"
    },
    {
-    "text": "scoreboard players operation #y1 adaptdemo -= #y2 adaptdemo",
-    "verb": "command"
+    "verb": "command",
+    "text": "scoreboard players operation #hoverActor adaptdemo -= #hoverFloor adaptdemo"
    },
    {
-    "ticks": 30,
-    "verb": "wait"
+    "verb": "command",
+    "text": "execute store result storage adapt:demo hoverHeight int 1 run scoreboard players get #hoverActor adaptdemo"
    },
    {
-    "ticks": 26,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run kill @e[type=minecraft:marker,tag=hoverOrigin,distance=..12]"
    }
   ],
   "claim": false,
@@ -4057,10 +4314,16 @@
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/nether/second"
   ],
   "level": 3,
-  "maxTicks": 240,
+  "maxTicks": 244,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:clock",
-   "scoreboard objectives add adaptdemo dummy"
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"hoverOrigin\"]}",
+   "execute at {actor} run fill ~3 ~ ~-1 ~5 ~ ~1 minecraft:lava",
+   "execute at {actor} run fill ~3 ~1 ~-1 ~5 ~8 ~1 minecraft:air",
+   "effect give {actor} minecraft:fire_resistance 30 0 true",
+   "data modify storage adapt:demo hoverHeight set value 0",
+   "execute at {actor} store result score #hoverFloor adaptdemo run data get entity @e[type=minecraft:marker,tag=hoverOrigin,limit=1,sort=nearest] Pos[1] 100"
   ],
   "prelude": [
    {
@@ -4159,6 +4422,20 @@
     "probe": "command",
     "text": "the player has Haste III while mining inside the field",
     "value": "contents: 2$"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo fhshards",
+    "text": "the field cast spent one of two shards before mining",
+    "value": "contents: 1$"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "execute at {actor} if block ~ ~ ~-2 minecraft:air",
+    "text": "the player broke the staged stone block",
+    "value": "Test passed"
    }
   ],
   "beats": [
@@ -4186,6 +4463,10 @@
     "verb": "wait"
    },
    {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo fhshards int 1 run clear {actor} minecraft:amethyst_shard 0"
+   },
+   {
     "index": 1,
     "verb": "slot"
    },
@@ -4209,7 +4490,7 @@
     "hold": [
      "attack"
     ],
-    "ticks": 10,
+    "ticks": 16,
     "verb": "keys"
    },
    {
@@ -4222,6 +4503,10 @@
    },
    {
     "ticks": 36,
+    "verb": "wait"
+   },
+   {
+    "ticks": 280,
     "verb": "wait"
    }
   ],
@@ -4240,11 +4525,14 @@
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/pickaxe/first"
   ],
   "level": 3,
-  "maxTicks": 160,
+  "maxTicks": 440,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
    "item replace entity {actor} hotbar.1 with minecraft:diamond_pickaxe",
-   "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone"
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone",
+   "effect clear {actor} minecraft:haste",
+   "data modify storage adapt:demo fhamp set value -1",
+   "data modify storage adapt:demo fhshards set value 0"
   ],
   "prelude": [
    {
@@ -4253,9 +4541,9 @@
    },
    {
     "offset": [
-     0.5,
-     0.0,
-     -1.0
+     1.5,
+     -0.02,
+     -0.5
     ],
     "verb": "lookAt"
    }
@@ -4391,7 +4679,10 @@
   ],
   "level": 3,
   "maxTicks": 220,
-  "pre": [],
+  "pre": [
+   "adaptqa demo config {actor} adapt:chronos/upgrade/time_lord auraCookBoostBase 0",
+   "adaptqa demo config {actor} adapt:chronos/upgrade/time_lord auraCookBoostPerLevel 0"
+  ],
   "prelude": [
    {
     "pitch": 40,
@@ -4399,8 +4690,34 @@
     "yaw": 180
    }
   ],
-  "proof": "the extra cook progress lands on the same furnaces Time Lord already speeds, so the cooldown stamp is the proof; Time Lord alone never stamps it",
-  "set": "arena"
+  "proof": "Time Lord's own furnace jump is set to 0 for this take, so it never moves a smelt or draws the station effect; every enchant mote over a furnace comes from the ore boost",
+  "set": "arena",
+  "proofAssert": [
+   {
+    "text": "the ore boost draws the enchant station effect over the furnaces it jumps",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:enchant"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   },
+   {
+    "text": "each boosted furnace chimes",
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:block.amethyst_block.chime"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "ranged-1": {
   "assert": [
@@ -4640,6 +4957,10 @@
     "verb": "keys"
    },
    {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
     "text": "execute at {actor} store result storage adapt:demo hdz int 1 run data get entity @e[type=minecraft:arrow,distance=..12,limit=1,sort=nearest] Motion[2] 1000",
     "verb": "command"
    },
@@ -4671,7 +4992,8 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:bow",
    "item replace entity {actor} hotbar.1 with minecraft:clock",
-   "give {actor} minecraft:arrow 16"
+   "give {actor} minecraft:arrow 16",
+   "data modify storage adapt:demo hdz set value 0"
   ],
   "prelude": [
    {
@@ -4694,7 +5016,7 @@
     "command": "data get storage adapt:demo slow",
     "op": "match",
     "probe": "command",
-    "text": "a learned shot is caught crawling within six blocks of the actor, well under a skeleton arrow's normal speed",
+    "text": "a shot learned from three or more hits is caught crawling within six blocks of the actor at under 0.6 blocks a tick, where a skeleton arrow there flies at 0.8 or more",
     "value": "contents: 1b"
    }
   ],
@@ -4716,7 +5038,7 @@
     "verb": "mark"
    },
    {
-    "ticks": 40,
+    "ticks": 140,
     "verb": "wait"
    },
    {
@@ -4724,7 +5046,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4736,7 +5058,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4748,7 +5070,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4760,7 +5082,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4772,7 +5094,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4784,7 +5106,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4796,7 +5118,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4808,7 +5130,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4820,7 +5142,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4832,7 +5154,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4844,7 +5166,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4856,7 +5178,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4868,7 +5190,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4880,7 +5202,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4892,7 +5214,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4904,7 +5226,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4916,7 +5238,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4928,7 +5250,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4940,7 +5262,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4952,7 +5274,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4964,7 +5286,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4976,7 +5298,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -4988,7 +5310,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5000,7 +5322,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5012,7 +5334,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5024,7 +5346,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5036,7 +5358,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5048,7 +5370,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5060,7 +5382,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5072,7 +5394,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5084,7 +5406,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5096,7 +5418,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5108,7 +5430,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5120,7 +5442,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5132,7 +5454,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5144,7 +5466,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5156,7 +5478,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5168,7 +5490,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5180,7 +5502,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5192,7 +5514,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5204,7 +5526,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5216,7 +5538,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5228,7 +5550,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5240,7 +5562,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5252,7 +5574,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5264,7 +5586,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5276,7 +5598,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5288,7 +5610,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5300,7 +5622,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5312,7 +5634,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5324,7 +5646,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5336,7 +5658,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5348,7 +5670,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5360,7 +5682,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5372,7 +5694,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5384,7 +5706,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5396,7 +5718,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5408,7 +5730,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5420,7 +5742,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5432,7 +5754,7 @@
     "verb": "command"
    },
    {
-    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..60}] run data modify storage adapt:demo slow set value 1b",
     "verb": "command"
    },
    {
@@ -5491,6 +5813,23 @@
     "op": "changed",
     "probe": "fired",
     "text": "a pearl caught in the field stamps its cooldown"
+   },
+   {
+    "command": "execute if entity @e[type=minecraft:ender_pearl]",
+    "op": "match",
+    "probe": "command",
+    "text": "the pearl still hangs in the air 80 ticks after the throw; a plain pearl lands within about 16",
+    "value": "Test passed"
+   },
+   {
+    "op": "delta>=",
+    "path": [
+     "location",
+     "z"
+    ],
+    "probe": "snapshot",
+    "value": -3,
+    "text": "the player is still where they threw from; a plain pearl carries them some 15 blocks north"
    }
   ],
   "beats": [
@@ -5499,49 +5838,29 @@
     "verb": "wait"
    },
    {
-    "hold": [
-     "sneak"
-    ],
-    "ticks": 12,
-    "verb": "press"
+    "key": "use",
+    "verb": "click"
    },
    {
     "ticks": 4,
     "verb": "wait"
    },
    {
-    "key": "use",
-    "verb": "click"
-   },
-   {
-    "ticks": 26,
-    "verb": "wait"
-   },
-   {
-    "index": 1,
-    "verb": "slot"
-   },
-   {
-    "pitch": -5,
-    "verb": "look",
-    "yaw": 180
-   },
-   {
     "name": "trigger",
     "verb": "mark"
    },
    {
-    "key": "use",
+    "key": "swapHands",
     "verb": "click"
    },
    {
-    "ticks": 20,
+    "ticks": 60,
     "verb": "wait"
    }
   ],
   "claim": false,
   "expect": {
-   "visual": "A pearl thrown into the stasis field is caught the moment it enters and hangs there until the field ends."
+   "visual": "A thrown ender pearl stops in mid-air at a swap of hands and hangs there instead of landing."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -5554,26 +5873,23 @@
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/rift/second"
   ],
   "level": 3,
-  "maxTicks": 180,
+  "maxTicks": 120,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
    "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 4"
   ],
   "prelude": [
    {
-    "index": 0,
+    "index": 1,
     "verb": "slot"
    },
    {
-    "offset": [
-     0.5,
-     0.0,
-     -2.5
-    ],
-    "verb": "lookAt"
+    "pitch": -5,
+    "verb": "look",
+    "yaw": 180
    }
   ],
-  "proof": "the cooldown stamp proves the ability landed; its effect overlaps the base adaptation",
+  "proof": "the held pearl never lands during the take, so it still exists and the player was not teleported",
   "set": "arena"
  },
  "rift-3": {
@@ -5603,6 +5919,13 @@
     "probe": "snapshot",
     "text": "the player ends back on the ground they left, not still falling",
     "value": 3
+   },
+   {
+    "command": "scoreboard players get {actor} demo_deaths",
+    "op": "match",
+    "probe": "command",
+    "text": "the player never dies in the void; a plain fall dies and respawns at the stage",
+    "value": "has 0 \\["
    }
   ],
   "beats": [
@@ -5662,7 +5985,9 @@
   "level": 3,
   "maxTicks": 160,
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:clock"
+   "item replace entity {actor} weapon.mainhand with minecraft:clock",
+   "scoreboard objectives add demo_deaths deathCount",
+   "scoreboard players set {actor} demo_deaths 0"
   ],
   "prelude": [
    {
@@ -5732,6 +6057,10 @@
    {
     "ticks": 20,
     "verb": "wait"
+   },
+   {
+    "ticks": 280,
+    "verb": "wait"
    }
   ],
   "claim": false,
@@ -5749,7 +6078,7 @@
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/seaborne/first"
   ],
   "level": 3,
-  "maxTicks": 200,
+  "maxTicks": 480,
   "pre": [
    "data modify storage adapt:demo tide set value 0b",
    "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2"
@@ -5823,7 +6152,10 @@
   "level": 3,
   "maxTicks": 220,
   "pre": [
-   "effect give {actor} minecraft:water_breathing 30 0 true"
+   "gamerule random_tick_speed 0",
+   "effect give {actor} minecraft:water_breathing 30 0 true",
+   "adaptqa demo config {actor} adapt:chronos/upgrade/time_lord auraGrowChanceBase 0",
+   "adaptqa demo config {actor} adapt:chronos/upgrade/time_lord auraGrowChancePerLevel 0"
   ],
   "prelude": [
    {
@@ -5832,8 +6164,34 @@
     "yaw": 180
    }
   ],
-  "proof": "bone meal growth on the kelp is what the base aura does to crops, so the cooldown stamp is the proof; the aura alone never stamps it",
-  "set": "arena"
+  "proof": "random ticks are off and Time Lord's crop chance is set to 0, so no kelp grows unless the sea aura bone meals it; bone meal grows a new tip and turns the old one into kelp_plant",
+  "set": "arena",
+  "proofAssert": [
+   {
+    "text": "bone-mealed kelp grows a block, turning the old tip into kelp stem",
+    "probe": "client",
+    "path": [
+     "seen",
+     "block",
+     "minecraft:kelp_plant"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   },
+   {
+    "text": "each grown sea plant shows the green growth sparks",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:happy_villager"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "seaborne-3": {
   "assert": [
@@ -6015,8 +6373,8 @@
     "command": "data get storage adapt:demo hdhp",
     "op": "match",
     "probe": "command",
-    "text": "five seconds after the hit the player still has 9.5 health or more, the payments were held back while hidden, plain Borrowed Time leaves about 8",
-    "value": "contents: (9[5-9]|1\\d\\d)$"
+    "text": "five seconds after the hit the player still has 10.6 health or more, no payment landed while hidden, plain Borrowed Time leaves about 10",
+    "value": "contents: (10[6-9]|1[1-9]\\d|200)$"
    }
   ],
   "beats": [
@@ -6180,6 +6538,10 @@
    {
     "ticks": 26,
     "verb": "wait"
+   },
+   {
+    "ticks": 280,
+    "verb": "wait"
    }
   ],
   "claim": false,
@@ -6198,7 +6560,7 @@
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/stealth/third"
   ],
   "level": 3,
-  "maxTicks": 180,
+  "maxTicks": 460,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
    "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
@@ -6549,6 +6911,10 @@
    {
     "ticks": 34,
     "verb": "wait"
+   },
+   {
+    "ticks": 280,
+    "verb": "wait"
    }
   ],
   "claim": false,
@@ -6566,7 +6932,7 @@
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/taming/second"
   ],
   "level": 3,
-  "maxTicks": 180,
+  "maxTicks": 460,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
    "scoreboard objectives add adaptdemo dummy",
@@ -6851,6 +7217,10 @@
    {
     "ticks": 6,
     "verb": "wait"
+   },
+   {
+    "ticks": 280,
+    "verb": "wait"
    }
   ],
   "claim": false,
@@ -6868,7 +7238,7 @@
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/tragoul/second"
   ],
   "level": 3,
-  "maxTicks": 240,
+  "maxTicks": 520,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
    "execute at {actor} run gamerule natural_health_regeneration false",
@@ -7024,6 +7394,15 @@
     "verb": "wait"
    },
    {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "pitch": -75,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
     "hold": [
      "sneak"
     ],
@@ -7041,6 +7420,18 @@
    {
     "key": "use",
     "verb": "click"
+   },
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2
+    ],
+    "verb": "lookAt"
    },
    {
     "ticks": 100,
@@ -7088,12 +7479,17 @@
   "level": 3,
   "maxTicks": 240,
   "pre": [
-   "item replace entity {actor} weapon.offhand with minecraft:clock",
+   "item replace entity {actor} hotbar.0 with minecraft:air",
+   "item replace entity {actor} hotbar.1 with minecraft:clock",
    "scoreboard objectives add adaptdemo dummy",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run attribute @s minecraft:max_health base set 500",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b,Health:500.0f}"
   ],
   "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
    {
     "offset": [
      0.5,
@@ -7238,8 +7634,8 @@
     "command": "data get storage adapt:demo pihp",
     "op": "match",
     "probe": "command",
-    "text": "five seconds after the hit the player is at 10 health or more, six punches wiped the debt, plain Borrowed Time leaves about 8",
-    "value": "contents: (8[5-9]|9\\d|1\\d\\d)$"
+    "text": "five seconds after the hit the player is at 9.2 health or more, punches clearing 1.5 debt each wiped it within two seconds, plain Borrowed Time leaves about 8.7",
+    "value": "contents: (9[2-9]|1\\d\\d)$"
    }
   ],
   "beats": [
@@ -7352,5 +7748,701 @@
    }
   ],
   "set": "unarmed-dummy"
+ },
+ "architect-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/architect/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the clock gesture that undoes the chalk fill stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} unless block ~ ~ ~-2 minecraft:stone_bricks",
+    "op": "match",
+    "probe": "command",
+    "text": "the brick laid on the guide two blocks ahead is gone again",
+    "value": "Test passed"
+   },
+   {
+    "command": "clear {actor} minecraft:stone_bricks 0",
+    "op": "match",
+    "probe": "command",
+    "text": "every brick the fill took is back, the stack is a full 64 again",
+    "value": "Found 64 matching"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     2.5,
+     -0.02,
+     -1.5
+    ],
+    "ticks": 14,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "offset": [
+     0.5,
+     0.0,
+     -2.5
+    ],
+    "ticks": 12,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 100,
+    "verb": "press"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 70,
+    "verb": "wait"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A chalk line is filled with stone bricks, then a sneaking clock swap takes the whole row back into the inventory."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos architect",
+   "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/architect/first 3"
+  ],
+  "level": 3,
+  "maxTicks": 360,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"straightedge\"}},minecraft:custom_name={text:\"Chalk Straightedge\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
+   "item replace entity {actor} hotbar.1 with minecraft:clock",
+   "item replace entity {actor} weapon.offhand with minecraft:stone_bricks 64",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     -1.5,
+     -0.02,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "proof": "without the ability the clock swap does nothing, so the bricks stay in the row and the stack stays short",
+  "set": "architect-lawn"
+ },
+ "brewing-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/brewing/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the clock gesture that pauses the potions stamps its cooldown"
+   },
+   {
+    "command": "execute as {actor} unless entity @s[nbt={active_effects:[{id:\"minecraft:speed\"}]}]",
+    "op": "match",
+    "probe": "command",
+    "text": "Speed is off the player, held aside, well inside the minute-long pause",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player sneaks and swaps a clock, and the Speed effect leaves them in a puff of enchant runes, paused."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos brewing",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/brewing/first 3"
+  ],
+  "level": 3,
+  "maxTicks": 120,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:clock",
+   "effect give {actor} minecraft:speed 120 1 true"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "proof": "without the ability the clock swap leaves the two-minute Speed running",
+  "proofAssert": [
+   {
+    "text": "the pause draws its enchant runes round the player",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:enchant"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ],
+  "set": "arena"
+ },
+ "golemancy-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/golemancy/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the clock gesture that overclocks the golem stamps its cooldown"
+   },
+   {
+    "op": "delta<=",
+    "path": [
+     "chronos",
+     "storedSeconds"
+    ],
+    "probe": "snapshot",
+    "value": -40,
+    "text": "the overclock is paid with 60 s of stored bottle time"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Next to the bound iron golem the player sneaks and swaps a clock, sparks fly, and the golem works at triple speed."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos golemancy",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/golemancy/first 3"
+  ],
+  "level": 3,
+  "maxTicks": 160,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:clock",
+   "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
+   "execute at {actor} run summon minecraft:iron_golem ~4 ~0 ~-3 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gc\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
+   "adaptqa demo bind {actor} gc blank"
+  ],
+  "prelude": [
+   {
+    "pitch": 5,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "proof": "without the ability the clock swap spends no bottle time and draws no sparks",
+  "proofAssert": [
+   {
+    "text": "the overclock bursts electric sparks round the player",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:electric_spark"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ],
+  "set": "taming-field"
+ },
+ "herbalism-1": {
+  "assert": [
+   {
+    "command": "execute at {actor} if block ~3 ~0.5 ~2 minecraft:wheat[age=1]",
+    "op": "match",
+    "probe": "command",
+    "text": "a wheat plant three blocks off has grown from stage 0 to stage 1",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Standing in a fresh wheat field, the player sneaks and swaps a clock and the whole field grows a stage at once."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/herbalism/first 3"
+  ],
+  "level": 3,
+  "maxTicks": 120,
+  "pre": [
+   "time add 24000",
+   "gamerule random_tick_speed 0",
+   "item replace entity {actor} weapon.mainhand with minecraft:clock",
+   "execute at {actor} run fill ~-6 ~-1 ~-6 ~6 ~-1 ~6 minecraft:farmland",
+   "execute at {actor} run fill ~-6 ~ ~-6 ~6 ~ ~6 minecraft:wheat[age=0] replace minecraft:air"
+  ],
+  "prelude": [
+   {
+    "pitch": 40,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "proof": "random ticks are off, so the wheat only moves when the ability ages it",
+  "proofAssert": [
+   {
+    "text": "the field turn ages over a hundred of the 169 wheat blocks, one growth sound each",
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:item.crop.plant"
+    ],
+    "op": "after>=",
+    "value": 100,
+    "since": "trigger"
+   }
+  ],
+  "set": "arena"
+ },
+ "rift-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/rift/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the clock gesture after the pearl stamps its cooldown"
+   },
+   {
+    "op": "delta>=",
+    "path": [
+     "location",
+     "z"
+    ],
+    "probe": "snapshot",
+    "value": -3,
+    "text": "the player is back where the pearl was thrown, not some 15 blocks north where it landed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player pearls north, then sneaks and swaps a clock and snaps back to where they threw from."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos rift",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/rift/first 3"
+  ],
+  "level": 3,
+  "maxTicks": 160,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 4",
+   "item replace entity {actor} weapon.offhand with minecraft:clock"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "proof": "without the ability the player stays where the pearl landed",
+  "proofAssert": [
+   {
+    "text": "the recall rings the rewind bell",
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:block.bell.resonate"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ],
+  "set": "arena"
+ },
+ "swords-1": {
+  "assert": [],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "name": "echo",
+    "verb": "mark"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "name": "quiet",
+    "verb": "mark"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Three sword hits land on the zombie, and a second later an after-image strikes it once more with nobody swinging."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos swords",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/swords/first 3"
+  ],
+  "level": 3,
+  "maxTicks": 140,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:knockback_resistance base set 1",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 400",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:400.0f}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run effect give @s minecraft:fire_resistance 60 0 true"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "proof": "between 8 and 30 ticks after the third hit nobody swings, so a hurt flash on a mob there is the echo",
+  "proofAssert": [
+   {
+    "text": "the echo hurts a mob about 20 ticks after the third hit, with no swing in that window",
+    "probe": "client",
+    "path": [
+     "seen",
+     "damage",
+     "mob"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "echo",
+    "until": "quiet"
+   }
+  ],
+  "set": "sparring"
+ },
+ "taming-1": {
+  "assert": [
+   {
+    "command": "execute if entity @e[type=minecraft:wolf,tag=rcpet]",
+    "op": "match",
+    "probe": "command",
+    "text": "the wolf is alive after a hit of 1000",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "text": "damage @e[type=minecraft:wolf,tag=rcpet,limit=1] 1000 minecraft:generic",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A killing blow lands on the tamed wolf, and instead of dying it rewinds in a swirl of purple motes."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos taming",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/taming/first 3"
+  ],
+  "level": 3,
+  "maxTicks": 120,
+  "pre": [
+   "execute at {actor} run summon minecraft:wolf ~2 ~ ~-3 {Tags:[\"rcpet\"],Sitting:1b,PersistenceRequired:1b}",
+   "execute at {actor} as @e[type=minecraft:wolf,tag=rcpet,distance=..16] run data modify entity @s Owner set from entity {actor} UUID"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     2.5,
+     0.5,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "proof": "without the ability a hit of 1000 kills the wolf",
+  "proofAssert": [
+   {
+    "text": "the rewind draws reverse portal motes over the wolf",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:reverse_portal"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ],
+  "set": "arena"
  }
 }

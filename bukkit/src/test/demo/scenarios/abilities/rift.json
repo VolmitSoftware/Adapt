@@ -123,7 +123,14 @@
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:ender_pearl 1",
    "item replace entity {actor} hotbar.1 with minecraft:amethyst_shard 1",
-   "item replace entity {actor} hotbar.2 with minecraft:emerald 1"
+   "item replace entity {actor} hotbar.2 with minecraft:emerald 1",
+   "scoreboard objectives add gatemove dummy",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"spr_gate_begins\"]}",
+   "execute at {actor} run fill ~-4 ~-1 ~-42 ~4 ~-1 ~3 minecraft:stone",
+   "clear {actor} minecraft:ender_eye",
+   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:stone",
+   "data modify storage adapt:demo gateActuallyBound set value 0",
+   "execute at {actor} run fill ~-4 ~ ~-42 ~4 ~3 ~-3 minecraft:air"
   ],
   "prelude": [
    {
@@ -186,8 +193,13 @@
    },
    {
     "verb": "window",
-    "action": "shift",
+    "action": "click",
     "slot": 0
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 45
    },
    {
     "verb": "wait",
@@ -224,11 +236,36 @@
     "ticks": 5
    },
    {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     -0.05,
+     -0.5
+    ],
+    "ticks": 3
+   },
+   {
     "verb": "click",
     "key": "attack"
    },
    {
     "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "data get entity {actor} SelectedItem"
+   },
+   {
+    "verb": "command",
+    "text": "execute if data entity {actor} SelectedItem.components.\"minecraft:custom_data\".PublicBukkitValues run data modify storage adapt:demo gateActuallyBound set value 1"
+   },
+   {
+    "verb": "press",
+    "hold": [],
+    "off": [
+     "sneak"
+    ],
     "ticks": 2
    },
    {
@@ -257,21 +294,11 @@
      "forward",
      "sprint"
     ],
-    "ticks": 90
+    "ticks": 74
    },
    {
     "verb": "wait",
-    "ticks": 50
-   },
-   {
-    "verb": "look",
-    "yaw": 0,
-    "pitch": 10,
-    "ticks": 12
-   },
-   {
-    "verb": "wait",
-    "ticks": 6
+    "ticks": 64
    },
    {
     "verb": "mark",
@@ -282,8 +309,20 @@
     "key": "use"
    },
    {
+    "verb": "press",
+    "hold": [],
+    "off": [
+     "forward"
+    ],
+    "ticks": 1
+   },
+   {
     "verb": "wait",
     "ticks": 55
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #returned gatemove if entity @e[tag=spr_gate_begins,distance=..4,limit=1]"
    }
   ],
   "maxTicks": 274,
@@ -303,6 +342,20 @@
     "op": "delta>=",
     "value": 1,
     "text": "the gate returns the player in under 60 ticks, well before the full channel could end"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #returned gatemove",
+    "op": "match",
+    "value": "has (1) \\[gatemove\\]",
+    "text": "the sprinting cast reaches the actual bound start before the ordinary channel can finish"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo gateActuallyBound",
+    "op": "match",
+    "value": "contents: 1$",
+    "text": "the crafted eye remains in hand with product item data after binding"
    }
   ],
   "expect": {
@@ -2030,7 +2083,12 @@
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:ender_pearl 1",
    "item replace entity {actor} hotbar.1 with minecraft:amethyst_shard 1",
-   "item replace entity {actor} hotbar.2 with minecraft:emerald 1"
+   "item replace entity {actor} hotbar.2 with minecraft:emerald 1",
+   "scoreboard objectives add gatemove dummy",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"gate_begins\"]}",
+   "clear {actor} minecraft:ender_eye",
+   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:stone",
+   "data modify storage adapt:demo gateActuallyBound set value 0"
   ],
   "prelude": [
    {
@@ -2093,8 +2151,13 @@
    },
    {
     "verb": "window",
-    "action": "shift",
+    "action": "click",
     "slot": 0
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 45
    },
    {
     "verb": "wait",
@@ -2131,11 +2194,36 @@
     "ticks": 5
    },
    {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     -0.05,
+     -0.5
+    ],
+    "ticks": 3
+   },
+   {
     "verb": "click",
     "key": "attack"
    },
    {
     "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "data get entity {actor} SelectedItem"
+   },
+   {
+    "verb": "command",
+    "text": "execute if data entity {actor} SelectedItem.components.\"minecraft:custom_data\".PublicBukkitValues run data modify storage adapt:demo gateActuallyBound set value 1"
+   },
+   {
+    "verb": "press",
+    "hold": [],
+    "off": [
+     "sneak"
+    ],
     "ticks": 2
    },
    {
@@ -2186,6 +2274,10 @@
    {
     "verb": "wait",
     "ticks": 56
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #returned gatemove if entity @e[tag=gate_begins,distance=..4,limit=1]"
    }
   ],
   "maxTicks": 265,
@@ -2205,6 +2297,20 @@
     "op": "delta>=",
     "value": 1,
     "text": "the gate returns the player before a full channel could end"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #returned gatemove",
+    "op": "match",
+    "value": "has (1) \\[gatemove\\]",
+    "text": "the actual early teleport returns the actor to the original gate anchor"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo gateActuallyBound",
+    "op": "match",
+    "value": "contents: 1$",
+    "text": "the crafted eye remains in hand with product item data after binding"
    }
   ],
   "expect": {
@@ -2933,7 +3039,21 @@
   ],
   "expect": {
    "visual": "A creature you tag with Ender Taglock shows its Insight stats and stays outlined for you through walls."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the tagged zombie glows for the actor",
+    "probe": "client",
+    "path": [
+     "seen",
+     "flag",
+     "glow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "who": "mob"
+   }
+  ]
  },
  "discovery-3": {
   "level": 3,
@@ -2941,6 +3061,7 @@
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
+   "adapt clear stats player={actor}",
    "adapt set skill rift 30 player={actor}",
    "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} rift discovery",
@@ -2949,9 +3070,8 @@
    "adaptqa demo learn {actor} adapt:mutated/rift/adapt/discovery/third 3",
    "adaptqa demo trace {actor} adapt:mutated/rift/adapt/discovery/third"
   ],
-  "set": "discovery-structure-approach",
+  "set": "arena",
   "pre": [
-   "execute at {actor} rotated ~ 0 positioned ^ ^ ^195 run spreadplayers ~ ~ 0 1 false {actor}",
    "clear {actor}",
    "effect clear {actor}",
    "effect give {actor} minecraft:night_vision 60 0 true",
@@ -2983,90 +3103,61 @@
    "item replace entity {actor} enderchest.25 with minecraft:air",
    "item replace entity {actor} enderchest.26 with minecraft:air"
   ],
-  "prelude": [
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 10
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-3 ~-1 ~-18 ~3 ~4 ~3 minecraft:deepslate_bricks"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-2 ~ ~-17 ~2 ~3 ~2 minecraft:air"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run setblock ~1 ~2 ~-6 minecraft:soul_lantern"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run setblock ~-1 ~2 ~-12 minecraft:soul_lantern"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run kill @e[type=!minecraft:player,distance=..24]"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run tp {actor} ~ ~ ~ 180 10"
-   },
-   {
-    "verb": "wait",
-    "ticks": 80
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 10
-   }
-  ],
+  "prelude": [],
   "beats": [
    {
+    "verb": "command",
+    "text": "adaptqa demo ruin-interior {actor}"
+   },
+   {
     "verb": "wait",
-    "ticks": 20
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-1 ~-1 ~-16 ~1 ~-1 ~2 minecraft:stone"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-1 ~ ~-16 ~1 ~3 ~2 minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run kill @e[type=#minecraft:undead,distance=..24]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run kill @e[tag=ruinDiamond,distance=..24]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 110
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:item ~ ~0.2 ~-15 {Item:{id:\"minecraft:diamond\",count:3},PickupDelay:200s,Tags:[\"ruinDiamond\"]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:item ~ ~0.2 ~-15 {Item:{id:\"minecraft:diamond\",count:3},PickupDelay:200s}"
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
     "verb": "press",
     "hold": [
      "sneak"
     ],
-    "ticks": 70
+    "ticks": 110
    },
    {
     "verb": "wait",
-    "ticks": 80
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 25,
-    "ticks": 10
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
+    "ticks": 105
    }
   ],
-  "maxTicks": 400,
+  "maxTicks": 520,
   "assert": [
    {
     "probe": "fired",
@@ -3080,6 +3171,30 @@
     "op": "match",
     "value": "Test passed",
     "text": "inside the ancient city the actor has found, the diamonds fifteen blocks away go into the ender chest while the actor sneaks to arm the magnet, beyond Pocket Realm's plain reach of twelve"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[tag=ruinDiamond,distance=..24]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the staged diamond stack left the ground"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.trailblazer.structure.minecraft:ancient_city"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "text": "ordinary exploration recorded the generated city in this take"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo ruin-interior-receipt {actor}",
+    "op": "match",
+    "value": "RUIN_INTERIOR world=\\S+ uuid=\\S+ seed=-?\\d+ structure=minecraft:ancient_city .*grindstoneReference=true",
+    "text": "the actor remained at the same verified city site recorded for both takes"
    }
   ],
   "expect": {
@@ -3438,7 +3553,9 @@
   "set": "arena",
   "pre": [
    "item replace entity {actor} hotbar.8 with minecraft:ender_pearl 4",
-   "execute at {actor} run fill ~-3 ~-9 ~-6 ~3 ~-1 ~2 minecraft:dirt"
+   "execute at {actor} run fill ~-4 ~ ~-45 ~4 ~22 ~-2 minecraft:dirt",
+   "execute at {actor} run setblock ~ ~27 ~ minecraft:stone",
+   "execute at {actor} run tp {actor} ~ ~28 ~"
   ],
   "prelude": [
    {
@@ -3512,8 +3629,8 @@
      "y"
     ],
     "op": "delta<=",
-    "value": -3,
-    "text": "the player dropped down the dug shaft"
+    "value": -8,
+    "text": "the player dropped down the dug shaft, below where the blink alone lands"
    }
   ],
   "expect": {
@@ -3536,7 +3653,9 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 8",
    "execute at {actor} run fill ~-5 ~-1 ~-14 ~5 ~-1 ~-6 minecraft:dirt",
-   "execute at {actor} run gamerule fall_damage true"
+   "execute at {actor} run gamerule fall_damage true",
+   "scoreboard objectives add eb dummy",
+   "scoreboard players set #min eb 999"
   ],
   "prelude": [
    {
@@ -3573,7 +3692,127 @@
    },
    {
     "verb": "wait",
-    "ticks": 55
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h eb run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #min eb < #h eb"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h eb run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #min eb < #h eb"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h eb run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #min eb < #h eb"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h eb run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #min eb < #h eb"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h eb run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #min eb < #h eb"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h eb run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #min eb < #h eb"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h eb run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #min eb < #h eb"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h eb run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #min eb < #h eb"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h eb run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #min eb < #h eb"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h eb run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #min eb < #h eb"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
    },
    {
     "verb": "wait",
@@ -3596,6 +3835,13 @@
     "op": "delta>=",
     "value": 0,
     "text": "the pearl landing on dirt costs no health"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #min eb matches 195..",
+    "op": "match",
+    "value": "Test passed",
+    "text": "health never drops below 19.5 after the pearl lands on dirt (a plain pearl landing costs 5)"
    }
   ],
   "expect": {
@@ -3779,6 +4025,16 @@
     "op": "delta<=",
     "value": -2,
     "text": "the player swapped to where the golem stood"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "z"
+    ],
+    "op": "delta>=",
+    "value": -4,
+    "text": "the player landed on the golem's spot, not out at the pearl's own landing point"
    }
   ],
   "expect": {
@@ -3809,7 +4065,7 @@
     "verb": "lookAt",
     "offset": [
      0.5,
-     1.2,
+     0.45,
      -2.0
     ]
    }
@@ -3834,7 +4090,7 @@
     "verb": "lookAt",
     "offset": [
      0.5,
-     1.2,
+     0.45,
      -2.0
     ],
     "ticks": 2
@@ -3946,7 +4202,9 @@
    "item replace entity {actor} enderchest.24 with minecraft:air",
    "item replace entity {actor} enderchest.25 with minecraft:air",
    "item replace entity {actor} enderchest.26 with minecraft:air",
-   "execute at {actor} run setblock ~ ~-1 ~-2 minecraft:farmland"
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:air",
+   "execute at {actor} run setblock ~ ~-1 ~-2 minecraft:dirt",
+   "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 1"
   ],
   "prelude": [
    {
@@ -3962,7 +4220,7 @@
    },
    {
     "verb": "command",
-    "text": "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 1"
+    "text": "execute at {actor} run setblock ~ ~-1 ~-2 minecraft:farmland"
    },
    {
     "verb": "slot",
@@ -5625,13 +5883,13 @@
    "item replace entity {actor} weapon.mainhand with minecraft:bow",
    "item replace entity {actor} inventory.0 with minecraft:arrow 16",
    "item replace entity {actor} hotbar.8 with minecraft:ender_pearl 4",
-   "execute at {actor} run summon minecraft:husk ~1 ~ ~-58 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:20.0f}"
+   "execute at {actor} run summon minecraft:husk ~1 ~ ~-54 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:20.0f}"
   ],
   "prelude": [
    {
     "verb": "look",
-    "yaw": 180,
-    "pitch": 0
+    "yaw": -178.94,
+    "pitch": 0.66
    }
   ],
   "beats": [
@@ -5647,10 +5905,6 @@
     "ticks": 24
    },
    {
-    "verb": "wait",
-    "ticks": 16
-   },
-   {
     "verb": "press",
     "hold": [
      "use",
@@ -5659,7 +5913,13 @@
     "ticks": 3
    },
    {
-    "verb": "wait",
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "off": [
+     "jump"
+    ],
     "ticks": 4
    },
    {
@@ -5675,27 +5935,13 @@
     "ticks": 3
    },
    {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
     "verb": "press",
     "hold": [
      "use"
     ],
-    "ticks": 5
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     1.5,
-     1.0,
-     -57.5
+    "off": [
+     "jump"
     ],
-    "ticks": 3
-   },
-   {
-    "verb": "wait",
     "ticks": 10
    },
    {
@@ -6543,7 +6789,9 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
    "execute at {actor} run kill @e[type=minecraft:armor_stand,distance=..32]",
    "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 8",
-   "data modify storage adapt:demo decoy set value 0b"
+   "data modify storage adapt:demo decoy set value 0b",
+   "execute at {actor} run kill @e[type=minecraft:marker,tag=adapt_proof_origin,distance=..64]",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"adapt_proof_origin\"]}"
   ],
   "prelude": [
    {
@@ -6585,7 +6833,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:armor_stand,distance=..24] run data modify storage adapt:demo decoy set value 1b"
+    "text": "execute at {actor} as @e[type=minecraft:marker,tag=adapt_proof_origin,distance=..64,limit=1] at @s if entity @e[type=minecraft:armor_stand,distance=..3] run data modify storage adapt:demo decoy set value 1b"
    },
    {
     "verb": "wait",
@@ -7241,7 +7489,8 @@
    },
    {
     "verb": "click",
-    "key": "use"
+    "key": "use",
+    "input": "sneakUse"
    },
    {
     "verb": "wait",
@@ -7366,7 +7615,8 @@
   "set": "arena",
   "pre": [
    "item replace entity {actor} hotbar.8 with minecraft:ender_pearl 4",
-   "item replace entity {actor} weapon.mainhand with minecraft:bone 8"
+   "item replace entity {actor} weapon.mainhand with minecraft:bone 8",
+   "data modify storage adapt:demo servant set value 0b"
   ],
   "prelude": [
    {
@@ -7436,7 +7686,15 @@
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 17
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..6] run data modify storage adapt:demo servant set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 23
    },
    {
     "verb": "wait",
@@ -7453,9 +7711,9 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..6]",
+    "command": "data get storage adapt:demo servant",
     "op": "match",
-    "value": "Test passed",
+    "value": "contents: 1b",
     "text": "the skeletal servant arrived beside the player after the blink"
    }
   ],
@@ -7567,6 +7825,7 @@
    "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} rift tragoul",
    "adaptqa demo learn {actor} adapt:tragoul/bone_harvest 3",
+   "adaptqa demo luck {actor} adapt:tragoul/bone_harvest",
    "adaptqa demo learn {actor} adapt:mutated/rift/adapt/tragoul/third 3",
    "adaptqa demo trace {actor} adapt:mutated/rift/adapt/tragoul/third"
   ],
@@ -7600,9 +7859,12 @@
    "item replace entity {actor} enderchest.25 with minecraft:air",
    "item replace entity {actor} enderchest.26 with minecraft:air",
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_sword",
-   "execute at {actor} run summon minecraft:husk ~-1.5 ~ ~-1.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1.0f}",
-   "execute at {actor} run summon minecraft:husk ~0.5 ~ ~-2.2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1.0f}",
-   "execute at {actor} run summon minecraft:husk ~2.5 ~ ~-1.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1.0f}",
+   "adaptqa proof exploit {actor} mob husk custom -1.5 0 -1.5 0 noai wild",
+   "execute at {actor} positioned ~-1.5 ~ ~-1.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {Tags:[\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1.0f}",
+   "adaptqa proof exploit {actor} mob husk custom 0.5 0 -2.2 0 noai wild",
+   "execute at {actor} positioned ~0.5 ~ ~-2.2 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {Tags:[\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1.0f}",
+   "adaptqa proof exploit {actor} mob husk custom 2.5 0 -1.5 0 noai wild",
+   "execute at {actor} positioned ~2.5 ~ ~-1.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {Tags:[\"adaptexploit\",\"adaptnatural\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1.0f}",
    "gamerule mob_drops true"
   ],
   "prelude": [
@@ -7810,7 +8072,15 @@
    "adaptqa demo trace {actor} adapt:mutated/rift/adapt/unarmed/second"
   ],
   "set": "sparring",
-  "pre": [],
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "item replace entity {actor} weapon.mainhand with minecraft:air",
+   "item replace entity {actor} weapon.offhand with minecraft:air",
+   "gamemode survival {opponent}",
+   "execute at {actor} run tp {opponent} ~ ~ ~-2.3",
+   "item replace entity {opponent} weapon.mainhand with minecraft:iron_sword",
+   "scoreboard objectives add pdx dummy"
+  ],
   "prelude": [
    {
     "verb": "look",
@@ -7821,15 +8091,42 @@
   "beats": [
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 15
+   },
+   {
+    "verb": "lookAt",
+    "actor": "opponent",
+    "offset": [
+     0.5,
+     1.35,
+     0.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #start pdx run data get entity {actor} Pos[0] 100"
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
+    "verb": "click",
+    "actor": "opponent",
+    "key": "attack"
+   },
+   {
     "verb": "wait",
-    "ticks": 100
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #end pdx run data get entity {actor} Pos[0] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #end pdx -= #start pdx"
    }
   ],
   "maxTicks": 230,
@@ -7841,18 +8138,26 @@
     "text": "a phased step aside stamps its cooldown"
    },
    {
+    "probe": "command",
+    "op": "match",
+    "command": "scoreboard players get #end pdx",
+    "value": "has (-?[1-9]\\d{2,}) \\[pdx\\]",
+    "text": "the genuine attack moves the learned defender sideways by at least one block"
+   },
+   {
     "probe": "snapshot",
     "path": [
-     "location",
-     "x"
+     "health"
     ],
-    "op": "changed",
-    "text": "the player stepped sideways out of the hit"
+    "op": "after==",
+    "value": 20,
+    "text": "the connected sword attack leaves the learned defender at full health"
    }
   ],
   "expect": {
    "visual": "With empty hands, a melee hit can pass through you as you phase a step aside."
-  }
+  },
+  "opponent": true
  },
  "unarmed-3": {
   "level": 3,
@@ -7949,5 +8254,322 @@
   "expect": {
    "visual": "Drops from mobs you kill with bare hands go straight into your ender chest, as Void Magnet would send them."
   }
+ },
+ "herbalism-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill rift 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} rift herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/rift/adapt/herbalism/first 3"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:air",
+   "execute at {actor} run setblock ~ ~-1 ~-2 minecraft:farmland",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:wheat[age=7]",
+   "execute at {actor} run setblock ~2 ~-1 ~-2 minecraft:end_stone",
+   "execute at {actor} run setblock ~2 ~ ~-2 minecraft:chorus_flower[age=0]",
+   "execute at {actor} run fill ~2 ~1 ~-2 ~2 ~3 ~-2 minecraft:air"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.2,
+     -1.5
+    ],
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 160,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~2 ~ ~-2 minecraft:chorus_plant",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the chorus flower rose a block and left a stem where it stood"
+   }
+  ],
+  "proofAssert": [
+   {
+    "text": "the flower block turns into a chorus stem as it grows",
+    "probe": "client",
+    "path": [
+     "seen",
+     "block",
+     "minecraft:chorus_plant"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   },
+   {
+    "text": "reverse portal motes rise from the grown flower",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:reverse_portal"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ],
+  "expect": {
+   "visual": "Breaking a ripe wheat crop makes the chorus flower beside it grow one block taller."
+  }
+ },
+ "discovery-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill rift 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} rift discovery",
+   "adaptqa demo learn {actor} adapt:rift/upgrade/pocket_realm 3",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 5",
+   "adaptqa demo learn {actor} adapt:mutated/rift/adapt/discovery/first 3"
+  ],
+  "set": "discovery-structure-approach",
+  "pre": [
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"ws0\"]}",
+   "tp @e[tag=ws0] {actor}",
+   "execute at @e[tag=ws0] run forceload add ~ ~",
+   "adaptqa demo set sparring",
+   "adaptqa demo actor {actor}",
+   "clear {actor}",
+   "effect clear {actor}",
+   "effect give {actor} minecraft:night_vision 60 0 true",
+   "item replace entity {actor} weapon.mainhand with minecraft:book[minecraft:custom_data={PublicBukkitValues:{\"adapt:discovery/tool/explorers_atlas\":\"INSTANCE\"}}]"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=ws0] at @s rotated ~ 0 positioned ^ ^ ^130 run forceload add ~-96 ~-96 ~96 ~96"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=ws0] at @s rotated ~ 0 positioned ^ ^ ^310 run forceload add ~-96 ~-96 ~96 ~96"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=ws0] at @s rotated ~ 0 positioned ^ ^ ^490 run forceload add ~-96 ~-96 ~96 ~96"
+   },
+   {
+    "verb": "wait",
+    "ticks": 300
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=ws0] at @s rotated ~ 0 positioned ~ ~10 ~ run summon minecraft:marker ^ ^ ^40 {Tags:[\"wg\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s rotated as @e[tag=ws0] rotated ~ 0 run summon minecraft:marker ^ ^ ^8 {Tags:[\"wg\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s rotated as @e[tag=ws0] rotated ~ 0 run summon minecraft:marker ^ ^ ^16 {Tags:[\"wg\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s rotated as @e[tag=ws0] rotated ~ 0 run summon minecraft:marker ^ ^ ^32 {Tags:[\"wg\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s rotated as @e[tag=ws0] rotated ~ 0 run summon minecraft:marker ^ ^ ^64 {Tags:[\"wg\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s rotated as @e[tag=ws0] rotated ~ 0 run summon minecraft:marker ^ ^ ^128 {Tags:[\"wg\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s rotated as @e[tag=ws0] rotated ~ 0 run summon minecraft:marker ^ ^ ^256 {Tags:[\"wg\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s rotated as @e[tag=ws0] rotated ~ 0 run summon minecraft:marker ^8 ^ ^ {Tags:[\"wg\",\"wl\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg,tag=!wl] at @s rotated as @e[tag=ws0] rotated ~ 0 run summon minecraft:marker ^-8 ^ ^ {Tags:[\"wg\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s run summon minecraft:marker ~ ~-5 ~ {Tags:[\"wg\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s run summon minecraft:marker ~ ~-10 ~ {Tags:[\"wg\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s run summon minecraft:marker ~ ~-20 ~ {Tags:[\"wg\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s run summon minecraft:marker ~ ~-40 ~ {Tags:[\"wg\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s run summon minecraft:marker ~ ~-80 ~ {Tags:[\"wg\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute if entity @e[tag=wg]"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s if predicate {type:\"minecraft:location_check\",predicate:{structures:\"#minecraft:village\"}} run tag @s add wh"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=wg] at @s if predicate {type:\"minecraft:location_check\",predicate:{structures:[\"pillager_outpost\",\"trial_chambers\",\"ancient_city\",\"trail_ruins\",\"mineshaft\"]}} run tag @s add wh"
+   },
+   {
+    "verb": "command",
+    "text": "execute if entity @e[tag=wh]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[tag=ws0] run tag @e[tag=wh,limit=1,sort=nearest] add wp"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[tag=wp] run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:deepslate_bricks"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[tag=wp] run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[tag=wp] run tp {actor} ~ ~ ~ 180 10"
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[tag=wg]"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=ws0] at @s rotated ~ 0 positioned ^ ^ ^130 run forceload remove ~-96 ~-96 ~96 ~96"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=ws0] at @s rotated ~ 0 positioned ^ ^ ^310 run forceload remove ~-96 ~-96 ~96 ~96"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=ws0] at @s rotated ~ 0 positioned ^ ^ ^490 run forceload remove ~-96 ~-96 ~96 ~96"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[tag=ws0] run forceload remove ~ ~"
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[tag=ws0]"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 9,
+    "button": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [],
+  "expect": {
+   "visual": "Inside a structure found ahead of the approach, the actor opens the Atlas and makes that structure a waystone."
+  },
+  "proofAssert": [
+   {
+    "text": "the action bar confirms the waystone was set",
+    "probe": "client",
+    "path": [
+     "seen",
+     "actionbar",
+     "Waystone set"
+    ],
+    "op": "after>=",
+    "value": 1
+   }
+  ]
  }
 }

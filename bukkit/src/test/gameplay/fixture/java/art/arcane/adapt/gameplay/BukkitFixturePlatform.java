@@ -22,6 +22,7 @@ import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Tameable;
+import org.bukkit.entity.WitherSkeleton;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.generator.ChunkGenerator;
 
@@ -34,10 +35,13 @@ import java.util.Random;
 import java.util.Set;
 
 public final class BukkitFixturePlatform implements FixturePlatform {
-    private static final Set<String> SUPPORTED_SERVERS = Set.of("Paper", "Leaf", "Folia");
+    private static final Set<String> SUPPORTED_SERVERS = Set.of("Paper", "Leaf", "Folia", "Spigot");
     /** Written by the demo studio into a footage stage, which runs in online mode so the filmed account keeps its name and skin. */
     private static final String FOOTAGE_MARKER = ".adapt-footage";
     private static final int UNLOAD_ATTEMPTS = 40;
+    private static final boolean MOB_SPAWNING_RULE = hasField(GameRule.class, "DO_MOB_SPAWNING");
+    private static final boolean WAIT_TIME = PaperFallback.hasMethod(FishHook.class, "getWaitTime");
+    private static final boolean BURN_TOGGLE = PaperFallback.hasMethod(AbstractSkeleton.class, "shouldBurnInDay");
 
     @Override
     public String name() {
@@ -55,7 +59,7 @@ public final class BukkitFixturePlatform implements FixturePlatform {
         boolean footage = Files.isRegularFile(Path.of(FOOTAGE_MARKER));
         if (!SUPPORTED_SERVERS.contains(Bukkit.getName()) || Bukkit.getOnlineMode() && !footage || !"127.0.0.1".equals(Bukkit.getIp())
                 || source.lines().noneMatch("isolated=true"::equals)) {
-            throw new IllegalStateException("Fixture requires an isolated loopback Paper, Leaf or Folia Multiplexor instance, offline unless it is a footage stage");
+            throw new IllegalStateException("Fixture requires an isolated loopback Paper, Leaf, Folia or Spigot Multiplexor instance, offline unless it is a footage stage");
         }
     }
 
@@ -70,7 +74,7 @@ public final class BukkitFixturePlatform implements FixturePlatform {
         }
         World arena = Objects.requireNonNull(new WorldCreator(name).generator(new EmptyGenerator()).generateStructures(false).createWorld());
         arena.setTime(6000);
-        arena.setGameRule(GameRule.DO_MOB_SPAWNING, false);
+        arena.setGameRule(MOB_SPAWNING_RULE ? GameRule.DO_MOB_SPAWNING : PaperFallback.<Boolean>gameRule("SPAWN_MOBS"), false);
         arena.setPVP(true);
         arena.setSpawnLocation(0, 100, 0);
         return BukkitRefs.world(arena);
@@ -136,7 +140,7 @@ public final class BukkitFixturePlatform implements FixturePlatform {
 
     @Override
     public double tps() {
-        return Bukkit.getTPS()[0];
+        return PaperFallback.tps();
     }
 
     @Override
@@ -157,7 +161,7 @@ public final class BukkitFixturePlatform implements FixturePlatform {
 
     @Override
     public boolean nativeOwns(EntityRef entity) {
-        return Bukkit.isOwnedByCurrentRegion((Entity) entity.unwrap());
+        return PaperFallback.ownsEntity((Entity) entity.unwrap());
     }
 
     @Override
@@ -166,7 +170,7 @@ public final class BukkitFixturePlatform implements FixturePlatform {
         JsonObject result = new JsonObject();
         result.addProperty("state", fishHook.getState().name());
         result.addProperty("openWater", fishHook.isInOpenWater());
-        result.addProperty("waitTime", fishHook.getWaitTime());
+        result.addProperty("waitTime", WAIT_TIME ? fishHook.getWaitTime() : null);
         result.addProperty("timeUntilBite", FixtureVersion.timeUntilBite(fishHook));
         return result;
     }
@@ -256,7 +260,20 @@ public final class BukkitFixturePlatform implements FixturePlatform {
 
     @Override
     public boolean burnsInDaylight(MobRef mob) {
-        return mob.unwrap() instanceof AbstractSkeleton skeleton && skeleton.shouldBurnInDay();
+        if (!(mob.unwrap() instanceof AbstractSkeleton skeleton)) {
+            return false;
+        }
+        // Spigot cannot change the burn, so the vanilla rule holds: every skeleton but the wither skeleton burns.
+        return BURN_TOGGLE ? skeleton.shouldBurnInDay() : !(skeleton instanceof WitherSkeleton);
+    }
+
+    private static boolean hasField(Class<?> owner, String name) {
+        try {
+            owner.getField(name);
+            return true;
+        } catch (NoSuchFieldException absent) {
+            return false;
+        }
     }
 
     private static final class EmptyGenerator extends ChunkGenerator {

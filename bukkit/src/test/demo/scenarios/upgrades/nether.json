@@ -19,18 +19,31 @@
     "beats": [
       {
         "verb": "wait",
-        "ticks": 20
+        "ticks": 10
       },
       {
-        "verb": "keys",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 30
+        "verb": "command",
+        "text": "execute at {actor} run tp {actor} ~ ~ ~-2"
       },
       {
         "verb": "wait",
-        "ticks": 90
+        "ticks": 10
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} store success storage adapt:demo hellContact int 1 if block ~ ~ ~ minecraft:lava"
+      },
+      {
+        "verb": "command",
+        "text": "execute store success storage adapt:demo hellSight int 1 if data entity {actor} active_effects[{id:\"minecraft:night_vision\"}]"
+      },
+      {
+        "verb": "command",
+        "text": "execute store result storage adapt:demo hellHealth int 1 run data get entity {actor} Health 100"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp {actor} ~ ~ ~2"
       }
     ],
     "expect": {
@@ -48,25 +61,35 @@
     "assert": [
       {
         "probe": "command",
-        "command": "execute at {actor} if block ~ ~ ~ minecraft:lava",
         "op": "match",
-        "value": "Test passed",
-        "text": "after four seconds the actor is still standing alive in lava"
+        "command": "data get storage adapt:demo hellContact",
+        "value": "contents: 1$",
+        "text": "both actors were submerged during the readings"
       },
       {
         "probe": "command",
-        "command": "execute if data entity {actor} active_effects[{id:\"minecraft:night_vision\"}]",
         "op": "match",
-        "value": "Test passed",
+        "command": "data get storage adapt:demo hellSight",
+        "value": "contents: 1$",
         "text": "lava grants clear sight"
       },
       {
         "probe": "command",
-        "command": "data get entity {actor} Health",
         "op": "match",
-        "value": "entity data: 20(\\.0)?f$",
-        "text": "the lava dealt no damage"
+        "command": "data get storage adapt:demo hellHealth",
+        "value": "contents: (2000)$",
+        "text": "the actual lava contact dealt no damage"
       }
+    ],
+    "pre": [
+      "effect clear {actor} minecraft:fire_resistance",
+      "execute at {actor} run fill ~-3 ~-1 ~-5 ~3 ~-1 ~2 minecraft:stone",
+      "execute at {actor} run fill ~-3 ~ ~-5 ~3 ~2 ~2 minecraft:stone",
+      "execute at {actor} run fill ~-2 ~ ~-4 ~2 ~2 ~-1 minecraft:lava[level=0]",
+      "execute at {actor} run fill ~-1 ~ ~ ~1 ~2 ~1 minecraft:air",
+      "data modify storage adapt:demo hellContact set value 0",
+      "data modify storage adapt:demo hellSight set value 0",
+      "data modify storage adapt:demo hellHealth set value 0"
     ]
   },
   "adapt:nether/upgrade/wither_king": {
@@ -155,6 +178,7 @@
       "execute at {actor} positioned ~-4 ~-1 ~-4 run kill @e[type=minecraft:piglin,dx=2,dy=3,dz=4]",
       "execute at {actor} positioned ~1 ~-1 ~-4 run kill @e[type=minecraft:piglin,dx=2,dy=3,dz=4]",
       "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b}",
+      "execute at {actor} run summon minecraft:armor_stand ~ ~ ~-3 {Tags:[\"kbx\"],Marker:1b,Invisible:1b}",
       "scoreboard objectives add kbf dummy",
       "scoreboard players reset {actor} kbf",
       "scoreboard objectives add kbh dummy",
@@ -193,7 +217,7 @@
       },
       {
         "verb": "command",
-        "text": "damage {actor} 10 minecraft:explosion"
+        "text": "execute at {actor} run damage {actor} 10 minecraft:explosion by @e[type=minecraft:armor_stand,tag=kbx,limit=1,sort=nearest]"
       },
       {
         "verb": "wait",

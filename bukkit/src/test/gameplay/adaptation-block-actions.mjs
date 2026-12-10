@@ -81,7 +81,7 @@ async function collectDrop(input, name) {
     await actor.bot.waitForTicks(20)
 }
 
-function pickupCase({ stage, tool, block, item, amount, sound, soundVolume, soundPitch, particle }) {
+function pickupCase({ stage, tool, block, item, amount, sound, soundVolume, soundPitch, particle, particleAbsent }) {
     return {
         stage, sound, soundVolume, soundPitch, particle,
         prepare: input => prepare(input, tool, block),
@@ -97,7 +97,7 @@ function pickupCase({ stage, tool, block, item, amount, sound, soundVolume, soun
             context.expect(active.gained === amount, `Learned adaptation directly stores exactly ${amount} ${item}`)
             return {
                 assertions: ['unlearned distant mining adds no inventory items', `learned stationary mining adds exactly ${amount} ${item}`],
-                measurements: { unlearned, active },
+                measurements: { unlearned, active }, particleAbsent,
             }
         },
     }
@@ -142,6 +142,7 @@ export const blockBehaviorCases = new Map([
     ['adapt:pickaxe/drop_to_inventory', pickupCase({
         stage: 'block-iron', tool: 'diamond_pickaxe', block: 'iron_ore', item: 'raw_iron', amount: 1,
         sound: 'minecraft:block.amethyst_block.chime', soundVolume: 0.25, soundPitch: 1.6, particle: 'wax_on',
+        particleAbsent: 'the pickup chime plays alone; smoke appears only when the pack is full',
     })],
     ['adapt:excavation/drop_to_inventory', pickupCase({
         stage: 'block-clay', tool: 'diamond_shovel', block: 'clay', item: 'clay_ball', amount: 4,

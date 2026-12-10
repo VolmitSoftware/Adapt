@@ -169,8 +169,19 @@ function chestContents(window) {
     return [...entries].sort(([a], [b]) => a.localeCompare(b))
 }
 
+// Deep Salvager pays each container position once per world (a chunk record), and the staged chest always stands at
+// 2 100 2, so a later trial or an earlier case on the same server would find it spent. Every trial instead opens a
+// chest set in the water channel at the next unused position within reach of the swimmer.
+const SALVAGE_SPOTS = [-3, -2, 2, 3].flatMap(x => [-2, -1, 0, 1, 2].map(z => [x, z])).filter(([x, z]) => x !== 2 || z !== 2)
+let salvageSpot = 0
+
 async function salvage(input) {
-    const chest = input.actor.bot.blockAt(position(input.actor, 2, 100, 2))
+    const [x, z] = SALVAGE_SPOTS[salvageSpot++ % SALVAGE_SPOTS.length]
+    await input.context.command(`/execute at ${input.actor.bot.username} run setblock ${x} 100 ${z} minecraft:chest replace`, /Changed the block|block.*changed/i, 5000)
+    await input.context.waitUntil(() => input.actor.bot.blockAt(position(input.actor, x, 100, z))?.name === 'chest', {
+        label: 'fresh submerged chest is client visible', timeoutMs: 3000,
+    })
+    const chest = input.actor.bot.blockAt(position(input.actor, x, 100, z))
     input.context.expect(chest?.name === 'chest' && (await input.snapshot()).inWater, 'Salvage opens a real chest while submerged')
     const first = await input.actor.bot.openChest(chest)
     await input.actor.bot.waitForTicks(3)
@@ -278,10 +289,11 @@ export const traversalBehaviorCases = new Map([
     ['adapt:agility/featherfoot', {
         stage: 'traverse-qa-plate', negativeWindowTicks: 1, prepare: input => prepare(input), trigger: pressurePlate,
         sound: 'minecraft:item.armor.equip_leather', soundVolume: 0.3, soundPitch: 1.6, particle: 'cloud',
+        // Pressure plates are covered from level 2 (AgilityFeatherfoot: farmland 1, plates 2, berries 3, powder snow 4), so this trigger has no per-level quantity.
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.z < -3 && active.z < -3, 'Both sprint trials cross the pressure plate')
             context.expect(unlearned.powered && !active.powered, 'Only the unlearned sprint powers the actual pressure plate')
-            return { assertions: ['both sprint trials cross the plate', 'learned sprint suppresses the plate power transition'], measurements: { unlearned, active } }
+            return { assertions: ['both sprint trials cross the plate', 'learned sprint suppresses the plate power transition'], measurements: { control: unlearned, learned: active } }
         },
     }],
     ['adapt:agility/ladder_slide', {
@@ -359,6 +371,8 @@ export const traversalBehaviorCases = new Map([
     }],
     ['adapt:kinetics/surface_skate', {
         stage: 'traverse-qa-runway', negativeWindowTicks: 1, prepare: input => prepare(input), trigger: input => sprint(input, 20),
+        // The cancelled share of ground friction (slide 0.15 + 0.8 x level percent) is what grows with level.
+        quantity: ({ active }) => Number.isFinite(active.friction) ? 1 - active.friction : 0,
         verify: ({ context, unlearned, active }) => {
             const nativeFriction = Number.isFinite(unlearned.friction)
             if (nativeFriction) {
@@ -382,7 +396,10 @@ export const traversalBehaviorCases = new Map([
     }],
     ['adapt:seaborne/deep_salvager', {
         stage: 'traverse-qa-salvage', negativeWindowTicks: 1, prepare: input => prepare(input), trigger: salvage,
-        sound: 'minecraft:block.conduit.activate', soundVolume: 0.5, soundPitch: 1.3, particle: 'end_rod', particleCount: 6,
+        sound: 'minecraft:block.conduit.activate', soundVolume: 0.5, soundPitch: 1.3, particle: 'end_rod', particleCount: 3,
+        // Bonus rolls grow with level (2, 3, 4); stack sizes are random, so the scaled quantity is the distinct treasure
+        // kinds the rolls left in the chest.
+        quantity: ({ active }) => active.contents.length,
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.total === 0, 'Unlearned submerged chest stays empty')
             context.expect(active.total >= 4 && JSON.stringify(active.contents) === JSON.stringify(active.reopened),
@@ -393,6 +410,8 @@ export const traversalBehaviorCases = new Map([
     ['adapt:seaborne/fish_whisperer', {
         stage: 'traverse-qa-fish', negativeWindowTicks: 1, prepare: input => prepare(input), trigger: fish,
         particle: 'bubble', particleCount: 2, particleOffset: 0.1,
+        // The luck bonus equals the level; how close the fish gets depends on when the pull starts inside the window.
+        quantity: ({ unlearned, active }) => active.luck - unlearned.luck,
         verify: ({ context, unlearned, active }) => {
             context.expect(Math.abs(unlearned.distanceAfter - unlearned.distanceBefore) < 0.3, 'Unlearned idle fish is not pulled toward the swimmer')
             context.expect(active.closest < active.distanceBefore - 0.5 && active.luck > unlearned.luck,
@@ -407,7 +426,9 @@ export const traversalBehaviorCases = new Map([
             context.expect(unlearned.damage > 0 && active.damage > 0, 'Both underwater trials take a real opponent hit')
             context.expect(unlearned.effects.length === 0 && active.effects.some(effect => effect.type === 'minecraft:blindness'),
                 'Only the learned underwater hit blinds the nearby hostile mob')
-            return { assertions: ['unlearned underwater damage applies no blindness', 'learned underwater damage blinds a nearby hostile mob'], measurements: { unlearned, active } }
+            return { assertions: ['unlearned underwater damage applies no blindness', 'learned underwater damage blinds a nearby hostile mob'],
+                measurements: { scaling: 'the opponent hit is a random damage roll that does not depend on level; blindness is all or nothing',
+                    unlearned: JSON.stringify(unlearned), active: JSON.stringify(active) } }
         },
     }],
     ['adapt:seaborne/tidecaller', {

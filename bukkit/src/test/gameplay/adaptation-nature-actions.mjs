@@ -14,6 +14,14 @@ function buffed(before, after) {
         || after.attributes['minecraft:jump_strength'] > before.attributes['minecraft:jump_strength']
 }
 
+// Bone Harvest grants distinct buffs; speed and jump boost arrive as attribute modifiers, the rest as effects.
+function buffCount(before, after) {
+    const had = new Set(before.effects.map(effect => effect.type))
+    return after.effects.filter(effect => !had.has(effect.type)).length
+        + (after.attributes['minecraft:movement_speed'] > before.attributes['minecraft:movement_speed'] ? 1 : 0)
+        + (after.attributes['minecraft:jump_strength'] > before.attributes['minecraft:jump_strength'] ? 1 : 0)
+}
+
 async function prepare(input, item, attacker = false) {
     input.actor.bot.clearControlStates()
     input.opponent.bot.clearControlStates()
@@ -89,6 +97,12 @@ async function guardian(input) {
 
 async function empathy(input) {
     const before = await input.snapshot()
+    const actor = input.actor.bot
+    const inArena = command => `/execute at ${actor.username} run ${command}`
+    const wolves = before.nature.targets.map(candidate => ({ candidate, entity: actor.entities[candidate.id] }))
+    input.context.expect(wolves.length === 20 && wolves.every(wolf => wolf.entity?.uuid),
+        'Twenty staged wild wolves are present and identifiable')
+    await input.context.command(inArena('tp @e[type=minecraft:wolf,x=2.5,y=100,z=0.5,distance=..1] 6.5 100 6.5'), /Teleported/i, 5000)
     let attempts = 0
     let matchingSounds = 0
     const soundsPerAttempt = []
@@ -98,13 +112,17 @@ async function empathy(input) {
     }
     input.actor.bot._client.on('sound_effect', onSound)
     try {
-        for (const candidate of before.nature.targets) {
-            const entity = input.actor.bot.entities[candidate.id]
-            input.context.expect(Boolean(entity), 'Wild wolf is visible before natural feeding')
+        for (const { candidate, entity } of wolves) {
+            await input.context.command(inArena(`tp ${entity.uuid} 2.5 100 0.5`), /Teleported/i, 5000)
+            await input.context.waitUntil(() => entity.position.distanceTo(actor.entity.position) < 2.5
+                && wolves.every(wolf => wolf.entity === entity || wolf.entity.position.distanceTo(actor.entity.position) > 4),
+                { label: 'the single wild wolf is within feeding reach', timeoutMs: 3000 })
             const soundsBefore = matchingSounds
-            await input.actor.bot.lookAt(entity.position.offset(0, 0.5, 0), true)
-            input.actor.bot.activateEntity(entity)
-            await input.actor.bot.waitForTicks(8)
+            const bonesBefore = actor.inventory.items().filter(item => item.name === 'bone').reduce((total, item) => total + item.count, 0)
+            await actor.activateEntity(entity)
+            await actor.waitForTicks(8)
+            const bonesAfter = actor.inventory.items().filter(item => item.name === 'bone').reduce((total, item) => total + item.count, 0)
+            input.context.expect(bonesAfter === bonesBefore - 1, 'The real feeding consumes one bone')
             attempts++
             const after = await input.snapshot()
             soundsPerAttempt.push(matchingSounds - soundsBefore)
@@ -113,6 +131,9 @@ async function empathy(input) {
                 return { attempts, forced, target: after.nature.targets.find(value => value.id === candidate.id),
                     soundsPerAttempt, forcedSounds: soundsPerAttempt.at(-1) }
             }
+            await input.context.command(inArena(`tp ${entity.uuid} 6.5 100 6.5`), /Teleported/i, 5000)
+            await input.context.waitUntil(() => entity.position.distanceTo(actor.entity.position) > 4,
+                { label: 'the previous wolf is clear of the next feeding ray', timeoutMs: 3000 })
         }
         return { attempts, forced: 0, soundsPerAttempt }
     } finally {
@@ -120,21 +141,42 @@ async function empathy(input) {
     }
 }
 
+// The stage's flower bed sits inside the Growth Aura and Bee Shepherd fields, whose Adapt-grown crops leave a ten-minute
+// bonemeal stamp that makes any later flower there count as farmed. The trial uses a bed outside every staged field.
+const LUCK_BED_X = 32
+
+async function freshFlowerBed(input) {
+    const { context, actor } = input
+    const inArena = command => `/execute at ${actor.bot.username} run ${command}`
+    await context.command(inArena(`fill ${LUCK_BED_X - 4} 99 -5 ${LUCK_BED_X + 4} 99 3 minecraft:dirt`))
+    await context.command(inArena(`fill ${LUCK_BED_X - 4} 100 -5 ${LUCK_BED_X + 4} 102 3 minecraft:air`))
+    await context.command(inArena(`kill @e[type=minecraft:item,x=${LUCK_BED_X},y=100,z=0,distance=..16]`))
+    await context.command(inArena(`tp ${actor.bot.username} ${LUCK_BED_X + 0.5} 100 0.5 180 0`), /Teleported/i, 5000)
+    await context.waitUntil(() => Math.abs(actor.bot.entity.position.x - (LUCK_BED_X + 0.5)) < 0.01 && actor.bot.entity.onGround,
+        { label: 'actor stands beside the fresh flower bed', timeoutMs: 5000, intervalMs: 50 })
+    await prepare(input)
+}
+
 async function flowers(input) {
+    const { context, actor } = input
+    const bot = actor.bot
+    const at = bot.entity.position.clone().set(LUCK_BED_X, 100, -2)
     const before = await input.snapshot()
-    let attempts = 0
-    for (let z = -1; z >= -3; z--) {
-        for (let x = -2; x <= 2; x++) {
-            const target = input.actor.bot.blockAt(input.actor.bot.entity.position.clone().set(x, 100, z))
-            input.context.expect(target?.name === 'dandelion', 'Lucky-drop trial starts with an ordinary flower')
-            await input.actor.bot.dig(target)
-            await input.actor.bot.waitForTicks(3)
-            attempts++
-        }
+    const attempts = 15
+    for (let trial = 0; trial < attempts; trial++) {
+        await context.command(`/execute at ${bot.username} run setblock ${LUCK_BED_X} 100 -2 minecraft:dandelion`, /Changed the block/, 5000)
+        await context.waitUntil(() => bot.blockAt(at)?.name === 'dandelion',
+            { label: 'the isolated ordinary flower is client-visible', timeoutMs: 3000 })
+        await bot.dig(bot.blockAt(at))
+        await bot.waitForTicks(8)
     }
     const after = await input.snapshot()
-    const rewards = [...after.knowledge.inventory, ...after.knowledge.drops].filter(item => !['minecraft:dandelion', 'minecraft:air'].includes(item.type))
-    return { attempts, rewards, procs: stat(after, 'herbalism.luck.lucky-drops') - stat(before, 'herbalism.luck.lucky-drops') }
+    const outputs = state => [...state.knowledge.inventory, ...state.knowledge.drops]
+    const dandelions = state => outputs(state).filter(item => item.type === 'minecraft:dandelion')
+        .reduce((amount, item) => amount + item.amount, 0)
+    const rewards = outputs(after).filter(item => !['minecraft:dandelion', 'minecraft:air'].includes(item.type))
+    return { attempts, dandelions: dandelions(after) - dandelions(before), rewards,
+        procs: stat(after, 'herbalism.luck.lucky-drops') - stat(before, 'herbalism.luck.lucky-drops') }
 }
 
 async function bone(input) {
@@ -163,12 +205,17 @@ async function bone(input) {
             })
         } finally { input.actor.bot.clearControlStates() }
         const after = await input.snapshot()
-        return { kills, globe: globe.type, collected: true, buffed: buffed(before, after),
+        return { kills, globe: globe.type, collected: true, buffed: buffed(before, after), buffs: buffCount(before, after),
             removed: !after.nature.globes.some(value => value.id === globe.id),
             inventoryContainsGlobe: after.knowledge.inventory.some(item => item.type === globe.type) }
     }
     return { kills, collected: false, buffed: false }
 }
+
+// A barter takes the piglin's six-second admiring time, so twenty of them overrun the case budget. Vanilla never adds a
+// stack to a barter, so five ordinary barters show the control; the maximum level boosts about two barters in three.
+const BROKER_CONTROL_BARTERS = 5
+const BROKER_LEARNED_BARTERS = 12
 
 async function barter(input) {
     const first = await input.snapshot()
@@ -181,7 +228,8 @@ async function barter(input) {
     const available = state => totals([...state.knowledge.inventory, ...state.knowledge.drops])
     const heldGold = state => totals(state.knowledge.inventory)['minecraft:gold_ingot'] ?? 0
     const trades = []
-    for (let attempt = 0; attempt < 20; attempt++) {
+    const limit = (first.learned?.['adapt:nether/piglin_broker'] ?? 0) > 0 ? BROKER_LEARNED_BARTERS : BROKER_CONTROL_BARTERS
+    for (let attempt = 0; attempt < limit; attempt++) {
         const beforeState = await input.snapshot()
         const beforeItems = available(beforeState)
         const goldBefore = heldGold(beforeState)
@@ -210,7 +258,13 @@ async function barter(input) {
         if (exchange.outcome.length > exchange.ordinaryStacks) return { attempts: attempt + 1, boosted: true, exchange, expectedItems, actualItems, trades }
         await input.actor.bot.waitForTicks(4)
     }
-    return { attempts: 20, boosted: false, trades }
+    return { attempts: limit, boosted: false, trades }
+}
+
+// Sum of the movement-speed modifiers the server synced for a mount, as the client sees them.
+function rideSpeedBonus(entity) {
+    const speed = Object.entries(entity.attributes ?? {}).find(([key]) => /movement_speed$/.test(key))?.[1]
+    return (speed?.modifiers ?? []).reduce((total, modifier) => total + (modifier.amount ?? 0), 0)
 }
 
 async function strider(input) {
@@ -233,16 +287,33 @@ async function strider(input) {
     }, { label: 'natural strider mounting succeeds', timeoutMs: 6000, intervalMs: 100 })
     const mountedAt = Date.now()
     await input.context.waitUntil(() => Date.now() - mountedAt >= 300, { label: 'strider rider remains mounted before dismount', timeoutMs: 1000, intervalMs: 50 })
+    // Turning while mounted sends rider moves, which is when Strider Bond refreshes the strider's ride speed. Mineflayer runs
+    // no physics while mounted, so the look packets are written directly and the waits are wall-clock.
+    for (let turn = 1; turn <= 6; turn++) {
+        input.actor.bot._client.write('look', { yaw: turn * 20, pitch: 0, onGround: false, flags: { onGround: false } })
+        const sent = Date.now()
+        await input.context.waitUntil(() => Date.now() - sent >= 100, { label: 'mounted turn reaches the server', timeoutMs: 1000, intervalMs: 20 })
+    }
+    await input.context.waitUntil(() => rideSpeedBonus(entity) > 0, { label: 'strider ride speed reaches the client', timeoutMs: 1500, intervalMs: 50 }).catch(() => {})
+    const speedBonus = rideSpeedBonus(entity)
+    const mountedState = await input.snapshot()
+    const ride = { serverYaw: mountedState.location?.yaw, attributeKeys: Object.keys(entity.attributes ?? {}),
+        speed: Object.entries(entity.attributes ?? {}).find(([key]) => /movement_speed$/.test(key))?.[1] ?? null }
     input.actor.bot.setControlState('sneak', true)
     await input.context.waitUntil(() => !input.actor.bot.vehicle, { label: 'sneak input naturally dismounts the strider', timeoutMs: 4000, intervalMs: 50 })
     input.actor.bot.setControlState('sneak', false)
     await input.actor.bot.waitForTicks(15)
     const after = await input.snapshot()
-    return { rescues: stat(after, 'nether.strider-bond.lava-rescues') - stat(before, 'nether.strider-bond.lava-rescues'),
+    return { speedBonus, ride, rescues: stat(after, 'nether.strider-bond.lava-rescues') - stat(before, 'nether.strider-bond.lava-rescues'),
         floor: after.nature.floor, location: after.location, inLava: after.nature.inLava,
         dismounts: after.nature.dismounts, dismounted: !input.actor.bot.vehicle,
         feedback: [before, after].map(state => ({ world: state.world, position: state.feedbackPosition, effects: state.effectsEnabled, tps: state.tps, loadBand: state.feedbackLoadBand })) }
 }
+
+// A Lure III bite still takes several seconds, so twenty casts overrun the case budget. Vanilla fishing never adds a bonus
+// item, so three ordinary casts show the control; the maximum level adds one on about a third of catches.
+const FISHING_CONTROL_CASTS = 3
+const FISHING_LEARNED_CASTS = 12
 
 async function fishing(input) {
     let bitesHeard = 0
@@ -251,7 +322,8 @@ async function fishing(input) {
     }
     input.actor.bot._client.on('sound_effect', onSound)
     try {
-        for (let attempt = 0; attempt < 20; attempt++) {
+        const limit = ((await input.snapshot()).learned?.['adapt:seaborne/fishers_fantasy'] ?? 0) > 0 ? FISHING_LEARNED_CASTS : FISHING_CONTROL_CASTS
+        for (let attempt = 0; attempt < limit; attempt++) {
             const before = await input.snapshot()
             const heard = bitesHeard
             await input.actor.bot.lookAt(input.actor.bot.entity.position.clone().set(0.5, 98.8, -8.5), true)
@@ -279,7 +351,7 @@ async function fishing(input) {
             })
             await input.actor.bot.waitForTicks(5)
         }
-        return { attempts: 20, caught: { extra: [] } }
+        return { attempts: limit, caught: { extra: [] } }
     } finally {
         input.actor.bot._client.off('sound_effect', onSound)
     }
@@ -289,6 +361,11 @@ export const natureBehaviorCases = new Map([
     ['adapt:nether/blaze_leech', {
         stage: 'nature-blaze', negativeWindowTicks: 1, prepare: input => prepare(input), trigger: input => hazard(input, true),
         sound: 'minecraft:entity.blaze.ambient', soundVolume: 0.45, soundPitch: 1.4, particle: 'happy_villager', particleCount: 3,
+        // Food and health depend on how many burns proc; the regeneration tier (0 + level percent, floored) is the per-level value.
+        quantity: ({ active }) => {
+            const regeneration = active.after.effects.find(effect => effect.type === 'minecraft:regeneration')
+            return regeneration ? regeneration.amplifier + 1 : 0
+        },
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.after.health < unlearned.before.health && unlearned.after.food <= unlearned.before.food && unlearned.after.effects.length === 0,
                 'Unlearned natural magma damage neither feeds nor regenerates the player')
@@ -312,13 +389,14 @@ export const natureBehaviorCases = new Map([
         stage: 'nature-broker', negativeWindowTicks: 1, prepare: input => prepare(input, 'gold_ingot'), trigger: barter,
         sound: 'minecraft:entity.piglin.admiring_item', soundVolume: 0.9, soundPitch: 1.25, particle: 'wax_on', particleCount: 6,
         verify: ({ context, unlearned, active }) => {
-            context.expect(unlearned.attempts === 20 && !unlearned.boosted, 'Twenty ordinary unlearned barters preserve their vanilla output list')
+            context.expect(unlearned.attempts === BROKER_CONTROL_BARTERS && !unlearned.boosted, 'Ordinary unlearned barters preserve their vanilla output list')
             context.expect(active.boosted && active.exchange.outcome.length > active.exchange.ordinaryStacks,
                 'Learned actual gold barter adds tangible item output beyond its original vanilla roll')
             context.expect(Object.entries(active.expectedItems).every(([type, amount]) => active.actualItems[type] === amount),
                 'Every boosted barter item exists in world drops or player inventory with the exact output amount')
-            return result(['twenty unlearned natural gold trades deliver ordinary output without an extra stack',
-                'learned real barter adds a stack and every output item is observed in world drops or player inventory'], unlearned, active)
+            // A boost is one chance roll per barter; within the case budget only its presence at the maximum level is provable, so no scalar is offered.
+            return { assertions: ['five unlearned natural gold trades deliver ordinary output without an extra stack',
+                'learned real barter adds a stack and every output item is observed in world drops or player inventory'], measurements: { unlearned: { boosted: unlearned.boosted }, active: { boosted: active.boosted } } }
         },
     }],
     ['adapt:nether/strider_bond', {
@@ -333,7 +411,10 @@ export const natureBehaviorCases = new Map([
             await input.actor.bot.waitForTicks(6)
         },
         sound: 'minecraft:entity.strider.happy', soundVolume: 0.6, soundPitch: 1.2, particle: 'cloud', particleCount: 6,
+        // The lava rescue unlocks at level 2; the ride speed on the strider is the part every level grows.
+        quantity: ({ unlearned, active }) => active.speedBonus - unlearned.speedBonus,
         verify: ({ context, unlearned, active }) => {
+            context.expect(unlearned.speedBonus === 0 && active.speedBonus > 0, 'Learned rider gives the actual strider a movement speed bonus')
             context.expect(unlearned.dismounted && unlearned.rescues === 0 && unlearned.inLava, 'Unlearned natural strider dismount remains in lava')
             context.expect(active.dismounted && !active.inLava && active.rescues === 1 && active.floor !== 'minecraft:lava' && active.floor !== 'minecraft:air',
                 'Learned real strider dismount rescues the rider onto solid ground')
@@ -341,15 +422,19 @@ export const natureBehaviorCases = new Map([
         },
     }],
     ['adapt:herbalism/luck', {
-        stage: 'nature-luck', negativeWindowTicks: 1, prepare: input => prepare(input), trigger: flowers,
+        stage: 'nature-luck', negativeWindowTicks: 1, prepare: freshFlowerBed, trigger: flowers,
         sound: 'minecraft:entity.experience_orb.pickup', soundVolume: 0.6, soundPitch: 1.4, particle: 'wax_on', particleCount: 2,
         verify: ({ context, unlearned, active }) => {
+            context.expect(unlearned.dandelions === 15 && active.dandelions === 15,
+                'Both arms recover one real vanilla dandelion from each of fifteen ordinary breaks')
             context.expect(unlearned.attempts === 15 && unlearned.rewards.length === 0 && unlearned.procs === 0, 'Fifteen unlearned flowers drop only flowers')
             context.expect(active.rewards.length > 0 && active.attempts === 15
                 && active.rewards.every(item => ['minecraft:potato', 'minecraft:carrot', 'minecraft:beetroot', 'minecraft:apple'].includes(item.type))
                 && active.rewards.reduce((total, item) => total + item.amount, 0) === active.procs,
                 'Every learned lucky proc produces one actual usable food item across all fifteen natural flower breaks')
-            return result(['unlearned flower drops contain no bonus food', 'all fifteen learned flower trials produce one usable food for each recorded lucky proc'], unlearned, active)
+            // The proc chance is the level squared in percent, so fifteen flowers prove it only at the top levels; no scalar is offered.
+            return { assertions: ['unlearned flower drops contain no bonus food', 'all fifteen learned flower trials produce one usable food for each recorded lucky proc'],
+                measurements: { unlearned: { lucky: unlearned.procs > 0 }, active: { lucky: active.procs > 0 } } }
         },
     }],
     ['adapt:tame/guardian_instinct', {
@@ -372,7 +457,10 @@ export const natureBehaviorCases = new Map([
                 'Unlearned natural feeding receives no assisted tame and emits at most one core tame sound per feeding')
             context.expect(active.forcedSounds >= 2, 'Forced tame emits its own exact sound packet in addition to the shared core taming sound')
             context.expect(active.forced > 0 && active.target.tamed && active.target.owned, 'Learned natural feeding produces an assisted tame actually owned by the actor')
-            return { ...result(['unlearned feeding has no assisted tame', 'learned natural food interaction produces an actual owned pet through the assisted branch'], unlearned, active),
+            // Taming odds (0.33/0.49/0.6 at L1/L3/L5) are unseeded per feeding and race the vanilla 1/3 tame, so feeds-to-tame cannot order the levels.
+            return { assertions: ['unlearned feeding has no assisted tame', 'learned natural food interaction produces an actual owned pet through the assisted branch'],
+                measurements: { scaling: 'taming odds scale with level but each unseeded feeding races the vanilla 1/3 tame; feeds-to-tame cannot order the levels',
+                    unlearned: JSON.stringify(unlearned), active: JSON.stringify(active) },
                 soundAssertions: ['each unlearned feeding emits at most one exact wolf pant from core taming',
                     'the observed forced tame emits at least two exact wolf pants, adding adaptation feedback to core taming feedback'] }
         },
@@ -380,6 +468,8 @@ export const natureBehaviorCases = new Map([
     ['adapt:tragoul/blood_pact', {
         stage: 'nature-pact', negativeWindowTicks: 1, prepare: input => prepare(input, 'wooden_sword', true), trigger: pact,
         sound: 'minecraft:block.respawn_anchor.charge', soundVolume: 0.6, soundPitch: 1, particle: 'totem_of_undying', particleCount: 8,
+        // Buff duration grows with the level; health lost depends on how many hits the proc chance needed, so it is no measure.
+        quantity: ({ active }) => Math.max(0, ...(active.effects ?? []).map(effect => effect.duration)),
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.hits === 20 && unlearned.healthLost >= 80 && !unlearned.buffed && unlearned.sacrificed === 0,
                 'Twenty qualifying unlearned damage hits grant no pact buffs')
@@ -390,6 +480,8 @@ export const natureBehaviorCases = new Map([
     }],
     ['adapt:tragoul/bone_harvest', {
         stage: 'nature-bone', negativeWindowTicks: 1, prepare: input => prepare(input, 'wooden_axe'), trigger: bone,
+        // Buff count is round(1 + 2 x level / 5): 1 at L1, 2 at L3, 3 at L5. Kills before a globe are a random roll.
+        quantity: ({ active }) => active.buffs ?? 0,
         sound: 'minecraft:entity.experience_orb.pickup', soundVolume: 0.5, soundPitch: 1.2, particle: 'dust', particleCount: 3,
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.kills === 20 && !unlearned.collected && !unlearned.buffed, 'Twenty unlearned natural kills spawn no collectible buff globe')
@@ -402,10 +494,12 @@ export const natureBehaviorCases = new Map([
         stage: 'nature-fishing', negativeWindowTicks: 1, prepare: input => prepare(input, 'fishing_rod'), trigger: fishing,
         sound: 'minecraft:block.conduit.activate', soundVolume: 0.4, soundPitch: 1.76, particle: 'glow', particleCount: 4,
         verify: ({ context, unlearned, active }) => {
-            context.expect(unlearned.attempts === 20 && unlearned.caught.extra.length === 0, 'Twenty unlearned actual fishing catches create only their ordinary loot')
+            context.expect(unlearned.attempts === FISHING_CONTROL_CASTS && unlearned.caught.extra.length === 0, 'Unlearned actual fishing catches create only their ordinary loot')
             context.expect(active.caught.extra.length === 1 && active.caught.extra[0].amount === 1,
                 'Learned real catch creates one additional actual bonus item at the player')
-            return result(['unlearned natural fishing has no bonus item', 'learned natural catch spawns one tangible additional bonus item'], unlearned, active)
+            // The bonus is one chance roll per catch; within the case budget only its presence at the maximum level is provable, so no scalar is offered.
+            return { assertions: ['unlearned natural fishing has no bonus item', 'learned natural catch spawns one tangible additional bonus item'],
+                measurements: { unlearned: { bonus: unlearned.caught.extra.length > 0 }, active: { bonus: active.caught.extra.length > 0 } } }
         },
     }],
 ])

@@ -1,0 +1,440 @@
+{
+  "toolRecipes": {
+    "adapt:hunter/tool/trackers_compass": {
+      "ingredients": [
+        "compass",
+        "leather",
+        "bone"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:swords/tool/whetstone": {
+      "cells": [
+        "flint",
+        "iron_ingot",
+        "stick",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "shapeKnown": true,
+      "ingredients": [
+        "flint",
+        "iron_ingot",
+        "stick"
+      ]
+    },
+    "adapt:brewing/tool/bandolier": {
+      "ingredients": [
+        "leather",
+        "string",
+        "glass_bottle",
+        "glass_bottle",
+        "glass_bottle"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:agility/tool/grappling_line": {
+      "ingredients": [
+        "fishing_rod",
+        "string",
+        "iron_ingot"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:pickaxe/tool/prospectors_charge": {
+      "ingredients": [
+        "gunpowder",
+        "copper_ingot",
+        "clay_ball"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:rift/tool/eye": {
+      "ingredients": [
+        "ender_eye",
+        "crying_obsidian",
+        "amethyst_shard"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:rift/tool/anchor": {
+      "cells": [
+        null,
+        "crying_obsidian",
+        null,
+        "ender_pearl",
+        "lodestone",
+        "ender_pearl",
+        null,
+        "crying_obsidian",
+        null
+      ],
+      "shapeKnown": true,
+      "ingredients": [
+        "crying_obsidian",
+        "ender_pearl",
+        "lodestone",
+        "ender_pearl",
+        "crying_obsidian"
+      ]
+    },
+    "adapt:seaborne/tool/tide_shrine": {
+      "cells": [
+        "prismarine",
+        "sea_lantern",
+        "prismarine",
+        "sea_lantern",
+        "nautilus_shell",
+        "sea_lantern",
+        "prismarine",
+        "sea_lantern",
+        "prismarine"
+      ],
+      "shapeKnown": true,
+      "ingredients": [
+        "prismarine",
+        "sea_lantern",
+        "prismarine",
+        "sea_lantern",
+        "nautilus_shell",
+        "sea_lantern",
+        "prismarine",
+        "sea_lantern",
+        "prismarine"
+      ]
+    },
+    "adapt:taming/tool/whistle": {
+      "ingredients": [
+        "bone",
+        "string",
+        "iron_nugget"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:discovery/tool/explorers_atlas": {
+      "ingredients": [
+        "book",
+        "map",
+        "compass"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:herbalism/tool/scarecrow": {
+      "cells": [
+        null,
+        "carved_pumpkin",
+        null,
+        "stick",
+        "hay_block",
+        "stick",
+        null,
+        "leather_chestplate",
+        null
+      ],
+      "shapeKnown": true,
+      "ingredients": [
+        "carved_pumpkin",
+        "stick",
+        "hay_block",
+        "stick",
+        "leather_chestplate"
+      ]
+    },
+    "adapt:excavation/tool/grading_stakes": {
+      "ingredients": [
+        "stick",
+        "stick",
+        "string",
+        "clay_ball"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:ranged/tool/quiver": {
+      "ingredients": [
+        "leather",
+        "string",
+        "arrow"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:ranged/tool/snare_arrow": {
+      "ingredients": [
+        "arrow",
+        "arrow",
+        "arrow",
+        "arrow",
+        "cobweb"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:ranged/tool/ricochet_arrow": {
+      "ingredients": [
+        "arrow",
+        "arrow",
+        "arrow",
+        "arrow",
+        "slime_ball"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:crafting/tool/artisans_ledger": {
+      "ingredients": [
+        "book",
+        "leather",
+        "crafting_table"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:stealth/tool/smoke_pellet": {
+      "ingredients": [
+        "gunpowder",
+        "ink_sac"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:architect/tool/masons_template": {
+      "ingredients": [
+        "paper",
+        "iron_ingot"
+      ],
+      "custom": [
+        "adapt:architect/chalk/wand"
+      ],
+      "shapeKnown": true
+    },
+    "adapt:crafting/tool/prefab_crate": {
+      "ingredients": [
+        "chest"
+      ],
+      "custom": [
+        "architect/tool/masons_template"
+      ],
+      "shapeKnown": true,
+      "note": "template must hold a recorded pattern; a blank template matches no recipe"
+    },
+    "adapt:mutated/enchanting/adapt/crafting/tool/runed_book": {
+      "ingredients": [
+        "book",
+        "lapis_lazuli",
+        "amethyst_shard"
+      ],
+      "shapeKnown": true
+    },
+    "minecraft:iron_pickaxe": {
+      "cells": [
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "custom": [],
+      "shapeKnown": true
+    }
+  },
+  "rightClickSpends": {
+    "adapt:experience_orb#guard_consume": "orb_right_click",
+    "adapt:experience_orb#guard_insert_block": "orb_right_click",
+    "adapt:experience_orb#guard_place": "orb_right_click",
+    "adapt:knowledge_orb#guard_consume": "orb_right_click",
+    "adapt:knowledge_orb#guard_insert_block": "orb_right_click",
+    "adapt:knowledge_orb#guard_place": "orb_right_click",
+    "adapt:bound_snowball#guard_consume": "webbomb_throw",
+    "adapt:bound_snowball#guard_insert_block": "webbomb_throw"
+  },
+  "blockedByNeed": {
+    "bp_worn_layer": "render layer on the worn backpack needs the real client lane"
+  },
+  "pairs": {
+    "chalk_pairs": [
+      {
+        "lead": "architect",
+        "partner": "excavation",
+        "ability": "Survey Chalk",
+        "effect": "A Chalk Line guide you finish lights up the ore near its path, so you can plan a road or tunnel around what is in the rock."
+      },
+      {
+        "lead": "crafting",
+        "partner": "architect",
+        "ability": "Fine Chalk",
+        "effect": "Chalk Line wands you craft roll Masterwork, and a Masterwork wand sets points on blocks farther away than you can reach."
+      },
+      {
+        "lead": "architect",
+        "partner": "crafting",
+        "ability": "Cutting on the Fly",
+        "effect": "When a chalk fill or template build runs short of stairs, slabs, walls or other shapes, more are cut from the base blocks you carry at the stonecutter's or tabl"
+      },
+      {
+        "lead": "excavation",
+        "partner": "architect",
+        "ability": "Chalked Path",
+        "effect": "Press a Chalk Line guide into path blocks at once, each costing shovel durability."
+      },
+      {
+        "lead": "pickaxe",
+        "partner": "architect",
+        "ability": "Chalked Bore",
+        "effect": "Earthshaker bores along your chalk guide (the markers a Chalk Wand from Master Builder draws) while the wand is in your off hand or hotbar, breaking the stone o"
+      },
+      {
+        "lead": "herbalism",
+        "partner": "architect",
+        "ability": "Row Sowing",
+        "effect": "Seeds you sow follow the guide of the chalk wand you carry instead of planting around you, so a long row or a curved bed goes in at once."
+      },
+      {
+        "lead": "excavation",
+        "partner": "architect",
+        "ability": "Foundation Pour",
+        "effect": "Grading Stakes dig your chalk guide's line or circle and fill it with your off-hand block as a foundation, one block deeper per level."
+      }
+    ],
+    "portkey_pairs": [
+      {
+        "lead": "rift",
+        "partner": "seaborne",
+        "ability": "Salvage Portkey",
+        "effect": "Bind a sunken chest or barrel with a Reliquary Portkey and open it from the surface."
+      },
+      {
+        "lead": "rift",
+        "partner": "golemancy",
+        "ability": "Remote Cargo",
+        "effect": "Bind one of your golems with a Reliquary Portkey, then open its cargo from anywhere in its world while it is loaded. Binding replaces the Portkey's link. The Po"
+      }
+    ],
+    "ws_pairs": [
+      {
+        "lead": "swords",
+        "partner": "discovery",
+        "ability": "Ruin Hone",
+        "effect": ""
+      },
+      {
+        "lead": "swords",
+        "partner": "enchanting",
+        "ability": "Lapis Hone",
+        "effect": "With lapis lazuli in your off hand, Whetstone Ritual is paid in lapis instead of experience levels."
+      },
+      {
+        "lead": "swords",
+        "partner": "architect",
+        "ability": "Stonecutter Hone",
+        "effect": "With a stonecutter in your pack, Whetstone Ritual works anywhere, for one extra level and a longer buff."
+      },
+      {
+        "lead": "swords",
+        "partner": "herbalism",
+        "ability": "Flower Oil",
+        "effect": "Whetstone Ritual with a flower in your off hand oils the edge: a wither rose adds Wither and lily of the valley Poison to your hits, and an oxeye daisy gives yo"
+      },
+      {
+        "lead": "swords",
+        "partner": "pickaxe",
+        "ability": "Whetted Pick",
+        "effect": "Whetstone Ritual can sharpen a pickaxe too: each sharpness step makes you break blocks faster instead of hitting harder."
+      },
+      {
+        "lead": "taming",
+        "partner": "swords",
+        "ability": "Whetted Fangs",
+        "effect": "Sharpen your pets for ten minutes, as Whetstone Ritual sharpens a sword, paid in levels."
+      },
+      {
+        "lead": "swords",
+        "partner": "unarmed",
+        "ability": "Honed Knuckles",
+        "effect": "Whetstone Ritual also hones your knuckles: Iron Fists hits harder for as long as the sword stays sharp."
+      }
+    ],
+    "omni_pairs": [
+      {
+        "lead": "excavation",
+        "partner": "crafting",
+        "ability": "Masterwork Merge",
+        "effect": "OMNI T.O.O.L. makes room for more tools, and each merged tool keeps its own Masterwork bonus."
+      },
+      {
+        "lead": "enchanting",
+        "partner": "excavation",
+        "ability": "Omni Binding",
+        "effect": "An enchanted book applied to an OMNI tool enchants the tools inside it too, not only the one showing."
+      }
+    ],
+    "snare_pairs": [
+      {
+        "lead": "architect",
+        "partner": "hunter",
+        "ability": "Snare Fence",
+        "effect": "Set a Hunter's Snare with Builder's Wand ready and a line of snares is laid ahead of you from your inventory, each armed as if set by hand."
+      }
+    ],
+    "mt_pairs": [
+      {
+        "lead": "crafting",
+        "partner": "architect",
+        "ability": "Template Copy",
+        "effect": "Craft a Mason's Template (from Architect's Skyhook) with paper to copy its shape and rotation, so a friend can build it with their own blocks."
+      },
+      {
+        "lead": "golemancy",
+        "partner": "architect",
+        "ability": "Builder Golem",
+        "effect": "One of your golems builds a Mason's Template stamp from a Deposit Node within 16 blocks of it while you stay within 32 blocks."
+      },
+      {
+        "lead": "architect",
+        "partner": "agility",
+        "ability": "Wrecking Hand",
+        "effect": ""
+      },
+      {
+        "lead": "crafting",
+        "partner": "architect",
+        "ability": "Prefab Crate",
+        "effect": "A Mason's Template (from Architect's Skyhook) and a chest craft into a crate holding every block the copy needs. The crate shows the build where it will stand, "
+      }
+    ],
+    "bp_seed_satchel": [
+      {
+        "lead": "crafting",
+        "partner": "herbalism",
+        "ability": "Seed Satchel",
+        "effect": "When the seeds in your hand run out, Seed Sower keeps sowing from the same seeds in the backpacks you carry."
+      }
+    ],
+    "bp_ballast": [
+      {
+        "lead": "crafting",
+        "partner": "kinetics",
+        "ability": "Ballast Packs",
+        "effect": "Full backpacks you carry weigh you down usefully: while sneaking with a mace or spear, each one adds to Heavy Frame's knockback resistance."
+      }
+    ],
+    "bp_bulk_artisan": [
+      {
+        "lead": "crafting",
+        "partner": "ranged",
+        "ability": "Bulk Artisan",
+        "effect": ""
+      }
+    ],
+    "bp_pet_strap": [
+      {
+        "lead": "taming",
+        "partner": "crafting",
+        "ability": "Saddlebag Pets",
+        "effect": "Strap an empty Boutilier backpack onto a wolf, llama or horse you own as a saddlebag. Whatever your bagged wolf fetches goes into its bag."
+      }
+    ]
+  }
+}

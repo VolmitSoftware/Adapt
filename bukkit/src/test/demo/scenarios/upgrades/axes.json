@@ -169,7 +169,8 @@
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
-      "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b}",
+      "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run attribute @s minecraft:max_health base set 200",
+      "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b,Health:200f}",
       "execute at {actor} run summon minecraft:cow ~-2 ~ ~-12 {NoAI:1b,PersistenceRequired:1b}",
       "execute at {actor} run summon minecraft:cow ~3 ~ ~-13 {NoAI:1b,PersistenceRequired:1b}"
     ],

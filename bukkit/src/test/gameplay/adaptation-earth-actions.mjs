@@ -44,6 +44,8 @@ export const earthBehaviorCases = new Map([
     ['adapt:pickaxe/chisel', {
         stage: 'earth-chisel', negativeWindowTicks: 1, prepare: preparePick,
         sound: 'minecraft:block.metal.hit', soundVolume: 1.25, soundPitch: 1.7, particle: 'electric_spark', particleCount: 4,
+        // Durability per chisel falls as the level rises, so chisels per durability point is the quantity that grows.
+        quantity: ({ active }) => active.damage > 0 ? 1 / active.damage : 0,
         async trigger({ actor, snapshot }) {
             const before = tool(await snapshot())
             await actor.bot.activateBlock(target(actor))
@@ -101,6 +103,8 @@ for (const [name, stage, spelunker] of [['adapt:pickaxe/quarry_sense', 'earth-qu
         stage, negativeWindowTicks: 1,
         sound: spelunker ? 'minecraft:block.note_block.bass' : 'minecraft:block.respawn_anchor.charge', soundVolume: spelunker ? 0.5 : 0.9, soundPitch: spelunker ? 1 : 1.6,
         particle: spelunker ? 'smoke' : 'enchant', particleCount: spelunker ? 2 : 14,
+        // Quarry Sense charges a smaller share of durability per scan as the level rises; the fixture holds one ore, so markers do not scale.
+        ...(spelunker ? {} : { quantity: ({ active }) => active.durabilityCost > 0 ? 1 / active.durabilityCost : 0 }),
         async prepare(input) {
             await input.equip(spelunker ? 'glow_berries' : 'diamond_pickaxe')
             if (spelunker) await input.equip('diamond_ore', input.actor, 'off-hand')
@@ -177,7 +181,9 @@ earthBehaviorCases.set('adapt:pickaxe/repair_rhythm', {
     async verify({ context, unlearned, active }) {
         context.expect(unlearned.damageAdded === 15, 'Unlearned mining charges one durability per actual stone block')
         context.expect(active.damageAdded < unlearned.damageAdded, 'Learned natural mining repairs measurable tool durability')
-        return { assertions: ['unlearned fifteen-block mining costs fifteen durability', 'learned mining produces actual repair procs and retains more durability'], measurements: { unlearned, active, trials: 15, noRepairProbabilityUpperBound: 0.00049 } }
+        return { assertions: ['unlearned fifteen-block mining costs fifteen durability', 'learned mining produces actual repair procs and retains more durability'],
+            measurements: { scaling: 'the repair is a per-break roll; the durability kept over fifteen breaks is luck and cannot order the levels (no-repair bound 0.00049)',
+                unlearned: JSON.stringify(unlearned), active: JSON.stringify(active) } }
     },
 })
 

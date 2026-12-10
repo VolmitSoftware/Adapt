@@ -37,7 +37,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run tp {actor} ~ ~-15 ~-1.0 180 90"
+    "text": "execute at {actor} run tp {actor} ~ ~-12 ~-1.0 180 90"
    },
    {
     "verb": "press",
@@ -48,7 +48,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 16
+    "ticks": 38
    },
    {
     "verb": "mark",
@@ -289,11 +289,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~ ~6 ~"
+    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~0.9 ~4.2 ~"
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 9
    },
    {
     "verb": "lookAt",
@@ -389,10 +389,12 @@
   "set": "arena",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:cobblestone 16",
-   "scoreboard objectives add ksh0 dummy",
-   "scoreboard players reset {actor} ksh0",
-   "scoreboard objectives add ksh1 dummy",
-   "scoreboard players reset {actor} ksh1"
+   "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:stone",
+   "execute at {actor} run fill ~-1 ~ ~-1 ~1 ~12 ~1 minecraft:air",
+   "kill @e[type=minecraft:marker,tag=steppingOrigin]",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"steppingOrigin\"]}",
+   "data modify storage adapt:demo stepsSpent set value 16",
+   "data modify storage adapt:demo stepPresent set value 0"
   ],
   "prelude": [
    {
@@ -404,11 +406,18 @@
   "beats": [
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 12
    },
    {
-    "verb": "command",
-    "text": "execute store result score {actor} ksh0 run data get entity {actor} Pos[1] 100"
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -420,27 +429,43 @@
      "sneak",
      "jump"
     ],
-    "ticks": 70
+    "ticks": 50
    },
    {
     "verb": "wait",
-    "ticks": 75
+    "ticks": 24
    },
    {
     "verb": "command",
-    "text": "execute store result score {actor} ksh1 run data get entity {actor} Pos[1] 100"
+    "text": "execute store result storage adapt:demo stepsSpent int 1 run clear {actor} minecraft:cobblestone 0"
    },
    {
     "verb": "command",
-    "text": "scoreboard players operation {actor} ksh1 -= {actor} ksh0"
+    "text": "execute at @e[type=minecraft:marker,tag=steppingOrigin,limit=1] if block ~ ~0 ~ minecraft:cobblestone run data modify storage adapt:demo stepPresent set value 1"
    },
    {
-    "verb": "wait",
-    "ticks": 30
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=steppingOrigin,limit=1] if block ~ ~1 ~ minecraft:cobblestone run data modify storage adapt:demo stepPresent set value 1"
    },
    {
-    "verb": "wait",
-    "ticks": 25
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=steppingOrigin,limit=1] if block ~ ~2 ~ minecraft:cobblestone run data modify storage adapt:demo stepPresent set value 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=steppingOrigin,limit=1] if block ~ ~3 ~ minecraft:cobblestone run data modify storage adapt:demo stepPresent set value 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=steppingOrigin,limit=1] if block ~ ~4 ~ minecraft:cobblestone run data modify storage adapt:demo stepPresent set value 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=steppingOrigin,limit=1] if block ~ ~5 ~ minecraft:cobblestone run data modify storage adapt:demo stepPresent set value 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=steppingOrigin,limit=1] if block ~ ~6 ~ minecraft:cobblestone run data modify storage adapt:demo stepPresent set value 1"
    }
   ],
   "maxTicks": 260,
@@ -453,10 +478,17 @@
    },
    {
     "probe": "command",
-    "command": "scoreboard players get {actor} ksh1",
     "op": "match",
-    "value": "has ([1-9]\\d{2,}) \\[",
-    "text": "each sneak hop leaves a block behind and the actor climbs at least a block"
+    "command": "data get storage adapt:demo stepsSpent",
+    "value": "contents: (?:[89]|1[0-5])$",
+    "text": "a sneak hop spent at least one cobblestone before the steps refunded"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo stepPresent",
+    "value": "contents: 1$",
+    "text": "the hop placed live cobblestone above the empty floor"
    }
   ],
   "expect": {
@@ -637,11 +669,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[tag=ktgt,limit=1] at @s run tp {actor} ~0.9 ~6 ~ 90 0"
+    "text": "execute at {actor} as @e[tag=ktgt,limit=1] at @s run tp {actor} ~0.9 ~4.2 ~ 90 0"
    },
    {
     "verb": "wait",
-    "ticks": 6
+    "ticks": 9
    },
    {
     "verb": "lookAt",
@@ -711,7 +743,8 @@
   "set": "kinetics-smash",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:mace",
-   "execute at {actor} run fill ~1 ~-5 ~-2 ~1 ~-2 ~-2 minecraft:oak_log",
+   "execute at {actor} run fill ~1 ~-5 ~-2 ~1 ~1 ~-2 minecraft:oak_log",
+   "kill @e[type=minecraft:marker,tag=ktq]",
    "execute at {actor} run summon minecraft:marker ~1 ~-5 ~-2 {Tags:[\"ktq\"]}",
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:movement_speed base set 0",
@@ -796,10 +829,10 @@
    },
    {
     "probe": "command",
-    "command": "execute at @e[type=minecraft:marker,tag=ktq] if block ~ ~ ~ minecraft:air",
+    "command": "execute at @e[type=minecraft:marker,tag=ktq,limit=1] if block ~ ~4 ~ minecraft:air",
     "op": "match",
     "value": "Test passed",
-    "text": "the smash beside the log column fells it into the inventory"
+    "text": "the smash fells the log column beside it from the log at the actor's feet upward: four blocks up the column is air"
    }
   ],
   "expect": {
@@ -849,7 +882,8 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -1019,32 +1053,29 @@
    "adaptqa demo mutate {actor} kinetics blocking",
    "adaptqa demo learn {actor} adapt:kinetics/upgrade/lancer 3",
    "adaptqa demo learn {actor} adapt:mutated/kinetics/adapt/blocking/second 3",
+   "adaptqa demo config {actor} adapt:mutated/kinetics/adapt/blocking/second blockingSlow 0.13",
    "adaptqa demo trace {actor} adapt:mutated/kinetics/adapt/blocking/second"
   ],
-  "set": "kinetics-charge-comparison",
+  "set": "runway",
   "pre": [
-   "scoreboard objectives add adaptdemo dummy",
-   "scoreboard players set #hd adaptdemo 0",
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
+   "execute at {actor} run kill @e[type=#minecraft:undead,distance=..19]",
+   "execute at {actor} run fill ~-3 ~-1 ~-15 ~3 ~-1 ~4 minecraft:stone",
+   "execute at {actor} run fill ~-3 ~ ~-15 ~3 ~4 ~4 minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_spear",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
-   "execute at {actor} run tag @e[type=minecraft:cow,distance=..24] add adapt-qa-kinetic-demo-target",
-   "execute at {actor} as @e[type=minecraft:cow,distance=..24] run attribute @s minecraft:max_health base set 200",
-   "execute at {actor} as @e[type=minecraft:cow,distance=..24] run attribute @s minecraft:knockback_resistance base set 1",
-   "execute at {actor} as @e[type=minecraft:cow,distance=..24] run data merge entity @s {NoAI:1b,Health:200.0f}",
-   "effect give {actor} minecraft:speed 12 1 true"
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-7.2 {Tags:[\"shieldChargeHusk\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}]}",
+   "scoreboard objectives add scprobe dummy"
   ],
   "prelude": [
    {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.8,
-     -5.7
-    ]
+    "verb": "slot",
+    "index": 0
    },
    {
-    "verb": "wait",
-    "ticks": 40
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 3,
+    "ticks": 4
    }
   ],
   "beats": [
@@ -1053,8 +1084,15 @@
     "ticks": 25
    },
    {
-    "verb": "command",
-    "text": "execute at {actor} store result score #h0 adaptdemo run data get entity @e[type=minecraft:cow,distance=..24,limit=1,sort=nearest] Health 10"
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 105
+   },
+   {
+    "verb": "wait",
+    "ticks": 28
    },
    {
     "verb": "mark",
@@ -1063,34 +1101,35 @@
    {
     "verb": "press",
     "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 48
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get entity {actor} Pos"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #hp scprobe run data get entity @e[tag=shieldChargeHusk,distance=..12,limit=1] Health 10"
+   },
+   {
+    "verb": "press",
+    "hold": [],
+    "off": [
      "use",
      "forward",
      "sprint"
     ],
-    "ticks": 40
-   },
-   {
-    "verb": "wait",
-    "ticks": 60
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} store result score #h1 adaptdemo run data get entity @e[type=minecraft:cow,distance=..24,limit=1,sort=nearest] Health 10"
-   },
-   {
-    "verb": "command",
-    "text": "scoreboard players operation #h0 adaptdemo -= #h1 adaptdemo"
-   },
-   {
-    "verb": "command",
-    "text": "scoreboard players operation #hd adaptdemo = #h0 adaptdemo"
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
+    "ticks": 2
    }
   ],
-  "maxTicks": 200,
+  "maxTicks": 190,
   "assert": [
    {
     "probe": "fired",
@@ -1100,10 +1139,10 @@
    },
    {
     "probe": "command",
-    "command": "execute if score #hd adaptdemo matches 140..",
+    "command": "scoreboard players get #hp scprobe",
     "op": "match",
-    "value": "Test passed",
-    "text": "the shielded spear charge hits the cow for 14 or more, where the same charge without Shielded Charge hits for about 10"
+    "value": "has (?:1[0-6]\\d\\d|1700|[1-9]\\d{1,2}) ",
+    "text": "the raised spear and shield charge removes at least 30 of the husk's 200 health"
    }
   ],
   "expect": {
@@ -1210,50 +1249,52 @@
    "adaptqa demo learn {actor} adapt:mutated/kinetics/adapt/brewing/first 3",
    "adaptqa demo trace {actor} adapt:mutated/kinetics/adapt/brewing/first"
   ],
-  "set": "kinetics-smash",
+  "set": "arena",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:mace",
-   "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:max_health base set 200",
-   "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:movement_speed base set 0",
-   "execute at {actor} as @e[type=minecraft:cow,distance=..14] run data merge entity @s {Health:200.0f}",
-   "scoreboard objectives add kbi dummy",
-   "scoreboard players reset {actor} kbi"
+   "execute at {actor} run fill ~-2 ~-1 ~-3 ~2 ~-1 ~2 minecraft:stone",
+   "execute at {actor} run fill ~-2 ~ ~-3 ~2 ~8 ~2 minecraft:air",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-1.25 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"brewCow\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}",
+   "effect give {actor} minecraft:jump_boost 40 2 true",
+   "data modify storage adapt:demo brewCowHealth set value 200",
+   "data modify storage adapt:demo brewClimb set value -1"
   ],
   "prelude": [
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 0
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.95,
+     -0.75
+    ],
+    "ticks": 3
    }
   ],
   "beats": [
    {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
     "verb": "command",
-    "text": "effect give {actor} minecraft:jump_boost 30 2 true"
+    "text": "execute at {actor} run tp {actor} ~ ~6 ~"
    },
    {
     "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] run tag @s add ktgt"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[tag=ktgt,limit=1] at @s run tp {actor} ~ ~6 ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 5
+    "ticks": 7
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.7,
-     -1.8
-    ]
+     0.95,
+     -0.75
+    ],
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo brewClimb int 1 run data get entity {actor} Pos[1] 100"
    },
    {
     "verb": "mark",
@@ -1265,75 +1306,11 @@
    },
    {
     "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 8
+    "ticks": 10
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,tag=ktgt,limit=1] store result score {actor} kbi run data get entity @s Health 1"
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "wait",
-    "ticks": 99
+    "text": "execute store result storage adapt:demo brewCowHealth int 1 run data get entity @e[type=minecraft:cow,tag=brewCow,limit=1] Health"
    }
   ],
   "maxTicks": 260,
@@ -1346,10 +1323,17 @@
    },
    {
     "probe": "command",
-    "command": "scoreboard players get {actor} kbi",
     "op": "match",
-    "value": "has (\\d{1,2}|1[0-6]\\d|17[0-2]) \\[",
-    "text": "the Jump Boost height added to the fall makes the smash take at least 28 off the 200 health cow"
+    "command": "data get storage adapt:demo brewCowHealth",
+    "value": "contents: ([1-9]\\d?|1[0-5]\\d|16[0-5])$",
+    "text": "one short-drop smash with Jump Boost III deals at least 35 damage"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo brewClimb",
+    "value": "contents: (\\d+)$",
+    "text": "the bot's pre-attack elevation was recorded in both runs"
    }
   ],
   "expect": {
@@ -1395,12 +1379,29 @@
     "ticks": 30
    },
    {
+    "verb": "command",
+    "text": "execute as {actor} at @s run tp @s ~ ~ ~-0.5"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.7,
+     -3.5
+    ]
+   },
+   {
     "verb": "mark",
     "name": "trigger"
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -1599,12 +1600,29 @@
     "ticks": 30
    },
    {
+    "verb": "command",
+    "text": "execute as {actor} at @s run tp @s ~ ~ ~-0.5"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.7,
+     -3.5
+    ]
+   },
+   {
     "verb": "mark",
     "name": "trigger"
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -1612,7 +1630,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..8,limit=1] store result score {actor} kpt run data get entity @s NoAI 1"
+    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] store result score {actor} kpt run data get entity @s NoAI 1"
    },
    {
     "verb": "wait",
@@ -1757,7 +1775,9 @@
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run data merge entity @s {Health:200.0f}",
    "scoreboard objectives add krc dummy",
-   "scoreboard players reset {actor} krc"
+   "scoreboard players reset {actor} krc",
+   "scoreboard objectives add krc0 dummy",
+   "scoreboard players reset {actor} krc0"
   ],
   "prelude": [
    {
@@ -1770,6 +1790,10 @@
    {
     "verb": "wait",
     "ticks": 25
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} krc0 run data get entity {actor} Pos[2] 100"
    },
    {
     "verb": "press",
@@ -1793,7 +1817,8 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -1806,6 +1831,11 @@
    {
     "verb": "wait",
     "ticks": 3
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -90
    },
    {
     "verb": "mark",
@@ -1822,6 +1852,10 @@
    {
     "verb": "command",
     "text": "execute store result score {actor} krc run data get entity {actor} Pos[2] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} krc -= {actor} krc0"
    },
    {
     "verb": "wait",
@@ -1842,10 +1876,10 @@
    },
    {
     "probe": "command",
-    "command": "scoreboard players get {actor} krc",
+    "command": "execute if score {actor} krc matches -100..",
     "op": "match",
-    "value": "has -?(\\d{1,5}|1[01]\\d{4}|12[0-7]\\d{3}|1280\\d{2}) \\[",
-    "text": "the clock click takes the actor back to within a block of where the charge began, well short of the four blocks the sprint covered"
+    "value": "Test passed",
+    "text": "the clock click takes the actor back to within a block of where the charge began, well short of the three blocks the sprint covered"
    }
   ],
   "expect": {
@@ -1867,11 +1901,13 @@
    "adaptqa demo trace {actor} adapt:mutated/kinetics/adapt/crafting/first",
    "adaptqa demo luck {actor} adapt:mutated/kinetics/adapt/crafting/first"
   ],
-  "set": "kinetics-inspection-smash",
+  "set": "kinetics-deadzone",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:mace",
-   "execute at {actor} run kill @e[type=minecraft:cow,distance=..24]",
-   "execute at {actor} run summon minecraft:zombie ~ ~-5 ~-2.3 {Tags:[\"ksz\"],Silent:1b,NoAI:1b,PersistenceRequired:1b,equipment:{head:{id:\"minecraft:iron_helmet\",count:1},chest:{id:\"minecraft:iron_chestplate\",count:1}}}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..6,limit=1,sort=nearest] run tag @s add ksz",
+   "execute as @e[type=minecraft:zombie,tag=ksz] run data merge entity @s {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+   "execute as @e[type=minecraft:zombie,tag=ksz] run item replace entity @s armor.head with minecraft:iron_helmet",
+   "execute as @e[type=minecraft:zombie,tag=ksz] run item replace entity @s armor.chest with minecraft:iron_chestplate",
    "execute at {actor} as @e[type=minecraft:zombie,tag=ksz] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:zombie,tag=ksz] run data merge entity @s {Health:200.0f}",
    "scoreboard objectives add ksz dummy",
@@ -1883,7 +1919,7 @@
     "offset": [
      0.5,
      0.8,
-     -1.8
+     -1.5
     ]
    },
    {
@@ -1898,22 +1934,18 @@
    },
    {
     "verb": "command",
-    "text": "attribute {actor} minecraft:gravity base set 0.015"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:zombie,tag=ksz,limit=1] at @s run tp {actor} ~0.9 ~6 ~ 90 0"
+    "text": "execute at {actor} as @e[type=minecraft:zombie,tag=ksz,limit=1] at @s run tp {actor} ~0.9 ~4.2 ~ 90 0"
    },
    {
     "verb": "wait",
-    "ticks": 19
+    "ticks": 9
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
      0.8,
-     -1.8
+     -1.5
     ]
    },
    {
@@ -1923,10 +1955,6 @@
    {
     "verb": "click",
     "key": "attack"
-   },
-   {
-    "verb": "command",
-    "text": "attribute {actor} minecraft:gravity base set 0.08"
    },
    {
     "verb": "wait",
@@ -2020,7 +2048,8 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -2080,7 +2109,9 @@
   ],
   "set": "arena",
   "pre": [
-   "execute at {actor} run setblock ~ ~ ~-2 minecraft:crafting_table",
+   "execute at {actor} run fill ~-2 ~ ~-3 ~2 ~3 ~-1 minecraft:air",
+   "execute at {actor} run fill ~-2 ~-1 ~-3 ~2 ~-1 ~6 minecraft:stone",
+   "execute at {actor} run setblock ~ ~ ~-1 minecraft:crafting_table",
    "item replace entity {actor} hotbar.0 with minecraft:iron_ingot 5",
    "item replace entity {actor} hotbar.1 with minecraft:mace",
    "scoreboard objectives add kff dummy",
@@ -2091,9 +2122,10 @@
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.35,
-     -1.05
-    ]
+     0.85,
+     -0.05
+    ],
+    "ticks": 3
    }
   ],
   "beats": [
@@ -2109,10 +2141,10 @@
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.5,
-     -1.5
+     0.85,
+     -0.05
     ],
-    "ticks": 6
+    "ticks": 3
    },
    {
     "verb": "click",
@@ -2160,7 +2192,7 @@
    },
    {
     "verb": "look",
-    "yaw": 180,
+    "yaw": 0,
     "pitch": -40,
     "ticks": 4
    },
@@ -2226,6 +2258,13 @@
     "op": "match",
     "value": "has ([1-9]\\d*) \\[",
     "text": "the helmet the actor crafted turns into knockback resistance with the mace in hand"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "execute if items entity {actor} armor.head minecraft:iron_helmet",
+    "value": "Test passed",
+    "text": "the bot wears the iron helmet it took from the crafted result"
    }
   ],
   "expect": {
@@ -2606,11 +2645,12 @@
    "adaptqa demo learn {actor} adapt:mutated/kinetics/adapt/enchanting/first 3",
    "adaptqa demo trace {actor} adapt:mutated/kinetics/adapt/enchanting/first"
   ],
-  "set": "kinetics-smash",
+  "set": "kinetics-deadzone",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:mace",
-   "execute at {actor} run kill @e[type=minecraft:cow,distance=..14]",
-   "execute at {actor} run summon minecraft:zombie ~ ~-5 ~-2.3 {Tags:[\"keb\"],Silent:1b,equipment:{head:{id:\"minecraft:diamond_helmet\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:protection\":4}}}}}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..6,limit=1,sort=nearest] run tag @s add keb",
+   "execute as @e[type=minecraft:zombie,tag=keb] run data merge entity @s {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+   "execute as @e[type=minecraft:zombie,tag=keb] run item replace entity @s armor.head with minecraft:diamond_helmet[enchantments={\"minecraft:protection\":4}]",
    "execute at {actor} as @e[type=minecraft:zombie,tag=keb] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:zombie,tag=keb] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:zombie,tag=keb] run data merge entity @s {Health:200.0f}"
@@ -2629,22 +2669,22 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:zombie,tag=keb,limit=1] run tag @s add ktgt"
+    "text": "execute at {actor} as @e[type=minecraft:zombie,tag=keb,limit=1,sort=nearest] run tag @s add ktgt"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[tag=ktgt,limit=1] at @s run tp {actor} ~ ~6 ~"
+    "text": "execute at {actor} as @e[tag=ktgt,limit=1,sort=nearest] at @s run tp {actor} ~0.9 ~4.2 ~"
    },
    {
     "verb": "wait",
-    "ticks": 5
+    "ticks": 9
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
      1.0,
-     -1.8
+     -1.5
     ]
    },
    {
@@ -2730,7 +2770,7 @@
    },
    {
     "probe": "command",
-    "command": "execute as @e[type=minecraft:zombie,tag=keb,limit=1] unless data entity @s equipment.head.components.\"minecraft:enchantments\".\"minecraft:protection\"",
+    "command": "execute as @e[type=minecraft:zombie,tag=keb,limit=1,sort=nearest] unless data entity @s equipment.head.components.\"minecraft:enchantments\".\"minecraft:protection\"",
     "op": "match",
     "value": "Test passed",
     "text": "the smash switches off the Protection on the helmet"
@@ -2755,15 +2795,20 @@
   ],
   "set": "kinetics-spear",
   "pre": [
+   "execute at {actor} run tp @e[type=minecraft:cow,distance=..9] ~ -200 ~",
+   "execute at {actor} run fill ~-1 ~ ~-6 ~1 ~2 ~-1 minecraft:air",
    "item replace entity {actor} weapon.mainhand with minecraft:wooden_spear",
-   "execute at {actor} run setblock ~ ~ ~-7 minecraft:anvil"
+   "execute at {actor} run setblock ~ ~ ~-7 minecraft:anvil",
+   "item replace entity {actor} hotbar.1 with minecraft:paper",
+   "clear {actor} minecraft:paper[minecraft:custom_name=\"Reach\"]",
+   "xp add {actor} 10 levels"
   ],
   "prelude": [
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.5,
+     0.75,
      -6.5
     ]
    }
@@ -2777,7 +2822,7 @@
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.5,
+     0.75,
      -6.5
     ]
    },
@@ -2795,15 +2840,11 @@
    },
    {
     "verb": "window",
-    "action": "close"
+    "action": "list"
    },
    {
     "verb": "wait",
-    "ticks": 20
-   },
-   {
-    "verb": "wait",
-    "ticks": 100
+    "ticks": 12
    }
   ],
   "maxTicks": 260,
@@ -2813,18 +2854,25 @@
     "adaptation": "adapt:mutated/kinetics/adapt/enchanting/second",
     "op": "changed",
     "text": "a landed Long Arm Study stamps its cooldown"
-   },
-   {
-    "probe": "command",
-    "command": "execute at {actor} if block ~ ~ ~-7 #minecraft:anvil",
-    "op": "match",
-    "value": "Test passed",
-    "text": "the anvil the actor used from across the floor is still seven blocks away"
    }
   ],
   "expect": {
    "visual": "Holding a spear, the actor right clicks an anvil seven blocks away and its screen opens."
-  }
+  },
+  "proofAssert": [
+   {
+    "probe": "client",
+    "path": [
+     "container",
+     "slots",
+     31,
+     "item"
+    ],
+    "op": "match",
+    "value": "^minecraft:paper$",
+    "text": "the open anvil's second hotbar slot displays the staged paper"
+   }
+  ]
  },
  "enchanting-3": {
   "level": 3,
@@ -2887,7 +2935,8 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -2960,11 +3009,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~ ~6 ~"
+    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~0.9 ~4.2 ~"
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 9
    },
    {
     "verb": "lookAt",
@@ -3072,11 +3121,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~ ~6 ~"
+    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~0.9 ~4.2 ~"
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 9
    },
    {
     "verb": "lookAt",
@@ -3192,11 +3241,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~ ~6 ~"
+    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~0.9 ~4.2 ~"
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 9
    },
    {
     "verb": "lookAt",
@@ -3292,8 +3341,8 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
    "effect give {actor} minecraft:speed 120 1 true",
-   "execute at {actor} run summon minecraft:snow_golem ~2 ~ ~-1 {Tags:[\"adapt-qa-golemancy-golem\",\"kgl\"],Silent:1b}",
-   "execute at {actor} as @e[type=minecraft:snow_golem,tag=kgl] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} run summon minecraft:iron_golem ~2 ~ ~-1 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"kgl\"],Silent:1b,PlayerCreated:1b}",
+   "execute at {actor} as @e[type=minecraft:iron_golem,tag=kgl] run attribute @s minecraft:movement_speed base set 0",
    "adaptqa demo bind {actor} kgl blank",
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:movement_speed base set 0",
@@ -3339,15 +3388,12 @@
    },
    {
     "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 6
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1] store result score {actor} kgr run data get entity @s Health 1"
+    "text": "execute at {actor} as @e[type=minecraft:iron_golem,tag=kgl] run attribute @s minecraft:movement_speed base set 0.25"
    },
    {
     "verb": "wait",
@@ -3356,6 +3402,10 @@
    {
     "verb": "wait",
     "ticks": 90
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1] store result score {actor} kgr run data get entity @s Health 1"
    }
   ],
   "maxTicks": 260,
@@ -3370,8 +3420,8 @@
     "probe": "command",
     "command": "scoreboard players get {actor} kgr",
     "op": "match",
-    "value": "has (\\d{1,2}|1\\d\\d|19\\d) \\[",
-    "text": "the full speed lance hit lands on the cow while the golem is called onto it"
+    "value": "has (\\d{1,2}|1[0-7]\\d|18[0-5]) \\[",
+    "text": "the rallied golem strikes the lanced cow too, leaving it at 185 health or less where the spear alone leaves about 193"
    }
   ],
   "expect": {
@@ -3516,11 +3566,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~ ~7 ~"
+    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~0.9 ~4.2 ~"
    },
    {
     "verb": "wait",
-    "ticks": 7
+    "ticks": 9
    },
    {
     "verb": "lookAt",
@@ -3680,11 +3730,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~ ~6 ~"
+    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~0.9 ~4.2 ~"
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 9
    },
    {
     "verb": "lookAt",
@@ -3975,7 +4025,9 @@
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run data merge entity @s {Health:200.0f}",
    "scoreboard objectives add khs dummy",
-   "scoreboard players reset {actor} khs"
+   "scoreboard players reset {actor} khs",
+   "scoreboard objectives add khs0 dummy",
+   "scoreboard players reset {actor} khs0"
   ],
   "prelude": [
    {
@@ -3995,11 +4047,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[tag=ktgt,limit=1] at @s run tp {actor} ~ ~6 ~"
+    "text": "execute at {actor} as @e[tag=ktgt,limit=1] at @s run tp {actor} ~0.9 ~6 ~ 90 0"
    },
    {
     "verb": "wait",
-    "ticks": 5
+    "ticks": 8
    },
    {
     "verb": "lookAt",
@@ -4019,67 +4071,39 @@
    },
    {
     "verb": "wait",
-    "ticks": 1
+    "ticks": 40
    },
    {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     0.7,
+     -1.8
+    ]
    },
    {
     "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 8
+    "ticks": 2
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,tag=ktgt,limit=1] store result score {actor} khs run data get entity @s Health 1"
+    "text": "execute at {actor} as @e[type=minecraft:cow,tag=ktgt,distance=..14,limit=1] store result score {actor} khs0 run data get entity @s Health 10"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,tag=ktgt,distance=..14,limit=1] store result score {actor} khs run data get entity @s Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} khs0 -= {actor} khs"
    },
    {
     "verb": "wait",
@@ -4087,7 +4111,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 99
+    "ticks": 60
    }
   ],
   "maxTicks": 260,
@@ -4100,14 +4124,14 @@
    },
    {
     "probe": "command",
-    "command": "scoreboard players get {actor} khs",
+    "command": "scoreboard players get {actor} khs0",
     "op": "match",
-    "value": "has (\\d{1,2}|1[0-8]\\d|190) \\[",
-    "text": "the marked smash lands and takes at least 10 off the 200 health cow"
+    "value": "has ([7-9]\\d|[1-9]\\d{2,}) \\[",
+    "text": "the next mace hit on the smash-marked cow counts three extra Predator Focus stacks: at least 7 off, where the plain second ramped hit takes 6.4"
    }
   ],
   "expect": {
-   "visual": "A mace smash marks the cow as wounded prey and the same blow lands with Predator Focus behind it."
+   "visual": "A mace smash marks the cow as wounded prey and the next mace hit on it lands with extra Predator Focus stacks."
   }
  },
  "hunter-2": {
@@ -4149,7 +4173,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 22
    },
    {
     "verb": "mark",
@@ -4208,7 +4232,8 @@
    "adaptqa demo learn {actor} adapt:kinetics/heavy_frame 3",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/blood_frenzy 3",
    "adaptqa demo learn {actor} adapt:mutated/kinetics/adapt/hunter/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/kinetics/adapt/hunter/third"
+   "adaptqa demo trace {actor} adapt:mutated/kinetics/adapt/hunter/third",
+   "adaptqa demo config {actor} adapt:mutated/kinetics/adapt/hunter/third damagePerHit 14"
   ],
   "set": "kinetics-smash",
   "pre": [
@@ -4217,7 +4242,8 @@
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run data merge entity @s {Health:200.0f}",
    "scoreboard objectives add khf dummy",
-   "scoreboard players reset {actor} khf"
+   "scoreboard players reset {actor} khf",
+   "scoreboard players reset #coiled khf"
   ],
   "prelude": [
    {
@@ -4252,7 +4278,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 5
+    "ticks": 14
    },
    {
     "verb": "command",
@@ -4260,7 +4286,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 5
+    "ticks": 14
    },
    {
     "verb": "command",
@@ -4305,9 +4331,13 @@
    {
     "verb": "wait",
     "ticks": 89
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #coiled khf run data get entity @e[tag=ktgt,limit=1] Health 1"
    }
   ],
-  "maxTicks": 260,
+  "maxTicks": 290,
   "assert": [
    {
     "probe": "fired",
@@ -4321,6 +4351,13 @@
     "op": "match",
     "value": "has ([1-9]\\d*) \\[",
     "text": "sneaking with the mace plants the Heavy Frame brace that stores the hits"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #coiled khf matches 1..155",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the braced hits add actual damage to the mace smash against the cow"
    }
   ],
   "expect": {
@@ -4350,7 +4387,7 @@
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run data merge entity @s {Health:200.0f}",
    "scoreboard objectives add adaptdemo dummy",
    "scoreboard players set #n5k adaptdemo 0",
-   "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run summon minecraft:zombie ~1 ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:[\"n5z\"]}"
+   "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run summon minecraft:zombie ~1 ~ ~ {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,PersistenceRequired:1b,Tags:[\"n5z\"]}"
   ],
   "prelude": [
    {
@@ -4514,7 +4551,8 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -4723,7 +4761,8 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -4941,7 +4980,9 @@
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run data merge entity @s {Health:200.0f}",
    "scoreboard objectives add kqq dummy",
-   "scoreboard players reset {actor} kqq"
+   "scoreboard players reset {actor} kqq",
+   "scoreboard objectives add kqp dummy",
+   "scoreboard players reset {actor} kqp"
   ],
   "prelude": [
    {
@@ -4970,6 +5011,10 @@
      0.7,
      -1.8
     ]
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,tag=kqb,distance=..14,limit=1] store result score {actor} kqp run data get entity @s Health 1"
    },
    {
     "verb": "mark",
@@ -5009,7 +5054,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,tag=kqb,limit=1] store result score {actor} kqq run data get entity @s Health 1"
+    "text": "execute at {actor} as @e[type=minecraft:cow,tag=kqb,distance=..14,limit=1] store result score {actor} kqq run data get entity @s Health 1"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} kqp -= {actor} kqq"
    },
    {
     "verb": "wait",
@@ -5030,10 +5079,10 @@
    },
    {
     "probe": "command",
-    "command": "scoreboard players get {actor} kqq",
+    "command": "scoreboard players get {actor} kqp",
     "op": "match",
-    "value": "has (\\d{1,2}|1\\d\\d|19[0-8]) \\[",
-    "text": "arrows stuck beside the far cow were thrown at it, taking health off a cow the smash never touched"
+    "value": "has ([2-9]|[1-9]\\d+) \\[",
+    "text": "arrows stuck beside the far cow were thrown at it after the smash, taking at least 2 off a cow the smash never touched, where without the ability it loses nothing after the smash"
    }
   ],
   "expect": {
@@ -5133,7 +5182,8 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -5240,15 +5290,30 @@
     ]
    },
    {
-    "verb": "keys",
+    "verb": "press",
     "hold": [
+     "sneak",
      "use"
     ],
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
     "ticks": 25
    },
    {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "off": [
+     "use"
+    ],
+    "ticks": 40
    },
    {
     "verb": "wait",
@@ -5273,6 +5338,18 @@
     "op": "match",
     "value": "has ([1-9]\\d*) \\[",
     "text": "the actor stays braced in Heavy Frame while the off hand bow is drawn"
+   },
+   {
+    "probe": "client",
+    "path": [
+     "seen",
+     "velocity",
+     "mob"
+    ],
+    "op": "after>=",
+    "value": 6.63,
+    "since": "trigger",
+    "text": "the braced Stormshot arrow leaves 5% faster, at 6.63 blocks a tick or more, where the same braced shot without Braced Draw leaves at 6.47"
    }
   ],
   "expect": {
@@ -5487,8 +5564,8 @@
   "set": "arena",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
-   "enchant {actor} minecraft:lunge 3",
-   "execute at {actor} run summon minecraft:cow ~ ~ ~-6.5 {Tags:[\"kpc\"],NoAI:1b,Silent:1b}",
+   "enchant {actor} minecraft:lunge 1",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-9.0 {Tags:[\"kpc\"],NoAI:1b,Silent:1b}",
    "scoreboard objectives add kpl dummy",
    "scoreboard players reset {actor} kpl"
   ],
@@ -5498,7 +5575,7 @@
     "offset": [
      0.5,
      0.8,
-     -6.0
+     -8.5
     ]
    }
   ],
@@ -5512,7 +5589,7 @@
     "offset": [
      0.5,
      0.8,
-     -6.0
+     -8.5
     ]
    },
    {
@@ -5521,7 +5598,8 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -5553,7 +5631,7 @@
     "command": "scoreboard players get {actor} kpl",
     "op": "match",
     "value": "has 1 \\[",
-    "text": "the lunge blinks the actor from over six blocks away to beside the cow"
+    "text": "the lunge blinks the actor from nine blocks away to beside the cow, past where the vanilla lunge alone reaches"
    }
   ],
   "expect": {
@@ -5595,11 +5673,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~-1.5 ~-14 ~-6 {Silent:1b,PersistenceRequired:1b,Tags:[\"dct\"],attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:0.0d}],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}"
+    "text": "execute at {actor} positioned ~-2 ~ ~-7 positioned over ocean_floor run summon minecraft:zombie ~ ~ ~ {Silent:1b,PersistenceRequired:1b,Tags:[\"dct\"],attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:0.0d}],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~1.5 ~-14 ~-2.5 {Silent:1b,PersistenceRequired:1b,Tags:[\"dcf\"],attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:0.0d}],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}"
+    "text": "execute at {actor} positioned ~0.5 ~ ~-3.5 positioned over ocean_floor run summon minecraft:zombie ~ ~ ~ {Silent:1b,PersistenceRequired:1b,Tags:[\"dcf\"],attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:0.0d}],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}"
    },
    {
     "verb": "command",
@@ -5615,7 +5693,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run tp {actor} ~-1.5 ~-1 ~-6 180 90"
+    "text": "execute at {actor} run tp {actor} ~-2 ~-1 ~-7 180 90"
    },
    {
     "verb": "wait",
@@ -5634,7 +5712,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 2
+    "ticks": 6
    },
    {
     "verb": "click",
@@ -5850,7 +5928,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 6
+    "ticks": 8
    },
    {
     "verb": "lookAt",
@@ -5905,8 +5983,8 @@
     "probe": "command",
     "command": "scoreboard players get {actor} kts",
     "op": "match",
-    "value": "has 1 \\[",
-    "text": "the lightning bolt Thunder Smash calls down appears at the cow"
+    "value": "has [2-9] \\[",
+    "text": "Thunder Smash's bolt strikes the cow alongside the one Storm Strike calls down, two bolts where Storm Strike alone gives one"
    }
   ],
   "expect": {
@@ -5926,14 +6004,15 @@
    "adaptqa demo learn {actor} adapt:mutated/kinetics/adapt/stealth/first 3",
    "adaptqa demo trace {actor} adapt:mutated/kinetics/adapt/stealth/first"
   ],
-  "set": "kinetics-smash",
+  "set": "runway",
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:mace",
-   "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:max_health base set 200",
-   "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:movement_speed base set 0",
-   "execute at {actor} as @e[type=minecraft:cow,distance=..14] run data merge entity @s {Health:200.0f}",
+   "execute at {actor} run fill ~-3 ~-1 ~-6 ~3 ~-1 ~5 minecraft:stone",
+   "execute at {actor} run fill ~-3 ~ ~-6 ~3 ~10 ~5 minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:mace",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-0.65 {Tags:[\"shadowCow\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}]}",
    "scoreboard objectives add ksd dummy",
-   "scoreboard players reset {actor} ksd"
+   "scoreboard players set #hp ksd 200",
+   "scoreboard players set #y ksd 0"
   ],
   "prelude": [
    {
@@ -5945,87 +6024,19 @@
   "beats": [
    {
     "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] run tag @s add ktgt"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[tag=ktgt,limit=1] at @s run tp {actor} ~ ~6 ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 5
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.7,
-     -1.8
-    ]
+    "ticks": 30
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "click",
-    "key": "attack"
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~5.5 ~ 180 76"
    },
    {
     "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
+    "ticks": 9
    },
    {
     "verb": "click",
@@ -6037,15 +6048,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,tag=ktgt,limit=1] store result score {actor} ksd run data get entity @s Health 1"
+    "text": "execute store result score #hp ksd run data get entity @e[tag=shadowCow,limit=1] Health 1"
    },
    {
     "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "wait",
-    "ticks": 99
+    "ticks": 8
    }
   ],
   "maxTicks": 260,
@@ -6058,10 +6065,10 @@
    },
    {
     "probe": "command",
-    "command": "scoreboard players get {actor} ksd",
+    "command": "scoreboard players get #hp ksd",
     "op": "match",
-    "value": "has (\\d{1,2}|1[0-6]\\d|17[0-6]) \\[",
-    "text": "the smash on a cow that never saw the actor lands with the Assassinate multiplier and takes at least 24 off, past what the fall alone does"
+    "value": "has ([1-9]\\d?|1[0-5]\\d|160) ",
+    "text": "the unseen mace smash deals at least forty damage to the matched cow"
    }
   ],
   "expect": {
@@ -6120,7 +6127,8 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -6304,7 +6312,8 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -6376,7 +6385,9 @@
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run data merge entity @s {Health:200.0f}",
    "scoreboard objectives add kab dummy",
-   "scoreboard players reset {actor} kab"
+   "scoreboard players reset {actor} kab",
+   "scoreboard objectives add kab0 dummy",
+   "scoreboard players reset {actor} kab0"
   ],
   "prelude": [
    {
@@ -6400,7 +6411,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 6
+    "ticks": 8
    },
    {
     "verb": "lookAt",
@@ -6439,6 +6450,10 @@
     "ticks": 14
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,tag=ktgt,distance=..14,limit=1] store result score {actor} kab0 run data get entity @s Health 10"
+   },
+   {
     "verb": "click",
     "key": "attack"
    },
@@ -6452,7 +6467,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,tag=ktgt,limit=1] store result score {actor} kab run data get entity @s Health 1"
+    "text": "execute at {actor} as @e[type=minecraft:cow,tag=ktgt,distance=..14,limit=1] store result score {actor} kab run data get entity @s Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} kab0 -= {actor} kab"
    },
    {
     "verb": "wait",
@@ -6473,10 +6492,10 @@
    },
    {
     "probe": "command",
-    "command": "scoreboard players get {actor} kab",
+    "command": "scoreboard players get {actor} kab0",
     "op": "match",
-    "value": "has (\\d{1,2}|1[0-5]\\d|16[0-5]) \\[",
-    "text": "the smash and the sword hit that follows both landed, at least 35 off the cow, past the 30 the smash does alone"
+    "value": "has ([89]\\d|[1-9]\\d{2,}) \\[",
+    "text": "the sword hit right after the smash takes at least 8 off the cow with Executioner's Edge's 30% bonus, where the plain diamond sword takes 7"
    }
   ],
   "expect": {
@@ -6525,7 +6544,8 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -6754,8 +6774,8 @@
     "probe": "command",
     "command": "scoreboard players get {actor} kml",
     "op": "match",
-    "value": "has ([3-9]\\d\\d|\\d{4,}) \\[",
-    "text": "the lunge carries the horse at least three blocks north with the rider"
+    "value": "has ([89]\\d\\d|[1-9]\\d{3,}) \\[",
+    "text": "the horse advances at least the level-three eight-block dash distance after the lunge"
    }
   ],
   "expect": {
@@ -6896,26 +6916,19 @@
    "adaptqa demo learn {actor} adapt:tragoul/bone_harvest 3",
    "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 1",
    "adaptqa demo learn {actor} adapt:mutated/kinetics/adapt/tragoul/first 3",
+   "adaptqa demo config {actor} adapt:mutated/kinetics/adapt/tragoul/first globeChanceByLevel 0",
    "adaptqa demo trace {actor} adapt:mutated/kinetics/adapt/tragoul/first"
   ],
-  "set": "kinetics-tower",
+  "set": "runway",
   "pre": [
-   "execute at {actor} run tag @e[tag=ktgt,distance=..64] remove ktgt",
-   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..40]",
-   "item replace entity {actor} weapon.mainhand with minecraft:mace",
-   "execute at {actor} run summon minecraft:zombie ~ ~-20 ~-2.3 {Tags:[\"ktv\"],Silent:1b,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
-   "execute at {actor} run summon minecraft:zombie ~-3 ~-20 ~-3 {Tags:[\"kzn\"],Silent:1b,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
-   "execute at {actor} run summon minecraft:zombie ~3 ~-20 ~-3 {Tags:[\"kzn\"],Silent:1b,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
-   "execute at {actor} run summon minecraft:zombie ~ ~-20 ~-5 {Tags:[\"kzn\"],Silent:1b,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
-   "execute at {actor} as @e[type=minecraft:zombie,tag=ktv,distance=..40] run attribute @s minecraft:movement_speed base set 0",
-   "execute at {actor} run summon minecraft:zombie ~9 ~-20 ~-2.3 {Tags:[\"kzf\"],Silent:1b,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
-   "execute at {actor} as @e[type=minecraft:zombie,tag=kzf,distance=..40] run attribute @s minecraft:movement_speed base set 0",
-   "execute at {actor} as @e[type=minecraft:zombie,tag=kzn,distance=..40] run attribute @s minecraft:movement_speed base set 0",
-   "execute at {actor} as @e[type=minecraft:zombie,tag=ktv,distance=..40] run data merge entity @s {Health:8.0f}",
-   "scoreboard objectives add kgs dummy",
-   "scoreboard players reset {actor} kgs",
-   "attribute {actor} minecraft:gravity base set 0.08",
-   "attribute {actor} minecraft:attack_speed base set 100"
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..24] ~ -200 ~",
+   "execute at {actor} run fill ~-8 ~-1 ~-11 ~8 ~-1 ~6 minecraft:stone",
+   "execute at {actor} run fill ~-8 ~ ~-11 ~8 ~13 ~6 minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:mace",
+   "adaptqa proof exploit {actor} mob husk custom 0 0 -0.65 0 noai wild",
+   "execute at {actor} positioned ~ ~ ~-0.65 run tag @e[type=minecraft:husk,tag=adaptexploit,distance=..1,limit=1,sort=nearest] add graveVictim",
+   "execute at {actor} run data merge entity @e[tag=graveVictim,limit=1] {Health:4.0f,DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:husk ~7 ~ ~-0.65 {Tags:[\"graveWitness\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}]}"
   ],
   "prelude": [
    {
@@ -6927,127 +6940,27 @@
   "beats": [
    {
     "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:zombie,tag=ktv,limit=1,distance=..40,sort=nearest] run tag @s add ktgt"
-   },
-   {
-    "verb": "command",
-    "text": "attribute {actor} minecraft:gravity base set 0.02"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[tag=ktgt,limit=1,distance=..40,sort=nearest] at @s run tp {actor} ~ ~12 ~ 180 90"
-   },
-   {
-    "verb": "wait",
-    "ticks": 24
+    "ticks": 30
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
     "verb": "command",
-    "text": "attribute {actor} minecraft:gravity base set 0.08"
+    "text": "execute at {actor} run tp {actor} ~ ~11.5 ~ 180 76"
    },
    {
     "verb": "wait",
-    "ticks": 6
+    "ticks": 16
    },
    {
-    "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:zombie,tag=kzf,limit=1,sort=nearest,distance=..40] store result score {actor} kgs run data get entity @s Health 1"
+    "verb": "click",
+    "key": "attack"
    },
    {
     "verb": "wait",
-    "ticks": 60
-   },
-   {
-    "verb": "command",
-    "text": "attribute {actor} minecraft:attack_speed base set 4"
+    "ticks": 24
    }
   ],
   "maxTicks": 360,
@@ -7060,17 +6973,17 @@
    },
    {
     "probe": "command",
-    "command": "scoreboard players get {actor} kgs",
     "op": "match",
-    "value": "has (6|16) \\[",
-    "text": "the corpse blast reaches a zombie seven blocks from the kill, past the box of a level 1 Plague Nova, and takes 4 more health than the 20 it started with would explain (16, or 6 where the smash also costs every zombie 10)"
+    "command": "execute unless entity @e[tag=graveVictim]",
+    "value": "Test passed",
+    "text": "the genuine high mace smash killed the wild husk"
    },
    {
     "probe": "command",
-    "command": "execute unless entity @e[type=minecraft:zombie,tag=ktv]",
     "op": "match",
-    "value": "Test passed",
-    "text": "the smashed zombie dies to the smash itself"
+    "command": "data get entity @e[tag=graveWitness,limit=1] Health",
+    "value": "data: 1(?:4\\d|5[01])(?:\\.\\d+)?f$",
+    "text": "the witness outside the ordinary nova lost the additional four health from the scaled Grave Smash"
    }
   ],
   "expect": {
@@ -7156,7 +7069,8 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
@@ -7467,7 +7381,11 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 400",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {NoAI:1b,Health:400.0f}",
    "scoreboard objectives add ksf1 dummy",
-   "scoreboard players reset {actor} ksf1"
+   "scoreboard players reset {actor} ksf1",
+   "scoreboard objectives add ksf2 dummy",
+   "scoreboard players reset {actor} ksf2",
+   "scoreboard objectives add ksf3 dummy",
+   "scoreboard players reset {actor} ksf3"
   ],
   "prelude": [
    {
@@ -7518,7 +7436,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 10
+    "ticks": 12
    },
    {
     "verb": "click",
@@ -7526,7 +7444,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 10
+    "ticks": 12
    },
    {
     "verb": "click",
@@ -7534,7 +7452,11 @@
    },
    {
     "verb": "wait",
-    "ticks": 75
+    "ticks": 90
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] store result score {actor} ksf2 run data get entity @s Health 10"
    },
    {
     "verb": "mark",
@@ -7547,6 +7469,14 @@
    {
     "verb": "wait",
     "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] store result score {actor} ksf3 run data get entity @s Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} ksf2 -= {actor} ksf3"
    },
    {
     "verb": "wait",
@@ -7567,6 +7497,13 @@
     "op": "match",
     "value": "has ([1-9]|[1-9]\\d) \\[",
     "text": "looking down and swapping while sneaking puts the actor in Pocket form"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} ksf2",
+    "op": "match",
+    "value": "has ([3-9]\\d|[1-9]\\d{2,}) \\[",
+    "text": "the punch 4.5 seconds after the third keeps the combo at four stacks and takes at least 3 off the zombie, where the lapsed combo's single stack takes under 2"
    }
   ],
   "expect": {
@@ -7585,16 +7522,154 @@
    "adaptqa demo learn {actor} adapt:kinetics/upgrade/comet 3",
    "adaptqa demo learn {actor} adapt:unarmed/upgrade/seismic_throw 3",
    "adaptqa demo learn {actor} adapt:mutated/kinetics/adapt/unarmed/third 3",
+   "adaptqa demo config {actor} adapt:mutated/kinetics/adapt/unarmed/third minFallDistance 2.5",
+   "adaptqa demo config {actor} adapt:kinetics/upgrade/comet forceBase 1.15",
+   "adaptqa demo config {actor} adapt:mutated/kinetics/adapt/unarmed/third reachByLevel 8",
    "adaptqa demo trace {actor} adapt:mutated/kinetics/adapt/unarmed/third"
+  ],
+  "set": "runway",
+  "pre": [
+   "execute at {actor} run kill @e[type=#minecraft:undead,distance=..24]",
+   "execute at {actor} run fill ~-8 ~-1 ~-11 ~8 ~-1 ~6 minecraft:stone",
+   "execute at {actor} run fill ~-8 ~ ~-11 ~8 ~13 ~6 minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:mace",
+   "execute at {actor} run fill ~-1 ~1 ~-5 ~1 ~1 ~-3 minecraft:stone",
+   "execute at {actor} run fill ~-1 ~ ~-6 ~1 ~9 ~-6 minecraft:obsidian",
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-0.65 {Tags:[\"catchCenter\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}]}",
+   "execute at {actor} run summon minecraft:husk ~ ~2 ~-4 {Tags:[\"catchWitness\"],Silent:1b,PersistenceRequired:1b,Health:100.0f,attributes:[{id:\"minecraft:max_health\",base:100.0d},{id:\"minecraft:movement_speed\",base:0d}]}",
+   "data modify storage adapt:demo catchFar set value 0b",
+   "data modify storage adapt:demo catchNear set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~5.5 ~ 180 76"
+   },
+   {
+    "verb": "wait",
+    "ticks": 9
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "command",
+    "text": "data get entity @e[tag=catchCenter,limit=1] Health"
+   },
+   {
+    "verb": "command",
+    "text": "data get entity @e[tag=catchWitness,limit=1] Pos"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[tag=catchWitness,distance=4.5..8,limit=1] run data modify storage adapt:demo catchFar set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=catchCenter,distance=..8,limit=1] ~10 ~ ~"
+   },
+   {
+    "verb": "slot",
+    "index": 2
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -13,
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 9
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get entity @e[tag=catchWitness,distance=..8,limit=1] Pos"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[tag=catchWitness,distance=..4.25,limit=1] run data modify storage adapt:demo catchNear set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "data get entity @e[tag=catchWitness,limit=1] Pos"
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/kinetics/adapt/unarmed/third",
+    "op": "changed",
+    "text": "a landed Air Catch stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo catchFar",
+    "value": "contents: 1b",
+    "text": "the normal Windburst moved the witness beyond ordinary swing reach"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo catchNear",
+    "value": "contents: 1b",
+    "text": "the subsequent empty swing brought the marked creature back within 4.25 blocks"
+   }
+  ],
+  "expect": {
+   "visual": "A mace smash throws the cows into the air and the actor reels one back in with a swing."
+  }
+ },
+ "agility-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill kinetics 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} kinetics agility",
+   "adaptqa demo learn {actor} adapt:kinetics/upgrade/comet 3",
+   "adaptqa demo learn {actor} adapt:mutated/kinetics/adapt/agility/first 3"
   ],
   "set": "kinetics-smash",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:mace",
+   "effect give {actor} minecraft:speed 60 1 true",
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:cow,distance=..14] run data merge entity @s {Health:200.0f}",
-   "scoreboard objectives add kac dummy",
-   "scoreboard players reset {actor} kac"
+   "data modify storage adapt:demo mbs set value 0.0d"
   ],
   "prelude": [
    {
@@ -7609,16 +7684,25 @@
     "ticks": 10
    },
    {
-    "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] run tag @s add ktgt"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[tag=ktgt,limit=1] at @s run tp {actor} ~ ~6 ~"
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "jump"
+    ],
+    "ticks": 3
    },
    {
     "verb": "wait",
-    "ticks": 5
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~ ~6 ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
    },
    {
     "verb": "lookAt",
@@ -7638,70 +7722,14 @@
    },
    {
     "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 9
+    "ticks": 2
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     1.2,
-     -5.0
+     0.7,
+     -1.8
     ]
    },
    {
@@ -7710,7 +7738,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 3
+    "ticks": 1
    },
    {
     "verb": "click",
@@ -7718,39 +7746,35 @@
    },
    {
     "verb": "wait",
-    "ticks": 3
+    "ticks": 12
    },
    {
     "verb": "command",
-    "text": "execute at {actor} store result score {actor} kac if entity @e[type=minecraft:cow,distance=3..]"
+    "text": "execute store result storage adapt:demo mbs double 1 run attribute {actor} minecraft:movement_speed get 1000"
    },
    {
     "verb": "wait",
-    "ticks": 20
-   },
-   {
-    "verb": "wait",
-    "ticks": 102
+    "ticks": 40
    }
   ],
-  "maxTicks": 260,
+  "maxTicks": 200,
   "assert": [
    {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/kinetics/adapt/unarmed/third",
+    "adaptation": "adapt:mutated/kinetics/adapt/agility/first",
     "op": "changed",
-    "text": "a landed Air Catch stamps its cooldown"
+    "probe": "fired",
+    "text": "a smash after a sped-up sprint jump stamps Momentum Bank"
    },
    {
-    "probe": "command",
-    "command": "scoreboard players get {actor} kac",
+    "command": "data get storage adapt:demo mbs",
     "op": "match",
-    "value": "has ([1-9]) \\[",
-    "text": "the Windburst threw at least one cow clear of the landing"
+    "probe": "command",
+    "text": "after landing the player walks at about 0.196, Speed II plus the banked 40%; Speed II alone is 0.14 and even a sprint is 0.182",
+    "value": "contents: (18[89]|19\\d|[2-9]\\d\\d)\\.0d"
    }
   ],
   "expect": {
-   "visual": "A mace smash throws the cows into the air and the actor reels one back in with a swing."
+   "visual": "Sprint-jumping under Speed II, the actor drops onto the cow with the mace, and the smash hands the extra run speed back on landing."
   }
  }
 }

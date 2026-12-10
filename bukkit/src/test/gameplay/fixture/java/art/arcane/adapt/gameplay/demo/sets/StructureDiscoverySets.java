@@ -64,7 +64,7 @@ public final class StructureDiscoverySets implements DemoSetProvider {
 
     private static final class StructureApproach implements DemoSet {
         private static final int SEARCH_CHUNKS = 128;
-        private static final int STANDOFF = 128;
+        private static final int[] STANDOFFS = {128, 96, 160, 192, 224};
         private static final int SURFACE_SEARCH = 24;
         private Pose actor;
         private Pose camera;
@@ -85,25 +85,30 @@ public final class StructureDiscoverySets implements DemoSetProvider {
             if (bounds == null) {
                 throw new IllegalStateException("Located JIGSAW structure has no generated Bukkit structure metadata");
             }
-            int[][] approaches = {
-                    {(int) Math.floor(bounds.getCenterX()), (int) Math.ceil(bounds.getMaxZ()) + STANDOFF},
-                    {(int) Math.ceil(bounds.getMaxX()) + STANDOFF, (int) Math.floor(bounds.getCenterZ())},
-                    {(int) Math.floor(bounds.getCenterX()), (int) Math.floor(bounds.getMinZ()) - STANDOFF},
-                    {(int) Math.floor(bounds.getMinX()) - STANDOFF, (int) Math.floor(bounds.getCenterZ())}
-            };
-            for (int[] approach : approaches) {
-                for (int distance = 0; distance <= SURFACE_SEARCH; distance += 4) {
-                    for (int dx = -distance; dx <= distance; dx += 4) {
-                        if (select(world, target.getLocation(), bounds, originX, originY, originZ, approach[0] + dx, approach[1] - distance)
-                                || select(world, target.getLocation(), bounds, originX, originY, originZ, approach[0] + dx, approach[1] + distance)) {
-                            Bukkit.getLogger().info("Demo structure approach: " + target.getStructure() + " at "
-                                    + target.getLocation().getBlockX() + " " + target.getLocation().getBlockZ()
-                                    + " with generated bounds " + bounds);
-                            return;
+            // the first standoff is the original pick; the rest only run where its four sides have no clear approach
+            for (int standoff : STANDOFFS) {
+                int[][] approaches = {
+                        {(int) Math.floor(bounds.getCenterX()), (int) Math.ceil(bounds.getMaxZ()) + standoff},
+                        {(int) Math.ceil(bounds.getMaxX()) + standoff, (int) Math.floor(bounds.getCenterZ())},
+                        {(int) Math.floor(bounds.getCenterX()), (int) Math.floor(bounds.getMinZ()) - standoff},
+                        {(int) Math.floor(bounds.getMinX()) - standoff, (int) Math.floor(bounds.getCenterZ())}
+                };
+                for (int[] approach : approaches) {
+                    for (int distance = 0; distance <= SURFACE_SEARCH; distance += 4) {
+                        for (int dx = -distance; dx <= distance; dx += 4) {
+                            if (select(world, target.getLocation(), bounds, originX, originY, originZ, approach[0] + dx, approach[1] - distance)
+                                    || select(world, target.getLocation(), bounds, originX, originY, originZ, approach[0] + dx, approach[1] + distance)) {
+                                Bukkit.getLogger().info("Demo structure approach: " + target.getStructure() + " at "
+                                        + target.getLocation().getBlockX() + " " + target.getLocation().getBlockZ()
+                                        + " with generated bounds " + bounds + " standoff " + standoff);
+                                return;
+                            }
                         }
                     }
                 }
             }
+            Bukkit.getLogger().warning("Demo structure approach: none clear around " + target.getStructure() + " at "
+                    + target.getLocation().getBlockX() + " " + target.getLocation().getBlockZ() + " with generated bounds " + bounds);
             throw new IllegalStateException("No safe surface approach outside generated structure bounds within Sixth Sense range");
         }
 

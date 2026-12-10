@@ -7,7 +7,10 @@ import art.arcane.adapt.gameplay.demo.DemoProbes;
 import art.arcane.adapt.gameplay.demo.DemoSkin;
 import art.arcane.adapt.gameplay.demo.DemoStudio;
 import art.arcane.adapt.gameplay.demo.PassiveComparisonFixtures;
+import art.arcane.adapt.gameplay.demo.sets.NativeRuinSites;
 import art.arcane.adapt.gameplay.demo.sets.StructureDiscoverySets;
+import art.arcane.adapt.gameplay.proof.ProofFixtures;
+import art.arcane.adapt.gameplay.proof.ProofHome;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import com.google.gson.JsonObject;
 import org.bukkit.Bukkit;
@@ -25,11 +28,14 @@ public final class AdaptGameplayFixture extends JavaPlugin {
     private final DemoStudio demoStudio = new DemoStudio(this);
     private final DemoProbes demoProbes = new DemoProbes(this);
     private final DemoHooks demoHooks = new DemoHooks();
+    private final NativeRuinSites nativeRuinSites = new NativeRuinSites();
+    private ClockProbe clockProbe;
     private GameplayFixture fixture;
 
     @Override
     public void onEnable() {
         try {
+            PaperFallback.install(this);
             fixture = GameplayFixture.start(new BukkitFixturePlatform());
             SenseAuditFixtures.install(this);
             DemoSkin.install(this);
@@ -42,6 +48,9 @@ public final class AdaptGameplayFixture extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (clockProbe != null) {
+            clockProbe.close();
+        }
         if (fixture != null) {
             fixture.stop();
             fixture = null;
@@ -68,6 +77,45 @@ public final class AdaptGameplayFixture extends JavaPlugin {
         }
         if (args.length >= 2 && args[0].equals("demo")) {
             demoCommand(sender, args);
+            return true;
+        }
+        if (args.length > 0 && args[0].equals("clock-probe")) {
+            if (!demoOperator(sender)) {
+                sender.sendMessage("ADAPT_QA ERROR console or operator player required");
+                return true;
+            }
+            try {
+                if (clockProbe == null) {
+                    clockProbe = new ClockProbe(this);
+                }
+                sendJson(sender, "CLOCK " + args[args.length - 1], clockProbe.execute(args));
+            } catch (RuntimeException failure) {
+                reportFailure(sender, failure);
+            }
+            return true;
+        }
+        if (ProofFixtures.handles(args)) {
+            if (!demoOperator(sender)) {
+                sender.sendMessage("ADAPT_QA ERROR console or operator player required");
+                return true;
+            }
+            try {
+                ProofFixtures.execute(sender, ordinaryPlayer(args[2]), args);
+            } catch (RuntimeException failure) {
+                reportFailure(sender, failure);
+            }
+            return true;
+        }
+        if (ProofHome.handles(args)) {
+            if (!demoOperator(sender)) {
+                sender.sendMessage("ADAPT_QA ERROR console or operator player required");
+                return true;
+            }
+            try {
+                ProofHome.execute(sender, args);
+            } catch (RuntimeException failure) {
+                reportFailure(sender, failure);
+            }
             return true;
         }
         if (!(sender instanceof Player admin) || !admin.isOp()) {
@@ -110,6 +158,8 @@ public final class AdaptGameplayFixture extends JavaPlugin {
             case "actor" -> demoStudio.actor(demoArgument(args, 2), opponentRole(args));
             case "park" -> demoStudio.park(demoArgument(args, 2));
             case "sparring" -> demoStudio.sparring();
+            case "ruin-interior" -> nativeRuinSites.interior(ordinaryPlayer(demoArgument(args, 2)));
+            case "ruin-interior-receipt" -> nativeRuinSites.receipt(ordinaryPlayer(demoArgument(args, 2)));
             case "hit" -> demoStudio.hit(demoArgument(args, 2), demoArgument(args, 3));
             case "sync" -> demoStudio.sync(demoArgument(args, 2));
             case "preference" -> StructureDiscoverySets.preference(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3),
@@ -130,6 +180,7 @@ public final class AdaptGameplayFixture extends JavaPlugin {
             case "trace" -> demoProbes.trace(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
             case "luck" -> demoProbes.luck(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
             case "tick" -> demoProbes.tick(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3), Integer.parseInt(demoArgument(args, 4)));
+            case "restore" -> demoProbes.restore();
             case "config" -> demoProbes.config(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3), demoArgument(args, 4),
                     demoArgument(args, 5));
             case "target" -> demoProbes.target(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
@@ -139,6 +190,7 @@ public final class AdaptGameplayFixture extends JavaPlugin {
             case "bite" -> demoHooks.bite(Integer.parseInt(demoArgument(args, 2)));
             case "brew-stamp" -> demoHooks.brewStamp(ordinaryPlayer(demoArgument(args, 2)));
             case "learn" -> demoProbes.learn(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3), Integer.parseInt(demoArgument(args, 4)));
+            case "forget-placed" -> demoProbes.forgetPlaced(ordinaryPlayer(demoArgument(args, 2)), Integer.parseInt(demoArgument(args, 3)));
             case "mutate" -> demoProbes.mutate(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3), demoArgument(args, 4));
             case "skin-export" -> DemoSkin.export(this, ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
             default -> throw new IllegalArgumentException("Unknown demo command " + args[1]);

@@ -10,31 +10,193 @@
       "adaptqa demo learn {actor} adapt:taming/upgrade/alpha 5"
     ],
     "pre": [
-      "execute at {actor} run summon minecraft:wolf ~ ~ ~-2.5 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[0.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:10.0f}",
-      "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
+      "kill @e[type=minecraft:wolf,tag=adapt_demo_pet]",
+      "execute at {actor} run fill ~-2 ~-1 ~-4 ~2 ~-1 ~1 minecraft:stone",
+      "execute at {actor} run fill ~-2 ~ ~-4 ~2 ~2 ~1 minecraft:air",
+      "execute at {actor} run summon minecraft:wolf ~ ~ ~-1.9 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:[\"adapt_demo_pet\"]}",
+      "item replace entity {actor} hotbar.0 with minecraft:bone 24",
+      "item replace entity {actor} hotbar.1 with minecraft:air"
     ],
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.35,
-          -2.0
-        ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 50
+        "verb": "slot",
+        "index": 0
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.35,
-          -2.0
-        ]
+          0.7,
+          -1.4
+        ],
+        "ticks": 3
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "wait",
+        "ticks": 38
+      },
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.7,
+          -1.4
+        ],
+        "ticks": 3
       },
       {
         "verb": "click",
@@ -42,13 +204,13 @@
       },
       {
         "verb": "wait",
-        "ticks": 60
+        "ticks": 50
       }
     ],
     "expect": {
       "visual": "The owner taps the injured wolf and it heals back, glowing with Alpha's boost."
     },
-    "maxTicks": 200,
+    "maxTicks": 260,
     "assert": [
       {
         "probe": "snapshot",
@@ -66,6 +228,13 @@
         "op": "match",
         "value": " is (4[1-9]|[5-9][0-9]|[0-9]{3,})(\\.[0-9]+)?$",
         "text": "Alpha lifts the wolf's maximum health above its base 40"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "execute at {actor} if data entity @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..4,limit=1] Owner",
+        "value": "Test passed",
+        "text": "the bot tamed the staged wild wolf by using actual bones"
       }
     ]
   },
@@ -180,7 +349,13 @@
       "item replace entity {actor} hotbar.2 with minecraft:iron_nugget 1",
       "execute at {actor} run summon minecraft:wolf ~-2 ~ ~1 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
       "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
-      "execute at {actor} run summon minecraft:zombie ~3 ~ ~-5 {NoAI:1b,Silent:1b}"
+      "adaptqa proof exploit {actor} mob zombie custom 3 0 -5 0 noai wild",
+      "execute at {actor} positioned ~3 ~ ~-5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {Tags:[\"adaptexploit\",\"adaptnatural\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b}",
+      "item replace entity {actor} weapon.offhand with minecraft:paper",
+      "execute at {actor} run setblock ~ ~ ~-1 minecraft:crafting_table",
+      "data modify storage adapt:demo oneMindHealth set value 300",
+      "execute at {actor} run attribute @e[type=minecraft:zombie,tag=adaptnatural,distance=..9,limit=1] minecraft:max_health base set 30",
+      "execute at {actor} run data merge entity @e[type=minecraft:zombie,tag=adaptnatural,distance=..9,limit=1] {Health:30f}"
     ],
     "prelude": [
       {
@@ -252,8 +427,13 @@
       },
       {
         "verb": "window",
-        "action": "shift",
+        "action": "click",
         "slot": 0
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 45
       },
       {
         "verb": "wait",
@@ -290,7 +470,11 @@
       },
       {
         "verb": "wait",
-        "ticks": 60
+        "ticks": 80
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} store result storage adapt:demo oneMindHealth int 1 run data get entity @e[type=minecraft:zombie,tag=adaptnatural,distance=..9,limit=1] Health 10"
       }
     ],
     "expect": {
@@ -314,6 +498,13 @@
         "op": "delta>=",
         "value": 1,
         "text": "the whistle sends the wolf at the zombie"
+      },
+      {
+        "probe": "command",
+        "command": "data get storage adapt:demo oneMindHealth",
+        "op": "match",
+        "value": "contents: ([1-9]|[1-9]\\d|1\\d{2}|2[0-8]\\d)$",
+        "text": "wolf attacks lower the staged zombie's health below 29"
       }
     ]
   }

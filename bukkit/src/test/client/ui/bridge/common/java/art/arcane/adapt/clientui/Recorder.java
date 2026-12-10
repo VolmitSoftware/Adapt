@@ -27,6 +27,9 @@ public final class Recorder {
         JsonObject entry = stamp();
         entry.addProperty("text", message == null ? "" : message.getString());
         entry.addProperty("animated", animate);
+        if (message != null) {
+            entry.add("textRuns", TextRuns.describe(message));
+        }
         add(ACTION_BAR, entry);
     }
 

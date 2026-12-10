@@ -5,6 +5,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
+import art.arcane.adapt.engine.xp.XpProvenance;
 import art.arcane.adapt.engine.adaptation.AdaptationLearningTransaction;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.SkillMutations;
@@ -14,9 +15,13 @@ import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.gameplay.GameplayFixture;
 import com.google.gson.JsonObject;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.block.Block;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -31,6 +36,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -44,6 +51,13 @@ import java.util.UUID;
 public final class DemoProbes {
     private static final String READY_AT = "readyAt";
     private static final String COOLDOWNS = "cooldownMillisByLevel";
+    private static final String SINGLE_COOLDOWN = "CooldownMillis";
+
+    /**
+     * The value every config field had before trace, luck or config first changed it, by config object and field name.
+     * Those changes outlive the stage, so the proof runner and proof reset put them back through {@link #restoreAll()}.
+     */
+    private static final Map<Object, Map<String, Object>> ORIGINALS = new IdentityHashMap<>();
 
     private final JavaPlugin plugin;
 
@@ -78,9 +92,18 @@ public final class DemoProbes {
         return "ADAPT_QA DEMO FIRED " + adaptation + " " + stamp;
     }
 
-    /** Clears every mutation cooldown of the player, which `adapt unmutate all` keeps, so each take starts ready. */
+    /**
+     * Clears every mutation cooldown of the player, which `adapt unmutate all` keeps, and every death-save deadline, which
+     * the player's saved data keeps across takes, so each take starts ready.
+     */
     public String cooldownReset(Player player) {
         readyAt().remove(player.getUniqueId());
+        PersistentDataContainer data = player.getPersistentDataContainer();
+        for (NamespacedKey key : List.copyOf(data.getKeys())) {
+            if (key.getKey().startsWith("death_save_")) {
+                data.remove(key);
+            }
+        }
         return "ADAPT_QA DEMO COOLDOWN_RESET " + player.getName();
     }
 
@@ -93,13 +116,25 @@ public final class DemoProbes {
         for (Field field : configFields(config)) {
             if (field.getName().equals(COOLDOWNS) && field.getType() == long[].class) {
                 long[] cooldowns = (long[]) read(field, config);
+                String old = remember(field, config);
                 for (int index = 0; index < cooldowns.length; index++) {
                     cooldowns[index] = Math.max(1L, cooldowns[index]);
                 }
-                return "ADAPT_QA DEMO TRACE " + id;
+                return "ADAPT_QA DEMO TRACE " + id + " was " + old;
             }
         }
-        throw new IllegalStateException("Ability config has no " + COOLDOWNS);
+        // abilities such as Kelp Garden keep one cooldown for every level in a single <name>CooldownMillis field
+        List<String> single = new ArrayList<>();
+        for (Field field : configFields(config)) {
+            if (field.getType() == long.class && field.getName().endsWith(SINGLE_COOLDOWN)) {
+                single.add(field.getName() + " was " + remember(field, config));
+                write(field, config, Math.max(1L, (long) read(field, config)));
+            }
+        }
+        if (!single.isEmpty()) {
+            return "ADAPT_QA DEMO TRACE " + id + " " + String.join(", ", single);
+        }
+        throw new IllegalStateException("Ability config has no " + COOLDOWNS + " or *" + SINGLE_COOLDOWN + " field");
     }
 
     /**
@@ -113,19 +148,21 @@ public final class DemoProbes {
         List<String> changed = new ArrayList<>();
         for (Field field : configFields(config)) {
             String name = field.getName().toLowerCase(Locale.ROOT);
-            boolean chance = (name.contains("chance") || name.contains("roll")) && !name.contains("scale");
-            if (field.getType() == double[].class && chance) {
+            boolean chance = (name.contains("chance") || name.contains("roll") || name.contains("share")) && !name.contains("scale");
+            boolean oneIn = name.contains("onein");
+            Class<?> type = field.getType();
+            if (chance && type == double[].class) {
+                changed.add(field.getName() + " was " + remember(field, config));
                 Arrays.fill((double[]) read(field, config), 1D);
-                changed.add(field.getName());
-            } else if (field.getType() == double.class && chance) {
+            } else if (chance && type == double.class) {
+                changed.add(field.getName() + " was " + remember(field, config));
                 write(field, config, 1D);
-                changed.add(field.getName());
-            } else if (field.getType() == int[].class && name.contains("onein")) {
+            } else if (oneIn && type == int[].class) {
+                changed.add(field.getName() + " was " + remember(field, config));
                 Arrays.fill((int[]) read(field, config), 1);
-                changed.add(field.getName());
-            } else if (field.getType() == int.class && name.contains("onein")) {
+            } else if (oneIn && type == int.class) {
+                changed.add(field.getName() + " was " + remember(field, config));
                 write(field, config, 1);
-                changed.add(field.getName());
             }
         }
         if (changed.isEmpty()) {
@@ -147,6 +184,7 @@ public final class DemoProbes {
                 .orElseThrow(() -> new IllegalArgumentException("No config field " + fieldName + " on " + id));
         String[] parts = values.split(",");
         Class<?> type = field.getType();
+        String old = remember(field, config);
         if (type == long[].class) {
             long[] array = (long[]) read(field, config);
             for (int index = 0; index < array.length; index++) {
@@ -171,7 +209,61 @@ public final class DemoProbes {
         } else {
             throw new IllegalArgumentException("Config field " + fieldName + " is not numeric");
         }
-        return "ADAPT_QA DEMO CONFIG " + fieldName + " " + values;
+        return "ADAPT_QA DEMO CONFIG " + fieldName + " " + values + " was " + old;
+    }
+
+    /** Puts back every config field trace, luck or config changed; replies with how many fields it restored. */
+    public String restore() {
+        return "ADAPT_QA DEMO RESTORE " + restoreAll();
+    }
+
+    /** Puts back every config field trace, luck or config changed and forgets them; returns how many it restored. */
+    public static synchronized int restoreAll() {
+        int restored = 0;
+        for (Map.Entry<Object, Map<String, Object>> entry : ORIGINALS.entrySet()) {
+            Object config = entry.getKey();
+            for (Field field : configFields(config)) {
+                if (entry.getValue().containsKey(field.getName())) {
+                    write(field, config, copy(entry.getValue().get(field.getName())));
+                    restored++;
+                }
+            }
+        }
+        ORIGINALS.clear();
+        return restored;
+    }
+
+    /** Saves the field's value the first time it changes and returns its current value as text. */
+    private static synchronized String remember(Field field, Object config) {
+        Object value = read(field, config);
+        ORIGINALS.computeIfAbsent(config, (Object key) -> new LinkedHashMap<>()).putIfAbsent(field.getName(), copy(value));
+        return text(value);
+    }
+
+    private static Object copy(Object value) {
+        if (value instanceof long[] array) {
+            return array.clone();
+        }
+        if (value instanceof double[] array) {
+            return array.clone();
+        }
+        if (value instanceof int[] array) {
+            return array.clone();
+        }
+        return value;
+    }
+
+    private static String text(Object value) {
+        if (value instanceof long[] array) {
+            return Arrays.toString(array).replace(" ", "");
+        }
+        if (value instanceof double[] array) {
+            return Arrays.toString(array).replace(" ", "");
+        }
+        if (value instanceof int[] array) {
+            return Arrays.toString(array).replace(" ", "");
+        }
+        return String.valueOf(value);
     }
 
     /**
@@ -340,11 +432,36 @@ public final class DemoProbes {
                 .filter((Adaptation<?> candidate) -> candidate.getId().toString().equals(id))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("The player can hold no adaptation " + id));
+        if (level == 0) {
+            AdaptationLearningTransaction.Result removed = AdaptationLearningTransaction.unlearn(adaptation, BukkitRefs.player(player), 0, true);
+            if (removed != AdaptationLearningTransaction.Result.UNLEARNED) {
+                throw new IllegalStateException("Unlearning " + id + " refused: " + removed);
+            }
+            return "ADAPT_QA DEMO LEARN " + id + " 0";
+        }
         AdaptationLearningTransaction.Result result = AdaptationLearningTransaction.learn(adaptation, BukkitRefs.player(player), level, true);
         if (result != AdaptationLearningTransaction.Result.LEARNED) {
             throw new IllegalStateException("Learning " + id + " refused: " + result);
         }
         return "ADAPT_QA DEMO LEARN " + id + " " + level;
+    }
+
+    /** Drops the player-placed record of every block within the radius of the player, so a scenario built with commands reads as natural. */
+    public String forgetPlaced(Player player, int radius) {
+        Location center = player.getLocation();
+        int cleared = 0;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dy = -radius; dy <= radius; dy++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    Block block = center.getWorld().getBlockAt(center.getBlockX() + dx, center.getBlockY() + dy, center.getBlockZ() + dz);
+                    if (!block.getType().isAir()) {
+                        XpProvenance.clearPlacementRecord(BukkitRefs.block(block));
+                        cleared++;
+                    }
+                }
+            }
+        }
+        return "ADAPT_QA DEMO FORGET_PLACED " + cleared;
     }
 
     @SuppressWarnings("unchecked")

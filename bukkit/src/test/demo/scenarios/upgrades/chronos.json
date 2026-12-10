@@ -166,6 +166,17 @@
       {
         "probe": "snapshot",
         "path": [
+          "effects",
+          0,
+          "duration"
+        ],
+        "op": "after>=",
+        "value": 15000,
+        "text": "swiftness outlasts the vanilla 9600 ticks by far"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
           "stats",
           "chronos.time-lord.seconds-extended"
         ],
@@ -183,17 +194,6 @@
         "op": "after==",
         "value": "minecraft:speed",
         "text": "the actor holds the swiftness effect"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "effects",
-          0,
-          "duration"
-        ],
-        "op": "after>=",
-        "value": 15000,
-        "text": "swiftness outlasts the vanilla 9600 ticks by far"
       }
     ]
   },

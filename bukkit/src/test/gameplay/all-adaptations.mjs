@@ -28,6 +28,7 @@ import { projectileBehaviorCases } from './adaptation-projectile-actions.mjs'
 import { guardBehaviorCases } from './adaptation-guard-actions.mjs'
 import { discoveryBehaviorCases } from './adaptation-discovery-actions.mjs'
 import { kineticsBehaviorCases } from './adaptation-kinetics-actions.mjs'
+import { feedbackOverrides } from './adaptation-feedback-overrides.mjs'
 import { synchronizePlayerVelocity } from './player-velocity.mjs'
 import { synchronizePlayerInput } from './player-input.mjs'
 import { synchronizePlayerAttributes } from './player-attributes.mjs'
@@ -45,9 +46,24 @@ import { errorsSince, logPosition } from './runtime-log.mjs'
 import { captureEvidenceManifest, writeEvidenceManifest } from './evidence-manifest.mjs'
 import { holdWindowsUntilFilled, releaseClient, resynchronizeInventory, traceWindowPackets } from './client-reset.mjs'
 
-const entries = [...basicBehaviorCases, ...passiveBehaviorCases, ...combatBehaviorCases, ...blockBehaviorCases, ...itemBehaviorCases, ...brewingBehaviorCases, ...movementBehaviorCases, ...rangedBehaviorCases, ...architectBehaviorCases, ...tamingBehaviorCases, ...chronosBehaviorCases, ...netherBehaviorCases, ...defenseBehaviorCases, ...harvestBehaviorCases, ...tragoulBehaviorCases, ...knowledgeBehaviorCases, ...riftBehaviorCases, ...craftingBehaviorCases, ...earthBehaviorCases, ...projectileBehaviorCases, ...guardBehaviorCases, ...discoveryBehaviorCases, ...kineticsBehaviorCases, ...utilityBehaviorCases, ...natureBehaviorCases, ...integrationBehaviorCases, ...traversalBehaviorCases, ...golemancyBehaviorCases]
-const behaviorCases = new Map(entries)
+const libraries = [
+  ['adaptation-actions.mjs', basicBehaviorCases], ['adaptation-passive-actions.mjs', passiveBehaviorCases], ['adaptation-combat-actions.mjs', combatBehaviorCases],
+  ['adaptation-block-actions.mjs', blockBehaviorCases], ['adaptation-item-actions.mjs', itemBehaviorCases], ['adaptation-brewing-actions.mjs', brewingBehaviorCases],
+  ['adaptation-movement-actions.mjs', movementBehaviorCases], ['adaptation-ranged-actions.mjs', rangedBehaviorCases], ['adaptation-architect-actions.mjs', architectBehaviorCases],
+  ['adaptation-taming-actions.mjs', tamingBehaviorCases], ['adaptation-chronos-actions.mjs', chronosBehaviorCases], ['adaptation-nether-actions.mjs', netherBehaviorCases],
+  ['adaptation-defense-actions.mjs', defenseBehaviorCases], ['adaptation-harvest-actions.mjs', harvestBehaviorCases], ['adaptation-tragoul-actions.mjs', tragoulBehaviorCases],
+  ['adaptation-knowledge-actions.mjs', knowledgeBehaviorCases], ['adaptation-rift-actions.mjs', riftBehaviorCases], ['adaptation-crafting-actions.mjs', craftingBehaviorCases],
+  ['adaptation-earth-actions.mjs', earthBehaviorCases], ['adaptation-projectile-actions.mjs', projectileBehaviorCases], ['adaptation-guard-actions.mjs', guardBehaviorCases],
+  ['adaptation-discovery-actions.mjs', discoveryBehaviorCases], ['adaptation-kinetics-actions.mjs', kineticsBehaviorCases], ['adaptation-utility-actions.mjs', utilityBehaviorCases],
+  ['adaptation-nature-actions.mjs', natureBehaviorCases], ['adaptation-integration-actions.mjs', integrationBehaviorCases], ['adaptation-traversal-actions.mjs', traversalBehaviorCases],
+  ['adaptation-golemancy-actions.mjs', golemancyBehaviorCases],
+]
+const entries = libraries.flatMap(([, cases]) => [...cases])
+export const behaviorCases = new Map(entries.map(([name, testCase]) => [name, feedbackOverrides.has(name) ? { ...testCase, ...feedbackOverrides.get(name) } : testCase]))
+for (const name of feedbackOverrides.keys()) if (!entries.some(([candidate]) => candidate === name)) throw new Error(`Feedback override names unknown adaptation ${name}`)
 if (behaviorCases.size !== entries.length) throw new Error('Duplicate adaptation behavior handlers')
+/** Adaptation id -> the adaptation-*-actions.mjs file (relative to this directory) that registers its activation case. */
+export const behaviorSources = new Map(libraries.flatMap(([file, cases]) => [...cases].map(([name]) => [name, file])))
 
 /** The file a case report is written to: the case id with every character a file name or URL treats specially as _. */
 export function caseReportFile(name) {
@@ -63,11 +79,250 @@ export function matchesParticle(particle, testCase) {
     && (testCase.particleSpeed === undefined || Math.abs(particle.speed - testCase.particleSpeed) < 0.00001)
 }
 
-export async function runAdaptationSuite(context, { requireComplete = true, caseNames, nativeClientReport } = {}) {
+/** A display entity (block, item, text) that spawned near an actor, as the visible half of a rig cue. */
+export function matchesRig(display, testCase, positions) {
+  const kinds = testCase.rig?.kinds
+  return (kinds ? kinds.includes(display.name) : /display$/.test(display.name))
+    && positions.some(position => Math.hypot(display.position.x - position.x, display.position.y - position.y, display.position.z - position.z) <= (testCase.rig?.within ?? 16))
+}
+
+const normalize = name => name?.replace(/^minecraft:/, '')
+
+export function matchesSound(sound, testCase) {
+  return testCase.soundAlternatives
+    ? testCase.soundAlternatives.some(alternative => matchesSound(sound, alternative))
+    : sound.name === normalize(testCase.sound)
+    && Math.abs(sound.volume - testCase.soundVolume) < 0.00001
+    && (testCase.soundPitchRange ? sound.pitch >= testCase.soundPitchRange[0] && sound.pitch <= testCase.soundPitchRange[1] : Math.abs(sound.pitch - testCase.soundPitch) < 0.00001)
+}
+
+let matrixCache
+/** The adaptation matrix entries (adaptation-matrix.json), read once. */
+export async function loadAdaptationMatrix() {
+  matrixCache ??= JSON.parse(await readFile(new URL('./adaptation-matrix.json', import.meta.url), 'utf8')).adaptations
+  return matrixCache
+}
+
+/**
+ * Packet observers, input synchronisers and the snapshot/learn/stage/equip helpers every activation case receives.
+ * One session serves any number of cases for one actor/opponent pair; dispose() removes every listener it installed.
+ */
+export function createAdaptationSession(context, actor, opponent) {
   const absentIntegrations = new Map((process.env.ADAPT_QA_ABSENT_INTEGRATIONS ?? '').split(';').filter(Boolean)
     .map(entry => [entry.slice(0, entry.indexOf('=')), entry.slice(entry.indexOf('=') + 1)]))
+  const versionCatalog = loadVersionCatalog(serverVersion())
+  const stopInputs = [actor, opponent].flatMap(player => [synchronizePlayerInput(player.bot), synchronizePlayerVelocity(player.bot), synchronizePlayerPassengers(player.bot), holdWindowsUntilFilled(player.bot)])
+  const sounds = []
+  const particles = []
+  const displays = []
+  let sequence = 0
+  const onSound = packet => sounds.push(decodeSoundPacket(actor.bot.registry, packet))
+  actor.bot._client.on('sound_effect', onSound)
+  const stopParticles = observeParticlePackets(actor.bot, packet => particles.push(packet))
+  const onSpawn = entity => { if (/display$/.test(entity.name ?? '')) displays.push({ name: entity.name, id: entity.id, position: { x: entity.position.x, y: entity.position.y, z: entity.position.z } }) }
+  actor.bot.on('entitySpawn', onSpawn)
+  const rigPositions = () => [actor, opponent].map(player => player.bot.entity.position)
+  const windowTrace = traceWindowPackets(actor.bot)
+  async function snapshot(player = actor) {
+    const token = `a${++sequence}`
+    return readClientAttributes(await fixtureJson(context, `/adaptqa snapshot ${player.bot.username} ${token}`, `SNAPSHOT ${token}`), player.bot)
+  }
+  async function learn(name, level, preserve = false) {
+    const command = preserve ? 'learn-add' : 'learn'
+    await context.command(`/adaptqa ${command} ${name} ${level}`, new RegExp(`^ADAPT_QA ${command.toUpperCase()} ${name} ${level}$`), 5000)
+  }
+  async function learnPrerequisites(testCase) {
+    for (const prerequisite of testCase.prerequisites ?? []) {
+      if (versionCatalog.get(prerequisite.name)?.status === 'disabled') continue
+      await learn(prerequisite.name, prerequisite.level, true)
+    }
+  }
+  async function stage(name) {
+    for (const player of [actor, opponent]) releaseClient(player.bot)
+    await context.command(`/adaptqa stage ${name}`, new RegExp(`^ADAPT_QA STAGE ${name}$`), name.startsWith('discovery-qa-') ? 60000 : 10000)
+    for (const player of [actor, opponent]) await resynchronizeInventory(context, player.bot)
+    await actor.bot.waitForTicks(6)
+  }
+  async function equip(name, player = actor, destination = 'hand') {
+    await context.waitUntil(() => player.bot.inventory.items().some(item => item.name === name), { label: `${name} available`, timeoutMs: 5000 })
+    await player.bot.equip(player.bot.inventory.items().find(item => item.name === name), destination)
+  }
+  async function awaitReadiness(current = {}) {
+    await context.waitUntil(async () => {
+      const state = await snapshot()
+      current.readiness = { tps: state.tps, transitionDensity: state.feedbackTransitionDensity }
+      return isFeedbackReady(state)
+    }, { label: 'server TPS and feedback density recovered for assertions', timeoutMs: 120000, intervalMs: 1000 })
+  }
+  function dispose() {
+    actor.bot._client.off('sound_effect', onSound)
+    actor.bot.off('entitySpawn', onSpawn)
+    stopParticles()
+    windowTrace.stop()
+    for (const stop of stopInputs) stop()
+    for (const player of [actor, opponent]) {
+      player.bot.clearControlStates()
+      player.bot.deactivateItem()
+      if (player.bot.currentWindow) player.bot.closeWindow(player.bot.currentWindow)
+    }
+  }
+  return { context, actor, opponent, sounds, particles, displays, rigPositions, windowTrace, stopInputs, absentIntegrations, versionCatalog, snapshot, learn, learnPrerequisites, stage, equip, awaitReadiness, dispose }
+}
+
+const strictCheck = context => (ok, message, detail) => context.expect(ok, message, detail)
+
+/**
+ * The unlearned half of an activation case: the same trigger with the adaptation at level 0 must change nothing.
+ * check(ok, message) defaults to context.expect (throws); a caller may pass a collecting function instead.
+ */
+export async function runControlPhase(session, name, testCase, { current = {}, checkpoint = async () => {}, check = strictCheck(session.context) } = {}) {
+  const { actor, opponent, snapshot, equip, stage, sounds, particles, displays } = session
+  await session.learnPrerequisites(testCase)
+  await stage(testCase.stage)
+  if (testCase.prepare) await testCase.prepare({ context: session.context, actor, opponent, snapshot, equip })
+  const baseline = await snapshot()
+  sounds.length = 0
+  particles.length = 0
+  displays.length = 0
+  const unlearnedResult = await testCase.trigger({ context: session.context, actor, opponent, snapshot, equip })
+  current.unlearned = unlearnedResult
+  await checkpoint('running', current)
+  await actor.bot.waitForTicks(testCase.negativeWindowTicks ?? (testCase.stage === 'seaborne' ? 100 : 12))
+  const unlearned = await snapshot()
+  if (testCase.attribute) check(Math.abs(unlearned.attributes[testCase.attribute] - baseline.attributes[testCase.attribute]) < 0.00001, `${name} has no unlearned attribute bonus`)
+  else if (testCase.effect) check(!unlearned.effects.some(effect => effect.type === testCase.effect), `${name} has no unlearned potion effect`)
+  const soundLeak = Boolean(testCase.sound) && testCase.soundControl !== 'per-action-count' && sounds.some(sound => matchesSound(sound, testCase))
+  if (testCase.sound && testCase.soundControl !== 'per-action-count') check(!soundLeak, `${name} sound is absent while unlearned`)
+  const particleLeak = Boolean(testCase.particle) && particles.some(particle => matchesParticle(particle, testCase))
+  if (testCase.particle) check(!particleLeak, `${name} particle is absent while unlearned`)
+  const rigCount = testCase.rig ? displays.filter(display => matchesRig(display, testCase, session.rigPositions())).length : 0
+  return { unlearnedResult, unlearned, baseline, soundLeak, particleLeak, rigCount, sounds: sounds.slice(0, 32), particles: particles.slice(0, 32) }
+}
+
+/**
+ * The learned half: stage, learn at `level`, trigger, verify, wait for the declared feedback packets, unlearn again.
+ * Strict (default) throws on the first failed assertion exactly as the suite always did. lenient records verify failures,
+ * missing feedback and server errors in the returned object instead, so a caller can measure levels that are not expected to pass.
+ */
+export async function runActivePhase(session, name, level, testCase, specification, control, { current = {}, checkpoint = async () => {}, logStart, lenient = false, preserve = false, keepLearned = false } = {}) {
+  const { context, actor, opponent, snapshot, equip, stage, sounds, particles, displays } = session
+  const checks = []
+  const check = lenient ? (ok, message) => { if (!ok) checks.push(message) } : strictCheck(context)
+  const attempt = async (action) => {
+    if (!lenient) return action()
+    try { return await action() } catch (error) {
+      context.signal?.throwIfAborted()
+      return { attemptFailed: error.message }
+    }
+  }
+  await stage(testCase.stage)
+  if (testCase.prepare) await testCase.prepare({ context, actor, opponent, snapshot, equip })
+  const baseline = await snapshot()
+  sounds.length = 0
+  particles.length = 0
+  displays.length = 0
+  await session.learn(name, level, preserve)
+  await session.learnPrerequisites(testCase)
+  const activeResult = await testCase.trigger({ context, actor, opponent, snapshot, equip })
+  current.active = activeResult
+  await checkpoint('running', current)
+  let active
+  let verification
+  let verifyError
+  let pollTimedOut
+  if (testCase.verify) {
+    if (lenient) {
+      try { verification = await testCase.verify({ context, unlearned: control.unlearnedResult, active: activeResult }) } catch (error) {
+        context.signal?.throwIfAborted()
+        verifyError = error.message
+      }
+    } else verification = await testCase.verify({ context, unlearned: control.unlearnedResult, active: activeResult })
+    active = await snapshot()
+  } else {
+    const polled = await attempt(() => context.waitUntil(async () => {
+      active = await snapshot()
+      current.lastPoll = { world: active.world, location: active.location, baseline: testCase.attribute ? baseline.attributes[testCase.attribute] : undefined,
+        value: testCase.attribute ? active.attributes[testCase.attribute] : active.effects, discovery: active.discovery?.trailDiscoveries, biome: active.discovery?.trailBiome }
+      const polls = current.polls ??= []
+      if (polls.length < 80) polls.push({ at: Date.now(), value: current.lastPoll.value, discovery: current.lastPoll.discovery })
+      if (testCase.attribute) return testCase.direction === 'decrease'
+        ? active.attributes[testCase.attribute] < baseline.attributes[testCase.attribute]
+        : active.attributes[testCase.attribute] > baseline.attributes[testCase.attribute]
+      return active.effects.some(effect => effect.type === testCase.effect)
+    }, { label: `${name} changes ${testCase.attribute ?? testCase.effect}`, timeoutMs: lenient ? 6000 : 15000, intervalMs: 250 }))
+    pollTimedOut = polled?.attemptFailed
+    active ??= await snapshot()
+  }
+  if (testCase.soundControl === 'per-action-count') check(Array.isArray(verification?.soundAssertions) && verification.soundAssertions.length >= 2, `${name} requires explicit control and learned sound-count assertions`)
+  const feedbackAbsent = verification?.feedbackAbsent
+  const particleAbsent = verification?.particleAbsent ?? testCase.particleAbsent
+  const particleOptional = Boolean(testCase.particleOptional)
+  const feedbackErrors = []
+  if (feedbackAbsent) {
+    if (testCase.sound) check(!sounds.some(sound => matchesSound(sound, testCase)), `${name} sends no sound: ${feedbackAbsent}`)
+    if (testCase.particle) check(!particles.some(particle => matchesParticle(particle, testCase)), `${name} sends no particle: ${feedbackAbsent}`)
+  } else {
+    const timeoutMs = lenient ? 3000 : 5000
+    if (particleAbsent && testCase.particle) check(!particles.some(particle => matchesParticle(particle, testCase)), `${name} sends no particle: ${particleAbsent}`)
+    if (testCase.sound) {
+      const waited = await attempt(() => context.waitUntil(() => sounds.some(sound => matchesSound(sound, testCase)), { label: `${name} specific sound packet`, timeoutMs }))
+      if (waited?.attemptFailed) feedbackErrors.push(waited.attemptFailed)
+    }
+    if (testCase.particle && !particleAbsent && !particleOptional) {
+      const waited = await attempt(() => context.waitUntil(() => particles.some(particle => matchesParticle(particle, testCase)), { label: `${name} specific particle packet`, timeoutMs }))
+      if (waited?.attemptFailed) feedbackErrors.push(waited.attemptFailed)
+    }
+  }
+  if (testCase.rig) {
+    const waited = await attempt(() => context.waitUntil(() => displays.filter(display => matchesRig(display, testCase, session.rigPositions())).length > (control.rigCount ?? 0), { label: `${name} display rig spawned`, timeoutMs: lenient ? 3000 : 5000 }))
+    if (waited?.attemptFailed) feedbackErrors.push(waited.attemptFailed)
+  }
+  const result = {
+    name, prerequisites: testCase.prerequisites ?? [],
+    behavior: { status: 'passed', assertions: verification?.assertions ?? ['same trigger has no effect while unlearned', `${testCase.attribute ?? testCase.effect} changed after ${testCase.description ?? 'natural player trigger'}`] },
+    sound: { status: testCase.sound ? 'passed' : specification.sounds.length || specification.feedbackPresets.length ? 'unverified' : 'not-applicable', assertions: testCase.sound ? [`received ${sounds.find(sound => matchesSound(sound, testCase))?.name}`, ...(verification?.soundAssertions ?? [])] : [], packets: sounds.slice(0, 32), matchedPackets: testCase.sound ? sounds.filter(sound => matchesSound(sound, testCase)).slice(0, 32) : [] },
+    particles: { status: testCase.particle ? 'passed' : specification.particles.length || specification.feedbackPresets.length ? 'unverified' : 'not-applicable', assertions: testCase.particle ? [`received ${testCase.particle}`] : [], packets: particles.slice(0, 32), matchedPackets: testCase.particle ? particles.filter(particle => matchesParticle(particle, testCase)).slice(0, 32) : [] },
+    measurements: verification?.measurements ?? { attribute: testCase.attribute, effect: testCase.effect,
+      baseline: testCase.attribute ? baseline.attributes[testCase.attribute] : baseline.effects,
+      unlearned: testCase.attribute ? control.unlearned.attributes[testCase.attribute] : control.unlearned.effects,
+      active: testCase.attribute ? active.attributes[testCase.attribute] : active.effects },
+  }
+  if (feedbackAbsent) {
+    if (testCase.sound) result.sound.assertions = [`no ${normalize(testCase.sound)} sound: ${feedbackAbsent}`]
+    if (testCase.particle) result.particles.assertions = [`no ${testCase.particle} particle: ${feedbackAbsent}`]
+  }
+  const rigSpawned = testCase.rig ? displays.filter(display => matchesRig(display, testCase, session.rigPositions())) : []
+  const rigMatched = testCase.rig ? rigSpawned.length > (control.rigCount ?? 0) : null
+  if (testCase.rig) result.rigs = { status: rigMatched ? 'passed' : 'unverified', assertions: rigMatched ? [`${rigSpawned.length} display entities (${rigSpawned[0].name}) spawned near the actors against ${control.rigCount ?? 0} while unlearned`] : [], matched: rigSpawned.slice(0, 32), controlCount: control.rigCount ?? 0 }
+  if (particleOptional && testCase.particle) result.particles.assertions = [`${testCase.particle} particle optional: ${testCase.particleOptional}`]
+  if (particleAbsent && testCase.particle) result.particles.assertions = [`no ${testCase.particle} particle: ${particleAbsent}`]
+  const feedback = {
+    sounds: sounds.slice(0, 32), particles: particles.slice(0, 32),
+    soundMatched: testCase.sound ? sounds.some(sound => matchesSound(sound, testCase)) : null,
+    particleMatched: testCase.particle ? particles.some(particle => matchesParticle(particle, testCase)) : null,
+    absentBy: feedbackAbsent ?? null, particleAbsentBy: particleAbsent ?? null,
+    rigMatched, rigs: displays.slice(0, 32),
+  }
+  actor.bot.clearControlStates()
+  if (!keepLearned) await session.learn(name, 0, preserve)
+  if (testCase.attribute && !keepLearned) {
+    const removed = await attempt(() => context.waitUntil(async () => Math.abs((await snapshot()).attributes[testCase.attribute] - baseline.attributes[testCase.attribute]) < 0.00001,
+      { label: `${name} attribute removed after unlearning`, timeoutMs: 15000, intervalMs: 250 }))
+    if (removed?.attemptFailed) feedbackErrors.push(removed.attemptFailed)
+    else result.behavior.assertions.push('attribute removed after unlearning')
+  }
+  if (logStart) {
+    result.runtime = await errorsSince(logStart)
+    current.runtime = result.runtime
+  }
+  result.readiness = current.readiness
+  if (logStart) check(result.runtime.errors.length === 0, `${name} emitted server errors`, result.runtime.errors)
+  return { result, baseline, active, activeResult, verification, verifyError, pollTimedOut, feedback, feedbackErrors, checks }
+}
+
+export async function runAdaptationSuite(context, { requireComplete = true, caseNames, nativeClientReport } = {}) {
   if (caseNames && (requireComplete || caseNames.some(name => !behaviorCases.has(name)))) throw new Error('Targeted smoke cases must have registered behavior handlers')
-  const matrix = JSON.parse(await readFile(new URL('./adaptation-matrix.json', import.meta.url), 'utf8')).adaptations
+  const matrix = await loadAdaptationMatrix()
   const minecraft = serverVersion()
   const versionCatalog = loadVersionCatalog(minecraft)
   const unknownVersionEntries = [...versionCatalog.keys()].filter(name => !matrix.some(entry => entry.name === name))
@@ -92,52 +347,17 @@ export async function runAdaptationSuite(context, { requireComplete = true, case
   process.stderr.write(`[INFO] Case reports: ${reportDirectory.pathname}\n`)
   const actor = await context.connectActor(`AQAa${suffix}`)
   const opponent = await context.connectActor(`AQAb${suffix}`)
-  const stopInputs = [actor, opponent].flatMap(player => [synchronizePlayerInput(player.bot), synchronizePlayerVelocity(player.bot), synchronizePlayerPassengers(player.bot), holdWindowsUntilFilled(player.bot)])
   const evidence = context.report.adapt = {
     coverage: 'live level assignment contracts and explicitly listed activation cases',
     realClient: nativeEvidence ? { adaptations: [nativeEvidence.name], provenance: nativeEvidence.provenance } : 'not verified', completeness: { status: 'incomplete' }, catalog: [], adaptations: [],
     caseReportDirectory: reportDirectory.pathname, missingBehavior: matrix.map(entry => entry.name), unavailable: [], caseFailures: [],
   }
-  let sequence = 0
   let setup = false
-  const sounds = []
-  const particles = []
-  const normalize = name => name?.replace(/^minecraft:/, '')
-  const matchesSound = (sound, testCase) => testCase.soundAlternatives
-    ? testCase.soundAlternatives.some(alternative => matchesSound(sound, alternative))
-    : sound.name === normalize(testCase.sound)
-    && Math.abs(sound.volume - testCase.soundVolume) < 0.00001
-    && (testCase.soundPitchRange ? sound.pitch >= testCase.soundPitchRange[0] && sound.pitch <= testCase.soundPitchRange[1] : Math.abs(sound.pitch - testCase.soundPitch) < 0.00001)
-  const onSound = packet => sounds.push(decodeSoundPacket(actor.bot.registry, packet))
-  actor.bot._client.on('sound_effect', onSound)
-  const stopParticles = observeParticlePackets(actor.bot, packet => particles.push(packet))
-  const windowTrace = traceWindowPackets(actor.bot)
-  async function snapshot(player = actor) {
-    const token = `a${++sequence}`
-    return readClientAttributes(await fixtureJson(context, `/adaptqa snapshot ${player.bot.username} ${token}`, `SNAPSHOT ${token}`), player.bot)
-  }
-  const joinedTick = (await snapshot()).chronos.serverTick
-  async function learn(name, level, preserve = false) {
-    const command = preserve ? 'learn-add' : 'learn'
-    await context.command(`/adaptqa ${command} ${name} ${level}`, new RegExp(`^ADAPT_QA ${command.toUpperCase()} ${name} ${level}$`), 5000)
-  }
-  async function learnPrerequisites(testCase) {
-    for (const prerequisite of testCase.prerequisites ?? []) {
-      if (versionCatalog.get(prerequisite.name)?.status === 'disabled') continue
-      await learn(prerequisite.name, prerequisite.level, true)
-    }
-  }
-  async function stage(name) {
-    for (const player of [actor, opponent]) releaseClient(player.bot)
-    await context.command(`/adaptqa stage ${name}`, new RegExp(`^ADAPT_QA STAGE ${name}$`), name.startsWith('discovery-qa-') ? 60000 : 10000)
-    for (const player of [actor, opponent]) await resynchronizeInventory(context, player.bot)
-    await actor.bot.waitForTicks(6)
-  }
-  async function equip(name, player = actor, destination = 'hand') {
-    await context.waitUntil(() => player.bot.inventory.items().some(item => item.name === name), { label: `${name} available`, timeoutMs: 5000 })
-    await player.bot.equip(player.bot.inventory.items().find(item => item.name === name), destination)
-  }
+  const session = createAdaptationSession(context, actor, opponent)
+  const { sounds, particles, windowTrace, absentIntegrations, snapshot, learn } = session
+  const stopInputs = session.stopInputs
   try {
+    const joinedTick = (await snapshot()).chronos.serverTick
     await context.step('prepare ordinary adaptation players and validate live catalog', async () => {
       await commandAcrossWorlds(context, `/adaptqa setup ${actor.bot.username} ${opponent.bot.username}`, /^ADAPT_QA SETUP /, 60000)
       setup = true
@@ -220,86 +440,10 @@ export async function runAdaptationSuite(context, { requireComplete = true, case
         logStart = await logPosition(join(context.report.server.directory, 'logs/latest.log'))
         evidence.currentCase = { name: entry.name, sounds, particles }
         windowTrace.entries.length = 0
-        await context.waitUntil(async () => {
-          const state = await snapshot()
-          evidence.currentCase.readiness = { tps: state.tps, transitionDensity: state.feedbackTransitionDensity }
-          return isFeedbackReady(state)
-        }, { label: 'server TPS and feedback density recovered for assertions', timeoutMs: 120000, intervalMs: 1000 })
-        await learnPrerequisites(testCase)
-        await stage(testCase.stage)
-        if (testCase.prepare) await testCase.prepare({ context, actor, opponent, snapshot, equip })
-        let baseline = await snapshot()
-        sounds.length = 0
-        particles.length = 0
-        const unlearnedResult = await testCase.trigger({ context, actor, opponent, snapshot, equip })
-        evidence.currentCase.unlearned = unlearnedResult
-        await checkpoint(entry.name, { status: 'running', ...evidence.currentCase })
-        await actor.bot.waitForTicks(testCase.negativeWindowTicks ?? (testCase.stage === 'seaborne' ? 100 : 12))
-        const unlearned = await snapshot()
-        if (testCase.attribute) context.expect(Math.abs(unlearned.attributes[testCase.attribute] - baseline.attributes[testCase.attribute]) < 0.00001, `${entry.name} has no unlearned attribute bonus`)
-        else if (testCase.effect) context.expect(!unlearned.effects.some(effect => effect.type === testCase.effect), `${entry.name} has no unlearned potion effect`)
-        if (testCase.sound && testCase.soundControl !== 'per-action-count') context.expect(!sounds.some(sound => matchesSound(sound, testCase)), `${entry.name} sound is absent while unlearned`)
-        if (testCase.particle) context.expect(!particles.some(particle => matchesParticle(particle, testCase)), `${entry.name} particle is absent while unlearned`)
-        await stage(testCase.stage)
-        if (testCase.prepare) await testCase.prepare({ context, actor, opponent, snapshot, equip })
-        baseline = await snapshot()
-        sounds.length = 0
-        particles.length = 0
-        await learn(entry.name, entry.maxLevel)
-        await learnPrerequisites(testCase)
-        const activeResult = await testCase.trigger({ context, actor, opponent, snapshot, equip })
-        evidence.currentCase.active = activeResult
-        await checkpoint(entry.name, { status: 'running', ...evidence.currentCase })
-        let active
-        let verification
-        if (testCase.verify) {
-          verification = await testCase.verify({ context, unlearned: unlearnedResult, active: activeResult })
-          active = await snapshot()
-        } else await context.waitUntil(async () => {
-          active = await snapshot()
-          evidence.currentCase.lastPoll = { world: active.world, location: active.location, baseline: testCase.attribute ? baseline.attributes[testCase.attribute] : undefined,
-            value: testCase.attribute ? active.attributes[testCase.attribute] : active.effects, discovery: active.discovery?.trailDiscoveries, biome: active.discovery?.trailBiome }
-          const polls = evidence.currentCase.polls ??= []
-          if (polls.length < 80) polls.push({ at: Date.now(), value: evidence.currentCase.lastPoll.value, discovery: evidence.currentCase.lastPoll.discovery })
-          if (testCase.attribute) return testCase.direction === 'decrease'
-            ? active.attributes[testCase.attribute] < baseline.attributes[testCase.attribute]
-            : active.attributes[testCase.attribute] > baseline.attributes[testCase.attribute]
-          return active.effects.some(effect => effect.type === testCase.effect)
-        }, { label: `${entry.name} changes ${testCase.attribute ?? testCase.effect}`, timeoutMs: 15000, intervalMs: 250 })
-        if (testCase.soundControl === 'per-action-count') context.expect(Array.isArray(verification?.soundAssertions) && verification.soundAssertions.length >= 2, `${entry.name} requires explicit control and learned sound-count assertions`)
-        const feedbackAbsent = verification?.feedbackAbsent
-        if (feedbackAbsent) {
-          if (testCase.sound) context.expect(!sounds.some(sound => matchesSound(sound, testCase)), `${entry.name} sends no sound: ${feedbackAbsent}`)
-          if (testCase.particle) context.expect(!particles.some(particle => matchesParticle(particle, testCase)), `${entry.name} sends no particle: ${feedbackAbsent}`)
-        } else {
-          if (testCase.sound) await context.waitUntil(() => sounds.some(sound => matchesSound(sound, testCase)), { label: `${entry.name} specific sound packet`, timeoutMs: 5000 })
-          if (testCase.particle) await context.waitUntil(() => particles.some(particle => matchesParticle(particle, testCase)), { label: `${entry.name} specific particle packet`, timeoutMs: 5000 })
-        }
-        const result = {
-          name: entry.name, prerequisites: testCase.prerequisites ?? [],
-          behavior: { status: 'passed', assertions: verification?.assertions ?? ['same trigger has no effect while unlearned', `${testCase.attribute ?? testCase.effect} changed after ${testCase.description ?? 'natural player trigger'}`] },
-          sound: { status: testCase.sound ? 'passed' : specification.sounds.length || specification.feedbackPresets.length ? 'unverified' : 'not-applicable', assertions: testCase.sound ? [`received ${sounds.find(sound => matchesSound(sound, testCase))?.name}`, ...(verification?.soundAssertions ?? [])] : [], packets: sounds.slice(0, 32), matchedPackets: testCase.sound ? sounds.filter(sound => matchesSound(sound, testCase)).slice(0, 32) : [] },
-          particles: { status: testCase.particle ? 'passed' : specification.particles.length || specification.feedbackPresets.length ? 'unverified' : 'not-applicable', assertions: testCase.particle ? [`received ${testCase.particle}`] : [], packets: particles.slice(0, 32), matchedPackets: testCase.particle ? particles.filter(particle => matchesParticle(particle, testCase)).slice(0, 32) : [] },
-          measurements: verification?.measurements ?? { attribute: testCase.attribute, effect: testCase.effect,
-            baseline: testCase.attribute ? baseline.attributes[testCase.attribute] : baseline.effects,
-            unlearned: testCase.attribute ? unlearned.attributes[testCase.attribute] : unlearned.effects,
-            active: testCase.attribute ? active.attributes[testCase.attribute] : active.effects },
-        }
-        if (feedbackAbsent) {
-          if (testCase.sound) result.sound.assertions = [`no ${normalize(testCase.sound)} sound: ${feedbackAbsent}`]
-          if (testCase.particle) result.particles.assertions = [`no ${testCase.particle} particle: ${feedbackAbsent}`]
-        }
-        actor.bot.clearControlStates()
-        await learn(entry.name, 0)
-        if (testCase.attribute) {
-          await context.waitUntil(async () => Math.abs((await snapshot()).attributes[testCase.attribute] - baseline.attributes[testCase.attribute]) < 0.00001,
-            { label: `${entry.name} attribute removed after unlearning`, timeoutMs: 15000, intervalMs: 250 })
-          result.behavior.assertions.push('attribute removed after unlearning')
-        }
-        result.runtime = await errorsSince(logStart)
-        result.readiness = evidence.currentCase.readiness
-        evidence.currentCase.runtime = result.runtime
-        context.expect(result.runtime.errors.length === 0, `${entry.name} emitted server errors`, result.runtime.errors)
+        await session.awaitReadiness(evidence.currentCase)
+        const record = (status, current) => checkpoint(entry.name, { status, ...current })
+        const control = await runControlPhase(session, entry.name, testCase, { current: evidence.currentCase, checkpoint: record })
+        const { result } = await runActivePhase(session, entry.name, entry.maxLevel, testCase, specification, control, { current: evidence.currentCase, checkpoint: record, logStart })
         evidence.adaptations.push(result)
         await checkpoint(entry.name, { status: 'passed', ...result })
         process.stderr.write(`[PASS] ${entry.name}\n`)
@@ -333,15 +477,7 @@ export async function runAdaptationSuite(context, { requireComplete = true, case
     context.expect(evidence.caseFailures.length === 0, `${evidence.caseFailures.length} adaptation cases failed`, evidence.caseFailures)
     if (requireComplete && completenessError) throw completenessError
   } finally {
-    actor.bot._client.off('sound_effect', onSound)
-    stopParticles()
-    windowTrace.stop()
-    for (const stop of stopInputs) stop()
-    for (const player of [actor, opponent]) {
-      player.bot.clearControlStates()
-      player.bot.deactivateItem()
-      if (player.bot.currentWindow) player.bot.closeWindow(player.bot.currentWindow)
-    }
+    session.dispose()
     if (setup && !context.signal.aborted) await context.command('/adaptqa cleanup', /^ADAPT_QA CLEANUP$/, 15000)
   }
 }

@@ -108,10 +108,16 @@ async function mason(input) {
     const before = await input.snapshot()
     let miningSpeed = before.attributes['minecraft:block_break_speed']
     let broken = 0
-    for (let z = -1; z >= -3; z--) {
-        for (let x = -2; x <= 2; x++) for (const y of [101, 100]) {
-            const target = input.actor.bot.blockAt(position(input.actor, x, y, z))
-            input.context.expect(target?.name === 'blackstone', 'Mason trial starts with natural blackstone')
+    // Fifteen blocks keep four trials inside the case timeout; at the max 40% bonus chance a trial without a bonus is 0.6^15.
+    for (let x = -2; x <= 2; x++) {
+        await input.context.command(`/execute at ${input.actor.bot.username} run tp ${input.actor.bot.username} ${x + 0.5} 100 0.5`, /Teleported/, 5000)
+        await input.actor.bot.waitForTicks(3)
+        for (let z = -1; z >= -3; z--) {
+            const y = 101
+            const at = position(input.actor, x + 0.5, y + 0.5, z + 0.5)
+            await input.context.waitUntil(() => input.actor.bot.blockAt(at)?.name === 'blackstone',
+                { label: `natural blackstone at ${x} ${y} ${z} reaches the client (sees ${input.actor.bot.blockAt(at)?.name})`, timeoutMs: 5000, intervalMs: 50 })
+            const target = input.actor.bot.blockAt(at)
             let finished = false
             let failure
             const digging = input.actor.bot.dig(target).then(() => { finished = true }, error => { failure = error; finished = true })
@@ -133,7 +139,7 @@ async function mason(input) {
     await input.actor.bot.waitForTicks(3)
     const after = await input.snapshot()
     const outputs = [...after.knowledge.inventory, ...after.knowledge.drops]
-        .filter(item => item.type !== 'minecraft:wooden_pickaxe' && item.type !== 'minecraft:air')
+        .filter(item => item.type !== 'minecraft:wooden_pickaxe' && item.type !== 'minecraft:diamond_pickaxe' && item.type !== 'minecraft:air')
     return { beforeSpeed: before.attributes['minecraft:block_break_speed'], miningSpeed, broken,
         items: outputs.reduce((total, item) => total + item.amount, 0) }
 }
@@ -180,7 +186,12 @@ async function harvest(input) {
 export const netherBehaviorCases = new Map([
     ['adapt:nether/ashwalker', {
         stage: 'nether-qa-ash', negativeWindowTicks: 1,
-        prepare: input => prepare(input), trigger: input => exposure(input, 20), verify: verifyReduction,
+        prepare: input => prepare(input), trigger: input => exposure(input, 20),
+        // Soul fire is covered only at the max level (NetherAshwalker.coversSoulFire), so this trigger has no per-level quantity.
+        verify: input => {
+            const { assertions, measurements } = verifyReduction(input)
+            return { assertions, measurements: { control: measurements.unlearned, learned: measurements.active } }
+        },
         sound: 'minecraft:block.soul_sand.step', soundVolume: 0.4, soundPitch: 0.8, particle: 'soul_fire_flame',
     }],
     ['adapt:nether/crimson_feast', {
@@ -205,6 +216,8 @@ export const netherBehaviorCases = new Map([
     ['adapt:nether/lava_walker', {
         stage: 'nether-qa-lava', negativeWindowTicks: 1,
         prepare: input => prepare(input), trigger: lava,
+        // Stride impulse length grows with level; food spent is rounded and not the scaled quantity.
+        quantity: ({ active }) => Math.max(0, ...active.velocities.filter(velocity => velocity.y >= 0.159).map(velocity => Math.hypot(velocity.x, velocity.z))),
         sound: 'minecraft:block.fire.extinguish', soundVolume: 0.25, soundPitch: 1.4, particle: 'lava',
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.strides === 0 && !unlearned.effects.some(effect => effect.type === 'minecraft:fire_resistance'),
@@ -231,7 +244,23 @@ export const netherBehaviorCases = new Map([
     }],
     ['adapt:nether/netherrack_mason', {
         stage: 'nether-qa-mason', negativeWindowTicks: 1,
-        prepare: input => prepare(input, 'wooden_pickaxe'), trigger: mason,
+        async prepare(input) {
+            const player = input.actor.bot.username
+            await input.context.command(`/give ${player} minecraft:diamond_pickaxe 1`, /Gave /, 5000)
+            await prepare(input, 'diamond_pickaxe')
+            await input.context.command(`/execute at ${player} run fill -2 100 -3 2 101 -1 minecraft:blackstone`)
+            const bot = input.actor.bot
+            for (let x = -2; x <= 2; x++) {
+                for (let z = -3; z <= -1; z++) {
+                    const cell = position(input.actor, x, 101, z)
+                    await input.context.waitUntil(() => bot.blockAt(cell)?.name === 'blackstone',
+                        { label: `staged blackstone at ${x} 101 ${z} reaches the Nether client`, timeoutMs: 3000 })
+                }
+            }
+        },
+        trigger: mason,
+        // The haste tier grows with level; bonus drops are random.
+        quantity: ({ active }) => active.miningSpeed - active.beforeSpeed,
         sound: 'minecraft:block.netherrack.break', soundVolume: 0.6, soundPitch: 1.3, particle: 'lava', particleCount: 3,
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.items === unlearned.broken && unlearned.miningSpeed === unlearned.beforeSpeed, 'Unlearned blackstone mining preserves normal break speed')

@@ -14,7 +14,7 @@
   "set": "runway",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
   ],
   "prelude": [
    {
@@ -85,7 +85,21 @@
   ],
   "expect": {
    "visual": "A sword hit made at the top of a jump holds the swordsman in the air for a moment instead of letting him drop."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the airborne hit holds the player up: airtime past a plain jump (about 12 ticks)",
+    "probe": "client",
+    "path": [
+     "seen",
+     "airtime",
+     "self"
+    ],
+    "since": "trigger",
+    "op": "after>=",
+    "value": 16
+   }
+  ]
  },
  "agility-2": {
   "level": 3,
@@ -106,7 +120,7 @@
    "kill @e[tag=td]",
    "kill @e[tag=lifted]",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-6 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-6 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run item replace entity @e[tag=td,distance=..16] armor.head with minecraft:leather_helmet"
   ],
   "prelude": [
@@ -231,7 +245,7 @@
   "set": "runway",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-12 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-12 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
   ],
   "prelude": [
    {
@@ -443,7 +457,7 @@
    "tag {actor} remove untouched",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "item replace entity {actor} hotbar.1 with minecraft:cobblestone 32",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-3.0 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\",NoAI:1b}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-3.0 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\",NoAI:1b}",
    "execute at {actor} run item replace entity @e[tag=td,distance=..16] armor.head with minecraft:leather_helmet"
   ],
   "prelude": [
@@ -695,7 +709,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run damage {opponent} 4 minecraft:player_attack by {actor}"
+    "text": "execute at {opponent} run damage {opponent} 4 minecraft:player_attack at ^ ^1 ^2"
    },
    {
     "verb": "command",
@@ -719,14 +733,14 @@
     "command": "execute if score #after aqa_guard < #before aqa_guard",
     "op": "match",
     "value": "Test passed",
-    "text": "after the lunge into the raised shield, a plain hit on the shield holder gets through"
+    "text": "after the lunge into the raised shield, a hit from straight in front of the shield gets through: the guard is split"
    }
   ],
   "expect": {
    "visual": "A sprinting Lunge Strike into a player behind a raised shield splits the shield, and the next hit lands."
   },
   "opponent": true,
-  "draft": "the shield disable is unproven: a control take without the ability also lets the follow-up hit through, because the lunge hit alone ends the block"
+  "draft": "the follow-up hit comes from 2 blocks in front of the shield holder's facing, so a shield still raised blocks it; the actor's own position after the lunge no longer decides the angle"
  },
  "axes-2": {
   "level": 3,
@@ -744,7 +758,7 @@
   "set": "swords-meadow",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run fill ~-1 ~0 ~-4 ~1 ~2 ~-2 minecraft:jungle_leaves[persistent=true]"
+   "execute at {actor} run fill ~0 ~0 ~-2 ~0 ~2 ~-7 minecraft:jungle_leaves[persistent=true]"
   ],
   "prelude": [
    {
@@ -793,6 +807,13 @@
     "op": "match",
     "value": "Test passed",
     "text": "the leaf block in front of the swing was cut away with the connected leaves"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless block ~ ~1 ~-7 minecraft:jungle_leaves",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the chain cut the hedge 7 blocks out, past the Machete's own 3-block swing box (it stops at 5)"
    }
   ],
   "expect": {
@@ -820,8 +841,8 @@
    "kill @e[tag=side]",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:1.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
-   "execute at {actor} run summon minecraft:zombie ~1.2 ~0 ~-2.8 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:1.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:1.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~1.2 ~0 ~-2.8 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:1.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true"
   ],
   "prelude": [
@@ -892,6 +913,15 @@
     "op": "delta>",
     "value": 0,
     "text": "the sword kills wrap the player in Bark Hide absorption"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "absorption"
+    ],
+    "op": "after>=",
+    "value": 8,
+    "text": "two sword kills build two Bark Hide stacks, 8 absorption; without Hewn Guard the kills leave 4"
    }
   ],
   "expect": {
@@ -908,415 +938,379 @@
    "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} swords blocking",
    "adaptqa demo learn {actor} adapt:mutated/swords/adapt/blocking/first 3",
-   "adaptqa demo trace {actor} adapt:mutated/swords/adapt/blocking/first"
+   "adaptqa demo trace {actor} adapt:mutated/swords/adapt/blocking/first",
+   "adaptqa demo config {actor} adapt:mutated/swords/adapt/blocking/first minimumSpeed 2.2"
   ],
   "set": "blocking-volley",
   "pre": [
-   "kill @e[tag=td]",
-   "kill @e[tag=pet]",
-   "kill @e[tag=gol]",
-   "kill @e[tag=side]",
-   "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "effect give {actor} minecraft:resistance 90 1 true",
-   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:skeleton,distance=..48] ~ -200 ~",
-   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run attribute @s minecraft:max_health base set 200",
-   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b,Health:200f,Tags:[\"td\"]}",
-   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run attribute @s minecraft:movement_speed base set 0",
-   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run attribute @s minecraft:knockback_resistance base set 1",
-   "execute at {actor} positioned ~ ~ ~-5 as @e[type=minecraft:skeleton,distance=..30] run tp @s ~ ~ ~ facing entity {actor} eyes",
-   "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true"
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..36] ~ -200 ~",
+   "execute at {actor} run fill ~-4 ~-1 ~-22 ~4 ~-1 ~4 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~ ~-22 ~4 ~5 ~4 minecraft:air",
+   "execute at {actor} run time set midnight",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} weapon.offhand with minecraft:air",
+   "execute at {actor} run summon minecraft:skeleton ~0 ~ ~-6.5 {NoAI:0b,Silent:1b,PersistenceRequired:1b,Tags:[\"proofDeflectionShooter\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:movement_speed\",base:0d},{id:\"minecraft:knockback_resistance\",base:1d}],equipment:{mainhand:{id:\"minecraft:bow\",count:1}}}",
+   "data modify storage adapt:demo deflectedBack set value 0b"
   ],
   "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
      1.2,
-     -4.5
-    ]
+     -6
+    ],
+    "ticks": 2
    }
   ],
   "beats": [
-   {
-    "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:0b}"
-   },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 25
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..11] on origin if entity @s[name={actor}] run data modify storage adapt:demo deflectedBack set value 1b"
    },
    {
     "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
+    "ticks": 3
    },
    {
     "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
+    "ticks": 24
    }
   ],
   "maxTicks": 480,
@@ -1328,15 +1322,26 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
+    "probe": "client",
+    "path": [
+     "seen",
+     "spawn",
+     "minecraft:arrow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "text": "both actors witness an actual arrow from the skeleton"
+   },
+   {
     "probe": "command",
-    "command": "data get entity @e[tag=td,limit=1,sort=nearest] Health",
+    "command": "data get storage adapt:demo deflectedBack",
     "op": "match",
-    "value": "data: (?!200\\.0f)\\d",
-    "text": "a shot sent back with the sword wounded the skeleton that fired it"
+    "value": "contents: 1b",
+    "text": "the incoming arrow's actual projectile owner changed from the skeleton to the sword wielder"
    }
   ],
   "expect": {
-   "visual": "A sword swung at an incoming arrow sends it back at the skeleton that shot it, with no shield raised."
+   "visual": "A sword swing redirects a real skeleton arrow and takes ownership of the returning projectile."
   }
  },
  "blocking-2": {
@@ -1362,9 +1367,9 @@
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "effect give {actor} minecraft:resistance 90 1 true",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.0 {Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
-   "execute at {actor} run summon minecraft:zombie ~3 ~0 ~-2.0 {Tags:[\"side\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
-   "execute at {actor} run summon minecraft:zombie ~-3 ~0 ~-2.0 {Tags:[\"side\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.0 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~3 ~0 ~-2.0 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"side\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~-3 ~0 ~-2.0 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"side\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run item replace entity @e[tag=td,distance=..16] armor.head with minecraft:leather_helmet",
    "execute at {actor} run item replace entity @e[tag=side,distance=..16] armor.head with minecraft:leather_helmet"
   ],
@@ -1547,7 +1552,7 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "item replace entity {actor} weapon.offhand with minecraft:potion[potion_contents={potion:\"minecraft:slowness\"}]",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
   ],
   "prelude": [
    {
@@ -1647,7 +1652,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+    "text": "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
    },
    {
     "verb": "command",
@@ -1795,21 +1800,19 @@
    "adapt set skill swords 30 player={actor}",
    "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} swords chronos",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/swords/adapt/chronos/first 3",
    "adaptqa demo trace {actor} adapt:mutated/swords/adapt/chronos/first"
   ],
-  "set": "sparring",
+  "set": "runway",
   "pre": [
-   "kill @e[tag=td]",
-   "kill @e[tag=pet]",
-   "kill @e[tag=gol]",
-   "kill @e[tag=side]",
-   "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..15] ~ -200 ~",
+   "execute at {actor} run fill ~-3 ~-1 ~-6 ~3 ~-1 ~3 minecraft:stone",
+   "execute at {actor} run fill ~-3 ~ ~-6 ~3 ~6 ~3 minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
    "item replace entity {actor} hotbar.4 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.0 {Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
-   "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true",
-   "effect give {actor} minecraft:resistance 60 4 true"
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-2 {Tags:[\"stolenHusk\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}]}",
+   "data modify storage adapt:demo stolenSpeed set value 0"
   ],
   "prelude": [
    {
@@ -1824,32 +1827,19 @@
   "beats": [
    {
     "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 25,
-    "ticks": 4
-   },
-   {
-    "verb": "wait",
-    "ticks": 20
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "jump"
-    ],
-    "ticks": 2
-   },
-   {
-    "verb": "wait",
-    "ticks": 6
+    "ticks": 35
    },
    {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~2.6 ~ 180 38"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
    },
    {
     "verb": "click",
@@ -1857,11 +1847,15 @@
    },
    {
     "verb": "wait",
-    "ticks": 20
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo stolenSpeed int 1 run attribute {actor} minecraft:attack_speed get"
    },
    {
     "verb": "wait",
-    "ticks": 54
+    "ticks": 8
    }
   ],
   "maxTicks": 180,
@@ -1881,6 +1875,13 @@
     "op": "delta<",
     "value": 0,
     "text": "the critical hit spent bottled time"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo stolenSpeed",
+    "op": "match",
+    "value": "contents: [1-9]\\d+$",
+    "text": "the critical hit applies the actual attack-speed surge for the next swing"
    }
   ],
   "expect": {
@@ -1898,12 +1899,17 @@
    "adaptqa demo mutate {actor} swords chronos",
    "adaptqa demo learn {actor} adapt:sword/hamstring 3",
    "adaptqa demo learn {actor} adapt:mutated/swords/adapt/chronos/second 3",
+   "adaptqa demo config {actor} adapt:sword/hamstring fleeSpeedThreshold 0.08",
    "adaptqa demo trace {actor} adapt:mutated/swords/adapt/chronos/second"
   ],
   "set": "runway",
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-1.8 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..20] ~ -200 ~",
+   "execute at {actor} run fill ~-3 ~-1 ~-9 ~3 ~-1 ~2 minecraft:stone",
+   "execute at {actor} run fill ~-3 ~ ~-9 ~3 ~4 ~2 minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "execute at {actor} run summon minecraft:husk ~ ~0.2 ~-1.65 {Tags:[\"hamstringHusk\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}]}",
+   "scoreboard objectives add hroot dummy"
   ],
   "prelude": [
    {
@@ -1917,16 +1923,25 @@
   ],
   "beats": [
    {
-    "verb": "wait",
-    "ticks": 35
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 12
    },
    {
-    "verb": "command",
-    "text": "data merge entity @e[tag=td,limit=1] {Motion:[0.0d,0.05d,-0.35d]}"
+    "verb": "wait",
+    "ticks": 34
    },
    {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=hamstringHusk,limit=1] ~ ~0.3 ~-1.5"
+   },
+   {
+    "verb": "command",
+    "text": "data merge entity @e[tag=hamstringHusk,limit=1] {Motion:[0.0d,0.0d,-0.65d]}"
    },
    {
     "verb": "click",
@@ -1934,11 +1949,19 @@
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 14
    },
    {
     "verb": "command",
-    "text": "data merge entity @e[tag=td,limit=1] {Motion:[0.0d,0.05d,-0.35d]}"
+    "text": "data get entity @e[tag=hamstringHusk,limit=1] Health"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=hamstringHusk,limit=1] ~ ~0.3 ~-1.5"
+   },
+   {
+    "verb": "command",
+    "text": "data merge entity @e[tag=hamstringHusk,limit=1] {Motion:[0.0d,0.0d,-0.65d]}"
    },
    {
     "verb": "click",
@@ -1950,15 +1973,23 @@
    },
    {
     "verb": "command",
-    "text": "execute as @e[tag=td,nbt={active_effects:[{id:\"minecraft:slowness\",amplifier:6b}]}] run tag @s add rooted"
+    "text": "execute store result score #z0 hroot run data get entity @e[tag=hamstringHusk,limit=1] Pos[2] 100"
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 15
    },
    {
-    "verb": "wait",
-    "ticks": 40
+    "verb": "command",
+    "text": "execute store result score #z1 hroot run data get entity @e[tag=hamstringHusk,limit=1] Pos[2] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #z0 hroot -= #z1 hroot"
+   },
+   {
+    "verb": "command",
+    "text": "data get entity @e[tag=hamstringHusk,limit=1] active_effects"
    }
   ],
   "maxTicks": 186,
@@ -1971,10 +2002,17 @@
    },
    {
     "probe": "command",
-    "command": "execute if entity @e[tag=rooted]",
+    "command": "data get entity @e[tag=hamstringHusk,limit=1] Health",
     "op": "match",
-    "value": "Test passed",
-    "text": "the second hamstring on the fleeing zombie rooted it with Slowness VII"
+    "value": "data: 18[0-9](?:\\.\\d+)?f$",
+    "text": "two real sword contacts damaged the same moving husk"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=hamstringHusk,limit=1] active_effects",
+    "op": "match",
+    "value": "id: \"minecraft:slowness\"[^}]*amplifier: 6b",
+    "text": "the actual husk carries Slowness VII after the second genuine fleeing hit"
    }
   ],
   "expect": {
@@ -1999,7 +2037,7 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "effect give {actor} minecraft:resistance 90 0 true",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-1.6 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-1.6 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}"
   ],
   "prelude": [
    {
@@ -2036,6 +2074,17 @@
     "adaptation": "adapt:mutated/swords/adapt/chronos/third",
     "op": "changed",
     "text": "the third zombie hit in a row stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "combatAudit",
+     "lastDamage",
+     "amount"
+    ],
+    "op": "after<=",
+    "value": 0.8,
+    "text": "the repeated zombie blow lands at 0.8 or less, at least two 20% repeat cuts under the 1.18 Deja Vu alone leaves"
    }
   ],
   "expect": {
@@ -2064,7 +2113,16 @@
    "kill @e[tag=side]",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:1.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -2.4 0 ai wild",
+   "execute at {actor} positioned ~ ~ ~-2.4 run tag @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.6,limit=1,sort=nearest] add td",
+   "attribute @e[tag=td,limit=1] minecraft:max_health base set 20",
+   "attribute @e[tag=td,limit=1] minecraft:movement_speed base set 0",
+   "item replace entity @e[tag=td,limit=1] armor.head with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.chest with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.legs with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.feet with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] weapon.mainhand with minecraft:air",
+   "data merge entity @e[tag=td,limit=1] {IsBaby:0b,Silent:1b,PersistenceRequired:1b,Health:1.0f,DeathLootTable:\"minecraft:empty\"}",
    "execute as @e[tag=td] run item replace entity @s armor.chest with minecraft:iron_chestplate",
    "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true"
   ],
@@ -2217,7 +2275,15 @@
    "kill @e[tag=side]",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:5.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -2.4 0 ai wild",
+   "execute at {actor} positioned ~ ~ ~-2.4 run tag @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.6,limit=1,sort=nearest] add td",
+   "attribute @e[tag=td,limit=1] minecraft:max_health base set 20",
+   "attribute @e[tag=td,limit=1] minecraft:movement_speed base set 0",
+   "item replace entity @e[tag=td,limit=1] armor.chest with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.legs with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.feet with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] weapon.mainhand with minecraft:air",
+   "data merge entity @e[tag=td,limit=1] {IsBaby:0b,Silent:1b,PersistenceRequired:1b,Health:5.0f,DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true"
   ],
   "prelude": [
@@ -2492,6 +2558,13 @@
     "adaptation": "adapt:mutated/swords/adapt/discovery/first",
     "op": "changed",
     "text": "a landed Storied Blade stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:storied_blade_species\"",
+    "op": "match",
+    "value": "data: \"minecraft:[a-z_]+",
+    "text": "the heirloom sword records the species it killed"
    }
   ],
   "expect": {
@@ -2511,85 +2584,69 @@
    "adaptqa demo learn {actor} adapt:mutated/swords/adapt/discovery/second 3",
    "adaptqa demo trace {actor} adapt:mutated/swords/adapt/discovery/second"
   ],
-  "set": "discovery-structure-approach",
-  "pre": [
-   "execute at {actor} rotated ~ 0 positioned ^ ^ ^195 run spreadplayers ~ ~ 0 1 false {actor}",
-   "clear {actor}",
-   "effect clear {actor}",
-   "effect give {actor} minecraft:night_vision 60 0 true",
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "xp set {actor} 0 levels",
-   "xp add {actor} 5 levels"
-  ],
-  "prelude": [
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 10
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-3 ~-1 ~-4 ~3 ~4 ~3 minecraft:deepslate_bricks"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-2 ~ ~-3 ~2 ~3 ~2 minecraft:air"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run setblock ~ ~ ~-2 minecraft:grindstone[face=floor,facing=north]"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run setblock ~1 ~2 ~-3 minecraft:soul_lantern"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run setblock ~-1 ~2 ~-3 minecraft:soul_lantern"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run kill @e[type=!minecraft:player,distance=..12]"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run tp {actor} ~ ~ ~ 180 30"
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 30
-   }
-  ],
+  "set": "runway",
   "beats": [
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 30,
-    "ticks": 4
+    "verb": "command",
+    "text": "adaptqa demo ruin-interior {actor}"
    },
    {
     "verb": "wait",
-    "ticks": 20
+    "ticks": 32
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-2 ~-1 ~-3 ~2 ~-1 ~2 minecraft:stone"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-2 ~ ~-3 ~2 ~3 ~2 minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run kill @e[type=#minecraft:undead,distance=..14]"
+   },
+   {
+    "verb": "command",
+    "text": "clear {actor}"
+   },
+   {
+    "verb": "command",
+    "text": "effect give {actor} minecraft:night_vision 80 0 true"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~-2 minecraft:grindstone[face=floor,facing=north]"
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} hotbar.0 with minecraft:iron_sword"
+   },
+   {
+    "verb": "command",
+    "text": "xp add {actor} 16 levels"
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 33,
+    "ticks": 4
    },
    {
     "verb": "press",
     "hold": [
      "sneak"
     ],
-    "ticks": 40
+    "off": [],
+    "ticks": 50
    },
    {
     "verb": "wait",
-    "ticks": 10
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -2601,17 +2658,37 @@
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 8
+   },
+   {
+    "verb": "press",
+    "hold": [],
+    "off": [
+     "sneak"
+    ],
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:husk ~ ~ ~-2.45 {Tags:[\"ruinSharpenHusk\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}]}"
    },
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 0,
-    "ticks": 10
+    "pitch": 16,
+    "ticks": 4
    },
    {
     "verb": "wait",
-    "ticks": 60
+    "ticks": 20
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
    }
   ],
   "maxTicks": 400,
@@ -2624,15 +2701,30 @@
    },
    {
     "probe": "command",
-    "command": "attribute {actor} minecraft:attack_damage get 1000",
     "op": "match",
-    "value": "is 15\\.0$",
-    "text": "sharpened at a grindstone inside the buried ancient city, the sword carries one sharpness step more than the Whetstone Ritual gives alone (attack damage 15, where the ritual alone reaches 12)"
+    "command": "data get entity {actor} SelectedItem.components.\"minecraft:damage\"",
+    "value": "data: (?:15|16)$",
+    "text": "the genuine grindstone ritual and follow-up sword hit wore the real item"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get entity @e[tag=ruinSharpenHusk,limit=1] Health",
+    "value": "data: 18[0-3](?:\\.\\d+)?f$",
+    "text": "the extra ruin sharpening added another damage tier to the actual sword hit"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo ruin-interior-receipt {actor}",
+    "op": "match",
+    "value": "RUIN_INTERIOR world=\\S+ uuid=\\S+ seed=-?\\d+ structure=minecraft:ancient_city .*grindstoneChunk=-?\\d+,-?\\d+ grindstoneReference=true",
+    "text": "the actor used the recorded city site and the grindstone chunk exposes that generated city's bounds"
    }
   ],
   "expect": {
    "visual": "In a pocket dug into the buried ancient city, sneak-using the grindstone sharpens the sword one step higher than at home."
-  }
+  },
+  "pre": []
  },
  "discovery-3": {
   "level": 3,
@@ -2653,7 +2745,13 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] run attribute @s minecraft:max_health base set 100",
    "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {Health:100.0f,NoAI:1b}",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:knockback_resistance base set 1"
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:knockback_resistance base set 1",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] run attribute @s minecraft:armor base set 20",
+   "scoreboard objectives add aqa_notes dummy",
+   "scoreboard players set #d1 aqa_notes 0",
+   "scoreboard players set #d4 aqa_notes 0",
+   "scoreboard players set #ten aqa_notes 10",
+   "scoreboard players set #twelve aqa_notes 12"
   ],
   "prelude": [
    {
@@ -2679,12 +2777,24 @@
     ]
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} store result score #h0 aqa_notes run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health 100"
+   },
+   {
     "verb": "click",
     "key": "attack"
    },
    {
     "verb": "wait",
-    "ticks": 16
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #h1 aqa_notes run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 13
    },
    {
     "verb": "lookAt",
@@ -2720,7 +2830,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 16
+    "ticks": 13
    },
    {
     "verb": "lookAt",
@@ -2731,12 +2841,48 @@
     ]
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} store result score #h3 aqa_notes run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health 100"
+   },
+   {
     "verb": "click",
     "key": "attack"
    },
    {
     "verb": "wait",
-    "ticks": 60
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #h4 aqa_notes run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d1 aqa_notes = #h0 aqa_notes"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d1 aqa_notes -= #h1 aqa_notes"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d4 aqa_notes = #h3 aqa_notes"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d4 aqa_notes -= #h4 aqa_notes"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d4 aqa_notes *= #ten aqa_notes"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d1 aqa_notes *= #twelve aqa_notes"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
    }
   ],
   "maxTicks": 220,
@@ -2746,11 +2892,32 @@
     "adaptation": "adapt:mutated/swords/adapt/discovery/third",
     "op": "changed",
     "text": "a landed Duel Notes stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #d1 aqa_notes matches 1.. if score #d4 aqa_notes >= #d1 aqa_notes",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the fourth duel hit, past the 2 noted hits, ignores 20% of the zombie's 20 armor and lands at least 1.2x the first hit"
    }
   ],
   "expect": {
    "visual": "Dueling a lone zombie, the actor sees its health, and from the third sword hit the blade cuts through part of its armor."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the armor-piercing duel hit sprinkles enchanting glyphs on the zombie",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:enchant"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "enchanting-1": {
   "level": 3,
@@ -2767,7 +2934,7 @@
   "set": "runway",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute as @e[tag=td] run item replace entity @s weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={\"minecraft:sharpness\":3}]"
   ],
   "prelude": [
@@ -2931,7 +3098,16 @@
    "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:sharpness\":1}]",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -2.4 0 ai wild",
+   "execute at {actor} positioned ~ ~ ~-2.4 run tag @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.6,limit=1,sort=nearest] add td",
+   "attribute @e[tag=td,limit=1] minecraft:max_health base set 200",
+   "attribute @e[tag=td,limit=1] minecraft:movement_speed base set 0",
+   "attribute @e[tag=td,limit=1] minecraft:knockback_resistance base set 1",
+   "item replace entity @e[tag=td,limit=1] armor.chest with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.legs with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.feet with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] weapon.mainhand with minecraft:air",
+   "data merge entity @e[tag=td,limit=1] {IsBaby:0b,Silent:1b,PersistenceRequired:1b,Health:200.0f,DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true"
   ],
   "prelude": [
@@ -3110,7 +3286,15 @@
    "attribute {actor} minecraft:block_break_speed base set 64",
    "execute at {actor} run gamerule block_drops false",
    "execute at {actor} run fill ~-1 ~-1 ~-3 ~1 ~-1 ~-2 minecraft:dirt",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:1.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -2.4 0 ai wild",
+   "execute at {actor} positioned ~ ~ ~-2.4 run tag @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.6,limit=1,sort=nearest] add td",
+   "attribute @e[tag=td,limit=1] minecraft:max_health base set 20",
+   "attribute @e[tag=td,limit=1] minecraft:movement_speed base set 0",
+   "item replace entity @e[tag=td,limit=1] armor.chest with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.legs with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.feet with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] weapon.mainhand with minecraft:air",
+   "data merge entity @e[tag=td,limit=1] {IsBaby:0b,Silent:1b,PersistenceRequired:1b,Health:1.0f,DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true"
   ],
   "prelude": [
@@ -3216,7 +3400,7 @@
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "effect give {actor} minecraft:resistance 90 1 true",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.0 {Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.0 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run item replace entity @e[tag=td,distance=..16] armor.head with minecraft:leather_helmet"
   ],
   "prelude": [
@@ -3324,11 +3508,11 @@
   "set": "taming-field",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2.5 {Tags:[\"da\"],PersistenceRequired:1b,Rotation:[0.0f,0.0f]}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"da\"],PersistenceRequired:1b,Rotation:[0.0f,0.0f]}",
    "execute at {actor} as @e[type=minecraft:zombie,tag=da,limit=1] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:zombie,tag=da,limit=1] run attribute @s minecraft:knockback_resistance base set 1",
    "effect give @e[type=minecraft:zombie,tag=da] minecraft:fire_resistance 60 0 true",
-   "execute at {actor} run summon minecraft:zombie ~-3.5 ~ ~-4 {Tags:[\"db\"],PersistenceRequired:1b,Rotation:[180.0f,0.0f]}",
+   "execute at {actor} run summon minecraft:zombie ~-3.5 ~ ~-4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"db\"],PersistenceRequired:1b,Rotation:[180.0f,0.0f]}",
    "execute at {actor} as @e[type=minecraft:zombie,tag=db,limit=1] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:zombie,tag=db,limit=1] run attribute @s minecraft:knockback_resistance base set 1",
    "effect give @e[type=minecraft:zombie,tag=db] minecraft:fire_resistance 60 0 true",
@@ -3506,7 +3690,7 @@
    "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
    "scoreboard objectives add dmg dummy",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-4 {Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1000.0f,attributes:[{id:\"minecraft:max_health\",base:1000.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1000.0f,attributes:[{id:\"minecraft:max_health\",base:1000.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run item replace entity @e[tag=td,distance=..16] armor.head with minecraft:leather_helmet",
    "execute at {actor} run fill ~3 ~ ~-6 ~6 ~ ~-2 minecraft:oak_fence",
    "execute at {actor} run fill ~4 ~ ~-5 ~5 ~ ~-3 minecraft:air",
@@ -3696,7 +3880,8 @@
    "xp set {actor} 0 levels",
    "xp add {actor} 5 levels",
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-   "execute at {actor} run summon minecraft:zombie ~2.4 ~0 ~0.0 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "adaptqa proof exploit {actor} mob zombie custom 2.4 0 0.0 0 ai wild",
+   "execute at {actor} positioned ~2.4 ~0 ~0.0 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\",\"adaptexploit\",\"adaptnatural\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
   ],
   "prelude": [
    {
@@ -3803,7 +3988,11 @@
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "execute at {actor} run fill ~-3 ~-1 ~-5 ~3 ~-1 ~-1 minecraft:farmland",
    "execute at {actor} run fill ~1 ~0 ~-4 ~3 ~0 ~-1 minecraft:wheat[age=2]",
-   "execute at {actor} run summon minecraft:chicken ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:1.0f,attributes:[{id:\"minecraft:max_health\",base:4.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\",NoAI:1b}"
+   "adaptqa proof exploit {actor} mob chicken custom 0 0 -2.4 0 noai wild",
+   "execute at {actor} positioned ~ ~ ~-2.4 run tag @e[type=minecraft:chicken,tag=adaptexploit,distance=..0.6,limit=1,sort=nearest] add td",
+   "attribute @e[tag=td,limit=1] minecraft:max_health base set 4",
+   "attribute @e[tag=td,limit=1] minecraft:movement_speed base set 0",
+   "data merge entity @e[tag=td,limit=1] {Age:0,Silent:1b,PersistenceRequired:1b,Health:1.0f,DeathLootTable:\"minecraft:empty\"}"
   ],
   "prelude": [
    {
@@ -3877,7 +4066,13 @@
   "set": "runway",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,NoAI:1b,Rotation:[180.0f,0.0f],Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "effect give {actor} minecraft:strength 30 9 true",
+   "scoreboard objectives add aqa_trail dummy",
+   "scoreboard players set #d1 aqa_trail 0",
+   "scoreboard players set #d2 aqa_trail 0",
+   "scoreboard players set #ten aqa_trail 10",
+   "scoreboard players set #twelve aqa_trail 12"
   ],
   "prelude": [
    {
@@ -3895,20 +4090,68 @@
     "ticks": 35
    },
    {
+    "verb": "command",
+    "text": "execute store result score #h0 aqa_trail run data get entity @e[tag=td,limit=1] Health 100"
+   },
+   {
     "verb": "click",
     "key": "attack"
    },
    {
     "verb": "wait",
-    "ticks": 12
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h1 aqa_trail run data get entity @e[tag=td,limit=1] Health 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 13
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
+    "verb": "command",
+    "text": "execute store result score #h2 aqa_trail run data get entity @e[tag=td,limit=1] Health 100"
+   },
+   {
     "verb": "click",
     "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h3 aqa_trail run data get entity @e[tag=td,limit=1] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d1 aqa_trail = #h0 aqa_trail"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d1 aqa_trail -= #h1 aqa_trail"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d2 aqa_trail = #h2 aqa_trail"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d2 aqa_trail -= #h3 aqa_trail"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d2 aqa_trail *= #ten aqa_trail"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d1 aqa_trail *= #twelve aqa_trail"
    },
    {
     "verb": "wait",
@@ -3919,7 +4162,7 @@
     "ticks": 40
    }
   ],
-  "maxTicks": 207,
+  "maxTicks": 244,
   "assert": [
    {
     "probe": "fired",
@@ -3933,6 +4176,13 @@
     "op": "match",
     "value": "Test passed",
     "text": "the target is bleeding, which is what the blood trail follows"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #d1 aqa_trail matches 1.. if score #d2 aqa_trail >= #d1 aqa_trail",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the hit from behind on the trailed, bleeding zombie lands at least 1.2x the first hit (+40% at level 3)"
    }
   ],
   "expect": {
@@ -3959,7 +4209,17 @@
    "clear {actor} minecraft:rotten_flesh",
    "clear {actor} minecraft:zombie_head",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:20.0f,active_effects:[{id:\"minecraft:fire_resistance\",duration:2000,amplifier:0b}],attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -2.4 0 ai wild",
+   "execute at {actor} positioned ~ ~ ~-2.4 run tag @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.6,limit=1,sort=nearest] add td",
+   "attribute @e[tag=td,limit=1] minecraft:max_health base set 20",
+   "attribute @e[tag=td,limit=1] minecraft:movement_speed base set 0",
+   "attribute @e[tag=td,limit=1] minecraft:knockback_resistance base set 1",
+   "item replace entity @e[tag=td,limit=1] armor.chest with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.legs with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.feet with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] weapon.mainhand with minecraft:air",
+   "data merge entity @e[tag=td,limit=1] {IsBaby:0b,Silent:1b,PersistenceRequired:1b,Health:20.0f,DeathLootTable:\"minecraft:empty\"}",
+   "effect give @e[tag=td,limit=1] minecraft:fire_resistance 100 0 true"
   ],
   "prelude": [
    {
@@ -4062,7 +4322,7 @@
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "effect give {actor} minecraft:resistance 90 1 true",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.0 {Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.0 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run item replace entity @e[tag=td,distance=..16] armor.head with minecraft:leather_helmet"
   ],
   "prelude": [
@@ -4200,7 +4460,7 @@
    "kill @e[tag=side]",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-1.8 {Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-1.8 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true",
    "effect give {actor} minecraft:resistance 60 4 true",
    "execute at {actor} run effect give @e[tag=side,distance=..16] minecraft:fire_resistance infinite 0 true"
@@ -4355,7 +4615,8 @@
   "set": "runway",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "effect give {actor} minecraft:resistance 90 1 true"
+   "effect give {actor} minecraft:resistance 90 1 true",
+   "attribute {actor} minecraft:knockback_resistance base set 1"
   ],
   "prelude": [
    {
@@ -4370,7 +4631,7 @@
   "beats": [
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-1.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+    "text": "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-1.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
    },
    {
     "verb": "wait",
@@ -4425,8 +4686,8 @@
   "set": "runway",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
-   "execute at {actor} run summon minecraft:zombie ~1.2 ~0 ~-2.0 {Tags:[\"td2\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~1.2 ~0 ~-2.0 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td2\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],DeathLootTable:\"minecraft:empty\"}"
   ],
   "prelude": [
    {
@@ -4573,10 +4834,15 @@
    "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "data modify storage adapt:demo swords_flag set value 0b",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true",
    "effect give {actor} minecraft:resistance 60 4 true",
-   "execute at {actor} run effect give @e[tag=side,distance=..16] minecraft:fire_resistance infinite 0 true"
+   "execute at {actor} run effect give @e[tag=side,distance=..16] minecraft:fire_resistance infinite 0 true",
+   "effect give {actor} minecraft:jump_boost 120 1 true",
+   "execute at {actor} run fill ~-7 ~-1 ~-9 ~7 ~-1 ~3 minecraft:netherrack",
+   "execute at {actor} run fill ~-7 ~ ~-9 ~7 ~2 ~3 minecraft:air",
+   "scoreboard objectives add cinderCount dummy",
+   "scoreboard players set #cinder cinderCount 0"
   ],
   "prelude": [],
   "beats": [
@@ -4656,7 +4922,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 6
+    "ticks": 10
    },
    {
     "verb": "mark",
@@ -4672,11 +4938,15 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} unless blocks ~-5 ~ ~-8 ~5 ~ ~1 ~-5 ~12 ~-8 all run data modify storage adapt:demo swords_flag set value 1b"
+    "text": "execute at {actor} at @e[tag=td,distance=..10,limit=1] run clone ~-6 ~-1 ~-6 ~6 ~2 ~6 ~12 ~-1 ~-6"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} at @e[tag=td,distance=..10,limit=1] store result score #cinder cinderCount run fill ~12 ~ ~-6 ~24 ~2 ~6 minecraft:air replace minecraft:fire"
    },
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 32
    }
   ],
   "maxTicks": 228,
@@ -4689,10 +4959,10 @@
    },
    {
     "probe": "command",
-    "command": "data get storage adapt:demo swords_flag",
+    "command": "scoreboard players get #cinder cinderCount",
     "op": "match",
-    "value": "1b",
-    "text": "the slash set fire blocks on the ground around the zombie"
+    "value": "has ([1-9]\\d*) \\[cinderCount\\]",
+    "text": "the connected slash left real fire blocks around the struck zombie"
    }
   ],
   "expect": {
@@ -4831,7 +5101,7 @@
    "effect give {actor} minecraft:resistance 30 4 true",
    "data modify storage adapt:demo swords_flag set value 0b",
    "execute at {actor} run fill ~-1 ~-1 ~-4 ~1 ~-1 ~-1 minecraft:lava",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-3 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-3 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run item replace entity @e[tag=td,distance=..16] armor.head with minecraft:leather_helmet"
   ],
   "prelude": [
@@ -5022,6 +5292,13 @@
     "op": "match",
     "value": "Test passed",
     "text": "the sprinting strike broke a hole through the stone face"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} hotbar.1 minecraft:iron_pickaxe[minecraft:damage~{damage:{min:2}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the hotbar pickaxe paid at least 2 durability, one per block of the 1 by 2 hole"
    }
   ],
   "expect": {
@@ -5054,8 +5331,8 @@
    "execute at {actor} run fill ~-2 ~-15 ~-5 ~2 ~-15 ~-1 minecraft:glowstone",
    "execute at {actor} run tp {actor} ~ ~-17 ~",
    "data modify storage adapt:demo swords_flag set value 0b",
-   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:1.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
-   "execute at {actor} run summon minecraft:zombie ~1.2 ~ ~-2.8 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:1.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:1.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~1.2 ~ ~-2.8 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:1.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
   ],
   "prelude": [
    {
@@ -5234,7 +5511,7 @@
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "item replace entity {actor} hotbar.1 with minecraft:bow",
    "item replace entity {actor} hotbar.2 with minecraft:arrow 16",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
   ],
   "prelude": [
    {
@@ -5262,6 +5539,14 @@
    {
     "verb": "wait",
     "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~ ~6"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
    },
    {
     "verb": "slot",
@@ -5308,8 +5593,8 @@
     "probe": "command",
     "command": "data get entity @e[tag=td,limit=1,sort=nearest] Health",
     "op": "match",
-    "value": "data: (1[0-8][0-9]|[0-9]{1,2})\\.\\d+f",
-    "text": "the sword hit plus an arrow shot off to the side took the zombie below 190 health, so the arrow homed in on the marked zombie"
+    "value": "data: ([0-9]{1,2}|1[0-8][0-9]|19[01])(?:\\.\\d+)?f$",
+    "text": "the sword and off-axis arrow that homes onto the tag leave the target below 192 health"
    }
   ],
   "expect": {
@@ -5327,26 +5612,20 @@
    "adaptqa demo mutate {actor} swords ranged",
    "adaptqa demo learn {actor} adapt:sword/riposte_window 3",
    "adaptqa demo learn {actor} adapt:mutated/swords/adapt/ranged/second 3",
+   "adaptqa demo config {actor} adapt:mutated/swords/adapt/ranged/second windowMillisByLevel 8500",
    "adaptqa demo trace {actor} adapt:mutated/swords/adapt/ranged/second"
   ],
-  "set": "blocking-volley",
+  "set": "runway",
   "pre": [
-   "kill @e[tag=td]",
-   "kill @e[tag=pet]",
-   "kill @e[tag=gol]",
-   "kill @e[tag=side]",
-   "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..18] ~ -200 ~",
+   "execute at {actor} run fill ~-4 ~-1 ~-15 ~4 ~-1 ~4 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~ ~-15 ~4 ~4 ~4 minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:air",
    "item replace entity {actor} hotbar.1 with minecraft:bow",
-   "item replace entity {actor} hotbar.2 with minecraft:arrow 16",
-   "effect give {actor} minecraft:resistance 90 1 true",
-   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:skeleton,distance=..48] ~ -200 ~",
-   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run attribute @s minecraft:max_health base set 200",
-   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b,Health:200f,Tags:[\"td\"]}",
-   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run attribute @s minecraft:movement_speed base set 0",
-   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run attribute @s minecraft:knockback_resistance base set 1",
-   "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true"
+   "item replace entity {actor} hotbar.2 with minecraft:arrow 8",
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "time set midnight",
+   "execute at {actor} run summon minecraft:skeleton ~ ~ ~-6 {Tags:[\"riposteArcher\"],Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],equipment:{mainhand:{id:\"minecraft:bow\",count:1}}}"
   ],
   "prelude": [
    {
@@ -5360,64 +5639,71 @@
   ],
   "beats": [
    {
-    "verb": "wait",
-    "ticks": 20
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:0b}"
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 3,
+    "ticks": 4
    },
    {
     "verb": "press",
     "hold": [
      "use"
     ],
-    "ticks": 140
+    "off": [],
+    "ticks": 74
    },
    {
     "verb": "wait",
-    "ticks": 10
+    "ticks": 65
    },
    {
-    "verb": "waitFor",
-    "sound": "minecraft:item.shield.block",
-    "timeout": 120
+    "verb": "command",
+    "text": "data get entity {actor} Inventory[{Slot:-106b}].components.\"minecraft:damage\""
    },
    {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "tap",
-    "key": "sneak",
+    "verb": "press",
+    "hold": [],
+    "off": [
+     "use"
+    ],
     "ticks": 1
    },
    {
-    "verb": "mark",
-    "name": "trigger"
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=riposteArcher,limit=1] ~6 ~ ~-6"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:husk ~ ~ ~-8 {Tags:[\"riposteHusk\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}]}"
    },
    {
     "verb": "slot",
     "index": 1
    },
    {
-    "verb": "wait",
-    "ticks": 3
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 6,
+    "ticks": 4
    },
    {
-    "verb": "press",
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
     "hold": [
      "use"
     ],
-    "ticks": 24
+    "ticks": 17
    },
    {
     "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
+    "ticks": 17
    }
   ],
   "maxTicks": 320,
@@ -5429,11 +5715,23 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:item.shield.block"
+    ],
+    "until": "trigger",
+    "op": "after>=",
+    "value": 1,
+    "text": "the shield blocked an actual skeleton arrow before the return shot"
+   },
+   {
     "probe": "command",
-    "command": "data get entity @e[tag=td,limit=1,sort=nearest] Health",
+    "command": "data get entity @e[tag=riposteHusk,limit=1] Health",
     "op": "match",
-    "value": "data: (?!200\\.0f)\\d",
-    "text": "the arrow loosed after the shield block hit the skeleton"
+    "value": "data: (?:18\\d|19[0-2])(?:\\.\\d+)?f$",
+    "text": "the actual arrow fired after the block delivered the riposte's extra damage"
    }
   ],
   "expect": {
@@ -5464,7 +5762,16 @@
    "item replace entity {actor} hotbar.1 with minecraft:bow",
    "clear {actor} minecraft:arrow",
    "item replace entity {actor} hotbar.2 with minecraft:arrow 10",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -2.4 0 ai wild",
+   "execute at {actor} positioned ~ ~ ~-2.4 run tag @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.6,limit=1,sort=nearest] add td",
+   "attribute @e[tag=td,limit=1] minecraft:max_health base set 200",
+   "attribute @e[tag=td,limit=1] minecraft:movement_speed base set 0",
+   "attribute @e[tag=td,limit=1] minecraft:knockback_resistance base set 1",
+   "item replace entity @e[tag=td,limit=1] armor.chest with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.legs with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.feet with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] weapon.mainhand with minecraft:air",
+   "data merge entity @e[tag=td,limit=1] {IsBaby:0b,Silent:1b,PersistenceRequired:1b,Health:200.0f,DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true"
   ],
   "prelude": [
@@ -5573,7 +5880,7 @@
   "set": "runway",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-7 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-7 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
   ],
   "prelude": [
    {
@@ -5674,7 +5981,7 @@
    "kill @e[tag=side]",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:1.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:1.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true"
   ],
   "prelude": [
@@ -5779,7 +6086,7 @@
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "effect give {actor} minecraft:resistance 90 1 true",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.0 {Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.0 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run item replace entity @e[tag=td,distance=..16] armor.head with minecraft:leather_helmet"
   ],
   "prelude": [
@@ -5881,8 +6188,8 @@
    "effect give {actor} minecraft:jump_boost 120 1 true",
    "execute at {actor} run fillbiome ~-16 ~-6 ~-16 ~16 ~10 ~16 minecraft:plains",
    "execute at {actor} run weather rain 3000",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],DeathLootTable:\"minecraft:empty\"}",
-   "execute at {actor} run summon minecraft:zombie ~-3.0 ~0 ~-3.5 {Tags:[\"side\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~-3.0 ~0 ~-3.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"side\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
   ],
   "prelude": [],
   "beats": [
@@ -6063,8 +6370,8 @@
     "probe": "command",
     "command": "clear {actor} minecraft:kelp 0",
     "op": "match",
-    "value": "Found [1-9]",
-    "text": "the kelp was cut and went into the pack"
+    "value": "Found ([2-9]|[1-9]\\d+) matching item",
+    "text": "the underwater Machete swing gathers more than one kelp from the staged column"
    }
   ],
   "expect": {
@@ -6096,7 +6403,14 @@
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "effect give {actor} minecraft:resistance 90 1 true",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.0 {Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -2 0 noai wild",
+   "execute at {actor} positioned ~ ~ ~-2 run tag @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.6,limit=1,sort=nearest] add td",
+   "attribute @e[tag=td,limit=1] minecraft:max_health base set 200",
+   "item replace entity @e[tag=td,limit=1] armor.chest with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.legs with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] armor.feet with minecraft:air",
+   "item replace entity @e[tag=td,limit=1] weapon.mainhand with minecraft:air",
+   "data merge entity @e[tag=td,limit=1] {IsBaby:0b,Silent:1b,PersistenceRequired:1b,Health:200.0f,DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run item replace entity @e[tag=td,distance=..16] armor.head with minecraft:leather_helmet",
    "execute at {actor} run setblock ~ ~ ~ minecraft:water"
   ],
@@ -6216,7 +6530,7 @@
   "set": "runway",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-1.8 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-1.8 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
   ],
   "prelude": [
    {
@@ -6314,7 +6628,7 @@
    "kill @e[tag=side]",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:90.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\",NoAI:1b,Rotation:[180.0f,0.0f]}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:90.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\",NoAI:1b,Rotation:[180.0f,0.0f]}",
    "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true"
   ],
   "prelude": [
@@ -6420,7 +6734,7 @@
   "set": "runway",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run summon minecraft:wolf ~3 ~ ~1 {Tags:[\"pet\"],Silent:1b}",
    "execute as {actor} run data modify entity @e[type=minecraft:wolf,tag=pet,limit=1] Owner set from entity @s UUID"
   ],
@@ -6462,9 +6776,13 @@
    {
     "verb": "wait",
     "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
    }
   ],
-  "maxTicks": 207,
+  "maxTicks": 240,
   "assert": [
    {
     "probe": "fired",
@@ -6478,6 +6796,13 @@
     "op": "match",
     "value": "data: (1[0-7][0-9]|18[0-5]|[0-9]{1,2})\\.\\d+f",
     "text": "the tame wolf joined in and took the zombie below what two sword hits leave"
+   },
+   {
+    "probe": "command",
+    "command": "execute if entity @e[tag=td,nbt={active_effects:[{id:\"minecraft:wither\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the sent wolf's bites refreshed the bleed: the zombie still withers 130 ticks after the sword's 100-tick wither began"
    }
   ],
   "expect": {
@@ -6507,8 +6832,8 @@
    "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
    "kill @e[tag=busy]",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~1.5 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
-   "execute at {actor} run summon minecraft:zombie ~-2.0 ~0 ~-3.5 {Tags:[\"busy\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~1.5 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~-2.0 ~0 ~-3.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"busy\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run summon minecraft:wolf ~-3 ~ ~-3 {Tags:[\"pet\"],Silent:1b,NoAI:1b}",
    "execute as {actor} run data modify entity @e[type=minecraft:wolf,tag=pet,limit=1] Owner set from entity @s UUID",
    "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true",
@@ -6639,7 +6964,7 @@
   "set": "runway",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run summon minecraft:wolf ~2 ~ ~0 {Tags:[\"pet\"],Silent:1b,NoAI:1b}",
    "execute as {actor} run data modify entity @e[type=minecraft:wolf,tag=pet,limit=1] Owner set from entity @s UUID"
   ],
@@ -6732,9 +7057,10 @@
    "kill @e[tag=side]",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true",
-   "effect give {actor} minecraft:resistance 60 4 true"
+   "effect give {actor} minecraft:resistance 60 4 true",
+   "effect give {actor} minecraft:jump_boost 120 1 true"
   ],
   "prelude": [],
   "beats": [
@@ -6793,7 +7119,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~1.8 ~0 ~-2.4 {Tags:[\"side\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:3.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+    "text": "execute at {actor} run summon minecraft:zombie ~1.8 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"side\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:3.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
    },
    {
     "verb": "command",
@@ -6818,7 +7144,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 6
+    "ticks": 10
    },
    {
     "verb": "mark",
@@ -6869,13 +7195,15 @@
    "adaptqa demo learn {actor} adapt:swords/upgrade/duelists_verdict 3",
    "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 3",
    "adaptqa demo learn {actor} adapt:mutated/swords/adapt/tragoul/second 3",
+   "adaptqa demo config {actor} adapt:mutated/swords/adapt/tragoul/second healthShare 0.8",
    "adaptqa demo trace {actor} adapt:mutated/swords/adapt/tragoul/second"
   ],
   "set": "runway",
   "pre": [
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..16] ~ -200 ~",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:5.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
-   "execute at {actor} run summon minecraft:zombie ~1.5 ~0 ~-2.4 {Tags:[\"side\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-2.4 {Tags:[\"executionVictim\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:2.0f,DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:husk ~2.8 ~ ~-2.4 {Tags:[\"executionBystander\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}"
   ],
   "prelude": [
    {
@@ -6889,8 +7217,17 @@
   ],
   "beats": [
    {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 15
+   },
+   {
     "verb": "wait",
-    "ticks": 35
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "data get entity @e[tag=executionBystander,limit=1] Health"
    },
    {
     "verb": "mark",
@@ -6902,15 +7239,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   },
-   {
-    "verb": "wait",
-    "ticks": 15
+    "ticks": 24
    }
   ],
   "maxTicks": 180,
@@ -6923,10 +7252,17 @@
    },
    {
     "probe": "command",
-    "command": "data get entity @e[tag=side,limit=1] Health",
+    "command": "execute unless entity @e[tag=executionVictim]",
     "op": "match",
-    "value": "data: (?!200\\.0f)\\d",
-    "text": "the burst from the executed zombie hurt the one beside it"
+    "value": "Test passed",
+    "text": "the genuine sword hit killed the low-health victim"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=executionBystander,limit=1] Health",
+    "op": "match",
+    "value": "data: 1(?:[0-5][0-9]|6[0-4])(?:\\.\\d+)?f$",
+    "text": "the extra burst takes the side husk below 165 health after the genuine finishing hit"
    }
   ],
   "expect": {
@@ -6951,7 +7287,9 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "item replace entity {actor} hotbar.2 with minecraft:bone 16",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-1.6 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-1.6 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,NoAI:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "scoreboard objectives add aqa_marrow dummy",
+   "scoreboard players set #as aqa_marrow 0"
   ],
   "prelude": [
    {
@@ -6994,6 +7332,22 @@
    },
    {
     "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "damage {actor} 6 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #as aqa_marrow run attribute {actor} minecraft:attack_speed get 100"
+   },
+   {
+    "verb": "wait",
     "ticks": 60
    },
    {
@@ -7001,7 +7355,7 @@
     "ticks": 40
    }
   ],
-  "maxTicks": 214,
+  "maxTicks": 228,
   "assert": [
    {
     "probe": "fired",
@@ -7015,6 +7369,13 @@
     "op": "match",
     "value": "Found ([0-9]|1[0-5]) matching",
     "text": "Marrow Armor spent a bone on a hit that landed in the middle of the Blade Flow run"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #as aqa_marrow matches 170..",
+    "op": "match",
+    "value": "Test passed",
+    "text": "after the hit Marrow Armor took, Blade Flow still holds its stacks: attack speed at least 1.7, where a cleared flow leaves the sword's 1.6"
    }
   ],
   "expect": {
@@ -7043,7 +7404,7 @@
    "kill @e[tag=side]",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
    "execute at {actor} run effect give @e[tag=td,distance=..16] minecraft:fire_resistance infinite 0 true"
   ],
   "prelude": [
@@ -7150,7 +7511,9 @@
    "xp set {actor} 0 levels",
    "xp add {actor} 5 levels",
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-   "execute at {actor} run summon minecraft:zombie ~2.4 ~0 ~0.0 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~2.4 ~0 ~0.0 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "scoreboard objectives add aqa_fist dummy",
+   "scoreboard players set #d aqa_fist 0"
   ],
   "prelude": [
    {
@@ -7200,12 +7563,32 @@
     "ticks": 6
    },
    {
+    "verb": "command",
+    "text": "execute store result score #h2 aqa_fist run data get entity @e[tag=td,limit=1] Health 100"
+   },
+   {
     "verb": "mark",
     "name": "trigger"
    },
    {
     "verb": "click",
     "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h3 aqa_fist run data get entity @e[tag=td,limit=1] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d aqa_fist = #h2 aqa_fist"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d aqa_fist -= #h3 aqa_fist"
    },
    {
     "verb": "wait",
@@ -7224,7 +7607,7 @@
     "ticks": 30
    }
   ],
-  "maxTicks": 198,
+  "maxTicks": 213,
   "assert": [
    {
     "probe": "fired",
@@ -7238,6 +7621,13 @@
     "op": "match",
     "value": "data: (?!200\\.0f)\\d",
     "text": "the sharpened bare fists wounded the zombie"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #d aqa_fist matches 1450..",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the honed fist hit deals at least 14.5, the 13.2 an Iron Fists hit deals here plus most of Honed Knuckles' +3"
    }
   ],
   "expect": {
@@ -7260,7 +7650,9 @@
   "set": "runway",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}"
+   "execute at {actor} run summon minecraft:zombie ~0 ~0 ~-2.4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"td\"],Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "scoreboard objectives add bbhit dummy",
+   "execute at {actor} as @e[type=minecraft:zombie,tag=td,distance=..6,limit=1] run attribute @s minecraft:knockback_resistance base set 1"
   ],
   "prelude": [
    {
@@ -7295,15 +7687,27 @@
    },
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 15
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #body_before bbhit run data get entity @e[type=minecraft:zombie,tag=td,distance=..8,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 6
    },
    {
-    "verb": "wait",
-    "ticks": 7
+    "verb": "command",
+    "text": "execute at {actor} store result score #body_after bbhit run data get entity @e[type=minecraft:zombie,tag=td,distance=..8,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #body_before bbhit -= #body_after bbhit"
    }
   ],
   "maxTicks": 180,
@@ -7320,10 +7724,136 @@
     "op": "match",
     "value": "Test passed",
     "text": "the sword left the hand mid fight"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #body_before bbhit",
+    "op": "match",
+    "value": "has ([3-9]\\d{2}|[1-9]\\d{3,}) \\[bbhit\\]",
+    "text": "the first bare-hand follow-up removes at least three health after losing the sword"
    }
   ],
   "expect": {
    "visual": "Losing the sword in the middle of a fight starts a Combo Chain at once, so the bare fists follow up with stacked hits."
+  }
+ },
+ "stealth-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill swords 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} swords stealth",
+   "adaptqa demo learn {actor} adapt:mutated/swords/adapt/stealth/first 3"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "effect give {actor} minecraft:invisibility 60 0 true",
+   "scoreboard objectives add ub dummy",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] run tag @s add ub",
+   "execute at {actor} as @e[tag=ub] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[tag=ub] run data merge entity @s {Health:100.0f,NoAI:1b}",
+   "scoreboard objectives add ubImmediate dummy",
+   "scoreboard objectives add ubBleed dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "tap",
+    "key": "jump",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} ubImmediate run data get entity @e[tag=ub,limit=1] Health 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "after"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} ubBleed run data get entity @e[tag=ub,limit=1] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} ubImmediate -= {actor} ubBleed"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/swords/adapt/stealth/first",
+    "op": "changed",
+    "text": "a landed Unseen Blade stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "scoreboard players get {actor} ubImmediate",
+    "value": "has ([5-9]\\d\\d|[1-9]\\d{3,}) ",
+    "text": "the zombie lost at least five more health after the critical strike"
+   }
+  ],
+  "expect": {
+   "visual": "Invisible, the swordsman lands a jumping critical hit on the zombie, which bleeds hard and cannot heal."
   }
  }
 }

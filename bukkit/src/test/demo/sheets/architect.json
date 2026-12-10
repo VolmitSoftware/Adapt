@@ -487,6 +487,9 @@
     "maxTicks": 220,
     "assert": [{"probe": "snapshot", "path": ["stats", "architect.foundation.blocks-placed"], "op": "delta>=", "value": 2, "text": "sneak-walking off the ledge raises temporary foundation blocks under the feet"}]
   },
+  "adapt:architect/gravity_shift": {
+    "skip": "Needs the GRAVITY_FRAMES engine feature, which only the modded adapters provide; BukkitEngineFeatures reports it false, so the Paper demo stage cannot turn gravity."
+  },
   "adapt:architect/glass": {
     "set": "architect-window",
     "level": 1,

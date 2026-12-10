@@ -1,5 +1,6 @@
 package art.arcane.adapt.gameplay.demo;
 
+import art.arcane.adapt.gameplay.PaperFallback;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -21,12 +22,16 @@ import org.bukkit.World;
 final class NetherSurvey implements PlateSurvey {
     static final int HEADROOM = 40;
 
-    private static final int MIN_SUPPORTED_PERCENT = 80;
-    private static final int MIN_OPEN_PERCENT = 80;
+    private static final boolean KEYED_BIOME = PaperFallback.hasMethod(org.bukkit.block.Biome.class, "key");
+    private static final int MIN_SUPPORTED_PERCENT = 60;
+    private static final int MIN_OPEN_PERCENT = 60;
     private static final int LAVA_MARGIN = 8;
     private static final long LOAD_TIMEOUT_SECONDS = 60L;
     private static final Set<Material> FLOORS = Set.of(Material.NETHERRACK, Material.SOUL_SOIL);
     private static final Set<String> BIOMES = Set.of("minecraft:nether_wastes", "minecraft:soul_sand_valley");
+    /** The plate rebuilds its whole footprint, so the biomes beside the origin only decide what spawns around it. */
+    private static final Set<String> FOOTPRINT_BIOMES = Set.of("minecraft:nether_wastes", "minecraft:soul_sand_valley",
+            "minecraft:crimson_forest", "minecraft:warped_forest", "minecraft:basalt_deltas");
 
     private final World world;
     private final Executor mainThread;
@@ -115,7 +120,7 @@ final class NetherSurvey implements PlateSurvey {
         int open = 0;
         for (int dx : PlateSearch.X_OFFSETS) {
             for (int dz : PlateSearch.Z_OFFSETS) {
-                if (!BIOMES.contains(biome(area, x + dx, floor, z + dz))) {
+                if (!FOOTPRINT_BIOMES.contains(biome(area, x + dx, floor, z + dz))) {
                     return PlateSearch.Rejection.BIOME;
                 }
                 IntFunction<Material> sample = column(area, x + dx, z + dz);
@@ -199,7 +204,8 @@ final class NetherSurvey implements PlateSurvey {
     }
 
     private static String biome(Map<Long, ChunkSnapshot> snapshots, int x, int y, int z) {
-        return snapshots.get(key(x >> 4, z >> 4)).getBiome(x & 15, y, z & 15).key().asString();
+        org.bukkit.block.Biome biome = snapshots.get(key(x >> 4, z >> 4)).getBiome(x & 15, y, z & 15);
+        return KEYED_BIOME ? biome.key().asString() : biome.getKey().toString();
     }
 
     private Map<Long, ChunkSnapshot> snapshots(int minX, int maxX, int minZ, int maxZ) throws InterruptedException {
@@ -221,7 +227,7 @@ final class NetherSurvey implements PlateSurvey {
         List<CompletableFuture<Chunk>> loads = new ArrayList<>((maxChunkX - minChunkX + 1) * (maxChunkZ - minChunkZ + 1));
         for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
             for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
-                loads.add(world.getChunkAtAsync(chunkX, chunkZ, true, false));
+                loads.add(PaperFallback.chunkAt(world, chunkX, chunkZ));
             }
         }
         return loads;

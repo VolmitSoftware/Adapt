@@ -28,11 +28,23 @@ public final class FixtureVersion {
     public static final String LIVING_ENTITY_CLASS = "net.minecraft.world.entity.LivingEntity";
     public static final String SET_LAST_HURT_MOB = "setLastHurtMob";
     public static final String SET_LAST_HURT_BY_MOB = "setLastHurtByMob";
+    private static final boolean GAME_RULES = PaperFallback.hasClass("org.bukkit.GameRules");
+    private static final boolean TIME_UNTIL_BITE = PaperFallback.hasMethod(FishHook.class, "getTimeUntilBite");
 
     private FixtureVersion() {
     }
 
     public static void freezeDemoWorld(World world) {
+        if (!GAME_RULES) {
+            world.setGameRule(PaperFallback.gameRule("ADVANCE_TIME"), false);
+            world.setGameRule(PaperFallback.gameRule("ADVANCE_WEATHER"), false);
+            world.setGameRule(PaperFallback.gameRule("SPAWN_MOBS"), false);
+            world.setGameRule(PaperFallback.gameRule("FIRE_SPREAD_RADIUS_AROUND_PLAYER"), 0);
+            world.setGameRule(PaperFallback.gameRule("KEEP_INVENTORY"), true);
+            world.setGameRule(PaperFallback.gameRule("FALL_DAMAGE"), false);
+            world.setGameRule(PaperFallback.gameRule("SEND_COMMAND_FEEDBACK"), false);
+            return;
+        }
         world.setGameRule(GameRules.ADVANCE_TIME, false);
         world.setGameRule(GameRules.ADVANCE_WEATHER, false);
         world.setGameRule(GameRules.SPAWN_MOBS, false);
@@ -43,6 +55,13 @@ public final class FixtureVersion {
     }
 
     public static void resetPlateRules(World world, int randomTickSpeed) {
+        if (!GAME_RULES) {
+            world.setGameRule(PaperFallback.gameRule("FALL_DAMAGE"), false);
+            world.setGameRule(PaperFallback.gameRule("RANDOM_TICK_SPEED"), randomTickSpeed);
+            world.setGameRule(PaperFallback.gameRule("MOB_GRIEFING"), true);
+            world.setGameRule(PaperFallback.gameRule("IMMEDIATE_RESPAWN"), true);
+            return;
+        }
         world.setGameRule(GameRules.FALL_DAMAGE, false);
         world.setGameRule(GameRules.RANDOM_TICK_SPEED, randomTickSpeed);
         world.setGameRule(GameRules.MOB_GRIEFING, true);
@@ -50,7 +69,7 @@ public final class FixtureVersion {
     }
 
     public static Integer timeUntilBite(FishHook hook) {
-        return hook.getTimeUntilBite();
+        return TIME_UNTIL_BITE ? hook.getTimeUntilBite() : null;
     }
 
     public static Entity summonSnapshot(String snapshot, Location at) {

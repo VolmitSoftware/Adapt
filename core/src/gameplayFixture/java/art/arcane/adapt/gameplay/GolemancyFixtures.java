@@ -197,6 +197,7 @@ public final class GolemancyFixtures {
         if (PLINTH_STAGE.equals(name)) {
             Fixtures.teleport(opponent, world, 0.5, 100, 8.5);
             Fixtures.clearInventory(actor);
+            clearPlinthSlots(world);
             buildPlinth(world);
             actor.inventory().setItem(0, GolemItems.blankRune());
             actor.inventory().setHeldSlot(0);
@@ -350,6 +351,14 @@ public final class GolemancyFixtures {
             }
         }
         return dormant;
+    }
+
+    /** Drops the items a previous run left stored on the plinth's centre and pedestals, so every run loads an empty plinth. */
+    private static void clearPlinthSlots(WorldRef world) {
+        int[][] spots = {{0, 0}, {PEDESTAL_DISTANCE, 0}, {-PEDESTAL_DISTANCE, 0}, {0, PEDESTAL_DISTANCE}, {0, -PEDESTAL_DISTANCE}};
+        for (int[] spot : spots) {
+            BlockStorePort.current().remove(world, PLINTH_X + spot[0], PLINTH_Y, PLINTH_Z + spot[1], PlinthSlotCodec.slice());
+        }
     }
 
     private static void buildPlinth(WorldRef world) {

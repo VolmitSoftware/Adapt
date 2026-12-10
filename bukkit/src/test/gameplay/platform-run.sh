@@ -4,7 +4,7 @@ set -euo pipefail
 main() {
 
 if [[ $# -lt 2 || "$1" == "--help" ]]; then
-    echo 'Usage: bash bukkit/src/test/gameplay/platform-run.sh <paper|folia|fabric|forge|neoforge> <minecraft version> [scenario] [case,case,...]'
+    echo 'Usage: bash bukkit/src/test/gameplay/platform-run.sh <paper|folia|spigot|fabric|forge|neoforge> <minecraft version> [scenario] [case,case,...]'
     echo 'Creates a burner <prefix><platform>-* Multiplexor instance with Adapt and the gameplay fixture, runs one scenario'
     echo '(default adaptation-smoke: every adaptation contract, incomplete coverage reported), and deletes the instance.'
     echo 'Artifacts are taken as built: Bukkit from build/libs, mods from adapters/<loader>/build/<version>/{libs,gameplay}.'
@@ -45,10 +45,10 @@ scenario="${3:-adaptation-smoke}"
 cases="${4:-}"
 project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 gameplay="$project_root/bukkit/src/test/gameplay"
-multiplexor_root="${ADAPT_QA_MULTIPLEXOR:-$(dirname "$project_root")/ServerMultiplexor}"
+multiplexor_root="${ADAPT_QA_MULTIPLEXOR:-$(d="$project_root"; while [[ "$d" != / && ! -x "$d/../ServerMultiplexor/start.sh" ]]; do d="$(dirname "$d")"; done; echo "$(dirname "$d")/ServerMultiplexor")}"
 harness="$multiplexor_root/MultiplexorApp/tool/mineflayer/src/cli.mjs"
 case "$platform" in
-    paper|folia) consumer=plugin; content=plugins ;;
+    paper|folia|spigot) consumer=plugin; content=plugins ;;
     fabric|forge|neoforge) consumer="$platform"; content=mods ;;
     *) echo "Unknown platform: $platform" >&2; exit 2 ;;
 esac
@@ -62,6 +62,7 @@ done
 version_profile="$(node "$gameplay/version-profile.mjs" shell "$minecraft_version")" || exit 2
 eval "$version_profile"
 export ADAPT_QA_MINECRAFT_VERSION="$minecraft_version"
+export ADAPT_PROOF_PLATFORM="$platform"
 bare="${ADAPT_QA_BARE:-0}"
 if [[ "$bare" == 1 ]]; then
     adapt_jar=''
@@ -99,7 +100,10 @@ server_java=''
 if [[ "$profile_java_major" != 25 ]]; then server_java="$(java_executable "$profile_java_major")" || exit 2; fi
 
 prefix="${ADAPT_QA_PREFIX:-g1-adapt-}"
-case "$prefix" in *-adapt-) ;; *) echo "ADAPT_QA_PREFIX must end in -adapt-: $prefix" >&2; exit 2 ;; esac
+case "$prefix" in
+    *-adapt-) ;;
+    *) [[ "$prefix" =~ ^adapt-proof-[a-z0-9]+-$ ]] || { echo "ADAPT_QA_PREFIX must end in -adapt- or match adapt-proof-<shard>-: $prefix" >&2; exit 2; } ;;
+esac
 instance="$prefix$platform-${minecraft_version//./}${ADAPT_QA_INSTANCE_TAG:+-$ADAPT_QA_INSTANCE_TAG}-$(date +%s)-$$"
 output="$project_root/build/gameplay/reports/$instance"
 mkdir -p "$output"
@@ -118,6 +122,12 @@ copy_dependency_cache() {
 }
 selected() { [[ ",$scenario," =~ ,(adaptation-smoke|all-adaptations)[,=] ]] && [[ -z "$cases" || ",$cases," == *",$1,"* ]]; }
 planned() { [[ ",$scenario," =~ ,$1[,=] ]]; }
+# Ledger mode names its ids in a file: ledger-run=<ids file>.
+ledger_ids=''
+[[ ",$scenario," =~ ,ledger-run=([^,]*), ]] && ledger_ids="${BASH_REMATCH[1]}"
+ledger_names() { [[ -n "$ledger_ids" && -f "$ledger_ids" ]] && grep -qxE "$1" "$ledger_ids"; }
+# Sibling plugin checkouts (Iris, Gloss, React) sit next to ServerMultiplexor, also when Adapt runs from a worktree.
+siblings="$(dirname "$multiplexor_root")"
 plugin_jar() {
     local name="$1" configured="$2"
     if [[ -n "$configured" ]]; then
@@ -126,7 +136,7 @@ plugin_jar() {
         return 0
     fi
     local found
-    found="$(ls -t "$(dirname "$project_root")/$name/build/libs/$name v"*.jar "$(dirname "$project_root")/$name/$name/build/libs/$name v"*.jar 2>/dev/null | head -1 || true)"
+    found="$(ls -t "$siblings/$name/build/libs/$name v"*.jar "$siblings/$name/$name/build/libs/$name v"*.jar 2>/dev/null | head -1 || true)"
     [[ -n "$found" ]] || { echo "Build $name or set ADAPT_QA_$(echo "$name" | tr '[:lower:]' '[:upper:]')_JAR" >&2; return 1; }
     echo "$found"
 }
@@ -141,10 +151,33 @@ created=false
 instance_path=''
 proxy_pid=''
 proxy_dir=''
+step_pid=''
+slot=''
+# Proof instances share a machine-wide cap: a numbered slot directory per live instance, reclaimed when its owner died.
+proof_slots="${ADAPT_PROOF_SLOTS:-${TMPDIR:-/tmp}/adapt-proof-slots}"
+acquire_proof_slot() {
+    local max="${ADAPT_PROOF_MAX_INSTANCES:-12}" index owner waited=0
+    mkdir -p "$proof_slots"
+    while :; do
+        for index in $(seq 1 "$max"); do
+            if mkdir "$proof_slots/$index" 2>/dev/null; then
+                echo "$$" > "$proof_slots/$index/pid"
+                slot="$proof_slots/$index"
+                echo "Proof slot $index of $max after ${waited} s"
+                return 0
+            fi
+            owner="$(cat "$proof_slots/$index/pid" 2>/dev/null || true)"
+            if [[ -n "$owner" ]] && ! kill -0 "$owner" 2>/dev/null; then rm -rf "$proof_slots/$index"; fi
+        done
+        sleep 5
+        waited=$((waited + 5))
+    done
+}
 cleanup() {
     local result=$?
     trap - EXIT
     release_own_locks
+    if [[ -n "$step_pid" ]]; then kill -TERM "$step_pid" 2>/dev/null || true; wait "$step_pid" 2>/dev/null || true; fi
     if [[ -n "$proxy_pid" ]]; then kill "$proxy_pid" 2>/dev/null || true; wait "$proxy_pid" 2>/dev/null || true; fi
     if [[ -n "$proxy_dir" ]]; then cp "$proxy_dir/via.log" "$output/viaproxy.log" 2>/dev/null || true; rm -rf "$proxy_dir"; fi
     if [[ "$created" == true ]]; then
@@ -159,6 +192,7 @@ cleanup() {
         fi
         if owned_instance_exists; then echo "Instance still present: $instance" >&2; result=1; fi
     fi
+    [[ -n "$slot" && "$(cat "$slot/pid" 2>/dev/null)" == "$$" ]] && rm -rf "$slot"
     echo "Gameplay evidence: $output"
     exit "$result"
 }
@@ -179,6 +213,7 @@ PYTHON
 }
 
 if owned_instance_exists; then echo "Instance name already in use: $instance" >&2; exit 1; fi
+case "$prefix" in adapt-proof-*) acquire_proof_slot ;; esac
 create_started=$SECONDS
 template="${ADAPT_QA_TEMPLATE_INSTANCE:-}"
 if [[ -n "$template" ]]; then
@@ -196,8 +231,9 @@ else
     installer_loader "$platform" && create_lock="create-$platform"
     source_args=()
     while IFS= read -r argument; do source_args+=("$argument"); done < <(server_source_args "$platform" "$minecraft_version" "$project_root")
+    # Set before the create: a signal that lands during it must still reach the delete in cleanup.
+    created=true
     if ! with_lock "$create_lock" mux server create "$instance" "${source_args[@]}" --isolated > "$output/create.log" 2>&1; then
-        created=true
         with_lock "$create_lock" mux server create "$instance" "${source_args[@]}" --isolated --auto-build >> "$output/create.log" 2>&1
     fi
     echo "Instance created in $((SECONDS - create_started)) s"
@@ -214,17 +250,19 @@ mkdir -p "$instance_path/$content"
 if [[ "$bare" != 1 ]]; then
     cp "$adapt_jar" "$instance_path/$content/Adapt.jar"
     cp "$fixture_jar" "$instance_path/$content/AdaptGameplayFixture.jar"
+    # burner servers must not reach GitHub: built-in locales are seeded and the update check is off (the language sync has no setting)
+    python3 "$project_root/bukkit/src/test/client/ui/offline_adapt.py" "$instance_path" "$project_root/src/main/resources"
 fi
 unset ADAPT_QA_IRIS_WORLD ADAPT_QA_ABSENT_INTEGRATIONS ADAPT_QA_REACT ADAPT_QA_REACT_ABSENT
 if [[ "$content" == plugins ]]; then
-    if selected axe-iris-feller; then
+    if selected axe-iris-feller || ledger_names 'adapt:axe/iris_feller(/masterwork)?'; then
         iris_jar="$(plugin_jar Iris "${ADAPT_QA_IRIS_JAR:-}")" || exit 2
         if iris_api="$(plugin_api_newer "$iris_jar")"; then
             echo "Iris needs Bukkit API $iris_api; not installed on Minecraft $minecraft_version" >&2
         else
             cp "$iris_jar" "$instance_path/plugins/Iris.jar"
             mkdir -p "$instance_path/plugins/Iris/packs"
-            cp -R "$(dirname "$project_root")/Iris/adapters/bukkit/plugin/src/test/gameplay/native-terrain-pack" "$instance_path/plugins/Iris/packs/native-terrain"
+            cp -R "$siblings/Iris/adapters/bukkit/plugin/src/test/gameplay/native-terrain-pack" "$instance_path/plugins/Iris/packs/native-terrain"
             export ADAPT_QA_IRIS_WORLD='name=adapt_gameplay_iris type=native-terrain seed=78264193'
         fi
     fi
@@ -232,7 +270,9 @@ if [[ "$content" == plugins ]]; then
         export ADAPT_QA_ABSENT_INTEGRATIONS='gloss=Gloss 3.3.0 touches hologram entities off their owning region on Folia (ViewerDisplayBudget hideEntity, RoleSnapshotPendingException)'
     elif selected discovery-insight && [[ -z "$cases" || "${ADAPT_QA_CONTRACT_SLICE:-0}" == 1 ]]; then
         export ADAPT_QA_ABSENT_INTEGRATIONS='gloss=Gloss reroutes golem and servant status labels, so it is installed only when the case list names discovery-insight'
-    elif selected discovery-insight; then
+    elif ledger_names 'adapt:discovery/insight' && ledger_names '.*(golem|servant).*'; then
+        export ADAPT_QA_ABSENT_INTEGRATIONS='gloss=Gloss reroutes golem and servant status labels, so a ledger run installs it only when no golem or servant id shares the instance'
+    elif selected discovery-insight || ledger_names 'adapt:discovery/insight'; then
         gloss_jar="$(plugin_jar Gloss "${ADAPT_QA_GLOSS_JAR:-}")" || exit 2
         if gloss_api="$(plugin_api_newer "$gloss_jar")"; then
             export ADAPT_QA_ABSENT_INTEGRATIONS="gloss=the Gloss plugin needs Bukkit API $gloss_api; not applicable on Minecraft $minecraft_version"
@@ -279,6 +319,9 @@ if [[ "$content" == mods || "$platform" == folia ]]; then
     property generator-settings '{"biome":"minecraft:plains","layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":3}],"lakes":false,"features":false,"structure_overrides":[]}'
     property initial-enabled-packs 'vanilla,file/adaptqa'
 fi
+# scenario long commands are installed before boot, so no case reloads data packs (a reload drops plugin recipes)
+node "$gameplay/long-command-pack.mjs" "$instance_path" "$project_root" >> "$output/prepare.log" 2>&1 \
+    || { echo "Long-command pack failed; see $output/prepare.log" >&2; exit 1; }
 node -e '
 const { createHash } = require("node:crypto")
 const name = process.argv[1]
@@ -421,8 +464,12 @@ run_step() {
     touch "$marker"
     for attempt in 1 2 3; do
         status=0
+        # Backgrounded and awaited so INT/TERM run the cleanup trap now instead of after the scenario ends.
         ADAPT_QA_RESILIENT_CONNECT=1 node --import "file://$gameplay/bot-connect.mjs" "$harness" run "${options[@]}" \
-            > "$output/$label.json" 2> "$output/$label.stderr.log" || status=$?
+            > "$output/$label.json" 2> "$output/$label.stderr.log" < /dev/null &
+        step_pid=$!
+        wait "$step_pid" || status=$?
+        step_pid=''
         sed -n "s/^RETRY connect /RETRY connect [$label] /p" "$output/$label.stderr.log"
         [[ $status -ne 0 && $attempt -lt 3 ]] || break
         stalled="$(login_stall "$output/$label.json")" || break

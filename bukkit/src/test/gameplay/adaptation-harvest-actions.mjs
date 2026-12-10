@@ -66,6 +66,33 @@ async function breakAndSnapshot(input) {
     return { before, after: await input.snapshot() }
 }
 
+const SILK_PICKAXE = 'minecraft:diamond_pickaxe[minecraft:enchantments={"minecraft:silk_touch":1}]'
+
+/** The sneaking plain-pickaxe break, then a second spawner broken with a Silk Touch pickaxe; silkYield counts only the second. */
+async function spawnerTrials(input) {
+    const { context, actor } = input
+    const plain = await breakAndSnapshot(input)
+    const name = actor.bot.username
+    await context.command(`/clear ${name} minecraft:diamond_pickaxe`, /Removed|No items/i, 5000)
+    await context.command(`/give ${name} ${SILK_PICKAXE} 1`, /Gave /, 5000)
+    await input.equip('diamond_pickaxe')
+    await context.command(`/setblock 3 100 0 minecraft:spawner`, /Changed the block/i, 5000)
+    await context.waitUntil(async () => (await targetBlock(input)).name === 'spawner', { label: 'second spawner reaches the client', timeoutMs: 3000 })
+    // mineflayer cannot read component enchantments on this item (heldItem.enchants is undefined); Silk Touch does not change dig speed.
+    const digTime = actor.bot.digTime
+    actor.bot.digTime = block => Array.isArray(actor.bot.heldItem?.enchants) ? digTime(block)
+        : block.digTime(actor.bot.heldItem?.type ?? null, false, false, !actor.bot.entity.onGround, [], actor.bot.entity.effects)
+    let silk
+    try {
+        silk = await breakAndSnapshot(input)
+    } finally {
+        actor.bot.digTime = digTime
+    }
+    const count = state => (state.harvest.drops.SPAWNER ?? 0)
+        + state.knowledge.inventory.filter(item => item.type === 'minecraft:spawner').reduce((total, item) => total + item.amount, 0)
+    return { ...plain, silkYield: count(silk.after) - count(silk.before) }
+}
+
 async function fragilePickaxe(input) {
     const before = await input.snapshot()
     let broken = 0
@@ -131,6 +158,42 @@ async function fall(input) {
     }
 }
 
+// One natural hot-floor hit: magma goes under the actor until the first hit lands, then the floor is put back.
+async function magmaHit({ context, actor, snapshot }) {
+    actor.bot.setControlState('sneak', false)
+    await context.waitUntil(async () => actor.bot.entity.onGround && !(await snapshot()).sneaking,
+        { label: 'shield actor stands upright on the floor', timeoutMs: 3000, intervalMs: 50 })
+    const floor = actor.bot.entity.position.offset(0, -0.5, 0).floored()
+    const original = actor.bot.blockAt(floor)?.name
+    context.expect(Boolean(original) && original !== 'air', 'Shield actor stands on a real floor block')
+    const at = `${floor.x} ${floor.y} ${floor.z}`
+    const start = await snapshot()
+    const health = actor.bot.health
+    await context.command(`/execute at ${actor.bot.username} run setblock ${at} minecraft:magma_block`, /Changed the block/i, 5000)
+    try {
+        await context.waitUntil(() => actor.bot.blockAt(floor)?.name === 'magma_block', { label: 'client sees the magma floor', timeoutMs: 3000, intervalMs: 10 })
+        let hopAt = performance.now() + 750
+        await context.waitUntil(() => {
+            if (actor.bot.health < health) return true
+            if (performance.now() >= hopAt && actor.bot.entity.onGround) {
+                hopAt = performance.now() + 750
+                actor.bot.setControlState('jump', true)
+                setTimeout(() => actor.bot.setControlState('jump', false), 100)
+            }
+            return false
+        }, { label: 'magma floor hurts the standing actor', timeoutMs: 6000, intervalMs: 10 })
+            .catch(async error => {
+                const state = await snapshot()
+                throw new Error(`${error.message}; floor ${original} at ${at}, server health ${state.health} of ${start.health}, sneaking ${state.sneaking}, location ${JSON.stringify(state.location)}`, { cause: error })
+            })
+    } finally {
+        actor.bot.setControlState('jump', false)
+        await context.command(`/execute at ${actor.bot.username} run setblock ${at} minecraft:${original}`, /Changed the block/i, 5000)
+    }
+    await actor.bot.waitForTicks(5)
+    return start.health - (await snapshot()).health
+}
+
 async function shield(input) {
     const { context, actor, opponent, snapshot } = input
     const sword = opponent.bot.inventory.items().find(item => item.name === 'wooden_sword')
@@ -140,11 +203,13 @@ async function shield(input) {
     const victim = opponent.bot.entities[actor.bot.entity.id]
     context.expect(Boolean(victim), 'Owner is visible to opponent')
     await opponent.bot.lookAt(victim.position.offset(0, 1, 0), true)
+    const floorDamage = await magmaHit(input)
+    await actor.bot.waitForTicks(20)
     const before = await snapshot()
     opponent.bot.attack(victim)
     await actor.bot.waitForTicks(10)
     const after = await snapshot()
-    return { before, after, damage: before.health - after.health }
+    return { before, after, damage: before.health - after.health, floorDamage }
 }
 
 async function sow(input) {
@@ -175,6 +240,17 @@ async function compost(input) {
     return { before, after: await input.snapshot() }
 }
 
+// Growth Aura and Bee Shepherd mutations land 1.5 to 3 s after their pulse and still apply after an unlearn, so a case that
+// follows another growth case (or its own previous level) waits them out before the feedback window and measures deltas.
+function settledGrowth(tool) {
+    const ready = preparation(tool)
+    return async input => {
+        await ready(input)
+        await input.actor.bot.waitForTicks(70)
+    }
+}
+const grown = run => run.after.harvest.cropAgeTotal - run.before.harvest.cropAgeTotal
+
 async function grow(input) {
     const before = await input.snapshot()
     await input.actor.bot.waitForTicks(180)
@@ -201,7 +277,8 @@ export const harvestBehaviorCases = new Map([
         sound: 'minecraft:block.amethyst_block.chime', soundVolume: 0.4, soundPitch: 1.4, particle: 'electric_spark',
     })],
     ['adapt:pickaxe/obsidian_rush', speedCase('harvest-obsidian', 'diamond_pickaxe', {
-        sound: 'minecraft:block.respawn_anchor.charge', soundVolume: 0.5, soundPitch: 0.7, particle: 'dust',
+        sound: 'minecraft:block.respawn_anchor.charge', soundVolume: 0.5, soundPitch: 0.7, rig: {},
+        particle: 'dust', particleOptional: 'the block-damage cue draws a gather rig; the dust burst plays only on the break, which this trigger stops short of',
     })],
     ['adapt:excavation/mudlark', speedCase('harvest-wet', 'diamond_shovel', {
         sound: 'minecraft:entity.player.splash', soundVolume: 0.3, soundPitch: 1.4,
@@ -215,14 +292,16 @@ export const harvestBehaviorCases = new Map([
             context.expect(!unlearned.effects.some(effect => effect.type === 'minecraft:resistance'), 'Unlearned stone mining gives no resistance')
             context.expect(active.effects.some(effect => effect.type === 'minecraft:resistance' && effect.amplifier === 0), 'Four learned stone breaks grant resistance one')
             context.expect(Object.values(active.harvest.blocks).every(type => type === 'AIR'), 'All four stones were actually mined')
-            return report(['unlearned four-block mining gives no resistance', 'four learned natural breaks grant resistance one'], unlearned, active)
+            return { assertions: ['unlearned four-block mining gives no resistance', 'four learned natural breaks grant resistance one'],
+                measurements: { scaling: 'the resistance tier is set by the break count; the only numeric leaf is discovery experience, which pays once and does not scale',
+                    unlearned: JSON.stringify(unlearned), active: JSON.stringify(active) } }
         },
     }],
     ['adapt:pickaxe/unbreakable_pact', {
         stage: 'harvest-fragile', prepare: preparation('diamond_pickaxe'), trigger: fragilePickaxe, negativeWindowTicks: 20,
         description: 'a pickaxe at one durability survives actual survival mining',
         sound: 'minecraft:block.anvil.place', soundVolume: 0.4, soundPitch: 1.8,
-        particle: 'crit', particleCount: 10, particleOffset: 0.3,
+        particle: 'crit', particleCount: 6, rig: {},
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.before.harvest.heldType === 'DIAMOND_PICKAXE'
                 && !unlearned.after.knowledge.inventory.some(item => item.type === 'minecraft:diamond_pickaxe'), 'Unlearned one-durability pickaxe breaks naturally')
@@ -232,13 +311,17 @@ export const harvestBehaviorCases = new Map([
         },
     }],
     ['adapt:pickaxe/silk_spawner', {
-        stage: 'harvest-spawner', prepare: preparation('diamond_pickaxe', true), trigger: breakAndSnapshot, negativeWindowTicks: 20,
+        stage: 'harvest-spawner', prepare: preparation('diamond_pickaxe', true), trigger: spawnerTrials, negativeWindowTicks: 20,
         description: 'sneaking survival mining recovers an actual spawner item',
         sound: 'minecraft:entity.item.pickup', soundVolume: 0.6, soundPitch: 0.7, particle: 'portal',
+        // Level 1 lifts spawners with a Silk Touch pickaxe only; level 2 adds the sneaking plain pickaxe. Both breaks run each time.
+        quantity: ({ unlearned, active }) => spawnersYielded(active) + active.silkYield - spawnersYielded(unlearned) - unlearned.silkYield,
         async verify({ context, unlearned, active }) {
-            context.expect(spawnersYielded(unlearned) === 0, 'Unlearned spawner break yields no spawner item')
-            context.expect(spawnersYielded(active) === 1, 'Learned spawner break yields exactly one physical spawner item')
-            return report(['unlearned mining yields no spawner', 'learned sneak mining drops one actual spawner'], unlearned, active)
+            context.expect(spawnersYielded(unlearned) === 0 && unlearned.silkYield === 0, 'Unlearned spawner breaks yield no spawner item, Silk Touch included')
+            context.expect(spawnersYielded(active) === 1, 'Learned sneaking plain-pickaxe spawner break yields exactly one physical spawner item')
+            context.expect(active.silkYield === 1, 'Learned Silk Touch spawner break yields exactly one physical spawner item')
+            return report(['unlearned mining yields no spawner, with or without Silk Touch', 'learned sneak mining drops one actual spawner',
+                'learned Silk Touch mining drops one actual spawner'], unlearned, active)
         },
     }],
     ['adapt:excavation/earth_mover', {
@@ -278,7 +361,7 @@ export const harvestBehaviorCases = new Map([
     ['adapt:herbalism/rooted_footing', {
         stage: 'harvest-fall', trigger: fall, negativeWindowTicks: 20,
         description: 'a real fall onto dirt trades food for reduced health loss',
-        sound: 'minecraft:block.grass.break', soundVolume: 0.6, soundPitch: 0.8, particle: 'dust',
+        sound: 'minecraft:block.grass.break', soundVolume: 0.6, soundPitch: 0.8, particle: 'composter', rig: {},
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.damage > 3 && active.damage < unlearned.damage, 'Learned rooted landing loses less actual health')
             context.expect(active.after.food < active.before.food, 'Rooted landing pays its food cost')
@@ -287,9 +370,14 @@ export const harvestBehaviorCases = new Map([
     }],
     ['adapt:herbalism/hungry_shield', {
         stage: 'harvest-shield', trigger: shield, negativeWindowTicks: 20,
-        description: 'a real opponent sword hit trades food for reduced damage',
-        sound: 'minecraft:item.shield.block', soundVolume: 0.5, soundPitch: 0.9, particle: 'dust',
+        description: 'a real magma floor hit and a real opponent sword hit trade food for reduced damage',
+        sound: 'minecraft:item.shield.block', soundVolume: 0.5, soundPitch: 0.9, rig: {},
+        // The absorb burst spreads crits over 0.5 blocks; the control's own hit crits spread over 0.25.
+        particle: 'crit', particleOffset: 0.5,
+        // Hot floor damage is shielded from level 1 and melee only from level 2, so the magma hit carries the level scaling.
+        quantity: ({ unlearned, active }) => unlearned.floorDamage - active.floorDamage,
         async verify({ context, unlearned, active }) {
+            context.expect(unlearned.floorDamage > 0 && active.floorDamage < unlearned.floorDamage, 'Learned hunger shield reduces real magma floor damage')
             context.expect(unlearned.damage > 0 && active.damage < unlearned.damage, 'Learned hunger shield reduces real sword damage')
             context.expect(active.after.food + active.after.saturation < active.before.food + active.before.saturation, 'Shield consumes actual food reserve')
             return report(['unlearned sword hit establishes actual damage', 'learned sword hit spends food and reduces health loss'], unlearned, active)
@@ -298,7 +386,8 @@ export const harvestBehaviorCases = new Map([
     ['adapt:herbalism/seed_sower', {
         stage: 'harvest-seeds', prepare: preparation('wheat_seeds', true), trigger: sow, negativeWindowTicks: 20,
         description: 'one sneak seed use plants multiple farmland cells and pays for every crop',
-        sound: 'minecraft:item.crop.plant', soundVolume: 0.6, soundPitch: 1.25, particle: 'dust',
+        sound: 'minecraft:item.crop.plant', soundVolume: 0.6, soundPitch: 1.25, rig: {},
+        particle: 'dust', particleOptional: 'the sowing cue draws a sprouts rig and no particle',
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.after.harvest.crops <= 1, 'Unlearned seed use plants at most one vanilla crop')
             context.expect(active.after.harvest.crops > 1, 'Learned single seed gesture plants several crops')
@@ -310,18 +399,20 @@ export const harvestBehaviorCases = new Map([
         stage: 'harvest-spores', prepare: preparation('red_mushroom', true), trigger: spores, negativeWindowTicks: 20,
         description: 'a naturally placed mushroom spreads mycelium onto surrounding dirt',
         sound: 'minecraft:block.fungus.place', soundVolume: 0.45, soundPitch: 0.75, particle: 'spore_blossom_air',
+        quantity: ({ unlearned, active }) => active.after.harvest.mycelium - unlearned.after.harvest.mycelium,
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.after.harvest.mycelium === 1 && unlearned.mushroomsUsed === 1, 'Unlearned placement only consumes its placed mushroom')
             context.expect(unlearned.placed === 'red_mushroom' && active.placed === 'air', 'Learned bloom replaces ordinary mushroom placement with its soil-spread action')
-            context.expect(active.after.harvest.mycelium > 1 && active.mushroomsUsed > 1, 'Learned bloom converts real soil and consumes extra mushroom catalysts')
+            context.expect(active.after.harvest.mycelium > 1 && active.mushroomsUsed >= 1, 'Learned bloom converts real soil and consumes its mushroom catalyst')
             context.expect(active.after.food < active.before.food, 'Bloom pays actual food cost')
             return report(['unlearned mushroom placement leaves surrounding dirt unchanged', 'learned placement converts soil and consumes mushrooms plus food'], unlearned, active)
         },
     }],
     ['adapt:herbalism/compost_cascade', {
         stage: 'harvest-compost', prepare: preparation(undefined, true), trigger: compost, negativeWindowTicks: 20,
+        quantity: ({ unlearned, active }) => (active.after.harvest.drops.BONE_MEAL ?? 0) - (unlearned.after.harvest.drops.BONE_MEAL ?? 0),
         description: 'an empty-hand sneak composter use consumes nearby seeds and creates compost',
-        sound: 'minecraft:block.composter.fill', soundVolume: 0.8, soundPitch: 1.25, particle: 'spore_blossom_air',
+        sound: 'minecraft:block.composter.fill', soundVolume: 0.8, soundPitch: 1.25, particle: 'happy_villager', rig: {},
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.after.harvest.drops.WHEAT_SEEDS === 64 && unlearned.after.harvest.compostLevel === 0, 'Unlearned empty-hand use leaves dropped seeds and empty composter unchanged')
             context.expect((active.after.harvest.drops.WHEAT_SEEDS ?? 0) < 64, 'Learned cascade consumes real nearby seed items')
@@ -330,23 +421,25 @@ export const harvestBehaviorCases = new Map([
         },
     }],
     ['adapt:herbalism/growth_aura', {
-        stage: 'harvest-growth', trigger: grow, negativeWindowTicks: 20,
+        stage: 'harvest-growth', prepare: settledGrowth(), trigger: grow, negativeWindowTicks: 20,
+        quantity: ({ active }) => grown(active),
         description: 'normal aura ticks advance real crop ages with vanilla random ticking disabled',
         sound: 'minecraft:item.crop.plant', soundVolume: 0.25, soundPitch: 1.5,
         particle: 'happy_villager',
         async verify({ context, unlearned, active }) {
-            context.expect(unlearned.after.harvest.cropAgeTotal === 0, 'Control crops do not grow with random ticking disabled')
-            context.expect(active.after.harvest.cropAgeTotal > 0, 'Learned aura advances actual wheat block ages')
+            context.expect(grown(unlearned) === 0, 'Control crops do not grow with random ticking disabled')
+            context.expect(grown(active) > 0, 'Learned aura advances actual wheat block ages')
             return report(['unlearned wheat remains age zero without vanilla random growth', 'learned aura grows actual wheat blocks'], unlearned, active)
         },
     }],
     ['adapt:herbalism/bee_shepherd', {
-        stage: 'harvest-bees', prepare: preparation('dandelion'), trigger: grow, negativeWindowTicks: 20,
+        stage: 'harvest-bees', prepare: settledGrowth('dandelion'), trigger: grow, negativeWindowTicks: 20,
+        quantity: ({ active }) => grown(active),
         description: 'holding a flower near a bee grows real crops through shepherd pulses',
         sound: 'minecraft:entity.bee.pollinate', soundVolume: 0.85, soundPitch: 1.25, particle: 'happy_villager',
         async verify({ context, unlearned, active }) {
-            context.expect(unlearned.after.harvest.cropAgeTotal === 0, 'Unlearned flower holding does not grow controlled crops')
-            context.expect(active.after.harvest.cropAgeTotal > 0, 'Learned flower holding advances actual crop ages')
+            context.expect(grown(unlearned) === 0, 'Unlearned flower holding does not grow controlled crops')
+            context.expect(grown(active) > 0, 'Learned flower holding advances actual crop ages')
             context.expect(active.after.food < active.before.food, 'Successful shepherd growth charges food')
             return report(['unlearned flower holding gives no crop growth', 'learned flower holding advances crop ages while charging food'], unlearned, active)
         },

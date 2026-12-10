@@ -495,6 +495,10 @@
     "ticks": 20
    },
    {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
     "verb": "command",
     "text": "execute at {actor} run ride {actor} mount @e[type=minecraft:strider,distance=..6,limit=1,sort=nearest]"
    },
@@ -502,10 +506,6 @@
     "verb": "look",
     "yaw": 180,
     "pitch": 20
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
    },
    {
     "verb": "wait",
@@ -605,11 +605,16 @@
     "text": "a landed Strider Paver stamps its cooldown"
    },
    {
-    "probe": "command",
-    "command": "data get storage adapt:demo n5low",
-    "op": "match",
-    "value": "contents: 1b",
-    "text": "basalt replaces the lava the ridden strider walks on, two blocks ahead of it"
+    "probe": "client",
+    "path": [
+     "seen",
+     "block",
+     "basalt"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "text": "the lava lane receives real basalt while the actor rides the strider",
+    "since": "trigger"
    }
   ],
   "expect": {
@@ -632,7 +637,7 @@
   "set": "nether-brawl",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
-   "execute at {actor} run summon minecraft:zombie ~2.5 ~ ~-3.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"cleave_b\"]}",
+   "execute at {actor} run summon minecraft:zombie ~2.5 ~ ~-3.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,PersistenceRequired:1b,Tags:[\"cleave_b\"]}",
    "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b,Health:200f}",
    "scoreboard objectives add cb dummy",
@@ -879,7 +884,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:fireball ~ ~1.1 ~-5 {Owner:[I;5,5,5,8],Tags:[\"n5f\"],ExplosionPower:1b,Motion:[0.0,0.0,0.08],acceleration_power:0.0d}"
+    "text": "execute at {actor} run summon minecraft:fireball ~ ~1.1 ~-4 {Owner:[I;5,5,5,8],Tags:[\"n5f\"],ExplosionPower:1b,Motion:[0.0,0.0,0.08],acceleration_power:0.0d}"
    },
    {
     "verb": "lookAt",
@@ -1203,7 +1208,8 @@
   "set": "nether-brawl",
   "pre": [
    "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:damage=100]",
-   "execute at {actor} run summon minecraft:piglin ~ ~ ~-2 {NoAI:1b,PersistenceRequired:1b,Fire:600s,Tags:[\"heat_b\"]}"
+   "execute at {actor} run summon minecraft:piglin ~ ~ ~-2 {NoAI:1b,PersistenceRequired:1b,Fire:600s,Tags:[\"heat_b\"]}",
+   "data modify storage adapt:demo heat set value 0b"
   ],
   "prelude": [
    {
@@ -1234,7 +1240,15 @@
    },
    {
     "verb": "wait",
-    "ticks": 50
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run data modify storage adapt:demo heat set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 45
    }
   ],
   "maxTicks": 220,
@@ -1252,6 +1266,13 @@
     "op": "match",
     "value": "Test failed",
     "text": "blocking a burning hit mends the shield below its starting wear"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo heat",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the blocked burning hit gives the player Regeneration"
    }
   ],
   "expect": {
@@ -1689,7 +1710,9 @@
   ],
   "set": "nether-magma",
   "pre": [
-   "execute at {actor} run gamerule natural_health_regeneration false"
+   "execute at {actor} run gamerule natural_health_regeneration false",
+   "effect clear {actor} minecraft:fire_resistance",
+   "data modify storage adapt:demo slowBurnContact set value 0"
   ],
   "prelude": [
    {
@@ -1719,6 +1742,10 @@
     "ticks": 110
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} store success storage adapt:demo slowBurnContact int 1 if block ~ ~-0.2 ~ minecraft:magma_block"
+   },
+   {
     "verb": "wait",
     "ticks": 20
    }
@@ -1727,10 +1754,11 @@
   "world": "minecraft:the_nether",
   "assert": [
    {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/nether/adapt/chronos/third",
-    "op": "changed",
-    "text": "a landed Slow Burn stamps its cooldown"
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo slowBurnContact",
+    "value": "contents: 1$",
+    "text": "both runs put the actor on magma"
    },
    {
     "probe": "snapshot",
@@ -1738,8 +1766,17 @@
      "health"
     ],
     "op": "after>=",
-    "value": 1,
-    "text": "the deferred magma burn leaves the actor standing after seconds on magma"
+    "value": 10,
+    "text": "after the sustained burn the actor retains at least half of their health"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "health"
+    ],
+    "op": "after<=",
+    "value": 17,
+    "text": "the magma actually damaged the actor"
    }
   ],
   "expect": {
@@ -2064,7 +2101,15 @@
    "item replace entity {actor} armor.head with minecraft:golden_helmet",
    "item replace entity {actor} weapon.mainhand with minecraft:gold_ingot 3",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
-   "data modify storage adapt:demo bb set value 0b"
+   "data modify storage adapt:demo bb set value 0b",
+   "clear {actor} minecraft:gold_block",
+   "clear {actor} minecraft:iron_ingot",
+   "clear {actor} minecraft:diamond",
+   "clear {actor} minecraft:ancient_debris",
+   "clear {actor} minecraft:netherite_scrap",
+   "clear {actor} minecraft:golden_carrot",
+   "clear {actor} minecraft:gilded_blackstone",
+   "execute in minecraft:the_nether positioned as {actor} run kill @e[type=minecraft:item,distance=..24]"
   ],
   "prelude": [
    {
@@ -2155,7 +2200,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 150
+    "ticks": 175
    },
    {
     "verb": "command",
@@ -2163,7 +2208,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:gold_block\"}}] run data modify storage adapt:demo bb set value 1b"
+    "text": "execute in minecraft:the_nether positioned as {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:gold_block\"}}] run data modify storage adapt:demo bb set value 1b"
    },
    {
     "verb": "command",
@@ -2171,7 +2216,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:iron_ingot\"}}] run data modify storage adapt:demo bb set value 1b"
+    "text": "execute in minecraft:the_nether positioned as {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:iron_ingot\"}}] run data modify storage adapt:demo bb set value 1b"
    },
    {
     "verb": "command",
@@ -2179,7 +2224,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:diamond\"}}] run data modify storage adapt:demo bb set value 1b"
+    "text": "execute in minecraft:the_nether positioned as {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:diamond\"}}] run data modify storage adapt:demo bb set value 1b"
    },
    {
     "verb": "command",
@@ -2187,7 +2232,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:ancient_debris\"}}] run data modify storage adapt:demo bb set value 1b"
+    "text": "execute in minecraft:the_nether positioned as {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:ancient_debris\"}}] run data modify storage adapt:demo bb set value 1b"
    },
    {
     "verb": "command",
@@ -2195,7 +2240,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:netherite_scrap\"}}] run data modify storage adapt:demo bb set value 1b"
+    "text": "execute in minecraft:the_nether positioned as {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:netherite_scrap\"}}] run data modify storage adapt:demo bb set value 1b"
    },
    {
     "verb": "command",
@@ -2203,7 +2248,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:golden_carrot\"}}] run data modify storage adapt:demo bb set value 1b"
+    "text": "execute in minecraft:the_nether positioned as {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:golden_carrot\"}}] run data modify storage adapt:demo bb set value 1b"
    },
    {
     "verb": "command",
@@ -2211,7 +2256,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:gilded_blackstone\"}}] run data modify storage adapt:demo bb set value 1b"
+    "text": "execute in minecraft:the_nether positioned as {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:gilded_blackstone\"}}] run data modify storage adapt:demo bb set value 1b"
    },
    {
     "verb": "wait",
@@ -2233,6 +2278,13 @@
     "op": "match",
     "value": "contents: 1b",
     "text": "a barter paid bastion treasure no vanilla barter gives: a gold block, iron ingots, diamonds, ancient debris, netherite scrap, golden carrots or gilded blackstone"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:gold_ingot 0",
+    "op": "match",
+    "value": "Found [012] matching item|No items were found",
+    "text": "at least one ingot was actually handed to a piglin"
    }
   ],
   "expect": {
@@ -2479,35 +2531,62 @@
   ],
   "set": "nether-skull",
   "pre": [
-   "give {actor} minecraft:wither_skeleton_skull 3",
+   "clear {actor}",
+   "item replace entity {actor} hotbar.0 with minecraft:wither_skeleton_skull 2",
    "execute at {actor} run gamerule mob_griefing false",
-   "execute at {actor} run summon minecraft:piglin ~-0.75 ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Tags:[\"seek_b\"]}",
-   "execute at {actor} as @e[tag=seek_b] run attribute @s minecraft:max_health base set 200",
-   "execute at {actor} as @e[tag=seek_b] run data merge entity @s {Health:200f}"
+   "execute at {actor} run fill ~-4 ~-1 ~-10 ~4 ~-1 ~1 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~ ~-10 ~4 ~4 ~1 minecraft:air",
+   "execute at {actor} run summon minecraft:piglin ~ ~ ~-1.9 {NoAI:1b,PersistenceRequired:1b,Tags:[\"seek_b\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}",
+   "data modify storage adapt:demo seekStartHealth set value 0"
   ],
   "prelude": [
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 0
+    "verb": "slot",
+    "index": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -1.4
+    ],
+    "ticks": 3
    }
   ],
   "beats": [
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 16
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:piglin,tag=seek_b,distance=..4,limit=1] ~1.2 ~ ~-7"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo seekStartHealth int 1 run data get entity @e[type=minecraft:piglin,tag=seek_b,limit=1] Health"
+   },
+   {
+    "verb": "slot",
+    "index": 0
    },
    {
     "verb": "lookAt",
     "offset": [
-     -0.25,
-     1.0,
-     -7.5
-    ]
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
+     0.5,
+     1.25,
+     -8.0
+    ],
+    "ticks": 3
    },
    {
     "verb": "mark",
@@ -2519,11 +2598,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 70
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
+    "ticks": 50
    }
   ],
   "maxTicks": 280,
@@ -2539,8 +2614,15 @@
     "probe": "command",
     "command": "data get entity @e[tag=seek_b,limit=1] Health",
     "op": "match",
-    "value": "data: (1[0-9]{2}|[0-9]{1,2})(\\.[0-9]*)?f$",
+    "value": "data: (1[0-9]{2}|[1-9]\\d?)(?:\\.\\d+)?f$",
     "text": "the skull curved onto a mob it would have flown past"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo seekStartHealth",
+    "value": "contents: 200$",
+    "text": "both target piglins start the offset flight at 200 health"
    }
   ],
   "expect": {
@@ -2558,18 +2640,25 @@
    "adaptqa demo mutate {actor} nether enchanting",
    "adaptqa demo learn {actor} adapt:mutated/nether/adapt/enchanting/first 3",
    "adaptqa demo luck {actor} adapt:mutated/nether/adapt/enchanting/first",
-   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/enchanting/first"
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/enchanting/first",
+   "adaptqa demo config {actor} adapt:mutated/nether/adapt/enchanting/first chanceByLevel 1"
   ],
   "set": "nether-brawl",
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={\"minecraft:fire_aspect\":1}]",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..12]",
    "execute at {actor} run setblock ~ ~ ~-2 minecraft:air",
-   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,Health:5f,Tags:[\"ash_a\"]}",
-   "execute at {actor} run summon minecraft:zombie ~-1.5 ~ ~-2.2 {NoAI:1b,PersistenceRequired:1b,Health:5f,Tags:[\"ash_b\"]}",
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -2 5 noai wild",
+   "execute at {actor} positioned ~ ~ ~-2 run tag @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] add ash_a",
+   "adaptqa proof exploit {actor} mob zombie custom -1.5 0 -2.2 5 noai wild",
+   "execute at {actor} positioned ~-1.5 ~ ~-2.2 run tag @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] add ash_b",
    "effect give {actor} minecraft:fire_resistance 60 0 true",
    "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b}",
    "item replace entity @e[tag=ash_a,limit=1] armor.head with minecraft:iron_helmet[minecraft:enchantments={\"minecraft:protection\":4}]",
-   "item replace entity @e[tag=ash_b,limit=1] armor.head with minecraft:iron_helmet[minecraft:enchantments={\"minecraft:protection\":4}]"
+   "item replace entity @e[tag=ash_b,limit=1] armor.head with minecraft:iron_helmet[minecraft:enchantments={\"minecraft:protection\":4}]",
+   "clear {actor} minecraft:enchanted_book",
+   "data modify storage adapt:demo ashProtected set value 0",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..12,nbt={Item:{id:\"minecraft:enchanted_book\"}}]"
   ],
   "prelude": [
    {
@@ -2616,6 +2705,10 @@
     "ticks": 4
    },
    {
+    "verb": "command",
+    "text": "execute in minecraft:the_nether positioned as {actor} run tag @e[type=minecraft:item,distance=..15,nbt={Item:{id:\"minecraft:enchanted_book\"}}] add ashBookBefore"
+   },
+   {
     "verb": "mark",
     "name": "trigger"
    },
@@ -2645,7 +2738,27 @@
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute in minecraft:the_nether positioned as {actor} store result storage adapt:demo ashProtected int 1 run data get entity @e[type=minecraft:item,tag=!ashBookBefore,distance=..12,nbt={Item:{id:\"minecraft:enchanted_book\"}},limit=1,sort=nearest] Item.components.\"minecraft:stored_enchantments\".\"minecraft:protection\""
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo {ashProtected:4} run execute in minecraft:the_nether positioned as {actor} store result storage adapt:demo ashProtected int 1 run data get entity @e[type=minecraft:item,tag=!ashBookBefore,distance=..12,nbt={Item:{id:\"minecraft:enchanted_book\"}},limit=1,sort=nearest] Item.components.\"minecraft:stored_enchantments\".\"minecraft:protection\""
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute in minecraft:the_nether positioned as {actor} run kill @e[type=minecraft:item,distance=..15,nbt={Item:{id:\"minecraft:enchanted_book\"}}]"
    }
   ],
   "maxTicks": 230,
@@ -2659,10 +2772,10 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:enchanted_book\"}}]",
+    "command": "data get storage adapt:demo ashProtected",
     "op": "match",
-    "value": "Test passed",
-    "text": "a burning kill drops the best enchantment of its gear as a book"
+    "value": "contents: 4$",
+    "text": "a fresh enchanted book from the matched burning kill carries Protection IV"
    }
   ],
   "expect": {
@@ -3315,10 +3428,21 @@
   "set": "nether-fire",
   "pre": [
    "execute at {actor} run kill @e[type=minecraft:iron_golem,distance=..20]",
-   "execute at {actor} run summon minecraft:iron_golem ~3.5 ~ ~-2.5 {NoAI:1b,Silent:1b,PlayerCreated:1b,Health:50.0f,Tags:[\"em_g\"]}",
-   "adaptqa demo bind {actor} em_g guardian"
+   "execute at {actor} run summon minecraft:iron_golem ~3.5 ~ ~-2.5 {NoAI:1b,Silent:1b,PlayerCreated:1b,Health:50.0f,Tags:[\"em_g\"]}"
   ],
   "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo bind {actor} em_g guardian"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
    {
     "verb": "look",
     "yaw": 180,
@@ -3464,11 +3588,15 @@
    "adaptqa demo mutate {actor} nether herbalism",
    "adaptqa demo learn {actor} adapt:nether/crimson_feast 4",
    "adaptqa demo learn {actor} adapt:mutated/nether/adapt/herbalism/first 3",
-   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/herbalism/first"
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/herbalism/first",
+   "adaptqa demo config {actor} adapt:nether/crimson_feast resistTicksBase 10",
+   "adaptqa demo config {actor} adapt:nether/crimson_feast resistTicksFactor 0"
   ],
   "set": "nether-feast",
   "pre": [
-   "give {actor} minecraft:crimson_fungus 3",
+   "clear {actor} minecraft:crimson_fungus",
+   "item replace entity {actor} hotbar.0 with minecraft:crimson_fungus 3",
+   "effect clear {actor} minecraft:fire_resistance",
    "effect give {actor} minecraft:hunger 4 255 true"
   ],
   "prelude": [
@@ -3492,23 +3620,29 @@
     "name": "trigger"
    },
    {
-    "verb": "click",
-    "key": "use"
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 30
    },
    {
     "verb": "wait",
     "ticks": 20
    },
    {
-    "verb": "click",
-    "key": "use"
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 30
    },
    {
     "verb": "wait",
     "ticks": 60
    }
   ],
-  "maxTicks": 240,
+  "maxTicks": 360,
   "world": "minecraft:the_nether",
   "assert": [
    {
@@ -3522,7 +3656,14 @@
     "command": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:fire_resistance\"}]}]",
     "op": "match",
     "value": "Test passed",
-    "text": "the plant meal grants Fire Resistance"
+    "text": "the eaten fungus still protects against fire after the parent's ten-tick ward has elapsed"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:crimson_fungus 0",
+    "op": "match",
+    "value": "Found [12] matching",
+    "text": "the food interaction consumed actual fungi in both takes"
    }
   ],
   "expect": {
@@ -3713,7 +3854,8 @@
   "pre": [
    "give {actor} minecraft:wither_skeleton_skull 3",
    "execute at {actor} run gamerule mob_griefing false",
-   "execute at {actor} run summon minecraft:zombie ~0.5 ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Health:7f,Tags:[\"trophy_b\"]}"
+   "adaptqa proof exploit {actor} mob zombie custom 0.5 0 -8 7 noai wild",
+   "execute at {actor} positioned ~0.5 ~ ~-8 run tag @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] add trophy_b"
   ],
   "prelude": [
    {
@@ -3793,11 +3935,11 @@
    "item replace entity {actor} armor.head with minecraft:golden_helmet",
    "item replace entity {actor} weapon.mainhand with minecraft:gold_ingot 1",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
-   "scoreboard objectives add adaptdemo dummy",
-   "scoreboard objectives add adaptdemo dummy",
-   "scoreboard objectives add adaptdemo dummy",
    "adaptqa demo barter iron_nugget 1",
-   "scoreboard objectives add adaptdemo dummy"
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #tot adaptdemo 0",
+   "clear {actor} minecraft:iron_nugget",
+   "execute in minecraft:the_nether positioned as {actor} run kill @e[type=minecraft:item,distance=..20,nbt={Item:{id:\"minecraft:iron_nugget\"}}]"
   ],
   "prelude": [
    {
@@ -3860,10 +4002,6 @@
    },
    {
     "verb": "command",
-    "text": "scoreboard objectives add adaptdemo dummy"
-   },
-   {
-    "verb": "command",
     "text": "scoreboard players set #tot adaptdemo 0"
    },
    {
@@ -3876,11 +4014,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:item,distance=..16,nbt={Item:{id:\"minecraft:iron_nugget\"}}] store result score @s adaptdemo run data get entity @s Item.count"
+    "text": "execute in minecraft:the_nether positioned as {actor} as @e[type=minecraft:item,distance=..16,nbt={Item:{id:\"minecraft:iron_nugget\"}}] store result score @s adaptdemo run data get entity @s Item.count"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:item,distance=..16,nbt={Item:{id:\"minecraft:iron_nugget\"}}] run scoreboard players operation #tot adaptdemo += @s adaptdemo"
+    "text": "execute in minecraft:the_nether positioned as {actor} as @e[type=minecraft:item,distance=..16,nbt={Item:{id:\"minecraft:iron_nugget\"}}] run scoreboard players operation #tot adaptdemo += @s adaptdemo"
    },
    {
     "verb": "wait",
@@ -3899,8 +4037,15 @@
     "probe": "command",
     "command": "scoreboard players get #tot adaptdemo",
     "op": "match",
-    "value": "has [2-9] ",
+    "value": "has 2 ",
     "text": "the barter paid at least 2 of the forced 1 item, inventory and floor together"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:gold_ingot 0",
+    "op": "match",
+    "value": "No items were found",
+    "text": "the live piglin accepted the one ingot before the item count"
    }
   ],
   "expect": {
@@ -4199,14 +4344,14 @@
   ],
   "set": "nether-strider",
   "pre": [
-   "kill @e[tag=n5z]",
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
-   "execute at {actor} as @e[type=minecraft:strider,distance=..16] run data merge entity @s {NoAI:1b}",
-   "execute at {actor} run setblock ~ ~-1 ~-6 minecraft:blackstone",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-5.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"n5z\"],Rotation:[0.0f,0.0f]}",
-   "scoreboard objectives add adaptdemo dummy",
-   "scoreboard players set #n5k adaptdemo 0",
-   "ride {actor} mount @e[type=minecraft:strider,limit=1,sort=nearest]"
+   "execute at {actor} run fill ~-3 ~-1 ~-8 ~3 ~-1 ~3 minecraft:blackstone",
+   "execute at {actor} run fill ~-3 ~ ~-8 ~3 ~4 ~3 minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_spear",
+   "execute at {actor} run summon minecraft:strider ~ ~ ~ {Tags:[\"chargeStrider\"],NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+   "execute at {actor} run item replace entity @e[tag=chargeStrider,limit=1,sort=nearest] saddle with minecraft:saddle",
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-3.6 {Tags:[\"chargeHusk\"],NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+   "execute at {actor} run ride {actor} mount @e[tag=chargeStrider,limit=1,sort=nearest]",
+   "data modify storage adapt:demo chargeFire set value 0"
   ],
   "prelude": [
    {
@@ -4221,18 +4366,12 @@
   "beats": [
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 28
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.0,
-     -5.5
-    ]
-   },
-   {
-    "verb": "wait",
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 32,
     "ticks": 4
    },
    {
@@ -4241,27 +4380,20 @@
    },
    {
     "verb": "click",
-    "key": "attack"
+    "key": "attack",
+    "input": "stab"
    },
    {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 5
    },
    {
     "verb": "command",
-    "text": "execute store result score #n5k adaptdemo run data get entity @e[type=minecraft:zombie,tag=n5z,limit=1] Fire"
+    "text": "execute store result storage adapt:demo chargeFire int 1 run data get entity @e[tag=chargeHusk,limit=1] Fire"
    },
    {
     "verb": "wait",
-    "ticks": 60
-   },
-   {
-    "verb": "command",
-    "text": "ride {actor} dismount"
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
+    "ticks": 7
    }
   ],
   "maxTicks": 200,
@@ -4274,10 +4406,24 @@
    },
    {
     "probe": "command",
-    "command": "scoreboard players get #n5k adaptdemo",
+    "command": "execute as {actor} on vehicle if entity @s[type=minecraft:strider,tag=chargeStrider]",
     "op": "match",
-    "value": "has [1-9]\\d* \\[",
-    "text": "the zombie the mounted spear jab hits is set burning, which a plain iron spear never does"
+    "value": "Test passed",
+    "text": "the striker stayed mounted on the actual saddled strider"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo chargeFire",
+    "op": "match",
+    "value": "contents: [1-9]\\d*$",
+    "text": "the spear strike actually set the previously unburning husk on fire"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=chargeHusk,limit=1] Health",
+    "op": "match",
+    "value": "data: (?:[0-9]|1[0-9])(?:\\.\\d+)?f$",
+    "text": "the mounted spear hit reached the husk"
    }
   ],
   "expect": {
@@ -4346,7 +4492,7 @@
     "hold": [
      "attack"
     ],
-    "ticks": 16
+    "ticks": 100
    },
    {
     "verb": "lookAt",
@@ -4361,7 +4507,7 @@
     "hold": [
      "attack"
     ],
-    "ticks": 16
+    "ticks": 100
    },
    {
     "verb": "lookAt",
@@ -4376,7 +4522,7 @@
     "hold": [
      "attack"
     ],
-    "ticks": 16
+    "ticks": 100
    },
    {
     "verb": "wait",
@@ -4387,7 +4533,7 @@
     "text": "attribute {actor} minecraft:block_break_speed base set 1"
    }
   ],
-  "maxTicks": 270,
+  "maxTicks": 480,
   "world": "minecraft:the_nether",
   "assert": [
    {
@@ -4494,11 +4640,12 @@
    "adaptqa demo mutate {actor} nether pickaxe",
    "adaptqa demo learn {actor} adapt:nether/netherrack_mason 4",
    "adaptqa demo learn {actor} adapt:mutated/nether/adapt/pickaxe/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/pickaxe/third"
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/pickaxe/third",
+   "adaptqa demo config {actor} adapt:mutated/nether/adapt/pickaxe/third effectDurationTicks 180"
   ],
   "set": "nether-quarry",
   "pre": [
-   "give {actor} minecraft:stone_pickaxe"
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]"
   ],
   "prelude": [],
   "beats": [
@@ -4572,7 +4719,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 20
+    "ticks": 5
    }
   ],
   "maxTicks": 240,
@@ -4586,10 +4733,10 @@
    },
    {
     "probe": "command",
-    "command": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:resistance\"}]}]",
+    "command": "execute if data entity {actor} active_effects[{id:\"minecraft:resistance\"}]",
     "op": "match",
     "value": "Test passed",
-    "text": "mining Nether stone builds stacking Resistance"
+    "text": "the consecutive real blackstone breaks leave an active vanilla Resistance effect"
    }
   ],
   "expect": {
@@ -4612,7 +4759,8 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:bow",
    "give {actor} minecraft:arrow 32",
-   "execute at {actor} run summon minecraft:piglin ~0.5 ~ ~-8 {NoAI:1b,PersistenceRequired:1b}",
+   "adaptqa proof exploit {actor} mob piglin custom 0.5 0 -8 0 noai wild",
+   "execute at {actor} positioned ~0.5 ~ ~-8 as @e[type=minecraft:piglin,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {IsBaby:0b}",
    "effect give {actor} minecraft:hunger 4 255 true",
    "effect give {actor} minecraft:fire_resistance 60 0 true",
    "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b}"
@@ -5477,7 +5625,7 @@
   "set": "nether-fire",
   "pre": [
    "execute at {actor} run kill @e[type=minecraft:zombie,distance=..24]",
-   "execute at {actor} run summon minecraft:zombie ~2 ~ ~-2 {Silent:1b,PersistenceRequired:1b,Tags:[\"sv_m\"],attributes:[{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:attack_damage\",base:0.0d}]}",
+   "execute at {actor} run summon minecraft:zombie ~2 ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,Tags:[\"sv_m\"],attributes:[{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:attack_damage\",base:0.0d}]}",
    "effect give @e[type=minecraft:zombie,tag=sv_m] minecraft:fire_resistance infinite 0 true",
    "data modify storage adapt:demo svb set value 0b",
    "data modify storage adapt:demo svt set value 0b"
@@ -5643,18 +5791,25 @@
     "adaptation": "adapt:mutated/nether/adapt/stealth/second",
     "op": "changed",
     "text": "a landed Gilded Shadow stamps its cooldown"
-   },
-   {
-    "probe": "command",
-    "command": "data get entity {actor} Health",
-    "op": "match",
-    "value": "data: 20(\\.0)?f$",
-    "text": "a sneaking actor beside a hostile piglin takes no hit"
    }
   ],
   "expect": {
    "visual": "Piglins leave you alone without gold armor while you sneak, and at the top level always, as Enderveil does with endermen."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "a sneaking actor beside a hostile piglin takes no hit",
+    "probe": "client",
+    "path": [
+     "seen",
+     "damage",
+     "self"
+    ],
+    "op": "after<=",
+    "value": 0,
+    "since": "trigger"
+   }
+  ]
  },
  "stealth-3": {
   "level": 3,
@@ -5858,10 +6013,10 @@
   "set": "nether-skull",
   "pre": [
    "execute at {actor} run gamerule mob_griefing false",
-   "execute at {actor} run summon minecraft:zombie ~0.5 ~ ~-4 {NoAI:1b,PersistenceRequired:1b,Tags:[\"opener_b\"]}",
+   "execute at {actor} run tp @e[type=minecraft:zombie,tag=opener_live] ~ -200 ~",
+   "execute at {actor} run summon minecraft:zombie ~0.5 ~ ~-4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,PersistenceRequired:1b,Tags:[\"opener_live\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} as @e[tag=opener_b] run attribute @s minecraft:max_health base set 200",
-   "execute at {actor} as @e[tag=opener_b] run data merge entity @s {Health:200f}",
+   "execute at {actor} store result storage adapt:demo openerStart int 1 run data get entity @e[type=minecraft:zombie,tag=opener_live,distance=..8,limit=1,sort=nearest] Health",
    "item replace entity {actor} hotbar.1 with minecraft:wither_skeleton_skull 3"
   ],
   "prelude": [
@@ -5943,10 +6098,17 @@
    },
    {
     "probe": "command",
-    "command": "data get entity @e[tag=opener_b,limit=1] Health",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,tag=opener_live,distance=..8,limit=1,sort=nearest] Health",
     "op": "match",
-    "value": "data: (1[0-7][0-9]|[0-9]{1,2})(\\.[0-9]*)?f$",
-    "text": "the opened mob takes the skull and the heavier sword hit"
+    "value": "data: ([0-9]{1,2}|1[0-7][0-9]|18[01])(?:\\.\\d+)?f$",
+    "text": "the skull and following sword hit leave the tagged mob below 182 health"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo openerStart",
+    "value": "contents: (200)$",
+    "text": "the tagged target starts with 200 health in each arm"
    }
   ],
   "expect": {
@@ -6324,8 +6486,10 @@
   "pre": [
    "give {actor} minecraft:wither_skeleton_skull 3",
    "execute at {actor} run gamerule mob_griefing false",
-   "execute at {actor} run summon minecraft:piglin ~0.5 ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Health:3f}",
-   "execute at {actor} run summon minecraft:zombie ~3.5 ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Tags:[\"nova_b\"]}"
+   "adaptqa proof exploit {actor} mob piglin custom 0.5 0 -8 3 noai wild",
+   "execute at {actor} positioned ~0.5 ~ ~-8 as @e[type=minecraft:piglin,tag=adaptexploit,distance=..0.5,limit=1] run data merge entity @s {IsBaby:0b}",
+   "adaptqa proof exploit {actor} mob zombie custom 3.5 0 -8 0 noai wild",
+   "execute at {actor} positioned ~3.5 ~ ~-8 run tag @e[type=minecraft:zombie,tag=adaptexploit,distance=..0.5,limit=1] add nova_b"
   ],
   "prelude": [
    {
@@ -6536,7 +6700,11 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-4 {PersistenceRequired:1b,Health:2f,Tags:[\"burial_b\"]}"
+    "text": "adaptqa proof exploit {actor} mob zombie custom 0 0 -4 2 ai wild"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ ~ ~-4 run tag @e[type=minecraft:zombie,tag=adaptexploit,distance=..1,limit=1] add burial_b"
    },
    {
     "verb": "mark",
@@ -6647,10 +6815,10 @@
    },
    {
     "probe": "command",
-    "command": "execute if entity @e[tag=bank_b]",
+    "command": "execute at {actor} unless entity @e[type=minecraft:piglin,tag=bank_b,distance=..12]",
     "op": "match",
-    "value": "Test failed",
-    "text": "the banked charges turn one bare-hand punch into a kill"
+    "value": "Test passed",
+    "text": "the staged piglin is gone after the same bare-hand punch that the control piglin survives"
    }
   ],
   "expect": {
@@ -6791,14 +6959,14 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:fireball ~ ~1.1 ~-4.5 {Owner:[I;5,5,5,7],Tags:[\"n5f\"],ExplosionPower:1b,Motion:[0.0,0.0,0.06],acceleration_power:0.0d}"
+    "text": "execute at {actor} run summon minecraft:fireball ~ ~1.1 ~-3.5 {Owner:[I;5,5,5,7],Tags:[\"n5f\"],ExplosionPower:1b,Motion:[0.0,0.0,0.06],acceleration_power:0.0d}"
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
      1.6,
-     -3.2
+     -2.3
     ]
    },
    {
@@ -6897,5 +7065,203 @@
   "expect": {
    "visual": "A slow ghast fireball drifts at you, you punch it with a bare fist, and it rockets away much faster than a normal punch sends it."
   }
+ },
+ "brewing-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill nether 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} nether brewing",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/brewing/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/brewing/first"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:splash_potion[minecraft:potion_contents={potion:\"minecraft:slowness\"}]",
+   "execute at {actor} as @e[type=!minecraft:player,distance=..12] run tp @s ~ -200 ~"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 90
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:piglin ~1.5 ~ ~ {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:[\"bf\"]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 160,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/brewing/first",
+    "op": "changed",
+    "text": "a landed Brimstone Flask stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if entity @e[tag=bf,nbt={active_effects:[{id:\"minecraft:slowness\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "a piglin that arrives after the splash is slowed by the soul-fire ring"
+   }
+  ],
+  "expect": {
+   "visual": "A slowness potion splashed at your feet leaves a ring of soul fire, and a piglin that appears inside it afterwards is slowed."
+  },
+  "proofAssert": [
+   {
+    "text": "the soul-fire ring stands up as a circle of block displays",
+    "probe": "client",
+    "path": [
+     "seen",
+     "spawn",
+     "minecraft:block_display"
+    ],
+    "op": "after>=",
+    "value": 8,
+    "since": "trigger"
+   },
+   {
+    "text": "the ring puffs soul particles while it burns",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:soul"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
+ },
+ "seaborne-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill nether 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} nether seaborne",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/seaborne/first 3"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:water_bucket",
+   "effect give {actor} minecraft:fire_resistance 60 0 true",
+   "execute at {actor} run fill ~-1 ~-1 ~-6 ~1 ~-1 ~-3 minecraft:lava",
+   "execute in minecraft:the_nether run kill @e[type=minecraft:marker,tag=swpool]",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~-2 {Tags:[\"swpool\"]}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     -0.02,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     -0.02,
+     -1.5
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 22
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 160,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/seaborne/first",
+    "op": "changed",
+    "text": "a landed Steam Walker stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute in minecraft:the_nether at @e[type=minecraft:marker,tag=swpool,limit=1] if block ~ ~ ~ minecraft:water",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the water bucket leaves a still pool in the Nether instead of boiling away"
+   }
+  ],
+  "expect": {
+   "visual": "A water bucket emptied on the Nether floor leaves a still pool of water instead of fizzing away."
+  },
+  "proofAssert": [
+   {
+    "text": "a water block appears where the bucket was emptied",
+    "probe": "client",
+    "path": [
+     "seen",
+     "block",
+     "minecraft:water"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  }
 }

@@ -555,20 +555,13 @@
     "name": "trigger"
    },
    {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "wait",
-    "ticks": 8
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "wait",
-    "ticks": 8
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     0,
+     -1.5
+    ],
+    "ticks": 3
    },
    {
     "verb": "click",
@@ -576,7 +569,16 @@
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     0,
+     -1.5
+    ],
+    "ticks": 3
    },
    {
     "verb": "click",
@@ -584,7 +586,16 @@
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     0,
+     -2.5
+    ],
+    "ticks": 3
    },
    {
     "verb": "click",
@@ -592,7 +603,16 @@
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     0,
+     -2.5
+    ],
+    "ticks": 3
    },
    {
     "verb": "click",
@@ -600,7 +620,16 @@
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0,
+     -2.5
+    ],
+    "ticks": 3
    },
    {
     "verb": "click",
@@ -608,7 +637,16 @@
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     0,
+     -3.5
+    ],
+    "ticks": 3
    },
    {
     "verb": "click",
@@ -616,14 +654,31 @@
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0,
+     -3.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
    },
    {
     "verb": "wait",
     "ticks": 40
    }
   ],
-  "maxTicks": 175,
+  "maxTicks": 200,
   "assert": [
    {
     "probe": "fired",
@@ -776,7 +831,7 @@
   "set": "arena",
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:iron_axe",
-   "execute at {actor} run setblock ~ ~ ~-2 minecraft:oak_log",
+   "execute at {actor} run setblock ~2 ~ ~-3 minecraft:oak_log",
    "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]"
   ],
   "prelude": [
@@ -787,9 +842,9 @@
    {
     "verb": "lookAt",
     "offset": [
+     2.5,
      0.5,
-     0.5,
-     -1.5
+     -2.5
     ]
    }
   ],
@@ -1467,7 +1522,9 @@
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:husk ~0 ~ ~-2 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:1.0f,Tags:[\"bw\"],PersistenceRequired:1b,active_effects:[{id:\"minecraft:speed\",duration:6000,amplifier:0}]}"
+   "adaptqa proof exploit {actor} mob husk custom 0 0 -2 1 noai wild",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..4,limit=1,sort=nearest] run effect give @s minecraft:speed 300 0",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..4,limit=1,sort=nearest] run effect give @s minecraft:fire_resistance 300 0 true"
   ],
   "prelude": [
    {
@@ -1554,10 +1611,10 @@
    },
    {
     "verb": "wait",
-    "ticks": 240
+    "ticks": 440
    }
   ],
-  "maxTicks": 400,
+  "maxTicks": 520,
   "assert": [
    {
     "probe": "command",
@@ -1580,6 +1637,7 @@
    "adapt set skill enchanting 30 player={actor}",
    "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting chronos",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/chronos/second 3",
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/chronos/second"
   ],
@@ -1643,8 +1701,8 @@
     "probe": "command",
     "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\"",
     "op": "match",
-    "value": "storedSeconds[^0-9]*50",
-    "text": "ten seconds of bottled time paid for the reroll"
+    "value": "storedSeconds[^0-9]*5[0-4][^0-9]",
+    "text": "ten seconds of bottled time paid for the reroll: the 60 second bottle, still filling while carried (about 62 without the reroll), holds 50 to 55"
    },
    {
     "probe": "snapshot",
@@ -1669,8 +1727,12 @@
    "adapt set skill enchanting 30 player={actor}",
    "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting chronos",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/chronos/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/chronos/third"
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/chronos/third",
+   "adaptqa demo config {actor} adapt:chronos/time_bottle chargePerSecond 0",
+   "adaptqa demo config {actor} adapt:chronos/time_bottle chargePerSecondPerLevel 0",
+   "adaptqa demo config {actor} adapt:chronos/upgrade/time_lord bottleChargeMultiplier 0"
   ],
   "set": "enchanting-library",
   "pre": [
@@ -1772,8 +1834,8 @@
     "probe": "command",
     "command": "data get entity {actor} Inventory[{Slot:2b}].components.\"minecraft:custom_data\"",
     "op": "match",
-    "value": "storedSeconds[^0-9]*35",
-    "text": "the enchant poured thirty seconds into the carried bottle"
+    "value": "storedSeconds[^0-9]*35(\\.0+)?[^0-9.]",
+    "text": "the enchant pours exactly thirty seconds into the carried bottle, 5 to 35 (the bottle's own per-second charge is pinned to 0 so only the pour moves it)"
    }
   ],
   "expect": {
@@ -1789,7 +1851,8 @@
    "adapt set skill enchanting 30 player={actor}",
    "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting crafting",
-   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/crafting/second 3"
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/crafting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/crafting/second"
   ],
   "set": "enchanting-table",
   "pre": [
@@ -1797,7 +1860,7 @@
    "item replace entity {actor} hotbar.0 with minecraft:iron_sword[minecraft:custom_data={PublicBukkitValues:{\"adapt:masterwork_roll\":1b,\"adapt:masterwork_durability\":120}},minecraft:max_damage=370]",
    "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
    "xp set {actor} 0 points",
-   "xp set {actor} 3 levels"
+   "xp set {actor} 30 levels"
   ],
   "prelude": [
    {
@@ -1850,6 +1913,15 @@
    },
    {
     "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 0
+   },
+   {
+    "verb": "wait",
     "ticks": 50
    },
    {
@@ -1859,6 +1931,12 @@
   ],
   "maxTicks": 300,
   "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/crafting/second",
+    "op": "changed",
+    "text": "enchanting the item spends the quote and stamps the cooldown"
+   },
    {
     "probe": "client",
     "path": [
@@ -1876,7 +1954,7 @@
     "command": "adaptqa demo offers {actor}",
     "op": "match",
     "value": "OFFERS (?:[7-9]|[12]\\d|30):",
-    "text": "the Masterwork sword lifts the first offer to cost 7 or more; a bare table asks at most 2 there"
+    "text": "the Masterwork sword lifts the first offer to cost 7 or more; a bare table asks at most 2 there (offers as previewed before the enchant)"
    }
   ],
   "expect": {
@@ -2030,80 +2108,68 @@
    "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting discovery",
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/discovery/first 3",
-   "adaptqa demo luck {actor} adapt:mutated/enchanting/adapt/discovery/first"
+   "adaptqa demo config {actor} adapt:mutated/enchanting/adapt/discovery/first chanceByLevel 1",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/discovery/first"
   ],
-  "set": "discovery-structure-approach",
-  "pre": [
-   "execute at {actor} rotated ~ 0 positioned ^ ^ ^195 run spreadplayers ~ ~ 0 1 false {actor}",
-   "clear {actor}",
-   "effect clear {actor}",
-   "effect give {actor} minecraft:night_vision 60 0 true",
-   "item replace entity {actor} hotbar.0 with minecraft:iron_leggings",
-   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
-   "xp add {actor} 30 levels"
-  ],
-  "prelude": [
+  "set": "runway",
+  "beats": [
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 10
-   },
-   {
-    "verb": "slot",
-    "index": 0
+    "verb": "command",
+    "text": "adaptqa demo ruin-interior {actor}"
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 32
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-3 ~-1 ~-4 ~3 ~4 ~3 minecraft:deepslate_bricks"
+    "text": "execute at {actor} run fill ~-2 ~-1 ~-3 ~2 ~-1 ~2 minecraft:stone"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-2 ~ ~-3 ~2 ~3 ~2 minecraft:air"
+    "text": "execute at {actor} run fill ~-2 ~ ~-3 ~2 ~3 ~2 minecraft:air"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run setblock ~ ~ ~-2 minecraft:enchanting_table"
+    "text": "execute at {actor} run kill @e[type=#minecraft:undead,distance=..14]"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run setblock ~1 ~2 ~-3 minecraft:soul_lantern"
+    "text": "clear {actor}"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run setblock ~-1 ~2 ~-3 minecraft:soul_lantern"
+    "text": "effect give {actor} minecraft:night_vision 80 0 true"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run kill @e[type=!minecraft:player,distance=..12]"
+    "text": "execute at {actor} run setblock ~ ~1 ~-2 minecraft:enchanting_table"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -200 ~ run tp {actor} ~ ~ ~ 180 30"
+    "text": "item replace entity {actor} hotbar.0 with minecraft:iron_leggings"
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16"
+   },
+   {
+    "verb": "command",
+    "text": "xp add {actor} 30 levels"
    },
    {
     "verb": "wait",
     "ticks": 30
    },
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 30
-   }
-  ],
-  "beats": [
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 30,
-    "ticks": 4
+    "verb": "slot",
+    "index": 2
    },
    {
-    "verb": "wait",
-    "ticks": 8
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0,
+    "ticks": 4
    },
    {
     "verb": "click",
@@ -2111,7 +2177,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 5
+    "ticks": 9
    },
    {
     "verb": "window",
@@ -2120,20 +2186,16 @@
    {
     "verb": "window",
     "action": "shift",
-    "slot": 29
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
+    "slot": 30
    },
    {
     "verb": "window",
     "action": "shift",
-    "slot": 30
+    "slot": 29
    },
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 19
    },
    {
     "verb": "mark",
@@ -2142,20 +2204,16 @@
    {
     "verb": "window",
     "action": "button",
-    "index": 0
+    "index": 2
    },
    {
     "verb": "wait",
-    "ticks": 24
+    "ticks": 13
    },
    {
     "verb": "window",
-    "action": "hover",
+    "action": "shift",
     "slot": 0
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
    },
    {
     "verb": "window",
@@ -2163,22 +2221,36 @@
    },
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 12
    }
   ],
-  "maxTicks": 400,
+  "maxTicks": 330,
   "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/discovery/first",
+    "op": "changed",
+    "text": "the genuine Ruin Table choice stamped on enchanting"
+   },
    {
     "probe": "command",
     "command": "data get entity {actor} Inventory[{id:\"minecraft:iron_leggings\"}].components.\"minecraft:enchantments\".\"minecraft:swift_sneak\"",
     "op": "match",
     "value": "entity data: [1-3]$",
-    "text": "the leggings enchanted at a table over the buried ancient city carry Swift Sneak, a treasure enchantment a table never offers"
+    "text": "the enchanted leggings carry the actual Swift Sneak enchantment"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo ruin-interior-receipt {actor}",
+    "op": "match",
+    "value": "RUIN_INTERIOR world=\\S+ uuid=\\S+ seed=-?\\d+ structure=minecraft:ancient_city .*grindstoneChunk=-?\\d+,-?\\d+ grindstoneReference=true",
+    "text": "the actor used the recorded city site and the grindstone chunk exposes that generated city's bounds"
    }
   ],
   "expect": {
-   "visual": "In a pocket dug into the buried ancient city, the enchanting table offers Swift Sneak and the leggings come out with it."
-  }
+   "visual": "Enchant the leggings at the table at the ancient city's recorded coordinates and recover them with Swift Sneak."
+  },
+  "pre": []
  },
  "discovery-2": {
   "level": 3,
@@ -2398,8 +2470,8 @@
     "probe": "command",
     "command": "clear {actor} minecraft:enchanted_book 0",
     "op": "match",
-    "value": "Found [1-9]\\d* matching",
-    "text": "the gear from the end city chest gave up enchanted books at the grindstone"
+    "value": "Found ([3-9]|\\d\\d+) matching",
+    "text": "the gear from the end city chest gave up at least three enchanted books at the grindstone (control 1, learned 6)"
    }
   ],
   "expect": {
@@ -2552,6 +2624,10 @@
     "verb": "look",
     "yaw": 135.0,
     "pitch": -17.3
+   },
+   {
+    "text": "adaptqa demo cooldown-reset {actor}",
+    "verb": "command"
    }
   ],
   "beats": [
@@ -2649,6 +2725,13 @@
     "adaptation": "adapt:mutated/enchanting/adapt/excavation/first",
     "op": "changed",
     "text": "a landed Haunted Graves stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=#minecraft:undead,distance=..30,limit=1,sort=nearest] BukkitValues.\"adapt:enchanting-haunted-grave\"",
+    "op": "match",
+    "value": "data: \"minecraft:[a-z_]+=[12]\"",
+    "text": "a grave mob rises wearing one enchanted piece"
    }
   ],
   "expect": {
@@ -2974,7 +3057,9 @@
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "execute at {actor} run summon minecraft:iron_golem ~ ~ ~-2 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gc\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
    "adaptqa demo bind {actor} gc blank",
-   "execute at {actor} run summon minecraft:husk ~4 ~ ~-6 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:8.0f,Tags:[\"gv\"],PersistenceRequired:1b}",
+   "adaptqa proof exploit {actor} mob husk custom 4 0 -6 8 noai wild",
+   "execute at {actor} run tag @e[type=minecraft:husk,distance=..12,limit=1,sort=nearest] add gv",
+   "execute at {actor} as @e[type=minecraft:husk,tag=gv,limit=1] run effect give @s minecraft:fire_resistance 300 0 true",
    "execute at {actor} run item replace entity @e[type=minecraft:husk,tag=gv,limit=1] armor.head with minecraft:diamond_helmet[minecraft:enchantments={\"minecraft:protection\":2}]",
    "execute at {actor} run item replace entity @e[type=minecraft:husk,tag=gv,limit=1] armor.chest with minecraft:diamond_chestplate[minecraft:enchantments={\"minecraft:thorns\":1}]"
   ],
@@ -3107,7 +3192,8 @@
    "adapt set skill enchanting 30 player={actor}",
    "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting herbalism",
-   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/herbalism/first 3"
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/herbalism/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/herbalism/first"
   ],
   "set": "enchanting-table",
   "pre": [
@@ -3117,7 +3203,7 @@
    "xp set {actor} 0 points",
    "execute at {actor} run fill ~-3 ~-1 ~-4 ~3 ~-1 ~-2 minecraft:grass_block",
    "execute at {actor} run fill ~-3 ~ ~-4 ~3 ~ ~-2 minecraft:poppy",
-   "xp set {actor} 3 levels"
+   "xp set {actor} 30 levels"
   ],
   "prelude": [
    {
@@ -3170,6 +3256,15 @@
    },
    {
     "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 0
+   },
+   {
+    "verb": "wait",
     "ticks": 50
    },
    {
@@ -3179,6 +3274,12 @@
   ],
   "maxTicks": 300,
   "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/herbalism/first",
+    "op": "changed",
+    "text": "enchanting the item spends the quote and stamps the cooldown"
+   },
    {
     "probe": "client",
     "path": [
@@ -3196,7 +3297,7 @@
     "command": "adaptqa demo offers {actor}",
     "op": "match",
     "value": "OFFERS (?:1[1-9]|2\\d|30):",
-    "text": "the garden lifts the first offer to cost 11 or more; a bare table asks at most 2 there"
+    "text": "the garden lifts the first offer to cost 11 or more; a bare table asks at most 2 there (offers as previewed before the enchant)"
    }
   ],
   "expect": {
@@ -3606,11 +3707,13 @@
    "execute at {actor} run kill @e[type=minecraft:item,distance=..30]",
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:husk ~-1.75 ~ ~-1.0 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Health:1.0f,Rotation:[-60.0f,0.0f],drop_chances:{head:0.0f}}",
-   "execute at {actor} run summon minecraft:husk ~-1.0 ~ ~-1.75 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Health:1.0f,Rotation:[-30.0f,0.0f],drop_chances:{head:0.0f}}",
-   "execute at {actor} run summon minecraft:husk ~ ~ ~-2.0 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Health:1.0f,Rotation:[0.0f,0.0f],drop_chances:{head:0.0f}}",
-   "execute at {actor} run summon minecraft:husk ~1.0 ~ ~-1.75 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Health:1.0f,Rotation:[30.0f,0.0f],drop_chances:{head:0.0f}}",
-   "execute at {actor} run summon minecraft:husk ~1.75 ~ ~-1.0 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Health:1.0f,Rotation:[60.0f,0.0f],drop_chances:{head:0.0f}}",
+   "adaptqa proof exploit {actor} mob husk custom -1.75 0 -1.0 1 noai wild",
+   "adaptqa proof exploit {actor} mob husk custom -1.0 0 -1.75 1 noai wild",
+   "adaptqa proof exploit {actor} mob husk custom 0 0 -2.0 1 noai wild",
+   "adaptqa proof exploit {actor} mob husk custom 1.0 0 -1.75 1 noai wild",
+   "adaptqa proof exploit {actor} mob husk custom 1.75 0 -1.0 1 noai wild",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..4] run effect give @s minecraft:fire_resistance 300 0 true",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..4] run data merge entity @s {drop_chances:{head:0.0f}}",
    "execute at {actor} run item replace entity @e[type=minecraft:husk,distance=..4] armor.head with minecraft:diamond_helmet[minecraft:enchantments={'minecraft:protection':2}]"
   ],
   "prelude": [
@@ -3893,7 +3996,10 @@
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "item replace entity {actor} hotbar.0 with minecraft:mace",
    "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~1.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"mz\"],Health:12f,attributes:[{id:\"minecraft:max_health\",base:12d}],active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0b}]}",
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 1.5 12 noai wild",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..3,limit=1,sort=nearest] run tag @s add mz",
+   "execute at {actor} as @e[tag=mz,distance=..16] run data merge entity @s {Silent:1b,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "execute at {actor} as @e[type=minecraft:zombie,tag=mz,distance=..3] run effect give @s minecraft:fire_resistance 200 0 true",
    "execute at {actor} run fill ~ ~ ~3 ~ ~4 ~3 minecraft:stone",
    "execute at {actor} run tp {actor} ~ ~5 ~3"
   ],
@@ -3914,15 +4020,16 @@
   ],
   "beats": [
    {
-    "verb": "mark",
-    "name": "trigger"
+    "verb": "command",
+    "text": "execute at {actor} as @e[tag=mz,distance=..16,limit=1,sort=nearest] at @s run tp {actor} ~ ~6 ~"
    },
    {
-    "verb": "press",
-    "hold": [
-     "forward"
-    ],
-    "ticks": 4
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
    },
    {
     "verb": "lookAt",
@@ -4186,7 +4293,8 @@
    "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting nether",
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/nether/first 3",
-   "adaptqa demo config {actor} adapt:mutated/enchanting/adapt/nether/first leanByLevel 1,1,1"
+   "adaptqa demo config {actor} adapt:mutated/enchanting/adapt/nether/first leanByLevel 1,1,1",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/nether/first"
   ],
   "set": "enchanting-table",
   "pre": [
@@ -4196,7 +4304,7 @@
    "xp set {actor} 0 points",
    "execute at {actor} run fill ~-3 ~ ~-4 ~3 ~1 ~-4 minecraft:polished_blackstone_bricks",
    "execute at {actor} run fill ~-3 ~ ~-3 ~3 ~ ~-3 minecraft:blackstone",
-   "xp set {actor} 3 levels"
+   "xp set {actor} 30 levels"
   ],
   "prelude": [
    {
@@ -4249,6 +4357,15 @@
    },
    {
     "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 0
+   },
+   {
+    "verb": "wait",
     "ticks": 50
    },
    {
@@ -4258,6 +4375,12 @@
   ],
   "maxTicks": 300,
   "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/nether/first",
+    "op": "changed",
+    "text": "enchanting the item spends the quote and stamps the cooldown"
+   },
    {
     "probe": "client",
     "path": [
@@ -4275,7 +4398,7 @@
     "command": "adaptqa demo offers {actor}",
     "op": "match",
     "value": "OFFERS (?:1[6-9]|2\\d|30):fire_aspect:\\d",
-    "text": "the blackstone lifts the first offer to cost 16 or more and the table offers Fire Aspect on it"
+    "text": "the blackstone lifts the first offer to cost 16 or more and the table offers Fire Aspect on it (offers as previewed before the enchant)"
    }
   ],
   "expect": {
@@ -4458,9 +4581,15 @@
   ],
   "set": "arena",
   "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={'minecraft:efficiency':5}]",
-   "execute at {actor} run setblock ~ ~ ~-2 minecraft:diamond_ore",
-   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]"
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={efficiency:10}]",
+   "kill @e[type=minecraft:marker,tag=echoOreMined]",
+   "execute at {actor} run fill ~1 ~-1 ~-1 ~4 ~-1 ~1 minecraft:stone",
+   "execute at {actor} run fill ~1 ~ ~-1 ~4 ~3 ~1 minecraft:air",
+   "effect give {actor} minecraft:haste 15 5 true",
+   "execute at {actor} run summon minecraft:marker ~3 ~1 ~ {Tags:[\"echoOreMined\"]}",
+   "execute at @e[type=minecraft:marker,tag=echoOreMined,limit=1] run setblock ~ ~ ~ minecraft:diamond_ore",
+   "data modify storage adapt:demo echoOreMined set value 0"
   ],
   "prelude": [
    {
@@ -4478,26 +4607,36 @@
   ],
   "beats": [
    {
-    "verb": "wait",
-    "ticks": 20
+    "verb": "slot",
+    "index": 0
    },
    {
-    "verb": "mark",
-    "name": "trigger"
+    "verb": "look",
+    "yaw": 270,
+    "pitch": 2,
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
    },
    {
     "verb": "keys",
     "hold": [
      "attack"
     ],
-    "ticks": 30
+    "ticks": 24
    },
    {
     "verb": "wait",
     "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=echoOreMined,limit=1] if block ~ ~ ~ minecraft:air run data modify storage adapt:demo echoOreMined set value 1"
    }
   ],
-  "maxTicks": 160,
+  "maxTicks": 220,
   "assert": [
    {
     "probe": "fired",
@@ -4511,6 +4650,13 @@
     "op": "match",
     "value": "data: [1-9]\\d*",
     "text": "the ore experience charged the off hand book"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo echoOreMined",
+    "op": "match",
+    "value": "contents: 1$",
+    "text": "the staged ore was actually mined"
    }
   ],
   "expect": {
@@ -4532,8 +4678,12 @@
   ],
   "set": "arena",
   "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:iron_pickaxe[minecraft:damage=249,minecraft:enchantments={\"minecraft:efficiency\":3,\"minecraft:fortune\":2}]",
-   "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone"
+   "clear {actor} minecraft:enchanted_book",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..12]",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_pickaxe[minecraft:damage=249,minecraft:enchantments={\"minecraft:efficiency\":3}]",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone",
+   "data modify storage adapt:demo salvagedEfficiency set value 0",
+   "data modify storage adapt:demo salvagedInventory set value 0"
   ],
   "prelude": [
    {
@@ -4567,7 +4717,23 @@
    },
    {
     "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result storage adapt:demo salvagedEfficiency int 1 run data get entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:enchanted_book\"}},distance=..6,limit=1,sort=nearest] Item.components.\"minecraft:stored_enchantments\".\"minecraft:efficiency\""
+   },
+   {
+    "verb": "wait",
     "ticks": 50
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo salvagedInventory int 1 run clear {actor} minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:efficiency\":3}] 0"
+   },
+   {
+    "verb": "command",
+    "text": "execute if data storage adapt:demo {salvagedInventory:1} run data modify storage adapt:demo salvagedEfficiency set value 3"
    }
   ],
   "maxTicks": 164,
@@ -4580,10 +4746,17 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:enchanted_book\"}}]",
+    "command": "data get storage adapt:demo salvagedEfficiency",
+    "op": "match",
+    "value": "contents: 3$",
+    "text": "the shattered pickaxe yielded an actual Efficiency III book on the floor or in the player's pack"
+   },
+   {
+    "probe": "command",
+    "command": "execute unless items entity {actor} hotbar.0 minecraft:iron_pickaxe",
     "op": "match",
     "value": "Test passed",
-    "text": "an enchanted book drops where the pickaxe broke"
+    "text": "the one-durability iron pickaxe really broke in both takes"
    }
   ],
   "expect": {
@@ -4607,10 +4780,18 @@
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
    "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 3",
-   "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe[minecraft:enchantments={'minecraft:efficiency':5}]",
    "xp add {actor} 30 levels",
-   "execute at {actor} run setblock ~2 ~ ~ minecraft:lapis_ore",
-   "scoreboard objectives add adaptq dummy"
+   "clear {actor} minecraft:lapis_lazuli",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 8",
+   "scoreboard objectives add adaptq dummy",
+   "item replace entity {actor} hotbar.2 with minecraft:diamond_pickaxe[minecraft:enchantments={efficiency:10}]",
+   "kill @e[type=minecraft:marker,tag=lapisOreMined]",
+   "execute at {actor} run fill ~1 ~-1 ~-1 ~4 ~-1 ~1 minecraft:stone",
+   "execute at {actor} run fill ~1 ~ ~-1 ~4 ~3 ~1 minecraft:air",
+   "effect give {actor} minecraft:haste 15 5 true",
+   "execute at {actor} run summon minecraft:marker ~3 ~1 ~ {Tags:[\"lapisOreMined\"]}",
+   "execute at @e[type=minecraft:marker,tag=lapisOreMined,limit=1] run setblock ~ ~ ~ minecraft:lapis_ore",
+   "data modify storage adapt:demo lapisOreMined set value 0"
   ],
   "prelude": [
    {
@@ -4620,7 +4801,7 @@
    {
     "verb": "lookAt",
     "offset": [
-     2.5,
+     1.5,
      0.5,
      0.5
     ]
@@ -4628,19 +4809,33 @@
   ],
   "beats": [
    {
+    "verb": "slot",
+    "index": 2
+   },
+   {
+    "verb": "look",
+    "yaw": 270,
+    "pitch": 2,
+    "ticks": 8
+   },
+   {
     "verb": "wait",
-    "ticks": 10
+    "ticks": 12
    },
    {
     "verb": "keys",
     "hold": [
      "attack"
     ],
-    "ticks": 30
+    "ticks": 24
    },
    {
     "verb": "wait",
     "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=lapisOreMined,limit=1] if block ~ ~ ~ minecraft:air run data modify storage adapt:demo lapisOreMined set value 1"
    },
    {
     "verb": "command",
@@ -4704,7 +4899,7 @@
    {
     "verb": "window",
     "action": "button",
-    "index": 2
+    "index": 0
    },
    {
     "verb": "wait",
@@ -4736,7 +4931,7 @@
     "ticks": 3
    }
   ],
-  "maxTicks": 340,
+  "maxTicks": 370,
   "assert": [
    {
     "probe": "fired",
@@ -4749,7 +4944,21 @@
     "command": "execute if score #f adaptq = #m adaptq",
     "op": "match",
     "value": "Test passed",
-    "text": "the mined lapis refunds the three lapis the enchant spent"
+    "text": "after the real enchant, the mined lapis refund restores the pre-enchant lapis count"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo lapisOreMined",
+    "op": "match",
+    "value": "contents: 1$",
+    "text": "the staged ore was actually mined"
+   },
+   {
+    "probe": "command",
+    "command": "execute if data entity {actor} Inventory[{id:\"minecraft:iron_sword\"}].components.\"minecraft:enchantments\"",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the enchanting table really modifies the iron sword in both takes"
    }
   ],
   "expect": {
@@ -4849,7 +5058,10 @@
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "item replace entity {actor} weapon.mainhand with minecraft:bow[minecraft:damage=300,minecraft:enchantments={\"minecraft:mending\":1}]",
    "item replace entity {actor} hotbar.2 with minecraft:arrow 16",
-   "execute at {actor} run summon minecraft:husk ~0 ~ ~-14 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:1.0f,Tags:[\"rm\"],PersistenceRequired:1b}"
+   "adaptqa proof exploit {actor} mob husk custom 0 0 -14 1 noai wild",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..16,limit=1,sort=nearest] run tag @s add rm",
+   "execute at {actor} as @e[tag=rm,distance=..16] run data merge entity @s {Silent:1b}",
+   "execute at {actor} as @e[type=minecraft:husk,tag=rm,distance=..16] run effect give @s minecraft:fire_resistance 300 0 true"
   ],
   "prelude": [
    {
@@ -4924,7 +5136,10 @@
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "item replace entity {actor} weapon.mainhand with minecraft:bow",
    "item replace entity {actor} hotbar.2 with minecraft:arrow 16",
-   "execute at {actor} run summon minecraft:husk ~0 ~ ~-14 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:1.0f,Tags:[\"oc\"],PersistenceRequired:1b}"
+   "adaptqa proof exploit {actor} mob husk custom 0 0 -14 1 noai wild",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..16,limit=1,sort=nearest] run tag @s add oc",
+   "execute at {actor} as @e[tag=oc,distance=..16] run data merge entity @s {Silent:1b}",
+   "execute at {actor} as @e[type=minecraft:husk,tag=oc,distance=..16] run effect give @s minecraft:fire_resistance 300 0 true"
   ],
   "prelude": [
    {
@@ -4990,7 +5205,8 @@
    "adapt set skill enchanting 30 player={actor}",
    "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting rift",
-   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/rift/first 3"
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/rift/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/rift/first"
   ],
   "set": "enchanting-table",
   "pre": [
@@ -5025,7 +5241,7 @@
    "item replace entity {actor} enderchest.24 with minecraft:air",
    "item replace entity {actor} enderchest.25 with minecraft:air",
    "item replace entity {actor} enderchest.26 with minecraft:air",
-   "xp set {actor} 3 levels"
+   "xp set {actor} 30 levels"
   ],
   "prelude": [
    {
@@ -5078,6 +5294,15 @@
    },
    {
     "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 0
+   },
+   {
+    "verb": "wait",
     "ticks": 50
    },
    {
@@ -5087,6 +5312,12 @@
   ],
   "maxTicks": 300,
   "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/rift/first",
+    "op": "changed",
+    "text": "enchanting the item spends the quote and stamps the cooldown"
+   },
    {
     "probe": "client",
     "path": [
@@ -5104,7 +5335,7 @@
     "command": "adaptqa demo offers {actor}",
     "op": "match",
     "value": "OFFERS (?:1[1-9]|2\\d|30):",
-    "text": "the ender chest books lift the first offer to cost 11 or more; a bare table asks at most 2 there"
+    "text": "the ender chest books lift the first offer to cost 11 or more; a bare table asks at most 2 there (offers as previewed before the enchant)"
    }
   ],
   "expect": {
@@ -5355,7 +5586,8 @@
    "adapt set skill enchanting 30 player={actor}",
    "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting seaborne",
-   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/seaborne/first 3"
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/seaborne/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/seaborne/first"
   ],
   "set": "enchanting-table",
   "pre": [
@@ -5366,7 +5598,7 @@
    "execute at {actor} run tp {actor} ~ ~ ~1",
    "execute at {actor} run fill ~-3 ~ ~-5 ~3 ~1 ~-5 minecraft:prismarine_bricks",
    "execute at {actor} run fill ~-3 ~ ~-4 ~3 ~ ~-4 minecraft:prismarine",
-   "xp set {actor} 3 levels"
+   "xp set {actor} 30 levels"
   ],
   "prelude": [
    {
@@ -5431,6 +5663,15 @@
    },
    {
     "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 0
+   },
+   {
+    "verb": "wait",
     "ticks": 50
    },
    {
@@ -5440,6 +5681,12 @@
   ],
   "maxTicks": 300,
   "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/seaborne/first",
+    "op": "changed",
+    "text": "enchanting the item spends the quote and stamps the cooldown"
+   },
    {
     "probe": "client",
     "path": [
@@ -5457,7 +5704,7 @@
     "command": "adaptqa demo offers {actor}",
     "op": "match",
     "value": "OFFERS (?:1[6-9]|2\\d|30):",
-    "text": "the sea blocks lift the first offer to cost 16 or more; a bare table asks at most 2 there"
+    "text": "the sea blocks lift the first offer to cost 16 or more; a bare table asks at most 2 there (offers as previewed before the enchant)"
    }
   ],
   "expect": {
@@ -5695,7 +5942,8 @@
    "adapt set skill enchanting 30 player={actor}",
    "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting stealth",
-   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/stealth/first 3"
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/stealth/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/stealth/first"
   ],
   "set": "enchanting-library",
   "pre": [
@@ -5808,6 +6056,12 @@
   ],
   "maxTicks": 320,
   "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/stealth/first",
+    "op": "changed",
+    "text": "enchanting the item spends the quote and stamps the cooldown"
+   },
    {
     "probe": "command",
     "command": "data get entity {actor} Inventory[{id:\"minecraft:iron_leggings\"}].components.\"minecraft:enchantments\"",
@@ -5987,7 +6241,10 @@
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:husk ~0 ~ ~-2 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:1.0f,Tags:[\"bi\"],PersistenceRequired:1b}",
+   "adaptqa proof exploit {actor} mob husk custom 0 0 -2 1 noai wild",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..4,limit=1,sort=nearest] run tag @s add bi",
+   "execute at {actor} as @e[tag=bi,distance=..16] run data merge entity @s {Silent:1b}",
+   "execute at {actor} as @e[type=minecraft:husk,tag=bi,distance=..4] run effect give @s minecraft:fire_resistance 300 0 true",
    "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]"
   ],
   "prelude": [
@@ -6059,7 +6316,7 @@
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
    "item replace entity {actor} hotbar.0 with minecraft:iron_sword[minecraft:custom_data={PublicBukkitValues:{\"adapt:heirloom_edge\":1b,\"adapt:heirloom_edge_bonus\":2.0d}}]",
    "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':5}]",
-   "xp add {actor} 30 levels"
+   "experience set {actor} 30 levels"
   ],
   "prelude": [
    {
@@ -6107,10 +6364,6 @@
     "ticks": 4
    },
    {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
     "verb": "window",
     "action": "click",
     "slot": 31
@@ -6132,6 +6385,10 @@
    {
     "verb": "wait",
     "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
    },
    {
     "verb": "window",
@@ -6157,7 +6414,7 @@
     "probe": "fired",
     "adaptation": "adapt:mutated/enchanting/adapt/swords/second",
     "op": "changed",
-    "text": "the discounted anvil job stamps the cooldown"
+    "text": "taking the discounted result from the anvil spends the quote and stamps the cooldown"
    },
    {
     "probe": "snapshot",
@@ -6165,9 +6422,16 @@
      "knowledge",
      "level"
     ],
-    "op": "after>=",
-    "value": 26,
-    "text": "the heirloom sword job cost under half the vanilla levels"
+    "op": "after==",
+    "value": 28,
+    "text": "the sharpness job costs two XP levels"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "execute if items entity {actor} container.* minecraft:iron_sword[minecraft:enchantments~[{enchantments:\"minecraft:sharpness\",levels:5}]]",
+    "value": "Test passed",
+    "text": "the actor took the Sharpness V sword from the anvil"
    }
   ],
   "expect": {
@@ -6337,7 +6601,8 @@
    "adapt set skill enchanting 30 player={actor}",
    "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting taming",
-   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/taming/second 3"
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/taming/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/taming/second"
   ],
   "set": "enchanting-table",
   "pre": [
@@ -6347,7 +6612,7 @@
    "xp set {actor} 0 points",
    "execute at {actor} run summon minecraft:cat ~2 ~ ~-1 {Tags:[\"lc\"],NoAI:1b,Silent:1b,Sitting:1b,PersistenceRequired:1b}",
    "execute at {actor} as @e[tag=lc,distance=..8] run data modify entity @s Owner set from entity {actor} UUID",
-   "xp set {actor} 3 levels"
+   "xp set {actor} 30 levels"
   ],
   "prelude": [
    {
@@ -6400,6 +6665,15 @@
    },
    {
     "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 0
+   },
+   {
+    "verb": "wait",
     "ticks": 50
    },
    {
@@ -6409,6 +6683,12 @@
   ],
   "maxTicks": 300,
   "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/taming/second",
+    "op": "changed",
+    "text": "enchanting the item spends the quote and stamps the cooldown"
+   },
    {
     "probe": "client",
     "path": [
@@ -6426,7 +6706,7 @@
     "command": "adaptqa demo offers {actor}",
     "op": "match",
     "value": "OFFERS (?:[3-9]|[12]\\d|30):",
-    "text": "the cat lifts the first offer to cost 3 or more; a bare table asks at most 2 there"
+    "text": "the cat lifts the first offer to cost 3 or more; a bare table asks at most 2 there (offers as previewed before the enchant)"
    }
   ],
   "expect": {
@@ -6800,7 +7080,7 @@
     "hold": [
      "sneak"
     ],
-    "ticks": 24
+    "ticks": 36
    },
    {
     "verb": "wait",
@@ -6813,7 +7093,7 @@
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": -25,
+    "pitch": -70,
     "ticks": 6
    },
    {
@@ -6823,6 +7103,10 @@
    {
     "verb": "click",
     "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
    },
    {
     "verb": "wait",
@@ -6875,7 +7159,7 @@
    },
    {
     "probe": "command",
-    "command": "data get entity @e[type=minecraft:husk,tag=ks,limit=1] Health",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:husk,tag=ks,limit=1,sort=nearest] Health",
     "op": "match",
     "value": "data: 9[01]\\.",
     "text": "three inked punches deal about nine damage where bare fists deal three"
@@ -6959,8 +7243,8 @@
     "probe": "command",
     "command": "data get entity @e[type=minecraft:husk,tag=tk,limit=1] Health",
     "op": "match",
-    "value": "data: 8[6-9]\\.",
-    "text": "three punches carry the worn Thorns as extra damage"
+    "value": "data: (7[89]|8[0-4])\\.",
+    "text": "three punches each carry the worn Thorns III as 3 extra damage: about 82 of the husk's 100 health left (about 91 without the ability)"
    }
   ],
   "expect": {
@@ -7083,7 +7367,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~1 ~ ~1.5 {Tags:[\"hx\"],NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60f}"
+    "text": "execute at {actor} run summon minecraft:zombie ~1 ~ ~1.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Tags:[\"hx\"],NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60f}"
    },
    {
     "verb": "slot",
@@ -7129,6 +7413,84 @@
   ],
   "expect": {
    "visual": "You grind Curse of Vanishing off a sword while sneaking, then punch a zombie bare-handed and it turns invisible."
+  }
+ },
+ "crafting-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill enchanting 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting crafting",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/crafting/first 3"
+  ],
+  "set": "arena",
+  "pre": [
+   "clear {actor}",
+   "item replace entity {actor} weapon.offhand with minecraft:iron_sword[minecraft:custom_data={PublicBukkitValues:{\"adapt:masterwork_roll\":1b,\"adapt:masterwork_durability\":120}},minecraft:max_damage=370]",
+   "item replace entity {actor} hotbar.0 with minecraft:enchanted_book[minecraft:custom_data={PublicBukkitValues:{\"adapt:mutated/enchanting/adapt/crafting/tool/runed_book\":\"{}\"}}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 140,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} weapon.offhand minecraft:iron_sword[minecraft:max_damage=250]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the sword in the off hand loses its 120 points of Masterwork durability to the book"
+   }
+  ],
+  "proofAssert": [
+   {
+    "text": "enchanting glyphs swirl as the bonus moves into the book",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:enchant"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ],
+  "expect": {
+   "visual": "A blank Runed Book takes the Masterwork bonus off the sword in the off hand."
   }
  }
 }

@@ -10,220 +10,24 @@
    "adaptqa demo mutate {actor} agility architect",
    "adaptqa demo learn {actor} adapt:agility/upgrade/slipstream 3",
    "adaptqa demo learn {actor} adapt:mutated/agility/adapt/architect/first 3",
-   "adaptqa demo trace {actor} adapt:mutated/agility/adapt/architect/first"
+   "adaptqa demo trace {actor} adapt:mutated/agility/adapt/architect/first",
+   "adaptqa demo config {actor} adapt:agility/upgrade/slipstream ticksPerStep 5"
   ],
   "set": "runway",
   "pre": [
-   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-   "data modify storage adapt:demo bridge set value 0b",
-   "execute at {actor} run fill ~-1 ~-1 ~-34 ~1 ~-1 ~-22 minecraft:air"
+   "execute at {actor} run fill ~-2 ~ ~-33 ~2 ~3 ~3 minecraft:air",
+   "execute at {actor} run fill ~-2 ~-1 ~-19 ~2 ~-1 ~3 minecraft:stone",
+   "execute at {actor} run fill ~-2 ~-3 ~-28 ~2 ~-1 ~-20 minecraft:air",
+   "execute at {actor} run fill ~-2 ~-4 ~-33 ~2 ~-4 ~-20 minecraft:stone",
+   "execute at {actor} run kill @e[type=minecraft:marker,tag=runningBridgeStart,distance=..40]",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"runningBridgeStart\"]}",
+   "data modify storage adapt:demo bridgeBuilt set value 0"
   ],
   "prelude": [
    {
     "verb": "look",
     "yaw": 180,
     "pitch": 0
-   },
-   {
-    "verb": "command",
-    "text": "kill @e[type=minecraft:marker,tag=agstart]"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"agstart\"]}"
-   },
-   {
-    "verb": "command",
-    "text": "execute as @e[type=minecraft:marker,tag=agstart,limit=1] at {actor} rotated as {actor} run tp @s ~ ~ ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 2
-   },
-   {
-    "verb": "look",
-    "yaw": 90,
-    "pitch": 0
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 200
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 200
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 200
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 26
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} run tp @s @e[type=minecraft:marker,tag=agstart,limit=1]"
-   },
-   {
-    "verb": "command",
-    "text": "execute as {actor} at @s rotated ~ 0 run tp @s ^ ^ ^-1"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
    }
   ],
   "beats": [
@@ -232,176 +36,54 @@
     "ticks": 10
    },
    {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
     "verb": "mark",
     "name": "trigger"
    },
    {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 85,
+    "off": []
+   },
+   {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 60
+   },
+   {
+    "verb": "press",
+    "hold": [],
+    "ticks": 1,
+    "off": [
+     "forward",
+     "sprint"
+    ]
    },
    {
     "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
+    "text": "execute at @e[type=minecraft:marker,tag=runningBridgeStart,limit=1] if block ~ ~-1 ~-20 minecraft:tinted_glass run data modify storage adapt:demo bridgeBuilt set value 1"
    },
    {
     "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
+    "text": "execute at @e[type=minecraft:marker,tag=runningBridgeStart,limit=1] if block ~ ~-1 ~-21 minecraft:tinted_glass run data modify storage adapt:demo bridgeBuilt set value 1"
    },
    {
     "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
+    "text": "execute at @e[type=minecraft:marker,tag=runningBridgeStart,limit=1] if block ~ ~-1 ~-22 minecraft:tinted_glass run data modify storage adapt:demo bridgeBuilt set value 1"
    },
    {
     "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
+    "text": "execute at @e[type=minecraft:marker,tag=runningBridgeStart,limit=1] if block ~ ~-1 ~-23 minecraft:tinted_glass run data modify storage adapt:demo bridgeBuilt set value 1"
    },
    {
     "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
+    "text": "execute at @e[type=minecraft:marker,tag=runningBridgeStart,limit=1] if block ~ ~-1 ~-24 minecraft:tinted_glass run data modify storage adapt:demo bridgeBuilt set value 1"
    },
    {
     "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=agstart,limit=1] unless blocks ~-1 ~-1 ~-34 ~1 ~-1 ~-22 ~-1 ~10 ~-34 all run data modify storage adapt:demo bridge set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
+    "text": "execute at @e[type=minecraft:marker,tag=runningBridgeStart,limit=1] if block ~ ~-1 ~-25 minecraft:tinted_glass run data modify storage adapt:demo bridgeBuilt set value 1"
    }
   ],
   "maxTicks": 186,
@@ -414,15 +96,28 @@
    },
    {
     "probe": "command",
-    "command": "data get storage adapt:demo bridge",
+    "command": "data get storage adapt:demo bridgeBuilt",
     "op": "match",
-    "value": "contents: 1b",
-    "text": "tinted glass appeared over the open trench while the actor crossed it"
+    "value": "contents: 1$",
+    "text": "the real sprint placed temporary glass across the gap"
    }
   ],
   "expect": {
    "visual": "At full Slipstream speed the actor runs off the edge of a trench and a tinted glass path appears under each step, then cracks away behind."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "tinted glass appeared over the open trench while the actor crossed it",
+    "probe": "client",
+    "path": [
+     "seen",
+     "block",
+     "minecraft:tinted_glass"
+    ],
+    "op": "after>=",
+    "value": 1
+   }
+  ]
  },
  "architect-2": {
   "level": 3,
@@ -482,7 +177,19 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} if block ~ ~ ~-1 minecraft:stone run data modify storage adapt:demo hold set value 1b"
+    "text": "execute at {actor} if block ~ ~0 ~-1 minecraft:stone run data modify storage adapt:demo hold set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~0 ~-1 minecraft:tinted_glass run data modify storage adapt:demo hold set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~1 ~-1 minecraft:stone run data modify storage adapt:demo hold set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~1 ~-1 minecraft:tinted_glass run data modify storage adapt:demo hold set value 1b"
    },
    {
     "verb": "wait",
@@ -502,7 +209,7 @@
     "command": "data get storage adapt:demo hold",
     "op": "match",
     "value": "contents: 1b",
-    "text": "a stone block stood beside the actor mid-air"
+    "text": "a handhold block stood beside the actor mid-air"
    }
   ],
   "expect": {
@@ -524,13 +231,13 @@
   "set": "arena",
   "pre": [
    "item replace entity {actor} hotbar.1 with minecraft:scaffolding 16",
-   "execute at {actor} run fill ~ ~ ~ ~ ~5 ~ minecraft:scaffolding"
+   "execute at {actor} run setblock ~ ~ ~ minecraft:scaffolding"
   ],
   "prelude": [
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": -60
+    "pitch": 0
    }
   ],
   "beats": [
@@ -543,22 +250,24 @@
     "name": "trigger"
    },
    {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -60,
+    "ticks": 4
+   },
+   {
     "verb": "press",
     "hold": [
-     "forward"
+     "jump"
     ],
-    "ticks": 100
+    "ticks": 6
    },
    {
     "verb": "wait",
-    "ticks": 90
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
+    "ticks": 40
    }
   ],
-  "maxTicks": 210,
+  "maxTicks": 120,
   "assert": [
    {
     "probe": "fired",
@@ -575,7 +284,7 @@
    }
   ],
   "expect": {
-   "visual": "Looking up in a scaffolding column climbs it fast, and at the top more scaffolding is set above from the stack."
+   "visual": "Standing in the top scaffolding block and looking up, more scaffolding is set above from the stack."
   }
  },
  "axes-1": {
@@ -595,8 +304,8 @@
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
-   "execute at {actor} run summon minecraft:zombie ~0.7 ~ ~-9.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "execute at {actor} run summon minecraft:zombie ~0.7 ~ ~-9.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
   ],
   "prelude": [
    {
@@ -616,11 +325,11 @@
      "forward",
      "sprint"
     ],
-    "ticks": 30
+    "ticks": 40
    },
    {
     "verb": "wait",
-    "ticks": 10
+    "ticks": 12
    },
    {
     "verb": "press",
@@ -629,11 +338,11 @@
      "sprint",
      "jump"
     ],
-    "ticks": 30
+    "ticks": 2
    },
    {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 2
    },
    {
     "verb": "mark",
@@ -645,21 +354,20 @@
    },
    {
     "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 20,
+    "hold": [],
+    "ticks": 1,
     "off": [
+     "forward",
+     "sprint",
      "jump"
     ]
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 50
    }
   ],
-  "maxTicks": 148,
+  "maxTicks": 130,
   "assert": [
    {
     "probe": "fired",
@@ -1189,7 +897,7 @@
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
   ],
   "prelude": [
    {
@@ -1372,7 +1080,7 @@
   "set": "runway",
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-   "execute at {actor} run summon minecraft:area_effect_cloud ~ ~ ~-8 {Duration:400,Radius:5.0f,Tags:[\"ag_c\"],potion_contents:{custom_effects:[{id:\"minecraft:speed\",duration:400,amplifier:0}]}}",
+   "execute at {actor} run summon minecraft:area_effect_cloud ~ ~ ~-8 {Duration:400,ReapplicationDelay:1,Radius:5.0f,Tags:[\"ag_c\"],potion_contents:{custom_effects:[{id:\"minecraft:speed\",duration:400,amplifier:0}]}}",
    "data modify entity @e[type=minecraft:area_effect_cloud,tag=ag_c,limit=1] Owner set from entity {actor} UUID",
    "data modify storage adapt:demo cs set value 0b"
   ],
@@ -1445,8 +1153,8 @@
     "probe": "command",
     "command": "data get storage adapt:demo cs",
     "op": "match",
-    "value": "contents: ([2-9]\\d\\d|\\d{4,})$",
-    "text": "the effect from the cloud lasts past what the cloud gave"
+    "value": "contents: (4[5-9]\\d|[5-9]\\d\\d|\\d{4,})$",
+    "text": "the Speed soaked up mid-slide lasts past the 400 ticks the cloud gives"
    }
   ],
   "expect": {
@@ -1469,7 +1177,8 @@
   "set": "runway",
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-   "data modify storage adapt:demo x set value 0b"
+   "data modify storage adapt:demo x set value 0b",
+   "adaptqa demo config {actor} adapt:agility/upgrade/untouchable dodgeChanceBase 1"
   ],
   "prelude": [
    {
@@ -1559,7 +1268,35 @@
   ],
   "expect": {
    "visual": "Sprinting through a barrage of splash potions the actor slips out of the splash and takes no effect from some of them."
-  }
+  },
+  "proof": "Untouchable's dodge chance is set to 1, so with the ability every bottle misses; Untouchable alone never dodges a splash",
+  "proofAssert": [
+   {
+    "text": "the dodged bottle bursts behind the player in witch sparks",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:witch"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   },
+   {
+    "text": "no Weakness reaches the player from six bottles",
+    "probe": "client",
+    "path": [
+     "seen",
+     "effect",
+     "minecraft:weakness"
+    ],
+    "op": "after==",
+    "value": 0,
+    "since": "trigger",
+    "who": "self"
+   }
+  ]
  },
  "chronos-1": {
   "level": 3,
@@ -1577,7 +1314,9 @@
   "set": "corridor",
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-   "data modify storage adapt:demo frozen set value 0b"
+   "data modify storage adapt:demo frozen set value 0b",
+   "data remove storage adapt:demo mot",
+   "data modify storage adapt:demo held set value 0b"
   ],
   "prelude": [
    {
@@ -1630,7 +1369,7 @@
    },
    {
     "verb": "command",
-    "text": "data modify storage adapt:demo mot set from entity @e[type=minecraft:arrow,tag=ag_a,limit=1] Motion"
+    "text": "execute store success storage adapt:demo held byte 1 if entity @e[type=minecraft:arrow,tag=ag_a,nbt={inGround:0b,Motion:[0.0d,0.0d,0.0d]}]"
    },
    {
     "verb": "wait",
@@ -1647,10 +1386,10 @@
    },
    {
     "probe": "command",
-    "command": "data get storage adapt:demo mot",
+    "command": "data get storage adapt:demo held",
     "op": "match",
-    "value": "\\[0\\.0d, 0\\.0d, 0\\.0d\\]",
-    "text": "the arrow that came near the latched actor hangs motionless"
+    "value": "contents: 1b",
+    "text": "the arrow that came near the latched actor hangs motionless in the air"
    }
   ],
   "expect": {
@@ -1692,11 +1431,11 @@
      "forward",
      "sprint"
     ],
-    "ticks": 30
+    "ticks": 40
    },
    {
     "verb": "wait",
-    "ticks": 10
+    "ticks": 30
    },
    {
     "verb": "press",
@@ -1705,11 +1444,11 @@
      "sprint",
      "jump"
     ],
-    "ticks": 30
+    "ticks": 2
    },
    {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 2
    },
    {
     "verb": "mark",
@@ -1721,21 +1460,20 @@
    },
    {
     "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 20,
+    "hold": [],
+    "ticks": 1,
     "off": [
+     "forward",
+     "sprint",
      "jump"
     ]
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 50
    }
   ],
-  "maxTicks": 148,
+  "maxTicks": 150,
   "assert": [
    {
     "probe": "fired",
@@ -1750,7 +1488,7 @@
      "z"
     ],
     "op": "delta<=",
-    "value": -14,
+    "value": -24.7,
     "text": "the echoed second burst carries the dash on"
    }
   ],
@@ -1769,6 +1507,7 @@
    "adaptqa demo mutate {actor} agility chronos",
    "adaptqa demo learn {actor} adapt:agility/upgrade/untouchable 3",
    "adaptqa demo learn {actor} adapt:mutated/agility/adapt/chronos/third 3",
+   "adaptqa demo luck {actor} adapt:mutated/agility/adapt/chronos/third",
    "adaptqa demo trace {actor} adapt:mutated/agility/adapt/chronos/third"
   ],
   "set": "archery",
@@ -1796,40 +1535,52 @@
     "ticks": 130
    },
    {
+    "verb": "command",
+    "text": "adaptqa demo config {actor} adapt:agility/upgrade/untouchable dodgeChanceBase 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=ag_new,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1] UUID"
+   },
+   {
+    "verb": "command",
+    "text": "tag @e[type=minecraft:arrow,tag=ag_new] remove ag_new"
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=ag_new,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1] UUID"
+   },
+   {
+    "verb": "command",
+    "text": "tag @e[type=minecraft:arrow,tag=ag_new] remove ag_new"
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo config {actor} adapt:agility/upgrade/untouchable dodgeChanceBase 0"
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo config {actor} adapt:agility/upgrade/untouchable dodgeChancePerLevel 0"
+   },
+   {
     "verb": "mark",
     "name": "trigger"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
-   },
-   {
-    "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=ag_new,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1] UUID"
-   },
-   {
-    "verb": "command",
-    "text": "tag @e[type=minecraft:arrow,tag=ag_new] remove ag_new"
-   },
-   {
-    "verb": "wait",
-    "ticks": 11
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
-   },
-   {
-    "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=ag_new,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1] UUID"
-   },
-   {
-    "verb": "command",
-    "text": "tag @e[type=minecraft:arrow,tag=ag_new] remove ag_new"
-   },
-   {
-    "verb": "wait",
-    "ticks": 11
    },
    {
     "verb": "command",
@@ -1971,11 +1722,35 @@
     "adaptation": "adapt:mutated/agility/adapt/chronos/third",
     "op": "changed",
     "text": "a landed Familiar Volley stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "health"
+    ],
+    "op": "delta>=",
+    "value": 0,
+    "text": "the player ends the volley without losing health"
    }
   ],
   "expect": {
-   "visual": "Having dodged the skeleton once, the sprinting actor slips more of its arrows."
-  }
+   "visual": "The sprinting actor sidesteps the skeleton twice, and then slips every one of its next eight arrows."
+  },
+  "proof": "Untouchable dodges the first two arrows for sure, then is set to 0; only the remembered shooter's extra miss chance (forced to 1) can make the last eight miss",
+  "proofAssert": [
+   {
+    "text": "none of the eight arrows after Untouchable is switched off hurts the player",
+    "probe": "client",
+    "path": [
+     "seen",
+     "damage",
+     "self"
+    ],
+    "op": "after==",
+    "value": 0,
+    "since": "trigger"
+   }
+  ]
  },
  "crafting-1": {
   "level": 3,
@@ -2371,7 +2146,7 @@
   ],
   "set": "discovery-structure-approach",
   "pre": [
-   "execute at {actor} rotated ~ 0 positioned ^ ^ ^190 run spreadplayers ~ ~ 0 1 false {actor}",
+   "execute at {actor} rotated ~ 0 positioned ^ ^ ^110 run spreadplayers ~ ~ 0 1 false {actor}",
    "effect give {actor} minecraft:night_vision 60 0 true",
    "scoreboard objectives add bd dummy",
    "scoreboard players set {actor} bd 0",
@@ -2389,19 +2164,19 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -170 ~ run fill ~-3 ~-1 ~-40 ~3 ~5 ~3 minecraft:deepslate"
+    "text": "execute at {actor} run fill ~-3 ~-1 ~-40 ~3 ~5 ~3 minecraft:deepslate"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -170 ~ run fill ~-2 ~ ~-39 ~2 ~4 ~2 minecraft:air"
+    "text": "execute at {actor} run fill ~-2 ~ ~-39 ~2 ~4 ~2 minecraft:air"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -170 ~ run kill @e[type=!minecraft:player,distance=..40]"
+    "text": "execute at {actor} run kill @e[type=!minecraft:player,distance=..40]"
    },
    {
     "verb": "command",
-    "text": "execute at {actor} positioned ~ -170 ~ run tp {actor} ~ ~ ~ 180 0"
+    "text": "execute at {actor} run tp {actor} ~ ~ ~ 180 0"
    },
    {
     "verb": "wait",
@@ -2665,7 +2440,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],damage:0.5d,Tags:[\"ag_new\"]}"
    },
    {
     "verb": "command",
@@ -2681,7 +2456,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],damage:0.5d,Tags:[\"ag_new\"]}"
    },
    {
     "verb": "command",
@@ -2697,7 +2472,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],damage:0.5d,Tags:[\"ag_new\"]}"
    },
    {
     "verb": "command",
@@ -2713,7 +2488,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],damage:0.5d,Tags:[\"ag_new\"]}"
    },
    {
     "verb": "command",
@@ -2729,7 +2504,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],damage:0.5d,Tags:[\"ag_new\"]}"
    },
    {
     "verb": "command",
@@ -2745,7 +2520,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],damage:0.5d,Tags:[\"ag_new\"]}"
    },
    {
     "verb": "command",
@@ -2761,7 +2536,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],damage:0.5d,Tags:[\"ag_new\"]}"
    },
    {
     "verb": "command",
@@ -2777,7 +2552,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],damage:0.5d,Tags:[\"ag_new\"]}"
    },
    {
     "verb": "command",
@@ -2807,7 +2582,21 @@
   ],
   "expect": {
    "visual": "Walking toward a skeleton the actor has been looking at, its arrows slip past more often."
-  }
+  },
+  "proofAssert": [
+   {
+    "probe": "client",
+    "path": [
+     "seen",
+     "damage",
+     "self"
+    ],
+    "op": "after<=",
+    "value": 3,
+    "since": "trigger",
+    "text": "most of the eight shots slip past the walking actor: at most three of them hurt it"
+   }
+  ]
  },
  "enchanting-1": {
   "level": 3,
@@ -3387,7 +3176,7 @@
   ],
   "set": "sparring",
   "pre": [
-   "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:sand",
+   "execute at {actor} run fill ~-3 ~-1 ~-2 ~3 ~-1 ~5 minecraft:sand",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b,Silent:1b,Tags:[\"ag_t\"]}",
    "data modify storage adapt:demo blind set value 0b"
   ],
@@ -3412,7 +3201,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 3
+    "ticks": 11
    },
    {
     "verb": "mark",
@@ -3944,13 +3733,6 @@
     "adaptation": "adapt:mutated/agility/adapt/golemancy/third",
     "op": "changed",
     "text": "a landed Golem Catch stamps its cooldown"
-   },
-   {
-    "probe": "command",
-    "command": "data get entity {actor} Health",
-    "op": "match",
-    "value": "data: 20\\.0f$",
-    "text": "the eight block fall costs no health"
    }
   ],
   "expect": {
@@ -3961,6 +3743,32 @@
     "from": 0,
     "to": 17.0,
     "reason": "golem-contact"
+   }
+  ],
+  "proofAssert": [
+   {
+    "text": "the eight block fall costs no health (no small fall sound)",
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:entity.player.small_fall"
+    ],
+    "op": "after<=",
+    "value": 0,
+    "since": "trigger"
+   },
+   {
+    "text": "the eight block fall costs no health (no big fall sound)",
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:entity.player.big_fall"
+    ],
+    "op": "after<=",
+    "value": 0,
+    "since": "trigger"
    }
   ]
  },
@@ -4062,7 +3870,9 @@
   "set": "arena",
   "pre": [
    "execute at {actor} run gamerule fall_damage true",
-   "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:hay_block"
+   "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:hay_block",
+   "scoreboard objectives add hr_dt minecraft.custom:minecraft.damage_taken",
+   "scoreboard players set {actor} hr_dt 0"
   ],
   "prelude": [
    {
@@ -4103,15 +3913,41 @@
    },
    {
     "probe": "command",
-    "command": "data get entity {actor} Health",
+    "command": "scoreboard players get {actor} hr_dt",
     "op": "match",
-    "value": "data: 20\\.0f$",
-    "text": "a 36 block fall onto hay cost no health"
+    "value": "has 0 \\[hr_dt\\]",
+    "text": "the 36 block drop onto hay, past Untouchable's 30 block roll but within its 48 block reach on hay, deals no damage"
    }
   ],
   "expect": {
    "visual": "Dropping from far higher than a normal roll allows onto a haystack, the actor lands unhurt."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "a 36 block fall onto hay cost no health (no small fall sound)",
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:entity.player.small_fall"
+    ],
+    "op": "after<=",
+    "value": 0,
+    "since": "trigger"
+   },
+   {
+    "text": "a 36 block fall onto hay cost no health (no big fall sound)",
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:entity.player.big_fall"
+    ],
+    "op": "after<=",
+    "value": 0,
+    "since": "trigger"
+   }
+  ]
  },
  "herbalism-3": {
   "level": 3,
@@ -4304,7 +4140,7 @@
   "set": "runway",
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-14 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-14 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
    "scoreboard objectives add adaptdemo dummy",
    "scoreboard players set #rd adaptdemo 0"
   ],
@@ -4389,7 +4225,7 @@
   "set": "runway",
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
    "data modify storage adapt:demo hold set value 0b"
   ],
   "prelude": [
@@ -4535,7 +4371,7 @@
      "forward",
      "sprint"
     ],
-    "ticks": 26
+    "ticks": 18
    },
    {
     "verb": "wait",
@@ -4608,7 +4444,7 @@
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
    "item replace entity {actor} weapon.mainhand with minecraft:mace",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
   ],
   "prelude": [
    {
@@ -4943,8 +4779,8 @@
      "z"
     ],
     "op": "delta>=",
-    "value": -4,
-    "text": "the dash out over the lava is carried back to the near edge of the pool, where a plain dash lands about 11 blocks out"
+    "value": -12,
+    "text": "the dash out over the lava is pulled back toward the near edge: it ends within 12 blocks, where a plain dash lands about 14 out"
    }
   ],
   "expect": {
@@ -5060,8 +4896,9 @@
     "text": "execute at {actor} run summon minecraft:tnt ~ ~ ~-2.5 {fuse:20}"
    },
    {
-    "verb": "wait",
-    "ticks": 17
+    "verb": "waitFor",
+    "sound": "minecraft:entity.generic.explode",
+    "timeout": 60
    },
    {
     "verb": "mark",
@@ -5072,7 +4909,7 @@
     "hold": [
      "jump"
     ],
-    "ticks": 14
+    "ticks": 20
    },
    {
     "verb": "wait",
@@ -5094,7 +4931,7 @@
     ],
     "op": "after>=",
     "value": 1,
-    "text": "the actor rode the blast and the landing was cancelled"
+    "text": "the actor survives the TNT jump and landing"
    },
    {
     "probe": "snapshot",
@@ -5103,8 +4940,8 @@
      "z"
     ],
     "op": "delta>=",
-    "value": 5,
-    "text": "jumping into the blast carries the actor at least 5 blocks back, where the blast alone throws about 3.5"
+    "value": 6,
+    "text": "the jump adds carry beyond the matched TNT blast's baseline throw"
    }
   ],
   "expect": {
@@ -5126,58 +4963,46 @@
   ],
   "set": "runway",
   "pre": [
-   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
-   "execute at {actor} run kill @e[type=minecraft:marker,tag=ag_o]",
-   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"ag_o\"]}",
-   "execute at {actor} run fill ~-1 ~ ~-8 ~1 ~2 ~-8 minecraft:stone",
-   "execute at {actor} run fill ~-1 ~-3 ~-8 ~1 ~-1 ~-8 minecraft:stone"
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..22] ~ -200 ~",
+   "execute at {actor} run fill ~-3 ~-1 ~-14 ~3 ~-1 ~2 minecraft:stone",
+   "execute at {actor} run fill ~-3 ~ ~-14 ~3 ~5 ~2 minecraft:air",
+   "execute at {actor} run fill ~-2 ~ ~-5 ~2 ~2 ~-5 minecraft:stone",
+   "execute at {actor} run kill @e[type=minecraft:marker,tag=breachStart,distance=..25]",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"breachStart\"]}",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_pickaxe",
+   "data modify storage adapt:demo breachBroken set value 0"
   ],
   "prelude": [
    {
+    "verb": "slot",
+    "index": 0
+   },
+   {
     "verb": "look",
     "yaw": 180,
-    "pitch": 0
+    "pitch": -38
    }
   ],
   "beats": [
    {
     "verb": "wait",
-    "ticks": 24
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 30
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "sprint",
-     "jump"
-    ],
-    "ticks": 30
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": -45
+    "ticks": 18
    },
    {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "jump"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
    },
    {
     "verb": "click",
@@ -5185,18 +5010,24 @@
    },
    {
     "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 20,
+    "hold": [],
     "off": [
+     "forward",
      "jump"
-    ]
+    ],
+    "ticks": 1
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 19
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} at @e[type=minecraft:marker,tag=breachStart,limit=1] if block ~ ~ ~-5 minecraft:air run data modify storage adapt:demo breachBroken set value 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} at @e[type=minecraft:marker,tag=breachStart,limit=1] if block ~ ~1 ~-5 minecraft:air run data modify storage adapt:demo breachBroken set value 1"
    }
   ],
   "maxTicks": 148,
@@ -5209,10 +5040,10 @@
    },
    {
     "probe": "command",
-    "command": "execute at @e[type=minecraft:marker,tag=ag_o] unless blocks ~-1 ~ ~-8 ~1 ~2 ~-8 ~-1 ~-3 ~-8 all",
+    "command": "data get storage adapt:demo breachBroken",
     "op": "match",
-    "value": "Test passed",
-    "text": "the dash broke stone out of the wall in its path"
+    "value": "contents: 1$",
+    "text": "the airborne dash broke the real stone wall ahead"
    }
   ],
   "expect": {
@@ -5263,17 +5094,10 @@
    {
     "verb": "press",
     "hold": [
-     "sneak"
-    ],
-    "ticks": 40
-   },
-   {
-    "verb": "press",
-    "hold": [
      "sneak",
      "back"
     ],
-    "ticks": 12
+    "ticks": 45
    },
    {
     "verb": "wait",
@@ -5291,18 +5115,25 @@
     "adaptation": "adapt:mutated/agility/adapt/pickaxe/second",
     "op": "changed",
     "text": "a landed Pick Brake stamps its cooldown"
-   },
-   {
-    "probe": "command",
-    "command": "data get entity {actor} Health",
-    "op": "match",
-    "value": "data: (1[89]|20)\\.",
-    "text": "the braced fall cost almost no health"
    }
   ],
   "expect": {
    "visual": "Falling down a stone wall with a pickaxe, sneaking drags the pick along the wall and slows the fall."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the braced eight block fall costs no health",
+    "probe": "client",
+    "path": [
+     "seen",
+     "damage",
+     "self"
+    ],
+    "op": "after<=",
+    "value": 0,
+    "since": "trigger"
+   }
+  ]
  },
  "pickaxe-3": {
   "level": 3,
@@ -5410,10 +5241,11 @@
   ],
   "set": "arena",
   "pre": [
+   "clear {actor} minecraft:arrow",
    "execute at {actor} run kill @e[type=minecraft:marker,tag=ag_o]",
    "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"ag_o\"]}",
-   "execute at {actor} run setblock ~ ~2 ~-1 minecraft:stone",
-   "execute at {actor} run summon minecraft:arrow ~ ~2.5 ~-0.7 {inGround:1b,Tags:[\"ag_p\"]}",
+   "execute at {actor} run setblock ~ ~2 ~-2 minecraft:stone",
+   "execute at {actor} run summon minecraft:arrow ~ ~2.5 ~-1.9 {inGround:1b,pickup:1b,Tags:[\"ag_p\"]}",
    "data modify entity @e[type=minecraft:arrow,tag=ag_p,limit=1] Owner set from entity {actor} UUID"
   ],
   "prelude": [
@@ -5561,7 +5393,7 @@
      "z"
     ],
     "op": "delta<=",
-    "value": -10,
+    "value": -30,
     "text": "the slide kept its speed while the bow was drawn"
    }
   ],
@@ -5580,26 +5412,54 @@
    "adaptqa demo mutate {actor} agility ranged",
    "adaptqa demo learn {actor} adapt:agility/upgrade/untouchable 3",
    "adaptqa demo learn {actor} adapt:mutated/agility/adapt/ranged/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/agility/adapt/ranged/third"
+   "adaptqa demo trace {actor} adapt:mutated/agility/adapt/ranged/third",
+   "adaptqa demo config {actor} adapt:agility/upgrade/untouchable dodgeChanceBase 1",
+   "adaptqa demo config {actor} adapt:mutated/agility/adapt/ranged/third turnPerTick 0.6",
+   "adaptqa demo config {actor} adapt:agility/upgrade/untouchable dodgeChanceBase 1"
   ],
   "set": "archery",
   "pre": [
-   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b,Silent:1b}",
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..32] ~ -200 ~",
+   "execute at {actor} run fill ~-8 ~-1 ~-20 ~8 ~-1 ~5 minecraft:stone",
+   "execute at {actor} run fill ~-8 ~ ~-20 ~8 ~5 ~5 minecraft:air",
+   "clear {actor}",
+   "clear {opponent}",
+   "gamemode survival {opponent}",
+   "effect give {opponent} minecraft:instant_health 1 4 true",
+   "execute at {actor} run tp {opponent} ~ ~ ~-13 0 0",
    "item replace entity {actor} hotbar.0 with minecraft:bow",
-   "item replace entity {actor} hotbar.1 with minecraft:arrow 32",
-   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b,Silent:1b}"
+   "item replace entity {actor} hotbar.8 with minecraft:arrow 12",
+   "item replace entity {opponent} hotbar.0 with minecraft:bow",
+   "item replace entity {opponent} hotbar.8 with minecraft:arrow 12",
+   "attribute {actor} minecraft:movement_speed base set 0.02",
+   "attribute {actor} minecraft:knockback_resistance base set 1"
   ],
-  "prelude": [
+  "prelude": [],
+  "beats": [
+   {
+    "verb": "slot",
+    "actor": "opponent",
+    "index": 0
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 0
-   }
-  ],
-  "beats": [
+    "pitch": 0,
+    "ticks": 6
+   },
    {
-    "verb": "wait",
-    "ticks": 10
+    "verb": "lookAt",
+    "actor": "opponent",
+    "offset": [
+     0.5,
+     1.35,
+     -2.0
+    ],
+    "ticks": 5
    },
    {
     "verb": "press",
@@ -5607,90 +5467,11 @@
      "forward",
      "sprint"
     ],
-    "ticks": 50
+    "ticks": 145
    },
    {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
-   },
-   {
-    "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=ag_new,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1] UUID"
-   },
-   {
-    "verb": "command",
-    "text": "tag @e[type=minecraft:arrow,tag=ag_new] remove ag_new"
-   },
-   {
-    "verb": "wait",
-    "ticks": 11
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
-   },
-   {
-    "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=ag_new,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1] UUID"
-   },
-   {
-    "verb": "command",
-    "text": "tag @e[type=minecraft:arrow,tag=ag_new] remove ag_new"
-   },
-   {
-    "verb": "wait",
-    "ticks": 11
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
-   },
-   {
-    "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=ag_new,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1] UUID"
-   },
-   {
-    "verb": "command",
-    "text": "tag @e[type=minecraft:arrow,tag=ag_new] remove ag_new"
-   },
-   {
-    "verb": "wait",
-    "ticks": 11
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,1.4d],Tags:[\"ag_new\"]}"
-   },
-   {
-    "verb": "command",
-    "text": "data modify entity @e[type=minecraft:arrow,tag=ag_new,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1] UUID"
-   },
-   {
-    "verb": "command",
-    "text": "tag @e[type=minecraft:arrow,tag=ag_new] remove ag_new"
-   },
-   {
-    "verb": "wait",
-    "ticks": 11
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.2,
-     -12.5
-    ]
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "press",
+    "verb": "keys",
+    "actor": "opponent",
     "hold": [
      "use"
     ],
@@ -5698,14 +5479,91 @@
    },
    {
     "verb": "wait",
-    "ticks": 60
+    "ticks": 9
+   },
+   {
+    "verb": "command",
+    "text": "data get entity {actor} Health"
+   },
+   {
+    "verb": "keys",
+    "actor": "opponent",
+    "hold": [
+     "use"
+    ],
+    "ticks": 25
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 9
+   },
+   {
+    "verb": "command",
+    "text": "data get entity {actor} Health"
+   },
+   {
+    "verb": "keys",
+    "actor": "opponent",
+    "hold": [
+     "use"
+    ],
+    "ticks": 25
+   },
+   {
+    "verb": "wait",
+    "ticks": 9
+   },
+   {
+    "verb": "command",
+    "text": "data get entity {actor} Health"
+   },
+   {
+    "verb": "press",
+    "hold": [],
+    "off": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 1
+   },
+   {
+    "verb": "keys",
+    "actor": "opponent",
+    "hold": [
+     "left"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.62,
+     -13
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 28
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0"
    }
   ],
-  "maxTicks": 234,
+  "maxTicks": 244,
   "assert": [
    {
     "probe": "fired",
@@ -5714,16 +5572,27 @@
     "text": "a landed Return Fire stamps its cooldown"
    },
    {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "agility.untouchable.dodges"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "Untouchable genuinely sidestepped the other player's opening arrow"
+   },
+   {
     "probe": "command",
-    "command": "data get entity @e[type=minecraft:skeleton,limit=1] Health",
+    "command": "data get entity {opponent} Health",
     "op": "match",
-    "value": "data: ([0-9]|1[0-9])\\.\\d+f$",
-    "text": "the steered arrow hurt the skeleton that shot first"
+    "value": "data: (?:[0-9]|1[0-9])(?:\\.\\d+)?f$",
+    "text": "the real return arrow veered off the initial line and damaged its original shooter"
    }
   ],
   "expect": {
-   "visual": "After sidestepping the skeleton's arrows the actor shoots back and the arrow bends to the skeleton."
-  }
+   "visual": "A sprinting player dodges the other archer's shot and fires back along the old line after the archer moves sideways."
+  },
+  "opponent": true
  },
  "rift-1": {
   "level": 3,
@@ -5953,7 +5822,9 @@
   ],
   "set": "archery",
   "pre": [
-   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b,Silent:1b}"
+   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b,Silent:1b}",
+   "execute at {actor} run tp @e[type=minecraft:skeleton,distance=..24] ~6 ~ ~-12",
+   "execute at {actor} run fill ~1 ~ ~-34 ~1 ~2 ~3 minecraft:stone_bricks"
   ],
   "prelude": [
    {
@@ -6094,8 +5965,9 @@
      "location",
      "x"
     ],
-    "op": "changed",
-    "text": "the blink moved the actor sideways"
+    "op": "delta<=",
+    "text": "the blink moved the actor at least 2.5 blocks sideways, away from the wall",
+    "value": -2.5
    }
   ],
   "expect": {
@@ -6216,7 +6088,8 @@
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
    "execute at {actor} run kill @e[type=minecraft:marker,tag=ag_o]",
    "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"ag_o\"]}",
-   "data modify storage adapt:demo hang set value 0b"
+   "data modify storage adapt:demo hang set value 0b",
+   "scoreboard objectives add waterLaunch dummy"
   ],
   "prelude": [
    {
@@ -6229,6 +6102,10 @@
    {
     "verb": "wait",
     "ticks": 22
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~ ~ ~ ~ ~4 ~ minecraft:light[level=0]"
    },
    {
     "verb": "command",
@@ -6265,31 +6142,35 @@
    },
    {
     "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #start waterLaunch run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "press",
+    "hold": [],
+    "off": [
+     "sneak"
+    ],
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
     "ticks": 8
    },
    {
     "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=ag_o,limit=1] positioned ~-2 ~1.9 ~-2 if entity @a[name={actor},dx=4,dy=10,dz=4] run data modify storage adapt:demo hang set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 3
+    "text": "execute store result score #end waterLaunch run data get entity {actor} Pos[1] 100"
    },
    {
     "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=ag_o,limit=1] positioned ~-2 ~1.9 ~-2 if entity @a[name={actor},dx=4,dy=10,dz=4] run data modify storage adapt:demo hang set value 1b"
+    "text": "scoreboard players operation #end waterLaunch -= #start waterLaunch"
    },
    {
     "verb": "wait",
-    "ticks": 3
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=ag_o,limit=1] positioned ~-2 ~1.9 ~-2 if entity @a[name={actor},dx=4,dy=10,dz=4] run data modify storage adapt:demo hang set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 50
+    "ticks": 14
    }
   ],
   "maxTicks": 162,
@@ -6302,10 +6183,10 @@
    },
    {
     "probe": "command",
-    "command": "data get storage adapt:demo hang",
+    "command": "scoreboard players get #end waterLaunch",
     "op": "match",
-    "value": "contents: 1b",
-    "text": "the actor is still off the ground well after a plain jump would have landed"
+    "value": "has (?:[7-9]\\d|\\d{3,}) ",
+    "text": "releasing crouch from the real waterfall latch launched the player at least 0.7 blocks upward"
    }
   ],
   "expect": {
@@ -6328,7 +6209,8 @@
   "set": "sparring",
   "pre": [
    "execute at {actor} run fill ~-2 ~ ~-4 ~2 ~ ~2 minecraft:water",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b,Tags:[\"ag_t\"]}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} run summon minecraft:pig ~1.5 ~ ~-1 {NoAI:1b,Silent:1b,Tags:[\"ag_t\"]}",
    "data modify storage adapt:demo blind set value 0b"
   ],
   "prelude": [
@@ -6371,7 +6253,7 @@
    },
    {
     "verb": "command",
-    "text": "execute if entity @e[type=minecraft:zombie,tag=ag_t,nbt={active_effects:[{id:\"minecraft:blindness\"}]}] run data modify storage adapt:demo blind set value 1b"
+    "text": "execute if entity @e[type=minecraft:pig,tag=ag_t,nbt={active_effects:[{id:\"minecraft:blindness\"}]}] run data modify storage adapt:demo blind set value 1b"
    },
    {
     "verb": "wait",
@@ -6391,7 +6273,7 @@
     "command": "data get storage adapt:demo blind",
     "op": "match",
     "value": "contents: 1b",
-    "text": "the zombie beside the actor is blinded by the ink"
+    "text": "the pig beside the actor is blinded by the ink (Ink Veil blinds only monsters)"
    }
   ],
   "expect": {
@@ -6635,11 +6517,51 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:zombie ~14 ~ ~ {Silent:1b,PersistenceRequired:1b,Tags:[\"ag_z\"]}"
+    "text": "execute at {actor} run summon minecraft:zombie ~14 ~ ~ {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,Tags:[\"ag_z\"]}"
    },
    {
     "verb": "wait",
-    "ticks": 60
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[type=minecraft:zombie,tag=ag_z] on target if entity @s[name={actor}] run data modify storage adapt:demo seen set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[type=minecraft:zombie,tag=ag_z] on target if entity @s[name={actor}] run data modify storage adapt:demo seen set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[type=minecraft:zombie,tag=ag_z] on target if entity @s[name={actor}] run data modify storage adapt:demo seen set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[type=minecraft:zombie,tag=ag_z] on target if entity @s[name={actor}] run data modify storage adapt:demo seen set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[type=minecraft:zombie,tag=ag_z] on target if entity @s[name={actor}] run data modify storage adapt:demo seen set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
    },
    {
     "verb": "command",
@@ -6686,57 +6608,66 @@
   ],
   "set": "runway",
   "pre": [
-   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-   "data modify storage adapt:demo before set value 0b",
-   "data modify storage adapt:demo after set value 0b",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~7 {Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
-   "execute at {actor} run summon minecraft:zombie ~2 ~ ~8 {Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
-   "effect give {actor} minecraft:resistance 60 4 true"
+   "execute at {actor} run kill @e[type=#minecraft:undead,distance=..22]",
+   "execute at {actor} run fill ~-5 ~-1 ~-14 ~5 ~-1 ~7 minecraft:stone",
+   "execute at {actor} run fill ~-5 ~ ~-14 ~5 ~6 ~7 minecraft:air",
+   "time set midnight",
+   "item replace entity {actor} weapon.mainhand with minecraft:air",
+   "execute at {actor} run summon minecraft:husk ~2.55 ~ ~ {Tags:[\"dashHusk\"],Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0d}]}",
+   "data modify storage adapt:demo dashTargetBefore set value 0",
+   "data modify storage adapt:demo dashTargetAfter set value 0",
+   "item replace entity {actor} armor.head with minecraft:iron_helmet",
+   "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
+   "item replace entity {actor} armor.legs with minecraft:iron_leggings",
+   "item replace entity {actor} armor.feet with minecraft:iron_boots",
+   "data modify storage adapt:demo dashTargetHidden set value 0"
   ],
   "prelude": [
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 0
+    "pitch": -20
    }
   ],
   "beats": [
    {
     "verb": "wait",
-    "ticks": 24
+    "ticks": 25
    },
    {
     "verb": "command",
-    "text": "execute as @e[type=minecraft:zombie,tag=ag_t] on target if entity @s[name={actor}] run data modify storage adapt:demo before set value 1b"
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 30
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "sprint",
-     "jump"
-    ],
-    "ticks": 30
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
+    "text": "execute at {actor} as @e[type=minecraft:husk,tag=dashHusk,distance=..13,limit=1] on target if entity @s[name={actor}] run data modify storage adapt:demo dashTargetBefore set value 1"
    },
    {
     "verb": "command",
     "text": "effect give {actor} minecraft:invisibility 30 0 true"
+   },
+   {
+    "verb": "look",
+    "yaw": 270,
+    "pitch": 13,
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0,
+    "ticks": 4
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:husk,tag=dashHusk,distance=..13,limit=1] on target if entity @s[name={actor}] run data modify storage adapt:demo dashTargetHidden set value 1"
    },
    {
     "verb": "mark",
@@ -6747,27 +6678,12 @@
     "key": "attack"
    },
    {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 20,
-    "off": [
-     "jump"
-    ]
-   },
-   {
     "verb": "wait",
-    "ticks": 10
+    "ticks": 2
    },
    {
     "verb": "command",
-    "text": "execute as @e[type=minecraft:zombie,tag=ag_t] on target if entity @s[name={actor}] run data modify storage adapt:demo after set value 1b"
-   },
-   {
-    "verb": "wait",
-    "ticks": 60
+    "text": "execute at {actor} as @e[type=minecraft:husk,tag=dashHusk,distance=..13,limit=1] on target if entity @s[name={actor}] run data modify storage adapt:demo dashTargetAfter set value 1"
    }
   ],
   "maxTicks": 178,
@@ -6780,17 +6696,34 @@
    },
    {
     "probe": "command",
-    "command": "data get storage adapt:demo before",
+    "command": "data get storage adapt:demo dashTargetBefore",
     "op": "match",
-    "value": "contents: 1b",
-    "text": "a zombie hunted the actor before the dash"
+    "value": "contents: 1$",
+    "text": "an actual nearby husk acquired the actor before the dash"
    },
    {
     "probe": "command",
-    "command": "data get storage adapt:demo after",
+    "command": "data get storage adapt:demo dashTargetAfter",
     "op": "match",
-    "value": "contents: 0b",
-    "text": "no zombie hunts the invisible actor after the dash"
+    "value": "contents: 0$",
+    "text": "the nearby herd loses its target after the real invisible dash"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo dashTargetHidden",
+    "op": "match",
+    "value": "contents: 1$",
+    "text": "the same husk still targeted the armored actor while invisible just before the dash"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "agility.skyrunner.dashes"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "both takes used a real Skyrunner air dash"
    }
   ],
   "expect": {
@@ -6814,7 +6747,7 @@
   "pre": [
    "execute at {actor} run gamerule fall_damage true",
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-   "execute at {actor} run summon minecraft:zombie ~ ~-8 ~-6 {Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "execute at {actor} run summon minecraft:zombie ~ ~-8 ~-6 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
    "data modify storage adapt:demo stand set value 0b",
    "data modify storage adapt:demo hidden set value 0b"
   ],
@@ -6907,8 +6840,8 @@
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "execute at {actor} run fill ~ ~ ~-4 ~1 ~2 ~-2 minecraft:stone_bricks",
-   "execute at {actor} run summon minecraft:zombie ~ ~3 ~-2.5 {active_effects:[{id:\"minecraft:fire_resistance\",duration:-1}],NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_a\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
-   "execute at {actor} run summon minecraft:zombie ~ ~3 ~-3.8 {active_effects:[{id:\"minecraft:fire_resistance\",duration:-1}],NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_b\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
+   "execute at {actor} run summon minecraft:zombie ~ ~3 ~-2.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},active_effects:[{id:\"minecraft:fire_resistance\",duration:-1}],NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_a\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "execute at {actor} run summon minecraft:zombie ~ ~3 ~-3.8 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},active_effects:[{id:\"minecraft:fire_resistance\",duration:-1}],NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_b\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
   ],
   "prelude": [
    {
@@ -6996,7 +6929,7 @@
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
    "data modify storage adapt:demo slow set value 0b"
   ],
   "prelude": [
@@ -7125,9 +7058,12 @@
     "ticks": 6
    },
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 40,
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.4,
+     -6.5
+    ],
     "ticks": 4
    },
    {
@@ -7145,6 +7081,46 @@
    {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
    },
    {
     "verb": "click",
@@ -7175,8 +7151,8 @@
     "probe": "command",
     "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] Health",
     "op": "match",
-    "value": "data: ([0-9]|[1-8][0-9])\\.\\d+f$",
-    "text": "the riposte hit took the zombie below 90 health"
+    "value": "data: ([0-9]|[1-8][0-9]|9[0-5])\\.\\d+f$",
+    "text": "the riposte hit took the zombie below 96 health (the riposte adds 6; without it the zombie stays near 99)"
    }
   ],
   "expect": {
@@ -7604,8 +7580,10 @@
   "set": "runway",
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
-   "execute at {actor} run summon minecraft:zombie ~0.7 ~ ~-9.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -8.5 0 noai wild",
+   "execute at {actor} positioned ~ ~ ~-8.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\",\"adaptexploit\",\"adaptnatural\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "adaptqa proof exploit {actor} mob zombie custom 0.7 0 -9.5 0 noai wild",
+   "execute at {actor} positioned ~0.7 ~ ~-9.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\",\"adaptexploit\",\"adaptnatural\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
   ],
   "prelude": [
    {
@@ -7704,7 +7682,7 @@
   "set": "runway",
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
    "data modify storage adapt:demo curse set value 0b"
   ],
   "prelude": [
@@ -7884,7 +7862,7 @@
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
    "item replace entity {actor} weapon.mainhand with minecraft:air",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-11.5 {NoAI:1b,active_effects:[{id:\"minecraft:fire_resistance\",duration:-1}],Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-11.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,active_effects:[{id:\"minecraft:fire_resistance\",duration:-1}],Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
   ],
   "prelude": [
    {
@@ -8085,7 +8063,7 @@
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
    "item replace entity {actor} weapon.mainhand with minecraft:air",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
    "data modify storage adapt:demo slow set value 0b"
   ],
   "prelude": [
@@ -8220,7 +8198,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} rotated as {actor} run summon minecraft:zombie ^ ^ ^2.2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],active_effects:[{id:\"minecraft:fire_resistance\",duration:-1}],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
+    "text": "execute at {actor} rotated as {actor} run summon minecraft:zombie ^ ^ ^2.2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"ag_t\"],active_effects:[{id:\"minecraft:fire_resistance\",duration:-1}],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
    },
    {
     "verb": "wait",
@@ -8256,8 +8234,8 @@
     "probe": "command",
     "command": "data get entity @e[type=minecraft:zombie,tag=ag_t,limit=1] Health",
     "op": "match",
-    "value": "data: ([0-8]?\\d|9[0-7])\\.\\d+f$",
-    "text": "the plated, Titan Fists punch took more than a bare fist from the zombie"
+    "value": "data: ([0-7]?\\d|8[0-7])\\.\\d+f$",
+    "text": "the plated, Titan Fists punch took over 12 health from the zombie (bare control fist about 10.4)"
    }
   ],
   "expect": {

@@ -139,6 +139,8 @@ export const passiveBehaviorCases = new Map([
         description: 'moving starts passive ghost armor regeneration',
         sound: 'minecraft:item.shield.break', soundVolume: 0.7, soundPitch: 1.2,
         particle: 'crit', particleCount: 4, particleOffset: 0.25, trigger: ghostArmor,
+        // Charged armor (after the same walk and wait) grows with level; the end snapshot is taken after the hit consumed it.
+        quantity: ({ active }) => active.charged.attributes['minecraft:armor'] ?? 0,
         verify({ context, unlearned, active }) {
             const consumed = value => (value.struck.stats['stealth.ghost-armor.armor-consumed'] ?? 0) - (value.charged.stats['stealth.ghost-armor.armor-consumed'] ?? 0)
             context.expect(unlearned.charged.attributes['minecraft:armor'] === 0 && consumed(unlearned) === 0, 'Unlearned movement and damage create no ghost armor charge')
@@ -182,7 +184,7 @@ export const passiveBehaviorCases = new Map([
         stage: 'excavation', attribute: 'minecraft:block_break_speed', negativeWindowTicks: 100,
         description: 'digging clay grants excavation haste',
         sound: 'minecraft:block.amethyst_block.chime', soundVolume: 0.4, soundPitch: 1.6,
-        particle: 'enchant', trigger: digClay,
+        trigger: digClay,
     }],
     ['adapt:seaborne/brine_skin', {
         stage: 'seaborne', effect: 'minecraft:regeneration', negativeWindowTicks: 100,
@@ -200,6 +202,7 @@ export const passiveBehaviorCases = new Map([
         description: 'nearby stone supplies world armor',
         sound: 'minecraft:block.stone.place', soundVolume: 0.5, soundPitch: 0.7,
         particle: 'dust', particleColor: 0x96AABE, trigger: remainStill,
+        rig: {}, particleAbsent: 'the armor cue draws a TradeLooks gem frame rig, not this particle',
     }],
     ['adapt:blocking/bastion_stance', {
         stage: 'blocking', attribute: 'minecraft:knockback_resistance', negativeWindowTicks: 50,
@@ -224,5 +227,6 @@ export const passiveBehaviorCases = new Map([
         description: 'moving underwater grants water movement efficiency',
         sound: 'minecraft:entity.dolphin.splash', soundVolume: 0.45, soundPitch: 1.2,
         particle: 'dust', trigger: walk,
+        rig: {}, particleAbsent: 'the speed cue draws a gather rig, not this particle',
     }],
 ])

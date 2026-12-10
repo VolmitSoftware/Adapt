@@ -100,7 +100,7 @@ function listJars(directory) {
  * adapters/<loader>/build/<mc>/libs, fixture in the sibling gameplay directory.
  */
 export function findArtifacts(platform, version, projectRoot) {
-  if (platform === 'paper' || platform === 'folia') {
+  if (platform === 'paper' || platform === 'folia' || platform === 'spigot') {
     const libs = join(projectRoot, 'build/libs')
     const jar = selectBukkitJar(version, listJars(libs))
     if (!jar) throw new Error(`No Bukkit Adapt jar covering ${version} in ${libs}`)

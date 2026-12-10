@@ -34,37 +34,50 @@
     "hold": [
      "sneak"
     ],
-    "ticks": 44
+    "ticks": 120
    },
    {
     "verb": "press",
     "hold": [
      "use"
     ],
-    "ticks": 32
+    "ticks": 120
    },
    {
     "verb": "wait",
-    "ticks": 20
+    "ticks": 24
    },
    {
     "verb": "press",
     "hold": [
+     "sneak",
+     "use",
      "jump"
     ],
-    "ticks": 4
+    "ticks": 30
    },
    {
     "verb": "wait",
-    "ticks": 12
+    "ticks": 4
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "off": [
+     "use",
+     "jump"
+    ],
+    "ticks": 10
+   },
+   {
     "verb": "wait",
-    "ticks": 70
+    "ticks": 60
    },
    {
     "verb": "wait",
@@ -86,13 +99,39 @@
      "z"
     ],
     "op": "delta>=",
-    "value": 2,
+    "value": 6,
     "text": "the kick throws the archer back down the corridor, away from the aim"
    }
   ],
   "expect": {
    "visual": "Loosing an arrow in mid-air while pressed against the corridor wall kicks you off it backward, away from where you aimed."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the kick launches the archer off the wall",
+    "probe": "client",
+    "path": [
+     "seen",
+     "velocity",
+     "self"
+    ],
+    "op": "after>=",
+    "value": 1.2,
+    "since": "trigger"
+   },
+   {
+    "text": "a cloud puff bursts where the archer kicks off",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:cloud"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "agility-3": {
   "level": 3,
@@ -186,6 +225,26 @@
     "text": "execute at {actor} store result score #run rr run data get entity @e[type=minecraft:arrow,limit=1,sort=nearest,distance=..100] Motion[2] 100"
    },
    {
+    "verb": "command",
+    "text": "scoreboard players operation #lim rr = #stand rr"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players set #k rr 13"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #lim rr *= #k rr"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players set #k rr 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #lim rr /= #k rr"
+   },
+   {
     "verb": "wait",
     "ticks": 20
    }
@@ -200,10 +259,10 @@
    },
    {
     "probe": "command",
-    "command": "execute if score #run rr < #stand rr",
+    "command": "execute if score #run rr < #lim rr",
     "op": "match",
     "value": "Test passed",
-    "text": "the sprint shot flies faster than the standing shot"
+    "text": "the sprint shot flies at least 30% faster than the standing shot (the run alone adds about 13%; Running Release adds up to 30% on top)"
    }
   ],
   "expect": {
@@ -369,7 +428,10 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:knockback_resistance base set 1",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:200.0f}",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run tp @s ~ ~ ~-3"
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run tp @s ~ ~ ~-3",
+   "scoreboard objectives add nd dummy",
+   "scoreboard players set #seen nd 0",
+   "scoreboard players set #n nd 0"
   ],
   "prelude": [
    {
@@ -436,6 +498,50 @@
     "ticks": 4
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} store success score #n nd run attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:movement_speed modifier value get adaptbuff:adapt/mutated/ranged/adapt/architect/signature/second_nailed"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #seen nd > #n nd"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store success score #n nd run attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:movement_speed modifier value get adaptbuff:adapt/mutated/ranged/adapt/architect/signature/second_nailed"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #seen nd > #n nd"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store success score #n nd run attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:movement_speed modifier value get adaptbuff:adapt/mutated/ranged/adapt/architect/signature/second_nailed"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #seen nd > #n nd"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store success score #n nd run attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:movement_speed modifier value get adaptbuff:adapt/mutated/ranged/adapt/architect/signature/second_nailed"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #seen nd > #n nd"
+   },
+   {
     "verb": "wait",
     "ticks": 60
    },
@@ -458,6 +564,13 @@
     "op": "match",
     "value": "data: (?!200\\.0f)\\d",
     "text": "the snare arrow reached the zombie standing against the placed block"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #seen nd matches 1..",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the nailed zombie carries Nailed Down's -100% movement modifier right after the hit"
    }
   ],
   "expect": {
@@ -652,7 +765,7 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:bow",
    "give {actor} minecraft:arrow 16",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-14.5 {NoAI:1b}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-14.5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b}",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:knockback_resistance base set 1",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:max_health base set 200",
@@ -839,11 +952,15 @@
     "ticks": 10
    },
    {
-    "verb": "keys",
+    "verb": "press",
     "hold": [
      "sneak",
      "use"
     ],
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
     "ticks": 26
    },
    {
@@ -851,12 +968,26 @@
     "name": "trigger"
    },
    {
-    "verb": "wait",
-    "ticks": 4
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "off": [
+     "use"
+    ],
+    "ticks": 6
    },
    {
     "verb": "wait",
-    "ticks": 70
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "loosed"
+   },
+   {
+    "verb": "wait",
+    "ticks": 66
    },
    {
     "verb": "wait",
@@ -881,7 +1012,22 @@
   ],
   "expect": {
    "visual": "Planted with a shield and sneaking, you draw and loose an arrow from the stance with part of a heavy bonus on it."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the stance brace throws crit sparks off the archer as the arrow leaves",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:crit"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger",
+    "until": "loosed"
+   }
+  ]
  },
  "blocking-2": {
   "level": 3,
@@ -1048,7 +1194,7 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:200.0f}",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run tp @s ~ ~ ~-2",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:movement_speed base set 0.1"
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {NoAI:1b}"
   ],
   "prelude": [
    {
@@ -1070,11 +1216,31 @@
     "ticks": 10
    },
    {
-    "verb": "keys",
+    "verb": "press",
     "hold": [
      "use"
     ],
     "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "hit",
+    "amount": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run tp @s ~ ~ ~-14"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
    },
    {
     "verb": "slot",
@@ -1398,8 +1564,8 @@
   "prelude": [
    {
     "verb": "look",
-    "yaw": 180,
-    "pitch": -50
+    "yaw": 0,
+    "pitch": 30
    }
   ],
   "beats": [
@@ -1437,6 +1603,11 @@
     "ticks": 22
    },
    {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
     "verb": "keys",
     "hold": [
      "forward"
@@ -1446,6 +1617,10 @@
    {
     "verb": "wait",
     "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run kill @e[type=minecraft:arrow,distance=..64]"
    },
    {
     "verb": "press",
@@ -1837,7 +2012,7 @@
     "probe": "command",
     "command": "data get entity {actor} equipment.offhand.components.\"minecraft:bundle_contents\"",
     "op": "match",
-    "value": "count: 3",
+    "value": "[Cc]ount: 3",
     "text": "the shot split and spent three of the six arrows in the bundle"
    },
    {
@@ -1917,6 +2092,13 @@
     "adaptation": "adapt:mutated/ranged/adapt/discovery/first",
     "op": "changed",
     "text": "a landed first stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} positioned ~-3 ~ ~-8 if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..1.5]",
+    "op": "match",
+    "value": "^Test passed",
+    "text": "the stuck arrow outlines the chest near it"
    }
   ],
   "expect": {
@@ -2001,6 +2183,13 @@
     "op": "match",
     "value": "data: (?!200\\.0f)\\d",
     "text": "the arrow lands on the armored zombie"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: (\\d{1,2}|1[0-8]\\d|19[0-5])(\\.\\d+)?f",
+    "text": "the arrow takes more than 4 health through the diamond armor (plain armor lets at most 2.2 through)"
    }
   ],
   "expect": {
@@ -2097,14 +2286,16 @@
    "adaptqa demo luck {actor} adapt:mutated/ranged/adapt/enchanting/first",
    "adaptqa demo trace {actor} adapt:mutated/ranged/adapt/enchanting/first"
   ],
-  "set": "ranged-range",
+  "set": "ranged-lane",
   "pre": [
    "execute at {actor} run gamerule mob_drops true",
    "clear {actor} minecraft:enchanted_book",
    "item replace entity {actor} weapon.mainhand with minecraft:bow",
    "give {actor} minecraft:arrow 16",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-38 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:4.0f}",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run item replace entity @s armor.head with minecraft:iron_helmet[minecraft:enchantments={\"minecraft:protection\":4}]"
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..20] run tp @s ~ ~ ~-38",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:4.0f}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run item replace entity @s armor.head with minecraft:iron_helmet[minecraft:enchantments={\"minecraft:protection\":4}]",
+   "data modify storage adapt:demo book set value 0b"
   ],
   "prelude": [
    {
@@ -2141,6 +2332,14 @@
     "ticks": 60
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=item,distance=..48,nbt={Item:{id:\"minecraft:enchanted_book\",components:{\"minecraft:stored_enchantments\":{\"minecraft:protection\":4}}}}] run data modify storage adapt:demo book set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} container.* minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:protection\":4}] run data modify storage adapt:demo book set value 1b"
+   },
+   {
     "verb": "wait",
     "ticks": 10
    }
@@ -2155,10 +2354,10 @@
    },
    {
     "probe": "command",
-    "command": "execute if items entity {actor} container.* minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:protection\":4}]",
+    "command": "data get storage adapt:demo book",
     "op": "match",
-    "value": "Test passed",
-    "text": "the long shot's kill yields an enchanted book carrying the helmet's Protection (it lands in the inventory)"
+    "value": "contents: 1b",
+    "text": "the long shot's kill yields an enchanted book carrying the helmet's Protection, on the ground by the zombie or in the inventory"
    }
   ],
   "expect": {
@@ -2244,6 +2443,13 @@
     "op": "match",
     "value": "data: (?!200\\.0f)\\d",
     "text": "the piercing arrow lands on the zombie in Protection armor"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: (\\d{1,2}|1[0-6]\\d|17[0-4])(\\.\\d+)?f",
+    "text": "the piercing arrow takes more than 25 health through Protection IV (Protection holds a plain arrow to about 14)"
    }
   ],
   "expect": {
@@ -2696,67 +2902,66 @@
   ],
   "set": "ranged-lane",
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:bow",
-   "give {actor} minecraft:arrow 16",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:movement_speed base set 0",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:knockback_resistance base set 1",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:max_health base set 200",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:200.0f}",
-   "execute at {actor} run summon minecraft:iron_golem ~6.5 ~ ~-12.5 {Tags:[\"gh\"],PlayerCreated:1b,Rotation:[90.0f,0.0f]}",
-   "adaptqa demo bind {actor} gh guardian",
-   "execute at {actor} as @e[type=minecraft:iron_golem,tag=gh,limit=1] run attribute @s minecraft:movement_speed base set 0",
-   "execute at {actor} as @e[type=minecraft:iron_golem,tag=gh,limit=1] run attribute @s minecraft:knockback_resistance base set 1"
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..25] ~ -200 ~",
+   "execute at {actor} run tp @e[type=minecraft:iron_golem,distance=..25] ~ -200 ~",
+   "execute at {actor} run fill ~-5 ~-1 ~-12 ~5 ~-1 ~2 minecraft:stone",
+   "execute at {actor} run fill ~-5 ~ ~-12 ~5 ~4 ~2 minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:bow",
+   "item replace entity {actor} hotbar.1 with minecraft:arrow 16",
+   "execute at {actor} run summon minecraft:iron_golem ~ ~ ~-6 {Tags:[\"actualRicochetGolem\"],PlayerCreated:1b,attributes:[{id:\"minecraft:movement_speed\",base:0d},{id:\"minecraft:knockback_resistance\",base:1d},{id:\"minecraft:attack_damage\",base:0d}]}",
+   "adaptqa demo bind {actor} actualRicochetGolem guardian",
+   "execute at {actor} run summon minecraft:husk ~3 ~ ~-8 {Tags:[\"actualRicochetFoe\"],NoAI:1b,Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}",
+   "data modify storage adapt:demo ricochetTarget set value 0",
+   "execute at {actor} as @e[tag=actualRicochetGolem,distance=..12,limit=1] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[tag=actualRicochetGolem,distance=..12,limit=1] run attribute @s minecraft:attack_damage base set 0",
+   "execute at {actor} as @e[tag=actualRicochetGolem,distance=..12,limit=1] run attribute @s minecraft:scale base set 1.45"
   ],
   "prelude": [
    {
-    "verb": "lookAt",
-    "offset": [
-     6.5,
-     1.6,
-     -12.0
-    ]
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
    }
   ],
   "beats": [
    {
     "verb": "wait",
-    "ticks": 10
+    "ticks": 15
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:iron_golem,tag=gh,limit=1] run damage @s 1 minecraft:mob_attack by @e[type=minecraft:zombie,limit=1,sort=nearest]"
+    "text": "execute at {actor} as @e[type=minecraft:iron_golem,tag=actualRicochetGolem,limit=1] run damage @s 1 minecraft:mob_attack by @e[type=minecraft:husk,tag=actualRicochetFoe,limit=1]"
    },
    {
     "verb": "wait",
-    "ticks": 20
+    "ticks": 6
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     6.5,
-     1.6,
-     -12.0
-    ],
-    "ticks": 2
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "use"
-    ],
-    "ticks": 24
+    "verb": "command",
+    "text": "execute at {actor} as @e[tag=actualRicochetGolem,limit=1] on target if entity @s[tag=actualRicochetFoe] run data modify storage adapt:demo ricochetTarget set value 1"
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "wait",
-    "ticks": 60
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 28
    },
    {
     "verb": "wait",
     "ticks": 22
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get entity @e[tag=actualRicochetGolem,distance=..12,limit=1] Health"
    }
   ],
   "maxTicks": 220,
@@ -2769,10 +2974,17 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health",
+    "command": "execute at {actor} run data get entity @e[tag=actualRicochetFoe,distance=..20,limit=1] Health",
     "op": "match",
-    "value": "data: (?!200\\.0f)\\d",
-    "text": "the arrow that hit the golem bounces on into the zombie it fights, which no arrow reached otherwise"
+    "value": "data: (?:\\d{1,2}|1\\d\\d)(?:\\.\\d+)?f$",
+    "text": "the shot through the owned golem ricochets into a hostile well off the original arrow line"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo ricochetTarget",
+    "op": "match",
+    "value": "contents: 1$",
+    "text": "the golem is already targeting the designated husk in both takes"
    }
   ],
   "expect": {
@@ -2899,7 +3111,8 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:200.0f}",
    "give {actor} minecraft:sweet_berries 4",
-   "execute at {actor} run fill ~-1 ~-1 ~-7 ~1 ~-1 ~-5 minecraft:grass_block"
+   "execute at {actor} run fill ~-1 ~-1 ~-7 ~1 ~-1 ~-5 minecraft:grass_block",
+   "data modify storage adapt:demo bush set value 0b"
   ],
   "prelude": [
    {
@@ -2938,6 +3151,30 @@
    {
     "verb": "wait",
     "ticks": 36
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-4 minecraft:sweet_berry_bush run data modify storage adapt:demo bush set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-5 minecraft:sweet_berry_bush run data modify storage adapt:demo bush set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-6 minecraft:sweet_berry_bush run data modify storage adapt:demo bush set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-7 minecraft:sweet_berry_bush run data modify storage adapt:demo bush set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-8 minecraft:sweet_berry_bush run data modify storage adapt:demo bush set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-9 minecraft:sweet_berry_bush run data modify storage adapt:demo bush set value 1b"
    }
   ],
   "maxTicks": 220,
@@ -2950,9 +3187,9 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} if block ~ ~ ~-6 minecraft:sweet_berry_bush",
+    "command": "data get storage adapt:demo bush",
     "op": "match",
-    "value": "Test passed",
+    "value": "contents: 1b",
     "text": "a sweet berry bush grows where the arrow stuck in the grass"
    }
   ],
@@ -3064,15 +3301,18 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:200.0f}",
    "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:farmland",
-   "execute at {actor} run setblock ~3 ~-1 ~ minecraft:water"
+   "execute at {actor} run setblock ~3 ~-1 ~ minecraft:water",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run tp @s ~ ~ ~-10",
+   "scoreboard objectives add hs dummy",
+   "scoreboard players set #v hs 0"
   ],
   "prelude": [
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     1.5,
-     -12.5
+     2.2,
+     -22.5
     ]
    }
   ],
@@ -3087,6 +3327,14 @@
      "use"
     ],
     "ticks": 26
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #v hs run data get entity @e[type=minecraft:arrow,limit=1,sort=nearest,distance=..40] Motion[2] 100"
    },
    {
     "verb": "mark",
@@ -3119,6 +3367,13 @@
     "op": "match",
     "value": "data: (?!200\\.0f)\\d",
     "text": "the faster arrow lands on the zombie"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #v hs matches ..-345",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the arrow leaves faster than 3.45 blocks a tick (a full draw gives 3.0; farmland adds 30%)"
    }
   ],
   "expect": {
@@ -3217,7 +3472,7 @@
     "probe": "command",
     "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health",
     "op": "match",
-    "value": "data: ([0-2]\\d|3[0-5]|\\d)(\\.\\d+)?f",
+    "value": "data: ([0-3]\\d|\\d)(\\.\\d+)?f",
     "text": "the second arrow, aimed off to the side, still seeks the wounded zombie and hits it"
    }
   ],
@@ -3325,19 +3580,43 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:knockback_resistance base set 1",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:max_health base set 200",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:200.0f}"
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:200.0f}",
+   "execute at {actor} run tp @e[type=minecraft:zombie,distance=..40] ~ ~ ~-2.5",
+   "scoreboard objectives add sa dummy",
+   "scoreboard players set #m1 sa 0",
+   "scoreboard players set #m2 sa 1"
   ],
   "prelude": [
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     1.5,
-     -12.5
+     1.2,
+     -2.0
     ]
    }
   ],
   "beats": [
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #h0 sa run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 1000"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #h1 sa run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 1000"
+   },
    {
     "verb": "wait",
     "ticks": 14
@@ -3351,7 +3630,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 8
+    "ticks": 14
    },
    {
     "verb": "keys",
@@ -3366,18 +3645,62 @@
    },
    {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 20
    },
    {
-    "verb": "wait",
-    "ticks": 60
+    "verb": "command",
+    "text": "execute at {actor} store result score #h2 sa run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 1000"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
    },
    {
     "verb": "wait",
     "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #h3 sa run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 1000"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m1 sa = #h0 sa"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m1 sa -= #h1 sa"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m2 sa = #h2 sa"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m2 sa -= #h3 sa"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players set #k sa 104"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m1 sa *= #k sa"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players set #k sa 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m2 sa *= #k sa"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
    }
   ],
-  "maxTicks": 220,
+  "maxTicks": 260,
   "assert": [
    {
     "probe": "fired",
@@ -3391,6 +3714,13 @@
     "op": "match",
     "value": "data: (?!200\\.0f)\\d",
     "text": "both arrows land on the zombie, building Predator Focus"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #m1 sa matches 1.. if score #m2 sa > #m1 sa",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the punch after two arrow hits deals over 4% more than the punch before them (one Steady Aim stack adds 7%)"
    }
   ],
   "expect": {
@@ -3398,96 +3728,107 @@
   }
  },
  "kinetics-1": {
-  "level": 3,
-  "claim": false,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adaptqa demo cooldown-reset {actor}",
-   "adapt set skill ranged 30 player={actor}",
-   "adapt set skill kinetics 30 player={actor}",
-   "adaptqa demo mutate {actor} ranged kinetics",
-   "adaptqa demo learn {actor} adapt:mutated/ranged/adapt/kinetics/first 3",
-   "adaptqa demo trace {actor} adapt:mutated/ranged/adapt/kinetics/first"
-  ],
-  "set": "ranged-column",
-  "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:bow",
-   "give {actor} minecraft:arrow 16",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:movement_speed base set 0",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:knockback_resistance base set 1",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:max_health base set 200",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:200.0f}",
-   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..8]",
-   "execute at {actor} run kill @e[type=minecraft:zombie,distance=11..20]",
-   "execute at {actor} run setblock ~ ~29 ~ minecraft:stone",
-   "execute at {actor} run tp {actor} ~ ~30 ~-0.3"
-  ],
-  "prelude": [
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.5,
-     -9.5
-    ]
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 20
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "use"
+    "level": 3,
+    "claim": false,
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adaptqa demo cooldown-reset {actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adapt set skill kinetics 30 player={actor}",
+      "adaptqa demo mutate {actor} ranged kinetics",
+      "adaptqa demo learn {actor} adapt:mutated/ranged/adapt/kinetics/first 3",
+      "adaptqa demo trace {actor} adapt:mutated/ranged/adapt/kinetics/first",
+      "adaptqa demo config {actor} adapt:mutated/ranged/adapt/kinetics/first freeDrop 0"
     ],
-    "ticks": 26
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "wait",
-    "ticks": 70
-   },
-   {
-    "verb": "wait",
-    "ticks": 20
-   }
-  ],
-  "maxTicks": 220,
-  "assert": [
-   {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/ranged/adapt/kinetics/first",
-    "op": "changed",
-    "text": "a landed first stamps its cooldown"
-   },
-   {
-    "probe": "command",
-    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health",
-    "op": "match",
-    "value": "data: (1[0-7]\\d|18[0-4])(\\.\\d+)?f",
-    "text": "the plunging arrow hits far harder than a flat shot, taking over 15 health"
-   }
-  ],
-  "expect": {
-   "visual": "From high above, an arrow plunges onto the zombie with the weight of a mace smash and throws the mobs beside it."
+    "set": "arena",
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:bow",
+      "give {actor} minecraft:arrow 16",
+      "execute at {actor} run fill ~-4 ~ ~-9 ~4 ~15 ~1 minecraft:air",
+      "execute at {actor} run fill ~-4 ~-1 ~-9 ~4 ~-1 ~1 minecraft:stone",
+      "execute at {actor} run setblock ~ ~11 ~ minecraft:stone",
+      "execute at {actor} run summon minecraft:husk ~ ~ ~-6 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"plunge_live\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}]}",
+      "execute at {actor} run summon minecraft:husk ~1.5 ~ ~-6 {Silent:1b,PersistenceRequired:1b,Tags:[\"plunge_bystander\"],attributes:[{id:\"minecraft:movement_speed\",base:0d}]}",
+      "execute at {actor} run tp {actor} ~ ~12 ~",
+      "scoreboard objectives add plungeX dummy"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -5.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score #start plungeX run data get entity @e[tag=plunge_bystander,limit=1] Pos[0] 100"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "use"
+        ],
+        "ticks": 25
+      },
+      {
+        "verb": "wait",
+        "ticks": 25
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score #plunge plungeX run data get entity @e[tag=plunge_bystander,limit=1] Pos[0] 100"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players operation #plunge plungeX -= #start plungeX"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "fired",
+        "adaptation": "adapt:mutated/ranged/adapt/kinetics/first",
+        "op": "changed",
+        "text": "a landed first stamps its cooldown"
+      },
+      {
+        "probe": "command",
+        "command": "data get entity @e[type=minecraft:husk,tag=plunge_live,limit=1,sort=nearest] Health",
+        "op": "match",
+        "value": "data: ([0-9]{1,2}|1[0-7][0-9]|18[0-9])(?:\\.\\d+)?f$",
+        "text": "the connected descending shot actually removes more than ten health, beyond the matched bow shot"
+      },
+      {
+        "probe": "command",
+        "command": "execute if score #plunge plungeX matches 35..",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the nearby husk without self-directed movement is physically thrown east by the descending shot"
+      }
+    ],
+    "expect": {
+      "visual": "From high above, an arrow plunges onto the zombie with the weight of a mace smash and throws the mobs beside it."
+    },
+    "camera": {
+      "x": 10.0,
+      "y": 27.0,
+      "z": 0.5,
+      "yaw": 90,
+      "pitch": 20
+    }
   },
-  "camera": {
-   "x": 10.0,
-   "y": 27.0,
-   "z": 0.5,
-   "yaw": 90,
-   "pitch": 20
-  }
- },
  "kinetics-2": {
   "level": 3,
   "claim": false,
@@ -3507,7 +3848,7 @@
    "scoreboard objectives add adapt_demo dummy",
    "scoreboard players set #max adapt_demo 0",
    "execute store result score #base adapt_demo run data get entity {actor} Pos[1] 10",
-   "scoreboard players add #base adapt_demo 25"
+   "scoreboard players add #base adapt_demo 55"
   ],
   "prelude": [
    {
@@ -3653,7 +3994,7 @@
     "command": "execute if score #max adapt_demo > #base adapt_demo",
     "op": "match",
     "value": "Test passed",
-    "text": "the downward shot lifts the archer more than 2.5 blocks above the ground"
+    "text": "the downward shot lifts the archer more than 5.5 blocks above the ground (a jump alone peaks near 3.2)"
    }
   ],
   "expect": {
@@ -4111,7 +4452,8 @@
    "execute at {actor} run kill @e[type=minecraft:zombie,distance=..40]",
    "item replace entity {actor} armor.head with minecraft:golden_helmet",
    "item replace entity {actor} weapon.offhand with minecraft:gold_ingot 8",
-   "execute at {actor} run summon minecraft:piglin ~ ~ ~-8 {PersistenceRequired:1b}",
+   "adaptqa proof exploit {actor} mob piglin custom 0 0 -8 0 ai wild",
+   "execute at {actor} positioned ~ ~ ~-8 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {Tags:[\"adaptexploit\",\"adaptnatural\"],PersistenceRequired:1b}",
    "execute at {actor} as @e[type=minecraft:piglin,distance=..40] run attribute @s minecraft:movement_speed base set 0"
   ],
   "prelude": [
@@ -4419,7 +4761,20 @@
   ],
   "expect": {
    "visual": "Drawing a bow under a roof outlines the ore ahead of you along your aim."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the ore along the aim is shown as a glowing block copy",
+    "probe": "client",
+    "path": [
+     "seen",
+     "spawn",
+     "minecraft:block_display"
+    ],
+    "op": "after>=",
+    "value": 1
+   }
+  ]
  },
  "rift-1": {
   "level": 3,
@@ -4879,7 +5234,8 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:bow",
    "give {actor} minecraft:arrow 16",
-   "data modify storage adapt:demo cy set value 9999"
+   "data modify storage adapt:demo cy set value 9999",
+   "scoreboard objectives add adaptdemo dummy"
   ],
   "prelude": [
    {
@@ -4946,7 +5302,19 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} store result storage adapt:demo cy int 1 run data get entity @e[tag=adapt_swim,limit=1] Pos[1] 100"
+    "text": "execute at {actor} store result score #cy adaptdemo run data get entity @e[tag=adapt_swim,limit=1] Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #ay adaptdemo run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #cy adaptdemo -= #ay adaptdemo"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo cy int 1 run scoreboard players get #cy adaptdemo"
    },
    {
     "verb": "wait",
@@ -4981,8 +5349,8 @@
     "probe": "command",
     "command": "data get storage adapt:demo cy",
     "op": "match",
-    "value": "contents: (5[0-4]\\d\\d|55[0-4]\\d|[1-4]\\d\\d\\d)$",
-    "text": "the struck cow is dragged more than a block and a half under the pool surface at y 57"
+    "value": "contents: -(1[5-9]\\d|[2-5]\\d\\d)$",
+    "text": "the struck cow is dragged more than a block and a half under the pool surface, which is level with the actor's feet; the cow's height minus the actor's, in hundredths"
    }
   ],
   "expect": {
@@ -4999,18 +5367,26 @@
    "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} ranged seaborne",
    "adaptqa demo learn {actor} adapt:mutated/ranged/adapt/seaborne/third 3",
+   "adaptqa demo config {actor} adapt:mutated/ranged/adapt/seaborne/third skipLift 2.0",
    "adaptqa demo trace {actor} adapt:mutated/ranged/adapt/seaborne/third"
   ],
-  "set": "ranged-lane",
+  "set": "runway",
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:bow",
-   "give {actor} minecraft:arrow 16",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:movement_speed base set 0",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:knockback_resistance base set 1",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:max_health base set 200",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:200.0f}",
-   "execute at {actor} run fill ~-4 ~-1 ~-26 ~4 ~-1 ~-2 minecraft:water",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run tp @s ~ ~ ~-17.5"
+   "execute at {actor} run tp @e[type=#minecraft:undead,distance=..25] ~ -200 ~",
+   "execute at {actor} run fill ~-5 ~-2 ~-21 ~5 ~-2 ~4 minecraft:stone",
+   "execute at {actor} run fill ~-5 ~-1 ~-21 ~5 ~5 ~4 minecraft:air",
+   "execute at {actor} run fill ~-4 ~-1 ~-1 ~4 ~-1 ~4 minecraft:stone",
+   "execute at {actor} run fill ~-5 ~-1 ~-15 ~-4 ~ ~-2 minecraft:stone",
+   "execute at {actor} run fill ~4 ~-1 ~-15 ~5 ~ ~-2 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~-1 ~-21 ~4 ~ ~-14 minecraft:stone",
+   "execute at {actor} run fill ~-3 ~-1 ~-13 ~3 ~ ~-2 minecraft:water",
+   "item replace entity {actor} hotbar.0 with minecraft:bow",
+   "item replace entity {actor} hotbar.1 with minecraft:arrow 8",
+   "scoreboard objectives add arrowBounce dummy",
+   "scoreboard players set #bounce arrowBounce 0",
+   "scoreboard players set #vertical arrowBounce 0",
+   "execute at {actor} run kill @e[type=minecraft:arrow,distance=..28]",
+   "scoreboard players set #best arrowBounce 0"
   ],
   "prelude": [
    {
@@ -5021,34 +5397,156 @@
   ],
   "beats": [
    {
-    "verb": "wait",
-    "ticks": 14
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 14,
+    "ticks": 4
    },
    {
-    "verb": "keys",
-    "hold": [
-     "use"
-    ],
-    "ticks": 26
+    "verb": "wait",
+    "ticks": 16
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "wait",
-    "ticks": 4
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 16
    },
    {
     "verb": "wait",
-    "ticks": 60
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] store result score #vertical arrowBounce run data get entity @s Motion[1] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #best arrowBounce > #vertical arrowBounce"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get entity @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] Pos"
    },
    {
     "verb": "wait",
-    "ticks": 36
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] store result score #vertical arrowBounce run data get entity @s Motion[1] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #best arrowBounce > #vertical arrowBounce"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get entity @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] Pos"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] store result score #vertical arrowBounce run data get entity @s Motion[1] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #best arrowBounce > #vertical arrowBounce"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get entity @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] Pos"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] store result score #vertical arrowBounce run data get entity @s Motion[1] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #best arrowBounce > #vertical arrowBounce"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get entity @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] Pos"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] store result score #vertical arrowBounce run data get entity @s Motion[1] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #best arrowBounce > #vertical arrowBounce"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get entity @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] Pos"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] store result score #vertical arrowBounce run data get entity @s Motion[1] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #best arrowBounce > #vertical arrowBounce"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get entity @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] Pos"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] store result score #vertical arrowBounce run data get entity @s Motion[1] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #best arrowBounce > #vertical arrowBounce"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get entity @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] Pos"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] store result score #vertical arrowBounce run data get entity @s Motion[1] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #best arrowBounce > #vertical arrowBounce"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get entity @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] Pos"
    }
   ],
-  "maxTicks": 220,
+  "maxTicks": 190,
   "assert": [
    {
     "probe": "fired",
@@ -5057,15 +5555,26 @@
     "text": "a landed third stamps its cooldown"
    },
    {
+    "probe": "client",
+    "path": [
+     "seen",
+     "spawn",
+     "minecraft:arrow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "text": "both clients saw the genuinely released arrow"
+   },
+   {
     "probe": "command",
-    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health",
+    "command": "scoreboard players get #best arrowBounce",
     "op": "match",
-    "value": "data: (?!200\\.0f)\\d",
-    "text": "the arrow skipped across the lake and reached the zombie on the far shore"
+    "value": "has (?:[5-9]\\d|[1-9]\\d{2,}) ",
+    "text": "the shallow downward arrow gained upward velocity after crossing the pool edge"
    }
   ],
   "expect": {
-   "visual": "An arrow loosed low over a lake skips off the water and carries on to a zombie on the far shore."
+   "visual": "A real shallow bow shot reverses vertical direction when it skips off the pool."
   }
  },
  "stealth-1": {
@@ -5143,6 +5652,13 @@
     "op": "match",
     "value": "data: (?!200\\.0f)\\d",
     "text": "the hidden archer's arrow lands on the zombie"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: (\\d{1,2}|1[0-8]\\d)(\\.\\d+)?f",
+    "text": "the hidden arrow takes more than 10 health (a plain arrow takes at most 9.8; Silent Shot multiplies it by 1.8)"
    }
   ],
   "expect": {
@@ -5654,7 +6170,10 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:200.0f}",
    "execute at {actor} run summon minecraft:wolf ~2 ~ ~-1 {Tags:[\"pw\"]}",
-   "execute at {actor} run data modify entity @e[type=minecraft:wolf,tag=pw,limit=1] Owner set from entity {actor} UUID"
+   "execute at {actor} run data modify entity @e[type=minecraft:wolf,tag=pw,limit=1] Owner set from entity {actor} UUID",
+   "scoreboard objectives add tm dummy",
+   "scoreboard players set #m tm 0",
+   "scoreboard players set #p tm 0"
   ],
   "prelude": [
    {
@@ -5684,14 +6203,518 @@
    },
    {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #p tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
    },
    {
     "verb": "wait",
-    "ticks": 100
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #n tm run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm -= #n tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #m tm > #p tm"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #p tm = #n tm"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
    }
   ],
-  "maxTicks": 224,
+  "maxTicks": 400,
   "assert": [
    {
     "probe": "fired",
@@ -5705,6 +6728,13 @@
     "op": "match",
     "value": "Test passed",
     "text": "your wolf ran down the field to the marked zombie"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #m tm matches 501..",
+    "op": "match",
+    "value": "Test passed",
+    "text": "one wolf bite on the marked zombie takes more than 5 health (a plain tame wolf bite takes about 3.9)"
    }
   ],
   "expect": {
@@ -5734,7 +6764,7 @@
   "prelude": [
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:horse ~ ~ ~ {Tags:[\"hr\"],Tame:1b,Variant:0,equipment:{saddle:{id:\"minecraft:saddle\",count:1}},attributes:[{id:\"minecraft:movement_speed\",base:0.33d},{id:\"minecraft:max_health\",base:30.0d}],Health:30.0f,Rotation:[180.0f,0.0f]}"
+    "text": "execute at {actor} run summon minecraft:horse ~ ~ ~ {Tags:[\"hr\"],Tame:1b,Variant:0,attributes:[{id:\"minecraft:movement_speed\",base:0.33d},{id:\"minecraft:max_health\",base:30.0d}],Health:30.0f,Rotation:[180.0f,0.0f]}"
    },
    {
     "verb": "command",
@@ -5762,28 +6792,33 @@
    {
     "verb": "press",
     "hold": [
-     "forward"
+     "use"
     ],
-    "ticks": 70
+    "ticks": 60
    },
    {
     "verb": "wait",
-    "ticks": 15
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "use"
-    ],
     "ticks": 26
    },
    {
-    "verb": "wait",
-    "ticks": 24
+    "verb": "command",
+    "text": "data merge entity @e[tag=hr,limit=1] {Motion:[0.0d,0.0d,-1.5d]}"
    },
    {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [],
+    "off": [
+     "use"
+    ],
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
    },
    {
     "verb": "wait",
@@ -5817,7 +6852,21 @@
   ],
   "expect": {
    "visual": "Galloping on your own horse, you loose an arrow that flies faster and hits harder."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the galloping shot bursts a puff of wind as it takes the horse speed",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:cloud"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ]
  },
  "taming-3": {
   "level": 3,
@@ -5886,7 +6935,21 @@
   ],
   "expect": {
    "visual": "With your parrot beside you, drawing the bow outlines the zombie hiding behind the wall."
-  }
+  },
+  "proofAssert": [
+   {
+    "text": "the zombie behind the wall glows for the archer while the bow is drawn",
+    "probe": "client",
+    "path": [
+     "seen",
+     "flag",
+     "glow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "who": "mob"
+   }
+  ]
  },
  "tragoul-1": {
   "level": 3,
@@ -6363,6 +7426,7 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:knockback_resistance base set 1",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:200.0f}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run tp @s ~ ~ ~-30",
    "item replace entity {actor} armor.head with minecraft:air",
    "item replace entity {actor} armor.chest with minecraft:air",
    "item replace entity {actor} armor.legs with minecraft:air",
@@ -6373,8 +7437,8 @@
     "verb": "lookAt",
     "offset": [
      0.5,
-     1.5,
-     -12.5
+     2.3,
+     -42.5
     ]
    }
   ],
@@ -6389,6 +7453,14 @@
      "use"
     ],
     "ticks": 26
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..30] run data merge entity @s {crit:0b}"
    },
    {
     "verb": "mark",
@@ -6421,10 +7493,211 @@
     "op": "match",
     "value": "data: (?!200\\.0f)\\d",
     "text": "the unarmored archer's heavy arrow lands on the zombie"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: (\\d{1,2}|1[0-5]\\d|16[0-8])(\\.\\d+)?f",
+    "text": "the non-crit heavy arrow takes more than 31 health (plain Stormshot takes about 28; Bare Draw adds 24%)"
    }
   ],
   "expect": {
    "visual": "With no armor on, your heavy arrows hit harder."
+  }
+ },
+ "agility-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill ranged 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} ranged agility",
+   "adaptqa demo learn {actor} adapt:mutated/ranged/adapt/agility/first 3"
+  ],
+  "set": "ranged-lane",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:bow",
+   "give {actor} minecraft:arrow 16",
+   "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:water",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #ad adaptdemo 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~16 ~"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute store success score #ad adaptdemo if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:slow_falling\"}]}]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "execute if score #ad adaptdemo matches 1",
+    "op": "match",
+    "value": "Test passed",
+    "text": "drawing the bow in the air slows the fall"
+   }
+  ],
+  "proofAssert": [
+   {
+    "text": "the air shot leaves a puff of cloud",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:cloud"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ],
+  "expect": {
+   "visual": "Dropped from high above the lane, the archer draws in mid-air, hangs while drawing and looses a fully drawn arrow before splashing down."
+  }
+ },
+ "chronos-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill ranged 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} ranged chronos",
+   "adaptqa demo learn {actor} adapt:mutated/ranged/adapt/chronos/first 3"
+  ],
+  "set": "ranged-range",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:bow",
+   "give {actor} minecraft:arrow 16",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #rs adaptdemo 0"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.5,
+     -39.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 26
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #rs adaptdemo if entity @e[type=minecraft:arrow,distance=..48]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/ranged/adapt/chronos/first",
+    "op": "changed",
+    "text": "a fully drawn shot stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #rs adaptdemo matches 2..",
+    "op": "match",
+    "value": "Test passed",
+    "text": "one arrow loosed, two arrows down the range: the replay flew the same path"
+   }
+  ],
+  "proofAssert": [
+   {
+    "text": "a second arrow appears where the first left",
+    "probe": "client",
+    "path": [
+     "seen",
+     "spawn",
+     "minecraft:arrow"
+    ],
+    "op": "after>=",
+    "value": 2,
+    "since": "trigger"
+   },
+   {
+    "text": "end rod sparks mark the replay",
+    "probe": "client",
+    "path": [
+     "seen",
+     "particle",
+     "minecraft:end_rod"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger"
+   }
+  ],
+  "expect": {
+   "visual": "A fully drawn arrow flies at the target, and a moment later a second arrow leaves from the same spot on the same path."
   }
  }
 }

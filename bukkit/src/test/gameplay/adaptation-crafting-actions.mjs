@@ -1,3 +1,5 @@
+import { fixtureJson } from './fixture-json.mjs'
+
 function count(state, type) {
     return state.crafting.inventory.reduce((total, value) => total + (value.type === `minecraft:${type}` ? value.amount : 0), 0)
 }
@@ -14,7 +16,11 @@ async function prepare(input, held) {
 }
 
 async function click(input, slot, button = 0, mode = 0) {
-    await input.actor.bot.clickWindow(slot, button, mode)
+    const window = input.actor.bot.currentWindow
+    const held = window?.slots[slot]?.name ?? 'empty'
+    await input.actor.bot.clickWindow(slot, button, mode).catch(error => {
+        throw new Error(`click slot ${slot} (${held}, button ${button}, mode ${mode}) of ${window?.type ?? 'no window'}, grid ${JSON.stringify(window?.slots.slice(0, 10).map(item => item?.name ?? null))}: ${error.message}`)
+    })
     await input.actor.bot.waitForTicks(2)
 }
 
@@ -231,6 +237,10 @@ async function smartShape(input) {
 }
 
 async function placePlane(input) {
+    // The plane is capped by the player's Limit preference (half places four of eight); start from the defaults.
+    const command = 'reset adapt:architect/placement'
+    const preferences = (await fixtureJson(input.context, `/adaptqa preferences ${input.actor.bot.username} ${command}`, 'PREFERENCES reset', 10000)).settings
+    input.context.expect(preferences.some(setting => setting.id === 'limit' && setting.value === 'FULL'), `Placement limit preference is full (${JSON.stringify(preferences)})`)
     const before = await input.snapshot()
     const source = input.actor.bot.blockAt(input.actor.bot.entity.position.clone().set(3, 101, 0))
     await input.actor.bot.lookAt(source.position.offset(0, 0.5, 0.5), true)
@@ -239,8 +249,27 @@ async function placePlane(input) {
     await input.actor.bot.waitForTicks(12)
     await input.actor.bot.placeBlock(source, input.actor.bot.entity.position.clone().set(-1, 0, 0))
     await input.actor.bot.waitForTicks(6)
+    let after = await input.snapshot()
+    // The copied plane lands as a paced build batch; give it a second to finish before reading the face.
+    for (let waited = 0; waited < 20 && !after.crafting.placement.every(value => value === 'minecraft:oak_planks'); waited += 2) {
+        await input.actor.bot.waitForTicks(2)
+        after = await input.snapshot()
+    }
     input.actor.bot.setControlState('sneak', false)
-    return { before, after: await input.snapshot() }
+    return { before, after, preferences: preferences.map(setting => `${setting.id}=${setting.value}`) }
+}
+
+const THRIFTY_MAX_LEVEL = 5
+const THRIFTY_MATERIALS = ['oak_planks', 'cobblestone', 'iron_ingot', 'redstone']
+
+/** Ingredient units the sixteen-piston craft left behind, read across that craft alone. */
+function complexRefunds(state) {
+    return THRIFTY_MATERIALS.reduce((total, material) => total + count(state.complex.after, material) - count(state.complex.before, material), 0)
+}
+
+function bonusDurability(state) {
+    return state.after.crafting.inventory.filter(value => value.type === 'minecraft:wooden_shovel')
+        .reduce((best, value) => Math.max(best, value.maxDamage - value.baseMaxDamage), 0)
 }
 
 export const craftingBehaviorCases = new Map([
@@ -256,16 +285,20 @@ export const craftingBehaviorCases = new Map([
     ['adapt:crafting/thrifty_hands', {
         stage: 'craft-thrifty', sound: 'minecraft:entity.item.pickup', soundVolume: 0.4, soundPitch: 1.6, particle: 'crit',
         prepare: input => prepare(input), trigger: async input => {
-            const simple = await craft(input, { output: 'oak_planks', grid: [[1, 'oak_log', 20]], trials: 20, stackOutput: true })
+            // Four runs of every scenario outlast the case budget: below maximum level only the refund count is measured.
+            const level = (await input.snapshot()).learned['adapt:crafting/thrifty_hands'] ?? 0
+            const full = level === 0 || level >= THRIFTY_MAX_LEVEL
+            const simple = full ? await craft(input, { output: 'oak_planks', grid: [[1, 'oak_log', 20]], trials: 20, stackOutput: true }) : null
             const complex = await craft(input, { output: 'piston', grid: [[1, 'oak_planks', 16], [2, 'oak_planks', 16], [3, 'oak_planks', 16], [4, 'cobblestone', 16], [6, 'cobblestone', 16], [7, 'cobblestone', 16], [9, 'cobblestone', 16], [5, 'iron_ingot', 16], [8, 'redstone', 16]], trials: 16, stackOutput: true })
-            const blocked = await blockedThrifty(input)
-            return { before: simple.before, after: complex.after, simple, complex, blocked }
+            const blocked = level >= THRIFTY_MAX_LEVEL ? await blockedThrifty(input) : null
+            return { level, before: simple?.before ?? complex.before, after: complex.after, simple, complex, blocked }
         },
+        quantity: ({ unlearned, active }) => complexRefunds(active) - complexRefunds(unlearned),
         verify: ({ context, unlearned, active }) => {
+            context.expect(active.simple && active.blocked, `Single-material and blocked crafts run at maximum level (ran at level ${active.level})`)
             context.expect(count(unlearned.simple.after, 'oak_log') === 0 && count(active.simple.after, 'oak_log') === 0, 'Single-material recipes consume every input and never refund logs')
             context.expect(count(unlearned.after, 'piston') === 16 && count(active.after, 'piston') === 16, 'Both players craft the exact sixteen-piston output')
-            const materials = ['oak_planks', 'cobblestone', 'iron_ingot', 'redstone']
-            const refunds = materials.reduce((total, material) => total + count(active.after, material) - count(unlearned.after, material), 0)
+            const refunds = THRIFTY_MATERIALS.reduce((total, material) => total + count(active.after, material) - count(unlearned.after, material), 0)
             context.expect(refunds > 0 && refunds <= 16, 'Sixteen eligible crafts return between one and sixteen actual ingredient units')
             context.expect(active.blocked.attempts === 16 && active.blocked.refunded === 0, 'Sixteen full-inventory shift-clicks yield no output and no input refunds')
             return report(['single-material recipes never refund', 'eligible crafts preserve exact output and refund at most one ingredient unit per click; no-refund probability 0.4^16', 'blocked full-inventory shift crafting consumes no input and returns no ingredient'], unlearned, active)
@@ -274,6 +307,7 @@ export const craftingBehaviorCases = new Map([
     ['adapt:crafting/provisioner', {
         stage: 'craft-provision', sound: 'minecraft:entity.generic.eat', soundVolume: 0.4, soundPitch: 1.5, particle: 'crit',
         prepare: input => prepare(input), trigger: input => craft(input, { output: 'bread', grid: [[1, 'wheat', 12], [2, 'wheat', 12], [3, 'wheat', 12]], trials: 12 }),
+        quantity: ({ unlearned, active }) => count(active.after, 'bread') - count(unlearned.after, 'bread'),
         verify: ({ context, unlearned, active }) => {
             context.expect(count(unlearned.after, 'bread') === 12, 'Twelve control recipes yield twelve bread')
             context.expect(count(active.after, 'bread') > 12 && count(active.after, 'wheat') === 0, 'Learned recipes create bonus real food from the same ingredients')
@@ -283,6 +317,7 @@ export const craftingBehaviorCases = new Map([
     ['adapt:crafting/masterwork', {
         stage: 'craft-masterwork', sound: 'minecraft:block.anvil.use', soundVolume: 0.5, soundPitch: 1.3, particle: 'crit',
         prepare: input => prepare(input), trigger: input => craft(input, { output: 'wooden_shovel', grid: [[2, 'oak_planks', 12], [5, 'stick', 12], [8, 'stick', 12]], trials: 12 }),
+        quantity: ({ active }) => bonusDurability(active),
         verify: ({ context, unlearned, active }) => {
             const control = unlearned.after.crafting.inventory.filter(value => value.type === 'minecraft:wooden_shovel')
             const tools = active.after.crafting.inventory.filter(value => value.type === 'minecraft:wooden_shovel')
@@ -365,8 +400,9 @@ export const craftingBehaviorCases = new Map([
         },
     }],
     ['adapt:architect/placement', {
-        stage: 'craft-placement', sound: 'minecraft:block.amethyst_block.place', soundVolume: 0.5, soundPitch: 1.65,
+        stage: 'craft-placement', sound: 'minecraft:block.amethyst_block.place', soundVolume: 0.5, soundPitch: 1.6,
         particle: 'dust', particleColor: 0x55FFFF, particleCount: 1, particleOffset: 0, particleY: 101.5,
+        rig: {}, particleOptional: 'the landing cue draws a blueprint display rig, not dust',
         prepare: input => prepare(input, 'oak_planks'), trigger: placePlane,
         verify: ({ context, unlearned, active }) => {
             context.expect(unlearned.after.crafting.placement.filter(value => value === 'minecraft:oak_planks').length === 1, 'Control sneak placement creates one block')

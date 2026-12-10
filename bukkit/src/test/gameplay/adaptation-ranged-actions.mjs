@@ -156,6 +156,8 @@ export const rangedBehaviorCases = new Map([
         stage: 'ranged', negativeWindowTicks: 20,
         description: 'fully drawn bow launches a faster physical arrow',
         prepare: prepareBow, trigger: launchForward,
+        // The speed multiplier grows with level; the natural draw speed is noise.
+        quantity: ({ active }) => active.launch.speed / active.launch.initialSpeed - 1,
         sound: 'minecraft:entity.snowball.throw', soundVolume: 0.75, soundPitch: 1.2, particle: 'dust',
         async verify({ context, unlearned, active }) {
             const ratio = active.launch.speed / active.launch.initialSpeed
@@ -169,6 +171,11 @@ export const rangedBehaviorCases = new Map([
         stage: 'ranged', negativeWindowTicks: 20,
         description: 'fully drawn bow launches a slower heavy arrow',
         prepare: prepareBow, trigger: launchForward,
+        // The velocity factor kept rises with level (the penalty shrinks); an unpenalised launch counts as no heavy draw.
+        quantity: ({ active }) => {
+            const ratio = active.launch.speed / active.launch.initialSpeed
+            return Math.abs(ratio - 1) < 0.000001 ? 0 : ratio
+        },
         sound: 'minecraft:item.crossbow.shoot', soundVolume: 0.4, soundPitch: 0.6, particle: 'dust',
         async verify({ context, unlearned, active }) {
             const ratio = active.launch.speed / active.launch.initialSpeed
@@ -181,7 +188,20 @@ export const rangedBehaviorCases = new Map([
     ['adapt:ranged/piercing', {
         stage: 'ranged-dual-target', negativeWindowTicks: 20,
         description: 'one bow arrow passes through the first cow and damages the second',
-        prepare: prepareBow, trigger: shootTargets,
+        prepare: prepareBow,
+        async trigger(input) {
+            const before = await input.snapshot()
+            const { actor, context } = input
+            const target = actor.bot.entities[before.ranged.targets.second?.entityId]
+            context.expect(Boolean(target), 'The rear cow is visible to the shooter')
+            const aim = target.position.offset(0, 1.2, 0)
+            await actor.bot.lookAt(aim, true)
+            await actor.bot.waitForTicks(3)
+            const shot = await shoot(input, aim)
+            return { ...shot, before: before.ranged.targets }
+        },
+        // The pierce level equals the adaptation level (RangedShots.pierce); cow health after a hit is noise.
+        quantity: ({ active }) => active.launch.pierceLevel,
         sound: 'minecraft:entity.arrow.hit', soundVolume: 0.8, soundPitch: 1.24,
         particle: 'dust', particleColor: 16777215,
         async verify({ context, unlearned, active }) {
@@ -197,6 +217,8 @@ export const rangedBehaviorCases = new Map([
         stage: 'ranged', negativeWindowTicks: 20,
         description: 'firing a bow during a real jump pushes the shooter backward',
         prepare: prepareBow, trigger: launchAirborne,
+        // Backward recoil grows with level; the arrow's launch speed is noise.
+        quantity: ({ active }) => Math.max(0, active.location.z - active.origin.z),
         sound: 'minecraft:item.armor.equip_turtle', soundVolume: 1, soundPitch: 0.75, particle: 'cloud',
         async verify({ context, unlearned, active }) {
             const control = unlearned.location.z - unlearned.origin.z

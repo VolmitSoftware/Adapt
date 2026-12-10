@@ -1,10 +1,22 @@
 import { versionEntry } from './version-catalog.mjs'
-import { contentSince } from './version-ids.mjs'
 
 /** Configured bound scale, or 1 where the version catalog lists the adaptation without the scale attribute. */
 function boundScale(name, configured) {
     const entry = versionEntry(name)
     return entry?.status === 'partial' && entry.reason.includes('attribute minecraft:scale') ? 1 : configured
+}
+
+/** Waits at least minTicks, then up to timeoutMs more for done(state); a timeout is a normal outcome (unlearned controls never settle). */
+async function settle(input, read, done, minTicks, timeoutMs, label) {
+    await input.actor.bot.waitForTicks(minTicks)
+    let state = await read()
+    if (done(state)) return state
+    try {
+        await input.context.waitUntil(async () => done(state = await read()), { label, timeoutMs, intervalMs: 250 })
+    } catch (error) {
+        input.context.signal?.throwIfAborted()
+    }
+    return state
 }
 
 async function visibleGolem(input, key, label) {
@@ -24,16 +36,28 @@ function bindGolem(key, label, aimHeight) {
     return async input => {
         const { actor, snapshot } = input
         const golem = await visibleGolem(input, key, label)
-        actor.bot.setControlState('sneak', true)
+        // Binding charges a level tithe below level 5 (titheSnowByLevel 1,1,1,1,0); after a proof reset the actor holds 0 levels.
+        await input.context.command(`/xp set ${actor.bot.username} 5 levels`, /experience levels/i, 5000)
+        const notices = []
+        const onNotice = text => notices.push(String(text))
+        actor.bot.on('actionBar', onNotice)
+        actor.bot.on('messagestr', onNotice)
         try {
-            await actor.bot.waitForTicks(4)
-            await actor.bot.lookAt(golem.position.offset(0, aimHeight, 0), true)
-            sneakInteract(actor.bot, golem)
-            await actor.bot.waitForTicks(70)
+            actor.bot.setControlState('sneak', true)
+            try {
+                await actor.bot.waitForTicks(4)
+                await actor.bot.lookAt(golem.position.offset(0, aimHeight, 0), true)
+                sneakInteract(actor.bot, golem)
+            } finally {
+                actor.bot.setControlState('sneak', false)
+            }
+            // The ritual takes 4 s at level 1 down to 2 s at level 5 (ritualSecondsByLevel), so wait for the binding to settle.
+            const state = await settle(input, async () => (await snapshot()).golemancy[key], current => Boolean(current?.bound), 70, 4000, `golemancy ${label} ritual settles`)
+            return state && { ...state, notices: notices.slice(-6) }
         } finally {
-            actor.bot.setControlState('sneak', false)
+            actor.bot.off('actionBar', onNotice)
+            actor.bot.off('messagestr', onNotice)
         }
-        return (await snapshot()).golemancy[key]
     }
 }
 
@@ -72,6 +96,9 @@ async function placeNode(input) {
     await context.waitUntil(() => actor.bot.blockAt(position)?.name === 'chest', {
         label: 'golemancy node chest available', timeoutMs: 5000,
     })
+    // Staging clears the previous run's node, which flies its item back a few ticks later: count from what is held now.
+    await actor.bot.waitForTicks(20)
+    const nodeItemsBefore = (await snapshot()).golemancy.node.nodeItems
     actor.bot.setControlState('sneak', true)
     try {
         await actor.bot.waitForTicks(4)
@@ -80,7 +107,8 @@ async function placeNode(input) {
     } finally {
         actor.bot.setControlState('sneak', false)
     }
-    return (await snapshot()).golemancy.node
+    const node = (await snapshot()).golemancy.node
+    return { ...node, nodeItemsBefore, used: nodeItemsBefore - node.nodeItems }
 }
 
 async function loadPlinth(input) {
@@ -93,19 +121,28 @@ async function loadPlinth(input) {
         actor.bot.setControlState('sneak', true)
         try {
             await actor.bot.waitForTicks(4)
+            // The plinth only takes a rune from a sneaking player; under load the sneak can reach the server after the click.
+            await context.waitUntil(async () => (await snapshot()).sneaking, { label: 'server sees the actor sneaking at the plinth', timeoutMs: 3000, intervalMs: 50 })
             await actor.bot.activateBlock(actor.bot.blockAt(center))
             await actor.bot.waitForTicks(20)
         } finally {
             actor.bot.setControlState('sneak', false)
         }
     }
-    await sneakClick()
-    const loaded = (await snapshot()).golemancy.plinth
-    actor.bot.setQuickBarSlot(1)
-    await actor.bot.waitForTicks(2)
-    await sneakClick()
-    const retrieved = (await snapshot()).golemancy.plinth
-    return { loaded, retrieved }
+    // A refused load (plinth chunk not indexed, protected, occupied) is told to the player; keep it for the report.
+    const messages = []
+    const onMessage = message => messages.push(message.toString())
+    actor.bot.on('message', onMessage)
+    try {
+        const held = actor.bot.heldItem?.name ?? null
+        await sneakClick()
+        const loaded = (await snapshot()).golemancy.plinth
+        actor.bot.setQuickBarSlot(1)
+        await actor.bot.waitForTicks(2)
+        await sneakClick()
+        const retrieved = (await snapshot()).golemancy.plinth
+        return { loaded, retrieved, held, messages: [...new Set(messages)] }
+    } finally { actor.bot.off('message', onMessage) }
 }
 
 async function mendGolem(input) {
@@ -131,12 +168,18 @@ async function packGolem(input) {
         actor.bot.setControlState('sneak', false)
     }
     if (actor.bot.currentWindow) actor.bot.closeWindow(actor.bot.currentWindow)
-    const state = (await snapshot()).golemancy
+    // Level 1 channels for 2 s (channelSecondsByLevel) while the Crook stays held; higher levels pack at once.
+    const state = await settle(input, async () => (await snapshot()).golemancy, current => current.dormantGolems > 0, 0, 4000, 'stasis channel settles')
     return { golem: state.golem ?? null, dormantGolems: state.dormantGolems }
 }
 
 async function infuseHeart(input) {
     const { context, actor, snapshot } = input
+    const approach = actor.bot.entity.position.clone().set(2.5, 100, 2.5)
+    await context.command(`/tp ${actor.bot.username} 2.5 100 2.5`, /Teleported/)
+    await context.waitUntil(() => actor.bot.entity.position.distanceTo(approach) < 0.05, {
+        label: 'actor stands within reach of all plinth sockets', timeoutMs: 5000,
+    })
     const center = actor.bot.entity.position.clone().set(2, 100, 3)
     await context.waitUntil(() => actor.bot.blockAt(center)?.name === 'lodestone', {
         label: 'golemancy plinth lodestone available', timeoutMs: 5000,
@@ -199,7 +242,8 @@ export const golemancyBehaviorCases = new Map([
     }],
     ['adapt:golem/frost_frame', {
         stage: 'golemancy-binding', trigger: bind, prerequisites: [{ name: 'adapt:golem/animus_binding', level: 5 }],
-        prepare: ({ equip }) => equip('firework_star'), particle: 'snowflake',
+        // The binding ritual itself draws single snowflakes and a four-flake burst; the frost shard shatter is an eight-flake burst.
+        prepare: ({ equip }) => equip('firework_star'), particle: 'snowflake', particleCount: 8, particleOffset: 0.2,
         description: 'binding a snow golem with Frost Frame learned raises its maximum health and heals it by the bonus',
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.bound && unlearned.boundToPlayer, 'The snow golem binds while Frost Frame is unlearned')
@@ -392,11 +436,12 @@ export const golemancyBehaviorCases = new Map([
     }],
     ['adapt:golem/runic_augments', {
         stage: 'golemancy-plinth', trigger: loadPlinth, prerequisites: [{ name: 'adapt:golem/animus_binding', level: 2 }],
-        prepare: ({ equip }) => equip(contentSince('item', 'scrape_pottery_sherd') ? 'plenty_pottery_sherd' : 'scrape_pottery_sherd'),
+        prepare: ({ equip }) => equip('plenty_pottery_sherd'),
         description: 'sneak-right-clicking an Animus Plinth lodestone with a Blank Rune places it on the plinth, and an empty-hand sneak-right-click takes it back',
         async verify({ context, unlearned, active }) {
             context.expect(!unlearned.loaded.center && unlearned.loaded.blankRunes === 1, 'Without Runic Augments the plinth takes nothing and the Blank Rune stays with the player')
-            context.expect(active.loaded.center === 'blank_rune' && active.loaded.blankRunes === 0, 'With Runic Augments the Blank Rune moves onto the lodestone')
+            context.expect(active.loaded.center === 'blank_rune' && active.loaded.blankRunes === 0,
+                `With Runic Augments the Blank Rune moves onto the lodestone (held ${active.held}; told ${JSON.stringify(active.messages)})`)
             context.expect(!active.retrieved.center && active.retrieved.blankRunes === 1, 'An empty-hand sneak-right-click takes the Blank Rune back')
             return {
                 assertions: ['unlearned click leaves the plinth empty and keeps the Blank Rune', 'learned click loads the Blank Rune onto the lodestone and an empty-hand click returns it'],
@@ -409,12 +454,13 @@ export const golemancyBehaviorCases = new Map([
         prepare: ({ equip }) => equip('brick'),
         description: 'sneak-right-clicking the top of a chest with a Deposit Node anchors the node there and uses up one node item',
         sound: 'minecraft:block.amethyst_block.place', soundVolume: 0.6, soundPitch: 1.4, particle: 'end_rod', particleCount: 8, particleOffset: 0.2,
+        quantity: ({ active }) => Number(active?.used),
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.nodes === 0, 'Unlearned sneak-right-click anchors no node')
-            context.expect(unlearned.nodeItems === 2, 'Unlearned player keeps both Deposit Nodes')
+            context.expect(unlearned.used === 0, 'Unlearned player keeps every Deposit Node')
             context.expect(active.nodes === 1 && active.type === 'deposit' && active.face === 'UP', 'Learned sneak-right-click anchors a Deposit Node to the top of the chest')
             context.expect(active.ownedByPlayer, 'The anchored node belongs to the player')
-            context.expect(active.nodeItems === 1, 'Placing the node uses up one Deposit Node')
+            context.expect(active.used === 1, 'Placing the node uses up one Deposit Node')
             return {
                 assertions: ['unlearned click anchors nothing and keeps both nodes', 'learned click anchors one player-owned Deposit Node on the chest top and uses one item'],
                 measurements: { unlearned, active },

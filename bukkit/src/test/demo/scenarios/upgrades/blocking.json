@@ -83,88 +83,220 @@
     ]
   },
   "adapt:blocking/upgrade/living_wall": {
-    "set": "arena",
-    "level": 3,
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill blocking 30 player={actor}",
-      "adapt set skill herbalism 30 player={actor}",
-      "adaptqa demo mutate {actor} blocking herbalism",
-      "adaptqa demo learn {actor} adapt:blocking/upgrade/living_wall 3"
+  "set": "arena",
+  "level": 3,
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adapt set skill blocking 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking herbalism",
+   "adaptqa demo learn {actor} adapt:blocking/upgrade/living_wall 3",
+   "adaptqa demo config {actor} adapt:blocking/upgrade/living_wall durationMillisBase 4000",
+   "adaptqa demo config {actor} adapt:blocking/upgrade/living_wall durationMillisPerLevel 0",
+   "adaptqa demo config {actor} adapt:blocking/upgrade/living_wall cooldownMillisBase 1000",
+   "adaptqa demo config {actor} adapt:blocking/upgrade/living_wall cooldownMillisPerLevel 0"
+  ],
+  "pre": [
+   "clear {actor} minecraft:shield",
+   "execute at {actor} run kill @e[type=minecraft:marker,tag=living_wall_center,distance=..12]",
+   "item replace entity {actor} weapon.offhand with minecraft:air",
+   "item replace entity {actor} weapon.mainhand with minecraft:shield",
+   "execute at {actor} run fill ~-4 ~-1 ~-3 ~4 ~-1 ~1 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~ ~-3 ~4 ~2 ~1 minecraft:air",
+   "gamemode survival {opponent}",
+   "execute at {actor} run tp {opponent} ~ ~ ~-3.5",
+   "item replace entity {opponent} hotbar.0 with minecraft:bow",
+   "item replace entity {opponent} hotbar.8 with minecraft:arrow 2",
+   "data modify storage adapt:demo wallShieldWear set value 0",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"living_wall_center\"]}",
+   "data modify storage adapt:demo wallPlantedHand set value 0",
+   "data remove storage adapt:demo wallSampleHand",
+   "data modify storage adapt:demo wallBeforeExpiry set value -1",
+   "data modify storage adapt:demo wallAfterExpiry set value -1",
+   "data modify storage adapt:demo wallGlassWitness set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 110
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
     ],
-    "pre": [
-      "item replace entity {actor} weapon.offhand with minecraft:shield"
+    "ticks": 140
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "slot",
+    "index": 0,
+    "actor": "opponent"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     0.5
     ],
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 0
-      }
+    "ticks": 3,
+    "actor": "opponent"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
     ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "use",
-          "sneak"
-        ],
-        "ticks": 100
-      },
-      {
-        "verb": "wait",
-        "ticks": 34
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "use"
-        ],
-        "off": [
-          "sneak"
-        ],
-        "ticks": 1
-      },
-      {
-        "verb": "wait",
-        "ticks": 70
-      }
+    "ticks": 24,
+    "actor": "opponent"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo wallShieldWear int 1 run data get entity {actor} SelectedItem.components.\"minecraft:damage\""
+   },
+   {
+    "verb": "press",
+    "hold": [],
+    "off": [
+     "use"
     ],
-    "expect": {
-      "visual": "Sneaking still behind the raised shield and letting go plants it as a tinted glass wall in front of the player."
-    },
-    "maxTicks": 280,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "blocking.living-wall.walls-planted"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "letting go of sneak behind the raised shield plants a wall"
-      },
-      {
-        "probe": "command",
-        "command": "execute at {actor} if block ~ ~ ~-1 minecraft:tinted_glass",
-        "op": "match",
-        "value": "Test passed",
-        "text": "tinted glass stands in front of the actor"
-      },
-      {
-        "probe": "command",
-        "command": "execute if items entity {actor} weapon.offhand minecraft:shield",
-        "op": "match",
-        "value": "Test failed",
-        "text": "the shield has left the actor's hand to stand as the wall"
-      }
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=living_wall_center,limit=1,sort=nearest] run tp {actor} ~ ~ ~ 180 0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 120
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use",
+     "sneak"
+    ],
+    "ticks": 110
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 50,
+    "off": [
+     "sneak"
     ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo wallBeforeExpiry int 1 run clear {actor} minecraft:shield 0"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-1 minecraft:tinted_glass run data modify storage adapt:demo wallGlassWitness set value 1b"
+   },
+   {
+    "verb": "press",
+    "hold": [],
+    "off": [
+     "use"
+    ],
+    "ticks": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo wallAfterExpiry int 1 run clear {actor} minecraft:shield 0"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking still behind the raised shield and letting go plants it as a tinted glass wall in front of the player."
   },
+  "maxTicks": 315,
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "blocking.living-wall.walls-planted"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "letting go of sneak behind the raised shield plants a wall"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo wallGlassWitness",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "tinted glass stands in front of the actor"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo wallBeforeExpiry",
+    "op": "match",
+    "value": "contents: 0$",
+    "text": "no shield remained in the actor's inventory while the glass existed"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo wallShieldWear",
+    "value": "contents: ([1-9]\\d*)$",
+    "text": "the held shield physically took wear when it blocked the real arrow"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo wallAfterExpiry",
+    "value": "contents: 1$",
+    "text": "exactly one shield was back in the actor's inventory after expiry"
+   }
+  ],
+  "opponent": true
+ },
   "adapt:blocking/upgrade/tempered_aegis": {
     "set": "blocking-bash",
     "level": 3,

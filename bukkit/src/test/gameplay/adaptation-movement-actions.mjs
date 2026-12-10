@@ -24,12 +24,21 @@ async function windUp({ actor, snapshot }) {
     }
 }
 
+// Snatch range is 1 + 5.55 * level / 3 (2.85, 4.7, 6.55 blocks). The staged diamond lies 5 blocks out, so only max level
+// reaches it; a gold nugget at 2.3 and an iron nugget at 4.0 on the same line mark the reach of the lower levels.
+const SNATCH_MARKERS = [['gold_nugget', -1.8], ['iron_nugget', -3.5]]
+
 async function snatch(input) {
-    const count = () => input.actor.bot.inventory.items().filter(item => item.name === 'diamond').reduce((total, item) => total + item.count, 0)
-    const before = count()
+    const count = name => input.actor.bot.inventory.items().filter(item => item.name === name).reduce((total, item) => total + item.count, 0)
+    const markersBefore = SNATCH_MARKERS.map(([name]) => count(name))
+    for (const [name, z] of SNATCH_MARKERS) {
+        await input.context.command(`/execute at ${input.actor.bot.username} run summon minecraft:item 0.5 100 ${z} {Item:{id:"minecraft:${name}",count:1}}`, /Summoned/i, 5000)
+    }
+    const before = count('diamond')
     await sneak(input)
     await input.actor.bot.waitForTicks(12)
-    return { before, after: count(), location: (await input.snapshot()).location }
+    const reached = SNATCH_MARKERS.filter(([name], index) => count(name) > markersBefore[index]).length + (count('diamond') > before ? 1 : 0)
+    return { before, after: count('diamond'), reached, location: (await input.snapshot()).location }
 }
 
 async function recoverMeal(input) {
@@ -167,7 +176,8 @@ export const movementBehaviorCases = new Map([
             context.expect(active.dashes === 1 && active.distance > unlearned.distance + 0.5,
                 'Learned sprint-jump swing activates one dash and travels farther')
             context.expect(active.saturationAfter < active.saturationBefore, 'Air dash pays its hunger cost')
-            return { assertions: ['unlearned sprint-jump swing does not dash', 'learned sprint-jump swing travels farther and pays hunger cost'], measurements: { unlearned, active } }
+            return { assertions: ['unlearned sprint-jump swing does not dash', 'learned sprint-jump swing travels farther and pays hunger cost'], measurements: { unlearned, active },
+                particleAbsent: 'the dash draws an afterimage rig, not particles' }
         },
     }],
     ['adapt:agility/kip_up', {
@@ -225,7 +235,9 @@ export const movementBehaviorCases = new Map([
         stage: 'move-snatch', negativeWindowTicks: 1,
         sound: 'minecraft:block.amethyst_block.resonate', soundVolume: 0.4, soundPitch: 1.5, particle: 'enchant',
         trigger: snatch,
+        quantity: ({ active }) => active.reached,
         verify: ({ context, unlearned, active }) => {
+            context.expect(unlearned.reached === 0, 'Unlearned stationary sneak snatches none of the reach markers')
             context.expect(unlearned.before === 0 && unlearned.after === 0, 'Unlearned stationary sneak cannot pick up the distant diamond')
             context.expect(active.before === 0 && active.after === 1, 'Learned stationary sneak retrieves the distant diamond')
             context.expect(Math.abs(active.location.x - 0.5) < 0.1 && Math.abs(active.location.z - 0.5) < 0.1,

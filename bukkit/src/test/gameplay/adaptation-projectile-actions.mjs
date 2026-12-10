@@ -148,6 +148,7 @@ async function webshot(input) {
 async function bloodTrail(input) {
     const victim = await target(input)
     const before = await input.snapshot()
+    // Block displays the observer also receives are world rigs, not the hunter's private trail: only shooter-only ids count.
     const shooterDisplays = new Set()
     const observerDisplays = new Set()
     const observe = destination => entity => { if (entity.name === 'block_display') destination.add(entity.id) }
@@ -159,7 +160,8 @@ async function bloodTrail(input) {
         await input.actor.bot.lookAt(victim.position.offset(0, 0.7, 0), true)
         input.actor.bot.attack(victim)
         await input.actor.bot.waitForTicks(45)
-        return { before, after: await input.snapshot(), shooterDisplays: shooterDisplays.size, observerDisplays: observerDisplays.size }
+        const privateDisplays = [...shooterDisplays].filter(id => !observerDisplays.has(id)).length
+        return { before, after: await input.snapshot(), shooterDisplays: shooterDisplays.size, observerDisplays: observerDisplays.size, privateDisplays }
     } finally {
         input.actor.bot.off('entitySpawn', ownListener)
         input.opponent.bot.off('entitySpawn', observerListener)
@@ -271,6 +273,15 @@ async function trophy(input) {
 
 async function smash(input) {
     const { actor, context, snapshot } = input
+    // Smash radius is 8 x level percent (1.6 blocks at level 1); the cow stands 3 blocks away, so close in first.
+    const victim = await target(input)
+    await actor.bot.lookAt(victim.position.offset(0, 0.8, 0), true)
+    const flat = () => Math.hypot(victim.position.x - actor.bot.entity.position.x, victim.position.z - actor.bot.entity.position.z)
+    actor.bot.setControlState('forward', true)
+    try {
+        await context.waitUntil(() => flat() < 1.1, { label: 'actor closes on the smash cow', timeoutMs: 3000, intervalMs: 20 })
+    } finally { actor.bot.setControlState('forward', false) }
+    await actor.bot.waitForTicks(6)
     const before = await snapshot()
     actor.bot.setControlState('jump', true)
     try {
@@ -360,11 +371,18 @@ export const projectileBehaviorCases = new Map([
     ['adapt:ranged/floaters', {
         stage: 'projectile-procs', prepare: prepare('bow'), trigger: procTrigger('levitation'), verify: verifyProc, negativeWindowTicks: 10,
         description: 'bounded real arrow hits apply actual levitation to the victim',
+        // Bow wear counts the shots before the proc, which is luck; the levitation amplifier is what grows with level.
+        quantity: ({ active }) => {
+            const amplifier = active?.after?.projectile?.target?.effects?.['minecraft:levitation']
+            return Number.isFinite(amplifier) ? amplifier + 1 : 0
+        },
         sound: 'minecraft:entity.shulker.shoot', soundVolume: 0.6, soundPitch: 1.45, particle: 'end_rod',
     }],
     ['adapt:ranged/pinning_shot', {
         stage: 'projectile-procs', prepare: prepare('bow'), trigger: procTrigger('pin'), verify: verifyProc, negativeWindowTicks: 10,
         description: 'bounded real arrow hits reduce the actual victim movement attribute',
+        // Shots fired before the proc (bow wear) are luck; the pin's slow amplifier is what grows with level.
+        quantity: ({ active }) => active?.before?.projectile?.target?.attributes['minecraft:movement_speed'] - active?.after?.projectile?.target?.attributes['minecraft:movement_speed'],
         sound: 'minecraft:block.bell.use', soundVolume: 1.1, soundPitch: 0.48, particle: 'dust',
     }],
     ['adapt:ranged/recovery', {
@@ -375,6 +393,8 @@ export const projectileBehaviorCases = new Map([
     ['adapt:ranged/heartseeker', {
         stage: 'projectile-heart', prepare: prepare('bow'), trigger: heartseeker, negativeWindowTicks: 10,
         description: 'locking a cow then releasing off-target still guides the arrow into that cow',
+        // Level widens the lock range and shortens the cooldown; arrow damage varies per shot, so the guided hit itself is the quantity.
+        quantity: ({ active }) => (active?.after?.projectile?.target?.health < active?.before?.projectile?.target?.health ? 1 : 0),
         sound: 'minecraft:entity.arrow.hit_player', soundVolume: 0.8, soundPitch: 1.2, particle: 'dust', particleColor: 0xFF1E3C,
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.after.projectile.target.health === unlearned.before.projectile.target.health, 'Ordinary off-target arrow misses the cow')
@@ -385,6 +405,9 @@ export const projectileBehaviorCases = new Map([
     ['adapt:ranged/ricochet_bolt', {
         stage: 'projectile-bounce', prepare: prepare('bow'), trigger: ricochet, negativeWindowTicks: 10,
         description: 'a real wall collision creates a replacement arrow that makes another physical impact',
+        // Level raises the bounce cap; the client-visible arrows (the shot plus each ricochet) are the quantity. Arrow damage carries
+        // vanilla's random crit bonus and lands on whatever the bounce meets, so damage and health leaves are not.
+        quantity: ({ active }) => active?.arrowEntities ?? Number.NaN,
         sound: 'minecraft:block.anvil.hit', soundVolume: 0.85, soundPitch: 1.27, particle: 'electric_spark',
         async verify({ context, unlearned, active }) {
             const unique = state => new Set(state.after.projectile.impacts.map(impact => impact.entityId)).size
@@ -397,6 +420,8 @@ export const projectileBehaviorCases = new Map([
         stage: 'projectile-preview', prepare: prepare('bow'), trigger: preview, negativeWindowTicks: 10,
         description: 'drawing a bow sends a private predicted arc and target glow, then removes glow on cancellation',
         sound: 'minecraft:block.note_block.hat', soundVolume: 0.35, soundPitch: 1.4, particle: 'dust',
+        // The arc particle total over the draw depends on where the arc meets the cow, not on level; the preview is all or nothing.
+        quantity: ({ active }) => (active?.actorArc > 10 && active?.during?.shooterGlow ? 1 : 0),
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.actorArc === 0 && !unlearned.during.shooterGlow, 'Unlearned bow draw has no predictive arc or glow')
             context.expect(active.actorArc > 10 && active.observerArc === 0, 'Learned predicted arc reaches beyond the bow and is private to its owner')
@@ -409,6 +434,7 @@ export const projectileBehaviorCases = new Map([
         stage: 'projectile-web', prepare: prepare('snowball'), trigger: webshot, negativeWindowTicks: 10,
         description: 'a naturally thrown prepared web snare creates real temporary cobweb blocks',
         sound: 'minecraft:block.wool.place', soundVolume: 0.9, soundPitch: 0.7, particle: 'cloud',
+        quantity: ({ active }) => Number(active?.after?.projectile?.webs),
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.after.projectile.webs === 0, 'Unlearned prepared snowball creates no cobwebs')
             context.expect(active.after.projectile.webs > 0, 'Learned snowball impact creates actual cobweb blocks')
@@ -421,9 +447,8 @@ export const projectileBehaviorCases = new Map([
         stage: 'projectile-blood', trigger: bloodTrail, negativeWindowTicks: 10,
         description: 'a naturally wounded moving cow leaves private client-visible trail segments',
         async verify({ context, unlearned, active }) {
-            context.expect(unlearned.after.projectile.target.health < unlearned.before.projectile.target.health && unlearned.shooterDisplays === 0, 'Control hit wounds the cow without creating trail displays')
-            context.expect(active.after.projectile.target.health < active.before.projectile.target.health && active.shooterDisplays > 0, 'Learned real wound produces actual client display segments')
-            context.expect(active.observerDisplays === 0, 'Blood trail display segments are private to the hunter')
+            context.expect(unlearned.after.projectile.target.health < unlearned.before.projectile.target.health && unlearned.privateDisplays === 0, 'Control hit wounds the cow without creating trail displays')
+            context.expect(active.after.projectile.target.health < active.before.projectile.target.health && active.privateDisplays > 0, 'Learned real wound produces display segments the nearby observer never receives')
             return report(['ordinary cow wound emits no trail displays', 'learned moving wound creates display segments only for its hunter'], unlearned, active)
         },
     }],
@@ -466,7 +491,8 @@ export const projectileBehaviorCases = new Map([
     ['adapt:axe/ground_smash', {
         stage: 'projectile-smash', prepare: prepare('iron_axe'), trigger: smash, negativeWindowTicks: 10,
         description: 'sneaking during a real axe-held jump damages a nearby cow on landing',
-        sound: 'minecraft:entity.zombie.attack_iron_door', soundVolume: 0.6, soundPitch: 0.4, particle: 'dust',
+        // The ground ring is a display rig now; the landing still bursts six smoke particles.
+        sound: 'minecraft:entity.zombie.attack_iron_door', soundVolume: 0.6, soundPitch: 0.4, particle: 'smoke', particleCount: 6, particleOffset: 0.35,
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.after.projectile.target.health === unlearned.before.projectile.target.health, 'Ordinary sneak landing causes no remote cow damage')
             context.expect(active.after.projectile.target.health < active.before.projectile.target.health, 'Learned landing damages actual nearby cow without a melee strike')
@@ -477,6 +503,8 @@ export const projectileBehaviorCases = new Map([
         stage: 'projectile-axe', prepare: prepare('iron_axe'), trigger: throwingAxe, negativeWindowTicks: 10,
         description: 'an air swing throws an axe into a distant cow and returns the damaged tool',
         sound: 'minecraft:item.trident.throw', soundVolume: 0.8, soundPitch: 1.2, particle: 'crit',
+        // Below returnUnlockLevelPercent the axe does not come back, so held durability is no level quantity; throw damage is.
+        quantity: ({ active }) => active?.before?.projectile?.target?.health - active?.after?.projectile?.target?.health,
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.after.projectile.target.health === unlearned.before.projectile.target.health && unlearned.after.projectile.heldDamage === 0, 'Unlearned air swing cannot hit the distant cow or damage its axe')
             context.expect(active.after.projectile.target.health < active.before.projectile.target.health, 'Learned thrown axe removes actual distant target health')

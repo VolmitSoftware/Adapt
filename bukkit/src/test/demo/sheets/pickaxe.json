@@ -100,6 +100,20 @@
     "expect": {"sound": "minecraft:entity.experience_orb.pickup", "particle": "end_rod"}, "maxTicks": 250,
     "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.gem-polish.trophies-polished"], "op": "delta>=", "value": 1, "text": "breaking the trophy block polishes it for bonus experience"}]
   },
+  "adapt:pickaxe/glow_miner": {
+    "set": "pickaxe-orewall", "level": 1,
+    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe", "item replace entity {actor} armor.head with minecraft:air", "time set 18000"],
+    "prelude": [{"verb": "lookAt", "offset": [0.5, 1.5, -1.0]}, {"verb": "wait", "ticks": 20}],
+    "beats": [
+      {"verb": "wait", "ticks": 30},
+      {"verb": "command", "text": "item replace entity {actor} armor.head with minecraft:golden_helmet"},
+      {"verb": "wait", "ticks": 60},
+      {"verb": "command", "text": "item replace entity {actor} armor.head with minecraft:air"},
+      {"verb": "wait", "ticks": 40},
+      {"verb": "command", "text": "time set 6000"}
+    ],
+    "expect": {"visual": "At night the iron, gold and copper ore faces stay dark until the actor puts on the golden helmet, then light up (gold brightest, copper dimmest) and go dark again when the helmet comes off."}, "maxTicks": 220
+  },
   "adapt:pickaxe/obsidian_rush": {
     "set": "pickaxe-obsidian", "level": 3,
     "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"],

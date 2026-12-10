@@ -241,26 +241,17 @@
     "key": "use"
    },
    {
-    "verb": "waitUi",
-    "widget": "row:0"
-   },
-   {
-    "verb": "point",
-    "widget": "row:0",
-    "ticks": 12
-   },
-   {
     "verb": "wait",
-    "ticks": 10
+    "ticks": 20
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "mouse",
+    "verb": "window",
     "action": "click",
-    "button": 0
+    "slot": 0
    },
    {
     "verb": "wait",

@@ -1,3 +1,7 @@
+const INFUSION_XP_COST_BASE = 6
+const TOME_XP_COST_BASE = 5
+const ECHO_CHARGE_THRESHOLD = 120
+
 function outcome(assertions, unlearned, active) {
     return { assertions, measurements: { unlearned, active } }
 }
@@ -140,6 +144,18 @@ async function anvil(input) {
     return { before, preview, after: await input.snapshot() }
 }
 
+// The held book's stored echo charge, read from its custom data as the client received it; undefined when it carries none.
+function echoCharge(bot) {
+    const book = bot.inventory.items().find(value => value.name === 'enchanted_book')
+    const match = /echo-charge"\s*:\s*(?:\{\s*"type"\s*:\s*"int"\s*,\s*"value"\s*:\s*)?(-?\d+)/.exec(JSON.stringify(book?.components ?? book?.nbt ?? null))
+    return match ? Number(match[1]) : undefined
+}
+
+async function echo(input) {
+    const result = await collectExperience(input)
+    return { ...result, charge: echoCharge(input.actor.bot) }
+}
+
 async function collectExperience(input) {
     const before = await input.snapshot()
     const orb = Object.values(input.actor.bot.entities).find(entity => entity.name === 'experience_orb')
@@ -161,6 +177,29 @@ async function collectExperience(input) {
     } finally { input.actor.bot.setControlState('forward', false) }
     await input.actor.bot.waitForTicks(5)
     return { before, after: await input.snapshot() }
+}
+
+const UNITY_ORB_SAMPLES = 32
+
+async function collectUnityExperience(input) {
+    const first = await collectExperience(input)
+    const before = first.after
+    await input.context.command(
+        `/execute at ${input.actor.bot.username} run summon minecraft:experience_orb ~ ~ ~ {Value:1s,Count:${UNITY_ORB_SAMPLES}}`,
+        /Summoned new Experience Orb/, 5000,
+    )
+    let after
+    await input.context.waitUntil(async () => {
+        after = await input.snapshot()
+        return after.knowledge.experience - before.knowledge.experience === UNITY_ORB_SAMPLES
+    }, { label: 'player collects every one-point Unity sample orb', timeoutMs: 10000, intervalMs: 200 })
+    return { before, after }
+}
+
+function unityDistributedXp({ before, after }) {
+    return Object.entries(after.committedXp).reduce((total, [skill, xp]) =>
+        // The pickup also awards Discovery its own XP separately from Unity's distribution.
+        skill === 'discovery' ? total : total + xp - before.committedXp[skill], 0)
 }
 
 async function resist(input) {
@@ -216,7 +255,7 @@ async function enchant(input) {
 
 export const knowledgeBehaviorCases = new Map([
     ['adapt:discovery/better_mending', {
-        stage: 'knowledge-mending', sound: 'minecraft:entity.experience_orb.pickup', soundVolume: 0.5, soundPitch: 1.2, particle: 'enchant',
+        stage: 'knowledge-mending', sound: 'minecraft:entity.experience_orb.pickup', soundVolume: 0.5, soundPitch: 1.2, particle: 'enchant', particleCount: 2,
         prepare: input => prepare(input, 'diamond_pickaxe'), trigger: mend,
         verify: ({ context, unlearned, active }) => {
             context.expect(item(unlearned.after, 'diamond_pickaxe').damage === 240, 'Control sneak click does not repair Mending tool')
@@ -245,12 +284,14 @@ export const knowledgeBehaviorCases = new Map([
     }],
     ['adapt:discovery/unity', {
         stage: 'knowledge-unity', sound: 'minecraft:block.amethyst_block.chime', soundVolume: 0.4, soundPitch: 1.7, particle: 'wax_on',
-        prepare: input => prepare(input), trigger: collectExperience,
+        prepare: input => prepare(input), trigger: collectUnityExperience,
+        quantity: ({ active }) => unityDistributedXp(active) / UNITY_ORB_SAMPLES,
         verify: ({ context, unlearned, active }) => {
             const key = 'discovery.unity.orbs-distributed'
             context.expect((unlearned.after.stats[key] ?? 0) === (unlearned.before.stats[key] ?? 0), 'Control orb pickup does not distribute skill XP')
-            context.expect(active.after.stats[key] > (active.before.stats[key] ?? 0), 'Learned natural pickup distributes an orb award')
-            context.expect(Object.keys(active.after.xp).some(skill => active.after.xp[skill] > active.before.xp[skill]), 'Orb distribution raises actual skill XP')
+            context.expect(active.after.stats[key] - active.before.stats[key] === UNITY_ORB_SAMPLES, 'Learned pickups distribute one award per orb')
+            context.expect(unityDistributedXp(unlearned) === 0, 'Control pickups award no committed XP to other skills')
+            context.expect(unityDistributedXp(active) > 0, 'Learned pickups award committed XP to other skills')
             return outcome(['natural experience pickup distributes real skill XP'], unlearned, active)
         },
     }],
@@ -267,6 +308,9 @@ export const knowledgeBehaviorCases = new Map([
     ['adapt:enchanting/infusion_transfer', {
         stage: 'knowledge-infusion', sound: 'minecraft:block.anvil.use', soundVolume: 0.6, soundPitch: 1.3, particle: 'crit',
         prepare: input => prepare(input), trigger: infusion,
+        // Higher levels charge fewer levels per transfer (xpCostBase 6 minus the level share), so the scaled quantity is the levels saved.
+        quantity: ({ active }) => item(active.after, 'iron_sword').enchantments['minecraft:sharpness'] === 3
+            ? INFUSION_XP_COST_BASE - (active.before.knowledge.level - active.after.knowledge.level) : 0,
         verify: ({ context, unlearned, active }) => {
             context.expect(!item(unlearned.after, 'iron_sword').enchantments['minecraft:sharpness'], 'Control anvil right-click takes unenchanted sword')
             context.expect(item(active.after, 'iron_sword').enchantments['minecraft:sharpness'] === 3, 'Infusion transfers Sharpness III into actual sword')
@@ -278,6 +322,11 @@ export const knowledgeBehaviorCases = new Map([
     ['adapt:enchanting/tome_rebinding', {
         stage: 'knowledge-tome', sound: 'minecraft:item.book.page_turn', soundVolume: 0.9, soundPitch: 1.2, particle: 'crit',
         prepare: input => prepare(input, 'enchanted_book'), trigger: tome,
+        // Higher levels charge fewer levels per split (xpCostBase 5 minus the level share), so the scaled quantity is the levels saved.
+        quantity: ({ active }) => {
+            const spent = active.before.knowledge.level - active.after.knowledge.level
+            return spent > 0 ? TOME_XP_COST_BASE - spent : 0
+        },
         verify: ({ context, unlearned, active }) => {
             const control = unlearned.after.knowledge.drops.filter(value => value.type === 'minecraft:enchanted_book')
             const split = active.after.knowledge.drops.filter(value => value.type === 'minecraft:enchanted_book')
@@ -310,6 +359,7 @@ export const knowledgeBehaviorCases = new Map([
     }],
     ['adapt:enchanting/anvil_savant', {
         stage: 'knowledge-anvil', prepare: input => prepare(input), trigger: anvil,
+        quantity: ({ unlearned, active }) => unlearned.preview.knowledge.repairCost - active.preview.knowledge.repairCost,
         verify: ({ context, unlearned, active }) => {
             context.expect(active.preview.knowledge.repairCost < unlearned.preview.knowledge.repairCost, 'Learned anvil preview has lower actual cost')
             context.expect(active.before.knowledge.level - active.after.knowledge.level < unlearned.before.knowledge.level - unlearned.after.knowledge.level, 'Taking result actually spends fewer levels')
@@ -318,8 +368,11 @@ export const knowledgeBehaviorCases = new Map([
         },
     }],
     ['adapt:enchanting/echo_of_knowledge', {
-        stage: 'knowledge-echo', sound: 'minecraft:block.enchantment_table.use', soundVolume: 0.8, soundPitch: 1.5, particle: 'enchant',
-        prepare: input => prepare(input, 'enchanted_book'), trigger: collectExperience,
+        // Forty orb XP fills the book at max level, so the upgrade flare plays (crit column), not the sub-threshold enchant charge cue.
+        stage: 'knowledge-echo', sound: 'minecraft:block.enchantment_table.use', soundVolume: 0.8, soundPitch: 1.5, particle: 'crit',
+        prepare: input => prepare(input, 'enchanted_book'), trigger: echo,
+        // Below max level the 40 XP only fills part of the 120-point bar, so the scaled quantity is the total charge gained.
+        quantity: ({ active }) => ECHO_CHARGE_THRESHOLD * (item(active.after, 'enchanted_book').enchantments['minecraft:sharpness'] - 1) + (active.charge ?? 0),
         verify: ({ context, unlearned, active }) => {
             context.expect(item(unlearned.after, 'enchanted_book').enchantments['minecraft:sharpness'] === 1, 'Control orb pickup does not upgrade held book')
             context.expect(item(active.after, 'enchanted_book').enchantments['minecraft:sharpness'] === 2, 'Forty natural orb XP upgrades held Sharpness book once')

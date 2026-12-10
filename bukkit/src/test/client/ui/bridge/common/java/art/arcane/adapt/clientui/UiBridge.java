@@ -56,6 +56,7 @@ public final class UiBridge {
         }
         ticks++;
         Gameplay.tick(client);
+        MarkProbe.tick(ticks);
         if (!muted) {
             mute(client);
         }
@@ -316,6 +317,7 @@ public final class UiBridge {
             }
             case "clear-events" -> {
                 Recorder.clear();
+                MarkProbe.reset();
                 request.result().complete(ok());
             }
             case "release" -> {
@@ -365,6 +367,13 @@ public final class UiBridge {
                     throw new IllegalStateException("Cannot create " + path.getParent(), failure);
                 }
                 Platform.screenshot(client, path, request.result());
+            }
+            case "adapt" -> {
+                try {
+                    request.result().complete(AdaptLink.handle(client, input));
+                } catch (ReflectiveOperationException failure) {
+                    throw new IllegalStateException("Adapt link: " + failure, failure);
+                }
             }
             case "quit" -> {
                 Gameplay.releaseAll(client);
@@ -464,6 +473,7 @@ public final class UiBridge {
         Gameplay.describe(client, playerState);
         result.add("player", playerState);
         result.add("events", Recorder.snapshot());
+        result.add("marks", MarkProbe.snapshot());
         return result;
     }
 
