@@ -95,19 +95,6 @@ subprojects {
         options.release.set(25)
     }
 
-    tasks.withType(Test).configureEach {
-        minHeapSize = '256m'
-        maxHeapSize = '2g'
-        maxParallelForks = 1
-        jvmArgs('-XX:ActiveProcessorCount=2')
-    }
-
-    tasks.withType(JavaExec).configureEach {
-        minHeapSize = '256m'
-        maxHeapSize = '2g'
-        jvmArgs('-XX:ActiveProcessorCount=2')
-    }
-
     configurations.configureEach {
         resolutionStrategy.cacheChangingModulesFor(0, 'seconds')
         resolutionStrategy.cacheDynamicVersionsFor(0, 'seconds')

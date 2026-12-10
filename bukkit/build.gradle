@@ -297,7 +297,7 @@ tasks.named('test', Test) {
         excludeTags('media-export')
     }
     jvmArgs('-Dnet.bytebuddy.experimental=true')
-    maxParallelForks = 1
+    maxParallelForks = Math.max(1, Runtime.runtime.availableProcessors().intdiv(2))
     timeout = java.time.Duration.ofMinutes(10)
     testLogging {
         events('failed')

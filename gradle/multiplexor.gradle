@@ -8,8 +8,8 @@ afterEvaluate {
         tasks: [':core:build', ':bukkit:build'],
         arguments: [],
         java: 25,
-        memoryMiB: 2048,
-        workers: 2,
+        memoryMiB: 8192,
+        workers: 4,
         dependsOn: [],
         artifacts: [[
             path: rootProject.relativePath(packedArchive),
@@ -24,7 +24,7 @@ afterEvaluate {
         tasks: [':pack:bakeZip'],
         arguments: [],
         java: 25,
-        memoryMiB: 2048,
+        memoryMiB: 4096,
         workers: 2,
         dependsOn: [],
         artifacts: [[
@@ -48,9 +48,9 @@ afterEvaluate {
                 id: "${loader}-${minecraft}".toString(),
                 tasks: [':build'],
                 arguments: ['-p', "adapters/${loader}".toString(), "-PminecraftVersion=${minecraft}".toString(),
-                        '-Dorg.gradle.jvmargs=-Xms256m -Xmx2g -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8'],
+                        '-Dorg.gradle.jvmargs=-Xmx7168m -Dfile.encoding=UTF-8'],
                 java: (int) properties.javaVersion,
-                memoryMiB: 2048,
+                memoryMiB: 8192,
                 workers: 2,
                 dependsOn: [],
                 artifacts: [[
@@ -67,7 +67,7 @@ afterEvaluate {
         id: 'adapt',
         name: 'Adapt',
         sandbox: 'per-target',
-        parallelTargets: false,
+        parallelTargets: true,
         sourceDependencies: ['volmlib', 'iris', 'hiddenore', 'wormholes'],
         sourceInputs: [],
         targets: targets
