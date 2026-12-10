@@ -3,6 +3,7 @@ package art.arcane.adapt.gameplay.demo;
 import art.arcane.adapt.gameplay.FixtureVersion;
 import art.arcane.adapt.gameplay.GolemancyDemoFixtures;
 import art.arcane.adapt.gameplay.PaperFallback;
+import art.arcane.adapt.gameplay.demo.sets.StructureDiscoverySets.StructureApproach;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,6 +27,11 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
@@ -33,7 +39,7 @@ import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.bukkit.util.BoundingBox;
 
-public final class DemoStudio {
+public final class DemoStudio implements Listener {
     static final int PLATE_HALF_WIDTH = 15;
     static final int PLATE_NORTH = 60;
     static final int PLATE_SOUTH = 10;
@@ -203,6 +209,35 @@ public final class DemoStudio {
     public String sync(String playerName) {
         onlinePlayer(playerName).updateInventory();
         return "ADAPT_QA DEMO SYNC " + playerName;
+    }
+
+    public String bearingDash(String playerName, String operation) {
+        if (!(current instanceof StructureApproach approach)) {
+            throw new IllegalStateException("Bearing Dash requires the discovery structure approach set");
+        }
+        Player player = onlinePlayer(playerName);
+        BearingDashProof proof = approach.bearingDash();
+        return switch (operation) {
+            case "stage" -> proof.stage(player, absolute(approach.actorStart()));
+            case "sample" -> proof.sample(player);
+            case "result" -> proof.result();
+            case "clear" -> {
+                player.teleport(absolute(approach.actorStart()));
+                proof.clear();
+                yield "ADAPT_QA DEMO BEARING_DASH cleared";
+            }
+            default -> throw new IllegalArgumentException("Unknown Bearing Dash probe operation " + operation);
+        };
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void bearingDashClick(PlayerInteractEvent event) {
+        if (event.getAction() == Action.LEFT_CLICK_AIR && current instanceof StructureApproach approach) {
+            BearingDashProof proof = approach.bearingDash();
+            if (proof != null) {
+                proof.trigger(event.getPlayer());
+            }
+        }
     }
 
     public String reset() {

@@ -392,19 +392,35 @@ async function takeHit(run, step) {
     if (step.sneak) actor.bot.setControlState('sneak', true)
     try {
         await actor.bot.waitForTicks(5)
+        const stance = step.traceShove ? (await run.qa('probe', run.player)).reply : null
         const from = actor.bot.entity.position.clone()
+        const opponentStart = step.traceShove ? opponent.bot.entity.position.clone() : null
+        const velocities = step.traceShove ? velocityLog(opponent.bot) : null
+        let observation
         const hits = []
-        for (let i = 0; i < (step.count ?? 1); i++) {
-            const target = seen(opponent, actor)
-            if (!target) return { error: 'actor not visible to the opponent', hits }
-            await opponent.bot.lookAt(target.position.offset(0, 1, 0), true)
-            opponent.bot.attack(target)
-            hits.push(opponent.bot.entity.position.distanceTo(target.position))
-            await actor.bot.waitForTicks(step.intervalTicks ?? 12)
+        try {
+            for (let i = 0; i < (step.count ?? 1); i++) {
+                const target = seen(opponent, actor)
+                if (!target) return { error: 'actor not visible to the opponent', hits }
+                await opponent.bot.lookAt(target.position.offset(0, 1, 0), true)
+                opponent.bot.attack(target)
+                hits.push(opponent.bot.entity.position.distanceTo(target.position))
+                await actor.bot.waitForTicks(step.intervalTicks ?? 12)
+            }
+            const to = actor.bot.entity.position
+            const shove = opponentStart ? {
+                opponentTravel: opponent.bot.entity.position.distanceTo(opponentStart),
+                attacker: opponent.bot.entity.id,
+                knockbackResistance: stance?.attributes?.['minecraft:knockback_resistance'] ?? null,
+                defenderHealthBefore: stance?.health ?? null,
+                defenderHealthAfter: (await run.qa('probe', run.player)).reply?.health ?? null
+            } : {}
+            observation = { sneak: Boolean(step.sneak), hits, knocked: Math.hypot(to.x - from.x, to.z - from.z), ...shove }
+        } finally {
+            const trace = velocities?.stop()
+            if (trace && observation) observation.attackerVelocities = trace.velocities
         }
-        // Knocked back: horizontal distance from where the actor stood once faced, so the face teleport never counts.
-        const to = actor.bot.entity.position
-        return { sneak: Boolean(step.sneak), hits, knocked: Math.hypot(to.x - from.x, to.z - from.z) }
+        return observation
     } finally {
         if (step.sneak) actor.bot.setControlState('sneak', false)
     }
@@ -1521,6 +1537,67 @@ function glowView(run, step) {
     }
 }
 
+function deathSenseTrace(run) {
+    const actor = run.ctx.actor.bot
+    const opponent = run.ctx.opponent.bot
+    const ticks = []
+    const events = []
+    const targets = new Set()
+    const detach = []
+    const view = (bot, id) => {
+        const target = bot.entities?.[id]
+        return target ? { flags: flagsOf(target), distance: bot.entity.position.distanceTo(target.position) } : null
+    }
+    const tick = () => {
+        for (const bot of [actor, opponent]) {
+            for (const target of Object.values(bot.entities ?? {})) {
+                if (target.name === 'husk' && inRange(bot, target, 8)) targets.add(target.id)
+            }
+        }
+        ticks.push({ tick: ticks.length, targets: [...targets].map(id => ({ id, owner: view(actor, id), witness: view(opponent, id) })) })
+    }
+    for (const [viewer, bot] of [['owner', actor], ['witness', opponent]]) {
+        const hurt = entity => {
+            if (entity?.name === 'husk') events.push({ tick: ticks.length, viewer, event: 'hurt', id: entity.id })
+        }
+        bot.on('entityHurt', hurt)
+        detach.push(() => bot.off('entityHurt', hurt))
+    }
+    actor.on('physicsTick', tick)
+    return {
+        stop() {
+            actor.off('physicsTick', tick)
+            for (const remove of detach) remove()
+            return { ticks, events }
+        }
+    }
+}
+
+/** Wait for both clients to track the same new husk before dealing the enrolling hit. */
+async function deathSenseTarget(run, step) {
+    const actor = run.ctx.actor.bot
+    const witness = run.ctx.opponent.bot
+    const existing = new Set(Object.keys(actor.entities))
+    const effect = step.invisible ? ',active_effects:[{id:"minecraft:invisibility",duration:1200,show_particles:0b}]' : ''
+    const spawn = await atActor(run, `summon minecraft:husk ~3 ~ ~ {NoAI:1b,Health:4f,Tags:["mwproof"]${effect}}`)
+    let target
+    for (let tick = 0; tick < 40 && !target; tick++) {
+        await actor.waitForTicks(1)
+        target = Object.values(actor.entities).find(entity => entity.name === 'husk' && !existing.has(String(entity.id))
+            && witness.entities?.[entity.id]?.name === 'husk'
+            && Boolean(flagsOf(entity) & FLAG_INVISIBLE) === Boolean(step.invisible)
+            && Boolean(flagsOf(witness.entities[entity.id]) & FLAG_INVISIBLE) === Boolean(step.invisible))
+    }
+    if (!target) return { error: 'both clients did not track the staged husk with the required visibility', spawn }
+    const selector = '@e[type=minecraft:husk,tag=mwproof,limit=1,sort=nearest]'
+    const damage = await atActor(run, `damage ${selector} 1`)
+    const health = await atActor(run, `data get entity ${selector} Health`)
+    return { id: target.id, spawn, damage, health, invisible: step.invisible === true,
+        ...(!/3\.0f/.test(String(health)) ? { error: 'enrolling hit did not leave the intended 3 HP target' } : {}) }
+}
+
+ACTIONS.deathSenseTarget = deathSenseTarget
+
 /**
  * Samples `view` every tick and keeps the reading where `key` peaked. With `watch: 'start'` it starts sampling on the
  * actor's physics ticks and returns at once, so the steps after it run under watch; the next call without it samples
@@ -1533,14 +1610,19 @@ async function peakView(run, step, slot, view, key) {
     if (step.watch === 'start') {
         watches[slot]?.stop()
         const watch = { best: view(run, step), ticks: 0 }
+        const trace = step.traceDeathSense ? deathSenseTrace(run) : null
         const tick = () => { watch.best = better(watch.best, view(run, step)); watch.ticks++ }
         bot.on('physicsTick', tick)
-        watch.stop = () => bot.removeListener('physicsTick', tick)
+        watch.stop = () => {
+            bot.removeListener('physicsTick', tick)
+            return trace?.stop()
+        }
         watches[slot] = watch
         return { watching: slot }
     }
     const watch = watches[slot]
     let best = watch?.best ?? null
+    let trace
     try {
         best = better(best, view(run, step))
         for (let t = 0; t < (step.ticks ?? 20); t++) {
@@ -1548,10 +1630,10 @@ async function peakView(run, step, slot, view, key) {
             best = better(best, view(run, step))
         }
     } finally {
-        watch?.stop()
+        trace = watch?.stop()
         delete watches[slot]
     }
-    return { ...best, watchedTicks: (watch?.ticks ?? 0) + (step.ticks ?? 20) }
+    return { ...best, watchedTicks: (watch?.ticks ?? 0) + (step.ticks ?? 20), ...(trace ? { trace } : {}) }
 }
 
 const viewerMarks = (run, step = {}) => peakView(run, step, 'marks', markView, step.block ? 'matching' : 'marks')
@@ -2067,6 +2149,36 @@ async function windowOpened(bot, ticks = 40) {
     for (let t = 0; t < ticks && !bot.currentWindow; t++) await bot.waitForTicks(1)
     return bot.currentWindow ?? null
 }
+
+/** Measures the input slots of two touching furnaces after an inventory shift-click. */
+async function furnaceSplit(run) {
+    const bot = run.ctx.actor.bot
+    const primary = bot.entity.position.floored().offset(0, 0, 2)
+    const neighbor = primary.offset(1, 0, 0)
+    const coordinates = point => point.toArray().join(' ')
+    try {
+        for (const point of [primary, neighbor]) await atActor(run, `setblock ${coordinates(point)} minecraft:furnace`)
+        await atActor(run, 'item replace entity {player} hotbar.0 with minecraft:raw_iron 16')
+        await bot.waitForTicks(5)
+        const block = bot.blockAt(primary)
+        if (block?.name !== 'furnace') return { verify: { ok: false, message: 'opened furnace did not reach the client' } }
+        await clickBlock(run, block)
+        const window = await windowOpened(bot)
+        const source = window?.slots.findIndex((item, index) => index >= window.inventoryStart && item?.name === 'raw_iron' && item.count === 16)
+        if (!(source >= 0)) return { verify: { ok: false, message: 'furnace window lacks the staged 16 raw iron' } }
+        await bot.clickWindow(source, 0, 1)
+        await bot.waitForTicks(8)
+        const readings = []
+        for (const point of [primary, neighbor]) readings.push(String(await atActor(run, `data get block ${coordinates(point)} Items`)))
+        const [opened, adjacent] = readings.map(line => Number(line.match(/count:\s*(\d+)/)?.[1] ?? 0))
+        return { opened, neighbor: adjacent, readings, verify: { ok: opened + adjacent === 16, message: 'furnace inputs must conserve all 16 raw iron' } }
+    } finally {
+        if (bot.currentWindow) bot.closeWindow(bot.currentWindow)
+        for (const point of [primary, neighbor]) await atActor(run, `setblock ${coordinates(point)} air`)
+    }
+}
+
+ACTIONS.furnaceSplit = furnaceSplit
 
 /** Right-clicks the nearest `step.mob` (default a snow golem) with a Crook in hand: its golem menu, or an error. */
 async function openGolemMenu(run, step) {

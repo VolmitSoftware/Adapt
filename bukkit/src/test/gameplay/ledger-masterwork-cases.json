@@ -4055,16 +4055,25 @@
       "setup": [
         "fill ~-8 ~-1 ~-8 ~8 ~-1 ~8 minecraft:stone",
         "fill ~-8 ~ ~-8 ~8 ~12 ~8 minecraft:air",
-        "fill ~2 ~ ~-1 ~2 ~2 ~1 minecraft:glass",
-        "item replace entity {player} weapon.mainhand with minecraft:air",
-        "item replace entity {player} inventory.5 with minecraft:glass"
+        "kill @e[type=minecraft:item,distance=..16]",
+        "clear {player} minecraft:glass",
+        "fill ~2 ~ ~ ~2 ~9 ~ minecraft:glass",
+        "setblock ~2 ~ ~1 minecraft:blue_stained_glass",
+        "setblock ~3 ~ ~-1 minecraft:glass",
+        "item replace entity {player} weapon.mainhand with minecraft:air"
       ],
       "cleanup": [
         "fill ~-8 ~ ~-8 ~8 ~12 ~8 minecraft:air",
         "fill ~-8 ~-1 ~-8 ~8 ~-1 ~8 minecraft:grass_block",
-        "clear {player} minecraft:glass"
+        "clear {player} minecraft:glass",
+        "kill @e[type=minecraft:item,distance=..16]"
       ],
       "steps": [
+        {
+          "action": "countBlocks",
+          "name": "glass",
+          "radius": 12
+        },
         {
           "action": "digBlock",
           "at": [
@@ -4073,14 +4082,216 @@
             0
           ],
           "expect": "glass",
-          "settleTicks": 10
+          "settleTicks": 20
+        },
+        {
+          "action": "command",
+          "command": "tp @e[type=minecraft:item,distance=..16,nbt={Item:{id:\"minecraft:glass\"}}] {player}"
+        },
+        {
+          "action": "idle",
+          "ticks": 20
         }
       ],
+      "world": {
+        "removedY1": "execute if block ~2 ~1 ~ minecraft:air",
+        "intactY1": "execute if block ~2 ~1 ~ minecraft:glass",
+        "removedY2": "execute if block ~2 ~2 ~ minecraft:air",
+        "intactY2": "execute if block ~2 ~2 ~ minecraft:glass",
+        "removedY3": "execute if block ~2 ~3 ~ minecraft:air",
+        "intactY3": "execute if block ~2 ~3 ~ minecraft:glass",
+        "removedY4": "execute if block ~2 ~4 ~ minecraft:air",
+        "intactY4": "execute if block ~2 ~4 ~ minecraft:glass",
+        "removedY5": "execute if block ~2 ~5 ~ minecraft:air",
+        "intactY5": "execute if block ~2 ~5 ~ minecraft:glass",
+        "removedY6": "execute if block ~2 ~6 ~ minecraft:air",
+        "intactY6": "execute if block ~2 ~6 ~ minecraft:glass",
+        "removedY7": "execute if block ~2 ~7 ~ minecraft:air",
+        "intactY7": "execute if block ~2 ~7 ~ minecraft:glass",
+        "removedY8": "execute if block ~2 ~8 ~ minecraft:air",
+        "intactY8": "execute if block ~2 ~8 ~ minecraft:glass",
+        "originRemoved": "execute if block ~2 ~ ~ minecraft:air",
+        "capIntact": "execute if block ~2 ~9 ~ minecraft:glass",
+        "differentMaterialIntact": "execute if block ~2 ~ ~1 minecraft:blue_stained_glass",
+        "diagonalIntact": "execute if block ~3 ~ ~-1 minecraft:glass",
+        "noGlassDrops": "execute unless entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:\"minecraft:glass\"}}]"
+      },
       "checks": [
+        {
+          "metric": "observed.steps.0.count",
+          "op": "equal",
+          "value": 11
+        },
+        {
+          "metric": "observed.steps.0.count",
+          "op": "ratioMin",
+          "value": 1
+        },
+        {
+          "metric": "observed.steps.0.count",
+          "op": "ratioMax",
+          "value": 1
+        },
+        {
+          "metric": "world.removedY1",
+          "op": "equal",
+          "value": 1,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.intactY1",
+          "op": "equal",
+          "value": 0,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.removedY2",
+          "op": "equal",
+          "value": 1,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.intactY2",
+          "op": "equal",
+          "value": 0,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.removedY3",
+          "op": "equal",
+          "value": 1,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.intactY3",
+          "op": "equal",
+          "value": 0,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.removedY4",
+          "op": "equal",
+          "value": 1,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.intactY4",
+          "op": "equal",
+          "value": 0,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.removedY5",
+          "op": "equal",
+          "value": 1,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.intactY5",
+          "op": "equal",
+          "value": 0,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.removedY6",
+          "op": "equal",
+          "value": 1,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.intactY6",
+          "op": "equal",
+          "value": 0,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.removedY7",
+          "op": "equal",
+          "value": 1,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.intactY7",
+          "op": "equal",
+          "value": 0,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.removedY8",
+          "op": "equal",
+          "value": 1,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.intactY8",
+          "op": "equal",
+          "value": 0,
+          "controlDiffers": true
+        },
+        {
+          "metric": "world.originRemoved",
+          "op": "equal",
+          "value": 1
+        },
+        {
+          "metric": "world.originRemoved",
+          "op": "ratioMin",
+          "value": 1
+        },
+        {
+          "metric": "world.capIntact",
+          "op": "equal",
+          "value": 1
+        },
+        {
+          "metric": "world.capIntact",
+          "op": "ratioMin",
+          "value": 1
+        },
+        {
+          "metric": "world.differentMaterialIntact",
+          "op": "equal",
+          "value": 1
+        },
+        {
+          "metric": "world.differentMaterialIntact",
+          "op": "ratioMin",
+          "value": 1
+        },
+        {
+          "metric": "world.diagonalIntact",
+          "op": "equal",
+          "value": 1
+        },
+        {
+          "metric": "world.diagonalIntact",
+          "op": "ratioMin",
+          "value": 1
+        },
+        {
+          "metric": "world.noGlassDrops",
+          "op": "equal",
+          "value": 1
+        },
+        {
+          "metric": "world.noGlassDrops",
+          "op": "ratioMin",
+          "value": 1
+        },
+        {
+          "metric": "delta.actor.items.minecraft:glass",
+          "op": "equal",
+          "value": 9
+        },
         {
           "metric": "delta.actor.items.minecraft:glass",
           "op": "greater",
-          "margin": 2
+          "margin": 7
+        },
+        {
+          "metric": "delta.actor.items.minecraft:glass",
+          "op": "ratioMin",
+          "value": 1
         }
       ]
     },
@@ -5363,7 +5574,8 @@
         },
         {
           "action": "takeHit",
-          "sneak": true
+          "sneak": true,
+          "traceShove": true
         },
         {
           "action": "idle",
@@ -5372,10 +5584,18 @@
       ],
       "checks": [
         {
-          "metric": "displacement.opponent",
+          "metric": "observed.steps.1.opponentTravel",
           "op": "greater",
           "margin": 0.5
         }
+      ],
+      "setup": [
+        "fill ~-5 ~-1 ~-5 ~5 ~-1 ~5 minecraft:stone",
+        "tp {opponent} ~ ~ ~-2 0 0",
+        "item replace entity {opponent} weapon.mainhand with minecraft:wooden_sword"
+      ],
+      "cleanup": [
+        "item replace entity {opponent} weapon.mainhand with minecraft:air"
       ]
     },
     "adapt:kinetics/windburst/masterwork": {
@@ -8112,27 +8332,52 @@
       ],
       "steps": [
         {
-          "action": "idle",
-          "ticks": 25
+          "action": "viewerGlow",
+          "mob": "husk",
+          "watch": "start",
+          "traceDeathSense": true
+        },
+        {
+          "action": "deathSenseTarget",
+          "invisible": false
+        },
+        {
+          "action": "viewerGlow",
+          "mob": "husk",
+          "ticks": 80
         },
         {
           "action": "command",
           "commands": [
-            "summon minecraft:husk ~3 ~ ~ {NoAI:1b,PersistenceRequired:1b,Silent:1b,Health:4f,active_effects:[{id:\"minecraft:invisibility\",duration:1200,show_particles:0b}],Tags:[\"mwproof\"]}",
-            "damage @e[type=minecraft:husk,tag=mwproof,limit=1,sort=nearest] 1"
+            "kill @e[type=minecraft:husk,tag=mwproof,distance=..6]"
           ]
         },
         {
           "action": "viewerGlow",
           "mob": "husk",
-          "ticks": 60
+          "watch": "start",
+          "traceDeathSense": true
+        },
+        {
+          "action": "deathSenseTarget",
+          "invisible": true
+        },
+        {
+          "action": "viewerGlow",
+          "mob": "husk",
+          "ticks": 100
         }
       ],
       "checks": [
         {
-          "metric": "observed.steps.2.private",
+          "metric": "observed.steps.6.private",
           "op": "greater",
           "margin": 0.5
+        },
+        {
+          "metric": "observed.steps.2.private",
+          "op": "equal",
+          "value": 1
         }
       ]
     },
@@ -14053,6 +14298,19 @@
     }
   },
   "mastery": {
+    "crafting.production-line": {
+      "steps": [
+        {
+          "action": "furnaceSplit"
+        }
+      ],
+      "checks": [
+        {
+          "metric": "observed.neighbor",
+          "op": "greater"
+        }
+      ]
+    },
     "agility.long-stride": {
       "setup": [
         "summon minecraft:marker ~ ~ ~ {Tags:[\"mwanchor\"]}",

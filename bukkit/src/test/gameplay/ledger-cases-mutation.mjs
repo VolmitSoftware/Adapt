@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { fixtureJson } from './fixture-json.mjs'
-import { NUDGE_TICKS, PRE_SETTLE_TICKS, SETTLE_TICKS, lookupScenario, proofAsserts, realClientReasons, runScenario, withLearnLevel } from './ledger-beats.mjs'
+import { NUDGE_TICKS, PRE_SETTLE_TICKS, SETTLE_TICKS, lookupScenario, proofAsserts, pythonRegex, realClientReasons, runScenario, withLearnLevel } from './ledger-beats.mjs'
 import { playerName } from './ledger-qa.mjs'
 import { botItemState } from './ledger-item-actions.mjs'
 
@@ -94,9 +94,14 @@ const PROJECT_ROOT = fileURLToPath(new URL('../../../..', import.meta.url)).repl
 export const effectAsserts = scenario => proofAsserts(scenario).filter(assertion => assertion.probe !== 'fired')
 
 /** Ability verdict: every assert holds with the ability, and the effect asserts do not all hold in the control run. */
-export function abilityVerdict(learned, control) {
+export function abilityVerdict(learned, control, assertions = []) {
   const effects = run => run.asserts.filter(item => item.probe !== 'fired')
   if (learned.status === 'blocked') return { status: 'blocked', reason: learned.reason }
+  const invalidControl = assertions.find((item, index) => item.controlMatch !== undefined
+    && !pythonRegex(item.controlMatch).test(control.asserts[index]?.after ?? ''))
+  if (control.status !== 'blocked' && invalidControl) {
+    return { status: 'fail', reason: `control did not establish: ${invalidControl.text}` }
+  }
   if (!learned.asserts.length && learned.reason) return { status: 'fail', reason: `with the ability: ${learned.reason}${learned.failures?.[0]?.reply ? ` (${learned.failures[0].reply})` : ''}` }
   if (!effects(learned).length) return { status: 'fail', reason: 'the scenario asserts only the fired stamp; no effect assertion' }
   if (learned.status !== 'pass') return { status: 'fail', reason: `with the ability: ${learned.reason ?? firstFailure(learned)}` }
@@ -404,7 +409,7 @@ async function proveAbility(entry, ctx, info, found) {
   await ctx.qa.reset(ctx.opponent)
   const learned = await runScenario(ctx, scenario, { label: 'proof-ability' })
   const learnedFile = keepTranscript(ctx, 'learned', learned)
-  const verdict = abilityVerdict(learned, controlRun)
+  const verdict = abilityVerdict(learned, controlRun, proofAsserts(scenario))
   return { status: verdict.status, evidence: { reason: verdict.reason, ...base, control: controlEvidence(learned, controlRun),
     learned: slim(learned), controlRun: slim(controlRun), transcript: learnedFile, controlGrants: control.scenario.grants } }
 }

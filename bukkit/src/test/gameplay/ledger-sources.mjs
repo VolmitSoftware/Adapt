@@ -18,7 +18,7 @@ export const KIND_MODULES = {
   capstone: `${GAMEPLAY}/ledger-cases-masterwork.mjs`,
   mutation: `${GAMEPLAY}/ledger-cases-mutation.mjs`,
   'mutation-upgrade': `${GAMEPLAY}/ledger-cases-mutation.mjs`,
-  'item-interaction': `${GAMEPLAY}/ledger-cases-items.mjs`,
+  'item-interaction': `${GAMEPLAY}/ledger-item-followup.mjs`,
   exploit: `${GAMEPLAY}/ledger-cases-exploit.mjs`,
   race: `${GAMEPLAY}/ledger-cases-race.mjs`,
   ui: null,
@@ -615,15 +615,75 @@ export function ownPieces(project, entry, files, key = caseKey(entry)) {
 /** The file that plays the click inputs a scenario row can name ({ "verb": "click", "input": "stab" }); only rows that name one hash it. */
 export const BEAT_INPUT_FILE = `${GAMEPLAY}/ledger-beat-inputs.mjs`
 
-const namesInput = scenario => [...(scenario?.prelude ?? []), ...(scenario?.beats ?? [])].some(beat => beat?.input !== undefined)
+const MOUNTED_JUMP_FILES = [
+  `${GAMEPLAY}/ledger-beats.mjs@runSteps`,
+  `${GAMEPLAY}/player-input.mjs`,
+  `${GAMEPLAY}/fixture/java/art/arcane/adapt/gameplay/AdaptGameplayFixture.java!demo,mountedJump`,
+]
+const MOUNTED_BOW_INPUT_FILE = `${GAMEPLAY}/ledger-mounted-bow.mjs`
+
+function inputFiles(scenario) {
+  const beats = [...(scenario?.prelude ?? []), ...(scenario?.beats ?? [])]
+  const mountedBow = beat => beat?.verb === 'press' && beat.input === 'mountedBow'
+  const inputs = new Set(beats.filter(beat => beat?.input !== undefined && !mountedBow(beat)).map(beat => beat.input))
+  const files = beats.some(mountedBow) ? [MOUNTED_BOW_INPUT_FILE] : []
+  if (inputs.delete('mountedJump')) files.push(...MOUNTED_JUMP_FILES)
+  if (inputs.size) files.push(BEAT_INPUT_FILE)
+  return files
+}
 
 const MASTERWORK_USE_BLOCK = `${GAMEPLAY}/ledger-masterwork-actions.mjs@useBlock`
 const TIDE_BASIN = `${GAMEPLAY}/ledger-item-bespoke.mjs@tideBasin`
 const UNDERLEVEL_USE = `${GAMEPLAY}/ledger-item-families.mjs@usesWithoutEffect`
+const CONTROLLED_ITEM = `${GAMEPLAY}/ledger-item-controlled.mjs`
 
 const CASE_DEPENDENCIES = {
-  'adapt:discovery/sixth_sense/masterwork': [`${GAMEPLAY}/ledger-masterwork-actions.mjs@senseAfterStagedVisit`],
   'ui:check:player-keys-native': ['bukkit/src/test/client/ui/proof_ui_cases_g5.py'],
+  'adapt:brewing/tool/bandolier#band_cycle_keybind': ['bukkit/src/test/client/ui/proof_modded.py'],
+  'adapt:backpack#slots#bp_supply_line': [`${CONTROLLED_ITEM}@supplyLine`],
+  'adapt:backpack#bundle#bp_supply_line': [`${CONTROLLED_ITEM}@supplyLine`],
+  'adapt:mutated/crafting/adapt/unarmed/hand_wraps#hw_punch': [`${CONTROLLED_ITEM}@handWraps`],
+  'adapt:agility/tool/grappling_line#gl_right': [`${CONTROLLED_ITEM}@grappleCast`],
+  'adapt:agility/tool/grappling_line#gl_release': [`${CONTROLLED_ITEM}@grappleTeleport`],
+  'adapt:crafting/tool/prefab_crate#tool_underlevel': [`${CONTROLLED_ITEM}@prefabUnderlevel`],
+  'adapt:architect/elevator#el_jump': [`${GAMEPLAY}/ledger-item-followup.mjs@rideElevator`],
+  'adapt:architect/elevator#el_sneak': [`${GAMEPLAY}/ledger-item-followup.mjs@rideElevator`],
+  'adapt:omni_tool#omni_pairs': [`${CONTROLLED_ITEM}@omniBinding`],
+  'golemancy:node/<guard|collection|deposit|harvest|lumber|breaker|pasture|input|filter|fishing>#node_open': [`${GAMEPLAY}/ledger-item-followup.mjs@nodePanel`],
+  'golemancy:dormant_golem (frost|copper|iron|bone)#dg_unhandled': [`${GAMEPLAY}/ledger-item-followup.mjs@dormantPlacement`],
+  'adapt:bound_snowball#guard_place': [`${GAMEPLAY}/ledger-item-followup.mjs@nonBlockPlacement`],
+  'golemancy:shattered_core#guard_place': [`${GAMEPLAY}/ledger-item-followup.mjs@nonBlockPlacement`],
+  'adapt:ranged/tool/snare_arrow#sa_vanilla_flight': [`${GAMEPLAY}/ledger-item-ranged.mjs@flightCase`],
+  'adapt:ranged/tool/ricochet_arrow#rc_vanilla_flight': [`${GAMEPLAY}/ledger-item-ranged.mjs@flightCase`,
+    `${GAMEPLAY}/ledger-item-followup.mjs@traceRicochet`],
+  'adapt:discovery/sixth_sense/masterwork': [`${GAMEPLAY}/ledger-masterwork-actions.mjs@senseAfterStagedVisit`],
+  'adapt:mutated/agility/adapt/discovery/signature/first': [
+    `${GAMEPLAY}/ledger-beats.mjs@runSteps`,
+    `${GAMEPLAY}/fixture/java/art/arcane/adapt/gameplay/AdaptGameplayFixture.java!demo,onEnable`,
+    `${GAMEPLAY}/fixture/java/art/arcane/adapt/gameplay/demo/BearingDashProof.java`,
+    `${GAMEPLAY}/fixture/java/art/arcane/adapt/gameplay/demo/DemoStudio.java!bearingDash,bearingDashClick`,
+    `${GAMEPLAY}/fixture/java/art/arcane/adapt/gameplay/demo/sets/StructureDiscoverySets.java!bearingDash,build,clear`,
+  ],
+  'adapt:mutated/crafting/adapt/agility/signature/second': [
+    `${GAMEPLAY}/fixture/java/art/arcane/adapt/gameplay/demo/HurdleJumpProbe.java`,
+    `${GAMEPLAY}/fixture/java/art/arcane/adapt/gameplay/AdaptGameplayFixture.java!onEnable,demo`,
+    `${GAMEPLAY}/ledger-beats.mjs@createDriver`,
+    `${GAMEPLAY}/ledger-beats.mjs@runScenario`,
+  ],
+  'crafting.production-line': [`${GAMEPLAY}/ledger-masterwork-actions.mjs@furnaceSplit`],
+  'adapt:kinetics/heavy_frame/masterwork': [`${GAMEPLAY}/ledger-masterwork-actions.mjs@takeHit`],
+  'adapt:tragoul/death_sense/masterwork': [
+    `${GAMEPLAY}/ledger-masterwork-actions.mjs@deathSenseTarget`,
+    `${GAMEPLAY}/ledger-masterwork-actions.mjs@deathSenseTrace`,
+    `${GAMEPLAY}/ledger-masterwork-actions.mjs@peakView`,
+  ],
+  'adapt:mutated/agility/adapt/nether/signature/third': [
+    `${GAMEPLAY}/ledger-beats.mjs@runSteps`,
+    `${GAMEPLAY}/ledger-cases-mutation.mjs@proveAbility`,
+    `${GAMEPLAY}/ledger-run.mjs@runLedger`,
+    `${GAMEPLAY}/fixture/java/art/arcane/adapt/gameplay/AdaptGameplayFixture.java!demoCommand`,
+    `${GAMEPLAY}/fixture/java/art/arcane/adapt/gameplay/demo/BlastRiderTrace.java`,
+  ],
   'adapt:axe/chop/masterwork': [MASTERWORK_USE_BLOCK],
   'adapt:pickaxe/chisel/masterwork': [MASTERWORK_USE_BLOCK],
   'adapt:herbalism/tool/scarecrow#tool_underlevel': [UNDERLEVEL_USE],
@@ -650,8 +710,8 @@ export async function caseSources(entry, { project }) {
     const beats = await loadCaseModule(project, `${GAMEPLAY}/ledger-beats.mjs`)
     const found = beats?.lookupScenario?.(project, entry)
     const scenario = found && !found.missing && found.path && found.reference?.key ? [`${found.path}#${found.reference.key}`] : []
-    const inputs = scenario.length && namesInput(found.scenario) ? [BEAT_INPUT_FILE] : []
-    return [...scenario, ...inputs, ...ownPieces(project, entry, files.filter(file => !file.endsWith('.json')))]
+    const inputs = scenario.length ? inputFiles(found.scenario) : []
+    return [...scenario, ...inputs, ...ownPieces(project, entry, files.filter(file => !file.endsWith('.json'))), ...dependencies]
   }
   return [...ownPieces(project, entry, files), ...dependencies]
 }

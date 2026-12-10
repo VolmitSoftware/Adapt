@@ -68,6 +68,15 @@ test('an ability passes only when its effect holds with it and not without it', 
   assert.equal(abilityVerdict(run('pass', [effect(true)]), run('fail', [], 'maxTicks 200 exceeded')).status, 'fail')
 })
 
+test('an ability with a control predicate requires positive fall damage in the control reading', () => {
+  const learned = run('pass', [fired(true), effect(true)])
+  const assertions = [{}, { text: 'a damaging fall', controlMatch: '"fallDamage":[1-9]\\d*' }]
+  const control = damage => run('fail', [fired(false), { ...effect(false), after: `{"fallDamage":${damage}}` }])
+  assert.equal(abilityVerdict(learned, control(10), assertions).status, 'pass')
+  assert.match(abilityVerdict(learned, control(0), assertions).reason, /control did not establish: a damaging fall/)
+  assert.match(abilityVerdict(learned, run('fail', [fired(false)]), assertions).reason, /control did not establish/)
+})
+
 test('the control evidence compares one observed measure with and without the feature', () => {
   const dash = (ok, value) => ({ probe: 'snapshot', op: 'delta>', ok, text: 'dash', detail: '', after: '1', measured: { value, direction: 1 } })
   const evidence = controlEvidence(run('pass', [fired(true), dash(true, -10.06)]), run('fail', [fired(false), dash(false, -13.7)]))

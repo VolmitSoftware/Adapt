@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { BEAT_INPUTS, playInput } from './ledger-beat-inputs.mjs'
-import { realClientReasons, runSteps } from './ledger-beats.mjs'
+import { judge, lookupScenario, realClientReasons, runSteps } from './ledger-beats.mjs'
 import { BEAT_INPUT_FILE, caseSources } from './ledger-sources.mjs'
 
 const PROJECT = fileURLToPath(new URL('../../../..', import.meta.url)).replace(/\/$/, '')
@@ -42,6 +42,41 @@ test('an unknown click input keeps the scenario off the bot lane; a known one do
   assert.equal(realClientReasons({ beats: [{ verb: 'click', key: 'attack', input: 'kick' }], assert: fired }).length, 1)
 })
 
+test('the mounted jump sends both input edges and restores the bot even if Paper misses the press', async () => {
+  const beat = { verb: 'press', hold: ['jump'], ticks: 4, input: 'mountedJump' }
+  assert.deepEqual(realClientReasons({ beats: [beat] }), [])
+  for (const acknowledged of [true, false]) {
+    const driver = fakeDriver()
+    const { bot } = driver
+    let jump = false
+    bot.username = 'Ann'
+    bot.supportFeature = () => true
+    bot.getControlState = key => key === 'jump' && jump
+    bot.setControlState = (key, value) => { if (key === 'jump') jump = value }
+    const setControlState = bot.setControlState
+    const write = bot._client.write
+    const waits = []
+    const run = {
+      drivers: { actor: driver },
+      wait: async ticks => waits.push(ticks),
+      operator: {
+        async run(command) {
+          assert.equal(command, '/adaptqa demo mounted-jump Ann')
+          assert.deepEqual(driver.writes.map(([name, packet]) => [name, packet.inputs.jump]), [['player_input', true]])
+          return `ADAPT_QA DEMO MOUNTED_JUMP ${acknowledged}`
+        },
+      },
+    }
+    if (acknowledged) await runSteps([beat], run)
+    else await assert.rejects(runSteps([beat], run), /Paper did not see the mounted jump/)
+    assert.deepEqual(waits, acknowledged ? [1, 3] : [1])
+    assert.deepEqual(driver.writes.map(([name, packet]) => [name, packet.inputs.jump]), [['player_input', true], ['player_input', false]])
+    assert.equal(bot.getControlState('jump'), false)
+    assert.equal(bot.setControlState, setControlState)
+    assert.equal(bot._client.write, write)
+  }
+})
+
 test('only a row that names a click input hashes the input file', async () => {
   const stabbed = await caseSources({ id: 'adapt:mutated/kinetics/adapt/swords/signature/third', kind: 'mutation' }, { project: PROJECT })
   assert.ok(stabbed.includes(BEAT_INPUT_FILE), stabbed.join(', '))
@@ -53,4 +88,31 @@ test('only a row that names a click input hashes the input file', async () => {
 test('the Lancer upgrade jabs with a real spear stab, so its case hashes the input file', async () => {
   const sources = await caseSources({ id: 'adapt:kinetics/upgrade/lancer', kind: 'mutation-upgrade' }, { project: PROJECT })
   assert.ok(sources.includes(BEAT_INPUT_FILE), sources.join(', '))
+})
+
+test('Leap Frog hashes its synchronized input and the Paper readback', async () => {
+  const sources = await caseSources({ id: 'adapt:mutated/agility/adapt/taming/signature/third', kind: 'mutation' }, { project: PROJECT })
+  assert.ok(sources.some(file => file.endsWith('/ledger-beats.mjs@runSteps')), sources.join(', '))
+  assert.ok(sources.some(file => file.endsWith('/player-input.mjs')), sources.join(', '))
+  assert.ok(sources.some(file => file.endsWith('/AdaptGameplayFixture.java!demo,mountedJump')), sources.join(', '))
+})
+
+test('Bearing Dash requires a verified air click in either take and retains the carry threshold', async () => {
+  const entry = { id: 'adapt:mutated/agility/adapt/discovery/signature/first', kind: 'mutation' }
+  const { scenario } = lookupScenario(PROJECT, entry)
+  const sample = scenario.beats.find(beat => beat.text?.endsWith(' sample'))
+  const carryAssert = scenario.assert.find(assertion => assertion.value?.includes('carryCentiblocks'))
+  const reply = (ready, carry) => `ADAPT_QA DEMO BEARING_DASH ${JSON.stringify({ ready, carryCentiblocks: carry })}`
+  const run = {
+    drivers: { actor: fakeDriver() },
+    names: { actor: 'Ann' },
+    operator: { run: async () => reply(false, 1200) },
+  }
+  await assert.rejects(runSteps([sample], run), /"ready":false/)
+  run.operator.run = async () => reply(true, 869)
+  await runSteps([sample], run)
+  for (const [carry, ok] of [[869, false], [1149, false], [1150, true], [1300, true]]) {
+    assert.equal(judge([carryAssert], [''], [reply(true, carry)])[0].ok, ok)
+  }
+  assert.ok((await caseSources(entry, { project: PROJECT })).some(file => file.endsWith('/BearingDashProof.java')))
 })

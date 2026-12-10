@@ -5,6 +5,8 @@ Fabric server with the same hidden client. No gameplay fixture exists there; onl
 commands are used, and the client bridge supplies position and the Adapt layers the server sent."""
 from __future__ import annotations
 
+import base64
+from binascii import Error as Base64Error
 import json
 import math
 import re
@@ -328,12 +330,24 @@ def bandolier_step(active: int | None, count: int, step: int) -> int | None:
 
 
 def bandolier_held(ctx: ModdedContext) -> dict:
-    """The active index of the item in the main hand, whether that item is the bandolier, and whether the off hand is empty."""
-    held: str = ctx.rcon(f'data get entity {ctx.actor} SelectedItem')
-    offhand: str = ctx.rcon(f'data get entity {ctx.actor} equipment.offhand')
-    match: re.Match[str] | None = re.search(r'\\?"active\\?"\s*:\s*(-?\d+)', held)
-    return {'active': int(match.group(1)) if match else None, 'bandolier': 'adapt:brewing/tool/bandolier' in held,
-            'offhandEmpty': 'found no elements' in offhand.lower()}
+    main = ctx.rcon(f'data get entity {ctx.actor} SelectedItem')
+    offhand = ctx.rcon(f'data get entity {ctx.actor} equipment.offhand')
+    in_main = 'adapt:brewing/tool/bandolier' in main
+    in_offhand = 'adapt:brewing/tool/bandolier' in offhand
+    stored = (main if in_main else offhand if in_offhand else '').replace(r'\\u003d', '=')
+    active = re.search(r'\\?"active\\?"\s*:\s*(-?\d+)', stored)
+    encoded = re.search(r'\\?"potions\\?"\s*:\s*\\?"([A-Za-z0-9+/=]*)\\?"', stored)
+    potions = None
+    if encoded is not None:
+        try:
+            decoded = base64.b64decode(encoded[1], validate=True).decode('utf-8')
+            if not decoded or (decoded.startswith('{items:[') and decoded.endswith(']}')):
+                potions = re.findall(r'\bpotion:\s*"(?:minecraft:)?([a-z_]+)"', decoded)
+        except (Base64Error, UnicodeError):
+            pass
+    return {'active': int(active[1]) if active else None, 'mainBandolier': in_main, 'offhandBandolier': in_offhand,
+            'mainEmpty': 'found no elements' in main.lower(), 'offhandEmpty': 'found no elements' in offhand.lower(),
+            'storedPotions': potions}
 
 
 def swap_tap(ctx: ModdedContext, sneak: bool) -> dict:
@@ -357,10 +371,13 @@ def learn_distiller(ctx: ModdedContext) -> list[str]:
     # the upgrade learn after it reads "No change".
     replies += [ctx.rcon(f'adapt add knowledge {skill} 500 player={ctx.actor}').strip()[:200] for skill in ('brewing', 'herbalism')]
     replies += [ctx.rcon(f'adapt set adaptation {fused} 5 force=true player={ctx.actor}').strip()[:200] for fused in DISTILLER_FUSES]
-    ctx.session.op('command', command='adapt mutate brewing herbalism')
-    time.sleep(1.5)
-    ctx.session.op('key', name='escape', mods=[], action='tap')
-    time.sleep(0.6)
+    ctx.rcon(f'op {ctx.actor}')
+    try:
+        ctx.session.op('command', command='adapt mutate lead=brewing partner=herbalism')
+        time.sleep(1.5)
+        ctx.session.op('key', name='escape', mods=[], action='tap')
+    finally:
+        ctx.rcon(f'deop {ctx.actor}')
     replies.append(ctx.rcon(f'adapt set adaptation {DISTILLER} 1 force=true player={ctx.actor}').strip()[:200])
     return replies
 
@@ -369,50 +386,60 @@ def bandolier_keybind(ctx: ModdedContext, entry: dict) -> dict:
     """On a keyed modded client the bandolier pick/back bindings follow the swap-hands key: a tap moves the active potion
     one forward, a sneaking tap one back, and the hand swap is cancelled so the bandolier stays in the main hand. The
     control is the same tap with Master Distiller unlearned: the bandolier is inert and the tap is the vanilla swap."""
+    evidence = {'binding': 'physical swap-hands key, with sneak for reverse', 'loads': []}
+    def fail(reason: str) -> dict:
+        return outcome('fail', error=reason, commands=ctx.history[-50:], **evidence)
+
     ctx.rcon(f'clear {ctx.actor}')
     platform(ctx)
-    learned: list[str] = learn_distiller(ctx)
-    given: str = ctx.rcon(f'adapt give brewing/tool/bandolier amount=1 player={ctx.actor}')
-    ctx.session.op('key', name='1', mods=[], action='tap')
-    ctx.rcon(f'tp {ctx.actor} 0.5 {PLATFORM_Y + 1} 0.5 0 -60')
-    for index, potion in enumerate(BANDOLIER_POTIONS):
-        slot: str = 'weapon.offhand' if index == 0 else f'inventory.{index - 1}'
-        ctx.rcon(f'item replace entity {ctx.actor} {slot} with minecraft:potion[minecraft:potion_contents={{potion:"minecraft:{potion}"}}]')
-    time.sleep(0.5)
-    for _ in BANDOLIER_POTIONS:
-        ctx.session.op('press-action', action='use')
-        time.sleep(0.8)
-    loaded: dict = bandolier_held(ctx)
-    picked: dict = swap_tap(ctx, False)
-    back: dict = swap_tap(ctx, True)
-    unlearned: str = ctx.rcon(f'adapt set adaptation {DISTILLER} 0 force=true player={ctx.actor}')
-    time.sleep(0.5)
-    inert: dict = swap_tap(ctx, False)
-    count: int = len(BANDOLIER_POTIONS)
-    ctx.rcon(f'clear {ctx.actor}')
-    ctx.rcon(f'adapt unmutate all player={ctx.actor}')
-    positive: dict = {'activeMoved': picked['active'] != loaded['active'], 'bandolierInMainHand': picked['bandolier']}
-    negative: dict = {'activeMoved': False, 'bandolierInMainHand': inert['bandolier']}
-    distiller_learned: bool = 'no change' not in learned[-1].lower() and 'refused' not in learned[-1].lower()
-    setup_ok: bool = distiller_learned and loaded['bandolier'] and loaded['active'] is not None and 'error' not in unlearned.lower()
-    evidence: dict = {'binding': 'swap-hands key (adapt:brewing/bandolier_pick, sneaking adapt:brewing/bandolier_back)', 'learn': learned,
-                      'give': given.strip()[:200], 'loaded': loaded, 'picked': picked, 'back': back, 'unlearn': unlearned.strip()[:200],
-                      'inertTap': inert, 'surface': 'modded client on the Adapt Fabric server', 'commands': ctx.history[-30:],
-                      'control': {'ran': True, 'setupOk': setup_ok, 'measure': 'activeMoved, bandolierInMainHand', 'positive': positive,
-                                  'negative': negative, 'differs': setup_ok and positive != negative,
-                                  'positivePath': 'Master Distiller learned', 'negativePath': 'Master Distiller unlearned (vanilla swap)'}}
-    failures: list[str] = []
-    if not setup_ok:
-        failures.append('setup did not hold: Master Distiller must be learned, three right-clicks must load the held bandolier and the upgrade must unlearn')
-    if picked['active'] != bandolier_step(loaded['active'], count, 1):
-        failures.append(f"the swap-hands key did not move the active potion one forward ({loaded['active']} -> {picked['active']})")
-    if back['active'] != bandolier_step(picked['active'], count, -1):
-        failures.append(f"sneak + swap-hands did not move the active potion one back ({picked['active']} -> {back['active']})")
-    if not (picked['bandolier'] and back['bandolier'] and picked['offhandEmpty'] and back['offhandEmpty']):
-        failures.append('the swap-hands key swapped the bandolier out of the main hand instead of being cancelled')
-    if inert['bandolier']:
-        failures.append('with Master Distiller unlearned the swap-hands key still kept the bandolier in hand, so the check proves nothing')
-    return outcome('fail' if failures else 'pass', **({'error': '; '.join(failures)} if failures else {}), **evidence)
+    try:
+        learned = learn_distiller(ctx)
+        evidence['learn'] = learned
+        if 'master_distiller to level 1' not in learned[-1]:
+            return fail('Master Distiller I was not granted after the Brewing–Herbalism mutation.')
+        for _ in range(5):
+            if ctx.session.state().get('screen') is None:
+                break
+            ctx.session.op('key', name='escape', mods=[], action='tap')
+            time.sleep(0.4)
+        evidence['give'] = ctx.rcon(f'adapt give brewing/tool/bandolier amount=1 player={ctx.actor}').strip()
+        ctx.session.op('key', name='1', mods=[], action='tap')
+        ctx.rcon(f'tp {ctx.actor} 0.5 {PLATFORM_Y + 1} 0.5 0 -60')
+        time.sleep(0.6)
+        state = ctx.session.state()
+        if state.get('screen') is not None or (ctx.player().get('target') or {}).get('type') != 'MISS':
+            return fail('The client is not in the world aiming at empty air.')
+        for index, potion in enumerate(BANDOLIER_POTIONS):
+            ctx.rcon(f'item replace entity {ctx.actor} weapon.offhand with minecraft:potion[minecraft:potion_contents={{potion:"minecraft:{potion}"}}]')
+            used = ctx.session.op('press-action', action='use')
+            time.sleep(0.8)
+            loaded = bandolier_held(ctx)
+            evidence['loads'].append({'potion': potion, **loaded})
+            if (used.get('ok') is not True or not loaded['mainBandolier'] or not loaded['offhandEmpty']
+                    or loaded['active'] != index or loaded['storedPotions'] != list(BANDOLIER_POTIONS[:index + 1])):
+                return fail(f'The actual use did not load {potion} at index {index}.')
+        picked = swap_tap(ctx, False)
+        back = swap_tap(ctx, True)
+        unlearned = ctx.rcon(f'adapt set adaptation {DISTILLER} 0 force=true player={ctx.actor}').strip()
+        inert = swap_tap(ctx, False)
+        evidence.update(picked=picked, back=back, unlearn=unlearned, inertTap=inert)
+        count = len(BANDOLIER_POTIONS)
+        for result, index in ((picked, bandolier_step(loaded['active'], count, 1)),
+                              (back, bandolier_step(picked['active'], count, -1))):
+            if (index is None or result['active'] != index or result['storedPotions'] != list(BANDOLIER_POTIONS)
+                    or not result['mainBandolier'] or not result['offhandEmpty']):
+                return fail('The learned key did not select the expected potion and retain the Bandolier in the main hand.')
+        if ('master_distiller to level 0' not in unlearned or not inert['offhandBandolier'] or not inert['mainEmpty']
+                or inert['active'] != back['active'] or inert['storedPotions'] != list(BANDOLIER_POTIONS)):
+            return fail('The level-zero key did not swap the same Bandolier into the off hand without cycling.')
+        fields = ('active', 'mainBandolier', 'offhandBandolier')
+        return outcome('pass', **evidence, control={'ran': True, 'setupOk': True, 'differs': True,
+                       'measure': 'stored potion index and both hands after the same swap-hands key',
+                       'positive': {field: picked[field] for field in fields},
+                       'negative': {field: inert[field] for field in fields}})
+    finally:
+        ctx.rcon(f'clear {ctx.actor}')
+        ctx.rcon(f'adapt unmutate all player={ctx.actor}')
 
 
 CASES: dict[str, object] = {

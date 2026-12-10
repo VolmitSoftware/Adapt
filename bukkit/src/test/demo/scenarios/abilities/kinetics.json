@@ -2407,6 +2407,7 @@
    "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} kinetics discovery",
    "adaptqa demo learn {actor} adapt:kinetics/mass_shift 3",
+   "adaptqa demo learn {actor} adapt:discovery/archaeologist 3",
    "adaptqa demo learn {actor} adapt:mutated/kinetics/adapt/discovery/second 3",
    "adaptqa demo luck {actor} adapt:mutated/kinetics/adapt/discovery/second",
    "adaptqa demo luck {actor} adapt:discovery/archaeologist",
@@ -2419,7 +2420,8 @@
    "adaptqa demo preference {actor} adapt:discovery/archaeologist enabled ON",
    "data modify storage adapt:demo pocket set value 0b",
    "item replace entity {actor} weapon.mainhand with minecraft:brush",
-   "execute at {actor} run setblock ~ ~-1 ~ minecraft:suspicious_sand"
+   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:suspicious_sand",
+   "execute at {actor} run setblock ~ ~-2 ~-1 minecraft:stone"
   ],
   "prelude": [
    {
@@ -2453,20 +2455,17 @@
     "ticks": 20
    },
    {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:scale get 100"
+   },
+   {
     "verb": "look",
     "yaw": 180,
-    "pitch": 90
+    "pitch": 40
    },
    {
     "verb": "wait",
     "ticks": 5
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "use"
-    ],
-    "ticks": 50
    },
    {
     "verb": "mark",
@@ -2477,7 +2476,15 @@
     "hold": [
      "use"
     ],
-    "ticks": 50
+    "ticks": 120
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~-1 ~-1 minecraft:sand"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data get block ~ ~-1 ~-1"
    },
    {
     "verb": "wait",

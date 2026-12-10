@@ -427,6 +427,7 @@ tasks.register('golemFoliaFixtureJar', com.github.jengelman.gradle.plugins.shado
 
 tasks.register('gameplayContractTest', Exec) {
     group = 'verification'
+    onlyIf { ['ledger.json', 'items.json'].every { String name -> rootProject.file("build/proof/${name}").exists() } }
     commandLine(['node', '--test'] + fileTree('src/test/gameplay').matching { include '*.test.mjs' }.files.collect { File file -> file.path }.sort())
 }
 

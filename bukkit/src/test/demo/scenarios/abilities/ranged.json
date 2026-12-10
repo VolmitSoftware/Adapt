@@ -6757,6 +6757,7 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:bow",
    "give {actor} minecraft:arrow 16",
+   "execute at {actor} run fill ~-2 ~-1 ~-15 ~2 ~-1 ~3 minecraft:packed_ice",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:200.0f}"
@@ -6794,6 +6795,7 @@
     "hold": [
      "use"
     ],
+    "input": "mountedBow",
     "ticks": 60
    },
    {
@@ -6814,6 +6816,7 @@
     "off": [
      "use"
     ],
+    "input": "mountedBow",
     "ticks": 2
    },
    {

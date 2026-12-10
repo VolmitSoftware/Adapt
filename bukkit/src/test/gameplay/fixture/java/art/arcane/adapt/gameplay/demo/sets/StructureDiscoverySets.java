@@ -8,6 +8,7 @@ import art.arcane.adapt.Adapt;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.gameplay.FixtureVersion;
+import art.arcane.adapt.gameplay.demo.BearingDashProof;
 import art.arcane.adapt.gameplay.demo.DemoSet;
 import art.arcane.adapt.gameplay.demo.DemoSetProvider;
 import java.util.List;
@@ -62,12 +63,13 @@ public final class StructureDiscoverySets implements DemoSetProvider {
         return selected != null && PlayerPreferences.set(adaptation, learner, control, selected);
     }
 
-    private static final class StructureApproach implements DemoSet {
+    public static final class StructureApproach implements DemoSet {
         private static final int SEARCH_CHUNKS = 128;
         private static final int[] STANDOFFS = {128, 96, 160, 192, 224};
         private static final int SURFACE_SEARCH = 24;
         private Pose actor;
         private Pose camera;
+        private BearingDashProof bearingDash;
 
         @Override
         public String name() {
@@ -76,6 +78,7 @@ public final class StructureDiscoverySets implements DemoSetProvider {
 
         @Override
         public void build(World world, int originX, int originY, int originZ) {
+            clear(world, originX, originY, originZ);
             Location origin = new Location(world, originX, originY, originZ);
             StructureSearchResult target = world.locateNearestStructure(origin, StructureType.JIGSAW, SEARCH_CHUNKS, false);
             if (target == null || target.getLocation() == null || target.getLocation().getWorld() != world) {
@@ -98,6 +101,7 @@ public final class StructureDiscoverySets implements DemoSetProvider {
                         for (int dx = -distance; dx <= distance; dx += 4) {
                             if (select(world, target.getLocation(), bounds, originX, originY, originZ, approach[0] + dx, approach[1] - distance)
                                     || select(world, target.getLocation(), bounds, originX, originY, originZ, approach[0] + dx, approach[1] + distance)) {
+                                bearingDash = new BearingDashProof(target.getStructure(), bounds);
                                 Bukkit.getLogger().info("Demo structure approach: " + target.getStructure() + " at "
                                         + target.getLocation().getBlockX() + " " + target.getLocation().getBlockZ()
                                         + " with generated bounds " + bounds + " standoff " + standoff);
@@ -110,6 +114,18 @@ public final class StructureDiscoverySets implements DemoSetProvider {
             Bukkit.getLogger().warning("Demo structure approach: none clear around " + target.getStructure() + " at "
                     + target.getLocation().getBlockX() + " " + target.getLocation().getBlockZ() + " with generated bounds " + bounds);
             throw new IllegalStateException("No safe surface approach outside generated structure bounds within Sixth Sense range");
+        }
+
+        @Override
+        public void clear(World world, int originX, int originY, int originZ) {
+            if (bearingDash != null) {
+                bearingDash.clear();
+                bearingDash = null;
+            }
+        }
+
+        public BearingDashProof bearingDash() {
+            return bearingDash;
         }
 
         private boolean select(World world, Location target, BoundingBox bounds, int originX, int originY, int originZ, int x, int z) {

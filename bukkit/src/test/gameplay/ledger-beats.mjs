@@ -3,6 +3,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path'
 import { createObserver, seenPathSupported, seenSummary, seenValue } from './ledger-observe.mjs'
 import { BEAT_INPUTS, playInput } from './ledger-beat-inputs.mjs'
+import { synchronizePlayerInput } from './player-input.mjs'
+import { MountedBowSetupError, MOUNTED_BOW_INPUT, playMountedBow } from './ledger-mounted-bow.mjs'
 
 /*
  * Runs demo footage scenarios (bukkit/src/test/demo/scenarios) with mineflayer bots instead of the real client: the same
@@ -114,6 +116,7 @@ export function realClientReasons(scenario) {
     else if (verb === 'window' && beat.action === 'recipe' && !RECIPE_GRIDS[beat.name]) reasons.push(`beat ${index}: window recipe ${beat.name} has no grid for the bot to lay`)
     else if (verb === 'window' && beat.action === 'button' && beat.index >= 1000) reasons.push(`beat ${index}: window button ${beat.index} is a client recipe book control`)
     else if (verb === 'click' && beat.input !== undefined && !(beat.input in BEAT_INPUTS)) reasons.push(`beat ${index}: click input ${beat.input} is unknown`)
+    else if (verb === 'press' && beat.input !== undefined && beat.input !== 'mountedJump' && beat.input !== MOUNTED_BOW_INPUT) reasons.push(`beat ${index}: press input ${beat.input} is unknown`)
   })
   for (const assertion of proofAsserts(scenario)) {
     if (assertion.probe === 'ui') reasons.push(`assert "${assertion.text}": ui probe reads the native Adapt screen`)
@@ -589,7 +592,7 @@ export function guardAttributes(bot) {
 const RIDE_NATIVE_GAP_MS = 100
 
 /** Input state of one bot: control states, held use/attack, the key lease, heard sounds, seen particles, glows and chat. */
-export function createDriver(bot) {
+export function createDriver(bot, movementTraceMark = null, marks = {}) {
   guardDigTime(bot)
   guardVelocity(bot)
   guardAttributes(bot)
@@ -602,11 +605,27 @@ export function createDriver(bot) {
   }
   const observer = createObserver(bot, () => state.tick)
   state.events = observer.events
+  const traceMovement = (action, packet = null) => {
+    if (movementTraceMark === null || marks[movementTraceMark] === undefined || !bot.entity?.position) return
+    const entity = bot.entity
+    state.trace.push({ tick: state.tick, action, at: entity.position.toArray(), velocity: entity.velocity?.toArray(),
+      grounded: entity.onGround, horizontalCollision: entity.isCollidedHorizontally, verticalCollision: entity.isCollidedVertically,
+      controls: [...state.held], ...(packet === null ? {} : { packet }) })
+  }
+  const onVelocity = packet => {
+    if (packet.entityId === bot.entity?.id) traceMovement('velocity packet', packet.velocity)
+  }
+  const onForcedMove = () => traceMovement('server correction')
+  if (movementTraceMark !== null) {
+    bot._client.on('entity_velocity', onVelocity)
+    bot.on('forcedMove', onForcedMove)
+  }
   let nativeAt = 0
   let synthetic = false
   const onTick = () => {
     if (!synthetic) nativeAt = performance.now()
     state.tick++
+    traceMovement('physics tick')
     if (state.leaseUntil !== null && state.tick >= state.leaseUntil) release()
     if (state.held.has('attack') && !state.digging) startDig()
     let glowing = 0
@@ -825,6 +844,10 @@ export function createDriver(bot) {
   function detach() {
     release()
     bot.off('physicsTick', onTick)
+    if (movementTraceMark !== null) {
+      bot._client.off('entity_velocity', onVelocity)
+      bot.off('forcedMove', onForcedMove)
+    }
     bot.off('messagestr', onChat)
     bot.off('mount', onMount)
     bot.off('dismount', stopRiding)
@@ -1026,6 +1049,24 @@ async function waitForEvent(beat, driver, wait) {
   }
 }
 
+async function mountedJump(bot, ticks, { operator, wait }) {
+  const stop = synchronizePlayerInput(bot)
+  try {
+    bot.setControlState('jump', false)
+    bot.setControlState('jump', true)
+    await wait(1)
+    const reply = await operator.run(`/adaptqa demo mounted-jump ${bot.username}`)
+    if (!reply.includes('ADAPT_QA DEMO MOUNTED_JUMP true')) throw new Error(`Paper did not see the mounted jump: ${reply}`)
+    await wait(ticks - 1)
+  } finally {
+    try {
+      bot.setControlState('jump', false)
+    } finally {
+      stop()
+    }
+  }
+}
+
 /** Runs prelude or beats, one verb at a time, as beats.run_steps. */
 export async function runSteps(steps, run) {
   const { drivers, operator, names, origin, wait, marks } = run
@@ -1035,7 +1076,13 @@ export async function runSteps(steps, run) {
     const bot = driver.bot
     switch (beat.verb) {
       case 'wait': await wait(beat.ticks); break
-      case 'command': await runTemplate(operator, beat.text, names); break
+      case 'command': {
+        const reply = await runTemplate(operator, beat.text, names)
+        if (beat.match !== undefined && !pythonRegex(beat.match).test(reply)) {
+          throw new Error(`Unexpected reply to ${beat.text}: ${reply}`)
+        }
+        break
+      }
       case 'look': await look(bot, beat.yaw, beat.pitch); driver.note('look', null); if (beat.ticks) await wait(beat.ticks); break
       case 'lookAt': {
         const eye = { x: bot.entity.position.x, y: bot.entity.position.y + PLAYER_EYE_HEIGHT, z: bot.entity.position.z }
@@ -1052,7 +1099,9 @@ export async function runSteps(steps, run) {
         driver.release()
         break
       case 'press':
-        await driver.keys(Object.fromEntries([...beat.hold.map(key => [key, true]), ...(beat.off ?? []).map(key => [key, false])]), beat.ticks)
+        if (beat.input === 'mountedJump') await mountedJump(bot, beat.ticks, run)
+        else if (beat.input === MOUNTED_BOW_INPUT) await playMountedBow(driver, beat, run)
+        else await driver.keys(Object.fromEntries([...beat.hold.map(key => [key, true]), ...(beat.off ?? []).map(key => [key, false])]), beat.ticks)
         break
       case 'tap':
         await driver.keys({ [beat.key]: true }, beat.ticks ?? 2)
@@ -1128,8 +1177,8 @@ export async function runScenario(ctx, scenario, { actor = ctx.actor, opponent =
   const longAsserts = longAssertCommands(scenario)
   if (longAsserts.length) return { status: 'blocked', reason: 'assert command longer than a chat command', commands: longAsserts, asserts: [], marks: {}, ticks: 0, transcript }
   const names = { actor: actor.bot.username, opponent: opponent?.bot?.username ?? '' }
-  const drivers = { actor: createDriver(actor.bot), opponent: scenario.opponent && opponent ? createDriver(opponent.bot) : null }
   const marks = {}
+  const drivers = { actor: createDriver(actor.bot, scenario.proofMovementTraceMark, marks), opponent: scenario.opponent && opponent ? createDriver(opponent.bot) : null }
   const clock = tickClock(drivers.actor, ctx.signal)
   let origin
   try {
@@ -1179,6 +1228,10 @@ export async function runScenario(ctx, scenario, { actor = ctx.actor, opponent =
     try {
       await runSteps(scenario.beats ?? [], run)
     } catch (error) {
+      if (error instanceof MountedBowSetupError) {
+        return { status: 'fail', reason: error.message, asserts: [], marks, ticks: drivers.actor.state.tick - start,
+          transcript, origin, trace: drivers.actor.state.trace, seen: seenSummary(drivers.actor.state.events), sources }
+      }
       if (error instanceof BeatTimeout) timeout = error.message
       else throw error
     } finally {

@@ -337,6 +337,35 @@ test('press leases keys until the lease expires', async () => {
   driver.detach()
 })
 
+test('the movement trace records marked ticks, actor velocity and corrections until detach', async () => {
+  const bot = fakeBot()
+  bot._client = new EventEmitter()
+  bot.entity.id = 1
+  bot.entity.position.toArray = () => [0.5, 64, 2]
+  bot.entity.velocity = { toArray: () => [0, 0.42, 0] }
+  bot.entity.isCollidedHorizontally = true
+  const marks = {}
+  const driver = createDriver(bot, 'takeoff', marks)
+  await driver.keys({ sprint: true, forward: true }, 4)
+  bot.emit('physicsTick')
+  assert.deepEqual(driver.state.trace, [])
+
+  marks.takeoff = 1
+  bot.emit('physicsTick')
+  const packet = { x: 0, y: 0.42, z: 0.66 }
+  bot._client.emit('entity_velocity', { entityId: 7, velocity: packet })
+  bot._client.emit('entity_velocity', { entityId: 1, velocity: packet })
+  bot.emit('forcedMove')
+  assert.deepEqual(driver.state.trace.map(row => row.action), ['physics tick', 'velocity packet', 'server correction'])
+  assert.deepEqual(driver.state.trace[0].at, [0.5, 64, 2])
+  assert.deepEqual(driver.state.trace[0].controls, ['sprint', 'forward'])
+  assert.equal(driver.state.trace[0].horizontalCollision, true)
+  assert.deepEqual(driver.state.trace[1].packet, packet)
+  driver.detach()
+  assert.equal(bot._client.listenerCount('entity_velocity'), 0)
+  assert.equal(bot.listenerCount('forcedMove'), 0)
+})
+
 test('the driver records sounds, glows and chat for waitFor and client probes', async () => {
   const bot = fakeBot()
   const driver = createDriver(bot)

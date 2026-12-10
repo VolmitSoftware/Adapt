@@ -113,6 +113,13 @@
       },
       {
         "probe": "command",
+        "command": "scoreboard players get #horse hoofTravel",
+        "op": "match",
+        "value": "#horse has (-?\\d+) \\[hoofTravel\\]",
+        "text": "the horse's northward travel in hundredths of a block is measured"
+      },
+      {
+        "probe": "command",
         "command": "execute if score #horse hoofTravel matches ..-600",
         "op": "match",
         "value": "Test passed",
@@ -127,6 +134,13 @@
       {
         "name": "trigger",
         "verb": "mark"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 75
       },
       {
         "text": "execute at {actor} as @e[tag=adapt_demo_mount,distance=..8,limit=1,sort=nearest] run data merge entity @s {Motion:[0.0d,0.0d,-0.6d]}",
@@ -167,12 +181,14 @@
     "pre": [
       "execute at {actor} run tp @e[type=minecraft:horse,distance=..48] ~ -200 ~",
       "execute at {actor} run fill ~-5 ~ ~-19 ~5 ~3 ~-1 minecraft:air",
+      "execute at {actor} run fill ~-5 ~-1 ~-19 ~5 ~-1 ~ minecraft:smooth_stone",
       "execute at {actor} run kill @e[tag=adapt_fence_marker,distance=..48]",
       "execute at {actor} run kill @e[tag=adapt_hoof_ref,distance=..48]",
       "execute at {actor} run fill ~-4 ~ ~-5 ~4 ~1 ~-5 minecraft:oak_fence",
       "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"adapt_hoof_ref\"]}",
       "execute at {actor} run summon minecraft:horse ~ ~ ~-3 {Tags:[\"adapt_demo_mount\"],Tame:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:max_health\",base:30.0d}],Health:30.0f}",
       "execute at {actor} as @e[tag=adapt_demo_mount,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
+      "execute at {actor} run data get entity @e[tag=adapt_demo_mount,distance=..8,limit=1,sort=nearest] Owner",
       "scoreboard objectives add hoofTravel dummy",
       "scoreboard players reset #horse hoofTravel",
       "scoreboard players reset #start hoofTravel"
@@ -207,7 +223,17 @@
     "text": "a landed Kill Rush stamps its cooldown"
    },
    {
-    "command": "execute if score #speed adaptdemo matches 1..",
+    "op": "delta<",
+    "path": [
+     "location",
+     "z"
+    ],
+    "probe": "snapshot",
+    "text": "the wolf kill sends the stationary player forward along negative Z",
+    "value": -0.25
+   },
+   {
+    "command": "execute if score #speed killRush matches 1",
     "op": "match",
     "probe": "command",
     "text": "the pet kill gives the player Speed",
@@ -215,17 +241,20 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} unless entity @e[tag=kill_rush_husk,distance=..8]",
+    "command": "execute if score #wolfHit killRush matches 1",
     "op": "match",
     "value": "Test passed",
-    "text": "the actual hostile mob died to the wolf's attributed hit in both takes"
+    "text": "the wolf-attributed damage command hit the staged husk"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[type=minecraft:husk,tag=kill_rush_husk]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the staged husk is gone after the wolf's hit"
    }
   ],
   "beats": [
-   {
-    "text": "scoreboard players set #speed adaptdemo 0",
-    "verb": "command"
-   },
    {
     "ticks": 30,
     "verb": "wait"
@@ -236,14 +265,18 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run damage @e[tag=kill_rush_husk,distance=..5,limit=1] 9 minecraft:mob_attack by @e[tag=adapt_demo_pet,type=minecraft:wolf,distance=..8,limit=1]"
+    "text": "execute at {actor} store success score #wolfHit killRush run damage @e[type=minecraft:husk,tag=kill_rush_husk,distance=..5,limit=1] 9 minecraft:mob_attack by @e[type=minecraft:wolf,tag=kill_rush_wolf,distance=..8,limit=1]"
    },
    {
     "ticks": 8,
     "verb": "wait"
    },
    {
-    "text": "execute as {actor} store result score #speed adaptdemo if data entity @s active_effects[{id:\"minecraft:speed\"}]",
+    "name": "kill-rush-impulse",
+    "verb": "mark"
+   },
+   {
+    "text": "execute as {actor} store result score #speed killRush if data entity @s active_effects[{id:\"minecraft:speed\"}]",
     "verb": "command"
    },
    {
@@ -253,7 +286,7 @@
   ],
   "claim": false,
   "expect": {
-   "visual": "Your wolf kills the zombie and you burst forward with Speed."
+   "visual": "Your wolf kills the husk and you burst forward with Speed."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -261,6 +294,7 @@
    "adapt set skill taming 30 player={actor}",
    "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} taming agility",
+   "adaptqa demo preference {actor} adapt:tame/battle_bond enabled OFF",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/agility/third 3",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/agility/third"
   ],
@@ -268,14 +302,13 @@
   "maxTicks": 260,
   "pre": [
    "effect clear {actor}",
-   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard objectives add killRush dummy",
+   "scoreboard players set #speed killRush 0",
+   "scoreboard players set #wolfHit killRush 0",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:max_health base set 20",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {Health:4.0f}",
-   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1.5 {Tags:[\"adapt_demo_pet\"],Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
-   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
-   "execute at {actor} as @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:40.0f}",
+   "kill @e[type=minecraft:wolf,tag=kill_rush_wolf]",
+   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"adapt_demo_pet\",\"kill_rush_wolf\"]}",
+   "execute at {actor} as @e[type=minecraft:wolf,tag=kill_rush_wolf,distance=..8] run data modify entity @s Owner set from entity {actor} UUID",
    "kill @e[tag=kill_rush_husk]",
    "execute at {actor} run summon minecraft:husk ~-1.5 ~ ~-2.5 {NoAI:1b,Health:3f,Silent:1b,PersistenceRequired:1b,Tags:[\"kill_rush_husk\"]}"
   ],
@@ -286,7 +319,55 @@
     "yaw": 180
    }
   ],
-  "set": "taming-stable"
+  "set": "taming-stable",
+  "proofAssert": [
+   {
+    "probe": "command",
+    "command": "adaptqa preferences {actor} snapshot adapt:tame/battle_bond",
+    "op": "match",
+    "value": "\"active\":0\\b.*\"id\":\"enabled\"[^}]*\"value\":\"OFF\"",
+    "text": "Battle Bond reads back OFF with active level zero"
+   },
+   {
+    "probe": "client",
+    "path": [
+     "seen",
+     "velocity",
+     "self"
+    ],
+    "since": "trigger",
+    "until": "kill-rush-impulse",
+    "op": "after>=",
+    "value": 0.5,
+    "text": "the stationary player receives a velocity impulse just after the wolf kill"
+   },
+   {
+    "probe": "client",
+    "path": [
+     "seen",
+     "effect",
+     "regeneration"
+    ],
+    "since": "trigger",
+    "who": "self",
+    "op": "after==",
+    "value": 0,
+    "text": "the kill sends no Battle Bond Regeneration to the player"
+   },
+   {
+    "probe": "client",
+    "path": [
+     "seen",
+     "effect",
+     "strength"
+    ],
+    "since": "trigger",
+    "who": "self",
+    "op": "after==",
+    "value": 0,
+    "text": "the kill sends no Battle Bond Strength to the player"
+   }
+  ]
  },
  "architect-1": {
   "assert": [

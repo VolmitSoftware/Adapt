@@ -1,6 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
-import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
 import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -22,7 +23,9 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.Map;
@@ -35,9 +38,10 @@ import java.util.UUID;
 public final class BlastRider extends PairAbility<BlastRider.Config> {
   private static final Id CUE = Id.adapt("agility/blast_rider");
   private static final Id CUE_LAND = Id.adapt("agility/blast_rider_land");
+  private static final long IN_FLIGHT = -1L;
   private final Map<UUID, Long> blastAt = playerState();
   private final Map<UUID, Boolean> wasOnGround = playerState();
-  private final Map<UUID, Boolean> riding = playerState();
+  private final Map<UUID, Long> riding = playerState();
 
   public BlastRider(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fire_charge"));
@@ -54,15 +58,21 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
       return;
     }
     if (e.cause() == DamageCause.FALL) {
-      if (riding.remove(player.uuid()) != null) {
+      Long touchdown = riding.remove(player.uuid());
+      if (touchdown != null && (touchdown == IN_FLIGHT || touchdown == AgilityMoves.now())) {
         e.setCancelled(true);
-        land(player);
+        if (touchdown == IN_FLIGHT) {
+          land(player);
+        }
       }
       return;
     }
     if ((e.cause() == DamageCause.BLOCK_EXPLOSION || e.cause() == DamageCause.ENTITY_EXPLOSION)
         && getActiveLevel(player) > 0) {
-      blastAt.put(player.uuid(), AgilityMoves.now());
+      UUID id = player.uuid();
+      // The blast can move a stationary player before their first grounded move event.
+      wasOnGround.put(id, player.isOnGround());
+      blastAt.put(id, AgilityMoves.now());
     }
   }
 
@@ -72,11 +82,24 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
     UUID id = player.uuid();
     boolean ground = player.isOnGround();
     Boolean before = wasOnGround.put(id, ground);
-    if (ground && before != null && !before && !riding.isEmpty() && riding.remove(id) != null) {
-      land(player);
+    if (before == null || before == ground) {
+      return;
     }
+    if (ground) {
+      long touchdown = AgilityMoves.now();
+      if (riding.replace(id, IN_FLIGHT, touchdown)) {
+        // Paper can post the grounded move before the fall damage on the same tick.
+        Runnable expire = () -> riding.remove(id, touchdown);
+        if (!AdaptApi.scheduler().runEntity(player, expire, 1L, expire)) {
+          expire.run();
+        }
+        land(player);
+      }
+      return;
+    }
+    riding.computeIfPresent(id, (key, touchdown) -> touchdown == IN_FLIGHT ? touchdown : null);
     Long at = blastAt.get(id);
-    if (at == null || before == null || !before || ground || player.velocity().y() <= getConfig().jumpVelocity) {
+    if (at == null || player.velocity().y() <= getConfig().jumpVelocity) {
       return;
     }
     blastAt.remove(id);
@@ -85,11 +108,28 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void on(PlayerTeleportEvent e) {
+    clearFlight(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    clearFlight(e.player());
+  }
+
+  private void clearFlight(PlayerRef player) {
+    UUID id = player.uuid();
+    blastAt.remove(id);
+    wasOnGround.remove(id);
+    riding.remove(id);
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     MotionPush.velocity(player, player.velocity().multiply(byLevel(getConfig().throwByLevel, use.level())));
-    riding.put(player.uuid(), true);
+    riding.put(player.uuid(), IN_FLIGHT);
     cue(player, new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.EXPLOSION, 1, 0.1D)
         .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.3F, 1.6F));

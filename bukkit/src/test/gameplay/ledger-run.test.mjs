@@ -4,9 +4,22 @@ import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFile
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { NO_CONTROL_REASON, NO_DIFFERENCE_REASON, SETUP_FAILED_REASON } from './ledger-plan.mjs'
-import { enforceControl, runLedger } from './ledger-run.mjs'
+import { enforceControl, enforceScenarioControl, runLedger } from './ledger-run.mjs'
+import { KIND_MODULES } from './ledger-sources.mjs'
 
 const gameplay = 'bukkit/src/test/gameplay'
+
+test('scenario control requires the matched positive damage reading', () => {
+  const scenario = { assert: [{ probe: 'fired' }], proofAssert: [
+    { text: 'a damaging fall', controlMatch: '"fallDamage":[1-9]\\d*' },
+  ] }
+  const outcome = damage => ({ status: 'pass', evidence: { controlRun: {
+    asserts: [{ after: '0' }, { after: `{"fallDamage":${damage}}` }],
+  } } })
+  assert.equal(enforceScenarioControl(outcome(16), scenario).status, 'pass')
+  assert.match(enforceScenarioControl(outcome(0), scenario).evidence.reason, /control did not establish: a damaging fall/)
+  assert.equal(enforceScenarioControl({ status: 'pass' }, scenario).status, 'fail')
+})
 
 function project() {
   const root = mkdtempSync(join(tmpdir(), 'ledger-run-'))
@@ -39,7 +52,7 @@ export async function prove(entry, ctx) {
   if (entry.id.endsWith('bad')) return { status: 'fail', evidence: { reason: 'expected 2, observed 1' } }
   return new Promise(() => {})
 }`)
-  write(`${gameplay}/ledger-cases-items.mjs`, `
+  write(KIND_MODULES['item-interaction'], `
 import { appendFileSync } from 'node:fs'
 export const kinds = ['item-interaction']
 export function caseFiles() { return [] }

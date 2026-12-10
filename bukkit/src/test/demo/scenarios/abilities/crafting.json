@@ -351,6 +351,14 @@
     "verb": "wait"
    },
    {
+    "text": "execute at {actor} run fill ~ ~ ~-1 ~ ~ ~1 minecraft:stone_slab[type=bottom]",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run tp {actor} ~ ~0.5 ~",
+    "verb": "command"
+   },
+   {
     "pitch": 0,
     "ticks": 6,
     "verb": "look",
@@ -373,8 +381,12 @@
     "verb": "press"
    },
    {
-    "ticks": 4,
+    "ticks": 2,
     "verb": "wait"
+   },
+   {
+    "name": "jump-press",
+    "verb": "mark"
    },
    {
     "hold": [
@@ -382,25 +394,23 @@
      "sprint",
      "jump"
     ],
-    "ticks": 15,
+    "ticks": 2,
     "verb": "press"
    },
    {
-    "ticks": 8,
+    "ticks": 4,
     "verb": "wait"
    },
    {
-    "verb": "press",
-    "hold": [],
-    "ticks": 1,
-    "off": [
-     "forward",
-     "sprint",
-     "jump"
-    ]
+    "name": "early-jump",
+    "verb": "mark"
    },
    {
-    "ticks": 50,
+    "text": "adaptqa demo hurdle-jump {actor} sample",
+    "verb": "command"
+   },
+   {
+    "ticks": 54,
     "verb": "wait"
    }
   ],
@@ -427,7 +437,8 @@
    "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"hurdleOrigin\"]}",
    "execute at {actor} run fill ~-2 ~-1 ~-1 ~2 ~-1 ~12 minecraft:stone",
    "execute at {actor} run fill ~-2 ~ ~1 ~2 ~3 ~12 minecraft:air",
-   "effect give {actor} minecraft:jump_boost 60 0 true"
+   "effect give {actor} minecraft:jump_boost 60 0 true",
+   "adaptqa demo hurdle-jump {actor} arm"
   ],
   "prelude": [
    {
@@ -443,7 +454,30 @@
     "verb": "lookAt"
    }
   ],
-  "set": "crafting-bench"
+  "set": "crafting-bench",
+  "proofMovementTraceMark": "trigger",
+  "proofAssert": [
+   {
+    "probe": "command",
+    "command": "adaptqa demo hurdle-jump {actor} read",
+    "op": "match",
+    "value": "HURDLE_JUMP callbackTick=\\d+ before=.* after=.* motionPortAvailable=(?:true|false) pushCharges=\\d+->\\d+ sampleTick=\\d+ earlyTravelZ=[^ ]+ earlyVelocity=",
+    "text": "both takes record jump callback velocities, motion port availability and charges, and the early server position and velocity"
+   },
+   {
+    "probe": "client",
+    "path": [
+     "seen",
+     "velocity",
+     "self"
+    ],
+    "since": "jump-press",
+    "until": "early-jump",
+    "op": "after>=",
+    "value": 0.85,
+    "text": "the actor receives the carry impulse in the first four jump ticks"
+   }
+  ]
  },
  "agility-3": {
   "assert": [
@@ -3701,7 +3735,7 @@
    {
     "offset": [
      -0.5,
-     0.475,
+     0.125,
      -1.5
     ],
     "verb": "lookAt"
@@ -3726,13 +3760,21 @@
     "verb": "click"
    },
    {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
     "ticks": 20,
     "verb": "wait"
    },
    {
     "offset": [
      0.5,
-     0.475,
+     0.125,
      -1.5
     ],
     "verb": "lookAt"
@@ -3740,6 +3782,14 @@
    {
     "ticks": 6,
     "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
    },
    {
     "key": "use",
@@ -3752,7 +3802,7 @@
    {
     "offset": [
      1.5,
-     0.475,
+     0.125,
      -1.5
     ],
     "verb": "lookAt"
@@ -3764,6 +3814,18 @@
    {
     "key": "use",
     "verb": "click"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:iron_pickaxe\"}}]"
    },
    {
     "ticks": 40,
@@ -3786,13 +3848,13 @@
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/enchanting/second"
   ],
   "level": 3,
-  "maxTicks": 175,
+  "maxTicks": 260,
   "pre": [
    "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
    "item replace entity {actor} hotbar.0 with minecraft:shears 1",
-   "execute at {actor} run summon minecraft:item ~-1 ~ ~-2 {Item:{id:\"minecraft:iron_pickaxe\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:efficiency\":3}}},PickupDelay:30000,Motion:[0.0,0.0,0.0]}",
-   "execute at {actor} run summon minecraft:item ~0 ~ ~-2 {Item:{id:\"minecraft:iron_pickaxe\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:efficiency\":3}}},PickupDelay:30000,Motion:[0.0,0.0,0.0]}",
-   "execute at {actor} run summon minecraft:item ~1 ~ ~-2 {Item:{id:\"minecraft:iron_pickaxe\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:efficiency\":3}}},PickupDelay:30000,Motion:[0.0,0.0,0.0]}"
+   "execute at {actor} run summon minecraft:item ~-1 ~ ~-2 {Item:{id:\"minecraft:iron_pickaxe\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:efficiency\":3}}},PickupDelay:30000,Motion:[0.0,0.0,0.0],NoGravity:1b}",
+   "execute at {actor} run summon minecraft:item ~0 ~ ~-2 {Item:{id:\"minecraft:iron_pickaxe\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:efficiency\":3}}},PickupDelay:30000,Motion:[0.0,0.0,0.0],NoGravity:1b}",
+   "execute at {actor} run summon minecraft:item ~1 ~ ~-2 {Item:{id:\"minecraft:iron_pickaxe\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:efficiency\":3}}},PickupDelay:30000,Motion:[0.0,0.0,0.0],NoGravity:1b}"
   ],
   "prelude": [
    {

@@ -10,6 +10,7 @@ import { UNSUPPORTED, createIsolation } from './ledger-isolation.mjs'
 import { errorsSince, logPosition } from './runtime-log.mjs'
 import { drainClicks } from './vanilla-clicks.mjs'
 import { caseScope, guardContext } from './case-scope.mjs'
+import { lookupScenario, proofAsserts, pythonRegex } from './ledger-beats.mjs'
 
 const STATUSES = new Set(['pass', 'fail', 'blocked'])
 
@@ -21,6 +22,15 @@ export function enforceControl(outcome) {
   const problem = controlProblem(outcome.evidence?.control)
   if (problem === null) return outcome
   return { status: 'fail', evidence: { ...(outcome.evidence ?? {}), reason: problem, refusedPass: true } }
+}
+
+/** A scenario can require a positive observation in the control take. */
+export function enforceScenarioControl(outcome, scenario) {
+  if (outcome?.status !== 'pass' || !scenario) return outcome
+  const invalid = proofAsserts(scenario).find((assertion, index) => assertion.controlMatch !== undefined
+    && !pythonRegex(assertion.controlMatch).test(outcome.evidence?.controlRun?.asserts?.[index]?.after ?? ''))
+  if (!invalid) return outcome
+  return { status: 'fail', evidence: { ...outcome.evidence, reason: `control did not establish: ${invalid.text}` } }
 }
 
 const errorEvidence = error => ({ message: error?.message ?? String(error), name: error?.name, stack: error?.stack })
@@ -198,6 +208,9 @@ export async function runLedger(context, { project = PROJECT, qaFactory, isolati
           outcome = await withTimeout(proving, Math.max(caseTimeoutMs, Number.isFinite(moduleTimeout) ? moduleTimeout : 0), abort)
           if (!STATUSES.has(outcome?.status)) outcome = { status: 'fail', evidence: { reason: 'prove() returned no valid status', returned: outcome } }
           outcome = enforceControl(outcome)
+          if (entry.kind === 'mutation' && outcome.status === 'pass' && outcome.evidence?.controlRun) {
+            outcome = enforceScenarioControl(outcome, lookupScenario(project, entry).scenario)
+          }
         } catch (error) {
           const reason = error?.reason ?? { CaseTimeout: 'timeout', IsolationFault: 'harness fault (isolation)' }[error?.name] ?? 'harness fault (prove threw)'
           outcome = { status: 'fail', evidence: { reason, error: errorEvidence(error), ...(error?.found ? { found: error.found } : {}) } }

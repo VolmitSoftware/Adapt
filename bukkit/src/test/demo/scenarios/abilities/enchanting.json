@@ -2203,12 +2203,28 @@
    },
    {
     "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "command",
+    "text": "xp query {actor} levels"
+   },
+   {
+    "verb": "window",
     "action": "button",
-    "index": 2
+    "index": 0
    },
    {
     "verb": "wait",
     "ticks": 13
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "command",
+    "text": "xp query {actor} levels"
    },
    {
     "verb": "window",
@@ -2222,6 +2238,10 @@
    {
     "verb": "wait",
     "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "data get entity {actor} Inventory[{id:\"minecraft:iron_leggings\"}]"
    }
   ],
   "maxTicks": 330,
