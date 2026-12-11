@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.golem.gui;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.internal.SkinData;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.InventoryShift;
@@ -15,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 
 /**
@@ -43,6 +45,7 @@ public final class GolemWindow {
   private String skinId;
   private final Map<String, MenuSkin.Panel> panels = new LinkedHashMap<>();
   private final Map<String, MenuSkin.Label> labels = new LinkedHashMap<>();
+  private final Map<String, String> data = new TreeMap<>();
   private MenuSession session;
   private ChestMenu rendered;
 
@@ -149,6 +152,19 @@ public final class GolemWindow {
     return this;
   }
 
+  /**
+   * Sets skin data entry {@code key} for clients that draw this window with their own screen (see {@link MenuSkin#data()});
+   * null removes it. Every element's part id is sent on its own. Takes effect on the next render.
+   */
+  public GolemWindow setData(String key, String value) {
+    if (value == null) {
+      data.remove(key);
+    } else {
+      data.put(key, value);
+    }
+    return this;
+  }
+
   public GolemWindow setElement(int position, int row, GolemElement element) {
     int key = key(position, row);
     if (key < 0) {
@@ -224,6 +240,13 @@ public final class GolemWindow {
       if (element.getFieldWidth() > 0) {
         skin.field(slot % GolemLayout.WIDTH, slot / GolemLayout.WIDTH, element.getFieldWidth());
       }
+      String part = element.getId();
+      if (part != null && !part.isEmpty() && part.length() <= MenuSkin.MAX_ID) {
+        skin.data(SkinData.slot(slot), part);
+      }
+    }
+    for (Map.Entry<String, String> entry : data.entrySet()) {
+      skin.data(entry.getKey(), entry.getValue());
     }
     return skin.build();
   }

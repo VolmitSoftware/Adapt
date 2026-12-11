@@ -307,7 +307,7 @@ public final class ModItemRef implements ItemRef {
             return;
         }
         TooltipDisplay display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
-        stack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(hidden, display.hiddenComponents()));
+        stack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(display.splitLines(), hidden, display.hiddenComponents()));
     }
 
     @Override

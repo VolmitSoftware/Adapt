@@ -12,14 +12,15 @@ import java.util.Map;
 /**
  * The vanilla text vertex shader with the HUD corner move added ({@code adaptHudCorner}, see {@code HudCorner} in core),
  * once per shader layout the pack's clients use: 26.1.2 draws text with {@code rendertype_text} and its intensity
- * variant, 26.2 and 26.3 with {@code text}, written in two dialects. The base pack holds the 26.1.2 files; an overlay per
- * later pack format range holds that range's {@code text.vsh}.
+ * variant, 26.2 through 26.4 with {@code text}, written in three dialects. The base pack holds the 26.1.2 files; an
+ * overlay per later pack format range holds that range's {@code text.vsh}.
  */
 final class HudShader {
     private static final String SOURCE = "/art/arcane/adapt/pack/shader/";
     private static final String CORE = "assets/minecraft/shaders/core/";
     private static final List<Overlay> OVERLAYS = List.of(new Overlay("adapt_text_88", 88, 96, "text_88.vsh"),
-            new Overlay("adapt_text_97", 97, PackWriter.MAX_FORMAT, "text_97.vsh"));
+            new Overlay("adapt_text_97", 97, 103, "text_97.vsh"),
+            new Overlay("adapt_text_104", 104, PackWriter.MAX_FORMAT, "text_104.vsh"));
 
     private HudShader() {
     }

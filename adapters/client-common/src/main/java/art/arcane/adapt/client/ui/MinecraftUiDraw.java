@@ -3,7 +3,7 @@ package art.arcane.adapt.client.ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -175,7 +175,7 @@ public final class MinecraftUiDraw implements UiDraw {
     public void blit(UiTexture texture, int x, int y, int width, int height, int u, int v, int regionWidth, int regionHeight) {
         Identifier id = textures.computeIfAbsent(texture.id(), Identifier::tryParse);
         if (id != null) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, id, x, y, u, v, width, height, regionWidth, regionHeight, texture.width(),
+            graphics.blit(GuiPipeline.TEXTURED, id, x, y, u, v, width, height, regionWidth, regionHeight, texture.width(),
                     texture.height());
         }
     }
@@ -187,7 +187,7 @@ public final class MinecraftUiDraw implements UiDraw {
         }
         Identifier id = textures.computeIfAbsent(texture.id(), Identifier::tryParse);
         if (id != null) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, id, x, y, u, v, width, height, regionWidth, regionHeight, texture.width(),
+            graphics.blit(GuiPipeline.TEXTURED, id, x, y, u, v, width, height, regionWidth, regionHeight, texture.width(),
                     texture.height(), color);
         }
     }

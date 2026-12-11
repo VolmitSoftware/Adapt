@@ -44,6 +44,7 @@ class SkullMaskTest {
     wearCraftedHead("zombie_head");
 
     assertThat(target("husk", 12D, EntityTargetEvent.Reason.CLOSEST_PLAYER).isCancelled()).isTrue();
+    assertThat(target("frostbite", 12D, EntityTargetEvent.Reason.CLOSEST_PLAYER).isCancelled()).isTrue();
   }
 
   @Test

@@ -72,12 +72,12 @@ public final class SurfaceCollision {
         if (fluid.isEmpty()) {
             return null;
         }
-        if (level.getFluidState(pos.above()).getType().isSame(fluid.getType())) {
+        if (level.getFluidState(pos.above()).getType() == fluid.getType()) {
             return null;
         }
-        if (fluid.getType().isSame(Fluids.LAVA)) {
+        if (fluid.is(Fluids.LAVA)) {
             return SurfaceSpec.Medium.LAVA;
         }
-        return fluid.getType().isSame(Fluids.WATER) ? SurfaceSpec.Medium.WATER : null;
+        return fluid.is(Fluids.WATER) ? SurfaceSpec.Medium.WATER : null;
     }
 }

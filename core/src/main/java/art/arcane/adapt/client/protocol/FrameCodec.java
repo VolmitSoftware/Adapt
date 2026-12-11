@@ -1374,6 +1374,12 @@ public final class FrameCodec {
     if (out.version() >= ClientProtocol.SKIN_NOTE_VERSION) {
       out.string(skin.note(), TEXT);
     }
+    if (out.version() >= ClientProtocol.SKIN_DATA_VERSION) {
+      out.list(List.copyOf(skin.data().entrySet()), MenuSkin.MAX_DATA, (FrameWriter writer, Map.Entry<String, String> entry) -> {
+        writer.string(entry.getKey(), ID);
+        writer.string(entry.getValue(), TEXT);
+      });
+    }
   }
 
   private static SkinView readSkin(FrameReader in) {
@@ -1404,6 +1410,9 @@ public final class FrameCodec {
     });
     if (in.version() >= ClientProtocol.SKIN_NOTE_VERSION) {
       skin.note(in.string(TEXT));
+    }
+    if (in.version() >= ClientProtocol.SKIN_DATA_VERSION) {
+      in.list(MenuSkin.MAX_DATA, (FrameReader reader) -> skin.data(reader.string(ID), reader.string(TEXT)));
     }
     return new SkinView(skinId, rows, skin.build(), fields);
   }

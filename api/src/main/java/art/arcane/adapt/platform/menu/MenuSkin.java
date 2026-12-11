@@ -23,6 +23,10 @@ public final class MenuSkin {
   public static final int MAX_ID = 64;
   /** Columns and rows of a dispenser window, which a storage window of 9 slots opens as. */
   public static final int DISPENSER_SIDE = 3;
+  /** Most entries in {@link #data()}. */
+  public static final int MAX_DATA = 96;
+  /** Longest {@link #data()} value. */
+  public static final int MAX_DATA_VALUE = 256;
 
   private final String id;
   private final String kit;
@@ -31,6 +35,7 @@ public final class MenuSkin {
   private final Map<Integer, Cell> cells;
   private final List<Field> fields;
   private final String note;
+  private final Map<String, String> data;
 
   private MenuSkin(Builder builder) {
     this.id = builder.id;
@@ -40,6 +45,7 @@ public final class MenuSkin {
     this.cells = Collections.unmodifiableMap(new TreeMap<>(builder.cells));
     this.fields = Collections.unmodifiableList(new ArrayList<>(builder.fields));
     this.note = builder.note;
+    this.data = Collections.unmodifiableMap(new TreeMap<>(builder.data));
   }
 
   /**
@@ -116,6 +122,14 @@ public final class MenuSkin {
   }
 
   /**
+   * Facts for clients that draw this layout with their own screen, by key: which part each slot holds, a health value,
+   * and the like. Clients that do not know the layout ignore them. Empty for none.
+   */
+  public Map<String, String> data() {
+    return data;
+  }
+
+  /**
    * The title a window wearing this skin shows on a client that draws no skins, which cannot draw the note on the title
    * line: {@code title}, then the note when there is one.
    */
@@ -136,17 +150,17 @@ public final class MenuSkin {
   public boolean equals(Object other) {
     return other instanceof MenuSkin skin && id.equals(skin.id) && kit.equals(skin.kit) && panels.equals(skin.panels)
         && labels.equals(skin.labels) && cells.equals(skin.cells) && fields.equals(skin.fields)
-        && note.equals(skin.note);
+        && note.equals(skin.note) && data.equals(skin.data);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, kit, panels, labels, cells, fields, note);
+    return Objects.hash(id, kit, panels, labels, cells, fields, note, data);
   }
 
   @Override
   public String toString() {
-    return "MenuSkin[id=" + id + ", kit=" + kit + ", panels=" + panels + ", labels=" + labels + ", cells=" + cells + ", fields=" + fields + ", note=" + note + "]";
+    return "MenuSkin[id=" + id + ", kit=" + kit + ", panels=" + panels + ", labels=" + labels + ", cells=" + cells + ", fields=" + fields + ", note=" + note + ", data=" + data + "]";
   }
 
   /**
@@ -266,6 +280,7 @@ public final class MenuSkin {
     private final TreeMap<Integer, Cell> cells = new TreeMap<>();
     private final List<Field> fields = new ArrayList<>();
     private String note = "";
+    private final TreeMap<String, String> data = new TreeMap<>();
 
     private Builder(String id, String kit) {
       this.id = checkId(id, "id");
@@ -305,6 +320,23 @@ public final class MenuSkin {
 
     public Builder note(String text) {
       note = Objects.requireNonNull(text, "text");
+      return this;
+    }
+
+    /**
+     * Sets {@link #data()} entry {@code key} (1 to {@value #MAX_ID} characters) to {@code value} (at most
+     * {@value #MAX_DATA_VALUE} characters), replacing an earlier value.
+     */
+    public Builder data(String key, String value) {
+      checkId(key, "key");
+      Objects.requireNonNull(value, "value");
+      if (value.length() > MAX_DATA_VALUE) {
+        throw new IllegalArgumentException("value must be at most " + MAX_DATA_VALUE + " characters: " + key);
+      }
+      if (!data.containsKey(key) && data.size() >= MAX_DATA) {
+        throw new IllegalArgumentException("more than " + MAX_DATA + " data entries");
+      }
+      data.put(key, value);
       return this;
     }
 

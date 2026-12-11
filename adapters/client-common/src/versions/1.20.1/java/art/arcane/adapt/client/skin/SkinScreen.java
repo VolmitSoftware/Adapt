@@ -13,17 +13,22 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 
 /** A vanilla chest or dispenser drawn with its server skin; slots, clicks and tooltips stay the container's own. */
 public final class SkinScreen extends AbstractContainerScreen<AbstractContainerMenu> implements SkinBinding.Target {
+    private static final int CHEST_WIDTH = 176;
+
     private final MinecraftUiDraw draw = new MinecraftUiDraw();
     private final SkinFields fields = new SkinFields();
     private final SkinPainter painter;
     private final ShownSlots slots;
+    private final SkinStage stage;
 
     SkinScreen(AbstractContainerMenu menu, Inventory inventory, Component title, SkinView skin, SkinPlan.Window window) {
         super(menu, inventory, title);
-        this.imageHeight = window.height();
         this.painter = new SkinPainter(skin, window, title.getString(), PageTone.current());
+        this.stage = SkinStage.of(skin.skin(), title.getString(), window.size());
         this.slots = new ShownSlots(menu, window);
-        this.slots.show(painter.window());
+        place();
+        this.imageWidth = shownWidth();
+        this.imageHeight = shownHeight();
     }
 
     @Override
@@ -40,11 +45,26 @@ public final class SkinScreen extends AbstractContainerScreen<AbstractContainerM
     public void apply(SkinView skin) {
         SkinPlan.Window before = painter.window();
         painter.apply(skin);
-        if (!painter.window().equals(before)) {
+        if (stage != null) {
+            StageLayout placed = stage.layout();
+            stage.apply(skin.skin());
+            if (!stage.layout().equals(placed)) {
+                place();
+                centre();
+            }
+        } else if (!painter.window().equals(before)) {
             slots.show(painter.window());
             centre();
         }
         syncFields();
+    }
+
+    private void place() {
+        if (stage == null) {
+            slots.show(painter.window());
+        } else {
+            slots.place(stage.layout());
+        }
     }
 
     @Override
@@ -54,10 +74,20 @@ public final class SkinScreen extends AbstractContainerScreen<AbstractContainerM
         syncFields();
     }
 
-    /** Sizes and centres the window as the skin shows it, which may be shorter than the container it opened as. */
+    /** Sizes and centres the window as the skin or its stage shows it, which may differ from the container it opened as. */
     private void centre() {
-        imageHeight = painter.window().height();
+        imageWidth = shownWidth();
+        imageHeight = shownHeight();
+        leftPos = (width - imageWidth) / 2;
         topPos = (height - imageHeight) / 2;
+    }
+
+    private int shownWidth() {
+        return stage == null ? CHEST_WIDTH : stage.layout().width();
+    }
+
+    private int shownHeight() {
+        return stage == null ? painter.window().height() : stage.layout().height();
     }
 
     @Override
@@ -73,7 +103,7 @@ public final class SkinScreen extends AbstractContainerScreen<AbstractContainerM
     }
 
     private void syncFields() {
-        fields.sync(font, painter, leftPos, topPos, this::addWidget, this::removeWidget);
+        fields.sync(font, menu, painter, leftPos, topPos, this::addWidget, this::removeWidget);
     }
 
     @Override
@@ -87,13 +117,23 @@ public final class SkinScreen extends AbstractContainerScreen<AbstractContainerM
     protected void renderBg(GuiGraphics graphics, float delta, int mouseX, int mouseY) {
         painter.tone(PageTone.current());
         fields.ink(painter.fieldInk());
-        painter.paintBack(draw.bind(graphics), leftPos, topPos, SkinFields.windowSlot(hoveredSlot, painter.window()));
+        int hovered = SkinFields.windowSlot(hoveredSlot, painter.window());
+        if (stage == null) {
+            painter.paintBack(draw.bind(graphics), leftPos, topPos, hovered);
+        } else {
+            stage.paintBack(draw.bind(graphics), leftPos, topPos, hovered, painter.tone());
+        }
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         draw.bind(graphics);
-        painter.paintFront(draw, 0, 0, SkinFields.windowSlot(hoveredSlot, painter.window()));
+        int hovered = SkinFields.windowSlot(hoveredSlot, painter.window());
+        if (stage == null) {
+            painter.paintFront(draw, 0, 0, hovered);
+        } else {
+            stage.paintFront(draw, 0, 0, hovered, painter.tone());
+        }
         draw.pushPose();
         draw.translate(-leftPos, -topPos);
         draw.depth(SkinPainter.FRONT_DEPTH);
@@ -105,7 +145,7 @@ public final class SkinScreen extends AbstractContainerScreen<AbstractContainerM
 
     @Override
     protected boolean isHovering(int x, int y, int width, int height, double mouseX, double mouseY) {
-        return !painter.blankAt(x, y, width, height) && super.isHovering(x, y, width, height, mouseX, mouseY);
+        return (stage != null || !painter.blankAt(x, y, width, height)) && super.isHovering(x, y, width, height, mouseX, mouseY);
     }
 
     @Override

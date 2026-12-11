@@ -10,7 +10,8 @@ final class ViewerPackets {
     private ViewerPackets() {
     }
 
-    static Packet<ClientGamePacketListener> positionSync(int entityId, double x, double y, double z, float yaw, float pitch, boolean onGround) {
-        return new ClientboundEntityPositionSyncPacket(entityId, PositionPath.of(new Vec3(x, y, z)), yaw, pitch, onGround);
+    static Packet<ClientGamePacketListener> positionSync(int entityId, double x, double y, double z, float yaw, float pitch, float headYaw,
+            boolean onGround) {
+        return new ClientboundEntityPositionSyncPacket(entityId, PositionPath.of(new Vec3(x, y, z)), yaw, pitch, headYaw, onGround);
     }
 }

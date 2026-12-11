@@ -74,7 +74,7 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
       "tripwire", "snow", "sugar_cane", "bamboo", "cactus", "dragon_egg", "turtle_egg", "sniffer_egg", "frogspawn",
       "powder_snow", "pointed_dripstone", "big_dripleaf", "small_dripleaf");
   private static final double LAUNCH_CUE_LEAD = 1.5D;
-  private static final Set<String> SHATTERING = Set.of("ice", "packed_ice", "blue_ice", "glass", "glass_pane");
+  private static final Set<String> SHATTERING = Set.of("ice", "packed_ice", "blue_ice", "brittle_ice", "glass", "glass_pane");
 
   private final Cooldowns cooldowns = cooldowns();
   private final AxeThrow throwing = new AxeThrow(this, cooldowns, new AxeThrow.Rules() {

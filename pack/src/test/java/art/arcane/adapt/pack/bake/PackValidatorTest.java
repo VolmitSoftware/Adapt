@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PackValidatorTest {
-    private static final byte[] MCMETA = "{\"pack\":{\"description\":\"t\",\"min_format\":84,\"max_format\":97}}".getBytes(StandardCharsets.UTF_8);
+    private static final byte[] MCMETA = "{\"pack\":{\"description\":\"t\",\"min_format\":84,\"max_format\":104}}".getBytes(StandardCharsets.UTF_8);
 
     private static Map<String, byte[]> pack(String path, String json) {
         Map<String, byte[]> files = new TreeMap<>();
@@ -33,7 +33,7 @@ class PackValidatorTest {
     void wrongFormatIsReported() {
         Map<String, byte[]> files = new TreeMap<>();
         files.put("pack.mcmeta", "{\"pack\":{\"description\":\"t\",\"pack_format\":15}}".getBytes(StandardCharsets.UTF_8));
-        assertProblem(files, "formats are not 84 to 97");
+        assertProblem(files, "formats are not 84 to 104");
     }
 
     @Test

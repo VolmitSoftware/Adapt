@@ -506,7 +506,7 @@ public final class CombatHooks {
             if (blocks == null || damage <= 0.0F) {
                 return 0.0F;
             }
-            return blocks.resolveBlockedDamage(source, damage, angle);
+            return blocks.resolveBlockedDamage(source, damage, angle).orElse(0.0F);
         }
     }
 }

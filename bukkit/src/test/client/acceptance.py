@@ -225,7 +225,7 @@ def main() -> None:
                                      epilog=HELP, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--platform', default='paper,spigot',
                         help='comma list of ' + ', '.join(uiclient.SERVER_PLATFORMS) + ', or all (default paper,spigot)')
-    parser.add_argument('--client', default='26.3', help='comma list of client versions: 26.3, 26.2, 26.1.2, 1.21.1, 1.20.1 (default 26.3)')
+    parser.add_argument('--client', default='26.3', help='comma list of client versions: 26.4, 26.3, 26.2, 26.1.2, 1.21.1, 1.20.1 (default 26.3)')
     parser.add_argument('--server-mc', default='26.3', help='Bukkit server version (default 26.3); mod servers match the client')
     parser.add_argument('--scale', default='2', help='comma list of GUI scales: 2, 3, auto (default 2)')
     parser.add_argument('--profiles', default=','.join(DEFAULT_PROFILES),

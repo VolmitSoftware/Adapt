@@ -218,7 +218,7 @@ public final class GameplayFixture {
                 sendJson(sender, "EXPERIENCE " + args[2], ExperienceFixtures.execute(ordinaryPlayer(args[1]), args));
             } else if (args.length >= 3 && args[0].equals("golem-controls")) {
                 sendJson(sender, "GOLEM_CONTROLS " + args[2], GolemControlsFixtures.execute(ordinaryPlayer(args[1]), args));
-            } else if (args.length == 3 && args[0].equals("golem-menu")) {
+            } else if (args.length >= 3 && args.length <= 5 && args[0].equals("golem-menu")) {
                 sendJson(sender, "GOLEM_MENU " + args[2], GolemMenuFixtures.execute(Objects.requireNonNull(Fixtures.host().player(args[1]), "Player is not online"), args));
             } else if (args.length >= 3 && args[0].equals("hud")) {
                 sendJson(sender, "HUD " + args[2], HudFixtures.execute(Objects.requireNonNull(Fixtures.host().player(args[1]), "Player is not online"), args));

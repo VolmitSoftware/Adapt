@@ -57,7 +57,7 @@ class PackBridgesTest {
 
   @Test
   void withNoSharedItemNothingIsServedOrSent() {
-    neighbor("diamond");
+    neighbor("emerald");
     bridges.refresh();
     load();
 

@@ -52,7 +52,7 @@ public final class HunterTrophies {
     String material = switch (type.isMinecraft() ? type.path() : "") {
       case "creeper" -> "gunpowder";
       case "skeleton", "bogged", "wither_skeleton", "stray" -> "bone";
-      case "zombie", "zombified_piglin", "husk", "drowned" -> "rotten_flesh";
+      case "zombie", "zombified_piglin", "husk", "drowned", "frostbite" -> "rotten_flesh";
       case "spider", "cave_spider" -> "string";
       case "blaze" -> "blaze_powder";
       case "enderman" -> "ender_pearl";
@@ -69,7 +69,7 @@ public final class HunterTrophies {
       case "creeper" -> "creeper_head";
       case "skeleton", "stray", "bogged" -> "skeleton_skull";
       case "wither_skeleton" -> "wither_skeleton_skull";
-      case "zombie", "husk", "drowned", "zombified_piglin" -> "zombie_head";
+      case "zombie", "husk", "drowned", "frostbite", "zombified_piglin" -> "zombie_head";
       case "piglin", "piglin_brute" -> "piglin_head";
       default -> null;
     };

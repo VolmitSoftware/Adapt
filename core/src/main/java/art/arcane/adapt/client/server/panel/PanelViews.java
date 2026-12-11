@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.server.panel;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.client.protocol.FrameLimits;
 import art.arcane.adapt.client.protocol.HintKind;
 import art.arcane.adapt.client.protocol.PanelDress;
@@ -20,6 +21,7 @@ import art.arcane.adapt.platform.menu.MenuIcon;
 import art.arcane.adapt.platform.menu.MenuMeta;
 import art.arcane.adapt.platform.menu.MenuPaging;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.util.common.misc.CustomModelPort;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -183,7 +185,12 @@ public final class PanelViews {
     if (modelId != null && bytes(modelId) > FrameLimits.MAX_ID_BYTES) {
       modelId = null;
     }
-    return new IconRef(itemId, icon.customModelData(), modelId, null);
+    int customModelData = icon.customModelData();
+    if (customModelData == 0 && item != null) {
+      // Menus that hand over a stamped stack, such as Golemancy's, carry their look number only on the stack.
+      customModelData = AdaptPorts.get(CustomModelPort.class, CustomModelPort.NONE).customModelData(item);
+    }
+    return new IconRef(itemId, customModelData, modelId, null);
   }
 
   static TileHint hint(MenuHint hint) {

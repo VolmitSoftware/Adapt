@@ -2,7 +2,7 @@ package art.arcane.adapt.mod.mixin;
 
 import art.arcane.adapt.mod.event.InventoryHooks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -38,7 +38,7 @@ public abstract class EnchantmentMenuEvents {
     public int[] costs;
 
     @Shadow
-    private List<EnchantmentInstance> getEnchantmentList(RegistryAccess registries, ItemStack item, int button, int cost) {
+    private List<EnchantmentInstance> getEnchantmentList(HolderGetter.Provider registries, ItemStack item, int button, int cost) {
         throw new AssertionError();
     }
 
@@ -63,7 +63,7 @@ public abstract class EnchantmentMenuEvents {
     }
 
     @Inject(method = "getEnchantmentList", at = @At("RETURN"), cancellable = true)
-    private void adapt$offer(RegistryAccess registries, ItemStack item, int button, int cost,
+    private void adapt$offer(HolderGetter.Provider registries, ItemStack item, int button, int cost,
                              CallbackInfoReturnable<List<EnchantmentInstance>> callback) {
         List<EnchantmentInstance> chosen = InventoryHooks.enchantments(callback.getReturnValue());
         if (chosen != callback.getReturnValue()) {

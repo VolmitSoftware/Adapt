@@ -1,12 +1,18 @@
 package art.arcane.adapt.mod.platform.world;
 
 import art.arcane.adapt.mod.platform.ModConversions;
+import art.arcane.adapt.mod.platform.ModPlatform;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -17,6 +23,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 public final class ModBlockStateRef implements BlockStateRef {
+    // The id a soundless block reported before block sounds became data; nothing is registered under it, so it plays nothing.
+    private static final Identifier SILENT = Identifier.withDefaultNamespace("intentionally_empty");
     private final BlockState state;
 
     public ModBlockStateRef(BlockState state) {
@@ -93,7 +101,10 @@ public final class ModBlockStateRef implements BlockStateRef {
 
     @Override
     public Id breakSound() {
-        return ModConversions.id(state.getSoundType().getBreakSound().location());
+        MinecraftServer server = ModPlatform.server();
+        Optional<Holder<SoundEvent>> sound = server == null ? Optional.empty()
+                : state.getSoundsAsHolder(server.overworld()).flatMap((Holder<BlockSoundSet> sounds) -> sounds.value().breakSound());
+        return ModConversions.id(sound.map((Holder<SoundEvent> event) -> event.value().location()).orElse(SILENT));
     }
 
     @Override

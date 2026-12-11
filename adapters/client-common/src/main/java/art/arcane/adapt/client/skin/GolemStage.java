@@ -1,0 +1,236 @@
+package art.arcane.adapt.client.skin;
+
+import art.arcane.adapt.api.internal.SkinData;
+import art.arcane.adapt.client.hud.HudPaint;
+import art.arcane.adapt.client.screen.ScreenText;
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.ui.UiDraw;
+import art.arcane.adapt.client.ui.UiNineSlice;
+import art.arcane.adapt.client.ui.UiTexture;
+import art.arcane.adapt.platform.menu.MenuSkin;
+
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * The golem menu's main page as its own screen, laid out by {@link GolemStageLayout} and drawn with the golemancy kit:
+ * page, panels, wells and buttons as the skinned chest draws them, the body as a 3x pixel portrait, a health bar and
+ * the golem's state as text.
+ */
+final class GolemStage implements SkinStage {
+    private static final String ITEM_ART = "adapt:textures/item/";
+    private static final int OPAQUE_WHITE = 0xFFFFFFFF;
+    private static final int TRACK_ALPHA = 0x40;
+
+    private final String title;
+    private final int containerSlots;
+    private MenuSkin skin;
+    private GolemStageLayout layout;
+
+    GolemStage(MenuSkin skin, String title, int containerSlots) {
+        this.title = SkinPlan.plain(Objects.requireNonNull(title, "title"));
+        this.containerSlots = containerSlots;
+        apply(skin);
+    }
+
+    @Override
+    public StageLayout layout() {
+        return layout.stage();
+    }
+
+    GolemStageLayout golemLayout() {
+        return layout;
+    }
+
+    @Override
+    public void apply(MenuSkin next) {
+        skin = Objects.requireNonNull(next, "next");
+        layout = GolemStageLayout.of(SkinData.parts(next), data(SkinData.GOLEM_BODY), containerSlots);
+    }
+
+    @Override
+    public void paintBack(UiDraw draw, int left, int top, int hoveredSlot, PageTone tone) {
+        String folder = SkinPainter.folder(draw, skin.kit(), tone);
+        StageLayout stage = layout.stage();
+        nineSlice(draw, folder + SkinPlan.PAGE, left - SkinPlan.PAGE_MARGIN, top - SkinPlan.PAGE_MARGIN,
+                stage.width() + (2 * SkinPlan.PAGE_MARGIN), stage.height() + (2 * SkinPlan.PAGE_MARGIN));
+        GolemStageLayout.Box panel = GolemStageLayout.PANEL;
+        nineSlice(draw, folder + SkinPlan.PANEL, left + panel.x(), top + panel.y(), panel.width(), panel.height());
+        for (GolemStageLayout.Section section : layout.sections()) {
+            GolemStageLayout.Box box = section.panel();
+            nineSlice(draw, folder + SkinPlan.PANEL, left + box.x(), top + box.y(), box.width(), box.height());
+        }
+        portraitWell(draw, folder, left, top);
+        for (Map.Entry<Integer, StageLayout.Spot> entry : stage.slots().entrySet()) {
+            if (entry.getKey() != layout.bodySlot()) {
+                cell(draw, folder, entry.getKey(), entry.getValue(), left, top, hoveredSlot, tone);
+            }
+        }
+        UiTexture store = draw.sprites().texture(folder + SkinPlan.STORE + ".png");
+        for (int index = 0; index < 4 * 9; index++) {
+            int row = index / 9;
+            int x = left + stage.inventoryX() - 1 + ((index % 9) * SkinPlan.CELL);
+            int y = top + (row < 3 ? stage.inventoryY() + (row * SkinPlan.CELL) : stage.hotbarY()) - 1;
+            SkinPainter.blit(draw, store, x, y, SkinPlan.CELL, SkinPlan.CELL, OPAQUE_WHITE);
+        }
+        healthBar(draw, left, top, tone);
+    }
+
+    @Override
+    public void paintFront(UiDraw draw, int left, int top, int hoveredSlot, PageTone tone) {
+        String folder = SkinPainter.folder(draw, skin.kit(), tone);
+        int paper = SkinPlan.papers(tone).get(1);
+        draw.pushPose();
+        draw.nextLayer();
+        draw.depth(SkinPainter.FRONT_DEPTH);
+        for (Map.Entry<Integer, StageLayout.Spot> entry : layout.stage().slots().entrySet()) {
+            MenuSkin.Cell cell = skin.cells().get(entry.getKey());
+            if (entry.getKey() == layout.bodySlot() || cell == null || cell.ghost().isEmpty()) {
+                continue;
+            }
+            int x = left + entry.getValue().x();
+            int y = top + entry.getValue().y();
+            draw.fill(x, y, x + 16, y + 16, paper);
+            cell(draw, folder, entry.getKey(), entry.getValue(), left, top, hoveredSlot, tone);
+            SkinPainter.blit(draw, draw.sprites().texture(SkinPainter.ROOT + SkinPlan.GHOST + cell.ghost() + ".png"), x, y, 16, 16,
+                    (SkinPlan.GHOST_ALPHA << 24) | (SkinPlan.ink(SkinPlan.Ink.TEXT, tone) & 0xFFFFFF));
+        }
+        GolemStageLayout.Box portrait = GolemStageLayout.PORTRAIT;
+        draw.fill(left + portrait.x(), top + portrait.y(), left + portrait.x() + portrait.width(), top + portrait.y() + portrait.height(), paper);
+        portraitWell(draw, folder, left, top);
+        UiTexture body = portrait(draw);
+        if (body != null) {
+            draw.blit(body, left + portrait.x(), top + portrait.y(), portrait.width(), portrait.height(), 0, 0, body.width(), body.height());
+        }
+        text(draw, title, GolemStageLayout.NAME, left, top, SkinPlan.ink(SkinPlan.Ink.TITLE, tone), MenuSkin.Align.LEFT);
+        for (GolemStageLayout.Section section : layout.sections()) {
+            text(draw, section.heading(), section.headingBox(), left, top, SkinPlan.ink(SkinPlan.Ink.HEADING, tone), MenuSkin.Align.LEFT);
+        }
+        long maximum = number(SkinData.GOLEM_MAX_HEALTH);
+        if (maximum > 0) {
+            text(draw, number(SkinData.GOLEM_HEALTH) + "/" + maximum, GolemStageLayout.HEALTH_TEXT, left, top,
+                    SkinPlan.ink(SkinPlan.Ink.TEXT, tone), MenuSkin.Align.CENTER);
+        }
+        if (layout.modeSlot() >= 0) {
+            text(draw, data(SkinData.GOLEM_MODE_NAME), GolemStageLayout.MODE_NAME, left, top, SkinPlan.ink(SkinPlan.Ink.TEXT, tone),
+                    MenuSkin.Align.LEFT);
+        }
+        String status = dormant() ? ScreenText.GOLEM_DORMANT.text() : data(SkinData.GOLEM_STATUS);
+        text(draw, status, layout.status(), left, top, SkinPlan.tint(state(), tone), MenuSkin.Align.CENTER);
+        draw.popPose();
+    }
+
+    /** What the golem's state reads as: dormant, badly hurt, working, or resting. */
+    MenuSkin.Tone state() {
+        if (dormant()) {
+            return MenuSkin.Tone.IDLE;
+        }
+        long maximum = number(SkinData.GOLEM_MAX_HEALTH);
+        if (maximum > 0 && number(SkinData.GOLEM_HEALTH) * 4L <= maximum) {
+            return MenuSkin.Tone.WARNING;
+        }
+        return data(SkinData.GOLEM_STATUS).isEmpty() ? MenuSkin.Tone.IDLE : MenuSkin.Tone.ACTIVE;
+    }
+
+    /** The body's 16x16 art: the body icon when the packs have one, else its dormant item. */
+    private UiTexture portrait(UiDraw draw) {
+        String body = data(SkinData.GOLEM_BODY);
+        if (body.isEmpty()) {
+            return null;
+        }
+        for (String name : new String[] {"golemancy-ui-body-" + body, "golemancy-body-" + body, "golemancy-dormant-" + body,
+                "golemancy-dormant-" + body + "-0"}) {
+            UiTexture texture = draw.sprites().texture(ITEM_ART + name + ".png");
+            if (texture != null) {
+                return texture;
+            }
+        }
+        return null;
+    }
+
+    private void healthBar(UiDraw draw, int left, int top, PageTone tone) {
+        long maximum = number(SkinData.GOLEM_MAX_HEALTH);
+        if (maximum <= 0) {
+            return;
+        }
+        GolemStageLayout.Box bar = GolemStageLayout.HEALTH_BAR;
+        int x = left + bar.x();
+        int y = top + bar.y();
+        int ink = SkinPlan.ink(SkinPlan.Ink.TEXT, tone);
+        draw.fill(x, y, x + bar.width(), y + bar.height(), (TRACK_ALPHA << 24) | (ink & 0xFFFFFF));
+        long health = Math.max(0L, Math.min(maximum, number(SkinData.GOLEM_HEALTH)));
+        int filled = (int) ((bar.width() - 2) * health / maximum);
+        MenuSkin.Tone fill = state() == MenuSkin.Tone.IDLE && !dormant() ? MenuSkin.Tone.ACTIVE : state();
+        if (filled > 0) {
+            draw.fill(x + 1, y + 1, x + 1 + filled, y + bar.height() - 1, SkinPlan.tint(fill, tone));
+        }
+    }
+
+    private void portraitWell(UiDraw draw, String folder, int left, int top) {
+        GolemStageLayout.Box well = GolemStageLayout.PORTRAIT_WELL;
+        SkinPainter.blit(draw, draw.sprites().texture(folder + SkinPlan.WELL + ".png"), left + well.x(), top + well.y(), well.width(),
+                well.height(), OPAQUE_WHITE);
+    }
+
+    /** A slot's piece as the skinned chest draws it, with its rim; a slot that only shows a fact sits in a well too. */
+    private void cell(UiDraw draw, String folder, int slot, StageLayout.Spot spot, int left, int top, int hoveredSlot, PageTone tone) {
+        MenuSkin.Cell cell = skin.cells().get(slot);
+        MenuSkin.Role role = cell == null ? MenuSkin.Role.SHOW : cell.role();
+        String piece = switch (role) {
+            case SOCKET, SHOW -> SkinPlan.WELL;
+            case STORE -> SkinPlan.STORE;
+            case BUTTON -> slot == hoveredSlot ? SkinPainter.BUTTON_HOVER : SkinPlan.BUTTON;
+            default -> null;
+        };
+        int x = left + spot.x() - 1;
+        int y = top + spot.y() - 1;
+        if (piece != null) {
+            UiTexture texture = draw.sprites().texture(folder + piece + ".png");
+            if (texture == null && piece.equals(SkinPainter.BUTTON_HOVER)) {
+                texture = draw.sprites().texture(folder + SkinPlan.BUTTON + ".png");
+            }
+            SkinPainter.blit(draw, texture, x, y, SkinPlan.CELL, SkinPlan.CELL, OPAQUE_WHITE);
+        }
+        if (cell != null && cell.tone() != MenuSkin.Tone.PLAIN && !SkinPlan.background(cell)) {
+            SkinPainter.blit(draw, draw.sprites().texture(folder + SkinPlan.RIM + ".png"), x, y, SkinPlan.CELL, SkinPlan.CELL,
+                    SkinPlan.tint(cell.tone(), tone));
+        }
+    }
+
+    private static void nineSlice(UiDraw draw, String piece, int x, int y, int width, int height) {
+        UiNineSlice slice = draw.sprites().nineSlice(piece + ".png");
+        if (slice != null) {
+            SkinPainter.nineSlice(draw, slice, x, y, width, height, OPAQUE_WHITE);
+        }
+    }
+
+    private static void text(UiDraw draw, String text, GolemStageLayout.Box box, int left, int top, int colour, MenuSkin.Align align) {
+        if (text.isEmpty()) {
+            return;
+        }
+        String shown = HudPaint.fit(draw, text, box.width());
+        int width = draw.textWidth(shown);
+        int x = switch (align) {
+            case CENTER -> box.x() + ((box.width() - width) / 2);
+            case RIGHT -> box.x() + box.width() - width;
+            default -> box.x();
+        };
+        draw.text(shown, left + x, top + box.y(), colour, false);
+    }
+
+    private boolean dormant() {
+        return Boolean.parseBoolean(data(SkinData.GOLEM_DORMANT));
+    }
+
+    private String data(String key) {
+        return skin.data().getOrDefault(key, "");
+    }
+
+    private long number(String key) {
+        try {
+            return Long.parseLong(data(key));
+        } catch (NumberFormatException missing) {
+            return 0L;
+        }
+    }
+}

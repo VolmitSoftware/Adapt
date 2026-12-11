@@ -2,6 +2,7 @@ package art.arcane.adapt.client.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
+import org.lwjgl.sdl.SDLMouse;
 
 /** The physical state of keys and mouse buttons, read past the vanilla key table. */
 final class PhysicalKeys {
@@ -9,9 +10,8 @@ final class PhysicalKeys {
     }
 
     static boolean down(InputConstants.Key key) {
-        Minecraft minecraft = Minecraft.getInstance();
         if (key.getType() == InputConstants.Type.MOUSE) {
-            return mouse(minecraft, key.getValue());
+            return mouse(key.getValue());
         }
         return key.getValue() >= 0 && InputConstants.isKeyDown(key.getValue());
     }
@@ -34,11 +34,12 @@ final class PhysicalKeys {
         return Minecraft.getInstance().hasAltDown();
     }
 
-    private static boolean mouse(Minecraft minecraft, int button) {
+    private static boolean mouse(int button) {
+        int held = SDLMouse.SDL_GetMouseState(null, null);
         return switch (button) {
-            case InputConstants.MOUSE_BUTTON_LEFT -> minecraft.mouseHandler.isLeftPressed();
-            case InputConstants.MOUSE_BUTTON_RIGHT -> minecraft.mouseHandler.isRightPressed();
-            case InputConstants.MOUSE_BUTTON_MIDDLE -> minecraft.mouseHandler.isMiddlePressed();
+            case InputConstants.MOUSE_BUTTON_LEFT -> (held & SDLMouse.SDL_BUTTON_LMASK) != 0;
+            case InputConstants.MOUSE_BUTTON_RIGHT -> (held & SDLMouse.SDL_BUTTON_RMASK) != 0;
+            case InputConstants.MOUSE_BUTTON_MIDDLE -> (held & SDLMouse.SDL_BUTTON_MMASK) != 0;
             default -> false;
         };
     }

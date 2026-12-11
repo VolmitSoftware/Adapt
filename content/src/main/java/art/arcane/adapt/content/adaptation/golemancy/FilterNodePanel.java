@@ -36,11 +36,12 @@ final class FilterNodePanel implements NodePanel {
     String name = on ? TextFormat.GREEN + Text.key("adapt.golemancy.sorter_core.overflow_on").resolve()
         : TextFormat.YELLOW + Text.key("adapt.golemancy.sorter_core.overflow_off").resolve();
     ItemRef icon = icons.apply(Id.minecraft("hopper"));
+    String look = on ? "golemancy-ui-sorter-overflow" : "golemancy-ui-sorter-overflow-off";
     if (!GolemancyRules.unlocked(level, config.filterLevel)) {
-      return new NodePanelControl("sorter-overflow", icon, name, List.of(InputNodePanel.locked(config.filterLevel)), null, null, null);
+      return new NodePanelControl("sorter-overflow", icon, name, List.of(InputNodePanel.locked(config.filterLevel)), null, null, null).withLook(look);
     }
     return new NodePanelControl("sorter-overflow", icon, name, List.of(TextFormat.GRAY + Text.key("adapt.golemancy.sorter_core.overflow_lore").resolve(),
-        TextFormat.GRAY + Text.key("adapt.golemancy.node_gui.toggle").resolve()), SorterRules::toggleOverflow, null, null);
+        TextFormat.GRAY + Text.key("adapt.golemancy.node_gui.toggle").resolve()), SorterRules::toggleOverflow, null, null).withLook(look);
   }
 
   private NodePanelControl restock(NodeRecord record, GolemSorterCore.Config config, int level) {
@@ -48,11 +49,12 @@ final class FilterNodePanel implements NodePanel {
     String name = target > 0 ? TextFormat.GREEN + Text.key("adapt.golemancy.sorter_core.restock").withMarkup("amount", String.valueOf(target)).resolve()
         : TextFormat.YELLOW + Text.key("adapt.golemancy.sorter_core.restock_off").resolve();
     ItemRef icon = icons.apply(Id.minecraft("chest"));
+    String look = target > 0 ? "golemancy-ui-sorter-restock" : "golemancy-ui-sorter-restock-off";
     if (!GolemancyRules.unlocked(level, config.restockLevel)) {
-      return new NodePanelControl("sorter-restock", icon, name, List.of(InputNodePanel.locked(config.restockLevel)), null, null, null);
+      return new NodePanelControl("sorter-restock", icon, name, List.of(InputNodePanel.locked(config.restockLevel)), null, null, null).withLook(look);
     }
     return new NodePanelControl("sorter-restock", icon, name, List.of(TextFormat.GRAY + Text.key("adapt.golemancy.sorter_core.restock_lore").resolve(),
         TextFormat.GRAY + Text.key("adapt.golemancy.node_gui.area_lore").resolve()),
-        current -> SorterRules.stepRestock(current, true), current -> SorterRules.stepRestock(current, false), null);
+        current -> SorterRules.stepRestock(current, true), current -> SorterRules.stepRestock(current, false), null).withLook(look);
   }
 }

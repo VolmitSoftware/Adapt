@@ -75,7 +75,8 @@ class SoundPalettesTest {
         "1.21.1", FakeGameContent.v1_21_1(),
         "26.1.2", FakeGameContent.v26_1_2(),
         "26.2", FakeGameContent.v26_2(),
-        "26.3", FakeGameContent.v26_3());
+        "26.3", FakeGameContent.v26_3(),
+        "26.4", FakeGameContent.v26_4());
     Set<Id> sounds = new TreeSet<>();
     for (SoundPalette palette : kits.values()) {
       sounds.addAll(palette.sounds());

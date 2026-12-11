@@ -8,7 +8,6 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
-import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -96,7 +95,7 @@ class MenuHeaderEventsTest {
         if (previous instanceof MethodInsnNode call && call.name.equals("isVisible")) {
             return bookVisible;
         }
-        if (previous instanceof FieldInsnNode field && field.name.equals("widthTooNarrow")) {
+        if (previous instanceof MethodInsnNode call && call.name.equals("isWidthTooNarrow")) {
             return narrow;
         }
         throw new AssertionError("Unexpected recipe-book render condition");

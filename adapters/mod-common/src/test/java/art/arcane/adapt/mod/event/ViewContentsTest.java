@@ -42,7 +42,7 @@ class ViewContentsTest {
         ResultContainer result = new ResultContainer();
         InventoryClickEvent take = take(InventoryKind.CARTOGRAPHY, 2);
 
-        InventoryHooks.viewContents(take, slots(own, new Slot(inputs, 0, 0, 0), new Slot(inputs, 1, 0, 0), new Slot(result, 0, 0, 0)),
+        InventoryHooks.viewContents(take, slots(own, new Slot(inputs, 0, 0, 0, Slot.Section.INPUT), new Slot(inputs, 1, 0, 0, Slot.Section.INPUT), new Slot(result, 0, 0, 0, Slot.Section.RESULT)),
             own);
 
         assertEquals(3, take.topItems().size());
@@ -55,8 +55,8 @@ class ViewContentsTest {
         SimpleContainer inputs = new SimpleContainer(3);
         InventoryClickEvent take = take(InventoryKind.LOOM, 3);
 
-        InventoryHooks.viewContents(take, slots(own, new Slot(inputs, 0, 0, 0), new Slot(inputs, 1, 0, 0), new Slot(inputs, 2, 0, 0),
-            new Slot(new ResultContainer(), 0, 0, 0)), own);
+        InventoryHooks.viewContents(take, slots(own, new Slot(inputs, 0, 0, 0, Slot.Section.INPUT), new Slot(inputs, 1, 0, 0, Slot.Section.INPUT), new Slot(inputs, 2, 0, 0, Slot.Section.INPUT),
+            new Slot(new ResultContainer(), 0, 0, 0, Slot.Section.RESULT)), own);
 
         assertEquals(4, take.topItems().size());
     }
@@ -68,7 +68,7 @@ class ViewContentsTest {
             SimpleContainer top = new SimpleContainer(2);
             InventoryClickEvent click = take(view, 0);
 
-            InventoryHooks.viewContents(click, slots(own, new Slot(top, 0, 0, 0), new Slot(top, 1, 0, 0)), own);
+            InventoryHooks.viewContents(click, slots(own, new Slot(top, 0, 0, 0, Slot.Section.CONTAINER), new Slot(top, 1, 0, 0, Slot.Section.CONTAINER)), own);
 
             assertEquals(2, click.topItems().size(), view.name());
         }
@@ -78,7 +78,7 @@ class ViewContentsTest {
     private static List<Slot> slots(SimpleContainer own, Slot... top) {
         List<Slot> slots = new ArrayList<>(List.of(top));
         for (int index = 0; index < own.getContainerSize(); index++) {
-            slots.add(new Slot(own, index, 0, 0));
+            slots.add(new Slot(own, index, 0, 0, Slot.Section.INVENTORY));
         }
         return slots;
     }

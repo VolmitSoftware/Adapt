@@ -38,6 +38,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 final class ModVirtualPlayer implements VirtualPlayer {
     private static final EquipmentSlot[] BODY_SLOTS = {
@@ -56,6 +57,8 @@ final class ModVirtualPlayer implements VirtualPlayer {
     private double z;
     private float yaw;
     private float pitch;
+    // The position sync packet carries head yaw, so a move resends the head yaw each viewer last saw instead of resetting it.
+    private final Map<UUID, Float> headYaws = new ConcurrentHashMap<>();
 
     ModVirtualPlayer(PlayerRef skinSource, Loc location, int skinLayerMask) {
         ServerPlayer source = ModRefs.player(skinSource);
@@ -115,6 +118,7 @@ final class ModVirtualPlayer implements VirtualPlayer {
             player.connection.send(new ClientboundSetEquipmentPacket(entityId, slots));
         }
         player.connection.send(rotateHead(entityId, spawnYaw));
+        headYaws.put(player.getUUID(), spawnYaw);
     }
 
     @Override
@@ -125,6 +129,7 @@ final class ModVirtualPlayer implements VirtualPlayer {
         }
         player.connection.send(removeEntity);
         player.connection.send(removeInfo);
+        headYaws.remove(player.getUUID());
     }
 
     @Override
@@ -144,9 +149,14 @@ final class ModVirtualPlayer implements VirtualPlayer {
             yaw = location.yaw();
             pitch = location.pitch();
         }
-        Packet<ClientGamePacketListener> packet = ViewerPackets.positionSync(entityId, location.x(), location.y(), location.z(),
-                location.yaw(), location.pitch(), onGround);
-        send(viewers, packet);
+        for (PlayerRef viewer : viewers) {
+            ServerPlayer player = ModRefs.player(viewer);
+            if (player != null && !player.hasDisconnected()) {
+                float headYaw = headYaws.getOrDefault(player.getUUID(), location.yaw());
+                player.connection.send(ViewerPackets.positionSync(entityId, location.x(), location.y(), location.z(), location.yaw(),
+                        location.pitch(), headYaw, onGround));
+            }
+        }
         return true;
     }
 
@@ -158,6 +168,7 @@ final class ModVirtualPlayer implements VirtualPlayer {
         }
         player.connection.send(new ClientboundMoveEntityPacket.Rot(entityId, angle(newYaw), angle(newPitch), true));
         player.connection.send(rotateHead(entityId, newYaw));
+        headYaws.put(player.getUUID(), newYaw);
     }
 
     @Override

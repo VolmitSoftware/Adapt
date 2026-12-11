@@ -21,7 +21,7 @@ public final class TreeBlocks {
       "_PRESSURE_PLATE", "BRICKS", "_TILES", "CANDLE", "_BARS", "SHULKER_BOX", "LANTERN", "TORCH", "RAIL", "CHEST", "_SHELF", "CHAIN",
       "_COPPER", "_GRATE", "_BULB");
   private static final Set<String> BUILDING_NAMES = Set.of("COBBLESTONE", "BOOKSHELF", "LADDER", "CRAFTING_TABLE", "FURNACE",
-      "BLAST_FURNACE", "SMOKER", "BARREL", "LECTERN", "LEVER", "QUARTZ_BLOCK", "QUARTZ_PILLAR", "SCAFFOLDING", "HAY_BLOCK", "FLOWER_POT",
+      "BLAST_FURNACE", "SMOKER", "BARREL", "LECTERN", "LEVER", "QUARTZ_BLOCK", "QUARTZ_PILLAR", "CALCITE_PILLAR", "SCAFFOLDING", "HAY_BLOCK", "FLOWER_POT",
       "TARGET", "ANVIL", "CHIPPED_ANVIL", "DAMAGED_ANVIL", "CAULDRON", "COMPOSTER", "CARTOGRAPHY_TABLE", "FLETCHING_TABLE",
       "SMITHING_TABLE", "LOOM", "STONECUTTER", "GRINDSTONE", "BELL", "BREWING_STAND", "ENCHANTING_TABLE", "JUKEBOX", "NOTE_BLOCK",
       "BEACON", "CAMPFIRE", "SOUL_CAMPFIRE", "IRON_BLOCK", "GOLD_BLOCK", "DIAMOND_BLOCK", "EMERALD_BLOCK", "LAPIS_BLOCK",
@@ -39,7 +39,7 @@ public final class TreeBlocks {
   private static final Set<Id> STONES = Set.of(Id.minecraft("stone"), Id.minecraft("andesite"), Id.minecraft("diorite"),
       Id.minecraft("granite"), Id.minecraft("tuff"), Id.minecraft("calcite"), Id.minecraft("deepslate"), Id.minecraft("gravel"),
       Id.minecraft("clay"), Id.minecraft("sand"), Id.minecraft("red_sand"), Id.minecraft("snow_block"), Id.minecraft("ice"),
-      Id.minecraft("packed_ice"), Id.minecraft("blue_ice"));
+      Id.minecraft("packed_ice"), Id.minecraft("blue_ice"), Id.minecraft("brittle_ice"));
   private static final Set<Id> NYLIUM = Set.of(Id.minecraft("crimson_nylium"), Id.minecraft("warped_nylium"));
   private static final Map<String, String> VANILLA_SAPLINGS = Map.ofEntries(Map.entry("OAK", "oak_sapling"),
       Map.entry("SPRUCE", "spruce_sapling"), Map.entry("BIRCH", "birch_sapling"), Map.entry("JUNGLE", "jungle_sapling"),

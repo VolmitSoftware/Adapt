@@ -39,6 +39,7 @@ TARGETS: dict[str, dict[str, object]] = {
     '26.1.2': {'java': 25, 'layers': ['glfw', 'modern', 'events', '26.1.2'], 'obfuscated': False},
     '26.2': {'java': 25, 'layers': ['glfw', 'modern', 'events', '26.2'], 'obfuscated': False},
     '26.3': {'java': 25, 'layers': ['modern', 'sdl'], 'obfuscated': False},
+    '26.4': {'java': 25, 'layers': ['modern', 'sdl'], 'obfuscated': False},
 }
 LOADERS: tuple[str, ...] = ('fabric', 'forge', 'neoforge')
 

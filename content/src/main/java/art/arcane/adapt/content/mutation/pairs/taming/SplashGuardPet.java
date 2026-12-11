@@ -52,7 +52,7 @@ import java.util.Set;
 public final class SplashGuardPet extends PairAbility<SplashGuardPet.Config> {
   private static final Id SPLASH = Id.minecraft("splash_potion");
   private static final Set<String> HARMFUL = Set.of("harming", "poison", "weakness", "slowness", "infested", "oozing",
-      "weaving", "wind_charged");
+      "weaving", "wind_charged", "freezing");
   private static final int FLIGHT_TICKS = 40;
   private static final double POTION_GRAVITY = 0.05D;
   private static final double POTION_DRAG = 0.99D;

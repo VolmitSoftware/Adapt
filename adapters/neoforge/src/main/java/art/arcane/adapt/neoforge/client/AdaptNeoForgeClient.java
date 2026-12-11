@@ -6,6 +6,8 @@ import art.arcane.adapt.client.art.MinecraftArtPack;
 import art.arcane.adapt.client.items.look.MinecraftItemLookPack;
 import art.arcane.adapt.mod.AdaptModIdentity;
 import art.arcane.adapt.mod.registry.ModRegistries;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.server.packs.PackType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -29,9 +31,9 @@ public final class AdaptNeoForgeClient {
         NeoForgeClientFidelity.register(modBus, client);
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, ClientPlatform.screenEffectsLayer(),
-                    (graphics, tracker) -> ClientPlatform.renderScreenEffects(graphics));
-            event.registerAboveAll(ClientPlatform.hudLayer(),
-                    (graphics, tracker) -> ClientPlatform.renderHud(graphics, tracker.getGameTimeDeltaPartialTick(false)));
+                    (GuiGraphicsExtractor graphics) -> ClientPlatform.renderScreenEffects(graphics));
+            event.registerAboveAll(ClientPlatform.hudLayer(), (GuiGraphicsExtractor graphics) -> ClientPlatform.renderHud(graphics,
+                    Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
         });
         modBus.addListener((AddPackFindersEvent event) -> {
             if (event.getPackType() == PackType.CLIENT_RESOURCES) {

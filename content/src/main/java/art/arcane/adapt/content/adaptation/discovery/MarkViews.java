@@ -19,6 +19,7 @@ import java.util.UUID;
 public final class MarkViews {
   private static final Vec3 UNIT = new Vec3(1.0D, 1.0D, 1.0D);
   private static final double BEAM_HEIGHT = 96.0D;
+  private static final Rgb UNLIT = Rgb.of(0xFFFFFF);
 
   private MarkViews() {
   }
@@ -51,11 +52,15 @@ public final class MarkViews {
     return ViewerDisplayPort.current().showLine(channel, key, viewer, start, end, block, color, thickness, Math.max(1, ticks));
   }
 
-  /** A wireframe box; the inward copy the display fallback needs is not drawn as a mark. */
+  /**
+   * A wireframe box; the inward copy the display fallback needs is not drawn as a mark. {@code color} is the glow, or
+   * null for an unlit box, which a mark draws white.
+   */
   public static boolean cuboid(String channel, String key, PlayerRef viewer, Loc minimum, Vec3 size, BlockStateRef block,
                                Rgb color, boolean inside, int ticks) {
     if (MarkPort.current().renders(viewer)) {
-      return inside || MarkPort.current().box(channel, key, viewer, minimum, size, MarkStyle.outline(color).filled(0.08F), ticks);
+      MarkStyle style = MarkStyle.outline(color == null ? UNLIT : color).filled(0.08F);
+      return inside || MarkPort.current().box(channel, key, viewer, minimum, size, style, ticks);
     }
     return ViewerDisplayPort.current().showCuboid(channel, key, viewer, minimum, size, block, color, inside, Math.max(1, ticks));
   }

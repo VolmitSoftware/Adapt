@@ -50,7 +50,9 @@ class TreeBlocksTest {
         Id.minecraft("orange_concrete"), Id.minecraft("mud_bricks"), Id.minecraft("deepslate_tiles"), Id.minecraft("cobblestone"), Id.minecraft("trapped_chest"),
         Id.minecraft("barrel"), Id.minecraft("spruce_hanging_sign"), Id.minecraft("white_banner"), Id.minecraft("candle"), Id.minecraft("iron_bars"), Id.minecraft("rail"),
         Id.minecraft("flower_pot"), Id.minecraft("potted_poppy"), Id.minecraft("smooth_stone"), Id.minecraft("cut_sandstone"), Id.minecraft("chiseled_stone_bricks"),
-        Id.minecraft("black_glazed_terracotta"), Id.minecraft("beehive"))) {
+        Id.minecraft("black_glazed_terracotta"), Id.minecraft("beehive"), Id.minecraft("calcite_pillar"), Id.minecraft("polished_calcite"),
+        Id.minecraft("polished_calcite_bricks"), Id.minecraft("calcite_wall"), Id.minecraft("packed_ice_bricks"), Id.minecraft("chiseled_packed_ice"),
+        Id.minecraft("snow_bricks"), Id.minecraft("snow_brick_stairs"))) {
       assertThat(TreeBlocks.building(built)).as("%s", built).isTrue();
     }
     for (Id natural : List.of(Id.minecraft("moss_carpet"), Id.minecraft("pale_moss_carpet"), Id.minecraft("smooth_basalt"), Id.minecraft("terracotta"),
@@ -63,7 +65,7 @@ class TreeBlocksTest {
   @Test
   void trunksStandOnTheGroundButSaplingsOnlyOnSoil() {
     for (Id ground : List.of(Id.minecraft("grass_block"), Id.minecraft("stone"), Id.minecraft("andesite"), Id.minecraft("gravel"), Id.minecraft("sand"),
-        Id.minecraft("snow_block"), Id.minecraft("packed_ice"), Id.minecraft("calcite"), Id.minecraft("red_terracotta"))) {
+        Id.minecraft("snow_block"), Id.minecraft("packed_ice"), Id.minecraft("brittle_ice"), Id.minecraft("calcite"), Id.minecraft("red_terracotta"))) {
       assertThat(TreeBlocks.ground(ground)).as("%s", ground).isTrue();
     }
     assertThat(TreeBlocks.ground(Id.minecraft("mangrove_roots"))).isFalse();

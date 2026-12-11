@@ -46,19 +46,21 @@ final class BreakerNodePanel implements NodePanel {
         ? TextFormat.GREEN + Text.key("adapt.golemancy.breaker_core.filter_ready").resolve()
         : TextFormat.RED + Text.key("adapt.golemancy.breaker_core.filter_needed").resolve();
     return new NodePanelControl("breaker-filter", icons.apply(ready ? Id.minecraft("iron_pickaxe") : Id.minecraft("barrier")), name,
-        List.of(TextFormat.GRAY + Text.key("adapt.golemancy.breaker_core.filter_lore").resolve()), null, null, null);
+        List.of(TextFormat.GRAY + Text.key("adapt.golemancy.breaker_core.filter_lore").resolve()), null, null, null)
+        .withLook(ready ? "golemancy-ui-breaker-filter-ready" : "golemancy-ui-breaker-filter-needed");
   }
 
   private NodePanelControl toggle(Toggle toggle, boolean on, int level, int unlockLevel) {
     String name = on ? TextFormat.GREEN + toggle.onName().resolve() : TextFormat.YELLOW + toggle.offName().resolve();
     ItemRef icon = icons.apply(toggle.icon());
+    String look = "golemancy-ui-" + toggle.id() + (on ? "" : "-off");
     if (!GolemancyRules.unlocked(level, unlockLevel)) {
       return new NodePanelControl(toggle.id(), icon, name,
-          List.of(TextFormat.RED + Text.key("adapt.golemancy.breaker_core.locked").withMarkup("level", String.valueOf(unlockLevel)).resolve()), null, null, null);
+          List.of(TextFormat.RED + Text.key("adapt.golemancy.breaker_core.locked").withMarkup("level", String.valueOf(unlockLevel)).resolve()), null, null, null).withLook(look);
     }
     return new NodePanelControl(toggle.id(), icon, name,
         List.of(TextFormat.GRAY + Text.key("adapt.golemancy.node_gui.toggle").resolve(), TextFormat.DARK_GRAY + Text.key("adapt.golemancy.breaker_core.exclusive").resolve()),
-        toggle.flip(), null, null);
+        toggle.flip(), null, null).withLook(look);
   }
 
   private record Toggle(String id, Id icon, Text onName, Text offName, UnaryOperator<NodeRecord> flip) {

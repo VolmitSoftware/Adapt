@@ -5,6 +5,7 @@ import art.arcane.adapt.content.golem.GolemTestItems;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.gui.NodePanelContext;
 import art.arcane.adapt.content.golem.gui.NodePanelControl;
+import art.arcane.adapt.content.golem.gui.PanelLooks;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -87,6 +88,15 @@ class FishingNodePanelTest extends AdaptTestBase {
     assertThat(keep.icon().type()).isEqualTo(Id.minecraft("rotten_flesh"));
     assertThat(plain(discard.name())).isEqualTo("Junk: Discard");
     assertThat(discard.leftClick().apply(discarding).data()).isEmpty();
+  }
+
+  @Test
+  void everyControlDrawsItsOwnLookForItsState() {
+    level(5);
+
+    PanelLooks.assertDrawn(panel.controls(context(plain)));
+    waters.survey(KEY, NOW, () -> new AnglerWater.Survey(true, 0, 64, -3, 64, false));
+    PanelLooks.assertDrawn(panel.controls(context(plain)));
   }
 
   private void level(int level) {

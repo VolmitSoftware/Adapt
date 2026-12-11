@@ -57,7 +57,8 @@ final class RancherNodePanel implements NodePanel {
         TextFormat.YELLOW + Text.key("adapt.golemancy.rancher_core.species").withMarkup("species", shown).resolve(),
         List.of(TextFormat.GRAY + Text.key("adapt.golemancy.rancher_core.species_lore").resolve()),
         current -> RancherRules.cycleSpecies(current, tended, true),
-        current -> RancherRules.cycleSpecies(current, tended, false), null);
+        current -> RancherRules.cycleSpecies(current, tended, false), null)
+        .withLook(egg == null ? "golemancy-ui-rancher-species-all" : null);
   }
 
   private NodePanelControl keep(NodeRecord record, int fallback) {
@@ -65,7 +66,8 @@ final class RancherNodePanel implements NodePanel {
         TextFormat.YELLOW + Text.key("adapt.golemancy.rancher_core.keep").withMarkup("count", String.valueOf(RancherRules.keep(record, fallback))).resolve(),
         List.of(TextFormat.GRAY + Text.key("adapt.golemancy.rancher_core.keep_lore").resolve()),
         current -> RancherRules.adjustKeep(current, 1, fallback),
-        current -> RancherRules.adjustKeep(current, -1, fallback), null);
+        current -> RancherRules.adjustKeep(current, -1, fallback), null)
+        .withLook("golemancy-ui-rancher-keep");
   }
 
   private NodePanelControl toggle(Toggle toggle, NodeRecord record, int level, int unlockLevel) {
@@ -81,7 +83,8 @@ final class RancherNodePanel implements NodePanel {
     }
     RancherRules.Action action = toggle.action();
     return new NodePanelControl("rancher-" + action.id(), icons.apply(toggle.icon()), name, lore,
-        unlocked ? current -> RancherRules.toggle(current, action) : null, null, null);
+        unlocked ? current -> RancherRules.toggle(current, action) : null, null, null)
+        .withLook("golemancy-ui-rancher-" + action.id() + (on ? "" : "-off"));
   }
 
   private static int unlockLevel(RancherRules.Action action, GolemRancherCore.Config config) {

@@ -3,7 +3,7 @@
 File adaptRootDirectory = (File) project.ext.adaptRoot
 File assetgenDirectory = new File(adaptRootDirectory, 'adapters/tools/assetgen')
 File clientResources = new File(adaptRootDirectory, 'adapters/client-common/src/main/resources')
-String modelFamily = targetProperties.sourceFamily == 'mapped' ? 'legacy' : 'modern'
+String modelFamily = mappedFamily ? 'legacy' : 'modern'
 String rootPath = adaptRootDirectory.canonicalPath
 List<File> canonSources = ['content/src/main/java/art/arcane/adapt/content/declare/AdaptIds.java',
     'api/src/main/java/art/arcane/adapt/api/fx/AdaptParticles.java',

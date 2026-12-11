@@ -149,6 +149,8 @@ class ArchitectBrickbatTest {
     assertThat(ArchitectBrickbat.shatters(Id.minecraft("glass"))).isTrue();
     assertThat(ArchitectBrickbat.shatters(Id.minecraft("red_stained_glass_pane"))).isTrue();
     assertThat(ArchitectBrickbat.shatters(Id.minecraft("ice"))).isTrue();
+    assertThat(ArchitectBrickbat.shatters(Id.minecraft("brittle_ice"))).isTrue();
+    assertThat(ArchitectBrickbat.shatters(Id.minecraft("packed_ice_bricks"))).isFalse();
     assertThat(ArchitectBrickbat.shatters(Id.minecraft("tinted_glass"))).isFalse();
     assertThat(ArchitectBrickbat.shatters(STONE)).isFalse();
   }

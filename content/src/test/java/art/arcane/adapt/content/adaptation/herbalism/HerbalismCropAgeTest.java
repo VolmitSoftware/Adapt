@@ -15,7 +15,7 @@ class HerbalismCropAgeTest {
   @Test
   void blocksWhoseAgeIsNotRipenessAreNeverMature() {
     for (String type : new String[]{"twisting_vines", "weeping_vines", "cave_vines", "kelp", "chorus_flower", "fire",
-        "frosted_ice"}) {
+        "frosted_ice", "brittle_ice"}) {
       assertThat(HerbalismHarvest.isMature(block(type, 7))).as(type).isFalse();
     }
   }

@@ -22,8 +22,7 @@ public abstract class MenuHeaderEvents {
     private final MinecraftUiDraw adapt$draw = new MinecraftUiDraw();
 
     @Inject(method = "extractContents", at = @At("TAIL"), require = 0)
-    private void adapt$header(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick,
-                              CallbackInfo callback) {
+    private void adapt$header(GuiGraphicsExtractor graphics, CallbackInfo callback) {
         AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
         MenuHeaderClient.render(adapt$draw.bind(graphics), leftPos, topPos, screen.getMenu());
     }

@@ -36,9 +36,9 @@ public final class PackWriter {
     public static final String PAINT_FONT = NAMESPACE + ":ui/paint";
     public static final String DARK_PAINT_FONT = NAMESPACE + ":ui/paint_dark";
     public static final int FIRST_CODEPOINT = 0xE000;
-    /** The resource pack formats of the clients the pack is for: 26.1.2 (84.0) through 26.3 (97.1). */
+    /** The resource pack formats of the clients the pack is for: 26.1.2 (84.0) through 26.4 (104.0). */
     public static final int MIN_FORMAT = 84;
-    public static final int MAX_FORMAT = 97;
+    public static final int MAX_FORMAT = 104;
     private static final int SPACE_POWERS = 11;
     /** The client's hover highlight sprites, drawn 24 pixels square centred on the hovered slot. */
     static final String HIGHLIGHT_BACK = "assets/minecraft/textures/gui/sprites/container/slot_highlight_back.png";

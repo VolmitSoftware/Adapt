@@ -2,6 +2,7 @@ package art.arcane.adapt.client.ui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
+import org.lwjgl.sdl.SDLMouse;
 
 public final class MinecraftUiInput implements UiInput {
     static UiModifiers modifiers(int bits) {
@@ -23,11 +24,11 @@ public final class MinecraftUiInput implements UiInput {
 
     @Override
     public boolean isMouseDown(UiMouseButton button) {
-        Minecraft minecraft = Minecraft.getInstance();
+        int held = SDLMouse.SDL_GetMouseState(null, null);
         return switch (button) {
-            case LEFT -> minecraft.mouseHandler.isLeftPressed();
-            case RIGHT -> minecraft.mouseHandler.isRightPressed();
-            case MIDDLE -> minecraft.mouseHandler.isMiddlePressed();
+            case LEFT -> (held & SDLMouse.SDL_BUTTON_LMASK) != 0;
+            case RIGHT -> (held & SDLMouse.SDL_BUTTON_RMASK) != 0;
+            case MIDDLE -> (held & SDLMouse.SDL_BUTTON_MMASK) != 0;
             case OTHER -> false;
         };
     }

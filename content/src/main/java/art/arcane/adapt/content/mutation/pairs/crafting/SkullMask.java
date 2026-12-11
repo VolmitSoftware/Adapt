@@ -29,7 +29,7 @@ import java.util.Set;
  */
 public final class SkullMask extends PairAbility<SkullMask.Config> {
   private static final Map<String, Set<String>> KINDS = Map.of(
-      "zombie_head", Set.of("zombie", "husk", "drowned", "zombie_villager"),
+      "zombie_head", Set.of("zombie", "husk", "drowned", "frostbite", "zombie_villager"),
       "skeleton_skull", Set.of("skeleton", "stray", "bogged"),
       "creeper_head", Set.of("creeper"),
       "wither_skeleton_skull", Set.of("wither_skeleton"),

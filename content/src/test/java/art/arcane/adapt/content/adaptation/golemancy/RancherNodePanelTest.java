@@ -7,6 +7,7 @@ import art.arcane.adapt.content.golem.GolemTestItems;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.gui.NodePanelContext;
 import art.arcane.adapt.content.golem.gui.NodePanelControl;
+import art.arcane.adapt.content.golem.gui.PanelLooks;
 import art.arcane.adapt.content.golem.gui.NodePanels;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
@@ -130,6 +131,13 @@ class RancherNodePanelTest extends AdaptTestBase {
 
     NodePanels.unregister(NodeType.PASTURE, panel);
     assertThat(NodePanels.of(NodeType.PASTURE)).isEmpty();
+  }
+
+  @Test
+  void everyControlDrawsItsOwnLookForItsState() {
+    level(5);
+
+    PanelLooks.assertDrawn(panel.controls(context(pasture)));
   }
 
   private void level(int level) {

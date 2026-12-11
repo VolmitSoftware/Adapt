@@ -60,7 +60,7 @@ class CatalogFitBudgetTest {
   @Test
   void theRealCatalogStaysInsideTheCompactLayoutBudget() {
     for (FakeGameContent game : List.of(FakeGameContent.v1_20_1(), FakeGameContent.v1_21_1(), FakeGameContent.v26_1_2(),
-        FakeGameContent.v26_3())) {
+        FakeGameContent.v26_3(), FakeGameContent.v26_4())) {
       TestPlatform platform = TestPlatform.builder(data.resolve(game.version().toString())).build();
       platform.host().runGame(game);
       try (TestAdapt adapt = TestAdapt.start(platform, new BuiltinAddon())) {

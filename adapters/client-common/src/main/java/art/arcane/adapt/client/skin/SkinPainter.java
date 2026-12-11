@@ -200,14 +200,21 @@ public final class SkinPainter {
         return SkinPlan.ink(SkinPlan.Ink.TEXT, tone);
     }
 
+    /** The ink of an empty field's placeholder, the kit's idle grey. */
+    public int fieldHint() {
+        return SkinPlan.tint(MenuSkin.Tone.IDLE, tone);
+    }
+
     private void replan() {
         steps = SkinPlan.plan(view.skin(), window, title, view.skin().cells(), tone);
         List<FieldBox> boxes = new ArrayList<>();
         for (SkinView.SkinField entry : view.fields()) {
             MenuSkin.Field field = entry.field();
             if (field.row() < window.rows() && field.column() + field.width() <= window.columns()) {
-                boxes.add(new FieldBox(window.slot(field.row(), field.column()), window.cellX(field.column()) + 1, window.cellY(field.row()) + 1,
-                        (field.width() * SkinPlan.CELL) - 2, SkinPlan.CELL - 2, entry.value()));
+                // The first cell holds the field's button; a wider field leaves it showing and starts in the next cell.
+                int skip = field.width() > 1 ? 1 : 0;
+                boxes.add(new FieldBox(window.slot(field.row(), field.column()), window.cellX(field.column() + skip) + 1,
+                        window.cellY(field.row()) + 1, ((field.width() - skip) * SkinPlan.CELL) - 2, SkinPlan.CELL - 2, entry.value()));
             }
         }
         fields = List.copyOf(boxes);
@@ -215,11 +222,15 @@ public final class SkinPainter {
 
     /** The art folder: the skin's kit when the packs carry it, else {@link SkinPlan#FALLBACK_KIT}; dark art on dark paper. */
     private String folder(UiDraw draw) {
-        String kit = view.skin().kit();
+        return folder(draw, view.skin().kit(), tone);
+    }
+
+    static String folder(UiDraw draw, String skinKit, PageTone pageTone) {
+        String kit = skinKit;
         if (!draw.sprites().exists(ROOT + kit + "/" + SkinPlan.PAGE + ".png")) {
             kit = SkinPlan.FALLBACK_KIT;
         }
-        return ROOT + kit + (tone == PageTone.DARK ? "/dark/" : "/");
+        return ROOT + kit + (pageTone == PageTone.DARK ? "/dark/" : "/");
     }
 
     /** The window slot whose cell starts at container pixel (x, y) or holds it one pixel in, or -1. */
@@ -258,14 +269,14 @@ public final class SkinPainter {
         blit(draw, texture, x, y, sprite.width(), sprite.height(), colour);
     }
 
-    private static void blit(UiDraw draw, UiTexture texture, int x, int y, int width, int height, int colour) {
+    static void blit(UiDraw draw, UiTexture texture, int x, int y, int width, int height, int colour) {
         if (texture != null) {
             draw.blit(texture, x, y, width, height, 0, 0, texture.width(), texture.height(), colour);
         }
     }
 
     /** {@code slice} stretched over the box with corners of its border kept, every piece multiplied by {@code colour}. */
-    private static void nineSlice(UiDraw draw, UiNineSlice slice, int x, int y, int width, int height, int colour) {
+    static void nineSlice(UiDraw draw, UiNineSlice slice, int x, int y, int width, int height, int colour) {
         UiTexture texture = slice.texture();
         int edge = Math.max(0, Math.min(slice.border() / slice.scale(), Math.min(width, height) / 2));
         int source = edge * slice.scale();

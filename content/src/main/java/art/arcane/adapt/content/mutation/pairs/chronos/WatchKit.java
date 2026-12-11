@@ -20,7 +20,7 @@ final class WatchKit {
   static final Set<Id> HARMFUL = Set.of(Id.minecraft("poison"), Id.minecraft("wither"), Id.minecraft("slowness"),
       Id.minecraft("weakness"), Id.minecraft("mining_fatigue"), Id.minecraft("nausea"), Id.minecraft("blindness"),
       Id.minecraft("hunger"), Id.minecraft("darkness"), Id.minecraft("levitation"), Id.minecraft("instant_damage"),
-      Id.minecraft("unluck"), Id.minecraft("infested"), Id.minecraft("oozing"), Id.minecraft("weaving"));
+      Id.minecraft("unluck"), Id.minecraft("infested"), Id.minecraft("oozing"), Id.minecraft("weaving"), Id.minecraft("freezing"));
 
   private WatchKit() {
   }

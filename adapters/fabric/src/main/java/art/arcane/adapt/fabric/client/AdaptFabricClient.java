@@ -9,6 +9,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class AdaptFabricClient implements ClientModInitializer {
     @Override
@@ -19,8 +21,9 @@ public final class AdaptFabricClient implements ClientModInitializer {
         FabricClientFidelity.register(client);
         GravityFabricClient.initialize();
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, ClientPlatform.screenEffectsLayer(),
-                (graphics, tracker) -> ClientPlatform.renderScreenEffects(graphics));
-        HudElementRegistry.addLast(ClientPlatform.hudLayer(), (graphics, tracker) -> ClientPlatform.renderHud(graphics, tracker.getGameTimeDeltaPartialTick(false)));
+                (GuiGraphicsExtractor graphics) -> ClientPlatform.renderScreenEffects(graphics));
+        HudElementRegistry.addLast(ClientPlatform.hudLayer(), (GuiGraphicsExtractor graphics) -> ClientPlatform.renderHud(graphics,
+                Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
         ClientTickEvents.START_CLIENT_TICK.register(minecraft -> client.tickStart());
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> client.tick());
         ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> client.connected());

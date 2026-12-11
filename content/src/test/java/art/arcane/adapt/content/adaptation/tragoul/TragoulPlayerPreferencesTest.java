@@ -10,6 +10,7 @@ class TragoulPlayerPreferencesTest {
   @Test
   void targetGroupsSeparateUndeadArthropodsAndPlayers() {
     assertThat(TragoulPreferences.Targets.UNDEAD.accepts(Id.minecraft("drowned"))).isTrue();
+    assertThat(TragoulPreferences.Targets.UNDEAD.accepts(Id.minecraft("frostbite"))).isTrue();
     assertThat(TragoulPreferences.Targets.UNDEAD.accepts(Id.minecraft("spider"))).isFalse();
     assertThat(TragoulPreferences.Targets.ARTHROPODS.accepts(Id.minecraft("spider"))).isTrue();
     assertThat(TragoulPreferences.Targets.NON_PLAYERS.accepts(Id.minecraft("player"))).isFalse();

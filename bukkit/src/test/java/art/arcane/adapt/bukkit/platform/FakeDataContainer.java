@@ -1,5 +1,6 @@
 package art.arcane.adapt.bukkit.platform;
 
+import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataAdapterContext;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -25,6 +26,11 @@ final class FakeDataContainer implements PersistentDataContainer {
 
   @Override
   public void readFromBytes(byte[] bytes, boolean clear) {
+    throw new UnsupportedOperationException();
+  }
+
+  /** Abstract from Paper 26.4 on; no override annotation so the fake still compiles against 26.1.2. */
+  public PersistentDataType<?, ?> getPrimitiveStorageType(Key key) {
     throw new UnsupportedOperationException();
   }
 

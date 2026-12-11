@@ -144,7 +144,18 @@ public enum ScreenText {
     UNLEARNING("unlearning", "Unlearning"),
     SAVING("saving", "Saving"),
     NO_ANSWER("no_answer", "The server did not answer"),
-    NOT_CONNECTED("not_connected", "Not connected to an Adapt server");
+    NOT_CONNECTED("not_connected", "Not connected to an Adapt server"),
+    GOLEM_CORES("golem_cores", "Cores"),
+    GOLEM_HOME("golem_home", "Home"),
+    GOLEM_CHANNELS("golem_channels", "Channels"),
+    GOLEM_RUNES("golem_runes", "Runes"),
+    GOLEM_TOGGLES("golem_toggles", "Toggles"),
+    GOLEM_CARRIED("golem_carried", "Carried"),
+    GOLEM_GEAR("golem_gear", "Gear"),
+    GOLEM_ESSENCE("golem_essence", "Essence"),
+    GOLEM_ACTIONS("golem_actions", "Golem"),
+    GOLEM_MORE("golem_more", "More"),
+    GOLEM_DORMANT("golem_dormant", "Dormant");
 
     public static final String PREFIX = "adapt.screen.";
 

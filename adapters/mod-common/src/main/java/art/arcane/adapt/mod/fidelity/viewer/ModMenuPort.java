@@ -147,7 +147,7 @@ public final class ModMenuPort implements MenuPort {
             this.onClose = onClose;
             for (int index = 0; index < rows * 9; index++) {
                 Slot old = slots.get(index);
-                Slot filtered = new Slot(container, old.getContainerSlot(), old.x, old.y) {
+                Slot filtered = new Slot(container, old.getContainerSlot(), old.x, old.y, old.getSection()) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return accepts.test(stack);

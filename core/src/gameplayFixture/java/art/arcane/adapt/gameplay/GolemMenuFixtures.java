@@ -2,8 +2,10 @@ package art.arcane.adapt.gameplay;
 
 import art.arcane.adapt.content.golem.GolemRoster;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.golem.ChannelMask;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.GolemEquipmentSlot;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMode;
 import art.arcane.adapt.content.golem.GolemRune;
@@ -15,6 +17,7 @@ import art.arcane.adapt.content.golem.gui.CrookGestures;
 import art.arcane.adapt.content.golem.gui.GolemGui;
 import art.arcane.adapt.content.golem.gui.NodeAreaSelector;
 import art.arcane.adapt.content.golem.gui.NodeGui;
+import art.arcane.adapt.content.golem.gui.NodeInteractions;
 import art.arcane.adapt.content.golem.gui.NodeTagPrompt;
 import art.arcane.adapt.content.golem.gui.RosterGui;
 import art.arcane.adapt.content.golem.item.GolemItems;
@@ -37,20 +40,28 @@ import com.google.gson.JsonObject;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 /**
  * Opens each golemancy menu for a real client without world interaction. The first call builds, around the player, the
- * state those menus show in play: a bound iron golem with runes, a channelled harvest node, a guard node, an input node
- * on a stocked chest beside a second stocked chest, and every golemancy adaptation at its top level.
+ * state those menus show in play: a channelled harvest node, a guard node, an input node on a stocked chest beside a second
+ * stocked chest, breaker, pasture and fishing nodes, and every golemancy adaptation at its top level. Golems are bound on
+ * demand, one per body: {@code golem-menu <player> <menu> [iron|copper|frost|bone] [dormant,pack,full]}. {@code pack}
+ * learns Stasis so the Pack action shows, {@code full} fills runes, cores and channels, {@code dormant} puts the golem to sleep.
  */
 public final class GolemMenuFixtures {
     private static final List<String> ADAPTATIONS = List.of("adapt:golem/animus_binding", "adapt:golem/node_weaving", "adapt:golem/iron_frame",
-        "adapt:golem/gatherer_core", "adapt:golem/runic_augments", "adapt:golem/masterwork", "adapt:golem/bone_frame", "adapt:golem/sorter_core");
+        "adapt:golem/copper_frame", "adapt:golem/frost_frame", "adapt:golem/bone_frame", "adapt:golem/gatherer_core", "adapt:golem/guardian_core",
+        "adapt:golem/harvester_core", "adapt:golem/lumber_core", "adapt:golem/breaker_core", "adapt:golem/rancher_core", "adapt:golem/sorter_core",
+        "adapt:golem/angler_core", "adapt:golem/runic_augments", "adapt:golem/masterwork", "adapt:golem/mending");
+    private static final String STASIS = "adapt:golem/stasis";
     private static final String GOLEM_TAG = "adapt-qa-golem-menu";
     private static final Map<UUID, Setup> setups = new HashMap<>();
 
@@ -63,14 +74,28 @@ public final class GolemMenuFixtures {
             setup = prepare(player);
             setups.put(player.uuid(), setup);
         }
-        GolemHandle golem = GolemancyRuntime.registry().orElseThrow().handle(setup.golem().entity()).orElse(setup.golem());
+        GolemBody body = args.length > 3 ? GolemBody.valueOf(args[3].toUpperCase(Locale.ROOT)) : GolemBody.IRON;
+        Set<String> states = args.length > 4 ? Set.of(args[4].split(",")) : Set.of();
+        GolemControlsFixtures.learn(player, STASIS, states.contains("pack") ? Fixtures.adaptation(STASIS).getMaxLevel() : 0);
+        GolemHandle golem = golem(player, setup, body);
+        dress(golem, states.contains("full"));
+        if (body == GolemBody.BONE) {
+            // The helmet also keeps the skeleton from burning in daylight while the client looks at it.
+            equip(golem, GolemEquipmentSlot.HELMET, "iron_helmet");
+            equip(golem, GolemEquipmentSlot.CHESTPLATE, "iron_chestplate");
+            equip(golem, GolemEquipmentSlot.MAIN_HAND, "iron_sword");
+        }
+        setDormant(golem, states.contains("dormant"));
         switch (args[2]) {
             case "prepare" -> {
             }
             case "golem" -> GolemGui.open(player, golem, new CrookGestures<>());
-            case "node" -> NodeGui.open(player, setup.harvest(), companion(NodeTagPrompt.class), companion(NodeAreaSelector.class));
-            case "guard" -> NodeGui.open(player, setup.guard(), companion(NodeTagPrompt.class), companion(NodeAreaSelector.class));
-            case "sorter" -> NodeGui.open(player, setup.input(), companion(NodeTagPrompt.class), companion(NodeAreaSelector.class));
+            case "node" -> NodeGui.open(player, setup.harvest(), prompt(), companion(NodeAreaSelector.class));
+            case "guard" -> NodeGui.open(player, setup.guard(), prompt(), companion(NodeAreaSelector.class));
+            case "sorter" -> NodeGui.open(player, setup.input(), prompt(), companion(NodeAreaSelector.class));
+            case "breaker" -> NodeGui.open(player, setup.breaker(), prompt(), companion(NodeAreaSelector.class));
+            case "rancher" -> NodeGui.open(player, setup.pasture(), prompt(), companion(NodeAreaSelector.class));
+            case "angler" -> NodeGui.open(player, setup.fishing(), prompt(), companion(NodeAreaSelector.class));
             case "sorter-fetch" -> openFetch(player, setup.input());
             case "roster" -> RosterGui.open(player);
             case "lattice" -> ServantFrame.frame().orElseThrow().openLattice(player, 0);
@@ -78,7 +103,10 @@ public final class GolemMenuFixtures {
         }
         JsonObject result = new JsonObject();
         result.addProperty("menu", args[2]);
+        result.addProperty("body", body.id());
         result.addProperty("golemEntityId", golem.entity().entityId());
+        result.addProperty("dormant", golem.isDormant());
+        result.addProperty("valid", golem.entity().isValid());
         result.addProperty("golems", GolemancyRuntime.registry().orElseThrow().loadedOf(player.uuid()).size());
         result.addProperty("nodes", Fixtures.adaptPlayer(player).getData().section(GolemRoster.section()).nodeCount());
         result.addProperty("origin", setup.x() + " " + setup.y() + " " + setup.z());
@@ -95,7 +123,13 @@ public final class GolemMenuFixtures {
             player.setGameMode(GameMode.SURVIVAL);
         }
         for (String name : ADAPTATIONS) {
-            Adaptation<?> adaptation = Fixtures.adaptation(name);
+            Adaptation<?> adaptation;
+            try {
+                adaptation = Fixtures.adaptation(name);
+            } catch (IllegalArgumentException absent) {
+                // Versions without a body's mob (copper before 1.21.9) never register its frame.
+                continue;
+            }
             GolemControlsFixtures.learn(player, name, adaptation.getMaxLevel());
         }
         WorldRef world = player.world();
@@ -109,46 +143,111 @@ public final class GolemMenuFixtures {
         // Nodes are revealed (hitbox included) only to armed viewers; a crook set straight into the hand fires no event.
         GolemancyRuntime.reveal().orElseThrow().requestUpdate(player);
         List<NodeKey> placed = new ArrayList<>();
-        GolemHandle golem = null;
         try {
             Fixtures.set(world, x - 2, y, z + 3, "stone");
             Fixtures.set(world, x, y, z + 3, "stone");
             Fixtures.set(world, x + 2, y, z + 3, "chest");
             Fixtures.set(world, x + 4, y, z + 3, "chest");
+            Fixtures.set(world, x - 4, y, z + 3, "stone");
+            Fixtures.set(world, x - 6, y, z + 3, "grass_block");
+            Fixtures.set(world, x - 8, y, z + 3, "stone");
             stock(world.blockAt(x + 2, y, z + 3).blockInventory(), "cobblestone", "oak_log", "wheat");
             stock(world.blockAt(x + 4, y, z + 3).blockInventory(), "iron_ingot", "bread", "torch");
-            NodeKey harvest = place(player, world, x - 2, y, z + 3, NodeType.HARVEST, placed);
-            NodeKey guard = place(player, world, x, y, z + 3, NodeType.GUARD, placed);
-            NodeKey input = place(player, world, x + 2, y, z + 3, NodeType.INPUT, placed);
+            NodeKey harvest = place(player, world, x - 2, y, z + 3, NodeType.HARVEST, BlockFace.UP, placed);
+            NodeKey guard = place(player, world, x, y, z + 3, NodeType.GUARD, BlockFace.UP, placed);
+            NodeKey input = place(player, world, x + 2, y, z + 3, NodeType.INPUT, BlockFace.UP, placed);
+            NodeKey breaker = place(player, world, x - 4, y, z + 3, NodeType.BREAKER, BlockFace.UP, placed);
+            NodeKey pasture = place(player, world, x - 6, y, z + 3, NodeType.PASTURE, BlockFace.UP, placed);
+            NodeKey fishing = place(player, world, x - 8, y, z + 3, NodeType.FISHING, BlockFace.NORTH, placed);
             GolemancyRuntime.nodes().orElseThrow()
                 .update(player.uuid(), harvest, current -> current.toBuilder().channel(DyeColor.RED).build()).orElseThrow();
-            MobRef entity = (MobRef) Fixtures.spawn(world, "iron_golem", x + 0.5D, y, z - 2.5D);
-            Fixtures.tag(entity, GOLEM_TAG);
-            golem = GolemancyRuntime.registry().orElseThrow().bind(player, entity, GolemBody.IRON, GolemCoreType.GATHERER);
-            golem.setMode(GolemMode.STAY);
-            golem.setEssence(60);
-            golem.setRunes(List.of(new GolemRune(GolemRuneType.MIGHT, 1), new GolemRune(GolemRuneType.SWIFTNESS, 2)));
-            return new Setup(golem, harvest, guard, input, x, y, z);
+            return new Setup(new EnumMap<>(GolemBody.class), harvest, guard, input, breaker, pasture, fishing, x, y, z);
         } catch (RuntimeException failure) {
             NodeService service = GolemancyRuntime.nodes().orElseThrow();
             for (NodeKey key : placed) {
                 service.remove(player, key);
             }
-            if (golem != null) {
-                GolemancyRuntime.registry().orElseThrow().release(golem);
-            }
             throw failure;
         }
     }
 
-    private static NodeKey place(PlayerRef owner, WorldRef world, int x, int y, int z, NodeType type, List<NodeKey> placed) {
+    /** One bound golem per body, spawned in a row behind the player the first time that body is asked for. */
+    private static GolemHandle golem(PlayerRef player, Setup setup, GolemBody body) {
+        GolemHandle known = setup.golems().get(body);
+        if (known != null) {
+            return GolemancyRuntime.registry().orElseThrow().handle(known.entity()).orElse(known);
+        }
+        double offset = switch (body) {
+            case IRON -> 0.5D;
+            case COPPER -> 3.5D;
+            case FROST -> -2.5D;
+            case BONE -> 6.5D;
+        };
+        GolemCoreType core = switch (body) {
+            case IRON -> GolemCoreType.GATHERER;
+            case COPPER -> GolemCoreType.SORTER;
+            case FROST -> GolemCoreType.HARVESTER;
+            case BONE -> GolemCoreType.GUARDIAN;
+        };
+        if (body == GolemBody.BONE) {
+            // Without Skeletal Servant the registry revokes the owner's bone golems on the next check.
+            GolemControlsFixtures.learn(player, "adapt:tragoul/skeletal_servant", 1);
+        }
+        MobRef entity = (MobRef) Fixtures.spawn(player.world(), body.entityType().path(), setup.x() + offset, setup.y(), setup.z() - 2.5D);
+        Fixtures.tag(entity, GOLEM_TAG);
+        GolemHandle golem = GolemancyRuntime.registry().orElseThrow().bind(player, entity, body, core);
+        golem.setMode(GolemMode.STAY);
+        golem.setEssence(60);
+        setup.golems().put(body, golem);
+        return golem;
+    }
+
+    private static void dress(GolemHandle golem, boolean full) {
+        golem.setMasterwork(full);
+        if (full) {
+            golem.setCores(List.of(golem.core(), golem.core() == GolemCoreType.GATHERER ? GolemCoreType.GUARDIAN : GolemCoreType.GATHERER));
+            // Order leads so its extra channels count even where the body's layout leaves later runes inactive.
+            golem.setRunes(List.of(new GolemRune(GolemRuneType.ORDER, 3), new GolemRune(GolemRuneType.MIGHT, 3), new GolemRune(GolemRuneType.SWIFTNESS, 3),
+                new GolemRune(GolemRuneType.EMBER, 2), new GolemRune(GolemRuneType.TIDE, 2), new GolemRune(GolemRuneType.ENTROPY, 1),
+                new GolemRune(GolemRuneType.BULWARK, 3), new GolemRune(GolemRuneType.MIGHT, 2), new GolemRune(GolemRuneType.SWIFTNESS, 1)));
+            golem.setChannels(ChannelMask.of(DyeColor.RED, DyeColor.BLUE, DyeColor.GREEN, DyeColor.YELLOW, DyeColor.PURPLE, DyeColor.ORANGE,
+                DyeColor.WHITE, DyeColor.BLACK, DyeColor.CYAN, DyeColor.LIME));
+        } else {
+            golem.setCores(List.of(golem.core()));
+            golem.setRunes(List.of(new GolemRune(GolemRuneType.MIGHT, 1), new GolemRune(GolemRuneType.SWIFTNESS, 2)));
+            golem.setChannels(ChannelMask.NONE);
+        }
+    }
+
+    private static void equip(GolemHandle golem, GolemEquipmentSlot slot, String type) {
+        if (golem.state().equipment().containsKey(slot)) {
+            return;
+        }
+        if (!golem.equip(slot, Fixtures.item(type))) {
+            throw new IllegalStateException("The bone golem refused " + type + " in " + slot + " (valid " + golem.entity().isValid()
+                + ", retired " + golem.isRetired() + ")");
+        }
+    }
+
+    /** Dormancy follows owner presence in play; the fixture flips the handle so the menu shows the golem asleep or awake. */
+    private static void setDormant(GolemHandle golem, boolean dormant) {
+        try {
+            Method method = GolemHandle.class.getDeclaredMethod("setDormant", boolean.class);
+            method.setAccessible(true);
+            method.invoke(golem, dormant);
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Cannot put the golem to sleep", failure);
+        }
+    }
+
+    private static NodeKey place(PlayerRef owner, WorldRef world, int x, int y, int z, NodeType type, BlockFace face, List<NodeKey> placed) {
         NodeService service = GolemancyRuntime.nodes().orElseThrow();
-        NodePlacementVerdict verdict = service.place(owner, world.blockAt(x, y, z), BlockFace.UP, type,
+        NodePlacementVerdict verdict = service.place(owner, world.blockAt(x, y, z), face, type,
             GolemancyRuntime.nodeWeaving().orElseThrow());
         if (verdict != NodePlacementVerdict.READY) {
             throw new IllegalStateException("Could not place " + type + " node at " + x + " " + y + " " + z + ": " + verdict);
         }
-        NodeKey key = new NodeKey(world.uid(), x, y, z, BlockFace.UP);
+        NodeKey key = new NodeKey(world.uid(), x, y, z, face);
         placed.add(key);
         return key;
     }
@@ -182,6 +281,18 @@ public final class GolemMenuFixtures {
         throw new IllegalStateException("Golemancy has no active " + type.getSimpleName());
     }
 
+    /** The skill registers the tag prompt only inside its node interactions listener, so it is read from there. */
+    private static NodeTagPrompt prompt() {
+        NodeInteractions interactions = companion(NodeInteractions.class);
+        try {
+            Field field = NodeInteractions.class.getDeclaredField("prompt");
+            field.setAccessible(true);
+            return (NodeTagPrompt) field.get(interactions);
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Cannot read the golemancy node tag prompt", failure);
+        }
+    }
+
     /** The fetch menu is reached in play from the input node panel's fetch control; this calls the same open. */
     private static void openFetch(PlayerRef player, NodeKey input) {
         GolemSorterCore core = Fixtures.adaptation(GolemSorterCore.class);
@@ -197,6 +308,7 @@ public final class GolemMenuFixtures {
         }
     }
 
-    private record Setup(GolemHandle golem, NodeKey harvest, NodeKey guard, NodeKey input, int x, int y, int z) {
+    private record Setup(Map<GolemBody, GolemHandle> golems, NodeKey harvest, NodeKey guard, NodeKey input, NodeKey breaker, NodeKey pasture,
+                         NodeKey fishing, int x, int y, int z) {
     }
 }

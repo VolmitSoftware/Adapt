@@ -509,15 +509,12 @@ def locate_jar(loader, version, props):
 
 
 def source_roots(loader, version, props, kind):
-    base = [COMMON / 'src/main' / kind, ADAPTERS / loader / 'src/main' / kind]
-    overlays = []
-    family = props.get('sourceFamily')
-    if family:
-        overlays.append(COMMON / 'src/families' / family / kind)
-    overlays += [COMMON / 'src/versions' / version / kind, ADAPTERS / loader / 'src/overlay' / kind]
-    if family:
-        overlays.append(ADAPTERS / loader / 'src/families' / family / kind)
-    overlays.append(ADAPTERS / loader / 'src/versions' / version / kind)
+    client = ADAPTERS / 'client-common'
+    base = [COMMON / 'src/main' / kind, client / 'src/main' / kind, ADAPTERS / loader / 'src/main' / kind]
+    overlays = [ADAPTERS / loader / 'src/overlay' / kind]
+    for overlay in props['overlays']:
+        for module in (COMMON, client, ADAPTERS / loader):
+            overlays.append(module / 'src' / overlay / kind)
     return base, overlays
 
 

@@ -48,6 +48,9 @@ targets.each { String target, Map<String, Object> properties ->
     if (!(properties.obfuscated instanceof Boolean) || !(properties.forgeRuntimeMappings in ['srg', 'official'])) {
         throw new GradleException("Minecraft ${target} must declare whether it is obfuscated and its Forge runtime mappings")
     }
+    if (!(properties.overlays instanceof List) || !((List<Object>) properties.overlays).every { Object overlay -> overlay instanceof String && overlay ==~ /(versions|families)\/[A-Za-z0-9.-]+/ }) {
+        throw new GradleException("Minecraft ${target} must list its source overlays in order, each versions/<name> or families/<name>")
+    }
     if (!properties.obfuscated && properties.forgeRuntimeMappings != 'official') {
         throw new GradleException("Minecraft ${target} is unobfuscated and must use official Forge runtime mappings")
     }

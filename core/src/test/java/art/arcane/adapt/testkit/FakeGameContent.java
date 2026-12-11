@@ -69,6 +69,10 @@ public final class FakeGameContent {
     return load("26.3", EnumSet.allOf(EngineFeature.class));
   }
 
+  public static FakeGameContent v26_4() {
+    return load("26.4", EnumSet.allOf(EngineFeature.class));
+  }
+
   private static FakeGameContent load(String name, Set<EngineFeature> features) {
     Map<RegistryKind, Set<Id>> ids = new EnumMap<>(RegistryKind.class);
     Map<RegistryKind, Set<Id>> tags = new EnumMap<>(RegistryKind.class);

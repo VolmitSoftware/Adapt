@@ -101,6 +101,6 @@ class PackFontMetricsTest {
     @Test
     void lineHeightIsNine() {
         assertThat(font.lineHeight()).isEqualTo(9);
-        assertThat(font.version()).isEqualTo("26.3");
+        assertThat(font.version()).isEqualTo("26.4");
     }
 }

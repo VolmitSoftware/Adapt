@@ -50,6 +50,7 @@ if (useLocalVolmLib && localVolmLibDirectory != null) {
             substitute(module('com.github.VolmitSoftware.VolmLib:native-minecraft26_2-sources')).using(project(':native-minecraft26_2-sources'))
             substitute(module('com.github.VolmitSoftware.VolmLib:native-v26_2_R1')).using(project(':native:v26_2_R1'))
             substitute(module('com.github.VolmitSoftware.VolmLib:native-v26_3_R1')).using(project(':native:v26_3_R1'))
+            substitute(module('com.github.VolmitSoftware.VolmLib:native-v26_4_R1')).using(project(':native:v26_4_R1'))
             substitute(module('com.github.VolmitSoftware.VolmLib:volmlib-shared')).using(project(':shared'))
         }
     }

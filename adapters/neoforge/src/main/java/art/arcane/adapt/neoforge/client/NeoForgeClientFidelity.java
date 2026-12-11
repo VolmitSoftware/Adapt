@@ -10,19 +10,22 @@ import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
 import art.arcane.adapt.client.world.WorldLayers;
 import art.arcane.adapt.mod.fidelity.net.FidelityClientInbound;
 import art.arcane.adapt.mod.fidelity.net.FidelityPayload;
+import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.mod.registry.SpriteOptions;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * NeoForge client hooks of the fidelity runtime: the adapt:fx and adapt:motion receivers, the client tick and the
@@ -34,7 +37,8 @@ public final class NeoForgeClientFidelity {
 
     public static void register(IEventBus modBus, AdaptClient client) {
         ClientFidelity.init();
-        modBus.addListener((RegisterParticleProvidersEvent event) -> event.registerSpriteSet(SpriteOptions.TYPE, SpriteParticle.Provider::new));
+        modBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.PARTICLE_PROVIDER, ModConversions.identifier(SpriteOptions.ID),
+                () -> ParticleResources.instantiateSpriteParticleRegistration(SpriteOptions.TYPE, SpriteParticle.Provider::new)));
         if (ArtPreview.enabled()) {
             NeoForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) -> event.getDispatcher().register(
                     ArtPreview.command((CommandSourceStack source, String line) -> source.sendSuccess(() -> Component.literal(line), false))));

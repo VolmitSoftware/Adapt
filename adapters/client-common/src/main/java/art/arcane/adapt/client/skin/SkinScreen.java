@@ -3,15 +3,26 @@ package art.arcane.adapt.client.skin;
 import art.arcane.adapt.client.protocol.SkinView;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.ui.MinecraftUiDraw;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** A vanilla chest or dispenser drawn with its server skin; slots, clicks and tooltips stay the container's own. */
 public final class SkinScreen extends AbstractContainerScreen<AbstractContainerMenu> implements SkinBinding.Target {
@@ -19,12 +30,19 @@ public final class SkinScreen extends AbstractContainerScreen<AbstractContainerM
     private final SkinFields fields = new SkinFields();
     private final SkinPainter painter;
     private final ShownSlots slots;
+    private final SkinStage stage;
 
     SkinScreen(AbstractContainerMenu menu, Inventory inventory, Component title, SkinView skin, SkinPlan.Window window) {
-        super(menu, inventory, title, 176, window.height());
+        this(menu, inventory, title, skin, window, SkinStage.of(skin.skin(), title.getString(), window.size()));
+    }
+
+    private SkinScreen(AbstractContainerMenu menu, Inventory inventory, Component title, SkinView skin, SkinPlan.Window window,
+                       SkinStage stage) {
+        super(menu, inventory, title, stage == null ? 176 : stage.layout().width(), stage == null ? window.height() : stage.layout().height());
         this.painter = new SkinPainter(skin, window, title.getString(), PageTone.current());
+        this.stage = stage;
         this.slots = new ShownSlots(menu, window);
-        this.slots.show(painter.window());
+        place();
     }
 
     @Override
@@ -41,11 +59,26 @@ public final class SkinScreen extends AbstractContainerScreen<AbstractContainerM
     public void apply(SkinView skin) {
         SkinPlan.Window before = painter.window();
         painter.apply(skin);
-        if (!painter.window().equals(before)) {
+        if (stage != null) {
+            StageLayout placed = stage.layout();
+            stage.apply(skin.skin());
+            if (!stage.layout().equals(placed)) {
+                place();
+                centre();
+            }
+        } else if (!painter.window().equals(before)) {
             slots.show(painter.window());
             centre();
         }
         syncFields();
+    }
+
+    private void place() {
+        if (stage == null) {
+            slots.show(painter.window());
+        } else {
+            slots.place(stage.layout());
+        }
     }
 
     @Override
@@ -55,14 +88,29 @@ public final class SkinScreen extends AbstractContainerScreen<AbstractContainerM
         syncFields();
     }
 
-    /** Centres the window as the skin shows it, which may be shorter than the container it opened as. */
+    /**
+     * Centres the window as the skin or its stage shows it, which may differ from the container it opened as, and moves
+     * the slot widgets with it.
+     */
     private void centre() {
-        topPos = (height - painter.window().height()) / 2;
+        leftPos = (width - shownWidth()) / 2;
+        topPos = (height - shownHeight()) / 2;
+        if (minecraft != null) {
+            updateSlotWidgets();
+        }
+    }
+
+    private int shownWidth() {
+        return stage == null ? imageWidth : stage.layout().width();
+    }
+
+    private int shownHeight() {
+        return stage == null ? painter.window().height() : stage.layout().height();
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        return mouseX < left || mouseY < top || mouseX >= left + imageWidth || mouseY >= top + painter.window().height();
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return mouseX < leftPos || mouseY < topPos || mouseX >= leftPos + shownWidth() || mouseY >= topPos + shownHeight();
     }
 
     @Override
@@ -77,46 +125,85 @@ public final class SkinScreen extends AbstractContainerScreen<AbstractContainerM
         super.removed();
     }
 
+    @Override
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltips = (slot, contents) -> serverLines(minecraft, contents);
+        List<SlotWidget> widgets = new ArrayList<>(menu.slots.size());
+        for (Slot slot : menu.slots) {
+            widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, tooltips));
+        }
+        setSlotWidgets(widgets);
+    }
+
+    /**
+     * The item's tooltip with its lines as sent. The server already wraps skinned windows' lore, and splitting it again
+     * at vanilla's 170 pixels leaves stray short lines.
+     */
+    private static Tooltip serverLines(Minecraft minecraft, ItemStack contents) {
+        TooltipDisplay display = contents.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        ItemStack unsplit = contents.copy();
+        unsplit.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, display.hideTooltip(), display.hiddenComponents()));
+        return Tooltip.createForItem(Screen.getTooltipFromItem(minecraft, contents), unsplit);
+    }
+
+    private Slot hoveredSlot() {
+        SlotWidget hovered = getHoveredSlot();
+        return hovered == null ? null : hovered.slot();
+    }
+
     private void syncFields() {
-        fields.sync(font, painter, leftPos, topPos, this::addWidget, this::removeWidget);
+        fields.sync(font, menu, painter, leftPos, topPos, this::addWidget, this::removeWidget);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractBackground(graphics, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         painter.tone(PageTone.current());
         fields.ink(painter.fieldInk());
-        painter.paintBack(draw.bind(graphics), leftPos, topPos, SkinFields.windowSlot(hoveredSlot, painter.window()));
-    }
-
-    @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-    }
-
-    @Override
-    protected void extractSlots(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractSlots(graphics, mouseX, mouseY);
-        draw.bind(graphics);
-        painter.paintFront(draw, 0, 0, SkinFields.windowSlot(hoveredSlot, painter.window()));
-        draw.pushPose();
-        draw.translate(-leftPos, -topPos);
-        for (EditBox box : fields.boxes()) {
-            box.extractRenderState(graphics, mouseX, mouseY, 0.0F);
+        int hovered = SkinFields.windowSlot(hoveredSlot(), painter.window());
+        if (stage == null) {
+            painter.paintBack(draw.bind(graphics), leftPos, topPos, hovered);
+        } else {
+            stage.paintBack(draw.bind(graphics), leftPos, topPos, hovered, painter.tone());
         }
-        draw.popPose();
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+    }
+
+    @Override
+    protected void extractSlots(GuiGraphicsExtractor graphics) {
+        super.extractSlots(graphics);
+        draw.bind(graphics);
+        // Slots are widgets at screen positions here, so this layer is not shifted to the window's corner.
+        int hovered = SkinFields.windowSlot(hoveredSlot(), painter.window());
+        if (stage == null) {
+            painter.paintFront(draw, leftPos, topPos, hovered);
+        } else {
+            stage.paintFront(draw, leftPos, topPos, hovered, painter.tone());
+        }
+        for (EditBox box : fields.boxes()) {
+            box.extractRenderState(graphics);
+        }
     }
 
     @Override
     protected boolean isHovering(int x, int y, int width, int height, double mouseX, double mouseY) {
-        return !painter.blankAt(x, y, width, height) && super.isHovering(x, y, width, height, mouseX, mouseY);
+        return (stage != null || !painter.blankAt(x, y, width, height)) && super.isHovering(x, y, width, height, mouseX, mouseY);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (!fields.contains(event.x(), event.y())) {
-            fields.blur();
-            setFocused(null);
+        EditBox field = fields.at(event.x(), event.y());
+        if (field != null) {
+            // The slot groups come first among this screen's children and cover the field, so it takes its click here.
+            field.mouseClicked(event, doubleClick);
+            setFocused(field);
+            return true;
         }
+        fields.blur();
+        setFocused(null);
         return super.mouseClicked(event, doubleClick);
     }
 

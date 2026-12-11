@@ -95,6 +95,43 @@ class JarResourcesTest {
     }
   }
 
+  @Test
+  void listsAJarWhoseUrlLeavesBracketsRawAndEncodesSpaces() throws Exception {
+    Path jar = jar(temp.resolve("Adapt v3.0.4 [Forge] 26.4+67.0.0.jar"), false);
+    String path = jar.toAbsolutePath().toString().replace(" ", "%20");
+
+    assertThat(listFromSpec(jar, "jar:file://" + path + "!/" + PROBE)).isEqualTo(EXPECTED);
+  }
+
+  @Test
+  void listsAJarWhoseUrlIsFullyEncoded() throws Exception {
+    Path jar = jar(temp.resolve("Adapt v3.0.4 [Forge] 26.4+67.0.0.jar"), false);
+
+    assertThat(listFromSpec(jar, "jar:" + jar.toUri() + "!/" + PROBE)).isEqualTo(EXPECTED);
+  }
+
+  @Test
+  void listsAJarWhoseUrlIsFullyRaw() throws Exception {
+    Path jar = jar(temp.resolve("Adapt v3.0.4 [Forge] 26.4+67.0.0 100%.jar"), false);
+
+    assertThat(listFromSpec(jar, "jar:file://" + jar.toAbsolutePath() + "!/" + PROBE)).isEqualTo(EXPECTED);
+  }
+
+  /** Lists through a loader that reports the probe class at {@code spec}, the way a mod loader spells its jar URL. */
+  private static List<String> listFromSpec(Path jar, String spec) throws Exception {
+    URL probe = new URL(spec);
+    try (URLClassLoader loader = new URLClassLoader(new URL[] {jar.toUri().toURL()}, ClassLoader.getPlatformClassLoader()) {
+      @Override
+      public URL getResource(String name) {
+        return PROBE.equals(name) ? probe : super.getResource(name);
+      }
+    }) {
+      Class<?> owner = Class.forName(JarResourcesProbe.class.getName(), false, loader);
+      assertThat(owner.getResource("/" + PROBE)).isSameAs(probe);
+      return JarResources.list(owner, "/assets/demo/");
+    }
+  }
+
   private List<String> listWith(Path... roots) throws Exception {
     try (URLClassLoader loader = loader(roots)) {
       Class<?> owner = Class.forName(JarResourcesProbe.class.getName(), false, loader);

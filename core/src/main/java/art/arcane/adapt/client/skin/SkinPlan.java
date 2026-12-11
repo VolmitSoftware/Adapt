@@ -430,6 +430,9 @@ public final class SkinPlan {
     for (MenuSkin.Field field : skin.fields()) {
       builder.field(field.column(), field.row(), field.width());
     }
+    for (Map.Entry<String, String> entry : skin.data().entrySet()) {
+      builder.data(entry.getKey(), entry.getValue());
+    }
     return builder.build();
   }
 

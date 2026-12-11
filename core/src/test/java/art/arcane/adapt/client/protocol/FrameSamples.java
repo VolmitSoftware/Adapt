@@ -314,7 +314,8 @@ final class FrameSamples {
   }
 
   static SkinView skin() {
-    return skin(MenuSkin.builder("golemancy:golem", "golemancy").note("3/9"));
+    return skin(MenuSkin.builder("golemancy:golem", "golemancy").note("3/9").data("slot.19", "golem-core-1")
+        .data("golem.body", "iron"));
   }
 
   private static SkinView skin(MenuSkin.Builder builder) {

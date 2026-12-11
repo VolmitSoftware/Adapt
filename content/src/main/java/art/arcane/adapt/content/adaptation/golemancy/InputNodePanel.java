@@ -19,6 +19,7 @@ import java.util.function.Function;
 
 
 final class InputNodePanel implements NodePanel {
+  private static final String MATCH_LOOK = "golemancy-ui-sorter-match";
   private final GolemSorterCore core;
   private final Function<Id, ItemRef> icons;
   private final BiConsumer<PlayerRef, NodeKey> fetch;
@@ -42,10 +43,10 @@ final class InputNodePanel implements NodePanel {
     String lore = TextFormat.GRAY + Text.key("adapt.golemancy.sorter_core.match_lore").resolve();
     ItemRef icon = icons.apply(Id.minecraft("comparator"));
     if (!GolemancyRules.unlocked(level, config.groupsLevel)) {
-      return new NodePanelControl("sorter-match", icon, name, List.of(lore, locked(config.groupsLevel)), null, null, null);
+      return new NodePanelControl("sorter-match", icon, name, List.of(lore, locked(config.groupsLevel)), null, null, null).withLook(MATCH_LOOK);
     }
     return new NodePanelControl("sorter-match", icon, name, List.of(lore, TextFormat.GRAY + Text.key("adapt.golemancy.gui.cycle").resolve()),
-        current -> SorterRules.cycleMatch(current, config, level, true), current -> SorterRules.cycleMatch(current, config, level, false), null);
+        current -> SorterRules.cycleMatch(current, config, level, true), current -> SorterRules.cycleMatch(current, config, level, false), null).withLook(MATCH_LOOK);
   }
 
   private NodePanelControl radius(NodeRecord record, GolemSorterCore.Config config, int level) {
@@ -54,18 +55,20 @@ final class InputNodePanel implements NodePanel {
     List<String> lore = List.of(TextFormat.GRAY + Text.key("adapt.golemancy.sorter_core.radius_lore").withMarkup("radius", String.valueOf(levelRadius)).resolve(),
         TextFormat.GRAY + Text.key("adapt.golemancy.node_gui.area_lore").resolve());
     return new NodePanelControl("sorter-radius", icons.apply(Id.minecraft("spyglass")), name, lore,
-        current -> SorterRules.resize(current, levelRadius, 1), current -> SorterRules.resize(current, levelRadius, -1), null);
+        current -> SorterRules.resize(current, levelRadius, 1), current -> SorterRules.resize(current, levelRadius, -1), null)
+        .withLook("golemancy-ui-sorter-radius");
   }
 
   private NodePanelControl fetch(NodePanelContext context, GolemSorterCore.Config config, int level) {
     String name = TextFormat.GREEN + Text.key("adapt.golemancy.sorter_core.fetch").resolve();
     ItemRef icon = icons.apply(ContentIds.itemOr(Id.minecraft("bundle"), Id.minecraft("hopper")));
+    String look = icon.type().equals(Id.minecraft("hopper")) ? "golemancy-ui-sorter-fetch-hopper" : "golemancy-ui-sorter-fetch";
     if (!GolemancyRules.unlocked(level, config.fetchLevel)) {
-      return new NodePanelControl("sorter-fetch", icon, name, List.of(locked(config.fetchLevel)), null, null, null);
+      return new NodePanelControl("sorter-fetch", icon, name, List.of(locked(config.fetchLevel)), null, null, null).withLook(look);
     }
     NodeKey key = context.key();
     return new NodePanelControl("sorter-fetch", icon, name, List.of(TextFormat.GRAY + Text.key("adapt.golemancy.sorter_core.fetch_lore").resolve()),
-        null, null, viewer -> fetch.accept(viewer, key));
+        null, null, viewer -> fetch.accept(viewer, key)).withLook(look);
   }
 
   static String locked(int level) {

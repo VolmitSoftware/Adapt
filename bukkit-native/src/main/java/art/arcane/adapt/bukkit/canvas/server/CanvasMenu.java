@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.NonInteractiveResultSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.bukkit.craftbukkit.inventory.CraftInventory;
@@ -43,11 +44,12 @@ final class CanvasMenu extends AbstractContainerMenu {
     this.closed = closed;
     this.top = new SimpleContainer(rows * COLUMNS);
     this.lower = new SimpleContainer(LOWER_SLOTS);
+    // Slot's own constructor gained a section in 26.4; this subclass kept its signature and refuses every move.
     for (int index = 0; index < rows * COLUMNS; index++) {
-      addSlot(new Locked(top, index, 8 + ((index % COLUMNS) * 18), 18 + ((index / COLUMNS) * 18)));
+      addSlot(new NonInteractiveResultSlot(top, index, 8 + ((index % COLUMNS) * 18), 18 + ((index / COLUMNS) * 18)));
     }
     for (int index = 0; index < LOWER_SLOTS; index++) {
-      addSlot(new Locked(lower, index, 8 + ((index % COLUMNS) * 18), 140 + ((index / COLUMNS) * 18)));
+      addSlot(new NonInteractiveResultSlot(lower, index, 8 + ((index % COLUMNS) * 18), 140 + ((index / COLUMNS) * 18)));
     }
   }
 
@@ -153,21 +155,5 @@ final class CanvasMenu extends AbstractContainerMenu {
       view = new CanvasView(owner.getBukkitEntity(), new CraftInventory(top), this, new CraftInventory(lower));
     }
     return view;
-  }
-
-  private static final class Locked extends Slot {
-    private Locked(SimpleContainer container, int index, int x, int y) {
-      super(container, index, x, y);
-    }
-
-    @Override
-    public boolean mayPickup(Player player) {
-      return false;
-    }
-
-    @Override
-    public boolean mayPlace(ItemStack stack) {
-      return false;
-    }
   }
 }

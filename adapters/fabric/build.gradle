@@ -1,3 +1,9 @@
+import net.fabricmc.loom.configuration.providers.minecraft.library.LibraryContext
+import net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessor
+import net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessorManager
+import net.fabricmc.loom.configuration.providers.minecraft.library.processors.LWJGL3UpgradeLibraryProcessor
+import net.fabricmc.loom.util.Platform
+
 plugins {
     id 'java'
     id 'net.fabricmc.fabric-loom' version '1.17.21' apply false
@@ -30,12 +36,27 @@ dependencies {
         nestedApi("net.fabricmc.fabric-api:${module}:${moduleVersion}")
     }
 }
-File accessWidener = file("src/versions/${adapt.minecraftVersion}/resources/adapt.accesswidener")
-if (accessWidener.isFile()) {
+File accessWidener = ((List<String>) overlayChain).reverse()
+    .collect { String overlay -> file("src/${overlay}/resources/adapt.accesswidener") }
+    .find { File candidate -> candidate.isFile() }
+if (accessWidener != null) {
     loom {
         accessWidenerPath = accessWidener
     }
 }
+// Loom 1.17 cannot parse Mojang's patched LWJGL versions (3.4.3-mojang) in its Java 19 LWJGL upgrade check. Every
+// target already ships LWJGL 3.3 or later, so the upgrade never applies.
+loom.libraryProcessors.set(LibraryProcessorManager.DEFAULT_LIBRARY_PROCESSORS.collect { LibraryProcessorManager.LibraryProcessorFactory factory ->
+    return { Platform platform, LibraryContext context ->
+        LibraryProcessor processor = factory.apply(platform, context)
+        return processor instanceof LWJGL3UpgradeLibraryProcessor ? new LibraryProcessor(platform, context) {
+            @Override
+            LibraryProcessor.ApplicationResult getApplicationResult() {
+                return LibraryProcessor.ApplicationResult.DONT_APPLY
+            }
+        } : processor
+    } as LibraryProcessorManager.LibraryProcessorFactory
+})
 tasks.named('shadowJar').configure {
     from(project.configurations.nestedApi) {
         into('META-INF/jars')

@@ -18,7 +18,8 @@ final class OmniToolBlocks {
       "cobweb", "cave_vines", "cave_vines_plant", "bamboo", "cocoa", "cocoa_beans", "hay_block");
   private static final Set<String> SHOVEL_PREFERENCE = Set.of(
       "clay", "dirt", "farmland", "grass_block", "gravel", "mycelium", "sand", "soul_sand", "soul_soil", "snow",
-      "snow_block", "powder_snow", "podzol", "red_sand", "mud", "muddy_mangrove_roots");
+      "snow_block", "snow_bricks", "snow_brick_slab", "snow_brick_stairs", "snow_brick_wall", "powder_snow", "podzol",
+      "red_sand", "mud", "muddy_mangrove_roots");
   private static final Set<String> AXE_PREFERENCE = Set.of(
       "acacia_fence", "birch_fence", "dark_oak_fence", "jungle_fence", "spruce_fence", "mangrove_fence", "oak_fence",
       "crimson_fence", "warped_fence", "cherry_fence", "bamboo_fence", "pale_oak_fence", "acacia_fence_gate",

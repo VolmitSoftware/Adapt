@@ -5,6 +5,7 @@ import art.arcane.adapt.content.golem.GolemTestItems;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.gui.NodePanelContext;
 import art.arcane.adapt.content.golem.gui.NodePanelControl;
+import art.arcane.adapt.content.golem.gui.PanelLooks;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
 import art.arcane.adapt.platform.value.Id;
@@ -114,6 +115,14 @@ class SorterNodePanelsTest extends AdaptTestBase {
 
     assertThat(lore(overflow)).containsExactly("Unlocks at Sorter Core level 3");
     assertThat(overflow.leftClick()).isNull();
+  }
+
+  @Test
+  void everyControlDrawsItsOwnLookForItsState() {
+    level(5);
+
+    PanelLooks.assertDrawn(input.controls(context(record(NodeType.INPUT))));
+    PanelLooks.assertDrawn(filter.controls(context(record(NodeType.FILTER))));
   }
 
   private void level(int level) {

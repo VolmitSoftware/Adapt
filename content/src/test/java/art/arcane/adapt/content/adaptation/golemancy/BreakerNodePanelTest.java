@@ -5,6 +5,7 @@ import art.arcane.adapt.content.golem.GolemTestItems;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.gui.NodePanelContext;
 import art.arcane.adapt.content.golem.gui.NodePanelControl;
+import art.arcane.adapt.content.golem.gui.PanelLooks;
 import art.arcane.adapt.content.golem.gui.NodePanels;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
@@ -112,6 +113,24 @@ class BreakerNodePanelTest extends AdaptTestBase {
 
     NodePanels.unregister(NodeType.BREAKER, panel);
     assertThat(NodePanels.of(NodeType.BREAKER)).isEmpty();
+  }
+
+  @Test
+  void everyControlDrawsItsOwnLookForItsState() {
+    level(5);
+
+    List<NodePanelControl> empty = panel.controls(context(record(true)));
+    List<NodePanelControl> ready = panel.controls(context(record(true, Id.minecraft("stone"))));
+
+    PanelLooks.assertDrawn(empty);
+    PanelLooks.assertDrawn(ready);
+    assertThat(empty.getFirst().look()).isNotEqualTo(ready.getFirst().look());
+    assertThat(lockedSilk().look()).isEqualTo("golemancy-ui-breaker-silk-off");
+  }
+
+  private NodePanelControl lockedSilk() {
+    level(1);
+    return panel.controls(context(record(true))).get(1);
   }
 
   private void level(int level) {

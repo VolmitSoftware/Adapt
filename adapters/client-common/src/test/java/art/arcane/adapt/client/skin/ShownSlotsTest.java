@@ -11,6 +11,8 @@ import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -61,6 +63,33 @@ class ShownSlotsTest {
     }
 
     @Test
+    void aStagePutsEachContainerSlotAtItsSpotHidesTheRestAndMovesThePlayersSlotsAsOneBlock() {
+        Menu menu = new Menu();
+        ShownSlots slots = new ShownSlots(menu, SkinPlan.Window.chest(6));
+        StageLayout stage = new StageLayout(296, 240, Map.of(3, new StageLayout.Spot(42, 37)), 68, 130);
+        int moveY = 130 - SkinPlan.Window.chest(6).inventoryY();
+
+        slots.place(stage);
+
+        Slot placed = menu.slots.get(3);
+        assertEquals(42, placed.x);
+        assertEquals(37, placed.y);
+        assertTrue(placed.isActive());
+        assertFalse(menu.slots.get(0).isActive());
+        assertFalse(menu.slots.get(CHEST - 1).isActive());
+        Slot first = menu.slots.get(CHEST);
+        assertEquals(68, first.x);
+        assertEquals(130, first.y);
+        Slot last = menu.slots.get(CHEST + PLAYER - 1);
+        assertEquals(68 + (8 * 18), last.x);
+        assertEquals(menu.original(CHEST + PLAYER - 1).y + moveY, last.y);
+        for (int index = 0; index < CHEST + PLAYER; index++) {
+            assertEquals(index, menu.slots.get(index).index);
+            assertEquals(menu.original(index).getContainerSlot(), menu.slots.get(index).getContainerSlot());
+        }
+    }
+
+    @Test
     void aRetitleMustMatchTheVisibleActiveMenusIdAndType() {
         Menu visible = new Menu(MenuType.GENERIC_9x3, 4);
         assertTrue(SkinScreens.sameContainer(visible, visible, MenuType.GENERIC_9x3, 4));
@@ -81,11 +110,11 @@ class ShownSlotsTest {
             super(type, id);
             Container container = new Empty();
             for (int index = 0; index < CHEST; index++) {
-                original[index] = addSlot(new Slot(container, index, 8 + (index % 9) * 18, 18 + (index / 9) * 18));
+                original[index] = addSlot(new Slot(container, index, 8 + (index % 9) * 18, 18 + (index / 9) * 18, Slot.Section.CONTAINER));
             }
             int inventoryY = SkinPlan.Window.chest(6).inventoryY();
             for (int index = 0; index < PLAYER; index++) {
-                original[CHEST + index] = addSlot(new Slot(container, CHEST + index, 8 + (index % 9) * 18, inventoryY + (index / 9) * 18));
+                original[CHEST + index] = addSlot(new Slot(container, CHEST + index, 8 + (index % 9) * 18, inventoryY + (index / 9) * 18, Slot.Section.INVENTORY));
             }
         }
 

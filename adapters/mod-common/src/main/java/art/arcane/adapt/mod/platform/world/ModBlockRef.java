@@ -28,7 +28,6 @@ import art.arcane.adapt.platform.world.WorldRef;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
@@ -328,9 +327,9 @@ public final class ModBlockRef implements BlockRef {
         return ((BiomeAccess) (Object) noiseBiome(level).value()).adapt$temperature(pos, level.getSeaLevel());
     }
 
-    /** The stored biome of this block's 4x4x4 cell, as CraftWorld reads it; {@code getBiome} blends neighbouring cells. */
+    /** The stored biome at this block, as CraftWorld reads it. */
     private Holder<Biome> noiseBiome(ServerLevel level) {
-        return level.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
+        return level.getBiome(pos);
     }
 
     @Override

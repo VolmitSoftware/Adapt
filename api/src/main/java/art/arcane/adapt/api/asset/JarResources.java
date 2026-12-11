@@ -8,6 +8,7 @@ import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystemAlreadyExistsException;
 import java.nio.file.FileSystemNotFoundException;
@@ -18,6 +19,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -27,6 +29,9 @@ import java.util.zip.ZipFile;
 /** Lists and reads the resource files an addon ships in its own jar. Shared by the bundle factories. */
 @ApiStatus.Internal
 public final class JarResources {
+  /** The punctuation a URI holds unescaped; letters and digits are allowed as well. */
+  private static final String ALLOWED_IN_URI = "-._~!$&'()*+,;=:@/?#";
+
   private JarResources() {
   }
 
@@ -142,12 +147,35 @@ public final class JarResources {
     }
   }
 
+  /**
+   * Loaders spell jar URLs with any mix of escaped and raw characters (Forge escapes spaces but leaves brackets raw),
+   * so every character a URI does not allow is escaped and every existing {@code %XX} escape is kept as it is.
+   */
   private static URI toUri(Class<?> owner, String spec) {
     try {
-      return new URI(spec);
+      return new URI(escapeIllegal(spec));
     } catch (URISyntaxException invalid) {
       throw new IllegalStateException("Cannot read resources of " + owner.getName() + " at " + spec, invalid);
     }
+  }
+
+  private static String escapeIllegal(String spec) {
+    StringBuilder escaped = new StringBuilder(spec.length());
+    for (int index = 0; index < spec.length(); index++) {
+      char character = spec.charAt(index);
+      boolean escape = character == '%' && index + 2 < spec.length()
+          && HexFormat.isHexDigit(spec.charAt(index + 1)) && HexFormat.isHexDigit(spec.charAt(index + 2));
+      if (escape || ALLOWED_IN_URI.indexOf(character) >= 0 || (character < 128 && Character.isLetterOrDigit(character))) {
+        escaped.append(character);
+        continue;
+      }
+      int end = Character.isHighSurrogate(character) && index + 1 < spec.length() ? index + 2 : index + 1;
+      for (byte encoded : spec.substring(index, end).getBytes(StandardCharsets.UTF_8)) {
+        escaped.append('%').append(HexFormat.of().withUpperCase().toHexDigits(encoded));
+      }
+      index = end - 1;
+    }
+    return escaped.toString();
   }
 
   private static List<String> walk(Path directory) {

@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The effect models: one per {@link PackLook} and weaker copy, valid for the 26.x clients, with shells that close. */
 class FxModelsTest {
-    private static final byte[] MCMETA = "{\"pack\":{\"description\":\"t\",\"min_format\":84,\"max_format\":97}}".getBytes(StandardCharsets.UTF_8);
+    private static final byte[] MCMETA = "{\"pack\":{\"description\":\"t\",\"min_format\":84,\"max_format\":104}}".getBytes(StandardCharsets.UTF_8);
     private static Map<String, byte[]> files;
 
     @BeforeAll

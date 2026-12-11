@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.golem.gui;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.internal.SkinData;
 import art.arcane.adapt.api.player.Experience;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
@@ -261,6 +262,7 @@ public final class GolemGui {
       }
       return;
     }
+    describe(view);
     switch (section) {
       case BODY, STATS -> placeBody(target, view);
       case CORES -> placeCores(target, view);
@@ -274,6 +276,17 @@ public final class GolemGui {
       case EQUIPMENT -> {
       }
     }
+  }
+
+  /** The golem facts a client's own golem screen draws; set before any element so the next render carries them. */
+  private void describe(GolemView view) {
+    window.setData(SkinData.GOLEM_BODY, view.body().id());
+    window.setData(SkinData.GOLEM_MODE, view.mode().id());
+    window.setData(SkinData.GOLEM_MODE_NAME, view.mode().displayName().resolve());
+    window.setData(SkinData.GOLEM_HEALTH, String.valueOf(view.vitals().health()));
+    window.setData(SkinData.GOLEM_MAX_HEALTH, String.valueOf(view.vitals().maxHealth()));
+    window.setData(SkinData.GOLEM_DORMANT, String.valueOf(view.vitals().dormant()));
+    window.setData(SkinData.GOLEM_STATUS, view.vitals().workStatus());
   }
 
   private void placeBody(Placer target, GolemView view) {
@@ -432,7 +445,6 @@ public final class GolemGui {
     return GolemGuiActions.channelElement("golem-channel", mask)
         .setName(TextFormat.YELLOW + Text.key("adapt.golemancy.gui.channels").withMarkup("channels", String.valueOf(channelList(mask))).resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.channels_lore").withMarkup("count", String.valueOf(view.channels().slots())).resolve())
-        .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.help.channel.pick").resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.help.channel.match").resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.help.channel.none").resolve())
         .onLeftClick(clicked -> show(Page.CHANNELS))
@@ -632,13 +644,17 @@ public final class GolemGui {
     if (view.body() != GolemBody.BONE) {
       return;
     }
-    int slots = GolemEquipmentSlot.values().length;
     for (GolemEquipmentSlot slot : GolemEquipmentSlot.values()) {
       String worn = view.equipment().worn().get(slot);
       if (before == null || !Objects.equals(worn, before.equipment().worn().get(slot))) {
-        target.place(GolemLayout.centeredPosition(slot.ordinal(), slots), EQUIPMENT_ROW, equipmentElement(slot, worn));
+        target.place(equipmentPosition(slot), EQUIPMENT_ROW, equipmentElement(slot, worn));
       }
     }
+  }
+
+  /** The four armor pieces sit together, then a gap, then both hands, so boots never read as a held item. */
+  static int equipmentPosition(GolemEquipmentSlot slot) {
+    return slot.slot().isArmor() ? slot.ordinal() - 3 : slot.ordinal() - 2;
   }
 
   private GolemElement equipmentElement(GolemEquipmentSlot slot, String encoded) {

@@ -54,7 +54,7 @@ class BridgePackTest {
   void withNoSharedItemThereIsNoPack() throws IOException {
     BridgePack.Own own = BridgePack.own(NeighborFixtures.adaptPack());
 
-    BridgePack.Built built = BridgePack.build(own, List.of(neighbor("Nexo", Map.of("diamond", THEIRS))));
+    BridgePack.Built built = BridgePack.build(own, List.of(neighbor("Nexo", Map.of("emerald", THEIRS))));
 
     assertThat(built.artifact()).isNull();
     assertThat(built.shared()).isEmpty();

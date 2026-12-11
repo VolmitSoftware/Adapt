@@ -32,6 +32,7 @@ import art.arcane.adapt.localization.AdaptLanguageSwitcher;
 import art.arcane.adapt.localization.LanguageSwitcherPort;
 import art.arcane.adapt.localization.MarkupPort;
 import art.arcane.adapt.mod.fidelity.ModFidelity;
+import art.arcane.adapt.mod.command.ModCommandArguments;
 import art.arcane.adapt.mod.command.ModCommandHelpPort;
 import art.arcane.adapt.mod.command.ModCommandSource;
 import art.arcane.adapt.mod.event.HookCompat;
@@ -57,7 +58,6 @@ import art.arcane.adapt.platform.PlatformFamily;
 import art.arcane.adapt.util.common.math.PlayerInputPort;
 import art.arcane.adapt.util.common.misc.CustomModelPort;
 import art.arcane.adapt.util.director.context.AdaptationListingHandler;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -224,10 +224,10 @@ public final class AdaptModBootstrap {
     public void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal(AdaptCommands.ROOT_COMMAND)
                 .executes((CommandContext<CommandSourceStack> context) -> run(context.getSource(), ""))
-                .then(Commands.argument(ARGUMENTS, StringArgumentType.greedyString())
-                        .suggests(this::suggest)
+                .then(Commands.argument(ARGUMENTS, ModCommandArguments.greedyString())
+                        .suggests(ModCommandArguments.suggestions(this::suggest))
                         .executes((CommandContext<CommandSourceStack> context) -> run(context.getSource(),
-                                StringArgumentType.getString(context, ARGUMENTS)))));
+                                ModCommandArguments.string(context, ARGUMENTS)))));
     }
 
     private int run(CommandSourceStack source, String text) {
@@ -240,13 +240,13 @@ public final class AdaptModBootstrap {
         return 1;
     }
 
-    private CompletableFuture<Suggestions> suggest(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+    private CompletableFuture<Suggestions> suggest(CommandSourceStack source, SuggestionsBuilder builder) {
         if (core == null) {
             return builder.buildFuture();
         }
         String remaining = builder.getRemaining();
         SuggestionsBuilder last = builder.createOffset(builder.getStart() + remaining.lastIndexOf(' ') + 1);
-        for (String option : commands.complete(new ModCommandSource(context.getSource()), AdaptCommands.ROOT_COMMAND, remaining.split(" ", -1))) {
+        for (String option : commands.complete(new ModCommandSource(source), AdaptCommands.ROOT_COMMAND, remaining.split(" ", -1))) {
             last.suggest(option);
         }
         return last.buildFuture();

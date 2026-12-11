@@ -8,7 +8,7 @@ Usage (from the repository root; run long jobs detached under `caffeinate -ims`)
     python3 bukkit/src/test/client/ui/uiclient.py audit <loader> <mc>
     python3 bukkit/src/test/client/ui/uiclient.py cleanup
 
-    loader: fabric | forge | neoforge     mc: 1.20.1 | 1.21.1 | 26.1.2 | 26.2 | 26.3  (no neoforge 1.20.1)
+    loader: fabric | forge | neoforge     mc: 1.20.1 | 1.21.1 | 26.1.2 | 26.2 | 26.3 | 26.4  (no neoforge 1.20.1)
     --server: paper | folia | spigot | fabric | forge | neoforge    --server-mc: server version when it differs (Bukkit
     platforms only; the server then gets ViaVersion and ViaBackwards so the older client can join)
 
@@ -137,7 +137,7 @@ WIDTH: int = 1280
 HEIGHT: int = 720
 BUKKIT_PLATFORMS: tuple[str, ...] = ('paper', 'folia', 'spigot')
 SERVER_PLATFORMS: tuple[str, ...] = (*BUKKIT_PLATFORMS, 'fabric', 'forge', 'neoforge')
-LWJGL: dict[str, str] = {'1.20.1': '3.3.1', '1.21.1': '3.3.3', '26.1.2': '3.4.1', '26.2': '3.4.1', '26.3': '3.4.3'}
+LWJGL: dict[str, str] = {'1.20.1': '3.3.1', '1.21.1': '3.3.3', '26.1.2': '3.4.1', '26.2': '3.4.1', '26.3': '3.4.3', '26.4': '3.4.3-mojang'}
 SOUND_CATEGORIES: tuple[str, ...] = ('master', 'music', 'record', 'weather', 'block', 'hostile', 'neutral', 'player',
                                      'ambient', 'voice', 'ui')
 

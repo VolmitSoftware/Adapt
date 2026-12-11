@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.golem.gui;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.item.ItemArt;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -268,7 +269,7 @@ public final class NodeGui {
     }
     target.setElement(PRIORITY_SLOT, HEADER_ROW, priority);
     String redstoneMode = redstoneName(record.redstone()).resolve();
-    GolemElement redstone = GolemTheme.element("node-redstone", redstoneIcon(record.redstone()), "gui", "golemancy", "redstone")
+    GolemElement redstone = GolemTheme.element("node-redstone", redstoneIcon(record.redstone()), "gui", "golemancy", "redstone_" + record.redstone().id())
         .setName(TextFormat.YELLOW + Text.key("adapt.golemancy.node_gui.redstone").withMarkup("mode", String.valueOf(redstoneMode)).resolve())
         .setValue(redstoneMode);
     if (NodeRules.allowsRedstone(level)) {
@@ -357,7 +358,8 @@ public final class NodeGui {
     }
     boolean selecting = areas.selecting(player, key);
     target.setElement(AREA_SELECT_SLOT, AREA_ROW,
-        GolemTheme.element("node-area-select", selecting ? Id.minecraft("barrier") : Id.minecraft("iron_hoe"), "gui", "golemancy", "area_select")
+        GolemTheme.element("node-area-select", selecting ? Id.minecraft("barrier") : Id.minecraft("iron_hoe"), "gui", "golemancy",
+            selecting ? "area_select_stop" : "area_select")
             .setName(TextFormat.GREEN + (selecting ? Text.key("adapt.golemancy.node_area.stop") : Text.key("adapt.golemancy.node.editor.shift_title")).resolve())
             .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.node.editor.shift_lore").resolve())
             .addLore(TextFormat.DARK_GRAY + Text.key("adapt.golemancy.node.editor.size_cap").withMarkup("radius", String.valueOf(maxRadius)).resolve())
@@ -449,7 +451,11 @@ public final class NodeGui {
   }
 
   private GolemElement panelElement(NodePanelControl control) {
-    GolemElement element = itemElement("node-panel-" + control.id(), control.icon().copy()).setName(control.name());
+    ItemRef icon = control.icon().copy();
+    if (control.look() != null) {
+      ItemArt.applyLook(icon, control.look());
+    }
+    GolemElement element = itemElement("node-panel-" + control.id(), icon).setName(control.name());
     for (String line : control.lore()) {
       element.addLore(line);
     }

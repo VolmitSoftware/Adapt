@@ -76,6 +76,11 @@ class ContentIdCoverageTest {
   }
 
   @Test
+  void everyIdCoreNamesIsHandledOn26_3() throws IOException {
+    assertThat(unhandled("26.3", FakeGameContent.v26_3(), new HashSet<>())).isEmpty();
+  }
+
+  @Test
   void tagSnapshotsTellOldTagsFromNewOnes() {
     assertThat(FakeGameContent.v1_20_1().hasTag(RegistryKind.BLOCK, Id.minecraft("logs"))).isTrue();
     assertThat(FakeGameContent.v1_20_1().hasTag(RegistryKind.ITEM, Id.minecraft("pickaxes"))).isTrue();
@@ -89,11 +94,12 @@ class ContentIdCoverageTest {
     unhandled("1.20.1", FakeGameContent.v1_20_1(), used);
     unhandled("1.21.1", FakeGameContent.v1_21_1(), used);
     unhandled("26.1.2", FakeGameContent.v26_1_2(), used);
+    unhandled("26.3", FakeGameContent.v26_3(), used);
     assertThat(used).containsExactlyInAnyOrderElementsOf(HARMLESS.keySet());
   }
 
   private static List<String> unhandled(String version, FakeGameContent game, Set<String> usedHarmless) throws IOException {
-    FakeGameContent newest = FakeGameContent.v26_3();
+    FakeGameContent newest = FakeGameContent.v26_4();
     Set<String> disabled = disabledAdaptations(version);
     List<String> problems = new ArrayList<>();
     Map<Path, Path> files = new TreeMap<>();

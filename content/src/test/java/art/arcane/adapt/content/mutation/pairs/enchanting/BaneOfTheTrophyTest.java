@@ -46,6 +46,7 @@ class BaneOfTheTrophyTest {
 
     assertThat(bench.player.inventory().offHand().isEmpty()).isTrue();
     assertThat(Moves.hit(bench, bench.player, TestMob.spawn(bench.platform, "husk", 1.5D, 0D), 10D).damage()).isCloseTo(11D, within(1.0E-9D));
+    assertThat(Moves.hit(bench, bench.player, TestMob.spawn(bench.platform, "frostbite", 1.5D, 0D), 10D).damage()).isCloseTo(11D, within(1.0E-9D));
     assertThat(Moves.hit(bench, bench.player, TestMob.spawn(bench.platform, "skeleton", 1.5D, 0D), 10D).damage()).isCloseTo(10D, within(1.0E-9D));
   }
 

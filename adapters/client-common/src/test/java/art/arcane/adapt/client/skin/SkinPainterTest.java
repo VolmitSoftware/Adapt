@@ -170,12 +170,29 @@ class SkinPainterTest {
     }
 
     @Test
-    void fieldsCoverTheirCellsAndCarryTheServerText() {
+    void fieldsCoverTheCellsAfterTheirButtonAndCarryTheServerText() {
         SkinPainter painter = new SkinPainter(view("golemancy"), SkinPlan.Window.chest(2), "Golem", PageTone.LIGHT);
-        assertEquals(List.of(new SkinPainter.FieldBox(13, 80, 36, 52, 16, "Bob")), painter.fields());
+        assertEquals(List.of(new SkinPainter.FieldBox(13, 98, 36, 34, 16, "Bob")), painter.fields());
         KitDraw draw = draw();
         painter.paintFront(draw, 0, 0, -1);
-        assertTrue(draw.calls("fill 80,36,132,52 ").size() == 1, draw.calls("fill").toString());
+        assertTrue(draw.calls("fill 98,36,132,52 ").size() == 1, draw.calls("fill").toString());
+        assertTrue(draw.calls("fill 80,36,").isEmpty(), draw.calls("fill").toString());
+    }
+
+    @Test
+    void aOneCellFieldKeepsItsOnlyCell() {
+        MenuSkin skin = MenuSkin.builder("golemancy:node", "golemancy").field(4, 1, 1).build();
+        SkinView view = new SkinView(5, 2, skin, List.of(new SkinView.SkinField(skin.fields().getFirst(), "")));
+        SkinPainter painter = new SkinPainter(view, SkinPlan.Window.chest(2), "Node", PageTone.LIGHT);
+        assertEquals(List.of(new SkinPainter.FieldBox(13, 80, 36, 16, 16, "")), painter.fields());
+    }
+
+    @Test
+    void placeholderInkIsTheKitIdleGreyForTheTone() {
+        SkinPainter painter = new SkinPainter(view("golemancy"), SkinPlan.Window.chest(2), "Golem", PageTone.LIGHT);
+        assertEquals(SkinPlan.tint(MenuSkin.Tone.IDLE, PageTone.LIGHT), painter.fieldHint());
+        painter.tone(PageTone.DARK);
+        assertEquals(SkinPlan.tint(MenuSkin.Tone.IDLE, PageTone.DARK), painter.fieldHint());
     }
 
     @Test

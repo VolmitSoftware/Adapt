@@ -40,7 +40,7 @@ tasks.withType(JavaCompile).configureEach {
 
 version = providers.gradleProperty('adaptVersion').get()
 base.archivesName.set('Adapt')
-ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('26.1.2-26.3')
+ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('26.1.2-26.4')
 def apiVersion = '26.1'
 def main = 'art.arcane.adapt.Adapt'
 String paperDevBundleVersion = providers.gradleProperty('paperDevBundleVersion')
@@ -192,6 +192,9 @@ dependencies {
     implementation('com.github.VolmitSoftware.VolmLib:native-v26_3_R1:master-SNAPSHOT') {
         transitive = false
     }
+    implementation('com.github.VolmitSoftware.VolmLib:native-v26_4_R1:master-SNAPSHOT') {
+        transitive = false
+    }
 
     implementation(volmLibCoordinate) {
         changing = true
@@ -283,13 +286,14 @@ def spigotApiConfiguration = configurations.create('spigotApi') {
     transitive = false
 }
 dependencies {
-    spigotApi('org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT')
+    spigotApi('org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT')
 }
 
 tasks.named('test', Test) {
     FileCollection spigotApiJar = spigotApiConfiguration
     inputs.files(spigotApiJar).withPropertyName('spigotApi').withNormalizer(ClasspathNormalizer)
     jvmArgumentProviders.add({ ["-Dadapt.spigotApi=${spigotApiJar.singleFile.path}".toString()] } as CommandLineArgumentProvider)
+    systemProperty('adapt.bukkitMinecraftRange', bukkitMinecraftRange)
     inputs.files(fileTree(rootProject.file('../docs/adapt')))
             .withPropertyName('skillDocumentation')
             .withPathSensitivity(PathSensitivity.RELATIVE)
@@ -331,6 +335,17 @@ tasks.register('verifyPaper263Compatibility') {
     doLast {
         if (paperDevBundleVersion != '26.3.build.25-alpha') {
             throw new GradleException('Run verifyPaper263Compatibility with -PpaperDevBundleVersion=26.3.build.25-alpha.')
+        }
+    }
+}
+
+tasks.register('verifyPaper264Compatibility') {
+    group = 'verification'
+    description = 'Compiles main and test sources with -PpaperDevBundleVersion=26.4.build.58-alpha.'
+    dependsOn(tasks.named('compileJava'), tasks.named('compileTestJava'))
+    doLast {
+        if (paperDevBundleVersion != '26.4.build.58-alpha') {
+            throw new GradleException('Run verifyPaper264Compatibility with -PpaperDevBundleVersion=26.4.build.58-alpha.')
         }
     }
 }
@@ -381,7 +396,7 @@ shadowJarTask.configure {
             return false
         }
         String relative = path.substring(nativePrefix.length())
-        return relative.contains('/') && !relative.matches('(?:common/|v26_[23]_R1/)?(?:(?:player|entity|advancement)/.*|chunk/(?:GeneratedChunkStructures|ChunkPosition).*)')
+        return relative.contains('/') && !relative.matches('(?:common/|v26_[234]_R1/)?(?:(?:player|entity|advancement)/.*|chunk/(?:GeneratedChunkStructures|ChunkPosition).*)')
     }
 }
 

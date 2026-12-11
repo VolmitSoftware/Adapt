@@ -21,7 +21,7 @@ public abstract class LavaFluidEvents {
     @Inject(method = "spreadTo", at = @At("HEAD"), cancellable = true)
     private void adapt$forming(LevelAccessor level, BlockPos pos, BlockState state, Direction direction, FluidState target, CallbackInfo callback) {
         if (direction == Direction.DOWN && state.getBlock() instanceof LiquidBlock && level.getFluidState(pos).is(FluidTags.WATER)
-            && ((LavaFluid) (Object) this).is(FluidTags.LAVA) && !BlockHooks.form(level, pos, Blocks.STONE.defaultBlockState(), null)) {
+            && ((LavaFluid) (Object) this).defaultFluidState().is(FluidTags.LAVA) && !BlockHooks.form(level, pos, Blocks.STONE.defaultBlockState(), null)) {
             callback.cancel();
         }
     }

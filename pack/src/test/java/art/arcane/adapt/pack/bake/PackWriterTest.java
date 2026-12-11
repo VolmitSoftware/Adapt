@@ -75,7 +75,7 @@ class PackWriterTest {
         assertEquals(Set.of("description", "min_format", "max_format"), pack.keySet());
         assertEquals("test", pack.get("description").getAsString());
         assertEquals(84, pack.get("min_format").getAsInt());
-        assertEquals(97, pack.get("max_format").getAsInt());
+        assertEquals(104, pack.get("max_format").getAsInt());
         assertTrue(pack.get("min_format").getAsJsonPrimitive().isNumber() && pack.get("max_format").getAsJsonPrimitive().isNumber());
     }
 
@@ -217,7 +217,8 @@ class PackWriterTest {
         PackWriter.Built built = build();
         List<String> shaders = List.of("assets/minecraft/shaders/core/rendertype_text.vsh",
                 "assets/minecraft/shaders/core/rendertype_text_intensity.vsh",
-                "adapt_text_88/assets/minecraft/shaders/core/text.vsh", "adapt_text_97/assets/minecraft/shaders/core/text.vsh");
+                "adapt_text_88/assets/minecraft/shaders/core/text.vsh", "adapt_text_97/assets/minecraft/shaders/core/text.vsh",
+                "adapt_text_104/assets/minecraft/shaders/core/text.vsh");
         for (String path : shaders) {
             String shader = new String(built.files().get(path), StandardCharsets.UTF_8);
             assertTrue(shader.contains("vec4(adaptHudCorner(Position), 1.0)"), path);
@@ -227,11 +228,23 @@ class PackWriterTest {
         }
         JsonObject overlays = JsonParser.parseString(new String(built.files().get("pack.mcmeta"), StandardCharsets.UTF_8))
                 .getAsJsonObject().getAsJsonObject("overlays");
-        Set<String> directories = new TreeSet<>();
+        Map<String, String> ranges = new TreeMap<>();
         for (JsonElement entry : overlays.getAsJsonArray("entries")) {
-            directories.add(entry.getAsJsonObject().get("directory").getAsString());
+            JsonObject overlay = entry.getAsJsonObject();
+            ranges.put(overlay.get("directory").getAsString(), overlay.get("min_format").getAsInt() + "-" + overlay.get("max_format").getAsInt());
         }
-        assertEquals(Set.of("adapt_text_88", "adapt_text_97"), directories);
+        assertEquals(Map.of("adapt_text_88", "88-96", "adapt_text_97", "97-103", "adapt_text_104", "104-104"), ranges);
+    }
+
+    @Test
+    void eachTextOverlayKeepsTheShaderDialectOfItsClients() {
+        PackWriter.Built built = build();
+        String v97 = new String(built.files().get("adapt_text_97/assets/minecraft/shaders/core/text.vsh"), StandardCharsets.UTF_8);
+        String v104 = new String(built.files().get("adapt_text_104/assets/minecraft/shaders/core/text.vsh"), StandardCharsets.UTF_8);
+        assertTrue(v97.contains("#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)"));
+        assertFalse(v97.contains("AFFECTED_BY_FOG_AND_LIGHT"));
+        assertTrue(v104.contains("#ifdef AFFECTED_BY_FOG_AND_LIGHT"));
+        assertFalse(v104.contains("IS_GUI"));
     }
 
     @Test

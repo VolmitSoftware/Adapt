@@ -90,7 +90,7 @@ final class ModStructures {
     private static ChunkStructures loaded(ServerLevel level, LevelChunk chunk) {
         List<GeneratedStructure> starts = new ArrayList<>();
         for (StructureStart start : chunk.getAllStarts().values()) {
-            if (start.isValid()) {
+            if (!start.getPieces().isEmpty()) {
                 starts.add(structure(level, start));
             }
         }
@@ -107,10 +107,16 @@ final class ModStructures {
         CompoundTag structures = chunk.getCompoundOrEmpty("structures");
         CompoundTag startTags = structures.getCompoundOrEmpty("starts");
         StructurePieceSerializationContext context = StructurePieceSerializationContext.fromLevel(level);
+        Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         List<GeneratedStructure> starts = new ArrayList<>();
         for (String key : startTags.keySet()) {
-            StructureStart start = StructureStart.loadStaticStart(context, startTags.getCompoundOrEmpty(key), level.getSeed());
-            if (start != null && start.isValid()) {
+            Identifier id = Identifier.tryParse(key);
+            Structure type = id == null ? null : registry.getValue(id);
+            if (type == null) {
+                continue;
+            }
+            StructureStart start = StructureStart.load(context, startTags.getCompoundOrEmpty(key), level.getSeed(), type);
+            if (start != null && !start.getPieces().isEmpty()) {
                 starts.add(structure(level, start));
             }
         }

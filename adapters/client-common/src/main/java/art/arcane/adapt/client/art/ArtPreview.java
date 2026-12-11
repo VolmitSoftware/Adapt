@@ -1,8 +1,8 @@
 package art.arcane.adapt.client.art;
 
 import art.arcane.adapt.client.AdaptClient;
+import art.arcane.adapt.mod.command.ModCommandArguments;
 import art.arcane.adapt.platform.value.Id;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -72,9 +72,9 @@ public final class ArtPreview {
                     return 1;
                 }))
                 .then(LiteralArgumentBuilder.<S>literal("play")
-                        .then(RequiredArgumentBuilder.<S, String>argument("request", StringArgumentType.greedyString())
+                        .then(RequiredArgumentBuilder.<S, String>argument("request", ModCommandArguments.greedyString())
                                 .executes((CommandContext<S> context) -> {
-                                    String result = run(StringArgumentType.getString(context, "request"));
+                                    String result = run(ModCommandArguments.string(context, "request"));
                                     feedback.accept(context.getSource(), result);
                                     return 1;
                                 })));

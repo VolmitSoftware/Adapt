@@ -1,12 +1,17 @@
 package art.arcane.adapt.client.skin;
 
 import art.arcane.adapt.client.protocol.FrameLimits;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,8 +30,14 @@ final class SkinFields {
 
     private final Map<Integer, Placed> boxes = new LinkedHashMap<>();
     private final Set<Integer> submitted = new HashSet<>();
+    private final Map<Integer, Hint> hints = new HashMap<>();
+    private AbstractContainerMenu menu;
+    private SkinPainter painter;
 
     private record Placed(SkinPainter.FieldBox field, int left, int top, EditBox box) {
+    }
+
+    private record Hint(String text, int colour) {
     }
 
     /**
@@ -34,7 +45,10 @@ final class SkinFields {
      * the same rectangle stays. It takes the server's text when that text changed or the box's text was sent since, and
      * otherwise keeps what the player is typing.
      */
-    void sync(Font font, SkinPainter painter, int left, int top, Consumer<EditBox> added, Consumer<EditBox> removed) {
+    void sync(Font font, AbstractContainerMenu menu, SkinPainter painter, int left, int top, Consumer<EditBox> added,
+              Consumer<EditBox> removed) {
+        this.menu = menu;
+        this.painter = painter;
         Map<Integer, Placed> kept = new LinkedHashMap<>();
         for (SkinPainter.FieldBox field : painter.fields()) {
             Placed placed = boxes.remove(field.slot());
@@ -48,8 +62,11 @@ final class SkinFields {
             if (placed != null) {
                 removed.accept(placed.box());
             }
-            EditBox box = new EditBox(font, left + field.x() + INSET, top + field.y(), field.width() - INSET, field.height(),
-                    Component.empty());
+            hints.remove(field.slot());
+            // A borderless box draws its text at its top edge, so the box starts where the centred line does.
+            int drop = (field.height() - font.lineHeight) / 2;
+            EditBox box = new EditBox(font, left + field.x() + INSET, top + field.y() + drop, field.width() - INSET,
+                    field.height() - drop, Component.empty());
             box.setBordered(false);
             box.setMaxLength(MAX_CHARACTERS);
             box.setValue(field.value());
@@ -63,14 +80,28 @@ final class SkinFields {
         boxes.clear();
         boxes.putAll(kept);
         submitted.retainAll(kept.keySet());
+        hints.keySet().retainAll(kept.keySet());
     }
 
+    /** The boxes to draw, each placeholder following its button's item name, which can arrive after the box. */
     List<EditBox> boxes() {
         List<EditBox> list = new ArrayList<>(boxes.size());
         for (Placed placed : boxes.values()) {
+            hint(placed);
             list.add(placed.box());
         }
         return list;
+    }
+
+    private void hint(Placed placed) {
+        int slot = placed.field().slot();
+        ItemStack item = slot < menu.slots.size() ? menu.slots.get(slot).getItem() : ItemStack.EMPTY;
+        String name = item.isEmpty() ? "" : ChatFormatting.stripFormatting(item.getHoverName().getString());
+        Hint hint = new Hint(name == null ? "" : name, painter.fieldHint());
+        if (!hint.equals(hints.get(slot))) {
+            hints.put(slot, hint);
+            placed.box().setHint(Component.literal(hint.text()).withStyle(Style.EMPTY.withColor(hint.colour())));
+        }
     }
 
     /** Recolours the typed text for the current page tone. */
@@ -91,12 +122,17 @@ final class SkinFields {
     }
 
     boolean contains(double mouseX, double mouseY) {
+        return at(mouseX, mouseY) != null;
+    }
+
+    /** The box under the mouse, or null. */
+    EditBox at(double mouseX, double mouseY) {
         for (Placed placed : boxes.values()) {
             if (placed.box().isMouseOver(mouseX, mouseY)) {
-                return true;
+                return placed.box();
             }
         }
-        return false;
+        return null;
     }
 
     void blur() {

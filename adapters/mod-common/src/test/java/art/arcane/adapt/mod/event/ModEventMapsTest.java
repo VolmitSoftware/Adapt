@@ -127,7 +127,7 @@ class ModEventMapsTest {
     }
 
     private static Slot top(int index) {
-        return at(new Slot(null, index, 0, 0), index);
+        return at(new Slot(null, index, 0, 0, Slot.Section.CONTAINER), index);
     }
 
     private static Slot at(Slot slot, int index) {

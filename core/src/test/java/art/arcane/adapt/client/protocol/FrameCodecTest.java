@@ -92,6 +92,20 @@ class FrameCodecTest {
   }
 
   @Test
+  void aSkinsDataReachesCurrentSessionsAndOlderOnesGetTheSkinWithoutIt() throws ClientProtocolException {
+    int older = ClientProtocol.SKIN_DATA_VERSION - 1;
+    ServerFrame.SkinOpen open = new ServerFrame.SkinOpen(FrameSamples.skin());
+    assertThat(open.skin().skin().data()).containsEntry("slot.19", "golem-core-1").containsEntry("golem.body", "iron");
+
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(open, ClientProtocol.VERSION), ClientProtocol.VERSION)).isEqualTo(open);
+    ServerFrame.SkinOpen read = (ServerFrame.SkinOpen) FrameCodec.decodeServer(FrameCodec.encodeServer(open, older), older);
+
+    assertThat(read.skin().skin().data()).isEmpty();
+    assertThat(read.skin().skin().note()).isEqualTo("3/9");
+    assertThat(read.skin().skin().cells()).isEqualTo(open.skin().skin().cells());
+  }
+
+  @Test
   void aSessionBeforeMasteriesReadsPastTheGroupsAndRefundsAnOlderServerSends() throws ClientProtocolException {
     int older = ClientProtocol.MASTERIES_VERSION - 1;
     FrameWriter groups = new FrameWriter(64, older);

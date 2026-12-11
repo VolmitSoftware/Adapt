@@ -375,7 +375,7 @@ class MasterworkMenusTest {
 
     assertThat(icons).contains(Id.minecraft("iron_chain"));
     for (FakeGameContent game : List.of(FakeGameContent.v1_20_1(), FakeGameContent.v1_21_1(), FakeGameContent.v26_1_2(),
-        FakeGameContent.v26_3())) {
+        FakeGameContent.v26_3(), FakeGameContent.v26_4())) {
       assertThat(icons).allSatisfy((Id icon) -> assertThat(game.exists(RegistryKind.ITEM, icon)).as(icon + " on " + game.version()).isTrue());
     }
   }

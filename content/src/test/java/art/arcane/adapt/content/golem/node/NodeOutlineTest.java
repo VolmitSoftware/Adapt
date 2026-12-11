@@ -1,6 +1,9 @@
 package art.arcane.adapt.content.golem.node;
 
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.engine.fx.ViewerDisplayPort;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -11,6 +14,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
 import java.util.List;
 import java.nio.file.Path;
 import org.junit.jupiter.api.io.TempDir;
@@ -23,6 +27,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -88,6 +93,41 @@ class NodeOutlineTest {
       verify(displays).clearViewer(NodeOutline.CHANNEL, OWNER);
     } finally {
       AdaptPorts.uninstall(ViewerDisplayPort.class);
+    }
+  }
+
+  @Test
+  void aClientThatDrawsMarksGetsAWhiteBoxForANodeNotBeingEdited() {
+    WorldRef world = mock(WorldRef.class);
+    when(world.uid()).thenReturn(WORLD);
+    PlayerRef viewer = mock(PlayerRef.class);
+    when(viewer.uuid()).thenReturn(OWNER);
+    when(viewer.world()).thenReturn(world);
+    when(viewer.location()).thenReturn(new Loc(world, 0.5D, 65D, 0.5D));
+    NodeKey key = new NodeKey(WORLD, 0, 64, 0, BlockFace.UP);
+    NodeIndex index = new NodeIndex();
+    index.completeLoad(WORLD, key.chunkKey(), index.beginLoad(WORLD, key.chunkKey()),
+        Map.of(key, NodeRecord.builder(OWNER, NodeType.HARVEST, BlockFace.UP).channel(DyeColor.CYAN).build()));
+    List<MarkStyle> drawn = new ArrayList<>();
+    AdaptPorts.install(MarkPort.class, new MarkPort() {
+      @Override
+      public boolean renders(PlayerRef shown) {
+        return true;
+      }
+
+      @Override
+      public boolean box(String channel, String boxKey, PlayerRef shown, Loc minimum, Vec3 size, MarkStyle style, int ticks) {
+        drawn.add(style);
+        return true;
+      }
+    });
+    try {
+      new NodeOutline(color -> mock(BlockStateRef.class), () -> 1_000L).update(viewer, index, 10);
+
+      assertThat(drawn).hasSize(1);
+      assertThat(drawn.getFirst().color()).isEqualTo(Rgb.of(0xFFFFFF));
+    } finally {
+      AdaptPorts.uninstall(MarkPort.class);
     }
   }
 }

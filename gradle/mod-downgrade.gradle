@@ -1,4 +1,8 @@
 // Targets older than the compile release ship the packaged jar downgraded by JvmDowngrader, core and bundled libraries included.
+import java.lang.reflect.Field
+import java.util.concurrent.ForkJoinPool
+import java.util.concurrent.ForkJoinTask
+
 apply plugin: 'xyz.wagyourtail.jvmdowngrader'
 
 int javaVersion = (int) targetProperties.javaVersion
@@ -7,32 +11,23 @@ Provider<Directory> devLibs = layout.buildDirectory.dir('devlibs')
 
 jvmdg.downgradeTo = JavaVersion.toVersion(javaVersion)
 
-// JvmDowngrader's worker pool sometimes reports a TimeoutException on a busy machine although nothing timed out;
-// the same task succeeds when run again, so its actions are repeated instead of failing the build.
-ext.retryDowngradeTimeouts = { Jar task ->
-    List<Action<? super Task>> actions = new ArrayList<Action<? super Task>>(task.actions)
-    Action<Task> retrying = { Task running ->
-        int attempt = 1
-        while (true) {
-            try {
-                actions.each { Action<? super Task> action -> action.execute(running) }
-                return
-            } catch (Exception failure) {
-                boolean timedOut = false
-                for (Throwable cause = failure; cause != null && !timedOut; cause = cause.cause) {
-                    timedOut = cause instanceof java.util.concurrent.TimeoutException
-                }
-                if (!timedOut || attempt == 3) {
-                    throw failure
-                }
-                attempt++
-                running.logger.warn("${running.path} hit a JvmDowngrader timeout, running it again (attempt ${attempt} of 3)")
-                ((Jar) running).archiveFile.get().asFile.delete()
-            }
-        }
-    } as Action<Task>
-    task.actions = [retrying]
+// JvmDowngrader waits on its worker pool with a Long.MAX_VALUE timeout. On Java 25, ForkJoinTask.get overflows that
+// deadline and throws TimeoutException for about one unfinished wait in ten, which fails downgradeJar and
+// shadeDowngradedApi more often than not, and repeating them does not help. Running each job on the submitting thread
+// leaves nothing unfinished to wait for. The pool field is static final, so only Unsafe can replace it.
+ForkJoinPool inlinePool = new ForkJoinPool(1) {
+    @Override
+    ForkJoinTask submit(Runnable job, Object result) {
+        ForkJoinTask task = ForkJoinTask.adapt(job, result)
+        task.quietlyInvoke()
+        return task
+    }
 }
+Field poolField = Class.forName('xyz.wagyourtail.jvmdg.util.AsyncUtils', true, jvmdg.getClass().classLoader).getDeclaredField('pool')
+Field unsafeField = Class.forName('sun.misc.Unsafe').getDeclaredField('theUnsafe')
+unsafeField.accessible = true
+Object unsafe = unsafeField.get(null)
+unsafe.putObject(unsafe.staticFieldBase(poolField), (long) unsafe.staticFieldOffset(poolField), inlinePool)
 
 TaskProvider<Jar> shadowJarTask = tasks.named('shadowJar', Jar)
 shadowJarTask.configure {
@@ -51,8 +46,6 @@ downgradedJar.configure {
     shadePath.set('art/arcane/adapt/shadow/jvmdg/')
     archiveFileName.set((String) distributionName)
 }
-tasks.named('downgradeJar', Jar).configure { Jar task -> retryDowngradeTimeouts(task) }
-downgradedJar.configure { Jar task -> retryDowngradeTimeouts(task) }
 tasks.named('assemble').configure { dependsOn(downgradedJar) }
 ext.packagedJar = downgradedJar
 ext.distributionTask = downgradedJar

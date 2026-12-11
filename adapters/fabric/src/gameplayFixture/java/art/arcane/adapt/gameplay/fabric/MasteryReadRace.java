@@ -6,12 +6,12 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerData;
+import art.arcane.adapt.mod.command.ModCommandArguments;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.CommandSourceStack;
@@ -56,9 +56,9 @@ final class MasteryReadRace {
 
     void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("adaptqa-mastery-race")
-                .then(Commands.argument("arguments", StringArgumentType.greedyString())
+                .then(Commands.argument("arguments", ModCommandArguments.greedyString())
                         .executes((CommandContext<CommandSourceStack> context) -> run(context.getSource(),
-                                StringArgumentType.getString(context, "arguments").trim().split(" +")))));
+                                ModCommandArguments.string(context, "arguments").trim().split(" +")))));
     }
 
     private int run(CommandSourceStack source, String[] args) {

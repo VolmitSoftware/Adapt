@@ -28,7 +28,12 @@ public final class GolemTheme {
         "gui", "golemancy", "background").setName(" ").setRole(MenuRole.DECORATION));
   }
 
+  /** A control drawn the way the models file sets {@code path}, else with its Golemancy look from {@link GolemIconLooks} over {@code fallback}. */
   public static GolemElement element(String id, Id fallback, String... path) {
+    String look = GolemIconLooks.of(fallback, path);
+    if (look != null) {
+      return element(id, look, fallback, path);
+    }
     return themed(id, ItemArt.modelled(fallback, path), path);
   }
 

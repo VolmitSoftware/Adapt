@@ -545,9 +545,16 @@ class GolemGuiLiveTest extends AdaptTestBase {
     verify(bone, times(GolemEquipmentSlot.values().length)).setElement(anyInt(), eq(EQUIPMENT_ROW), placed.capture());
     assertThat(placed.getAllValues()).extracting(GolemElement::getId).containsExactly("golem-equipment-helmet", "golem-equipment-chestplate",
         "golem-equipment-leggings", "golem-equipment-boots", "golem-equipment-main_hand", "golem-equipment-off_hand");
-    for (int index = 0; index < GolemEquipmentSlot.values().length; index++) {
-      verify(bone).setElement(eq(GolemLayout.centeredPosition(index, GolemEquipmentSlot.values().length)), eq(EQUIPMENT_ROW), any(GolemElement.class));
+    for (GolemEquipmentSlot slot : GolemEquipmentSlot.values()) {
+      verify(bone).setElement(eq(GolemGui.equipmentPosition(slot)), eq(EQUIPMENT_ROW), any(GolemElement.class));
     }
+  }
+
+  @Test
+  void armorSitsTogetherApartFromTheHands() {
+    assertThat(GolemGui.equipmentPosition(GolemEquipmentSlot.BOOTS)).isEqualTo(GolemGui.equipmentPosition(GolemEquipmentSlot.LEGGINGS) + 1);
+    assertThat(GolemGui.equipmentPosition(GolemEquipmentSlot.MAIN_HAND)).isEqualTo(GolemGui.equipmentPosition(GolemEquipmentSlot.BOOTS) + 2);
+    assertThat(GolemGui.equipmentPosition(GolemEquipmentSlot.HELMET)).isEqualTo(-GolemGui.equipmentPosition(GolemEquipmentSlot.OFF_HAND));
   }
 
   @Test
@@ -569,8 +576,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     scheduler.advance(LiveRefresh.POLL_TICKS);
 
     verify(window, times(1)).updateElement(anyInt(), anyInt(), any());
-    verify(window).updateElement(eq(GolemLayout.centeredPosition(GolemEquipmentSlot.BOOTS.ordinal(), GolemEquipmentSlot.values().length)),
-        eq(EQUIPMENT_ROW), any(GolemElement.class));
+    verify(window).updateElement(eq(GolemGui.equipmentPosition(GolemEquipmentSlot.BOOTS)), eq(EQUIPMENT_ROW), any(GolemElement.class));
   }
 
   @Test

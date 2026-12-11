@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.golem.gui;
 
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.item.TooltipPart;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuAction;
 import art.arcane.adapt.platform.menu.MenuButton;
@@ -266,6 +267,7 @@ public final class GolemElement {
       return MenuIcon.of(type, name, lore).withAmount(count).withGlint(enchanted);
     }
     ItemRef rendered = type.equals(model.type()) ? model.copy() : model.copyAs(type);
+    rendered.hideTooltip(TooltipPart.ATTRIBUTES);
     return MenuIcon.of(type, name, lore).withAmount(count).withGlint(enchanted).withItemModel(rendered.itemModel()).withItem(decorate(rendered));
   }
 

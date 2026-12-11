@@ -24,7 +24,7 @@ class CatalogIconsTest {
   @Test
   void everyCatalogIconIsADrawableItemOnEveryVersion() {
     List<FakeGameContent> games = List.of(FakeGameContent.v1_20_1(), FakeGameContent.v1_21_1(),
-        FakeGameContent.v26_1_2(), FakeGameContent.v26_3());
+        FakeGameContent.v26_1_2(), FakeGameContent.v26_3(), FakeGameContent.v26_4());
     for (FakeGameContent game : games) {
       TestPlatform platform = TestPlatform.builder(data.resolve(game.version().toString())).build();
       platform.host().runGame(game);

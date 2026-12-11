@@ -118,7 +118,7 @@ public final class BaneOfTheTrophy extends PairAbility<BaneOfTheTrophy.Config> {
       return null;
     }
     return switch (type.path()) {
-      case "zombie", "husk", "drowned", "zombified_piglin" -> "zombie";
+      case "zombie", "husk", "drowned", "frostbite", "zombified_piglin" -> "zombie";
       case "skeleton", "stray", "bogged" -> "skeleton";
       case "wither_skeleton" -> "wither_skeleton";
       case "creeper" -> "creeper";

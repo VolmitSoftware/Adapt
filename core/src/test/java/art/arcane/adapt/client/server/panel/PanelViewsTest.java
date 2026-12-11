@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.server.panel;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.FrameCodec;
 import art.arcane.adapt.client.protocol.FrameLimits;
@@ -21,6 +22,10 @@ import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuPaging;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.RecordedLooks;
+import art.arcane.adapt.util.common.misc.CustomModelPort;
+import art.arcane.adapt.util.common.misc.ItemLooks;
 import art.arcane.adapt.util.common.inventorygui.GuiElement;
 import org.junit.jupiter.api.Test;
 
@@ -96,6 +101,22 @@ class PanelViewsTest {
     assertThat(tile.hint().min()).isEqualTo(0D);
     assertThat(tile.hint().max()).isEqualTo(10D);
     assertThat(tile.hint().step()).isEqualTo(1D);
+  }
+
+  @Test
+  void aStampedStackKeepsItsLookNumberOnTheTile() {
+    RecordedLooks looks = RecordedLooks.install();
+    try {
+      FakeItem stack = new FakeItem(Id.minecraft("arrow"), 1);
+      looks.setCustomModelData(stack, ItemLooks.number("golemancy-ui-back"));
+      MenuIcon icon = MenuIcon.of(Id.minecraft("arrow"), "Back", List.of()).withItem(stack);
+
+      PanelTile tile = PanelViews.view(1, 0, ChestMenu.builder("C", 1).set(0, MenuButton.display(icon)).build()).tiles().get(0);
+
+      assertThat(tile.icon().customModelData()).isEqualTo(ItemLooks.number("golemancy-ui-back")).isNotZero();
+    } finally {
+      AdaptPorts.uninstall(CustomModelPort.class);
+    }
   }
 
   @Test

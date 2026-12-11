@@ -25,7 +25,7 @@ class CrafterOutputSlotTest {
 
     @Test
     void theCrafterOutputAfterThePlayerRowsIsTheResult() {
-        Slot output = new Slot(new ResultContainer(), 0, 134, 35);
+        Slot output = new Slot(new ResultContainer(), 0, 134, 35, Slot.Section.RESULT);
         output.index = 45;
         assertEquals(SlotKind.RESULT, ModEventMaps.slotKind(InventoryKind.OTHER, output));
     }

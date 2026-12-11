@@ -5,6 +5,7 @@ import art.arcane.adapt.mod.platform.ModConversions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HalfTransparentBlock;
 import net.minecraft.world.level.block.TintedGlassBlock;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -21,6 +23,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * A declared block. Integer state properties come from the definition; a face-attached block also has a facing. A
@@ -54,7 +57,12 @@ public class AdaptBlock extends AdaptBlockBase {
         BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().noLootTable();
         Block fallback = fallback(definition);
         if (fallback != null) {
-            properties.sound(fallback.defaultBlockState().getSoundType());
+            Optional<ResourceKey<BlockSoundSet>> sounds = fallback.defaultBlockState().getSounds();
+            if (sounds.isPresent()) {
+                properties.sound(sounds.get());
+            } else {
+                properties.noSound();
+            }
         }
         if (fallback instanceof HalfTransparentBlock) {
             properties.isSuffocating((BlockState state, BlockGetter level, BlockPos pos) -> false)

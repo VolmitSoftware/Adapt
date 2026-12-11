@@ -4,6 +4,7 @@ import art.arcane.adapt.mod.platform.ModText;
 import art.arcane.adapt.mod.platform.text.ComponentJson;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -35,12 +36,12 @@ public final class MinecraftUiHost implements UiHost {
 
     @Override
     public void playClick() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
     }
 
     @Override
     public void playReady() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.6F, 0.45F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.AMETHYST_BLOCK_CHIME), 1.6F, 0.45F));
     }
 
     @Override
@@ -65,7 +66,7 @@ public final class MinecraftUiHost implements UiHost {
             return null;
         }
         MutableComponent resolved = Component.empty();
-        component.visit((style, text) -> {
+        component.visitUnbounded((Style style, String text) -> {
             resolved.append(Component.literal(text).withStyle(style));
             return Optional.empty();
         }, Style.EMPTY);

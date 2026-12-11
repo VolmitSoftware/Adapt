@@ -36,7 +36,9 @@ tasks.withType(JavaCompile).configureEach {
     if (targetProperties.obfuscated) {
         options.compilerArgs.addAll(['-Xmaxerrs', '100000', '-XDshould-stop.ifError=FLOW'])
         options.fork = true
-        options.forkOptions.memoryMaximumSize = '6g'
+        options.forkOptions.memoryInitialSize = '256m'
+        options.forkOptions.memoryMaximumSize = '2g'
+        options.forkOptions.jvmArgs = (options.forkOptions.jvmArgs ?: []) + ['-XX:ActiveProcessorCount=2']
     }
 }
 repositories {
@@ -116,35 +118,47 @@ recipeViewers.each { String viewer, List<String> coordinates ->
         }
     }
 }
+// Each target lists its overlay folders under src/ in order (targets.json `overlays`); src/main is always the base.
+List<String> overlayChain = (List<String>) targetProperties.overlays
+ext.overlayChain = overlayChain
+// The mapped family covers the obfuscated targets that use the legacy item model format.
+boolean mappedFamily = overlayChain.contains('families/mapped')
+ext.mappedFamily = mappedFamily
+// Adds the overlay folders to a source directory set in order. A later overlay replaces the same path in earlier ones,
+// and a `<file>.removed` marker drops that file from the target until a later overlay supplies it again.
+Closure<Void> applyOverlays = { SourceDirectorySet directories, List<File> overlays ->
+    for (File overlay : overlays) {
+        directories.srcDir(overlay)
+    }
+    directories.exclude { FileTreeElement entry ->
+        if (entry.name.endsWith('.removed')) {
+            return true
+        }
+        for (int index = overlays.size() - 1; index >= 0; index--) {
+            if (new File(overlays[index], entry.relativePath.pathString + '.removed').isFile()) {
+                return true
+            }
+            File replacement = new File(overlays[index], entry.relativePath.pathString)
+            if (replacement.isFile()) {
+                return entry.file.canonicalFile != replacement.canonicalFile
+            }
+        }
+        false
+    }
+    null
+}
+ext.applyOverlays = applyOverlays
+
 sourceSets.test.java.srcDir('../mod-common/src/test/java')
 sourceSets.test.java.srcDir('../client-common/src/test/java')
 sourceSets.test.resources.srcDir('../client-common/src/test/resources')
-// Same overlay order and `.removed` markers as the main source set, under <overlay>/test/java.
 List<File> testOverlays = []
-for (String module : ['mod-common', 'client-common']) {
-    if (targetProperties.sourceFamily != null) {
-        testOverlays.add(file("../${module}/src/families/${targetProperties.sourceFamily}/test/java"))
+for (String overlay : overlayChain) {
+    for (String module : ['mod-common', 'client-common']) {
+        testOverlays.add(file("../${module}/src/${overlay}/test/java"))
     }
-    testOverlays.add(file("../${module}/src/versions/${target}/test/java"))
 }
-for (File overlay : testOverlays) {
-    sourceSets.test.java.srcDir(overlay)
-}
-sourceSets.test.java.exclude { FileTreeElement entry ->
-    if (entry.name.endsWith('.removed')) {
-        return true
-    }
-    for (int index = testOverlays.size() - 1; index >= 0; index--) {
-        if (new File(testOverlays[index], entry.relativePath.pathString + '.removed').isFile()) {
-            return true
-        }
-        File replacement = new File(testOverlays[index], entry.relativePath.pathString)
-        if (replacement.isFile()) {
-            return entry.file.canonicalFile != replacement.canonicalFile
-        }
-    }
-    false
-}
+applyOverlays(sourceSets.test.java, testOverlays)
 tasks.named('test', Test).configure {
     useJUnitPlatform()
     testLogging {
@@ -164,7 +178,7 @@ if (providers.gradleProperty('includeCoreSources').getOrElse('true').toBoolean()
     sourceSets.main.resources.srcDir('../../core/src/main/resources')
 }
 // The 26.3 panel preview tests render through the pack's rasterizer; the pack itself never ships in a mod jar.
-if (targetProperties.sourceFamily != 'mapped') {
+if (!mappedFamily) {
     sourceSets.test.java.srcDir('../../pack/src/main/java')
     sourceSets.test.resources.srcDir('../../pack/src/main/resources')
 }
@@ -176,37 +190,13 @@ for (String module : ['mod-common', 'client-common']) {
 apply from: '../../gradle/adapt-assets.gradle'
 for (String kind : ['java', 'resources']) {
     SourceDirectorySet directories = kind == 'java' ? sourceSets.main.java : sourceSets.main.resources
-    List<File> overlays = []
-    for (String module : ['mod-common', 'client-common']) {
-        if (targetProperties.sourceFamily != null) {
-            overlays.add(file("../${module}/src/families/${targetProperties.sourceFamily}/${kind}"))
+    List<File> overlays = [file("src/overlay/${kind}")]
+    for (String overlay : overlayChain) {
+        for (String module : ['../mod-common', '../client-common', '.']) {
+            overlays.add(file("${module}/src/${overlay}/${kind}"))
         }
-        overlays.add(file("../${module}/src/versions/${target}/${kind}"))
     }
-    overlays.add(file("src/overlay/${kind}"))
-    if (targetProperties.sourceFamily != null) {
-        overlays.add(file("src/families/${targetProperties.sourceFamily}/${kind}"))
-    }
-    overlays.add(file("src/versions/${target}/${kind}"))
-    for (File overlay : overlays) {
-        directories.srcDir(overlay)
-    }
-    // A `<file>.removed` marker in an overlay drops that file from the target; a later overlay may supply it again.
-    directories.exclude { FileTreeElement entry ->
-        if (entry.name.endsWith('.removed')) {
-            return true
-        }
-        for (int index = overlays.size() - 1; index >= 0; index--) {
-            if (new File(overlays[index], entry.relativePath.pathString + '.removed').isFile()) {
-                return true
-            }
-            File replacement = new File(overlays[index], entry.relativePath.pathString)
-            if (replacement.isFile()) {
-                return entry.file.canonicalFile != replacement.canonicalFile
-            }
-        }
-        false
-    }
+    applyOverlays(directories, overlays)
 }
 
 Provider<Directory> identityDirectory = layout.buildDirectory.dir('generated/sources/identity')
@@ -240,7 +230,7 @@ Provider<Directory> itemLookDirectory = layout.buildDirectory.dir('generated/res
 TaskProvider<JavaExec> itemLooks = tasks.register('generateItemLooks', JavaExec) {
     classpath = sourceSets.main.output.classesDirs + sourceSets.main.compileClasspath + files('../../core/src/main/resources')
     mainClass.set('art.arcane.adapt.engine.item.look.ItemLookFiles')
-    args(targetProperties.sourceFamily == 'mapped' ? 'legacy' : 'modern', itemLookDirectory.get().asFile.absolutePath)
+    args(mappedFamily ? 'legacy' : 'modern', itemLookDirectory.get().asFile.absolutePath)
     outputs.dir(itemLookDirectory)
     doFirst {
         delete(itemLookDirectory)
@@ -260,7 +250,7 @@ if (recipeViewers.containsKey('emi')) {
 }
 if (recipeViewers.containsKey('rei')) {
     fabricViewerEntrypoints.rei_client = ['art.arcane.adapt.client.items.rei.AdaptReiPlugin']
-    if (targetProperties.sourceFamily != 'mapped') {
+    if (!mappedFamily) {
         fabricViewerEntrypoints.rei_common = ['art.arcane.adapt.client.items.rei.AdaptReiComparators']
     }
 }

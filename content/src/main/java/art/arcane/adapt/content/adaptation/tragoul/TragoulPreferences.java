@@ -63,7 +63,7 @@ public final class TragoulPreferences {
     ALL, UNDEAD, ARTHROPODS, NON_PLAYERS;
     private static final Id PLAYER = Id.minecraft("player");
     private static final Set<Id> UNDEAD_TYPES = Set.of(Id.minecraft("zombie"), Id.minecraft("zombie_villager"), Id.minecraft("husk"),
-        Id.minecraft("drowned"), Id.minecraft("skeleton"), Id.minecraft("stray"), Id.minecraft("bogged"), Id.minecraft("wither_skeleton"),
+        Id.minecraft("drowned"), Id.minecraft("frostbite"), Id.minecraft("skeleton"), Id.minecraft("stray"), Id.minecraft("bogged"), Id.minecraft("wither_skeleton"),
         Id.minecraft("phantom"), Id.minecraft("zombified_piglin"), Id.minecraft("zoglin"), Id.minecraft("wither"),
         Id.minecraft("skeleton_horse"), Id.minecraft("zombie_horse"));
     private static final Set<Id> ARTHROPOD_TYPES = Set.of(Id.minecraft("spider"), Id.minecraft("cave_spider"), Id.minecraft("silverfish"),

@@ -5,9 +5,9 @@ import art.arcane.adapt.gameplay.ArmorDetectionFixture;
 import art.arcane.adapt.gameplay.FixtureSender;
 import art.arcane.adapt.gameplay.GameplayFixture;
 import art.arcane.adapt.gameplay.ToolDetectionFixture;
+import art.arcane.adapt.mod.command.ModCommandArguments;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -29,22 +29,22 @@ public final class ModFixtureCommand {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("adaptqa")
                 .executes((CommandContext<CommandSourceStack> context) -> run(context.getSource(), ""))
-                .then(Commands.argument(ARGUMENTS, StringArgumentType.greedyString())
+                .then(Commands.argument(ARGUMENTS, ModCommandArguments.greedyString())
                         .executes((CommandContext<CommandSourceStack> context) -> run(context.getSource(),
-                                StringArgumentType.getString(context, ARGUMENTS)))));
+                                ModCommandArguments.string(context, ARGUMENTS)))));
         dispatcher.register(Commands.literal("toolqa")
-                .then(Commands.argument(ARGUMENTS, StringArgumentType.greedyString())
+                .then(Commands.argument(ARGUMENTS, ModCommandArguments.greedyString())
                         .executes((CommandContext<CommandSourceStack> context) -> runTools(context.getSource(),
-                                StringArgumentType.getString(context, ARGUMENTS)))));
+                                ModCommandArguments.string(context, ARGUMENTS)))));
         dispatcher.register(Commands.literal("armorqa")
-                .then(Commands.argument(ARGUMENTS, StringArgumentType.greedyString())
+                .then(Commands.argument(ARGUMENTS, ModCommandArguments.greedyString())
                         .executes((CommandContext<CommandSourceStack> context) -> runArmor(context.getSource(),
-                                StringArgumentType.getString(context, ARGUMENTS)))));
+                                ModCommandArguments.string(context, ARGUMENTS)))));
         dispatcher.register(Commands.literal("xpqa")
                 .executes((CommandContext<CommandSourceStack> context) -> runXp(context.getSource(), ""))
-                .then(Commands.argument(ARGUMENTS, StringArgumentType.greedyString())
+                .then(Commands.argument(ARGUMENTS, ModCommandArguments.greedyString())
                         .executes((CommandContext<CommandSourceStack> context) -> runXp(context.getSource(),
-                                StringArgumentType.getString(context, ARGUMENTS)))));
+                                ModCommandArguments.string(context, ARGUMENTS)))));
     }
 
     public void serverStopping(MinecraftServer server) {

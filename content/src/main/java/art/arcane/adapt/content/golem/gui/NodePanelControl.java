@@ -9,8 +9,20 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
+/** One control in a node's panel. {@code look} is the item look its icon draws with, or null to show the plain item. */
 public record NodePanelControl(String id, ItemRef icon, String name, List<String> lore,
-                               UnaryOperator<NodeRecord> leftClick, UnaryOperator<NodeRecord> rightClick, Consumer<PlayerRef> open) {
+                               UnaryOperator<NodeRecord> leftClick, UnaryOperator<NodeRecord> rightClick, Consumer<PlayerRef> open,
+                               String look) {
+  public NodePanelControl(String id, ItemRef icon, String name, List<String> lore,
+                          UnaryOperator<NodeRecord> leftClick, UnaryOperator<NodeRecord> rightClick, Consumer<PlayerRef> open) {
+    this(id, icon, name, lore, leftClick, rightClick, open, null);
+  }
+
+  /** This control with its icon drawn as look {@code key}. */
+  public NodePanelControl withLook(String key) {
+    return new NodePanelControl(id, icon, name, lore, leftClick, rightClick, open, key);
+  }
+
   public NodePanelControl {
     Objects.requireNonNull(id);
     Objects.requireNonNull(icon);
