@@ -45,13 +45,26 @@ class CompactRuntimeOrder {
 
             List<Entry> originalEntries = entries(contents);
             List<Entry> reordered = new ArrayList<>(originalEntries);
+            // Entries that sit next to similar ones compress smaller. Each order groups by type and package, then by
+            // size bucket; which bucket width wins shifts as classes change, so several are tried and the smallest kept.
+            List<Comparator<Entry>> orders = new ArrayList<>();
             for (int depth : List.of(4, 5)) {
-                reordered.sort(Comparator
-                    .comparing((Entry entry) -> suffix(entry.name()))
-                    .thenComparing(entry -> prefix(entry.name(), depth))
+                orders.add(grouped(depth)
                     .thenComparingInt(entry -> Integer.highestOneBit(entry.contents().length))
                     .thenComparingInt(entry -> Integer.highestOneBit(entry.headSize()))
                     .thenComparing(Entry::name));
+            }
+            for (int steps : List.of(6, 8, 12)) {
+                orders.add(grouped(4)
+                    .thenComparingInt(entry -> bucket(entry.contents().length, steps))
+                    .thenComparingInt(entry -> bucket(entry.headSize(), steps))
+                    .thenComparing(Entry::name));
+                orders.add(grouped(4)
+                    .thenComparingInt(entry -> bucket(entry.contents().length, steps))
+                    .thenComparing(Entry::name));
+            }
+            for (Comparator<Entry> order : orders) {
+                reordered.sort(order);
                 byte[] payload = encode(reordered);
                 byte[] candidate = compress(payload, destination.toAbsolutePath().getParent());
                 if (candidate.length < compressed.length) {
@@ -160,6 +173,15 @@ class CompactRuntimeOrder {
             }
         }
         return bytes.toByteArray();
+    }
+
+    private static Comparator<Entry> grouped(int depth) {
+        return Comparator.comparing((Entry entry) -> suffix(entry.name())).thenComparing(entry -> prefix(entry.name(), depth));
+    }
+
+    /** A logarithmic size bucket, {@code steps} of them per factor of e. */
+    private static int bucket(int size, int steps) {
+        return (int) (Math.log(size + 1) * steps);
     }
 
     private static String suffix(String name) {
