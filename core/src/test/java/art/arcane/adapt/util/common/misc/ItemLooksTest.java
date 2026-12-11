@@ -105,6 +105,18 @@ class ItemLooksTest {
   }
 
   @Test
+  void noLookSitsOnAnItemWhoseVanillaArtDiffersBetweenVersions() {
+    VanillaItems vanilla = VanillaItems.builtin();
+    List<String> wrong = new ArrayList<>();
+    for (ItemLook look : ItemLooks.LOOKS) {
+      if (look.material().isMinecraft() && vanilla.varies(look.material().path())) {
+        wrong.add(look.id().path() + " on " + look.material());
+      }
+    }
+    assertThat(wrong).as("looks whose vanilla fallback only one client version can read").isEmpty();
+  }
+
+  @Test
   void addonNumbersAreStableAndInTheirRange() {
     int number = ItemLooks.addonNumber(Id.of("example", "lantern"));
     assertThat(number).isEqualTo(ItemLooks.addonNumber(Id.of("example", "lantern")));

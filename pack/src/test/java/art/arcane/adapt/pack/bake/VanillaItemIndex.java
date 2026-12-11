@@ -12,14 +12,17 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
  * Writes {@link VanillaItems#RESOURCE} from Minecraft client jars: every vanilla item definition (26.x) and item model
  * (1.20.1 and 1.21.1), the art the generated item looks fall back to. A file that only names its own texture or block
- * model is stored as one word. An older client's file wins, so every listed client can read what is stored.
+ * model is stored as one word. The oldest client's file is stored; an item whose file differs between the clients of one
+ * family is also listed under {@value VanillaItems#VARIES}, since a newer client may not read the stored file.
  * <p>Usage: {@code VanillaItemIndex <out file> <legacy client jar> ... -- <26.x client jar> ...}, oldest first.
  */
 public final class VanillaItemIndex {
@@ -34,23 +37,31 @@ public final class VanillaItemIndex {
         if (args.length < 4 || split < 2 || split == args.length - 1) {
             throw new IllegalArgumentException("usage: VanillaItemIndex <out file> <legacy jar> ... -- <26.x jar> ...");
         }
+        TreeSet<String> varies = new TreeSet<>();
         TreeMap<String, String> legacy = new TreeMap<>();
         for (int index = 1; index < split; index++) {
-            read(Path.of(args[index]), MODELS, legacy, false);
+            read(Path.of(args[index]), MODELS, legacy, varies, false);
         }
         TreeMap<String, String> modern = new TreeMap<>();
         for (int index = split + 1; index < args.length; index++) {
-            read(Path.of(args[index]), DEFINITIONS, modern, true);
+            read(Path.of(args[index]), DEFINITIONS, modern, varies, true);
         }
         StringBuilder out = new StringBuilder("{\n");
         out.append("  \"note\": \"Written by VanillaItemIndex from the clients' jars; do not edit by hand.\",\n");
+        out.append("  \"").append(VanillaItems.VARIES).append("\": [");
+        int left = varies.size();
+        for (String item : varies) {
+            out.append('"').append(item).append('"').append(--left > 0 ? ", " : "");
+        }
+        out.append("],\n");
         section(out, VanillaItems.LEGACY, legacy, false);
         section(out, VanillaItems.MODERN, modern, true);
         out.append("}\n");
         Files.writeString(Path.of(args[0]), out.toString(), StandardCharsets.UTF_8);
     }
 
-    private static void read(Path jar, String folder, Map<String, String> found, boolean definitions) throws IOException {
+    private static void read(Path jar, String folder, Map<String, String> found, Set<String> varies, boolean definitions)
+            throws IOException {
         try (ZipFile zip = new ZipFile(jar.toFile())) {
             Enumeration<? extends ZipEntry> entries = zip.entries();
             while (entries.hasMoreElements()) {
@@ -60,13 +71,14 @@ public final class VanillaItemIndex {
                     continue;
                 }
                 String item = name.substring(folder.length(), name.length() - ".json".length());
-                if (found.containsKey(item)) {
-                    continue;
-                }
                 try (InputStream stream = zip.getInputStream(entry)) {
                     JsonElement json = JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
-                    found.put(item, definitions ? VanillaItems.packDefinition(item, json.getAsJsonObject())
-                            : VanillaItems.packModel(item, json.getAsJsonObject()));
+                    String packed = definitions ? VanillaItems.packDefinition(item, json.getAsJsonObject())
+                            : VanillaItems.packModel(item, json.getAsJsonObject());
+                    String stored = found.putIfAbsent(item, packed);
+                    if (stored != null && !stored.equals(packed)) {
+                        varies.add(item);
+                    }
                 }
             }
         }

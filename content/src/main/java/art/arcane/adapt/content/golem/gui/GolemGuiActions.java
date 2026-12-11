@@ -264,7 +264,7 @@ public final class GolemGuiActions {
       case WORK -> Id.minecraft("iron_pickaxe");
       case FOLLOW -> Id.minecraft("lead");
       case STAY -> Id.minecraft("armor_stand");
-      case HOME -> Id.minecraft("red_bed");
+      case HOME -> Id.minecraft("oak_door");
     };
   }
 

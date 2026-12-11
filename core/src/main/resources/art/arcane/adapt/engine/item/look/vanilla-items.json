@@ -1,5 +1,6 @@
 {
   "note": "Written by VanillaItemIndex from the clients' jars; do not edit by hand.",
+  "varies": ["black_bed", "blue_bed", "brown_bed", "cyan_bed", "filled_map", "gray_bed", "green_bed", "light", "light_blue_bed", "light_gray_bed", "lime_bed", "magenta_bed", "orange_bed", "pink_bed", "purple_bed", "red_bed", "shield_blocking", "white_bed", "yellow_bed"],
   "legacy": {
     "acacia_boat": "item",
     "acacia_button": {"parent":"minecraft:block/acacia_button_inventory"},

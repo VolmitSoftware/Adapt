@@ -146,7 +146,7 @@ public final class ItemLooks {
           look("golemancy-ui-mode-work", "iron_pickaxe"),
           look("golemancy-ui-mode-follow", "lead"),
           look("golemancy-ui-mode-stay", "armor_stand"),
-          look("golemancy-ui-mode-home", "red_bed"),
+          look("golemancy-ui-mode-home", "oak_door"),
           look("golemancy-ui-home", "compass"),
           look("golemancy-ui-combat-on", "iron_sword"),
           look("golemancy-ui-combat-off", "barrier"),

@@ -10,7 +10,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Vanilla's own art for every item, which a generated item look falls back to: the 26.x item definitions and the
@@ -22,6 +24,7 @@ public final class VanillaItems {
   public static final String RESOURCE = "art/arcane/adapt/engine/item/look/vanilla-items.json";
   public static final String LEGACY = "legacy";
   public static final String MODERN = "modern";
+  public static final String VARIES = "varies";
   private static final Gson COMPACT = new GsonBuilder().disableHtmlEscaping().create();
   private static final String ITEM = "item";
   private static final String HANDHELD = "handheld";
@@ -30,10 +33,12 @@ public final class VanillaItems {
 
   private final JsonObject legacy;
   private final JsonObject modern;
+  private final Set<String> varies;
 
-  private VanillaItems(JsonObject legacy, JsonObject modern) {
+  private VanillaItems(JsonObject legacy, JsonObject modern, Set<String> varies) {
     this.legacy = legacy;
     this.modern = modern;
+    this.varies = varies;
   }
 
   /** The snapshot on the class path. */
@@ -55,7 +60,20 @@ public final class VanillaItems {
 
   public static VanillaItems read(InputStream stream) throws IOException {
     JsonObject root = JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
-    return new VanillaItems(root.getAsJsonObject(LEGACY), root.getAsJsonObject(MODERN));
+    Set<String> varies = new HashSet<>();
+    for (JsonElement item : root.getAsJsonArray(VARIES)) {
+      varies.add(item.getAsString());
+    }
+    return new VanillaItems(root.getAsJsonObject(LEGACY), root.getAsJsonObject(MODERN), Set.copyOf(varies));
+  }
+
+  /**
+   * Whether the clients of one family ship different art for {@code item}. Only the oldest client's file is stored,
+   * and a newer client may not be able to read it (26.2 dropped the {@code bed} special model, 26.3 the
+   * {@code map_color} tint), so no look may fall back to it.
+   */
+  public boolean varies(String item) {
+    return varies.contains(item);
   }
 
   /** The 26.x item definition of {@code item}, or null for an item 26.x does not have. */

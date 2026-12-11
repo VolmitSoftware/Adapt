@@ -66,8 +66,6 @@ afterEvaluate {
         schema: 1,
         id: 'adapt',
         name: 'Adapt',
-        sandbox: 'per-target',
-        parallelTargets: false,
         sourceDependencies: ['volmlib', 'iris', 'hiddenore', 'wormholes'],
         sourceInputs: [],
         targets: targets
