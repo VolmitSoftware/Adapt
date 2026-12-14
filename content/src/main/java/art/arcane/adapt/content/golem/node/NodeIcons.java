@@ -7,6 +7,7 @@ import art.arcane.adapt.platform.value.Vec3;
 
 public final class NodeIcons {
   public static final float ICON_SCALE = 0.5F;
+  public static final float MARK_SCALE = 0.2F;
   private static final float SPRITE_DEPTH = 1F / 16F;
   private static final float CHEST_MODEL_DEPTH = 14F / 16F;
   private static final float BLOCK_FIXED_SCALE = 0.5F;
@@ -37,7 +38,11 @@ public final class NodeIcons {
   }
 
   public static Vec3 faceOffset(Id icon) {
-    return new Vec3(0D, 0D, halfDepth(icon));
+    return faceOffset(icon, ICON_SCALE);
+  }
+
+  public static Vec3 faceOffset(Id icon, float scale) {
+    return new Vec3(0D, 0D, renderedDepth(icon) * scale * 0.5F);
   }
 
   private static float renderedDepth(Id icon) {

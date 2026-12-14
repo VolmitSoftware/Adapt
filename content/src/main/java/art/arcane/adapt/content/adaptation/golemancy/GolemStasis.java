@@ -28,18 +28,6 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.declare.CustomBlock;
-import art.arcane.adapt.api.declare.Declarations;
-import art.arcane.adapt.api.fx.Fx;
-import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxAttach;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.FxTimeline;
-import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -51,15 +39,14 @@ import art.arcane.adapt.content.golem.GolemFit;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemPacking;
 import art.arcane.adapt.content.golem.GolemRegistry;
+import art.arcane.adapt.content.golem.GolemTeleport;
 import art.arcane.adapt.content.golem.GolemRoster;
-import art.arcane.adapt.content.golem.GolemScale;
 import art.arcane.adapt.content.golem.GolemSnapshot;
 import art.arcane.adapt.content.golem.GolemVitals;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.item.DormantGolemPlacement;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.item.PackedGolem;
-import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.content.skill.golemancy.CopperCare;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -70,12 +57,11 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -88,13 +74,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
   public static final Id ID = Id.adapt("golem/stasis");
   private static final Id IRON_GOLEM = Id.minecraft("iron_golem");
-  private static final double RISE_FROM_SCALE = 0.1D;
   private static final long MILLIS_PER_SECOND = 1_000L;
   private static final int TICKS_PER_SECOND = 20;
   private static final int MAX_RECALL_COOLDOWN_SECONDS = 60;
-  private static final int CHANNEL_SOUND_INTERVAL_TICKS = 10;
-  private static final int ACCENT_INTERVAL_TICKS = 4;
-  private static final int STATUE_TICKS = 30;
+  private static final long PRESENT_MILLIS = 10_000L;
+  private static final int DELIVER_GUARD_TICKS = 60;
 
   private final Map<UUID, PackChannel> channelsByGolem = new ConcurrentHashMap<>();
   private final Map<UUID, PackChannel> channelsByOwner = new ConcurrentHashMap<>();
@@ -116,6 +100,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     if (registered != null) {
       GolemPacking.unregister(registered);
     }
+    GolemTeleport.show(null);
     for (PackChannel channel : List.copyOf(channelsByGolem.values())) {
       onGolemThread(channel, () -> abort(channel, false));
     }
@@ -165,6 +150,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     GolemPacking.Packer next = new Packer();
     packer = next;
     GolemPacking.register(next);
+    GolemTeleport.show(new TeleportRite(this));
   }
 
   @Override
@@ -179,7 +165,6 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     loadedConfig.packedHealAmount = GolemancyRules.nonNegative(loadedConfig.packedHealAmount);
     loadedConfig.packedHealIntervalSeconds = Math.max(1, loadedConfig.packedHealIntervalSeconds);
     loadedConfig.recallCooldownSeconds = Math.clamp(loadedConfig.recallCooldownSeconds, 0, MAX_RECALL_COOLDOWN_SECONDS);
-    loadedConfig.awakenRiseTicks = Math.max(0, loadedConfig.awakenRiseTicks);
   }
 
   boolean packs(PlayerRef player) {
@@ -205,7 +190,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
       channel(player, handle, ticks);
       return;
     }
-    packOnGolemThread(player, handle, () -> {
+    packOnGolemThread(player, handle, PackRite.Ending.CARRY, () -> {
     });
   }
 
@@ -227,7 +212,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
       return;
     }
     HudStatus.cooldown(owner, this, now, cooldownMillis);
-    packOnGolemThread(player, handle, () -> {
+    packOnGolemThread(player, handle, PackRite.Ending.RECALL, () -> {
       recalls.cancel(owner);
       HudStatus.clear(owner, this, HudGlyph.COOLDOWN);
     });
@@ -239,8 +224,26 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     channelsByOwner.put(player.uuid(), channel);
     HudStatus.duration(player.uuid(), this, now, ticks * 50L);
     channelsByGolem.put(handle.entity().uuid(), channel);
-    channelFx(player, channel);
-    schedulePulse(channel);
+    onGolemThread(channel, () -> {
+      if (channel.isFinished()) {
+        return;
+      }
+      PackShow show = show(player, handle, PackBeats.channelled(ticks), PackRite.Ending.CARRY);
+      channel.show(show);
+      face(handle.entity(), player);
+      show.start();
+      schedulePulse(channel);
+    });
+  }
+
+  /** What players see of this pack: the statue, or the bare pack when effects are off. */
+  PackShow show(PlayerRef player, GolemHandle handle, PackBeats beats, PackRite.Ending ending) {
+    return PackRite.open(this, player, handle.entity(), handle.body(), beats, ending);
+  }
+
+  /** The closed statue standing in the cell a Dormant Golem was placed in, from this tick. */
+  DeployRite statue(PlayerRef player, GolemBody body, Id plate, Loc at) {
+    return DeployRite.open(this, player, body, plate, at, at.yaw());
   }
 
   void awaken(BlockPlaceEvent e) {
@@ -250,16 +253,17 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
         .filter(read -> read.id().equals(item.golemId()) && read.owner().equals(item.owner()))
         .orElse(null);
     Loc at = e.block().location().add(0.5D, 0D, 0.5D).withRotation(player.location().yaw() + 180F, 0F);
-    Awaken awaken = new Awaken(player, e.hand(), item, snapshot, at, GolemancyRuntime.registry().orElse(null), getActiveLevel(player));
+    Awaken awaken = new Awaken(player, e.hand(), item, snapshot, at, e.itemInHand().type(), GolemancyRuntime.registry().orElse(null),
+        getActiveLevel(player));
     if (item != null && snapshot != null && snapshot.body() == GolemBody.BONE && player.uuid().equals(item.owner())
         && roster(player).flatMap(known -> known.golem(item.golemId())).map(GolemRoster.GolemEntry::revoked).orElse(false)) {
-      crumble(awaken);
+      crumble(awaken, null);
       return;
     }
     AwakenVerdict verdict = StasisRules.awakenVerdict(assess(awaken, e));
     switch (verdict) {
       case READY -> deploy(awaken);
-      case VOID -> crumble(awaken);
+      case VOID -> crumble(awaken, null);
       default -> deny(player, verdict, snapshot);
     }
   }
@@ -294,126 +298,15 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     return canBlockPlace(player, at);
   }
 
-  void channelFx(PlayerRef player, PackChannel channel) {
-    MobRef golem = channel.golem();
-    FxAttach attached = Fx.attach(this, golem, new FxCue(GolemancyDeclarations.CUE_PACK_CHANNEL, FxArgs.builder()
-        .integer("ticks", channel.durationTicks()).text("body", channel.handle().body().name())
-        .number("height", golem.height()).build()), FxKind.AESTHETIC, player);
-    if (attached != null && attached.active()) {
-      channel.attach(attached);
-      return;
+  /** The core held nothing: the statue in the placed cell rattles once and caves in, or only smokes without effects. */
+  void voidFx(Awaken awaken, @Nullable DeployRite shown) {
+    DeployRite rite = shown;
+    if (rite == null) {
+      GolemBody body = awaken.snapshot() == null ? GolemBody.IRON : awaken.snapshot().body();
+      Id plate = awaken.snapshot() == null ? awaken.block() : GolemItems.dormantBlock(body, awaken.snapshot().copperStage(), awaken.snapshot().waxed());
+      rite = statue(awaken.player(), body, plate, awaken.at());
     }
-    ParticleSpec bodyParticle = bodyParticle(channel.handle().body());
-    double height = golem.height();
-    RitualLooks.Look look = RitualLooks.packing(this, golem, channel.durationTicks(), player);
-    FxTimeline timeline = timeline(golem, FxKind.AESTHETIC, player)
-        .duration(channel.durationTicks())
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(24D)
-        .frame((fx, tick, progress) -> {
-          look.step(tick, progress);
-          if (tick % ACCENT_INTERVAL_TICKS == 0) {
-            fx.particle(bodyParticle, 1, 0D, height * 0.5D, 0D, 0.2D, 0.01D);
-          }
-          if (tick % CHANNEL_SOUND_INTERVAL_TICKS == 0) {
-            fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7F, 0.8F + ((float) progress * 0.8F));
-          }
-        });
-    timeline.start();
-    channel.attach(timeline, look);
-  }
-
-  /** The golem shrinks toward its statue over the channel, where the platform registers statue blocks. */
-  private void shrink(PackChannel channel) {
-    if (!statues()) {
-      return;
-    }
-    MobRef golem = channel.golem();
-    GolemScale.stepToward(golem, GolemScale.STATUE_SCALE, channel.progress());
-  }
-
-  /** Stands the body's registered statue block where the golem was packed for a beat, as the item leaves for the owner. */
-  private void standStatue(Loc at, GolemBody body) {
-    if (!statues()) {
-      return;
-    }
-    CustomBlock.Definition<CustomBlock.Plain> statue = GolemancyDeclarations.statueOf(GolemItems.dormantBlock(body, 0, false));
-    if (statue == null) {
-      return;
-    }
-    AdaptApi.scheduler().runAt(at, () -> {
-      BlockRef cell = at.world().blockAt(at.blockX(), at.blockY(), at.blockZ());
-      if (cell.isAir() && statue.place(cell, STATUE_TICKS)) {
-        statue.setState(cell, "facing", Math.floorMod(Math.round(at.yaw() / 90F), 4));
-      }
-    });
-  }
-
-  private static boolean statues() {
-    return Declarations.registered();
-  }
-
-  void packFx(PlayerRef player, Loc at, GolemBody body) {
-    standStatue(at, body);
-    cue(at, new FxCue(GolemancyDeclarations.CUE_STASIS, FxArgs.builder().text("body", body.name()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
-        .burst(Particles.REVERSE_PORTAL, 24, 0.5D)
-        .burst(bodyParticle(body), 10, 0.4D)
-        .sound(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.8F, 1.4F));
-  }
-
-  void awakenFx(PlayerRef player, MobRef golem) {
-    cue(golem, FxCue.of(GolemancyDeclarations.CUE_WAKE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
-        .burst(Particles.END_ROD, 20, 0.5D)
-        .burst(Particles.REVERSE_PORTAL, 16, 0.4D)
-        .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.8F, 1.2F)
-        .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.5F, 1.6F));
-  }
-
-  void crumbleFx(PlayerRef player) {
-    cue(player, new FxCue(GolemancyDeclarations.CUE_CORE_CRUMBLE, FxArgs.builder()
-            .vector("direction", player.location().direction()).build()), FxPriority.AMBIENT, FxKind.FUNCTIONAL, player,
-        (FxEmitter fx) -> fx
-            .burst(Particles.SMOKE, 10, 0.3D)
-            .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.5F, 1.4F));
-  }
-
-  void rise(PlayerRef player, MobRef golem, GolemBody body) {
-    int ticks = getConfig().awakenRiseTicks;
-    if (ticks <= 0) {
-      return;
-    }
-    double target = GolemScale.target(body);
-    GolemScale.stepTo(golem, RISE_FROM_SCALE, target, 0D);
-    if (Declarations.registered()) {
-      cue(golem, new FxCue(GolemancyDeclarations.CUE_RISE, FxArgs.builder().integer("ticks", ticks)
-          .text("body", body.name()).number("height", golem.height()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC,
-          player, (FxEmitter ignored) -> {
-          });
-    }
-    RitualLooks.Look look = Declarations.registered() ? RitualLooks.Look.NONE : RitualLooks.rising(this, golem, ticks, player);
-    scheduleRise(golem, target, 1, ticks, look);
-  }
-
-  private void scheduleRise(MobRef golem, double target, int step, int ticks, RitualLooks.Look look) {
-    if (!AdaptApi.scheduler().runEntity(golem, () -> riseStep(golem, target, step, ticks, look), 1, look::end)) {
-      look.end();
-    }
-  }
-
-  private void riseStep(MobRef golem, double target, int step, int ticks, RitualLooks.Look look) {
-    if (!golem.isValid()) {
-      look.end();
-      return;
-    }
-    double progress = (double) step / ticks;
-    GolemScale.stepTo(golem, RISE_FROM_SCALE, target, progress);
-    look.step(step, progress);
-    if (step >= ticks) {
-      GolemScale.clearStep(golem);
-      look.end();
-      return;
-    }
-    scheduleRise(golem, target, step + 1, ticks, look);
+    rite.crumble();
   }
 
   private void schedulePulse(PackChannel channel) {
@@ -431,9 +324,8 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
       abort(channel, true);
       return;
     }
-    hold(channel.golem());
+    hold(channel.golem(), channel.owner());
     channel.advance();
-    shrink(channel);
     if (channel.complete()) {
       complete(channel);
       return;
@@ -441,9 +333,17 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     schedulePulse(channel);
   }
 
-  private void hold(MobRef golem) {
+  private void hold(MobRef golem, PlayerRef owner) {
     golem.setTarget(null);
     golem.stopPathing();
+    face(golem, owner);
+  }
+
+  private static void face(MobRef golem, PlayerRef owner) {
+    Loc eyes = owner.isOnline() ? owner.eyeLocation() : null;
+    if (eyes != null && eyes.sameWorld(golem.location())) {
+      golem.lookAt(eyes);
+    }
   }
 
   private boolean holds(PackChannel channel) {
@@ -461,7 +361,10 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
       return;
     }
     forget(channel);
-    packNow(channel.owner(), channel.handle(), () -> unshrink(channel));
+    PackShow show = channel.show();
+    show.commit();
+    packNow(channel.owner(), channel.handle(), show, () -> {
+    });
   }
 
   private void abort(PackChannel channel, boolean announce) {
@@ -469,21 +372,9 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
       return;
     }
     forget(channel);
-    unshrink(channel);
+    channel.show().abort();
     if (announce && channel.owner().isOnline()) {
       warn(channel.owner(), Text.key("adapt.golemancy.stasis.interrupted"));
-    }
-  }
-
-  private static void unshrink(PackChannel channel) {
-    MobRef golem = channel.golem();
-    if (!statues() || !golem.isValid()) {
-      return;
-    }
-    if (AdaptApi.scheduler().owns(golem)) {
-      GolemScale.clearStep(golem);
-    } else {
-      AdaptApi.scheduler().runEntity(golem, () -> GolemScale.clearStep(golem));
     }
   }
 
@@ -528,7 +419,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     forget(channel);
   }
 
-  private void packOnGolemThread(PlayerRef player, GolemHandle handle, Runnable refused) {
+  private void packOnGolemThread(PlayerRef player, GolemHandle handle, PackRite.Ending ending, Runnable refused) {
     AtomicBoolean claimed = new AtomicBoolean();
     Runnable gone = () -> {
       if (claimed.compareAndSet(false, true)) {
@@ -538,7 +429,11 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     };
     Runnable packing = () -> {
       if (claimed.compareAndSet(false, true)) {
-        packNow(player, handle, refused);
+        PackShow show = show(player, handle, PackBeats.instant(), ending);
+        face(handle.entity(), player);
+        show.start();
+        show.commit();
+        packNow(player, handle, show, refused);
       }
     };
     if (!AdaptApi.scheduler().runEntity(handle.entity(), packing, gone)) {
@@ -546,33 +441,38 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     }
   }
 
-  private void packNow(PlayerRef player, GolemHandle handle, Runnable refused) {
+  private void packNow(PlayerRef player, GolemHandle handle, PackShow show, Runnable refused) {
     GolemRegistry registry = GolemancyRuntime.registry().orElse(null);
     if (registry == null || handle.isRetired()) {
+      show.failed();
       refuse(player, refused, Text.key("adapt.golemancy.stasis.pack_failed"));
       return;
     }
     try {
-      registry.pack(handle).whenComplete((packing, failure) -> {
-        if (failure != null) {
+      registry.pack(handle, show.sealed(), PRESENT_MILLIS).whenComplete((packing, failure) -> {
+        if (failure != null || packing.isEmpty()) {
+          show.failed();
           refuse(player, refused, Text.key("adapt.golemancy.stasis.pack_failed"));
-          AdaptApi.log().error("Stasis could not pack golem " + handle.id() + " for " + player.name() + ".", failure);
-          return;
-        }
-        if (packing.isEmpty()) {
-          refuse(player, refused, Text.key("adapt.golemancy.stasis.pack_failed"));
+          if (failure != null) {
+            AdaptApi.log().error("Stasis could not pack golem " + handle.id() + " for " + player.name() + ".", failure);
+          }
           return;
         }
         GolemRegistry.Packing packed = packing.get();
-        registry.deliverPacked(player, packed.packed(), packed.item());
         GolemancyRuntime.reveal().ifPresent(reveal -> reveal.forget(handle));
+        Runnable deliver = once(() -> registry.deliverPacked(player, packed.packed(), packed.item()));
+        if (!AdaptApi.scheduler().runAt(packed.at(), deliver, DELIVER_GUARD_TICKS)) {
+          deliver.run();
+        }
         try {
-          packFx(player, packed.at(), packed.snapshot().body());
+          show.packed(deliver);
         } catch (RuntimeException effects) {
+          deliver.run();
           AdaptApi.log().error("Packed golem " + handle.id() + " could not show its packing effects.", effects);
         }
       });
     } catch (Throwable failure) {
+      show.failed();
       refuse(player, refused, Text.key("adapt.golemancy.stasis.pack_failed"));
       if (failure instanceof RuntimeException) {
         AdaptApi.log().error("Stasis could not pack golem " + handle.id() + " for " + player.name() + ".", failure);
@@ -580,6 +480,16 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
       }
       throw failure;
     }
+  }
+
+  /** {@code task} the first time it runs and never again: the item is handed over once whichever path gets there first. */
+  static Runnable once(Runnable task) {
+    AtomicBoolean ran = new AtomicBoolean();
+    return () -> {
+      if (ran.compareAndSet(false, true)) {
+        task.run();
+      }
+    };
   }
 
   private static void refuse(PlayerRef player, Runnable refused, Text message) {
@@ -611,11 +521,14 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
   private void deploy(Awaken awaken) {
     PlayerRef player = awaken.player();
     GolemSnapshot snapshot = awaken.snapshot();
+    DeployRite rite = statue(player, snapshot.body(), GolemItems.dormantBlock(snapshot.body(), snapshot.copperStage(), snapshot.waxed()),
+        awaken.at());
     Optional<GolemHandle> handle;
     try {
       handle = awaken.registry().awaken(player, awaken.at(), new GolemRegistry.Restore(awaken.item(), GolemRoster.Status.PACKED),
-          body -> prepare(body, snapshot));
+          (MobRef body) -> prepare(body, snapshot));
     } catch (Throwable failure) {
+      rite.cancel();
       try {
         warn(player, Text.key("adapt.golemancy.stasis.awaken_failed"));
       } catch (Throwable undo) {
@@ -628,15 +541,14 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
       throw failure;
     }
     if (handle.isEmpty()) {
-      crumble(awaken);
+      crumble(awaken, rite);
       return;
     }
     MobRef golem = handle.get().entity();
     golem.setHealth(awakenHealth(snapshot, GolemVitals.maxHealth(golem), awaken.level()));
     consumeOne(player.inventory(), awaken.hand(), awaken.item());
     player.saveData();
-    rise(player, golem, snapshot.body());
-    awakenFx(player, golem);
+    rite.wake(golem);
     notify(player, Text.key("adapt.golemancy.stasis.awakened").withMarkup("body", String.valueOf(snapshot.body().displayName().resolve())));
   }
 
@@ -646,14 +558,14 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     return StasisRules.packedHealth(snapshot.health(), maximum, snapshot.takenAt(), System.currentTimeMillis(), config.packedHealIntervalSeconds, amount);
   }
 
-  private void crumble(Awaken awaken) {
+  private void crumble(Awaken awaken, @Nullable DeployRite shown) {
     PlayerRef player = awaken.player();
     if (awaken.registry() != null && awaken.item() != null) {
       awaken.registry().dissolveRevoked(awaken.item(), player.location());
     }
     consumeOne(player.inventory(), awaken.hand(), awaken.item());
     player.saveData();
-    crumbleFx(player);
+    voidFx(awaken, shown);
     warn(player, Text.key("adapt.golemancy.stasis.void"));
   }
 
@@ -696,14 +608,6 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     }
   }
 
-  private static ParticleSpec bodyParticle(GolemBody body) {
-    return switch (body) {
-      case FROST -> Particles.SNOWFLAKE;
-      case COPPER -> Particles.WAX_ON;
-      case IRON, BONE -> Particles.ASH;
-    };
-  }
-
   private static void notify(PlayerRef player, Text key) {
     AdaptApi.scheduler().runEntity(player, () -> HudStatus.show(player, TextFormat.AQUA + key.resolve()));
   }
@@ -712,7 +616,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     AdaptApi.scheduler().runEntity(player, () -> HudStatus.show(player, TextFormat.RED + key.resolve()));
   }
 
-  private record Awaken(PlayerRef player, Hand hand, PackedGolem item, GolemSnapshot snapshot, Loc at, GolemRegistry registry, int level) {
+  record Awaken(PlayerRef player, Hand hand, PackedGolem item, GolemSnapshot snapshot, Loc at, Id block, GolemRegistry registry, int level) {
   }
 
   private final class Packer implements GolemPacking.Packer {
@@ -745,7 +649,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
   @ConfigDescription("Pack your bound golems into Dormant Golem blocks with the Crook and place the block to wake them anywhere, with their cores, runes, cargo and health intact.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Seconds you channel to pack a golem, by Stasis level from level 1 upward. 0 packs at once. Values load between 0 and 30.", impact = "Lower values pack golems faster.")
-    List<Double> channelSecondsByLevel = new ArrayList<>(List.of(2.0, 0.0, 0.0));
+    List<Double> channelSecondsByLevel = new ArrayList<>(List.of(1.5, 0.0, 0.0));
     @ConfigDoc(value = "Blocks you and the golem can be apart before a packing channel breaks. Values below 0 load as 0.", impact = "Higher values let you move farther while packing.")
     double channelAbortDistance = 4;
     @ConfigDoc(value = "Stasis level at which packed golems heal for the time they spend packed.", impact = "Lower values unlock packed healing sooner.")
@@ -758,8 +662,6 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     int recallLevel = 3;
     @ConfigDoc(value = "Seconds after a Pocket Roster recall before you can recall another golem. Values load clamped to 0 through 60.", impact = "Lower values let you recall golems more often.")
     int recallCooldownSeconds = 60;
-    @ConfigDoc(value = "Ticks an awakened golem takes to rise from a tenth of a block to its bound size. 0 skips the rise.", impact = "Higher values make the rise slower.")
-    int awakenRiseTicks = 20;
 
     public Config() {
       costFactor = 0.6;

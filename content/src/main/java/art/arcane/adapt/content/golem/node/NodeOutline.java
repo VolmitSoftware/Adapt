@@ -1,14 +1,10 @@
 package art.arcane.adapt.content.golem.node;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.content.adaptation.discovery.MarkViews;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.value.DyeColor;
-import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -18,61 +14,65 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 import java.util.function.LongSupplier;
 
+/**
+ * The work areas of a crook holder's own nodes nearby, nearest first, drawn through {@link NodeRanges}; the area being
+ * edited is drawn as such, and one area is drawn in full ({@link #focus}). A client that draws areas itself gets more
+ * of them than one shown display entities.
+ */
 public final class NodeOutline {
   public static final String CHANNEL = "golemancy-node-outline";
   public static final int DURATION_TICKS = 200;
-  private static final int MAX_BOXES = 24;
+  static final int MAX_DRAWN = 24;
+  static final int MAX_DISPLAYED = 6;
   private static final double RANGE = 32D;
   private static final long TICK_MILLIS = 50L;
   private static final int REFRESH_MARGIN_TICKS = 10;
-  private static final Rgb WHITE = Rgb.of(0xFFFFFF);
 
-  private final Function<DyeColor, BlockStateRef> blocks;
+  private final NodeRanges ranges;
   private final LongSupplier clock;
   private final Map<UUID, Map<NodeKey, Outlined>> outlined = new ConcurrentHashMap<>();
   private final Map<UUID, NodeKey> selected = new ConcurrentHashMap<>();
 
   public NodeOutline() {
-    this(NodeOutline::glass, System::currentTimeMillis);
+    this(new NodeRanges(CHANNEL), System::currentTimeMillis);
   }
 
-  NodeOutline(Function<DyeColor, BlockStateRef> blocks, LongSupplier clock) {
-    this.blocks = Objects.requireNonNull(blocks);
+  NodeOutline(NodeRanges ranges, LongSupplier clock) {
+    this.ranges = Objects.requireNonNull(ranges);
     this.clock = Objects.requireNonNull(clock);
-  }
-
-  public static BlockStateRef glass(DyeColor channel) {
-    Id glass = Id.minecraft((channel == null ? DyeColor.WHITE : channel).id() + "_stained_glass");
-    return AdaptApi.platform().host().items().blockState(glass);
   }
 
   public void update(PlayerRef viewer, NodeIndex index, int pollTicks) {
     UUID viewerId = viewer.uuid();
     Loc location = viewer.location();
+    NodeKey editing = selected.get(viewerId);
     List<NodeIndex.Entry> nearby = new ArrayList<>(index.near(viewer.world().uid(), location.x(), location.y(), location.z(), RANGE));
     nearby.removeIf((NodeIndex.Entry entry) -> !entry.record().owner().equals(viewerId));
-    nearby.sort(Comparator.comparingDouble((NodeIndex.Entry entry) -> entry.key().distanceSquared(location.x(), location.y(), location.z())));
+    nearby.sort(Comparator.comparing((NodeIndex.Entry entry) -> !entry.key().equals(editing))
+        .thenComparingDouble((NodeIndex.Entry entry) -> entry.key().distanceSquared(location.x(), location.y(), location.z())));
+    boolean draws = MarkPort.current().renders(viewer);
+    int limit = draws ? MAX_DRAWN : MAX_DISPLAYED;
     Map<NodeKey, Outlined> previous = outlined.computeIfAbsent(viewerId, (UUID ignored) -> new HashMap<>());
     Map<NodeKey, Outlined> next = new HashMap<>();
     long now = clock.getAsLong();
-    for (int position = 0; position < Math.min(MAX_BOXES, nearby.size()); position++) {
-      NodeIndex.Entry entry = nearby.get(position);
-      boolean editing = entry.key().equals(selected.get(viewerId));
+    List<NodeIndex.Entry> drawn = nearby.subList(0, Math.min(limit, nearby.size()));
+    NodeKey focus = draws ? null : focus(drawn, editing, location);
+    for (NodeIndex.Entry entry : drawn) {
+      boolean edited = entry.key().equals(editing);
+      boolean focused = entry.key().equals(focus);
       Outlined shown = previous.get(entry.key());
-      if (shown == null || shown.editing() != editing || !sameShape(shown.record(), entry.record())
+      if (shown == null || shown.edited() != edited || shown.focused() != focused || !sameShape(shown.record(), entry.record())
           || now >= shown.expiresAt() - (pollTicks + REFRESH_MARGIN_TICKS) * TICK_MILLIS) {
-        clear(viewerId, entry.key());
-        shown = new Outlined(entry.key(), entry.record(), now + DURATION_TICKS * TICK_MILLIS, editing);
-        showBox(viewer, shown);
+        shown = new Outlined(entry.key(), entry.record(), now + DURATION_TICKS * TICK_MILLIS, edited, focused);
+        show(viewer, shown);
       }
       next.put(entry.key(), shown);
     }
     for (NodeKey key : previous.keySet()) {
       if (!next.containsKey(key)) {
-        clear(viewerId, key);
+        ranges.clear(viewerId, key(key));
       }
     }
     outlined.put(viewerId, next);
@@ -81,7 +81,7 @@ public final class NodeOutline {
   public void forget(UUID viewer) {
     selected.remove(viewer);
     if (outlined.remove(viewer) != null) {
-      MarkViews.clearViewer(CHANNEL, viewer);
+      ranges.clearViewer(viewer);
     }
   }
 
@@ -89,7 +89,7 @@ public final class NodeOutline {
     selected.clear();
     outlined.clear();
     if (AdaptApi.isRunning()) {
-      MarkViews.clearChannel(CHANNEL);
+      ranges.clearAll();
     }
   }
 
@@ -101,32 +101,52 @@ public final class NodeOutline {
     }
   }
 
-  private void showBox(PlayerRef viewer, Outlined target) {
-    NodeCuboid area = target.editing() ? target.record().area() : NodeArea.area(target.record());
+  /**
+   * The area drawn in full: the one being edited, else the smallest one the viewer stands in, else the nearest.
+   * {@code drawn} is nearest first.
+   */
+  static NodeKey focus(List<NodeIndex.Entry> drawn, NodeKey editing, Loc viewer) {
+    NodeKey inside = null;
+    int smallest = Integer.MAX_VALUE;
+    for (NodeIndex.Entry entry : drawn) {
+      if (entry.key().equals(editing)) {
+        return editing;
+      }
+      NodeCuboid area = NodeArea.area(entry.record());
+      int[] center = NodeArea.center(entry.key());
+      double x = viewer.x() - center[0];
+      double y = viewer.y() - center[1];
+      double z = viewer.z() - center[2];
+      boolean within = x >= area.minX() && x < area.minX() + area.spanX() && y >= area.minY() && y < area.minY() + area.spanY()
+          && z >= area.minZ() && z < area.minZ() + area.spanZ();
+      if (within && area.volume() < smallest) {
+        smallest = area.volume();
+        inside = entry.key();
+      }
+    }
+    if (inside != null) {
+      return inside;
+    }
+    return drawn.isEmpty() ? null : drawn.getFirst().key();
+  }
+
+  /** Shows the area as the node works it, or while edited as stored, standing on the block the node faces. */
+  private void show(PlayerRef viewer, Outlined target) {
+    NodeCuboid area = target.edited() ? target.record().area() : NodeArea.area(target.record());
     int[] center = NodeArea.center(target.key());
-    Loc minimum = new Loc(viewer.world(), center[0] + area.minX(), center[1] + area.minY(), center[2] + area.minZ());
-    Vec3 size = new Vec3(area.spanX(), area.spanY(), area.spanZ());
-    BlockStateRef glass = blocks.apply(target.record().channel());
-    String id = boxKey(target.key());
-    Rgb glow = target.editing() ? target.record().channel() == null ? WHITE : target.record().channel().color() : null;
-    MarkViews.cuboid(CHANNEL, id + "-outside", viewer, minimum, size, glass, glow, false, DURATION_TICKS);
-    MarkViews.cuboid(CHANNEL, id + "-inside", viewer, minimum, size, glass, glow, true, DURATION_TICKS);
+    ranges.show(viewer, key(target.key()), new Loc(viewer.world(), center[0], center[1], center[2]),
+        new Vec3(area.minX(), area.minY(), area.minZ()), new Vec3(area.spanX(), area.spanY(), area.spanZ()),
+        target.record().channel(), target.edited(), target.focused(), DURATION_TICKS);
   }
 
-
-  private static String boxKey(NodeKey key) {
+  private static String key(NodeKey key) {
     return key.x() + ":" + key.y() + ":" + key.z() + ":" + key.face();
-  }
-
-  private static void clear(UUID viewer, NodeKey key) {
-    MarkViews.clearViewerKey(CHANNEL, boxKey(key) + "-outside", viewer);
-    MarkViews.clearViewerKey(CHANNEL, boxKey(key) + "-inside", viewer);
   }
 
   private static boolean sameShape(NodeRecord drawn, NodeRecord current) {
     return drawn.area().equals(current.area()) && drawn.channel() == current.channel();
   }
 
-  private record Outlined(NodeKey key, NodeRecord record, long expiresAt, boolean editing) {
+  record Outlined(NodeKey key, NodeRecord record, long expiresAt, boolean edited, boolean focused) {
   }
 }

@@ -94,7 +94,7 @@ public final class StoneListener extends PairAbility<StoneListener.Config> {
       Box box = entity.boundingBox();
       ViewerDisplayPort.current().showCuboid(getId().toString(), "mob-" + entity.entityId(), player,
           new Loc(at.world(), box.minX(), box.minY(), box.minZ()), new Vec3(box.widthX(), box.height(), box.widthZ()),
-          outline, RED, false, ticks);
+          outline, RED, ticks);
       shown++;
     }
     return shown > 0 ? Outcome.INSTANT : Outcome.MISSED;

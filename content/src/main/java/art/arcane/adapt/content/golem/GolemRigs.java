@@ -16,9 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-/** Display-entity looks shared by golem effects: rings of glass panels, bars between two points and ground waves. */
+/** Display-entity looks shared by golem effects: rings of thin solid bars, bars between two points and ground waves. */
 public final class GolemRigs {
-  public static final Id ANIMUS_GLASS = Id.minecraft("cyan_stained_glass");
+  public static final Id ANIMUS_BLOCK = Id.minecraft("diamond_block");
   public static final Brightness LIT = new Brightness(15, 15);
   private static final double REACH = 48D;
   private static final Vec3 MIDDLE = new Vec3(0.5D, 0.5D, 0.5D);
@@ -46,7 +46,7 @@ public final class GolemRigs {
     return Quat.axisAngle((float) Math.cos(yaw), 0F, (float) Math.sin(yaw), (float) Math.toRadians(degrees));
   }
 
-  /** A ring of {@code count} thin {@code block} panels in {@code rig}, posed by the caller step by step. */
+  /** A ring of {@code count} thin {@code block} bars in {@code rig}, posed by the caller step by step. */
   public static final class Hoop {
     private final DisplayRig rig;
     private final List<DisplayRef> panels;

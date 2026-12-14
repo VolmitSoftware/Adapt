@@ -56,18 +56,19 @@ public final class WorldLayers {
         hooked = true;
     }
 
-    /** Draws marks, entity outlines, bolt trails and shockwave rings, then every layer; a failing layer is removed so it cannot break the frame again. */
+    /** Draws marks, work areas, entity outlines, bolt trails and shockwave rings, then every layer; a failing layer is removed so it cannot break the frame again. */
     public static void render(Frame frame) {
         try {
             List<ClientMark> marks = MarkClient.visible();
             List<double[]> lines = new ArrayList<>(WorldLines.of(marks, WaveClient.rings()));
             EntityLines.add(lines, frame.partialTick());
             AimArc.add(lines, frame.partialTick());
-            List<WorldMeshes.Batch> batches = WorldMeshes.frame(frame.cameraX(), frame.cameraY(), frame.cameraZ(), frame.partialTick());
+            List<WorldMeshes.Batch> batches = new ArrayList<>(WorldMeshes.frame(frame.cameraX(), frame.cameraY(), frame.cameraZ(),
+                    frame.partialTick()));
+            AreaVolumes.frame(batches, lines, frame.cameraX(), frame.cameraY(), frame.cameraZ(), frame.partialTick());
             WorldMeshes.Batch ribbons = lines.isEmpty() ? null
                     : LineRibbons.build(lines, frame.cameraX(), frame.cameraY(), frame.cameraZ(), WorldDraw.view());
             if (ribbons != null) {
-                batches = new ArrayList<>(batches);
                 batches.add(ribbons);
             }
             WorldDraw.meshes(frame, batches);

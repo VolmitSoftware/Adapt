@@ -310,7 +310,7 @@ class NodeServiceTest extends AdaptTestBase {
     verify(bundle.hitbox()).remove();
     verify(bundle.label()).remove();
     verify(world, never()).dropItemNaturally(any(Vec3.class), any(ItemRef.class));
-    verify(reveal).nodeGone(key);
+    verify(reveal).nodeRemoved(key);
   }
 
   @ParameterizedTest
@@ -341,7 +341,7 @@ class NodeServiceTest extends AdaptTestBase {
     verify(bundle.hitbox(), never()).remove();
     verify(bundle.label(), never()).remove();
     verify(world, never()).dropItemNaturally(any(Vec3.class), any(ItemRef.class));
-    verify(reveal, never()).nodeGone(key);
+    verify(reveal, never()).nodeRemoved(key);
   }
 
   @Test
@@ -393,7 +393,7 @@ class NodeServiceTest extends AdaptTestBase {
     assertThat(service.renderer().bundle(key)).isEmpty();
     verify(owner.inventory()).addItem(nodeItems.get(type));
     verify(world, never()).dropItemNaturally(any(Vec3.class), any(ItemRef.class));
-    verify(reveal).nodeGone(key);
+    verify(reveal).nodeRemoved(key);
   }
 
   @Test

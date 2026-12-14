@@ -54,6 +54,12 @@ public final class ModMarkPort implements MarkPort {
     }
 
     @Override
+    public boolean area(String channel, String key, PlayerRef viewer, Loc minimum, Vec3 size, MarkStyle style,
+                        int durationTicks) {
+        return marks.area(channel, key, viewer, minimum, size, style, durationTicks);
+    }
+
+    @Override
     public boolean line(String channel, String key, PlayerRef viewer, Loc start, Loc end, MarkStyle style,
                         int durationTicks) {
         return marks.line(channel, key, viewer, start, end, style, durationTicks);

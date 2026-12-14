@@ -167,6 +167,22 @@ public final class WorldMeshes {
             return this;
         }
 
+        /** A copy at {@code share} of its strength, drawn in toward its centre as it weakens and moved by {@code shift}. */
+        public Mesh released(double share, Vec3 shift) {
+            double strength = Math.max(0.0D, Math.min(1.0D, share));
+            double size = 0.8D + 0.2D * strength;
+            Mesh mesh = blend(this, this, 0.0D);
+            mesh.center = center.add(shift.x(), shift.y(), shift.z());
+            for (int index = 0; index < mesh.radii.length; index++) {
+                mesh.radii[index] *= size;
+            }
+            for (int index = 0; index < mesh.heights.length; index++) {
+                mesh.heights[index] *= size;
+            }
+            mesh.alpha = alpha * strength;
+            return mesh;
+        }
+
         /** The rows of the texture a sprite or lathe shows, as fractions of its height. */
         public Mesh rows(double top, double bottom) {
             for (int index = 0; index < vs.length; index++) {
@@ -273,6 +289,12 @@ public final class WorldMeshes {
             }
             entry.current = mesh;
         }
+    }
+
+    /** Whether something showed a surface under {@code key} during this tick. */
+    public static boolean showing(Object key) {
+        Entry entry = ENTRIES.get(key);
+        return entry != null && entry.shown == clock;
     }
 
     /**

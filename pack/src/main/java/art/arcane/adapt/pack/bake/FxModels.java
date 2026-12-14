@@ -132,6 +132,9 @@ public final class FxModels {
         list.add(new Card("soul_flame", "soul_flame", true, false, true));
         list.add(new Card("ripple", "ripple", false, true, true));
         list.add(new Card("crack", "crack", false, true, true));
+        list.add(new Card("range_curtain", "range_curtain", false, false, true));
+        list.add(new Card("range_edge", "range_edge", false, false, true));
+        list.add(new Card("range_corner", "range_corner", false, false, true));
         return List.copyOf(list);
     }
 

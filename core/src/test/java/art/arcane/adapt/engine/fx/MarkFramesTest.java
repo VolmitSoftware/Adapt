@@ -77,6 +77,27 @@ class MarkFramesTest {
   }
 
   @Test
+  void anAreaReachesACapableViewerAsItsOwnKindAndAnEmptyOneIsRefused() {
+    Loc minimum = new Loc(world, -2.0D, 63.0D, -2.0D);
+    MarkStyle style = new MarkStyle(Rgb.of(0x169C9C), 1.0F, 2.5F, true, false);
+
+    boolean shown = MarkFrames.INSTANCE.area("demo:area", "a", capable, minimum, new Vec3(5.0D, 3.0D, 7.0D), style, 200);
+    boolean refused = MarkFrames.INSTANCE.area("demo:area", "a", vanilla, minimum, new Vec3(5.0D, 3.0D, 7.0D), style, 200);
+    boolean flat = MarkFrames.INSTANCE.area("demo:area", "b", capable, minimum, new Vec3(5.0D, 0.0D, 7.0D), style, 200);
+
+    assertThat(shown).isTrue();
+    assertThat(refused).isFalse();
+    assertThat(flat).isFalse();
+    assertThat(transport.frames).hasSize(1);
+    FxFrame.Mark mark = (FxFrame.Mark) transport.frames.get(0);
+    assertThat(mark.kind()).isEqualTo(FxFrame.Mark.Kind.AREA);
+    assertThat(mark.a()).isEqualTo(new Vec3(-2.0D, 63.0D, -2.0D));
+    assertThat(mark.b()).isEqualTo(new Vec3(5.0D, 3.0D, 7.0D));
+    assertThat(mark.color()).isEqualTo(0x169C9C);
+    assertThat(mark.alpha()).isEqualTo(1.0F);
+  }
+
+  @Test
   void aMarkInAnotherWorldIsRefused() {
     Loc elsewhere = new Loc(mock(WorldRef.class), 0.0D, 0.0D, 0.0D);
 

@@ -2226,7 +2226,7 @@ class GolemRegistryTest extends AdaptTestBase {
     doAnswer(invocation -> order.add("remove")).when(golem).remove();
     int detachedBefore = lifecycle.kinds().size();
 
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
 
     assertThat(order).containsExactly("save PACKED", "remove");
     assertThat(lifecycle.kinds().subList(detachedBefore, lifecycle.kinds().size())).containsExactly(RecordingGolemLifecycle.Kind.DETACHED);
@@ -2268,8 +2268,8 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemHandle waitingHandle = registry.handle(waiting).orElseThrow();
     platform.join(OWNER, roster);
 
-    assertThat(registry.pack(missingHandle).join()).isEmpty();
-    assertThat(registry.pack(waitingHandle).join()).isEmpty();
+    assertThat(registry.pack(missingHandle, CompletableFuture.completedFuture(null), 0L).join()).isEmpty();
+    assertThat(registry.pack(waitingHandle, CompletableFuture.completedFuture(null), 0L).join()).isEmpty();
 
     verify(missing, never()).remove();
     verify(waiting, never()).remove();
@@ -2285,7 +2285,7 @@ class GolemRegistryTest extends AdaptTestBase {
     int changesBefore = platform.changes(OWNER);
     items.when(() -> GolemItems.dormantGolem(any(DormantGolem.class))).thenThrow(new IllegalStateException("model broken"));
 
-    assertThatThrownBy(() -> registry.pack(handle).join()).hasMessage("model broken");
+    assertThatThrownBy(() -> registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join()).hasMessage("model broken");
 
     verify(golem, never()).remove();
     assertThat(registry.handle(golem)).isPresent();
@@ -2300,7 +2300,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemRoster roster = onlineOwner();
     MobRef golem = golem(new AtomicReference<>(at(3, 64, 3)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     MobRef body = golem(new AtomicReference<>(at(9, 64, 9)));
     platform.spawns.add(body);
 
@@ -2320,7 +2320,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemRoster roster = onlineOwner();
     MobRef golem = golem(new AtomicReference<>(at(3, 64, 3)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     MobRef body = golem(new AtomicReference<>(at(9, 64, 9)));
     doThrow(new IllegalStateException("remove failed")).when(body).remove();
     platform.spawns.add(body);
@@ -2342,7 +2342,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemRoster roster = onlineOwner();
     MobRef golem = golem(new AtomicReference<>(at(3, 64, 3)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     platform.spawns.add(golem(new AtomicReference<>(at(9, 64, 9))));
     AtomicBoolean failedOnce = new AtomicBoolean();
     platform.rosterListener = changed -> {
@@ -2367,7 +2367,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
     platform.checkpoint = new CompletableFuture<>();
 
-    CompletableFuture<Optional<GolemRegistry.Packing>> packing = registry.pack(handle);
+    CompletableFuture<Optional<GolemRegistry.Packing>> packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L);
 
     verify(golem, never()).remove();
     verify(golem).setInvulnerable(true);
@@ -2388,7 +2388,7 @@ class GolemRegistryTest extends AdaptTestBase {
     MobRef golem = golem(new AtomicReference<>(at(0, 64, 0)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
     platform.checkpoint = new CompletableFuture<>();
-    CompletableFuture<Optional<GolemRegistry.Packing>> packing = registry.pack(handle);
+    CompletableFuture<Optional<GolemRegistry.Packing>> packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L);
     platform.refusing.add(golem);
     platform.checkpoint.complete(null);
 
@@ -2413,7 +2413,7 @@ class GolemRegistryTest extends AdaptTestBase {
     MobRef golem = golem(new AtomicReference<>(at(0, 64, 0)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
     platform.checkpoint = new CompletableFuture<>();
-    CompletableFuture<Optional<GolemRegistry.Packing>> packing = registry.pack(handle);
+    CompletableFuture<Optional<GolemRegistry.Packing>> packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L);
     golem.data().set(DataKey.of(Id.of("adapt", "golem_packing_token"), DataCodecs.STRING), "another transfer");
 
     platform.checkpoint.complete(null);
@@ -2431,7 +2431,7 @@ class GolemRegistryTest extends AdaptTestBase {
     when(golem.isAware()).thenReturn(true);
     when(golem.canPickupItems()).thenReturn(true);
     platform.checkpoint = new CompletableFuture<>();
-    registry.pack(handle);
+    registry.pack(handle, CompletableFuture.completedFuture(null), 0L);
     platform.refusing.add(golem);
     platform.checkpoint.completeExceptionally(new IllegalStateException("disk full"));
     platform.refusing.remove(golem);
@@ -2450,7 +2450,7 @@ class GolemRegistryTest extends AdaptTestBase {
     MobRef golem = golem(new AtomicReference<>(at(0, 64, 0)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
     platform.checkpoint = new CompletableFuture<>();
-    registry.pack(handle);
+    registry.pack(handle, CompletableFuture.completedFuture(null), 0L);
     GolemRoster recovered = Json.fromJson(Json.toJson(roster, false), GolemRoster.class);
     platform.rosters.put(OWNER, recovered);
     registry = new GolemRegistry(platform, settings::get, lifecycle);
@@ -2470,7 +2470,7 @@ class GolemRegistryTest extends AdaptTestBase {
     when(golem.canPickupItems()).thenReturn(true);
     GolemRoster beforePacking = Json.fromJson(Json.toJson(roster, false), GolemRoster.class);
     platform.checkpoint = new CompletableFuture<>();
-    registry.pack(handle);
+    registry.pack(handle, CompletableFuture.completedFuture(null), 0L);
     platform.rosters.put(OWNER, beforePacking);
     registry = new GolemRegistry(platform, settings::get, lifecycle);
 
@@ -2488,7 +2488,7 @@ class GolemRegistryTest extends AdaptTestBase {
     MobRef golem = golem(new AtomicReference<>(at(0, 64, 0)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
     platform.checkpoint = new CompletableFuture<>();
-    CompletableFuture<Optional<GolemRegistry.Packing>> packing = registry.pack(handle);
+    CompletableFuture<Optional<GolemRegistry.Packing>> packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L);
 
     platform.checkpoint.completeExceptionally(new IllegalStateException("disk full"));
 
@@ -2505,7 +2505,7 @@ class GolemRegistryTest extends AdaptTestBase {
     MobRef golem = golem(new AtomicReference<>(at(0, 64, 0)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
     platform.checkpoint = new CompletableFuture<>();
-    CompletableFuture<Optional<GolemRegistry.Packing>> packing = registry.pack(handle);
+    CompletableFuture<Optional<GolemRegistry.Packing>> packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L);
     platform.refusing.add(golem);
 
     platform.checkpoint.completeExceptionally(new IllegalStateException("disk full"));
@@ -2521,7 +2521,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemRoster roster = onlineOwner();
     MobRef golem = golem(new AtomicReference<>(at(0, 64, 0)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     platform.refusing.add(owner);
 
     registry.deliverPacked(owner, packing.packed(), packing.item());
@@ -2551,7 +2551,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemRoster roster = onlineOwner();
     MobRef golem = golem(new AtomicReference<>(at(0, 64, 0)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
-    GolemRegistry.Packing first = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing first = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     assertThat(roster.unstow(handle.id(), GolemRoster.Status.PACKED, first.packed().state())).isTrue();
     assertThat(roster.stow(handle.id(), GolemRoster.Status.PACKED, first.snapshot().toPackedJson(UUID.randomUUID()))).isTrue();
     assertThat(roster.unstow(handle.id(), GolemRoster.Status.PACKED, first.packed().state())).isFalse();
@@ -2569,7 +2569,7 @@ class GolemRegistryTest extends AdaptTestBase {
       }
     };
 
-    assertThatThrownBy(() -> registry.pack(handle).join()).hasMessage("save refused");
+    assertThatThrownBy(() -> registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join()).hasMessage("save refused");
 
     verify(golem, never()).remove();
     assertThat(registry.handle(golem)).isPresent();
@@ -2600,7 +2600,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
     doThrow(new IllegalStateException("removal refused")).when(golem).remove();
 
-    assertThatThrownBy(() -> registry.pack(handle).join()).hasRootCauseMessage("removal refused");
+    assertThatThrownBy(() -> registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join()).hasRootCauseMessage("removal refused");
 
     assertThat(registry.handle(golem)).isPresent();
     assertThat(roster.golem(handle.id()).orElseThrow().status()).isEqualTo(GolemRoster.Status.ACTIVE);
@@ -2613,7 +2613,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
     when(golem.isPlayerCreated()).thenThrow(new IllegalStateException("traits unreadable"));
 
-    assertThatThrownBy(() -> registry.pack(handle).join()).hasMessage("traits unreadable");
+    assertThatThrownBy(() -> registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join()).hasMessage("traits unreadable");
 
     verify(golem, never()).remove();
     assertThat(registry.handle(golem)).isPresent();
@@ -2627,7 +2627,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
     platform.ownsEntities = false;
 
-    assertThatThrownBy(() -> registry.pack(handle).join()).isInstanceOf(IllegalStateException.class);
+    assertThatThrownBy(() -> registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join()).isInstanceOf(IllegalStateException.class);
     verify(golem, never()).remove();
   }
 
@@ -2640,7 +2640,7 @@ class GolemRegistryTest extends AdaptTestBase {
     handle.setEssence(12D);
     handle.setRunes(List.of(new GolemRune(GolemRuneType.MIGHT, 2)));
     handle.addKills(7L);
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     Loc spot = at(30, 70, 30);
     MobRef body = golem(new AtomicReference<>(spot));
     platform.spawns.add(body);
@@ -2676,7 +2676,7 @@ class GolemRegistryTest extends AdaptTestBase {
     MobRef golem = golem(new AtomicReference<>(at(3, 64, 3)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.GATHERER);
     GolemState prePackChunk = GolemState.read(golem).orElseThrow();
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     Loc spot = at(30, 70, 30);
     MobRef body = golem(new AtomicReference<>(spot));
     platform.spawns.add(body);
@@ -2704,7 +2704,7 @@ class GolemRegistryTest extends AdaptTestBase {
     MobRef golem = golem(new AtomicReference<>(at(3, 64, 3)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.GATHERER);
     GolemState prePackChunk = GolemState.read(golem).orElseThrow();
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     Loc spot = at(30, 70, 30);
     MobRef body = golem(new AtomicReference<>(spot));
     platform.spawns.add(body);
@@ -2752,7 +2752,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemRoster roster = onlineOwner();
     MobRef golem = golem(new AtomicReference<>(at(3, 64, 3)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     PackedGolem stale = new PackedGolem(handle.id(), OWNER, packing.snapshot().withoutCargo().toJson().replace("\"takenAt\"", "\"takenAt\" "));
     int changesBefore = platform.changes(OWNER);
 
@@ -2771,7 +2771,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemRoster roster = onlineOwner();
     MobRef golem = golem(new AtomicReference<>(at(3, 64, 3)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     MobRef body = golem(new AtomicReference<>(at(9, 64, 9)));
     when(body.isValid()).thenReturn(false);
     platform.spawns.add(body);
@@ -2791,7 +2791,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemRoster roster = onlineOwner();
     MobRef golem = golem(new AtomicReference<>(at(3, 64, 3)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     MobRef body = golem(new AtomicReference<>(at(9, 64, 9)));
     platform.spawns.add(body);
 
@@ -2830,7 +2830,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemRoster roster = onlineOwner();
     MobRef golem = golem(new AtomicReference<>(at(3, 64, 3)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     GolemRegistry.Restore request = new GolemRegistry.Restore(packing.packed(), GolemRoster.Status.PACKED);
     platform.ownsLocations = false;
     assertThatThrownBy(() -> registry.awaken(owner, at(9, 64, 9), request, mob -> {
@@ -2869,7 +2869,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemRoster roster = onlineOwner();
     MobRef golem = golem(new AtomicReference<>(at(3, 64, 3)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     MobRef body = golem(new AtomicReference<>(at(9, 64, 9)));
     platform.spawns.add(body);
     lifecycle.awakeFailure = new IllegalStateException("brain refused");
@@ -3383,7 +3383,7 @@ class GolemRegistryTest extends AdaptTestBase {
     items.when(GolemItems::masterworkHeart).thenReturn(heart);
     registry.designate(handle, 1);
 
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
 
     assertThat(packing.snapshot().masterwork()).isTrue();
     assertThat(GolemSnapshot.fromJson(packing.packed().state()).orElseThrow().masterwork()).isTrue();
@@ -3627,7 +3627,7 @@ class GolemRegistryTest extends AdaptTestBase {
     handle.equip(GolemEquipmentSlot.HELMET, helmet);
     handle.equip(GolemEquipmentSlot.MAIN_HAND, sword);
 
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     GolemSnapshot saved = GolemSnapshot.fromJson(packing.packed().state()).orElseThrow();
 
     assertThat(saved.equipment()).containsAllEntriesOf(handle.state().equipment());
@@ -3708,7 +3708,7 @@ class GolemRegistryTest extends AdaptTestBase {
     MobRef bone = skeleton(new AtomicReference<>(at(0, 64, 0)));
     GolemHandle handle = registry.bind(owner, bone, GolemBody.BONE, GolemCoreType.GUARDIAN);
     handle.equip(GolemEquipmentSlot.HELMET, GolemTestItems.stack(Id.minecraft("iron_helmet"), 1));
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
 
     registry.revokeBones(OWNER);
     GolemRoster restored = Json.fromJson(Json.toJson(roster, false), GolemRoster.class);
@@ -3729,7 +3729,7 @@ class GolemRegistryTest extends AdaptTestBase {
     onlineOwner();
     MobRef bone = skeleton(new AtomicReference<>(at(0, 64, 0)));
     GolemHandle handle = registry.bind(owner, bone, GolemBody.BONE, GolemCoreType.GUARDIAN);
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     PlayerInventoryRef inventory = mock(PlayerInventoryRef.class);
     when(owner.inventory()).thenReturn(inventory);
     when(owner.location()).thenReturn(at(4, 64, 4));

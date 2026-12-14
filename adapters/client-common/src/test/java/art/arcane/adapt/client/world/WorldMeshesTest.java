@@ -77,6 +77,36 @@ class WorldMeshesTest {
     }
 
     @Test
+    void shouldReleaseACopyThatFadesDrawsInAndFollows() {
+        WorldMeshes.Mesh disc = WorldMeshes.disc(TEXTURE, new Vec3(0.0D, 0.0D, 0.0D), 1.0D, 2.0D).segments(4);
+        WorldMeshes.show("a", disc.released(0.5D, new Vec3(3.0D, 0.0D, 0.0D)));
+
+        WorldMeshes.Batch batch = WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F).get(0);
+        float[] vertices = BatchPoints.fromCamera(batch, 0.0D, 0.0D, 0.0D);
+        double far = 0.0D;
+        for (int vertex = 0; vertex < vertices.length / WorldMeshes.STRIDE; vertex++) {
+            double x = vertices[vertex * WorldMeshes.STRIDE] - 3.0D;
+            double z = vertices[vertex * WorldMeshes.STRIDE + 2];
+            far = Math.max(far, Math.sqrt(x * x + z * z));
+        }
+        assertEquals(1.8D, far, 1.0E-5D);
+        assertEquals(128, batch.colors()[0] >>> 24);
+        WorldMeshes.clear();
+        WorldMeshes.show("b", disc);
+        assertEquals(255, WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F).get(0).colors()[0] >>> 24);
+    }
+
+    @Test
+    void shouldKnowWhatWasShownThisTick() {
+        WorldMeshes.show("a", WorldMeshes.sprite(TEXTURE, new Vec3(0.0D, 0.0D, 0.0D), 1.0D, 1.0D));
+
+        assertTrue(WorldMeshes.showing("a"));
+        assertTrue(!WorldMeshes.showing("b"));
+        WorldMeshes.tick();
+        assertTrue(!WorldMeshes.showing("a"));
+    }
+
+    @Test
     void shouldDropAMeshNotShownAgain() {
         WorldMeshes.show("a", WorldMeshes.sprite(TEXTURE, new Vec3(0.0D, 0.0D, 0.0D), 1.0D, 1.0D));
         WorldMeshes.tick();

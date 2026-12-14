@@ -33,6 +33,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -46,6 +47,8 @@ final class LivePlinthPlatform implements PlinthPlatform {
   private static final double POP_SPEED = 0.2D;
   private static final float DENY_VOLUME = 0.7F;
   private static final float DENY_PITCH = 1F;
+  private static final double RIG_REACH = 48D;
+  private static final float ARRIVAL_VOLUME = 0.7F;
   private final Supplier<PlinthHost> host;
   private final InfusionVisuals visuals;
 
@@ -148,6 +151,13 @@ final class LivePlinthPlatform implements PlinthPlatform {
   }
 
   @Override
+  public @Nullable DisplayRig rig(Loc at, int lifetimeTicks) {
+    PlinthHost active = host.get();
+    ContentComponent owner = active == null ? null : active.component();
+    return owner == null ? null : DisplayRig.open(owner, at, RIG_REACH, lifetimeTicks, FxKind.FUNCTIONAL, null, (PlayerRef viewer) -> true);
+  }
+
+  @Override
   public void drop(Loc at, ItemRef item) {
     at.world().dropItemNaturally(at.position(), item);
   }
@@ -236,7 +246,7 @@ final class LivePlinthPlatform implements PlinthPlatform {
             case STARTED -> {
               ContentComponent owner = active.component();
               if (owner != null && fx.viewerCount() > 0) {
-                GolemRigs.wave(owner, at, InfusionVortex.PLINTH_HEIGHT, GolemRigs.ANIMUS_GLASS, 20, 0.4D,
+                GolemRigs.wave(owner, at, InfusionVortex.PLINTH_HEIGHT, GolemRigs.ANIMUS_BLOCK, 20, 0.4D,
                     InfusionVortex.PEDESTAL_RADIUS + 0.3D, 10, FxKind.AESTHETIC, cause, DisplayRig::fallbackViewer);
               }
               fx.sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.6F, 1.4F);
@@ -258,6 +268,14 @@ final class LivePlinthPlatform implements PlinthPlatform {
   @Override
   public void collide(Loc center, InfusionTint tint, PlayerRef cause) {
     visuals.collide(center, tint, cause);
+  }
+
+  @Override
+  public void arrived(Loc core, float pitch, PlayerRef cause) {
+    PlinthHost active = host.get();
+    if (active != null) {
+      active.fx(core, FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause).sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, ARRIVAL_VOLUME, pitch);
+    }
   }
 
   @Override

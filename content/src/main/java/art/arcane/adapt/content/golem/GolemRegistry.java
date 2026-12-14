@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.golem;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.player.Experience;
@@ -44,6 +45,7 @@ import java.util.OptionalLong;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ThreadLocalRandom;
@@ -57,6 +59,7 @@ import java.util.function.Supplier;
 
 public final class GolemRegistry extends GolemService {
   private static final long TICK_INTERVAL_MILLIS = 1_000L;
+  private static final int SCALE_EASE_TICKS = 10;
   private static final long PRUNE_INTERVAL_MILLIS = 30_000L;
   private static final DataKey<String> PACKING_TOKEN_KEY = DataKey.of(Id.of("adapt", "golem_packing_token"), DataCodecs.STRING);
   private static final DataKey<Byte> PACKING_KEY = DataKey.of(Id.of("adapt", "golem_packing"), DataCodecs.BYTE);
@@ -71,6 +74,7 @@ public final class GolemRegistry extends GolemService {
   private final Map<UUID, Set<UUID>> entitiesByOwner = new ConcurrentHashMap<>();
   private final Set<UUID> pendingPackOwners = ConcurrentHashMap.newKeySet();
   private final Set<UUID> deliveringPacked = ConcurrentHashMap.newKeySet();
+  private final Map<UUID, Long> presentingUntil = new ConcurrentHashMap<>();
   private final Map<UUID, MobRef> packingBodies = new ConcurrentHashMap<>();
   private final Set<UUID> packingRecoveryScheduled = ConcurrentHashMap.newKeySet();
   private final Map<UUID, PackCompletion> packingCompletions = new ConcurrentHashMap<>();
@@ -174,7 +178,10 @@ public final class GolemRegistry extends GolemService {
     UUID worldId = Objects.requireNonNull(at.world()).uid();
     GolemState state = GolemState.create(new GolemState.Seed(UUID.randomUUID(), ownerId, body, core, GolemAnchor.at(at)));
     state.setPreviouslyBound(golem.data().has(BOUND_ONCE_KEY));
+    double shown = ScaleTween.current(golem);
+    GolemScale.clearStep(golem);
     writeBound(golem, state, GolemSnapshot.textName(boundName(owner, body)));
+    ScaleTween.start(golem, shown, GolemScale.clampScale(settings.get().bodyScale(body)), SCALE_EASE_TICKS, Ease.IN_OUT_SINE);
     roster.add(new GolemRoster.Binding(state.id(), body, core, worldId, chunkKey(at), platform.nowMillis()));
     platform.rosterChanged(ownerId);
     if (body == GolemBody.BONE) {
@@ -288,7 +295,12 @@ public final class GolemRegistry extends GolemService {
     }
   }
 
-  public CompletableFuture<Optional<Packing>> pack(GolemHandle handle) {
+  /**
+   * Packs {@code handle}'s golem into a Dormant Golem. The body stays in the world, unaware and unhurt, until the pack is
+   * saved and {@code sealed} has completed, so an effect can close round it first. Until {@link #deliverPacked} runs for
+   * it or {@code presentMillis} pass after the pack completes, the recovery sweep leaves the packed item to the caller.
+   */
+  public CompletableFuture<Optional<Packing>> pack(GolemHandle handle, CompletionStage<?> sealed, long presentMillis) {
     if (handle.isRetired()) {
       return CompletableFuture.completedFuture(Optional.empty());
     }
@@ -329,11 +341,13 @@ public final class GolemRegistry extends GolemService {
           snapshot.cores(), snapshot.runes(), snapshot.health(), maxHealth));
       stowed = known.stow(handle.id(), GolemRoster.Status.PACKED, packed.state());
       if (stowed) {
+        presentingUntil.put(handle.id(), platform.nowMillis() + presentMillis);
         missingWatch.forget(handle.id());
         pendingPackOwners.add(owner);
         platform.rosterChanged(owner);
       }
     } catch (Throwable failure) {
+      presentingUntil.remove(handle.id());
       try {
         restorePackingBody(golem, body);
         forgetPacking(handle.id());
@@ -352,6 +366,13 @@ public final class GolemRegistry extends GolemService {
     }
     Packing packing = new Packing(packed, snapshot, item, at);
     CompletableFuture<Optional<Packing>> completion = new CompletableFuture<>();
+    completion.whenComplete((Optional<Packing> done, Throwable failure) -> {
+      if (failure != null || done.isEmpty()) {
+        presentingUntil.remove(handle.id());
+      } else {
+        presentingUntil.computeIfPresent(handle.id(), (UUID id, Long until) -> platform.nowMillis() + presentMillis);
+      }
+    });
     CompletableFuture<Void> persisted;
     try {
       persisted = platform.checkpoint(owner);
@@ -359,11 +380,14 @@ public final class GolemRegistry extends GolemService {
       finishPack(golem, known, packing, body, completion, failure);
       return completion;
     }
-    persisted.whenComplete((ignored, failure) -> {
-      PackCompletion pending = new PackCompletion(known, packing, body, completion, failure, new AtomicBoolean());
-      packingCompletions.put(handle.id(), pending);
-      schedulePackCompletion(handle.id(), pending);
-    });
+    CompletableFuture<Object> closed = sealed.toCompletableFuture().handle((Object ignored, Throwable failure) -> null);
+    persisted.handle((Void ignored, Throwable failure) -> failure)
+        .thenCombine(closed, (Throwable failure, Object ignored) -> failure)
+        .thenAccept((Throwable failure) -> {
+          PackCompletion pending = new PackCompletion(known, packing, body, completion, failure, new AtomicBoolean());
+          packingCompletions.put(handle.id(), pending);
+          schedulePackCompletion(handle.id(), pending);
+        });
     return completion;
   }
 
@@ -441,12 +465,14 @@ public final class GolemRegistry extends GolemService {
   private static void restorePackingBody(MobRef golem, PackingBody body) {
     golem.data().remove(PACKING_KEY);
     golem.data().remove(PACKING_TOKEN_KEY);
+    golem.setInvisible(false);
     golem.setInvulnerable(body.invulnerable());
     golem.setAware(body.aware());
     golem.setCanPickupItems(body.pickup());
   }
 
   public void deliverPacked(PlayerRef player, PackedGolem packed, ItemRef item) {
+    presentingUntil.remove(packed.golemId());
     Optional<GolemRoster> known = platform.roster(packed.owner());
     if (known.flatMap(roster -> roster.golem(packed.golemId())).flatMap(GolemRoster.GolemEntry::pendingPackedState)
         .filter(packed.state()::equals).isEmpty() || !deliveringPacked.add(packed.golemId())) {
@@ -494,7 +520,7 @@ public final class GolemRegistry extends GolemService {
     boolean pending = false;
     for (GolemRoster.GolemEntry entry : roster.golems()) {
       pending |= entry.pendingPackedState().isPresent();
-      if (packingBodies.containsKey(entry.id())) {
+      if (packingBodies.containsKey(entry.id()) || presenting(entry.id())) {
         continue;
       }
       UUID entity = entityByGolem.get(entry.id());
@@ -515,6 +541,18 @@ public final class GolemRegistry extends GolemService {
     } else {
       pendingPackOwners.remove(owner);
     }
+  }
+
+  private boolean presenting(UUID golem) {
+    Long until = presentingUntil.get(golem);
+    if (until == null) {
+      return false;
+    }
+    if (platform.nowMillis() < until) {
+      return true;
+    }
+    presentingUntil.remove(golem, until);
+    return false;
   }
 
   public GolemSnapshot snapshot(GolemHandle handle) {
@@ -947,8 +985,8 @@ public final class GolemRegistry extends GolemService {
     }
     if (scale != null) {
       GolemScale.clearStepModifier(scale);
-      GolemScale.healStatue(scale, settings.get().bodyScale(state.get().body()));
     }
+    mob.setInvisible(false);
     GolemHandle handle = new GolemHandle(mob, state.get(), platform);
     if (index(handle)) {
       display(mob, handle.state().name().orElse(null));
@@ -1216,10 +1254,14 @@ public final class GolemRegistry extends GolemService {
 
   private void wake(GolemHandle handle) {
     MobRef golem = handle.entity();
-    golem.setAware(true);
     golem.setInvulnerable(false);
     handle.state().setDormant(false);
     handle.flush();
+    GolemSlump.lift(platform, golem, () -> {
+      if (!handle.isRetired() && !handle.state().dormant()) {
+        golem.setAware(true);
+      }
+    });
   }
 
   private boolean putToSleep(GolemHandle handle) {
@@ -1229,6 +1271,7 @@ public final class GolemRegistry extends GolemService {
     golem.stopPathing();
     golem.setInvulnerable(settings.get().dormantInvulnerable());
     handle.state().setDormant(true);
+    GolemSlump.bow(platform, golem);
     return handle.flush();
   }
 
@@ -1414,8 +1457,10 @@ public final class GolemRegistry extends GolemService {
     HostileDamagePool.putUnbound(golem, pool);
     GolemAttribute scale = platform.scaleOf(golem);
     if (scale != null) {
+      double shown = scale.value();
       GolemScale.clearModifier(scale);
       GolemScale.clearStepModifier(scale);
+      ScaleTween.start(golem, shown, ScaleTween.current(golem), SCALE_EASE_TICKS, Ease.IN_OUT_SINE);
     }
     GolemStats.clear(handle);
     golem.setCustomNameJson(null);

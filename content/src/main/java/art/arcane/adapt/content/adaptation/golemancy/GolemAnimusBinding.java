@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxAttach;
@@ -46,8 +47,6 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.world.FlyInPort;
-import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
@@ -60,6 +59,7 @@ import art.arcane.adapt.content.golem.GolemRoster;
 import art.arcane.adapt.content.golem.GolemScale;
 import art.arcane.adapt.content.golem.GolemState;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.golem.ScaleTween;
 import art.arcane.adapt.content.golem.ServantFrame;
 import art.arcane.adapt.content.golem.item.ConfiguredShapedRecipe;
 import art.arcane.adapt.content.golem.item.GolemItems;
@@ -109,6 +109,8 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
   private static final int TICKS_PER_SECOND = 20;
   private static final int SOUND_INTERVAL_TICKS = 10;
   private static final int ACCENT_INTERVAL_TICKS = 4;
+  private static final int RELEASE_TICKS = 8;
+  private static final double HAND_REACH = 0.9D;
   private static final float DENY_VOLUME = 0.7F;
   private static final float DENY_PITCH = 1F;
   private static final List<PlayerPreference<?>> PREFERENCES = List.of(CommonPreferences.ENABLED, GolemancyPreferences.STATUS_LABELS);
@@ -294,16 +296,24 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     HudStatus.duration(owner.uuid(), this, now, ticks * 50L);
     GolemRitualMarker.start(golem, ritual.wasAware());
     golem.setAware(false);
+    ScaleTween running = ScaleTween.running(golem);
+    if (running != null) {
+      running.cancel();
+    }
+    double height = golem.height();
+    double endHeight = height * GolemScale.target(target.body()) / ScaleTween.current(golem);
     FxAttach ribbon = Fx.attach(this, golem, new FxCue(GolemancyDeclarations.CUE_BIND, FxArgs.builder().integer("ticks", ticks)
-        .number("height", golem.height()).entity("from", owner.uuid()).build()), FxKind.AESTHETIC, owner);
+        .number("height", height).number("end", endHeight).entity("from", owner.uuid()).build()), FxKind.AESTHETIC, owner);
+    Loc eye = owner.eyeLocation();
+    Vec3 toward = golem.location().position().add(new Vec3(0D, height * 0.55D, 0D)).subtract(eye.position()).normalize();
+    BindFlight flight = BindFlight.launch(this, core, eye.add(toward.multiply(HAND_REACH)).add(0D, -0.3D, 0D),
+        golem.location(), height, endHeight, ticks, Math.max(4, ticks / 2), owner);
+    ritual.show(RitualLooks.binding(this, golem, ticks, endHeight, owner), flight);
     if (ribbon != null && ribbon.active()) {
       ritual.attach(ribbon);
-      FlyInPort.current().fly(core.copyWithAmount(1), owner.eyeLocation(), golem,
-          new FlyInSpec(1, Math.max(4, ticks / 2), 0.4D, null));
     } else {
-      RitualLooks.Look look = RitualLooks.binding(this, golem, ticks, owner);
-      FxTimeline timeline = ritualTimeline(target, ticks, look);
-      ritual.attach(timeline, look);
+      FxTimeline timeline = ritualTimeline(target, ticks);
+      ritual.attach(timeline);
       timeline.start();
     }
     schedulePulse(ritual);
@@ -326,7 +336,8 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     }
     holdInPlace(ritual);
     ritual.advance();
-    GolemScale.stepTo(ritual.target().golem(), ritual.progress());
+    GolemScale.stepTo(ritual.target().golem(), ritual.shrink());
+    ritual.draw();
     if (ritual.complete()) {
       complete(ritual);
       return;
@@ -381,10 +392,13 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
       deny(target, assessment.withVerdict(BindingVerdict.NOT_ENOUGH_LEVELS));
       return;
     }
+    double shown = ScaleTween.current(golem);
     unwind(ritual);
+    GolemScale.stepTo(golem, 1D);
     if (target.body() == GolemBody.BONE && !GolemState.has(golem) && !ServantFrame.surrender(golem)) {
       refundTithe(owner, assessment.tithe());
       returnCore(ritual);
+      release(golem, shown);
       fizzle(ritual.target().owner(), golem);
       warn(owner, Text.key("adapt.golemancy.binding.interrupted"));
       return;
@@ -396,6 +410,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
       if (!GolemState.has(golem)) {
         refundTithe(owner, assessment.tithe());
         returnCore(ritual);
+        release(golem, shown);
         fizzle(ritual.target().owner(), golem);
         if (target.body() == GolemBody.BONE) {
           ServantFrame.crumble(golem);
@@ -426,7 +441,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
   }
 
   private boolean settle(BindingRitual ritual) {
-    if (!ritual.finish()) {
+    if (!ritual.abandon()) {
       return false;
     }
     forget(ritual);
@@ -587,17 +602,16 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     }
   }
 
-  private FxTimeline ritualTimeline(BindingTarget target, int ticks, RitualLooks.Look look) {
+  private FxTimeline ritualTimeline(BindingTarget target, int ticks) {
     ParticleSpec bodyParticle = bodyParticle(target.body());
-    double height = target.golem().height();
+    MobRef golem = target.golem();
     return timeline(target.golem(), FxKind.AESTHETIC, target.owner())
         .duration(ticks)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24D)
         .frame((fx, tick, progress) -> {
-          look.step(tick, progress);
           if (tick % ACCENT_INTERVAL_TICKS == 0) {
-            fx.particle(bodyParticle, 1, 0D, height * 0.55D, 0D, 0.2D, 0.01D);
+            fx.particle(bodyParticle, 1, 0D, golem.height() * 0.55D, 0D, 0.2D, 0.01D);
           }
           if (tick % SOUND_INTERVAL_TICKS == 0) {
             fx.sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.7F, 0.8F + ((float) progress * 0.8F));
@@ -606,9 +620,17 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
   }
 
   private void fail(BindingRitual ritual) {
+    MobRef golem = ritual.target().golem();
+    double shown = ScaleTween.current(golem);
     if (unwind(ritual)) {
-      fizzle(ritual.target().owner(), ritual.target().golem());
+      release(golem, shown);
+      fizzle(ritual.target().owner(), golem);
     }
+  }
+
+  private static void release(MobRef golem, double shown) {
+    GolemScale.clearStep(golem);
+    ScaleTween.start(golem, shown, ScaleTween.current(golem), RELEASE_TICKS, Ease.IN_OUT_SINE);
   }
 
   private boolean unwind(BindingRitual ritual) {
@@ -625,7 +647,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
             .number("height", golem.height()).entity("from", owner.uuid()).build()), FxPriority.TRANSITION,
         FxKind.AESTHETIC, owner, (FxEmitter fx) -> {
           if (fx.viewerCount() > 0) {
-            GolemRigs.wave(this, golem.location(), golem.height() * 0.55D, GolemRigs.ANIMUS_GLASS, 14, 0.3D, 1.6D, 10,
+            GolemRigs.wave(this, golem.location(), golem.height() * 0.55D, GolemRigs.ANIMUS_BLOCK, 14, 0.3D, 1.6D, 10,
                 FxKind.AESTHETIC, owner, DisplayRig::fallbackViewer);
           }
           fx.burst(bodyParticle(body), 4, 0.3D)

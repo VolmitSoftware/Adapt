@@ -3,6 +3,7 @@ package art.arcane.adapt.bukkit.port;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.client.link.ClientLink;
@@ -15,6 +16,7 @@ import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
 import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.client.protocol.fidelity.FxFrameCodec;
 import art.arcane.adapt.client.server.ClientUiService;
+import art.arcane.adapt.engine.fx.MarkFrames;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.scheduling.J;
@@ -74,6 +76,7 @@ public final class BukkitClientLink implements ClientLink, ScreenPort, PluginMes
     AdaptPorts.install(ClientLink.class, link);
     AdaptPorts.install(FidelityChannels.Transport.class, link.fx);
     AdaptPorts.install(ScreenPort.class, link);
+    AdaptPorts.install(MarkPort.class, MarkFrames.INSTANCE);
     installed = link;
   }
 
@@ -90,6 +93,7 @@ public final class BukkitClientLink implements ClientLink, ScreenPort, PluginMes
     AdaptPorts.uninstall(ClientLink.class);
     AdaptPorts.uninstall(FidelityChannels.Transport.class);
     AdaptPorts.uninstall(ScreenPort.class);
+    AdaptPorts.uninstall(MarkPort.class);
     HandlerList.unregisterAll(link);
     Messenger messenger = link.plugin.getServer().getMessenger();
     messenger.unregisterIncomingPluginChannel(link.plugin, ClientProtocol.CHANNEL, link);

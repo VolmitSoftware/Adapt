@@ -8,6 +8,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.Objects;
 
@@ -54,6 +55,15 @@ public final class SkinScreens {
 
     static boolean sameContainer(AbstractContainerMenu visible, AbstractContainerMenu active, MenuType<?> type, int containerId) {
         return visible == active && visible.containerId == containerId && visible.getType() == type;
+    }
+
+    /** The item in {@code menu}'s slot, null when the slot is empty or missing. */
+    static Object holding(AbstractContainerMenu menu, int slot) {
+        if (slot < 0 || slot >= menu.slots.size()) {
+            return null;
+        }
+        ItemStack stack = menu.getSlot(slot).getItem();
+        return stack.isEmpty() ? null : stack.getItem();
     }
 
     static void shown(SkinScreen screen) {

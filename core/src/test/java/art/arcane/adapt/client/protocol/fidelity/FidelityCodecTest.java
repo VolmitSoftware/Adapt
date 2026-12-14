@@ -16,6 +16,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -71,6 +72,8 @@ class FidelityCodecTest {
             1.0F, false, true, 100),
         new FxFrame.Mark("compass", "ravager", FxFrame.Mark.Kind.COMPASS, AT, AT, FxFrame.NO_ENTITY, null, 0xFFFFFF,
             1.0F, 1.0F, false, true, 0),
+        new FxFrame.Mark("golemancy-node-outline", "0:64:0:UP", FxFrame.Mark.Kind.AREA, AT, new Vec3(5, 3, 7),
+            FxFrame.NO_ENTITY, null, 0x169C9C, 1.0F, 2.5F, true, false, 200),
         new FxFrame.MarkClear("ore_sight", ""),
         new FxFrame.ScreenFx(Id.adapt("screen/vignette"), 0.7F, 5, -1, 10, 0xFF0000),
         new FxFrame.ScreenFxStop(Id.adapt("screen/vignette")),
@@ -96,7 +99,9 @@ class FidelityCodecTest {
         new FxFrame.ClientState(Id.adapt("client/draw_fov"), FxArgs.builder().number("scale", 0.5D).integer("ticks", 40).build()),
         new FxFrame.Glint(9, 0, 1.0F, 0.0F, 30),
         new FxFrame.Nameplate(9, "Runes 3/4", 60),
-        new FxFrame.Nameplate(9, null, 0));
+        new FxFrame.Nameplate(9, null, 0),
+        new FxFrame.EntityTween(9, List.of(0.36F, 0.5F, 1.03F, 1.0F)),
+        new FxFrame.EntityTween(9, List.of(1.0F)));
   }
 
   static Stream<MotionFrame.ToServer> clientFrames() {
@@ -144,7 +149,7 @@ class FidelityCodecTest {
   @Test
   void everyFxOpcodeIsCovered() {
     assertThat(fxFrames().map(FxFrame::opcode).distinct().sorted()).containsExactly(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
-        12, 13, 14, 15, 16, 17, 18, 19, 20, 21);
+        12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22);
     assertThat(shapes().map(FxShape::code).distinct().sorted()).containsExactly(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
   }
 
@@ -212,6 +217,16 @@ class FidelityCodecTest {
   }
 
   @Test
+  void entityTweensRefuseEmptyOversizedOrBrokenCurves() {
+    assertThatThrownBy(() -> new FxFrame.EntityTween(1, List.of())).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> new FxFrame.EntityTween(1, List.of(1.0F, Float.NaN))).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> new FxFrame.EntityTween(1, List.of(0.0F))).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> new FxFrame.EntityTween(1, Collections.nCopies(256, 1.0F)))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> FxFrameCodec.decode(new byte[]{22, 0, 0, 0, 1, 0})).isInstanceOf(ClientProtocolException.class);
+  }
+
+  @Test
   void nonFiniteNumbersAreRefusedOnEncode() {
     assertThatThrownBy(() -> FxFrameCodec.encode(new FxFrame.Shock(new Vec3(Double.NaN, 0, 0), 1, 1, 1)))
         .isInstanceOf(IllegalArgumentException.class);
@@ -219,7 +234,7 @@ class FidelityCodecTest {
 
   @Test
   void oversizedListsAreRefusedOnEncode() {
-    List<BlockPos> cells = java.util.Collections.nCopies(FidelityCodec.MAX_POSITIONS + 1, new BlockPos(0, 0, 0));
+    List<BlockPos> cells = Collections.nCopies(FidelityCodec.MAX_POSITIONS + 1, new BlockPos(0, 0, 0));
 
     assertThatThrownBy(() -> FxFrameCodec.encode(new FxFrame.BreakWave(1, cells, 1, 1)))
         .isInstanceOf(IllegalArgumentException.class);

@@ -3,7 +3,6 @@ package art.arcane.adapt.content;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.content.adaptation.agility.AgilityMarathoner;
-import art.arcane.adapt.content.adaptation.agility.AgilityRollLanding;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryVillagerAtt;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingLapisReturn;
@@ -76,7 +75,6 @@ class OverLevelCostTest {
         Formula.cost(HerbalismBeeShepherd.class, "getFoodCost"),
         Formula.cost(HerbalismSporeBloom.class, "getFoodCost"),
         Formula.cost(HerbalismSporeBloom.class, "getSporeCost"),
-        Formula.cost(AgilityRollLanding.class, "getHungerPerDamage"),
         Formula.cost(EnchantingOfferReroll.class, "getLapisCost"),
         Formula.cost(EnchantingTomeRebinding.class, "getXpCost"),
         Formula.cost(DiscoveryVillagerAtt.class, "getXpTaken"),

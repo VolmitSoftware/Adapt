@@ -34,6 +34,7 @@ public final class NodeRenderer {
   private static final float TOP_LABEL_LIFT = 0.15F;
   private static final float BOTTOM_LABEL_LIFT = -0.35F;
   private static final int LABEL_BACKGROUND_ARGB = 64 << 24;
+  private static final int RETIRE_TICKS = 3;
 
   private final Function<NodeType, ItemRef> icons;
   private final Map<NodeKey, NodeBundle> bundles = new ConcurrentHashMap<>();
@@ -46,7 +47,7 @@ public final class NodeRenderer {
     this.icons = Objects.requireNonNull(icons);
   }
 
-  /** Shows the node: its registered block where the platform has one and the face is open, else its three displays. */
+  /** Shows the node: its registered block where the platform has one and the face is open, else its displays. */
   public @Nullable NodeBundle spawn(WorldRef world, NodeKey key, NodeRecord record, NodeStatus status, float labelViewRange) {
     despawn(key);
     BlockFace face = key.face();
@@ -64,10 +65,13 @@ public final class NodeRenderer {
     Id iconMaterial = NodeIcons.icon(record.type());
     ItemDisplayRef icon = HiddenDisplays.spawnFaceItem(anchor, face, icons.apply(record.type()), NodeIcons.ICON_SCALE, NodeIcons.faceOffset(iconMaterial));
     applyGlow(icon, record.channel());
+    ItemDisplayRef mark = HiddenDisplays.spawnFaceItem(anchor, face, icons.apply(record.type()), NodeIcons.MARK_SCALE,
+        NodeIcons.faceOffset(iconMaterial, NodeIcons.MARK_SCALE));
+    applyGlow(mark, record.channel());
     EntityRef hitbox = HiddenDisplays.spawnFaceHitbox(anchor, face, HITBOX_SIZE, HITBOX_SIZE);
     TextDisplayRef label = HiddenDisplays.spawnLabel(labelLocation(world, key), label(record, status), LABEL_BACKGROUND_ARGB, labelViewRange);
     label.setTransform(label.transform().withTranslation(new Vec3(0D, labelLift(face), 0D)));
-    NodeBundle bundle = new NodeBundle(icon, hitbox, label);
+    NodeBundle bundle = new NodeBundle(icon, mark, hitbox, label);
     bundles.put(key, bundle);
     statuses.put(key, status);
     for (EntityRef entity : bundle.entities()) {
@@ -87,6 +91,7 @@ public final class NodeRenderer {
       return;
     }
     applyGlow(bundle.icon(), record.channel());
+    applyGlow(bundle.mark(), record.channel());
     bundle.label().setText(label(record, statuses.getOrDefault(key, NodeStatus.IDLE)));
   }
 
@@ -137,6 +142,30 @@ public final class NodeRenderer {
     for (EntityRef entity : bundle.entities()) {
       entities.remove(entity.uuid());
       remove(entity);
+    }
+  }
+
+  /**
+   * Takes the node down for good. Its icon and mark stay two ticks more, under the shrinking copies viewers are shown, so
+   * none of them sees it blink out first.
+   */
+  public void retire(NodeKey key) {
+    NodeBundle bundle = bundles.get(key);
+    if (bundle == null) {
+      despawn(key);
+      return;
+    }
+    bundles.remove(key);
+    statuses.remove(key);
+    for (EntityRef entity : bundle.entities()) {
+      entities.remove(entity.uuid());
+    }
+    remove(bundle.hitbox());
+    remove(bundle.label());
+    for (ItemDisplayRef icon : List.of(bundle.icon(), bundle.mark())) {
+      if (!icon.isValid() || !AdaptApi.isRunning() || !AdaptApi.scheduler().runEntity(icon, () -> remove(icon), RETIRE_TICKS)) {
+        remove(icon);
+      }
     }
   }
 

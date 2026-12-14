@@ -22,7 +22,7 @@ public final class SkinScreen extends AbstractContainerScreen<AbstractContainerM
     private final SkinStage stage;
 
     SkinScreen(AbstractContainerMenu menu, Inventory inventory, Component title, SkinView skin, SkinPlan.Window window) {
-        this(menu, inventory, title, skin, window, SkinStage.of(skin.skin(), title.getString(), window.size()));
+        this(menu, inventory, title, skin, window, SkinStage.of(skin.skin(), title.getString(), window.size(), (int slot) -> SkinScreens.holding(menu, slot)));
     }
 
     private SkinScreen(AbstractContainerMenu menu, Inventory inventory, Component title, SkinView skin, SkinPlan.Window window,

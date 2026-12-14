@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -95,7 +96,8 @@ public final class GhastGuard extends PairAbility<GhastGuard.Config> {
       });
       Fx.attach(this, fireball, FxCue.of(GolemancyDeclarations.CUE_SPARK_TRAIL), FxKind.AESTHETIC, owner);
     }
-    cue(body.location().add(0, 1.5D, 0), FxCue.of(GolemancyDeclarations.CUE_SHIELD_FLASH), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+    cue(body.location().add(0, 1.5D, 0), new FxCue(GolemancyDeclarations.CUE_SHIELD_FLASH, FxArgs.builder()
+        .vector("direction", fireball.location().position().subtract(body.location().position())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
         (FxEmitter emitter) -> emitter.burst(Particles.FLAME, 10, 0.4D));
     return Outcome.INSTANT;
   }

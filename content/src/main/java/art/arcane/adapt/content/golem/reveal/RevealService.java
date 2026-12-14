@@ -1,6 +1,10 @@
 package art.arcane.adapt.content.golem.reveal;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Markup;
 import art.arcane.adapt.api.text.Text;
@@ -36,6 +40,7 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.display.ItemDisplayRef;
 import art.arcane.adapt.platform.entity.display.TextDisplayRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -56,6 +61,8 @@ import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.fx.FxHost;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -90,6 +97,7 @@ public final class RevealService extends GolemService implements EntityInsight.P
   private static final int LABEL_BACKGROUND_ARGB = 64 << 24;
   private static final long LABEL_RETRY_MILLIS = 5_000L;
   private static final String CORE_SEPARATOR = " + ";
+  private static final Id NODE_REMOVED = Id.minecraft("entity.item_frame.remove_item");
 
   private final Supplier<RevealSettings> settings;
   private final RevealTracker<UUID> golems = new RevealTracker<>();
@@ -104,9 +112,11 @@ public final class RevealService extends GolemService implements EntityInsight.P
   private final Set<UUID> pendingUpdates = ConcurrentHashMap.newKeySet();
   private final Set<UUID> spawning = ConcurrentHashMap.newKeySet();
   private final Set<UUID> pendingRefresh = ConcurrentHashMap.newKeySet();
+  private final Set<UUID> veiled = ConcurrentHashMap.newKeySet();
   private final Map<UUID, Label> labels = new ConcurrentHashMap<>();
   private final Map<UUID, Long> labelRetries = new ConcurrentHashMap<>();
   private final Map<LocateKey, Long> locates = new ConcurrentHashMap<>();
+  private final Map<UUID, NodeKey> focused = new ConcurrentHashMap<>();
 
   public RevealService(Supplier<RevealSettings> settings) {
     super(Objects.requireNonNull(settings).get().pollMillis());
@@ -149,6 +159,7 @@ public final class RevealService extends GolemService implements EntityInsight.P
       hideServants(viewer);
       glossStatus.release(viewerId);
       applyNodes(viewer, nodes.update(viewerId, Set.of()));
+      focused.remove(viewerId);
       outline.forget(viewerId);
       return;
     }
@@ -178,7 +189,9 @@ public final class RevealService extends GolemService implements EntityInsight.P
     }
     Optional<NodeWeavingPolicy> nodeWeaving = GolemancyRuntime.nodeWeaving();
     boolean revealsNodes = nodeWeaving.isEmpty() || !nodeWeaving.get().crookOnlyReveal(viewer) || holdsCrook(viewer);
-    applyNodes(viewer, nodes.update(viewerId, revealsNodes ? nodesInRange(viewer) : Set.of()));
+    RevealTracker.Delta<NodeKey> nodeDelta = nodes.update(viewerId, revealsNodes ? nodesInRange(viewer) : Set.of());
+    applyNodes(viewer, nodeDelta);
+    focus(viewer, nodeDelta.entering());
     if (holdsCrook(viewer) && revealsNodes && (nodeWeaving.isEmpty() || !nodeWeaving.get().hidesOutline(viewer))) {
       outlineLookedAtNode(viewer);
     } else {
@@ -202,8 +215,9 @@ public final class RevealService extends GolemService implements EntityInsight.P
       unglow(viewer, servant);
     }
     for (NodeKey node : nodes.reset(viewerId)) {
-      hideNode(viewer, node);
+      hideNode(viewer, node, false);
     }
+    focused.remove(viewerId);
     outline.forget(viewerId);
   }
 
@@ -224,8 +238,22 @@ public final class RevealService extends GolemService implements EntityInsight.P
     }
   }
 
+  /** Takes golem {@code golem}'s label, glow and status off its owner's view until {@link #unveil}, while a statue closes round it. */
+  public void veil(UUID golem, PlayerRef owner) {
+    if (veiled.add(golem)) {
+      requestUpdate(owner);
+    }
+  }
+
+  public void unveil(UUID golem, PlayerRef owner) {
+    if (veiled.remove(golem)) {
+      requestUpdate(owner);
+    }
+  }
+
   public void forget(GolemHandle handle) {
     UUID golem = handle.entityId();
+    veiled.remove(golem);
     unglowFor(golems.drop(golem), golem);
     retireLabel(golem);
   }
@@ -255,6 +283,7 @@ public final class RevealService extends GolemService implements EntityInsight.P
 
   public void nodeSpawned(NodeKey key) {
     nodes.drop(key);
+    focused.values().removeIf(key::equals);
     for (UUID viewerId : armed) {
       PlayerRef viewer = onlinePlayer(viewerId);
       if (viewer != null && viewer.world().uid().equals(key.world())) {
@@ -265,6 +294,41 @@ public final class RevealService extends GolemService implements EntityInsight.P
 
   public void nodeGone(NodeKey key) {
     nodes.drop(key);
+    focused.values().removeIf(key::equals);
+  }
+
+  /** The node is being taken down: every viewer who sees it watches its icon or mark shrink away, and it plays its cue. */
+  public void nodeRemoved(NodeKey key) {
+    Optional<NodeBundle> bundle = GolemancyRuntime.nodes().flatMap(service -> service.renderer().bundle(key));
+    for (UUID viewerId : nodes.drop(key)) {
+      PlayerRef viewer = onlinePlayer(viewerId);
+      if (viewer != null && bundle.isPresent()) {
+        NodeReveal.shrink(viewer, key, shownFace(viewerId, key, bundle.get()), () -> {
+        });
+      }
+    }
+    focused.values().removeIf(key::equals);
+    WorldRef world = AdaptApi.platform().host().world(key.world());
+    Optional<Adaptation<?>> owner = GolemancyRuntime.protectionPolicy();
+    if (world != null && owner.isPresent()) {
+      BlockFace face = key.face();
+      Loc at = key.center(world).add(face.dx() * 0.5D, face.dy() * 0.5D, face.dz() * 0.5D);
+      Fx.now(owner.get(), at, FxPriority.TRANSITION, FxKind.AESTHETIC, null).sound(NODE_REMOVED, 0.7F, 0.9F);
+    }
+  }
+
+  /** The node at {@code key} took a change its owner made: its icon swells once for them. */
+  public void pulseNode(PlayerRef viewer, NodeKey key) {
+    Optional<NodeBundle> bundle = GolemancyRuntime.nodes().flatMap(service -> service.renderer().bundle(key));
+    if (bundle.isEmpty() || !nodes.isShown(viewer.uuid(), key)) {
+      return;
+    }
+    ItemDisplayRef icon = shownFace(viewer.uuid(), key, bundle.get());
+    NodeReveal.swell(viewer, key, icon, () -> HiddenDisplays.hide(viewer, icon), () -> {
+      if (icon.isValid() && nodes.isShown(viewer.uuid(), key)) {
+        HiddenDisplays.show(viewer, icon);
+      }
+    });
   }
 
   public void selectArea(PlayerRef viewer, NodeKey key) {
@@ -459,7 +523,7 @@ public final class RevealService extends GolemService implements EntityInsight.P
     Map<UUID, GolemHandle> inRange = new HashMap<>(owned.size() * 2);
     for (GolemHandle handle : owned) {
       MobRef golem = handle.entity();
-      if (!golem.isValid() || !Objects.equals(world, golem.world())) {
+      if (veiled.contains(handle.entityId()) || !golem.isValid() || !Objects.equals(world, golem.world())) {
         continue;
       }
       if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(golem)) {
@@ -526,32 +590,127 @@ public final class RevealService extends GolemService implements EntityInsight.P
 
   private void applyNodes(PlayerRef viewer, RevealTracker.Delta<NodeKey> delta) {
     for (NodeKey node : delta.leaving()) {
-      hideNode(viewer, node);
+      hideNode(viewer, node, true);
     }
     for (NodeKey node : delta.entering()) {
       showNode(viewer, node);
     }
   }
 
-  private static void showNode(PlayerRef viewer, NodeKey node) {
+  /** The node's hitbox shows at once and its small mark grows in; {@link #focus} may grow its full icon instead. */
+  private void showNode(PlayerRef viewer, NodeKey node) {
     Optional<NodeBundle> bundle = GolemancyRuntime.nodes().flatMap(service -> service.renderer().bundle(node));
     if (bundle.isEmpty()) {
       return;
     }
-    for (EntityRef entity : bundle.get().entities()) {
-      HiddenDisplays.show(viewer, entity);
+    HiddenDisplays.show(viewer, bundle.get().hitbox());
+    growIn(viewer, node, bundle.get().mark());
+  }
+
+  private void growIn(PlayerRef viewer, NodeKey node, ItemDisplayRef face) {
+    boolean grows = NodeReveal.grow(viewer, node, face, () -> {
+      if (face.isValid() && nodes.isShown(viewer.uuid(), node)) {
+        HiddenDisplays.show(viewer, face);
+      }
+    });
+    if (!grows) {
+      HiddenDisplays.show(viewer, face);
     }
   }
 
-  private static void hideNode(PlayerRef viewer, NodeKey node) {
+  /** The node's full icon for the viewer whose focus it holds, its small mark for everyone else. */
+  private ItemDisplayRef shownFace(UUID viewerId, NodeKey node, NodeBundle bundle) {
+    return node.equals(focused.get(viewerId)) ? bundle.icon() : bundle.mark();
+  }
+
+  private void hideNode(PlayerRef viewer, NodeKey node, boolean animated) {
     Optional<NodeBundle> bundle = GolemancyRuntime.nodes().flatMap(service -> service.renderer().bundle(node));
     if (bundle.isEmpty()) {
       return;
     }
-    for (EntityRef entity : bundle.get().entities()) {
-      if (entity.isValid()) {
-        HiddenDisplays.hide(viewer, entity);
+    hideIfValid(viewer, bundle.get().hitbox());
+    hideIfValid(viewer, bundle.get().label());
+    ItemDisplayRef shown = shownFace(viewer.uuid(), node, bundle.get());
+    ItemDisplayRef other = shown == bundle.get().icon() ? bundle.get().mark() : bundle.get().icon();
+    hideIfValid(viewer, other);
+    if (!animated || !NodeReveal.shrink(viewer, node, shown, () -> hideIfValid(viewer, shown))) {
+      NodeReveal.stop(viewer, node);
+      hideIfValid(viewer, shown);
+    }
+  }
+
+  private static void hideIfValid(PlayerRef viewer, EntityRef entity) {
+    if (entity.isValid()) {
+      HiddenDisplays.hide(viewer, entity);
+    }
+  }
+
+  /**
+   * Gives one node the viewer's focus, the one they look at or else the nearest: it shows its full icon and label, and
+   * every other node stands as its small mark. A node that just came into sight grows its full icon straight in.
+   */
+  private void focus(PlayerRef viewer, List<NodeKey> entering) {
+    UUID viewerId = viewer.uuid();
+    NodeService service = GolemancyRuntime.nodes().orElse(null);
+    Loc eye = viewer.eyeLocation();
+    WorldRef world = eye == null ? null : eye.world();
+    List<NodeKey> shown = nodes.shown(viewerId);
+    NodeKey current = focused.get(viewerId);
+    if (current != null && !shown.contains(current)) {
+      focused.remove(viewerId, current);
+      current = null;
+    }
+    if (service == null || world == null) {
+      return;
+    }
+    Map<NodeKey, Vec3> spots = new HashMap<>(shown.size() * 2);
+    for (NodeKey key : shown) {
+      if (service.renderer().bundle(key).isPresent()) {
+        BlockFace face = key.face();
+        spots.put(key, key.center(world).add(face.dx() * 0.5D, face.dy() * 0.5D, face.dz() * 0.5D).position());
       }
+    }
+    NodeKey next = NodeFocus.pick(eye.position(), eye.direction(), spots, current);
+    if (Objects.equals(next, current)) {
+      return;
+    }
+    if (next == null) {
+      focused.remove(viewerId);
+    } else {
+      focused.put(viewerId, next);
+    }
+    if (current != null) {
+      NodeKey left = current;
+      service.renderer().bundle(left).ifPresent((NodeBundle bundle) -> {
+        hideIfValid(viewer, bundle.label());
+        swap(viewer, left, bundle, bundle.icon(), bundle.mark());
+      });
+    }
+    if (next == null) {
+      return;
+    }
+    NodeKey taken = next;
+    service.renderer().bundle(taken).ifPresent((NodeBundle bundle) -> {
+      if (entering.contains(taken)) {
+        NodeReveal.stop(viewer, taken);
+        hideIfValid(viewer, bundle.mark());
+        growIn(viewer, taken, bundle.icon());
+      } else {
+        swap(viewer, taken, bundle, bundle.mark(), bundle.icon());
+      }
+      HiddenDisplays.show(viewer, bundle.label());
+    });
+  }
+
+  private void swap(PlayerRef viewer, NodeKey node, NodeBundle bundle, ItemDisplayRef from, ItemDisplayRef to) {
+    boolean morphs = NodeReveal.morph(viewer, node, from, to, () -> hideIfValid(viewer, from), () -> {
+      if (to.isValid() && nodes.isShown(viewer.uuid(), node) && to == shownFace(viewer.uuid(), node, bundle)) {
+        HiddenDisplays.show(viewer, to);
+      }
+    });
+    if (!morphs) {
+      hideIfValid(viewer, from);
+      HiddenDisplays.show(viewer, to);
     }
   }
 
@@ -937,6 +1096,7 @@ public final class RevealService extends GolemService implements EntityInsight.P
       glowIds.remove(servant);
     }
     nodes.reset(viewerId);
+    focused.remove(viewerId);
     outline.forget(viewerId);
     locates.keySet().removeIf(key -> key.viewer().equals(viewerId));
   }

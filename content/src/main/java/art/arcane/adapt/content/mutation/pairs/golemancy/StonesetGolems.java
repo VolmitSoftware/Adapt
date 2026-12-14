@@ -9,6 +9,8 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -126,8 +128,7 @@ public final class StonesetGolems extends PairAbility<StonesetGolems.Config> {
         if (value > 0D) {
           body.setTransientModifier(Attributes.ARMOR, new AttributeMod(MODIFIER, value, AttributeOperation.ADD_VALUE));
           if (mine.put(body.uuid(), body) == null) {
-            cue(body, FxCue.of(GolemancyDeclarations.CUE_STONE_DRAW), FxPriority.AMBIENT, FxKind.AESTHETIC, owner, (FxEmitter ignored) -> {
-            });
+            cue(body, FxCue.of(GolemancyDeclarations.CUE_STONE_DRAW), FxPriority.AMBIENT, FxKind.AESTHETIC, owner, (FxEmitter emitter) -> emitter.ring(Particles.WHITE_ASH, 0.9D, 12, 0.1D).chord(Sounds.BLOCK_STONE_HIT, 0.4F, 1.2F, Sounds.BLOCK_STONE_PLACE, 0.6F, 0.7F));
           }
         } else if (mine.remove(body.uuid()) != null) {
           body.removeModifier(Attributes.ARMOR, MODIFIER);

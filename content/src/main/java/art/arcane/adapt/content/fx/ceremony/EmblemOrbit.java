@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.fx.ceremony;
 
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Transform;
@@ -82,13 +83,13 @@ public final class EmblemOrbit {
     double size;
     double turned;
     if (tick <= STRIKE) {
-      double in = ease(span(tick, 0, STRIKE));
+      double in = Ease.SMOOTH.apply(span(tick, 0, STRIKE));
       radius = 3.4D - (2.3D * in);
       height = 0.3D + (0.7D * in);
       size = GONE + (0.5D * in);
       turned = 1.5D * Math.PI * in;
     } else if (tick <= CROWN) {
-      double up = ease(span(tick, STRIKE, CROWN));
+      double up = Ease.SMOOTH.apply(span(tick, STRIKE, CROWN));
       radius = 1.1D - (0.3D * up);
       height = 1D + (1.6D * up);
       size = 0.5D + (0.1D * up);
@@ -100,7 +101,7 @@ public final class EmblemOrbit {
       size = 0.6D;
       turned = (2.5D * Math.PI) + (Math.PI * round);
     } else {
-      double apart = ease(span(tick, PART, LENGTH));
+      double apart = Ease.SMOOTH.apply(span(tick, PART, LENGTH));
       radius = 0.8D + (1.8D * apart);
       height = 2.6D + (0.5D * apart);
       size = Math.max(GONE, 0.6D * (1D - apart));
@@ -118,11 +119,6 @@ public final class EmblemOrbit {
       ids[index] = Id.minecraft(items[index]);
     }
     return Map.entry(skill, List.of(ids));
-  }
-
-  private static double ease(double value) {
-    double clamped = Math.max(0D, Math.min(1D, value));
-    return clamped * clamped * (3D - (2D * clamped));
   }
 
   private static double span(int tick, int from, int to) {

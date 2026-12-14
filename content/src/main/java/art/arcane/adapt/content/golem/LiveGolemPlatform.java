@@ -258,6 +258,16 @@ final class LiveGolemPlatform implements GolemPlatform {
   }
 
   @Override
+  public int windUp(MobRef golem, Loc target, int pulseTicks) {
+    return GolemActing.windUp(golem, target, pulseTicks);
+  }
+
+  @Override
+  public int toss(MobRef golem, BlockRef container, ItemRef item, int pulseTicks) {
+    return GolemActing.toss(golem, container, item, pulseTicks);
+  }
+
+  @Override
   public Adaptation<?> bindingPolicy() {
     return GolemancyRuntime.protectionPolicy().orElse(null);
   }

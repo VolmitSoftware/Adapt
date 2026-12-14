@@ -46,6 +46,15 @@ public interface MarkPort {
     return false;
   }
 
+  /**
+   * A work area from {@code minimum} spanning {@code size}: its faces seen from inside and out, its edges, corners and
+   * footprint on the ground, in the style's colour. Opacity at or above 1 draws it as the area being edited.
+   */
+  default boolean area(String channel, String key, PlayerRef viewer, Loc minimum, Vec3 size, MarkStyle style,
+                       int durationTicks) {
+    return false;
+  }
+
   /** A translucent copy of {@code block} at the block of {@code location}. */
   default boolean ghost(String channel, String key, PlayerRef viewer, Loc location, BlockStateRef block,
                         MarkStyle style, int durationTicks) {

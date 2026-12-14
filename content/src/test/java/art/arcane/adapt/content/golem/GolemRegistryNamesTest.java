@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
+import java.util.concurrent.CompletableFuture;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -116,7 +117,7 @@ class GolemRegistryNamesTest extends AdaptTestBase {
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.GATHERER);
     registry.rename(handle, CLANK);
 
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     assertThat(packing.snapshot().name()).contains(CLANK);
     MobRef body = golem(at(30, 70, 30));
     platform.spawns.add(body);
@@ -182,7 +183,7 @@ class GolemRegistryNamesTest extends AdaptTestBase {
     MobRef golem = golem(at(3, 64, 3));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.GATHERER);
     registry.rename(handle, CLANK);
-    GolemRegistry.Packing packing = registry.pack(handle).join().orElseThrow();
+    GolemRegistry.Packing packing = registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
     MobRef body = golem(at(30, 70, 30));
     platform.spawns.add(body);
     platform.nameMode = GolemNameMode.GLOSS;

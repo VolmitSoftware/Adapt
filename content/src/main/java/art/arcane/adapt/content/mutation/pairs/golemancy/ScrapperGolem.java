@@ -8,6 +8,8 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -98,8 +100,7 @@ public final class ScrapperGolem extends PairAbility<ScrapperGolem.Config> {
       return;
     }
     cue(body.location().add(0, body.height() * 0.6D, 0), FxCue.of(GolemancyDeclarations.CUE_SCRAP), FxPriority.AMBIENT, FxKind.AESTHETIC,
-        owner, (FxEmitter ignored) -> {
-        });
+        owner, (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 4, 0.2D).sound(Sounds.ENTITY_ITEM_BREAK, 0.6F, 0.8F));
     AdaptApi.scheduler().runEntity(body, () -> GolemWork.deliver(golem, List.of(parts)), SCRAP_TICKS,
         () -> GolemWork.deliver(golem, List.of(parts)));
   }

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.golem.ChannelMask;
+import art.arcane.adapt.content.golem.GolemPulse;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
@@ -147,6 +148,7 @@ public final class NodeInteractions {
     edit(player, key, current -> current.toBuilder().channel(channel.apply(current.channel())).build(), updated -> {
       int mask = updated.channel() == null ? ChannelMask.NONE : ChannelMask.of(updated.channel());
       GolemGuiSupport.notify(player, Text.key("adapt.golemancy.gui.channel").with("channel", GolemGuiActions.channelName(mask)));
+      GolemPulse.node(key, player);
     });
   }
 

@@ -145,6 +145,12 @@ public final class FxFrameCodec {
       out.i32(plate.entityId());
       out.optionalString(plate.text(), FidelityCodec.MAX_TEXT_BYTES);
       out.i32(plate.ticks());
+    } else if (frame instanceof FxFrame.EntityTween tween) {
+      out.i32(tween.entityId());
+      out.u8(tween.scales().size());
+      for (Float scale : tween.scales()) {
+        out.f32(scale);
+      }
     } else {
       throw new IllegalArgumentException("Unknown fx frame " + frame);
     }
@@ -212,6 +218,8 @@ public final class FxFrameCodec {
         return new FxFrame.Glint(in.i32(), in.u8(), in.f32(), in.f32(), in.i32());
       case 21:
         return new FxFrame.Nameplate(in.i32(), in.optionalString(FidelityCodec.MAX_TEXT_BYTES), in.i32());
+      case 22:
+        return entityTween(in);
       default:
         throw new ClientProtocolException("unknown fx opcode " + opcode);
     }
@@ -245,6 +253,16 @@ public final class FxFrameCodec {
       icons.add(in.optionalId());
     }
     return new FxFrame.EnchantClues(slot, enchantments, levels, icons);
+  }
+
+  private static FxFrame.EntityTween entityTween(FidelityCodec.Reader in) throws ClientProtocolException {
+    int entityId = in.i32();
+    int count = in.u8();
+    List<Float> scales = new ArrayList<>(count);
+    for (int index = 0; index < count; index++) {
+      scales.add(in.f32());
+    }
+    return new FxFrame.EntityTween(entityId, scales);
   }
 
   private static void args(FidelityCodec.Writer out, FxArgs args) {

@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.hud;
 
+import art.arcane.adapt.api.fx.Ease;
+
 /** Time-based easing; every function is frame-rate independent. */
 public final class HudMotion {
     private HudMotion() {
@@ -14,20 +16,16 @@ public final class HudMotion {
     }
 
     public static double easeOutCubic(double t) {
-        double inverse = 1.0 - t;
-        return 1.0 - inverse * inverse * inverse;
+        return Ease.OUT_CUBIC.apply(t);
     }
 
     public static double easeInCubic(double t) {
-        return t * t * t;
+        return Ease.IN_CUBIC.apply(t);
     }
 
     /** Overshoots slightly, for things that pop in. */
     public static double easeOutBack(double t) {
-        double c1 = 1.70158;
-        double c3 = c1 + 1.0;
-        double shifted = t - 1.0;
-        return 1.0 + c3 * shifted * shifted * shifted + c1 * shifted * shifted;
+        return Ease.OUT_BACK.apply(t);
     }
 
     /** Moves {@code value} toward {@code target} exponentially with time constant {@code tauMillis}. */

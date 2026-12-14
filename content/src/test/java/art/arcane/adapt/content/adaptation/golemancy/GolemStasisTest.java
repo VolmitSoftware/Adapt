@@ -1,12 +1,6 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
-import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.attribute.Attributes;
-import art.arcane.adapt.api.internal.DeclaredContent;
-import art.arcane.adapt.content.golem.GolemScale;
-import art.arcane.adapt.platform.entity.AttributeMod;
-import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.platform.AdaptScheduler;
@@ -62,6 +56,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
@@ -70,10 +65,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
@@ -93,6 +88,10 @@ class GolemStasisTest extends AdaptTestBase {
 
   private final Deque<Runnable> golemTicks = new ArrayDeque<>();
   private final AtomicBoolean playerReachable = new AtomicBoolean(true);
+  private final AtomicBoolean failingShows = new AtomicBoolean();
+  private final AtomicBoolean doubleDelivery = new AtomicBoolean();
+  private final List<PackShow> shows = new ArrayList<>();
+  private final List<DeployRite> statues = new ArrayList<>();
   private GolemStasis adaptation;
   private MockedStatic<GolemancyRuntime> runtime;
   private MockedStatic<AdaptApi> scheduling;
@@ -173,14 +172,13 @@ class GolemStasisTest extends AdaptTestBase {
   void defaultsMatchTheBrief() {
     GolemStasis.Config config = new GolemStasis.Config();
 
-    assertThat(config.channelSecondsByLevel).containsExactly(2D, 0D, 0D);
+    assertThat(config.channelSecondsByLevel).containsExactly(1.5D, 0D, 0D);
     assertThat(config.channelAbortDistance).isEqualTo(4D);
     assertThat(config.packedHealLevel).isEqualTo(2);
     assertThat(config.packedHealAmount).isEqualTo(1D);
     assertThat(config.packedHealIntervalSeconds).isEqualTo(10);
     assertThat(config.recallLevel).isEqualTo(3);
     assertThat(config.recallCooldownSeconds).isEqualTo(60);
-    assertThat(config.awakenRiseTicks).isEqualTo(20);
     assertThat(config.requires).containsExactly("adapt:golem/animus_binding@2");
     assertThat(config.maxLevel).isEqualTo(3);
   }
@@ -205,9 +203,9 @@ class GolemStasisTest extends AdaptTestBase {
   }
 
   @Test
-  void loadingClampsTheChannelDistancesIntervalsCooldownAndRise() {
+  void loadingClampsTheChannelDistancesIntervalsAndCooldown() {
     String toml = "channelSecondsByLevel = [-2.0, 99.0, 0.5]\nchannelAbortDistance = -1.0\npackedHealAmount = -3.0\n"
-        + "packedHealIntervalSeconds = 0\nrecallCooldownSeconds = -5\nawakenRiseTicks = -1\n";
+        + "packedHealIntervalSeconds = 0\nrecallCooldownSeconds = -5\n";
     assertThat(ComponentHost.of(adaptation).reloadConfigSnapshot(toml, dataFolder.toPath().resolve("clamp.toml").toFile(), false)).isTrue();
 
     GolemStasis.Config config = adaptation.getConfig();
@@ -216,7 +214,6 @@ class GolemStasisTest extends AdaptTestBase {
     assertThat(config.packedHealAmount).isZero();
     assertThat(config.packedHealIntervalSeconds).isEqualTo(1);
     assertThat(config.recallCooldownSeconds).isZero();
-    assertThat(config.awakenRiseTicks).isZero();
   }
 
   @Test
@@ -229,7 +226,7 @@ class GolemStasisTest extends AdaptTestBase {
   @Test
   void everyLevelShowsItsPackingHealingAndRecall() {
     String awaken = "+ Place a Dormant Golem to Awaken It";
-    assertThat(lore(1)).containsExactly("* 2 Seconds to Pack a Golem", awaken);
+    assertThat(lore(1)).containsExactly("* 1.5 Seconds to Pack a Golem", awaken);
     assertThat(lore(2)).containsExactly("+ Instant Packing", awaken, "+ 1 Health Healed While Packed", "* 10 Seconds Between Packed Heals");
     assertThat(lore(3)).containsExactly("+ Instant Packing", awaken, "+ 1 Health Healed While Packed", "* 10 Seconds Between Packed Heals",
         "+ Pocket Roster: Recall Golems from the Roster", "* 60 Seconds Between Recalls");
@@ -240,16 +237,16 @@ class GolemStasisTest extends AdaptTestBase {
     Packable packable = packable();
     GolemStasis channeling = learned(1);
     doNothing().when(channeling).channel(any(), any(), anyInt());
-    when(registry.pack(packable.handle)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
+    when(registry.pack(eq(packable.handle), any(), anyLong())).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
 
     channeling.pack(player, packable.handle);
-    verify(channeling).channel(player, packable.handle, 40);
-    verify(registry, never()).pack(any());
+    verify(channeling).channel(player, packable.handle, 30);
+    verify(registry, never()).pack(any(), any(), anyLong());
 
     GolemStasis instant = learned(2);
     instant.pack(player, packable.handle);
     verify(instant, never()).channel(any(), any(), anyInt());
-    verify(registry).pack(packable.handle);
+    verify(registry).pack(eq(packable.handle), any(), anyLong());
   }
 
   @Test
@@ -260,34 +257,41 @@ class GolemStasisTest extends AdaptTestBase {
     learned.pack(player, packable.handle);
 
     InOrder order = inOrder(registry, inventory, player);
-    order.verify(registry).pack(packable.handle);
+    order.verify(registry).pack(eq(packable.handle), any(), anyLong());
     order.verify(registry).deliverPacked(player, packable.packing.packed(), dormantStack);
-    verify(learned).packFx(any(), eq(packable.packing.at()), eq(GolemBody.IRON));
+    verify(learned).show(eq(player), eq(packable.handle), argThat((PackBeats beats) -> !beats.channelled()), eq(PackRite.Ending.CARRY));
+    PackShow show = shows.getFirst();
+    CompletionStage<Void> sealed = show.sealed();
+    InOrder beats = inOrder(show, registry);
+    beats.verify(show).start();
+    beats.verify(show).commit();
+    beats.verify(registry).pack(eq(packable.handle), eq(sealed), anyLong());
+    beats.verify(show).packed(any(Runnable.class));
     drops.verifyNoInteractions();
   }
 
   @Test
-  void theDormantGolemIsHandedOverBeforeAnyPackEffectsRun() {
+  void aPackWhoseEffectsThrowStillHandsTheDormantGolemOverOnce() {
     Packable packable = packable();
     GolemStasis learned = learned(2);
-    doThrow(new IllegalStateException("effects failed")).when(learned).packFx(any(), any(), any());
+    failingShows.set(true);
 
     learned.pack(player, packable.handle);
 
-    verify(registry).deliverPacked(player, packable.packing.packed(), dormantStack);
+    verify(registry, times(1)).deliverPacked(player, packable.packing.packed(), dormantStack);
   }
 
   @Test
   void anErrorWhilePackingStillFreesTheRecallCooldown() {
     Packable failing = packable();
     Packable next = packable();
-    when(registry.pack(failing.handle)).thenThrow(new LinkageError("missing method"));
+    when(registry.pack(eq(failing.handle), any(), anyLong())).thenThrow(new LinkageError("missing method"));
     GolemStasis learned = learned(3);
 
     assertThatThrownBy(() -> learned.recall(player, failing.handle)).isInstanceOf(LinkageError.class);
     learned.recall(player, next.handle);
 
-    verify(registry).pack(next.handle);
+    verify(registry).pack(eq(next.handle), any(), anyLong());
   }
 
 
@@ -296,7 +300,7 @@ class GolemStasisTest extends AdaptTestBase {
   @Test
   void aRefusedPackKeepsTheGolemAndHandsOutNothing() {
     Packable packable = packable();
-    when(registry.pack(packable.handle)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
+    when(registry.pack(eq(packable.handle), any(), anyLong())).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
 
     learned(2).pack(player, packable.handle);
 
@@ -318,7 +322,7 @@ class GolemStasisTest extends AdaptTestBase {
       learned(3).recall(player, bone.handle);
     }
 
-    verify(registry, times(2)).pack(bone.handle);
+    verify(registry, times(2)).pack(eq(bone.handle), any(), anyLong());
   }
 
   @Test
@@ -331,7 +335,7 @@ class GolemStasisTest extends AdaptTestBase {
     when(packable.handle.owner()).thenReturn(playerId);
     learned(0).pack(player, packable.handle);
 
-    verify(registry, never()).pack(any());
+    verify(registry, never()).pack(any(), any(), anyLong());
   }
 
   @Test
@@ -342,9 +346,11 @@ class GolemStasisTest extends AdaptTestBase {
     learned.pack(player, packable.handle);
     int pulses = drain();
 
-    assertThat(pulses).isEqualTo(40);
-    verify(packable.golem, times(40)).setTarget(null);
-    verify(registry).pack(packable.handle);
+    assertThat(pulses).isEqualTo(30);
+    verify(packable.golem, times(30)).setTarget(null);
+    verify(learned).show(eq(player), eq(packable.handle), argThat((PackBeats beats) -> beats.channelled() && beats.commit() == 30), eq(PackRite.Ending.CARRY));
+    verify(shows.getFirst(), never()).abort();
+    verify(registry).pack(eq(packable.handle), any(), anyLong());
     verify(registry).deliverPacked(player, packable.packing.packed(), dormantStack);
   }
 
@@ -369,62 +375,50 @@ class GolemStasisTest extends AdaptTestBase {
     when(inventory.heldSlot()).thenReturn(4);
     drain();
 
-    verify(registry, never()).pack(any());
+    verify(registry, never()).pack(any(), any(), anyLong());
     verify(player, never()).saveData();
+    assertThat(shows).hasSize(3).allSatisfy((PackShow show) -> verify(show).abort());
   }
 
   @Test
-  void anInterruptedPackingChannelLeavesTheGolemAtItsBoundSize() {
-    AdaptPorts.install(DeclaredContent.class, new DeclaredContent() {
-      @Override
-      public boolean registered() {
-        return true;
-      }
-    });
-    try {
-      Packable packable = packable();
-      List<AttributeMod> scale = scaled(packable.golem, -0.64D);
-      GolemStasis learned = learned(1);
-      learned.pack(player, packable.handle);
-      pulse(20);
-      assertThat(sum(scale)).isLessThan(-0.64D);
+  void aPackRefusedAfterTheFullChannelTellsTheStatueToGiveTheGolemBack() {
+    Packable packable = packable();
+    when(registry.pack(eq(packable.handle), any(), anyLong())).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
+    learned(1).pack(player, packable.handle);
 
-      when(inventory.heldSlot()).thenReturn(4);
-      drain();
+    drain();
 
-      assertThat(scale).singleElement().satisfies((AttributeMod modifier) -> {
-        assertThat(modifier.key()).isEqualTo(GolemScale.MODIFIER_KEY);
-        assertThat(modifier.amount()).isEqualTo(-0.64D);
-      });
-    } finally {
-      AdaptPorts.uninstall(DeclaredContent.class);
-    }
+    PackShow show = shows.getFirst();
+    verify(show).commit();
+    verify(show).failed();
+    verify(show, never()).packed(any());
+    verify(registry, never()).deliverPacked(any(), any(), any());
   }
 
   @Test
-  void aPackRefusedAfterTheFullChannelRestoresTheGolemsBoundSize() {
-    AdaptPorts.install(DeclaredContent.class, new DeclaredContent() {
-      @Override
-      public boolean registered() {
-        return true;
-      }
+  void theGuardAndTheStatueBothDeliveringHandOverTheItemOnce() {
+    Packable packable = packable();
+    when(adaptScheduler.runAt(any(Loc.class), any(Runnable.class), anyLong())).thenAnswer(invocation -> {
+      invocation.<Runnable>getArgument(1).run();
+      return true;
     });
-    try {
-      Packable packable = packable();
-      when(registry.pack(packable.handle)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
-      List<AttributeMod> scale = scaled(packable.golem, -0.64D);
-      learned(1).pack(player, packable.handle);
+    doubleDelivery.set(true);
 
-      drain();
+    learned(2).pack(player, packable.handle);
 
-      verify(registry).pack(packable.handle);
-      assertThat(scale).singleElement().satisfies((AttributeMod modifier) -> {
-        assertThat(modifier.key()).isEqualTo(GolemScale.MODIFIER_KEY);
-        assertThat(modifier.amount()).isEqualTo(-0.64D);
-      });
-    } finally {
-      AdaptPorts.uninstall(DeclaredContent.class);
-    }
+    verify(registry, times(1)).deliverPacked(player, packable.packing.packed(), dormantStack);
+  }
+
+  @Test
+  void onceRunsItsTaskTheFirstTimeOnly() {
+    List<String> runs = new ArrayList<>();
+    Runnable deliver = GolemStasis.once(() -> runs.add("delivered"));
+
+    deliver.run();
+    deliver.run();
+    deliver.run();
+
+    assertThat(runs).containsExactly("delivered");
   }
 
   @Test
@@ -437,8 +431,8 @@ class GolemStasisTest extends AdaptTestBase {
     learned.pack(player, second.handle);
     drain();
 
-    verify(registry).pack(first.handle);
-    verify(registry, never()).pack(second.handle);
+    verify(registry).pack(eq(first.handle), any(), anyLong());
+    verify(registry, never()).pack(eq(second.handle), any(), anyLong());
   }
 
   @Test
@@ -452,8 +446,10 @@ class GolemStasisTest extends AdaptTestBase {
     order.verify(awakening.golem).setHealth(40D);
     order.verify(inventory).setHand(Hand.MAIN_HAND, EMPTY);
     order.verify(player).saveData();
-    verify(awakening.adaptation).rise(any(), eq(awakening.golem), eq(GolemBody.IRON));
-    verify(awakening.adaptation).awakenFx(any(), eq(awakening.golem));
+    InOrder rite = inOrder(awakening.adaptation, registry, statues.getFirst());
+    rite.verify(awakening.adaptation).statue(eq(player), eq(GolemBody.IRON), eq(Id.minecraft("iron_block")), any(Loc.class));
+    rite.verify(registry).awaken(eq(player), any(Loc.class), any(), any());
+    rite.verify(statues.getFirst()).wake(awakening.golem);
     ArgumentCaptor<Loc> spot = ArgumentCaptor.forClass(Loc.class);
     verify(registry).awaken(eq(player), spot.capture(), any(), any());
     assertThat(spot.getValue().x()).isEqualTo(4.5D);
@@ -533,7 +529,7 @@ class GolemStasisTest extends AdaptTestBase {
 
     verify(registry, never()).awaken(any(), any(), any(), any());
     verify(inventory).setHand(Hand.MAIN_HAND, EMPTY);
-    verify(awakening.adaptation).crumbleFx(player);
+    verify(statues.getFirst()).crumble();
     verify(player).saveData();
   }
 
@@ -597,7 +593,9 @@ class GolemStasisTest extends AdaptTestBase {
     awakening.adaptation.awaken(awakening.event);
 
     verify(inventory).setHand(Hand.MAIN_HAND, EMPTY);
-    verify(awakening.adaptation).crumbleFx(player);
+    assertThat(statues).hasSize(1);
+    verify(statues.getFirst()).crumble();
+    verify(statues.getFirst(), never()).wake(any());
     verify(player).saveData();
   }
 
@@ -610,7 +608,8 @@ class GolemStasisTest extends AdaptTestBase {
 
     verify(inventory, never()).setHand(any(Hand.class), any());
     verify(player, never()).saveData();
-    verify(awakening.adaptation, never()).rise(any(), any(), any());
+    verify(statues.getFirst()).cancel();
+    verify(statues.getFirst(), never()).wake(any());
   }
 
   @Test
@@ -622,8 +621,8 @@ class GolemStasisTest extends AdaptTestBase {
     learned.recall(player, first.handle);
     learned.recall(player, second.handle);
 
-    verify(registry).pack(first.handle);
-    verify(registry, never()).pack(second.handle);
+    verify(registry).pack(eq(first.handle), any(), anyLong());
+    verify(registry, never()).pack(eq(second.handle), any(), anyLong());
     verify(registry).deliverPacked(player, first.packing.packed(), dormantStack);
   }
 
@@ -631,13 +630,13 @@ class GolemStasisTest extends AdaptTestBase {
   void aFailedRecallFreesTheCooldown() {
     Packable refused = packable();
     Packable next = packable();
-    when(registry.pack(refused.handle)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
+    when(registry.pack(eq(refused.handle), any(), anyLong())).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
     GolemStasis learned = learned(3);
 
     learned.recall(player, refused.handle);
     learned.recall(player, next.handle);
 
-    verify(registry).pack(next.handle);
+    verify(registry).pack(eq(next.handle), any(), anyLong());
   }
 
   @Test
@@ -653,7 +652,7 @@ class GolemStasisTest extends AdaptTestBase {
     when(retired.handle.isRetired()).thenReturn(true);
     learned(3).recall(player, retired.handle);
 
-    verify(registry, never()).pack(any());
+    verify(registry, never()).pack(any(), any(), anyLong());
   }
 
   private Packable packable() {
@@ -675,7 +674,7 @@ class GolemStasisTest extends AdaptTestBase {
     GolemSnapshot snapshot = GolemSnapshot.capture(state, new GolemSnapshot.Traits(null, 40D, 0, false, true), 1L);
     GolemRegistry.Packing packing = new GolemRegistry.Packing(new PackedGolem(golemId, playerId, snapshot.toJson()), snapshot, dormantStack,
         new Loc(world, 2.5D, 64D, 0.5D));
-    lenient().when(registry.pack(handle)).thenReturn(CompletableFuture.completedFuture(Optional.of(packing)));
+    lenient().when(registry.pack(eq(handle), any(), anyLong())).thenReturn(CompletableFuture.completedFuture(Optional.of(packing)));
     return new Packable(handle, golem, packing);
   }
 
@@ -726,33 +725,32 @@ class GolemStasisTest extends AdaptTestBase {
   private GolemStasis learned(int level) {
     GolemStasis learned = spy(adaptation);
     lenient().doReturn(level).when(learned).getActiveLevel(player);
-    lenient().doNothing().when(learned).packFx(any(), any(), any());
-    lenient().doNothing().when(learned).awakenFx(any(), any());
-    lenient().doNothing().when(learned).crumbleFx(any());
-    lenient().doNothing().when(learned).rise(any(), any(), any());
-    lenient().doNothing().when(learned).channelFx(any(), any());
+    lenient().doAnswer(invocation -> recordedShow()).when(learned).show(any(), any(), any(), any());
+    lenient().doAnswer(invocation -> {
+      DeployRite rite = mock(DeployRite.class);
+      statues.add(rite);
+      return rite;
+    }).when(learned).statue(any(), any(), any(), any());
     return learned;
   }
 
-  private static List<AttributeMod> scaled(MobRef golem, double bound) {
-    List<AttributeMod> modifiers = new ArrayList<>();
-    modifiers.add(new AttributeMod(GolemScale.MODIFIER_KEY, bound, AttributeOperation.ADD_VALUE));
-    lenient().when(golem.type()).thenReturn(Id.minecraft("iron_golem"));
-    lenient().when(golem.hasAttribute(Attributes.SCALE)).thenReturn(true);
-    lenient().when(golem.modifiers(Attributes.SCALE)).thenAnswer(invocation -> List.copyOf(modifiers));
-    lenient().doAnswer(invocation -> modifiers.add(invocation.getArgument(1))).when(golem).setModifier(eq(Attributes.SCALE), any(AttributeMod.class));
-    lenient().doAnswer(invocation -> modifiers.add(invocation.getArgument(1))).when(golem).setTransientModifier(eq(Attributes.SCALE), any(AttributeMod.class));
-    lenient().doAnswer(invocation -> modifiers.removeIf((AttributeMod modifier) -> modifier.key().equals(invocation.<Id>getArgument(1))))
-        .when(golem).removeModifier(eq(Attributes.SCALE), any(Id.class));
-    return modifiers;
-  }
-
-  private static double sum(List<AttributeMod> modifiers) {
-    double total = 0D;
-    for (AttributeMod modifier : modifiers) {
-      total += modifier.amount();
-    }
-    return total;
+  private PackShow recordedShow() {
+    PackShow show = mock(PackShow.class);
+    CompletableFuture<Void> sealed = CompletableFuture.completedFuture(null);
+    lenient().when(show.sealed()).thenReturn(sealed);
+    lenient().doAnswer(invocation -> {
+      if (failingShows.get()) {
+        throw new IllegalStateException("effects failed");
+      }
+      Runnable deliver = invocation.getArgument(0);
+      deliver.run();
+      if (doubleDelivery.get()) {
+        deliver.run();
+      }
+      return null;
+    }).when(show).packed(any());
+    shows.add(show);
+    return show;
   }
 
   private int drain() {

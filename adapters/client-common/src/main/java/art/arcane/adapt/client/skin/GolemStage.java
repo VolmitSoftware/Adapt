@@ -1,35 +1,50 @@
 package art.arcane.adapt.client.skin;
 
 import art.arcane.adapt.api.internal.SkinData;
+import art.arcane.adapt.client.hud.HudMotion;
 import art.arcane.adapt.client.hud.HudPaint;
 import art.arcane.adapt.client.screen.ScreenText;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.client.ui.UiNineSlice;
 import art.arcane.adapt.client.ui.UiTexture;
+import art.arcane.adapt.client.ui.kit.UiEase;
+import art.arcane.adapt.client.ui.kit.UiMotion;
 import art.arcane.adapt.platform.menu.MenuSkin;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.IntFunction;
 
 /**
  * The golem menu's main page as its own screen, laid out by {@link GolemStageLayout} and drawn with the golemancy kit:
  * page, panels, wells and buttons as the skinned chest draws them, the body as a 3x pixel portrait, a health bar and
- * the golem's state as text.
+ * the golem's state as text. Opening, health, items landing and button hovers move on frame time through
+ * {@link GolemStageMotion}.
  */
 final class GolemStage implements SkinStage {
     private static final String ITEM_ART = "adapt:textures/item/";
     private static final int OPAQUE_WHITE = 0xFFFFFFFF;
     private static final int TRACK_ALPHA = 0x40;
+    private static final float PULSE_GROWTH = 0.3F;
 
     private final String title;
     private final int containerSlots;
+    private final IntFunction<Object> holding;
+    private final GolemStageMotion motion;
     private MenuSkin skin;
     private GolemStageLayout layout;
+    private int[] tracked = new int[0];
+    private double shownHealth;
 
-    GolemStage(MenuSkin skin, String title, int containerSlots) {
+    /** {@code holding} answers what a container slot holds, null when empty, compared with {@code equals}. */
+    GolemStage(MenuSkin skin, String title, int containerSlots, IntFunction<Object> holding, UiMotion motion) {
         this.title = SkinPlan.plain(Objects.requireNonNull(title, "title"));
         this.containerSlots = containerSlots;
+        this.holding = Objects.requireNonNull(holding, "holding");
+        this.motion = new GolemStageMotion(motion);
         apply(skin);
     }
 
@@ -45,7 +60,19 @@ final class GolemStage implements SkinStage {
     @Override
     public void apply(MenuSkin next) {
         skin = Objects.requireNonNull(next, "next");
+        GolemStageLayout placed = layout;
         layout = GolemStageLayout.of(SkinData.parts(next), data(SkinData.GOLEM_BODY), containerSlots);
+        List<Integer> holders = new ArrayList<>();
+        for (Integer slot : layout.stage().slots().keySet()) {
+            MenuSkin.Cell cell = next.cells().get(slot);
+            if (slot != layout.bodySlot() && cell != null && (cell.role() == MenuSkin.Role.SOCKET || cell.role() == MenuSkin.Role.STORE)) {
+                holders.add(slot);
+            }
+        }
+        tracked = holders.stream().mapToInt(Integer::intValue).toArray();
+        if (placed != null && !placed.stage().equals(layout.stage())) {
+            motion.rebase();
+        }
     }
 
     @Override
@@ -66,6 +93,7 @@ final class GolemStage implements SkinStage {
                 cell(draw, folder, entry.getKey(), entry.getValue(), left, top, hoveredSlot, tone);
             }
         }
+        pulses(draw, folder, left, top, tone);
         UiTexture store = draw.sprites().texture(folder + SkinPlan.STORE + ".png");
         for (int index = 0; index < 4 * 9; index++) {
             int row = index / 9;
@@ -108,7 +136,7 @@ final class GolemStage implements SkinStage {
         }
         long maximum = number(SkinData.GOLEM_MAX_HEALTH);
         if (maximum > 0) {
-            text(draw, number(SkinData.GOLEM_HEALTH) + "/" + maximum, GolemStageLayout.HEALTH_TEXT, left, top,
+            text(draw, Math.round(shownHealth) + "/" + maximum, GolemStageLayout.HEALTH_TEXT, left, top,
                     SkinPlan.ink(SkinPlan.Ink.TEXT, tone), MenuSkin.Align.CENTER);
         }
         if (layout.modeSlot() >= 0) {
@@ -117,7 +145,37 @@ final class GolemStage implements SkinStage {
         }
         String status = dormant() ? ScreenText.GOLEM_DORMANT.text() : data(SkinData.GOLEM_STATUS);
         text(draw, status, layout.status(), left, top, SkinPlan.tint(state(), tone), MenuSkin.Align.CENTER);
+        float open = motion.open();
+        if (open < 1.0F) {
+            StageLayout stage = layout.stage();
+            draw.fill(left, top, left + stage.width(), top + stage.height(), UiEase.fade(SkinPlan.papers(tone).get(0), 1.0F - open));
+        }
         draw.popPose();
+    }
+
+    /** A ring of the slot's rim that grows out and fades where an item just landed. */
+    private void pulses(UiDraw draw, String folder, int left, int top, PageTone tone) {
+        motion.track(tracked, holding);
+        UiTexture rim = draw.sprites().texture(folder + SkinPlan.RIM + ".png");
+        if (rim == null) {
+            return;
+        }
+        int colour = SkinPlan.tint(MenuSkin.Tone.ACTIVE, tone);
+        for (int slot : tracked) {
+            float progress = motion.pulse(slot);
+            StageLayout.Spot spot = layout.stage().slots().get(slot);
+            if (progress < 0.0F || spot == null) {
+                continue;
+            }
+            float scale = 1.0F + (PULSE_GROWTH * UiEase.outCubic(progress));
+            float alpha = 1.0F - (float) HudMotion.easeInCubic(progress);
+            int half = SkinPlan.CELL / 2;
+            draw.pushPose();
+            draw.translate(left + spot.x() - 1 + half, top + spot.y() - 1 + half);
+            draw.scale(scale, scale);
+            SkinPainter.blit(draw, rim, -half, -half, SkinPlan.CELL, SkinPlan.CELL, UiEase.fade(colour, alpha));
+            draw.popPose();
+        }
     }
 
     /** What the golem's state reads as: dormant, badly hurt, working, or resting. */
@@ -158,11 +216,18 @@ final class GolemStage implements SkinStage {
         int y = top + bar.y();
         int ink = SkinPlan.ink(SkinPlan.Ink.TEXT, tone);
         draw.fill(x, y, x + bar.width(), y + bar.height(), (TRACK_ALPHA << 24) | (ink & 0xFFFFFF));
-        long health = Math.max(0L, Math.min(maximum, number(SkinData.GOLEM_HEALTH)));
-        int filled = (int) ((bar.width() - 2) * health / maximum);
+        shownHealth = motion.health(Math.max(0L, Math.min(maximum, number(SkinData.GOLEM_HEALTH))));
+        int span = bar.width() - 2;
+        double reach = span * shownHealth / maximum;
+        int filled = (int) reach;
         MenuSkin.Tone fill = state() == MenuSkin.Tone.IDLE && !dormant() ? MenuSkin.Tone.ACTIVE : state();
+        int colour = SkinPlan.tint(fill, tone);
         if (filled > 0) {
-            draw.fill(x + 1, y + 1, x + 1 + filled, y + bar.height() - 1, SkinPlan.tint(fill, tone));
+            draw.fill(x + 1, y + 1, x + 1 + filled, y + bar.height() - 1, colour);
+        }
+        float edge = (float) (reach - filled);
+        if (edge > 0.0F && filled < span) {
+            draw.fill(x + 1 + filled, y + 1, x + 2 + filled, y + bar.height() - 1, UiEase.fade(colour, edge));
         }
     }
 
@@ -179,17 +244,20 @@ final class GolemStage implements SkinStage {
         String piece = switch (role) {
             case SOCKET, SHOW -> SkinPlan.WELL;
             case STORE -> SkinPlan.STORE;
-            case BUTTON -> slot == hoveredSlot ? SkinPainter.BUTTON_HOVER : SkinPlan.BUTTON;
+            case BUTTON -> SkinPlan.BUTTON;
             default -> null;
         };
         int x = left + spot.x() - 1;
         int y = top + spot.y() - 1;
         if (piece != null) {
-            UiTexture texture = draw.sprites().texture(folder + piece + ".png");
-            if (texture == null && piece.equals(SkinPainter.BUTTON_HOVER)) {
-                texture = draw.sprites().texture(folder + SkinPlan.BUTTON + ".png");
+            SkinPainter.blit(draw, draw.sprites().texture(folder + piece + ".png"), x, y, SkinPlan.CELL, SkinPlan.CELL, OPAQUE_WHITE);
+        }
+        if (role == MenuSkin.Role.BUTTON) {
+            float hover = motion.hover(slot, slot == hoveredSlot);
+            if (hover > 0.0F) {
+                SkinPainter.blit(draw, draw.sprites().texture(folder + SkinPainter.BUTTON_HOVER + ".png"), x, y, SkinPlan.CELL, SkinPlan.CELL,
+                        UiEase.fade(OPAQUE_WHITE, hover));
             }
-            SkinPainter.blit(draw, texture, x, y, SkinPlan.CELL, SkinPlan.CELL, OPAQUE_WHITE);
         }
         if (cell != null && cell.tone() != MenuSkin.Tone.PLAIN && !SkinPlan.background(cell)) {
             SkinPainter.blit(draw, draw.sprites().texture(folder + SkinPlan.RIM + ".png"), x, y, SkinPlan.CELL, SkinPlan.CELL,

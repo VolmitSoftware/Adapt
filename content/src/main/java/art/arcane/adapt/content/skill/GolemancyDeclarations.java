@@ -42,7 +42,6 @@ public final class GolemancyDeclarations {
   public static final Id CUE_MEND = cue("mend");
   public static final Id CUE_COMMAND = cue("command");
   public static final Id CUE_STASIS = cue("stasis");
-  public static final Id CUE_WAKE = cue("wake");
   public static final Id CUE_FROST_SHARD = cue("frost_shard");
   public static final Id CUE_SHIELD_FLASH = cue("shield_flash");
   public static final Id CUE_BELL = cue("bell");
@@ -76,7 +75,6 @@ public final class GolemancyDeclarations {
   public static final Id CUE_CORE_CRUMBLE = cue("core_crumble");
   public static final Id CUE_SHATTER = cue("shatter");
   public static final Id CUE_PACK_CHANNEL = cue("pack_channel");
-  public static final Id CUE_RISE = cue("rise");
   public static final Id CUE_ANGLER = cue("angler");
   public static final Id CUE_BREAK_WORK = cue("break_work");
   public static final Id CUE_RANCHER_HEARTS = cue("rancher_hearts");
@@ -104,7 +102,7 @@ public final class GolemancyDeclarations {
   public static final Id CUE_AXE_THROW = cue("axe_throw");
   /** The cues for Golemancy's secondary beats: hits, procs, rituals and work feedback. */
   public static final List<Id> HIT_CUES = List.of(CUE_BOUND, CUE_BIND_FIZZLE, CUE_REBORN, CUE_CORE_CRUMBLE, CUE_SHATTER,
-      CUE_PACK_CHANNEL, CUE_RISE, CUE_ANGLER, CUE_BREAK_WORK, CUE_RANCHER_HEARTS, CUE_FULL, CUE_BUILT, CUE_REPAIR,
+      CUE_PACK_CHANNEL, CUE_ANGLER, CUE_BREAK_WORK, CUE_RANCHER_HEARTS, CUE_FULL, CUE_BUILT, CUE_REPAIR,
       CUE_PLINTH, CUE_INFUSION_SWIRL, CUE_INFUSION_BURST, CUE_INFUSION_FIZZLE, CUE_BRAWLER_HURL, CUE_BREW_RUNE,
       CUE_CLIMB_CATCH, CUE_FORMATION_BLOCK, CUE_RIPOSTE_STRIKE, CUE_SPRINGBOARD, CUE_MOSS_MEND, CUE_OPENING_BELL,
       CUE_SHIELD_TOSS, CUE_SIDESTEP, CUE_SENTRY_AMBUSH, CUE_KENNEL_FREEZE, CUE_KENNEL_WAKE, CUE_TEMPER, CUE_AXE_THROW);
@@ -181,7 +179,7 @@ public final class GolemancyDeclarations {
     }
     declarations.motion(KERNEL_SPRINGBOARD, new SpringboardKernel());
     declarations.motion(KERNEL_POCKET_RIDER, MotionAbility.mounted(new PocketRiderKernel()));
-    for (Id data : List.of(CUE_BIND, CUE_COLOSSUS, CUE_GUARD_STANCE, CUE_WORK, CUE_MEND, CUE_COMMAND, CUE_STASIS, CUE_WAKE,
+    for (Id data : List.of(CUE_BIND, CUE_COLOSSUS, CUE_GUARD_STANCE, CUE_WORK, CUE_MEND, CUE_COMMAND, CUE_STASIS,
         CUE_FROST_SHARD, CUE_SHIELD_FLASH, CUE_BELL, CUE_VOID_RIPPLE, CUE_SINK,
         CUE_SHADOW_STEP, CUE_THREAD, CUE_SQUASH, CUE_PAGE_FOLD, CUE_BONE_LEGION, CUE_KENNEL, CUE_CHOP, CUE_FROST_SHATTER)) {
       declarations.cue(data, CueSource.renderer());

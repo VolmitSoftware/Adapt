@@ -50,4 +50,10 @@ public interface FxRuntime {
 
   /** The short particle shape a display effect at {@code anchor} draws when the effects mode forbids displays. */
   void standIn(ContentComponent owner, Loc anchor, FxKind kind, PlayerRef cause);
+
+  /**
+   * Has every client in {@code entity}'s world that can draw it show the entity at {@code scales}, one per tick from
+   * now, blended every frame. True when every player there got it, so none sees only the stepped attribute.
+   */
+  boolean scaleTween(EntityRef entity, float[] scales);
 }

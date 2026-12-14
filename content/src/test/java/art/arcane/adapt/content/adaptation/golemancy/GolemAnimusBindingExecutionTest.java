@@ -13,6 +13,7 @@ import art.arcane.adapt.testkit.PlacedAdaptations;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
@@ -29,6 +30,7 @@ import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemScale;
+import art.arcane.adapt.content.golem.ScaleTween;
 import art.arcane.adapt.content.golem.GolemSettings;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.ServantFrame;
@@ -77,6 +79,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Answers.RETURNS_SELF;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -265,6 +268,36 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
       ritual.assertReturnedOnce();
       verify(ritual.registry, never()).bind(any(), any(), any(), any());
       assertThat(ritual.shown).containsExactly("The binding was interrupted");
+    }
+  }
+
+  @Test
+  void anInterruptedRitualEasesTheGolemBackFromWhereItStood() {
+    Ritual ritual = ritual(GolemCoreType.BLANK);
+    try (ritual) {
+      MobRef golem = ritual.golem("snow_golem");
+      ritual.click(golem);
+      ritual.pulse(3);
+      ritual.tweens.when(() -> ScaleTween.current(golem)).thenReturn(0.7D, 1D);
+      when(ritual.owner.location()).thenReturn(new Loc(ritual.world, 0D, 64D, 12D));
+
+      ritual.finish();
+
+      ritual.tweens.verify(() -> ScaleTween.start(golem, 0.7D, 1D, 8, Ease.IN_OUT_SINE));
+    }
+  }
+
+  @Test
+  void aFinishedRitualHoldsTheShrunkenSizeIntoTheBind() {
+    Ritual ritual = ritual(GolemCoreType.BLANK);
+    try (ritual) {
+      MobRef golem = ritual.golem("snow_golem");
+      ritual.click(golem);
+
+      ritual.finish();
+
+      ritual.scales.verify(() -> GolemScale.stepTo(golem, 1D), times(2));
+      ritual.tweens.verify(() -> ScaleTween.start(any(), anyDouble(), anyDouble(), anyInt(), any()), never());
     }
   }
 
@@ -695,6 +728,7 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
     private final MockedStatic<OwnerBoundDrop> drops;
     private final MockedStatic<HudStatus> hud;
     private final MockedStatic<GolemScale> scales;
+    private final MockedStatic<ScaleTween> tweens;
     private final AdaptServer server = mock(AdaptServer.class);
 
     private Ritual(GolemAnimusBinding learned, GolemCoreType core) {
@@ -710,6 +744,7 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
       when(owner.gameMode()).thenReturn(GameMode.SURVIVAL);
       when(owner.level()).thenReturn(30);
       when(owner.location()).thenReturn(new Loc(world, 0D, 64D, 2D));
+      lenient().when(owner.eyeLocation()).thenReturn(new Loc(world, 0D, 65.6D, 2D));
       when(inventory.mainHand()).thenReturn(held);
       when(inventory.addItem(any(ItemRef.class))).thenReturn(new ArrayList<>());
       when(registry.bindBlock(any(), any(), any(), any())).thenReturn(Optional.empty());
@@ -737,6 +772,8 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
       timelines.when(() -> FxTimeline.follow(any(Adaptation.class), any(EntityRef.class))).thenReturn(mock(FxTimeline.class, RETURNS_SELF));
       drops = mockStatic(OwnerBoundDrop.class);
       scales = mockStatic(GolemScale.class);
+      tweens = mockStatic(ScaleTween.class);
+      tweens.when(() -> ScaleTween.current(any())).thenReturn(1D);
       hud = mockStatic(HudStatus.class);
       hud.when(() -> HudStatus.show(eq(owner), anyString())).thenAnswer(invocation -> {
         shownRaw.add(invocation.getArgument(1));
@@ -817,6 +854,7 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
 
     @Override
     public void close() {
+      tweens.close();
       scales.close();
       hud.close();
       drops.close();

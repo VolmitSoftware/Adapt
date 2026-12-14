@@ -52,14 +52,14 @@ final class MarkedDisplays implements ViewerDisplayPort {
 
   @Override
   public boolean showCuboid(String channel, String key, PlayerRef viewer, Loc minimum, Vec3 size, BlockStateRef block,
-                            Rgb glowColor, boolean inside, int durationTicks) {
+                            Rgb glowColor, int durationTicks) {
     if (marks.renders(viewer)) {
       MarkStyle style = new MarkStyle(tint(glowColor), 0.25F, 2.0F, true, glowColor != null);
       if (marks.box(channel, key, viewer, minimum, size, style, Math.max(1, durationTicks))) {
         return true;
       }
     }
-    return delegate.showCuboid(channel, key, viewer, minimum, size, block, glowColor, inside, durationTicks);
+    return delegate.showCuboid(channel, key, viewer, minimum, size, block, glowColor, durationTicks);
   }
 
   @Override

@@ -77,7 +77,7 @@ public final class RunnerGolem extends PairAbility<RunnerGolem.Config> {
       }
       Vec3 path = player.location().position().subtract(golem.entity().location().position());
       if (!flown) {
-        GolemRigs.beam(this, golem.entity().location().add(0, 1, 0), path, GolemRigs.ANIMUS_GLASS, 0.06D, 6, FxKind.AESTHETIC,
+        GolemRigs.beam(this, golem.entity().location().add(0, 1, 0), path, GolemRigs.ANIMUS_BLOCK, 0.06D, 6, FxKind.AESTHETIC,
             player, GolemRigs::everyone);
       }
       return Outcome.INSTANT;

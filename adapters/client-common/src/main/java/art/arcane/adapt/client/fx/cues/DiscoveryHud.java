@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.client.hud.HudVanilla;
 import art.arcane.adapt.client.ui.UiDraw;
@@ -69,8 +70,7 @@ public final class DiscoveryHud {
         double shown(long now) {
             double in = Math.min(1.0D, (now - start) / (double) PIN_FADE_MILLIS);
             double out = Math.min(1.0D, (until - now) / (double) PIN_FADE_MILLIS);
-            double t = Math.max(0.0D, Math.min(in, out));
-            return t * t * (3.0D - 2.0D * t);
+            return Ease.SMOOTH.apply(Math.min(in, out));
         }
     }
 
@@ -151,8 +151,7 @@ public final class DiscoveryHud {
     private static double slide(long age, long total) {
         double in = Math.min(1.0D, age / (double) SLIDE_MILLIS);
         double out = Math.min(1.0D, Math.max(0.0D, (total - age) / (double) SLIDE_MILLIS));
-        double t = Math.min(in, out);
-        return t * t * (3.0D - 2.0D * t);
+        return Ease.SMOOTH.apply(Math.min(in, out));
     }
 
     private static void drawBanner(UiDraw draw, Banner shown, long now, int from) {

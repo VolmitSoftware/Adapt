@@ -86,9 +86,9 @@ class GolemStageLayoutTest {
 
     @Test
     void aStageIsOnlyMadeForTheGolemsMainPage() {
-        assertNotNull(SkinStage.of(MenuSkin.builder(SkinData.GOLEM, "golemancy").build(), "Iron Golem", CONTAINER));
-        assertNull(SkinStage.of(MenuSkin.builder(SkinData.GOLEM + "/carried", "golemancy").build(), "Carried", 36));
-        assertNull(SkinStage.of(MenuSkin.builder("golemancy:node", "golemancy").build(), "Node", CONTAINER));
+        assertNotNull(SkinStage.of(MenuSkin.builder(SkinData.GOLEM, "golemancy").build(), "Iron Golem", CONTAINER, (int slot) -> null));
+        assertNull(SkinStage.of(MenuSkin.builder(SkinData.GOLEM + "/carried", "golemancy").build(), "Carried", 36, (int slot) -> null));
+        assertNull(SkinStage.of(MenuSkin.builder("golemancy:node", "golemancy").build(), "Node", CONTAINER, (int slot) -> null));
     }
 
     private static void assertClean(GolemStageLayout layout, Map<Integer, String> parts, String state) {

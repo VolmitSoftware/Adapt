@@ -52,10 +52,21 @@ public final class MarkFrames implements MarkPort {
   @Override
   public boolean box(String channel, String key, PlayerRef viewer, Loc minimum, Vec3 size, MarkStyle style,
                      int durationTicks) {
+    return cuboid(FxFrame.Mark.Kind.BOX, channel, key, viewer, minimum, size, style, durationTicks);
+  }
+
+  @Override
+  public boolean area(String channel, String key, PlayerRef viewer, Loc minimum, Vec3 size, MarkStyle style,
+                      int durationTicks) {
+    return cuboid(FxFrame.Mark.Kind.AREA, channel, key, viewer, minimum, size, style, durationTicks);
+  }
+
+  private boolean cuboid(FxFrame.Mark.Kind kind, String channel, String key, PlayerRef viewer, Loc minimum, Vec3 size,
+                         MarkStyle style, int durationTicks) {
     if (size == null || !size.isFinite() || size.x() <= 0D || size.y() <= 0D || size.z() <= 0D) {
       return false;
     }
-    return send(channel, key, viewer, minimum, FxFrame.Mark.Kind.BOX, minimum == null ? null : minimum.position(),
+    return send(channel, key, viewer, minimum, kind, minimum == null ? null : minimum.position(),
         size, FxFrame.NO_ENTITY, "", style, durationTicks);
   }
 

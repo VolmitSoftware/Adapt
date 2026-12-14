@@ -7,6 +7,8 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -86,8 +88,7 @@ public final class BoneShift extends PairAbility<BoneShift.Config> {
     int ticks = (int) byLevel(getConfig().shiftTicksByLevel, use.level());
     MobRef servant = servants.raise(owner, use.at(), Math.max(1, Golems.level(TragoulSkeletalServant.ID, owner)), ticks);
     if (servant != null) {
-      cue(use.at(), FxCue.of(GolemancyDeclarations.CUE_ANIMUS_CRACK), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner, (FxEmitter ignored) -> {
-      });
+      cue(use.at(), FxCue.of(GolemancyDeclarations.CUE_ANIMUS_CRACK), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner, (FxEmitter emitter) -> emitter.particle(Particles.SOUL, 6, 0D, 0.3D, 0D, 0.25D, 0.05D).chord(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.7F, 0.7F, Sounds.PARTICLE_SOUL_ESCAPE, 0.8F, 1.0F));
     }
     return servant == null ? Outcome.MISSED : Outcome.lasting(servant, ticks);
   }

@@ -153,7 +153,7 @@ public final class GradingStakes extends MutationTool<GradingStakes.Data> {
     BlockStateRef ghost = AdaptApi.platform().host().items().blockState(Id.minecraft("glass"));
     if (ghost != null) {
       displays().showCuboid(landshaper.getId().toString(), "plane", player, new Loc(block.world(), minX, data.y + 1, minZ),
-          new Vec3(maxX - minX + 1, 0.1D, maxZ - minZ + 1), ghost, OUTLINE, false, preview);
+          new Vec3(maxX - minX + 1, 0.1D, maxZ - minZ + 1), ghost, OUTLINE, preview);
     }
     plantStake(player, block, preview);
     ExcavationFidelity.line(landshaper.getId().toString(), "string", player,

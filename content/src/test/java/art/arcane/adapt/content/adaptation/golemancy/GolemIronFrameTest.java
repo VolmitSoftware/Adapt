@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.platform.AdaptScheduler;
 import art.arcane.adapt.testkit.PlacedAdaptations;
@@ -54,7 +55,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.offset;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -143,7 +143,7 @@ class GolemIronFrameTest extends AdaptTestBase {
     assertThat(config.colossusLevel).isEqualTo(5);
     assertThat(config.colossusScale).isEqualTo(1D);
     assertThat(config.colossusAttackBonus).isEqualTo(0.20D);
-    assertThat(config.colossusGrowTicks).isEqualTo(20);
+    assertThat(config.colossusGrowTicks).isEqualTo(12);
     assertThat(config.requires).containsExactly("adapt:golem/animus_binding@1");
     assertThat(config.maxLevel).isEqualTo(5);
   }
@@ -380,37 +380,48 @@ class GolemIronFrameTest extends AdaptTestBase {
   }
 
   @Test
-  void colossusGrowsOverItsTicksAddsTheAttackSourceAndShrinksBack() {
+  void colossusCrouchesGrowsAndOnlyTakesTheFormWhenTheGrowthLands() {
     MobRef golem = ironGolem(at(0, 64, 0));
     AtomicBoolean colossus = new AtomicBoolean(false);
     GolemHandle handle = handle(golem, colossus);
     GolemIronFrame learned = learned(5);
-    List<Double> fractions = new ArrayList<>();
-    doAnswer(invocation -> fractions.add(invocation.getArgument(3))).when(learned).resize(eq(golem), anyDouble(), anyDouble(), anyDouble());
+    ArgumentCaptor<Runnable> landed = ArgumentCaptor.forClass(Runnable.class);
 
     assertThat(learned.toggleColossus(handle)).isEqualTo(GolemColossus.Toggle.GROW);
 
-    assertThat(colossus).isTrue();
-    verify(learned).resize(golem, 0.36D, 1D, 0D);
-    verify(learned).refreshStats(handle);
+    verify(learned).resize(eq(golem), eq(0.36D), eq(1D), eq(16), any(Ease.class), landed.capture());
+    assertThat(colossus).isFalse();
+    verify(learned, never()).refreshStats(handle);
+    verify(learned, never()).stomp(any(MobRef.class), anyDouble());
     assertThat(learned.hasTickDemand()).isTrue();
-    runSteps(golem, 0, 19);
     assertThat(learned.toggleColossus(handle)).isEqualTo(GolemColossus.Toggle.BUSY);
-    runSteps(golem, 19, 20);
-    assertThat(fractions).hasSize(21);
-    assertThat(fractions.getLast()).isEqualTo(1D);
-    assertThat(fractions.get(10)).isCloseTo(0.5D, offset(1e-9));
+
+    ArgumentCaptor<Runnable> stomp = ArgumentCaptor.forClass(Runnable.class);
+    verify(adaptScheduler).runEntity(eq(golem), stomp.capture(), eq((long) IronFrameRules.stompTick(12)));
+    stomp.getValue().run();
+    verify(learned).stomp(golem, 1D);
+    assertThat(colossus).isFalse();
+
+    landed.getValue().run();
+
+    assertThat(colossus).isTrue();
+    verify(learned).settleScale(golem, 1D);
+    verify(learned).refreshStats(handle);
     assertThat(learned.hasTickDemand()).isFalse();
 
     assertThat(learned.toggleColossus(handle)).isEqualTo(GolemColossus.Toggle.SHRINK);
 
+    verify(learned).resize(eq(golem), eq(1D), eq(0.36D), eq(10), eq(Ease.IN_OUT_SINE), landed.capture());
+    assertThat(colossus).isTrue();
+    landed.getValue().run();
     assertThat(colossus).isFalse();
-    verify(learned).resize(golem, 1D, 0.36D, 0D);
+    verify(learned).settleScale(golem, 0.36D);
     verify(learned, times(2)).refreshStats(handle);
+    verify(learned, times(1)).stomp(any(MobRef.class), anyDouble());
   }
 
   @Test
-  void colossusIgnoresTogglesWhileResizingAndStopsWhenTheGolemIsReleased() {
+  void colossusIgnoresTogglesWhileResizingAndDropsTheLandingWhenTheGolemIsReleased() {
     MobRef golem = ironGolem(at(0, 64, 0));
     AtomicBoolean colossus = new AtomicBoolean(false);
     GolemHandle handle = handle(golem, colossus);
@@ -419,17 +430,22 @@ class GolemIronFrameTest extends AdaptTestBase {
 
     assertThat(lowLevel.toggleColossus(handle)).isEqualTo(GolemColossus.Toggle.UNAVAILABLE);
     assertThat(colossus).isFalse();
-    verify(lowLevel, never()).resize(any(MobRef.class), anyDouble(), anyDouble(), anyDouble());
+    verify(lowLevel, never()).resize(any(MobRef.class), anyDouble(), anyDouble(), anyInt(), any(Ease.class), any(Runnable.class));
 
+    ArgumentCaptor<Runnable> landed = ArgumentCaptor.forClass(Runnable.class);
     assertThat(learned.toggleColossus(handle)).isEqualTo(GolemColossus.Toggle.GROW);
     assertThat(learned.toggleColossus(handle)).isEqualTo(GolemColossus.Toggle.BUSY);
-    assertThat(colossus).isTrue();
-    verify(learned, never()).resize(golem, 1D, 0.36D, 0D);
+    verify(learned, times(1)).resize(eq(golem), anyDouble(), anyDouble(), anyInt(), any(Ease.class), landed.capture());
 
     when(handle.isRetired()).thenReturn(true);
-    runSteps(golem, 0, 1);
+    ArgumentCaptor<Runnable> stomp = ArgumentCaptor.forClass(Runnable.class);
+    verify(adaptScheduler).runEntity(eq(golem), stomp.capture(), anyLong());
+    stomp.getValue().run();
+    landed.getValue().run();
 
-    verify(learned, times(1)).resize(eq(golem), anyDouble(), anyDouble(), anyDouble());
+    assertThat(colossus).isFalse();
+    verify(learned, never()).settleScale(any(MobRef.class), anyDouble());
+    verify(learned, never()).stomp(any(MobRef.class), anyDouble());
     assertThat(learned.hasTickDemand()).isFalse();
   }
 
@@ -445,7 +461,7 @@ class GolemIronFrameTest extends AdaptTestBase {
 
     assertThat(colossus).isFalse();
     verify(handle, never()).setColossus(any(Boolean.class));
-    verify(learned, never()).resize(any(MobRef.class), anyDouble(), anyDouble(), anyDouble());
+    verify(learned, never()).resize(any(MobRef.class), anyDouble(), anyDouble(), anyInt(), any(Ease.class), any(Runnable.class));
     assertThat(learned.hasTickDemand()).isFalse();
   }
 
@@ -459,40 +475,47 @@ class GolemIronFrameTest extends AdaptTestBase {
     assertThat(colossus).isTrue();
 
     GolemIronFrame unlearned = learned(4);
+    ArgumentCaptor<Runnable> landed = ArgumentCaptor.forClass(Runnable.class);
     unlearned.settleColossus(handle);
     unlearned.settleColossus(handle);
 
+    verify(unlearned, times(1)).resize(eq(golem), eq(1D), eq(0.36D), eq(10), eq(Ease.IN_OUT_SINE), landed.capture());
+    landed.getValue().run();
     assertThat(colossus).isFalse();
-    verify(unlearned, times(1)).resize(golem, 1D, 0.36D, 0D);
     verify(unlearned).refreshStats(handle);
   }
 
   @Test
   void aResizeThatLeaksPastItsDeadlineSnapsToItsEnd() {
     MobRef golem = ironGolem(at(0, 64, 0));
-    GolemHandle handle = handle(golem, new AtomicBoolean(false));
+    AtomicBoolean colossus = new AtomicBoolean(false);
+    GolemHandle handle = handle(golem, colossus);
     GolemIronFrame learned = learned(5);
     AtomicLong now = new AtomicLong(1_000L);
     when(core.clock()).thenReturn(TestClocks.reading(now::get));
+    ArgumentCaptor<Runnable> landed = ArgumentCaptor.forClass(Runnable.class);
     learned.toggleColossus(handle);
-    now.set(IronFrameRules.leakDeadline(1_000L, 20) - 1L);
+    verify(learned).resize(eq(golem), anyDouble(), anyDouble(), anyInt(), any(Ease.class), landed.capture());
+    now.set(IronFrameRules.leakDeadline(1_000L, 16) - 1L);
     learned.onTick();
     assertThat(learned.toggleColossus(handle)).isEqualTo(GolemColossus.Toggle.BUSY);
 
-    now.set(IronFrameRules.leakDeadline(1_000L, 20));
+    now.set(IronFrameRules.leakDeadline(1_000L, 16));
     learned.onTick();
 
     ArgumentCaptor<Runnable> snap = ArgumentCaptor.forClass(Runnable.class);
     verify(adaptScheduler).runEntity(eq(golem), snap.capture());
     snap.getValue().run();
-    verify(learned).resize(golem, 0.36D, 1D, 1D);
+    verify(learned).settleScale(golem, 1D);
+    assertThat(colossus).isTrue();
     assertThat(learned.hasTickDemand()).isFalse();
-    runSteps(golem, 0, 1);
-    verify(learned, times(2)).resize(eq(golem), anyDouble(), anyDouble(), anyDouble());
+    landed.getValue().run();
+    verify(learned, times(1)).settleScale(any(MobRef.class), anyDouble());
+    verify(learned, never()).stomp(any(MobRef.class), anyDouble());
   }
 
   @Test
-  void unregisteringSnapsResizesWithoutRevertingTheFormEvenWhenTasksRunInline() {
+  void unregisteringSnapsResizesToTheirEndEvenWhenTasksRunInline() {
     when(adaptScheduler.runEntity(any(EntityRef.class), any(Runnable.class))).thenAnswer(invocation -> {
       invocation.<Runnable>getArgument(1).run();
       return true;
@@ -507,18 +530,9 @@ class GolemIronFrameTest extends AdaptTestBase {
     learned.unregister();
 
     assertThat(GolemColossus.form()).isEmpty();
-    verify(learned).resize(golem, 0.36D, 1D, 1D);
-    verify(handle, never()).setColossus(false);
+    verify(learned).settleScale(golem, 1D);
     assertThat(colossus).isTrue();
     assertThat(learned.hasTickDemand()).isFalse();
-  }
-
-  private void runSteps(MobRef golem, int alreadyRun, int steps) {
-    for (int step = alreadyRun; step < steps; step++) {
-      ArgumentCaptor<Runnable> next = ArgumentCaptor.forClass(Runnable.class);
-      verify(adaptScheduler, times(step + 1)).runEntity(eq(golem), next.capture(), eq(1L), any(Runnable.class));
-      next.getValue().run();
-    }
   }
 
   private GolemIronFrame learned(int level) {
@@ -528,7 +542,9 @@ class GolemIronFrameTest extends AdaptTestBase {
     lenient().doReturn(owner).when(learned).owner(any(GolemHandle.class));
     lenient().doReturn(true).when(learned).sweeps(any());
     lenient().doReturn(true).when(learned).canPVE(any(PlayerRef.class), any(EntityRef.class));
-    lenient().doNothing().when(learned).resize(any(MobRef.class), anyDouble(), anyDouble(), anyDouble());
+    lenient().doNothing().when(learned).resize(any(MobRef.class), anyDouble(), anyDouble(), anyInt(), any(Ease.class), any(Runnable.class));
+    lenient().doNothing().when(learned).settleScale(any(MobRef.class), anyDouble());
+    lenient().doNothing().when(learned).stomp(any(MobRef.class), anyDouble());
     lenient().doNothing().when(learned).refreshStats(any(GolemHandle.class));
     lenient().doReturn(true).when(learned).hasRoom(any(MobRef.class), anyDouble());
     return learned;

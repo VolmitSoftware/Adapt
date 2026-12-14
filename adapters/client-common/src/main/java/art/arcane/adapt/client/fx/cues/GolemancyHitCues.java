@@ -25,13 +25,12 @@ final class GolemancyHitCues {
     }
 
     static void register(CueSet cues) {
-        cues.cue("bound", 12, GolemancyHitCues::bound);
+        cues.released("bound", 12, GolemancyHitCues::bound);
         cues.cue("bind_fizzle", 1, GolemancyHitCues::bindFizzle);
         cues.cue("reborn", 1, GolemancyHitCues::reborn);
         cues.cue("core_crumble", 4, GolemancyHitCues::coreCrumble);
         cues.cue("shatter", 1, GolemancyHitCues::shatter);
         cues.cue("pack_channel", 400, GolemancyHitCues::packChannel);
-        cues.cue("rise", 40, GolemancyHitCues::rise);
         cues.cue("angler", 6, GolemancyHitCues::angler);
         cues.cue("break_work", 1, GolemancyHitCues::breakWork);
         cues.cue("rancher_hearts", 1, GolemancyHitCues::rancherHearts);
@@ -39,9 +38,9 @@ final class GolemancyHitCues {
         cues.cue("built", 1, GolemancyHitCues::built);
         cues.cue("repair", 1, GolemancyHitCues::repair);
         cues.cue("plinth", 12, GolemancyHitCues::plinth);
-        cues.cue("infusion_swirl", 1, GolemancyHitCues::infusionSwirl);
-        cues.cue("infusion_burst", 14, GolemancyHitCues::infusionBurst);
-        cues.cue("infusion_fizzle", 10, GolemancyHitCues::infusionFizzle);
+        cues.released("infusion_swirl", 1, GolemancyHitCues::infusionSwirl);
+        cues.released("infusion_burst", 14, GolemancyHitCues::infusionBurst);
+        cues.released("infusion_fizzle", 10, GolemancyHitCues::infusionFizzle);
         cues.cue("brawler_hurl", 1, GolemancyHitCues::brawlerHurl);
         cues.cue("brew_rune", 1, GolemancyHitCues::brewRune);
         cues.cue("riposte_strike", 1, GolemancyHitCues::riposteStrike);
@@ -123,34 +122,46 @@ final class GolemancyHitCues {
     }
 
     /**
-     * Packing: rune rings sweep down the frame from crown to feet, each narrowing to a point, while a ring on the
-     * ground closes in under it.
+     * The ground ring under a statue closing round a golem: it grows out, turns in to the golem's footprint while the
+     * plates gather and fades into it as they slam. A broken gather sends it once more as an abort, and the ring widens
+     * away from where it stood. The server plays every sound of the pack, so this draws only.
      */
     private static void packChannel(CueKit k) {
+        if (k.flag("abort")) {
+            if (k.at(0)) {
+                double from = k.number("radius", 0.55D);
+                double turn = -k.integer("turn", 0) * 0.05D;
+                Vec3 at = k.at(0, 0.04D, 0);
+                k.flourish(8, (int age) -> {
+                    double t = Math.min(1.0D, age / 8.0D);
+                    double radius = from + 0.6D * (1.0D - (1.0D - t) * (1.0D - t));
+                    return GolemArt.runeDisc(at, Vec3.UP, Math.max(0.0D, radius - 0.25D), radius, turn - age * 0.05D,
+                            GolemArt.ANIMUS, 1.0D - t);
+                });
+            }
+            return;
+        }
         int age = k.age();
-        int ticks = Math.max(1, k.integer("ticks", 40));
-        double height = k.number("height", 2.7D);
-        double t = Math.min(1.0D, (double) age / ticks);
-        double fade = Shells.ease((age + 1.0D) / 6.0D);
-        double reach = Math.max(0.45D, height * 0.45D);
-        for (int ring = 0; ring < 2; ring++) {
-            double share = Math.min(1.0D, ((age + ring * 9) % 18) / 16.0D);
-            double radius = reach * Math.sqrt(Math.max(0.0D, Math.sin(Math.PI * share))) * (1.0D - 0.5D * t);
-            k.mesh(ring, GolemArt.runeRing(k.at(0, height * (1.0D - share) * (1.0D - 0.6D * t), 0), Vec3.UP, Math.max(0.02D, radius),
-                    0.22D, age * 0.12D, GolemArt.ANIMUS, fade * Math.min(1.0D, 2.0D * radius / reach)));
+        int grow = Math.max(1, k.integer("grow", 4));
+        int gathered = Math.max(grow + 1, k.integer("gathered", 30));
+        int slam = k.integer("slam", 36);
+        int fading = Math.min(slam - 1, k.integer("fading", slam - 3));
+        if (age >= slam) {
+            return;
         }
-        double floor = (reach + 0.35D) * (1.0D - 0.75D * t);
-        k.mesh(2, GolemArt.runeDisc(k.at(0, 0.04D, 0), Vec3.UP, floor - 0.3D, floor, -age * 0.05D, GolemArt.ANIMUS, fade));
-        if (k.every(10)) {
-            k.sound("minecraft:block.amethyst_block.resonate", 0.6D, 0.8D + 0.8D * t);
+        double radius;
+        if (age < grow) {
+            double t = (double) age / grow;
+            radius = 0.9D * (1.0D - (1.0D - t) * (1.0D - t) * (1.0D - t));
+        } else if (age < gathered) {
+            double t = (double) (age - grow) / (gathered - grow);
+            radius = 0.9D - 0.35D * (1.0D - Math.cos(Math.PI * t)) / 2.0D;
+        } else {
+            radius = 0.55D - 0.05D * Shells.ease((double) (age - fading) / (slam - fading));
         }
-    }
-
-    /** Waking from the statue, as sound only: the golem's own growth is the read. */
-    private static void rise(CueKit k) {
-        if (k.at(Math.max(1, k.integer("ticks", 20)))) {
-            k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.5D);
-        }
+        double alpha = Math.min(Shells.ease((age + 1.0D) / 3.0D), 1.0D - Shells.ease((double) (age - fading) / (slam - fading)));
+        k.mesh(0, GolemArt.runeDisc(k.at(0, 0.04D, 0), Vec3.UP, Math.max(0.0D, radius - 0.25D), Math.max(0.02D, radius),
+                -age * 0.05D, GolemArt.ANIMUS, alpha));
     }
 
     /** Casting flicks a line out in an arc; a catch throws a short spout of water. */

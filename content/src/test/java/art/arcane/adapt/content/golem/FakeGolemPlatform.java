@@ -55,6 +55,10 @@ final class FakeGolemPlatform implements GolemPlatform {
   final Map<UUID, Set<UUID>> upkeep = new HashMap<>();
   final List<MobRef> crumbled = new ArrayList<>();
   final List<String> lidVisits = new ArrayList<>();
+  final List<String> windUps = new ArrayList<>();
+  final List<String> tosses = new ArrayList<>();
+  int windUpTicks;
+  int tossTicks;
   Consumer<MobRef> spawnListener = spawned -> {
   };
   Consumer<UUID> rosterListener = owner -> {
@@ -339,6 +343,18 @@ final class FakeGolemPlatform implements GolemPlatform {
   @Override
   public void visitLid(BlockRef container, int holdTicks) {
     lidVisits.add(container.x() + "," + container.y() + "," + container.z() + " " + holdTicks);
+  }
+
+  @Override
+  public int windUp(MobRef golem, Loc target, int pulseTicks) {
+    windUps.add(target.blockX() + "," + target.blockY() + "," + target.blockZ() + " /" + pulseTicks);
+    return windUpTicks;
+  }
+
+  @Override
+  public int toss(MobRef golem, BlockRef container, ItemRef item, int pulseTicks) {
+    tosses.add(container.x() + "," + container.y() + "," + container.z() + " /" + pulseTicks);
+    return tossTicks;
   }
 
   @Override

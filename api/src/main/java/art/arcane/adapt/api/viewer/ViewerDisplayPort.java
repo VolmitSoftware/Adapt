@@ -33,9 +33,9 @@ public interface ViewerDisplayPort {
   boolean showLine(String channel, String key, PlayerRef viewer, Loc start, Loc end, BlockStateRef block,
                    Rgb glowColor, double thickness, int durationTicks);
 
-  /** A box from {@code minimum} spanning {@code size} blocks; with {@code inside} the faces point inwards. */
+  /** A box from {@code minimum} spanning {@code size} blocks. */
   boolean showCuboid(String channel, String key, PlayerRef viewer, Loc minimum, Vec3 size, BlockStateRef block,
-                     Rgb glowColor, boolean inside, int durationTicks);
+                     Rgb glowColor, int durationTicks);
 
   /** A display that stays until cleared. */
   boolean showPersistentBlock(String channel, String key, PlayerRef viewer, Loc location, BlockStateRef block,

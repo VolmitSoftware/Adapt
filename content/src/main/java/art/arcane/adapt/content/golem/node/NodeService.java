@@ -704,8 +704,8 @@ public final class NodeService extends GolemService {
     if (scanHook != null) {
       scanHook.invalidated(key);
     }
-    renderer.despawn(key);
-    GolemancyRuntime.reveal().ifPresent(reveal -> reveal.nodeGone(key));
+    GolemancyRuntime.reveal().ifPresent(reveal -> reveal.nodeRemoved(key));
+    renderer.retire(key);
     UUID owner = record.owner();
     platform.roster(owner).ifPresent(roster -> {
       if (roster.removeNode(key.anchor(), key.face())) {

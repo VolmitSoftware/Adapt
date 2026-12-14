@@ -92,41 +92,11 @@ class InfusionVortexTest {
       assertThat(height).isGreaterThan(previous);
       previous = height;
     }
-    double centerItem = InfusionVortex.ITEM_HEIGHT + InfusionVortex.centerLift(InfusionVortex.SWIRL_END);
-    assertThat(InfusionVortex.height(InfusionVortex.LIFT_END)).isGreaterThan(InfusionVortex.ITEM_HEIGHT + InfusionVortex.MAX_LIFT);
+    double centerItem = InfusionVortex.CORE_HEIGHT;
+    assertThat(InfusionVortex.height(InfusionVortex.LIFT_END)).isGreaterThan(InfusionVortex.CORE_HEIGHT);
     assertThat(InfusionVortex.height(InfusionVortex.SWIRL_END)).isCloseTo(centerItem, within(EPSILON));
     assertThat(InfusionVortex.height(0.92D)).isCloseTo(centerItem, within(EPSILON));
     assertThat(InfusionVortex.height(1D)).isCloseTo(centerItem, within(EPSILON));
-  }
-
-  @Test
-  void pedestalItemsRiseThroughTheLiftAndThenBob() {
-    for (int pedestal = 0; pedestal < PlinthSlot.PEDESTALS.size(); pedestal++) {
-      assertThat(InfusionVortex.pedestalLift(0D, 0, pedestal)).isZero();
-      float low = Float.MAX_VALUE;
-      float high = -Float.MAX_VALUE;
-      for (int tick = 25; tick <= 100; tick++) {
-        float lift = InfusionVortex.pedestalLift(InfusionVortex.progress(tick, 100), tick, pedestal);
-        assertThat(lift).isBetween(InfusionVortex.MAX_LIFT - InfusionVortex.BOB - 1.0E-6F, InfusionVortex.MAX_LIFT + InfusionVortex.BOB + 1.0E-6F);
-        low = Math.min(low, lift);
-        high = Math.max(high, lift);
-      }
-      assertThat(high - low).as("pedestal %d bobs", pedestal).isGreaterThan(InfusionVortex.BOB);
-    }
-    assertThat(InfusionVortex.pedestalLift(0.5D, 10, 0)).isNotEqualTo(InfusionVortex.pedestalLift(0.5D, 10, 1));
-  }
-
-  @Test
-  void theCenterItemSpinsFasterAsTheSwirlTightens() {
-    assertThat(InfusionVortex.centerSpin(0D)).isEqualTo(PlinthRenderer.IDLE_DEGREES_PER_TICK);
-    float previous = InfusionVortex.centerSpin(0D);
-    for (int tick = 1; tick <= 100; tick++) {
-      float spin = InfusionVortex.centerSpin(InfusionVortex.progress(tick, 100));
-      assertThat(spin).isGreaterThanOrEqualTo(previous);
-      previous = spin;
-    }
-    assertThat(InfusionVortex.centerSpin(1D)).isEqualTo(InfusionVortex.MAX_SPIN);
-    assertThat(InfusionVortex.MAX_SPIN * PlinthRenderer.RITUAL_STEP_TICKS).isLessThan(180F);
   }
 
   @Test

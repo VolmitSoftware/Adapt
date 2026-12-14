@@ -111,22 +111,21 @@ export default {
             await context.sleep(150)
             bot.setQuickBarSlot(0)
             await context.sleep(200)
-            await context.step('Crook reveals owned sixteen-block glass areas only to their owner', async () => {
-                await context.waitUntil(async () => (await snapshot()).displays.length === 6,
-                    { label: 'three owned boxes have outside and inside displays', timeoutMs: 8000 })
+            await context.step('Crook reveals owned sixteen-block areas only to their owner', async () => {
+                await context.waitUntil(async () => (await snapshot()).displays.length > 0,
+                    { label: 'owned areas have private range displays', timeoutMs: 8000 })
                 const state = await snapshot()
                 context.expect(spans(nodeAt(state, SOURCE_X)).every(size => size === 16), 'Source is exactly sixteen blocks on each axis')
-                const outer = state.displays.find(display => display.scale.every(value => value === 16))
-                const inner = state.displays.find(display => display.scale.every(value => value === -16))
-                context.expect(Boolean(outer && inner), 'The box has stretched exterior and interior faces')
-                for (const display of [outer, inner]) {
-                    await context.waitUntil(() => Boolean(bot.entities[display.entityId]), { label: 'private glass spawn packet', timeoutMs: WINDOW_TIMEOUT })
-                    context.expect(!opponent.bot.entities[display.entityId], 'Another nearby player receives no private glass spawn')
+                const sample = state.displays.slice(0, 4)
+                for (const display of sample) {
+                    await context.waitUntil(() => Boolean(bot.entities[display.entityId]), { label: 'private range spawn packet', timeoutMs: WINDOW_TIMEOUT })
+                    context.expect(!opponent.bot.entities[display.entityId], 'Another nearby player receives no private range spawn')
                     const values = allValues(bot.entities[display.entityId].metadata)
-                    context.expect(values.some(value => value?.x === display.scale[0] && value?.y === display.scale[1] && value?.z === display.scale[2]),
-                        'The client receives the stretched display scale')
+                    const near = (left, right) => typeof left === 'number' && Math.abs(left - right) < 1e-4
+                    context.expect(values.some(value => near(value?.x, display.scale[0]) && near(value?.y, display.scale[1]) && near(value?.z, display.scale[2])),
+                        'The client receives the display scale', { display, metadata: bot.entities[display.entityId].metadata })
                 }
-                evidence.glass = { outer, inner }
+                evidence.ranges = { displays: state.displays.length, sample }
             })
             await context.step('Exact channel picker and filter samples preserve cursor items', async () => {
                 await openNode(SOURCE_X)

@@ -12,10 +12,10 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * An effect model of the Adapt resource pack, shown by an item display to players whose client loaded the pack: the
- * client mod's shells, rings, hoops, cards and beams over the same textures. Every model is one block in radius or
- * height, so the display's scale sizes it; a ring or shell is centred on the display, a hoop, card or beam stands
- * half a block either side of it. {@link #item} tints it. A player without the pack sees nothing of these, so route
- * by {@link #viewer} and keep a block rig for the rest.
+ * client mod's shells, rings, hoops, cards and beams over the same textures, and the curtain, edge and corner cards
+ * a work area is drawn with. Every model is one block in radius or height, so the display's scale sizes it; a ring or shell is
+ * centred on the display, a hoop, card or beam stands half a block either side of it. {@link #item} tints it.
+ * A player without the pack sees nothing of these, so route by {@link #viewer} and keep a block rig for the rest.
  */
 @ApiStatus.Experimental
 public enum PackLook {
@@ -33,7 +33,8 @@ public enum PackLook {
   HOUR_RIBS("hour_ribs"),
   STAR("star"), IMPACT("impact"), GLYPH("glyph"), RIFT_TEAR("rift_tear"), RIFT_CRACK("rift_crack"), FRACTURE("fracture"),
   BEAM("beam"), BOLT("bolt"), TETHER("tether"), STREAK("streak"), STRAND("strand"), RIFT_THREAD("rift_thread"),
-  FLAME("flame"), SOUL_FLAME("soul_flame"), RIPPLE("ripple"), CRACK("crack");
+  FLAME("flame"), SOUL_FLAME("soul_flame"), RIPPLE("ripple"), CRACK("crack"),
+  RANGE_CURTAIN("range_curtain"), RANGE_EDGE("range_edge"), RANGE_CORNER("range_corner");
 
   /** How many weaker copies every model has, for fading out in steps. */
   public static final int FADES = 2;

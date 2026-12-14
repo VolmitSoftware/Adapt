@@ -38,6 +38,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
 
@@ -64,6 +65,7 @@ public final class PlinthService extends GolemService {
   private final Map<PlinthSpot, InfusionRitual> ritualsByCenter = new ConcurrentHashMap<>();
   private final Map<UUID, InfusionRitual> ritualsByPlayer = new ConcurrentHashMap<>();
   private final Map<UUID, Preview> previewsByViewer = new ConcurrentHashMap<>();
+  private final Map<PlinthSpot, Pending> pending = new ConcurrentHashMap<>();
 
   PlinthService(PlinthPlatform platform, Supplier<PlinthSettings> settings, Supplier<PlinthHost> host) {
     this.platform = Objects.requireNonNull(platform);
@@ -98,6 +100,13 @@ public final class PlinthService extends GolemService {
       }
     }
     previewsByViewer.clear();
+    for (Map.Entry<PlinthSpot, Pending> entry : List.copyOf(pending.entrySet())) {
+      Pending held = entry.getValue();
+      if (claim(entry.getKey(), held)) {
+        putBack(held);
+        refund(held.player(), held.charge(), false);
+      }
+    }
     renderer.shutdown();
   }
 
@@ -240,7 +249,7 @@ public final class PlinthService extends GolemService {
     platform.write(world, spot, stored);
     platform.saveData(player);
     index.put(spot, stored);
-    renderer.spawn(world, spot, single);
+    renderer.spawn(world, spot, single, true);
     abortCovering(spot);
     platform.effect(PlinthEffect.LOADED, at, player);
     previewCost(player, world, target.center(), activeHost);
@@ -293,6 +302,7 @@ public final class PlinthService extends GolemService {
     ritualsByCenter.put(center, ritual);
     ritualsByPlayer.put(player.uuid(), ritual);
     platform.effect(PlinthEffect.STARTED, center.center(world), player);
+    renderer.gather(world, ritual);
     showCost(player, center, assessment);
     schedulePulse(world, ritual);
   }
@@ -333,11 +343,11 @@ public final class PlinthService extends GolemService {
 
   private void animate(WorldRef world, InfusionRitual ritual) {
     PlinthSpot center = ritual.center();
-    double progress = ritual.progress();
-    int elapsed = ritual.elapsed();
-    renderer.animate(center, InfusionVortex.centerLift(progress), InfusionVortex.centerSpin(progress));
-    for (int pedestal = 0; pedestal < PlinthSlot.PEDESTALS.size(); pedestal++) {
-      renderer.animate(center.slot(PlinthSlot.PEDESTALS.get(pedestal)), InfusionVortex.pedestalLift(progress, elapsed, pedestal), PlinthRenderer.IDLE_DEGREES_PER_TICK);
+    int duration = ritual.infusion().durationTicks();
+    for (PlinthSlot slot : PlinthSlot.PEDESTALS) {
+      if (ritual.slots().containsKey(slot) && PlinthMotion.arrival(slot, duration) == ritual.elapsed()) {
+        platform.arrived(center.center(world).add(0D, InfusionVortex.CORE_HEIGHT, 0D), PlinthMotion.arrivalPitch(slot), ritual.player());
+      }
     }
     platform.swirl(center.center(world), ritual);
   }
@@ -382,19 +392,31 @@ public final class PlinthService extends GolemService {
       removed.put(spot, entry.getValue());
     }
     Loc at = center.center(world);
-    saveThen(world, List.copyOf(removed.keySet()), at, () -> deliver(world, ritual, infusion, charge.get()), () -> {
-      restore(world, removed);
-      refund(player, charge.get(), true);
+    Supplier<ItemRef> result = once(infusion.resultItem());
+    renderer.bloom(center, result);
+    platform.collide(at, ritual.tint(), player);
+    Pending held = new Pending(world, removed, player, charge.get());
+    pending.put(center, held);
+    saveThen(world, List.copyOf(removed.keySet()), at, () -> {
+      if (claim(center, held)) {
+        deliver(world, ritual, infusion, result, charge.get());
+      }
+    }, () -> {
+      if (claim(center, held)) {
+        restore(world, removed);
+        renderer.home(ritual);
+        refund(player, charge.get(), true);
+      }
     }, "the infusion at the Animus Plinth at " + describe(center));
   }
 
-  private void deliver(WorldRef world, InfusionRitual ritual, Infusion infusion, PlinthCharge charge) {
+  private void deliver(WorldRef world, InfusionRitual ritual, Infusion infusion, Supplier<ItemRef> result, PlinthCharge charge) {
     PlayerRef player = ritual.player();
     PlinthSpot center = ritual.center();
     Loc at = new Loc(world, center.x() + CENTER, center.y() + RESULT_HEIGHT, center.z() + CENTER);
-    platform.popResult(at, infusion.resultItem().get());
+    platform.popResult(at, result.get());
+    renderer.delivered(center);
     charge.settle();
-    platform.collide(center.center(world), ritual.tint(), player);
     platform.tell(player, false, Text.key("adapt.golemancy.plinth.complete"));
     PlinthHost activeHost = host.get();
     if (activeHost != null) {
@@ -421,12 +443,32 @@ public final class PlinthService extends GolemService {
       Id type = platform.blockType(world, spot.x(), spot.y(), spot.z());
       boolean attached = type == null || PlinthStructure.isPart(type, pedestals);
       if (!attached || platform.read(world, spot) != null) {
+        if (!attached) {
+          renderer.leave(spot);
+        }
         platform.drop(spot.center(world), item.item());
         continue;
       }
       platform.write(world, spot, item);
-      if (index.put(spot, item)) {
-        renderer.spawn(world, spot, item.item());
+      if (index.put(spot, item) && !renderer.holds(spot)) {
+        renderer.spawn(world, spot, item.item(), true);
+      }
+    }
+  }
+
+  private boolean claim(PlinthSpot center, Pending held) {
+    pending.remove(center, held);
+    return held.claimed().compareAndSet(false, true);
+  }
+
+  // An in-flight plate save may still write the removal, but the block store saves once more after this as Adapt stops.
+  private void putBack(Pending held) {
+    for (Map.Entry<PlinthSpot, PlinthSlotItem> entry : held.removed().entrySet()) {
+      PlinthSpot spot = entry.getKey();
+      if (platform.read(held.world(), spot) == null) {
+        platform.write(held.world(), spot, entry.getValue());
+      } else if (!platform.regionsHalted()) {
+        platform.drop(spot.center(held.world()), entry.getValue().item());
       }
     }
   }
@@ -436,16 +478,16 @@ public final class PlinthService extends GolemService {
     ItemRef item = stored == null ? null : stored.item();
     if (stored == null || stored.lost()) {
       index.remove(spot);
-      renderer.despawn(spot);
+      renderer.leave(spot);
       return;
     }
     if (!index.put(spot, stored)) {
       return;
     }
     if (item == null) {
-      renderer.despawn(spot);
+      renderer.leave(spot);
     } else {
-      renderer.spawn(world, spot, item);
+      renderer.spawn(world, spot, item, true);
     }
   }
 
@@ -464,11 +506,8 @@ public final class PlinthService extends GolemService {
   }
 
   private void interrupted(WorldRef world, InfusionRitual ritual, boolean announce) {
-    PlinthSpot center = ritual.center();
-    for (PlinthSlot slot : PlinthSlot.values()) {
-      renderer.rest(center.slot(slot));
-    }
-    platform.fizzle(center.center(world), ritual);
+    renderer.home(ritual);
+    platform.fizzle(ritual.center().center(world), ritual);
     if (announce) {
       platform.tell(ritual.player(), true, Text.key("adapt.golemancy.plinth.interrupted"));
     }
@@ -654,8 +693,8 @@ public final class PlinthService extends GolemService {
     boolean taken = take(world, spot, expected);
     if (!taken) {
       index.remove(spot);
-      renderer.despawn(spot);
     }
+    renderer.leave(spot);
     abortCovering(spot);
     return taken;
   }
@@ -666,7 +705,6 @@ public final class PlinthService extends GolemService {
     }
     platform.write(world, spot, null);
     index.remove(spot);
-    renderer.despawn(spot);
     return true;
   }
 
@@ -773,7 +811,7 @@ public final class PlinthService extends GolemService {
       return;
     }
     for (Map.Entry<PlinthSpot, ItemRef> entry : shown.entrySet()) {
-      renderer.spawn(world, entry.getKey(), entry.getValue());
+      renderer.spawn(world, entry.getKey(), entry.getValue(), false);
     }
     for (Map.Entry<PlinthSpot, PlinthSlotItem> entry : detached.entrySet()) {
       drop(world, entry.getKey(), entry.getValue());
@@ -817,6 +855,16 @@ public final class PlinthService extends GolemService {
     return items;
   }
 
+  private static Supplier<ItemRef> once(Supplier<ItemRef> make) {
+    ItemRef[] made = new ItemRef[1];
+    return () -> {
+      if (made[0] == null) {
+        made[0] = make.get();
+      }
+      return made[0];
+    };
+  }
+
   private static String describe(PlinthSpot spot) {
     return spot.x() + ", " + spot.y() + ", " + spot.z();
   }
@@ -838,6 +886,13 @@ public final class PlinthService extends GolemService {
   private record Preview(PlinthSpot center, String infusion, int levels, int have, long shownAt) {
     private boolean sameCost(Preview other) {
       return center.equals(other.center) && infusion.equals(other.infusion) && levels == other.levels && have == other.have;
+    }
+  }
+
+  private record Pending(WorldRef world, Map<PlinthSpot, PlinthSlotItem> removed, PlayerRef player, PlinthCharge charge,
+                         AtomicBoolean claimed) {
+    private Pending(WorldRef world, Map<PlinthSpot, PlinthSlotItem> removed, PlayerRef player, PlinthCharge charge) {
+      this(world, Map.copyOf(removed), player, charge, new AtomicBoolean());
     }
   }
 

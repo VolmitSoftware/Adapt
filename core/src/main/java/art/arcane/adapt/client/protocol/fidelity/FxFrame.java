@@ -60,7 +60,9 @@ public sealed interface FxFrame {
   }
 
   /**
-   * Adds or replaces a private mark. BOX spans {@code a} to {@code a + b}; LINE runs from {@code a} to {@code b};
+   * Adds or replaces a private mark. BOX spans {@code a} to {@code a + b}, and AREA spans it as a work area: faces,
+   * edges, corners and ground footprint, drawn as the area being edited when {@code alpha} is 1; LINE runs from
+   * {@code a} to {@code b};
    * GHOST draws {@code blockState} at {@code a}; ENTITY outlines {@code entityId}. TEXT floats {@code text} (lines
    * split by newline) at {@code a}, or beside {@code entityId} when set; HEALTH_BAR draws a bar over {@code entityId}
    * with a notch at {@code value}; EDGE and COMPASS point at {@code a} from the HUD. {@code durationTicks} 0 stays.
@@ -69,7 +71,7 @@ public sealed interface FxFrame {
               float alpha, float width, boolean filled, boolean throughWalls, int durationTicks, String text,
               float value) implements FxFrame {
     public enum Kind {
-      BOX, LINE, GHOST, ENTITY, TEXT, HEALTH_BAR, EDGE, COMPASS
+      BOX, LINE, GHOST, ENTITY, TEXT, HEALTH_BAR, EDGE, COMPASS, AREA
     }
 
     /** A shape mark with no text or value. */
@@ -242,6 +244,31 @@ public sealed interface FxFrame {
     @Override
     public int opcode() {
       return 21;
+    }
+  }
+
+  /**
+   * Draws an entity at {@code scales}, one per server tick from now, blended between them every frame. The last one
+   * holds until the entity's own scale arrives at it.
+   */
+  record EntityTween(int entityId, List<Float> scales) implements FxFrame {
+    public static final int MAX_SCALES = 255;
+
+    public EntityTween {
+      scales = List.copyOf(scales);
+      if (scales.isEmpty() || scales.size() > MAX_SCALES) {
+        throw new IllegalArgumentException("1 to " + MAX_SCALES + " scales");
+      }
+      for (Float scale : scales) {
+        if (!Float.isFinite(scale) || scale <= 0.0F) {
+          throw new IllegalArgumentException("scale " + scale);
+        }
+      }
+    }
+
+    @Override
+    public int opcode() {
+      return 22;
     }
   }
 }

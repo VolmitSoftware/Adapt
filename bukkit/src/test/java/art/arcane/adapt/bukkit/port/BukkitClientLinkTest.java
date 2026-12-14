@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.TestVersion;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.client.link.ClientSessions;
 import art.arcane.adapt.client.protocol.ClientCapability;
@@ -14,6 +15,7 @@ import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
 import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.client.protocol.fidelity.FxFrameCodec;
 import art.arcane.adapt.client.server.ClientUiService;
+import art.arcane.adapt.engine.fx.MarkFrames;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.scheduling.J;
@@ -96,6 +98,7 @@ class BukkitClientLinkTest {
       bukkitScheduler.when(() -> J.isOwnedByCurrentRegion(player)).thenReturn(true);
       BukkitClientLink.install(plugin);
       ScreenPort screen = AdaptPorts.get(ScreenPort.class, ScreenPort.NONE);
+      assertThat(AdaptPorts.get(MarkPort.class, MarkPort.NONE)).isSameAs(MarkFrames.INSTANCE);
 
       assertThat(screen.hud(viewer, HudWidgets.MENU_HEADER, args)).isTrue();
       assertThat(screen.renders(viewer)).isFalse();
@@ -150,6 +153,7 @@ class BukkitClientLinkTest {
 
       assertThat(screen.hud(viewer, HudWidgets.MENU_HEADER, args)).isTrue();
       BukkitClientLink.uninstall();
+      assertThat(AdaptPorts.get(MarkPort.class, MarkPort.NONE)).isSameAs(MarkPort.NONE);
       ArgumentCaptor<byte[]> shutdown = ArgumentCaptor.forClass(byte[].class);
       verify(player, times(7)).sendPluginMessage(eq(plugin), eq(FidelityProtocol.FX_CHANNEL), shutdown.capture());
       assertThat(FxFrameCodec.decode(shutdown.getAllValues().getLast()))

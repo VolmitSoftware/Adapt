@@ -26,11 +26,16 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.Ease;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -41,11 +46,13 @@ import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemColossus;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemRigs;
 import art.arcane.adapt.content.golem.GolemScale;
 import art.arcane.adapt.content.golem.GolemStatDelta;
 import art.arcane.adapt.content.golem.GolemStatSource;
 import art.arcane.adapt.content.golem.GolemStats;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.golem.ScaleTween;
 import art.arcane.adapt.content.minion.MinionTargeting;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.content.skill.SkillGolemancy;
@@ -72,7 +79,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
   public static final Id ID = Id.adapt("golem/iron_frame");
@@ -82,6 +88,8 @@ public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
   private static final Id IRON_INGOT = Id.minecraft("iron_ingot");
   private static final long SWEEP_INTERVAL_MILLIS = 5_000L;
   private static final long REPAIR_WINDOW_MILLIS = 1_000L;
+  private static final int STOMP_TICKS = 10;
+  private static final Id STOMP_FALLBACK = Id.minecraft("iron_block");
   private static final List<PlayerPreference<?>> PREFERENCES = List.of(CommonPreferences.ENABLED, GolemancyPreferences.SWEEPING_FISTS);
 
   private final OwnerPreferences owners = new OwnerPreferences(this);
@@ -91,7 +99,6 @@ public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
   private final Map<UUID, PendingRepair> repairs = new ConcurrentHashMap<>();
   private final Map<UUID, Resize> resizes = new ConcurrentHashMap<>();
   private final Set<UUID> sweeping = ConcurrentHashMap.newKeySet();
-  private final AtomicLong resizeTokens = new AtomicLong();
 
   public GolemIronFrame() {
     super(ID);
@@ -165,7 +172,7 @@ public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
     for (Map.Entry<UUID, Resize> entry : resizes.entrySet()) {
       Resize resize = entry.getValue();
       if (IronFrameRules.leaked(resize.leakDeadline(), now) && resizes.remove(entry.getKey(), resize)) {
-        AdaptApi.scheduler().runEntity(resize.handle().entity(), () -> snap(resize));
+        AdaptApi.scheduler().runEntity(resize.handle().entity(), () -> commit(resize));
       }
     }
   }
@@ -310,8 +317,16 @@ public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
     return false;
   }
 
-  void resize(MobRef golem, double from, double to, double fraction) {
-    GolemScale.stepTo(golem, from, to, fraction);
+  void resize(MobRef golem, double from, double to, int ticks, Ease ease, Runnable landed) {
+    ScaleTween.start(golem, from, to, ticks, ease).onFinish(landed);
+  }
+
+  void settleScale(MobRef golem, double to) {
+    ScaleTween running = ScaleTween.running(golem);
+    if (running != null) {
+      running.cancel();
+    }
+    GolemScale.stepTo(golem, to, to, 1D);
   }
 
   void refreshStats(GolemHandle handle) {
@@ -360,67 +375,74 @@ public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
     double bound = GolemScale.target(GolemBody.IRON);
     double from = colossus ? bound : config.colossusScale;
     double to = colossus ? config.colossusScale : bound;
-    int ticks = IronFrameRules.growTicks(config.colossusGrowTicks);
-    Resize resize = new Resize(resizeTokens.incrementAndGet(), handle, from, to, ticks, IronFrameRules.leakDeadline(AdaptApi.clock().millis(), ticks));
+    int growTicks = IronFrameRules.growTicks(config.colossusGrowTicks);
+    long deadline = IronFrameRules.leakDeadline(AdaptApi.clock().millis(), IronFrameRules.beatTicks(colossus, growTicks));
+    Resize resize = new Resize(handle, colossus, to, deadline);
     resizes.put(handle.id(), resize);
-    handle.setColossus(colossus);
     MobRef body = handle.entity();
-    if (colossus) {
-      ShockPort.current().shock(body.location(), new ShockSpec(Math.max(1.5D, config.colossusScale * 2D), 0D, ticks, null));
-    }
-    cue(body, new FxCue(GolemancyDeclarations.CUE_COLOSSUS, FxArgs.builder().number("from", from).number("to", to)
-        .integer("ticks", ticks).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, null, (FxEmitter ignored) -> {
-    });
-    resize(handle.entity(), from, to, 0D);
-    refreshStats(handle);
-    scheduleStep(resize, 1);
-  }
-
-  private void scheduleStep(Resize resize, int index) {
-    UUID id = resize.handle().id();
-    if (!AdaptApi.scheduler().runEntity(resize.handle().entity(), () -> step(resize, index), 1, () -> resizes.remove(id, resize))) {
-      resizes.remove(id, resize);
-    }
-  }
-
-  private void step(Resize resize, int index) {
-    GolemHandle handle = resize.handle();
-    if (resizes.get(handle.id()) != resize) {
+    if (!colossus) {
+      resize(body, from, to, IronFrameRules.revertTicks(growTicks), Ease.IN_OUT_SINE, () -> land(resize));
       return;
     }
+    Fx.now(this, body, FxPriority.TRANSITION, FxKind.AESTHETIC, null).sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.7F, 0.6F);
+    resize(body, from, to, IronFrameRules.beatTicks(true, growTicks), IronFrameRules.colossusCurve(from, to, growTicks), () -> land(resize));
+    AdaptApi.scheduler().runEntity(body, () -> {
+      if (resizes.get(handle.id()) == resize && !handle.isRetired() && body.isValid()) {
+        stomp(body, to);
+      }
+    }, IronFrameRules.stompTick(growTicks));
+  }
+
+  private void land(Resize resize) {
+    GolemHandle handle = resize.handle();
+    if (!resizes.remove(handle.id(), resize)) {
+      return;
+    }
+    commit(resize);
+  }
+
+  private void commit(Resize resize) {
+    GolemHandle handle = resize.handle();
     MobRef golem = handle.entity();
     if (handle.isRetired() || !golem.isValid()) {
-      resizes.remove(handle.id(), resize);
       return;
     }
-    resize(golem, resize.from(), resize.to(), (double) index / resize.ticks());
-    if (index >= resize.ticks()) {
-      resizes.remove(handle.id(), resize);
-      return;
-    }
-    scheduleStep(resize, index + 1);
+    settleScale(golem, resize.to());
+    handle.setColossus(resize.colossus());
+    refreshStats(handle);
   }
 
-  private void snap(Resize resize) {
-    GolemHandle handle = resize.handle();
-    MobRef golem = handle.entity();
-    if (!handle.isRetired() && golem.isValid()) {
-      resize(golem, resize.from(), resize.to(), 1D);
-    }
+  void stomp(MobRef golem, double scale) {
+    Loc at = golem.location();
+    double reach = Math.max(1.5D, scale * 2D);
+    ShockPort.current().shock(at, new ShockSpec(reach, 0.4D, STOMP_TICKS, null));
+    BlockRef ground = at.world() == null ? null : at.world().blockAt((int) Math.floor(at.x()), (int) Math.floor(at.y()) - 1, (int) Math.floor(at.z()));
+    Id floor = ground != null && ground.isSolid() ? ground.type() : STOMP_FALLBACK;
+    cue(golem, new FxCue(GolemancyDeclarations.CUE_COLOSSUS, FxArgs.builder().number("to", scale).build()), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, null, (FxEmitter fx) -> {
+          if (fx.viewerCount() > 0) {
+            GolemRigs.wave(this, at, 0.04D, floor, 16, 0.5D, reach, STOMP_TICKS, FxKind.AESTHETIC, null, DisplayRig::fallbackViewer);
+          }
+          if (ground != null && ground.isSolid()) {
+            fx.particle(Particles.blockCrack(ground.state()), 14, 0D, 0.1D, 0D, reach * 0.4D, 0.1D);
+          }
+          fx.sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.8F, 0.6F)
+              .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.25F, 1.4F);
+        });
   }
 
   private void snapResizes() {
     List<Resize> pending = List.copyOf(resizes.values());
     resizes.clear();
     for (Resize resize : pending) {
-      AdaptApi.scheduler().runEntity(resize.handle().entity(), () -> snap(resize));
+      AdaptApi.scheduler().runEntity(resize.handle().entity(), () -> commit(resize));
     }
   }
 
   private record PendingRepair(double bonus, long until) {
   }
 
-  private record Resize(long token, GolemHandle handle, double from, double to, int ticks, long leakDeadline) {
+  private record Resize(GolemHandle handle, boolean colossus, double to, long leakDeadline) {
   }
 
   private final class FrameStats implements GolemStatSource {
@@ -496,7 +518,7 @@ public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
     @ConfigDoc(value = "Fraction added to a bound iron golem's total attack damage, frame bonus included, while it is in Colossus Form. 0.2 is 20% more.", impact = "Higher values make golems in Colossus Form hit harder.")
     double colossusAttackBonus = 0.20;
     @ConfigDoc(value = "Ticks a bound iron golem takes to grow into Colossus Form or shrink back.", impact = "Lower values make the change faster.")
-    int colossusGrowTicks = 20;
+    int colossusGrowTicks = 12;
 
     public Config() {
       costFactor = 0.6;

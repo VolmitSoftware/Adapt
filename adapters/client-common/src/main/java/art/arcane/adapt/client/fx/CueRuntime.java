@@ -3,8 +3,10 @@ package art.arcane.adapt.client.fx;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.internal.CueHooks;
 import art.arcane.adapt.client.protocol.fidelity.FxFrame;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.mod.fidelity.field.FieldState;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,16 +21,21 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Runs named cues on the client thread: a bespoke {@link CueRenderer} when one is registered for the id, else the
- * data definition at {@code assets/<ns>/adapt_fx/cues/<path>.json}. A cue with neither draws nothing.
+ * data definition at {@code assets/<ns>/adapt_fx/cues/<path>.json}. A cue with neither draws nothing. An attached cue,
+ * and a one-shot cue registered with {@link #releases}, does not vanish when it stops: the surfaces of its last tick
+ * fade and draw in over {@link #RELEASE_TICKS}, following its entity.
  */
 public final class CueRuntime {
     /** Most cues running at once; older ones keep running and new ones are dropped. */
     public static final int MAX_ACTIVE = 256;
     /** Ticks an attached cue waits for its entity to reach this client before it gives up. */
     public static final int ENTITY_GRACE_TICKS = 40;
+    /** Ticks the surfaces of a stopped cue take to fade out. */
+    public static final int RELEASE_TICKS = 6;
 
     private static final Map<Id, CueRenderer> BESPOKE = new ConcurrentHashMap<>();
     private static final Map<Id, Optional<CueRenderer>> DEFINED = new ConcurrentHashMap<>();
+    private static final Set<Id> RELEASED = ConcurrentHashMap.newKeySet();
     private static final List<Running> ACTIVE = new ArrayList<>();
     private static final Set<Integer> ANCHORED = new HashSet<>();
     private static final Map<Integer, Shown> FIELDS = new HashMap<>();
@@ -41,6 +48,11 @@ public final class CueRuntime {
     /** Registers a Java renderer for {@code cue}; it wins over a data definition of the same id. */
     public static void register(Id cue, CueRenderer renderer) {
         BESPOKE.put(Objects.requireNonNull(cue, "cue"), Objects.requireNonNull(renderer, "renderer"));
+    }
+
+    /** Has the one-shot {@code cue} fade out its last surfaces when its lifetime ends, as attached cues always do. */
+    public static void releases(Id cue) {
+        RELEASED.add(Objects.requireNonNull(cue, "cue"));
     }
 
     /** Whether a Java renderer is registered for {@code cue}. */
@@ -199,21 +211,55 @@ public final class CueRuntime {
 
     private static boolean step(Running running) {
         CueInstance instance = running.instance;
+        if (instance.releasing()) {
+            return fade(instance);
+        }
         if (instance.ended()) {
-            return false;
+            return release(instance, false);
         }
         if (instance.attached() && ClientFx.entityPosition(instance.entityId()) == null) {
-            if (running.seen || instance.age() >= ENTITY_GRACE_TICKS) {
-                return false;
+            if (running.seen) {
+                return release(instance, false);
             }
-            return true;
+            return instance.age() < ENTITY_GRACE_TICKS;
         }
         running.seen = true;
         try {
-            return running.renderer.tick(instance);
+            return running.renderer.tick(instance) || release(instance, true);
         } catch (RuntimeException failure) {
             return false;
         }
+    }
+
+    /** Starts the fade of a cue that stopped; one that drew this tick shows its first faded frame on the next. */
+    private static boolean release(CueInstance instance, boolean drewNow) {
+        if (!(instance.attached() || RELEASED.contains(instance.cue())) || instance.lastDrawn().isEmpty()) {
+            return false;
+        }
+        instance.release();
+        return drewNow || fade(instance);
+    }
+
+    /** One tick of a fade; a surface another cue already showed this tick is left to it. */
+    private static boolean fade(CueInstance instance) {
+        int step = instance.releaseStep();
+        if (step >= RELEASE_TICKS - 1) {
+            return false;
+        }
+        double share = 1.0D - releaseCurve((step + 1.0D) / (RELEASE_TICKS - 1.0D));
+        Vec3 drift = instance.drift();
+        for (Map.Entry<Object, WorldMeshes.Mesh> surface : instance.lastDrawn().entrySet()) {
+            if (!WorldMeshes.showing(surface.getKey())) {
+                WorldMeshes.show(surface.getKey(), surface.getValue().released(share, drift));
+            }
+        }
+        return true;
+    }
+
+    /** How far through its fade a stopped cue is, 0 to 1: quick to start, settling at the end. */
+    static double releaseCurve(double share) {
+        double t = Math.max(0.0D, Math.min(1.0D, share));
+        return 1.0D - (1.0D - t) * (1.0D - t);
     }
 
     private static CueRenderer renderer(Id cue) {

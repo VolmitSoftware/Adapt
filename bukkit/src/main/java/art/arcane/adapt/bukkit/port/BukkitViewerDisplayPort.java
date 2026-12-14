@@ -42,14 +42,14 @@ final class BukkitViewerDisplayPort implements ViewerDisplayPort {
 
   @Override
   public boolean showCuboid(String channel, String key, PlayerRef viewer, Loc minimum, Vec3 size, BlockStateRef block,
-                            Rgb glowColor, boolean inside, int durationTicks) {
+                            Rgb glowColor, int durationTicks) {
     Player player = BukkitRefs.player(viewer);
     if (player == null || minimum == null || size == null || block == null) {
       return false;
     }
     Color color = glowColor == null ? null : Color.fromRGB(glowColor.red(), glowColor.green(), glowColor.blue());
     return ViewerDisplayDirector.showCuboid(channel, key, player, BukkitRefs.location(minimum),
-        new Vector(size.x(), size.y(), size.z()), BukkitRefs.blockData(block), color, inside, durationTicks);
+        new Vector(size.x(), size.y(), size.z()), BukkitRefs.blockData(block), color, durationTicks);
   }
 
   @Override

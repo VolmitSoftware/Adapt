@@ -3,14 +3,15 @@ package art.arcane.adapt.content.fx;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.RigTimeline;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
 import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.value.Id;
@@ -21,8 +22,6 @@ import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
 
@@ -155,7 +154,7 @@ public final class TradeLooks {
     double spin = 0.6D + Math.min(1.2D, life * 0.03D);
     Id glass = Looks.glass(color);
     Pose pose = (int index, double t) -> {
-      double share = ease(t);
+      double share = Ease.SMOOTH.apply(t);
       double r = radius + (to - radius) * share;
       double angle = (Math.PI * 2D * index) / count + spin * t;
       Vec3 out = new Vec3(Math.cos(angle), 0D, Math.sin(angle));
@@ -171,11 +170,11 @@ public final class TradeLooks {
       Quat flat = DisplayRig.basis(along, Vec3.UP, along.cross(Vec3.UP));
       return DisplayRig.pinned(at, flat, new Vec3(mark[0] * size, 0.025D * size, mark[1] * size), MIDDLE);
     };
-    List<Part> parts = new ArrayList<>();
+    RigTimeline timeline = RigTimeline.on(rig).length(life);
     for (int index = 0; index < count; index++) {
-      add(parts, rig, glass, index, pose, LIT);
+      add(timeline, life, glass, index, pose, LIT);
     }
-    run(rig, parts, pose, life, 2);
+    timeline.start();
   }
 
   /** Jagged dark cracks spreading over the ground round {@code center} and chips of {@code block} thrown clear. */
@@ -213,19 +212,19 @@ public final class TradeLooks {
     }
     Pose crackPose = (int index, double t) -> {
       double[] leg = legs[index];
-      double grow = ease(Math.max(0D, Math.min(1D, (t - leg[4]) / 0.18D)));
-      double fade = Math.max(GONE, ease(Math.min(1D, (1D - t) / 0.4D)));
+      double grow = Ease.SMOOTH.apply((t - leg[4]) / 0.18D);
+      double fade = Math.max(GONE, Ease.SMOOTH.apply((1D - t) / 0.4D));
       Vec3 dir = u.multiply(Math.cos(leg[2])).add(v.multiply(Math.sin(leg[2])));
       Vec3 side = n.cross(dir);
       Quat facing = DisplayRig.basis(side, n, dir);
       Vec3 at = u.multiply(leg[0]).add(v.multiply(leg[1])).add(n.multiply(0.012D));
       return DisplayRig.pinned(at, facing, new Vec3(0.035D * fade, 0.012D, Math.max(GONE, leg[3] * grow)), START);
     };
-    List<Part> parts = new ArrayList<>();
+    RigTimeline timeline = RigTimeline.on(rig).length(life);
     for (int index = 0; index < legs.length; index++) {
-      add(parts, rig, CRACK, index, crackPose, null);
+      add(timeline, life, CRACK, index, crackPose, null);
     }
-    run(rig, parts, crackPose, life, 2);
+    timeline.start();
     throwChips(rig, block, Math.min(8, chips), r, life, random, n, u, v);
   }
 
@@ -252,18 +251,18 @@ public final class TradeLooks {
     int count = clamp(chips, 3, 10);
     double r = Math.max(0.3D, radius);
     Pose pose = (int index, double t) -> {
-      double close = ease(Math.min(1D, t / 0.8D));
+      double close = Ease.SMOOTH.apply(t / 0.8D);
       double angle = (Math.PI * 2D * index) / count + close * 1.6D;
-      double size = Math.max(GONE, 0.12D * Math.min(ease(t / 0.15D), ease((1D - t) / 0.2D)));
+      double size = Math.max(GONE, 0.12D * Math.min(Ease.SMOOTH.apply(t / 0.15D), Ease.SMOOTH.apply((1D - t) / 0.2D)));
       Vec3 at = new Vec3(Math.cos(angle) * r * (1D - close), 0.3D * Math.sin(close * Math.PI), Math.sin(angle) * r * (1D - close));
       return DisplayRig.pinned(at, tumble(index, t * 6D), new Vec3(size, size, size), MIDDLE);
     };
-    List<Part> parts = new ArrayList<>();
+    RigTimeline timeline = RigTimeline.on(rig, 1).length(life);
     Id chip = block == null ? STONE : block;
     for (int index = 0; index < count; index++) {
-      add(parts, rig, chip, index, pose, null);
+      add(timeline, life, chip, index, pose, null);
     }
-    run(rig, parts, pose, life, 1);
+    timeline.start();
   }
 
   /** The display form of {@link #chips}: chips of the block tumbling along the path one after another. */
@@ -288,12 +287,12 @@ public final class TradeLooks {
       Vec3 at = span.multiply(along).add(0D, Math.sin(along * Math.PI) * arc, 0D);
       return DisplayRig.pinned(at, tumble(index, s * 4D), new Vec3(size, size, size), MIDDLE);
     };
-    List<Part> parts = new ArrayList<>();
+    RigTimeline timeline = RigTimeline.on(rig, 1).length(life);
     Id chip = block == null ? STONE : block;
     for (int index = 0; index < count; index++) {
-      add(parts, rig, chip, index, pose, null);
+      add(timeline, life, chip, index, pose, null);
     }
-    run(rig, parts, pose, life, 1);
+    timeline.start();
   }
 
   /** The display form of {@link #heave}: blocks of the ground rising in a ring that runs outward and sinking behind. */
@@ -312,7 +311,7 @@ public final class TradeLooks {
       tilts[index] = (random.nextDouble() - 0.5D) * 0.5D;
     }
     Pose pose = (int index, double t) -> {
-      double r = from + (to - from) * ease(t);
+      double r = from + (to - from) * Ease.SMOOTH.apply(t);
       double angle = (Math.PI * 2D * index) / count;
       Vec3 out = new Vec3(Math.cos(angle), 0D, Math.sin(angle));
       Vec3 along = new Vec3(-Math.sin(angle), 0D, Math.cos(angle));
@@ -323,12 +322,12 @@ public final class TradeLooks {
       double width = Math.min(0.6D, (Math.PI * 2D * Math.max(0.3D, r)) / count * 1.05D);
       return DisplayRig.pinned(at, facing, new Vec3(width, 0.25D, 0.35D), BASE);
     };
-    List<Part> parts = new ArrayList<>();
+    RigTimeline timeline = RigTimeline.on(rig).length(life);
     Id ground = block == null ? DIRT : block;
     for (int index = 0; index < count; index++) {
-      add(parts, rig, ground, index, pose, null);
+      add(timeline, life, ground, index, pose, null);
     }
-    run(rig, parts, pose, life, 2);
+    timeline.start();
   }
 
   /** The display form of {@link #rose}: glass rays of a compass rose swinging round to settle, with a red needle. */
@@ -344,7 +343,7 @@ public final class TradeLooks {
     Id needle = Id.minecraft("red_stained_glass");
     Quat diamond = Quat.axisAngle(0F, 1F, 0F, (float) (Math.PI * 0.25D));
     Pose pose = (int index, double t) -> {
-      double settle = ease(Math.min(1D, t / 0.45D));
+      double settle = Ease.SMOOTH.apply(t / 0.45D);
       double heading = yaw + (1D - settle) * Math.PI * 0.75D + (index % 4) * Math.PI * 0.5D + (index >= 4 ? Math.PI * 0.25D : 0D);
       double size = Math.max(GONE, envelope(t, 0.2D, 0.3D));
       double length = (index >= 4 ? r * 0.6D : r) * size;
@@ -357,11 +356,11 @@ public final class TradeLooks {
       Vec3 at = dir.multiply(length * 0.5D).add(0D, 0.04D + (index >= 4 ? 0D : 0.01D), 0D);
       return new Transform(at.subtract(middle), facing, scale, diamond);
     };
-    List<Part> parts = new ArrayList<>();
+    RigTimeline timeline = RigTimeline.on(rig).length(life);
     for (int index = 0; index < 8; index++) {
-      add(parts, rig, index == 0 ? needle : glass, index, pose, LIT);
+      add(timeline, life, index == 0 ? needle : glass, index, pose, LIT);
     }
-    run(rig, parts, pose, life, 2);
+    timeline.start();
   }
 
   /** The display form of {@link #ping}: the tick marks of a compass bezel running out over the ground. */
@@ -378,7 +377,7 @@ public final class TradeLooks {
     int marks = count;
     Id glass = Looks.glass(color);
     Pose pose = (int index, double t) -> {
-      double r = from + (to - from) * ease(t);
+      double r = from + (to - from) * Ease.SMOOTH.apply(t);
       double angle = (Math.PI * 2D * index) / marks + t * 0.4D;
       Vec3 out = new Vec3(Math.cos(angle), 0D, Math.sin(angle));
       Vec3 along = new Vec3(-Math.sin(angle), 0D, Math.cos(angle));
@@ -388,11 +387,11 @@ public final class TradeLooks {
       return DisplayRig.pinned(out.multiply(r).add(0D, 0.02D, 0D), facing,
           new Vec3(0.06D * size, (major ? 0.34D : 0.16D) * size, 0.06D * size), BASE);
     };
-    List<Part> parts = new ArrayList<>();
+    RigTimeline timeline = RigTimeline.on(rig).length(life);
     for (int index = 0; index < marks; index++) {
-      add(parts, rig, glass, index, pose, LIT);
+      add(timeline, life, glass, index, pose, LIT);
     }
-    run(rig, parts, pose, life, 2);
+    timeline.start();
   }
 
   /** The display form of {@link #frame}: bars of the frame's material closing round the centre. */
@@ -415,7 +414,7 @@ public final class TradeLooks {
     };
     double thickness = frame == Frame.PLANKS ? 0.12D : 0.06D;
     Pose pose = (int index, double t) -> {
-      double share = ease(t);
+      double share = Ease.SMOOTH.apply(t);
       double half = from + (to - from) * share;
       double angle = (Math.PI * 2D * index) / sides;
       Vec3 out = u.multiply(Math.cos(angle)).add(v.multiply(Math.sin(angle)));
@@ -426,11 +425,11 @@ public final class TradeLooks {
       return DisplayRig.pinned(out.multiply(half).add(up.multiply(rise * share)), facing,
           new Vec3(Math.max(GONE, length), thickness * size, thickness * size), MIDDLE);
     };
-    List<Part> parts = new ArrayList<>();
+    RigTimeline timeline = RigTimeline.on(rig).length(life);
     for (int index = 0; index < sides; index++) {
-      add(parts, rig, block, index, pose, frame == Frame.BLUEPRINT || frame == Frame.GEM ? LIT : null);
+      add(timeline, life, block, index, pose, frame == Frame.BLUEPRINT || frame == Frame.GEM ? LIT : null);
     }
-    run(rig, parts, pose, life, 2);
+    timeline.start();
   }
 
   /** A crown of small soul fires standing on {@code center} in a slowly turning ring, as display parts. */
@@ -449,11 +448,11 @@ public final class TradeLooks {
       Vec3 at = new Vec3(Math.cos(angle) * r, 0D, Math.sin(angle) * r);
       return DisplayRig.pinned(at, Quat.axisAngle(0F, 1F, 0F, (float) -angle), new Vec3(size, size * 1.2D, size), BASE);
     };
-    List<Part> parts = new ArrayList<>();
+    RigTimeline timeline = RigTimeline.on(rig).length(life);
     for (int index = 0; index < count; index++) {
-      add(parts, rig, Id.minecraft("soul_fire"), index, pose, LIT);
+      add(timeline, life, Id.minecraft("soul_fire"), index, pose, LIT);
     }
-    run(rig, parts, pose, life, 2);
+    timeline.start();
   }
 
   private static void throwChips(DisplayRig rig, @Nullable Id block, int count, double radius, int life, Random random,
@@ -479,12 +478,12 @@ public final class TradeLooks {
       double size = Math.max(GONE, sizes[index] * Math.min(1D, (flight - tick) / 4D));
       return DisplayRig.pinned(at.withY(fall), tumble(index, tick * 0.4D), new Vec3(size, size, size), MIDDLE);
     };
-    List<Part> parts = new ArrayList<>();
+    RigTimeline timeline = RigTimeline.on(rig).length(life);
     Id chip = block == null ? STONE : block;
     for (int index = 0; index < count; index++) {
-      add(parts, rig, chip, index, pose, null);
+      add(timeline, life, chip, index, pose, null);
     }
-    run(rig, parts, pose, life, 2);
+    timeline.start();
   }
 
   @FunctionalInterface
@@ -492,28 +491,9 @@ public final class TradeLooks {
     Transform at(int index, double t);
   }
 
-  private record Part(BlockDisplayRef display, int index) {
-  }
-
-  private static void add(List<Part> parts, DisplayRig rig, Id block, int index, Pose pose, @Nullable Brightness light) {
-    BlockDisplayRef display = rig.block(block, pose.at(index, 0D), light);
-    if (display != null) {
-      parts.add(new Part(display, index));
-    }
-  }
-
-  /** Shows the parts and moves each to its pose every {@code step} ticks until {@code life}, then closes the rig. */
-  private static void run(DisplayRig rig, List<Part> parts, Pose pose, int life, int step) {
-    rig.reveal();
-    for (int tick = step; tick <= life; tick += step) {
-      double t = Math.min(1D, tick / (double) life);
-      rig.later(tick, () -> {
-        for (Part part : parts) {
-          rig.pose(part.display(), pose.at(part.index(), t), step);
-        }
-      });
-    }
-    rig.later(life + step + 1, rig::close);
+  private static void add(RigTimeline timeline, int life, Id block, int index, Pose pose, @Nullable Brightness light) {
+    timeline.motion(timeline.rig().block(block, pose.at(index, 0D), light),
+        RigTimeline.Pose.share(life, (double t) -> pose.at(index, t)));
   }
 
   private static @Nullable DisplayRig open(ContentComponent owner, Loc at, double size, int life, FxKind kind,
@@ -555,14 +535,9 @@ public final class TradeLooks {
     return Double.doubleToLongBits(at.x() * 31D + at.y() * 17D + at.z() * 13D);
   }
 
-  private static double ease(double share) {
-    double t = Math.max(0D, Math.min(1D, share));
-    return t * t * (3D - 2D * t);
-  }
-
   /** Rises over the first {@code in} of the life and falls over the last {@code out}. */
   private static double envelope(double t, double in, double out) {
-    return Math.min(ease(t / in), ease((1D - t) / out));
+    return Math.min(Ease.SMOOTH.apply(t / in), Ease.SMOOTH.apply((1D - t) / out));
   }
 
   private static int clamp(int value, int low, int high) {

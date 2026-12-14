@@ -27,10 +27,12 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -145,6 +147,7 @@ class PlinthServiceTest extends AdaptTestBase {
     assertThat(click.isCancelled()).isTrue();
     assertThat(platform.store).doesNotContainKey(CENTER.slot(PlinthSlot.EAST));
     assertThat(events).containsSubsequence("write 10,64,8 empty", "save 0,0", "give");
+    tick(PlinthMotion.LEAVE_TICKS + 3);
     verify(display).remove();
   }
 
@@ -289,7 +292,10 @@ class PlinthServiceTest extends AdaptTestBase {
     assertThat(events.stream().filter(event -> event.startsWith("pop"))).isEmpty();
     assertThat(resultsBuilt.get()).isZero();
     assertThat(platform.store).isEqualTo(before);
-    assertThat(platform.displays).hasSize(10);
+    assertThat(platform.displays).hasSize(5);
+    for (ItemDisplayRef display : platform.displays) {
+      verify(display, never()).remove();
+    }
     assertThat(events.stream().filter(event -> event.startsWith("drop"))).isEmpty();
     assertThat(logged).anyMatch(record -> record.getThrown() != null);
 
@@ -973,19 +979,148 @@ class PlinthServiceTest extends AdaptTestBase {
   }
 
   @Test
-  void idleDisplaysTurnEveryTwentyTicksAndRitualsTurnThemEveryFive() {
+  void idleDisplaysTurnEveryTwentyTicksAndKeepTurningWhenNoRigCanMoveThem() {
     stockPlinth();
-    assertThat(platform.entityDelays).containsOnly(20);
+    assertThat(platform.entityDelays).containsOnly(PlinthRenderer.IDLE_STEP_TICKS);
     ItemDisplayRef center = platform.displays.getFirst();
     tick(20);
-    verify(center, atLeastOnce()).setInterpolationDuration(20);
+    verify(center, atLeastOnce()).setInterpolationDuration(PlinthRenderer.IDLE_STEP_TICKS);
 
     platform.entityDelays.clear();
     holdCrook();
     click(CENTER, Hand.MAIN_HAND);
+    tick(PlinthRenderer.IDLE_STEP_TICKS);
+
+    assertThat(platform.entityDelays).containsOnly(PlinthRenderer.IDLE_STEP_TICKS);
+  }
+
+  @Test
+  void aPlacedItemGrowsInFromNothingAfterATwoTickGap() {
+    readyChunk();
+    holding(item(Id.minecraft("sugar")));
+    click(CENTER.slot(PlinthSlot.NORTH), Hand.MAIN_HAND);
+    ItemDisplayRef display = platform.displays.getFirst();
+    ArgumentCaptor<Transform> poses = ArgumentCaptor.forClass(Transform.class);
+    verify(display).setTransform(poses.capture());
+    assertThat(poses.getValue().scale().x()).isZero();
+    assertThat(platform.entityDelays).contains(2);
+
     tick(1);
 
-    assertThat(platform.entityDelays).contains(5);
+    verify(display, atLeastOnce()).setTransform(poses.capture());
+    assertThat(poses.getAllValues()).anyMatch(pose -> Math.abs(pose.scale().x() - PlinthMotion.ITEM_SCALE) < 1.0E-6D);
+    verify(display).setInterpolationDuration(PlinthMotion.GROW_TICKS);
+  }
+
+  @Test
+  void aRetrievedItemEasesOutBeforeItsDisplayIsRemoved() {
+    stockPlinth();
+    ItemDisplayRef north = platform.displays.get(indexOf(CENTER.slot(PlinthSlot.NORTH)));
+    holding(null);
+    click(CENTER.slot(PlinthSlot.NORTH), Hand.MAIN_HAND);
+
+    verify(north).setInterpolationDuration(PlinthMotion.LEAVE_TICKS);
+    verify(north, never()).remove();
+    tick(PlinthMotion.LEAVE_TICKS + 3);
+    verify(north).remove();
+    assertThat(events).contains("give");
+  }
+
+  @Test
+  void eachPedestalItemChimesHigherAsItArrivesAndAllArriveBeforeTheResult() {
+    stockPlinth();
+    holdCrook();
+    click(CENTER, Hand.MAIN_HAND);
+
+    tick(DURATION);
+
+    List<String> arrivals = events.stream().filter(event -> event.startsWith("arrived")).toList();
+    assertThat(arrivals).containsExactly("arrived 0.84", "arrived 1.0", "arrived 1.19", "arrived 1.41");
+    assertThat(events).containsSubsequence("arrived 1.41", "collide", "save 0,0", "pop 8,65,8");
+  }
+
+  @Test
+  void theIngredientDisplaysStayUntilTheResultPops() {
+    stockPlinth();
+    holdCrook();
+    platform.deferAsync = true;
+    click(CENTER, Hand.MAIN_HAND);
+    tick(DURATION + 10);
+
+    assertThat(platform.store).isEmpty();
+    for (ItemDisplayRef display : platform.displays) {
+      verify(display, never()).remove();
+    }
+
+    platform.drainAsync();
+
+    assertThat(events).contains("pop 8,65,8");
+    for (ItemDisplayRef display : platform.displays) {
+      verify(display).remove();
+    }
+  }
+
+  @Test
+  void stoppingWhileTheCompletionSavesPutsTheItemsBackAndNeverPops() {
+    stockPlinth();
+    Map<PlinthSpot, PlinthSlotItem> before = new HashMap<>(platform.store);
+    holdCrook();
+    platform.deferAsync = true;
+    click(CENTER, Hand.MAIN_HAND);
+    tick(DURATION);
+    assertThat(platform.store).isEmpty();
+
+    service.shutdown();
+    platform.drainAsync();
+    tick(5);
+
+    assertThat(platform.store).isEqualTo(before);
+    assertThat(events).contains("refund").doesNotContain("settle");
+    assertThat(events.stream().filter(event -> event.startsWith("pop") || event.startsWith("drop"))).isEmpty();
+  }
+
+  @Test
+  void unloadingTheChunkMidRitualAbortsAndKeepsEveryItemStored() {
+    stockPlinth();
+    Map<PlinthSpot, PlinthSlotItem> before = new HashMap<>(platform.store);
+    holdCrook();
+    click(CENTER, Hand.MAIN_HAND);
+    tick(5);
+
+    service.on(new ChunkEvent(world, new ChunkPos(0, 0), ChunkEvent.Phase.UNLOAD, false));
+    tick(DURATION);
+
+    assertThat(platform.store).isEqualTo(before);
+    assertThat(events.stream().filter(event -> event.startsWith("pay") || event.startsWith("pop") || event.startsWith("drop"))).isEmpty();
+    for (ItemDisplayRef display : platform.displays) {
+      verify(display).remove();
+    }
+
+    service.on(new ChunkEvent(world, new ChunkPos(0, 0), ChunkEvent.Phase.LOAD, false));
+    assertThat(platform.displays).hasSize(10);
+    events.clear();
+    click(CENTER, Hand.MAIN_HAND);
+    tick(DURATION);
+    assertThat(events).contains("pop 8,65,8");
+    assertThat(platform.store).isEmpty();
+  }
+
+  @Test
+  void breakingAPedestalMidRitualDropsOnlyItsItemOnce() {
+    stockPlinth();
+    holdCrook();
+    click(CENTER, Hand.MAIN_HAND);
+    tick(DURATION / 2);
+    PlinthSpot west = CENTER.slot(PlinthSlot.WEST);
+
+    service.on(new BlockBreakEvent(mock(PlayerRef.class), block(west), true, 0));
+    platform.blocks.put(west.x() + "," + west.y() + "," + west.z(), Id.minecraft("air"));
+    tick(DURATION);
+
+    assertThat(events).contains(INTERRUPTED);
+    assertThat(events.stream().filter(event -> event.startsWith("drop"))).containsExactly("drop 6,64,8");
+    assertThat(platform.store).hasSize(4).doesNotContainKey(west);
+    assertThat(events.stream().filter(event -> event.startsWith("pay") || event.startsWith("pop"))).isEmpty();
   }
 
   @Test
@@ -1004,7 +1139,7 @@ class PlinthServiceTest extends AdaptTestBase {
     }
     assertThat(frames).hasSize(DURATION).first().isEqualTo("swirl 1");
     assertThat(frames).last().isEqualTo("swirl " + DURATION);
-    assertThat(events).containsSubsequence("swirl " + DURATION, "pay adapt:golem/runic_augments 2", "pop 8,65,8", "collide", "notify adapt.golemancy.plinth.complete");
+    assertThat(events).containsSubsequence("swirl " + DURATION, "pay adapt:golem/runic_augments 2", "collide", "save 0,0", "pop 8,65,8", "notify adapt.golemancy.plinth.complete");
     assertThat(events.stream().filter(event -> event.equals("collide"))).hasSize(1);
     assertThat(events).noneMatch(event -> event.startsWith("fizzle"));
   }
@@ -1071,6 +1206,16 @@ class PlinthServiceTest extends AdaptTestBase {
       verify(display, never()).remove();
     }
     assertThat(platform.store).hasSize(5);
+  }
+
+  private int indexOf(PlinthSpot spot) {
+    for (int index = 0; index < platform.displayAt.size(); index++) {
+      Loc at = platform.displayAt.get(index);
+      if (at.blockX() == spot.x() && at.blockZ() == spot.z()) {
+        return index;
+      }
+    }
+    throw new AssertionError("no display over " + spot);
   }
 
   private void assertAbortedWithoutCharge(boolean announced) {

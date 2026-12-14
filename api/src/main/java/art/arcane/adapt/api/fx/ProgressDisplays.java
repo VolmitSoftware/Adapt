@@ -2,7 +2,6 @@ package art.arcane.adapt.api.fx;
 
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
 import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -10,9 +9,6 @@ import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * The display-entity forms of the progression cues, for clients that do not draw them: a flat ring of stained-glass
@@ -23,7 +19,6 @@ final class ProgressDisplays {
   private static final Brightness LIT = new Brightness(15, 15);
   private static final double REACH = 48D;
   private static final int TICKS = 26;
-  private static final int STEP = 2;
   private static final int RUNES = 12;
   private static final int GLYPHS = 6;
   private static final int SLIVERS = 10;
@@ -124,34 +119,23 @@ final class ProgressDisplays {
       return;
     }
     Id glass = glass(color);
-    List<BlockDisplayRef> runes = new ArrayList<>(RUNES);
+    RigTimeline timeline = RigTimeline.on(rig).length(TICKS);
     for (int index = 0; index < RUNES; index++) {
-      add(runes, rig.block(glass, rune(look, index, 0D), LIT));
+      int part = index;
+      timeline.motion(rig.block(glass, rune(look, part, 0D), LIT),
+          RigTimeline.Pose.share(TICKS, (double progress) -> rune(look, part, progress)));
     }
-    List<BlockDisplayRef> glyphs = new ArrayList<>(GLYPHS);
     for (int index = 0; index < GLYPHS; index++) {
-      add(glyphs, rig.block(glass, glyph(look, index, 0D), LIT));
+      int part = index;
+      timeline.motion(rig.block(glass, glyph(look, part, 0D), LIT),
+          RigTimeline.Pose.share(TICKS, (double progress) -> glyph(look, part, progress)));
     }
-    List<BlockDisplayRef> slivers = new ArrayList<>(SLIVERS);
     for (int index = 0; index < SLIVERS; index++) {
-      add(slivers, rig.block(glass, sliver(look, index, 0D), LIT));
+      int part = index;
+      timeline.motion(rig.block(glass, sliver(look, part, 0D), LIT),
+          RigTimeline.Pose.share(TICKS, (double progress) -> sliver(look, part, progress)));
     }
-    rig.reveal();
-    for (int tick = STEP; tick <= TICKS; tick += STEP) {
-      double progress = tick / (double) TICKS;
-      rig.later(tick, () -> {
-        for (int index = 0; index < runes.size(); index++) {
-          rig.pose(runes.get(index), rune(look, index, progress), STEP);
-        }
-        for (int index = 0; index < glyphs.size(); index++) {
-          rig.pose(glyphs.get(index), glyph(look, index, progress), STEP);
-        }
-        for (int index = 0; index < slivers.size(); index++) {
-          rig.pose(slivers.get(index), sliver(look, index, progress), STEP);
-        }
-      });
-    }
-    rig.later(TICKS + STEP + 1, rig::close);
+    timeline.start();
   }
 
   /** Outer ring dash {@code index}: opens out from the feet, holds, then widens and thins away. */
@@ -176,7 +160,7 @@ final class ProgressDisplays {
   /** Band sliver {@code index}: a thin upright pane that grows, rises past the head and flattens away. */
   static Transform sliver(Look look, int index, double progress) {
     double angle = (Math.PI * 2D * index) / SLIVERS;
-    double eased = 1D - Math.pow(1D - progress, 2D);
+    double eased = Ease.OUT_QUAD.apply(progress);
     double lift = 0.05D + (look.rise() * eased);
     double height = look.band() * fade(progress, 0.2D, 0.65D);
     double width = (Math.PI * 2D * look.bandRadius() / SLIVERS) * 0.85D;
@@ -231,8 +215,7 @@ final class ProgressDisplays {
   /** How far out the ring stands: 55% at the start, full after a quarter, then 40% wider as it fades. */
   private static double ringReach(double progress) {
     if (progress < 0.25D) {
-      double opening = progress / 0.25D;
-      return 0.55D + (0.45D * (1D - Math.pow(1D - opening, 2D)));
+      return 0.55D + (0.45D * Ease.OUT_QUAD.apply(progress / 0.25D));
     }
     return progress <= 0.6D ? 1D : 1D + (0.4D * ((progress - 0.6D) / 0.4D));
   }
@@ -246,12 +229,6 @@ final class ProgressDisplays {
       return Math.max(0D, (1D - progress) / (1D - out));
     }
     return 1D;
-  }
-
-  private static void add(List<BlockDisplayRef> parts, BlockDisplayRef part) {
-    if (part != null) {
-      parts.add(part);
-    }
   }
 
   /** Sizes of one variant: ring radius, band radius, sliver height and how far the band rises. */

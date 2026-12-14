@@ -83,7 +83,7 @@ File packImages = file('src/main/resources/art/arcane/adapt/pack')
 List<String> fxTextures = ['beam', 'blood_drip', 'blood_globe', 'blueprint', 'bolt', 'crack', 'edge_ring', 'ember', 'flame', 'foam', 'fracture',
                            'gate_coil', 'gate_ring', 'gear_flame', 'gear_shock', 'gear_soulflame', 'gear_splash', 'gear_swirl', 'gear_ward',
                            'glyph', 'glyph_ring', 'gust', 'hour_dial', 'hour_hand', 'hour_ribs', 'impact', 'light_rise', 'rift_crack',
-                           'rift_tear', 'rift_thread', 'ripple', 'rune_band', 'soul_flame', 'star', 'stasis_glint', 'stasis_shell', 'strand',
+                           'range_corner', 'range_curtain', 'range_edge', 'rift_tear', 'rift_thread', 'ripple', 'rune_band', 'soul_flame', 'star', 'stasis_glint', 'stasis_shell', 'strand',
                            'streak', 'tether', 'time_dial', 'time_hand', 'time_sand', 'veil', 'wave']
 Map<String, File> pixelFolders = [
     'art/': new File(packImages, 'art'),

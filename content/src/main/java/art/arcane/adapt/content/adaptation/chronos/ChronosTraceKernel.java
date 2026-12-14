@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.motion.MotionAbility;
 import art.arcane.adapt.api.motion.MotionBody;
@@ -98,11 +99,10 @@ public final class ChronosTraceKernel implements MotionAbility {
    */
   public static double[] pace(List<Vec3> way, double share) {
     int last = way.size() - 1;
-    double clamped = Math.max(0D, Math.min(1D, share));
     if (last < 1) {
       return new double[]{0D, 0D};
     }
-    double eased = clamped * clamped * (3D - (2D * clamped));
+    double eased = Ease.SMOOTH.apply(share);
     double total = 0D;
     for (int index = 0; index < last; index++) {
       total += way.get(index).distance(way.get(index + 1));

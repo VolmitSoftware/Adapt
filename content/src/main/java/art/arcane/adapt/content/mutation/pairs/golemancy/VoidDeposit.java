@@ -8,6 +8,8 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -85,8 +87,7 @@ public final class VoidDeposit extends PairAbility<VoidDeposit.Config> {
     }
     if (moved > 0) {
       cue(golem.entity(), FxCue.of(GolemancyDeclarations.CUE_VOID_RIPPLE), FxPriority.TRANSITION, FxKind.AESTHETIC, owner,
-          (FxEmitter ignored) -> {
-          });
+          (FxEmitter emitter) -> emitter.particle(Particles.REVERSE_PORTAL, 12, 0D, 0.6D, 0D, 0.3D, 0.02D).sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.4F));
     }
     return moved > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }

@@ -85,6 +85,18 @@ interface GolemPlatform {
 
   void visitLid(BlockRef container, int holdTicks);
 
+  /**
+   * Turns the golem to {@code target} and starts its wind-up; returns the ticks, a whole number of {@code pulseTicks},
+   * until its act should land, or 0 when it plays none.
+   */
+  int windUp(MobRef golem, Loc target, int pulseTicks);
+
+  /**
+   * Starts a look of {@code item} arcing from the golem into {@code container}; returns the ticks, a whole number of
+   * {@code pulseTicks}, until the items should move, or 0 when none plays.
+   */
+  int toss(MobRef golem, BlockRef container, ItemRef item, int pulseTicks);
+
   Adaptation<?> bindingPolicy();
 
   String encodeItem(ItemRef item);

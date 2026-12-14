@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.fx.ceremony;
 
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
@@ -24,18 +25,13 @@ public final class GroupRing {
 
   /** Where icon {@code part} of {@code count} is at {@code tick}, relative to the player's feet. */
   public static Transform pose(int part, int count, int tick) {
-    double rise = ease(span(tick, 0, RISEN));
-    double size = tick <= GROWN ? GONE + ((SIZE - GONE) * ease(span(tick, 0, GROWN)))
-        : tick <= RISEN ? SIZE : Math.max(GONE, SIZE * (1D - ease(span(tick, RISEN, LENGTH))));
+    double rise = Ease.SMOOTH.apply(span(tick, 0, RISEN));
+    double size = tick <= GROWN ? GONE + ((SIZE - GONE) * Ease.SMOOTH.apply(span(tick, 0, GROWN)))
+        : tick <= RISEN ? SIZE : Math.max(GONE, SIZE * (1D - Ease.SMOOTH.apply(span(tick, RISEN, LENGTH))));
     double angle = ((Math.PI * 2D * part) / Math.max(1, count)) + (Math.PI * 2D * rise);
     Vec3 at = new Vec3(Math.cos(angle) * RADIUS, 0.3D + (1.9D * rise), Math.sin(angle) * RADIUS);
     Quat facing = Quat.axisAngle(0F, 1F, 0F, (float) -(angle + (Math.PI / 2D)));
     return new Transform(at, facing, new Vec3(size, size, size), Quat.IDENTITY);
-  }
-
-  private static double ease(double value) {
-    double clamped = Math.max(0D, Math.min(1D, value));
-    return clamped * clamped * (3D - (2D * clamped));
   }
 
   private static double span(int tick, int from, int to) {

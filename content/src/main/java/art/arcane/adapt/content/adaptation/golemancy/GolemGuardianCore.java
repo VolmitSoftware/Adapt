@@ -32,6 +32,8 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ShapedRecipeParser;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -398,8 +400,7 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
     stances.put(golem.uuid(), now);
     double yaw = Math.toDegrees(Math.atan2(threat.location().z() - golem.location().z(), threat.location().x() - golem.location().x()));
     cue(golem, new FxCue(GolemancyDeclarations.CUE_GUARD_STANCE, FxArgs.builder().number("yaw", yaw).number("height", golem.height()).build()), FxPriority.COMBAT,
-        FxKind.AESTHETIC, null, (FxEmitter ignored) -> {
-        });
+        FxKind.AESTHETIC, null, (FxEmitter emitter) -> emitter.ring(Particles.CRIT, 0.6D, 10, 0.05D).chord(Sounds.ENTITY_IRON_GOLEM_STEP, 0.6F, 0.7F, Sounds.ITEM_SHIELD_BLOCK, 0.4F, 0.8F));
   }
 
   private static void alert(GolemHandle handle) {

@@ -11,6 +11,7 @@ import art.arcane.adapt.client.glint.GlintClient;
 import art.arcane.adapt.client.gravity.GravityClient;
 import art.arcane.adapt.client.hold.HoldClient;
 import art.arcane.adapt.client.items.ComponentTooltips;
+import art.arcane.adapt.client.layer.EntityTweenClient;
 import art.arcane.adapt.client.layer.LayerClient;
 import art.arcane.adapt.client.layer.NameplateClient;
 import art.arcane.adapt.client.marks.MarkClient;
@@ -71,6 +72,7 @@ public final class FxClient {
         });
         FidelityClientNet.onFx(FxFrame.Glint.class, GlintClient::accept);
         FidelityClientNet.onFx(FxFrame.Nameplate.class, NameplateClient::accept);
+        FidelityClientNet.onFx(FxFrame.EntityTween.class, EntityTweenClient::accept);
         FidelityClientNet.onMotion(MotionFrame.SurfaceSet.class, SurfaceClient::set);
         FidelityClientNet.onMotion(MotionFrame.SurfaceClear.class, SurfaceClient::clear);
         FidelityClientNet.onMotion(MotionFrame.HoldState.class, HoldClient::accept);
@@ -96,7 +98,7 @@ public final class FxClient {
 
     /**
      * One client tick; the loaders call it at the end of each tick. Leaving a world drops surfaces, tick scales, holds,
-     * marks, layers, screen effects, waves, food grants, client states, glints and nameplates.
+     * marks, layers, screen effects, waves, food grants, client states, glints, nameplates and scale tweens.
      */
     public static void tick() {
         boolean now = ClientFx.inWorld();
@@ -116,6 +118,7 @@ public final class FxClient {
             ClientStateClient.reset();
             GlintClient.reset();
             NameplateClient.reset();
+            EntityTweenClient.reset();
             ComponentTooltips.reset();
         }
         inWorld = now;
@@ -127,6 +130,7 @@ public final class FxClient {
             ClientStateClient.tick();
             GlintClient.tick();
             NameplateClient.tick();
+            EntityTweenClient.tick();
         }
     }
 

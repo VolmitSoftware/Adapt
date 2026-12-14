@@ -64,14 +64,14 @@ public final class PrivateBlockDisplays implements ViewerDisplayPort {
 
   @Override
   public boolean showCuboid(String channel, String key, PlayerRef viewer, Loc minimum, Vec3 size, BlockStateRef block,
-                            Rgb glowColor, boolean inside, int durationTicks) {
+                            Rgb glowColor, int durationTicks) {
     if (viewer == null || !viewer.isOnline() || minimum == null || minimum.world() == null || block == null
         || size == null || !size.isFinite() || size.x() <= 0D || size.y() <= 0D || size.z() <= 0D) {
       return false;
     }
     Key displayKey = new Key(channel, key, viewer.uuid());
     int ticks = Math.max(1, Math.min(MAX_DURATION_TICKS, durationTicks));
-    return submit(displayKey, viewer, minimum, block, glowColor, cuboidTransform(size, inside), ticks);
+    return submit(displayKey, viewer, minimum, block, glowColor, cuboidTransform(size), ticks);
   }
 
   @Override
@@ -93,11 +93,8 @@ public final class PrivateBlockDisplays implements ViewerDisplayPort {
         && shown.display().world().equals(location.world());
   }
 
-  static Transform cuboidTransform(Vec3 size, boolean inside) {
-    Vec3 scale = new Vec3((float) size.x(), (float) size.y(), (float) size.z());
-    return inside
-        ? new Transform(scale, Quat.IDENTITY, scale.multiply(-1D), Quat.IDENTITY)
-        : new Transform(Vec3.ZERO, Quat.IDENTITY, scale, Quat.IDENTITY);
+  static Transform cuboidTransform(Vec3 size) {
+    return new Transform(Vec3.ZERO, Quat.IDENTITY, new Vec3((float) size.x(), (float) size.y(), (float) size.z()), Quat.IDENTITY);
   }
 
   static Transform lineTransform(Vec3 delta, double thickness) {

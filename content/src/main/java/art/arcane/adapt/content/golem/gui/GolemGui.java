@@ -30,6 +30,7 @@ import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMastery;
 import art.arcane.adapt.content.golem.GolemMode;
 import art.arcane.adapt.content.golem.GolemPacking;
+import art.arcane.adapt.content.golem.GolemPulse;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.GolemRuneEffects;
@@ -963,6 +964,7 @@ public final class GolemGui {
     }
     AdaptApi.scheduler().runEntity(player, player::saveData);
     GolemancyRuntime.reveal().ifPresent(reveal -> reveal.refresh(handle));
+    GolemPulse.golem(handle, player);
     GolemGuiSupport.notify(player, Text.key("adapt.golemancy.masterwork.core_slotted").with("core", core.displayName()));
     snapshot();
   }
@@ -982,6 +984,7 @@ public final class GolemGui {
       GolemancyRuntime.reveal().ifPresent(reveal -> reveal.refresh(handle));
       handBack(GolemItems.core(core));
       AdaptApi.scheduler().runEntity(player, player::saveData);
+      GolemPulse.golem(handle, player);
       GolemGuiSupport.notify(player, Text.key("adapt.golemancy.masterwork.core_removed").with("core", core.displayName()));
       snapshot();
     });
@@ -1012,6 +1015,7 @@ public final class GolemGui {
     GolemStats.recompute(handle);
     AdaptApi.scheduler().runEntity(player, player::saveData);
     GolemancyRuntime.reveal().ifPresent(reveal -> reveal.refresh(handle));
+    GolemPulse.golem(handle, player);
     GolemGuiSupport.notify(player, Text.key("adapt.golemancy.message.rune_slotted").with("aspect", rune.aspect().displayName()));
     snapshot();
   }
@@ -1032,6 +1036,7 @@ public final class GolemGui {
       handBack(GolemItems.rune(rune));
       GolemStats.recompute(handle);
       GolemancyRuntime.reveal().ifPresent(reveal -> reveal.refresh(handle));
+      GolemPulse.golem(handle, player);
       GolemGuiSupport.notify(player, Text.key("adapt.golemancy.message.rune_removed").with("aspect", rune.aspect().displayName()));
       snapshot();
     });

@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -74,7 +75,6 @@ final class CueMotifs {
 
     /** {@code value} eased out over a 0 to 1 progress: fast at first, settling at the end. */
     static double easeOut(double progress) {
-        double clamped = Math.max(0.0D, Math.min(1.0D, progress));
-        return 1.0D - (1.0D - clamped) * (1.0D - clamped);
+        return Ease.OUT_QUAD.apply(progress);
     }
 }

@@ -101,7 +101,7 @@ public final class SeamSurvey extends PairAbility<SeamSurvey.Config> {
           Box box = structure.bounds();
           ViewerDisplayPort.current().showCuboid(getId().toString(), "structure-" + structure.structure() + "-" + cx + ":" + cz,
               player, new Loc(world, box.minX(), box.minY(), box.minZ()),
-              new Vec3(box.widthX(), box.height(), box.widthZ()), outline, BLUE, false, ticks);
+              new Vec3(box.widthX(), box.height(), box.widthZ()), outline, BLUE, ticks);
           shown++;
         }
       }

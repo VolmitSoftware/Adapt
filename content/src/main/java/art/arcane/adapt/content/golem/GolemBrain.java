@@ -407,10 +407,12 @@ public final class GolemBrain {
   }
 
   private int intervalTicks() {
-    GolemBrainSettings settings = context.settings().get();
-    return handle.body() == GolemBody.COPPER
-        ? Math.min(settings.brainIntervalTicks(), settings.copperRepathTicks())
-        : settings.brainIntervalTicks();
+    return pulseTicks(handle.body(), context.settings().get());
+  }
+
+  /** Ticks between two pulses of a {@code body} golem's brain. */
+  static int pulseTicks(GolemBody body, GolemBrainSettings settings) {
+    return body == GolemBody.COPPER ? Math.min(settings.brainIntervalTicks(), settings.copperRepathTicks()) : settings.brainIntervalTicks();
   }
 
   private static double distance(Loc from, Loc to) {

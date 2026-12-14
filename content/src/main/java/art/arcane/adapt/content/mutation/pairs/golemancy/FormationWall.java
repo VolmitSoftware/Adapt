@@ -111,7 +111,8 @@ public final class FormationWall extends PairAbility<FormationWall.Config> {
     MobRef golem = crossed.golem().entity();
     AdaptApi.scheduler().runEntity(shot, () -> {
       shot.setVelocity(shot.velocity().multiply(1D - cut));
-      cue(golem.location().add(0, golem.height() * 0.6D, 0), FxCue.of(GolemancyDeclarations.CUE_SHIELD_FLASH), FxPriority.COMBAT,
+      cue(golem.location().add(0, golem.height() * 0.6D, 0), new FxCue(GolemancyDeclarations.CUE_SHIELD_FLASH, FxArgs.builder()
+          .vector("direction", shot.velocity().multiply(-1D)).build()), FxPriority.COMBAT,
           FxKind.AESTHETIC, owner, (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 5, 0.3D));
     }, Math.max(0L, crossed.ticks()));
     return Outcome.INSTANT;

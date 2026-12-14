@@ -3,7 +3,9 @@ package art.arcane.adapt.content.fx;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.RigTimeline;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.Billboard;
 import art.arcane.adapt.platform.entity.display.Brightness;
@@ -49,7 +51,6 @@ public final class GearRigs {
   public static final Id WARD = Id.minecraft("light_blue_stained_glass");
   public static final Id SHIELD = Id.minecraft("shield");
   private static final double REACH = 48D;
-  private static final int STEP = 2;
   private static final Vec3 UP = new Vec3(0D, 1D, 0D);
   private static final Vec3 FOOT = new Vec3(0.5D, 0D, 0.5D);
   private static final Vec3 MIDDLE = new Vec3(0.5D, 0.5D, 0.5D);
@@ -92,35 +93,35 @@ public final class GearRigs {
   public static void shock(ContentComponent owner, Loc at, double from, double to, Id block, int ticks, FxKind kind,
                            @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
     Loc base = settle(at);
-    Motion motion = Motion.open(owner, base, ticks, kind, cause, audience);
+    RigTimeline motion = motion(owner, base, ticks, kind, cause, audience);
     if (motion == null) {
       return;
     }
     int count = Math.max(8, Math.min(28, (int) Math.round(Math.PI * 2D * to / 0.8D)));
     for (int index = 0; index < count; index++) {
       double angle = (Math.PI * 2D * index) / count;
-      motion.block(block, (double share) -> {
-        double radius = from + ((to - from) * out(share));
+      block(motion, block, (double share) -> {
+        double radius = from + ((to - from) * Ease.OUT_QUAD.apply(share));
         double height = 0.5D * Math.sin(Math.PI * Math.min(1D, share * 1.15D));
         return ringPose(angle, radius, count, height, 0.16D, UP);
       }, null);
     }
-    motion.play(ticks);
+    motion.start();
   }
 
   /** Parts of {@code block} standing round {@code at}, widening from {@code from} to {@code to}, rising then sinking. */
   public static void crown(ContentComponent owner, Loc at, double from, double to, double height, Id block, int ticks,
                            FxKind kind, @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
     Loc base = settle(at);
-    Motion motion = Motion.open(owner, base, ticks, kind, cause, audience);
+    RigTimeline motion = motion(owner, base, ticks, kind, cause, audience);
     if (motion == null) {
       return;
     }
     int count = Math.max(6, Math.min(24, (int) Math.round(Math.PI * 2D * to / 0.7D)));
     for (int index = 0; index < count; index++) {
       double angle = (Math.PI * 2D * index) / count;
-      motion.block(block, (double share) -> {
-        double radius = from + ((to - from) * out(share));
+      block(motion, block, (double share) -> {
+        double radius = from + ((to - from) * Ease.OUT_QUAD.apply(share));
         double tall = height * Math.sin(Math.PI * Math.min(1D, share * 1.1D));
         double arc = (Math.PI * 2D * radius) / count;
         Vec3 outward = new Vec3(Math.cos(angle), 0D, Math.sin(angle));
@@ -129,7 +130,7 @@ public final class GearRigs {
             new Vec3(Math.max(0.05D, arc * 1.1D), Math.max(0.01D, tall), Math.max(0.05D, arc * 0.6D)), FOOT);
       }, LIT);
     }
-    motion.play(ticks);
+    motion.start();
   }
 
   /**
@@ -139,7 +140,7 @@ public final class GearRigs {
   public static void fence(ContentComponent owner, Loc at, double radius, double height, Id block, int ticks, FxKind kind,
                            @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
     Loc base = settle(at);
-    Motion motion = Motion.open(owner, base, ticks, kind, cause, audience);
+    RigTimeline motion = motion(owner, base, ticks, kind, cause, audience);
     if (motion == null) {
       return;
     }
@@ -148,7 +149,7 @@ public final class GearRigs {
     for (int index = 0; index < count; index++) {
       double start = (Math.PI * 2D * index) / count;
       double jitter = 0.75D + (0.25D * Math.sin(index * 2.3D));
-      motion.block(block, (double share) -> {
+      block(motion, block, (double share) -> {
         double stand = Math.max(0.01D, Math.min(1D, Math.min(share * ticks / edge, (1D - share) * ticks / edge)));
         double angle = start + (share * 0.6D);
         double arc = (Math.PI * 2D * radius) / count;
@@ -158,7 +159,7 @@ public final class GearRigs {
             new Vec3(arc * 0.9D, Math.max(0.01D, height * jitter * stand), arc * 0.5D), FOOT);
       }, LIT);
     }
-    motion.play(ticks);
+    motion.start();
   }
 
   /** A thin bar of {@code block} shooting from {@code from} to {@code to} and thinning away. */
@@ -169,18 +170,18 @@ public final class GearRigs {
     if (length < 0.05D) {
       return;
     }
-    Motion motion = Motion.open(owner, from, ticks, kind, cause, audience);
+    RigTimeline motion = motion(owner, from, ticks, kind, cause, audience);
     if (motion == null) {
       return;
     }
     Quat orient = upTo(along.multiply(1D / length));
-    motion.block(block, (double share) -> {
+    block(motion, block, (double share) -> {
       double head = Math.min(1D, share * 2.2D);
       double tail = Math.max(0D, (share * 1.6D) - 0.6D);
       double thick = thickness * (share < 0.5D ? 1D : Math.max(0.05D, 2D * (1D - share)));
       return DisplayRig.pinned(along.multiply(tail), orient, new Vec3(thick, Math.max(0.01D, length * (head - tail)), thick), FOOT);
     }, LIT);
-    motion.play(ticks);
+    motion.start();
   }
 
   /**
@@ -189,7 +190,7 @@ public final class GearRigs {
    */
   public static void slash(ContentComponent owner, Loc at, Vec3 axis, Vec3 facing, double radius, double span, double travel,
                            Id block, int ticks, FxKind kind, @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
-    Motion motion = Motion.open(owner, at, ticks, kind, cause, audience);
+    RigTimeline motion = motion(owner, at, ticks, kind, cause, audience);
     if (motion == null) {
       return;
     }
@@ -202,8 +203,8 @@ public final class GearRigs {
       double place = (index + 0.5D) / panels;
       double theta = (-width / 2D) + (width * place);
       double profile = Math.pow(Math.sin(Math.PI * place), 0.7D) * (0.4D + (0.6D * place));
-      motion.block(block, (double share) -> {
-        double swing = Math.toRadians(travel) * (ease(share) - 0.5D);
+      block(motion, block, (double share) -> {
+        double swing = Math.toRadians(travel) * (Ease.SMOOTH.apply(share) - 0.5D);
         double angle = theta + swing;
         Vec3 out = ahead.multiply(Math.cos(angle)).add(side.multiply(Math.sin(angle)));
         Vec3 tangent = normal.cross(out);
@@ -213,13 +214,13 @@ public final class GearRigs {
             new Vec3((radius * width / panels) * 1.12D, 0.04D, Math.max(0.01D, across)), MIDDLE);
       }, LIT);
     }
-    motion.play(ticks);
+    motion.start();
   }
 
   /** A flat ring of {@code block} round {@code at} across {@code normal}, going from radius {@code from} to {@code to}. */
   public static void halo(ContentComponent owner, Loc at, Vec3 normal, double from, double to, Id block, int ticks, FxKind kind,
                           @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
-    Motion motion = Motion.open(owner, at, ticks, kind, cause, audience);
+    RigTimeline motion = motion(owner, at, ticks, kind, cause, audience);
     if (motion == null) {
       return;
     }
@@ -227,51 +228,51 @@ public final class GearRigs {
     int count = Math.max(8, Math.min(20, (int) Math.round(Math.PI * 2D * Math.max(from, to) / 0.3D)));
     for (int index = 0; index < count; index++) {
       double angle = (Math.PI * 2D * index) / count;
-      motion.block(block, (double share) -> {
-        double radius = from + ((to - from) * out(share));
+      block(motion, block, (double share) -> {
+        double radius = from + ((to - from) * Ease.OUT_QUAD.apply(share));
         double band = 0.1D * Math.sin(Math.PI * Math.min(1D, (share * 1.1D) + 0.08D));
         return ringPose(angle, radius, count, 0.035D, Math.max(0.01D, band), axis);
       }, LIT);
     }
-    motion.play(ticks);
+    motion.start();
   }
 
   /** {@code count} copies of {@code item} round {@code at}, turning from radius {@code from} to {@code to} while rising. */
   public static void orbit(ContentComponent owner, Loc at, Id item, int count, double from, double to, double rise, double size,
                            int ticks, FxKind kind, @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
     ItemRef shown = item(item);
-    Motion motion = shown == null ? null : Motion.open(owner, at, ticks, kind, cause, audience);
+    RigTimeline motion = shown == null ? null : motion(owner, at, ticks, kind, cause, audience);
     if (motion == null) {
       return;
     }
     for (int index = 0; index < count; index++) {
       double start = (Math.PI * 2D * index) / count;
-      motion.item(shown, (double share) -> {
+      item(motion, shown, (double share) -> {
         double angle = start + (share * Math.PI * 1.5D);
-        double radius = from + ((to - from) * ease(share));
+        double radius = from + ((to - from) * Ease.SMOOTH.apply(share));
         double scale = size * Math.min(1D, Math.min(share * 5D + 0.1D, (1D - share) * 3D + 0.05D));
         Vec3 spot = new Vec3(Math.cos(angle) * radius, rise * share, Math.sin(angle) * radius);
         return new Transform(spot, Quat.axisAngle(0F, 1F, 0F, (float) (-angle)), new Vec3(scale, scale, scale), Quat.IDENTITY);
       });
     }
-    motion.play(ticks);
+    motion.start();
   }
 
   /** One {@code item} at {@code at} facing {@code facing} that pops up to {@code size}, holds and shrinks away. */
   public static void pop(ContentComponent owner, Loc at, Vec3 facing, Id item, double size, int ticks, FxKind kind,
                          @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
     ItemRef shown = item(item);
-    Motion motion = shown == null ? null : Motion.open(owner, at, ticks, kind, cause, audience);
+    RigTimeline motion = shown == null ? null : motion(owner, at, ticks, kind, cause, audience);
     if (motion == null) {
       return;
     }
     Vec3 flat = unit(new Vec3(facing.x(), 0D, facing.z()), new Vec3(0D, 0D, 1D));
     float yaw = (float) Math.atan2(flat.x(), flat.z());
-    motion.item(shown, (double share) -> {
+    item(motion, shown, (double share) -> {
       double scale = size * Math.min(1D, Math.min(0.3D + share * 4D, (1D - share) * 3.5D + 0.02D));
       return new Transform(Vec3.ZERO, Quat.axisAngle(0F, 1F, 0F, yaw), new Vec3(scale, scale, scale), Quat.IDENTITY);
     });
-    motion.play(ticks);
+    motion.start();
   }
 
   /** {@code at} dropped onto the ground when it is no more than four blocks above it. */
@@ -307,7 +308,7 @@ public final class GearRigs {
    */
   public static void splat(ContentComponent owner, Loc at, Id block, double radius, int ticks, FxKind kind,
                            @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
-    Motion motion = Motion.open(owner, at, ticks, kind, cause, audience);
+    RigTimeline motion = motion(owner, at, ticks, kind, cause, audience);
     if (motion == null) {
       return;
     }
@@ -321,14 +322,14 @@ public final class GearRigs {
       Vec3 spot = new Vec3(Math.cos(angle) * distance, 0.012D + (index * 0.003D), Math.sin(angle) * distance);
       float yaw = (float) (random.nextDouble() * Math.PI / 2D);
       int delay = pool ? 0 : 1 + index;
-      motion.block(block, (double share) -> {
+      block(motion, block, (double share) -> {
         double grow = Math.min(1D, Math.max(0.02D, (share * ticks - delay) / 3D));
         double soak = share < 0.65D ? 1D : Math.max(0.02D, (1D - share) / 0.35D);
         double side = Math.max(0.01D, size * grow * soak);
         return DisplayRig.pinned(spot, Quat.axisAngle(0F, 1F, 0F, yaw), new Vec3(side, 0.01D, side * 0.85D), FOOT);
       }, null);
     }
-    motion.play(ticks);
+    motion.start();
   }
 
   /**
@@ -365,7 +366,7 @@ public final class GearRigs {
   /** A clock face over a gold ring, turning a quarter round and shrinking away, at {@code at}. */
   public static void clock(ContentComponent owner, Loc at, double radius, int ticks, FxKind kind, @Nullable PlayerRef cause,
                            Predicate<PlayerRef> audience) {
-    Motion motion = Motion.open(owner, at, ticks, kind, cause, audience);
+    RigTimeline motion = motion(owner, at, ticks, kind, cause, audience);
     ItemRef face = item(Id.minecraft("clock"));
     if (motion == null) {
       return;
@@ -374,19 +375,19 @@ public final class GearRigs {
     for (int index = 0; index < count; index++) {
       double angle = (Math.PI * 2D * index) / count;
       boolean mark = index % Math.max(1, count / 4) == 0;
-      motion.block(mark ? Id.minecraft("gold_block") : Id.minecraft("yellow_stained_glass"), (double share) -> {
+      block(motion, mark ? Id.minecraft("gold_block") : Id.minecraft("yellow_stained_glass"), (double share) -> {
         double swell = Math.min(1D, Math.min(share * 4D + 0.1D, (1D - share) * 3D + 0.02D));
         return ringPose(angle + (share * 0.5D), radius * (0.7D + (0.3D * swell)), count, 0.05D, (mark ? 0.14D : 0.08D) * swell, UP);
       }, LIT);
     }
     if (face != null) {
-      motion.item(face, (double share) -> {
+      item(motion, face, (double share) -> {
         double swell = radius * 1.1D * Math.min(1D, Math.min(share * 4D + 0.1D, (1D - share) * 3D + 0.02D));
         return new Transform(Vec3.ZERO, DisplayRig.multiply(Quat.axisAngle(0F, 1F, 0F, (float) (share * Math.PI)),
             Quat.axisAngle(1F, 0F, 0F, (float) (-Math.PI / 2D))), new Vec3(swell, swell, swell), Quat.IDENTITY);
       });
     }
-    motion.play(ticks);
+    motion.start();
   }
 
   /**
@@ -500,15 +501,6 @@ public final class GearRigs {
     return length < 1.0E-6D ? fallback : vector.multiply(1D / length);
   }
 
-  private static double out(double share) {
-    return 1D - ((1D - share) * (1D - share));
-  }
-
-  private static double ease(double share) {
-    double t = Math.max(0D, Math.min(1D, share));
-    return t * t * (3D - (2D * t));
-  }
-
   private static String dye(Rgb color) {
     int best = 0;
     long bestDistance = Long.MAX_VALUE;
@@ -548,57 +540,18 @@ public final class GearRigs {
     }
   }
 
-  /** Parts of one rig, each posed from a share of the way through its life. */
-  private static final class Motion {
-    private final DisplayRig rig;
-    private final List<DisplayRef> parts = new ArrayList<>();
-    private final List<DoubleFunction<Transform>> poses = new ArrayList<>();
+  private static @Nullable RigTimeline motion(ContentComponent owner, Loc at, int ticks, FxKind kind,
+                                              @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
+    int length = Math.max(RigTimeline.STEP, ticks);
+    DisplayRig rig = at == null ? null : DisplayRig.open(owner, at, REACH, length + 12, kind, cause, audience);
+    return rig == null ? null : RigTimeline.on(rig).length(length);
+  }
 
-    private Motion(DisplayRig rig) {
-      this.rig = rig;
-    }
+  private static void block(RigTimeline motion, Id block, DoubleFunction<Transform> pose, @Nullable Brightness light) {
+    motion.motion(motion.rig().block(block, pose.apply(0D), light), RigTimeline.Pose.share(motion.length(), pose));
+  }
 
-    static @Nullable Motion open(ContentComponent owner, Loc at, int ticks, FxKind kind, @Nullable PlayerRef cause,
-                                 Predicate<PlayerRef> audience) {
-      if (at == null) {
-        return null;
-      }
-      DisplayRig rig = DisplayRig.open(owner, at, REACH, Math.max(STEP, ticks) + 12, kind, cause, audience);
-      return rig == null ? null : new Motion(rig);
-    }
-
-    void block(Id block, DoubleFunction<Transform> pose, @Nullable Brightness light) {
-      DisplayRef part = rig.block(block, pose.apply(0D), light);
-      if (part != null) {
-        parts.add(part);
-        poses.add(pose);
-      }
-    }
-
-    void item(ItemRef item, DoubleFunction<Transform> pose) {
-      DisplayRef part = rig.item(item, pose.apply(0D), Billboard.FIXED, LIT);
-      if (part != null) {
-        parts.add(part);
-        poses.add(pose);
-      }
-    }
-
-    void play(int ticks) {
-      if (parts.isEmpty()) {
-        rig.close();
-        return;
-      }
-      rig.reveal();
-      int total = Math.max(STEP, ticks);
-      for (int tick = STEP; tick <= total; tick += STEP) {
-        double share = Math.min(1D, (double) tick / total);
-        rig.later(tick, () -> {
-          for (int index = 0; index < parts.size(); index++) {
-            rig.pose(parts.get(index), poses.get(index).apply(share), STEP);
-          }
-        });
-      }
-      rig.later(total + STEP + 1, rig::close);
-    }
+  private static void item(RigTimeline motion, ItemRef item, DoubleFunction<Transform> pose) {
+    motion.motion(motion.rig().item(item, pose.apply(0D), Billboard.FIXED, LIT), RigTimeline.Pose.share(motion.length(), pose));
   }
 }

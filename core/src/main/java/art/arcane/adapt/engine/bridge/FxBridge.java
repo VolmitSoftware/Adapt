@@ -15,6 +15,7 @@ import art.arcane.adapt.api.internal.DeclarationLog;
 import art.arcane.adapt.api.internal.FxRuntime;
 import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.client.link.FidelityChannels;
+import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
 import art.arcane.adapt.client.protocol.fidelity.FxFrame;
@@ -205,6 +206,35 @@ public final class FxBridge implements FxRuntime {
   public void standIn(ContentComponent owner, Loc anchor, FxKind kind, PlayerRef cause) {
     Presentation.run(named(owner), () -> FxModes.standIn(now(owner, anchor, FxPriority.TRANSITION, kind, cause),
         FxModes.defaultRadius()));
+  }
+
+  @Override
+  public boolean scaleTween(EntityRef entity, float[] scales) {
+    return Presentation.get("scale tween", () -> sendTween(entity, scales), false);
+  }
+
+  private static boolean sendTween(EntityRef entity, float[] scales) {
+    WorldRef world = entity == null ? null : entity.world();
+    ClientUiService service = ClientUiService.current();
+    if (world == null || scales == null || scales.length == 0 || scales.length > FxFrame.EntityTween.MAX_SCALES) {
+      return false;
+    }
+    List<Float> values = new ArrayList<>(scales.length);
+    for (float scale : scales) {
+      values.add(scale);
+    }
+    FxFrame.EntityTween frame = new FxFrame.EntityTween(entity.entityId(), values);
+    boolean everyone = true;
+    for (PlayerRef player : world.players()) {
+      UUID viewer = player.uuid();
+      if (service != null && service.speaks(viewer, ClientProtocol.ENTITY_TWEEN_VERSION)
+          && FidelityChannels.has(viewer, FidelityProtocol.FX_CUES)) {
+        FidelityChannels.send(viewer, frame, FxPriority.GAMEPLAY);
+      } else {
+        everyone = false;
+      }
+    }
+    return everyone;
   }
 
   /**

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemColossus;
 import art.arcane.adapt.content.golem.GolemStat;
@@ -167,5 +168,32 @@ class IronFrameRulesTest {
     assertThat(deadline).isEqualTo(1_000L + 20 * 50L * 4L + 5_000L);
     assertThat(IronFrameRules.leaked(deadline, deadline - 1L)).isFalse();
     assertThat(IronFrameRules.leaked(deadline, deadline)).isTrue();
+  }
+
+  @Test
+  void theColossusBeatsAreACrouchThenTheGrowthAndAShorterRevert() {
+    assertThat(IronFrameRules.beatTicks(true, 12)).isEqualTo(16);
+    assertThat(IronFrameRules.beatTicks(false, 12)).isEqualTo(10);
+    assertThat(IronFrameRules.revertTicks(0)).isEqualTo(1);
+    assertThat(IronFrameRules.stompTick(12)).isEqualTo(9);
+    assertThat(IronFrameRules.colossusCurve(0D, 1D, 12).apply(9D / 16D)).isGreaterThanOrEqualTo(1D);
+    assertThat(IronFrameRules.colossusCurve(0D, 1D, 12).apply(8D / 16D)).isLessThan(1D);
+  }
+
+  @Test
+  void theColossusCurveDipsForTheCrouchOvershootsAndLandsOnTheTarget() {
+    Ease curve = IronFrameRules.colossusCurve(0.36D, 1D, 12);
+    double dip = (0.36D * 0.9D - 0.36D) / 0.64D;
+    double peak = 0D;
+    for (int tick = 4; tick <= 16; tick++) {
+      peak = Math.max(peak, curve.apply(tick / 16D));
+    }
+
+    assertThat(curve.apply(0D)).isZero();
+    assertThat(curve.apply(2D / 16D)).isBetween(dip, 0D);
+    assertThat(curve.apply(4D / 16D)).isCloseTo(dip, offset(1e-9));
+    assertThat(peak).isGreaterThan(1.05D);
+    assertThat(curve.apply(1D)).isCloseTo(1D, offset(1e-9));
+    assertThat(IronFrameRules.colossusCurve(0.5D, 0.5D, 12).apply(0.1D)).isZero();
   }
 }

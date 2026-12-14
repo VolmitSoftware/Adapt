@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.ui.kit;
 
+import art.arcane.adapt.api.fx.Ease;
+
 /** Easing curves over 0..1 and colour blending. */
 public final class UiEase {
     private UiEase() {
@@ -10,8 +12,7 @@ public final class UiEase {
     }
 
     public static float outCubic(float t) {
-        float inverse = 1.0F - clamp(t);
-        return 1.0F - inverse * inverse * inverse;
+        return (float) Ease.OUT_CUBIC.apply(t);
     }
 
     public static float lerp(float from, float to, float t) {

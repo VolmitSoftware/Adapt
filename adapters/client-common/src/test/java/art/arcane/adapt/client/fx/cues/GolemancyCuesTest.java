@@ -124,6 +124,33 @@ class GolemancyCuesTest {
     }
 
     @Test
+    void heavyCritRingsTheAnchorItself() {
+        GolemancyCues.heavyCrit(kit(new Recorder(), 0, 6, FxArgs.EMPTY));
+        List<Vec3> points = vertices();
+
+        assertFalse(points.isEmpty());
+        for (Vec3 point : points) {
+            assertEquals(ANCHOR.y(), point.y(), 1.0E-4D);
+        }
+    }
+
+    @Test
+    void shieldFlashStandsOnTheAnchorFacingTheThreatAndFadesOverItsTicks() {
+        Vec3 threat = new Vec3(0.0D, 0.0D, 1.0D);
+        GolemancyCues.shieldFlash(kit(new Recorder(), 0, 10, FxArgs.builder().vector("direction", threat).build()));
+        List<Vec3> points = vertices();
+
+        assertFalse(points.isEmpty());
+        for (Vec3 point : points) {
+            assertTrue(Math.abs(point.y() - ANCHOR.y()) <= 0.35D + 1.0E-4D);
+            assertTrue(point.subtract(ANCHOR).z() > 0.0D);
+        }
+        WorldMeshes.clear();
+        GolemancyCues.shieldFlash(kit(new Recorder(), 9, 10, FxArgs.builder().vector("direction", threat).build()));
+        assertTrue(vertices().isEmpty());
+    }
+
+    @Test
     void frostShatterFollowsTheStruckFaceNotTheFlight() {
         Recorder sink = new Recorder();
         Vec3 flight = new Vec3(0.9D, -0.2D, 0.1D);

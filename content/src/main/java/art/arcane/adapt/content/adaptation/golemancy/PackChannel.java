@@ -1,7 +1,5 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
-import art.arcane.adapt.api.fx.FxAttach;
-import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
@@ -10,19 +8,47 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 final class PackChannel {
   private static final long STALE_AFTER_MILLIS = 5_000L;
+  /** What a channel shows before its statue opens on the golem's thread: nothing, and nothing to wait for. */
+  private static final PackShow UNSHOWN = new PackShow() {
+    @Override
+    public void start() {
+    }
+
+    @Override
+    public void commit() {
+    }
+
+    @Override
+    public CompletionStage<Void> sealed() {
+      return CompletableFuture.completedFuture(null);
+    }
+
+    @Override
+    public void abort() {
+    }
+
+    @Override
+    public void packed(Runnable deliver) {
+      deliver.run();
+    }
+
+    @Override
+    public void failed() {
+    }
+  };
 
   private final PlayerRef owner;
   private final GolemHandle handle;
   private final int durationTicks;
   private final int heldSlot;
   private final AtomicBoolean finished = new AtomicBoolean();
-  private volatile FxTimeline timeline;
-  private volatile FxAttach cue = FxAttach.NONE;
-  private volatile RitualLooks.Look look = RitualLooks.Look.NONE;
+  private volatile PackShow show = UNSHOWN;
   private volatile long lastPulseMillis;
   private int elapsedTicks;
 
@@ -46,17 +72,12 @@ final class PackChannel {
     return handle.entity();
   }
 
-  int durationTicks() {
-    return durationTicks;
+  PackShow show() {
+    return show;
   }
 
-  void attach(FxTimeline started, RitualLooks.Look shown) {
-    timeline = started;
-    look = shown;
-  }
-
-  void attach(FxAttach started) {
-    cue = started;
+  void show(PackShow shown) {
+    show = Objects.requireNonNull(shown);
   }
 
   void pulsed(long nowMillis) {
@@ -67,25 +88,12 @@ final class PackChannel {
     elapsedTicks = Math.min(durationTicks, elapsedTicks + 1);
   }
 
-  double progress() {
-    return durationTicks <= 0 ? 1D : (double) elapsedTicks / durationTicks;
-  }
-
   boolean complete() {
     return elapsedTicks >= durationTicks;
   }
 
   boolean finish() {
-    if (!finished.compareAndSet(false, true)) {
-      return false;
-    }
-    FxTimeline local = timeline;
-    if (local != null) {
-      local.cancel();
-    }
-    cue.end();
-    look.end();
-    return true;
+    return finished.compareAndSet(false, true);
   }
 
   boolean isFinished() {

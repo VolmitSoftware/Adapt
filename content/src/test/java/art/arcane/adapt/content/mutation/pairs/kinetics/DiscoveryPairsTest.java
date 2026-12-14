@@ -192,7 +192,7 @@ class DiscoveryPairsTest {
 
     @Override
     public boolean showCuboid(String channel, String key, PlayerRef viewer, Loc minimum, Vec3 size,
-                              BlockStateRef block, Rgb glowColor, boolean inside, int durationTicks) {
+                              BlockStateRef block, Rgb glowColor, int durationTicks) {
       return true;
     }
 

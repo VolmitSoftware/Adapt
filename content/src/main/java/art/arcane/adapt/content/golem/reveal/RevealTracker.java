@@ -71,6 +71,11 @@ public final class RevealTracker<T> {
     return viewers;
   }
 
+  public synchronized List<T> shown(UUID viewer) {
+    Set<T> current = shown.get(viewer);
+    return current == null ? List.of() : List.copyOf(current);
+  }
+
   public synchronized boolean isShown(UUID viewer, T target) {
     Set<T> current = shown.get(viewer);
     return current != null && current.contains(target);

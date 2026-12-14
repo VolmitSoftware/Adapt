@@ -93,7 +93,7 @@ class SkillDocumentationCoverageTest {
     }
 
     assertThat(documentedSkillFields).isEqualTo(674);
-    assertThat(documentedAdaptationFields).isEqualTo(2746);
+    assertThat(documentedAdaptationFields).isEqualTo(2745);
   }
 
   private static int assertSkillConfigTable(

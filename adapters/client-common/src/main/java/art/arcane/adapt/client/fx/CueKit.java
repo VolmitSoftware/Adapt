@@ -552,12 +552,15 @@ public final class CueKit {
 
     /** Shows {@code mesh} this tick as this cue's surface number {@code slot}; shown every tick it moves smoothly. */
     public void mesh(int slot, WorldMeshes.Mesh mesh) {
-        sink.mesh(new MeshKey(owner, slot), mesh);
+        keyed(new MeshKey(owner, slot), mesh);
     }
 
     /** Shows {@code mesh} this tick under {@code key}, for a cue sent again each tick whose surface should still move smoothly. */
     public void keyed(Object key, WorldMeshes.Mesh mesh) {
         sink.mesh(key, mesh);
+        if (owner instanceof CueInstance cue) {
+            cue.drawn(key, mesh);
+        }
     }
 
     /**

@@ -45,7 +45,7 @@ final class OverseerFeedback {
     Fx.cue(source, golem, new FxCue(GolemancyDeclarations.CUE_COMMAND, FxArgs.builder().entity("from", owner.uuid()).build()),
         FxPriority.AMBIENT, FxKind.FUNCTIONAL, owner, (FxEmitter emitter) -> {
           if (emitter.viewerCount() > 0) {
-            GolemRigs.wave(source, golem.location(), golem.height() * PULSE_LIFT, GolemRigs.ANIMUS_GLASS, PULSE_PANELS,
+            GolemRigs.wave(source, golem.location(), golem.height() * PULSE_LIFT, GolemRigs.ANIMUS_BLOCK, PULSE_PANELS,
                 PULSE_RADIUS * 1.5D, PULSE_RADIUS * 0.5D, PULSE_TICKS, FxKind.FUNCTIONAL, owner, DisplayRig::fallbackViewer);
           }
         });

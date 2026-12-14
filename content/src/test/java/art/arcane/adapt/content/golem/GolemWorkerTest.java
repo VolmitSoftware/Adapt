@@ -43,6 +43,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -2205,6 +2206,58 @@ class GolemWorkerTest extends AdaptTestBase {
     pulse(1_000L);
     assertThat(brain.handle().workStatus()).isEqualTo(GolemWorkStatus.NEEDS_TOOL);
     assertThat(brain.handle().toolNote()).isEqualTo(ROD_NOTE);
+  }
+
+  @Test
+  void aDueActWaitsForTheWindUpToComeDownBeforeItLands() {
+    AtomicInteger acts = new AtomicInteger();
+    collector((golem, task) -> {
+      acts.incrementAndGet();
+      return GolemActResult.WORKING;
+    });
+    collectionNode(3);
+    board.offer(pickup(1, 64, 0), 16);
+    platform.windUpTicks = 10;
+    brain.start();
+    platform.runDelayed();
+    assertThat(platform.windUps).containsExactly("1,64,0 /5");
+    assertThat(acts).hasValue(0);
+
+    pulse(250L);
+    assertThat(acts).hasValue(0);
+    pulse(250L);
+    assertThat(acts).hasValue(1);
+    assertThat(platform.windUps).hasSize(1);
+
+    while (platform.windUps.size() < 2) {
+      pulse(250L);
+    }
+    assertThat(acts).hasValue(1);
+    pulse(250L);
+    pulse(250L);
+    assertThat(acts).hasValue(2);
+  }
+
+  @Test
+  void aDeliveryTossesALookOfTheCargoAndMovesTheItemsAsItDropsIn() {
+    InventoryRef homeInventory = homeChest(27);
+    carry(Id.minecraft("wheat"), 20);
+    platform.tossTicks = 10;
+    brain.start();
+    platform.runDelayed();
+
+    position.set(at(-5, 64, 0));
+    for (int pulses = 0; platform.tosses.isEmpty() && pulses < 20; pulses++) {
+      pulse(250L);
+    }
+    assertThat(platform.tosses).containsExactly("-6,64,0 /5");
+    assertThat(GolemTestItems.count(homeInventory, Id.minecraft("wheat"))).isZero();
+
+    pulse(250L);
+    assertThat(GolemTestItems.count(homeInventory, Id.minecraft("wheat"))).isZero();
+    pulse(250L);
+    assertThat(GolemTestItems.count(homeInventory, Id.minecraft("wheat"))).isEqualTo(20);
+    assertThat(platform.tosses).hasSize(1);
   }
 
   private void pulse(long millis) {

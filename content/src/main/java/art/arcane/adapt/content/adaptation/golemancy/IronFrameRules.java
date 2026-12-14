@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemColossus;
 import art.arcane.adapt.content.golem.GolemStat;
@@ -24,6 +25,9 @@ final class IronFrameRules {
   private static final long MILLIS_PER_TICK = 50L;
   private static final long LEAK_TICK_FACTOR = 4L;
   private static final long LEAK_GRACE_MILLIS = 5_000L;
+  static final int CROUCH_TICKS = 4;
+  private static final double CROUCH_DEPTH = 0.9D;
+  private static final double REVERT_SHARE = 5D / 6D;
 
   private IronFrameRules() {
   }
@@ -126,6 +130,39 @@ final class IronFrameRules {
 
   static int growTicks(int ticks) {
     return Math.max(1, ticks);
+  }
+
+  static int revertTicks(int growTicks) {
+    return Math.max(1, (int) Math.round(growTicks(growTicks) * REVERT_SHARE));
+  }
+
+  static int beatTicks(boolean colossus, int growTicks) {
+    return colossus ? CROUCH_TICKS + growTicks(growTicks) : revertTicks(growTicks);
+  }
+
+  /**
+   * The grow as one curve from {@code from} (0) to {@code to} (1): a crouch to {@link #CROUCH_DEPTH} of {@code from}
+   * over {@link #CROUCH_TICKS}, then the growth over {@code growTicks} running past {@code to} and settling back.
+   */
+  static Ease colossusCurve(double from, double to, int growTicks) {
+    double span = to - from;
+    double dip = Math.abs(span) < 1.0e-9D ? 0D : (from * CROUCH_DEPTH - from) / span;
+    double crouch = (double) CROUCH_TICKS / beatTicks(true, growTicks);
+    return (double t) -> t < crouch
+        ? dip * Ease.OUT_QUAD.apply(t / crouch)
+        : dip + ((1D - dip) * Ease.OUT_BACK.curve((t - crouch) / (1D - crouch)));
+  }
+
+  /** The first tick of the grow at which {@link #colossusCurve} reaches its target: where the stomp lands. */
+  static int stompTick(int growTicks) {
+    int total = beatTicks(true, growTicks);
+    Ease curve = colossusCurve(0D, 1D, growTicks);
+    for (int tick = CROUCH_TICKS; tick < total; tick++) {
+      if (curve.apply((double) tick / total) >= 1D) {
+        return tick;
+      }
+    }
+    return total;
   }
 
   static long leakDeadline(long now, int growTicks) {

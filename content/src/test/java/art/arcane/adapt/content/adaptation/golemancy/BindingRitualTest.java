@@ -20,6 +20,7 @@ import org.mockito.MockedStatic;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.offset;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -77,26 +78,88 @@ class BindingRitualTest {
   }
 
   @Test
-  void finishingRunsOnceAndStopsTheEffects() {
+  void theShrinkEasesInAndOutAcrossTheRitual() {
+    BindingRitual ritual = ritual(4);
+
+    assertThat(ritual.shrink()).isZero();
+    ritual.advance();
+    double first = ritual.shrink();
+    ritual.advance();
+    assertThat(ritual.shrink()).isCloseTo(0.5D, offset(1e-9));
+    ritual.advance();
+    double third = ritual.shrink();
+    ritual.advance();
+    assertThat(ritual.shrink()).isEqualTo(1D);
+    assertThat(first).isLessThan(0.25D);
+    assertThat(third).isGreaterThan(0.75D);
+  }
+
+  @Test
+  void finishingRunsOnceAndClosesTheRings() {
     BindingRitual ritual = ritual(4);
     FxTimeline timeline = mock(FxTimeline.class);
-    int[] ended = {0};
-    ritual.attach(timeline, new RitualLooks.Look() {
-      @Override
-      public void step(int tick, double progress) {
-      }
-
-      @Override
-      public void end() {
-        ended[0]++;
-      }
-    });
+    CountingLook look = new CountingLook();
+    ritual.attach(timeline);
+    ritual.show(look, null);
 
     assertThat(ritual.finish()).isTrue();
     assertThat(ritual.finish()).isFalse();
+    assertThat(ritual.abandon()).isFalse();
     assertThat(ritual.isFinished()).isTrue();
     verify(timeline, times(1)).cancel();
-    assertThat(ended[0]).isEqualTo(1);
+    assertThat(look.ended).isEqualTo(1);
+    assertThat(look.released).isZero();
+  }
+
+  @Test
+  void abandoningReleasesTheRingsAndRecallsTheCore() {
+    BindingRitual ritual = ritual(4);
+    CountingLook look = new CountingLook();
+    BindFlight flight = mock(BindFlight.class);
+    ritual.show(look, flight);
+
+    assertThat(ritual.abandon()).isTrue();
+    assertThat(ritual.finish()).isFalse();
+    assertThat(look.released).isEqualTo(1);
+    assertThat(look.ended).isZero();
+    verify(flight, times(1)).recall();
+  }
+
+  @Test
+  void drawingStepsTheRingsAtTheRitualsTick() {
+    BindingRitual ritual = ritual(4);
+    CountingLook look = new CountingLook();
+    ritual.show(look, null);
+    ritual.advance();
+    ritual.advance();
+
+    ritual.draw();
+
+    assertThat(look.tick).isEqualTo(2);
+    assertThat(look.progress).isEqualTo(0.5D);
+  }
+
+  private static final class CountingLook implements RitualLooks.Look {
+    private int ended;
+    private int released;
+    private int tick = -1;
+    private double progress = -1D;
+
+    @Override
+    public void step(int tick, double progress) {
+      this.tick = tick;
+      this.progress = progress;
+    }
+
+    @Override
+    public void end() {
+      ended++;
+    }
+
+    @Override
+    public void release() {
+      released++;
+    }
   }
 
   @Test

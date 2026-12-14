@@ -5,7 +5,8 @@ import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.TestCores;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.content.golem.HiddenDisplays;
-import art.arcane.adapt.engine.fx.ViewerDisplayPort;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
@@ -37,11 +38,9 @@ import art.arcane.adapt.platform.entity.display.ItemDisplayRef;
 import art.arcane.adapt.platform.entity.display.TextDisplayRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
-import art.arcane.adapt.platform.value.DyeColor;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,15 +57,13 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -89,18 +86,18 @@ class RevealServiceTest extends AdaptTestBase {
   private MockedStatic<GolemItems> items;
   private MockedStatic<GolemancyRuntime> runtime;
   private MockedStatic<GolemVitals> vitals;
-  private MockedStatic<NodeOutline> outlineBlocks;
   private WorldRef world;
   private PlayerRef viewer;
   private GolemRegistry registry;
-  private ViewerDisplayPort outlines;
+  private MarkPort outlines;
 
   @BeforeEach
   void setUp() {
-    outlineBlocks = mockStatic(NodeOutline.class, CALLS_REAL_METHODS);
-    outlineBlocks.when(() -> NodeOutline.glass(nullable(DyeColor.class))).thenReturn(mock(BlockStateRef.class));
-    outlines = mock(ViewerDisplayPort.class);
-    AdaptPorts.install(ViewerDisplayPort.class, outlines);
+    outlines = mock(MarkPort.class);
+    when(outlines.renders(any(PlayerRef.class))).thenReturn(true);
+    when(outlines.area(anyString(), anyString(), any(PlayerRef.class), any(Loc.class), any(Vec3.class), any(MarkStyle.class),
+        anyInt())).thenReturn(true);
+    AdaptPorts.install(MarkPort.class, outlines);
     scheduling = mockStatic(AdaptApi.class, CALLS_REAL_METHODS);
     scheduling.when(AdaptApi::scheduler).thenReturn(adaptScheduler);
     when(adaptScheduler.runEntity(any(EntityRef.class), any(Runnable.class))).thenAnswer(invocation -> runIfAccepted(invocation.getArgument(1)));
@@ -133,8 +130,7 @@ class RevealServiceTest extends AdaptTestBase {
 
   @AfterEach
   void tearDown() {
-    AdaptPorts.uninstall(ViewerDisplayPort.class);
-    outlineBlocks.close();
+    AdaptPorts.uninstall(MarkPort.class);
     vitals.close();
     runtime.close();
     items.close();
@@ -257,7 +253,7 @@ class RevealServiceTest extends AdaptTestBase {
     service.update(viewer);
 
     for (EntityRef entity : bundle.entities()) {
-      displays.verify(() -> HiddenDisplays.hide(viewer, entity));
+      displays.verify(() -> HiddenDisplays.hide(viewer, entity), atLeastOnce());
     }
 
     items.when(() -> GolemItems.kindOf(any(ItemRef.class))).thenReturn(Optional.of(GolemItemKind.NODE));
@@ -299,8 +295,8 @@ class RevealServiceTest extends AdaptTestBase {
     RevealService service = new RevealService(RevealSettings::defaults);
 
     service.update(viewer);
-    verify(outlines, times(2)).showCuboid(eq(NodeOutline.CHANNEL), anyString(), eq(viewer), any(Loc.class), any(Vec3.class),
-        any(BlockStateRef.class), isNull(), anyBoolean(), eq(NodeOutline.DURATION_TICKS));
+    verify(outlines).area(eq(NodeOutline.CHANNEL), anyString(), eq(viewer), any(Loc.class), any(Vec3.class),
+        any(MarkStyle.class), eq(NodeOutline.DURATION_TICKS));
 
     items.when(() -> GolemItems.kindOf(any(ItemRef.class))).thenReturn(Optional.empty());
     service.update(viewer);
@@ -369,13 +365,44 @@ class RevealServiceTest extends AdaptTestBase {
     RevealService service = new RevealService(RevealSettings::defaults);
 
     service.update(viewer);
-    verify(outlines, never()).showCuboid(eq(NodeOutline.CHANNEL), anyString(), eq(viewer), any(Loc.class), any(Vec3.class),
-        any(BlockStateRef.class), isNull(), anyBoolean(), eq(NodeOutline.DURATION_TICKS));
+    verify(outlines, never()).area(eq(NodeOutline.CHANNEL), anyString(), eq(viewer), any(Loc.class), any(Vec3.class),
+        any(MarkStyle.class), eq(NodeOutline.DURATION_TICKS));
 
     when(policy.hidesOutline(viewer)).thenReturn(false);
     service.update(viewer);
-    verify(outlines, times(2)).showCuboid(eq(NodeOutline.CHANNEL), anyString(), eq(viewer), any(Loc.class), any(Vec3.class),
-        any(BlockStateRef.class), isNull(), anyBoolean(), eq(NodeOutline.DURATION_TICKS));
+    verify(outlines).area(eq(NodeOutline.CHANNEL), anyString(), eq(viewer), any(Loc.class), any(Vec3.class),
+        any(MarkStyle.class), eq(NodeOutline.DURATION_TICKS));
+  }
+
+  @Test
+  void onlyTheFocusedNodeShowsItsFullIconAndLabelWhileTheOthersStandAsSmallMarks() {
+    NodeKey near = new NodeKey(WORLD, 2, 64, 0, BlockFace.UP);
+    NodeKey far = new NodeKey(WORLD, 8, 64, 0, BlockFace.UP);
+    NodeIndex index = new NodeIndex();
+    long generation = index.beginLoad(WORLD, near.chunkKey());
+    index.completeLoad(WORLD, near.chunkKey(), generation, Map.of(
+        near, NodeRecord.builder(OWNER, NodeType.GUARD, BlockFace.UP).build(),
+        far, NodeRecord.builder(OWNER, NodeType.GUARD, BlockFace.UP).build()));
+    NodeBundle nearBundle = bundle();
+    NodeBundle farBundle = bundle();
+    NodeRenderer renderer = mock(NodeRenderer.class);
+    lenient().when(renderer.bundle(near)).thenReturn(Optional.of(nearBundle));
+    lenient().when(renderer.bundle(far)).thenReturn(Optional.of(farBundle));
+    NodeService nodes = mock(NodeService.class);
+    lenient().when(nodes.index()).thenReturn(index);
+    lenient().when(nodes.renderer()).thenReturn(renderer);
+    runtime.when(GolemancyRuntime::nodes).thenReturn(Optional.of(nodes));
+    lenient().when(registry.loadedOf(any(UUID.class))).thenReturn(List.of());
+    runtime.when(GolemancyRuntime::nodeSettings).thenReturn(NodeSettings.defaults());
+    RevealService service = new RevealService(RevealSettings::defaults);
+
+    service.update(viewer);
+
+    displays.verify(() -> HiddenDisplays.show(viewer, nearBundle.icon()));
+    displays.verify(() -> HiddenDisplays.show(viewer, nearBundle.label()));
+    displays.verify(() -> HiddenDisplays.show(viewer, farBundle.mark()));
+    displays.verify(() -> HiddenDisplays.show(viewer, farBundle.icon()), never());
+    displays.verify(() -> HiddenDisplays.show(viewer, farBundle.label()), never());
   }
 
   private NodeBundle nodeBundle(NodeKey key, UUID owner) {
@@ -395,12 +422,13 @@ class RevealServiceTest extends AdaptTestBase {
 
   private static NodeBundle bundle() {
     ItemDisplayRef icon = mock(ItemDisplayRef.class);
+    ItemDisplayRef mark = mock(ItemDisplayRef.class);
     EntityRef hitbox = mock(EntityRef.class);
     TextDisplayRef label = mock(TextDisplayRef.class);
-    for (EntityRef entity : List.of(icon, hitbox, label)) {
+    for (EntityRef entity : List.of(icon, mark, hitbox, label)) {
       lenient().when(entity.isValid()).thenReturn(true);
     }
-    return new NodeBundle(icon, hitbox, label);
+    return new NodeBundle(icon, mark, hitbox, label);
   }
 
   private PlayerRef viewer(UUID id) {

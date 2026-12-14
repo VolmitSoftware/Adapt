@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
@@ -33,23 +34,22 @@ public final class GolemancyCues {
         cues.cue("bone_legion", 10, GolemancyCues::boneLegion);
         cues.cue("chop", 1, GolemancyCues::chop);
         cues.cue("colossus", 1, GolemancyCues::colossus);
-        cues.cue("command", 8, GolemancyCues::command);
+        cues.released("command", 8, GolemancyCues::command);
         cues.cue("frost_shard", 20, GolemancyCues::frostShard);
         cues.cue("frost_shatter", 16, GolemancyCues::frostShatter);
         cues.cue("guard_stance", 9, GolemancyCues::guardStance);
-        cues.cue("heavy_crit", 6, GolemancyCues::heavyCrit);
+        cues.timed("heavy_crit", 6, GolemancyCues::heavyCrit);
         cues.cue("kennel", 12, GolemancyCues::kennel);
         cues.cue("mend", 1, GolemancyCues::mend);
         cues.cue("page_fold", 8, GolemancyCues::pageFold);
         cues.cue("scrap", 1, GolemancyCues::scrap);
         cues.cue("shadow_step", 1, GolemancyCues::shadowStep);
-        cues.cue("shield_flash", 1, GolemancyCues::shieldFlash);
-        cues.cue("sink", 14, GolemancyCues::sink);
+        cues.timed("shield_flash", 6, GolemancyCues::shieldFlash);
+        cues.timed("sink", 14, GolemancyCues::sink);
         cues.cue("squash", 1, GolemancyCues::squash);
-        cues.cue("stasis", 10, GolemancyCues::stasis);
+        cues.cue("stasis", 8, GolemancyCues::stasis);
         cues.cue("thread", 14, GolemancyCues::thread);
         cues.cue("void_ripple", 8, GolemancyCues::voidRipple);
-        cues.cue("wake", 1, GolemancyCues::wake);
         cues.cue("whet", 1, GolemancyCues::whet);
         cues.cue("work", 1, GolemancyCues::work);
         GolemancyHitCues.register(cues);
@@ -75,8 +75,9 @@ public final class GolemancyCues {
     private static void bind(CueKit k) {
         int age = k.age();
         int ticks = Math.max(1, k.integer("ticks", 60));
-        double height = k.number("height", 1.4D);
         double t = Math.min(1.0D, (double) age / ticks);
+        double start = k.number("height", 1.4D);
+        double height = start + (k.number("end", start) - start) * Ease.IN_OUT_SINE.apply(t);
         double fade = k.attached() ? Shells.ease((age + 1.0D) / 6.0D) : GolemArt.envelope(age, k.lifetime(), 6.0D, 8.0D);
         Vec3 chest = k.at(0, height * 0.55D, 0);
         double radius = Math.max(0.5D, height * 0.46D) * (1.0D - 0.35D * t) * (0.6D + 0.4D * fade);
@@ -227,10 +228,10 @@ public final class GolemancyCues {
         }
     }
 
-    /** A line of light snaps out round the big target's middle with a heavy crit. */
-    private static void heavyCrit(CueKit k) {
+    /** A line of light snaps out round the big target's middle, where the server places the cue, with a heavy crit. */
+    static void heavyCrit(CueKit k) {
         double out = Shells.ease((k.age() + 1.0D) / k.lifetime());
-        k.mesh(0, GolemArt.edgeDisc(k.at(0, 1.0D, 0), Vec3.UP, 0.4D + 0.55D * out, 0.22D, 0xFFFFFF, 1.0D - out));
+        k.mesh(0, GolemArt.edgeDisc(k.anchor(), Vec3.UP, 0.4D + 0.55D * out, 0.22D, 0xFFFFFF, 1.0D - out));
         if (k.at(0)) {
             k.sound("minecraft:entity.player.attack.crit", 0.7D, 0.7D);
         }
@@ -262,10 +263,22 @@ public final class GolemancyCues {
         k.sound("minecraft:entity.enderman.teleport", 0.3D, 1.8D);
     }
 
-    /** The shield face lights in an arc toward the threat. */
-    private static void shieldFlash(CueKit k) {
-        k.arc(k.dust(SHIELD, 1.0F), k.at(0, 0.8D, 0), k.heading(), 0.65D, 100.0D, 8, 0.0D, 0.0D);
-        k.sound("minecraft:item.shield.block", 0.6D, 1.4D);
+    /**
+     * The shield face lights in an arc toward the threat at the guard's chest, where the server places the cue: a band of
+     * light flares across the front, widens a little and fades over the cue's ticks.
+     */
+    static void shieldFlash(CueKit k) {
+        Vec3 heading = k.heading();
+        double t = (k.age() + 1.0D) / k.lifetime();
+        double facing = Math.atan2(-heading.z(), heading.x());
+        double half = Math.toRadians(45.0D + 15.0D * Shells.ease(t));
+        double flare = Math.min(1.0D, (k.age() + 1.0D) / 2.0D);
+        k.mesh(0, WorldMeshes.arcBand(GolemArt.LIGHT, k.anchor(), 0.6D + 0.1D * Shells.ease(t), -0.35D, 0.35D, facing - half, facing + half)
+                .ends(0.3D, 0.3D).segments(16).tint(SHIELD.packed()).alpha(flare * (1.0D - Shells.ease(t))));
+        if (k.at(0)) {
+            k.arc(k.dust(SHIELD, 1.0F), k.anchor(), heading, 0.65D, 100.0D, 8, 0.0D, 0.0D);
+            k.sound("minecraft:item.shield.block", 0.6D, 1.4D);
+        }
     }
 
     /** Two rings in the earth draw in and down round the golem, with clods kicked loose. */
@@ -289,13 +302,11 @@ public final class GolemancyCues {
         k.sound("minecraft:block.slime_block.fall", 0.7D, 1.0D);
     }
 
-    /** The statue sets: a line of dust runs out over the ground from its feet and settles. */
+    /** A statue shuts or bursts: an edge ring runs out over the ground from its footprint and fades. The server plays the sounds. */
     private static void stasis(CueKit k) {
-        double out = Shells.ease((k.age() + 1.0D) / k.lifetime());
-        k.mesh(0, GolemArt.edgeDisc(k.at(0, 0.05D, 0), Vec3.UP, 0.3D + 0.8D * out, 0.3D, GRIT.packed(), 1.0D - out));
-        if (k.at(0)) {
-            k.sound("minecraft:block.beacon.deactivate", 0.5D, 1.6D);
-        }
+        double t = (k.age() + 1.0D) / k.lifetime();
+        double out = 1.0D - (1.0D - t) * (1.0D - t);
+        k.mesh(0, GolemArt.edgeDisc(k.at(0, 0.05D, 0), Vec3.UP, 0.5D + 0.8D * out, 0.2D, GRIT.packed(), 1.0D - Shells.ease(t)));
     }
 
     /** A small rift pinches shut on the thing with a pop. */
@@ -306,13 +317,6 @@ public final class GolemancyCues {
         if (k.at(0)) {
             k.sound("minecraft:entity.enderman.teleport", 0.4D, 1.4D);
         }
-    }
-
-    /** The statue skin cracks off the golem in a burst of stone chips. */
-    private static void wake(CueKit k) {
-        k.sphere(k.brush("adapt:rock_chip"), k.at(0, 0.4D, 0), 0.3D, 10, 0.12D, false);
-        k.sound("minecraft:block.stone.break", 0.6D, 1.0D);
-        k.sound("minecraft:block.beacon.activate", 0.4D, 1.8D);
     }
 
     /** A copper golem works the grindstone, as sound only. */

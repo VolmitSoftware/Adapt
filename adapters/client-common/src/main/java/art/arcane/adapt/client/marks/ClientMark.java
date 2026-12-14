@@ -15,10 +15,10 @@ public record ClientMark(FxFrame.Mark frame, long expiresAt) {
         return (alpha << 24) | rgb;
     }
 
-    /** The box a BOX or GHOST mark covers as {minX, minY, minZ, maxX, maxY, maxZ}; a LINE's endpoints otherwise. */
+    /** The box a BOX, AREA or GHOST mark covers as {minX, minY, minZ, maxX, maxY, maxZ}; a LINE's endpoints otherwise. */
     public double[] bounds() {
         return switch (frame.kind()) {
-            case BOX -> new double[]{frame.a().x(), frame.a().y(), frame.a().z(), frame.a().x() + frame.b().x(),
+            case BOX, AREA -> new double[]{frame.a().x(), frame.a().y(), frame.a().z(), frame.a().x() + frame.b().x(),
                     frame.a().y() + frame.b().y(), frame.a().z() + frame.b().z()};
             case GHOST -> new double[]{frame.a().x(), frame.a().y(), frame.a().z(), frame.a().x() + 1.0D,
                     frame.a().y() + 1.0D, frame.a().z() + 1.0D};

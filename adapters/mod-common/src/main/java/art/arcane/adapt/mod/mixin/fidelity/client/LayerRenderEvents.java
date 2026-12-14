@@ -1,5 +1,6 @@
 package art.arcane.adapt.mod.mixin.fidelity.client;
 
+import art.arcane.adapt.client.layer.EntityTweenClient;
 import art.arcane.adapt.client.layer.HeadMask;
 import art.arcane.adapt.client.layer.LayerRender;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -15,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Draws Adapt layers on every living entity: shells on the model, then carried items and pips. */
+/** Draws Adapt layers on every living entity: shells on the model, then carried items and pips; eases tweened scales. */
 @Mixin(LivingEntityRenderer.class)
 public abstract class LayerRenderEvents<T extends LivingEntity, S extends LivingEntityRenderState, M extends EntityModel<? super S>> {
     @Shadow
@@ -24,6 +25,7 @@ public abstract class LayerRenderEvents<T extends LivingEntity, S extends Living
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
             at = @At("TAIL"), require = 0)
     private void adapt$extractLayers(T entity, S state, float partialTick, CallbackInfo callback) {
+        state.scale = EntityTweenClient.scale(entity.getId(), state.scale, partialTick);
         LayerRender.extract(entity, state);
         HeadMask.extract(entity, state);
     }

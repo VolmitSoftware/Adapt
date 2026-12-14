@@ -8,6 +8,8 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -84,8 +86,7 @@ public final class CleanCull extends PairAbility<CleanCull.Config> {
     }
     if (paid) {
       cue(victim.location().add(0, 0.3D, 0), FxCue.of(GolemancyDeclarations.CUE_TROPHY_GLINT), FxPriority.AMBIENT, FxKind.AESTHETIC,
-          use.player(), (FxEmitter ignored) -> {
-          });
+          use.player(), (FxEmitter emitter) -> emitter.burst(Particles.WAX_OFF, 6, 0.2D).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, 1.9F));
     }
     return paid ? Outcome.INSTANT : Outcome.MISSED;
   }

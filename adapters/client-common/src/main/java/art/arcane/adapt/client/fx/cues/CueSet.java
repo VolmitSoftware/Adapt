@@ -30,9 +30,25 @@ public final class CueSet {
      * ends it.
      */
     public void cue(String name, int lifetime, Drawing drawing) {
+        register(name, lifetime, false, drawing);
+    }
+
+    /** As {@link #cue}, and once its lifetime ends its last surfaces fade out instead of vanishing. */
+    public void released(String name, int lifetime, Drawing drawing) {
+        cue(name, lifetime, drawing);
+        CueRuntime.releases(Id.adapt(skill + "/" + name));
+    }
+
+    /** As {@link #cue}, running for the {@code ticks} argument when the server sends one. */
+    public void timed(String name, int lifetime, Drawing drawing) {
+        register(name, lifetime, true, drawing);
+    }
+
+    private void register(String name, int lifetime, boolean timed, Drawing drawing) {
         Objects.requireNonNull(drawing, "drawing");
-        int ticks = Math.max(1, lifetime);
+        int fixed = Math.max(1, lifetime);
         CueRuntime.register(Id.adapt(skill + "/" + name), (CueInstance cue) -> {
+            int ticks = timed ? Math.max(1, cue.args().integer("ticks", fixed)) : fixed;
             CueKit kit = CueKit.of(cue, ticks);
             if (kit != null) {
                 drawing.draw(kit);

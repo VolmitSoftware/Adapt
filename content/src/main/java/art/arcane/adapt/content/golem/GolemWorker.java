@@ -74,6 +74,9 @@ final class GolemWorker {
   private GolemRuneEffects pulseRunes;
   private List<GolemCoreType> pulseCores;
   private long nextActAt;
+  private long woundFor = -1L;
+  private long tossedFor = -1L;
+  private int pulseTicks = 1;
   private long nextSeekAt;
   private long nextRouteAt;
   private long nextSignalAt;
@@ -95,6 +98,7 @@ final class GolemWorker {
     pulseCapacity = -1;
     pulseRunes = null;
     pulseCores = null;
+    pulseTicks = GolemBrain.pulseTicks(handle.body(), brain);
     held.sync();
     handle.setWorkStatus(GolemWorkStatus.WAITING);
     if (!canWork(here, brain)) {
@@ -366,7 +370,7 @@ final class GolemWorker {
         nextActAt = nowMillis;
       }
     }
-    if (nowMillis < nextActAt) {
+    if (nowMillis < nextActAt || windUp(current, target, nowMillis)) {
       keepLease(current, nowMillis, settings);
       return current.acting();
     }
@@ -663,7 +667,7 @@ final class GolemWorker {
       nextActAt = nowMillis + interval;
       return GolemBrainState.DELIVER;
     }
-    if (nowMillis < nextActAt) {
+    if (nowMillis < nextActAt || toss(block, nowMillis)) {
       return GolemBrainState.DELIVER;
     }
     switch (delivery.kind()) {
@@ -676,6 +680,47 @@ final class GolemWorker {
     }
     finishDelivery();
     return GolemBrainState.DELIVER;
+  }
+
+  /**
+   * Once its act is due, the golem turns to the job and winds up, and the act waits until the wind-up comes down. True
+   * while it is winding up; false once the act may land.
+   */
+  private boolean windUp(Job current, Loc target, long nowMillis) {
+    if (current.source == Source.ROUTE || woundFor == nextActAt) {
+      return false;
+    }
+    int ticks = context.platform().windUp(handle.entity(), target, pulseTicks);
+    if (ticks <= 0) {
+      return false;
+    }
+    nextActAt = landing(nowMillis, ticks);
+    woundFor = nextActAt;
+    if (context.platform().owns(target)) {
+      controller.interact(target.world().blockAt(target.blockX(), target.blockY(), target.blockZ()), ticks);
+    }
+    return true;
+  }
+
+  /** Once the deposit is due, a look of the cargo arcs into the open chest, and the items move as it drops in. */
+  private boolean toss(BlockRef block, long nowMillis) {
+    List<ItemRef> items = cargo.items();
+    if (tossedFor == nextActAt || items.isEmpty()) {
+      return false;
+    }
+    int ticks = context.platform().toss(handle.entity(), block, items.get(0), pulseTicks);
+    if (ticks <= 0) {
+      return false;
+    }
+    nextActAt = landing(nowMillis, ticks);
+    tossedFor = nextActAt;
+    interact(block, ticks);
+    return true;
+  }
+
+  /** When an act started {@code ticks} from now lands: on that pulse, a tick early so a pulse running late still takes it. */
+  private static long landing(long nowMillis, int ticks) {
+    return nowMillis + (long) ticks * TICK_MILLIS - TICK_MILLIS;
   }
 
   private void depositInto(WorldRef world, BlockRef block, long nowMillis) {

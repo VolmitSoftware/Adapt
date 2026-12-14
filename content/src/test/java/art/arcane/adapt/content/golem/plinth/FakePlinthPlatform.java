@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.golem.plinth;
 
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -32,6 +33,7 @@ final class FakePlinthPlatform implements PlinthPlatform {
   final List<String> events;
   final List<Told> told = new ArrayList<>();
   final List<ItemDisplayRef> displays = new ArrayList<>();
+  final List<Loc> displayAt = new ArrayList<>();
   final Map<PlayerRef, ItemRef> held = new HashMap<>();
   final Set<ItemRef> crooks = new HashSet<>();
   boolean ownsEverything = true;
@@ -159,7 +161,13 @@ final class FakePlinthPlatform implements PlinthPlatform {
     lenient().when(display.isValid()).thenReturn(true);
     lenient().when(display.item()).thenReturn(item);
     displays.add(display);
+    displayAt.add(at);
     return display;
+  }
+
+  @Override
+  public DisplayRig rig(Loc at, int lifetimeTicks) {
+    return null;
   }
 
   @Override
@@ -231,6 +239,11 @@ final class FakePlinthPlatform implements PlinthPlatform {
   @Override
   public void collide(Loc center, InfusionTint tint, PlayerRef cause) {
     events.add("collide");
+  }
+
+  @Override
+  public void arrived(Loc core, float pitch, PlayerRef cause) {
+    events.add("arrived " + pitch);
   }
 
   @Override

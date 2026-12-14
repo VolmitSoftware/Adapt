@@ -2,6 +2,7 @@ package art.arcane.adapt.client.marks;
 
 import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.client.wave.WaveClient;
+import art.arcane.adapt.client.world.AreaVolumes;
 import net.minecraft.locale.Language;
 
 import java.util.List;
@@ -10,7 +11,7 @@ import java.util.List;
  * Private outlines, lines, ghosts and entity outlines. The fx channel hands {@link FxFrame.Mark} and
  * {@link FxFrame.MarkClear} frames to {@link #accept(FxFrame)}. An entity mark is the vanilla glow outline in the
  * mark's colour, read through {@link #outline(int)}; boxes and ghosts are glowing client block displays
- * ({@link GlowBlocks}); the world-render hook draws only lines.
+ * ({@link GlowBlocks}); areas are drawn volumes ({@link AreaVolumes}); the world-render hook draws lines and areas.
  */
 public final class MarkClient {
     /** What {@link #outline(int)} returns for an entity no mark outlines. */
@@ -63,14 +64,17 @@ public final class MarkClient {
         return glow != NO_OUTLINE ? glow : STORE.outline(entityId, System.currentTimeMillis(), NO_OUTLINE);
     }
 
-    /** Keeps the glow blocks in step with the visible marks, once a client tick. */
+    /** Keeps the glow blocks and drawn areas in step with the visible marks, once a client tick. */
     public static void tick() {
-        GlowBlocks.tick(visible());
+        List<ClientMark> visible = visible();
+        GlowBlocks.tick(visible);
+        AreaVolumes.tick(visible);
     }
 
     /** Drops every mark, as when the client leaves a server or changes world. */
     public static void reset() {
         STORE.clearAll();
         GlowBlocks.reset();
+        AreaVolumes.reset();
     }
 }

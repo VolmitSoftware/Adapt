@@ -24,7 +24,7 @@ public final class SkinScreen extends AbstractContainerScreen<AbstractContainerM
     SkinScreen(AbstractContainerMenu menu, Inventory inventory, Component title, SkinView skin, SkinPlan.Window window) {
         super(menu, inventory, title);
         this.painter = new SkinPainter(skin, window, title.getString(), PageTone.current());
-        this.stage = SkinStage.of(skin.skin(), title.getString(), window.size());
+        this.stage = SkinStage.of(skin.skin(), title.getString(), window.size(), (int slot) -> SkinScreens.holding(menu, slot));
         this.slots = new ShownSlots(menu, window);
         place();
         this.imageWidth = shownWidth();

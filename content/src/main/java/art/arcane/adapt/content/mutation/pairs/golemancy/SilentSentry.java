@@ -188,7 +188,7 @@ public final class SilentSentry extends PairAbility<SilentSentry.Config> {
     Vec3 facing = mob.location().direction();
     Vec3 flat = new Vec3(facing.x(), 0D, facing.z());
     Loc behind = flat.length() < 1.0E-3D ? mob.location() : mob.location().add(flat.normalize().multiply(-getConfig().behindDistance));
-    GolemTeleport.teleport(sentry, behind);
+    GolemTeleport.blink(sentry, behind);
     long until = System.currentTimeMillis() + getConfig().commandMillis;
     AdaptApi.scheduler().runEntity(body, () -> GolemancyRuntime.brain(body).ifPresent((GolemBrain brain) -> brain.command(mob, until)));
     cue(behind.add(0, 1, 0), FxCue.of(GolemancyDeclarations.CUE_SHADOW_STEP), FxPriority.COMBAT, FxKind.AESTHETIC, owner,

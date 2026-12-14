@@ -8,6 +8,7 @@ import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemEquipmentSlot;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMode;
+import art.arcane.adapt.content.golem.GolemPulse;
 import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
@@ -53,7 +54,8 @@ import java.util.UUID;
  * Opens each golemancy menu for a real client without world interaction. The first call builds, around the player, the
  * state those menus show in play: a channelled harvest node, a guard node, an input node on a stocked chest beside a second
  * stocked chest, breaker, pasture and fishing nodes, and every golemancy adaptation at its top level. Golems are bound on
- * demand, one per body: {@code golem-menu <player> <menu> [iron|copper|frost|bone] [dormant,pack,full]}. {@code pack}
+ * demand, one per body: {@code golem-menu <player> <menu> [iron|copper|frost|bone] [dormant,pack,full]}. The {@code recolor}
+ * and {@code remove} menus swap the harvest node's channel and take the guard node back, for the motion that follows. {@code pack}
  * learns Stasis so the Pack action shows, {@code full} fills runes, cores and channels, {@code dormant} puts the golem to sleep.
  */
 public final class GolemMenuFixtures {
@@ -86,6 +88,7 @@ public final class GolemMenuFixtures {
             equip(golem, GolemEquipmentSlot.MAIN_HAND, "iron_sword");
         }
         setDormant(golem, states.contains("dormant"));
+        work(player, setup, golem, states);
         switch (args[2]) {
             case "prepare" -> {
             }
@@ -99,6 +102,12 @@ public final class GolemMenuFixtures {
             case "sorter-fetch" -> openFetch(player, setup.input());
             case "roster" -> RosterGui.open(player);
             case "lattice" -> ServantFrame.frame().orElseThrow().openLattice(player, 0);
+            case "recolor" -> {
+                GolemancyRuntime.nodes().orElseThrow().update(player.uuid(), setup.harvest(),
+                    current -> current.toBuilder().channel(current.channel() == DyeColor.RED ? DyeColor.BLUE : DyeColor.RED).build()).orElseThrow();
+                GolemPulse.node(setup.harvest(), player);
+            }
+            case "remove" -> GolemancyRuntime.nodes().orElseThrow().remove(player, setup.guard());
             default -> throw new IllegalArgumentException("Unknown golem menu: " + args[2]);
         }
         JsonObject result = new JsonObject();
@@ -250,6 +259,47 @@ public final class GolemMenuFixtures {
         NodeKey key = new NodeKey(world.uid(), x, y, z, face);
         placed.add(key);
         return key;
+    }
+
+    /**
+     * Sets the golem to work as the states ask: "work" or "follow" picks the mode, a core name such as "harvester" makes it
+     * the only core, "red" selects the harvest node's channel, "deposit" links the second chest as a deposit node,
+     * "crops" plants ripe wheat by the harvest node, and "rubble" sets cobblestone for the breaker node to clear.
+     */
+    private static void work(PlayerRef player, Setup setup, GolemHandle golem, Set<String> states) {
+        for (GolemCoreType type : GolemCoreType.values()) {
+            if (states.contains(type.name().toLowerCase(Locale.ROOT))) {
+                golem.setCores(List.of(type));
+            }
+        }
+        if (states.contains("work")) {
+            golem.setMode(GolemMode.WORK);
+        }
+        if (states.contains("follow")) {
+            golem.setMode(GolemMode.FOLLOW);
+        }
+        if (states.contains("red")) {
+            golem.setChannels(ChannelMask.of(DyeColor.RED));
+        }
+        WorldRef world = player.world();
+        if (states.contains("deposit")) {
+            // A second call finds the node already there and leaves it.
+            GolemancyRuntime.nodes().orElseThrow().place(player, world.blockAt(setup.x() + 4, setup.y(), setup.z() + 3), BlockFace.UP,
+                NodeType.DEPOSIT, GolemancyRuntime.nodeWeaving().orElseThrow());
+        }
+        if (states.contains("crops")) {
+            // Far enough apart that each is its own act.
+            for (int dx : new int[]{-4, 0}) {
+                Fixtures.set(world, setup.x() + dx, setup.y() - 1, setup.z() + 5, "farmland");
+                Fixtures.set(world, setup.x() + dx, setup.y(), setup.z() + 5, "wheat[age=7]");
+            }
+        }
+        if (states.contains("rubble")) {
+            GolemancyRuntime.nodes().orElseThrow().update(player.uuid(), setup.breaker(), current -> current.toBuilder().whitelist(true)
+                .filterItems(List.of(Fixtures.item("cobblestone"))).build());
+            Fixtures.set(world, setup.x() - 6, setup.y(), setup.z() + 1, "cobblestone");
+            Fixtures.set(world, setup.x() - 3, setup.y(), setup.z() + 1, "cobblestone");
+        }
     }
 
     private static void stock(InventoryRef chest, String... types) {

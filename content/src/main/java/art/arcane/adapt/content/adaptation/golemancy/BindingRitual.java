@@ -1,10 +1,12 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.content.golem.GolemRitualMarker;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -23,6 +25,7 @@ final class BindingRitual {
   private volatile FxTimeline timeline;
   private volatile FxAttach ribbon = FxAttach.NONE;
   private volatile RitualLooks.Look look = RitualLooks.Look.NONE;
+  private volatile @Nullable BindFlight flight;
   private volatile long lastPulseMillis;
   private int elapsedTicks;
 
@@ -51,13 +54,22 @@ final class BindingRitual {
     return anchor;
   }
 
-  void attach(FxTimeline started, RitualLooks.Look shown) {
+  void attach(FxTimeline started) {
     timeline = started;
-    look = shown;
   }
 
   void attach(FxAttach started) {
     ribbon = started;
+  }
+
+  void show(RitualLooks.Look shown, @Nullable BindFlight core) {
+    look = shown;
+    flight = core;
+  }
+
+  /** Draws this tick of the rings. */
+  void draw() {
+    look.step(elapsedTicks, progress());
   }
 
   void pulsed(long nowMillis) {
@@ -72,11 +84,37 @@ final class BindingRitual {
     return (double) elapsedTicks / durationTicks;
   }
 
+  double shrink() {
+    return Ease.IN_OUT_SINE.apply(progress());
+  }
+
   boolean complete() {
     return elapsedTicks >= durationTicks;
   }
 
+  /** Stops the ritual as it completes: the rings close into the golem. */
   boolean finish() {
+    if (!stop()) {
+      return false;
+    }
+    look.end();
+    return true;
+  }
+
+  /** Stops the ritual as it breaks: the rings release and a core still flying turns back. */
+  boolean abandon() {
+    if (!stop()) {
+      return false;
+    }
+    look.release();
+    BindFlight core = flight;
+    if (core != null) {
+      core.recall();
+    }
+    return true;
+  }
+
+  private boolean stop() {
     if (!finished.compareAndSet(false, true)) {
       return false;
     }
@@ -85,7 +123,6 @@ final class BindingRitual {
       local.cancel();
     }
     ribbon.end();
-    look.end();
     return true;
   }
 

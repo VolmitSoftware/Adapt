@@ -11,8 +11,6 @@ public final class GolemScale {
   public static final Id RITUAL_KEY = Id.of("adapt", "golem_ritual_scale");
   public static final double MIN_SCALE = 0.0625D;
   public static final double MAX_SCALE = 16D;
-  /** The size a golem shrinks to while Stasis packs it into its statue. */
-  public static final double STATUE_SCALE = 0.25D;
   private static final double EPSILON = 1.0e-9D;
 
   private GolemScale() {
@@ -55,17 +53,6 @@ public final class GolemScale {
     }
   }
 
-  /**
-   * Animates toward {@code to} with the transient step alone and leaves the settled size as it is, so clearing the step
-   * puts the entity back at that size.
-   */
-  public static void stepToward(LivingRef entity, double to, double fraction) {
-    GolemAttribute instance = scaleOf(entity);
-    if (instance != null) {
-      stepToward(instance, to, fraction);
-    }
-  }
-
   public static void clearStep(LivingRef entity) {
     GolemAttribute instance = scaleOf(entity);
     if (instance != null) {
@@ -83,20 +70,6 @@ public final class GolemScale {
       setModifier(instance, settled);
     }
     setStepModifier(instance, transitionStep(from, to, fraction));
-  }
-
-  static void stepToward(GolemAttribute instance, double to, double fraction) {
-    double progress = Double.isFinite(fraction) ? Math.max(0D, Math.min(1D, fraction)) : 0D;
-    setStepModifier(instance, (clampScale(to) - settledScale(instance)) * progress);
-  }
-
-  /** Settles a golem left at statue size by an unfinished pack back to {@code bound}. */
-  static void healStatue(GolemAttribute instance, double bound) {
-    double statue = modifierAmount(STATUE_SCALE);
-    double settled = modifierAmount(bound);
-    if (Math.abs(statue - settled) > EPSILON && settledAt(instance, statue)) {
-      setModifier(instance, settled);
-    }
   }
 
   static void setModifier(GolemAttribute instance, double amount) {
@@ -119,16 +92,6 @@ public final class GolemScale {
 
   static void clearStepModifier(GolemAttribute instance) {
     instance.remove(RITUAL_KEY);
-  }
-
-  private static double settledScale(GolemAttribute instance) {
-    double scale = 1D;
-    for (AttributeMod modifier : instance.modifiers()) {
-      if (MODIFIER_KEY.equals(modifier.key())) {
-        scale += modifier.amount();
-      }
-    }
-    return scale;
   }
 
   private static boolean settledAt(GolemAttribute instance, double amount) {

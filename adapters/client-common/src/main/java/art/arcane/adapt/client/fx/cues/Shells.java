@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -60,8 +61,7 @@ final class Shells {
 
     /** Smooth 0 to 1 over 0 to 1. */
     static double ease(double share) {
-        double t = Math.max(0.0D, Math.min(1.0D, share));
-        return t * t * (3.0D - 2.0D * t);
+        return Ease.SMOOTH.apply(share);
     }
 
     private static double[] poleFades() {
