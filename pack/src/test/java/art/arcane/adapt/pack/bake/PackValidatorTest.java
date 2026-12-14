@@ -33,7 +33,21 @@ class PackValidatorTest {
     void wrongFormatIsReported() {
         Map<String, byte[]> files = new TreeMap<>();
         files.put("pack.mcmeta", "{\"pack\":{\"description\":\"t\",\"pack_format\":15}}".getBytes(StandardCharsets.UTF_8));
-        assertProblem(files, "formats are not 84 to 104");
+        assertProblem(files, "no format range");
+    }
+
+    @Test
+    void formatRangeComesFromThePackItself() {
+        Map<String, byte[]> later = new TreeMap<>();
+        later.put("pack.mcmeta", ("{\"pack\":{\"description\":\"t\",\"min_format\":84,\"max_format\":140},\"overlays\":{\"entries\":["
+                + "{\"directory\":\"later\",\"min_format\":120,\"max_format\":140}]}}").getBytes(StandardCharsets.UTF_8));
+        later.put("later/assets/adapt/models/item/x.json", "{\"parent\":\"adapt:item/missing\"}".getBytes(StandardCharsets.UTF_8));
+        assertEquals(List.of("later/assets/adapt/models/item/x.json: missing model assets/adapt/models/item/missing.json"),
+                PackValidator.check(later));
+
+        Map<String, byte[]> reversed = new TreeMap<>();
+        reversed.put("pack.mcmeta", "{\"pack\":{\"description\":\"t\",\"min_format\":104,\"max_format\":84}}".getBytes(StandardCharsets.UTF_8));
+        assertProblem(reversed, "no format range");
     }
 
     @Test
@@ -97,8 +111,7 @@ class PackValidatorTest {
         PackManifest.Item item = new PackManifest.Item(slot, "adapt:page/s" + slot, List.of(region), List.of());
         PackManifest.PageFont page = new PackManifest.PageFont("adapt:kit", "single", "A", "adapt:page", 0, 0, 0, 0, List.of(), List.of(item), List.of());
         PackManifest manifest = new PackManifest(PackManifest.SCHEMA, "adapt:ui/space", Map.of(), List.of(), List.of(page),
-                Map.of("A", List.of(22, 31, 40, 85)), List.of(), List.of(), List.of(), List.of(), List.of(), null, "hash", null,
-                new PackManifest.Build(PackBake.VERSION, "", ""));
+                Map.of("A", List.of(22, 31, 40, 85)), List.of(), List.of(), List.of(), List.of(), List.of(), null, "hash", null, null);
         Map<String, byte[]> files = pack(PackManifest.PATH, manifest.toJson());
         if (definition != null) {
             files.put("assets/adapt/items/page/s" + slot + ".json", definition.getBytes(StandardCharsets.UTF_8));

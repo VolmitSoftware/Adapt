@@ -69,7 +69,7 @@ public final class CatalogSnapshot implements AssetCatalog {
             }
         }
         List<ItemLook> itemLooks = List.copyOf(source.itemLooks());
-        List<ItemLook> drawn = new ArrayList<>(ItemLooks.LOOKS);
+        List<ItemLook> drawn = new ArrayList<>(ItemLooks.drawn());
         drawn.addAll(itemLooks);
         for (ItemLook look : drawn) {
             source.sprite(look.art()).ifPresent((byte[] png) -> sprites.put(look.art(), png));

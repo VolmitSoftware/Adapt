@@ -1,5 +1,7 @@
 package art.arcane.adapt.pack.manifest;
 
+import art.arcane.adapt.pack.layout.PackLayout;
+import art.arcane.adapt.pack.layout.PackLayoutReader;
 import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.text.PackFontMetrics;
 import art.arcane.adapt.pack.text.RowFont;
@@ -24,8 +26,9 @@ import java.util.Map;
  * window slot 0-89, one per host slot), {@code hostSlots} (the slots that carry dressing, per mode), {@code icons}
  * (sprite to item model), {@code art} (named items to item model), {@code paint} (title glyphs by key: font, codepoint,
  * x relative to where they are drawn, advance), {@code kits} (tooltip style and toast icon model per kit;
- * {@code tooltipStyles} names styles that double as kits, the tome among them) and {@code hud.icons} (action bar glyph
- * codepoint per sprite).
+ * {@code tooltipStyles} names styles that double as kits, the tome among them), {@code hud.icons} (action bar glyph
+ * codepoint per sprite) and {@code layout} (the screen layout the pack was baked from, see {@link PackLayoutReader}; the
+ * built-in one when absent). Fields it does not know are ignored, so a newer pack that only adds fields reads the same.
  */
 public final class PackManifestReader {
   public static final int SCHEMA = 2;
@@ -69,8 +72,9 @@ public final class PackManifestReader {
         toastModels.put(kit.get("toastSprite").getAsString(), Id.parse(kit.get("toastModel").getAsString()));
       }
     }
+    PackLayout layout = root.has("layout") ? PackLayoutReader.read(root.getAsJsonObject("layout")) : PackLayoutReader.builtIn();
     return new PackManifest(schema, new RowFont(TITLE_FONT, TITLE_Y, false), TITLE_X, shift(root), rows(root), pages(root),
-        hostSlots(root), items, tooltips, paint(root), hudGlyphs(root), toastModels, condensed(root));
+        hostSlots(root), items, tooltips, paint(root), hudGlyphs(root), toastModels, condensed(root), layout);
   }
 
   private static PackManifest.ItemArt item(JsonObject item) {

@@ -19,7 +19,6 @@ import art.arcane.adapt.pack.bake.PackBake;
 import art.arcane.adapt.pack.bake.PackManifest;
 import art.arcane.adapt.pack.menu.PackMenuHost;
 import art.arcane.adapt.pack.runtime.PackBuilds;
-import art.arcane.adapt.pack.runtime.PackDrops;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -68,7 +67,7 @@ class AddonPackRebuildTest {
       // The test classpath has no asset index, so the core starts with an empty adapt bundle.
       adapt.core().assetInstaller().install(TestCatalogs.builtinBundle(Set.of()), Id.ADAPT);
       adapt.join(player);
-      PackBuilds builds = new PackBuilds(adapt.core().assets(), "3.0.0", cache, new PackDrops(cache.resolve("drops")), Runnable::run, 4, PackBake::build);
+      PackBuilds builds = new PackBuilds(adapt.core().assets(), "3.0.0", cache, null, null, Runnable::run, 4, PackBake::build);
       builds.start();
       AddonHandle orbit = null;
       try {

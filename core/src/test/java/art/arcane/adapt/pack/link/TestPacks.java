@@ -29,7 +29,7 @@ final class TestPacks {
     } catch (IOException failure) {
       throw new UncheckedIOException(failure);
     }
-    return PackArtifact.of(bytes.toByteArray(), 84, 97);
+    return PackArtifact.of(bytes.toByteArray());
   }
 
   static final class Source implements PackSource {

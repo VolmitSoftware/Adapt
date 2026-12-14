@@ -1,7 +1,5 @@
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -12,12 +10,14 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.zip.CRC32;
 import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
+import art.arcane.volmit.packaging.runtime.RuntimeContainer;
 import org.tukaani.xz.LZMA2Options;
 import org.tukaani.xz.XZInputStream;
 import org.tukaani.xz.XZOutputStream;
@@ -25,7 +25,6 @@ import org.tukaani.xz.XZOutputStream;
 class CompactRuntimeOrder {
     private static final String RUNTIME = "META-INF/volmit/runtime.xz";
     private static final String METADATA = "META-INF/volmit/runtime.properties";
-    private static final int CONTAINER_MAGIC = 0x56504B32;
     private static final int MAX_CONTAINER_BYTES = 256 * 1024 * 1024;
 
     record Entry(String name, byte[] contents, int headSize) {}
@@ -120,59 +119,42 @@ class CompactRuntimeOrder {
     }
 
     private static List<Entry> entries(byte[] payload) throws Exception {
-        try (DataInputStream input = new DataInputStream(new ByteArrayInputStream(payload))) {
-            if (input.readInt() != CONTAINER_MAGIC) {
-                throw new IllegalStateException("Unknown packed runtime format");
-            }
-            int count = input.readInt();
-            if (count < 0 || count > 65535) {
-                throw new IllegalStateException("Invalid packed runtime entry count");
-            }
-            List<Entry> entries = new ArrayList<>(count);
-            long bytes = 0;
-            for (int index = 0; index < count; index++) {
-                String name = input.readUTF();
-                int size = input.readInt();
-                int head = input.readInt();
-                bytes += size;
-                if (size < 0 || bytes > payload.length || head < 0 || head > size) {
-                    throw new IllegalStateException("Invalid packed runtime entry: " + name);
-                }
-                entries.add(new Entry(name, new byte[size], head));
-            }
-            for (Entry entry : entries) {
-                input.readFully(entry.contents(), 0, entry.headSize());
-            }
-            for (Entry entry : entries) {
-                int head = entry.headSize();
-                input.readFully(entry.contents(), head, entry.contents().length - head);
-            }
-            if (input.read() != -1) {
-                throw new IllegalStateException("Trailing packed runtime bytes");
-            }
-            return entries;
+        List<Entry> entries = new ArrayList<>();
+        for (Map.Entry<String, byte[]> entry : RuntimeContainer.decode(new ByteArrayInputStream(payload))) {
+            entries.add(new Entry(entry.getKey(), entry.getValue(), poolSize(entry.getKey(), entry.getValue())));
         }
+        return entries;
     }
 
     private static byte[] encode(List<Entry> entries) throws Exception {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (DataOutputStream output = new DataOutputStream(bytes)) {
-            output.writeInt(CONTAINER_MAGIC);
-            output.writeInt(entries.size());
-            for (Entry entry : entries) {
-                output.writeUTF(entry.name());
-                output.writeInt(entry.contents().length);
-                output.writeInt(entry.headSize());
-            }
-            for (Entry entry : entries) {
-                output.write(entry.contents(), 0, entry.headSize());
-            }
-            for (Entry entry : entries) {
-                int head = entry.headSize();
-                output.write(entry.contents(), head, entry.contents().length - head);
+        List<Map.Entry<String, byte[]>> ordered = new ArrayList<>(entries.size());
+        for (Entry entry : entries) {
+            ordered.add(Map.entry(entry.name(), entry.contents()));
+        }
+        return RuntimeContainer.encode(ordered);
+    }
+
+    /** The byte length of a class's header and constant pool, 0 for anything else; only a sort key. */
+    private static int poolSize(String name, byte[] content) {
+        if (!name.endsWith(".class") || content.length < 10) {
+            return 0;
+        }
+        int count = ((content[8] & 0xFF) << 8) | (content[9] & 0xFF);
+        int position = 10;
+        for (int index = 1; index < count && position + 3 <= content.length; index++) {
+            int tag = content[position] & 0xFF;
+            position += switch (tag) {
+                case 1 -> 3 + (((content[position + 1] & 0xFF) << 8) | (content[position + 2] & 0xFF));
+                case 5, 6 -> 9;
+                case 3, 4, 9, 10, 11, 12, 17, 18 -> 5;
+                case 15 -> 4;
+                default -> 3;
+            };
+            if (tag == 5 || tag == 6) {
+                index++;
             }
         }
-        return bytes.toByteArray();
+        return Math.min(position, content.length);
     }
 
     private static Comparator<Entry> grouped(int depth) {

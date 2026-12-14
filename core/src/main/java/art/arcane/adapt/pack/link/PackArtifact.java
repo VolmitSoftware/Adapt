@@ -15,35 +15,27 @@ import java.util.UUID;
 
 /**
  * One built resource pack zip. Immutable: the bytes are copied in and never handed out, so the SHA-1 and the pack id
- * derived from it always describe what is served. {@code minFormat} and {@code maxFormat} are the resource pack format
- * range the pack declares.
+ * derived from it always describe what is served.
  */
 public final class PackArtifact {
   private final byte[] zip;
   private final byte[] sha1;
   private final String sha1Hex;
   private final UUID id;
-  private final int minFormat;
-  private final int maxFormat;
 
-  private PackArtifact(byte[] zip, int minFormat, int maxFormat) {
-    if (minFormat > maxFormat) {
-      throw new IllegalArgumentException("minFormat " + minFormat + " is above maxFormat " + maxFormat);
-    }
+  private PackArtifact(byte[] zip) {
     this.zip = zip;
     this.sha1 = digest(zip);
     this.sha1Hex = HexFormat.of().formatHex(sha1);
     this.id = UUID.nameUUIDFromBytes(("adapt:pack:" + sha1Hex).getBytes(StandardCharsets.UTF_8));
-    this.minFormat = minFormat;
-    this.maxFormat = maxFormat;
   }
 
-  public static PackArtifact of(byte[] zip, int minFormat, int maxFormat) {
-    return new PackArtifact(Objects.requireNonNull(zip, "zip").clone(), minFormat, maxFormat);
+  public static PackArtifact of(byte[] zip) {
+    return new PackArtifact(Objects.requireNonNull(zip, "zip").clone());
   }
 
-  public static PackArtifact read(Path zip, int minFormat, int maxFormat) throws IOException {
-    return new PackArtifact(Files.readAllBytes(zip), minFormat, maxFormat);
+  public static PackArtifact read(Path zip) throws IOException {
+    return new PackArtifact(Files.readAllBytes(zip));
   }
 
   /** The id clients hold the pack under; the same hash always gives the same id. */
@@ -63,14 +55,6 @@ public final class PackArtifact {
     return zip.length;
   }
 
-  public int minFormat() {
-    return minFormat;
-  }
-
-  public int maxFormat() {
-    return maxFormat;
-  }
-
   public InputStream open() {
     return new ByteArrayInputStream(zip);
   }
@@ -85,8 +69,7 @@ public final class PackArtifact {
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof PackArtifact artifact && artifact.sha1Hex.equals(sha1Hex)
-        && artifact.minFormat == minFormat && artifact.maxFormat == maxFormat;
+    return other instanceof PackArtifact artifact && artifact.sha1Hex.equals(sha1Hex);
   }
 
   @Override
@@ -96,7 +79,7 @@ public final class PackArtifact {
 
   @Override
   public String toString() {
-    return "PackArtifact[" + sha1Hex + ", " + zip.length + " bytes, formats " + minFormat + "-" + maxFormat + "]";
+    return "PackArtifact[" + sha1Hex + ", " + zip.length + " bytes]";
   }
 
   private static byte[] digest(byte[] bytes) {

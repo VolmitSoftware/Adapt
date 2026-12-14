@@ -24,8 +24,8 @@ import java.util.zip.ZipOutputStream;
 /**
  * The pack that lets Adapt's pack and another plugin's replace the same vanilla file. The client reads only the top
  * pack's copy, so this pack goes on top of both with one copy that does both jobs. For a shared item definition,
- * Adapt's custom model data numbers pick Adapt's models and every other stack goes to the other pack's definition.
- * For a shared text vertex shader, the copy is the other pack's shader with Adapt's HUD corner move added (see
+ * Adapt's custom model data numbers pick Adapt's models and every other stack goes to the other pack's definition, in
+ * the pack itself and again in each of Adapt's overlays that replaces that definition for newer clients. For a shared text vertex shader, the copy is the other pack's shader with Adapt's HUD corner move added (see
  * {@link ShaderJoin}), at the same path and in the same overlay. With nothing shared there is no pack.
  */
 public final class BridgePack {
@@ -60,35 +60,57 @@ public final class BridgePack {
   }
 
   /**
-   * What a bridge needs from the Adapt pack: its replaced item definitions by item name, its {@code pack.mcmeta}, and
-   * the HUD corner function of its text shader, or null when the pack has no such shader.
+   * What a bridge needs from the Adapt pack: its replaced item definitions by item name, the same for each overlay that
+   * replaces some (in {@code pack.mcmeta} order), its {@code pack.mcmeta} and the pack formats it names, and the HUD
+   * corner function of its text shader, or null when the pack has no such shader.
    */
-  public record Own(Map<String, JsonObject> items, JsonObject meta, String hudCorner, int minFormat, int maxFormat) {
+  public record Own(Map<String, JsonObject> items, List<Overlay> overlays, JsonObject meta, String hudCorner, int minFormat, int maxFormat) {
+  }
+
+  /** An overlay of the Adapt pack holding item definitions: its folder, the first pack format it applies to, its definitions. */
+  public record Overlay(String directory, int minFormat, Map<String, JsonObject> items) {
   }
 
   /** Reads what a bridge over {@code pack} needs from it. */
   public static Own own(PackArtifact pack) throws IOException {
-    Map<String, JsonObject> items = new TreeMap<>();
+    Map<String, Map<String, JsonObject>> folders = new TreeMap<>();
     JsonObject meta = null;
     String hudCorner = null;
     try (ZipInputStream in = new ZipInputStream(pack.open())) {
       ZipEntry entry;
       while ((entry = in.getNextEntry()) != null) {
         String name = entry.getName();
+        int at = name.indexOf(ITEMS);
         if (name.equals(META)) {
           meta = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
         } else if (hudCorner == null && name.endsWith(VERTEX) && name.contains(SHADERS)) {
           hudCorner = ShaderJoin.function(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } else if (name.startsWith(ITEMS) && name.endsWith(JSON) && name.indexOf('/', ITEMS.length()) < 0) {
-          items.put(name.substring(ITEMS.length(), name.length() - JSON.length()),
-              JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject());
+        } else if (at >= 0 && name.endsWith(JSON) && name.indexOf('/', at + ITEMS.length()) < 0
+            && (at == 0 || name.lastIndexOf('/', at - 2) < 0)) {
+          folders.computeIfAbsent(at == 0 ? "" : name.substring(0, at - 1), (String folder) -> new TreeMap<>())
+              .put(name.substring(at + ITEMS.length(), name.length() - JSON.length()),
+                  JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject());
         }
       }
     }
     if (meta == null) {
       throw new IOException("the Adapt pack has no " + META);
     }
-    return new Own(items, meta, hudCorner, pack.minFormat(), pack.maxFormat());
+    List<Overlay> overlays = new ArrayList<>();
+    JsonElement listed = meta.get("overlays");
+    if (listed != null && listed.isJsonObject() && listed.getAsJsonObject().has("entries")) {
+      for (JsonElement element : listed.getAsJsonObject().getAsJsonArray("entries")) {
+        JsonObject overlay = element.getAsJsonObject();
+        Map<String, JsonObject> items = folders.get(overlay.get("directory").getAsString());
+        int[] range = range(overlay);
+        if (items != null && range != null) {
+          overlays.add(new Overlay(overlay.get("directory").getAsString(), range[0], items));
+        }
+      }
+    }
+    JsonObject formats = meta.getAsJsonObject("pack");
+    return new Own(folders.getOrDefault("", Map.of()), overlays, meta, hudCorner, first(formats.get("min_format")),
+        first(formats.get("max_format")));
   }
 
   /** Joins {@code own} with {@code neighbors}; where two neighbours replace the same item the first one is kept. */
@@ -113,6 +135,9 @@ public final class BridgePack {
           theirs.put(entry.getKey(), (PRETTY.toJson(joined) + "\n").getBytes(StandardCharsets.UTF_8));
           shared.put(item, new Shared(item, neighbor.name(),
               earlier != null && earlier.numbersOverlap() || overlap(ours, entry.getValue())));
+          if (entry.getKey().startsWith(ITEMS)) {
+            ownOverlays(own, item, entry, files, overlays, folders);
+          }
         }
       }
       if (!neighbor.shaders().isEmpty() && own.hudCorner() != null) {
@@ -136,7 +161,30 @@ public final class BridgePack {
       return new Built(null, List.copyOf(shared.values()), shaders, unjoined);
     }
     files.put(META, (PRETTY.toJson(meta(own.meta(), overlays)) + "\n").getBytes(StandardCharsets.UTF_8));
-    return new Built(PackArtifact.of(zip(files), own.minFormat(), own.maxFormat()), List.copyOf(shared.values()), shaders, unjoined);
+    return new Built(PackArtifact.of(zip(files)), List.copyOf(shared.values()), shaders, unjoined);
+  }
+
+  /**
+   * Joins {@code entry}, a neighbour's definition of {@code item} outside its overlays, with Adapt's definition in each
+   * overlay of Adapt's that replaces it, into {@code files} at that overlay's folder, listing the overlay once.
+   */
+  private static void ownOverlays(Own own, String item, Map.Entry<String, JsonObject> entry, Map<String, byte[]> files, JsonArray overlays,
+                                  Set<String> folders) {
+    for (Overlay overlay : own.overlays()) {
+      JsonObject ours = overlay.items().get(item);
+      JsonObject joined = ours == null ? null : join(ours, entry.getValue());
+      if (joined == null) {
+        continue;
+      }
+      files.putIfAbsent(overlay.directory() + "/" + entry.getKey(), (PRETTY.toJson(joined) + "\n").getBytes(StandardCharsets.UTF_8));
+      if (folders.add(overlay.directory())) {
+        JsonObject listed = new JsonObject();
+        listed.addProperty("directory", overlay.directory());
+        listed.addProperty("min_format", Math.max(own.minFormat(), overlay.minFormat()));
+        listed.addProperty("max_format", own.maxFormat());
+        overlays.add(listed);
+      }
+    }
   }
 
   /** Every text shader of {@code neighbor} with the HUD corner added, by pack path, or null when one cannot take it. */

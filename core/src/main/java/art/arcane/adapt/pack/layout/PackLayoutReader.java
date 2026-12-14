@@ -49,18 +49,26 @@ public final class PackLayoutReader {
 
   /** The layout shipped in the jar: framing A of the design lane's geometry spec. */
   public static PackLayout builtIn() {
+    return read(builtInJson());
+  }
+
+  /** The built-in layout as written, which the bake ships in the pack's manifest. */
+  public static JsonObject builtInJson() {
     try (InputStream raw = PackLayoutReader.class.getResourceAsStream(BUILT_IN)) {
       if (raw == null) {
         throw new IllegalStateException("missing " + BUILT_IN);
       }
-      return read(new InputStreamReader(raw, StandardCharsets.UTF_8));
+      return JsonParser.parseReader(new InputStreamReader(raw, StandardCharsets.UTF_8)).getAsJsonObject();
     } catch (IOException failure) {
       throw new UncheckedIOException(failure);
     }
   }
 
   public static PackLayout read(Reader json) {
-    JsonObject root = JsonParser.parseReader(json).getAsJsonObject();
+    return read(JsonParser.parseReader(json).getAsJsonObject());
+  }
+
+  public static PackLayout read(JsonObject root) {
     int format = root.has("format") ? root.get("format").getAsInt() : FORMAT;
     if (format != FORMAT) {
       throw new IllegalArgumentException("unsupported layout format " + format);

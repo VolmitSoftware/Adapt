@@ -54,7 +54,8 @@ class PackDeliveryTest {
   void theReleaseReachesEveryoneEvenWhenTheListenerIsPrivate() throws IOException {
     host = PackHost.serve("127.0.0.1", 0, "");
     PackArtifact artifact = TestPacks.pack("a");
-    PackRelease release = new PackRelease("https://github.test/Adapt.Pack.zip", artifact.sha1Hex());
+    PackRelease release = new PackRelease("https://github.test/Adapt.Pack.zip", () -> { });
+    release.serve(artifact.sha1Hex());
 
     assertThat(PackDelivery.reach(release, host, artifact)).isEqualTo(PackOffers.Reach.EVERYONE);
     assertThat(PackDelivery.reach(null, host, artifact)).isEqualTo(PackOffers.Reach.PRIVATE_NETWORKS);

@@ -58,7 +58,11 @@ class ContentIdCoverageTest {
       Map.entry("content/mutation/pairs/rift/ConduitCrafter.java#crafter", "compared with block types; without crafters the ability never finds one"),
       Map.entry("content/mutation/pairs/rift/ConduitCrafter.java#block.crafter.craft", "played only when a crafter crafts; without crafters it never plays"),
       Map.entry("content/adaptation/hunter/HunterBigGameHunter.java#breeze", "compared with killed entity types; without breezes none is killed"),
-      Map.entry("content/mutation/pairs/kinetics/MountedLunge.java#lunge", "enchantment read only from a spear; without spears the jab never comes"));
+      Map.entry("content/mutation/pairs/kinetics/MountedLunge.java#lunge", "enchantment read only from a spear; without spears the jab never comes"),
+      Map.entry("content/mutation/pairs/kinetics/BrewedImpact.java#mace_smash", "compared with damage types on Bukkit only, which runs on 26.x"),
+      Map.entry("content/mutation/pairs/kinetics/BrewedImpact.java#density", "enchantment read only from a mace in a Bukkit smash, which runs on 26.x"),
+      Map.entry("content/mutation/pairs/kinetics/CoiledFrame.java#mace_smash", "compared with damage types on Bukkit only, which runs on 26.x"),
+      Map.entry("content/mutation/pairs/kinetics/ShadowDrop.java#mace_smash", "compared with damage types on Bukkit only, which runs on 26.x"));
 
   @Test
   void everyIdCoreNamesIsHandledOn1_20_1() throws IOException {

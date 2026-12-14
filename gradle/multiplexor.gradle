@@ -28,7 +28,7 @@ afterEvaluate {
         workers: 2,
         dependsOn: [],
         artifacts: [[
-            path: rootProject.relativePath(new File(packs, "Adapt Pack v${project.version}.zip")),
+            path: rootProject.relativePath(new File(packs, "Adapt.Pack.zip")),
             role: 'runtime',
             type: 'resourcepack',
             platforms: [],
@@ -47,8 +47,7 @@ afterEvaluate {
             targets.add([
                 id: "${loader}-${minecraft}".toString(),
                 tasks: [':build'],
-                arguments: ['-p', "adapters/${loader}".toString(), "-PminecraftVersion=${minecraft}".toString(),
-                        '-Dorg.gradle.jvmargs=-Xms256m -Xmx2g -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8'],
+                arguments: ['-p', "adapters/${loader}".toString(), "-PminecraftVersion=${minecraft}".toString()],
                 java: (int) properties.javaVersion,
                 memoryMiB: 2048,
                 workers: 2,

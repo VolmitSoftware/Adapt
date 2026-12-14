@@ -38,7 +38,7 @@ import java.util.concurrent.Future;
  */
 public final class PackBake {
     /** Changes whenever a bake's output for the same input changes, so cached kit bakes from older code are not reused. */
-    public static final String VERSION = "37";
+    public static final String VERSION = "38";
     static final Id TOOLTIP = Id.adapt("gui/kit/tooltip");
     static final Id TILE = Id.adapt("gui/kit/tile");
     static final Id DARK_TILE = Id.adapt("gui/kit/dark/tile");
@@ -68,7 +68,7 @@ public final class PackBake {
             rows.add(y - SlotGrid.TITLE_Y);
         }
         check(request);
-        PackWriter writer = new PackWriter(request.description(), request.build()).icons(icons);
+        PackWriter writer = new PackWriter(request.description()).layout(PackLayoutReader.builtInJson()).icons(icons);
         catalog.sprite(TOOLTIP).map(Raster::decode).ifPresent(writer::tooltipShape);
         for (KitBake.Result kit : kits) {
             writer.kit(kit);
@@ -162,13 +162,14 @@ public final class PackBake {
     }
 
     /**
-     * The files that draw every item look whose texture the catalog has, built-in looks first, then the addons': the
-     * 26.x item definitions of their materials, their models and their textures (see {@link ItemLookFiles}).
+     * The files that draw every item look whose texture the catalog has, built-in looks first (retired ones included),
+     * then the addons': the 26.x item definitions of their materials with their overlays, their models and their
+     * textures (see {@link ItemLookFiles#pack}).
      */
-    static Map<String, byte[]> itemLooks(AssetCatalog catalog) {
+    static ItemLookFiles.Pack itemLooks(AssetCatalog catalog) {
         List<ItemLook> looks = new ArrayList<>();
         TreeMap<String, byte[]> files = new TreeMap<>();
-        List<ItemLook> all = new ArrayList<>(ItemLooks.LOOKS);
+        List<ItemLook> all = new ArrayList<>(ItemLooks.drawn());
         all.addAll(catalog.itemLooks());
         for (ItemLook look : all) {
             byte[] png = catalog.sprite(look.art()).orElse(null);
@@ -177,8 +178,9 @@ public final class PackBake {
                 files.put(look.texturePath(), png);
             }
         }
-        files.putAll(ItemLookFiles.files(ItemLookFiles.Family.MODERN, looks, VanillaItems.builtin()));
-        return files;
+        ItemLookFiles.Pack pack = ItemLookFiles.pack(looks, VanillaItems.builtin());
+        files.putAll(pack.files());
+        return new ItemLookFiles.Pack(files, pack.overlays());
     }
 
     /** Whether the bake draws {@code entry}: a PNG sprite under {@code gui/} that is not a theme atlas. */

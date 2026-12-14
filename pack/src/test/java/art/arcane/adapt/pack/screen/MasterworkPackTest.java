@@ -23,7 +23,6 @@ import art.arcane.adapt.pack.layout.ScreenLayout;
 import art.arcane.adapt.pack.manifest.PackManifest;
 import art.arcane.adapt.pack.menu.PackMenuHost;
 import art.arcane.adapt.pack.runtime.PackBuilds;
-import art.arcane.adapt.pack.runtime.PackDrops;
 import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.surface.TitleRun;
 import art.arcane.adapt.pack.text.LegacyText;
@@ -77,7 +76,7 @@ class MasterworkPackTest {
     adapt = TestAdapt.start(platform, List.of(SkillPickaxes.class));
     adapt.core().assetInstaller().install(TestCatalogs.builtinBundle(Set.of("pickaxe")), Id.ADAPT);
     profile = adapt.join(player);
-    builds = new PackBuilds(adapt.core().assets(), "3.0.0", cache, new PackDrops(cache.resolve("drops")), Runnable::run, 4, PackBake::build);
+    builds = new PackBuilds(adapt.core().assets(), "3.0.0", cache, null, null, Runnable::run, 4, PackBake::build);
     builds.start();
     windows = new FakePackWindows();
     backend = new ServerPackBackend();

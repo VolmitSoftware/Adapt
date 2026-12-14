@@ -43,6 +43,34 @@ class BridgePackTest {
   }
 
   @Test
+  void adaptsItemOverlaysAreJoinedForTheClientsTheyApplyTo() throws IOException {
+    ItemLook look = NeighborFixtures.looks("paper").getFirst();
+    JsonObject base = BridgePack.own(NeighborFixtures.adaptPack()).items().get("paper");
+    JsonObject newer = JsonParser.parseString(base.toString().replace("\"" + look.art() + "\"", "\"adapt:item/paper_97\""))
+        .getAsJsonObject();
+    Map<String, byte[]> files = new TreeMap<>();
+    files.put("pack.mcmeta", ("{\"pack\":{\"description\":\"t\",\"min_format\":84,\"max_format\":104},\"overlays\":{\"entries\":["
+        + "{\"directory\":\"adapt_items_97\",\"min_format\":97,\"max_format\":104}]}}").getBytes(StandardCharsets.UTF_8));
+    files.put("assets/minecraft/items/paper.json", base.toString().getBytes(StandardCharsets.UTF_8));
+    files.put("adapt_items_97/assets/minecraft/items/paper.json", newer.toString().getBytes(StandardCharsets.UTF_8));
+    BridgePack.Own own = BridgePack.own(PackArtifact.of(NeighborFixtures.zip(files)));
+
+    BridgePack.Built built = BridgePack.build(own, List.of(neighbor("ItemsAdder", Map.of("paper", THEIRS))));
+
+    Map<String, String> bridge = files(built.artifact());
+    assertThat(bridge).containsOnlyKeys("assets/minecraft/items/paper.json", "adapt_items_97/assets/minecraft/items/paper.json", "pack.mcmeta");
+    JsonObject overlay = JsonParser.parseString(bridge.get("pack.mcmeta")).getAsJsonObject().getAsJsonObject("overlays")
+        .getAsJsonArray("entries").get(0).getAsJsonObject();
+    assertThat(overlay.get("directory").getAsString()).isEqualTo("adapt_items_97");
+    assertThat(overlay.get("min_format").getAsInt()).isEqualTo(97);
+    assertThat(overlay.get("max_format").getAsInt()).isEqualTo(104);
+    JsonArray entries = JsonParser.parseString(bridge.get("adapt_items_97/assets/minecraft/items/paper.json")).getAsJsonObject()
+        .getAsJsonObject("model").getAsJsonArray("entries");
+    assertThat(model(entries, look.number()).getAsJsonObject().get("model").getAsString()).isEqualTo("adapt:item/paper_97");
+    assertThat(model(entries, look.number() + 1)).isEqualTo(THEIRS.get("model"));
+  }
+
+  @Test
   void theSameInputsGiveTheSamePack() throws IOException {
     BridgePack.Own own = BridgePack.own(NeighborFixtures.adaptPack());
     List<NeighborPacks.Contents> neighbors = List.of(neighbor("ItemsAdder", Map.of("paper", THEIRS)));

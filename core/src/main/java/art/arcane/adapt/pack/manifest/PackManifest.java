@@ -1,6 +1,7 @@
 package art.arcane.adapt.pack.manifest;
 
 import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.pack.layout.PackLayout;
 import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.text.PackFontMetrics;
 import art.arcane.adapt.pack.text.RowFont;
@@ -16,13 +17,14 @@ import java.util.Objects;
  * What the baked pack holds, as the server needs it to compose windows: the title line, the space font, the row fonts
  * text can be placed in, the page art tiles per kit and page kind, item models for icons, chrome and sprites, tooltip
  * frames per kit, paint glyphs (slot faces, header chips, bars and rules) by their {@code PackArt} key, the action bar
- * glyph per sprite and the toast icon model per kit. Read by {@link PackManifestReader}. Pages, items, tooltip frames
+ * glyph per sprite, the toast icon model per kit, and the screen layout the pack was baked from. Read by {@link PackManifestReader}. Pages, items, tooltip frames
  * and paint answer in the current {@link PageTone}: on dark paper the dark variant ({@link PackKeys#dark}) when the pack
  * has one, else the light art, which is the same on either paper.
  */
 public record PackManifest(int format, RowFont title, int titleX, ShiftFont shift, List<RowFont> rows, Map<String, PageArt> pages,
                            Map<String, List<PackSlot>> hostSlots, Map<String, ItemArt> items, Map<String, TooltipArt> tooltips,
-                           Map<String, PaintArt> paint, Map<String, String> hudGlyphs, Map<String, Id> toastModels, Condensed condensed) {
+                           Map<String, PaintArt> paint, Map<String, String> hudGlyphs, Map<String, Id> toastModels, Condensed condensed,
+                           PackLayout layout) {
   public static final String FALLBACK_KIT = "adapt:tome";
   private static final String SPRITE_PREFIX = "sprite:";
   /** The icon id suffix of an icon's greyed copy. */
@@ -36,6 +38,7 @@ public record PackManifest(int format, RowFont title, int titleX, ShiftFont shif
   public PackManifest {
     Objects.requireNonNull(title, "title");
     Objects.requireNonNull(shift, "shift");
+    Objects.requireNonNull(layout, "layout");
     rows = rows.stream().sorted(Comparator.comparingInt(RowFont::y)).toList();
     pages = Map.copyOf(pages);
     hostSlots = Map.copyOf(hostSlots);

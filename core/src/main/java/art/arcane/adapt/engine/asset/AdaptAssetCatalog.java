@@ -344,7 +344,7 @@ public final class AdaptAssetCatalog implements AssetCatalog, AssetInstaller {
    */
   private List<ItemLook> looks(List<Stored> bundles, Map<Id, byte[]> sprites) {
     Set<Integer> taken = new HashSet<>();
-    for (ItemLook look : ItemLooks.LOOKS) {
+    for (ItemLook look : ItemLooks.drawn()) {
       taken.add(look.number());
     }
     List<ItemLook> looks = new ArrayList<>();

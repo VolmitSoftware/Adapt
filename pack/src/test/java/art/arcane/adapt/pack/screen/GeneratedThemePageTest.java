@@ -25,7 +25,6 @@ import art.arcane.adapt.pack.bake.PackBake;
 import art.arcane.adapt.pack.layout.TextSpec;
 import art.arcane.adapt.pack.menu.PackMenuHost;
 import art.arcane.adapt.pack.runtime.PackBuilds;
-import art.arcane.adapt.pack.runtime.PackDrops;
 import art.arcane.adapt.pack.surface.TitleRun;
 import art.arcane.adapt.pack.text.LegacyText;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -79,7 +78,7 @@ class GeneratedThemePageTest {
     try (TestAdapt adapt = TestAdapt.start(platform, List.of(SkillPickaxes.class))) {
       adapt.core().assetInstaller().install(TestCatalogs.builtinBundle(Set.of("pickaxe")), Id.ADAPT);
       AdaptPlayer profile = adapt.join(player);
-      PackBuilds builds = new PackBuilds(adapt.core().assets(), "3.0.0", cache, new PackDrops(cache.resolve("drops")), Runnable::run, 4, PackBake::build);
+      PackBuilds builds = new PackBuilds(adapt.core().assets(), "3.0.0", cache, null, null, Runnable::run, 4, PackBake::build);
       builds.start();
       AddonHandle strata = AdaptApi.addons().install(new StrataAddon());
       try {

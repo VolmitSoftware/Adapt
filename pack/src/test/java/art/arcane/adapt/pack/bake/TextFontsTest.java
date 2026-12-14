@@ -13,14 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TextFontsTest {
-    private static final PackManifest.Build UNSTAMPED = new PackManifest.Build(PackBake.VERSION, "", "");
     private static JsonObject json(byte[] bytes) {
         return JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
     }
 
     @Test
     void everyTextRowGetsACondensedRow() {
-        PackWriter.Built built = new PackWriter("test", UNSTAMPED).textRows(List.of(-1, 0, 13, 194)).build();
+        PackWriter.Built built = new PackWriter("test").textRows(List.of(-1, 0, 13, 194)).build();
         PackManifest.Condensed condensed = built.manifest().condensed();
         assertNotNull(condensed);
         assertEquals(built.manifest().textFonts().size(), condensed.fonts().size());
@@ -38,7 +37,7 @@ class TextFontsTest {
 
     @Test
     void aRowNoProviderReachesGetsNoFont() {
-        PackWriter.Built built = new PackWriter("test", UNSTAMPED).textRows(List.of(-5, 0)).build();
+        PackWriter.Built built = new PackWriter("test").textRows(List.of(-5, 0)).build();
         assertEquals(1, built.manifest().textFonts().size());
         assertEquals(1, built.manifest().condensed().fonts().size());
     }

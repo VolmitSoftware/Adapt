@@ -29,7 +29,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PackWriterTest {
-    private static final PackManifest.Build UNSTAMPED = new PackManifest.Build(PackBake.VERSION, "", "");
     private static KitBake.Result herbalism;
     private static List<IconFiles.Icon> icons;
     private static Raster shape;
@@ -48,7 +47,7 @@ class PackWriterTest {
     }
 
     private static PackWriter.Built build() {
-        return new PackWriter("test", UNSTAMPED).icons(icons).tooltipShape(shape).kit(herbalism).art(ArtPieces.builtin(), null, null)
+        return new PackWriter("test").icons(icons).tooltipShape(shape).kit(herbalism).art(ArtPieces.builtin(), null, null)
                 .hud(icons, ArtPieces.builtin(), shape).textRows(List.of(-1, 0, 18, 40)).build();
     }
 
@@ -56,7 +55,7 @@ class PackWriterTest {
     void sameInputGivesTheSameZip() {
         PackWriter.Built first = build();
         KitBake.Result again = KitBake.bake(Builtin.kit("herbalism"), DesignSpec.builtin().page("A"), null);
-        PackWriter.Built second = new PackWriter("test", UNSTAMPED).icons(icons).tooltipShape(shape).kit(again).art(ArtPieces.builtin(), null, null)
+        PackWriter.Built second = new PackWriter("test").icons(icons).tooltipShape(shape).kit(again).art(ArtPieces.builtin(), null, null)
                 .hud(icons, ArtPieces.builtin(), shape).textRows(List.of(40, 18, 0, -1)).build();
         assertArrayEquals(first.zip(), second.zip());
         assertEquals(first.manifest().contentHash(), second.manifest().contentHash());
@@ -115,7 +114,7 @@ class PackWriterTest {
                 assertTrue(modern.manifest().hostSlots().get(page.mode()).contains(item.slot()));
                 String path = "assets/adapt/items/" + item.model().substring("adapt:".length()) + ".json";
                 String definition = new String(modern.files().get(path), StandardCharsets.UTF_8);
-                assertTrue(definition.contains("\"minecraft:composite\"") && definition.contains("\"oversized_in_gui\": true"), path);
+                assertTrue(definition.contains("\"minecraft:composite\"") && definition.contains("\"oversized_in_gui\":true"), path);
                 assertEquals(item.regions().size(), definition.split("\"minecraft:model\"", -1).length - 1);
                 composites++;
             }
@@ -125,7 +124,7 @@ class PackWriterTest {
 
     @Test
     void textRowsAboveTheOriginAreLeftOut() {
-        PackWriter.Built built = new PackWriter("test", UNSTAMPED).textRows(List.of(-5, -1, 3)).build();
+        PackWriter.Built built = new PackWriter("test").textRows(List.of(-5, -1, 3)).build();
         assertEquals(List.of(-1, 3), built.manifest().textFonts().stream().map(PackManifest.TextFont::dy).toList());
     }
 
@@ -196,7 +195,6 @@ class PackWriterTest {
                 continue;
             }
             String file = provider.get("file").getAsString();
-            assertTrue(file.startsWith("adapt:font/hud/"), file);
             Raster glyph = Raster.decode(built.files().get("assets/adapt/textures/" + file.substring("adapt:".length())));
             assertEquals(glyph.width() + 1, StillTiles.advance(glyph), file);
             if (provider.get("height").getAsInt() != glyph.height()) {
@@ -215,13 +213,15 @@ class PackWriterTest {
     @Test
     void everyTextShaderMovesTheCornerWhereTheCornerWriterSetsIt() {
         PackWriter.Built built = build();
-        List<String> shaders = List.of("assets/minecraft/shaders/core/rendertype_text.vsh",
-                "assets/minecraft/shaders/core/rendertype_text_intensity.vsh",
-                "adapt_text_88/assets/minecraft/shaders/core/text.vsh", "adapt_text_97/assets/minecraft/shaders/core/text.vsh",
-                "adapt_text_104/assets/minecraft/shaders/core/text.vsh");
+        List<String> shaders = built.files().keySet().stream().filter((String path) -> path.endsWith(".vsh")).toList();
+        assertEquals(List.of("adapt_text_104/assets/minecraft/shaders/core/text.vsh", "adapt_text_88/assets/minecraft/shaders/core/text.vsh",
+                "adapt_text_97/assets/minecraft/shaders/core/text.vsh", "assets/minecraft/shaders/core/rendertype_text.vsh",
+                "assets/minecraft/shaders/core/rendertype_text_intensity.vsh"), shaders);
         for (String path : shaders) {
             String shader = new String(built.files().get(path), StandardCharsets.UTF_8);
             assertTrue(shader.contains("vec4(adaptHudCorner(Position), 1.0)"), path);
+            assertTrue(shader.contains(HudShader.CORNER), path);
+            assertFalse(shader.contains(HudShader.PLACE), path);
             for (int constant : new int[]{HudCorner.BAND, HudCorner.ROW, HudCorner.ROW_BIAS, HudCorner.MARGIN}) {
                 assertTrue(shader.contains(" " + constant + ".0"), path + " " + constant);
             }
@@ -299,6 +299,7 @@ class PackWriterTest {
     void packBlanksTheInventoryLabelInEveryLocaleTheClientsShip() {
         PackWriter.Built built = build();
         List<String> locales = Languages.locales();
+        assertEquals("container.inventory", Languages.INVENTORY_LABEL);
         assertTrue(locales.contains("en_us"));
         assertTrue(locales.size() > 100);
         for (String locale : locales) {

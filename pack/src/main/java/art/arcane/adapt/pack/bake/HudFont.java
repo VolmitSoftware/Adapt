@@ -87,8 +87,9 @@ final class HudFont {
             if (!path.startsWith("gui/skill/") && !path.startsWith("gui/adaptation/")) {
                 continue;
             }
-            if (next - HudGlyphs.FIRST_ICON >= HudGlyphs.SMALL_ICON_OFFSET) {
-                throw new IllegalStateException("more HUD icons than " + HudGlyphs.SMALL_ICON_OFFSET);
+            // Full-size icons stop below the fallback icon's small copy, which the corner sets at a fixed codepoint.
+            if (next == HudGlyphs.FALLBACK_ICON + HudGlyphs.SMALL_ICON_OFFSET) {
+                throw new IllegalStateException("more HUD icons than " + (HudGlyphs.FALLBACK_ICON + HudGlyphs.SMALL_ICON_OFFSET - HudGlyphs.FIRST_ICON));
             }
             String name = "icon/" + icon.namespace() + "/" + path.substring("gui/".length());
             glyph(files, providers, name, Raster.decode(icon.png()), next, HudGlyphs.ICON_ASCENT);

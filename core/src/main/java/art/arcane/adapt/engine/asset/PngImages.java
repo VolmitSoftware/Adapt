@@ -2,15 +2,18 @@ package art.arcane.adapt.engine.asset;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.zip.CRC32;
 import java.util.zip.DataFormatException;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 
-/** Reads a PNG's size and its pixels and writes plain 8-bit RGBA PNGs, without AWT. */
+/** Reads a PNG's size and its pixels and writes the smallest lossless PNG of a few kinds, without AWT. */
 public final class PngImages {
   private static final byte[] SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
   private static final int HEADER_BYTES = 24;
+  private static final int PALETTE_BITS = 10;
+  private static final int PALETTE_SLOTS = 1 << PALETTE_BITS;
 
   private PngImages() {
   }
@@ -149,23 +152,165 @@ public final class PngImages {
     return toLeft <= toUp && toLeft <= toCorner ? left : toUp <= toCorner ? up : corner;
   }
 
-  /** An RGBA PNG of {@code argb}, row by row; the same pixels always give the same bytes. */
+  /**
+   * A lossless PNG of {@code argb}, row by row, in the smallest of a few forms: indexed at the fewest bits per pixel when
+   * it has at most 256 colours (translucent ones first, so the transparency chunk stays short), else RGB when every pixel
+   * is opaque, else RGBA; RGB and RGBA rows each sit behind the filter that leaves the smallest residue. Every pixel,
+   * transparent ones included, reads back exactly; the same pixels always give the same bytes.
+   */
   public static byte[] encode(int width, int height, int[] argb) {
     if (argb.length != width * height) {
       throw new IllegalArgumentException("expected " + width * height + " pixels, got " + argb.length);
     }
-    byte[] raw = new byte[height * (width * 4 + 1)];
-    int at = 0;
-    for (int y = 0; y < height; y++) {
-      raw[at++] = 0;
-      for (int x = 0; x < width; x++) {
-        int pixel = argb[y * width + x];
-        raw[at++] = (byte) (pixel >>> 16);
-        raw[at++] = (byte) (pixel >>> 8);
-        raw[at++] = (byte) pixel;
-        raw[at++] = (byte) (pixel >>> 24);
+    int[] slots = new int[PALETTE_SLOTS];
+    int[] indices = new int[PALETTE_SLOTS];
+    int[] colours = palette(argb, slots, indices);
+    byte[] header = new byte[13];
+    putInt32(header, 0, width);
+    putInt32(header, 4, height);
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    out.writeBytes(SIGNATURE);
+    byte[] raw;
+    if (colours != null) {
+      int depth = colours.length <= 2 ? 1 : colours.length <= 4 ? 2 : colours.length <= 16 ? 4 : 8;
+      header[8] = (byte) depth;
+      header[9] = 3;
+      chunk(out, "IHDR", header);
+      byte[] plte = new byte[colours.length * 3];
+      int translucent = 0;
+      for (int index = 0; index < colours.length; index++) {
+        plte[index * 3] = (byte) (colours[index] >>> 16);
+        plte[index * 3 + 1] = (byte) (colours[index] >>> 8);
+        plte[index * 3 + 2] = (byte) colours[index];
+        if (colours[index] >>> 24 != 0xFF) {
+          translucent = index + 1;
+        }
+      }
+      chunk(out, "PLTE", plte);
+      if (translucent > 0) {
+        byte[] trns = new byte[translucent];
+        for (int index = 0; index < translucent; index++) {
+          trns[index] = (byte) (colours[index] >>> 24);
+        }
+        chunk(out, "tRNS", trns);
+      }
+      int stride = (width * depth + 7) / 8;
+      raw = new byte[height * (stride + 1)];
+      for (int y = 0; y < height; y++) {
+        int row = y * (stride + 1) + 1;
+        for (int x = 0; x < width; x++) {
+          int index = indices[slot(slots, indices, argb[y * width + x])] - 1;
+          raw[row + x * depth / 8] |= (byte) (index << (8 - depth - x * depth % 8));
+        }
+      }
+    } else {
+      boolean opaque = true;
+      for (int pixel : argb) {
+        opaque &= pixel >>> 24 == 0xFF;
+      }
+      int channels = opaque ? 3 : 4;
+      header[8] = 8;
+      header[9] = (byte) (opaque ? 2 : 6);
+      chunk(out, "IHDR", header);
+      raw = filtered(width, height, argb, channels);
+    }
+    chunk(out, "IDAT", deflate(raw));
+    chunk(out, "IEND", new byte[0]);
+    return out.toByteArray();
+  }
+
+  /**
+   * The distinct colours of {@code argb}, translucent ones first and each group by value, when there are at most 256 of
+   * them, else null. {@code slots} and {@code indices} become a hash table from colour to palette index plus one.
+   */
+  private static int[] palette(int[] argb, int[] slots, int[] indices) {
+    int count = 0;
+    for (int pixel : argb) {
+      int slot = slot(slots, indices, pixel);
+      if (indices[slot] == 0) {
+        if (++count > 256) {
+          return null;
+        }
+        indices[slot] = 1;
+        slots[slot] = pixel;
       }
     }
+    long[] keys = new long[count];
+    int at = 0;
+    for (int slot = 0; slot < PALETTE_SLOTS; slot++) {
+      if (indices[slot] != 0) {
+        int colour = slots[slot];
+        keys[at++] = (colour >>> 24 == 0xFF ? 1L << 32 : 0L) | (colour & 0xFFFFFFFFL);
+      }
+    }
+    Arrays.sort(keys);
+    int[] colours = new int[count];
+    for (int index = 0; index < count; index++) {
+      colours[index] = (int) keys[index];
+      indices[slot(slots, indices, colours[index])] = index + 1;
+    }
+    return colours;
+  }
+
+  /** Where {@code colour} sits in the hash table, or the free slot it would take. */
+  private static int slot(int[] slots, int[] indices, int colour) {
+    int slot = (colour * 0x9E3779B9) >>> (32 - PALETTE_BITS);
+    while (indices[slot] != 0 && slots[slot] != colour) {
+      slot = (slot + 1) & (PALETTE_SLOTS - 1);
+    }
+    return slot;
+  }
+
+  /** The rows of {@code argb} as RGB or RGBA bytes, each behind the filter whose output sums smallest. */
+  private static byte[] filtered(int width, int height, int[] argb, int channels) {
+    int stride = width * channels;
+    byte[] raw = new byte[height * (stride + 1)];
+    byte[] previous = new byte[stride];
+    byte[] row = new byte[stride];
+    byte[] candidate = new byte[stride];
+    for (int y = 0; y < height; y++) {
+      for (int x = 0; x < width; x++) {
+        int pixel = argb[y * width + x];
+        row[x * channels] = (byte) (pixel >>> 16);
+        row[x * channels + 1] = (byte) (pixel >>> 8);
+        row[x * channels + 2] = (byte) pixel;
+        if (channels == 4) {
+          row[x * 4 + 3] = (byte) (pixel >>> 24);
+        }
+      }
+      int at = y * (stride + 1);
+      long best = Long.MAX_VALUE;
+      for (int filter = 0; filter <= 4; filter++) {
+        long sum = 0;
+        for (int x = 0; x < stride; x++) {
+          int left = x >= channels ? row[x - channels] & 0xFF : 0;
+          int up = previous[x] & 0xFF;
+          int corner = x >= channels ? previous[x - channels] & 0xFF : 0;
+          int value = row[x] & 0xFF;
+          byte residue = (byte) switch (filter) {
+            case 0 -> value;
+            case 1 -> value - left;
+            case 2 -> value - up;
+            case 3 -> value - (left + up) / 2;
+            default -> value - paeth(left, up, corner);
+          };
+          candidate[x] = residue;
+          sum += Math.abs(residue);
+        }
+        if (sum < best) {
+          best = sum;
+          raw[at] = (byte) filter;
+          System.arraycopy(candidate, 0, raw, at + 1, stride);
+        }
+      }
+      byte[] swap = previous;
+      previous = row;
+      row = swap;
+    }
+    return raw;
+  }
+
+  private static byte[] deflate(byte[] raw) {
     Deflater deflater = new Deflater(Deflater.BEST_COMPRESSION);
     deflater.setInput(raw);
     deflater.finish();
@@ -175,17 +320,7 @@ public final class PngImages {
       compressed.write(buffer, 0, deflater.deflate(buffer));
     }
     deflater.end();
-    ByteArrayOutputStream out = new ByteArrayOutputStream();
-    out.writeBytes(SIGNATURE);
-    byte[] header = new byte[13];
-    putInt32(header, 0, width);
-    putInt32(header, 4, height);
-    header[8] = 8;
-    header[9] = 6;
-    chunk(out, "IHDR", header);
-    chunk(out, "IDAT", compressed.toByteArray());
-    chunk(out, "IEND", new byte[0]);
-    return out.toByteArray();
+    return compressed.toByteArray();
   }
 
   private static void chunk(ByteArrayOutputStream out, String type, byte[] body) {

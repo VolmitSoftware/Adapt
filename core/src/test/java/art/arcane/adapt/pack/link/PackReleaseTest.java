@@ -1,44 +1,70 @@
 package art.arcane.adapt.pack.link;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class PackReleaseTest {
-  private final PackArtifact stock = TestPacks.pack("stock");
+  private final PackArtifact fetched = TestPacks.pack("fetched");
   private final PackArtifact changed = TestPacks.pack("changed");
-  private final PackRelease release = new PackRelease("https://example.test/Adapt.Pack.v3.0.0.zip", stock.sha1Hex());
+  private final AtomicInteger refetches = new AtomicInteger();
+  private final PackRelease release = new PackRelease("https://example.test/Adapt.Pack.zip", refetches::incrementAndGet);
 
-  @Test
-  void servesOnlyThePackWithTheReleasedHash() {
-    assertThat(release.serves(stock)).isTrue();
-    assertThat(release.serves(changed)).isFalse();
-    assertThat(release.serves(null)).isFalse();
+  @BeforeEach
+  void serveTheFetchedCopy() {
+    release.serve(fetched.sha1Hex());
   }
 
   @Test
-  void theFirstFailedDownloadBeforeAnyLoadEndsReleaseDelivery() {
-    assertThat(release.report(stock, PackState.ACCEPTED)).isFalse();
-    assertThat(release.report(stock, PackState.DOWNLOAD_FAILED)).isTrue();
+  void servesOnlyTheFetchedCopyThatIsPublished() {
+    assertThat(release.serves(fetched)).isTrue();
+    assertThat(release.serves(changed)).isFalse();
+    assertThat(release.serves(null)).isFalse();
 
-    assertThat(release.serves(stock)).isFalse();
-    assertThat(release.report(stock, PackState.DOWNLOAD_FAILED)).isFalse();
+    release.serve(null);
+    assertThat(release.serves(fetched)).isFalse();
+  }
+
+  @Test
+  void theFirstFailedDownloadBeforeAnyLoadEndsReleaseDeliveryAndAsksForAFetch() {
+    assertThat(release.report(fetched, PackState.ACCEPTED)).isFalse();
+    assertThat(release.report(fetched, PackState.DOWNLOAD_FAILED)).isTrue();
+
+    assertThat(release.serves(fetched)).isFalse();
+    assertThat(refetches).hasValue(1);
+    assertThat(release.report(fetched, PackState.DOWNLOAD_FAILED)).isFalse();
+    assertThat(refetches).hasValue(1);
+  }
+
+  @Test
+  void theSameCopyFetchedAgainStaysOffTheReleaseAndANewCopyIsServed() {
+    release.report(fetched, PackState.DOWNLOAD_FAILED);
+
+    release.serve(fetched.sha1Hex());
+    assertThat(release.serves(fetched)).isFalse();
+
+    release.serve(changed.sha1Hex());
+    assertThat(release.serves(changed)).isTrue();
   }
 
   @Test
   void afterALoadAFailedDownloadIsThePlayersOwn() {
-    assertThat(release.report(stock, PackState.LOADED)).isFalse();
-    assertThat(release.report(stock, PackState.DOWNLOAD_FAILED)).isFalse();
+    assertThat(release.report(fetched, PackState.LOADED)).isFalse();
+    assertThat(release.report(fetched, PackState.DOWNLOAD_FAILED)).isFalse();
 
-    assertThat(release.serves(stock)).isTrue();
+    assertThat(release.serves(fetched)).isTrue();
+    assertThat(refetches).hasValue(0);
   }
 
   @Test
   void declinesAndOtherFailuresKeepTheRelease() {
-    assertThat(release.report(stock, PackState.DECLINED)).isFalse();
-    assertThat(release.report(stock, PackState.FAILED)).isFalse();
+    assertThat(release.report(fetched, PackState.DECLINED)).isFalse();
+    assertThat(release.report(fetched, PackState.FAILED)).isFalse();
     assertThat(release.report(changed, PackState.DOWNLOAD_FAILED)).isFalse();
 
-    assertThat(release.serves(stock)).isTrue();
+    assertThat(release.serves(fetched)).isTrue();
   }
 }

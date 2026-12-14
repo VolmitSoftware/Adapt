@@ -1,6 +1,5 @@
 package art.arcane.adapt.client.items.look;
 
-import art.arcane.adapt.engine.item.look.ItemLookFiles;
 import art.arcane.adapt.mod.AdaptModIdentity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -27,7 +26,7 @@ import java.util.function.Consumer;
 
 /** {@link ItemLookPack} as a required client resource pack above every other; the loaders add {@link #SOURCE}. */
 public final class MinecraftItemLookPack implements PackResources {
-    public static final ItemLookPack PACK = new ItemLookPack(ItemLookFiles.Family.MODERN, () -> Minecraft.getInstance().reloadResourcePacks());
+    public static final ItemLookPack PACK = new ItemLookPack(AdaptModIdentity.MINECRAFT_TARGET, () -> Minecraft.getInstance().reloadResourcePacks());
     private static final PackLocationInfo LOCATION = new PackLocationInfo(AdaptModIdentity.ID + "/item_looks",
             Component.literal(AdaptModIdentity.NAME), PackSource.BUILT_IN, Optional.empty());
     private static final MinecraftItemLookPack RESOURCES = new MinecraftItemLookPack();

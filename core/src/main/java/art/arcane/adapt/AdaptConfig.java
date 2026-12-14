@@ -629,7 +629,7 @@ public class AdaptConfig {
     private String hud = "corner";
     @ConfigDoc(value = "Milliseconds after joining that Adapt waits for the Adapt client mod before offering the pack.", impact = "Players whose client mod answers in this window are never offered the pack. Clamped to 0-60000. Applies on restart.")
     private long handshakeWindowMillis = 3_000L;
-    @ConfigDoc(value = "Serves the pack from a built-in HTTP listener on its own port.", impact = "The port must be reachable by players. While publicUrl is blank and the address the listener hands out is private (LAN or loopback), only players connecting from a private network are offered the pack; set publicUrl or externalUrl for everyone else. Ignored while externalUrl is set; opened only when releaseUrl is blank, the pack differs from the released one, or a player could not download it from there. Applies on restart.")
+    @ConfigDoc(value = "Serves the pack from a built-in HTTP listener on its own port.", impact = "The port must be reachable by players. While publicUrl is blank and the address the listener hands out is private (LAN or loopback), only players connecting from a private network are offered the pack; set publicUrl or externalUrl for everyone else. Ignored while externalUrl is set; opened only when players are not sent to releaseUrl. Applies on restart.")
     private boolean serve = true;
     @ConfigDoc(value = "Address the pack listener binds.", impact = "0.0.0.0 listens on every interface. Applies on restart.")
     private String bind = "0.0.0.0";
@@ -639,8 +639,8 @@ public class AdaptConfig {
     private String publicUrl = "";
     @ConfigDoc(value = "Address of a pack you host yourself; {sha1} is replaced with the pack hash.", impact = "When set, the built-in listener stays closed and players download from this address. Applies on restart.")
     private String externalUrl = "";
-    @ConfigDoc(value = "Address of the released Adapt pack; {version} is replaced with the Adapt version.", impact = "Players download from it while this server's pack is byte for byte the released one and externalUrl is blank. The first failed download before any player loaded it switches to the built-in listener. Blank turns it off. Applies on restart.")
-    private String releaseUrl = "https://github.com/VolmitSoftware/Adapt/releases/download/ResourcePack/Adapt.Pack.v{version}.zip";
+    @ConfigDoc(value = "Address of the released Adapt pack.", impact = "Fetched at start, every 12 hours and after a failed player download. Players download from it while externalUrl is blank, the server has only built-in content and the fetched pack holds everything it draws; otherwise the built-in listener serves the pack. Blank turns it off. Applies on restart.")
+    private String releaseUrl = "https://github.com/VolmitSoftware/Adapt/releases/download/ResourcePack/Adapt.Pack.zip";
     @ConfigDoc(value = "Language key of the text shown in the pack prompt.", impact = "Unknown keys fall back to the built-in prompt. Applies on restart.")
     private String promptKey = "adapt.pack.prompt";
     @ConfigDoc(value = "Writes the pack zip and its unzipped files to pack/export for merging into Nexo, ItemsAdder or CraftEngine.", impact = "Rewritten only when the pack's hash differs from the export already there. Applies on restart.")

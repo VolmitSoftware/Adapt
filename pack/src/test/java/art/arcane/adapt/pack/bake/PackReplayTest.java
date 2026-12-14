@@ -21,7 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * loop shows at that tick, every other pixel as the composer paints it at any time.
  */
 class PackReplayTest {
-    private static final PackManifest.Build UNSTAMPED = new PackManifest.Build(PackBake.VERSION, "", "");
     static final List<String> KITS = List.of("herbalism", "stealth", "pickaxe");
     static final long[] TICKS = {0, 37, 113, 260};
     private static final DesignSpec DESIGN = DesignSpec.builtin();
@@ -41,7 +40,7 @@ class PackReplayTest {
     }
 
     static PackReplay replay(List<KitBake.Result> kits) {
-        PackWriter writer = new PackWriter("replay", UNSTAMPED);
+        PackWriter writer = new PackWriter("replay");
         kits.forEach(writer::kit);
         PackWriter.Built built = writer.build();
         assertEquals(List.of(), PackValidator.check(built.files()));

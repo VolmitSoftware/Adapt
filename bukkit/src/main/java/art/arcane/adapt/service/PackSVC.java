@@ -1,9 +1,7 @@
 package art.arcane.adapt.service;
 
-import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.pack.runtime.PackBuilds;
-import art.arcane.adapt.pack.runtime.PackReleases;
 import art.arcane.adapt.pack.link.PackDelivery;
 import art.arcane.adapt.util.common.plugin.AdaptService;
 import art.arcane.adapt.util.common.scheduling.Tasks;
@@ -21,9 +19,8 @@ public class PackSVC implements AdaptService {
   @Override
   public void onEnable() {
     String adapt = AdaptCore.platform().host().adaptVersion();
-    builds = PackBuilds.install(AdaptCore.get().assets(), adapt, Tasks::a);
-    PackDelivery.start(PackSVC::bedrockLoaders,
-        PackReleases.of(AdaptConfig.get().getPack().getReleaseUrl(), adapt, PackReleases.stockSha1(PackSVC.class)));
+    builds = PackBuilds.install(AdaptCore.get().assets(), adapt, Tasks::a, PackBuilds.stockSha1(PackSVC.class));
+    PackDelivery.start(PackSVC::bedrockLoaders, builds == null ? null : builds.release());
   }
 
   @Override

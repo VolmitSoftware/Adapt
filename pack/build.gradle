@@ -125,7 +125,7 @@ tasks.named('test', Test) {
     systemProperty('java.awt.headless', 'true')
     systemProperty('adapt.pack.assets', builtinAssets.absolutePath)
     systemProperty('adapt.pack.references', rootProject.file('adapters/client-common/src/test/resources/theme-reference').absolutePath)
-    for (String key : ['evidence', 'captures', 'font', 'vanilla']) {
+    for (String key : ['evidence', 'captures', 'font', 'vanilla', 'ledger']) {
         String value = providers.gradleProperty('pack' + key.capitalize()).orNull
         if (value != null) {
             systemProperty('adapt.pack.' + key, value)
@@ -160,7 +160,7 @@ tasks.register('languageIndex', JavaExec) {
 
 tasks.register('vanillaItems', JavaExec) {
     group = 'build'
-    description = 'Writes the vanilla item art item looks fall back to from client jars: -PlegacyJars=<1.20.1 jar>,<1.21.1 jar> -PmodernJars=<26.1.2 jar>,<26.2 jar>,<26.3 jar>'
+    description = 'Writes the vanilla item art item looks fall back to from client jars, oldest first: -PlegacyJars=<1.20.1 jar>,<1.21.1 jar> -PmodernJars=<26.1.2 jar>,<26.2 jar>,<26.3 jar>,<26.4 jar>'
     classpath = sourceSets.test.runtimeClasspath
     mainClass.set('art.arcane.adapt.pack.bake.VanillaItemIndex')
     List<String> legacyJars = (providers.gradleProperty('legacyJars').orNull ?: '').tokenize(',')
@@ -171,7 +171,7 @@ tasks.register('vanillaItems', JavaExec) {
 // The pack zips operators drop into plugins/Adapt/pack or config/adapt/pack, one per pack family, in pack/build/packs.
 tasks.register('bakeZip', JavaExec) {
     group = 'build'
-    description = 'Bakes the drop-in pack zip from the built-in content and art into pack/build/packs, with its SHA-1 beside it.'
+    description = 'Bakes the released pack zip from the built-in content and art into pack/build/packs/Adapt.Pack.zip.'
     classpath = sourceSets.test.runtimeClasspath
     mainClass.set('art.arcane.adapt.pack.runtime.PackZips')
     maxHeapSize = '2g'
@@ -179,8 +179,8 @@ tasks.register('bakeZip', JavaExec) {
     inputs.dir(builtinAssets)
     File out = layout.buildDirectory.dir('packs').get().asFile
     outputs.dir(out)
-    // The Bukkit build declares the Adapt version; every project is configured before this runs.
     doFirst {
-        args(builtinAssets.absolutePath, out.absolutePath, project(':bukkit').version.toString())
+        delete(out)
+        args(builtinAssets.absolutePath, out.absolutePath)
     }
 }

@@ -69,7 +69,7 @@ class ThirdPartyPackTest {
         assertEquals(List.of(NOVA, COMET), catalog.themes());
 
         AtomicInteger bakes = new AtomicInteger();
-        PackBuilds builds = new PackBuilds(catalog, "3.0.0", cache, new PackDrops(cache.resolve("drops")), Runnable::run, 4, (BakeRequest request) -> {
+        PackBuilds builds = new PackBuilds(catalog, "3.0.0", cache, null, null, Runnable::run, 4, (BakeRequest request) -> {
             bakes.incrementAndGet();
             return PackBake.build(request);
         });
@@ -121,7 +121,7 @@ class ThirdPartyPackTest {
             files.put("textures/gui/skill/alchemy.png", icon(0xFF7A3FA0));
             files.put("textures/gui/adaptation/alchemy/transmute.png", icon(0xFFC0A040));
             catalog.install(TestCatalogs.memory(ALCHEMY.namespace(), files), ALCHEMY.namespace());
-            PackBuilds builds = new PackBuilds(catalog, "3.0.0", cache, new PackDrops(cache.resolve("drops")), Runnable::run, 4, PackBake::build);
+            PackBuilds builds = new PackBuilds(catalog, "3.0.0", cache, null, null, Runnable::run, 4, PackBake::build);
             builds.start();
             Map<String, byte[]> pack = PackCache.unzip(builds.source().current().orElseThrow().open().readAllBytes());
             builds.stop();

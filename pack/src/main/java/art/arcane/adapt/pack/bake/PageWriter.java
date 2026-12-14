@@ -16,13 +16,16 @@ import java.util.TreeSet;
 
 /**
  * Writes pages: each baked kit layout's still layer as a glyph font, the host items that animate its moving regions (one
- * composite item per host), and the fixed art pages (tome, ledger) as glyph fonts. Region strips with the same pixels and animation are written once.
+ * composite item per host), and the fixed art pages (tome, ledger) as glyph fonts. Region strips with the same pixels and
+ * animation, and region models and host items with the same content, are written once.
  */
 final class PageWriter {
 
     private final PackFiles out;
     /** Region textures already written, by content: the same strip on another page (a fallback page's) is shared. */
     private final Map<String, String> strips = new HashMap<>();
+    /** Region models and host items already written, by content: a host drawing the same on another page names the same files. */
+    private final Map<String, String> shared = new HashMap<>();
     private final List<PackManifest.PageFont> pages = new ArrayList<>();
     private final TreeMap<String, List<Integer>> hostSlots = new TreeMap<>();
 
@@ -108,8 +111,7 @@ final class PageWriter {
             textures.addProperty("particle", ns + ":" + texture);
             JsonArray elements = new JsonArray();
             elements.add(PackJson.element(name, area, SlotGrid.x(slot), SlotGrid.y(slot), transform));
-            String modelPath = "adapt_ui/" + base + "/" + name;
-            out.put("assets/" + ns + "/models/item/" + modelPath + ".json", PackJson.json(PackJson.flatModel(textures, elements, transform)));
+            String modelPath = once(ns, "models/item/adapt_ui/" + base + "/" + name, PackJson.json(PackJson.flatModel(textures, elements, transform)));
             JsonObject part = new JsonObject();
             part.addProperty("type", "minecraft:model");
             part.addProperty("model", ns + ":item/" + modelPath);
@@ -122,9 +124,21 @@ final class PageWriter {
         JsonObject definition = new JsonObject();
         definition.add("model", model);
         definition.addProperty("oversized_in_gui", true);
-        String itemPath = "adapt_ui/" + base + "/s" + slot;
-        out.put("assets/" + ns + "/items/" + itemPath + ".json", PackJson.json(definition));
+        String itemPath = once(ns, "items/adapt_ui/" + base + "/s" + slot, PackJson.json(definition));
         return new PackManifest.Item(slot, ns + ":" + itemPath, regions, covers(host));
+    }
+
+    /**
+     * Writes {@code json} at {@code assets/<ns>/<path>.json} unless the same bytes are already written under the same folder
+     * kind; returns the id path below that kind ({@code models/item/} or {@code items/}) of the file holding them.
+     */
+    private String once(String ns, String path, byte[] json) {
+        String kind = path.startsWith("models/item/") ? "models/item/" : "items/";
+        String file = shared.computeIfAbsent(ns + ":" + kind + PackJson.sha1(json), (String key) -> {
+            out.put("assets/" + ns + "/" + path + ".json", json);
+            return path;
+        });
+        return file.substring(kind.length());
     }
 
     /** Writes a region's frame strip and its animation, and returns its texture id path. */

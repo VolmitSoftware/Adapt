@@ -25,7 +25,7 @@ public final class IconFiles {
         }
     }
 
-    static int width(byte[] png) {
+    public static int width(byte[] png) {
         return png.length < 24 ? -1 : readInt(png, 16);
     }
 

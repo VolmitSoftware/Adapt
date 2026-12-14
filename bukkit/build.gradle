@@ -92,10 +92,10 @@ def strippedAdvancementLibrary = tasks.register('strippedAdvancementLibrary', Ja
     exclude('com/fren_gor/ultimateAdvancementAPI/database/impl/MySQL.class')
 }
 
-// The stock pack's SHA-1: a server whose own pack has it sends players to the released copy (pack.releaseUrl).
+// The stock pack's SHA-1: only a server whose own pack has it serves another pack (pack.releaseUrl or a dropped zip).
 def packReleaseTask = tasks.register('packRelease') {
     dependsOn(':pack:bakeZip')
-    Provider<RegularFile> zip = project(':pack').layout.buildDirectory.file("packs/Adapt Pack v${project.version}.zip")
+    Provider<RegularFile> zip = project(':pack').layout.buildDirectory.file('packs/Adapt.Pack.zip')
     Provider<Directory> out = layout.buildDirectory.dir('generated/pack-release')
     inputs.file(zip)
     outputs.dir(out)
@@ -103,6 +103,25 @@ def packReleaseTask = tasks.register('packRelease') {
         File file = out.get().file('art/arcane/adapt/pack/release.sha1').asFile
         file.parentFile.mkdirs()
         file.text = java.security.MessageDigest.getInstance('SHA-1').digest(zip.get().asFile.bytes).encodeHex().toString() + '\n'
+    }
+}
+
+// Bukkit bakes 26.x item definitions only, so its copy of the vanilla item art leaves out the 1.20.1 and 1.21.1 models.
+def modernVanillaItemsTask = tasks.register('modernVanillaItems') {
+    File source = rootProject.file('core/src/main/resources/art/arcane/adapt/engine/item/look/vanilla-items.json')
+    Provider<Directory> out = layout.buildDirectory.dir('generated/vanilla-items')
+    inputs.file(source)
+    outputs.dir(out)
+    doLast {
+        String text = source.getText('UTF-8')
+        int legacy = text.indexOf('\n  "legacy": [')
+        int modern = text.indexOf('\n  "modern": [')
+        if (legacy < 0 || modern < legacy) {
+            throw new GradleException("${source} is not laid out as VanillaItemIndex writes it")
+        }
+        File file = out.get().file('art/arcane/adapt/engine/item/look/vanilla-items.json').asFile
+        file.parentFile.mkdirs()
+        file.setText('{' + text.substring(modern), 'UTF-8')
     }
 }
 
@@ -114,6 +133,7 @@ tasks.named('processResources').configure {
     exclude('*.toml')
     from(languageSourceManifestTask)
     from(packReleaseTask)
+    from(modernVanillaItemsTask)
 
     def pluginProperties = [
         name      : rootProject.name,

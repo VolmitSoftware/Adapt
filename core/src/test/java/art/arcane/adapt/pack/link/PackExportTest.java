@@ -88,7 +88,7 @@ class PackExportTest {
       zip.closeEntry();
     }
 
-    assertThatThrownBy(() -> PackExport.export(PackArtifact.of(bytes.toByteArray(), 84, 97), directory))
+    assertThatThrownBy(() -> PackExport.export(PackArtifact.of(bytes.toByteArray()), directory))
         .isInstanceOf(IOException.class);
     assertThat(directory.resolveSibling("escape.txt")).doesNotExist();
   }

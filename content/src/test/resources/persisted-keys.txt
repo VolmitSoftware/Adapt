@@ -1698,6 +1698,7 @@ catalog-item adapt:bound_redstone_torch
 catalog-item adapt:bound_snowball
 catalog-item adapt:brewing/tool/bandolier
 catalog-item adapt:chalk
+catalog-item adapt:chisel
 catalog-item adapt:chrono_time_bomb
 catalog-item adapt:chrono_time_bottle
 catalog-item adapt:crafting/tool/artisans_ledger

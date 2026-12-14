@@ -1,6 +1,7 @@
 package art.arcane.adapt.pack.bake;
 
 import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.engine.item.look.ItemLookFiles;
 import art.arcane.adapt.pack.layout.PackArt;
 import art.arcane.adapt.pack.manifest.PackKeys;
 import art.arcane.adapt.pack.raster.Raster;
@@ -14,12 +15,15 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.zip.CRC32;
+import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -49,10 +53,10 @@ public final class PackWriter {
      * highlight sprite for every viewer.
      */
     static final int HOVER = 0x5A6E5436;
-    private static final LocalDateTime ZIP_TIME = LocalDateTime.of(1980, 1, 1, 0, 0);
+    /** The earliest DOS time Java writes without an extended time field. */
+    private static final LocalDateTime ZIP_TIME = LocalDateTime.of(1980, 1, 1, 0, 0, 2);
 
     private final String description;
-    private final PackManifest.Build build;
     private final PackFiles out;
     private final PageWriter pageWriter;
     private final ArtWriter artWriter;
@@ -67,10 +71,11 @@ public final class PackWriter {
     private List<SkinBake.Piece> skins = List.of();
     private Raster tooltipShape;
     private PackManifest.Hud hud;
+    private List<ItemLookFiles.Overlay> itemLookOverlays = List.of();
+    private JsonObject layout;
 
-    public PackWriter(String description, PackManifest.Build build) {
+    public PackWriter(String description) {
         this.description = description;
-        this.build = build;
         out = new PackFiles();
         pageWriter = new PageWriter(out);
         artWriter = new ArtWriter(out, pageWriter);
@@ -83,18 +88,36 @@ public final class PackWriter {
             files = new TreeMap<>(files);
         }
 
-        /** The pack as a zip: entries sorted, fixed times, no directory entries. */
+        /**
+         * The pack as a zip: entries sorted, fixed times, no directory entries, and each entry's sizes and checksum in its
+         * header, so it carries neither a data descriptor nor an extended time field.
+         */
         public byte[] zip() {
             try (ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
                 try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
-                    zip.setLevel(9);
+                    zip.setLevel(Deflater.BEST_COMPRESSION);
+                    Deflater deflater = new Deflater(Deflater.BEST_COMPRESSION, true);
+                    byte[] buffer = new byte[1 << 16];
                     for (Map.Entry<String, byte[]> file : files.entrySet()) {
                         ZipEntry entry = new ZipEntry(file.getKey());
                         entry.setTimeLocal(ZIP_TIME);
+                        CRC32 crc = new CRC32();
+                        crc.update(file.getValue());
+                        entry.setCrc(crc.getValue());
+                        entry.setSize(file.getValue().length);
+                        deflater.reset();
+                        deflater.setInput(file.getValue());
+                        deflater.finish();
+                        long compressed = 0;
+                        while (!deflater.finished()) {
+                            compressed += deflater.deflate(buffer);
+                        }
+                        entry.setCompressedSize(compressed);
                         zip.putNextEntry(entry);
                         zip.write(file.getValue());
                         zip.closeEntry();
                     }
+                    deflater.end();
                 }
                 return bytes.toByteArray();
             } catch (IOException failure) {
@@ -186,52 +209,72 @@ public final class PackWriter {
     }
 
     /**
-     * Adds an item model for each icon, its greyed copy, its outlined copy for dark paper when it would sink into it, and
-     * the stack item drawing icons in layers.
+     * Adds an item definition for each icon, its greyed copy, its outlined copy for dark paper when it would sink into it,
+     * and the stack item drawing icons in layers. Art is held once: an icon whose pixels an earlier one has draws through
+     * that one's model, and a greyed or outlined copy matching earlier art is named in the manifest by the item that
+     * already draws it. Each sprite's own texture and item definition are always written, since the client mod reads the
+     * one and {@code PackSprites#itemModel} names the other.
      */
     public PackWriter icons(List<IconFiles.Icon> list) {
+        Map<String, String> models = new HashMap<>();
+        Map<String, String> items = new HashMap<>();
+        Map<String, String> stacked = new LinkedHashMap<>();
         for (IconFiles.Icon icon : list) {
             String ns = icon.namespace();
             String path = icon.path();
             out.put("assets/" + ns + "/textures/" + path + ".png", icon.png());
-            String model = ns + ":adapt_ui/" + path;
+            String own = ns + ":adapt_ui/" + path;
+            String model = iconModel(models, ns, path, icon.png());
+            out.item(ns, "adapt_ui/" + path, model, false);
+            items.putIfAbsent(PackJson.sha1(icon.png()), own);
+            stacked.put(icon.sprite(), model);
+            int slash = path.lastIndexOf('/');
+            iconFolders.add(slash < 0 ? path : path.substring(0, slash));
+            icons.add(new PackManifest.Icon(icon.sprite(), own, texture(model)));
+            byte[] dim = ArtRules.dim(Raster.decode(icon.png())).png();
+            icons.add(new PackManifest.Icon(icon.sprite() + PackArt.DIM, iconCopy(models, items, ns, path + "_dim", dim),
+                    texture(models.get(PackJson.sha1(dim)))));
+            Raster outlined = ArtRules.darkOutline(Raster.decode(icon.png()));
+            if (outlined != null) {
+                byte[] dark = outlined.png();
+                icons.add(new PackManifest.Icon(icon.sprite() + PackArt.DARK_ICON, iconCopy(models, items, ns, path + "_dark", dark),
+                        texture(models.get(PackJson.sha1(dark)))));
+            }
+        }
+        artWriter.stack(stacked);
+        return this;
+    }
+
+    /** The model drawing {@code png}: an earlier one with the same pixels, else a new one at {@code path} over the texture written there. */
+    private String iconModel(Map<String, String> models, String ns, String path, byte[] png) {
+        return models.computeIfAbsent(PackJson.sha1(png), (String sha) -> {
             JsonObject json = new JsonObject();
             json.addProperty("parent", "minecraft:item/generated");
             JsonObject textures = new JsonObject();
-            textures.addProperty("layer0", icon.sprite());
+            textures.addProperty("layer0", ns + ":" + path);
             json.add("textures", textures);
             out.put("assets/" + ns + "/models/adapt_ui/" + path + ".json", PackJson.json(json));
-            out.item(ns, "adapt_ui/" + path, model, false);
-            int slash = path.lastIndexOf('/');
-            iconFolders.add(slash < 0 ? path : path.substring(0, slash));
-            icons.add(new PackManifest.Icon(icon.sprite(), ns + ":adapt_ui/" + path, "assets/" + ns + "/textures/" + path + ".png"));
-            String dim = path + "_dim";
-            out.put("assets/" + ns + "/textures/" + dim + ".png", ArtRules.dim(Raster.decode(icon.png())).png());
-            JsonObject dimJson = new JsonObject();
-            dimJson.addProperty("parent", "minecraft:item/generated");
-            JsonObject dimTextures = new JsonObject();
-            dimTextures.addProperty("layer0", ns + ":" + dim);
-            dimJson.add("textures", dimTextures);
-            out.put("assets/" + ns + "/models/adapt_ui/" + dim + ".json", PackJson.json(dimJson));
-            out.item(ns, "adapt_ui/" + dim, ns + ":adapt_ui/" + dim, false);
-            icons.add(new PackManifest.Icon(icon.sprite() + PackArt.DIM, ns + ":adapt_ui/" + dim, "assets/" + ns + "/textures/" + dim + ".png"));
-            Raster outlined = ArtRules.darkOutline(Raster.decode(icon.png()));
-            if (outlined != null) {
-                String dark = path + "_dark";
-                out.put("assets/" + ns + "/textures/" + dark + ".png", outlined.png());
-                JsonObject darkJson = new JsonObject();
-                darkJson.addProperty("parent", "minecraft:item/generated");
-                JsonObject darkTextures = new JsonObject();
-                darkTextures.addProperty("layer0", ns + ":" + dark);
-                darkJson.add("textures", darkTextures);
-                out.put("assets/" + ns + "/models/adapt_ui/" + dark + ".json", PackJson.json(darkJson));
-                out.item(ns, "adapt_ui/" + dark, ns + ":adapt_ui/" + dark, false);
-                icons.add(new PackManifest.Icon(icon.sprite() + PackArt.DARK_ICON, ns + ":adapt_ui/" + dark,
-                        "assets/" + ns + "/textures/" + dark + ".png"));
-            }
+            return ns + ":adapt_ui/" + path;
+        });
+    }
+
+    /** The item drawing {@code png}: an earlier one with the same pixels, else a new texture, model and item at {@code path}. */
+    private String iconCopy(Map<String, String> models, Map<String, String> items, String ns, String path, byte[] png) {
+        String sha = PackJson.sha1(png);
+        String known = items.get(sha);
+        if (known != null) {
+            return known;
         }
-        artWriter.stack(list);
-        return this;
+        out.put("assets/" + ns + "/textures/" + path + ".png", png);
+        out.item(ns, "adapt_ui/" + path, iconModel(models, ns, path, png), false);
+        items.put(sha, ns + ":adapt_ui/" + path);
+        return ns + ":adapt_ui/" + path;
+    }
+
+    /** The texture file the icon model {@code model} ({@code ns:adapt_ui/<path>}) draws. */
+    private static String texture(String model) {
+        Id id = Id.parse(model);
+        return "assets/" + id.namespace() + "/textures/" + id.path().substring("adapt_ui/".length()) + ".png";
     }
 
     /**
@@ -255,14 +298,24 @@ public final class PackWriter {
         return this;
     }
 
-    /** Adds the item looks' files (see {@link PackBake#itemLooks}); none may replace a file already written. */
-    public PackWriter itemLooks(Map<String, byte[]> files) {
-        for (Map.Entry<String, byte[]> file : files.entrySet()) {
+    /**
+     * Adds the item looks' files and overlays (see {@link PackBake#itemLooks}); no file may replace one already
+     * written.
+     */
+    public PackWriter itemLooks(ItemLookFiles.Pack looks) {
+        itemLookOverlays = List.copyOf(looks.overlays());
+        for (Map.Entry<String, byte[]> file : looks.files().entrySet()) {
             if (out.has(file.getKey())) {
                 throw new IllegalStateException("An item look would replace " + file.getKey());
             }
             out.put(file.getKey(), file.getValue());
         }
+        return this;
+    }
+
+    /** The screen layout the pack is baked from, which the manifest carries for the servers drawing with it. */
+    public PackWriter layout(JsonObject json) {
+        layout = json;
         return this;
     }
 
@@ -292,9 +345,21 @@ public final class PackWriter {
         FxModels.write(out);
         atlas();
         out.put("pack.mcmeta", PackJson.json(mcmeta()));
+        Map<String, String> moved = PackCompact.compact(out.files());
+        List<PackManifest.PageFont> pages = new ArrayList<>();
+        for (PackManifest.PageFont page : pageWriter.pages()) {
+            List<PackManifest.Glyph> glyphs = new ArrayList<>();
+            for (PackManifest.Glyph glyph : page.glyphs()) {
+                String texture = moved.getOrDefault(glyph.texture(), glyph.texture());
+                glyphs.add(new PackManifest.Glyph(glyph.codepoint(), texture, glyph.x(), glyph.y(), glyph.width(), glyph.height(), glyph.ascent(),
+                        glyph.advance()));
+            }
+            pages.add(new PackManifest.PageFont(page.kit(), page.layout(), page.mode(), page.font(), page.left(), page.top(), page.pageX(),
+                    page.pageY(), glyphs, page.items(), page.unplaced()));
+        }
         String hash = PackJson.hash(out.files());
-        PackManifest manifest = new PackManifest(PackManifest.SCHEMA, SPACE_FONT, spaces, textFonts.fonts(), pageWriter.pages(),
-                pageWriter.hostSlots(), icons, artWriter.art(), artWriter.paint(), kitStyles, out.styles(), hud, hash, textFonts.condensed(), build);
+        PackManifest manifest = new PackManifest(PackManifest.SCHEMA, SPACE_FONT, spaces, textFonts.fonts(), pages,
+                pageWriter.hostSlots(), icons, artWriter.art(), artWriter.paint(), kitStyles, out.styles(), hud, hash, textFonts.condensed(), layout);
         out.put(PackManifest.PATH, manifest.toJson().getBytes(StandardCharsets.UTF_8));
         return new Built(out.files(), manifest);
     }
@@ -350,7 +415,15 @@ public final class PackWriter {
         pack.addProperty("max_format", MAX_FORMAT);
         JsonObject root = new JsonObject();
         root.add("pack", pack);
-        root.add("overlays", HudShader.overlays());
+        JsonObject overlays = HudShader.overlays();
+        for (ItemLookFiles.Overlay overlay : itemLookOverlays) {
+            JsonObject entry = new JsonObject();
+            entry.addProperty("min_format", overlay.minFormat());
+            entry.addProperty("max_format", MAX_FORMAT);
+            entry.addProperty("directory", overlay.directory());
+            overlays.getAsJsonArray("entries").add(entry);
+        }
+        root.add("overlays", overlays);
         return root;
     }
 }

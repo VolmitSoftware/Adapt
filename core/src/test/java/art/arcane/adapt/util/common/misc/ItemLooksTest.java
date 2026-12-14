@@ -28,8 +28,9 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Every mutation tool and chalk wand has a look on its own material; every look has a distinct number, a 16x16
- * texture the client mod and the pack ship, and vanilla art to fall back to in both asset formats.
+ * Every mutation tool and chalk wand has a look on its own material; every look, live or retired, has a row in the
+ * ledger that never changes, a distinct number, a 16x16 texture the client mod and the pack ship, and vanilla art to
+ * fall back to on every supported release.
  */
 class ItemLooksTest {
   private static final Path TEXTURES = Path.of("../adapters/client-common/src/main/resources/assets/adapt/textures/item");
@@ -59,17 +60,27 @@ class ItemLooksTest {
   }
 
   @Test
-  void existingLooksKeepTheirNumbers() {
-    assertThat(ItemLooks.number("tool-agility-grappling-line")).isEqualTo(4_902_900);
-    assertThat(ItemLooks.number("tool-excavation-grading-stakes")).isEqualTo(4_902_906);
-    assertThat(ItemLooks.number("chalk-arc-bow")).isEqualTo(4_902_923);
-    assertThat(ItemLooks.number("experience-orb")).isEqualTo(4_902_925);
+  void theLedgerOnlyEverGrows() {
+    List<ItemLook> ledger = ItemLookLedger.rows();
+    List<ItemLook> drawn = ItemLooks.drawn();
+    assertThat(ledger.stream().filter((ItemLook row) -> !drawn.contains(row)).toList())
+        .as("ledger rows no look matches any more: an entry never changes, retire it and add a new one").isEmpty();
+    assertThat(drawn.stream().filter((ItemLook look) -> !ledger.contains(look)).toList())
+        .as("looks without a ledger row: append one to " + ItemLookLedger.RESOURCE).isEmpty();
+    assertThat(ledger.stream().map(ItemLook::number).distinct().count()).as("ledger numbers").isEqualTo(ledger.size());
+  }
+
+  @Test
+  void aRetiredLookIsNoLongerStamped() {
+    for (ItemLook retired : ItemLooks.RETIRED) {
+      assertThat(ItemLooks.number(retired.id().path())).as(retired.toString()).isNotEqualTo(retired.number());
+    }
   }
 
   @Test
   void numbersAreDistinctAndExactAsFloats() {
     Set<Integer> numbers = new HashSet<>();
-    for (ItemLook look : ItemLooks.LOOKS) {
+    for (ItemLook look : ItemLooks.drawn()) {
       assertThat(numbers.add(look.number())).as(look.id().toString()).isTrue();
       assertThat((int) (float) look.number()).as("custom model data as a float on 26.x").isEqualTo(look.number());
       assertThat(look.number()).as("built-in numbers stay below the addon range").isLessThan(ItemLooks.ADDON_FIRST);
@@ -79,7 +90,7 @@ class ItemLooksTest {
   @Test
   void everyLookHasASixteenPixelTexture() throws IOException {
     List<String> wrong = new ArrayList<>();
-    for (ItemLook look : ItemLooks.LOOKS) {
+    for (ItemLook look : ItemLooks.drawn()) {
       Path png = TEXTURES.resolve(look.id().path() + ".png");
       int[] size = Files.isRegularFile(png) ? PngImages.size(Files.readAllBytes(png)) : null;
       if (size == null || size[0] != 16 || size[1] != 16) {
@@ -90,30 +101,21 @@ class ItemLooksTest {
   }
 
   @Test
-  void everyLookIsGeneratedForEveryVersionFamily() {
-    for (ItemLookFiles.Family family : ItemLookFiles.Family.values()) {
-      Map<String, byte[]> files = ItemLookFiles.files(family, ItemLooks.LOOKS, VanillaItems.builtin());
-      String folder = family == ItemLookFiles.Family.MODERN ? "items/" : "models/item/";
-      for (ItemLook look : ItemLooks.LOOKS) {
-        assertThat(files).as(family + " model of " + look.id()).containsKey(look.modelPath());
-        String material = "assets/minecraft/" + folder + look.material().path() + ".json";
-        assertThat(files).as(family + " " + look.material()).containsKey(material);
-        String marker = family == ItemLookFiles.Family.MODERN ? "\"threshold\": " : "\"custom_model_data\": ";
-        assertThat(new String(files.get(material))).as(family + " " + look.id()).contains(marker + look.number());
-      }
-    }
-  }
-
-  @Test
-  void noLookSitsOnAnItemWhoseVanillaArtDiffersBetweenVersions() {
+  void everyLookIsGeneratedForEveryRelease() {
     VanillaItems vanilla = VanillaItems.builtin();
-    List<String> wrong = new ArrayList<>();
-    for (ItemLook look : ItemLooks.LOOKS) {
-      if (look.material().isMinecraft() && vanilla.varies(look.material().path())) {
-        wrong.add(look.id().path() + " on " + look.material());
+    for (ItemLookFiles.Family family : ItemLookFiles.Family.values()) {
+      for (VanillaItems.Release release : vanilla.releases(family)) {
+        Map<String, byte[]> files = ItemLookFiles.files(release, ItemLooks.drawn(), vanilla);
+        String folder = family == ItemLookFiles.Family.MODERN ? "items/" : "models/item/";
+        String marker = family == ItemLookFiles.Family.MODERN ? "\"threshold\": " : "\"custom_model_data\": ";
+        for (ItemLook look : ItemLooks.drawn()) {
+          assertThat(files).as(release + " model of " + look.id()).containsKey(look.modelPath());
+          String material = "assets/minecraft/" + folder + look.material().path() + ".json";
+          assertThat(files).as(release + " " + look.material()).containsKey(material);
+          assertThat(new String(files.get(material))).as(release + " " + look.id()).contains(marker + look.number());
+        }
       }
     }
-    assertThat(wrong).as("looks whose vanilla fallback only one client version can read").isEmpty();
   }
 
   @Test

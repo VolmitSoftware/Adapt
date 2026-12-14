@@ -74,8 +74,8 @@ final class NeighborFixtures {
     Map<String, byte[]> files = new LinkedHashMap<>();
     files.put("pack.mcmeta", META.getBytes(StandardCharsets.UTF_8));
     files.put("assets/minecraft/shaders/core/rendertype_text.vsh", ADAPT_SHADER.getBytes(StandardCharsets.UTF_8));
-    files.putAll(ItemLookFiles.files(ItemLookFiles.Family.MODERN, ItemLooks.LOOKS, VanillaItems.builtin()));
-    return PackArtifact.of(zip(files), 84, 97);
+    files.putAll(ItemLookFiles.pack(ItemLooks.drawn(), VanillaItems.builtin()).files());
+    return PackArtifact.of(zip(files));
   }
 
   /** Writes a pack zip with {@code files} and a {@code pack.mcmeta} to {@code target}. */
@@ -96,7 +96,7 @@ final class NeighborFixtures {
     return target;
   }
 
-  private static byte[] zip(Map<String, byte[]> files) {
+  static byte[] zip(Map<String, byte[]> files) {
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
     try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
       for (Map.Entry<String, byte[]> file : files.entrySet()) {

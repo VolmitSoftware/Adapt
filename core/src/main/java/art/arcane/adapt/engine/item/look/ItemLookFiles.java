@@ -14,22 +14,29 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
  * The resource files that draw item looks, generated from the looks alone: per look its model
  * {@code <namespace>:item/<path>} over its texture, and per vanilla material one file that keeps vanilla's own art
  * except for the looks' numbers. {@link Family#LEGACY} (1.20.1, 1.21.1) overrides the material's item model with
- * {@code custom_model_data} predicates; {@link Family#MODERN} (26.x, the mod's and the pack's) replaces its item
- * definition with a {@code range_dispatch} on custom model data. A number just past a look's falls back to vanilla, so a
- * stack another plugin numbered higher keeps its vanilla art. A material vanilla does not have gets no file. The same
- * looks give the same bytes.
+ * {@code custom_model_data} predicates; {@link Family#MODERN} (26.x) replaces its item definition with a
+ * {@code range_dispatch} on custom model data. A number just past a look's falls back to vanilla, so a stack another
+ * plugin numbered higher keeps its vanilla art. A material vanilla does not have gets no file. The same looks give the
+ * same bytes.
+ * <p>The client mod draws one release's files ({@link #files}); the resource pack, which every 26.x client reads, holds
+ * the oldest 26.x release's files plus one overlay per later release with the material files whose vanilla art that
+ * release changed ({@link #pack}).
  */
 public final class ItemLookFiles {
+  /** The pack's overlay folders: this, then the first pack format the overlay applies to. */
+  public static final String OVERLAY = "adapt_items_";
   private static final Gson PRETTY = new GsonBuilder().disableHtmlEscaping().setPrettyPrinting().create();
+  private static final String DEFINITIONS = "assets/minecraft/items/";
 
   /** Which asset format a client version reads. */
   public enum Family {
@@ -37,49 +44,96 @@ public final class ItemLookFiles {
     MODERN
   }
 
+  /** A pack overlay folder that applies from pack format {@code minFormat} up to the pack's highest. */
+  public record Overlay(String directory, int minFormat) {
+  }
+
+  /** The pack's files, overlay folders included, and its overlays from the oldest to the newest. */
+  public record Pack(Map<String, byte[]> files, List<Overlay> overlays) {
+  }
+
   private ItemLookFiles() {
   }
 
   /**
-   * Writes the built-in looks' files for one family below a resources folder, for the mod build.
-   * <p>Usage: {@code ItemLookFiles <legacy|modern> <out dir>}.
+   * Writes the built-in looks' files for one Minecraft release below a resources folder, for the mod build.
+   * <p>Usage: {@code ItemLookFiles <minecraft version> <out dir>}.
    */
   public static void main(String[] args) throws IOException {
     if (args.length != 2) {
-      throw new IllegalArgumentException("usage: ItemLookFiles <legacy|modern> <out dir>");
+      throw new IllegalArgumentException("usage: ItemLookFiles <minecraft version> <out dir>");
     }
-    Family family = Family.valueOf(args[0].toUpperCase(Locale.ROOT));
+    VanillaItems vanilla = VanillaItems.builtin();
     Path out = Path.of(args[1]);
-    for (Map.Entry<String, byte[]> file : files(family, ItemLooks.LOOKS, VanillaItems.builtin()).entrySet()) {
+    for (Map.Entry<String, byte[]> file : files(vanilla.release(args[0]), ItemLooks.drawn(), vanilla).entrySet()) {
       Path target = out.resolve(file.getKey());
       Files.createDirectories(target.getParent());
       Files.write(target, file.getValue());
     }
   }
 
-  /** Every model and material file {@code looks} need in {@code family}, by resource pack path. */
-  public static Map<String, byte[]> files(Family family, List<ItemLook> looks, VanillaItems vanilla) {
+  /**
+   * Every model and material file {@code looks} need on {@code release}, by resource pack path. Where two looks share
+   * a model path the earlier one's model is written.
+   */
+  public static Map<String, byte[]> files(VanillaItems.Release release, List<ItemLook> looks, VanillaItems vanilla) {
     TreeMap<String, byte[]> files = new TreeMap<>();
-    TreeMap<Id, List<ItemLook>> byMaterial = new TreeMap<>();
-    for (ItemLook look : looks) {
-      byMaterial.computeIfAbsent(look.material(), (Id ignored) -> new ArrayList<>()).add(look);
-    }
-    for (Map.Entry<Id, List<ItemLook>> material : byMaterial.entrySet()) {
-      List<ItemLook> sorted = new ArrayList<>(material.getValue());
-      sorted.sort(Comparator.comparingInt(ItemLook::number));
+    Set<Id> drawn = new HashSet<>();
+    for (Map.Entry<Id, List<ItemLook>> material : byMaterial(looks).entrySet()) {
       String item = material.getKey().path();
-      JsonObject file = !material.getKey().isMinecraft() ? null
-          : family == Family.MODERN ? definition(item, sorted, vanilla) : overrides(item, sorted, vanilla);
-      if (file == null) {
-        continue;
+      JsonObject file = null;
+      if (material.getKey().isMinecraft() && release.family() == Family.MODERN) {
+        JsonObject vanillaDefinition = vanilla.definition(item, release);
+        file = vanillaDefinition == null ? null : definition(material.getValue(), vanillaDefinition);
+      } else if (material.getKey().isMinecraft()) {
+        file = overrides(item, material.getValue(), vanilla.model(item, release));
       }
-      String folder = family == Family.MODERN ? "items/" : "models/item/";
-      files.put("assets/minecraft/" + folder + item + ".json", bytes(file));
-      for (ItemLook look : sorted) {
-        files.put(look.modelPath(), bytes(model(look)));
+      if (file != null) {
+        String folder = release.family() == Family.MODERN ? DEFINITIONS : "assets/minecraft/models/item/";
+        files.put(folder + item + ".json", bytes(file));
+        drawn.add(material.getKey());
+      }
+    }
+    for (ItemLook look : looks) {
+      if (drawn.contains(look.material())) {
+        files.putIfAbsent(look.modelPath(), bytes(model(look)));
       }
     }
     return files;
+  }
+
+  /**
+   * The resource pack's files for {@code looks}: {@link #files} on the oldest 26.x release, then for each later release
+   * an overlay holding the definitions of the materials whose vanilla definition changed in that release. The overlays
+   * are listed oldest first, so on a client where several apply the newest one wins.
+   */
+  public static Pack pack(List<ItemLook> looks, VanillaItems vanilla) {
+    List<VanillaItems.Release> releases = vanilla.releases(Family.MODERN);
+    TreeMap<String, byte[]> files = new TreeMap<>(files(releases.get(0), looks, vanilla));
+    List<Overlay> overlays = new ArrayList<>();
+    TreeMap<Id, List<ItemLook>> byMaterial = byMaterial(looks);
+    Set<Id> drawn = new HashSet<>();
+    for (int index = 1; index < releases.size(); index++) {
+      VanillaItems.Release release = releases.get(index);
+      Overlay overlay = new Overlay(OVERLAY + release.format(), release.format());
+      for (Map.Entry<Id, List<ItemLook>> material : byMaterial.entrySet()) {
+        String item = material.getKey().path();
+        JsonObject now = material.getKey().isMinecraft() ? vanilla.definition(item, release) : null;
+        if (now != null && !now.equals(vanilla.definition(item, releases.get(index - 1)))) {
+          files.put(overlay.directory() + "/" + DEFINITIONS + item + ".json", bytes(definition(material.getValue(), now)));
+          drawn.add(material.getKey());
+          if (!overlays.contains(overlay)) {
+            overlays.add(overlay);
+          }
+        }
+      }
+    }
+    for (ItemLook look : looks) {
+      if (drawn.contains(look.material())) {
+        files.putIfAbsent(look.modelPath(), bytes(model(look)));
+      }
+    }
+    return new Pack(files, overlays);
   }
 
   /** The model of one look: its parent and its texture as layer 0. */
@@ -92,11 +146,7 @@ public final class ItemLookFiles {
     return model;
   }
 
-  private static JsonObject definition(String item, List<ItemLook> looks, VanillaItems vanilla) {
-    JsonObject definition = vanilla.definition(item);
-    if (definition == null) {
-      return null;
-    }
+  private static JsonObject definition(List<ItemLook> looks, JsonObject definition) {
     JsonElement fallback = definition.get("model");
     JsonArray entries = new JsonArray();
     for (int index = 0; index < looks.size(); index++) {
@@ -125,6 +175,18 @@ public final class ItemLookFiles {
     return generated;
   }
 
+  /** The looks by material, each material's sorted by number. */
+  private static TreeMap<Id, List<ItemLook>> byMaterial(List<ItemLook> looks) {
+    TreeMap<Id, List<ItemLook>> byMaterial = new TreeMap<>();
+    for (ItemLook look : looks) {
+      byMaterial.computeIfAbsent(look.material(), (Id ignored) -> new ArrayList<>()).add(look);
+    }
+    for (List<ItemLook> sorted : byMaterial.values()) {
+      sorted.sort(Comparator.comparingInt(ItemLook::number));
+    }
+    return byMaterial;
+  }
+
   private static JsonObject entry(int threshold, JsonElement model) {
     JsonObject entry = new JsonObject();
     entry.addProperty("threshold", threshold);
@@ -132,8 +194,7 @@ public final class ItemLookFiles {
     return entry;
   }
 
-  private static JsonObject overrides(String item, List<ItemLook> looks, VanillaItems vanilla) {
-    JsonObject model = vanilla.model(item);
+  private static JsonObject overrides(String item, List<ItemLook> looks, JsonObject model) {
     if (model == null) {
       return null;
     }

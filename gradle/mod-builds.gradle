@@ -12,7 +12,7 @@ modPlatforms.each { String loader, String platform ->
             workingDir(projectDir)
             List<String> arguments = [new File(projectDir, System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows') ? 'gradlew.bat' : 'gradlew').absolutePath,
                 '-p', "adapters/${loader}", '--project-cache-dir', file("adapters/${loader}/build/gradle-cache/${target}").absolutePath,
-                '--no-daemon', '--console=plain', '--max-workers=2', 'build', "-PminecraftVersion=${target}".toString()]
+                '--no-daemon', '--console=plain', 'build', "-PminecraftVersion=${target}".toString()]
             for (String key : ['adaptVersion', 'includeCoreSources']) {
                 String value = providers.gradleProperty(key).orNull
                 if (value != null) {

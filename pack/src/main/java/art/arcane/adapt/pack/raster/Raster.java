@@ -1,9 +1,10 @@
 package art.arcane.adapt.pack.raster;
 
+import art.arcane.adapt.engine.asset.PngImages;
+
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Arrays;
@@ -179,14 +180,6 @@ public final class Raster {
 
     /** The raster as a PNG; the same pixels always give the same bytes. */
     public byte[] png() {
-        try {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            if (!ImageIO.write(image(), "png", out)) {
-                throw new IllegalStateException("no PNG writer");
-            }
-            return out.toByteArray();
-        } catch (IOException failure) {
-            throw new UncheckedIOException(failure);
-        }
+        return PngImages.encode(width, height, pixels);
     }
 }

@@ -4,7 +4,6 @@ import art.arcane.adapt.client.assets.ReceivedAssets;
 import art.arcane.adapt.client.protocol.AssetRef;
 import art.arcane.adapt.engine.asset.AssetHashes;
 import art.arcane.adapt.engine.asset.PngImages;
-import art.arcane.adapt.engine.item.look.ItemLookFiles;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.misc.ItemLooks;
 import org.junit.jupiter.api.Test;
@@ -28,10 +27,12 @@ class ItemLookPackTest {
     private static final byte[] ICON = PngImages.encode(16, 16, new int[16 * 16]);
     private static final byte[] LARGE = PngImages.encode(32, 32, new int[32 * 32]);
     private static final String WAND = "example:item/wand";
+    private static final String MODERN = "26.4";
+    private static final String LEGACY = "1.21.1";
 
     @Test
     void receivedLooksDrawOnTheirMaterialBesideTheBuiltInOnes() {
-        Map<String, byte[]> files = ItemLookPack.build(ItemLookFiles.Family.MODERN, Map.of(LOOK, LOOK_JSON, TEXTURE, ICON));
+        Map<String, byte[]> files = ItemLookPack.build(MODERN, Map.of(LOOK, LOOK_JSON, TEXTURE, ICON));
 
         assertArrayEquals(ICON, files.get("assets/example/textures/item/wand.png"));
         assertTrue(text(files, "assets/example/models/item/wand.json").contains("minecraft:item/handheld"));
@@ -44,7 +45,7 @@ class ItemLookPackTest {
 
     @Test
     void legacyClientsGetItemModelOverrides() {
-        Map<String, byte[]> files = ItemLookPack.build(ItemLookFiles.Family.LEGACY, Map.of(LOOK, LOOK_JSON, TEXTURE, ICON));
+        Map<String, byte[]> files = ItemLookPack.build(LEGACY, Map.of(LOOK, LOOK_JSON, TEXTURE, ICON));
 
         assertTrue(text(files, "assets/minecraft/models/item/stick.json").contains(WAND));
         assertFalse(files.containsKey("assets/minecraft/items/stick.json"));
@@ -52,19 +53,19 @@ class ItemLookPackTest {
 
     @Test
     void looksTheServerWouldRejectAreLeftOut() {
-        assertEquals(Map.of(), ItemLookPack.build(ItemLookFiles.Family.MODERN, Map.of()));
-        assertEquals(Map.of(), ItemLookPack.build(ItemLookFiles.Family.MODERN, Map.of(LOOK, LOOK_JSON)));
-        assertEquals(Map.of(), ItemLookPack.build(ItemLookFiles.Family.MODERN, Map.of(LOOK, LOOK_JSON, TEXTURE, LARGE)));
-        assertEquals(Map.of(), ItemLookPack.build(ItemLookFiles.Family.MODERN,
+        assertEquals(Map.of(), ItemLookPack.build(MODERN, Map.of()));
+        assertEquals(Map.of(), ItemLookPack.build(MODERN, Map.of(LOOK, LOOK_JSON)));
+        assertEquals(Map.of(), ItemLookPack.build(MODERN, Map.of(LOOK, LOOK_JSON, TEXTURE, LARGE)));
+        assertEquals(Map.of(), ItemLookPack.build(MODERN,
                 Map.of(LOOK, "{}".getBytes(StandardCharsets.UTF_8), TEXTURE, ICON)));
-        assertEquals(Map.of(), ItemLookPack.build(ItemLookFiles.Family.MODERN,
+        assertEquals(Map.of(), ItemLookPack.build(MODERN,
                 Map.of("adapt:looks/wand.json", LOOK_JSON, "adapt:textures/item/wand.png", ICON)));
     }
 
     @Test
     void theClientReloadsOnceWhenLooksSettleAndOnceWhenTheyAreDropped() {
         List<String> reloads = new ArrayList<>();
-        ItemLookPack pack = new ItemLookPack(ItemLookFiles.Family.MODERN, () -> reloads.add("reload"));
+        ItemLookPack pack = new ItemLookPack(MODERN, () -> reloads.add("reload"));
         ReceivedAssets assets = new ReceivedAssets();
 
         pack.tick(assets);

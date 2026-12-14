@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.item.look;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -10,35 +11,43 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 /**
- * Vanilla's own art for every item, which a generated item look falls back to: the 26.x item definitions and the
- * 1.20.1/1.21.1 item models, read from {@value #RESOURCE} (written by the pack project's {@code vanillaItems} task). A
- * file that only names its own texture or block model is stored as one word: {@code item}, {@code handheld} or
- * {@code block}.
+ * Vanilla's own art for every item, which a generated item look falls back to: the 1.20.1/1.21.1 item models and the
+ * 26.x item definitions of every client release Adapt supports, read from {@value #RESOURCE} (written by the pack
+ * project's {@code vanillaItems} task). The oldest release of each family is stored whole, every later one only with
+ * the files it adds, changes or drops; the Bukkit jar's copy holds the 26.x releases only. A file that only names its own
+ * texture or block model is stored as one word:
+ * {@code item}, {@code handheld} or {@code block}.
  */
 public final class VanillaItems {
   public static final String RESOURCE = "art/arcane/adapt/engine/item/look/vanilla-items.json";
   public static final String LEGACY = "legacy";
   public static final String MODERN = "modern";
-  public static final String VARIES = "varies";
+  public static final String VERSION = "version";
+  public static final String FORMAT = "format";
+  public static final String ITEMS = "items";
   private static final Gson COMPACT = new GsonBuilder().disableHtmlEscaping().create();
   private static final String ITEM = "item";
   private static final String HANDHELD = "handheld";
   private static final String BLOCK = "block";
   private static volatile VanillaItems builtin;
 
-  private final JsonObject legacy;
-  private final JsonObject modern;
-  private final Set<String> varies;
+  /** One client release: its Minecraft version, its resource pack format and the asset format it reads. */
+  public record Release(String version, int format, ItemLookFiles.Family family) {
+  }
 
-  private VanillaItems(JsonObject legacy, JsonObject modern, Set<String> varies) {
-    this.legacy = legacy;
-    this.modern = modern;
-    this.varies = varies;
+  /** A release and the files it adds, changes or drops (as JSON null) against the release before it. */
+  private record Stage(Release release, JsonObject items) {
+  }
+
+  private final List<Stage> stages;
+
+  private VanillaItems(List<Stage> stages) {
+    this.stages = List.copyOf(stages);
   }
 
   /** The snapshot on the class path. */
@@ -60,25 +69,47 @@ public final class VanillaItems {
 
   public static VanillaItems read(InputStream stream) throws IOException {
     JsonObject root = JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
-    Set<String> varies = new HashSet<>();
-    for (JsonElement item : root.getAsJsonArray(VARIES)) {
-      varies.add(item.getAsString());
+    List<Stage> stages = new ArrayList<>();
+    stages(root.getAsJsonArray(LEGACY), ItemLookFiles.Family.LEGACY, stages);
+    stages(root.getAsJsonArray(MODERN), ItemLookFiles.Family.MODERN, stages);
+    return new VanillaItems(stages);
+  }
+
+  private static void stages(JsonArray releases, ItemLookFiles.Family family, List<Stage> stages) {
+    if (releases == null) {
+      return;
     }
-    return new VanillaItems(root.getAsJsonObject(LEGACY), root.getAsJsonObject(MODERN), Set.copyOf(varies));
+    for (JsonElement element : releases) {
+      JsonObject release = element.getAsJsonObject();
+      stages.add(new Stage(new Release(release.get(VERSION).getAsString(), release.get(FORMAT).getAsInt(), family),
+          release.getAsJsonObject(ITEMS)));
+    }
   }
 
-  /**
-   * Whether the clients of one family ship different art for {@code item}. Only the oldest client's file is stored,
-   * and a newer client may not be able to read it (26.2 dropped the {@code bed} special model, 26.3 the
-   * {@code map_color} tint), so no look may fall back to it.
-   */
-  public boolean varies(String item) {
-    return varies.contains(item);
+  /** Every release of {@code family}, oldest first. */
+  public List<Release> releases(ItemLookFiles.Family family) {
+    List<Release> releases = new ArrayList<>();
+    for (Stage stage : stages) {
+      if (stage.release().family() == family) {
+        releases.add(stage.release());
+      }
+    }
+    return releases;
   }
 
-  /** The 26.x item definition of {@code item}, or null for an item 26.x does not have. */
-  public JsonObject definition(String item) {
-    JsonElement stored = modern.get(item);
+  /** The release of Minecraft {@code version}. */
+  public Release release(String version) {
+    for (Stage stage : stages) {
+      if (stage.release().version().equals(version)) {
+        return stage.release();
+      }
+    }
+    throw new IllegalArgumentException("No vanilla items for Minecraft " + version);
+  }
+
+  /** The 26.x item definition of {@code item} in {@code release}, or null for an item that release does not have. */
+  public JsonObject definition(String item, Release release) {
+    JsonElement stored = stored(item, release, ItemLookFiles.Family.MODERN);
     if (stored == null) {
       return null;
     }
@@ -88,14 +119,12 @@ public final class VanillaItems {
     JsonObject model = new JsonObject();
     model.addProperty("type", "minecraft:model");
     model.addProperty("model", "minecraft:" + (BLOCK.equals(stored.getAsString()) ? "block/" : "item/") + item);
-    JsonObject definition = new JsonObject();
-    definition.add("model", model);
-    return definition;
+    return wrap(model);
   }
 
-  /** The 1.20.1/1.21.1 item model of {@code item}, or null for an item those versions do not have. */
-  public JsonObject model(String item) {
-    JsonElement stored = legacy.get(item);
+  /** The 1.20.1/1.21.1 item model of {@code item} in {@code release}, or null for an item that release does not have. */
+  public JsonObject model(String item, Release release) {
+    JsonElement stored = stored(item, release, ItemLookFiles.Family.LEGACY);
     if (stored == null) {
       return null;
     }
@@ -113,6 +142,26 @@ public final class VanillaItems {
     textures.addProperty("layer0", "minecraft:item/" + item);
     model.add("textures", textures);
     return model;
+  }
+
+  /** The newest file stored for {@code item} up to {@code release}, or null when that release has none. */
+  private JsonElement stored(String item, Release release, ItemLookFiles.Family family) {
+    if (release.family() != family) {
+      throw new IllegalArgumentException("Minecraft " + release.version() + " reads " + release.family() + " item files");
+    }
+    JsonElement stored = null;
+    for (Stage stage : stages) {
+      if (stage.release().family() != family) {
+        continue;
+      }
+      if (stage.items().has(item)) {
+        stored = stage.items().get(item);
+      }
+      if (stage.release().equals(release)) {
+        return stored == null || stored.isJsonNull() ? null : stored;
+      }
+    }
+    throw new IllegalArgumentException("No vanilla items for Minecraft " + release.version());
   }
 
   /** How the snapshot stores the 26.x definition {@code definition} of {@code item}: one word or compact JSON. */

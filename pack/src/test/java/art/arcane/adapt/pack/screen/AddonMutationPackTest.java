@@ -32,7 +32,6 @@ import art.arcane.adapt.pack.layout.PackLayoutReader;
 import art.arcane.adapt.pack.manifest.PackManifestReader;
 import art.arcane.adapt.pack.menu.PackMenuHost;
 import art.arcane.adapt.pack.runtime.PackBuilds;
-import art.arcane.adapt.pack.runtime.PackDrops;
 import art.arcane.adapt.pack.surface.SlotLook;
 import art.arcane.adapt.pack.surface.TitleRun;
 import art.arcane.adapt.pack.text.LegacyText;
@@ -96,7 +95,7 @@ class AddonMutationPackTest {
     try (TestAdapt adapt = TestAdapt.start(platform, List.of(SkillPickaxes.class))) {
       adapt.core().assetInstaller().install(TestCatalogs.builtinBundle(Set.of("pickaxe")), Id.ADAPT);
       AdaptPlayer profile = adapt.join(player);
-      PackBuilds builds = new PackBuilds(adapt.core().assets(), "3.0.0", cache, new PackDrops(cache.resolve("drops")), Runnable::run, 4, PackBake::build);
+      PackBuilds builds = new PackBuilds(adapt.core().assets(), "3.0.0", cache, null, null, Runnable::run, 4, PackBake::build);
       builds.start();
       AddonHandle orbit = AdaptApi.addons().install(new OrbitAddon());
       try {
@@ -150,7 +149,7 @@ class AddonMutationPackTest {
     try (TestAdapt adapt = TestAdapt.start(platform, List.of(SkillPickaxes.class))) {
       adapt.core().assetInstaller().install(TestCatalogs.builtinBundle(Set.of("pickaxe")), Id.ADAPT);
       AdaptPlayer profile = adapt.join(player);
-      PackBuilds builds = new PackBuilds(adapt.core().assets(), "3.0.0", cache, new PackDrops(cache.resolve("drops")), Runnable::run, 4, PackBake::build);
+      PackBuilds builds = new PackBuilds(adapt.core().assets(), "3.0.0", cache, null, null, Runnable::run, 4, PackBake::build);
       builds.start();
       AddonHandle orbit = AdaptApi.addons().install(new OrbitAddon());
       try {

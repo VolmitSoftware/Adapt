@@ -32,13 +32,14 @@ public final class ItemLookPack {
     private static final String JSON = ".json";
     private static final int TEXTURE_SIZE = 16;
 
-    private final ItemLookFiles.Family family;
+    private final String version;
     private final Runnable reload;
     private volatile Map<String, byte[]> files = Map.of();
     private int seen = -1;
 
-    public ItemLookPack(ItemLookFiles.Family family, Runnable reload) {
-        this.family = Objects.requireNonNull(family, "family");
+    /** The pack of a client on Minecraft {@code version}. */
+    public ItemLookPack(String version, Runnable reload) {
+        this.version = Objects.requireNonNull(version, "version");
         this.reload = Objects.requireNonNull(reload, "reload");
     }
 
@@ -53,7 +54,7 @@ public final class ItemLookPack {
         for (String resource : assets.resources()) {
             received.put(resource, assets.bytes(resource));
         }
-        Map<String, byte[]> next = build(family, received);
+        Map<String, byte[]> next = build(version, received);
         if (!same(files, next)) {
             files = next;
             reload.run();
@@ -89,14 +90,15 @@ public final class ItemLookPack {
 
     /**
      * The pack's files for {@code received} (resource id to bytes): empty unless an addon look there has a 16x16
-     * texture {@code <namespace>:textures/item/<path>.png} and a number no look before it has, as the server accepts them.
+     * texture {@code <namespace>:textures/item/<path>.png} and a number no look before it has, as the server accepts them,
+     * in the asset format and over the vanilla art of Minecraft {@code version}.
      */
-    public static Map<String, byte[]> build(ItemLookFiles.Family family, Map<String, byte[]> received) {
+    public static Map<String, byte[]> build(String version, Map<String, byte[]> received) {
         Set<Integer> taken = new HashSet<>();
-        for (ItemLook look : ItemLooks.LOOKS) {
+        for (ItemLook look : ItemLooks.drawn()) {
             taken.add(look.number());
         }
-        List<ItemLook> looks = new ArrayList<>(ItemLooks.LOOKS);
+        List<ItemLook> looks = new ArrayList<>(ItemLooks.drawn());
         Map<String, byte[]> textures = new TreeMap<>();
         for (Map.Entry<String, byte[]> file : new TreeMap<>(received).entrySet()) {
             Id id = lookId(file.getKey());
@@ -119,7 +121,8 @@ public final class ItemLookPack {
         if (textures.isEmpty()) {
             return Map.of();
         }
-        Map<String, byte[]> built = new TreeMap<>(ItemLookFiles.files(family, looks, VanillaItems.builtin()));
+        VanillaItems vanilla = VanillaItems.builtin();
+        Map<String, byte[]> built = new TreeMap<>(ItemLookFiles.files(vanilla.release(version), looks, vanilla));
         built.putAll(textures);
         return Collections.unmodifiableMap(built);
     }

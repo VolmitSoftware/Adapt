@@ -59,7 +59,7 @@ class SkinPageTest {
       codepoint++;
     }
     PackManifest manifest = new PackManifest(sample.format(), sample.title(), sample.titleX(), sample.shift(), sample.rows(), sample.pages(),
-        sample.hostSlots(), sample.items(), sample.tooltips(), paint, sample.hudGlyphs(), sample.toastModels(), sample.condensed());
+        sample.hostSlots(), sample.items(), sample.tooltips(), paint, sample.hudGlyphs(), sample.toastModels(), sample.condensed(), sample.layout());
     return new PackResources(manifest, PackLayoutReader.builtIn(), PackFontMetrics.vanilla());
   }
 

@@ -22,7 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class KitOrnamentTest {
-    private static final PackManifest.Build UNSTAMPED = new PackManifest.Build(PackBake.VERSION, "", "");
 
     @Test
     void everyKitGetsAnOrnamentThatFitsAndReadsOnThePaper() {
@@ -88,7 +87,7 @@ class KitOrnamentTest {
 
     @Test
     void builtPackPaintsEveryKitsOrnamentAndMutateFaceOnEveryRow() {
-        PackWriter writer = new PackWriter("test", UNSTAMPED);
+        PackWriter writer = new PackWriter("test");
         Raster ribbon = new Raster(KitBake.RIBBON_WIDTH, KitBake.RIBBON_HEIGHT);
         for (int index = 0; index < ribbon.pixels().length; index++) {
             ribbon.pixels()[index] = 0xFF000000;

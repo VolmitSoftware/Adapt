@@ -101,6 +101,22 @@ class PackManifestReaderTest {
   }
 
   @Test
+  void unknownFieldsAreSkippedAndTheShippedLayoutIsUsed() {
+    com.google.gson.JsonObject layout = PackLayoutReader.builtInJson();
+    layout.getAsJsonObject("screens").getAsJsonObject("skills").getAsJsonObject("text").getAsJsonObject("crumbs").addProperty("y", 7);
+    layout.addProperty("later", "field");
+    String json = "{\"schema\":2,\"spaceFont\":\"adapt:ui/space\",\"spaces\":{\"57344\":1,\"57345\":-1},\"later\":{\"x\":[1,2]},"
+        + "\"paint\":[{\"key\":\"k\",\"font\":\"adapt:ui/paint\",\"codepoint\":57400,\"x\":1,\"y\":2,\"width\":3,\"height\":4,\"advance\":5,"
+        + "\"later\":true}],\"layout\":" + layout + "}";
+
+    PackManifest read = PackManifestReader.read(new StringReader(json));
+
+    assertThat(read.paint("k")).isEqualTo(new PackManifest.PaintArt("adapt:ui/paint", Character.toString(57400), 1, 5));
+    assertThat(read.layout().screen("skills", true).text().get("crumbs").y()).isEqualTo(7);
+    assertThat(PackSamples.manifest().layout()).isEqualTo(PackLayoutReader.builtIn());
+  }
+
+  @Test
   void otherSchemasAreRefused() {
     assertThatThrownBy(() -> PackManifestReader.read(new StringReader("{\"schema\": 1}")))
         .isInstanceOf(IllegalArgumentException.class);

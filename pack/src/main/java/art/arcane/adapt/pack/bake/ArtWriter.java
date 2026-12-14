@@ -103,16 +103,16 @@ final class ArtWriter {
     /**
      * {@link PackArt#STACK}: up to {@link #STACK_LAYERS} icons drawn over each other, layer {@code i}
      * picked by custom model data string {@code i} (an icon's sprite id) and tinted by custom model data colour {@code i},
-     * from the icons' own generated models.
+     * from the model drawing each sprite in {@code icons}.
      */
-    void stack(List<IconFiles.Icon> icons) {
+    void stack(Map<String, String> icons) {
         if (icons.isEmpty()) {
             return;
         }
         JsonArray layers = new JsonArray();
         for (int index = 0; index < STACK_LAYERS; index++) {
             JsonArray cases = new JsonArray();
-            for (IconFiles.Icon icon : icons) {
+            for (Map.Entry<String, String> icon : icons.entrySet()) {
                 JsonObject tint = new JsonObject();
                 tint.addProperty("type", "minecraft:custom_model_data");
                 tint.addProperty("index", index);
@@ -121,10 +121,10 @@ final class ArtWriter {
                 tints.add(tint);
                 JsonObject model = new JsonObject();
                 model.addProperty("type", "minecraft:model");
-                model.addProperty("model", icon.namespace() + ":adapt_ui/" + icon.path());
+                model.addProperty("model", icon.getValue());
                 model.add("tints", tints);
                 JsonObject when = new JsonObject();
-                when.addProperty("when", icon.sprite());
+                when.addProperty("when", icon.getKey());
                 when.add("model", model);
                 cases.add(when);
             }

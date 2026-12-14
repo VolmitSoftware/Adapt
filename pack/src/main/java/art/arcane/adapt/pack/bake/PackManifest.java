@@ -2,6 +2,7 @@ package art.arcane.adapt.pack.bake;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 
 import java.util.List;
 import java.util.Map;
@@ -13,15 +14,16 @@ import java.util.TreeMap;
  * of every dressing mode, the icon item models (each with a greyed {@code #dim} copy), the fixed art's item models,
  * glyph fonts and tooltip styles, the paint glyphs the screens place by key (see core {@code PackArt}), each kit's
  * tooltip style and toast icon, the action bar font, the condensed font's advances and row fonts (null when the pack has
- * none), and what built it. Positions are container pixels; the title text starts at
- * {@link SlotGrid#TITLE_X}, {@link SlotGrid#TITLE_Y}.
+ * none), and the screen layout the pack was baked from (core {@code PackLayoutReader}). Positions are container pixels;
+ * the title text starts at {@link SlotGrid#TITLE_X}, {@link SlotGrid#TITLE_Y}. The schema stays {@link #SCHEMA}: fields
+ * are only ever added, and readers skip fields they do not know.
  */
 public record PackManifest(int schema, String spaceFont, Map<Integer, Integer> spaces, List<TextFont> textFonts, List<PageFont> pages,
                            Map<String, List<Integer>> hostSlots, List<Icon> icons, List<Art> art, List<Paint> paint, List<KitStyle> kits,
-                           List<String> tooltipStyles, Hud hud, String contentHash, Condensed condensed, Build build) {
+                           List<String> tooltipStyles, Hud hud, String contentHash, Condensed condensed, JsonObject layout) {
     public static final int SCHEMA = 2;
     public static final String PATH = "adapt_manifest.json";
-    private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().setPrettyPrinting().create();
+    private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
     public PackManifest {
         spaces = new TreeMap<>(spaces);
@@ -129,15 +131,8 @@ public record PackManifest(int schema, String spaceFont, Map<Integer, Integer> s
     public record CondensedFont(int dy, String font) {
     }
 
-    /**
-     * What built the pack: the bake's {@link PackBake#VERSION}, the Adapt version, and the SHA-1 of every bake input (see
-     * {@code PackBuilds}), so a server can tell whether a pack zip it is handed is the one it would bake itself.
-     */
-    public record Build(String bake, String adapt, String inputs) {
-    }
-
     public String toJson() {
-        return GSON.toJson(this) + "\n";
+        return GSON.toJson(this);
     }
 
     public static PackManifest fromJson(String json) {

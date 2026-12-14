@@ -1,6 +1,5 @@
 package art.arcane.adapt.pack;
 
-import art.arcane.adapt.pack.layout.PackLayoutReader;
 import art.arcane.adapt.pack.manifest.PackManifest;
 import art.arcane.adapt.pack.manifest.PackManifests;
 import art.arcane.adapt.pack.text.PackFontMetrics;
@@ -10,7 +9,7 @@ import java.util.function.Supplier;
 
 /**
  * The renderer's resources for the pack the server delivers: the published manifest from {@link PackManifests}, the
- * built-in layout and the vanilla font metrics. Rebuilt only when the published manifest changes; null while there is none.
+ * layout that pack was baked from and the vanilla font metrics. Rebuilt only when the published manifest changes; null while there is none.
  */
 public final class DeliveredResources implements Supplier<PackResources> {
   private final Supplier<Optional<PackManifest>> manifests;
@@ -34,7 +33,7 @@ public final class DeliveredResources implements Supplier<PackResources> {
       return null;
     }
     if (manifest != loadedFrom) {
-      loaded = new PackResources(manifest, PackLayoutReader.builtIn(), PackFontMetrics.vanilla());
+      loaded = new PackResources(manifest, manifest.layout(), PackFontMetrics.vanilla());
       loadedFrom = manifest;
     }
     return loaded;

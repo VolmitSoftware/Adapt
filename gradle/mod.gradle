@@ -36,9 +36,6 @@ tasks.withType(JavaCompile).configureEach {
     if (targetProperties.obfuscated) {
         options.compilerArgs.addAll(['-Xmaxerrs', '100000', '-XDshould-stop.ifError=FLOW'])
         options.fork = true
-        options.forkOptions.memoryInitialSize = '256m'
-        options.forkOptions.memoryMaximumSize = '2g'
-        options.forkOptions.jvmArgs = (options.forkOptions.jvmArgs ?: []) + ['-XX:ActiveProcessorCount=2']
     }
 }
 repositories {
@@ -224,13 +221,14 @@ public final class AdaptModIdentity {
 }
 sourceSets.main.java.srcDir(identity)
 
-// Item looks: every look's model and the vanilla materials it draws on, generated from ItemLooks in this target's
-// asset format (ItemLookFiles: item models with overrides on 1.20.1 and 1.21.1, item definitions on 26.x).
+// Item looks: every look's model and the vanilla materials it draws on, retired looks included, generated from ItemLooks
+// over this target's own vanilla art and in its asset format (ItemLookFiles: item models with overrides on 1.20.1 and
+// 1.21.1, item definitions on 26.x).
 Provider<Directory> itemLookDirectory = layout.buildDirectory.dir('generated/resources/item-looks')
 TaskProvider<JavaExec> itemLooks = tasks.register('generateItemLooks', JavaExec) {
     classpath = sourceSets.main.output.classesDirs + sourceSets.main.compileClasspath + files('../../core/src/main/resources')
     mainClass.set('art.arcane.adapt.engine.item.look.ItemLookFiles')
-    args(mappedFamily ? 'legacy' : 'modern', itemLookDirectory.get().asFile.absolutePath)
+    args(target, itemLookDirectory.get().asFile.absolutePath)
     outputs.dir(itemLookDirectory)
     doFirst {
         delete(itemLookDirectory)

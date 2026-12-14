@@ -2,9 +2,9 @@ package art.arcane.adapt.pack.runtime;
 
 import art.arcane.adapt.api.asset.AssetBundle;
 import art.arcane.adapt.content.BuiltinAddon;
-import art.arcane.adapt.engine.asset.AssetCatalog;
 import art.arcane.adapt.engine.asset.AssetPixels;
 import art.arcane.adapt.pack.TestCatalogs;
+import art.arcane.adapt.pack.bake.BakeRequest;
 import art.arcane.adapt.pack.bake.PackBake;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -20,51 +20,48 @@ import java.util.TreeMap;
 import java.util.stream.Stream;
 
 /**
- * Bakes the pack zip an operator drops into the server's pack folder, from the built-in content registered the way a
- * server registers it and the built-in art read the way the server's asset index lists it, so the zip records the same
- * inputs as the server's own bake.
- * <p>Usage: {@code PackZips <resources folder> <out folder> <adapt version> [threads]}.
+ * Bakes the released pack zip, from the built-in content registered the way a server registers it and the built-in art
+ * read the way the server's asset index lists it, so the zip is byte for byte the pack a stock server bakes.
+ * <p>Usage: {@code PackZips <resources folder> <out folder> [threads]}.
  */
 public final class PackZips {
     private PackZips() {
     }
 
     public static void main(String[] args) throws IOException {
-        if (args.length < 3 || args.length > 4) {
-            throw new IllegalArgumentException("usage: PackZips <resources folder> <out folder> <adapt version> [threads]");
+        if (args.length < 2 || args.length > 3) {
+            throw new IllegalArgumentException("usage: PackZips <resources folder> <out folder> [threads]");
         }
         Path resources = Path.of(args[0]);
         Path out = Path.of(args[1]);
-        String adapt = args[2];
-        int threads = args.length == 4 ? Integer.parseInt(args[3]) : Runtime.getRuntime().availableProcessors();
+        int threads = args.length == 3 ? Integer.parseInt(args[2]) : Runtime.getRuntime().availableProcessors();
+        PackBake.Result result = stock(resources, threads);
+        if (result.zip().length > BUDGET) {
+            throw new IllegalStateException(NAME + " is " + result.zip().length + " bytes, over its budget of " + BUDGET);
+        }
+        Files.createDirectories(out);
+        Path file = out.resolve(NAME);
+        Files.write(file, result.zip());
+        System.out.println(NAME + " sha1 " + result.sha1() + ", " + result.zip().length + " bytes");
+    }
+
+    /** The released zip's name, the same for every release. */
+    public static final String NAME = "Adapt.Pack.zip";
+    /**
+     * The most bytes the stock zip may take. Retired art and keys stay in the pack for good, so growth is watched here
+     * rather than found later; raise it on purpose when new content needs the room.
+     */
+    public static final int BUDGET = 13_500_000;
+
+    /** The stock pack: the built-in content and art below {@code resources} baked as a stock server bakes them. */
+    public static PackBake.Result stock(Path resources, int threads) throws IOException {
         Path data = Files.createTempDirectory("adapt-pack-zips");
         try (TestAdapt server = TestAdapt.start(TestPlatform.builder(data).build(), new BuiltinAddon())) {
             server.core().assetInstaller().install(builtinBundle(resources), Id.ADAPT);
-            Map.Entry<Path, String> zip = write(server.core().assets(), out, adapt, threads);
-            System.out.println(zip.getKey().getFileName() + " sha1 " + zip.getValue());
+            return PackBake.build(BakeRequest.of(CatalogSnapshot.of(server.core().assets())).withThreads(threads));
         } finally {
             delete(data);
         }
-    }
-
-    /** The zip name: {@code Adapt Pack v3.0.0.zip}. */
-    static String name(String adapt) {
-        return "Adapt Pack v" + adapt + ".zip";
-    }
-
-    /** Writes the zip of {@code catalog} into {@code out}, replacing older zips there, and returns the file with its SHA-1. */
-    static Map.Entry<Path, String> write(AssetCatalog catalog, Path out, String adapt, int threads) throws IOException {
-        Files.createDirectories(out);
-        try (Stream<Path> old = Files.list(out)) {
-            for (Path file : old.filter((Path file) -> file.getFileName().toString().startsWith("Adapt Pack v")).toList()) {
-                Files.delete(file);
-            }
-        }
-        CatalogSnapshot snapshot = CatalogSnapshot.of(catalog);
-        PackBake.Result result = PackBake.build(PackBuilds.stamped(snapshot, adapt).withThreads(threads));
-        Path file = out.resolve(name(adapt));
-        Files.write(file, result.zip());
-        return Map.entry(file, result.sha1());
     }
 
     /**

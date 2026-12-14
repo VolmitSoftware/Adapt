@@ -29,7 +29,7 @@ import java.util.function.Supplier;
 
 /**
  * The running pack pipeline: takes the artifact from the installed {@link PackSource}, sends players to the released
- * copy while it is that pack (see {@link PackRelease}), else hosts it, exports it, offers it through the installed
+ * copy while the source publishes that copy (see {@link PackRelease}), else hosts it, exports it, offers it through the installed
  * {@link PackLink} by the {@code pack} config, and tracks who loaded it. With
  * {@code pack.merged} it only exports, and counts any server pack a client loaded. Unless merged, {@link PackBridges}
  * keeps Adapt's item art drawing next to other plugins' packs. A platform calls {@link #start} once
@@ -61,6 +61,7 @@ public final class PackDelivery {
   private final PackBridges bridges;
   private PackHost host;
   private PackArtifact published;
+  private boolean publishedFromRelease;
 
   private PackDelivery(AdaptCore core, AdaptConfig.Pack config, PackSource source, PackLink link,
                        Supplier<List<ClassLoader>> bedrockLoaders, PackRelease release) {
@@ -68,7 +69,7 @@ public final class PackDelivery {
     this.config = config;
     this.source = source;
     this.link = link;
-    this.release = config.getExternalUrl().isEmpty() ? release : null;
+    this.release = release;
     BedrockPlayers bedrock = new BedrockPlayers(bedrockLoaders);
     this.viewers = config.isMerged() ? PackViewers.merged(bedrock) : new PackViewers();
     this.offers = new PackOffers(link, viewers, new Players(core, link, bedrock), PackOffers.Switches.CONFIG,
@@ -81,7 +82,7 @@ public final class PackDelivery {
 
   /**
    * Starts delivery when {@code pack.enabled} is on. {@code bedrockLoaders} are the class loaders that may see the
-   * Floodgate or Geyser API; {@code release} is the released pack, or null when there is none to send players to.
+   * Floodgate or Geyser API; {@code release} is the released pack, or null when players are never sent there.
    */
   public static synchronized void start(Supplier<List<ClassLoader>> bedrockLoaders, PackRelease release) {
     stop();
@@ -192,20 +193,22 @@ public final class PackDelivery {
       return;
     }
     PackArtifact artifact = next.get();
-    if (artifact.equals(published)) {
+    boolean fromRelease = release != null && release.serves(artifact);
+    if (artifact.equals(published) && fromRelease == publishedFromRelease) {
       return;
     }
-    published = artifact;
-    if (config.isExport()) {
+    if (config.isExport() && !artifact.equals(published)) {
       export(artifact);
     }
+    published = artifact;
+    publishedFromRelease = fromRelease;
     if (config.isMerged()) {
       return;
     }
     String url = url(artifact);
     if (url != null && !link.available()) {
       AdaptLog.info("The Adapt pack is export-only on this server; it is not offered to players.");
-    } else if (release != null && release.serves(artifact)) {
+    } else if (fromRelease) {
       AdaptLog.info("Players download the Adapt pack from " + url + ".");
     }
     offers.published(artifact, url, reach(release, host, artifact));
@@ -225,8 +228,9 @@ public final class PackDelivery {
       return;
     }
     String url = url(artifact);
+    publishedFromRelease = false;
     AdaptLog.warn("A player could not download the Adapt pack from " + release.url() + "; "
-        + (url == null ? "pack.serve is false, so the pack is not offered." : "this server hosts it from now on."));
+        + (url == null ? "pack.serve is false, so the pack is not offered." : "this server hosts it until a newer copy is fetched."));
     offers.published(artifact, url, reach(release, host, artifact));
   }
 

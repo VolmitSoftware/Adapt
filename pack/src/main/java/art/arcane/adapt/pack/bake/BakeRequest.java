@@ -8,11 +8,10 @@ import java.util.function.BooleanSupplier;
 
 /**
  * Everything one pack bake reads: the asset catalog (kits, atlases and icons from every bundle), the design's geometry and fixed art, the pack's description, how many kits to bake at once, a cache of kit
- * bakes the caller keeps between bakes (or null), a check that ends the bake early when it turns true, and the build
- * record the manifest carries.
+ * bakes the caller keeps between bakes (or null), and a check that ends the bake early when it turns true.
  */
 public record BakeRequest(AssetCatalog catalog, DesignSpec design, List<ArtPieces.Piece> art, String description, int threads,
-                          KitCache cache, BooleanSupplier cancelled, PackManifest.Build build) {
+                          KitCache cache, BooleanSupplier cancelled) {
     public BakeRequest {
         Objects.requireNonNull(catalog, "catalog");
         Objects.requireNonNull(design, "design");
@@ -22,33 +21,23 @@ public record BakeRequest(AssetCatalog catalog, DesignSpec design, List<ArtPiece
             throw new IllegalArgumentException("threads must be at least 1");
         }
         cancelled = cancelled == null ? () -> false : cancelled;
-        Objects.requireNonNull(build, "build");
     }
 
-    /**
-     * A bake of {@code catalog} with the design and art shipped in the pack project, one kit at a time,
-     * recording no Adapt version and no inputs.
-     */
+    /** A bake of {@code catalog} with the design and art shipped in the pack project, one kit at a time. */
     public static BakeRequest of(AssetCatalog catalog) {
-        return new BakeRequest(catalog, DesignSpec.builtin(), ArtPieces.builtin(), "Adapt book pages", 1, null, null,
-                new PackManifest.Build(PackBake.VERSION, "", ""));
+        return new BakeRequest(catalog, DesignSpec.builtin(), ArtPieces.builtin(), "Adapt book pages", 1, null, null);
     }
 
     public BakeRequest withThreads(int count) {
-        return new BakeRequest(catalog, design, art, description, count, cache, cancelled, build);
+        return new BakeRequest(catalog, design, art, description, count, cache, cancelled);
     }
 
     public BakeRequest withCache(KitCache kits) {
-        return new BakeRequest(catalog, design, art, description, threads, kits, cancelled, build);
+        return new BakeRequest(catalog, design, art, description, threads, kits, cancelled);
     }
 
     public BakeRequest withCancel(BooleanSupplier check) {
-        return new BakeRequest(catalog, design, art, description, threads, cache, check, build);
-    }
-
-    /** This request recording Adapt {@code adapt} and the input hash {@code inputs} in its manifest. */
-    public BakeRequest withBuild(String adapt, String inputs) {
-        return new BakeRequest(catalog, design, art, description, threads, cache, cancelled, new PackManifest.Build(PackBake.VERSION, adapt, inputs));
+        return new BakeRequest(catalog, design, art, description, threads, cache, check);
     }
 
     /**

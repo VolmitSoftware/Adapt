@@ -10,33 +10,42 @@ abstract class ReleaseCompactionProcess {
     abstract ExecOperations getExecOperations()
 }
 
-if (providers.gradleProperty('compactRelease').map { it.toBoolean() }.getOrElse(false)) {
-    File runtimeOrderSource = project.file('packaging/CompactRuntimeOrder.java')
-    def compaction = objects.newInstance(ReleaseCompactionProcess)
-    Provider<JavaLauncher> launcher = javaToolchains.launcherFor {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-    afterEvaluate {
-        tasks.named('packedJar').configure { task ->
-            Class<?> xz = task.class.classLoader.loadClass('org.tukaani.xz.XZOutputStream')
-            File xzLibrary = new File(xz.protectionDomain.codeSource.location.toURI())
-            long cap = task.maximumBytes.get()
+// Below this many bytes of headroom under the Spigot cap, verifyPackedHeadroom fails and names the largest payload groups.
+long headroomFloor = 50_000L
+File runtimeOrderSource = project.file('packaging/CompactRuntimeOrder.java')
+File headroomSource = project.file('packaging/PackedHeadroom.java')
+boolean compactRelease = providers.gradleProperty('compactRelease').map { it.toBoolean() }.getOrElse(false)
+def compaction = objects.newInstance(ReleaseCompactionProcess)
+Provider<JavaLauncher> launcher = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(25)
+}
+
+static File codeSource(Class<?> type) {
+    new File(type.protectionDomain.codeSource.location.toURI())
+}
+
+afterEvaluate {
+    def packedJar = tasks.named('packedJar')
+    ClassLoader packaging = packedJar.get().class.classLoader
+    long cap = packaging.loadClass('art.arcane.volmit.packaging.PackagingArtifact').SPIGOT_CAP_BYTES as long
+    String classPath = [codeSource(packaging.loadClass('org.tukaani.xz.XZOutputStream')),
+                        codeSource(packaging.loadClass('art.arcane.volmit.packaging.runtime.RuntimeContainer'))]
+            .collect { File file -> file.absolutePath }.join(File.pathSeparator)
+
+    if (compactRelease) {
+        packedJar.configure { task ->
             task.maximumBytes.set(Long.MAX_VALUE)
             task.inputs.file(runtimeOrderSource).withPathSensitivity(PathSensitivity.RELATIVE)
             task.doLast {
                 File artifact = task.outputJar.get().asFile
-                if (artifact.length() < cap) {
-                    return
-                }
                 File temporary = new File(artifact.parentFile, "${artifact.name}.compacting")
                 try {
                     compaction.execOperations.exec {
                         executable = launcher.get().executablePath.asFile
-                        args '-Xms256m', '-Xmx2g', '-XX:ActiveProcessorCount=2',
-                             '--class-path', xzLibrary.absolutePath, runtimeOrderSource.absolutePath,
+                        args '--class-path', classPath, runtimeOrderSource.absolutePath,
                              artifact.absolutePath, temporary.absolutePath
                     }
-                    if (!temporary.isFile() || temporary.length() >= cap) {
+                    if (!temporary.isFile() || temporary.length() > cap) {
                         throw new GradleException("Packed Bukkit jar exceeds ${cap} bytes after compaction: ${temporary.length()}")
                     }
                     Files.move(temporary.toPath(), artifact.toPath(), StandardCopyOption.REPLACE_EXISTING,
@@ -49,5 +58,23 @@ if (providers.gradleProperty('compactRelease').map { it.toBoolean() }.getOrElse(
                 }
             }
         }
+    }
+
+    def verifyPackedHeadroom = tasks.register('verifyPackedHeadroom') {
+        group = 'verification'
+        description = "Prints the packed jar's headroom under the Spigot cap and fails below ${headroomFloor} bytes."
+        dependsOn(packedJar)
+        inputs.file(headroomSource).withPathSensitivity(PathSensitivity.RELATIVE)
+        doLast {
+            compaction.execOperations.exec {
+                executable = launcher.get().executablePath.asFile
+                args '--class-path', classPath,
+                     headroomSource.absolutePath, packedJar.get().outputJar.get().asFile.absolutePath,
+                     cap.toString(), headroomFloor.toString()
+            }
+        }
+    }
+    tasks.named('check').configure {
+        dependsOn(verifyPackedHeadroom)
     }
 }

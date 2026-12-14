@@ -13,11 +13,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Checks a built pack the way the client would load it: {@code pack.mcmeta} states the formats of the 26.x clients; every font
+ * Checks a built pack the way the client would load it: {@code pack.mcmeta} states a range of pack formats; every font
  * glyph's texture exists, is at most 256 pixels each way, has an ascent no greater than its height and, for the pack's
  * own glyphs, a codepoint used once in its font (copies of vanilla sheets overlap as vanilla's own providers do) and, in
  * the fixed-width HUD font, a visible pixel in the last column; every
- * item definition, model and texture reference resolves; every animation strip's height is a whole number of frames and
+ * item definition, model and texture reference resolves, in the pack and in the overlays {@code pack.mcmeta} names; every animation strip's height is a whole number of frames and
  * names only frames it has. For the manifest's host items: each sits in a host slot of its page's mode, its item model
  * definition exists, and its models have no parent and no base layer, so the item shows
  * nothing but its dressing. Files in the {@code minecraft} namespace that the pack does not ship are taken as vanilla's
@@ -30,11 +30,13 @@ public final class PackValidator {
     /** Every problem found, or an empty list. */
     public static List<String> check(Map<String, byte[]> files) {
         List<String> problems = new ArrayList<>();
-        mcmeta(files, problems);
+        Set<String> overlays = mcmeta(files, problems);
         hosts(files, problems);
         for (Map.Entry<String, byte[]> file : files.entrySet()) {
             String path = file.getKey();
-            String[] parts = path.split("/", 4);
+            int slash = path.indexOf('/');
+            String inOverlay = slash > 0 && overlays.contains(path.substring(0, slash)) ? path.substring(slash + 1) : path;
+            String[] parts = inOverlay.split("/", 4);
             if (parts.length < 4 || !parts[0].equals("assets")) {
                 continue;
             }
@@ -59,17 +61,25 @@ public final class PackValidator {
         return problems;
     }
 
-    private static void mcmeta(Map<String, byte[]> files, List<String> problems) {
+    /** Checks {@code pack.mcmeta} and returns the overlay folders it names. */
+    private static Set<String> mcmeta(Map<String, byte[]> files, List<String> problems) {
         JsonObject root = json(files.get("pack.mcmeta"), "pack.mcmeta", problems);
         if (root == null || !root.has("pack")) {
             problems.add("pack.mcmeta: missing");
-            return;
+            return Set.of();
+        }
+        Set<String> overlays = new HashSet<>();
+        if (root.has("overlays")) {
+            for (JsonElement entry : root.getAsJsonObject("overlays").getAsJsonArray("entries")) {
+                overlays.add(entry.getAsJsonObject().get("directory").getAsString());
+            }
         }
         JsonObject pack = root.getAsJsonObject("pack");
         if (!pack.has("min_format") || !pack.has("max_format") || !pack.get("min_format").isJsonPrimitive() || !pack.get("max_format").isJsonPrimitive()
-                || pack.get("min_format").getAsInt() != PackWriter.MIN_FORMAT || pack.get("max_format").getAsInt() != PackWriter.MAX_FORMAT) {
-            problems.add("pack.mcmeta: formats are not " + PackWriter.MIN_FORMAT + " to " + PackWriter.MAX_FORMAT);
+                || pack.get("min_format").getAsInt() > pack.get("max_format").getAsInt()) {
+            problems.add("pack.mcmeta: no format range");
         }
+        return overlays;
     }
 
     private static void font(String path, JsonObject font, Map<String, byte[]> files, List<String> problems) {

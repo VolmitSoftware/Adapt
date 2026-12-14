@@ -87,7 +87,7 @@ class PackHostTest {
     host = PackHost.serve("127.0.0.1", 0, "", clock::get);
     PackArtifact artifact = TestPacks.pack("a");
 
-    assertThat(host.publish(artifact)).isEqualTo(host.publish(PackArtifact.of(readAll(artifact), 84, 97)));
+    assertThat(host.publish(artifact)).isEqualTo(host.publish(PackArtifact.of(readAll(artifact))));
   }
 
   @Test
