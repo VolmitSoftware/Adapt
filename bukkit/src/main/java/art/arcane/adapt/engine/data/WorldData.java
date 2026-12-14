@@ -271,6 +271,17 @@ public class WorldData extends TickedObject {
     };
   }
 
+  /** Writes every loaded world's mantle while the content and API that encode its stored items still run. */
+  public static void saveAll() {
+    for (Map.Entry<World, WorldData> entry : List.copyOf(mantles.entrySet())) {
+      try {
+        entry.getValue().mantle.saveAll();
+      } catch (RuntimeException failure) {
+        Adapt.error("Could not save the mantle data of world " + entry.getKey().getName(), failure);
+      }
+    }
+  }
+
   public static void stop() {
     for (Map.Entry<World, WorldData> entry : List.copyOf(mantles.entrySet())) {
       try {

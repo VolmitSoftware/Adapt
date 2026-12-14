@@ -381,6 +381,8 @@ public final class AdaptLifecycle {
         Adapt.warn("Station header cleanup was incomplete at shutdown.");
       }
     });
+    // Stored items encode through the running API, which stops with the core runtime.
+    runShutdownPhase("world data save", WorldData::saveAll);
     AdaptCore running = core;
     if (running != null) {
       runShutdownPhase("core runtime", running::stopRuntime);
