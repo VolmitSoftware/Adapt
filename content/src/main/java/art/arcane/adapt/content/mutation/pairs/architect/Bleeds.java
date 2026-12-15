@@ -1,12 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.content.adaptation.PeriodicDamage;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -25,7 +25,7 @@ final class Bleeds {
     for (int proc = 1; proc <= procs; proc++) {
       AdaptApi.scheduler().runEntity(target, () -> {
         if (target.isValid() && !target.isDead() && attacker.isOnline()) {
-          AbilityDamage.repeat(target, perProc, attacker);
+          PeriodicDamage.repeat(target, perProc, attacker);
           if (shown) {
             return;
           }

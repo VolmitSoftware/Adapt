@@ -31,7 +31,7 @@ public abstract class WindowMixin {
         MacBackground.apply();
     }
 
-    @Inject(method = {"setMode()V", "restoreWindow()V", "updateWindowMouseGrab()V"}, at = @At("HEAD"), cancellable = true)
+    @Inject(method = {"show()V", "setMode()V", "restoreWindow()V", "updateWindowMouseGrab()V"}, at = @At("HEAD"), cancellable = true)
     private void adaptUiStayHidden(CallbackInfo callback) {
         if (MacBackground.hidden()) {
             callback.cancel();

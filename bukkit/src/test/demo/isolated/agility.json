@@ -1,0 +1,135 @@
+{
+  "adapt:agility/upgrade/skyrunner": {
+    "set": "arena",
+    "level": 3,
+    "camera": {
+      "x": 6.8,
+      "y": 3.3,
+      "z": -7.4,
+      "yaw": 67,
+      "pitch": -1
+    },
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill agility 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} agility brewing",
+      "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3"
+    ],
+    "pre": [
+      "time set noon",
+      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
+      "execute at {actor} run fill ~-1 ~-1 ~2 ~1 ~-1 ~-18 minecraft:grass_block",
+      "scoreboard objectives add skyTravel dummy",
+      "scoreboard objectives add skyLanding dummy",
+      "scoreboard players reset {actor} skyTravel",
+      "scoreboard players reset {actor} skyLanding"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 9
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 24
+      },
+      {
+        "verb": "wait",
+        "ticks": 7
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint",
+          "jump"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score {actor} skyTravel run data get entity {actor} Pos[2] 100"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "off": [
+          "forward",
+          "sprint",
+          "jump"
+        ],
+        "ticks": 2
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "command",
+        "text": "data get entity {actor} Pos"
+      },
+      {
+        "verb": "wait",
+        "ticks": 52
+      },
+      {
+        "verb": "command",
+        "text": "data get entity {actor} Pos"
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score {actor} skyLanding run data get entity {actor} Pos[2] 100"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players operation {actor} skyTravel -= {actor} skyLanding"
+      }
+    ],
+    "maxTicks": 220,
+    "expect": {
+      "visual": "Three quills fan out from each heel on the second jump. The runner keeps moving with the forward key released."
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "agility.skyrunner.air-jumps"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "a midair crouch spends a Skyrunner charge for the second jump"
+      },
+      {
+        "probe": "command",
+        "command": "execute if score {actor} skyTravel matches 300..",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the runner travels at least three more blocks without holding forward"
+      }
+    ],
+    "claim": false
+  }
+}

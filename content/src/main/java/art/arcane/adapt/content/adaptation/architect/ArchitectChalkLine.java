@@ -43,6 +43,10 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.api.world.BuildBatch;
+import art.arcane.adapt.api.world.BuildBatches;
+import art.arcane.adapt.content.adaptation.architect.upgraded.WreckingHand;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.item.ChalkWandItem.Mode;
 import art.arcane.adapt.content.item.ChalkWandItem.Plan;
@@ -257,6 +261,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     }
     WandData wand = ChalkWandItem.read(hand);
     if (wand == null) {
+      placeNext(event, player, hand);
       return;
     }
     if (wand.legacy()) {
@@ -339,6 +344,88 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       Mutations.landed(this, player);
       xp(player, getConfig().xpPerGuide);
     }
+  }
+
+  /** Hold the plan in the off hand. Any visible point, including an already filled one, advances the same outline. */
+  private void placeNext(PlayerInteractEvent event, PlayerRef player, ItemRef hand) {
+    if (event.action() != InteractAction.RIGHT_CLICK_BLOCK && event.action() != InteractAction.RIGHT_CLICK_AIR
+        || event.isUseDenied() || event.useItem() == UseResult.DENY) {
+      return;
+    }
+    WandData wand = ChalkWandItem.read(player.inventory().offHand());
+    if (wand == null || wand.plan().isEmpty() || getActiveLevel(player) < wand.mode().requiredLevel()) {
+      return;
+    }
+    BlockStateRef state = ArchitectBuilds.placedState(hand);
+    if (state == null) {
+      return;
+    }
+    List<Point> drawing = guide(player, wand);
+    if (drawing.isEmpty() || !pointedAt(event, player, drawing)) {
+      return;
+    }
+    List<Point> path = ArchitectChalkFill.fill(wand.mode(), wand.plan(), ArchitectChalkFill.Shape.OUTLINE,
+        1, 1, arcRadiusLimit());
+    if (path.isEmpty() || path.size() > settings(player).maxGuideBlocks()) {
+      return;
+    }
+    event.setCancelled(true);
+    if (BuildBatches.isRunning(player)) {
+      return;
+    }
+    WorldRef world = player.world();
+    for (Point point : path) {
+      if (!world.isChunkLoaded(point.x() >> 4, point.z() >> 4)
+          || !AdaptApi.scheduler().owns(world, point.x() >> 4, point.z() >> 4)) {
+        continue;
+      }
+      BlockRef spot = world.blockAt(point.x(), point.y(), point.z());
+      if (!isGuideSpaceDrawable(spot) || getActiveBlockPlaceLevel(player, spot.location()) <= 0) {
+        continue;
+      }
+      BuildBatches.start(BuildBatch.of(this, player).limit(1).pace(1)
+          .place(spot, state, hand.copyWithAmount(1))
+          .payFrom(new ArchitectSupplyPayment(player, ArchitectBuilds.find(ArchitectSupplyLine.ID, ArchitectSupplyLine.class)))
+          .undoable(WreckingHand.kept(player))
+          .onDone(result -> {
+            if (result.placed() > 0) {
+              WreckingHand.site(player, result.blocks());
+              clearMarker(player.uuid(), new Guide(wand.mode(), wand.plan(), false), GuidePoint.of(spot));
+              VisiblePreview visible = visiblePreviews.get(player.uuid());
+              if (visible != null) {
+                visible.renderedPoints().remove(GuidePoint.of(spot));
+              }
+            } else {
+              HudStatus.show(player, ArchitectBuilds.report(result));
+            }
+          }).build());
+      return;
+    }
+    HudStatus.show(player, Text.key("adapt.upgrade.architect.master_builder.nothing").resolve());
+  }
+
+  private boolean pointedAt(PlayerInteractEvent event, PlayerRef player, List<Point> drawing) {
+    BlockRef clicked = event.clickedBlock();
+    if (clicked != null) {
+      BlockRef beside = event.clickedFace() == null ? clicked : clicked.relative(event.clickedFace());
+      return drawing.contains(new Point(clicked.x(), clicked.y(), clicked.z()))
+          || drawing.contains(new Point(beside.x(), beside.y(), beside.z()));
+    }
+    Loc eye = player.eyeLocation();
+    Vec3 look = eye.direction().normalize();
+    double range = masterworked(player) ? getConfig().masterworkClickReach : 5;
+    BlockHit wall = player.world().rayTraceBlockHit(eye.position(), look, range, false);
+    if (wall != null) {
+      range = Math.min(range, wall.position().distance(eye.position()));
+    }
+    Set<Point> cells = Set.copyOf(drawing);
+    for (double step = 0.1; step <= range; step += 0.1) {
+      Vec3 ray = eye.position().add(look.multiply(step));
+      if (cells.contains(new Point((int) Math.floor(ray.x()), (int) Math.floor(ray.y()), (int) Math.floor(ray.z())))) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** The client repeats a chalk click with the off hand; denying that half keeps it from placing the off-hand block. */
@@ -828,6 +915,9 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       wand = ChalkWandItem.read(hand);
     }
     Plan tape = wand == null ? ChalkWandItem.readTape(hand) : null;
+    if (wand == null && tape == null) {
+      wand = ChalkWandItem.read(player.inventory().offHand());
+    }
     Guide guide = wand != null ? new Guide(wand.mode(), wand.plan(), false)
         : tape != null ? new Guide(Mode.LINE, tape, true) : null;
     if (guide == null || guide.plan() == null || guide.plan().isEmpty()) {
@@ -952,18 +1042,14 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
         return;
       }
 
-      if (ArchitectMarks.decal(player, getId().toString(), point.key(preview.guide()), markerLocation, color)) {
+      Stroke stroke = stroke(preview, point, markerLocation);
+      String key = point.key(preview.guide());
+      if (ArchitectMarks.stroke(player, getId().toString(), key, stroke.start(), stroke.end(), color, 0)) {
         return;
       }
-      BlockStateRef displayData = AdaptApi.platform().host().items().blockState(displayMaterial(preview.guide()));
-      boolean scheduled = displays().showPersistentBlock(
-          getId().toString(),
-          point.key(preview.guide()),
-          player,
-          markerLocation,
-          displayData,
-          color
-      );
+      BlockStateRef chalk = AdaptApi.platform().host().items().blockState(Id.minecraft("white_concrete_powder"));
+      boolean scheduled = displays().showLine(getId().toString(), key, player, stroke.start(), stroke.end(),
+          chalk, color, 0.035, 1200);
       if (!scheduled) {
         preview.renderedPoints().remove(point);
       }
@@ -1110,18 +1196,44 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     return (deltaX * deltaX) + (deltaY * deltaY) + (deltaZ * deltaZ);
   }
 
-  private Id displayMaterial(Guide guide) {
-    if (guide.tape()) {
-      return Id.minecraft("yellow_stained_glass");
+  private record Stroke(Loc start, Loc end) {
+  }
+
+  /** Follow the local tangent. A small break between dashes keeps individual build cells legible. */
+  private static Stroke stroke(VisiblePreview preview, GuidePoint point, Loc at) {
+    Plane plane = preview.guide().plan().plane();
+    Vec3 tangent = Vec3.ZERO;
+    for (int dx = -1; dx <= 1; dx++) {
+      for (int dy = -1; dy <= 1; dy++) {
+        for (int dz = -1; dz <= 1; dz++) {
+          if (dx == 0 && dy == 0 && dz == 0 || !preview.points().contains(
+              new GuidePoint(point.worldId(), point.x() + dx, point.y() + dy, point.z() + dz))) {
+            continue;
+          }
+          Vec3 delta = new Vec3(dx, dy, dz);
+          if (tangent.lengthSquared() == 0 || delta.lengthSquared() < tangent.lengthSquared()) {
+            tangent = delta;
+          }
+        }
+      }
     }
-    return switch (guide.mode()) {
-      case LINE -> Id.minecraft("white_stained_glass");
-      case POLYLINE -> Id.minecraft("lime_stained_glass");
-      case CIRCLE -> Id.minecraft("light_blue_stained_glass");
-      case ARC -> Id.minecraft("magenta_stained_glass");
-      case SPHERE -> Id.minecraft("orange_stained_glass");
-      case CUBE -> Id.minecraft("blue_stained_glass");
-    };
+    if (tangent.lengthSquared() == 0) {
+      tangent = plane == Plane.YZ ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0);
+    }
+    Vec3 center = new Vec3(0.5, 0.5, 0.5);
+    for (BlockFace face : List.of(BlockFace.DOWN, BlockFace.NORTH, BlockFace.WEST, BlockFace.SOUTH, BlockFace.EAST, BlockFace.UP)) {
+      BlockRef support = at.world().blockAt(at).relative(face);
+      if (support.y() < at.world().minHeight() || support.y() >= at.world().maxHeight()
+          || !at.world().isChunkLoaded(support.x() >> 4, support.z() >> 4) || !AdaptApi.scheduler().owns(support.location())) {
+        continue;
+      }
+      Vec3 normal = support.location().position().subtract(at.position());
+      if (tangent.dot(normal) == 0 && !isGuideSpaceDrawable(support)) {
+        center = center.add(normal.multiply(0.475));
+        break;
+      }
+    }
+    return new Stroke(at.add(center.subtract(tangent.multiply(0.44))), at.add(center.add(tangent.multiply(0.44))));
   }
 
   private Rgb displayColor(Guide guide) {

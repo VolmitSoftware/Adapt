@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.adaptation.PeriodicDamage;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -138,7 +139,7 @@ public final class SlowBurn extends LeechAbility<SlowBurn.Config> {
     } else {
       debts.put(player.uuid(), left);
     }
-    player.damage(pay, DEBT_DAMAGE);
+    PeriodicDamage.pulse(player, () -> player.damage(pay, DEBT_DAMAGE));
     if (left > 0D) {
       arm(player);
     }

@@ -112,7 +112,7 @@ public final class BlurSprint extends PairAbility<BlurSprint.Config> {
     }
     LoseTarget.drop(shooter);
     LostTargetGoal.start(shooter, getConfig().searchTicks);
-    cue(shooter.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).entity("runner", use.player().uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx.burst(Particles.SMOKE, 6, 0.3D));
+    cue(shooter.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).entity("runner", use.player().uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx.burst(Particles.SMOKE, 1, 0.09D));
     return Outcome.INSTANT;
   }
 

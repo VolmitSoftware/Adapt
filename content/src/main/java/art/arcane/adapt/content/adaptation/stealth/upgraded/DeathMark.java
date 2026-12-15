@@ -4,13 +4,12 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.mutation.MutationCue;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
@@ -29,7 +28,6 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -42,16 +40,14 @@ import java.util.UUID;
 public class DeathMark extends SkillUpgrade<DeathMark.Config> {
   public static final Id ID = Id.adapt("stealth/upgrade/death_mark");
 
-  private static final Rgb MARK_BLACK = Rgb.of(0x14081C);
   private static final int SIGIL_GRACE_TICKS = 20;
 
   private final Cooldowns cooldowns = cooldowns();
   private final Map<UUID, Opening> openings = playerState();
   private final StealthPockets pockets = new StealthPockets((PlayerRef thief, Loc from) -> {
     addStat(thief, "stealth.death-mark.pockets-picked", 1);
-    cue(thief, MutationCue.FIGHT);
     cue(from.add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("pilfer")), FxPriority.TRAIL, FxKind.AESTHETIC, thief,
-        (FxEmitter fx) -> fx.burst(Particles.WAX_OFF, 8, 0.3D));
+          (FxEmitter fx) -> fx.only(thief).sound(Sounds.ENTITY_ITEM_PICKUP, 0.19F, 1.46F));
   });
 
   public DeathMark() {
@@ -90,14 +86,10 @@ public class DeathMark extends SkillUpgrade<DeathMark.Config> {
       cooldowns.mark(attacker.uuid(), cooldown);
       StealthExecution.applyExecutionDamage(e, target.health());
       LayerPort.current().hide(target, AdaptIds.Layers.STEALTH_DEATH_MARK);
-      cue(target.location().add(0, 1.0D, 0), new FxCue(StealthDeclarations.cue("death_mark_burn"), FxArgs.builder()
-              .number("height", target.eyeLocation().y() - target.location().y()).build()), FxPriority.COMBAT,
-          FxKind.AESTHETIC, attacker, (FxEmitter fx) -> fx
-              .burst(Particles.SCULK_SOUL, 12, 0.4D)
-              .dustBurst(MARK_BLACK, 10, 0.4D, 1.2F));
+      cue(target.location().add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("death_mark_burn")),
+          FxPriority.COMBAT, FxKind.AESTHETIC, attacker, (FxEmitter fx) -> fx.burst(Particles.SMOKE, 2, 0.12D));
       xpOn(attacker, target, getConfig().xpOnExecution);
       addStat(attacker, "stealth.death-mark.executions", 1);
-      cue(attacker, MutationCue.FIGHT);
       return;
     }
 

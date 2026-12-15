@@ -1,6 +1,6 @@
 {
   "adapt:nether/upgrade/hellwalker": {
-    "set": "nether-lava",
+    "set": "arena",
     "level": 5,
     "grants": [
       "adapt unmutate all player={actor}",
@@ -13,25 +13,32 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 20
+        "pitch": 17
       }
     ],
     "beats": [
       {
         "verb": "wait",
-        "ticks": 10
+        "ticks": 18
       },
       {
-        "verb": "command",
-        "text": "execute at {actor} run tp {actor} ~ ~ ~-2"
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 42
       },
       {
         "verb": "wait",
-        "ticks": 10
+        "ticks": 17
       },
       {
         "verb": "command",
-        "text": "execute at {actor} store success storage adapt:demo hellContact int 1 if block ~ ~ ~ minecraft:lava"
+        "text": "execute at {actor} if block ~ ~ ~ minecraft:lava if block ~ ~1 ~ minecraft:lava run data modify storage adapt:demo hellContact set value 1"
       },
       {
         "verb": "command",
@@ -42,21 +49,32 @@
         "text": "execute store result storage adapt:demo hellHealth int 1 run data get entity {actor} Health 100"
       },
       {
-        "verb": "command",
-        "text": "execute at {actor} run tp {actor} ~ ~ ~2"
+        "verb": "wait",
+        "ticks": 8
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "forward",
+          "jump"
+        ],
+        "ticks": 35
+      },
+      {
+        "verb": "wait",
+        "ticks": 14
       }
     ],
     "expect": {
-      "visual": "The actor wades into the lava pool and swims on through it unharmed, with clear sight."
+      "visual": "The actor enters deep lava through the open gates and keeps a full health bar while swimming."
     },
     "maxTicks": 220,
     "camera": {
-      "x": 0.0,
-      "y": 3.0,
-      "z": 5.0,
-      "yaw": 0,
-      "pitch": 25,
-      "follow": true
+      "x": 7,
+      "y": 1.85,
+      "z": -4,
+      "yaw": 90,
+      "pitch": 4
     },
     "assert": [
       {
@@ -64,7 +82,7 @@
         "op": "match",
         "command": "data get storage adapt:demo hellContact",
         "value": "contents: 1$",
-        "text": "both actors were submerged during the readings"
+        "text": "lava covers the actor’s feet and head when health and vision are sampled"
       },
       {
         "probe": "command",
@@ -83,13 +101,15 @@
     ],
     "pre": [
       "effect clear {actor} minecraft:fire_resistance",
-      "execute at {actor} run fill ~-3 ~-1 ~-5 ~3 ~-1 ~2 minecraft:stone",
-      "execute at {actor} run fill ~-3 ~ ~-5 ~3 ~2 ~2 minecraft:stone",
-      "execute at {actor} run fill ~-2 ~ ~-4 ~2 ~2 ~-1 minecraft:lava[level=0]",
-      "execute at {actor} run fill ~-1 ~ ~ ~1 ~2 ~1 minecraft:air",
+      "execute at {actor} run fill ~-3 ~-1 ~-11 ~3 ~3 ~-1 minecraft:polished_blackstone_bricks",
+      "execute at {actor} run fill ~-2 ~ ~-10 ~2 ~3 ~-2 minecraft:lava[level=0]",
+      "execute at {actor} run fill ~-1 ~ ~-1 ~1 ~1 ~-1 minecraft:warped_fence_gate[open=true]",
+      "execute at {actor} run fill ~3 ~ ~-10 ~3 ~3 ~-2 minecraft:glass",
+      "execute at {actor} run fill ~-2 ~4 ~-10 ~2 ~4 ~-2 minecraft:air",
       "data modify storage adapt:demo hellContact set value 0",
       "data modify storage adapt:demo hellSight set value 0",
-      "data modify storage adapt:demo hellHealth set value 0"
+      "data modify storage adapt:demo hellHealth set value 0",
+      "effect clear {actor} minecraft:night_vision"
     ]
   },
   "adapt:nether/upgrade/wither_king": {

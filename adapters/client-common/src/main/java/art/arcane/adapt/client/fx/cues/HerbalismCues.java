@@ -10,8 +10,6 @@ import art.arcane.adapt.platform.value.Vec3;
  * and per-step procs that fire in bulk while farming draw nothing; the changed blocks and fly-in items say it already.
  */
 public final class HerbalismCues {
-    private static final Rgb BLOOD = Rgb.of(0x7A0E14);
-    private static final Rgb DARK_BLOOD = Rgb.of(0x5C0A10);
     private static final Rgb MOON = Rgb.of(0xDDE6FF);
     private static final Rgb CRUST = Rgb.of(0xC08A4A);
     private static final Rgb LEAF = Rgb.of(0x78DC5A);
@@ -38,21 +36,32 @@ public final class HerbalismCues {
         });
         cues.cue("flower_lure", 10, HerbalismCues::flowerLure);
         cues.cue("scarecrow", 14, HerbalismCues::scarecrow);
-        cues.cue("blood_seep", 28, HerbalismCues::bloodSeep);
+        cues.cue("blood_seep", 28, HerbalismTendrils::seep);
         cues.cue("cascade_wave", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.cone(k.brush("adapt:spore", "minecraft:composter"), k.anchor(), Vec3.UP, 38, 2, 0.03, 0.09);
+            }
         });
         cues.cue("echo_swing", 10, HerbalismCues::echoSwing);
         cues.cue("fungus_build", 22, HerbalismCues::fungusBuild);
         cues.cue("glint", 1, HerbalismCues::glint);
         cues.cue("grow", 12, HerbalismCues::grow);
         cues.cue("harvest_sweep", 16, HerbalismCues::harvestSweep);
-        cues.cue("hippo_meal", 16, HerbalismCues::hippoMeal);
+        cues.cue("hippo_meal", 1, HerbalismCues::hippoMeal);
+        cues.cue("hand_baked", 4, HerbalismCues::crumbs);
+        cues.cue("first_taste", 1, HerbalismCues::firstTaste);
         cues.cue("leaf_trail", 1, (CueKit k) -> {
         });
         cues.cue("leaf_tuft", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:happy_villager"), k.at(0, 0.1, 0), new Vec3(0.015, 0.03, 0));
+            }
         });
         cues.cue("oven_puff", 12, HerbalismCues::ovenPuff);
         cues.cue("pollen_trail", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:wax_on"), k.at(0, 0.1, 0), new Vec3(0.02, -0.01, 0));
+            }
         });
         cues.cue("replant", 6, HerbalismCues::replant);
         cues.cue("rift_harvest", 14, HerbalismCues::riftHarvest);
@@ -62,6 +71,9 @@ public final class HerbalismCues {
         cues.cue("spore_cloud", 1, (CueKit k) -> {
         });
         cues.cue("spore_creep", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:crimson_spore"), k.at(0, 0.04, 0), new Vec3(0.02, 0.012, 0));
+            }
         });
         cues.cue("sprout_puff", 1, (CueKit k) -> {
         });
@@ -101,23 +113,6 @@ public final class HerbalismCues {
             case "nether_wart" -> Rgb.of(0x8E1F2A);
             default -> LEAF;
         };
-    }
-
-    /** Blood beads into the soil and seeps outward in a few darkening rings. */
-    private static void bloodSeep(CueKit k) {
-        double reach = Math.max(1.0D, k.number("radius", 3.0D));
-        if (k.at(0)) {
-            k.scatter(k.brush("adapt:blood_drop"), k.at(0, 0.4D, 0), 4, 0.1D, 0.02D);
-            k.sound("minecraft:block.honey_block.place", 0.5D, 0.6D);
-        }
-        if (k.age() >= 2) {
-            double spread = Shells.ease((k.age() - 1.0D) / 20.0D);
-            int tint = k.age() < 14 ? BLOOD.packed() : DARK_BLOOD.packed();
-            NatureLooks.creep(k, 0, k.anchor(), 0.3D + (reach - 0.3D) * spread, Looks.strength(k, 4.0D, 10.0D), tint);
-        }
-        if (k.at(14)) {
-            k.sound("minecraft:block.mud.step", 0.4D, 0.6D);
-        }
     }
 
     /** An afterimage of the swing sweeps ahead of the player and shakes loose leaves. */
@@ -177,20 +172,29 @@ public final class HerbalismCues {
         }
     }
 
-    /** Herbalist's Hippo: a ring settles round the eater's feet in the meal colour; big meals chime. */
+    /** Iron Stomach only marks a golden meal. The ordinary eating animation already shows each bite. */
     private static void hippoMeal(CueKit k) {
-        double radius = Math.max(0.6D, k.number("radius", 1.2D));
-        Rgb color = k.color("ring", LEAF);
-        if (k.at(0)) {
-            k.sound("minecraft:block.pointed_dripstone.land", 1.0D, 0.25D);
-            k.sound("minecraft:block.note_block.chime", 0.4D, 1.4D);
-            if (k.id("glint", null) != null) {
-                k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.6D);
-            }
+        if (k.at(0) && (k.flag("golden") || k.id("glint", null) != null)) {
+            k.point(k.brush("minecraft:wax_on"), k.at(0.27, 1.08, 0.22), new Vec3(0.015, 0.02, 0));
+            k.sound("minecraft:block.amethyst_block.chime", 0.13, 1.62);
         }
-        double settle = Shells.ease((k.age() + 1.0D) / 6.0D);
-        NatureLooks.sprouts(k, 0, k.at(0, 0.02D, 0), radius * (0.3D + 0.3D * settle), 0.3D * settle,
-                Looks.strength(k, 2.0D, 6.0D), color.packed());
+    }
+
+    /** A loose pair of crumbs falls from the heel of a homemade loaf. */
+    private static void crumbs(CueKit k) {
+        if (k.at(0) || k.at(3)) {
+            Vec3 side = CueKit.side(k.heading()).multiply(k.at(0) ? 0.29 : 0.21);
+            k.point(k.dust(CRUST, 0.39F), k.at(0, k.at(0) ? 1.16 : 1.04, 0).add(side).add(k.heading().multiply(0.33)),
+                    new Vec3(0.007, -0.043, 0));
+        }
+    }
+
+    /** A tiny leaf turns with the page the first time the food is tasted. */
+    private static void firstTaste(CueKit k) {
+        if (k.at(0)) {
+            k.point(k.brush("adapt:leaf_fall").tint(LEAF), k.at(-0.3, 1.22, 0.18), new Vec3(-0.021, 0.012, 0));
+            k.sound("minecraft:item.book.page_turn", 0.12, 1.76);
+        }
     }
 
     /** A flame lick, a crust-brown puff rising, then oven smoke. */
@@ -296,12 +300,11 @@ public final class HerbalismCues {
 
     /** A bee haze rings the blinded mob's head. */
     private static void swarmVeil(CueKit k) {
-        NatureLooks.swarm(k, 0, k.anchor(), 0.45D, k.age() * 0.04D, Looks.strength(k, 2.0D, 3.0D));
-        if (k.age() < 9 && k.every(3)) {
-            k.scatter(k.brush("adapt:shade"), k.anchor(), 1, 0.2D, 0.0D);
-        }
         if (k.at(0)) {
-            k.sound("minecraft:entity.bee.loop_aggressive", 0.4D, 1.2D);
+            k.point(k.brush("adapt:pollen"), k.anchor(), new Vec3(0.026D, 0.012D, -0.034D));
+            k.sound("minecraft:entity.bee.loop_aggressive", 0.19D, 1.2D);
+        } else if (k.at(4)) {
+            StealthCues.smoke(k, k.anchor(), 1);
         }
     }
 
@@ -384,10 +387,7 @@ public final class HerbalismCues {
     /** The night snack takes hold: heard, not drawn round the player. */
     private static void nightSnack(CueKit k) {
         if (k.at(0)) {
-            k.sound("minecraft:entity.generic.eat", 0.5D, 0.8D);
-        }
-        if (k.at(8)) {
-            k.sound("minecraft:entity.illusioner.mirror_move", 0.4D, 1.4D);
+            StealthCues.smoke(k, k.at(0, -0.75D, 0), 1);
         }
     }
 

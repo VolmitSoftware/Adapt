@@ -3,6 +3,7 @@ package art.arcane.adapt.engine.mutation;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
@@ -26,6 +27,7 @@ import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.mutation.kit.Kits;
+import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -94,6 +96,27 @@ class SkillMutationsTest {
     assertThat(registry.getMutatedSkill(PairKeys.parse("swords+swords"))).isNull();
     assertThat(registry.getMutatedSkill(PairKeys.parse("swords+nope"))).isNull();
     assertThat(registry.getSkills()).allSatisfy((Skill<?> parent) -> assertThat(Kits.mergeable(parent)).isTrue());
+  }
+
+  @Test
+  void onlyAnAcceptedMergeEndsInASpark() {
+    level("swords", 20, 10);
+    level("stealth", 20, 10);
+    var actor = PlayerApi.profile(profile);
+    var fx = adapt.platform().fx();
+    fx.clear();
+    assertThat(actor.mutate(Id.adapt("swords"), Id.adapt("stealth")).succeeded()).isTrue();
+    for (int tick = 0; tick < 32; tick++) {
+      adapt.core().getFxDirector().onTick();
+    }
+    assertThat(fx.particles()).filteredOn(p -> p.spec().equals(Particles.END_ROD)).hasSize(1);
+
+    fx.clear();
+    assertThat(actor.mutate(Id.adapt("swords"), Id.adapt("stealth")).succeeded()).isFalse();
+    for (int tick = 0; tick < 32; tick++) {
+      adapt.core().getFxDirector().onTick();
+    }
+    assertThat(fx.particles()).noneMatch(p -> p.spec().equals(Particles.END_ROD));
   }
 
   @Test

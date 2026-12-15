@@ -5,11 +5,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -21,7 +16,6 @@ import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.hunter.HunterKit;
-import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -74,9 +68,6 @@ public final class StalkersRamp extends PairAbility<StalkersRamp.Config> {
     if (!(target instanceof PlayerRef)) {
       trail(use.player(), target);
     }
-    cue(target.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("pilfer")), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
-        (FxEmitter fx) -> fx
-        .burst(Particles.DAMAGE_INDICATOR, 6, 0.3D));
     return Outcome.lasting(target, getConfig().trailTicks);
   }
 

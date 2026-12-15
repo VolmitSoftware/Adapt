@@ -148,7 +148,7 @@ final class Generator {
             String family = spriteFamilies.get(set.getKey());
             for (int frame = 0; frame < Pixels.FRAMES; frame++) {
                 put(ROOT + "textures/particle/" + set.getKey() + '_' + frame + ".png",
-                        Pixels.png(Pixels.frame(family, frame), Pixels.size(family), set.getValue()));
+                        Pixels.particle(family, frame, set.getValue()));
             }
             counts.put(set.getKey(), Pixels.FRAMES);
         }

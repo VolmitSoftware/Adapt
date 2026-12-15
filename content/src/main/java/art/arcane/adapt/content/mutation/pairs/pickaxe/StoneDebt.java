@@ -76,7 +76,11 @@ public final class StoneDebt extends PairAbility<StoneDebt.Config> {
     if (!player.isOnline() || player.isDead()) {
       return;
     }
-    player.setHealth(Math.max(Math.min(1D, player.health()), player.health() - share));
+    double health = player.health();
+    if (health > 1D) {
+      player.setHealth(Math.max(1D, health - share));
+      player.syncHealthMetadata();
+    }
   }
 
   @ConfigDescription("Stone Skin stacks let Borrowed Time defer a bigger share of each hit.")

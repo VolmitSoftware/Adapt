@@ -98,8 +98,22 @@ class StealthShadowmeldAloneTest {
 
     assertThat(core.isCurrentlyUndetected(player)).isTrue();
     assertThat(player.attributeValue(Attributes.SAFE_FALL_DISTANCE)).isGreaterThan(3D);
+    assertThat(player.effect(DARKNESS)).isNull();
     assertThat(adapt.post(new EntityTargetEvent(zombie, player, EntityTargetEvent.Reason.CLOSEST_PLAYER))
         .isCancelled()).isTrue();
+  }
+
+  @Test
+  void serversCanOptIntoTheVanillaDarknessFallback() {
+    StealthCore core = learn(StealthCore.class, 1);
+    core.getConfig().darknessWhileHidden = true;
+    sneak();
+    adapt.awaitTicks(() -> player.hasEffect(DARKNESS), 5_000L);
+    assertThat(player.hasEffect(DARKNESS)).isTrue();
+    player.setSneaking(false);
+    adapt.post(new PlayerToggleSneakEvent(player, false));
+    adapt.awaitTicks(() -> !player.hasEffect(DARKNESS), 5_000L);
+    assertThat(player.hasEffect(DARKNESS)).isFalse();
   }
 
   private StealthRewardGuardsTest.TestMob turnedAwayZombie() {

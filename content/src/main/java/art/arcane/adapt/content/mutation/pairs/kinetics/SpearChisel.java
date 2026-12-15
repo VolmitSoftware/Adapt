@@ -23,6 +23,7 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -53,13 +54,25 @@ public final class SpearChisel extends PairAbility<SpearChisel.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    PlayerRef p = e.player();
-    if (!e.action().isLeftClick() || !ItemKinds.isSpear(p.inventory().mainHand()) || getActiveLevel(p) <= 0
+    if (e.action().isLeftClick()) {
+      strike(e.player(), e.clickedBlock());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerAnimationEvent e) {
+    if (!e.isCancelled() && e.animation() == PlayerAnimationEvent.Animation.ARM_SWING) {
+      strike(e.player(), null);
+    }
+  }
+
+  private void strike(PlayerRef p, BlockRef clicked) {
+    if (!ItemKinds.isSpear(p.inventory().mainHand()) || getActiveLevel(p) <= 0
         || KineticsKit.learned(KineticsPhalanxReach.ID, p) <= 0 || KineticsKit.learned(PickaxeChisel.ID, p) <= 0
         || LungeBore.hotbarPickaxe(p) < 0) {
       return;
     }
-    BlockRef target = e.clickedBlock() != null ? e.clickedBlock()
+    BlockRef target = clicked != null ? clicked
         : p.targetBlock(HAND_REACH + byLevel(getConfig().extraReachByLevel, getActiveLevel(p)));
     if (target == null || !ItemKinds.isOre(target.state()) || PickaxeChisel.getDropFor(target.type()) == null) {
       return;

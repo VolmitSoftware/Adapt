@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.rift;
 
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -833,6 +834,8 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
         (FxEmitter fallback) -> {
           fallback.particle(Particles.REVERSE_PORTAL, 6, 0, 1.0, 0, 0.25, 0.03)
               .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.0f, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4f, 1.7f);
+          Vec3 forward = destination.position().subtract(origin.position());
+          RiftCues.tearRig(owner, origin.add(0D, 1.05D, 0D), forward, p, 2.1D, 0.86D, 10);
           RiftCues.threadRig(owner, origin.add(0D, 1D, 0D), destination.add(0D, 1D, 0D), p);
         });
   }
@@ -841,10 +844,13 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   public static void arrive(Adaptation<?> owner, PlayerRef p, Vec3 carry, double pearlDamage) {
     land(p, carry, pearlDamage);
     Loc destination = p.location();
-    Fx.cue(owner, destination, new FxCue(RiftCues.ARRIVAL, RiftCues.facing(p.eyeLocation().direction())),
+    Vec3 facing = p.eyeLocation().direction();
+    Vec3 behind = facing.withY(0).normalize().multiply(-0.48D);
+    FxArgs arrival = FxArgs.builder().vector("direction", facing).flag("blink", true).build();
+    Fx.cue(owner, destination, new FxCue(RiftCues.ARRIVAL, arrival),
         FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
           fallback.except(p).sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.3f);
-          RiftCues.ringRig(owner, destination, p, 0.3D, 0.9D);
+          RiftCues.tearRig(owner, destination.add(behind).add(0, 1.05D, 0), facing, p, 2.1D, 0.86D, 10);
         });
     Fx.sound(owner, p, destination, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.3f, FxKind.AESTHETIC);
   }

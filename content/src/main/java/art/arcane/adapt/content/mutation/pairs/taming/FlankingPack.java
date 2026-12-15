@@ -99,7 +99,7 @@ public final class FlankingPack extends PairAbility<FlankingPack.Config> {
     cue(victim.location().add(0, victim.height(), 0), new FxCue(TamingDeclarations.CUE_FLANK_MARK,
             FxArgs.builder().vector("direction", use.player().location().direction()).build()),
         FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
-        .burst(Particles.SMOKE, 4, 0.2D));
+        .only(use.player()).burst(Particles.SMOKE, 1, 0.08D));
     return Outcome.INSTANT;
   }
 

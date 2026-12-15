@@ -9,7 +9,6 @@ import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -115,8 +114,7 @@ public final class SmokeFlight extends PairAbility<SmokeFlight.Config> {
 
   private void blind(Cloud cloud) {
     if (!cloud.field()) {
-      fx(cloud.center(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, null)
-          .particle(Particles.CAMPFIRE_COSY_SMOKE, 10, cloud.radius() / 2D, 0.6D, cloud.radius() / 2D, 0.01D, 0D);
+      StealthFx.smokePulse(fx(cloud.center(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, null), cloud.radius());
     }
     double radius = cloud.radius();
     for (EntityRef entity : cloud.center().world().nearbyEntities(cloud.center().position(), radius, radius, radius)) {

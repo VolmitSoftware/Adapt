@@ -121,9 +121,8 @@ class ChronosAuditFixTest {
   }
 
   @Test
-  void instantRecallRejectsAConsumedClockCastWithoutAClock() {
+  void instantRecallRejectsAnEmptyInventory() {
     ChronosInstantRecall adaptation = TestContent.adaptation(Id.adapt("chronos"), ChronosInstantRecall::new);
-    adaptation.getConfig().consumeClock = true;
     PlayerRef player = mock(PlayerRef.class);
     PlayerInventoryRef inventory = mock(PlayerInventoryRef.class);
     ItemRef mainHand = mock(ItemRef.class);
@@ -136,7 +135,7 @@ class ChronosAuditFixTest {
     when(mainHand.isEmpty()).thenReturn(true);
     when(offHand.isEmpty()).thenReturn(true);
 
-    assertThat(adaptation.consumeRecallClock(player)).isFalse();
+    assertThat(adaptation.payRecall(player, 1000L)).isFalse();
   }
 
   @Test

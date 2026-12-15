@@ -92,6 +92,20 @@ final class ModDecoy implements Decoy {
     }
 
     @Override
+    public void stopUsingItem() {
+        if (active) {
+            handle.useItem(0, 0);
+        }
+    }
+
+    @Override
+    public void steer(art.arcane.adapt.platform.value.Vec3 stride, float yaw, float pitch) {
+        if (active) {
+            handle.steer(new Vec3(stride.x(), 0.0D, stride.z()), yaw, pitch);
+        }
+    }
+
+    @Override
     public boolean swing(Hand hand) {
         if (!active || hand == null) {
             return false;
@@ -153,7 +167,8 @@ final class ModDecoy implements Decoy {
         return DecoyMath.expired(age, spec.lifetimeTicks(), extra);
     }
 
-    List<MobRef> lured() {
+    @Override
+    public List<MobRef> lured() {
         return lured;
     }
 

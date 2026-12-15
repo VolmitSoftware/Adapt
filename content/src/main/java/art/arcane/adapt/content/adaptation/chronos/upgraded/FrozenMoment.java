@@ -19,7 +19,8 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.BlockClicks;
-import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
+import art.arcane.adapt.api.fx.StoppedTime;
+import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.chronos.ChronosArmedThrows;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFieldDamage;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
@@ -65,7 +66,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
   private final Map<UUID, Long> rootReadyAt = new ConcurrentHashMap<>();
   private final Map<UUID, Long> nextFieldAt = new ConcurrentHashMap<>();
   private final ChronosArmedThrows armedThrows = new ChronosArmedThrows();
-  public final ChronosStasis stasis = new ChronosStasis(this, () -> new ChronosStasis.Tuning(false,
+  public final ChronosStasis stasis = new ChronosStasis(this, StoppedTime.FROZEN, () -> new ChronosStasis.Tuning(false,
       getConfig().fieldSlownessAmplifier, getConfig().fieldJumpLockAmplifier, 20, 250L, 12, 400L,
       getConfig().damageTakenBonus, getConfig().projectileDamageBonus, getConfig().lingerTicks));
 
@@ -241,7 +242,6 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     }
     holdNextField(owner, now + durationMillis);
     stasis.castFx(bubble);
-    ChronosSoundFX.playTimeBombDetonate(this, owner, center);
     addStat(owner, "chronos.frozen-moment.fields", 1);
     cue(owner, MutationCue.FIGHT);
     LingeringSound lingering = linger(owner);
@@ -274,7 +274,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
 
     rootReadyAt.put(combat.target().uuid(), now + getConfig().rootCooldownMillis);
     ChronosRoot.root(combat.target(), getConfig().rootTicks, getConfig().rootAmplifier);
-    ChronosAberrantTouch.rootFx(this, combat.target());
+    ChronosStasisField.freezeFx(this, combat.target().location(), combat.attacker(), StoppedTime.FROZEN);
     addStat(combat.attacker(), "chronos.frozen-moment.roots", 1);
     cue(combat.attacker(), MutationCue.FIGHT);
   }

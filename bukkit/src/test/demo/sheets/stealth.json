@@ -5,6 +5,7 @@
     "level": 4,
     "prerequisites": [{"name": "adapt:stealth/silent_step", "level": 1}],
     "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..12,limit=1,sort=nearest] {NoAI:1b,Rotation:[180.0f,0.0f]}"
     ],
     "prelude": [
@@ -78,12 +79,9 @@
         "ticks": 40
       }
     ],
-    "expect": {
-      "sound": "minecraft:entity.player.attack.crit",
-      "particle": "soul"
-    },
+    "expect": {"visual": "The crouching player drops the cow in one strike, with a couple of critical sparks at the hit."},
     "maxTicks": 276,
-    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.get().assassinate.executions"], "op": "delta>=", "value": 1, "text": "the undetected sneak strike on the cow is counted as an execution"}]
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.assassinate.executions"], "op": "delta>=", "value": 1, "text": "the undetected sneak strike on the cow is counted as an execution"}]
   },
   "adapt:stealth/cutpurse": {
     "povCapture": true,
@@ -185,109 +183,40 @@
         "ticks": 30
       }
     ],
-    "expect": {
-      "sound": "minecraft:entity.item.pickup",
-      "particle": "enchant"
-    },
+    "expect": {"visual": "The unseen player lifts an item from the vindicator on contact."},
     "maxTicks": 320,
-    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.get().cutpurse.pockets-picked"], "op": "delta>=", "value": 1, "text": "an undetected hit picks the vindicator's pocket"}]
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.cutpurse.pockets-picked"], "op": "delta>=", "value": 1, "text": "an undetected hit picks the vindicator's pocket"}]
   },
   "adapt:stealth/decoy_swap": {
     "povCapture": true,
     "set": "arena",
     "level": 3,
     "prerequisites": [{"name": "adapt:stealth/shadow_decoy", "level": 5}],
-    "camera": {
-      "x": 9.5,
-      "y": 3.0,
-      "z": -1.5,
-      "yaw": 90,
-      "pitch": 8
-    },
+    "camera": {"x": 6.4, "y": 2.52, "z": -3.1, "yaw": 87, "pitch": 14},
     "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 5
-      },
-      {
-        "verb": "tap",
-        "key": "sneak",
-        "ticks": 4
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      }
+      {"verb": "look", "yaw": 180, "pitch": 5}
     ],
     "beats": [
-      {
-        "verb": "wait",
-        "ticks": 20
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 18
-      },
-      {
-        "verb": "wait",
-        "ticks": 5
-      },
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 75,
-        "ticks": 6
-      },
-      {
-        "verb": "tap",
-        "key": "sneak",
-        "ticks": 2
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "tap",
-        "key": "sneak",
-        "ticks": 6
-      },
-      {
-        "verb": "wait",
-        "ticks": 12
-      },
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 5,
-        "ticks": 6
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
-      }
+      {"verb": "wait", "ticks": 12},
+      {"verb": "tap", "key": "sneak", "ticks": 4},
+      {"verb": "keys", "hold": ["forward"], "ticks": 26},
+      {"verb": "look", "yaw": 180, "pitch": 76, "ticks": 5},
+      {"verb": "tap", "key": "sneak", "ticks": 1},
+      {"verb": "tap", "key": "sneak", "ticks": 3},
+      {"verb": "look", "yaw": 180, "pitch": 5, "ticks": 4},
+      {"verb": "wait", "ticks": 60}
     ],
-    "expect": {
-      "sound": "minecraft:entity.enderman.teleport",
-      "particle": "reverse_portal"
-    },
-    "maxTicks": 282,
-    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.decoy-swap.swaps"], "op": "delta>=", "value": 1, "text": "the double sneak swaps places with the decoy"}]
+    "expect": {"visual": "The player and the moving double switch places. A wisp stays at the departure point."},
+    "maxTicks": 322,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.decoy-swap.swaps"], "op": "delta>=", "value": 1, "text": "the double sneak swaps places with the decoy"}],
+    "pre": [
+      "execute at {actor} run fill ~-2 ~-1 ~0 ~2 ~-1 ~0 minecraft:oak_planks",
+      "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~-1 ~-2 minecraft:spruce_planks",
+      "execute at {actor} run fill ~-2 ~-1 ~-4 ~2 ~-1 ~-4 minecraft:oak_planks",
+      "execute at {actor} run fill ~-2 ~-1 ~-6 ~2 ~-1 ~-6 minecraft:spruce_planks",
+      "execute at {actor} run fill ~-2 ~-1 ~-8 ~2 ~-1 ~-8 minecraft:oak_planks",
+      "execute at {actor} run fill ~-1 ~ ~-10 ~1 ~1 ~-10 minecraft:mossy_stone_bricks"
+    ]
   },
   "adapt:stealth/enderveil": {
     "set": "stealth-veil", "level": 2,
@@ -303,7 +232,7 @@
       {"verb": "look", "yaw": 180, "pitch": 0},
       {"verb": "wait", "ticks": 20}
     ],
-    "expect": {"sound": "minecraft:entity.enderman.stare", "particle": "reverse_portal"}, "maxTicks": 250,
+    "expect": {"visual": "The player meets the Enderman’s gaze and the Enderman remains calm."}, "maxTicks": 250,
     "assert": [{"probe": "snapshot", "path": ["stats", "stealth.ender-veil.stares-survived"], "op": "delta>=", "value": 1, "text": "the enderman's stare is cancelled instead of aggroing"}]
   },
   "adapt:stealth/ghost_armor": {
@@ -319,7 +248,7 @@
       {"verb": "hit", "amount": 3},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:item.shield.break", "particle": "crit"}, "maxTicks": 250,
+    "expect": {"visual": "The first hit breaks the stored armor. A single puff marks the break."}, "maxTicks": 250,
     "assert": [{"probe": "snapshot", "path": ["stats", "stealth.ghost-armor.armor-consumed"], "op": "delta>=", "value": 1, "text": "an incoming hit consumes the stored ghost armor"}]
   },
   "adapt:stealth/shadow_decoy": {
@@ -367,27 +296,34 @@
         "ticks": 100
       }
     ],
-    "expect": {
-      "sound": "minecraft:entity.enderman.teleport",
-      "particle": "reverse_portal"
-    },
+    "expect": {"visual": "The double steps away from the concealed player and draws the zombie."},
     "maxTicks": 300,
     "assert": [{"probe": "snapshot", "path": ["stats", "stealth.shadow-decoy.decoys-spawned"], "op": "delta>=", "value": 1, "text": "releasing sneak spawns a decoy"},
                {"probe": "snapshot", "path": ["stats", "stealth.shadow-decoy.mobs-distracted"], "op": "delta>=", "value": 1, "text": "the zombie turns on the decoy instead of the player"}]
   },
   "adapt:stealth/shadowmeld": {
     "povCapture": true,
-    "set": "arena", "level": 2,
+    "set": "arena",
+    "level": 2,
     "prerequisites": [{"name": "adapt:stealth/silent_step", "level": 1}],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 10}],
+    "prelude": [
+      {"verb": "look", "yaw": 180, "pitch": 10}
+    ],
     "beats": [
       {"verb": "wait", "ticks": 15},
-      {"verb": "press", "hold": ["sneak"], "ticks": 90},
+      {"verb": "press", "hold": ["sneak"], "ticks": 80},
       {"verb": "wait", "ticks": 110},
-      {"verb": "wait", "ticks": 10}
+      {"verb": "wait", "ticks": 45}
     ],
-    "expect": {"sound": "minecraft:block.sculk_sensor.clicking_stop", "particle": "squid_ink"}, "maxTicks": 250,
-    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.get().shadowmeld.melds"], "op": "delta>=", "value": 1, "text": "holding sneak melds the player into the shadows"}]
+    "expect": {"visual": "The crouching player and their gear fade from view. Standing up reveals them."},
+    "maxTicks": 335,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.shadowmeld.melds"], "op": "delta>=", "value": 1, "text": "holding sneak melds the player into the shadows"}],
+    "pre": [
+      "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
+      "item replace entity {actor} weapon.mainhand with minecraft:lantern",
+      "item replace entity {actor} weapon.offhand with minecraft:shield"
+    ],
+    "camera": {"x": 3.55, "y": 1.91, "z": -2.86, "yaw": 54, "pitch": 11}
   },
   "adapt:stealth/silent_step": {
     "povCapture": true,
@@ -467,17 +403,14 @@
         "ticks": 40
       }
     ],
-    "expect": {
-      "sound": "minecraft:entity.player.attack.crit",
-      "particle": "damage_indicator"
-    },
+    "expect": {"visual": "The player approaches unnoticed and lands a backstab."},
     "maxTicks": 276,
     "assert": [{"probe": "snapshot", "path": ["stats", "stealth.silent-step.backstabs"], "op": "delta>=", "value": 1, "text": "the undetected hit lands as a backstab"}]
   },
   "adapt:stealth/smoke_pellet": {
     "povCapture": true,
     "set": "stealth-lure",
-    "level": 3,
+    "level": 1,
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:gunpowder 8",
       "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] {NoAI:1b}"
@@ -500,12 +433,12 @@
       },
       {
         "verb": "wait",
-        "ticks": 55
+        "ticks": 16
       },
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 40,
+        "pitch": 12,
         "ticks": 6
       },
       {
@@ -521,13 +454,10 @@
       },
       {
         "verb": "wait",
-        "ticks": 250
+        "ticks": 82
       }
     ],
-    "expect": {
-      "sound": "minecraft:entity.witch.throw",
-      "particle": "smoke"
-    },
+    "expect": {"visual": "The throw leaves a few drifting wisps where it lands. The nearby zombie loses its target."},
     "maxTicks": 442,
     "assert": [{"probe": "snapshot", "path": ["stats", "stealth.smoke-pellet.thrown"], "op": "delta>=", "value": 1, "text": "sneaking with gunpowder throws a smoke pellet"}]
   },
@@ -546,12 +476,12 @@
       {"verb": "wait", "ticks": 70},
       {"verb": "wait", "ticks": 20}
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.resonate", "particle": "enchant"}, "maxTicks": 250,
+    "expect": {"visual": "The dropped item disappears into the crouching player’s inventory."}, "maxTicks": 250,
     "assert": [{"probe": "snapshot", "path": ["stats", "stealth.snatch.items-snatched"], "op": "delta>=", "value": 1, "text": "a sneaking player pulls dropped items into the inventory"}]
   },
   "adapt:stealth/speed": {
     "set": "runway", "level": 3,
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 80}],
+    "prelude": [{"verb": "look", "yaw": 180, "pitch": 14}],
     "beats": [
       {"verb": "wait", "ticks": 10},
       {"verb": "press", "hold": ["sneak"], "ticks": 200},
@@ -562,7 +492,7 @@
       {"verb": "wait", "ticks": 90},
       {"verb": "wait", "ticks": 20}
     ],
-    "expect": {"sound": "minecraft:particle.soul_escape", "particle": "soul"}, "maxTicks": 300,
+    "expect": {"visual": "The player crosses the clearing quickly while remaining crouched."}, "maxTicks": 300,
     "assert": [{"probe": "snapshot", "path": ["stats", "stealth.speed.blocks-sneak-sprinted"], "op": "delta>=", "value": 1, "text": "sneaking at speed is counted as sneak sprinting"}]
   },
   "adapt:stealth/trap_sense": {
@@ -576,7 +506,7 @@
       {"verb": "keys", "hold": ["forward"], "ticks": 25},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:block.sculk_sensor.clicking_stop"}, "maxTicks": 250,
+    "expect": {"visual": "The crouching player sees nearby traps marked through the floor."}, "maxTicks": 250,
     "assert": [{"probe": "snapshot", "path": ["stats", "stealth.trap-sense.traps-revealed"], "op": "delta>=", "value": 1, "text": "nearby traps are revealed while sneaking"}]
   },
   "adapt:stealth/umbral_recovery": {
@@ -663,23 +593,21 @@
         "ticks": 40
       }
     ],
-    "expect": {
-      "sound": "minecraft:entity.generic.eat"
-    },
+    "expect": {"visual": "The hunger bar fills after the player makes a kill while sneaking."},
     "maxTicks": 276,
     "assert": [{"probe": "snapshot", "path": ["stats", "stealth.umbral-recovery.recoveries"], "op": "delta>=", "value": 1, "text": "a sneak kill refunds hunger"}]
   },
   "adapt:stealth/vision": {
     "povCapture": true,
     "set": "arena", "level": 1,
-    "pre": ["execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": -15}],
+    "pre": ["time set midnight", "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"],
+    "prelude": [{"verb": "look", "yaw": 180, "pitch": 5}],
     "beats": [
       {"verb": "wait", "ticks": 15},
       {"verb": "press", "hold": ["sneak"], "ticks": 80},
       {"verb": "wait", "ticks": 100}
     ],
-    "expect": {"sound": "minecraft:block.sculk_sensor.clicking", "particle": "end_rod"}, "maxTicks": 250,
+    "expect": {"visual": "Crouching lets the player see in the dark."}, "maxTicks": 250,
     "assert": [{"probe": "snapshot", "path": ["stats", "stealth.sight.sneaking-ticks"], "op": "delta>", "value": 0, "text": "sneaking time is tracked under the night sight"}]
   }
 }

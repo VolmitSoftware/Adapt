@@ -25,6 +25,10 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxTimeline;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
@@ -41,6 +45,7 @@ import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.PrepareAnvilEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -132,6 +137,16 @@ public class EnchantingAnvilSavant extends SimpleAdaptation<EnchantingAnvilSavan
     Integer saved = pendingSaved.remove(p.uuid());
     if (saved != null && saved > 0) {
       addStat(p, "enchanting.anvil-savant.levels-saved", saved);
+      // The saved levels return to the smith only when the result is taken.
+      var spark = Particles.dustTransition(Rgb.of(0xC28AFF), Rgb.of(0xA9F06C), 0.6F);
+      FxTimeline.follow(this, p, FxKind.AESTHETIC, p).duration(8).priority(FxPriority.AMBIENT)
+          .frame((fx, tick, progress) -> {
+            double radius = (1 - progress) * 0.65D;
+            double x = radius * Math.cos(progress * Math.PI);
+            double z = radius * Math.sin(progress * Math.PI);
+            fx.only(p).particle(spark, 1, x, 0.75D + progress * 0.55D, z, 0, 0)
+                .particle(spark, 1, -x, 0.75D + progress * 0.55D, -z, 0, 0);
+          }).start();
     }
   }
 

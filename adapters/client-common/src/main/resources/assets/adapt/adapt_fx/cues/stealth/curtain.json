@@ -1,39 +1,19 @@
 {
-  "lifetime": 12,
+  "lifetime": 1,
   "steps": [
     {
       "at": 0,
       "shape": {
-        "type": "ring",
-        "particle": "adapt:ink",
-        "radius": 0.9,
-        "points": 14,
-        "y": 1.2
+        "type": "point",
+        "particle": "adapt:stealth/smoke",
+        "count": 1,
+        "spread": 0.09,
+        "speed": 0.003
       },
       "sound": {
         "id": "minecraft:block.wool.place",
-        "volume": 0.5,
-        "pitch": 0.6
-      }
-    },
-    {
-      "at": 3,
-      "shape": {
-        "type": "ring",
-        "particle": "adapt:ink",
-        "radius": 0.9,
-        "points": 14,
-        "y": 0.6
-      }
-    },
-    {
-      "at": 6,
-      "shape": {
-        "type": "ring",
-        "particle": "adapt:ink",
-        "radius": 0.9,
-        "points": 14,
-        "y": 0.0
+        "volume": 0.18,
+        "pitch": 0.78
       }
     }
   ]

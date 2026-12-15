@@ -1,7 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.content.input.BindingRoute;
@@ -14,7 +12,6 @@ import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
 
 import java.util.function.Consumer;
 
@@ -23,8 +20,7 @@ import java.util.function.Consumer;
  * binding on a key of its own, with gunpowder in a hand throws the cloud and fires the ability with it, read back in {@code run} as {@code context(Cloud.class)}.
  */
 abstract class SmokeAbility<C extends PairAbility.Config> extends PairAbility<C> {
-  protected final SmokeThrow throwing = new SmokeThrow(this, (PlayerRef cause, Loc center,
-      double radius, int left) -> SmokeThrow.paint(fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause), radius));
+  protected final SmokeThrow throwing = new SmokeThrow(this);
   private Subscription pelletKey = Subscription.NONE;
 
   protected SmokeAbility(MutationSlot slot, Class<C> config, Id icon) {

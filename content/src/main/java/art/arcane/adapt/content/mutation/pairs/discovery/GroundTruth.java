@@ -8,6 +8,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.sword.SwordDuels;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Discovery leading Swords, third ability: World Armor's bonus counts for more while you fight one foe alone, as
@@ -29,6 +30,11 @@ public final class GroundTruth extends WorldArmorBonus<GroundTruth.Config> {
       return 0D;
     }
     return PairFinds.worldArmor(player) * (multiplier(level) - 1D);
+  }
+
+  @Override
+  protected Rgb moteTint() {
+    return Rgb.of(0xB3D5EA);
   }
 
   double multiplier(int level) {

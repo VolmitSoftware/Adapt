@@ -1,6 +1,11 @@
 package art.arcane.adapt.gameplay;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
+import art.arcane.adapt.content.fx.ceremony.MasterworkCeremonies;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.gameplay.demo.BlastRiderTrace;
 import art.arcane.adapt.gameplay.demo.DemoHooks;
 import art.arcane.adapt.gameplay.demo.DemoScope;
@@ -161,6 +166,7 @@ public final class AdaptGameplayFixture extends JavaPlugin {
     private String demo(String[] args) {
         return switch (args[1]) {
             case "world" -> demoStudio.world(demoArgument(args, 2));
+            case "flourish" -> flourish(args);
             case "warm" -> GolemancyDemoFixtures.warm();
             case "locate" -> demoStudio.locate(Integer.parseInt(demoArgument(args, 2)), Integer.parseInt(demoArgument(args, 3)));
             case "plate" -> demoStudio.plate(Integer.parseInt(demoArgument(args, 2)), Integer.parseInt(demoArgument(args, 3)));
@@ -232,6 +238,24 @@ public final class AdaptGameplayFixture extends JavaPlugin {
             throw new IllegalArgumentException("Missing argument for demo " + args[1]);
         }
         return args[index];
+    }
+
+    /** Replays the real ceremony without modifying the actor's progression. */
+    private String flourish(String[] args) {
+        PlayerRef actor = BukkitRefs.player(ordinaryPlayer(demoArgument(args, 2)));
+        Skill<?> skill = AdaptApi.content().skill(Id.adapt(demoArgument(args, 3))).orElseThrow();
+        String event = demoArgument(args, 4);
+        switch (event) {
+            case "level_up" -> FxPresets.levelUpBurst(skill, actor, Integer.parseInt(demoArgument(args, 5)));
+            case "masterwork" -> MasterworkCeremonies.INSTANCE.play(skill, actor);
+            case "mastery" -> {
+                Id group = Id.adapt(demoArgument(args, 5));
+                var mastery = skill.getMasteries().stream().filter(m -> group.equals(m.id())).findFirst().orElseThrow();
+                MasterworkCeremonies.INSTANCE.group(skill, group, mastery.members(), actor);
+            }
+            default -> throw new IllegalArgumentException("Expected level_up, mastery or masterwork");
+        }
+        return "ADAPT_QA FLOURISH " + skill.getId() + " " + event;
     }
 
     private static boolean opponentRole(String[] args) {

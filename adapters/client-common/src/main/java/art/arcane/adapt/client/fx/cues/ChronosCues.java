@@ -1,6 +1,8 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.ChronosBind;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -18,8 +20,8 @@ public final class ChronosCues {
         cues.cue("bottle_empty", 4, ChronosCues::bottleEmpty);
         cues.cue("bottle_full", 1, ChronosCues::bottleFull);
         cues.cue("sand_pour", 4, ChronosCues::sandPour);
-        cues.cue("root", 20, ChronosCues::root);
-        cues.cue("freeze", 2, ChronosCues::freeze);
+        cues.cue("root", 14, ChronosCues::root);
+        cues.cue("freeze", 6, ChronosCues::freeze);
         cues.cue("debt", 1, ChronosCues::debt);
         cues.cue("overtime", 2, ChronosCues::overtime);
         cues.cue("overtime_stretch", 1, ChronosCues::overtimeStretch);
@@ -90,31 +92,38 @@ public final class ChronosCues {
         }
     }
 
-    /** Aberrant Touch's root: a ring closes on the mob as it locks, then one stopped ring marks it while held. */
-    private static void root(CueKit k) {
-        Vec3 feet = k.anchor().add(0.0D, 0.1D, 0.0D);
-        if (k.during(0, 1)) {
-            ChronosArt.closing(k, feet, k.at(0) ? 1.0D : 0.6D, k.at(0) ? 12 : 8, 0.1D);
+    /** A thread catches, then draws its tail into the contact point. */
+    static void root(CueKit k) {
+        ChronosBind bind = ChronosBind.read(k.args());
+        if (k.at(0)) {
+            k.sound(bind.sound, k.anchor(), .38, bind.pitch);
         }
-        if (k.at(1)) {
-            k.sound("minecraft:item.lodestone_compass.lock", 0.6D, 0.8D);
-        }
-        if (k.age() >= 10 && k.every(10)) {
-            ChronosArt.dial(k, feet, 0.5D, 0.0D);
+        double width = k.number("width", .6);
+        Vec3 forward = k.heading();
+        catchThread(k, bind, forward, width, k.age(), 0);
+        if (bind == ChronosBind.ECHO) {
+            catchThread(k, bind, forward, width, k.age() - 2, 1);
         }
     }
 
-    /** A body caught in stasis: a ring closes and sets round it. */
+    private static void catchThread(CueKit k, ChronosBind bind, Vec3 forward, double width, int age, int slot) {
+        if (age < 0 || age >= bind.ticks() + 3) {
+            return;
+        }
+        double head = Math.min(bind.ticks(), age + 1);
+        double tail = Math.max(0, age - 3);
+        Vec3[] points = new Vec3[9];
+        for (int i = 0; i < points.length; i++) {
+            points[i] = bind.point(forward, width, head + (tail - head) * i / 8).add(0, -.12 * slot, 0);
+        }
+        MeshArt.taper(k, slot, slot == 0 ? bind.tint : 0x362746, .078, .96 * Math.min(1, (head - tail) / 2), points);
+    }
+
+    /** A single fleck pinned to the point where a projectile stopped. */
     private static void freeze(CueKit k) {
-        Vec3 body = k.anchor();
-        double radius = k.number("radius", 0.6D);
-        if (k.at(0)) {
-            ChronosArt.dial(k, body, radius + 0.3D, -0.06D);
-            k.sound("minecraft:block.glass.place", 0.5D, 1.5D);
-        }
-        if (k.at(1)) {
-            ChronosArt.dial(k, body, radius, 0.0D);
-        }
+        double size = 0.26 * (1 - k.progress());
+        k.mesh(0, WorldMeshes.sprite(Shells.texture("star"), k.anchor(), size, size * 1.7)
+                .turn(0.34).tint(0xF6D6FF));
     }
 
     /** Borrowed Time's debt moving: a sand step; the HUD hourglass shows what is owed. */

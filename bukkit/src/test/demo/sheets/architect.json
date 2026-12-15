@@ -481,8 +481,7 @@
       {"verb": "wait", "ticks": 70}
     ],
     "expect": {
-      "sound": "minecraft:block.note_block.hat",
-      "particle": "dust"
+      "sound": "minecraft:block.note_block.hat"
     },
     "maxTicks": 220,
     "assert": [{"probe": "snapshot", "path": ["stats", "architect.foundation.blocks-placed"], "op": "delta>=", "value": 2, "text": "sneak-walking off the ledge raises temporary foundation blocks under the feet"}]
@@ -586,17 +585,20 @@
   "adapt:architect/smart_shape": {
     "set": "architect-logs",
     "level": 1,
+    "pre": ["execute at {actor} run fill ~-1 ~1 ~-2 ~1 ~1 ~-2 minecraft:oak_log[axis=y]"],
     "prelude": [
-      {"verb": "lookAt", "offset": [0.5, 1.85, -1.05]}
+      {"verb": "lookAt", "offset": [-0.5, 1.5, -1.5]}
     ],
     "beats": [
       {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 100},
+      {"verb": "press", "hold": ["sneak"], "ticks": 140},
       {"verb": "wait", "ticks": 10},
       {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 20},
+      {"verb": "wait", "ticks": 15},
+      {"verb": "lookAt", "offset": [0.5, 1.5, -1.5], "ticks": 8},
       {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 20},
+      {"verb": "wait", "ticks": 15},
+      {"verb": "lookAt", "offset": [1.5, 1.5, -1.5], "ticks": 8},
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 30}
     ],
@@ -605,7 +607,7 @@
       "particle": "crit"
     },
     "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.smart-shape.rotations"], "op": "delta>=", "value": 3, "text": "each of the three empty-hand sneak punches rotates the log instead of mining it"}]
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.smart-shape.rotations"], "op": "delta>=", "value": 3, "text": "each empty-hand sneak punch rotates a different log"}]
   },
   "adapt:architect/steady_hands": {
     "set": "architect-ledge",
@@ -697,7 +699,8 @@
     },
     "maxTicks": 335,
     "assert": [{"probe": "snapshot", "path": ["stats", "architect.stonecutter-savant.uses"], "op": "delta>=", "value": 1, "text": "the empty-hand sneak punch opens the portable stonecutter from the offhand"},
-               {"probe": "command", "command": "clear {actor} minecraft:stone 0", "op": "match", "value": "No items were found|Found ([0-9]|1[0-5]) matching", "text": "stone is cut in the portable stonecutter with no stonecutter block nearby"}]
+               {"probe": "command", "command": "clear {actor} minecraft:stone 0", "op": "match", "value": "No items were found|Found ([0-9]|1[0-5]) matching", "text": "stone is cut in the portable stonecutter with no stonecutter block nearby"},
+               {"probe": "command", "command": "clear {actor} minecraft:chiseled_stone_bricks 0", "op": "match", "value": "Found 16 matching", "text": "all 16 chiseled stone bricks reach the player's inventory"}]
   },
   "adapt:architect/supply_line": {
     "set": "architect-yard",

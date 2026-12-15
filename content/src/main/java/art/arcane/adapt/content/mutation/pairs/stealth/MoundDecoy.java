@@ -104,26 +104,22 @@ public final class MoundDecoy extends PairAbility<MoundDecoy.Config> {
       inventory.setMainHand(held);
     }
     Decoy registered = StealthKit.registered(decoy);
+    pack(decoy.location(), block, player);
     if (registered != null && registered.coat(block)) {
-      pack(decoy.location(), block, player);
       crumbleWhenDone(registered, block, player, decoy.location());
-    } else {
-      cue(decoy.location().add(0, 0.5D, 0), FxCue.of(StealthDeclarations.cue("decoy_dissolve")), FxPriority.TRANSITION,
-          FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.CLOUD, 8, 0.4D));
     }
     return Outcome.lasting(decoy, Math.max(1, (int) Math.round(DecoyTime.ticks(player)
         * byLevel(getConfig().lifetimeByLevel, use.level()))));
   }
 
-  /** The block's grit spirals up off the ground onto the body as it is packed. */
+  /** A little grit at the decoy's feet as the block is packed. */
   private void pack(Loc at, Id block, PlayerRef owner) {
     ParticleSpec grit = Particles.blockCrack(AdaptApi.platform().host().items().blockState(block));
     Id sound = Id.minecraft("block." + BREAK_SOUNDS.getOrDefault(block.path(), "gravel") + ".place");
     cue(at, new FxCue(StealthDeclarations.cue("mound_pack"), FxArgs.builder().id("block", block).id("sound", sound).build()),
         FxPriority.TRANSITION, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> fallback
-        .ring(grit, 0.9D, 14, 0.05D)
-        .helix(grit, 0.45D, 1.8D, 18, 0D)
-        .sound(sound, 0.9F, 0.8F));
+        .particle(grit, 3, 0, 0.12D, 0, 0.13D, 0.04D)
+        .sound(sound, 0.42F, 0.92F));
   }
 
   /** Watches the packed decoy and crumbles it into its block when it goes, wherever it stood last. */
@@ -136,12 +132,9 @@ public final class MoundDecoy extends PairAbility<MoundDecoy.Config> {
     ParticleSpec grit = Particles.blockCrack(AdaptApi.platform().host().items().blockState(block));
     Id sound = Id.minecraft("block." + BREAK_SOUNDS.getOrDefault(block.path(), "gravel") + ".break");
     cue(last, new FxCue(StealthDeclarations.cue("mound_crumble"), FxArgs.builder().id("block", block).id("sound", sound).build()),
-        FxPriority.TRANSITION, FxKind.AESTHETIC, owner, (FxEmitter fx) -> {
-          for (int band = 0; band < 6; band++) {
-            fx.particle(grit, 7, 0D, 0.2D + band * 0.3D, 0D, 0.22D, 0.05D);
-          }
-          fx.ring(grit, 0.7D, 12, 0.05D).sound(sound, 1.0F, 0.75F);
-        });
+        FxPriority.TRANSITION, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
+            .particle(grit, 5, 0, 0.45D, 0, 0.22D, 0.04D)
+            .sound(sound, 0.42F, 0.8F));
   }
 
   @Override

@@ -1,7 +1,9 @@
 package art.arcane.adapt.api.fx;
 
 import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.display.Billboard;
 import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -9,33 +11,16 @@ import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
+import java.util.List;
+import java.util.function.Predicate;
 
-/**
- * The display-entity forms of the progression cues, for clients that do not draw them: a flat ring of stained-glass
- * runes on the ground that opens out and thins away, and a band of thin glass slivers rising through it, both in the
- * skill's colour. Nothing turns and no item is shown.
- */
+/** Fallbacks for the shared progression paths. Each flight needs seven brush strokes and five lights. */
 final class ProgressDisplays {
   private static final Brightness LIT = new Brightness(15, 15);
   private static final double REACH = 48D;
-  private static final int TICKS = 26;
-  private static final int RUNES = 12;
-  private static final int GLYPHS = 6;
-  private static final int SLIVERS = 10;
-  private static final double THIN = 0.02D;
-  private static final double GONE = 0.01D;
-  private static final Vec3 CENTRE = new Vec3(0.5D, 0.5D, 0.5D);
-  private static final Vec3 FOOT = new Vec3(0.5D, 0D, 0.5D);
-  static final Look LEVEL_UP = new Look(1.1D, 0.55D, 0.5D, 2.1D);
-  static final Look LEARN = new Look(0.8D, 0.45D, 0.4D, 1.6D);
-  static final Look DISCOVER = new Look(0.5D, 0.3D, 0.25D, 0.9D);
-  static final Look MASTERWORK_RISE = new Look(2.1D, 0.8D, 0.9D, 4.2D);
-  static final Look MASTERWORK_CROWN = new Look(3.6D, 0.6D, 0.5D, 2.9D);
-  /** The tick the second, taller figure of a masterwork opens. */
-  static final int MASTERWORK_RISE_TICK = 14;
-  /** The tick the widest, gold figure of a masterwork opens. */
-  static final int MASTERWORK_CROWN_TICK = 30;
-  private static final Rgb GOLD = Rgb.of(0xFFD86B);
+  private static final Vec3 CENTRE = new Vec3(0.5, 0.5, 0.5);
+  private static final double GONE = 0.001;
+  private static final Id LIGHT = Id.minecraft("ochre_froglight");
   private static final Glass[] HUES = {
       new Glass("red", 4D),
       new Glass("orange", 27D),
@@ -49,124 +34,78 @@ final class ProgressDisplays {
       new Glass("pink", 342D)
   };
 
-
   private ProgressDisplays() {
   }
 
-  /** The full-size rune ring and light band at the player's feet. */
-  static void levelUp(ContentComponent owner, PlayerRef player, Rgb color) {
-    Loc feet = player.location();
-    if (feet != null) {
-      play(owner, player, feet, color, LEVEL_UP);
-    }
+  static void play(ContentComponent owner, PlayerRef player, Loc at, Rgb color, ProgressMagic magic) {
+    play(owner, player, at, color, magic, 1, null, null);
   }
 
-  /** A smaller ring and band at the player's feet. */
-  static void learn(ContentComponent owner, PlayerRef player, Rgb color) {
-    Loc feet = player.location();
-    if (feet != null) {
-      play(owner, player, feet, color, LEARN);
-    }
+  static void play(ContentComponent owner, PlayerRef player, Loc at, Rgb color,
+                   ProgressMagic magic, int level, SkillPair pair, Id mastery) {
+    Id skill = pair != null ? pair.lead() : owner == null ? null : owner.getId();
+    Id partner = pair == null ? null : pair.partner();
+    List<ProgressMagic.Flight> flights = mastery == null
+        ? magic.flights(skill, level, partner) : ProgressMagic.mastery(skill, mastery);
+    show(owner, player, at, color, flights, magic.brush(skill), magic.brush(partner), true);
+    show(owner, player, at, color, flights, magic.brush(skill), magic.brush(partner), false);
   }
 
-  /** A small ring and short band where the thing was found. */
-  static void discover(ContentComponent owner, PlayerRef player, Loc at, Rgb color) {
-    play(owner, player, at, color, DISCOVER);
-  }
-
-  /**
-   * The level-up figure three times over at the player's feet, each wider and taller than the last: the skill's
-   * colour, the skill's colour again reaching well past the head, then gold out to the edge.
-   */
-  static void masterwork(ContentComponent owner, PlayerRef player, Rgb color) {
-    Loc feet = player.location();
-    if (feet == null) {
+  private static void show(ContentComponent owner, PlayerRef player, Loc at, Rgb color,
+                           List<ProgressMagic.Flight> flights, PackLook brush, PackLook answer, boolean pack) {
+    Predicate<PlayerRef> audience = pack ? PackLook::viewer : PackLook::plainViewer;
+    if (!DisplayRig.anyViewer(at, REACH, audience)) {
       return;
     }
-    if (DisplayRig.anyViewer(feet, REACH, PackLook::viewer)) {
-      PackProgress.masterwork(owner, player, feet, color);
-    }
-    if (!DisplayRig.anyViewer(feet, REACH, PackLook::plainViewer)) {
-      return;
-    }
-    DisplayRig clock = DisplayRig.open(owner, feet, REACH, MASTERWORK_CROWN_TICK + 20, FxKind.AESTHETIC, player,
-        PackLook::plainViewer);
-    if (clock == null) {
-      return;
-    }
-    plain(owner, player, feet, color, LEVEL_UP);
-    clock.later(MASTERWORK_RISE_TICK, () -> plain(owner, player, feet, color, MASTERWORK_RISE));
-    clock.later(MASTERWORK_CROWN_TICK, () -> {
-      plain(owner, player, feet, GOLD, MASTERWORK_CROWN);
-      clock.close();
-    });
-  }
-
-  private static void play(ContentComponent owner, PlayerRef player, Loc anchor, Rgb color, Look look) {
-    if (DisplayRig.anyViewer(anchor, REACH, PackLook::viewer)) {
-      PackProgress.play(owner, player, anchor, color, look);
-    }
-    plain(owner, player, anchor, color, look);
-  }
-
-  private static void plain(ContentComponent owner, PlayerRef player, Loc anchor, Rgb color, Look look) {
-    if (!DisplayRig.anyViewer(anchor, REACH, PackLook::plainViewer)) {
-      return;
-    }
-    DisplayRig rig = DisplayRig.open(owner, anchor, REACH, TICKS + 20, FxKind.AESTHETIC, player,
-        PackLook::plainViewer);
+    int ticks = flights.stream().mapToInt(ProgressMagic.Flight::end).max().orElseThrow() + 10;
+    DisplayRig rig = DisplayRig.open(owner, at, REACH, ticks + 20, FxKind.AESTHETIC, player, audience);
     if (rig == null) {
       return;
     }
-    Id glass = glass(color);
-    RigTimeline timeline = RigTimeline.on(rig).length(TICKS);
-    for (int index = 0; index < RUNES; index++) {
-      int part = index;
-      timeline.motion(rig.block(glass, rune(look, part, 0D), LIT),
-          RigTimeline.Pose.share(TICKS, (double progress) -> rune(look, part, progress)));
-    }
-    for (int index = 0; index < GLYPHS; index++) {
-      int part = index;
-      timeline.motion(rig.block(glass, glyph(look, part, 0D), LIT),
-          RigTimeline.Pose.share(TICKS, (double progress) -> glyph(look, part, progress)));
-    }
-    for (int index = 0; index < SLIVERS; index++) {
-      int part = index;
-      timeline.motion(rig.block(glass, sliver(look, part, 0D), LIT),
-          RigTimeline.Pose.share(TICKS, (double progress) -> sliver(look, part, progress)));
+    RigTimeline timeline = RigTimeline.on(rig).length(ticks);
+    for (ProgressMagic.Flight flight : flights) {
+      PackLook tip = flight.gold() && answer != PackLook.STAR ? answer : brush;
+      Rgb tint = flight.gold() || color == null ? Rgb.of(ProgressMagic.GOLD) : color;
+      Id block = glass(tint);
+      for (int i = 0; i < ProgressMagic.TRAIL_TICKS; i++) {
+        int lag = i;
+        RigTimeline.Pose pose = tick -> stroke(flight, lag, tick, pack);
+        timeline.motion(pack ? rig.item(PackLook.STRAND.item(tint, 0), pose.at(0), Billboard.FIXED, LIT)
+            : rig.block(block, pose.at(0), LIT), pose);
+      }
+      for (int i = 0; i < ProgressMagic.SPARKS; i++) {
+        int index = i;
+        RigTimeline.Pose pose = tick -> light(flight.spark(index, tick), pack);
+        Rgb shine = i % 2 == 0 ? Rgb.of(ProgressMagic.IVORY) : tint;
+        timeline.motion(pack ? rig.item((i == 0 ? tip : PackLook.STAR).item(shine, 0), pose.at(0), Billboard.CENTER, LIT)
+            : rig.block(i % 2 == 0 ? LIGHT : block, pose.at(0), LIT), pose);
+      }
     }
     timeline.start();
   }
 
-  /** Outer ring dash {@code index}: opens out from the feet, holds, then widens and thins away. */
-  static Transform rune(Look look, int index, double progress) {
-    double radius = look.ring() * ringReach(progress);
-    double angle = (Math.PI * 2D * index) / RUNES;
-    double length = (Math.PI * 2D * radius / RUNES) * 0.7D * fade(progress, 0.15D, 0.6D);
-    double depth = 0.09D * look.ring() * fade(progress, 0.15D, 0.6D);
-    return flat(angle, radius, 0.03D, new Vec3(Math.max(GONE, length), THIN, Math.max(GONE, depth)));
+  static Transform stroke(ProgressMagic.Flight flight, int lag, int tick, boolean pack) {
+    Vec3 a = flight.trailPoint(tick, lag + 1);
+    Vec3 b = flight.trailPoint(tick, lag);
+    Vec3 axis = b.subtract(a);
+    double length = axis.length();
+    Vec3 y = length > 1E-6 ? axis.normalize() : Vec3.UP;
+    Vec3 x = (Math.abs(y.z()) > 0.98 ? Vec3.UP : new Vec3(0, 0, 1)).cross(y).normalize();
+    Quat turn = DisplayRig.basis(x, y, x.cross(y));
+    Vec3 middle = a.add(b).multiply(0.5);
+    double width = length > 1E-6 ? flight.thickness(tick, lag + 0.5) : 0;
+    double breadth = Math.max(GONE, width * (pack ? 1 : 0.94));
+    Vec3 size = new Vec3(breadth, Math.max(GONE, length + width * 0.22), breadth);
+    return pack ? new Transform(middle, turn, size, Quat.IDENTITY) : DisplayRig.pinned(middle, turn, size, CENTRE);
   }
 
-  /** Inner diamond {@code index}, between the dashes and the band. */
-  static Transform glyph(Look look, int index, double progress) {
-    double radius = look.ring() * 0.62D * ringReach(progress);
-    double angle = ((Math.PI * 2D * index) / GLYPHS) + (Math.PI / GLYPHS);
-    double size = 0.11D * look.ring() * fade(progress, 0.2D, 0.55D);
-    Quat turn = Quat.axisAngle(0F, 1F, 0F, (float) (-angle + (Math.PI / 4D)));
-    Vec3 at = new Vec3(Math.cos(angle) * radius, 0.035D, Math.sin(angle) * radius);
-    return DisplayRig.pinned(at, turn, new Vec3(Math.max(GONE, size), THIN, Math.max(GONE, size)), CENTRE);
-  }
-
-  /** Band sliver {@code index}: a thin upright pane that grows, rises past the head and flattens away. */
-  static Transform sliver(Look look, int index, double progress) {
-    double angle = (Math.PI * 2D * index) / SLIVERS;
-    double eased = Ease.OUT_QUAD.apply(progress);
-    double lift = 0.05D + (look.rise() * eased);
-    double height = look.band() * fade(progress, 0.2D, 0.65D);
-    double width = (Math.PI * 2D * look.bandRadius() / SLIVERS) * 0.85D;
-    Quat turn = Quat.axisAngle(0F, 1F, 0F, (float) -(angle + (Math.PI / 2D)));
-    Vec3 at = new Vec3(Math.cos(angle) * look.bandRadius(), lift, Math.sin(angle) * look.bandRadius());
-    return DisplayRig.pinned(at, turn, new Vec3(width, Math.max(GONE, height), THIN), FOOT);
+  static Transform light(ProgressMagic.Spark spark, boolean pack) {
+    double s = Math.max(GONE, spark.size());
+    Quat spin = Quat.axisAngle(0, 0, 1, (float) spark.turn());
+    if (pack) {
+      return new Transform(spark.at(), spin, new Vec3(s, s, s), Quat.IDENTITY);
+    }
+    return DisplayRig.pinned(spark.at(), spin, new Vec3(s * 0.32, s * 0.54, s * 0.32), CENTRE);
   }
 
   /** The stained glass closest in hue to {@code color}; greys by brightness when it has little colour. */
@@ -204,35 +143,6 @@ final class ProgressDisplays {
       }
     }
     return Id.minecraft(best.name() + "_stained_glass");
-  }
-
-  private static Transform flat(double angle, double radius, double y, Vec3 scale) {
-    Quat turn = Quat.axisAngle(0F, 1F, 0F, (float) -(angle + (Math.PI / 2D)));
-    Vec3 at = new Vec3(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
-    return DisplayRig.pinned(at, turn, scale, CENTRE);
-  }
-
-  /** How far out the ring stands: 55% at the start, full after a quarter, then 40% wider as it fades. */
-  private static double ringReach(double progress) {
-    if (progress < 0.25D) {
-      return 0.55D + (0.45D * Ease.OUT_QUAD.apply(progress / 0.25D));
-    }
-    return progress <= 0.6D ? 1D : 1D + (0.4D * ((progress - 0.6D) / 0.4D));
-  }
-
-  /** Grows over the first {@code in} of the run, holds, and shrinks to nothing after {@code out}. */
-  private static double fade(double progress, double in, double out) {
-    if (progress < in) {
-      return Math.max(0.05D, progress / in);
-    }
-    if (progress > out) {
-      return Math.max(0D, (1D - progress) / (1D - out));
-    }
-    return 1D;
-  }
-
-  /** Sizes of one variant: ring radius, band radius, sliver height and how far the band rises. */
-  record Look(double ring, double bandRadius, double band, double rise) {
   }
 
   private record Glass(String name, double hue) {

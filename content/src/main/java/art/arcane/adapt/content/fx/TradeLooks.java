@@ -11,6 +11,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.RigTimeline;
+import art.arcane.adapt.api.fx.SurfaceProfile;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -315,11 +316,11 @@ public final class TradeLooks {
       double angle = (Math.PI * 2D * index) / count;
       Vec3 out = new Vec3(Math.cos(angle), 0D, Math.sin(angle));
       Vec3 along = new Vec3(-Math.sin(angle), 0D, Math.cos(angle));
-      double lift = Math.sin(Math.min(1D, t) * Math.PI);
+      double lift = SurfaceProfile.EARTH.height(index) * Math.sin(Math.min(1D, t) * Math.PI);
       Vec3 up = Vec3.UP.add(out.multiply(tilts[index] * lift));
       Quat facing = DisplayRig.basis(along, up.normalize(), along.cross(up).normalize());
       Vec3 at = out.multiply(r).add(0D, -0.25D + ((0.1D + height) * lift), 0D);
-      double width = Math.min(0.6D, (Math.PI * 2D * Math.max(0.3D, r)) / count * 1.05D);
+      double width = Math.min(0.6D, (Math.PI * 2D * Math.max(0.3D, r)) / count * (1D - SurfaceProfile.EARTH.gap()));
       return DisplayRig.pinned(at, facing, new Vec3(width, 0.25D, 0.35D), BASE);
     };
     RigTimeline timeline = RigTimeline.on(rig).length(life);
@@ -476,7 +477,8 @@ public final class TradeLooks {
       Vec3 at = launches[index].multiply(tick).add(lift);
       double fall = Math.max(-0.05D - lift.y(), at.y() - GRAVITY * tick * tick * 0.5D);
       double size = Math.max(GONE, sizes[index] * Math.min(1D, (flight - tick) / 4D));
-      return DisplayRig.pinned(at.withY(fall), tumble(index, tick * 0.4D), new Vec3(size, size, size), MIDDLE);
+      return DisplayRig.pinned(at.withY(fall), tumble(index, tick * 0.4D),
+          new Vec3(size, size * SurfaceProfile.EARTH.height(index), size * (index % 2 == 0 ? 0.58D : 0.82D)), MIDDLE);
     };
     RigTimeline timeline = RigTimeline.on(rig).length(life);
     Id chip = block == null ? STONE : block;

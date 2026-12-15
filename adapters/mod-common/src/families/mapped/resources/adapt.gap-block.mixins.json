@@ -47,6 +47,7 @@
     "ServerPlayerMenuEvents",
     "SnowGolemEvents",
     "SnowLayerBlockEvents",
+    "SnowyGroundEvents",
     "StemBlockEvents",
     "SummonCommandEvents",
     "TallPlantGrowEvents",

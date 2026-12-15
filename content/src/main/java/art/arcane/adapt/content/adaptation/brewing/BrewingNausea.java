@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -97,7 +98,7 @@ public class BrewingNausea extends SimpleAdaptation<BrewingNausea.Config> {
     PlayerRef brewer = AdaptApi.platform().host().player(e.brewerId());
     cue(loc, FxCue.of(BrewingDeclarations.Cues.NAUSEA_HELIX), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer, (FxEmitter fallback) -> {
       if (!Declarations.registered()) {
-        GearRigs.orbit(this, loc, Id.minecraft("ender_pearl"), 4, 0.5D, 0.35D, 1.0D, 0.3D, 10, FxKind.AESTHETIC, brewer, GearRigs.FALLBACK);
+        GearRigs.stroke(BrushPath.WISP, this, loc, Vec3.UP, 0.3, 0.8, GearRigs.WITCH, 10, FxKind.AESTHETIC, brewer, GearRigs.FALLBACK);
         timeline(loc, FxKind.AESTHETIC, brewer)
           .duration(5)
           .priority(FxPriority.TRANSITION)

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.brewing.upgraded;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
@@ -153,7 +154,7 @@ public class Apothecary extends SkillUpgrade<Apothecary.Config> implements Brewi
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.apothecary.elixirs-brewed", e.brewedPotions()));
     cue(e.block().location().add(0.5D, 0.6D, 0.5D), FxCue.of(BrewingDeclarations.Cues.ELIXIR_SWIRL), FxPriority.TRANSITION,
         FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()), (FxEmitter fallback) -> {
-          GearRigs.halo(this, e.block().location().add(0.5D, 0.6D, 0.5D), Vec3.UP, 0.3D, 0.8D, GearRigs.glass(ELIXIR_COLOR), 10, FxKind.AESTHETIC,
+          GearRigs.stroke(BrushPath.WISP, this, e.block().location().add(0.5D, 0.6D, 0.5D), Vec3.UP, 0.3D, 0.8D, GearRigs.glass(ELIXIR_COLOR), 10, FxKind.AESTHETIC,
               AdaptApi.platform().host().player(e.brewerId()), GearRigs.FALLBACK);
           fallback.particle(Particles.HAPPY_VILLAGER, 3, 0, 0.3D, 0, 0.25D, 0.02D);
         });
@@ -192,7 +193,7 @@ public class Apothecary extends SkillUpgrade<Apothecary.Config> implements Brewi
     cue(block.location().add(0.5D, 0.6D, 0.5D), new FxCue(BrewingDeclarations.Cues.MIX_POUR,
             FxArgs.builder().color("color", MIX_COLOR).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer,
         (FxEmitter fallback) -> {
-          GearRigs.halo(this, block.location().add(0.5D, 0.6D, 0.5D), Vec3.UP, 0.7D, 0.25D, GearRigs.glass(MIX_COLOR), 10, FxKind.AESTHETIC, brewer,
+          GearRigs.stroke(BrushPath.WISP, this, block.location().add(0.5D, 0.6D, 0.5D), Vec3.UP, 0.7D, 0.25D, GearRigs.glass(MIX_COLOR), 10, FxKind.AESTHETIC, brewer,
               GearRigs.FALLBACK);
           fallback.particle(Particles.HAPPY_VILLAGER, 3, 0, 0.3D, 0, 0.25D, 0.02D);
         });

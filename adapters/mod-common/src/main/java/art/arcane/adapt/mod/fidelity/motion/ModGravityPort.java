@@ -87,7 +87,7 @@ public final class ModGravityPort implements GravityPort {
         Face forward = facing(handle.getYRot());
         Face localDown = target(turn, forward);
         if (homeward(GravityRuntime.frame(handle), localDown) && GravityRuntime.turnedBy(handle, SOURCE)) {
-            if (!GravityRuntime.clear(handle, SOURCE, ease(spec), GravityRuntime.DEFAULT)) {
+            if (!GravityRuntime.clear(handle, SOURCE, ease(spec), turnFlags(ease(spec)))) {
                 return false;
             }
             turns.remove(player.uuid());
@@ -111,7 +111,7 @@ public final class ModGravityPort implements GravityPort {
         turns.remove(player.uuid());
         if (GravityRuntime.turnedBy(handle, SOURCE)) {
             int ease = reason == RestoreReason.DEATH ? 0 : 8;
-            GravityRuntime.clear(handle, SOURCE, ease, GravityRuntime.DEFAULT);
+            GravityRuntime.clear(handle, SOURCE, ease, turnFlags(ease));
         }
     }
 
@@ -126,7 +126,7 @@ public final class ModGravityPort implements GravityPort {
         if (spec.faceReach() > 0.0D && !faceWithin(player, handle, frame.orientation().face(rotation.face(Face.D)), spec.faceReach())) {
             return false;
         }
-        if (!GravityRuntime.turnLocal(handle, SOURCE, rotation, ease(spec))) {
+        if (!GravityRuntime.turnLocal(handle, SOURCE, rotation, ease(spec), turnFlags(ease(spec)))) {
             return false;
         }
         turns.computeIfAbsent(player.uuid(), (UUID id) -> new ArrayDeque<>()).addLast(GravityRotations.index(rotation));
@@ -161,6 +161,12 @@ public final class ModGravityPort implements GravityPort {
         for (GravityListener listener : listeners) {
             listener.turned(ref, from, to, byAdapt);
         }
+    }
+
+    // The camera and body already share Optics' eased frame. Re-aiming the head in world space
+    // would counter-rotate the camera on the first tick of a forward or backward turn.
+    static int turnFlags(int ticks) {
+        return ticks > 0 ? GravityRuntime.FIT : GravityRuntime.DEFAULT;
     }
 
     private static int ease(ShiftSpec spec) {

@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.RewindShadows;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -86,14 +87,27 @@ public final class EchoStrike extends Signature<EchoStrike.Config> {
     double echo = dealt * share(use.level());
     int delay = Math.max(1, getConfig().delayTicks);
     PlayerRef player = use.player();
-    AdaptApi.scheduler().runEntity(target, () -> {
+    // Catch the sword before the attacker can change slots. Only the last few ticks show the shade.
+    var sword = player.inventory().mainHand().copy();
+    float yaw = player.location().yaw();
+    int windup = Math.min(6, delay - 1);
+    if (!AdaptApi.scheduler().runEntity(target, () -> {
       if (!target.isValid() || target.isDead() || !player.isOnline()) {
         return;
       }
       target.damage(echo, ECHO_DAMAGE);
       cue(target.location().add(0, 1, 0), FxCue.of(ChronosCues.ECHO_STRIKE), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
           (FxEmitter cueFx) -> cueFx.particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D));
-    }, delay);
+    }, delay)) {
+      return Outcome.MISSED;
+    }
+    if (windup > 0) {
+      AdaptApi.scheduler().runEntity(target, () -> {
+        if (target.isValid() && !target.isDead() && player.isOnline()) {
+          RewindShadows.backhand(this, player, target.location(), yaw, sword, windup);
+        }
+      }, delay - windup);
+    }
     return Outcome.lasting(target, delay);
   }
 

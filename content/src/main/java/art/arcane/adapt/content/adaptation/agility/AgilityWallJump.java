@@ -48,7 +48,6 @@ import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
-import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -62,7 +61,6 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
@@ -286,11 +284,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
     Double j = airjumps.get(id);
 
     if (j != null && j - 0.25 >= maxJumps(p, level)) {
-      if (latch.release(p)) {
-        fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-            .burst(Particles.SMOKE, 4, 0.15D)
-            .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.5F, 0.4F);
-      }
+      latch.release(p);
       return;
     }
 
@@ -302,9 +296,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
 
     BlockRef stickBlock = latch.findWall(p);
     if (p.isFlying() || !isSneaking(id, p)) {
-      if (latch.release(p)) {
-        sfx(p.location(), Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1F, 0.439F, FxKind.AESTHETIC, p);
-      }
+      latch.release(p);
       return;
     }
 
@@ -355,9 +347,8 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
     publishJumps(p, level, nextJumps);
 
     int jumpCount = (int) Math.floor(nextJumps);
-    int cloudCount = Math.max(2, Math.min(6, maxJumps(p, level) - jumpCount + 1));
     float kickPitch = (float) Math.min(2.0D, 0.8D + (jumpCount * 0.12D));
-    latch.kick(p, stickBlock, cloudCount, kickPitch);
+    latch.kick(p, stickBlock, kickPitch);
     rearmOnKick(p);
     addStat(p, "agility.wall-jump.air-jumps", 1);
     SkillAgility.flow(this, p, "wall-jump");
@@ -458,26 +449,10 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
   public enum Control { HOLD, TAP }
 
 
-  static void latchFx(Adaptation<?> owner, PlayerRef p, Loc contact, BlockRef wall) {
-    Fx.now(owner, contact, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.blockCrack(wall.state()), 8, 0, 0.2D, 0, 0.25D, 0.05D)
-        .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1F, 0.89F, Sounds.ITEM_ARMOR_EQUIP_CHAIN, 1F, 1.39F, Sounds.BLOCK_LADDER_STEP, 0.4F, 0.8F);
-  }
-
-  static void clingFx(Adaptation<?> owner, PlayerRef p, BlockRef wall) {
-    Fx.now(owner, p.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-        .particle(Particles.blockCrack(wall.state()), 1, 0, 0, 0, 0.05D, 0.05D);
-  }
-
-  static void kickFx(Adaptation<?> owner, PlayerRef p, Loc location, BlockRef wall, double awayX, double awayZ, int cloudCount, float pitch) {
-    Vec3 away = new Vec3(awayX, 0D, awayZ);
-    Vec3 normal = away.lengthSquared() < 1.0E-6D ? Vec3.UP : away.normalize();
-    Fx.cue(owner, p, new FxCue(AgilityMotionIds.CUE_WALL_KICK, FxArgs.builder().vector("normal", normal).build()),
-        FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
-          MotionRigs.impact(owner, location.add(-normal.x() * 0.3D, 1.0D, -normal.z() * 0.3D), 0.9D, Rgb.of(0xFFFFFF), 7,
-              FxKind.AESTHETIC, p);
-          fx.particle(Particles.blockCrack(wall.state()), 3, 0, 0.3D, 0, 0.15D, 0.05D)
-              .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.9F, pitch);
-        });
+  static void kickFx(Adaptation<?> owner, PlayerRef p, Loc contact, float pitch) {
+    Fx.cue(owner, contact, new FxCue(AgilityMotionIds.CUE_WALL_KICK, FxArgs.builder().flag("contact", true).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .particle(Particles.END_ROD, 1, 0, 0, 0, 0, 0)
+            .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.22F, pitch));
   }
 }

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.SurfaceProfile;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
 import art.arcane.adapt.platform.entity.display.Brightness;
@@ -274,11 +275,11 @@ public final class MotionRigs {
     Vec3 along = new Vec3(-Math.sin(angle), 0D, Math.cos(angle));
     double tilt = Math.toRadians(lean);
     Vec3 up = Vec3.UP.multiply(Math.cos(tilt)).subtract(out.multiply(Math.sin(tilt)));
-    double depth = PETAL_DEPTH * Math.max(0.3D, size);
+    double depth = PETAL_DEPTH * Math.max(0.3D, size) * SurfaceProfile.GUST.height(index);
     double arc = (Math.PI * 2D * radius) / count;
     Vec3 at = out.multiply(Math.max(0.05D, radius - depth * 0.5D)).add(0D, 0.06D, 0D);
     Quat rotation = DisplayRig.basis(along, up, along.cross(up));
-    return DisplayRig.pinned(at, rotation, new Vec3(arc * 0.92D, 0.02D + 0.03D * size, depth), FLOOR);
+    return DisplayRig.pinned(at, rotation, new Vec3(arc * (1 - SurfaceProfile.GUST.gap()), 0.02D + 0.03D * size, depth), FLOOR);
   }
 
   /** One part of the afterimage, moved by {@code drift} and pinched to {@code share} of its width and depth. */

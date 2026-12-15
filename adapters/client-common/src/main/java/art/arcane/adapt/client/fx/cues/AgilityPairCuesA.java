@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -17,7 +18,7 @@ final class AgilityPairCuesA {
         cues.cue("bark_plates", 12, AgilityPairCuesA::barkPlates);
         cues.cue("bearing_dash", 1, AgilityPairCuesA::bearingDash);
         cues.cue("blast_rider", 8, AgilityPairCuesA::blastRider);
-        cues.cue("blast_rider_land", 24, AgilityPairCuesA::blastRiderLand);
+        cues.cue("blast_rider_land", 12, AgilityPairCuesA::blastRiderLand);
         cues.cue("blink_reflex", 8, AgilityPairCuesA::blinkReflex);
         cues.cue("bloodline_drain", 9, AgilityPairCuesA::bloodlineDrain);
         cues.cue("blur_lost", 1, AgilityPairCuesA::blurLost);
@@ -26,7 +27,7 @@ final class AgilityPairCuesA {
         cues.cue("bottle_dodge", 10, AgilityPairCuesA::bottleDodge);
         cues.cue("breaching_dash", 1, AgilityPairCuesA::breachingDash);
         cues.cue("bridge_fade", 7, AgilityPairCuesA::bridgeFade);
-        cues.cue("bridge_slab", 1, AgilityPairCuesA::bridgeSlab);
+        cues.cue("bridge_slab", 7, AgilityPairCuesA::bridgeSlab);
         cues.cue("cloud_wake", 10, AgilityPairCuesA::cloudWake);
         cues.cue("dive_roll", 12, AgilityPairCuesA::diveRoll);
         cues.cue("dune_plume", 1, AgilityPairCuesA::dunePlume);
@@ -90,31 +91,46 @@ final class AgilityPairCuesA {
         }
     }
 
-    private static void blastRider(CueKit k) {
-        MotionArt.gust(k, 0, k.anchor(), 0.3D, 1.7D, 0, 8, 0xFF9A4A);
-        MotionArt.impact(k, 1, k.at(0.0D, 0.3D, 0.0D), 1.3D, 0, 5, 0xFFB060);
-        if (k.at(0)) {
-            k.scatter(k.brush("ember"), k.at(0.0D, 0.2D, 0.0D), 5, 0.2D, 0.15D);
-            k.sound("minecraft:entity.generic.explode", 0.3D, 1.6D);
-            k.sound("minecraft:item.firecharge.use", 0.5D, 1.2D);
+    /** Hot air peels backwards from the heels. One tongue curls under first. */
+    static void blastRider(CueKit k) {
+        Vec3 forward = flatUnit(k.vector("direction", k.heading()), k.heading());
+        Vec3 side = CueKit.side(forward);
+        for (int i = 0; i < 2; i++) {
+            double t = (k.age() + 1 - i) / (8.0 - i);
+            if (t <= 0 || t >= 1) continue;
+            Vec3 heel = side.multiply(i == 0 ? .18 : -.21).add(0, .12, 0);
+            Vec3 tail = forward.multiply(-(.3 + t * (i == 0 ? 1.66 : 1.04)));
+            MeshArt.taper(k, i, i == 0 ? 0xFFBD70 : 0xEF6537, .088, 1 - t * t,
+                    heel, heel.add(tail.multiply(.18)).add(0, -.12, 0),
+                    heel.multiply(1.6).add(tail.multiply(.46)).add(0, -.26 * t, 0),
+                    heel.multiply(1.9).add(tail.multiply(.76)).add(0, .13 - .42 * t, 0),
+                    heel.add(tail).add(0, .24 - .21 * t, 0));
         }
+        if (k.at(0)) k.sound("minecraft:item.firecharge.use", .5, 1.2);
     }
 
-    private static void blastRiderLand(CueKit k) {
-        MotionArt.crack(k, 0, k.anchor(), 1.3D, 0, 24, 0x6A4A3A);
-        if (k.at(0)) {
-            k.sound("minecraft:block.fire.extinguish", 0.4D, 1.4D);
-        }
+    /** The last coal skids, buckles up and goes cold. */
+    static void blastRiderLand(CueKit k) {
+        double t = (k.age() + 1) / 12.0;
+        double slide = Shells.ease(t);
+        double lift = .23 * Math.sin(Math.PI * t);
+        Vec3 tip = new Vec3(.12 - .21 * t, .06, .22 + .75 * slide);
+        MeshArt.taper(k, 0, t < .4 ? 0xFF9942 : 0x87645A, .079, 1 - t,
+                new Vec3(-.13, .05, -.21 + .6 * t), new Vec3(-.06, .04, .08 + .53 * t),
+                tip.add(.13, lift, -.1), tip.add(.1, lift * .63, .08), tip);
+        if (k.at(0)) k.sound("minecraft:block.fire.extinguish", .4, 1.4);
     }
 
     private static void blinkReflex(CueKit k) {
-        Vec3 crossed = offset(k, 0.0D);
-        Vec3 far = k.anchor().add(crossed);
-        int rift = 0xB070E0;
-        MotionArt.thrust(k, 0, k.at(0.0D, 0.1D, 0.0D), k.at(0.0D, 1.9D, 0.0D), 0.14D, 0, 8, rift);
-        MotionArt.thrust(k, 1, far.add(0.0D, 0.1D, 0.0D), far.add(0.0D, 1.9D, 0.0D), 0.14D, 1, 7, rift);
+        // The server sends each end once. Fold the local edge towards the other side.
+        Vec3 fold = flatUnit(offset(k, 0), k.heading()).multiply(Shells.ease((k.age() + 1) / 6.0));
+        Vec3[] slit = {new Vec3(0, 0.15, 0), fold.multiply(0.13).add(0, 0.53, 0),
+                fold.multiply(0.52).add(0, 0.84, 0), fold.multiply(0.21).add(0, 1.05, 0),
+                fold.multiply(-0.14).add(0, 1.7, 0)};
+        k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), slit, new double[]{0.001, 0.061, 0.12, 0.07, 0.001})
+                .tint(0xC38ADD).alpha(k.envelope(1, 5)));
         if (k.at(0)) {
-            k.sound("adapt:agility.phase_through", 0.6D, 1.6D);
+            k.sound("minecraft:entity.enderman.teleport", 0.6D, 1.6D);
         }
     }
 
@@ -142,7 +158,7 @@ final class AgilityPairCuesA {
         if (k.at(0)) {
             k.cone(k.brush("bone_shard"), k.at(0.0D, 0.2D, 0.0D), heading.multiply(-1.0D).add(0.0D, 0.6D, 0.0D), 45.0D, 10, 0.15D, 0.3D);
             k.sound("minecraft:block.bone_block.break", 0.8D, 1.0D);
-            k.sound("adapt:agility.roll", 0.7D, 1.0D);
+            k.sound("minecraft:item.armor.equip_leather", 0.7D, 1.0D);
         }
     }
 
@@ -155,9 +171,15 @@ final class AgilityPairCuesA {
 
     private static void bottleDodge(CueKit k) {
         Rgb potion = k.color("potion", new Rgb(120, 80, 160));
-        Vec3 behind = k.anchor().subtract(k.heading().multiply(1.0D));
-        MotionArt.impact(k, 0, behind.add(0.0D, 0.6D, 0.0D), 1.2D, 0, 6, potion.packed());
-        MotionArt.gust(k, 1, behind, 0.3D, 1.5D, 0, 10, potion.packed());
+        Vec3 behind = k.anchor().subtract(k.heading());
+        // Liquid thrown off the shoulder falls in three drops of different weights.
+        for (int i = 0; i < 3; i++) {
+            double t = Math.clamp((k.age() - i + 1.0) / (7 + i), 0, 1);
+            Vec3 drift = CueKit.side(k.heading()).multiply(t * (i - 0.75) * 0.72);
+            Vec3 drop = behind.add(drift).add(0, 0.83 + 1.8 * t - 2.55 * t * t, 0);
+            k.mesh(i, WorldMeshes.sprite(MeshArt.BAND, drop, 0.06 - i * 0.011, 0.068 + t * t * 0.049)
+                    .tint(potion.packed()).alpha(k.envelope(1, 3)));
+        }
         if (k.at(0)) {
             k.sound("minecraft:entity.splash_potion.break", 0.7D, 1.1D);
             k.sound("minecraft:entity.witch.throw", 0.5D, 1.4D);
@@ -170,32 +192,68 @@ final class AgilityPairCuesA {
         }
     }
 
+    // The loose ends of the seam come apart at different speeds, falling into the gap.
     private static void bridgeFade(CueKit k) {
-        if (k.at(6)) {
-            k.sound("minecraft:block.amethyst_block.break", 0.4D, 1.6D);
+        for (int i = 0; i < 3; i++) {
+            double t = Math.max(0, (k.age() + 1.0 - i) / (7 - i));
+            Vec3 corner = k.at(i == 1 ? -0.42 : 0.38, 0.49 - t * t * (0.75 + i * 0.23), i == 2 ? -0.4 : 0.3);
+            Vec3[] curl = {new Vec3(-0.09, 0.25 * t, 0), new Vec3(0.06, 0.12, 0.09),
+                    new Vec3(0.025, 0.02, 0), new Vec3(-0.08, -0.11, 0.075)};
+            k.mesh(i, WorldMeshes.ribbon(MeshArt.BAND, corner, curl, new double[]{0.001, 0.045, 0.072, 0.002})
+                    .tint(0xB9D8FF).alpha(0.76 * (1 - t)));
+        }
+        if (k.at(2)) {
+            k.sound("minecraft:block.amethyst_block.break", 0.22, 1.6);
         }
     }
 
+    // A single silver stitch pulls across the top of the new footing, then slips down its lip.
     private static void bridgeSlab(CueKit k) {
+        double t = Shells.ease((k.age() + 1) / 4.0);
+        double flip = Math.floorMod((int) Math.floor(k.anchor().x()) + (int) Math.floor(k.anchor().z()), 2) == 0 ? 1 : -1;
+        Vec3[] seam = {new Vec3(-0.51, -0.16, -0.19 * flip), new Vec3(-0.49, 0, -0.24 * flip),
+                new Vec3(-0.19, 0.025, -0.08 * flip), new Vec3(0.11, 0.006, 0.17 * flip),
+                new Vec3(0.51, 0.01, 0.22 * flip), new Vec3(0.52, -0.22, 0.14 * flip)};
+        for (int i = 1; i < seam.length; i++) {
+            seam[i] = seam[0].add(seam[i].subtract(seam[0]).multiply(t));
+        }
+        k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, k.at(0, 0.523, 0), seam,
+                new double[]{0.001, 0.042, 0.07, 0.045, 0.065, 0.001}).tint(0xC4FAFF).alpha(k.envelope(1, 4)));
         if (k.at(0)) {
-            k.sound("adapt:architect.foundation_place", 0.4D, 1.5D);
+            k.sound("minecraft:block.glass.place", 0.22, flip > 0 ? 1.32 : 1.57);
         }
     }
 
     private static void cloudWake(CueKit k) {
-        MotionArt.gust(k, 0, k.at(0.0D, 2.0D, 0.0D), Vec3.UP, 0.2D, 0.5D + 0.1D * Math.min(4, k.integer("kept", 1)), 0, 10,
-                0xE8D8FF);
+        // One wisp of brew catches in the wake for each cloud carried.
+        int kept = Math.clamp(k.integer("kept", 1), 1, 4);
+        for (int i = 0; i < kept; i++) {
+            double t = Math.clamp((k.age() + 1.0 - i) / 7.0, 0, 1);
+            Vec3 back = k.heading().multiply(-t * (0.64 + i * 0.14));
+            Vec3 side = CueKit.side(k.heading()).multiply(i % 2 == 0 ? 0.34 : -0.28);
+            Vec3[] vapor = {Vec3.ZERO, back.multiply(0.6).add(side.multiply(t)), back.add(0, t * 0.23, 0),
+                    back.add(side.multiply(-t)).add(0, t * 0.48, 0)};
+            k.mesh(i, WorldMeshes.ribbon(MeshArt.BAND, k.at(0, 1.74 - i * 0.18, 0), vapor,
+                    new double[]{0.001, 0.074, 0.045, 0.001}).tint(0xE8D8FF).alpha(t * k.envelope(1, 5)));
+        }
         if (k.at(0)) {
             k.sound("minecraft:block.brewing_stand.brew", 0.4D, 1.6D);
         }
     }
 
-    private static void diveRoll(CueKit k) {
-        MotionArt.gust(k, 0, k.anchor(), 0.3D, 1.9D, 0, 9, 0xE0D4BC);
-        MotionArt.crack(k, 1, k.anchor(), 0.9D, 0, 12, MotionArt.WHITE);
+    static void diveRoll(CueKit k) {
+        // The glancing strike gouges a furrow and peels up a single curl of turf.
+        double t = Shells.ease((k.age() + 1) / 7.0);
+        Vec3 travel = k.heading().multiply(t);
+        Vec3 side = CueKit.side(k.heading()).multiply(0.25);
+        Vec3[] plough = {travel.multiply(-0.55), Vec3.ZERO, travel.multiply(0.4).add(side.multiply(0.4)),
+                travel.multiply(0.87).add(side).add(0, 0.14 * t, 0), travel.add(side).add(0, 0.34 * t, 0),
+                travel.multiply(0.8).add(side).add(0, 0.41 * t, 0)};
+        k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, k.at(0, 0.05, 0), plough,
+                new double[]{0.001, 0.095, 0.13, 0.09, 0.045, 0.001}).tint(0xD4B185).alpha(k.envelope(1, 5)));
         if (k.at(0)) {
-            k.sound("adapt:kinetics.anvil_thud", 0.6D, 1.4D);
-            k.sound("adapt:agility.roll", 0.6D, 0.9D);
+            k.sound("minecraft:block.anvil.land", 0.6D, 1.4D);
+            k.sound("minecraft:item.armor.equip_leather", 0.6D, 0.9D);
         }
     }
 
@@ -264,13 +322,26 @@ final class AgilityPairCuesA {
         if (k.at(0)) {
             k.cone(k.brush("gust"), hit, kick, 35.0D, 12, 0.2D, 0.45D);
             k.sound("minecraft:entity.player.attack.knockback", 0.9D, 0.8D);
-            k.sound("adapt:agility.wall_kick", 0.6D, 1.1D);
+            k.sound("minecraft:entity.breeze.jump", 0.6D, 1.1D);
         }
     }
 
-    private static void gapVault(CueKit k) {
+    static void gapVault(CueKit k) {
+        Vec3 span = offset(k, 0);
+        Vec3 wind = CueKit.side(span);
         if (k.at(0)) {
-            k.sound("adapt:agility.vault", 0.7D, 1.0D);
+            k.flourish(10, age -> {
+                double t = (age + 1.0) / 10;
+                Vec3[] wake = new Vec3[6];
+                for (int i = 0; i < wake.length; i++) {
+                    double u = Math.max(0, t - (5 - i) * 0.08);
+                    wake[i] = span.multiply(u).add(wind.multiply(0.18 * Math.sin(u * 7))).add(0, 3.3 * u * (1 - u), 0);
+                }
+                return WorldMeshes.ribbon(MeshArt.BAND, k.at(0, 0.09, 0), wake,
+                        new double[]{0.001, 0.021, 0.054, 0.074, 0.04, 0.001})
+                        .tint(0xFFBE61).alpha(MeshArt.fade(age, 10));
+            });
+            k.sound("minecraft:entity.breeze.slide", 0.7D, 1.0D);
             k.sound("minecraft:entity.rabbit.jump", 0.8D, 0.8D);
         }
     }
@@ -310,7 +381,7 @@ final class AgilityPairCuesA {
         if (k.at(0)) {
             CueMotifs.kickUp(k, landed, k.anchor(), 14, 0.3D);
             k.sound("minecraft:block.grass.break", 0.8D, 0.8D);
-            k.sound("adapt:agility.roll", 0.6D, 1.0D);
+            k.sound("minecraft:item.armor.equip_leather", 0.6D, 1.0D);
         }
     }
 
@@ -370,7 +441,17 @@ final class AgilityPairCuesA {
     }
 
     private static void leapFrog(CueKit k) {
-        MotionArt.gust(k, 0, k.anchor(), 0.4D, 1.7D, 0, 8, MotionArt.WHITE);
+        // Two scuffs where the hind hooves leave the ground, one beat apart.
+        for (int hoof = 0; hoof < 2; hoof++) {
+            double t = Shells.ease((k.age() + 1 - hoof) / 6.0);
+            Vec3 side = CueKit.side(k.heading()).multiply(hoof == 0 ? 0.37 : -0.37);
+            Vec3 heel = k.at(0, 0.08, 0).add(side).subtract(k.heading().multiply(0.54));
+            Vec3 kick = k.heading().multiply((-0.7 - hoof * 0.15) * t);
+            Vec3[] dirt = {Vec3.ZERO, kick.multiply(0.4), kick.multiply(0.77).add(0, t * 0.19, 0),
+                    kick.add(side.multiply(0.3)).add(0, t * 0.28, 0)};
+            k.mesh(hoof, WorldMeshes.ribbon(MeshArt.BAND, heel, dirt, new double[]{0.001, 0.1, 0.047, 0.001})
+                    .tint(0xB89972).alpha(k.envelope(1, 4)));
+        }
         if (k.at(0)) {
             k.sound("minecraft:entity.horse.jump", 0.8D, 1.1D);
             k.sound("minecraft:entity.horse.breathe", 0.6D, 1.4D);
@@ -395,7 +476,7 @@ final class AgilityPairCuesA {
         MotionArt.gust(k, 0, k.at(0.0D, 1.0D, 0.0D), axis, 0.9D, 0.3D, 0, 7, rift);
         MotionArt.gust(k, 1, far.add(0.0D, 1.0D, 0.0D), axis, 0.3D, 1.0D, 3, 7, rift);
         if (k.at(0)) {
-            k.sound("adapt:agility.phase_through", 0.8D, 1.2D);
+            k.sound("minecraft:entity.enderman.teleport", 0.8D, 1.2D);
         }
     }
 

@@ -95,7 +95,7 @@ public final class AxesCues {
                 Vec3 at = from.add(k.anchor().subtract(from).multiply(t)).add(0.0D, Math.sin(Math.PI * t) * 0.8D, 0.0D);
                 k.point(k.brush("adapt:sprout", "minecraft:happy_villager"), at, Vec3.ZERO);
             }
-            GearMeshes.shock(k, 0, GearMeshes.RUNES, 0x9CE07A, k.anchor(), 0.15D, 0.7D, 8, 8);
+            GearMeshes.shock(k, 0, GearMeshes.STRAND, 0x9CE07A, k.anchor(), 0.15D, 0.7D, 8, 8);
             if (k.at(8)) {
                 k.cone(k.brush("adapt:pollen", "minecraft:happy_villager"), k.anchor(), Vec3.UP, 30.0D, 8, 0.05D, 0.12D);
                 k.sound("minecraft:item.bone_meal.use", 0.7D, 1.1D);
@@ -103,7 +103,7 @@ public final class AxesCues {
         });
         cues.cue("clearing_ring", 16, (CueKit k) -> {
             double radius = k.number("radius", 8.0D);
-            GearMeshes.shock(k, 0, GearMeshes.RUNES, 0xB8F0A0, k.at(0.0D, 0.15D, 0.0D), 0.5D, radius, 0, 16);
+            GearMeshes.shock(k, 0, GearMeshes.STRAND, 0xB8F0A0, k.at(0.0D, 0.15D, 0.0D), 0.5D, radius, 0, 16);
             if (k.at(0)) {
                 k.sound("minecraft:block.amethyst_block.resonate", 0.5D, 1.4D);
             }
@@ -189,7 +189,7 @@ public final class AxesCues {
                     0.15D + 0.15D * k.age(), 0.35D + 0.2D * k.age(), k.age() * 0.5D, GearMeshes.flare(share));
         });
         cues.cue("edge_holy", 18, (CueKit k) -> {
-            GearMeshes.shock(k, 0, GearMeshes.RUNES, 0xFFF0B4, k.at(0.0D, -0.6D, 0.0D), 0.2D, 0.9D, 8, 10);
+            GearMeshes.shock(k, 0, GearMeshes.STRAND, 0xFFF0B4, k.at(0.0D, -0.6D, 0.0D), 0.2D, 0.9D, 8, 10);
             if (k.at(8)) {
                 k.sound("minecraft:block.beacon.power_select", 0.4D, 1.8D);
             }
@@ -331,10 +331,10 @@ public final class AxesCues {
             }
         });
         cues.cue("splinter_burst", 1, (CueKit k) -> {
-            Vec3 face = k.vector("direction", k.look()).multiply(-1.0D);
             if (k.at(0)) {
-                k.cone(k.brush("adapt:woodchip", "minecraft:crit"), k.anchor(), face, 40.0D, 12, 0.15D, 0.35D);
-                k.sound("minecraft:block.wood.break", 0.6D, 1.6D);
+                k.point(k.brush("adapt:woodchip", "minecraft:crit"), k.anchor(), new Vec3(0.025D, 0.04D, 0.013D));
+                StealthCues.smoke(k, k.anchor(), 1);
+                k.sound("minecraft:block.wood.hit", 0.2D, 1.4D);
             }
         });
         cues.cue("board_catch", 1, (CueKit k) -> {
@@ -394,7 +394,7 @@ public final class AxesCues {
             }
         });
         cues.cue("growth_ring", 10, (CueKit k) -> {
-            GearMeshes.shock(k, 0, GearMeshes.RUNES, 0x9CE07A, k.anchor(), 0.15D, 0.65D, 0, 10);
+            GearMeshes.shock(k, 0, GearMeshes.STRAND, 0x9CE07A, k.anchor(), 0.15D, 0.65D, 0, 10);
             if (k.at(0)) {
                 k.sound("minecraft:block.wood.hit", 0.4D, 0.7D);
             }
@@ -518,7 +518,7 @@ public final class AxesCues {
         cues.cue("glint_wipe", 10, (CueKit k) -> {
             double share = GearMeshes.window(k, 0, 10);
             if (share >= 0.0D) {
-                GearMeshes.face(k, 0, GearMeshes.RUNES, 0xB060F0, k.at(0.0D, 1.9D - 1.8D * Shells.ease(share), 0.0D), Vec3.UP, 0.3D, 0.55D,
+                GearMeshes.face(k, 0, GearMeshes.STRAND, 0xB060F0, k.at(0.0D, 1.9D - 1.8D * Shells.ease(share), 0.0D), Vec3.UP, 0.3D, 0.55D,
                         k.age() * 0.2D, GearMeshes.flare(share));
             }
             if (k.at(0)) {

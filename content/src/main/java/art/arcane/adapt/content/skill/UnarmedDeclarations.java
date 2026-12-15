@@ -54,9 +54,9 @@ public final class UnarmedDeclarations {
   private static final String[] CUES = {
       "sucker_punch", "knockout", "combo", "combo_drop", "glass_shards", "shard_ring", "padded_crack", "iron_fists",
       "stage_spark", "chisel_chip", "breakdown", "quarry_dust", "sift", "smother", "haymaker", "echo", "flint",
-      "nerve", "low_tackle", "rebound", "grab", "strain", "hurl", "golem_toss", "drowning", "hung", "planted",
+      "nerve", "low_tackle", "rebound", "grab", "carry", "strain", "hurl", "hurl_land", "golem_toss", "drowning", "hung", "planted",
       "tag_team_catch", "tag_team", "living_arrow", "living_pierce", "clap", "battering", "gust", "tidal",
-      "smoke_clap", "plague_tendril", "shield_crack", "meditation", "meditation_break", "second_wind", "chi_inhale",
+      "smoke_clap", "plague_tendril", "shield_crack", "meditation", "meditation_break", "second_wind", "chi_inhale", "still_blood",
       "guarded_still", "quiet_hours", "still_water", "mindful", "quiet_room", "chi_thread", "pack_second_wind",
       "banked", "box", "brace", "catch", "catch_blade", "pound_mark", "punt_gate", "pocket_rift", "sonar",
       "pack_call", "pack_tether", "blink", "finisher", "iron_parry", "pickpocket", "stolen_hatchet", "stolen_tonic",

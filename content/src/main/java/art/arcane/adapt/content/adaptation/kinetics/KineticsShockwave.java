@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Box;
@@ -37,8 +38,13 @@ public final class KineticsShockwave {
   }
 
   public void release(Wave wave) {
-    List<LivingRef> candidates = collectCandidates(wave);
     KineticsWindburst.burstFx(owner, wave.player(), wave.origin(), wave.radius());
+    applyWave(wave);
+  }
+
+  /** Apply the push, damage and individual hits without adding Windburst over a skill's own launch cue. */
+  public void applyWave(Wave wave) {
+    List<LivingRef> candidates = collectCandidates(wave);
 
     Batch batch = new Batch(wave);
     for (LivingRef target : candidates) {
@@ -118,7 +124,8 @@ public final class KineticsShockwave {
   }
 
   private Loc validTargetLocation(Batch batch, LivingRef target) {
-    if (!target.isValid() || target.isDead() || owner.isProtectedFriendly(null, target)) {
+    if (!target.isValid() || target.isDead() || (target instanceof PlayerRef player && player.gameMode() == GameMode.SPECTATOR)
+        || owner.isProtectedFriendly(null, target)) {
       return null;
     }
     UUID tamer = target.tameOwner();

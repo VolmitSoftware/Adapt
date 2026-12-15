@@ -110,6 +110,17 @@ class RunBeatsTest(unittest.TestCase):
         beats.run_beats(entry_with([{'verb': 'waitFor', 'sound': 'minecraft:x', 'timeout': 3}]), ctx)
         ctx.wait_ticks.assert_not_called()
 
+    def test_wait_for_uses_the_active_brew_renderer(self) -> None:
+        beat = {'verb': 'waitFor', 'sound': 'minecraft:plain', 'moddedSound': 'minecraft:mod', 'timeout': 1}
+        for modded, sound in ((False, 'minecraft:plain'), (True, 'minecraft:mod')):
+            ctx = self.make_ctx()
+            ctx.bridge.modded = modded
+            ctx.events_since = lambda tick: [{'type': 'sound', 'tick': tick, 'name': sound}]
+            beats.run_beats(entry_with([beat]), ctx)
+            ctx.bridge.modded = not modded
+            with self.assertRaises(beats.BeatTimeout):
+                beats.run_beats(entry_with([beat]), ctx)
+
     def test_wait_for_bare_particle_matches_namespaced_event(self) -> None:
         ctx = self.make_ctx()
         ctx.events_since = lambda tick: [{'type': 'particle', 'tick': tick, 'name': 'minecraft:cloud'}]
@@ -230,6 +241,17 @@ class RunBeatsTest(unittest.TestCase):
         with self.assertRaisesRegex(beats.BeatTimeout, 'Recipe book did not place craftable ingredients'):
             beats.run_beats(entry_with([{'verb': 'window', 'action': 'recipe', 'name': 'Guardian Core'}]), ctx)
         self.assertEqual(ctx.wait_ticks.call_args_list[-20:], [mock.call(2)] * 20)
+
+    def test_grid_recipe_splits_stacks_and_returns_excess(self) -> None:
+        slots = [dict(index=38, item='minecraft:iron_ingot', count=4),
+                 dict(index=39, item='minecraft:stick', count=1),
+                 dict(index=42, item='minecraft:stick', count=1)]
+        self.assertEqual(beats.grid_clicks('Iron Pickaxe', slots),
+                         [(38, 0), (1, 1), (2, 1), (3, 1), (38, 0), (39, 0), (5, 1), (42, 0), (8, 1)])
+        with self.assertRaisesRegex(RuntimeError, 'Missing stick'):
+            beats.grid_clicks('Iron Pickaxe', slots[:-1])
+        with self.assertRaisesRegex(RuntimeError, 'empty crafting grid'):
+            beats.grid_clicks('Iron Pickaxe', slots + [dict(index=5, count=1)])
 
     def test_recipe_book_requires_a_supported_open_container(self) -> None:
         ctx: beats.BeatContext = self.make_ctx()

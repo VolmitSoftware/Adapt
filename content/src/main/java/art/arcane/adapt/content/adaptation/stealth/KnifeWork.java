@@ -25,7 +25,9 @@ public final class KnifeWork {
     int ticks = stealth.knifeWorkHideTicks();
     EffectInstance hidden = player.effect(StealthFx.hide());
     if (hidden == null || hidden.durationTicks() < ticks) {
-      player.addEffect(EffectInstance.of(StealthFx.hide(), ticks, 0).withParticles(false).withIcon(false));
+      StealthVeil.apply(player, ticks, 0);
+    } else {
+      StealthVeil.concealEquipment(player, ticks);
     }
     for (Adaptation<?> adaptation : stealth.getAdaptations()) {
       if (adaptation instanceof StealthGhostArmor armor) {

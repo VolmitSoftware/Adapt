@@ -143,6 +143,13 @@ public final class AxesKit {
     });
   }
 
+  /** A stealth throw keeps its damage and return path but carries no whirl, ground wave or recall flare. */
+  static void onStealthImpact(PairAbility<?> ability, Id key, Consumer<Impact> listener) {
+    onImpact(key, listener);
+    AxeThrow.onThrow(key, (player, shape) -> shape.whirl() && ability.getActiveLevel(player) > 0
+        ? new AxeThrow.ThrowShape(shape.speedScale(), shape.gravity(), false) : shape);
+  }
+
   /** Shows {@code item} carried by {@code entity} for {@code ticks}; false where layers are not drawn. */
   public static boolean carry(EntityRef entity, ItemRef item, int ticks) {
     LayerPort port = LayerPort.current();

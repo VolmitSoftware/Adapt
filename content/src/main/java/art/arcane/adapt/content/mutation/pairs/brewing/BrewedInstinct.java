@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -82,8 +83,8 @@ public final class BrewedInstinct extends PairAbility<BrewedInstinct.Config> {
         player.addEffect(Brews.withDuration(current, ticks));
       }
     }, 1L);
-    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.SCENT_TINT), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> {
-    });
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.SCENT_TINT), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) ->
+            fallback.particle(Particles.SPORE_BLOSSOM_AIR, 1, 0.25, 1.32, 0, 0, 0));
     return Outcome.INSTANT;
   }
 

@@ -76,7 +76,7 @@ public final class GhostBoard extends PairAbility<GhostBoard.Config> {
       GuardFx.layer(p, LayerSpec.of(BlockingDeclarations.LAYER_GHOST_BOARD)
           .value((int) Math.round(100D * next / getConfig().maxBuffer)));
       cue(p.location().add(0, 1D, 0), new FxCue(BlockingDeclarations.CUE_GHOST_FILL, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-          .particle(Particles.WHITE_ASH, 4, 0, 0.3D, 0.5D, 0.3D, 0.01D));
+          .particle(Particles.WHITE_ASH, 1, 0, 0.1D, 0.5D, 0.07D, 0.006D));
     }
   }
 

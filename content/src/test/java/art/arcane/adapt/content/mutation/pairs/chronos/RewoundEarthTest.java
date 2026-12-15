@@ -1,16 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.adaptation.chronos.ChronosHourglassGuard;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillExcavation;
-import art.arcane.adapt.platform.entity.TeleportCause;
-import art.arcane.adapt.platform.event.block.BlockBreakEvent;
-import art.arcane.adapt.platform.event.entity.DamageCause;
-import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
-import art.arcane.adapt.platform.event.entity.FinalDamage;
-import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -47,6 +40,7 @@ class RewoundEarthTest {
   @Test
   void aRewindPutsBackTheDirtYouCarry() {
     bench.ability("chronos", "excavation", AbilitySlot.SECOND, 1);
+    new RecallKitBench(bench).mark();
     BlockRef dug = dig(2);
     bench.player.inventory().addItem(new art.arcane.adapt.testkit.FakeItem(Id.minecraft("dirt"), 1));
 
@@ -59,6 +53,7 @@ class RewoundEarthTest {
   @Test
   void dirtYouNoLongerCarryStaysDug() {
     bench.ability("chronos", "excavation", AbilitySlot.SECOND, 3);
+    new RecallKitBench(bench).mark();
     BlockRef dug = dig(2);
 
     rewind();
@@ -69,6 +64,7 @@ class RewoundEarthTest {
   @Test
   void aFullSnowStackNeedsOneLayerItemPerLayer() {
     bench.ability("chronos", "excavation", AbilitySlot.SECOND, 1);
+    new RecallKitBench(bench).mark();
     BlockRef dug = dig(2, new FakeBlockState(Id.minecraft("snow"), Map.of("layers", "8")));
     bench.player.inventory().addItem(new FakeItem(Id.minecraft("snow"), 1));
 
@@ -81,6 +77,7 @@ class RewoundEarthTest {
   @Test
   void aSnowStackComesBackWhenEveryLayerIsCarried() {
     bench.ability("chronos", "excavation", AbilitySlot.SECOND, 1);
+    new RecallKitBench(bench).mark();
     BlockRef dug = dig(2, new FakeBlockState(Id.minecraft("snow"), Map.of("layers", "8")));
     bench.player.inventory().addItem(new FakeItem(Id.minecraft("snow"), 8));
 
@@ -103,10 +100,9 @@ class RewoundEarthTest {
   }
 
   private void rewind() {
-    bench.adapt.post(new EntityDamageEvent(bench.player, DamageCause.MAGIC, Id.minecraft("magic"), 0.1D,
-        FinalDamage.IDENTITY));
-    ChronosHourglassGuard.DEATH_SAVE.activate(bench.player, System.currentTimeMillis(), 60_000L);
-    bench.adapt.post(new PlayerTeleportEvent(bench.player, bench.player.location(), bench.player.location(),
-        TeleportCause.PLUGIN));
+    bench.player.setSneaking(true);
+    bench.adapt.post(new art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent(bench.player,
+        bench.player.inventory().mainHand(), bench.player.inventory().offHand()));
+    bench.advance(12);
   }
 }

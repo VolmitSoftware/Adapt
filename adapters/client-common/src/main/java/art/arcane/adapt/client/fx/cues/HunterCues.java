@@ -27,6 +27,9 @@ public final class HunterCues {
 
     private static void adaptations(CueSet cues) {
         cues.cue("adrenaline", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.sound("minecraft:entity.player.attack.knockback", 0.18, 0.72);
+            }
         });
         cues.cue("adrenaline_pulse", 6, (CueKit k) -> {
             if (k.at(0)) {
@@ -103,6 +106,9 @@ public final class HunterCues {
             }
         });
         cues.cue("drop_catch", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.sound("minecraft:entity.item.pickup", 0.22, 1.55);
+            }
         });
     }
 
@@ -238,7 +244,7 @@ public final class HunterCues {
             Vec3 from = k.vector("from", k.anchor());
             Looks.tether(k, 0, from, k.anchor(), 0.05D, Looks.strength(k, 1.0D, 7.0D), 0xB070FF);
             if (k.at(0)) {
-                k.point(k.brush("adapt:chrono_ring", "minecraft:reverse_portal").tint(new Rgb(176, 112, 255)), k.anchor(), Vec3.ZERO);
+                k.point(k.brush("adapt:xp_glint", "minecraft:reverse_portal").tint(new Rgb(176, 112, 255)), k.anchor(), Vec3.ZERO);
                 k.sound("minecraft:entity.illusioner.mirror_move", 0.5D, 1.4D);
             }
         });

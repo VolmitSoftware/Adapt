@@ -30,6 +30,8 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -39,14 +41,12 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.GeneratedStructure;
 
 import java.util.List;
@@ -172,12 +172,9 @@ public class DiscoveryTrailblazer extends SimpleAdaptation<DiscoveryTrailblazer.
       clearPulseCooldown(player);
     }
 
-    Rgb color = structure ? new Rgb(255, 200, 60) : new Rgb(0, 255, 255);
-    CueTimelines.follow(this, player, DiscoveryDeclarations.CUE_BANNER, bannerArgs(player, structure), FxKind.AESTHETIC, player, 18, () -> {
-      TradeLooks.pingRig(this, player.location(), 0.6D, 3.6D, 18, color, FxKind.AESTHETIC, player);
-      fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-          .chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, structure ? 1.0F : 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F);
-    });
+    cue(player.location(), new FxCue(DiscoveryDeclarations.CUE_BANNER, bannerArgs(player, structure)),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+            .chord(Sounds.ITEM_BOOK_PAGE_TURN, 0.35F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, structure ? 1.0F : 1.4F));
   }
 
   private void clearPulseCooldown(PlayerRef player) {

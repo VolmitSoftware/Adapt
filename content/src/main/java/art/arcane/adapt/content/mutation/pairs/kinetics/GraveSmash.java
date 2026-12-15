@@ -1,9 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.world.ShockPort;
-import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -18,7 +19,6 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCorpseExplosion;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
-import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -31,7 +31,6 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -168,22 +167,23 @@ public final class GraveSmash extends PairAbility<GraveSmash.Config> {
     }
     Loc at = victim.location();
     double radius = covered * byLevel(getConfig().blastScaleByLevel, level);
+    FxArgs.Builder args = KineticsKit.args(this).number("radius", radius);
     int hit = 0;
     for (LivingRef foe : KineticsKit.foes(this, p, at, radius, Integer.MAX_VALUE)) {
       if (hit >= KineticsKit.MAX_CREATURES) {
         break;
       }
       if (!foe.uuid().equals(victim.uuid()) && foe.has(EntityTrait.MONSTER) && !insideNova(at, foe.location(), covered)) {
+        if (hit < 3) {
+          args.vector("reach" + hit, foe.location().position().subtract(at.position()));
+        }
         foe.damage(getConfig().blastDamage, p);
         hit++;
       }
     }
-    ShockPort.current().shock(at, new ShockSpec(radius, 0.6D, 6, p));
-    cue(at, new FxCue(CUE_BLAST, KineticsKit.args(this).number("radius", radius).build()), FxPriority.COMBAT,
-        FxKind.AESTHETIC, p, (FxEmitter fx) -> {
-          MotionRigs.gust(this, at, 0.4D, radius, 10, Rgb.of(0x8A2A2A), FxKind.AESTHETIC, p);
-          MotionRigs.crack(this, at, Math.min(1.6D, radius * 0.5D), 18, FxKind.AESTHETIC, p);
-        });
+    cue(at, new FxCue(CUE_BLAST, args.build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> fx.particle(Particles.CRIT, 2, .32, .17, -.14, .06, .03)
+            .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, .6F, .74F));
   }
 
   /** The widest nova the player's own Corpse Explosion or Plague Nova sets off on a kill; 0 when neither is held. */

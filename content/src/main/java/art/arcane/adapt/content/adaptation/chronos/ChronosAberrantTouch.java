@@ -27,14 +27,14 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.ChronosBind;
 import art.arcane.adapt.api.fx.Fx;
-import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
@@ -53,6 +53,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
+import art.arcane.adapt.platform.value.Vec3;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -60,8 +61,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.Config> {
   public static final Id ID = Id.adapt("chronos/aberrant_touch");
-  /** How long the root cue runs, as its definition draws it. */
-  private static final long ROOT_CUE_TICKS = 20L;
   public static final PlayerPreference<CommonPreferences.Toggle> CLOCK_SOUNDS = CommonPreferences.toggle("clock-sounds", Text.key("adapt.chronos.preferences.chronosaberranttouch.clock-sounds"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> PASSIVE = CommonPreferences.toggle("passive-targets", Text.key("adapt.chronos.preferences.chronosaberranttouch.passive-targets"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> PLAYERS = CommonPreferences.toggle("player-targets", Text.key("adapt.chronos.preferences.chronosaberranttouch.player-targets"), CommonPreferences.Toggle.ON);
@@ -190,7 +189,7 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     if (getConfig().playClockSounds && preferenceEnabled(attacker, CLOCK_SOUNDS)) {
       ChronosSoundFX.playTouchProc(this, attacker, target.location());
     }
-    emitTouchFx(target, Math.max(0, newAmplifier), rooted, chargeStacks);
+    emitTouchFx(attacker, target, Math.max(0, newAmplifier), rooted, chargeStacks);
     xp(attacker, attacker.location(), getConfig().xpPerProc + (getConfig().xpPerLevel * level));
     cooldowns.mark(attacker.uuid());
   }
@@ -227,29 +226,31 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
         if (!ChronosTime.slow(living, duration, amplifier)) {
           living.addEffect(EffectInstance.of(SLOWNESS, duration, amplifier).withAmbient(true));
         }
-        emitTouchFx(living, amplifier, false, 1);
+        emitTouchFx(attacker, living, amplifier, false, 1);
       });
     }
   }
 
-  /** The flash and collapsing ring of a root. */
-  public static void rootFx(Adaptation<?> owner, LivingRef target) {
-    FxAttach root = Fx.attach(owner, target, FxCue.of(ChronosCues.ROOT), FxKind.FUNCTIONAL, null);
-    if (root.active()) {
-      if (!AdaptApi.scheduler().runEntity(target, root::end, ROOT_CUE_TICKS, root::end)) {
-        root.end();
+  /** A short catch at the target, aligned with the action that stopped it. */
+  public static void rootFx(Adaptation<?> owner, LivingRef target, ChronosBind bind, PlayerRef source) {
+    Vec3 approach = source == null ? target.location().direction()
+        : target.location().position().subtract(source.location().position());
+    Vec3 flat = approach.withY(0);
+    Vec3 forward = flat.lengthSquared() > 1e-6 ? flat.normalize() : new Vec3(0, 0, 1);
+    double width = target.width();
+    FxArgs args = FxArgs.builder().text("bind", bind.name()).vector("direction", forward).number("width", width).build();
+    Fx.cue(owner, target, new FxCue(ChronosCues.ROOT, args), FxPriority.COMBAT, FxKind.FUNCTIONAL, source, emitter -> {
+      for (int i = 1; i <= 4; i++) {
+        Vec3 point = bind.point(forward, width, bind.ticks() * i / 4.0);
+        emitter.particle(Particles.WAX_OFF, 1, point.x(), point.y(), point.z(), 0, .005);
       }
-      return;
-    }
-    ChronosCues.play(owner, target.location(), ChronosCues.SLOWED, FxPriority.COMBAT, FxKind.FUNCTIONAL, null,
-        (FxEmitter cueFx) -> ChronosCues.marksRig(owner, target.location(), FxKind.FUNCTIONAL, null, 1.4D, 0.3D));
-    Fx.now(owner, target, FxPriority.COMBAT, FxKind.FUNCTIONAL, null)
-        .chord(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.6F, 0.7F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5F, 1.4F);
+      emitter.sound(bind.sound, .38F, bind.pitch);
+    });
   }
 
-  private void emitTouchFx(LivingRef target, int amplifier, boolean rooted, int stacks) {
+  private void emitTouchFx(PlayerRef source, LivingRef target, int amplifier, boolean rooted, int stacks) {
     if (rooted) {
-      rootFx(this, target);
+      rootFx(this, target, ChronosBind.TOUCH, source);
       return;
     }
 

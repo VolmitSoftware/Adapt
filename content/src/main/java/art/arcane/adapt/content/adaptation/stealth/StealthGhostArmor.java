@@ -27,9 +27,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
-import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -55,8 +52,6 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerRespawnEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 import java.util.Map;
@@ -232,24 +227,12 @@ public class StealthGhostArmor extends SimpleAdaptation<StealthGhostArmor.Config
     int damageXP = (int) Math.min(10, 2.5D * incomingDamage);
     xp(p, damageXP);
     addStat(p, "stealth.ghost-armor.armor-consumed", 1);
-    double radius = Math.min(1.6D, 0.8D + (stored * 0.05D));
-    Loc chest = p.location().add(0, 1.0D, 0);
-    Vec3 struck = p.location().direction().withY(0).multiply(-1);
-    if (e instanceof EntityDamageByEntityEvent byEntity) {
-      Loc source = byEntity.damager().location();
-      if (source.sameWorld(chest)) {
-        struck = chest.position().subtract(source.position()).withY(0);
-      }
-      if (byEntity.causingEntity() instanceof MobRef mob && masterworked(p)) {
-        AdaptApi.scheduler().runEntity(mob, () -> StealthSmoke.clearAggroOwned(mob, p));
-      }
+    if (e instanceof EntityDamageByEntityEvent byEntity && byEntity.causingEntity() instanceof MobRef mob && masterworked(p)) {
+      AdaptApi.scheduler().runEntity(mob, () -> StealthSmoke.clearAggroOwned(mob, p));
     }
-    cue(chest, new FxCue(StealthDeclarations.cue("ghost_break"), FxArgs.builder().number("radius", radius)
-            .vector("direction", struck).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-        .ring(Particles.CRIT, radius, 12, 0)
-        .burst(Particles.CRIT, 4, 0.25D)
-        .dustBurst(4, 0.4D, 1.0F)
-        .chord(Sounds.ITEM_SHIELD_BREAK, 0.7F, 1.2F, Sounds.BLOCK_GLASS_BREAK, 0.5F, 0.8F, Sounds.BLOCK_ANVIL_LAND, 0.2F, 1.8F));
+    cue(p.location().add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("ghost_break")),
+        FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .burst(Particles.CRIT, 2, 0.11D).sound(Sounds.BLOCK_GLASS_BREAK, 0.25F, 0.86F));
   }
 
   /** Knife Work: charges the armor to full at once. */
@@ -299,29 +282,10 @@ public class StealthGhostArmor extends SimpleAdaptation<StealthGhostArmor.Config
     session.charged = nowCharged;
     if (nowCharged && !wasCharged) {
       HudStatus.toggle(player.uuid(), this, true);
-      FxAttach lock = Fx.attach(this, player, FxCue.of(StealthDeclarations.cue("ghost_charged")), FxKind.FUNCTIONAL,
-          player);
-      if (lock.active()) {
-        AdaptApi.scheduler().runEntity(player, lock::end, 10);
-      } else {
-        timeline(player, FxKind.FUNCTIONAL, player).duration(6).priority(FxPriority.TRANSITION).cullRadius(24)
-            .frame((emit, tick, progress) -> {
-              emit.ring(Particles.END_ROD, 0.6D, 8, 1.4D + (progress * 0.3D));
-              if (tick == 0) {
-                emit.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, 1.8F);
-              }
-            }).start();
-      }
-      return;
-    }
-
-    if (!nowCharged) {
-      if (wasCharged) {
-        HudStatus.clear(player.uuid(), this, HudGlyph.TOGGLE);
-      }
-      cue(player.location().add(0, 1.0D, 0), new FxCue(StealthDeclarations.cue("ghost_gather"), FxArgs.builder()
-              .number("share", armor <= 0 ? 0D : newAmount / armor).build()), FxPriority.AMBIENT, FxKind.AESTHETIC,
-          player, (FxEmitter fx) -> fx.particle(Particles.WAX_ON, 1, 0, 0.3D, 0, 0.1D, 0.01D));
+      fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).only(player)
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.14F, 1.8F);
+    } else if (!nowCharged && wasCharged) {
+      HudStatus.clear(player.uuid(), this, HudGlyph.TOGGLE);
     }
   }
 

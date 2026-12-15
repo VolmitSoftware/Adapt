@@ -4,6 +4,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.content.skill.SkillStealth;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
@@ -49,6 +50,40 @@ class DecoyArcherTest {
 
     assertThat(bench.player.inventory().contains(ARROW, 10)).isFalse();
     assertThat(bench.player.inventory().contains(ARROW, 9)).isTrue();
+  }
+
+  @Test
+  void losingTheOriginalTargetAbortsTheShotEvenIfAnotherMobAppears() {
+    bench.ability("stealth", "ranged", AbilitySlot.FIRST, 1);
+    bench.player.inventory().addItem(bench.platform.host().items().create(ARROW).copyWithAmount(3));
+    StealthPairMob first = StealthPairMob.at(bench.world, 5.5D, SignatureBench.Y, 0.5D);
+    FakeLiving decoy = PairTests.decoy(bench);
+    first.setTarget(decoy);
+    bench.advance(9);
+    assertThat(StealthKit.actor(decoy).using(Hand.MAIN_HAND, Id.minecraft("bow"))).isTrue();
+    first.remove();
+    PairTests.mob(bench).setTarget(decoy);
+
+    bench.advance(12);
+
+    assertThat(bench.player.inventory().contains(ARROW, 3)).isTrue();
+    assertThat(StealthKit.actor(decoy).using(Hand.MAIN_HAND, Id.minecraft("bow"))).isFalse();
+  }
+
+  @Test
+  void aSwingInterruptsTheDrawWithoutSpendingAnArrow() {
+    bench.ability("stealth", "ranged", AbilitySlot.FIRST, 1);
+    bench.player.inventory().addItem(bench.platform.host().items().create(ARROW).copyWithAmount(3));
+    StealthPairMob mob = PairTests.mob(bench);
+    FakeLiving decoy = PairTests.decoy(bench);
+    mob.setTarget(decoy);
+    bench.advance(9);
+    assertThat(StealthKit.actor(decoy).using(Hand.MAIN_HAND, Id.minecraft("bow"))).isTrue();
+    StealthKit.actor(decoy).swing(Hand.MAIN_HAND);
+
+    bench.advance(12);
+
+    assertThat(bench.player.inventory().contains(ARROW, 3)).isTrue();
   }
 
   @Test

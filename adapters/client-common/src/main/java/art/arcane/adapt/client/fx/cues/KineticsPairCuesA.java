@@ -50,7 +50,7 @@ final class KineticsPairCuesA {
         cues.cue("lunge_shade", 40, KineticsPairCuesA::lungeShade);
         cues.cue("makers_mark", 1, KineticsPairCuesA::makersMark);
         cues.cue("mapped_skate", 1, KineticsPairCuesA::mappedSkate);
-        cues.cue("mount_surge", 1, KineticsPairCuesA::mountSurge);
+        cues.cue("mount_surge", 7, KineticsPairCuesA::mountSurge);
         cues.cue("pack_brace", 8, KineticsPairCuesA::packBrace);
     }
 
@@ -76,13 +76,33 @@ final class KineticsPairCuesA {
         }
     }
 
-    private static void boneBlast(CueKit k) {
+    static void boneBlast(CueKit k) {
         double radius = k.number("radius", 3.0D);
         if (k.at(0)) {
             k.sound("minecraft:block.bone_block.break", 0.9D, 0.7D);
             k.sound("minecraft:entity.skeleton.death", 0.4D, 1.4D);
         }
-        MotionArt.gust(k, 0, k.anchor(), 0.3D, radius, 1, 8, 0xEDE6D0);
+        // The ordinary nova stops at the corpse. A second low, pale stroke skips out to distant hits.
+        if (k.vector("reach0", null) == null) {
+            KineticStrokes.MARROW.draw(k, k.anchor(), Math.min(radius, 1.5), 0xEDE6D0);
+            return;
+        }
+        double t = (k.age() + 1) / 8.0;
+        double head = Shells.ease(t * 1.4);
+        double tail = Shells.ease((t - .29) / .71);
+        for (int i = 0; i < 3; i++) {
+            Vec3 reach = k.vector("reach" + i, null);
+            if (reach == null || reach.lengthSquared() < .01) continue;
+            Vec3 side = CueKit.side(reach.normalize());
+            Vec3[] knots = new Vec3[17];
+            for (int j = 0; j < knots.length; j++) {
+                double u = tail + (head - tail) * j / 16;
+                double skip = Math.abs(Math.sin(u * 7.8));
+                knots[j] = reach.multiply(u).add(side.multiply(.24 * Math.sin(9 * u) * (1 - u)))
+                        .add(0, .055 + (.32 + .23 * u) * skip, 0);
+            }
+            MeshArt.taper(k, i, 0xF2E1BC, .073, Shells.ease((1 - t) * 3), knots);
+        }
     }
 
     private static void bracedRecoil(CueKit k) {
@@ -130,7 +150,7 @@ final class KineticsPairCuesA {
     }
 
     private static void carriedFall(CueKit k) {
-        MotionArt.gust(k, 0, k.at(0.0D, 2.4D, 0.0D), Vec3.UP, 0.9D, 0.3D, 0, 10, 0xB070E0);
+        KineticStrokes.FALL.draw(k, k.anchor(), 1, 0xB070E0);
         if (k.at(0)) {
             k.sound("adapt:agility.phase_through", 0.6D, 0.8D);
         }
@@ -181,10 +201,7 @@ final class KineticsPairCuesA {
         }
     }
 
-    /**
-     * Depth Charge: three shock rings open one after another through the water at the diver's depth, each dragging a
-     * wall of bubbles, the blast point boils upward, and where the surface is near a crown of spray breaks on it.
-     */
+    /** Two currents peel apart at depth. A delayed crest breaks at the surface. */
     private static void depthCharge(CueKit k) {
         double radius = k.number("radius", 3.0D);
         double surface = k.number("surface", -1.0D);
@@ -194,14 +211,14 @@ final class KineticsPairCuesA {
             k.sound("minecraft:entity.generic.explode", 0.5D, 0.6D);
             k.sound("minecraft:block.bubble_column.upwards_inside", 0.8D, 0.8D);
         }
-        MotionArt.gust(k, 0, k.at(0.0D, 0.15D, 0.0D), Vec3.UP, 0.3D, radius, 0, 10, tide);
-        if (k.age() <= 6) {
-            k.cone(bubble, k.anchor(), Vec3.UP, 18.0D, 4, 0.15D, 0.4D);
+        KineticStrokes.UNDERTOW.draw(k, k.at(0, .15, 0), radius, tide);
+        if (k.age() <= 6 && k.every(2)) {
+            k.cone(bubble, k.anchor(), Vec3.UP, 18.0D, 2, 0.15D, 0.4D);
         }
         if (surface >= 0.0D) {
             int rise = (int) Math.min(12.0D, 2.0D + surface * 1.5D);
             Vec3 top = k.at(0.0D, surface + 0.05D, 0.0D);
-            MotionArt.gust(k, 1, top, Vec3.UP, 0.2D, radius * 0.6D, rise, 9, tide);
+            KineticStrokes.BREAKER.draw(k, top, k.heading(), radius * .6, tide, rise);
             if (k.at(rise)) {
                 k.point(k.brush("minecraft:splash"), top, new Vec3(0.0D, 0.2D, 0.0D));
                 k.sound(Id.minecraft("entity.generic.splash"), top, 0.6D, 0.8D);
@@ -226,8 +243,7 @@ final class KineticsPairCuesA {
 
     private static void drivenIn(CueKit k) {
         Rgb tint = k.color("tint", new Rgb(160, 120, 220));
-        double ring = 1.0D - Math.min(1.0D, k.age() / 5.0D);
-        MotionArt.halo(k, 0, k.at(0.0D, 0.8D * ring, 0.0D), 0.35D + 0.5D * ring, MotionArt.strength(k, 0, 8, 0.4D), tint.packed());
+        KineticStrokes.PUNCTURE.draw(k, k.anchor(), 1, tint.packed());
         if (k.at(5)) {
             k.sound("minecraft:entity.player.attack.strong", 0.6D, 0.7D);
         }
@@ -282,7 +298,7 @@ final class KineticsPairCuesA {
     }
 
     private static void golemAnchor(CueKit k) {
-        MotionArt.crack(k, 0, k.anchor(), 0.6D, 0, 14, MotionArt.WHITE);
+        KineticStrokes.IRON_HEEL.draw(k, k.anchor(), 1, 0x9FACA5);
         if (k.at(0)) {
             k.sound("adapt:kinetics.chain_tension", 0.6D, 0.8D);
             k.sound("minecraft:entity.iron_golem.step", 0.5D, 1.3D);
@@ -298,7 +314,7 @@ final class KineticsPairCuesA {
     }
 
     private static void golemLand(CueKit k) {
-        MotionArt.gust(k, 0, k.anchor(), 0.3D, 1.8D, 0, 8, 0xE0D4BC);
+        KineticStrokes.BUCKLE.draw(k, k.anchor(), 1.28, 0xC5A582);
         if (k.at(0)) {
             k.sound("minecraft:entity.iron_golem.damage", 0.5D, 1.5D);
             k.sound("adapt:kinetics.anvil_thud", 0.5D, 1.3D);
@@ -306,7 +322,7 @@ final class KineticsPairCuesA {
     }
 
     private static void golemLaunch(CueKit k) {
-        MotionArt.gust(k, 0, k.anchor(), 0.3D, 1.3D, 0, 8, MotionArt.WHITE);
+        KineticStrokes.LEAF_SPRING.draw(k, k.anchor(), 1, 0xBED1C7);
         if (k.at(0)) {
             k.sound("minecraft:entity.iron_golem.attack", 0.6D, 1.6D);
         }
@@ -318,15 +334,12 @@ final class KineticsPairCuesA {
         }
     }
 
-    /**
-     * Hot Landing: the slam scorches a star into the floor, then a thin front of skipping sparks runs out along the
-     * ground to where the fire ring lights, a few flames riding its edge and embers rising behind it.
-     */
+    /** Two tongues of flame skim the ground at different speeds. */
     private static void hotRipple(CueKit k) {
         double radius = Math.max(1.0D, k.number("radius", 3.0D));
         Vec3 floor = k.anchor();
         MotionArt.crack(k, 0, floor.add(0.0D, -0.07D, 0.0D), Math.min(radius, 1.6D), 0, 20, 0x7A4A30);
-        MotionArt.gust(k, 1, floor, Vec3.UP, 0.3D, radius, 1, 8, 0xFF9A4A);
+        KineticStrokes.SCALD.draw(k, floor, radius, 0xFF9A4A);
         if (k.at(0)) {
             k.sound("minecraft:item.firecharge.use", 0.8D, 0.7D);
         }
@@ -337,7 +350,7 @@ final class KineticsPairCuesA {
     }
 
     private static void huntingMark(CueKit k) {
-        MotionArt.halo(k, 0, k.anchor(), 0.6D, MotionArt.strength(k, 0, 12, 0.5D), 0xC83228);
+        KineticStrokes.TRACK.draw(k, k.anchor(), 1, 0xC83228);
         if (k.at(0)) {
             k.sound("minecraft:entity.experience_orb.pickup", 0.3D, 0.5D);
         }
@@ -368,7 +381,7 @@ final class KineticsPairCuesA {
     }
 
     private static void lanceRally(CueKit k) {
-        MotionArt.halo(k, 0, k.at(0.0D, 0.2D, 0.0D), 0.7D, MotionArt.strength(k, 0, 12, 0.5D), 0xE6BE46);
+        KineticStrokes.STANDARD.draw(k, k.anchor(), 1, 0xE6BE46);
         if (k.at(0)) {
             k.sound("minecraft:event.raid.horn", 0.25D, 1.8D);
         }
@@ -411,16 +424,14 @@ final class KineticsPairCuesA {
     }
 
     private static void mountSurge(CueKit k) {
-        Vec3 heading = k.heading();
+        KineticStrokes.HOOF_KICK.draw(k, k.anchor(), 1, 0xC59963);
         if (k.at(0)) {
-            k.cone(k.brush("dustwave"), k.at(0.0D, 0.1D, 0.0D), heading.multiply(-1.0D).add(0.0D, 0.5D, 0.0D), 40.0D, 14, 0.15D, 0.3D);
-            k.sound("minecraft:entity.horse.gallop", 0.8D, 1.1D);
-            k.sound("minecraft:entity.horse.angry", 0.4D, 1.3D);
+            k.sound("minecraft:entity.horse.gallop", 0.6D, 0.92D);
         }
     }
 
     private static void packBrace(CueKit k) {
-        MotionArt.gust(k, 0, k.anchor(), 0.2D, 1.1D, 0, 8, 0xE0D4BC);
+        KineticStrokes.DUG_IN.draw(k, k.anchor(), 1, 0xA48B6E);
         if (k.at(0)) {
             k.sound("minecraft:block.rooted_dirt.place", 0.6D, 0.7D);
         }

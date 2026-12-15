@@ -2685,6 +2685,7 @@
     "command": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..48]",
     "op": "match",
     "probe": "command",
+    "moddedOutlines": {"channel": "adapt:mutated/golemancy/adapt/discovery/first"},
     "text": "the scouting golem outlines the cache chest with a private display",
     "value": "Test passed"
    }
@@ -4452,6 +4453,7 @@
    "execute at {actor} positioned ~2.5 ~ ~-4.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
    "adaptqa proof exploit {actor} mob pig custom 2.5 0 -5.5 0 noai wild",
    "execute at {actor} positioned ~2.5 ~ ~-5.5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {NoAI:1b,Tags:[\"cpig\",\"adaptexploit\",\"adaptnatural\"]}",
+   "execute at {actor} run item replace entity @e[type=minecraft:pig,tag=cpig,distance=..12] armor.head with minecraft:air",
    "execute at {actor} run setblock ~-3 ~ ~-2 minecraft:chest",
    "execute at {actor} run kill @e[type=minecraft:marker,tag=dchest]",
    "execute at {actor} run summon minecraft:marker ~-3 ~ ~-2 {Tags:[\"dchest\"]}",

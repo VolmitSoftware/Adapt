@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.adaptation.rift;
 
+import art.arcane.adapt.content.fx.GearRigs;
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.PackLook;
@@ -86,8 +88,7 @@ public final class RiftCues {
 
   private static final Id SHARD_BLOCK = Id.minecraft("crying_obsidian");
   private static final Id VOID_GLASS = Id.minecraft("purple_stained_glass");
-  private static final Id PEARL = Id.minecraft("ender_pearl");
-  private static final Id OBSIDIAN = Id.minecraft("obsidian");
+  private static final Id TEAR_EDGE = Id.minecraft("amethyst_block");
   private static final Id DIRT = Id.minecraft("coarse_dirt");
   private static final Rgb PACK_SHARD = Rgb.of(0xA45CF0);
   private static final Brightness LIT = new Brightness(15, 15);
@@ -95,17 +96,17 @@ public final class RiftCues {
   private static final Vec3 NEAR_END = new Vec3(0D, 0.5D, 0.5D);
   private static final double GONE = 0.02D;
   private static final double REACH = 48D;
-  /** Lens rows of a tear: height share, width share, centre height share. */
-  private static final double[][] TEAR_ROWS = {{0.14D, 0.18D, 0.43D}, {0.16D, 0.5D, 0.28D}, {0.4D, 1D, 0D},
-      {0.16D, 0.5D, -0.28D}, {0.14D, 0.18D, -0.43D}};
+  /** Torn edges in fractions of height and width, followed by vertical and horizontal offsets. */
+  private static final double[][] TEAR_ROWS = {
+      {0.14D, 0.14D, 0.43D, 0.09D}, {0.22D, 0.56D, 0.25D, 0.035D}, {0.28D, 1D, 0D, 0D},
+      {0.22D, 0.59D, -0.25D, -0.06D}, {0.14D, 0.14D, -0.43D, -0.03D}};
 
   private RiftCues() {
   }
 
   /** For viewers without cues: a ground ring of crying obsidian shards that runs from radius {@code from} to {@code to}. */
   public static void ringRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double from, double to) {
-    int shards = (int) Math.max(8D, Math.min(24D, 6D + (Math.max(from, to) * 3D)));
-    SigilRig.ring(owner, at, FxKind.AESTHETIC, cause, SHARD_BLOCK, shards, from, to, 10);
+    GearRigs.stroke(BrushPath.TEAR, owner, at, Vec3.UP, from, to, SHARD_BLOCK, 10, FxKind.AESTHETIC, cause, GearRigs.FALLBACK);
   }
 
   /** For viewers without cues: a shell of void glass that swells round {@code at} and draws back in. */
@@ -120,7 +121,7 @@ public final class RiftCues {
 
   /** For viewers without cues: a ground ring of coarse dirt heaved out from radius {@code from} to {@code to}. */
   public static void dirtRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double from, double to) {
-    SigilRig.ring(owner, at, FxKind.AESTHETIC, cause, DIRT, 12, from, to, 10);
+    GearRigs.stroke(BrushPath.CUT, owner, at, Vec3.UP, from, to, DIRT, 10, FxKind.AESTHETIC, cause, GearRigs.FALLBACK);
   }
 
   /** For viewers without cues: a clod of coarse dirt hurled from {@code from} to {@code to}. */
@@ -149,7 +150,7 @@ public final class RiftCues {
     Vec3 across = new Vec3(forward.z(), 0D, -forward.x());
     Quat face = DisplayRig.basis(across, Vec3.UP, forward);
     if (PackScene.viewerNear(center, REACH)) {
-      packTear(owner, center, face, cause, height, ticks);
+      packTear(owner, center, face, cause, height, width, ticks);
     }
     if (!PackScene.plainViewerNear(center, REACH)) {
       rig.close();
@@ -157,9 +158,9 @@ public final class RiftCues {
     }
     List<DisplayRef> parts = new ArrayList<>(TEAR_ROWS.length * 3);
     for (double[] row : TEAR_ROWS) {
-      parts.add(rig.block(OBSIDIAN, tearPart(face, across, row, 0, height, width, GONE), LIT));
-      parts.add(rig.block(VOID_GLASS, tearPart(face, across, row, -1, height, width, GONE), LIT));
-      parts.add(rig.block(VOID_GLASS, tearPart(face, across, row, 1, height, width, GONE), LIT));
+      parts.add(rig.block(SHARD_BLOCK, tearPart(face, across, row, 0, height, width, GONE), LIT));
+      parts.add(rig.block(TEAR_EDGE, tearPart(face, across, row, -1, height, width, GONE), LIT));
+      parts.add(rig.block(TEAR_EDGE, tearPart(face, across, row, 1, height, width, GONE), LIT));
     }
     int open = Math.max(2, ticks / 3);
     int shut = Math.max(2, ticks / 3);
@@ -202,18 +203,36 @@ public final class RiftCues {
     rig.later(3 + run + hold + close, rig::close);
   }
 
-  /** The tear for pack viewers: one card of the rift tear that opens sideways, holds and fades shut. */
+  /** The tear for pack viewers: a recessed core and a bright rim that opens sideways, holds and fades shut. */
   private static void packTear(ContentComponent owner, Loc center, Quat face, @Nullable PlayerRef cause, double height,
-                               int ticks) {
+                               double width, int ticks) {
     PackScene scene = PackScene.open(owner, center, REACH, ticks + 20, FxKind.AESTHETIC, cause, 1D);
     if (scene == null) {
       return;
     }
     int open = Math.max(2, ticks / 3);
     int part = scene.part(PackLook.RIFT_TEAR, null, Vec3.ZERO, new Vec3(GONE, height * 0.6D, 1D), face, 0D);
+    Vec3 depth = DisplayRig.rotate(face, new Vec3(0, 0, -Math.min(width * 0.24D, height * 0.08D)));
+    Vec3 closed = new Vec3(GONE, height * 0.6D, 1D);
+    int core = scene.part(PackLook.RIFT_TEAR, Rgb.of(0x562C91), Vec3.ZERO, closed, face, 0D);
+    int left = scene.part(PackLook.SEAM, Rgb.of(0xC88BFF), Vec3.ZERO, closed, face, 0D);
+    int right = scene.part(PackLook.SEAM, Rgb.of(0x9062EB), Vec3.ZERO, closed, face, 0D);
+    Vec3 lip = new Vec3(width * 0.12D, height * 0.72D, width * 0.08D);
+    Vec3 side = DisplayRig.rotate(face, new Vec3(width * 0.48D, 0, width * 0.12D));
     scene.show();
-    scene.later(2, () -> scene.move(part, Vec3.ZERO, new Vec3(height, height, 1D), open));
-    scene.later(2 + Math.max(open, ticks - open), () -> scene.end(open, 1D));
+    scene.later(2, () -> {
+      scene.move(left, side.multiply(-1), lip, open);
+      scene.move(right, side, lip, open);
+      scene.move(part, Vec3.ZERO, new Vec3(width * 2D, height, 1D), open);
+      scene.move(core, depth, new Vec3(width * 1.64D, height * 0.88D, 1D), open);
+    });
+    scene.later(2 + Math.max(open, ticks - open), () -> {
+      scene.move(part, Vec3.ZERO, closed, open);
+      scene.move(core, Vec3.ZERO, closed, open);
+      scene.move(left, Vec3.ZERO, closed, open);
+      scene.move(right, Vec3.ZERO, closed, open);
+      scene.end(open, 1D);
+    });
   }
 
   /** The cracks for pack viewers: one flat decal of cracks that runs out to {@code radius} and fades. */
@@ -245,9 +264,10 @@ public final class RiftCues {
                                     double open) {
     double rowWidth = Math.max(GONE, width * row[1] * open);
     double rowHeight = height * row[0] * (0.4D + (0.6D * Math.min(1D, open)));
-    Vec3 middle = new Vec3(0D, height * row[2] * Math.min(1D, open), 0D);
+    Vec3 middle = across.multiply(width * row[3] * open).add(0D, height * row[2] * Math.min(1D, open), 0D);
     if (side == 0) {
-      return DisplayRig.pinned(middle, face, new Vec3(rowWidth, rowHeight, 0.04D), CENTRED);
+      Vec3 depth = DisplayRig.rotate(face, new Vec3(0, 0, -Math.min(width * 0.24D, height * 0.08D) * open));
+      return DisplayRig.pinned(middle.add(depth), face, new Vec3(rowWidth, rowHeight, 0.04D), CENTRED);
     }
     double lip = Math.max(GONE, 0.1D * Math.min(1D, open * 1.5D));
     return DisplayRig.pinned(middle.add(across.multiply(side * rowWidth * 0.5D)), face,
@@ -274,7 +294,7 @@ public final class RiftCues {
 
   /** For viewers without cues: ender pearls that wind up from {@code at} to {@code height}. */
   public static void coilRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius, double height) {
-    SigilRig.coil(owner, at, FxKind.AESTHETIC, cause, PEARL, 5, radius, height, 10);
+    GearRigs.stroke(BrushPath.WISP, owner, at, Vec3.UP, radius, height * 0.7, VOID_GLASS, 10, FxKind.AESTHETIC, cause, GearRigs.FALLBACK);
   }
 
   private static Id cue(String name) {

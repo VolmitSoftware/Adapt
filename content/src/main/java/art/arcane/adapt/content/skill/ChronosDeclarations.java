@@ -37,7 +37,7 @@ public final class ChronosDeclarations {
       Id.adapt("chronos/rewind"), Id.adapt("chronos/upgrade/second_chance"), BindingOwners.pair("chronos", "architect", AbilitySlot.FIRST),
       BindingOwners.pair("chronos", "golemancy", AbilitySlot.FIRST), BindingOwners.pair("chronos", "brewing", AbilitySlot.FIRST),
       BindingOwners.pair("chronos", "rift", AbilitySlot.FIRST), BindingOwners.pair("chronos", "herbalism", AbilitySlot.FIRST));
-  /** Instant Recall: its own key, paid with a clock carried anywhere; clock clicks are left to the other clock abilities. */
+  /** Instant Recall: its own key, paid from carried time bottles; clock clicks are left to the other clock abilities. */
   public static final Binding RECALL = Binding.builder(Id.adapt("chronos/recall"), KeyDefault.of("key.keyboard.r"))
       .category(SKILL).owner(Id.adapt("chronos/instant_recall")).build();
   /** Stop the Clock, the masterwork perk: its own key, paid from a bottle carried anywhere; the bottle's air click does the same. */

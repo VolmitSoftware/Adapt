@@ -18,7 +18,6 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
-import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -43,6 +42,7 @@ import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -254,7 +254,8 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
   }
 
   private Loc validTargetLocation(BulwarkBatch batch, LivingRef target) {
-    if (!target.isValid() || target.isDead() || isProtectedFriendly(null, target)) {
+    if (!target.isValid() || target.isDead() || (target instanceof PlayerRef viewer && viewer.gameMode() == GameMode.SPECTATOR)
+        || isProtectedFriendly(null, target)) {
       return null;
     }
     UUID owner = target.tameOwner();
@@ -288,31 +289,13 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     GuardFx.cue(this, p, BlockingDeclarations.CUE_BASH, args, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> {
       FxEmitter burst = fallback
           .particle(Particles.SWEEP_ATTACK, 1, 0, 1.0D, 0, 0, 0)
-          .particle(Particles.CLOUD, 18, 0, 0.3D, 0, 0.35D, 0.06D);
+          .particle(Particles.CLOUD, 3, 0, 0.3D, 0, 0.22D, 0.03D);
       if (hype) {
-        burst.burst(Particles.FLASH, 1, 0)
-            .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.85F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.9F, 0.7F, Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1.0F);
+        burst.chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.85F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.9F, 0.7F, Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1.0F);
       } else {
         burst.chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.85F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.9F, 0.7F, Sounds.ENTITY_GENERIC_EXPLODE, 0.5F, 1.4F);
       }
     });
-
-    double maxRadius = Math.max(0.5D, radius);
-    if (GuardFx.shock(p.location(), maxRadius, hype ? 1.0D : 0.6D, p)) {
-      return;
-    }
-    GearRigs.shock(this, p.location(), 0.4D, 0.4D + maxRadius, GearRigs.ground(p.location(), GearRigs.DUST), 9, FxKind.FUNCTIONAL, p,
-        GearRigs.EVERYONE);
-    timeline(p.location(), FxKind.FUNCTIONAL, p)
-        .duration(5)
-        .priority(FxPriority.GAMEPLAY)
-        .cullRadius(Math.max(16.0D, maxRadius * 3.0D))
-        .frame((fxE, tick, progress) -> {
-          if (tick == 0) {
-            fxE.sound(Sounds.BLOCK_ANVIL_PLACE, 0.4F, 0.8F);
-          }
-        })
-        .start();
   }
 
   private void applyImpact(LivingRef target, Loc playerOrigin, Vec3 fallbackDirection,

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.blocking.upgraded;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -374,7 +375,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     }
     stance.armed = true;
     cue(p.location().add(0, 1.0D, 0), new FxCue(BlockingDeclarations.CUE_PLANT_READY, FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> {
-      GearRigs.halo(this, p.location().add(0, 0.05D, 0), Vec3.UP, 0.9D, 0.5D, GearRigs.WARD, 10, FxKind.FUNCTIONAL, p, GearRigs.FALLBACK);
+      GearRigs.stroke(BrushPath.CUT, this, p.location().add(0, 0.05D, 0), Vec3.UP, 0.9D, 0.5D, GearRigs.WARD, 10, FxKind.FUNCTIONAL, p, GearRigs.FALLBACK);
       fallback.sound(Sounds.ITEM_SHIELD_BLOCK, 0.4F, 1.6F);
     });
   }

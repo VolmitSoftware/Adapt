@@ -202,7 +202,10 @@ def prepare_take(studio: RecordStudio, entry: choreography.Entry, skill: str) ->
     rcon.command('adaptqa demo sparring')
     rcon.command('adapt clear adaptations player=' + actor)
     for command in entry.grants:
-        rcon.command(beats.fill_names(command, actor, studio.opponent))
+        grant = beats.fill_names(command, actor, studio.opponent)
+        reply = COLOR_CODES.sub('', rcon.command(grant)).strip()
+        if reply.startswith('ADAPT_QA ERROR'):
+            raise RuntimeError(f'{entry.id} setup failed for {grant}: {reply}')
     for prerequisite in entry.prerequisites:
         claim(rcon, actor, prerequisite.skill, prerequisite.name, prerequisite.level)
     if entry.showcase is None and entry.claim:
@@ -234,7 +237,7 @@ def take_once(studio: RecordStudio, entry: choreography.Entry, skill: str, attem
     bridge.command('look', yaw=NUDGE_YAW, pitch=NUDGE_PITCH)
     wait_ticks(NUDGE_TICKS)
     beats.run_steps(entry.prelude, context)
-    before: list[object] = assertions.capture(entry.assertions, studio.rcon, bridge, studio.actor, 'before')
+    before: list[object] = assertions.capture(entry.assertions, studio.rcon, bridge, studio.actor, 'before', studio.opponent)
     known: set[Path] = replay_files(studio.game)
     bridge.command('clear-events')
     start_tick: int = int(bridge.command('record', action='start')['recordStartTick'])
@@ -255,7 +258,7 @@ def take_once(studio: RecordStudio, entry: choreography.Entry, skill: str, attem
     finally:
         release_keys(studio)
     wait_ticks_factory(bridge, on_tick=watch.sample)(SETTLE_TICKS)
-    after: list[object] = assertions.capture(entry.assertions, studio.rcon, bridge, studio.actor, 'after') if entry.assertions else []
+    after: list[object] = assertions.capture(entry.assertions, studio.rcon, bridge, studio.actor, 'after', studio.opponent) if entry.assertions else []
     stopped: dict = stop_recording(bridge)
     capture_fps: float = 0.0
     if entry.pov_capture:

@@ -68,7 +68,7 @@ final class ScreenInfo {
                 widget.addProperty("width", component.getWidth());
                 widget.addProperty("height", component.getHeight());
                 widget.addProperty("message", component.getMessage().getString());
-                widget.addProperty("visible", component.visible);
+                widget.addProperty("visible", WidgetState.visible(component));
                 widget.addProperty("active", component.active);
             }
             widgets.add(widget);
@@ -79,8 +79,9 @@ final class ScreenInfo {
             ContainerScreenAccessor accessor = (ContainerScreenAccessor) container;
             result.addProperty("left", accessor.adaptUiLeftPos());
             result.addProperty("top", accessor.adaptUiTopPos());
-            Slot hovered = accessor.adaptUiHoveredSlot();
+            Slot hovered = WidgetState.hoveredSlot(accessor);
             result.addProperty("hoveredSlot", hovered == null ? null : hovered.index);
+            result.addProperty("containerId", container.getMenu().containerId);
             JsonArray slots = new JsonArray();
             for (Slot slot : container.getMenu().slots) {
                 JsonObject entry = new JsonObject();

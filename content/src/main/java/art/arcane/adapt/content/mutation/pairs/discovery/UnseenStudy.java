@@ -123,7 +123,7 @@ public final class UnseenStudy extends PairAbility<UnseenStudy.Config> {
     if (!LayerPort.current().show(target, LayerSpec.of(DiscoveryDeclarations.LAYER_INSIGHT_PLATE).value(EYE_CLOSED)
         .onlyFor(player).forTicks((int) (getConfig().lostMillis / 50L)))) {
       fx(target.location().add(0D, target.height() * 0.8D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-          .burst(Particles.SMOKE, 8, 0.3D);
+          .only(player).burst(Particles.SMOKE, 1, 0.08D);
     }
     return Outcome.INSTANT;
   }

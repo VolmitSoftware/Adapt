@@ -3,7 +3,7 @@ package art.arcane.adapt.client.entity;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.world.InteractionHand;
 
-/** Swings of client stand-ins, which never tick on their own. */
+/** Limb animations of client stand-ins, which never tick on their own. */
 final class StandSwing {
     private static final int SWING_TICKS = 6;
 
@@ -14,7 +14,8 @@ final class StandSwing {
         stand.swing(hand);
     }
 
-    static void step(RemotePlayer stand) {
+    static void step(RemotePlayer stand, float speed) {
+        stand.walkAnimation.update(speed, 0.4F, 1.0F);
         stand.oAttackAnim = stand.attackAnim;
         if (stand.swinging) {
             stand.swingTime++;

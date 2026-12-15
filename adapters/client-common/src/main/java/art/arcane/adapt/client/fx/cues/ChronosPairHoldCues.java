@@ -5,6 +5,11 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import static art.arcane.adapt.client.fx.cues.TimeThreads.HONEY;
+import static art.arcane.adapt.client.fx.cues.TimeThreads.ICE;
+import static art.arcane.adapt.client.fx.cues.TimeThreads.INK;
+import static art.arcane.adapt.client.fx.cues.TimeThreads.draw;
+
 /** Chronos pair cues that stop something in place: held shots, pinned mobs, frozen water and the fields around them. */
 final class ChronosPairHoldCues {
     private static final Rgb BLOOD = Rgb.of(0x8A0F14);
@@ -30,25 +35,27 @@ final class ChronosPairHoldCues {
         cues.cue("suspended_smash", 1, ChronosPairHoldCues::suspendedSmash);
     }
 
-    /** Arrow Stop: a ring sets round the caught shots at the bubble's radius. */
+    /** A slack catch stretches between the stopped shots. */
     private static void arrowStop(CueKit k) {
-        ChronosArt.dial(k, k.anchor(), k.number("radius", 0.4D), 0.0D);
+        double span = Math.clamp(k.number("radius", 0.4), 0.3, 4);
+        draw(k, k.anchor(), ICE, span, 9, 0.048, -9,2,0, -4,1,2, 0,-2,4, 5,-1,1, 9,3,-2);
         k.sound("minecraft:block.amethyst_block.resonate", 0.45D, 1.6D);
     }
 
-    /** Frozen Prey: an afterimage ring breaks off the pinned mob; its dimmed eyes show the hold. */
+    /** Two fine splinters of frost bite down at the pinned target. */
     private static void frozenPrey(CueKit k) {
-        MeshArt.ring(k, ChronosArt.BLADE_BAND, k.anchor(), 0.45D, 0.09D, 0.2D, 9, 0xFFFFFF);
+        draw(k, k.anchor(), ICE, 0.52, 7, 0.07, -11,6,-2, -7,1,0, -8,2,2, -4,-8,4);
+        draw(k, k.anchor(), 0x88C9E0, 0.48, 9, 0.05, 8,3,1, 5,-2,4, 7,-1,3, 4,-6,1);
         k.sound("minecraft:entity.illusioner.mirror_move", 0.4D, 1.4D);
     }
 
-    /** Hanging Draw: a ring opens at the bow as the held shot leaves. */
+    /** A bent bowstring springs past the grip and snaps back. */
     private static void hangingDraw(CueKit k) {
-        ChronosArt.dial(k, k.anchor(), 0.4D, 0.05D);
+        draw(k, k.anchor(), HONEY, 0.46, 6, 0.04, 0,9,0, 1,1,-5, 1,0,6, 0,-2,1, 0,-8,0);
         k.sound("minecraft:entity.arrow.shoot", 0.4D, 1.6D);
     }
 
-    /** Held Bleed on its anchor beside the mob: one frozen droplet per stored pulse, hanging still in a ring. */
+    /** One hanging drop for every stored pulse, suspended in uneven strands. */
     private static void heldBleed(CueKit k) {
         if (!k.every(10)) {
             return;
@@ -58,7 +65,9 @@ final class ChronosPairHoldCues {
         double radius = k.number("radius", 0.4D);
         CueKit.Brush mote = k.brush("adapt:blood_mote");
         for (int drop = 0; drop < drops; drop++) {
-            k.point(mote, center.add(ChronosArt.spoke(360.0D * drop / drops).multiply(radius)), Vec3.ZERO);
+            double x = (drop % 3 - 1) * radius * 0.72;
+            double y = (drop % 3 == 1 ? 0.17 : 0.07) - (drop / 3) * 0.16;
+            k.point(mote, center.add(x, y, radius * (0.6 + 0.1 * (drop % 4))), Vec3.ZERO);
         }
     }
 
@@ -69,15 +78,17 @@ final class ChronosPairHoldCues {
         k.sound("minecraft:block.amethyst_block.break", 0.5D, 0.6D);
     }
 
-    /** Held Combo: a tick; the HUD counts the hold down. */
+    /** A brief hesitation midway through a punch. */
     private static void heldCombo(CueKit k) {
+        draw(k, k.anchor(), HONEY, 0.34, 6, 0.055, 2,0,-9, 2,2,-4, 2,2,-4, 1,3,-2);
         k.sound("minecraft:block.note_block.hat", 0.45D, 0.8D);
     }
 
-    /** Held Fireballs: a ring closes on the fireball as it stops. */
-    private static void heldFireballs(CueKit k) {
+    /** The hot wake folds over the fireball like a snuffed flame. */
+    static void heldFireballs(CueKit k) {
         if (k.at(0)) {
-            ChronosArt.dial(k, k.anchor(), 0.8D, -0.08D);
+            draw(k, k.anchor(), 0xFF9346, 0.74, 9, 0.11, -6,4,-9, -4,8,-3, 3,6,4, 4,2,3, 2,1,1);
+            draw(k, k.anchor(), 0xB6A8A2, 0.6, 12, 0.048, 0,0,0, -2,6,1, 1,10,2, -1,13,2);
             k.sound("minecraft:block.glass.place", 0.5D, 0.6D);
         }
         if (k.at(1)) {
@@ -85,16 +96,17 @@ final class ChronosPairHoldCues {
         }
     }
 
-    /** Lava Hover: one ring under the feet as the hold starts; the HUD hourglass drains it. */
+    /** Two licks of heat run up from below and flatten under the boots. */
     private static void lavaHover(CueKit k) {
-        ChronosArt.dial(k, k.at(0.0D, 0.02D, 0.0D), 0.6D, 0.0D);
+        draw(k, k.anchor(), 0xFF9628, 0.55, 9, 0.065, -11,-3,-6, -7,3,-3, -4,1,0, 3,1,5);
+        draw(k, k.anchor(), 0xFFDF70, 0.5, 7, 0.043, 8,-6,-1, 6,1,3, 2,1,1, -3,1,-3);
         k.sound("minecraft:block.amethyst_block.resonate", 0.4D, 0.8D);
     }
 
-    /** Pearl Stasis: a ring closes on the pearl as it stops, then one clock tick beside it each second it hangs. */
-    private static void pearlStasis(CueKit k) {
+    /** An invisible thread catches the pearl from above and stretches under its weight. */
+    static void pearlStasis(CueKit k) {
         if (k.at(0)) {
-            ChronosArt.closing(k, k.anchor(), 0.6D, 10, 0.06D);
+            draw(k, k.anchor(), 0x72E7C3, 0.66, 12, 0.043, -4,11,-1, 2,8,2, -1,4,0, 0,-3,0, 0,1,0, 0,0,0);
             k.sound("minecraft:block.amethyst_block.resonate", 0.5D, 1.6D);
         }
         if (k.at(1)) {
@@ -106,9 +118,9 @@ final class ChronosPairHoldCues {
         }
     }
 
-    /** Seen This Shot: a small ring sets round the shot as it slows. */
+    /** The fading path doubles back a short distance beside the shot. */
     private static void seenThisShot(CueKit k) {
-        ChronosArt.dial(k, k.anchor(), 0.3D, 0.0D);
+        draw(k, k.anchor(), INK, 0.5, 8, 0.035, 1,0,5, 2,1,-4, 1,0,-9, 0,0,-4, 0,0,-2);
         k.sound("minecraft:block.note_block.hat", 0.4D, 0.6D);
     }
 
@@ -133,7 +145,7 @@ final class ChronosPairHoldCues {
         }
     }
 
-    /** Stalled Graves: the mob claws up in a spray of dirt and a ring locks it in place. */
+    /** A crooked root grabs the risen mob at the ankle. */
     private static void stalledGraves(CueKit k) {
         Vec3 ground = k.at(0.0D, -0.9D, 0.0D);
         if (k.at(0)) {
@@ -141,21 +153,23 @@ final class ChronosPairHoldCues {
             k.sound("minecraft:block.rooted_dirt.break", 0.7D, 0.8D);
         }
         if (k.at(3)) {
-            ChronosArt.dial(k, ground, 0.6D, 0.0D);
+            draw(k, ground, 0x986F53, 0.63, 9, 0.073, 8,0,4, 5,4,3, 4,2,5, -1,3,6, -4,8,3);
             k.sound("minecraft:item.lodestone_compass.lock", 0.5D, 0.8D);
         }
     }
 
-    /** Stopped Tide: one glinting ring marks the edge of the stilled water. */
+    /** A pair of whitecaps lift and stop just short of breaking. */
     private static void stoppedTide(CueKit k) {
         double radius = k.number("radius", 2.9D);
-        MeshArt.ring(k, MeshArt.BAND, k.at(0.0D, 0.02D, 0.0D), radius, 0.0D, 0.2D, 16, TIDE);
+        draw(k, k.anchor(), TIDE, radius, 16, 0.085, -9,0,-2, -6,1,1, -5,3,2, -3,3,3, -3,3,3, -3,3,3);
+        draw(k, k.anchor(), 0xCAFAFF, radius, 13, 0.05, 3,0,5, 6,2,3, 8,1,0, 9,2,-1, 9,2,-1);
         k.sound("minecraft:block.bubble_column.bubble_pop", 0.6D, 0.6D);
         k.sound("minecraft:item.lodestone_compass.lock", 0.5D, 0.7D);
     }
 
-    /** Suspended Smash: the kept height lands; the ground shock shows the area. */
+    /** A line of stored height crumples against the landing point. */
     private static void suspendedSmash(CueKit k) {
+        draw(k, k.anchor(), HONEY, 0.9, 7, 0.095, 0,16,0, 1,6,2, 0,1,2, 6,2,4, 8,1,5);
         k.sound("minecraft:entity.generic.big_fall", 0.5D, 0.8D);
         k.sound("minecraft:block.amethyst_block.resonate", 0.5D, 0.6D);
     }

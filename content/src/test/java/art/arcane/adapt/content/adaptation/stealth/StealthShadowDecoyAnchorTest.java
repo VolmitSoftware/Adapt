@@ -12,12 +12,15 @@ import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.viewer.ViewerHost;
+import art.arcane.adapt.platform.viewer.VirtualPlayer;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -26,10 +29,39 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class StealthShadowDecoyAnchorTest extends EngineTestBase {
+  @Test
+  void onlyTheOwnerStopsSeeingAnOverlappingDecoyAndCanStepBackOut() {
+    PlayerRef owner = mock(PlayerRef.class);
+    PlayerRef witness = mock(PlayerRef.class);
+    Loc feet = new Loc(mock(WorldRef.class), 2, 64, 5);
+    List<PlayerRef> viewers = List.of(owner, witness);
+    for (PlayerRef viewer : viewers) {
+      when(viewer.uuid()).thenReturn(UUID.randomUUID());
+      when(viewer.isOnline()).thenReturn(true);
+      when(viewer.eyeLocation()).thenReturn(feet.add(0, 1.62D, 0));
+    }
+    VirtualPlayer body = mock(VirtualPlayer.class);
+    PacketPlayerDecoy decoy = new PacketPlayerDecoy(body, owner.uuid(), -1);
+    decoy.refresh(feet, owner.eyeLocation(), true, viewers, 2, 2, 2);
+    verify(body, never()).spawn(owner);
+    verify(body).spawn(witness);
+
+    Loc clear = owner.eyeLocation().add(0.6D, 0, 0);
+    decoy.refresh(feet, clear, true, viewers, 2, 2, 2);
+    verify(body).spawn(owner);
+    decoy.refresh(feet, feet.add(0.1D, 1.27D, 0), true, viewers, 2, 2, 2);
+    verify(body).destroy(owner);
+    decoy.refresh(feet, feet.add(0, 2.4D, 0), true, viewers, 2, 2, 2);
+    verify(body, times(2)).spawn(owner);
+    verify(body, never()).destroy(witness);
+    verify(body).spawn(witness);
+  }
+
   @Test
   void fallbackShowsTheArmorStandWhenNoPacketPlayerIsAvailable() {
     StealthShadowDecoy adaptation = TestContent.adaptation(Id.adapt("stealth"), StealthShadowDecoy::new);
@@ -92,11 +124,11 @@ class StealthShadowDecoyAnchorTest extends EngineTestBase {
   }
 
   @Test
-  void ownerTrailStaysSparseWhateverTheConfigSays() {
-    assertThat(StealthShadowDecoy.trailIntervalMillis(75L)).isEqualTo(StealthShadowDecoy.MIN_TRAIL_INTERVAL_MILLIS);
-    assertThat(StealthShadowDecoy.trailIntervalMillis(900L)).isEqualTo(900L);
-    assertThat(StealthShadowDecoy.trailParticles(5)).isEqualTo(StealthShadowDecoy.MAX_TRAIL_PARTICLES);
-    assertThat(StealthShadowDecoy.trailParticles(0)).isEqualTo(1);
-    assertThat(StealthShadowDecoy.MIN_TRAIL_INTERVAL_MILLIS).isGreaterThanOrEqualTo(300L);
+  void aGuardTurnsTheShortWayAndOnlyCoversTheFront() {
+    assertThat(DecoyActor.turn(175F, -169F, 10F)).isEqualTo(185F);
+    assertThat(DecoyActor.turn(0F, -90F, 28F)).isEqualTo(-28F);
+    assertThat(DecoyActor.faces(0F, new Vec3(0D, 0D, 2D))).isTrue();
+    assertThat(DecoyActor.faces(0F, new Vec3(0D, 3D, -1D))).isFalse();
+    assertThat(DecoyActor.faces(0F, Vec3.UP)).isFalse();
   }
 }

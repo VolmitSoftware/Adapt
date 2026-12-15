@@ -1,7 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTemporalEcho;
+import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Lancer;
@@ -51,6 +54,9 @@ class ChronosPairsTest {
   void pinnedInTimeHoldsDamageUntilTheThaw() {
     k.learn(AbilitySlot.FIRST, 1, PinnedInTime.class);
     k.bench.upgrade("kinetics", Lancer.class, 1);
+    // The mutation fixture grants every base adaptation. Isolate the pin from the delayed spear strike.
+    var echo = k.bench.registry.getAdaptation(ChronosTemporalEcho.ID);
+    assertThat(PlayerPreferences.set(echo, k.bench.profile, ChronosTemporalEcho.MELEE, CommonPreferences.Toggle.OFF)).isTrue();
     k.holdSpear();
     FakeLiving zombie = k.zombie(0.5D, 4.5D);
 
@@ -58,7 +64,9 @@ class ChronosPairsTest {
     EntityDamageEvent held = k.bench.adapt.post(new EntityDamageEvent(zombie, DamageCause.MAGIC, Id.minecraft("magic"), 5D,
         FinalDamage.IDENTITY));
     boolean frozen = !zombie.hasAi();
-    k.bench.advance(12);
+    k.bench.advance(9);
+    assertThat(zombie.damageTaken()).isZero();
+    k.bench.advance(3);
 
     assertThat(frozen).isTrue();
     assertThat(held.isCancelled()).isTrue();

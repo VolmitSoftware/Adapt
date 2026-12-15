@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -76,8 +77,8 @@ public final class PactVintage extends PairAbility<PactVintage.Config> {
         player.addEffect(longer);
       }
     }, 1L);
-    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.BLOOD_RIM), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> {
-    });
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.BLOOD_RIM), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) ->
+            fallback.particle(Particles.CRIMSON_SPORE, 2, -0.27, 1.19, 0, 0.08, 0));
     return Outcome.INSTANT;
   }
 

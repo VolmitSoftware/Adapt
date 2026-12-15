@@ -6,6 +6,7 @@ import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.platform.entity.AttributeMod;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
@@ -47,6 +48,10 @@ class DuneRunnerTest {
     AgilityParents.move(bench);
 
     assertThat(extra()).isGreaterThan(0D);
+    bench.renderMutationGesture();
+    assertThat(bench.platform.fx().particles()).filteredOn(p -> p.spec().equals(
+        Particles.dustTransition(Rgb.of(0x55FF55), Rgb.of(0xFFFF55), 0.48F)))
+        .hasSize(3).allMatch(p -> bench.player.equals(p.viewer()));
   }
 
   @Test

@@ -4,18 +4,10 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 
 import art.arcane.adapt.api.content.AdaptationConfig;
-@ConfigDescription("Click with a clock to rewind to a recent snapshot with health and hunger restored.")
+@ConfigDescription("Pay stored bottle time to retrace up to fifteen seconds, including health and hunger.")
 public class ChronosInstantRecallConfig extends AdaptationConfig {
   @ConfigDoc(value = "Controls Play Clock Sounds for the Chronos Instant Recall adaptation.", impact = "True enables this behavior and false disables it.")
   boolean playClockSounds = true;
-  @ConfigDoc(value = "Consumes one clock from the casting hand when a recall successfully starts.", impact = "True makes each recall cost a clock; false keeps recalls item-free.")
-  boolean consumeClock = true;
-  @ConfigDoc(value = "Fraction of current health lost when a recall completes; never lethal, health is floored at 1.0.", impact = "Higher values make recalls cost more health; 0 disables the health cost.")
-  double healthCostFraction = 0.5;
-  @ConfigDoc(value = "Controls Show Rewind Trace Particles for the Chronos Instant Recall adaptation.", impact = "True enables this behavior and false disables it.")
-  boolean showRewindTraceParticles = true;
-  @ConfigDoc(value = "Controls Rewind Trace Points for the Chronos Instant Recall adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
-  int rewindTracePoints = 18;
   @ConfigDoc(value = "Target rewind animation duration in milliseconds.", impact = "Higher values make recall rewind visuals slower/smoother; lower values make them faster.")
   int rewindAnimationDurationMillis = 1000;
   @ConfigDoc(value = "Legacy fallback rewind animation ticks used when duration is invalid.", impact = "Retained for backward compatibility with older configs.")
@@ -54,12 +46,10 @@ public class ChronosInstantRecallConfig extends AdaptationConfig {
   boolean doubleJumpRequiresSprint = false;
   @ConfigDoc(value = "Require holding a valid recall clock in either hand for double-jump trigger.", impact = "True requires clock-in-hand for jump trigger; false allows jump trigger without holding a clock.")
   boolean doubleJumpRequiresClockInHand = true;
-  @ConfigDoc(value = "Controls Base Rewind Seconds for the Chronos Instant Recall adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
-  double baseRewindSeconds = 3.5;
-  @ConfigDoc(value = "Controls Rewind Seconds Per Level for the Chronos Instant Recall adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
-  double rewindSecondsPerLevel = 0.35;
-  @ConfigDoc(value = "Hard cap for recall rewind duration in seconds.", impact = "Prevents high levels/config values from exceeding this rewind window.")
-  double maxRewindSeconds = 5;
+  @ConfigDoc(value = "Seconds of history available at level one.", impact = "Each second of recall costs twelve stored seconds. The maximum is fifteen seconds.")
+  double initialHistorySeconds = 5;
+  @ConfigDoc(value = "Additional seconds of history per level.", impact = "At the default, level five reaches the fifteen second limit.")
+  double extraHistorySeconds = 2.5;
   @ConfigDoc(value = "Controls Cooldown Padding Seconds for the Chronos Instant Recall adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
   int cooldownPaddingSeconds = 1;
   @ConfigDoc(value = "Controls Snapshot Interval Millis for the Chronos Instant Recall adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

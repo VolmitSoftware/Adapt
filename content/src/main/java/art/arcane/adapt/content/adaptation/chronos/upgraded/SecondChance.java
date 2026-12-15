@@ -66,6 +66,47 @@ import java.util.UUID;
 public class SecondChance extends SkillUpgrade<SecondChance.Config> implements DeathSave {
   /** Abilities that answer a triggered rewind in place of the history rewind, such as a Hunted Mark recall. */
   public static final PressChain REWINDS = new PressChain();
+  public record Return(Loc departure, Loc mark, long castAt, long markAt) {
+    public boolean rewound(long at) {
+      return at >= markAt && at <= castAt;
+    }
+  }
+
+  @FunctionalInterface
+  public interface Observer {
+    void accept(PlayerRef player, Return path, boolean landed);
+  }
+
+  private final List<Observer> observers = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+  public Subscription observe(Observer observer) {
+    observers.add(observer);
+    return () -> observers.remove(observer);
+  }
+
+  private void notifyObservers(PlayerRef player, Return path, boolean landed) {
+    for (Observer observer : observers) {
+      try {
+        observer.accept(player, path, landed);
+      } catch (RuntimeException error) {
+        AdaptApi.log().error("Second Chance mutation failed", error);
+      }
+    }
+  }
+
+  private void returnTo(PlayerRef p, ChronosRecallHistory.Snapshot snapshot, double savedHealth) {
+    Loc destination = ChronosRecallHistory.toLocation(snapshot, p.world());
+    if (jump.pending(p.uuid()) || !destination.sameWorld(p.location()) || !canInteract(p, destination)) {
+      return;
+    }
+    Return path = new Return(p.location(), destination, System.currentTimeMillis(), snapshot.timestamp());
+    notifyObservers(p, path, false);
+    jump.start(p, snapshot, savedHealth, (player, from, to) -> {
+      landed(player, from, to);
+      notifyObservers(player, path, true);
+    });
+  }
+
   private Subscription triggerHook = Subscription.NONE;
   public static final Id ID = Id.adapt("chronos/upgrade/second_chance");
 
@@ -249,7 +290,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
       return;
     }
     ChronosHourglass.showCooldown(p.uuid(), this, now, cooldownMillis);
-    jump.start(p, snapshot, 0D, this::landed);
+    returnTo(p, snapshot, 0D);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -285,7 +326,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
     addStat(p, "chronos.second-chance.saves", 1);
     ChronosRecallHistory.Snapshot snapshot = history.find(p, getRewindMillis(level));
     if (snapshot != null) {
-      jump.start(p, snapshot, savedHealth, this::landed);
+      returnTo(p, snapshot, savedHealth);
     }
   }
 
@@ -302,8 +343,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
     if (borrowed != null) {
       borrowed.cancelDebt(p);
     }
-    ChronosRewind.departFx(this, p, departure, destination);
-    ChronosRewind.arriveFx(this, p);
+    ChronosRewind.showHistory(this, p, history.trail(p.uuid()), departure);
     if (clockSounds(p)) {
       ChronosSoundFX.playRewindFinish(this, p);
     }

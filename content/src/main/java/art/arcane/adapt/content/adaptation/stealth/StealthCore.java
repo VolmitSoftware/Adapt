@@ -27,9 +27,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -53,8 +51,8 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.declare.AdaptIds;
@@ -65,6 +63,7 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -133,7 +132,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   private static final Id DARKNESS = Id.minecraft("darkness");
   private static final String THREAT_CHANNEL = "stealth/threat";
   private static final int THREAT_MARK_TICKS = 30;
-  private static final float VIGNETTE_STRENGTH = 0.45F;
+  private static final float VIGNETTE_STRENGTH = 0.22F;
   private static final int VIGNETTE_FADE_IN_TICKS = 10;
   private static final int VIGNETTE_FADE_OUT_TICKS = 12;
   private static final int MAX_DETECTION_SOURCES = 8;
@@ -236,6 +235,9 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   public boolean unseenBy(PlayerRef player, LivingRef observer) {
     if (player == null || observer == null || player.uuid().equals(observer.uuid())) {
       return false;
+    }
+    if (observer instanceof PlayerRef viewer && viewer.gameMode() == GameMode.SPECTATOR) {
+      return true;
     }
     if (isForcedConcealed(player) && !isTargetBlacklistType(observer.type())) {
       return true;
@@ -426,18 +428,9 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     }
 
     Loc hit = target.location().add(0, 1.0D, 0);
-    int count = (int) Math.min(18, Math.round(6 * multiplier));
-    cue(hit, new FxCue(StealthDeclarations.cue("backstab"), FxArgs.builder()
-            .vector("direction", attacker.eyeLocation().direction()).number("multiplier", multiplier).build()),
-        FxPriority.COMBAT, FxKind.AESTHETIC, attacker, (FxEmitter impact) -> {
-          impact.burst(Particles.CRIT, count, 0.3D)
-              .particle(Particles.DAMAGE_INDICATOR, Math.max(2, count / 3), 0, 0, 0, 0.25D, 0.05D)
-              .burst(Particles.SMOKE, 3, 0.2D);
-          if (multiplier >= 1.8D) {
-            impact.ring(Particles.SWEEP_ATTACK, 0.8D, 6, 1.0D);
-          }
-          impact.chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 0.9F, Sounds.ITEM_TRIDENT_HIT, 0.4F, 1.4F, Sounds.BLOCK_SCULK_SHRIEKER_SHRIEK, 0.2F, 1.8F);
-        });
+    cue(hit, FxCue.of(StealthDeclarations.cue("backstab")), FxPriority.COMBAT, FxKind.AESTHETIC, attacker,
+        (FxEmitter impact) -> impact.burst(Particles.CRIT, 2, 0.07D)
+            .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.34F, 0.88F));
 
     long now = System.currentTimeMillis();
     UUID uid = attacker.uuid();
@@ -448,23 +441,6 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
         && AdaptApi.settings().advancements()
         && !getPlayer(attacker).isGranted(getId(), "challenge_stealth_silent_5in10")) {
       getPlayer(attacker).grant(getId(), "challenge_stealth_silent_5in10");
-      FxAttach flourish = Fx.attach(this, attacker, FxCue.of(StealthDeclarations.cue("silent_five")), FxKind.AESTHETIC,
-          attacker);
-      if (flourish.active()) {
-        AdaptApi.scheduler().runEntity(attacker, flourish::end, 12);
-      } else {
-        timeline(attacker, FxKind.AESTHETIC, attacker).duration(10).priority(FxPriority.TRANSITION).cullRadius(32)
-            .frame((fx, tick, progress) -> {
-              fx.ring(Particles.SOUL, 1.2D - progress, 12, 1.0D);
-              fx.dustRing(1.2D - progress, 12, 1.0F);
-              if (tick == 0) {
-                fx.chord(Sounds.ENTITY_ILLUSIONER_CAST_SPELL, 0.5F, 1.2F, Sounds.BLOCK_BEACON_POWER_SELECT, 0.4F, 1.5F);
-              }
-              if (progress >= 0.95D) {
-                fx.particle(Particles.FLASH, 1, 0, 1.0D, 0, 0, 0);
-              }
-            }).start();
-      }
     }
   }
 
@@ -699,7 +675,8 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       if (scan.threatScan && (scan.allMobsAffectStealthVisibility || blacklisted)) {
         observation = observeOwned(mob, scan, scan.mobRadius, hunting);
       }
-    } else if (!scan.isFinished() && scan.threatScan && entity instanceof PlayerRef observer) {
+    } else if (!scan.isFinished() && scan.threatScan && entity instanceof PlayerRef observer
+        && observer.gameMode() != GameMode.SPECTATOR) {
       observation = observeOwned(observer, scan, scan.playerRadius, false);
     }
     scan.completeCandidate(entity, observation, droppedTarget);
@@ -1021,24 +998,29 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
         VIGNETTE_FADE_IN_TICKS, -1, VIGNETTE_FADE_OUT_TICKS, null))) {
       return;
     }
+    // Vanilla Darkness hides the horizon, even with night vision. Keep that fallback opt-in.
+    if (!getConfig().darknessWhileHidden) {
+      return;
+    }
     int duration = getDimDurationTicks(level);
     int amplifier = getConfig().dimAmplifier;
-    player.addEffect(EffectInstance.of(DARKNESS, duration, amplifier).withParticles(false).withIcon(false));
-    DimState previous = dimmed.put(player.uuid(), new DimState(amplifier, duration));
-    if (previous == null) {
-      fx(player.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-          .burst(Particles.SMOKE, 5, 0.25D)
-          .sound(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.25F, 0.6F);
+    EffectInstance current = player.effect(DARKNESS);
+    if (current != null && (current.durationTicks() == EffectInstance.INFINITE || current.durationTicks() > duration
+        || current.amplifier() > amplifier || !dimmed.containsKey(player.uuid()))) {
+      return;
+    }
+    if (player.addEffect(EffectInstance.of(DARKNESS, duration, amplifier).withParticles(false).withIcon(false))) {
+      dimmed.put(player.uuid(), new DimState(amplifier, duration));
     }
   }
 
   private void clearDimming(PlayerRef player) {
-    ScreenPort.current().stop(player, AdaptIds.ScreenEffects.SCREEN_VIGNETTE);
     DimState state = dimmed.remove(player.uuid());
     clearDimmingOwned(player, state);
   }
 
   private void clearDimmingOwned(PlayerRef player, DimState state) {
+    ScreenPort.current().stop(player, AdaptIds.ScreenEffects.SCREEN_VIGNETTE);
     if (state == null) {
       return;
     }
@@ -1046,7 +1028,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     EffectInstance current = player.effect(DARKNESS);
     if (current != null
         && current.amplifier() == state.amplifier
-        && current.durationTicks() <= state.duration) {
+        && current.durationTicks() != EffectInstance.INFINITE && current.durationTicks() <= state.duration) {
       player.removeEffect(DARKNESS);
     }
   }
@@ -1481,6 +1463,8 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     double playerDetectionRadiusBase = 10;
     @ConfigDoc(value = "Controls Player Detection Radius Factor for the Stealth adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double playerDetectionRadiusFactor = 14;
+    @ConfigDoc(value = "Apply vanilla Darkness while hidden on clients without a vignette.", impact = "When off, sneaking keeps the world in view.")
+    boolean darknessWhileHidden = false;
     @ConfigDoc(value = "Controls Dim Duration Ticks Base for the Stealth adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double dimDurationTicksBase = 20;
     @ConfigDoc(value = "Controls Dim Duration Ticks Factor for the Stealth adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

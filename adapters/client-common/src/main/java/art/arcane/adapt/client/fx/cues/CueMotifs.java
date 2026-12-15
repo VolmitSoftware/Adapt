@@ -32,9 +32,35 @@ final class CueMotifs {
         return k.anchor().add(heading.x() * distance, height, heading.z() * distance);
     }
 
-    /** A flat ring that runs out along the ground from {@code center}, low and fast: a landing or stamp. */
+    /** Small fans of displaced material, with uneven spacing and a little lift at the leading edge. */
+    static void scatter(CueKit k, CueKit.Brush brush, Vec3 center, double radius, int points, double speed, boolean upward) {
+        int count = Math.min(6, k.count((points + 1) / 2));
+        Vec3 forward = k.heading();
+        Vec3 side = CueKit.side(forward);
+        for (int i = 0; i < count; i++) {
+            Vec3 dir = forward.multiply(0.45 + k.gauss(0.25)).add(side.multiply(k.gauss(0.7)))
+                    .add(0, (upward ? 0.55 : 0.22) + k.gauss(0.36), 0);
+            k.point(brush, center.add(dir.multiply(radius * 0.7)), dir.multiply(speed));
+        }
+    }
+
+    /** Two broken trails curl in the wake of a movement, or fold back in as it ends. */
+    static void wake(CueKit k, CueKit.Brush brush, Vec3 center, double radius, int points, double speed, double up) {
+        int count = Math.min(7, k.count((points + 1) / 2));
+        Vec3 forward = k.heading();
+        Vec3 side = CueKit.side(forward);
+        for (int i = 0; i < count; i++) {
+            double t = (i + 0.5) / count;
+            double curl = Math.sin(t * 3.9 + k.age() * 0.17);
+            Vec3 offset = side.multiply((i % 2 == 0 ? 0.77 : -0.52) * curl)
+                    .add(forward.multiply(0.45 - t * 1.26));
+            k.point(brush, center.add(offset.multiply(radius)).add(0, t * 0.09, 0), offset.multiply(speed).add(0, up, 0));
+        }
+    }
+
+    /** Low dust following a landing or stamp. */
     static void groundRing(CueKit k, CueKit.Brush brush, Vec3 center, double radius, int points, double speed) {
-        k.ring(brush, center.add(0.0D, 0.05D, 0.0D), radius, points, speed, 0.01D);
+        CueMotifs.wake(k, brush, center.add(0.0D, 0.05D, 0.0D), radius, points, speed, 0.01D);
     }
 
     /** Dust thrown up and out from the ground around {@code center}. */

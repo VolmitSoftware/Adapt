@@ -23,6 +23,18 @@ final class PickaxeDetailCues {
         hauls(cues);
     }
 
+    /** Each opened block sheds a tiny bent sliver of slag. Offset the drips across the face. */
+    static void moltenCrumb(CueKit k) {
+        Vec3 at = k.anchor();
+        double t = (k.age() + 1) / 10.0;
+        double lean = Math.sin(at.x() * 13 + at.y() * 5 + at.z() * 7);
+        double fall = .42 * t * t;
+        Vec3 tip = new Vec3(lean * (.14 + .13 * t), .19 - fall, .15 * lean);
+        MeshArt.taper(k, 0, t < .35 ? 0xFFC479 : t < .64 ? 0xC44A24 : 0x523948, .047, 1 - t * t,
+                tip.add(-.1 * lean, .09 + fall * .22, .02), tip.add(-.037 * lean, .058, -.046),
+                tip, tip.add(.035, -.042, .025));
+    }
+
     /** Ore Chisel and its shots: pops, scuffs and the shatter of a worked-out face. */
     private static void chisel(CueSet cues) {
         cues.cue("chisel_pop", 10, (CueKit k) -> {
@@ -91,9 +103,13 @@ final class PickaxeDetailCues {
             }
         });
         cues.cue("bore_crumb", 8, (CueKit k) -> {
+            if (k.at(0)) {
+                Vec3 drill = k.vector("direction", Vec3.UP);
+                k.point(k.block(k.id("block", Id.minecraft("stone"))), k.anchor().subtract(drill.multiply(0.4)),
+                        drill.multiply(-0.055).add(0, 0.045, 0));
+            }
         });
-        cues.cue("molten_crumb", 10, (CueKit k) -> {
-        });
+        cues.cue("molten_crumb", 10, PickaxeDetailCues::moltenCrumb);
         cues.cue("vein_crumb", 10, (CueKit k) -> {
             if (k.at(0) && k.flag("sound")) {
                 k.sound("minecraft:block.stone.break", 0.5D, k.number("pitch", 0.8D));
@@ -184,6 +200,9 @@ final class PickaxeDetailCues {
             }
         });
         cues.cue("quarry_surge", 6, (CueKit k) -> {
+            if (k.at(0)) {
+                k.cone(k.brush("adapt:ore_glint", "minecraft:crit"), k.anchor(), Vec3.UP, 28, 3, 0.03, 0.07);
+            }
         });
         cues.cue("pact_snap", 12, (CueKit k) -> {
             if (k.at(0)) {

@@ -296,7 +296,8 @@
     "set": "chronos-recall",
     "level": 5,
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:clock 2"
+      "item replace entity {actor} weapon.mainhand with minecraft:clock",
+      "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]"
     ],
     "prelude": [
       {
@@ -351,7 +352,7 @@
         "command": "clear {actor} minecraft:clock 0",
         "op": "match",
         "value": "Found 1 matching item",
-        "text": "the recall consumes one of the two clocks"
+        "text": "the clock stays in the inventory"
       },
       {
         "probe": "snapshot",
@@ -362,6 +363,26 @@
         "op": "delta>=",
         "value": -0.6,
         "text": "the actor ends back at the spot it walked away from"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.time-bottle.seconds-spent"
+        ],
+        "op": "delta>=",
+        "value": 12,
+        "text": "the bottle pays at least one second of travel"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.time-bottle.seconds-spent"
+        ],
+        "op": "delta<=",
+        "value": 180,
+        "text": "recall takes at most three minutes of stored time"
       }
     ]
   },
@@ -532,25 +553,6 @@
         "ticks": 10
       },
       {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "click",
-        "key": "swapHands"
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
         "verb": "keys",
         "hold": [
           "forward"
@@ -559,34 +561,15 @@
       },
       {
         "verb": "wait",
-        "ticks": 8
+        "ticks": 7
       },
       {
         "verb": "hit",
-        "amount": 8
+        "amount": 16
       },
       {
         "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "click",
-        "key": "swapHands"
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
+        "ticks": 60
       }
     ],
     "expect": {
@@ -603,7 +586,7 @@
         ],
         "op": "delta>=",
         "value": 1,
-        "text": "the second sneak-swap rewinds the actor"
+        "text": "a nonlethal hit below a quarter of full health triggers Rewind without a keypress"
       },
       {
         "probe": "snapshot",
@@ -613,7 +596,7 @@
         ],
         "op": "delta>=",
         "value": -0.5,
-        "text": "the actor is pulled back to the marked spot"
+        "text": "the rescue carries the actor back along the recorded route"
       },
       {
         "probe": "snapshot",
@@ -623,6 +606,15 @@
         "op": "delta<=",
         "value": -6,
         "text": "the rewind charges its 6 hunger"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta>=",
+        "value": 0,
+        "text": "the rescue restores the earlier health"
       }
     ]
   },

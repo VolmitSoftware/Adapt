@@ -143,9 +143,9 @@ public final class MortarDust extends PairAbility<MortarDust.Config> {
         .shape(FieldSpec.Shape.SPHERE, radius).lifetimeTicks(ticks).owner(player).blocksSight(), radius, ticks,
         StealthFx.smokeTint(MORTAR), player);
     cue(center, new FxCue(ArchitectDeclarations.Cues.MORTAR_PUFF, FxArgs.builder().number("radius", radius).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
-        .particle(Particles.CLOUD, 18, 0D, 0D, 0D, radius * 0.5D, 0.02D)
-        .particle(Particles.WHITE_ASH, 24, 0D, 0D, 0D, radius * 0.6D, 0.01D)
-        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.7F));
+        .particle(Particles.SMOKE, 3, 0D, 0D, 0D, radius * 0.23D, 0.008D)
+        .particle(Particles.WHITE_ASH, 2, 0D, 0D, 0D, radius * 0.2D, 0.004D)
+        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.28F, 0.74F));
     return Outcome.INSTANT;
   }
 

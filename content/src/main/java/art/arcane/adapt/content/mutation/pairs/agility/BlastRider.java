@@ -9,7 +9,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -23,10 +22,13 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityKnockbackEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
@@ -39,7 +41,10 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
   private static final Id CUE = Id.adapt("agility/blast_rider");
   private static final Id CUE_LAND = Id.adapt("agility/blast_rider_land");
   private static final long IN_FLIGHT = -1L;
-  private final Map<UUID, Long> blastAt = playerState();
+  private record Blast(long tick, Vec3 impulse) {}
+  private record Launch(Vec3 velocity, Vec3 impulse) {}
+
+  private final Map<UUID, Blast> blastAt = playerState();
   private final Map<UUID, Boolean> wasOnGround = playerState();
   private final Map<UUID, Long> riding = playerState();
 
@@ -72,7 +77,16 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
       UUID id = player.uuid();
       // The blast can move a stationary player before their first grounded move event.
       wasOnGround.put(id, player.isOnGround());
-      blastAt.put(id, AgilityMoves.now());
+      blastAt.put(id, new Blast(AgilityMoves.now(), null));
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void on(EntityKnockbackEvent e) {
+    if (e.cause() == EntityKnockbackEvent.Cause.EXPLOSION && e.entity() instanceof PlayerRef player) {
+      // Save the actual impulse after knockback modifiers, before ground friction consumes it.
+      blastAt.computeIfPresent(player.uuid(), (id, blast) -> blast.tick() == AgilityMoves.now()
+          ? new Blast(blast.tick(), e.knockback().withY(0)) : blast);
     }
   }
 
@@ -98,13 +112,31 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
       return;
     }
     riding.computeIfPresent(id, (key, touchdown) -> touchdown == IN_FLIGHT ? touchdown : null);
-    Long at = blastAt.get(id);
-    if (at == null || player.velocity().y() <= getConfig().jumpVelocity) {
+    if (blastAt.containsKey(id) && e.from().sameWorld(e.to())) {
+      tryRide(player, e.to().y() - e.from().y());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void on(PlayerJumpEvent e) {
+    PlayerRef player = e.player();
+    if (!blastAt.containsKey(player.uuid()) || !e.from().sameWorld(e.to())) {
       return;
     }
-    blastAt.remove(id);
-    if (AgilityMoves.now() - at <= getConfig().windowTicks) {
-      fire(player, null, player.location(), false);
+    tryRide(player, e.to().y() - e.from().y());
+  }
+
+  private void tryRide(PlayerRef player, double rise) {
+    // Paper can still report the preceding downward velocity during a real jump.
+    // Recover only its vertical component, bounded by a normal jump. Never scale a position packet as a push.
+    Vec3 current = player.velocity();
+    Vec3 velocity = current.withY(Math.max(current.y(), Math.min(.42D, rise)));
+    if (velocity.y() <= getConfig().jumpVelocity) {
+      return;
+    }
+    Blast blast = blastAt.remove(player.uuid());
+    if (blast != null && AgilityMoves.now() - blast.tick() <= getConfig().windowTicks) {
+      fire(player, null, player.location(), false, new Launch(velocity, blast.impulse()));
     }
   }
 
@@ -128,10 +160,15 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    MotionPush.velocity(player, player.velocity().multiply(byLevel(getConfig().throwByLevel, use.level())));
+    Launch launch = context(Launch.class);
+    Vec3 takeoff = launch == null ? player.velocity() : launch.velocity();
+    double factor = byLevel(getConfig().throwByLevel, use.level());
+    // Add only the bonus part of the throw. Keep the player's existing lateral movement.
+    Vec3 bonus = launch == null || launch.impulse() == null ? takeoff : launch.impulse().withY(takeoff.y());
+    Vec3 push = takeoff.add(bonus.multiply(factor - 1));
+    MotionPush.velocity(player, push);
     riding.put(player.uuid(), IN_FLIGHT);
-    cue(player, new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .burst(Particles.EXPLOSION, 1, 0.1D)
+    cue(player, new FxCue(CUE, FxArgs.builder().id("ability", getId()).vector("direction", push).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.3F, 1.6F));
     return Outcome.INSTANT;
   }

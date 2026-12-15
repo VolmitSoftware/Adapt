@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.fx.FxAttach;
@@ -153,7 +154,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
     {
       Loc chopLoc = target.location().add(0.5D, 1.0D, 0.5D);
       AxeFidelity.cue(this, chopLoc, AxesDeclarations.CUE_CHOP, FxArgs.builder().id("block", b.type()).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, () -> {
-          GearRigs.halo(this, chopLoc, Vec3.UP, 0.6D, 0.1D, GearRigs.ground(chopLoc.add(0D, -0.5D, 0D), GearRigs.DUST), 6, FxKind.AESTHETIC, p,
+          GearRigs.stroke(BrushPath.CUT, this, chopLoc, Vec3.UP, 0.6D, 0.1D, GearRigs.ground(chopLoc.add(0D, -0.5D, 0D), GearRigs.DUST), 6, FxKind.AESTHETIC, p,
               GearRigs.FALLBACK);
           timeline(chopLoc, FxKind.AESTHETIC, p)
               .duration(4)

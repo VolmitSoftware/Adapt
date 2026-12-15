@@ -84,7 +84,7 @@ public final class AmbushInstinct extends PairAbility<AmbushInstinct.Config> {
         }
       }
     }
-    cue(player.location().add(0D, 1D, 0D), FxCue.of(HunterPairCues.AMBUSH), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 8, 0.4D));
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(HunterPairCues.AMBUSH), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.only(player).burst(Particles.SMOKE, 1, 0.08D));
     return Outcome.INSTANT;
   }
 

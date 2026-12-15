@@ -82,6 +82,7 @@ import java.util.Set;
 import java.util.UUID;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.platform.value.Vec3;
 
 public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
   public static final Id ID = Id.adapt("swords");
@@ -299,8 +300,17 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
       cue(e.entity().location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_HIT_PULSE, FxArgs.builder()
               .vector("direction", p.location().direction()).integer("weight", heavy ? 2 : (crit ? 1 : 0)).build()),
           FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter pulse) -> {
-            pulse.particle(Particles.CRIT, heavy ? 8 : (crit ? 5 : 3), 0, 0, 0, 0.25D, 0.05D)
-                .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.2F, 1.4F);
+            Vec3 side = p.location().direction().cross(Vec3.UP).normalize();
+            int points = heavy ? 4 : 3;
+            for (int i = 0; i < points; i++) {
+              double t = (double) i / (points - 1);
+              Vec3 at = side.multiply(0.4D - 0.8D * t);
+              pulse.particle(Particles.CRIT, 1, at.x(), 0.25D - 0.45D * t, at.z(), 0.01D, 0.01D);
+              if (heavy || (crit && i != 1)) {
+                pulse.particle(Particles.CRIT, 1, at.x(), -0.2D + 0.45D * t, at.z(), 0.01D, 0.01D);
+              }
+            }
+            pulse.sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.2F, 1.4F);
             if (heavy) {
               pulse.sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.35F, 0.9F);
             }

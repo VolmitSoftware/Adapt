@@ -240,6 +240,26 @@ class ArchitectChalkWandTest {
         block == null ? null : BlockFace.UP, null, blockUse, UseResult.DEFAULT));
   }
 
+  @Test
+  void oneClickAnywhereOnTheGuidePaysForOneBlockAndTheSameClickAdvances() {
+    learn(1);
+    ItemRef wand = ChalkWandItem.create(Mode.LINE);
+    ChalkWandItem.writePlan(wand, new Plan(platform.world().uid(), List.of(new Point(1, Y, 2), new Point(4, Y, 2)), Plane.XZ));
+    player.inventory().setOffHand(wand);
+    player.holding(new FakeItem(Id.minecraft("stone"), 4));
+    assertThat(click(InteractAction.RIGHT_CLICK_BLOCK, platform.world().blockAt(0, Y - 1, 0)).isCancelled()).isFalse();
+    assertThat(click(InteractAction.RIGHT_CLICK_BLOCK, platform.world().blockAt(3, Y - 1, 2)).isCancelled()).isTrue();
+    platform.scheduler().advance(5);
+    BlockRef first = platform.world().blockAt(1, Y, 2);
+    assertThat(first.type()).isEqualTo(Id.minecraft("stone"));
+    assertThat(player.inventory().mainHand().amount()).isEqualTo(3);
+    assertThat(click(InteractAction.RIGHT_CLICK_BLOCK, first).isCancelled()).isTrue();
+    platform.scheduler().advance(5);
+    assertThat(platform.world().blockAt(2, Y, 2).type()).isEqualTo(Id.minecraft("stone"));
+    assertThat(player.inventory().mainHand().amount()).isEqualTo(2);
+    assertThat(platform.world().blockAt(3, Y, 2).isAir()).isTrue();
+  }
+
   private void learn(int level) {
     profile.getData().getSkillLine("architect").setAdaptation(chalk, level);
   }

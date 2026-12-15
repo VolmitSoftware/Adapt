@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.event.SkillUnmutateEvent;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
@@ -13,6 +14,7 @@ import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,10 +61,19 @@ class OfferQuoteTest {
   @Test
   void theEnchantSpendsTheQuoteOnce() {
     assertThat(offerCost()).isEqualTo(8);
+    bench.renderMutationGesture();
+    assertThat(glints()).isZero();
     enchant();
 
     assertThat(bench.ready(shelf)).isFalse();
     assertThat(engine().spendQuote(shelf, bench.player)).isFalse();
+    assertThat(glints()).isEqualTo(3);
+  }
+
+  private long glints() {
+    var accent = Particles.dustTransition(Rgb.of(0xFF55FF), Rgb.of(0xAA00AA), 0.48F);
+    return bench.platform.fx().particles().stream()
+        .filter(p -> p.spec().equals(accent) && bench.player.equals(p.viewer())).count();
   }
 
   @Test
@@ -75,6 +86,7 @@ class OfferQuoteTest {
     enchant();
 
     assertThat(bench.ready(shelf)).isTrue();
+    assertThat(glints()).isZero();
   }
 
   @Test
@@ -84,6 +96,7 @@ class OfferQuoteTest {
     enchant();
 
     assertThat(bench.ready(shelf)).isTrue();
+    assertThat(glints()).isZero();
   }
 
   @Test
@@ -93,6 +106,7 @@ class OfferQuoteTest {
     enchant();
 
     assertThat(bench.ready(shelf)).isTrue();
+    assertThat(glints()).isZero();
   }
 
   @Test
@@ -114,5 +128,6 @@ class OfferQuoteTest {
 
   private void enchant() {
     Moves.enchant(bench, FakeItem.tool("iron_pickaxe", 250), 0, 8, new HashMap<>(Map.of(Id.minecraft("efficiency"), 1)));
+    bench.renderMutationGesture();
   }
 }

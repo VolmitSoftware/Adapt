@@ -15,8 +15,6 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.Integrations;
-import art.arcane.adapt.api.mutation.LingeringSound;
-import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.mutation.ToolUse;
 import art.arcane.adapt.api.text.Format;
@@ -64,11 +62,7 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
 
   private static final long DOUBLE_TAP_MILLIS = 350L;
 
-  public final StealthSmoke smoke = new StealthSmoke(this, (PlayerRef cause, Loc center, double radius, int pulsesLeft) ->
-      cue(center, FxCue.of(StealthDeclarations.cue("shadow_step")), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause,
-          (FxEmitter fx) -> fx
-          .particle(Particles.SMOKE, (int) Math.max(8, radius * 6), 0, 0, 0, radius * 0.55D, 0.01D)
-          .particle(Particles.SQUID_INK, (int) Math.max(2, radius), 0, 0, 0, radius * 0.4D, 0.005D)));
+  public final StealthSmoke smoke = new StealthSmoke(this);
   private final Cooldowns decoyCooldowns = cooldowns();
   private final Cooldowns swapCooldowns = cooldowns();
   private final Cooldowns stepCooldowns = cooldowns();
@@ -81,8 +75,7 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
   private final StealthSwap swap = new StealthSwap(this, "Phantom Decoy", (PlayerRef player, Loc from, Loc to) -> {
     swapCooldowns.mark(player.uuid(), getConfig().swapCooldownMillis);
     addStat(player, "stealth.phantom-decoy.swaps", 1);
-    cue(player, MutationCue.BOON);
-    StealthFx.swapped(this, player, from, to, (FxEmitter fx) -> fx.burst(Particles.REVERSE_PORTAL, 10, 0.3D));
+    StealthFx.swapped(this, player, from, to);
   });
 
   public PhantomDecoy() {
@@ -146,9 +139,6 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
 
     decoyCooldowns.mark(player.uuid(), cooldown);
     addStat(player, "stealth.phantom-decoy.decoys", 1);
-    cue(player, MutationCue.BOON);
-    LingeringSound lingering = linger(anchor);
-    AdaptApi.scheduler().runEntity(anchor, lingering::stop, durationTicks);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -296,12 +286,10 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
         }
       }
     }
-    Loc mid = landing.add(0, 1.0D, 0);
-    cue(mid, new FxCue(StealthDeclarations.cue("shadow_step"), StealthFx.toward(mid, origin.add(0, 1.0D, 0)).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.burst(Particles.SQUID_INK, 12, 0.35D));
+    cue(origin.add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("shadow_step")), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.particle(Particles.SMOKE, 1, 0, -0.76D, 0, 0.06D, 0.005D));
     StealthFx.stepPulse(player);
     addStat(player, "stealth.phantom-decoy.shadow-steps", 1);
-    cue(player, MutationCue.FIGHT);
   }
 
   private MobRef lookedAt(PlayerRef player, double range) {

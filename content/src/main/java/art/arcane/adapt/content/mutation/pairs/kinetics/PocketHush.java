@@ -3,7 +3,11 @@ package art.arcane.adapt.content.mutation.pairs.kinetics;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -15,10 +19,14 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 /** Kinetics leading Stealth, third ability: in Pocket form, mobs notice you from a shorter distance. */
 public final class PocketHush extends PairAbility<PocketHush.Config> {
   private static final double DEFAULT_FOLLOW = 16D;
+
+  private final Cooldowns whispers = cooldowns();
 
   public PocketHush(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sculk_sensor"));
@@ -40,6 +48,13 @@ public final class PocketHush extends PairAbility<PocketHush.Config> {
     double reach = follow * (1D - byLevel(getConfig().shorterByLevel, getActiveLevel(p)));
     if (mob.location().sameWorld(p.location()) && mob.location().distance(p.location()) > reach) {
       e.setCancelled(true);
+      // A mob can retry every tick. Only the player sees the smoke close, with no hint of the mob's location.
+      if (whispers.isReady(p.uuid(), 3000L)) {
+        whispers.mark(p.uuid());
+        Loc eye = p.eyeLocation();
+        fx(eye.add(eye.direction().multiply(0.75D)), FxPriority.AMBIENT, FxKind.AESTHETIC, p).only(p)
+            .particle(Particles.dustTransition(Rgb.of(0x897BAA), Rgb.of(0x302943), 0.5F), 3, 0, -0.24D, 0, 0.06D, 0);
+      }
     }
   }
 

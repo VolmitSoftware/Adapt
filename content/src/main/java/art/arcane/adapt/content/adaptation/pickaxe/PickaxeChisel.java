@@ -245,7 +245,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
         cue(c, new FxCue(PickaxesDeclarations.CUE_CHISEL_POP, FxArgs.builder().id("block", b.type())
                 .vector("toward", p.eyeLocation().position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
             (FxEmitter fallback) -> fallback
-            .particle(Particles.itemCrack(is), 14, 0, 0, 0, 0.08, 0.1)
+            .particle(Particles.itemCrack(is), 4, 0, 0, 0, 0.08, 0.1)
             .chord(Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 0.787f, Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.55f, 1.89f));
         FxAttach seal = Fx.attach(this, p, new FxCue(PickaxesDeclarations.CUE_CHISEL_SEAL, FxArgs.builder()
             .vector("at", c.position()).build()), FxKind.AESTHETIC, p);
@@ -271,7 +271,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
                 .vector("direction", p.location().direction()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
             (FxEmitter fallback) -> fallback
             .particle(Particles.itemCrack(is), 3, 0, 0, 0, 0.02, 0.1)
-            .particle(Particles.blockCrack(b), 9, 0, 0, 0, 0.1, 0.0)
+            .particle(Particles.blockCrack(b), 3, 0, 0, 0, 0.1, 0.0)
             .particle(Particles.SMOKE, 2, 0, 0.1, 0, 0.05, 0.01));
       }
 

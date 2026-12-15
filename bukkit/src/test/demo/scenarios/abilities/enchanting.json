@@ -5382,7 +5382,9 @@
    "xp add {actor} 3 levels",
    "execute at {actor} run spawnpoint {actor} ~ ~ ~",
    "execute at {actor} run gamerule keep_inventory false",
-   "execute at {actor} run gamerule immediate_respawn true"
+   "execute at {actor} run gamerule immediate_respawn true",
+   "item replace entity {actor} enderchest.0 with minecraft:air",
+   "execute at {actor} run setblock ~2 ~ ~-1 minecraft:ender_chest[facing=west]"
   ],
   "prelude": [
    {
@@ -5432,17 +5434,28 @@
    },
    {
     "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     0.5,
+     -0.5
+    ],
     "ticks": 10
    },
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 35,
-    "ticks": 12
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
    },
    {
     "verb": "wait",
-    "ticks": 50
+    "ticks": 48
    },
    {
     "verb": "command",
@@ -5457,7 +5470,7 @@
     "ticks": 10
    }
   ],
-  "maxTicks": 215,
+  "maxTicks": 300,
   "assert": [
    {
     "probe": "fired",
@@ -5467,10 +5480,22 @@
    },
    {
     "probe": "command",
-    "command": "data get entity {actor} EnderItems",
+    "command": "data get entity {actor} EnderItems[{Slot:0b}].id",
     "op": "match",
     "value": "diamond_pickaxe",
     "text": "the linked pickaxe waits in the ender chest after death"
+   },
+   {
+    "probe": "client",
+    "path": [
+     "container",
+     "slots",
+     0,
+     "item"
+    ],
+    "op": "match",
+    "value": "^(?:minecraft:)?diamond_pickaxe$",
+    "text": "the respawned player opens the ender chest and sees the saved pickaxe in the first slot"
    }
   ],
   "expect": {

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
@@ -38,6 +39,23 @@ public final class ChronosRewindTrail {
       }
       samples.removeFirst();
     }
+  }
+
+  /** Only active marks record movement. Keep enough detail for turns without retaining every move packet. */
+  void recordStep(Loc at, long now) {
+    Sample previous = samples.peekLast();
+    String world = at.world().key().toString();
+    if (previous != null && previous.world().equals(world) && previous.position().distance(at.position()) < 0.3) {
+      return;
+    }
+    record(new Sample(now, world, at.x(), at.y(), at.z(), at.yaw(), at.pitch(), 0), 10000L);
+    if (samples.size() > 128) {
+      samples.removeFirst();
+    }
+  }
+
+  List<Sample> history() {
+    return List.copyOf(samples);
   }
 
   public void clear() {

@@ -1,28 +1,19 @@
 {
-  "lifetime": 6,
+  "lifetime": 1,
   "steps": [
     {
       "at": 0,
       "shape": {
-        "type": "arc",
-        "particle": "adapt:shade",
-        "radius": 0.9,
-        "points": 14,
-        "span": 160
+        "type": "point",
+        "particle": "minecraft:crit",
+        "count": 2,
+        "spread": 0.09,
+        "speed": 0.022
       },
       "sound": {
         "id": "minecraft:entity.player.attack.sweep",
-        "volume": 0.7,
-        "pitch": 0.6
-      }
-    },
-    {
-      "at": 1,
-      "shape": {
-        "type": "burst",
-        "particle": "adapt:ink",
-        "count": 4,
-        "spread": 0.3
+        "volume": 0.32,
+        "pitch": 0.81
       }
     }
   ]

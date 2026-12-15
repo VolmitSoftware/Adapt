@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.brewing.upgraded;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -221,7 +222,7 @@ public class WitchsShelf extends SkillUpgrade<WitchsShelf.Config> implements Bre
     cue(block.location().add(0.5D, 0.6D, 0.5D), new FxCue(BrewingDeclarations.Cues.MIX_POUR,
             FxArgs.builder().color("color", HEX).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer,
         (FxEmitter fallback) -> {
-          GearRigs.halo(this, block.location().add(0.5D, 0.6D, 0.5D), Vec3.UP, 0.7D, 0.25D, GearRigs.glass(HEX), 10, FxKind.AESTHETIC, brewer,
+          GearRigs.stroke(BrushPath.WISP, this, block.location().add(0.5D, 0.6D, 0.5D), Vec3.UP, 0.7D, 0.25D, GearRigs.glass(HEX), 10, FxKind.AESTHETIC, brewer,
               GearRigs.FALLBACK);
           fallback.particle(Particles.WITCH, 3, 0, 0.3D, 0, 0.25D, 0.02D);
         });

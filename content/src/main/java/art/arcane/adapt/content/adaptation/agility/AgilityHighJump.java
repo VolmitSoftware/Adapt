@@ -27,6 +27,15 @@ public final class AgilityHighJump {
     return AgilityJumpPhysics.strengthForHeight(apexHeight);
   }
 
+  /** Walking and strafing are part of the client's movement, even when the server velocity is zero. */
+  public static void airJump(PlayerRef player, double apexHeight) {
+    double lift = launchVelocity(apexHeight);
+    if (!player.sendVerticalMotion(lift)) {
+      player.setVelocity(player.movement().withY(lift));
+    }
+    player.setFallDistance(0F);
+  }
+
   public static void crouch(Adaptation<?> owner, PlayerRef p) {
     AgilitySuperJump.crouchFx(owner, p);
   }

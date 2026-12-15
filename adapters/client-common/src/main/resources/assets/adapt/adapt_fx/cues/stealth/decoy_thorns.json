@@ -1,27 +1,19 @@
 {
-  "lifetime": 6,
+  "lifetime": 1,
   "steps": [
     {
       "at": 0,
       "shape": {
-        "type": "burst",
-        "particle": "adapt:shade",
-        "count": 6,
-        "spread": 0.35
+        "type": "point",
+        "particle": "minecraft:crit",
+        "count": 1,
+        "spread": 0.06,
+        "speed": 0.025
       },
       "sound": {
         "id": "minecraft:enchant.thorns.hit",
-        "volume": 0.5,
-        "pitch": 1.2
-      }
-    },
-    {
-      "at": 1,
-      "shape": {
-        "type": "burst",
-        "particle": "adapt:web_strand",
-        "count": 4,
-        "spread": 0.3
+        "volume": 0.27,
+        "pitch": 1.32
       }
     }
   ]

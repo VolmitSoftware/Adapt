@@ -6,6 +6,7 @@ of the mutated adaptation `adaptation`), `client` (the bridge state; `path`), `u
 `widget`/`widgetPrefix` for presence) or `command` (the RCON reply of `command`; op `match` with a regular expression).
 """
 import json
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -79,13 +80,56 @@ def widget_present(tree: dict, assertion: dict) -> bool:
     return False
 
 
+def outline_count(state: dict, rule: dict) -> int:
+    """Count distinct client marks, live by default or observed during a recorded action."""
+    marks = state.get('marks', {})
+    if not marks.get('available') or marks.get('error'):
+        raise RuntimeError('Client marks unavailable: ' + str(marks.get('error', 'missing probe')))
+    anchor = state['player']
+    position = [math.floor(anchor[key]) + delta for key, delta in zip('xyz', rule['offset'])] if 'offset' in rule else None
+    channel = rule['channel']
+    targets = set()
+    observed = rule.get('duringTake', False)
+    if observed and not marks.get('armed'):
+        raise RuntimeError('The mark recorder was not armed for this take')
+    colors = set()
+    for mark in marks['seen' if observed else 'drawing']:
+        bounds = mark.get('bounds', [])
+        if (mark['channel'].replace('/signature/', '/') != channel
+                or mark.get('throughWalls') != rule.get('throughWalls', True) or mark.get('alpha', 0) <= 0
+                or mark.get('durationTicks', 0) < rule.get('minTicks', 0)):
+            continue
+        if rule.get('entity'):
+            if mark.get('entityId', -1) >= 0:
+                targets.add(mark['entityId'])
+            continue
+        if 'lineKey' in rule or 'linePrefix' in rule:
+            key = mark.get('key', '')
+            matches = key == rule['lineKey'] if 'lineKey' in rule else key and key.startswith(rule['linePrefix'])
+            if (mark['kind'] == 'LINE' and matches and len(bounds) == 6
+                    and math.dist(bounds[:3], bounds[3:]) >= rule.get('minLength', 0)):
+                targets.add(tuple(bounds))
+                colors.add(mark.get("color"))
+            continue
+        if mark['kind'] not in ('BOX', 'GHOST') or len(bounds) != 6:
+            continue
+        if position and any(abs(coord - actual) > 0.1 for coord, actual in zip(position, bounds)):
+            continue
+        targets.add(tuple(bounds))
+        colors.add(mark.get('color'))
+    if not colors.issuperset(rule.get('colors', [])):
+        return 0
+    return len(targets)
+
+
 class Probe:
     """Reads every probe the assertions name once per phase, so one snapshot serves several assertions."""
 
-    def __init__(self, rcon: Rcon, bridge: Bridge, actor: str, label: str) -> None:
+    def __init__(self, rcon: Rcon, bridge: Bridge, actor: str, label: str, opponent: str = '') -> None:
         self.rcon: Rcon = rcon
         self.bridge: Bridge = bridge
         self.actor: str = actor
+        self.opponent: str = opponent
         self.label: str = label
         self.snapshot: dict | None = None
         self.client: dict | None = None
@@ -105,6 +149,13 @@ class Probe:
             if match is None:
                 raise RuntimeError('Unexpected fired reply for ' + str(assertion['adaptation']))
             return int(match.group(1))
+        if 'moddedOutlines' in assertion and getattr(self.bridge, 'modded', False) is True:
+            # clear-events starts the observation window after this baseline.
+            if self.label == 'before' and assertion['moddedOutlines'].get('duringTake'):
+                return 0
+            if self.client is None:
+                self.client = self.bridge.state()
+            return outline_count(self.client, assertion['moddedOutlines'])
         if probe == 'client':
             if self.client is None:
                 self.client = self.bridge.state()
@@ -116,11 +167,14 @@ class Probe:
             if 'path' in assertion:
                 return walk(self.ui, list(assertion['path']))
             return widget_present(self.ui, assertion)
-        return self.rcon.command(str(assertion['command']).replace('{actor}', self.actor))
+        command = str(assertion['command']).replace('{actor}', self.actor)
+        if '{opponent}' in command and not self.opponent:
+            raise ValueError('An opponent probe needs the second player')
+        return self.rcon.command(command.replace('{opponent}', self.opponent))
 
 
-def capture(assertions: tuple[dict, ...], rcon: Rcon, bridge: Bridge, actor: str, label: str) -> list[object]:
-    probe: Probe = Probe(rcon, bridge, actor, label)
+def capture(assertions: tuple[dict, ...], rcon: Rcon, bridge: Bridge, actor: str, label: str, opponent: str = '') -> list[object]:
+    probe: Probe = Probe(rcon, bridge, actor, label, opponent)
     return [probe.read(assertion) for assertion in assertions]
 
 
@@ -136,6 +190,9 @@ def holds(assertion: dict, before: object, after: object) -> tuple[bool, str]:
     probe: str = str(assertion['probe'])
     op: str = str(assertion.get('op', default_op(probe)))
     expected: object = assertion.get('value')
+    if 'moddedOutlines' in assertion and type(after) is int:
+        minimum = assertion['moddedOutlines'].get('count', 1)
+        return after >= minimum, f'{after} visible client outlines (minimum {minimum})'
     if op == 'exists':
         present: bool = after is True if probe == 'ui' and 'path' not in assertion else after is not MISSING
         return present, 'present' if present else 'absent'

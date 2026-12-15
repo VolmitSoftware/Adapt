@@ -361,6 +361,9 @@ class AgilityKernelsTest {
 
     MotionResult jumped = kernel.step(body, new KernelFakes.Input().action(VanillaAction.JUMP),
         charged(2), TUNING);
+    assertThat(jumped.cue().id()).isEqualTo(AgilityMotionIds.CUE_SKY_BEAT);
+    assertThat(jumped.cue().args().flag("air")).isTrue();
+    assertThat(jumped.cue().args().vector("direction", Vec3.ZERO)).isEqualTo(body.velocity.withY(0));
     assertThat(jumped.velocity().x()).isCloseTo(0.2D, within(1.0E-9D));
     assertThat(jumped.velocity().y()).isCloseTo(0.5D, within(1.0E-9D));
     assertThat(jumped.chargeSpend()).isEqualTo(1);

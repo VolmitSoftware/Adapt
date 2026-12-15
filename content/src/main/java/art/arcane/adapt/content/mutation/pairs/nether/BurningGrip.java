@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -21,6 +20,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.PeriodicDamage;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -162,7 +162,7 @@ public final class BurningGrip extends PairAbility<BurningGrip.Config> {
       return;
     }
     target.setFireTicks(Math.max(target.fireTicks(), PULSE_TICKS * 2));
-    AbilityDamage.repeat(target, damage, player);
+    PeriodicDamage.repeat(target, damage, player);
     cue(target.location().add(0D, 0.8D, 0D), new FxCue(NetherDeclarations.Cues.GRIP_SEAR, FxArgs.builder()
             .entity("holder", player.uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fallback) -> fallback.burst(Particles.FLAME, 5, 0.3D));

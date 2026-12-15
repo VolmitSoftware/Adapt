@@ -30,6 +30,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
@@ -131,11 +132,14 @@ public final class FirstSightMark extends PairAbility<FirstSightMark.Config> {
     e.setCancelled(true);
     Loc from = player.location();
     player.teleport(mark.at().withRotation(from.yaw(), from.pitch()), TeleportCause.PLUGIN);
-    cue(from, new FxCue(DiscoveryDeclarations.CUE_INK_SPLASH, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter burst) -> burst.burst(Particles.REVERSE_PORTAL, 16, 0.5D));
-    cue(mark.at(), new FxCue(DiscoveryDeclarations.CUE_INK_SPLASH, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC,
-        player, (FxEmitter ignored) -> {
-        });
+    cue(from, new FxCue(DiscoveryDeclarations.CUE_BOOKMARK, FxArgs.builder()
+        .vector("direction", from.direction()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        fx -> fx.particle(Particles.REVERSE_PORTAL, 3, 0, 0.6, 0, 0.15, 0.01));
+    cue(mark.at(), new FxCue(DiscoveryDeclarations.CUE_BOOKMARK, FxArgs.builder()
+        .vector("direction", from.direction()).flag("arrival", true).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, fx -> fx
+            .particle(Particles.dust(new Rgb(215, 75, 61), 0.6F), 2, 0, 0.3, 0, 0.1, 0)
+            .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.48F, 0.75F));
     return Outcome.INSTANT;
   }
 

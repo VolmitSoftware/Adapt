@@ -16,9 +16,13 @@ public interface MasterworkCeremony {
   /** Plays {@code skill}'s ceremony round {@code player} for the players near them; called on the player's thread. */
   void play(Skill<?> skill, PlayerRef player);
 
+  /** Providers that only support the earlier icon list still receive that list. */
+  default void group(Skill<?> skill, Id mastery, List<Id> icons, PlayerRef player) {
+    group(skill, icons, player);
+  }
+
   /**
-   * Plays the ring of one of {@code skill}'s masterwork groups that gained a level: {@code icons}, one item per member,
-   * circle {@code player} and rise; called on the player's thread. Shows nothing unless implemented.
+   * Celebrates a group. The icons identify its members. Called on the player's thread.
    */
   default void group(Skill<?> skill, List<Id> icons, PlayerRef player) {
   }

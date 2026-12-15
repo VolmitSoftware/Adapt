@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.blocking.upgraded;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
@@ -208,7 +209,7 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
     cue(p, MutationCue.FIGHT);
     GuardFx.cue(this, p.location().add(0, 1.0D, 0), BlockingDeclarations.CUE_CLANG, FxArgs.EMPTY, FxPriority.COMBAT, p,
         (FxEmitter emitter) -> {
-          GearRigs.halo(this, p.location().add(0, 1.0D, 0), Vec3.UP, 0.2D, 0.9D, GearRigs.IRON, 7, FxKind.AESTHETIC, p, GearRigs.FALLBACK);
+          GearRigs.stroke(BrushPath.CUT, this, p.location().add(0, 1.0D, 0), Vec3.UP, 0.2D, 0.9D, GearRigs.IRON, 7, FxKind.AESTHETIC, p, GearRigs.FALLBACK);
           emitter.chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.2F, Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.1F);
         });
   }

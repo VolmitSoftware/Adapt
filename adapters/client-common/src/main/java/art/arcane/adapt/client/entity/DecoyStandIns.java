@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.entity;
 
+import art.arcane.adapt.api.decoy.Decoy;
 import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.client.layer.LayerClient;
 import art.arcane.adapt.client.protocol.fidelity.FxFrame;
@@ -16,6 +17,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
@@ -49,6 +51,13 @@ public final class DecoyStandIns {
         if (owner == null || !(decoy.level() instanceof ClientLevel level)) {
             return null;
         }
+        Minecraft client = Minecraft.getInstance();
+        Player player = client.player;
+        if (player != null && owner.equals(player.getUUID()) && client.options.getCameraType().isFirstPerson()
+                && Decoy.obscuresView(player.getX() - decoy.getX(), player.getEyeY() - decoy.getY(),
+                        player.getZ() - decoy.getZ())) {
+            return null;
+        }
         RemotePlayer stand = STAND_INS.get(decoy);
         if (stand == null || stand.level() != level || !stand.getUUID().equals(owner)) {
             stand = new RemotePlayer(level, profile(owner));
@@ -58,23 +67,21 @@ public final class DecoyStandIns {
         boolean newTick = stand.tickCount != decoy.tickCount;
         follow(stand, decoy);
         DecoyDress dress = decoy.dress();
-        if (decoy.mimicsEquipment()) {
-            Player source = level.getPlayerByUUID(owner);
-            for (EquipmentSlot slot : GEAR) {
-                ItemStack worn = source == null ? ItemStack.EMPTY : source.getItemBySlot(slot);
-                if (!held(dress, slot).isEmpty()) {
-                    continue;
-                }
-                if (!ItemStack.matches(worn, stand.getItemBySlot(slot))) {
-                    stand.setItemSlot(slot, worn.copy());
-                }
+        for (EquipmentSlot slot : GEAR) {
+            if (!held(dress, slot).isEmpty()) {
+                continue;
+            }
+            ItemStack worn = decoy.equipment(slot);
+            if (!ItemStack.matches(worn, stand.getItemBySlot(slot))) {
+                stand.setItemSlot(slot, worn.copy());
             }
         }
         hold(stand, EquipmentSlot.MAINHAND, dress.mainHand());
         hold(stand, EquipmentSlot.OFFHAND, dress.offHand());
         look(stand, decoy);
         if (newTick) {
-            StandSwing.step(stand);
+            double distance = Math.hypot(decoy.getX() - decoy.xo, decoy.getZ() - decoy.zo);
+            StandSwing.step(stand, (float) Math.min(1.0D, distance * 4.0D));
             drawOn(stand);
         }
         return stand;
@@ -104,12 +111,7 @@ public final class DecoyStandIns {
         boolean low = pose == DecoyLook.CROUCHING || pose == DecoyLook.CLINGING;
         stand.setShiftKeyDown(low);
         stand.setPose(pose == DecoyLook.FALLEN ? Pose.SLEEPING : low ? Pose.CROUCHING : Pose.STANDING);
-        int use = DecoyLook.useHand(look);
-        if (use == 0 && stand.isUsingItem()) {
-            stand.stopUsingItem();
-        } else if (use != 0 && !stand.isUsingItem()) {
-            stand.startUsingItem(use == 1 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
-        }
+        useHand(stand, DecoyLook.useHand(look));
         int swings = DecoyLook.swings(look);
         Integer seen = SEEN_SWINGS.put(decoy, swings);
         if (seen != null && seen != swings) {
@@ -117,6 +119,24 @@ public final class DecoyStandIns {
             StandSwing.start(stand, hand);
         }
         skin(stand, decoy);
+    }
+
+    // startUsingItem only sets the hand flags on the server. Drive the same synced data that a real remote
+    // player receives, so the renderer sees both the selected hand and the running bow or shield timer.
+    private static void useHand(RemotePlayer stand, int hand) {
+        EntityDataAccessor<Byte> flags = UseItemAccess.adapt$livingFlags();
+        byte old = stand.getEntityData().get(flags);
+        int selected = hand == 2 ? 3 : hand == 1 ? 1 : 0;
+        if ((old & 3) == selected) {
+            return;
+        }
+        byte idle = (byte) (old & ~3);
+        if ((old & 1) != 0) {
+            stand.getEntityData().set(flags, idle);
+        }
+        if (selected != 0) {
+            stand.getEntityData().set(flags, (byte) (idle | selected));
+        }
     }
 
     /** Puts the tint and coat layers on the stand-in again whenever the decoy's tint or coat changes. */
@@ -168,6 +188,8 @@ public final class DecoyStandIns {
         stand.xOld = decoy.xOld;
         stand.yOld = decoy.yOld;
         stand.zOld = decoy.zOld;
+        stand.setXRot(decoy.getXRot());
+        stand.xRotO = decoy.xRotO;
         stand.setYRot(decoy.getYRot());
         stand.yRotO = decoy.yRotO;
         stand.yBodyRot = decoy.getYRot();

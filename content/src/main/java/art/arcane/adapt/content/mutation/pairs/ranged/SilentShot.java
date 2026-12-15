@@ -99,7 +99,7 @@ public final class SilentShot extends PairAbility<SilentShot.Config> {
       }
     }
     cue(target, FxCue.of(RangedPairCues.SILENT_SHOT), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
-        (FxEmitter emitter) -> emitter.only(use.player()).burst(Particles.SMOKE, 6, 0.3D));
+        (FxEmitter emitter) -> emitter.only(use.player()).burst(Particles.SMOKE, 1, 0.07D));
     return Outcome.INSTANT;
   }
 

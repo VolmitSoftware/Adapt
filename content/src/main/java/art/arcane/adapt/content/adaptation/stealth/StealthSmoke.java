@@ -5,13 +5,17 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.projectile.ThrownHit;
 import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -54,6 +58,11 @@ public final class StealthSmoke {
   private final AtomicBoolean closed = new AtomicBoolean();
   private final AtomicLong concealmentSequence = new AtomicLong();
 
+  public StealthSmoke(Adaptation<?> owner) {
+    this(owner, (cause, center, radius, left) ->
+        StealthFx.smokePulse(Fx.now(owner, center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause), radius));
+  }
+
   /**
    * A cloud whose smoke volumes {@code owner} fills with a drawn smoke screen instead of a bare shell; {@code owner}'s
    * damage rules decide who the cloud may blind.
@@ -68,7 +77,7 @@ public final class StealthSmoke {
   }
 
   /**
-   * Releases a cloud. Where fields exist it is also a smoke volume that blocks sight and is drawn as dense puffs,
+   * Releases a cloud. Where fields exist it is also a smoke volume that blocks sight and is drawn as drifting smoke,
    * tinted by {@code look}, and the pulses only apply the cloud's rules; the volume is returned so it can be retinted.
    */
   public @Nullable Field release(PlayerRef cause, Loc center, double radius, int pulses, FxArgs look) {
@@ -152,6 +161,9 @@ public final class StealthSmoke {
         continue;
       }
       if (target instanceof PlayerRef player) {
+        if (player.gameMode() == GameMode.SPECTATOR) {
+          continue;
+        }
         renewConcealment(player);
       }
       enqueueTarget(cloud, target, true);
@@ -222,6 +234,9 @@ public final class StealthSmoke {
       return;
     }
     if (work.cloudOccupant()) {
+      if (target instanceof PlayerRef player && player.gameMode() == GameMode.SPECTATOR) {
+        return;
+      }
       Loc targetLocation = target.location();
       if (targetLocation.distanceSquared(cloud.center) > cloud.radius * cloud.radius) {
         return;
@@ -266,9 +281,10 @@ public final class StealthSmoke {
   private void applyInvisibilityOwned(PlayerRef player) {
     EffectInstance current = player.effect(StealthFx.hide());
     if (current != null && current.durationTicks() > INVISIBILITY_TICKS + 5) {
+      StealthVeil.concealEquipment(player, INVISIBILITY_TICKS);
       return;
     }
-    player.addEffect(EffectInstance.of(StealthFx.hide(), INVISIBILITY_TICKS, 0).withParticles(false).withIcon(false));
+    StealthVeil.apply(player, INVISIBILITY_TICKS, 0);
   }
 
   /** Mobs within {@code radius} that hunt the player drop their aggression, as in a Smoke Pellet cloud; returns every mob there. */

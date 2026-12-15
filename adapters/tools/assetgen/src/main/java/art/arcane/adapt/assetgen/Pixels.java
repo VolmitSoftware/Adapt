@@ -14,9 +14,97 @@ import java.util.SplittableRandom;
  * dark to light; the same inputs always give the same bytes.
  */
 final class Pixels {
-    static final List<String> FAMILIES = List.of("spark", "mote", "ring", "glyph", "shard", "wisp", "ribbon", "droplet", "chip", "puff", "streak", "dial", "paw", "ghost");
+    static final List<String> FAMILIES = List.of("spark", "mote", "ring", "glyph", "shard", "wisp", "ribbon", "droplet", "chip", "puff", "streak", "dial", "paw", "ghost", "smoke");
     static final int FRAMES = 4;
     static final int[] GREY = {0x5a5a5a, 0x9a9a9a, 0xd0d0d0, 0xffffff};
+
+    // One loose fold of smoke. The small detached pieces keep drifting as the centre wears through.
+    private static final List<List<String>> SMOKE = List.of(
+            List.of(
+                    "................",
+                    "................",
+                    "......1121......",
+                    ".....123321.....",
+                    "....12344321....",
+                    "....123343211...",
+                    ".....122333321..",
+                    "......11234321..",
+                    "...112..123321..",
+                    "..12332112321...",
+                    "..1234322321....",
+                    "...12333221.....",
+                    "....112221......",
+                    "......121.......",
+                    "................",
+                    "................"),
+            List.of(
+                    "................",
+                    ".....111........",
+                    "....12321.......",
+                    "...1234431......",
+                    "...1234321......",
+                    "....12321.111...",
+                    ".....121..12321.",
+                    "..1...112233431.",
+                    ".1221..12344321.",
+                    ".1233222333321..",
+                    "..1233433221....",
+                    "...1123321......",
+                    ".....1221..1....",
+                    "......11........",
+                    "................",
+                    "................"),
+            List.of(
+                    "................",
+                    "....111.........",
+                    "...12321........",
+                    "..12331...11....",
+                    "..1231...12321..",
+                    "...11...1234321.",
+                    ".....1...123321.",
+                    ".11......112321.",
+                    ".1221...112321..",
+                    ".123322123321...",
+                    "..123343321.....",
+                    "....12221.......",
+                    "......11...1....",
+                    ".....1..........",
+                    "................",
+                    "................"),
+            List.of(
+                    "................",
+                    "................",
+                    "...111....1.....",
+                    "..1221...1221...",
+                    "..121....12321..",
+                    "...1......11221.",
+                    "............121.",
+                    "...........121..",
+                    ".11.....11221...",
+                    "..121..1231.....",
+                    "...1222211......",
+                    "....111.........",
+                    "..1.............",
+                    ".........1......",
+                    "................",
+                    "................"));
+
+    static byte[] particle(String family, int frame, int[] ramp) {
+        if (!family.equals("smoke")) {
+            return png(frame(family, frame), size(family), ramp);
+        }
+        int[] pixels = frame(family, frame);
+        int width = size(family);
+        BufferedImage image = new BufferedImage(width, width, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < pixels.length; i++) {
+            int level = pixels[i];
+            if (level > 0) {
+                int alpha = (48 - 11 * frame) * level;
+                image.setRGB(i % width, i / width, alpha << 24 | ramp[level - 1]);
+            }
+        }
+        return encode(image);
+    }
 
     private Pixels() {
     }
@@ -24,13 +112,16 @@ final class Pixels {
     static int size(String family) {
         return switch (family) {
             case "streak", "dial" -> 32;
-            case "ring", "wisp", "ribbon", "puff", "paw", "ghost" -> 16;
+            case "ring", "wisp", "ribbon", "puff", "paw", "ghost", "smoke" -> 16;
             default -> 8;
         };
     }
 
     /** One frame of a family as levels, row by row. */
     static int[] frame(String family, int frame) {
+        if (family.equals("smoke")) {
+            return pattern(SMOKE.get(frame));
+        }
         int size = size(family);
         double t = frame / (double) (FRAMES - 1);
         int[] levels = new int[size * size];

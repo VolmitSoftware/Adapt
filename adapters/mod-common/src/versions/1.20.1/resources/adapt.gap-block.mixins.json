@@ -50,6 +50,7 @@
     "ServerPlayerMenuEvents",
     "SnowGolemEvents",
     "SnowLayerBlockEvents",
+    "SnowyGroundEvents",
     "StemBlockEvents",
     "StonecutterResultEvents",
     "SummonCommandEvents",

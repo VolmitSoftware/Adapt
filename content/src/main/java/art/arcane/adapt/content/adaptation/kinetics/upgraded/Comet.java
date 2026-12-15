@@ -308,14 +308,14 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     boolean titan = form(p) == KineticsMassShift.FORM_TITAN;
     double weight = (titan ? 1D + getFormSize(level) : 1D) * strength;
     double radius = getRadius(level) + (titan ? getTitanRadius(level) : 0D);
-    shockwave.release(new KineticsShockwave.Wave(p, origin, radius, getForce(level) * weight,
+    shockwave.applyWave(new KineticsShockwave.Wave(p, origin, radius, getForce(level) * weight,
         getWaveDamage(level) * weight, preferenceEnabled(p, KineticsWindburst.HOSTILES), (LivingRef target) -> {
           shred.apply(target, cut);
           AdaptApi.scheduler().runEntity(p, () -> xpSilentOn(p, target, getConfig().xpPerTargetHit));
         }));
     cue(origin, new FxCue(KineticsMotionIds.CUE_COMET, FxArgs.builder().number("radius", radius)
-        .integer("form", form(p)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
-        });
+        .integer("form", form(p)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .chord(Sounds.BLOCK_BASALT_BREAK, .52F, titan ? .52F : .74F, Sounds.BLOCK_ANVIL_LAND, .22F, .53F));
     addStat(p, "kinetics.comet.waves", 1);
     return true;
   }

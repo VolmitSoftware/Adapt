@@ -164,8 +164,7 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
               .priority(FxPriority.TRANSITION)
               .cullRadius(32)
               .frame((f, tick, progress) -> {
-                f.column(Particles.TOTEM, 12, 1.4D);
-                f.particle(Particles.GLOW, 4, 0, 0.4D, 0, 0.3D, 0);
+                f.particle(Particles.GLOW, 1, 0.1 * progress, 0.3 + progress * 0.55, 0, 0.04, 0);
                 if (tick == 0) {
                   f.chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.4F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.6F, 1.5F);
                 }

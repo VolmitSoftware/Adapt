@@ -43,18 +43,26 @@ class ShieldedDecoyTest {
   void anArrowHittingTheDecoyFliesBackAtItsShooter() {
     bench.ability("stealth", "blocking", AbilitySlot.FIRST, 1);
     assertThat(bench.handler("stealth", "blocking", AbilitySlot.FIRST, ShieldedDecoy.class)).isNotNull();
+    bench.player.moveTo(bench.player.location().withRotation(-90F, 0F));
     FakeLiving decoy = PairTests.decoy(bench);
     StealthPairMob skeleton = StealthPairMob.at(bench.world, 8.5D, SignatureBench.Y, 0.5D, "skeleton");
 
     shoot(skeleton, decoy);
     shoot(skeleton, decoy);
 
-    assertThat(skeleton.damageTaken()).as("one arrow per decoy at level 1").isCloseTo(5D, within(1.0E-9D));
+    assertThat(skeleton.damageTaken()).as("no damage before impact").isZero();
+    assertThat(bench.world.entities().stream().filter(FakeProjectile.class::isInstance).map(FakeProjectile.class::cast)
+        .filter(arrow -> arrow.shooter() == bench.player)).as("one return shot per decoy at level 1")
+        .singleElement().satisfies(arrow -> {
+          assertThat(arrow.velocity().x()).isPositive();
+          assertThat(arrow.canPickup()).isFalse();
+        });
   }
 
   @Test
   void twoMeleeHitsOnTheDecoyAddAStackYourNextHitSpends() {
     bench.ability("stealth", "blocking", AbilitySlot.FIRST, 1);
+    bench.player.moveTo(bench.player.location().withRotation(-90F, 0F));
     FakeLiving decoy = PairTests.decoy(bench);
     StealthPairMob mob = PairTests.mob(bench);
 
@@ -65,6 +73,22 @@ class ShieldedDecoyTest {
 
     assertThat(bench.kit.hit(bench.player, mob, 4D, false).damage()).isCloseTo(plain * 5.5D / 4D, within(1.0E-9D));
     assertThat(bench.kit.hit(bench.player, mob, 4D, false).damage()).as("spent").isCloseTo(plain, within(1.0E-9D));
+  }
+
+  @Test
+  void attacksFromBehindDoNotReflectOrChargeTheShield() {
+    bench.ability("stealth", "blocking", AbilitySlot.FIRST, 3);
+    bench.player.moveTo(bench.player.location().withRotation(90F, 0F));
+    FakeLiving decoy = PairTests.decoy(bench);
+    StealthPairMob skeleton = StealthPairMob.at(bench.world, 4.5D, SignatureBench.Y, 0.5D, "skeleton");
+    double plain = bench.kit.hit(bench.player, skeleton, 4D, false).damage();
+
+    shoot(skeleton, decoy);
+    PairTests.strike(bench, skeleton, decoy, 3D);
+
+    assertThat(bench.world.entities().stream().filter(FakeProjectile.class::isInstance).map(FakeProjectile.class::cast)
+        .filter(arrow -> arrow.shooter() == bench.player)).isEmpty();
+    assertThat(bench.kit.hit(bench.player, skeleton, 4D, false).damage()).isEqualTo(plain);
   }
 
   private void shoot(StealthPairMob shooter, FakeLiving target) {

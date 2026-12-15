@@ -5,8 +5,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -55,7 +53,6 @@ public final class UmbralBlood extends PairAbility<UmbralBlood.Config> {
         || TragoulBlood.fill(tragoul, player, byLevel(getConfig().heartsByLevel, use.level()) * 2D) <= 0D) {
       return Outcome.MISSED;
     }
-    StealthKit.drawIn(use, "umbral_blood", null, (FxEmitter fx) -> fx.burst(Particles.DAMAGE_INDICATOR, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

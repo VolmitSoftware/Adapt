@@ -9,7 +9,6 @@ import art.arcane.adapt.platform.value.Vec3;
 final class KineticsPairCuesB {
     private static final Rgb SAND = new Rgb(214, 196, 140);
     private static final Rgb SHADOW = new Rgb(30, 24, 44);
-    private static final Rgb RUNE = new Rgb(176, 132, 255);
     private static final Rgb STEEL = new Rgb(214, 222, 232);
     private static final Rgb PLATE = new Rgb(176, 182, 192);
     private static final Rgb GASH = new Rgb(34, 32, 38);
@@ -29,11 +28,11 @@ final class KineticsPairCuesB {
         cues.cue("running_edge", 1, KineticsPairCuesB::runningEdge);
         cues.cue("running_wound", 20, KineticsPairCuesB::runningWound);
         cues.cue("sandbag_brace", 10, KineticsPairCuesB::sandbagBrace);
-        cues.cue("scrap_smash", 3, KineticsPairCuesB::scrapSmash);
+        cues.cue("scrap_smash", 6, KineticsPairCuesB::scrapSmash);
         cues.cue("seed_land", 1, KineticsPairCuesB::seedLand);
         cues.cue("seeding_smash", 11, KineticsPairCuesB::seedingSmash);
         cues.cue("seeding_sprout", 7, KineticsPairCuesB::seedingSprout);
-        cues.cue("seismic_echo", 13, KineticsPairCuesB::seismicEcho);
+        cues.cue("seismic_echo", 18, KineticsPairCuesB::seismicEcho);
         cues.cue("shadow_drop", 20, KineticsPairCuesB::shadowDrop);
         cues.cue("shield_comet", 1, KineticsPairCuesB::shieldComet);
         cues.cue("shield_glance", 6, KineticsPairCuesB::shieldGlance);
@@ -58,14 +57,14 @@ final class KineticsPairCuesB {
     }
 
     private static void packLand(CueKit k) {
-        MotionArt.gust(k, 0, k.anchor(), 0.25D, 1.3D, 0, 8, 0xE0D4BC);
+        KineticStrokes.PAW_SLIDE.draw(k, k.anchor(), 1, 0xCEB689);
         if (k.at(0)) {
             k.sound("minecraft:entity.wolf.step", 0.6D, 0.8D);
         }
     }
 
     private static void packLaunch(CueKit k) {
-        MotionArt.gust(k, 0, k.anchor(), 0.25D, 1.1D, 0, 8, MotionArt.WHITE);
+        KineticStrokes.PAW_PUSH.draw(k, k.anchor(), 1, 0xEDE4D3);
         if (k.at(0)) {
             k.sound("minecraft:entity.wolf.ambient", 0.4D, 1.4D);
         }
@@ -76,8 +75,8 @@ final class KineticsPairCuesB {
         Vec3 axis = offset.lengthSquared() < 1.0E-6D ? k.heading() : offset.normalize();
         Vec3 far = k.anchor().add(offset);
         int rift = 0xB070E0;
-        MotionArt.gust(k, 0, k.anchor(), axis, 0.8D, 0.25D, 0, 7, rift);
-        MotionArt.gust(k, 1, far, axis, 0.25D, 0.9D, 2, 7, rift);
+        KineticStrokes.INGRESS.draw(k, k.anchor(), axis, 1, rift, 0);
+        KineticStrokes.EGRESS.draw(k, far, axis, 1, rift, 2);
         if (k.at(0)) {
             k.sound("adapt:agility.phase_through", 0.7D, 0.9D);
         }
@@ -104,30 +103,30 @@ final class KineticsPairCuesB {
             k.sound("adapt:kinetics.anvil_thud", 0.7D, 0.9D);
             k.sound("minecraft:entity.arrow.shoot", 0.6D, 0.6D);
         }
-        MotionArt.gust(k, 0, k.anchor(), 0.3D, radius, 0, 10, 0xE0D4BC);
+        KineticStrokes.FLETCHING.draw(k, k.anchor(), radius, 0xE0D4BC);
         MotionArt.crack(k, 1, k.anchor(), Math.min(1.4D, radius * 0.5D), 0, 10, MotionArt.WHITE);
     }
 
-    /**
-     * Enchant Breaker: each stripped enchantment tears loose in turn from a different side of the target, leaving a
-     * cracked rune line on its surface as the glyph is flung off with a spray of lapis.
-     */
-    private static void runeShatter(CueKit k) {
-        int pieces = Math.max(1, Math.min(4, k.integer("pieces", 1)));
-        double half = Math.max(0.4D, k.number("height", 1.8D) * 0.5D);
-        for (int piece = 0; piece < pieces; piece++) {
-            Vec3 out = CueKit.turn(new Vec3(1.0D, 0.0D, 0.0D), 20.0D + piece * 137.5D);
-            Vec3 across = CueKit.side(out);
-            double lift = pieces == 1 ? 0.2D * half : half * (0.6D - 1.0D * piece / (pieces - 1));
-            Vec3 spot = k.anchor().add(out.multiply(0.4D)).add(0.0D, lift, 0.0D);
-            MotionArt.thrust(k, piece, spot.subtract(across.multiply(0.3D)), spot.add(across.multiply(0.3D)), 0.06D, piece * 2, 6,
-                    RUNE.packed());
-            if (k.at(piece * 2)) {
-                k.point(k.brush("glyph").tint(RUNE), spot, out.multiply(0.22D).add(0.0D, 0.1D, 0.0D));
-                k.cone(k.brush("lapis_mote"), spot, out.add(0.0D, 0.3D, 0.0D), 30.0D, 4, 0.1D, 0.3D);
-                k.sound(Id.minecraft("block.amethyst_cluster.break"), spot, 0.6D, 1.0D + 0.15D * piece);
-            }
+    /** Peel the glint off the armor in loose curls. The exposed piece stays dull until restoration. */
+    static void runeShatter(CueKit k) {
+        int pieces = Math.clamp(k.integer("pieces", 1), 1, 4);
+        double half = Math.max(.4, k.number("height", 1.8) * .5);
+        for (int i = 0; i < pieces; i++) {
+            double t = (k.age() + 1 - i) / 11.0;
+            if (t <= 0 || t >= 1) continue;
+            double lift = half * (.68 - i * .43);
+            double flank = i % 2 == 0 ? 1 : -1;
+            double x = flank * (.23 + .57 * Shells.ease(t));
+            double y = lift + .38 * t - .9 * t * t;
+            MeshArt.taper(k, i, i % 2 == 0 ? 0xCA9AFF : 0x93B0F4, .071, 1 - t * t,
+                    new Vec3(.11 * flank, lift - .22 * t, -.26),
+                    new Vec3(x * .8, y - .14, -.24),
+                    new Vec3(x, y, -.04),
+                    new Vec3(x * .86, y + .13, .21),
+                    new Vec3(x * .49, y + .05, .29),
+                    new Vec3(x * .56, y - .08, .22));
         }
+        if (k.at(0)) k.sound("minecraft:block.amethyst_cluster.break", .46, .86);
     }
 
     private static void runningEdge(CueKit k) {
@@ -148,28 +147,25 @@ final class KineticsPairCuesB {
     }
 
     private static void sandbagBrace(CueKit k) {
-        MotionArt.gust(k, 0, k.at(0.0D, 0.1D, 0.0D), Vec3.UP, 1.3D, 0.4D, 0, 10, SAND.packed());
+        KineticStrokes.SAND.draw(k, k.anchor(), 1, SAND.packed());
         if (k.at(0)) {
             k.sound("minecraft:block.sand.place", 0.7D, 0.7D);
         }
     }
 
-    /**
-     * Scrap Smash: the struck plate pops loose in a ring on the side the blow came from, then its pieces fan out of the
-     * far side, up and away from the blow.
-     */
+    /** The bent edge of the plate tears loose before the fragments fly. */
     private static void scrapSmash(CueKit k) {
         Vec3 away = k.heading();
+        KineticStrokes.PLATE.draw(k, k.anchor(), 1, STEEL.packed());
         if (k.at(0)) {
-            k.point(k.brush("impact_ring").tint(STEEL), k.anchor().subtract(away.multiply(0.4D)), Vec3.ZERO);
             k.sound("minecraft:item.armor.equip_iron", 0.6D, 0.6D);
             k.sound("minecraft:entity.item.break", 0.7D, 0.8D);
         }
         if (k.at(1)) {
             Vec3 out = away.add(0.0D, 0.45D, 0.0D);
-            k.cone(k.brush("rock_chip").tint(PLATE), k.anchor(), out, 32.0D, 14, 0.25D, 0.5D);
-            k.cone(k.block(Id.minecraft("iron_block")), k.anchor(), out, 35.0D, 10, 0.15D, 0.35D);
-            k.cone(k.brush("steel_spark"), k.anchor(), out, 45.0D, 12, 0.3D, 0.6D);
+            k.cone(k.brush("rock_chip").tint(PLATE), k.anchor(), out, 32.0D, 3, 0.25D, 0.5D);
+            k.cone(k.block(Id.minecraft("iron_block")), k.anchor(), out, 35.0D, 2, 0.15D, 0.35D);
+            k.cone(k.brush("steel_spark"), k.anchor(), out, 45.0D, 3, 0.3D, 0.6D);
             k.sound("minecraft:block.anvil.land", 0.3D, 1.6D);
         }
     }
@@ -184,7 +180,7 @@ final class KineticsPairCuesB {
         if (k.at(0)) {
             k.sound("minecraft:block.grass.break", 0.7D, 0.7D);
         }
-        MotionArt.gust(k, 0, k.at(0.0D, -0.9D, 0.0D), Vec3.UP, 0.5D, 4.0D, 0, 11, 0x8FD16A);
+        KineticStrokes.FURROW.draw(k, k.at(0, -.9, 0), 3.5, 0x8FD16A);
     }
 
     private static void seedingSprout(CueKit k) {
@@ -195,7 +191,13 @@ final class KineticsPairCuesB {
 
     private static void seismicEcho(CueKit k) {
         int window = Math.min(3, k.age() / 4);
-        MotionArt.gust(k, window % 2, k.anchor(), 0.5D, 1.0D + 0.6D * (window * 4 + 4), window * 4, 6, 0xE0D4BC);
+        Vec3 direction = CueKit.turn(k.heading(), switch (window) {
+            case 0 -> -19;
+            case 1 -> 37;
+            case 2 -> 6;
+            default -> -52;
+        });
+        KineticStrokes.FAULT.draw(k, k.anchor(), direction, 1.6 + window * 1.4, 0xE0D4BC, window * 4);
         if (k.at(0)) {
             k.sound("adapt:kinetics.anvil_thud", 0.6D, 0.6D);
         }
@@ -205,7 +207,7 @@ final class KineticsPairCuesB {
     }
 
     private static void shadowDrop(CueKit k) {
-        MotionArt.halo(k, 0, k.at(0.0D, 0.05D, 0.0D), 0.7D, k.envelope(3, 6), SHADOW.packed());
+        KineticStrokes.INK.draw(k, k.at(0, .05, 0), 1, SHADOW.packed());
     }
 
     private static void shieldComet(CueKit k) {
@@ -225,19 +227,16 @@ final class KineticsPairCuesB {
         }
     }
 
-    /**
-     * Shrapnel Smash: a dust ring kicks open square to the throw and chips of the thrown block tear off down its line
-     * behind a short streak.
-     */
+    /** Two slivers peel away on either side of the throw. */
     private static void shrapnel(CueKit k) {
         Vec3 given = k.vector("direction", k.heading());
         Vec3 aim = given.lengthSquared() > 1.0E-6D ? given.normalize() : k.heading();
         double reach = Math.max(1.0D, Math.min(2.6D, k.number("distance", 2.6D)));
         Vec3 mouth = k.anchor().add(aim.multiply(0.6D));
-        MotionArt.gust(k, 0, mouth, aim, 0.15D, 0.6D, 0, 7, 0xE0D4BC);
+        KineticStrokes.SHARD.draw(k, mouth, aim, 1, 0xE0D4BC, 0);
         MotionArt.thrust(k, 1, mouth, k.anchor().add(aim.multiply(reach)), 0.06D, 0, 6, MotionArt.WHITE);
         if (k.at(0)) {
-            k.cone(CueMotifs.ground(k, "block", "rock_chip"), mouth, aim, 18.0D, 12, 0.3D, 0.7D);
+            k.cone(CueMotifs.ground(k, "block", "rock_chip"), mouth, aim, 18.0D, 4, 0.3D, 0.7D);
             k.sound("minecraft:block.stone.break", 0.7D, 1.2D);
             k.sound("minecraft:entity.snowball.throw", 0.5D, 0.6D);
         }
@@ -339,7 +338,7 @@ final class KineticsPairCuesB {
     }
 
     private static void timePin(CueKit k) {
-        MotionArt.halo(k, 0, k.anchor(), 0.7D, MotionArt.strength(k, 0, 12, 0.5D), 0xE8C878);
+        KineticStrokes.PIN.draw(k, k.anchor(), 1, 0xE8C878);
         if (k.at(0)) {
             k.sound("minecraft:block.bell.resonate", 0.4D, 1.8D);
         }

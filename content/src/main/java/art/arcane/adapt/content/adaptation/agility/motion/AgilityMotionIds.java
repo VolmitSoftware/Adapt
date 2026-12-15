@@ -39,6 +39,8 @@ public final class AgilityMotionIds {
   public static final Id CUE_WIND_UP = Id.adapt("agility/wind_up");
   public static final Id CUE_DODGE = Id.adapt("agility/dodge");
   public static final Id CUE_FOOTFALL = Id.adapt("agility/footfall");
+  public static final Id CUE_SKY_FOLD = Id.adapt("agility/sky_fold");
+  public static final Id CUE_SKY_BEAT = Id.adapt("agility/sky_beat");
   public static final Id CUE_AIR_JUMP = Id.adapt("agility/air_jump");
   public static final Id CUE_GRAPPLE_FIRE = Id.adapt("agility/grapple_fire");
   public static final Id CUE_GRAPPLE_RELEASE = Id.adapt("agility/grapple_release");

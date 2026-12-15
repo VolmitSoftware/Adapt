@@ -19,6 +19,35 @@ class ChronosRewindTraceTest {
   }
 
   @Test
+  void rescueNeedsANonlethalCrossingAndRespectsThePlayersThreshold() {
+    assertThat(ChronosRewind.Rescue.CRITICAL.crossed(12, 20, 7)).isTrue();
+    assertThat(ChronosRewind.Rescue.CRITICAL.crossed(5, 20, 2)).isFalse();
+    assertThat(ChronosRewind.Rescue.CRITICAL.crossed(20, 20, 20)).isFalse();
+    assertThat(ChronosRewind.Rescue.HALF.crossed(21, 40, 1)).isTrue();
+    assertThat(ChronosRewind.Rescue.MANUAL.crossed(20, 20, 19)).isFalse();
+  }
+
+  @Test
+  void shadowsSkipPausesAndTheLandingAndFollowTheRecordedTurn() {
+    var start = sample(1, "world", 0, 20);
+    var turn = sample(2, "world", 2, 20);
+    var end = new ChronosRewindTrail.Sample(3, "world", 2, 65, 1, 95, -12, 20);
+    assertThat(RewindShadows.select(List.of())).isEmpty();
+    assertThat(RewindShadows.select(List.of(start, start))).isEmpty();
+    assertThat(RewindShadows.select(List.of(start, turn, end, end))).containsExactly(end, turn);
+  }
+
+  @Test
+  void aLongTraceSpreadsSixShadowsAcrossTheWholeRun() {
+    List<ChronosRewindTrail.Sample> path = new ArrayList<>();
+    for (int i = 0; i <= 24; i++) {
+      path.add(sample(i, "world", i, 20));
+    }
+    assertThat(RewindShadows.select(path)).extracting(ChronosRewindTrail.Sample::x)
+        .containsExactly(24D, 20D, 16D, 12D, 8D, 4D);
+  }
+
+  @Test
   void trailKeepsOneSampleAtTheWindowStartAndDropsOlder() {
     ChronosRewindTrail trail = new ChronosRewindTrail();
     for (long at = 0; at <= 15000; at += 100) {

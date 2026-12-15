@@ -1,8 +1,10 @@
 package art.arcane.adapt.bukkit.feature.viewer;
 
+import art.arcane.adapt.bukkit.animation.ServerDecoyActions;
 import art.arcane.adapt.bukkit.packet.EquipmentPackets;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
@@ -73,6 +75,22 @@ final class BukkitVirtualPlayer implements VirtualPlayer {
   @Override
   public void hurt(float yaw, Collection<PlayerRef> viewers) {
     nativePlayer.hurt(yaw, players(viewers));
+  }
+
+  @Override
+  public void useItem(Hand hand, boolean active, PlayerRef viewer) {
+    Player player = BukkitRefs.player(viewer);
+    if (player != null && entityId >= 0) {
+      ServerDecoyActions.use(player, entityId, active, hand == Hand.OFF_HAND);
+    }
+  }
+
+  @Override
+  public void swing(Hand hand, PlayerRef viewer) {
+    Player player = BukkitRefs.player(viewer);
+    if (player != null && entityId >= 0) {
+      ServerDecoyActions.swing(player, entityId, hand == Hand.OFF_HAND);
+    }
   }
 
   @Override

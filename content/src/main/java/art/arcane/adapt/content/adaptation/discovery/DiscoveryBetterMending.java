@@ -37,7 +37,6 @@ import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
-import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -46,13 +45,11 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMending.Config> {
-  private static final Rgb MEND_CYAN = new Rgb(0, 230, 230);
   public static final Id ID = Id.adapt("discovery/better_mending");
   public static final PlayerPreference<DiscoveryPreferences.Reserve> XP_RESERVE = DiscoveryPreferences.reserve("xp-reserve", Text.key("adapt.discovery.preferences.discoverybettermending.xp-reserve"));
   static final Id MENDING = Id.minecraft("mending");
@@ -135,19 +132,16 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
         .cullRadius(16)
         .frame((f, tick, progress) -> {
           if (tick == 0) {
-            Looks.gatherRig(this, p.location(), 0.7D, 1.6D, 8, MEND_CYAN, FxKind.AESTHETIC, p);
+            f.sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.28F, 1.4F);
           }
           if ((tick & 1) == 0) {
-            f.particle(Particles.ENCHANT, 2, 0, 0.9, 0, 0.2, 0.01);
-            f.sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, (float) (1.2D + (progress * 0.4D)));
+            f.particle(Particles.GLOW, 1, 0, 0.65 + 0.4 * progress, 0, 0.05, 0.01);
           }
         })
         .onComplete(() -> {
           if (newDamage <= 0) {
-            Looks.waveRig(this, p.location(), 0.2D, 0.9D, 8, MEND_CYAN, FxKind.AESTHETIC, p);
             fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-                .particle(Particles.TOTEM, 8, 0, 0, 0, 0.15, 0.1)
-                .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.65F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.9F);
+                .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.27F, 1.9F);
           }
         })
         .start());

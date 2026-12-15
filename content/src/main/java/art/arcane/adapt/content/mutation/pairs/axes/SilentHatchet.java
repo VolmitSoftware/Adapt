@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.content.skill.AxesDeclarations;
-import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
@@ -45,9 +44,7 @@ public final class SilentHatchet extends PairAbility<SilentHatchet.Config> {
   public SilentHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ink_sac"));
     requires(Worldsplitter.ID);
-    AxesKit.onImpact(Id.adapt("axes/pair/silent_hatchet"), this::impact);
-    AxeThrow.onModdedThrow(Id.adapt("axes/pair/silent_hatchet"), (PlayerRef thrower, AxeThrow.ThrowShape shape) ->
-        getActiveLevel(thrower) > 0 ? new AxeThrow.ThrowShape(shape.speedScale(), shape.gravity(), false) : shape);
+    AxesKit.onStealthImpact(this, Id.adapt("axes/pair/silent_hatchet"), this::impact);
   }
 
   @Override
@@ -88,11 +85,8 @@ public final class SilentHatchet extends PairAbility<SilentHatchet.Config> {
           System.currentTimeMillis() + getConfig().killWindowMillis));
     }
     AdaptApi.scheduler().runEntity(target, () -> AbilityDamage.deal(target, bonus, player));
-    cue(target.location().add(0D, target.height() * 0.6D, 0D), new FxCue(AxesDeclarations.CUE_SILENT_STRIKE, FxArgs.builder()
-        .vector("direction", AxeThrow.hitDirection(player, target)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback
-            .burst(Particles.SMOKE, 8, 0.3D)
-            .burst(Particles.CRIT, 10, 0.35D));
+    cue(target.location().add(0D, target.height() * 0.6D, 0D), FxCue.of(AxesDeclarations.CUE_SILENT_STRIKE),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.SMOKE, 1, 0.08D));
     return Outcome.INSTANT;
   }
 

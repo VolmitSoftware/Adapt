@@ -65,10 +65,11 @@ public final class HerbalismDeclarations {
   public static final List<String> CUES = List.of(
       "grow", "replant", "harvest_sweep", "cascade_wave", "spore_creep", "pollen_trail", "echo_swing",
       "rift_harvest", "shepherds_field", "roots", "fungus_build", "blood_seep", "leaf_tuft", "spore_cloud",
-      "glint", "rooted_landing", "sprout_puff", "leaf_trail", "oven_puff", "xp_fold", "hippo_meal", "compost_fill", "bale", "swarm_veil", "sting", "nylium_bloom",
+      "glint", "rooted_landing", "sprout_puff", "leaf_trail", "oven_puff", "xp_fold", "hippo_meal", "first_taste", "hand_baked", "compost_fill", "bale", "swarm_veil", "sting", "nylium_bloom",
       "spore_wall", "blood_absorb", "pumpkin_wake", "forager_rush", "rain_shield", "night_snack", "moss_bloom", "moss_creep",
       "flower_lure", "scarecrow", "pollinate", "bee_pulse", "cascade_ring", "compost_ready", "leaf_compost", "valuable",
-      "first_craft", "catch_pluck", "pocket_full", "hunger_guard", "hunger_break", "seed_land", "bloom_front",
+      "spin_silk", "cap_pair", "mycelium", "grass_blades",
+      "catch_pluck", "pocket_full", "hunger_guard", "hunger_break", "seed_land", "bloom_front",
       "bloom_settle", "bloom_fail", "bloom_charge", "cave_ripen", "drift_lift", "spring_coil", "breath_refill",
       "vine_drape", "lore_glean", "sidestep_scuff", "melon_split", "canopy_shake", "planted_grip", "stance_brace",
       "breakfast_dash", "arrow_pulse", "supper_heal", "till_scrape", "cloud_pulse", "steep_swirl", "vine_snare",

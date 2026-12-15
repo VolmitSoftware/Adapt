@@ -5,6 +5,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.adaptation.brewing.BrewResults;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -124,8 +125,8 @@ public final class BrawlersDraught extends PairAbility<BrawlersDraught.Config> {
     long now = System.currentTimeMillis();
     brawls.put(use.player().uuid(), new Brawl(strength, now + millis));
     HudStatus.duration(use.player().uuid(), this, now, millis);
-    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.KNUCKLE_SPARKS), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> {
-    });
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.BRAWLER_GRIP), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) ->
+            fallback.particle(Particles.WAX_OFF, 2, 0.29, 0.92, 0, 0.07, 0.01));
     return Outcome.INSTANT;
   }
 

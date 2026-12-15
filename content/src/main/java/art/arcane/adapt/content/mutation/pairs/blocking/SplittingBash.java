@@ -16,7 +16,6 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.blocking.BlockingBulwarkBash;
-import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -69,7 +68,6 @@ public final class SplittingBash extends ShieldAbility<SplittingBash.Config> {
     }
     double damage = hit.damage() * byLevel(getConfig().shareByLevel, use.level());
     long now = System.currentTimeMillis();
-    GuardFx.shock(primary.location(), getConfig().radius, 0.6D, p);
     for (LivingRef other : others) {
       arc.strike(other, p, damage, now, (LivingRef struck) -> cue(struck.location().add(0, 1D, 0),
           new FxCue(BlockingDeclarations.CUE_CLEAVE_ARC, FxArgs.builder()

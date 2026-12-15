@@ -23,6 +23,7 @@ import java.util.List;
 public final class AgilityDeclarations {
   private static final List<Id> CUES = List.of(
       AgilityMotionIds.CUE_WALL_LATCH, AgilityMotionIds.CUE_WALL_KICK, AgilityMotionIds.CUE_SUPER_JUMP_CHARGE,
+      AgilityMotionIds.CUE_SKY_FOLD, AgilityMotionIds.CUE_SKY_BEAT,
       AgilityMotionIds.CUE_SUPER_JUMP, AgilityMotionIds.CUE_DASH, AgilityMotionIds.CUE_SLIDE,
       AgilityMotionIds.CUE_LADDER_SLIDE, AgilityMotionIds.CUE_VAULT, AgilityMotionIds.CUE_KIP_UP,
       AgilityMotionIds.CUE_ROLL, AgilityMotionIds.CUE_WIND_UP, AgilityMotionIds.CUE_DODGE,

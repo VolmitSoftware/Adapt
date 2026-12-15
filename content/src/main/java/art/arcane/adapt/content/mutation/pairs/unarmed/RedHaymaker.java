@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.PeriodicDamage;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
@@ -87,7 +88,7 @@ public final class RedHaymaker extends PairAbility<RedHaymaker.Config> {
     for (int second = 1; second <= seconds; second++) {
       AdaptApi.scheduler().runEntity(victim, () -> {
         if (victim.isValid() && !victim.isDead()) {
-          AbilityDamage.repeat(victim, perSecond, player);
+          PeriodicDamage.repeat(victim, perSecond, player);
         }
       }, second * 20L);
     }

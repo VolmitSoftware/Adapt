@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -123,13 +124,9 @@ public final class FxPresets {
   /** Every progression cue, for declaring them. */
   public static final List<Id> PROGRESS_CUES = List.of(LEVEL_UP_CUE, LEARN_CUE, DISCOVER_CUE, MASTERWORK_CUE);
 
-  /**
-   * The masterwork cue at the player, in the colour of {@code owner}: the level-up figure taken further, ending under
-   * a gold crown. A client that draws cues draws it; others see it as displays. Sounds are the caller's. Does nothing
-   * for null.
-   */
+  /** The skill's full Masterwork flourish. The caller supplies sound. */
   public static void masterworkBurst(ContentComponent owner, PlayerRef player) {
-    if (player == null) {
+    if (player == null || !AdaptApi.settings().progressionParticles()) {
       return;
     }
     FxArgs.Builder args = FxArgs.builder();
@@ -139,37 +136,51 @@ public final class FxPresets {
     Fx.cue(owner, player, new FxCue(MASTERWORK_CUE, args.build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> {
           if (!Declarations.registered()) {
-            ProgressDisplays.masterwork(owner, player, fx.color());
+            ProgressDisplays.play(owner, player, player.location(), fx.color(), ProgressMagic.MASTERWORK);
           }
         });
   }
 
-  /**
-   * The level-up cue at the player when {@link art.arcane.adapt.api.AdaptSettings#progressionParticles()} allows: a
-   * client that draws cues draws it; others see a ring of stained-glass runes in the skill's colour open on the ground
-   * while a band of thin glass rises through it. The level-up sound is the caller's. Does nothing for null.
-   */
+  /** A short gesture for this skill and rank, subject to the progression particles setting. */
   public static void levelUpBurst(ContentComponent owner, PlayerRef player, int level) {
+    levelUpBurst(owner, player, level, null);
+  }
+
+  /** A merged line passes both parent ids explicitly, keeping the owner for permissions and budgeting. */
+  public static void levelUpBurst(ContentComponent owner, PlayerRef player, int level, @Nullable SkillPair pair) {
     if (player == null || !AdaptApi.settings().progressionParticles()) {
       return;
     }
+    rankBurst(owner, player, level, pair, null);
+  }
+
+  /** A mastery uses the same client channel and visual settings as a rank. */
+  public static void masteryBurst(ContentComponent owner, PlayerRef player, Id mastery) {
+    if (player != null && AdaptApi.settings().progressionParticles()) {
+      rankBurst(owner, player, 1, null, mastery);
+    }
+  }
+
+  private static void rankBurst(ContentComponent owner, PlayerRef player, int level, SkillPair pair, Id mastery) {
     FxArgs.Builder args = FxArgs.builder().integer("level", level);
+    if (mastery != null) {
+      args.id("mastery", mastery);
+    }
     if (owner != null && owner.getId() != null) {
       args.id("skill", owner.getId());
+    }
+    if (pair != null) {
+      args.id("lead", pair.lead()).id("partner", pair.partner());
     }
     Fx.cue(owner, player, new FxCue(LEVEL_UP_CUE, args.build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> {
           if (!Declarations.registered()) {
-            ProgressDisplays.levelUp(owner, player, fx.color());
+            ProgressDisplays.play(owner, player, player.location(), fx.color(), ProgressMagic.LEVEL_UP, level, pair, mastery);
           }
         });
   }
 
-  /**
-   * The learn cue at the player when {@link art.arcane.adapt.api.AdaptSettings#progressionParticles()} allows, with a
-   * soft chime when {@link art.arcane.adapt.api.AdaptSettings#progressionSounds()} allows: a client that draws cues
-   * draws it; others see a smaller rune ring and rising band at the player's feet. Does nothing for null.
-   */
+  /** A star swoops in toward the player. Progression settings control the trail and chime independently. */
   public static void learnCelebration(ContentComponent owner, PlayerRef player) {
     if (player == null) {
       return;
@@ -193,17 +204,12 @@ public final class FxPresets {
     Fx.cue(owner, player, new FxCue(LEARN_CUE, args.build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> {
           if (!Declarations.registered()) {
-            ProgressDisplays.learn(owner, player, fx.color());
+            ProgressDisplays.play(owner, player, player.location(), fx.color(), ProgressMagic.LEARN);
           }
         });
   }
 
-  /**
-   * The first-find cue at {@code at} for {@code player}, with {@code args} naming what was found (id {@code item} for
-   * an item or block, id {@code biome} for a biome): a client that draws cues draws it; when {@code shown} is set,
-   * others see a small rune ring and short rising band there. {@code accents} adds what the caller draws with it on the fallback emitter,
-   * such as a chime. Does nothing for a null player or place.
-   */
+  /** A short flick of light at the find. A non-null shown item enables the fallback. Accents run on its emitter. */
   public static void discovery(ContentComponent owner, PlayerRef player, Loc at, FxArgs args, @Nullable Id shown,
                                FxPriority priority, @Nullable Consumer<FxEmitter> accents) {
     if (player == null || at == null) {
@@ -215,7 +221,7 @@ public final class FxPresets {
             accents.accept(fx);
           }
           if (shown != null && !Declarations.registered()) {
-            ProgressDisplays.discover(owner, player, at, fx.color());
+            ProgressDisplays.play(owner, player, at, fx.color(), ProgressMagic.DISCOVER);
           }
         });
   }

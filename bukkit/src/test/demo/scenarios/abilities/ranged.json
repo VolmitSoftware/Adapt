@@ -2098,6 +2098,7 @@
     "command": "execute at {actor} positioned ~-3 ~ ~-8 if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..1.5]",
     "op": "match",
     "value": "^Test passed",
+    "moddedOutlines": {"offset": [-3, 0, -8], "channel": "adapt:mutated/ranged/adapt/discovery/first"},
     "text": "the stuck arrow outlines the chest near it"
    }
   ],

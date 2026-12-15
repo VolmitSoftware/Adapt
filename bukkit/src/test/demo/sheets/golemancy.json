@@ -1001,7 +1001,7 @@
       "adaptqa demo give {actor} 2 node/breaker 3",
       "execute at {actor} run fill ~-1 ~-1 ~-3 ~1 ~-1 ~-2 minecraft:cobblestone",
       "execute at {actor} run setblock ~ ~ ~-4 minecraft:stone",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 1",
+      "item replace entity {actor} hotbar.3 with minecraft:stone 1",
       "adaptqa demo give {actor} 4 node/deposit 2",
       "execute at {actor} run setblock ~-3 ~ ~-2 minecraft:chest",
       "execute at {actor} run summon minecraft:marker ~-3 ~ ~-2 {Tags:[\"dchest\"]}"
@@ -1133,13 +1133,31 @@
         "ticks": 10
       },
       {
+        "verb": "window",
+        "action": "click",
+        "slot": 84
+      },
+      {
+        "verb": "wait",
+        "ticks": 7
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 28
+      },
+      {
+        "verb": "wait",
+        "ticks": 7
+      },
+      {
         "verb": "waitUi",
-        "widget": "slot-18",
+        "widget": "slot-48",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "slot-18",
+        "widget": "slot-48",
         "ticks": 8
       },
       {
@@ -1148,12 +1166,12 @@
       },
       {
         "verb": "waitUi",
-        "widget": "slot-40",
+        "widget": "slot-49",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "slot-40",
+        "widget": "slot-49",
         "ticks": 8
       },
       {
@@ -1162,12 +1180,12 @@
       },
       {
         "verb": "waitUi",
-        "widget": "slot-41",
+        "widget": "slot-50",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "slot-41",
+        "widget": "slot-50",
         "ticks": 8
       },
       {
@@ -1849,12 +1867,12 @@
       },
       {
         "verb": "waitUi",
-        "widget": "row:14",
+        "widget": "slot-14",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "row:14",
+        "widget": "slot-14",
         "ticks": 8
       },
       {
@@ -1880,46 +1898,22 @@
         "ticks": 10
       },
       {
-        "verb": "waitUi",
-        "widget": "slot-3",
-        "timeout": 60
-      },
-      {
-        "verb": "point",
-        "widget": "slot-3",
-        "ticks": 8
+        "verb": "window",
+        "action": "click",
+        "slot": 66
       },
       {
         "verb": "wait",
         "ticks": 14
       },
       {
-        "verb": "waitUi",
-        "widget": "slot-4",
-        "timeout": 60
-      },
-      {
-        "verb": "point",
-        "widget": "slot-4",
-        "ticks": 8
+        "verb": "window",
+        "action": "click",
+        "slot": 3
       },
       {
         "verb": "wait",
         "ticks": 14
-      },
-      {
-        "verb": "waitUi",
-        "widget": "slot-3",
-        "timeout": 60
-      },
-      {
-        "verb": "point",
-        "widget": "slot-3",
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
       },
       {
         "verb": "command",
@@ -2340,12 +2334,12 @@
       },
       {
         "verb": "waitUi",
-        "widget": "row:22",
+        "widget": "slot-12",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "row:22",
+        "widget": "slot-12",
         "ticks": 8
       },
       {
@@ -2747,12 +2741,12 @@
       },
       {
         "verb": "waitUi",
-        "widget": "slot-37",
+        "widget": "slot-46",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "slot-37",
+        "widget": "slot-46",
         "ticks": 8
       },
       {
@@ -2761,12 +2755,12 @@
       },
       {
         "verb": "waitUi",
-        "widget": "slot-38",
+        "widget": "slot-47",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "slot-38",
+        "widget": "slot-47",
         "ticks": 8
       },
       {
@@ -2784,12 +2778,12 @@
       },
       {
         "verb": "waitUi",
-        "widget": "slot-41",
+        "widget": "slot-50",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "slot-41",
+        "widget": "slot-50",
         "ticks": 8
       },
       {
@@ -2798,12 +2792,12 @@
       },
       {
         "verb": "waitUi",
-        "widget": "slot-42",
+        "widget": "slot-51",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "slot-42",
+        "widget": "slot-51",
         "ticks": 8
       },
       {
@@ -3049,55 +3043,35 @@
         "ticks": 10
       },
       {
-        "verb": "waitUi",
-        "widget": "slot-13",
-        "timeout": 60
-      },
-      {
-        "verb": "point",
-        "widget": "slot-13",
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "waitUi",
-        "widget": "slot-11",
-        "timeout": 60
-      },
-      {
-        "verb": "point",
-        "widget": "slot-11",
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
-      },
-      {
-        "verb": "waitUi",
-        "widget": "slot-4",
-        "timeout": 60
-      },
-      {
-        "verb": "point",
-        "widget": "slot-4",
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "mouse",
+        "verb": "window",
         "action": "click",
-        "button": 0
+        "slot": 75
       },
       {
         "verb": "wait",
-        "ticks": 10
+        "ticks": 7
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 38
+      },
+      {
+        "verb": "wait",
+        "ticks": 7
+      },
+      {
+        "verb": "wait",
+        "ticks": 22
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 7
       },
       {
         "verb": "screenKey",
@@ -3237,166 +3211,13 @@
         "ticks": 4
       },
       {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "waitUi",
-        "screen": "panel",
-        "timeout": 80
-      },
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "waitUi",
-        "widget": "slot-1",
-        "timeout": 60
-      },
-      {
-        "verb": "point",
-        "widget": "slot-1",
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 12
-      },
-      {
-        "verb": "waitUi",
-        "widget": "slot-5",
-        "timeout": 60
-      },
-      {
-        "verb": "point",
-        "widget": "slot-5",
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "mouse",
-        "action": "click",
-        "button": 0
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "waitUi",
-        "widget": "row:5",
-        "timeout": 60
-      },
-      {
-        "verb": "point",
-        "widget": "row:5",
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 12
-      },
-      {
-        "verb": "mouse",
-        "action": "click",
-        "button": 0
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "screenKey",
-        "key": "escape"
-      },
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "wait",
-        "ticks": 8
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run tp @e[type=minecraft:snow_golem,limit=1,sort=nearest] ~-2.0 ~ ~-8.0"
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run tp @e[type=minecraft:copper_golem,limit=1,sort=nearest] ~-1.0 ~ ~-9.0"
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          -1.0,
-          0.9,
-          -8.5
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run data merge entity @e[type=minecraft:snow_golem,limit=1,sort=nearest] {NoAI:0b}"
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run data merge entity @e[type=minecraft:copper_golem,limit=1,sort=nearest] {NoAI:0b}"
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 34
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "back"
-        ],
-        "ticks": 14
-      },
-      {
-        "verb": "wait",
-        "ticks": 26
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run data merge entity @e[type=minecraft:snow_golem,limit=1,sort=nearest] {NoAI:1b}"
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run data merge entity @e[type=minecraft:copper_golem,limit=1,sort=nearest] {NoAI:1b}"
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
         "verb": "look",
         "yaw": 180,
-        "pitch": -35,
+        "pitch": -15,
+        "ticks": 9
+      },
+      {
+        "verb": "wait",
         "ticks": 8
       },
       {
@@ -3404,234 +3225,48 @@
         "hold": [
           "sneak"
         ],
-        "ticks": 30
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 16
-      },
-      {
-        "verb": "waitUi",
-        "screen": "panel",
-        "timeout": 80
-      },
-      {
-        "verb": "wait",
         "ticks": 10
       },
       {
-        "verb": "waitUi",
-        "widget": "row:13",
-        "timeout": 60
+        "verb": "wait",
+        "ticks": 3
       },
       {
-        "verb": "point",
-        "widget": "row:13",
-        "ticks": 8
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 25
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
       },
       {
         "verb": "wait",
         "ticks": 12
       },
       {
-        "verb": "mouse",
-        "action": "click",
-        "button": 0
-      },
-      {
-        "verb": "wait",
-        "ticks": 20
-      },
-      {
-        "verb": "waitUi",
-        "widget": "row:5",
-        "timeout": 60
-      },
-      {
-        "verb": "point",
-        "widget": "row:5",
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 12
-      },
-      {
-        "verb": "mouse",
-        "action": "click",
-        "button": 0
-      },
-      {
-        "verb": "wait",
-        "ticks": 16
-      },
-      {
-        "verb": "screenKey",
-        "key": "escape"
-      },
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
         "verb": "lookAt",
         "offset": [
-          -1.0,
-          0.9,
-          -1.0
+          -1.6,
+          0.5,
+          -1.2
         ],
-        "ticks": 6
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "back"
-        ],
-        "ticks": 22
+        "ticks": 8
       },
       {
         "verb": "wait",
         "ticks": 4
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          -1.0,
-          0.9,
-          -1.0
-        ],
-        "ticks": 6
-      },
-      {
         "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run data merge entity @e[type=minecraft:snow_golem,limit=1,sort=nearest] {NoAI:0b}"
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run data merge entity @e[type=minecraft:copper_golem,limit=1,sort=nearest] {NoAI:0b}"
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 3
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 70
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 3
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 3
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 3
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 3
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 10
+        "ticks": 55
       }
     ],
     "expect": {
@@ -3968,12 +3603,12 @@
       },
       {
         "verb": "waitUi",
-        "widget": "slot-18",
+        "widget": "slot-21",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "slot-18",
+        "widget": "slot-21",
         "ticks": 8
       },
       {
@@ -3982,12 +3617,12 @@
       },
       {
         "verb": "waitUi",
-        "widget": "slot-39",
+        "widget": "slot-48",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "slot-39",
+        "widget": "slot-48",
         "ticks": 8
       },
       {
@@ -4005,12 +3640,12 @@
       },
       {
         "verb": "waitUi",
-        "widget": "slot-41",
+        "widget": "slot-50",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "slot-41",
+        "widget": "slot-50",
         "ticks": 8
       },
       {
@@ -4295,12 +3930,12 @@
       },
       {
         "verb": "waitUi",
-        "widget": "slot-43",
+        "widget": "slot-25",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "slot-43",
+        "widget": "slot-25",
         "ticks": 8
       },
       {
@@ -4386,12 +4021,12 @@
       },
       {
         "verb": "waitUi",
-        "widget": "row:0",
+        "widget": "slot-0",
         "timeout": 60
       },
       {
         "verb": "point",
-        "widget": "row:0",
+        "widget": "slot-0",
         "ticks": 8
       },
       {
@@ -4560,36 +4195,58 @@
         "ticks": 10
       },
       {
-        "verb": "waitUi",
-        "widget": "slot-13",
-        "timeout": 60
-      },
-      {
-        "verb": "point",
-        "widget": "slot-13",
-        "ticks": 8
+        "verb": "window",
+        "action": "click",
+        "slot": 75
       },
       {
         "verb": "wait",
-        "ticks": 12
+        "ticks": 14
       },
       {
-        "verb": "waitUi",
-        "widget": "slot-38",
-        "timeout": 60
-      },
-      {
-        "verb": "point",
-        "widget": "slot-38",
-        "ticks": 8
+        "verb": "window",
+        "action": "click",
+        "slot": 20
       },
       {
         "verb": "wait",
-        "ticks": 40
+        "ticks": 14
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 76
       },
       {
         "verb": "wait",
-        "ticks": 10
+        "ticks": 14
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 19
+      },
+      {
+        "verb": "wait",
+        "ticks": 14
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 77
+      },
+      {
+        "verb": "wait",
+        "ticks": 14
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 38
+      },
+      {
+        "verb": "wait",
+        "ticks": 14
       },
       {
         "verb": "screenKey",
@@ -4630,7 +4287,7 @@
       }
     ],
     "expect": {
-      "visual": "The golem's Golem GUI shows the Masterwork slot holding the Heart and a second core; its label gains the gold stars and a gold aura rings it."
+      "visual": "The Heart unlocks a second core socket. The player fits a Guardian Core and a Might rune, then checks the golem’s gold stars."
     },
     "povCapture": true,
     "maxTicks": 800,

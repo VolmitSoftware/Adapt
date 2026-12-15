@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.adaptation.chronos.ChronosHourglassGuard;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.SecondChance;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -10,6 +9,7 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.AfterEach;
@@ -106,10 +106,12 @@ class UnspentQuiverTest {
   }
 
   private void rewind() {
-    bench.adapt.post(new EntityDamageEvent(bench.player, DamageCause.MAGIC, Id.minecraft("magic"), 0.1D,
+    var origin = bench.player.location();
+    bench.adapt.post(new PlayerMoveEvent(bench.player, origin, origin));
+    bench.player.moveTo(origin.add(5D, 0D, 0D));
+    bench.adapt.post(new EntityDamageEvent(bench.player, DamageCause.MAGIC, Id.minecraft("magic"), 500D,
         FinalDamage.IDENTITY));
-    ChronosHourglassGuard.DEATH_SAVE.activate(bench.player, System.currentTimeMillis(), 60_000L);
-    teleport();
+    bench.advance(2);
   }
 
   private void teleport() {

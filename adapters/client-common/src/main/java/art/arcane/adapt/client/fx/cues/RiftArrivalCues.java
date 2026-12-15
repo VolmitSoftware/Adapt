@@ -40,7 +40,6 @@ final class RiftArrivalCues {
         cues.cue("crater_landing", 1, RiftArrivalCues::craterLanding);
     }
 
-    /** A portkey binds: a thread runs from the hand to the block and a ring cinches on it. */
     private static void accessBind(CueKit k) {
         Vec3 center = k.anchor();
         if (k.at(0)) {
@@ -50,7 +49,7 @@ final class RiftArrivalCues {
             k.sound("minecraft:block.respawn_anchor.charge", 0.5D, 1.6D);
         }
         if (k.at(2)) {
-            RiftArt.ring(k, center, 0.4D, -0.04D);
+            RiftFolds.ACCESS_BIND.play(k, center, 0.4D);
             k.sound("minecraft:block.ender_chest.close", 0.5D, 0.8D);
         }
     }
@@ -69,11 +68,10 @@ final class RiftArrivalCues {
         }
     }
 
-    /** An eye is bound to a spot: a shard ring draws in a block above it, then a thread drops to the block. */
     private static void anchor(CueKit k) {
         Vec3 point = k.at(0.0D, 1.0D, 0.0D);
         if (k.at(0)) {
-            RiftArt.ring(k, point, k.number("radius", 1.5D), -0.12D);
+            RiftFolds.ANCHOR.play(k, point, k.number("radius", 1.5D));
             k.sound("minecraft:block.respawn_anchor.charge", 0.5D, 1.3D);
         }
         if (k.at(2)) {
@@ -89,7 +87,8 @@ final class RiftArrivalCues {
             k.sound("minecraft:block.anvil.land", 0.6D, 0.6D);
         }
         if (k.at(0) || k.at(2)) {
-            RiftArt.wave(k, k.at(0.0D, 0.1D, 0.0D), radius * (k.at(0) ? 0.5D : 1.0D), k.at(0) ? 12 : 20, 0.12D);
+            RiftFolds.ANCHOR_RIFT.play(k, k.at(0.0D, 0.1D, 0.0D), radius * (k.at(0) ? 0.5D : 1.0D));
+            CueMotifs.wake(k, k.brush(RiftArt.SHARD), k.at(0.0D, 0.1D, 0.0D), radius * (k.at(0) ? 0.5D : 1.0D), 3, 0.12D, 0.04D);
         }
     }
 
@@ -99,18 +98,20 @@ final class RiftArrivalCues {
         k.sound("minecraft:entity.enderman.teleport", 0.5D, 0.6D);
     }
 
-    /** A blink lands: its chime; the departure streak already showed where. */
+    /** A blink closes behind the player. Gates supply their own arrival surface. */
     private static void arrival(CueKit k) {
+        if (k.flag("blink")) {
+            RiftArt.blink(k, k.at(0, 1.05D, 0).subtract(k.heading().multiply(0.48D)), k.heading());
+        }
         k.sound("minecraft:block.amethyst_block.resonate", 0.35D, 1.4D);
     }
 
-    /** A potion breaks on a pearl landing: one ring of edges out to the splash and the break sound. */
     private static void arrivalSplash(CueKit k) {
         if (k.at(0)) {
             k.sound("minecraft:entity.splash_potion.break", 0.8D, 1.1D);
         }
         if (k.at(1)) {
-            RiftArt.ring(k, k.at(0.0D, -0.4D, 0.0D), 2.0D, 0.1D);
+            RiftFolds.ARRIVAL_SPLASH.play(k, k.at(0.0D, -0.4D, 0.0D), 1.35);
         }
     }
 
@@ -128,22 +129,24 @@ final class RiftArrivalCues {
         k.sound("minecraft:entity.wither.hurt", 0.25D, 1.6D);
     }
 
-    /** A blink departs: one speedline streak along the path to the landing. */
+    /** The exit tears open at departure. A predicted move carries both ends in one cue. */
     private static void blink(CueKit k) {
         Vec3 path = RiftArt.path(k);
         if (path != null) {
             Vec3 chest = k.at(0.0D, 1.0D, 0.0D);
             RiftArt.streak(k, chest, chest.add(path));
             Vec3 heading = RiftArt.unit(CueKit.flat(path), k.heading());
-            Vec3 front = RiftArt.pathEnd(k).add(heading.x() * 1.6D, 1.0D, heading.z() * 1.6D);
-            RiftArt.ring(k, front, 0.25D, -0.04D);
+            Vec3 slit = k.at(0, 1.05D, 0);
+            RiftArt.blink(k, slit, heading);
+            if (k.flag("predicted")) {
+                RiftArt.blink(k, slit.add(path).subtract(heading.multiply(0.48D)), heading);
+            }
         }
         k.sound("minecraft:entity.enderman.teleport", 0.5D, 1.4D);
     }
 
-    /** A blocked hit after a blink: one shard ring at the body and the shield sound. */
     private static void blinkBulwark(CueKit k) {
-        RiftArt.ring(k, k.anchor(), 0.9D, 0.04D);
+        RiftFolds.BLINK_BULWARK.play(k, k.anchor(), 0.9D);
         k.sound("minecraft:item.shield.block", 0.8D, 1.3D);
     }
 
@@ -153,10 +156,9 @@ final class RiftArrivalCues {
         k.sound("minecraft:block.rooted_dirt.break", 0.8D, 0.6D);
     }
 
-    /** A drawn shot locks on: a thread ring cinches on the creature in the sights. */
     private static void blinkDraw(CueKit k) {
-        if (k.during(0, 2)) {
-            RiftArt.ring(k, k.anchor(), 0.9D - 0.2D * k.age(), -0.04D);
+        if (k.at(0)) {
+            RiftFolds.BLINK_DRAW.play(k, k.anchor(), .88);
         }
         if (k.at(0)) {
             k.sound("minecraft:item.crossbow.loading_middle", 0.5D, 1.6D);
@@ -181,7 +183,7 @@ final class RiftArrivalCues {
     /** The jab lands: knuckle sparks off an impact ring. */
     private static void blinkJabPunch(CueKit k) {
         Vec3 at = k.anchor();
-        k.sphere(k.brush("adapt:knuckle_spark"), at, 0.15D, 8, 0.15D, false);
+        CueMotifs.scatter(k, k.brush("adapt:knuckle_spark"), at, 0.15D, 8, 0.15D, false);
         k.point(k.brush(RiftArt.IMPACT), at, Vec3.ZERO);
         k.sound("minecraft:entity.player.attack.strong", 1.0D, 1.8D);
         k.sound("minecraft:entity.player.attack.crit", 0.7D, 1.4D);
@@ -192,9 +194,8 @@ final class RiftArrivalCues {
         k.scatter(k.brush("adapt:rock_chip"), k.anchor(), 4, 0.2D, 0.08D);
     }
 
-    /** Chorus fruit stands in for a pearl: a chorus-tinted ring draws in round the body. */
     private static void chorusEscape(CueKit k) {
-        MeshArt.ring(k, MeshArt.BAND, k.at(0.0D, 0.8D, 0.0D), 0.85D, -0.06D, 0.18D, 9, RiftArt.CHORUS.packed());
+        RiftFolds.CHORUS_ESCAPE.play(k, k.at(0.0D, 0.8D, 0.0D), 0.85D, RiftArt.CHORUS.packed());
         k.sound("minecraft:block.chorus_flower.grow", 0.6D, 1.2D);
     }
 
@@ -222,9 +223,8 @@ final class RiftArrivalCues {
         k.sound("minecraft:entity.item.pickup", 0.4D, 1.4D);
     }
 
-    /** A cornered save turns feral: an amber ring slams out along the ground. */
     private static void corneredVoid(CueKit k) {
-        MeshArt.ring(k, MeshArt.BAND, k.at(0.0D, 0.05D, 0.0D), 0.6D, 0.12D, 0.3D, 10, RiftArt.AMBER.packed());
+        RiftFolds.CORNERED_VOID.play(k, k.at(0.0D, 0.05D, 0.0D), 1.45, RiftArt.AMBER.packed());
         k.sound("minecraft:entity.wolf.growl", 0.5D, 1.2D);
     }
 
@@ -242,7 +242,7 @@ final class RiftArrivalCues {
 
     /** A pearl lands hard on soft ground: an earth-tinted ripple heaves out and clods kick up. */
     private static void craterLanding(CueKit k) {
-        MeshArt.ring(k, MeshArt.RIPPLE, k.at(0.0D, 0.03D, 0.0D), 0.5D, 0.12D, 0.45D, 10, DIRT);
+        RiftFolds.CRATER_LANDING.play(k, k.at(0.0D, 0.03D, 0.0D), 1.45, DIRT);
         k.cone(k.brush("adapt:dirt_clod"), k.anchor(), Vec3.UP, 50.0D, 5, 0.1D, 0.2D);
         k.sound("minecraft:block.rooted_dirt.break", 0.9D, 0.7D);
     }

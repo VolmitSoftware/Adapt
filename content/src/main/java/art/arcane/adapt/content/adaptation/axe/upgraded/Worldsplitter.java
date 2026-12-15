@@ -82,8 +82,8 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
     }
 
     @Override
-    public void landed(PlayerRef owner, Loc impact) {
-      smash(owner, impact);
+    public void landed(PlayerRef owner, Loc impact, boolean quiet) {
+      smash(owner, impact, quiet);
     }
 
     @Override
@@ -218,7 +218,7 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
     throwing.quit(e.player());
   }
 
-  private void smash(PlayerRef owner, Loc impact) {
+  private void smash(PlayerRef owner, Loc impact, boolean quiet) {
     int level = getActiveLevel(owner);
     if (level <= 0) {
       return;
@@ -226,8 +226,13 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
 
     double damage = getSmashDamage(level);
     double radius = getSmashRadius(level);
-    boolean rippled = smasher.smash(owner, impact, radius, damage, damage * getConfig().smashEdgeDamageRatio,
-        getConfig().smashForce, getConfig().ignorePassiveMobs || preferenceEnabled(owner, AxePreferences.IGNORE_PASSIVE));
+    double edge = damage * getConfig().smashEdgeDamageRatio;
+    boolean ignorePassive = getConfig().ignorePassiveMobs || preferenceEnabled(owner, AxePreferences.IGNORE_PASSIVE);
+    if (quiet) {
+      smasher.applyImpact(owner, impact, radius, damage, edge, getConfig().smashForce, ignorePassive);
+      return;
+    }
+    boolean rippled = smasher.smash(owner, impact, radius, damage, edge, getConfig().smashForce, ignorePassive);
     if (!rippled) {
       GearRigs.shock(this, impact, 0.5D, radius, GearRigs.ground(impact, GearRigs.DUST), 12, FxKind.FUNCTIONAL, owner, GearRigs.EVERYONE);
       fx(impact, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, owner)

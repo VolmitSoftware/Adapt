@@ -4,12 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.decoy.Decoy;
-import art.arcane.adapt.api.decoy.DecoyPort;
-import art.arcane.adapt.api.decoy.DecoySpec;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -18,9 +14,10 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
-import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -77,26 +74,18 @@ public final class ParryFade extends ShieldAbility<ParryFade.Config> {
     if (!GuardFx.fire(p, BlockingDeclarations.KERNEL_SLIP, use.level())) {
       p.teleport(aside, TeleportCause.PLUGIN);
     }
-    if (shadowDouble(p, mob, spot, ticks)) {
-      fx(spot.add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.7F, 1.2F);
-      return Outcome.lasting(p, ticks);
+    StealthShadowDecoy shadows = PairAbility.owned(StealthShadowDecoy.ID, StealthShadowDecoy.class);
+    UUID attacker = mob.uuid();
+    EntityRef body = shadows == null ? null : shadows.spawnDouble(this, p, spot, ticks, 8D,
+        candidate -> candidate.uuid().equals(attacker), 1);
+    if (body == null) {
+      AdaptApi.scheduler().runEntity(mob, () -> {
+        LoseTarget.dropOwned(mob);
+        mob.pathTo(spot, 1D);
+      });
     }
-    AdaptApi.scheduler().runEntity(mob, () -> {
-      LoseTarget.dropOwned(mob);
-      mob.pathTo(spot, 1D);
-    });
-    timeline(spot, FxKind.FUNCTIONAL, p)
-        .duration(ticks)
-        .priority(FxPriority.COMBAT)
-        .cullRadius(24D)
-        .frame((fx, tick, progress) -> {
-          int count = (int) Math.round(3D * Math.min(1D, Math.min(progress * 5D, (1D - progress) * 3D)));
-          if (tick % 2 == 0 && count > 0) {
-            fx.particle(Particles.SMOKE, count, 0, 0.25D, 0.9D, 0.25D, 0.005D);
-          }
-        })
-        .start();
-    fx(spot.add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.7F, 1.2F);
+    fx(spot.add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+        .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.24F, 0.86F);
     return Outcome.lasting(p, ticks);
   }
 
@@ -114,26 +103,6 @@ public final class ParryFade extends ShieldAbility<ParryFade.Config> {
     } else {
       e.setCancelled(true);
     }
-  }
-
-  /**
-   * Leaves the registered {@code adapt:shadow_double} in the defender's pose where they stood, which the attacker
-   * really targets until it fades; false where decoys are not registered content.
-   */
-  private static boolean shadowDouble(PlayerRef p, MobRef mob, Loc spot, int ticks) {
-    DecoyPort decoys = DecoyPort.current();
-    if (!decoys.available()) {
-      return false;
-    }
-    Decoy shadow = decoys.spawn(p, spot, DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DOUBLE)
-        .lifetimeTicks(ticks)
-        .mimicEquipment()
-        .build()).orElse(null);
-    if (shadow == null || !(shadow.entity() instanceof LivingRef body)) {
-      return false;
-    }
-    AdaptApi.scheduler().runEntity(mob, () -> mob.setTarget(body));
-    return true;
   }
 
   private static @Nullable Loc aside(PlayerRef p, int blocks) {

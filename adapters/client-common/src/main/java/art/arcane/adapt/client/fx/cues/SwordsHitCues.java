@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -30,6 +31,12 @@ final class SwordsHitCues {
         Vec3 side = CueKit.side(heading);
         int weight = k.integer("weight", 0);
         CueKit.Brush nick = k.brush("adapt:swords/glint", "minecraft:crit").tint(STEEL);
+        Vec3 nickStart = k.anchor().add(side.multiply(0.4D)).add(0, 0.25D, 0);
+        Vec3 cut = side.multiply(-0.8D).add(0, -0.45D, 0);
+        double t = k.age() == 0 ? 0.48D : 1D;
+        k.mesh(0, WorldMeshes.lathe(GearMeshes.STRAND, nickStart, new double[]{0, 0.032D, 0},
+                new double[]{cut.length() * t, cut.length() * (t - 0.24D), 0}).axis(cut).segments(5)
+                .tint(weight >= 2 ? GOLD.packed() : STEEL.packed()).alpha(0.9D));
         if (k.at(0)) {
             Vec3 from = k.anchor().add(side.multiply(0.4D)).add(0.0D, 0.25D, 0.0D);
             Vec3 to = k.anchor().subtract(side.multiply(0.4D)).add(0.0D, -0.2D, 0.0D);
@@ -40,7 +47,7 @@ final class SwordsHitCues {
             k.sound("minecraft:entity.experience_orb.pickup", 0.2D, 1.4D);
         }
         if (weight >= 2 && k.at(1)) {
-            k.disc(k.brush("adapt:impact_ring", "minecraft:sweep_attack"), k.anchor(), heading, 0.15D, 1, 0.0D, 0.0D);
+            k.point(nick, nickStart.add(cut), cut.multiply(0.15D));
             k.sound("minecraft:entity.player.attack.strong", 0.35D, 0.9D);
         }
     }

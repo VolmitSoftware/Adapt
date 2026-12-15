@@ -36,8 +36,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
-import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -48,7 +48,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -127,14 +128,15 @@ public class PickaxeDropToInventory extends SimpleAdaptation<PickaxeDropToInvent
       }
       caught++;
     }
-    if (caught > 0 && flown) {
+    if (caught > 0) {
       addStat(p, "pickaxe.drop-to-inv.items-caught", caught);
-    } else if (caught > 0) {
-      Loc target = p.location().add(0, 1.1D, 0);
-      Looks.tether(this, e.block().center(), target, 8, null, FxKind.AESTHETIC, p);
-      fx(e.block().center(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25f, 1.6f);
-      addStat(p, "pickaxe.drop-to-inv.items-caught", caught);
+      if (!flown && !BonusBreaks.isActive(p)) {
+        // A bore can open nine blocks at once. Keep one glint at the struck face, clear of the miner's eyes.
+        Vec3 pull = p.location().position().add(0, 1.1D, 0).subtract(e.block().center().position()).multiply(.16D);
+        fx(e.block().center(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
+            .particle(Particles.dust(new Rgb(245, 217, 145), .55F), 1, pull.x(), pull.y(), pull.z(), 0D, 0D)
+            .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25f, 1.6f);
+      }
     }
     if (overflow) {
       cue(p.location(), new FxCue(PickaxesDeclarations.CUE_PACK_FULL, FxArgs.builder()

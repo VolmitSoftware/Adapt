@@ -27,7 +27,7 @@
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 0
+    "pitch": 20
    }
   ],
   "beats": [
@@ -45,12 +45,12 @@
      "forward",
      "sprint"
     ],
-    "ticks": 85,
+    "ticks": 98,
     "off": []
    },
    {
     "verb": "wait",
-    "ticks": 60
+    "ticks": 84
    },
    {
     "verb": "press",
@@ -100,6 +100,26 @@
     "op": "match",
     "value": "contents: 1$",
     "text": "the real sprint placed temporary glass across the gap"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "z"
+    ],
+    "op": "delta<=",
+    "value": -29,
+    "text": "the runner reaches the far bank"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "y"
+    ],
+    "op": "delta>=",
+    "value": 0,
+    "text": "the runner finishes at runway height"
    }
   ],
   "expect": {
@@ -1409,7 +1429,7 @@
    "adaptqa demo learn {actor} adapt:mutated/agility/adapt/chronos/second 3",
    "adaptqa demo trace {actor} adapt:mutated/agility/adapt/chronos/second"
   ],
-  "set": "runway",
+  "set": "ledge",
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
   ],
@@ -1435,7 +1455,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 3
    },
    {
     "verb": "press",
@@ -1469,6 +1489,11 @@
     ]
    },
    {
+    "verb": "look",
+    "yaw": 90,
+    "pitch": 22
+   },
+   {
     "verb": "wait",
     "ticks": 50
    }
@@ -1488,12 +1513,22 @@
      "z"
     ],
     "op": "delta<=",
-    "value": -24.7,
-    "text": "the echoed second burst carries the dash on"
+    "value": -4,
+    "text": "the initial dash goes north off the ledge"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "x"
+    ],
+    "op": "delta<=",
+    "value": -2.5,
+    "text": "after turning left with movement keys released the delayed echo carries the player west"
    }
   ],
   "expect": {
-   "visual": "After an air dash a second, fainter dash follows a moment later."
+   "visual": "The dash leaves the ledge heading north. Turning left sends only its echo west."
   }
  },
  "chronos-3": {
@@ -2069,7 +2104,8 @@
   "set": "sparring",
   "pre": [
    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
-   "item replace entity {actor} armor.chest with minecraft:iron_chestplate[custom_data={PublicBukkitValues:{\"adapt:masterwork_roll\":1b,\"adapt:masterwork_durability\":120}}]"
+   "item replace entity {actor} armor.chest with minecraft:iron_chestplate[custom_data={PublicBukkitValues:{\"adapt:masterwork_roll\":1b,\"adapt:masterwork_durability\":120}}]",
+   "attribute {actor} minecraft:knockback_resistance base set 1"
   ],
   "prelude": [
    {
@@ -2092,7 +2128,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 3
+    "ticks": 8
    },
    {
     "verb": "mark",
@@ -2101,6 +2137,7 @@
    {
     "verb": "keys",
     "hold": [
+     "forward",
      "jump"
     ],
     "ticks": 5
@@ -2108,6 +2145,10 @@
    {
     "verb": "wait",
     "ticks": 80
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base reset"
    }
   ],
   "maxTicks": 140,
@@ -2255,7 +2296,8 @@
   ],
   "set": "runway",
   "pre": [
-   "data modify storage adapt:demo ssa set value 0b"
+   "data modify storage adapt:demo ssa set value 0b",
+   "effect give {actor} minecraft:night_vision 60 0 true"
   ],
   "prelude": [
    {
@@ -2370,7 +2412,8 @@
    "adaptqa demo mutate {actor} agility discovery",
    "adaptqa demo learn {actor} adapt:agility/upgrade/untouchable 3",
    "adaptqa demo learn {actor} adapt:mutated/agility/adapt/discovery/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/agility/adapt/discovery/third"
+   "adaptqa demo trace {actor} adapt:mutated/agility/adapt/discovery/third",
+   "adaptqa demo config {actor} adapt:agility/upgrade/untouchable dodgeChanceBase 1"
   ],
   "set": "archery",
   "pre": [
@@ -2598,6 +2641,14 @@
    {
     "verb": "wait",
     "ticks": 21
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:movement_speed base reset"
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base reset"
    }
   ],
   "maxTicks": 340,
@@ -2776,7 +2827,8 @@
    "adaptqa demo mutate {actor} agility enchanting",
    "adaptqa demo learn {actor} adapt:agility/upgrade/untouchable 3",
    "adaptqa demo learn {actor} adapt:mutated/agility/adapt/enchanting/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/agility/adapt/enchanting/third"
+   "adaptqa demo trace {actor} adapt:mutated/agility/adapt/enchanting/third",
+   "adaptqa demo config {actor} adapt:agility/upgrade/untouchable dodgeChanceBase 1"
   ],
   "set": "archery",
   "pre": [
@@ -5875,6 +5927,14 @@
    {
     "verb": "command",
     "text": "attribute {actor} minecraft:knockback_resistance base set 0"
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:movement_speed base reset"
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base reset"
    }
   ],
   "maxTicks": 244,
@@ -6132,7 +6192,8 @@
    "adaptqa demo mutate {actor} agility rift",
    "adaptqa demo learn {actor} adapt:agility/upgrade/untouchable 3",
    "adaptqa demo learn {actor} adapt:mutated/agility/adapt/rift/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/agility/adapt/rift/third"
+   "adaptqa demo trace {actor} adapt:mutated/agility/adapt/rift/third",
+   "adaptqa demo config {actor} adapt:agility/upgrade/untouchable dodgeChanceBase 1"
   ],
   "set": "archery",
   "pre": [
@@ -6304,14 +6365,14 @@
   "set": "runway",
   "pre": [
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-   "execute at {actor} run fill ~-3 ~-1 ~-16 ~3 ~-1 ~-5 minecraft:water",
+   "execute at {actor} run fill ~-3 ~-1 ~-21 ~3 ~-1 ~-9 minecraft:water",
    "data modify storage adapt:demo grace set value 0b"
   ],
   "prelude": [
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 0
+    "pitch": 17
    }
   ],
   "beats": [
@@ -6320,11 +6381,15 @@
     "ticks": 26
    },
    {
-    "verb": "keys",
+    "verb": "press",
     "hold": [
      "forward",
      "sprint"
     ],
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
     "ticks": 14
    },
    {
@@ -6818,6 +6883,14 @@
    {
     "verb": "wait",
     "ticks": 1
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 200
    }
   ],
   "beats": [
@@ -6900,7 +6973,7 @@
     "command": "execute if entity @e[type=minecraft:zombie,tag=ag_z]",
     "op": "match",
     "value": "Test passed",
-    "text": "the zombie is still there to prove nothing"
+    "text": "the zombie remains in the scene throughout the sprint"
    }
   ],
   "expect": {
@@ -6934,7 +7007,8 @@
    "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
    "item replace entity {actor} armor.legs with minecraft:iron_leggings",
    "item replace entity {actor} armor.feet with minecraft:iron_boots",
-   "data modify storage adapt:demo dashTargetHidden set value 0"
+   "data modify storage adapt:demo dashTargetHidden set value 0",
+   "effect give {actor} minecraft:night_vision 60 0 true"
   ],
   "prelude": [
    {
@@ -6998,6 +7072,10 @@
    {
     "verb": "command",
     "text": "execute at {actor} as @e[type=minecraft:husk,tag=dashHusk,distance=..13,limit=1] on target if entity @s[name={actor}] run data modify storage adapt:demo dashTargetAfter set value 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
    }
   ],
   "maxTicks": 178,
@@ -7346,7 +7424,7 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b,Health:100.0f}",
    "attribute {actor} minecraft:knockback_resistance base set 1",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run tp @s ~ ~ ~-4"
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run tp @s ~ ~ ~-6"
   ],
   "prelude": [
    {
@@ -7372,12 +7450,9 @@
     "ticks": 6
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.4,
-     -6.5
-    ],
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 32,
     "ticks": 4
    },
    {
@@ -7386,7 +7461,7 @@
      "forward",
      "jump"
     ],
-    "ticks": 4
+    "ticks": 10
    },
    {
     "verb": "wait",

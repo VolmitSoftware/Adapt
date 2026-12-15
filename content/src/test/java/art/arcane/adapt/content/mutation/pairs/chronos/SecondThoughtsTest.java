@@ -1,20 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.adaptation.chronos.ChronosHourglassGuard;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillEnchanting;
-import art.arcane.adapt.platform.entity.TeleportCause;
-import art.arcane.adapt.platform.event.entity.DamageCause;
-import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
-import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
-import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
@@ -50,6 +43,7 @@ class SecondThoughtsTest {
   @Test
   void aRewindRightAfterEnchantingGivesThePriceBack() {
     bench.ability("chronos", "enchanting", AbilitySlot.THIRD, 1);
+    new RecallKitBench(bench).mark();
     ItemRef sword = enchant();
     bench.player.setLevel(10);
 
@@ -63,6 +57,7 @@ class SecondThoughtsTest {
   @Test
   void anUndoneEnchantKeepsTheOffersSeenBeforeIt() {
     bench.ability("chronos", "enchanting", AbilitySlot.THIRD, 1);
+    new RecallKitBench(bench).mark();
     bench.player.setEnchantmentSeed(1234);
     enchant();
     bench.player.setEnchantmentSeed(5678);
@@ -75,7 +70,10 @@ class SecondThoughtsTest {
   @Test
   void withoutARewindTheEnchantStays() {
     bench.ability("chronos", "enchanting", AbilitySlot.THIRD, 3);
+    new RecallKitBench(bench).mark();
     enchant();
+    bench.adapt.post(new art.arcane.adapt.platform.event.player.PlayerTeleportEvent(bench.player,
+        bench.player.location(), bench.player.location(), art.arcane.adapt.platform.entity.TeleportCause.PLUGIN));
 
     assertThat(bench.player.inventory().mainHand().enchantmentLevel(SHARPNESS)).isEqualTo(3);
   }
@@ -93,10 +91,9 @@ class SecondThoughtsTest {
   }
 
   private void rewind() {
-    bench.adapt.post(new EntityDamageEvent(bench.player, DamageCause.MAGIC, Id.minecraft("magic"), 0.1D,
-        FinalDamage.IDENTITY));
-    ChronosHourglassGuard.DEATH_SAVE.activate(bench.player, System.currentTimeMillis(), 60_000L);
-    bench.adapt.post(new PlayerTeleportEvent(bench.player, bench.player.location(), bench.player.location(),
-        TeleportCause.PLUGIN));
+    bench.player.setSneaking(true);
+    bench.adapt.post(new art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent(bench.player,
+        bench.player.inventory().mainHand(), bench.player.inventory().offHand()));
+    bench.advance(12);
   }
 }

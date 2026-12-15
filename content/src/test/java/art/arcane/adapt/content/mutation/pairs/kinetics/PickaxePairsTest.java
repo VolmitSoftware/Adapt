@@ -6,6 +6,7 @@ import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
@@ -114,6 +115,27 @@ class PickaxePairsTest {
     strike(k.bench.world.blockAt(0, Y, 5));
 
     assertThat(k.bench.world.items()).anyMatch((FakeItemEntity item) -> item.item().type().equals(Id.minecraft("raw_iron")));
+    assertThat(k.bench.player.inventory().item(1).damage()).isEqualTo(3);
+  }
+
+  @Test
+  void aJabWithoutABlockClickUsesTheOreInReachOnlyOnce() {
+    k.learn(AbilitySlot.THIRD, 1, SpearChisel.class);
+    k.bench.upgrade("kinetics", Lancer.class, 1);
+    k.bench.upgrade("pickaxe", Motherlode.class, 1);
+    pickaxe();
+    var eye = k.bench.player.eyeLocation();
+    var ore = eye.position().add(eye.direction().multiply(5D)).toBlockPos();
+    k.bench.world.set(ore.x(), ore.y(), ore.z(), "iron_ore");
+
+    PlayerAnimationEvent cancelled = new PlayerAnimationEvent(k.bench.player, PlayerAnimationEvent.Animation.ARM_SWING);
+    cancelled.setCancelled(true);
+    k.bench.adapt.post(cancelled);
+    assertThat(k.bench.player.inventory().item(1).damage()).isZero();
+
+    k.bench.adapt.post(new PlayerAnimationEvent(k.bench.player, PlayerAnimationEvent.Animation.ARM_SWING));
+    assertThat(k.bench.player.inventory().item(1).damage()).isEqualTo(3);
+    strike(k.bench.world.blockAt(ore.x(), ore.y(), ore.z()));
     assertThat(k.bench.player.inventory().item(1).damage()).isEqualTo(3);
   }
 

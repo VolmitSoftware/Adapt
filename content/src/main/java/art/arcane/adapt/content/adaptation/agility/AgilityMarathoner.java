@@ -24,6 +24,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -33,6 +36,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.EntityExhaustionEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 public class AgilityMarathoner extends SimpleAdaptation<AgilityMarathoner.Config> {
   public static final Id ID = Id.adapt("agility/marathoner");
@@ -101,6 +105,12 @@ public class AgilityMarathoner extends SimpleAdaptation<AgilityMarathoner.Config
       return;
     }
     p.addEffect(EffectInstance.of(SPEED, ticks, 0).withParticles(false).withIcon(false));
+    if (active == null) {
+      // A single heel scuff on gaining speed, quiet on every refresh.
+      fx(p.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, p).only(p)
+          .particle(Particles.dustTransition(Rgb.of(0xADFFAD), Rgb.of(0xF2FFEE), 0.65F),
+              3, 0, 0.1D, 0, 0.16D, 0.01D);
+    }
   }
 
   public static boolean isSprintExhaustion(EntityExhaustionEvent.Reason reason, boolean sprinting) {

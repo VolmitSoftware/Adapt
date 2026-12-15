@@ -18,7 +18,6 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingBulwarkBash;
-import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -87,10 +86,12 @@ public final class SandBash extends ShieldAbility<SandBash.Config> {
         StealthFx.smokeScreen(this, target.location().add(0D, 0.5D, 0D), radius, ticks,
             FxArgs.builder().id("block", ground.type()).build(), use.player());
       }
-      GuardFx.shock(target.location(), radius, 0.4D, use.player());
     }
-    cue(target.location().add(0, 0.5D, 0), new FxCue(BlockingDeclarations.CUE_SAND_BURST, FxArgs.builder().id("block", ground.type()).number("radius", radius).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
-        .particle(Particles.blockCrack(ground.state()), 30, 0, radius * 0.4D, 0.6D, radius * 0.4D, 0.05D)
+    FxArgs args = FxArgs.builder().id("block", ground.type()).number("radius", radius)
+        .vector("direction", target.location().position().subtract(use.player().location().position())).build();
+    cue(target.location().add(0, 0.5D, 0), new FxCue(BlockingDeclarations.CUE_SAND_BURST, args),
+        FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
+        .particle(Particles.blockCrack(ground.state()), 7, 0, -0.28D, 0, 0.35D, 0.05D)
         .sound(Sounds.BLOCK_SAND_BREAK, 1F, 0.8F));
     return Outcome.lasting(target, ticks);
   }

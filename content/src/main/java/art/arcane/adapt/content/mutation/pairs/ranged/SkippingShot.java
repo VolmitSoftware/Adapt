@@ -109,16 +109,34 @@ public final class SkippingShot extends PairAbility<SkippingShot.Config> {
     }
     double gain = 1D + getConfig().speedGainPerSkip;
     Vec3 skipped = new Vec3(v.x() * gain, Math.abs(v.y()) * getConfig().skipLift, v.z() * gain);
-    arrow.setVelocity(skipped);
     Loc at = use.center();
+    // Paper clears motion when the move completes. Keep the arrow out of the next
+    // water check until it has arrived and can leave the surface with its new velocity.
+    skims.remove(arrow.uuid(), skim);
     if (ArrowShots.movable(arrow)) {
       arrow.teleport(new Loc(at.world(), at.x(), Math.floor(at.y()) + 1.05D, at.z(), at.yaw(), at.pitch()),
-          TeleportCause.PLUGIN);
+          TeleportCause.PLUGIN).thenAccept(moved -> {
+            if (moved) {
+              AdaptApi.scheduler().runEntity(arrow, () -> launch(skim, skipped));
+            }
+          });
+    } else {
+      launch(skim, skipped);
     }
-    skims.put(arrow.uuid(), new Skim(arrow, skim.owner(), skim.left() - 1, skim.untilTick(), arrow.location().position()));
     cue(at, new FxCue(RangedPairCues.SKIPPING_SHOT, FxArgs.builder().vector("direction", skipped).build()), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(),
         (FxEmitter emitter) -> emitter.burst(Particles.SPLASH, 8, 0.3D));
     return Outcome.INSTANT;
+  }
+
+  private void launch(Skim skim, Vec3 velocity) {
+    ProjectileRef arrow = skim.arrow();
+    if (!arrow.isValid() || arrow.isInBlock() || AdaptApi.clock().tick() > skim.untilTick()) {
+      return;
+    }
+    arrow.setVelocity(velocity);
+    if (skim.left() > 1) {
+      skims.put(arrow.uuid(), new Skim(arrow, skim.owner(), skim.left() - 1, skim.untilTick(), arrow.location().position()));
+    }
   }
 
   /**

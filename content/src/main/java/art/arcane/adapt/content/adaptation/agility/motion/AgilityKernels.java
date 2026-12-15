@@ -465,7 +465,8 @@ public final class AgilityKernels {
       return Optional.empty();
     }
     Vec3 velocity = body.velocity().withY(tuning.scalar("airJump", 0.5D));
-    FxCue cue = new FxCue(AgilityMotionIds.CUE_AIR_JUMP, FxArgs.builder().integer("left", aged.charges() - 1).build());
+    FxCue cue = new FxCue(AgilityMotionIds.CUE_SKY_BEAT, FxArgs.builder().integer("left", aged.charges() - 1)
+        .vector("direction", body.velocity().withY(0)).flag("air", true).build());
     return Optional.of(MotionResult.act(aged.withCooldown((int) tuning.scalar("cooldown", 4.0D)), velocity)
         .spending(1).withCue(cue));
   }

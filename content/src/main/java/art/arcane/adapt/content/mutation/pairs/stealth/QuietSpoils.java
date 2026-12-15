@@ -8,7 +8,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -108,7 +108,7 @@ public final class QuietSpoils extends PairAbility<QuietSpoils.Config> {
       return Outcome.MISSED;
     }
     cue(e.entity().location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("rift_pull")), FxPriority.TRAIL,
-        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.PORTAL, 10, 0.3D));
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.only(player).sound(Sounds.ENTITY_ITEM_PICKUP, 0.21F, 1.23F));
     return Outcome.INSTANT;
   }
 

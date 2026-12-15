@@ -1,5 +1,7 @@
 package art.arcane.adapt.pack.bake;
 
+import art.arcane.adapt.api.fx.FxPiece;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.pack.raster.Raster;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -40,7 +42,7 @@ public final class FxModels {
     record Layer(String texture, double alpha, double radius) {
     }
 
-    private sealed interface Shape permits Shell, Disc, Band, Card {
+    private sealed interface Shape permits Shell, Disc, Band, Card, Solid {
         String name();
 
         boolean fades();
@@ -79,13 +81,23 @@ public final class FxModels {
     private record Card(String name, String texture, boolean crossed, boolean flat, boolean fades) implements Shape {
     }
 
+    private record Solid(FxPiece piece) implements Shape {
+        public String name() {
+            return piece.look().modelName();
+        }
+
+        public boolean fades() {
+            return true;
+        }
+    }
+
     private static List<Shape> shapes() {
         List<Shape> list = new ArrayList<>();
         for (int tiles : new int[]{2, 4, 8}) {
             int segments = tiles == 8 ? 32 : 24;
             list.add(new Shell("stasis_t" + tiles, tiles, segments, false, true,
                     List.of(new Layer("stasis_glint", 0.9D, 1D), new Layer("stasis_shell", 0.85D, 0.995D))));
-            list.add(new Shell("sand_t" + tiles, tiles, segments, false, true, List.of(new Layer("time_sand", 0.95D, 1D))));
+            list.add(new Shell("sand_t" + tiles, tiles, segments, false, true, List.of(new Layer("suspended_sand", 0.95D, 1D))));
             list.add(new Shell("blood_t" + tiles, tiles, segments, false, true,
                     List.of(new Layer("blood_globe", 0.8D, 1D), new Layer("blood_drip", 0.9D, 0.985D))));
             list.add(new Shell("veil_t" + tiles, tiles, segments, false, true, List.of(new Layer("veil", 0.9D, 1D))));
@@ -116,6 +128,11 @@ public final class FxModels {
         list.add(new Band("splash_hoop", "gear_splash", 2, true));
         list.add(new Band("swirl_hoop", "gear_swirl", 2, true));
         list.add(new Band("hour_ribs", "hour_ribs", 6, true));
+        for (PackLook look : PackLook.values()) {
+            if (look.modelName().startsWith("flight_")) {
+                list.add(new Card(look.modelName(), look.modelName(), false, false, true));
+            }
+        }
         list.add(new Card("star", "star", false, false, true));
         list.add(new Card("impact", "impact", false, false, true));
         list.add(new Card("glyph", "glyph", false, false, true));
@@ -135,6 +152,9 @@ public final class FxModels {
         list.add(new Card("range_curtain", "range_curtain", false, false, true));
         list.add(new Card("range_edge", "range_edge", false, false, true));
         list.add(new Card("range_corner", "range_corner", false, false, true));
+        for (FxPiece piece : FxPiece.values()) {
+            list.add(new Solid(piece));
+        }
         return List.copyOf(list);
     }
 
@@ -164,6 +184,7 @@ public final class FxModels {
                     case Shell shell -> shell(out, sources, shell, name, strength);
                     case Disc disc -> disc(out, sources, disc, name, strength);
                     case Band band -> band(out, sources, band, name, strength);
+                    case Solid solid -> solid(out, sources, solid, name, strength);
                     case Card card -> card(out, sources, card, name, strength);
                 };
                 if (step > 0) {
@@ -322,8 +343,25 @@ public final class FxModels {
         return model(textures, elements);
     }
 
+    private static JsonObject solid(PackFiles out, Map<String, Raster> sources, Solid solid, String name, double strength) {
+        JsonObject textures = new JsonObject();
+        textures.addProperty("t", texture(out, "chisel" + suffix(name, solid.name()), faded(source(sources, "chisel"), strength)));
+        textures.addProperty("particle", "#t");
+        JsonArray elements = new JsonArray();
+        for (FxPiece.Cut cut : solid.piece().cuts()) {
+            JsonObject box = plane(new double[]{cut.from().x(), cut.from().y(), cut.from().z()},
+                    new double[]{cut.to().x(), cut.to().y(), cut.to().z()}, null, "north", "south", "east", "west", "up", "down");
+            box.addProperty("shade", true);
+            elements.add(box);
+        }
+        return model(textures, elements);
+    }
+
     private static JsonObject card(PackFiles out, Map<String, Raster> sources, Card card, String name, double strength) {
         Raster source = source(sources, card.texture());
+        if (card.name().equals("rift_tear")) {
+            source = tear(source);
+        }
         JsonObject textures = new JsonObject();
         textures.addProperty("t", texture(out, card.texture() + suffix(name, card.name()), faded(source, strength)));
         textures.addProperty("particle", "#t");
@@ -341,6 +379,25 @@ public final class FxModels {
             elements.add(plane(from, to, rotation(0D, 90D), "north", "south"));
         }
         return model(textures, elements);
+    }
+
+    /** A rectangular item needs the taper that the client mesh supplies with its vertices. Keep both bright edges. */
+    private static Raster tear(Raster strip) {
+        Raster result = new Raster(strip.width(), strip.height());
+        for (int y = 0; y < strip.height(); y++) {
+            double height = (y + 0.5D) / strip.height();
+            double span = 1D - Math.abs(2D * height - 1D);
+            int width = Math.max(1, (int) Math.round(strip.width() * Math.pow(span, 0.76D)));
+            int start = (strip.width() - width) / 2;
+            if (start > 0 && (y / 4) % 3 == 1) {
+                start += height < 0.5D ? 1 : -1;
+            }
+            for (int x = 0; x < width; x++) {
+                int u = width == 1 ? 0 : (int) Math.round(x * (strip.width() - 1D) / (width - 1D));
+                result.set(start + x, y, strip.get(u, y));
+            }
+        }
+        return result;
     }
 
     private static String suffix(String name, String base) {

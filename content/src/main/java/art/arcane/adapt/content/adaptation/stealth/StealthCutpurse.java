@@ -30,7 +30,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -163,12 +162,8 @@ public class StealthCutpurse extends SimpleAdaptation<StealthCutpurse.Config> {
   private void rewardSteal(PlayerRef p, Loc targetLocation) {
     addStat(p, "stealth.cutpurse.pockets-picked", 1);
     xp(p, getConfig().xpOnSteal);
-    Loc eye = p.eyeLocation();
-    Loc belt = targetLocation.add(0, 1.0D, 0);
-    cue(belt, new FxCue(StealthDeclarations.cue("snatch"), StealthFx.toward(belt, eye).build()), FxPriority.TRAIL,
-        FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-            .line(Particles.ENCHANT, eye.x(), eye.y(), eye.z(), 5)
-            .chord(Sounds.ENTITY_ITEM_PICKUP, 0.6F, 1.5F, Sounds.ENTITY_VILLAGER_NO, 0.3F, 1.2F));
+    cue(targetLocation.add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("snatch")), FxPriority.TRAIL,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.only(p).sound(Sounds.ENTITY_ITEM_PICKUP, 0.19F, 0.95F));
   }
 
   private double getStealChance(int level) {

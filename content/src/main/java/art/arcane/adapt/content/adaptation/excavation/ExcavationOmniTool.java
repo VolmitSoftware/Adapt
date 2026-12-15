@@ -408,8 +408,7 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
   private void mergeFx(PlayerRef p) {
     ExcavationFidelity.cue(this, p.location(), "omni_merge", FxArgs.builder().vector("direction", p.location().direction())
             .build(), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-            .particle(Particles.WAX_ON, 10, 0, 1.0D, 0, 0.4D, 0.05D)
-            .particle(Particles.ELECTRIC_SPARK, 5, 0, 1.0D, 0, 0.4D, 0.1D)
+            .particle(Particles.ELECTRIC_SPARK, 2, 0, 1.0D, 0, 0.09D, 0.035D)
             .chord(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1f, 0.77f, Sounds.BLOCK_ANVIL_USE, 0.4f, 1.4f));
   }
 

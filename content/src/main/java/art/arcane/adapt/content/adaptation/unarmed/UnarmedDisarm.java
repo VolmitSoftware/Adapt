@@ -141,7 +141,7 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
     }
 
     ItemRef empty = AdaptApi.platform().host().items().empty();
-    ItemRef knocked = knockHeld(p, victim);
+    ItemRef knocked = knockHeld(p, victim, true);
 
     ItemRef armor = null;
     if (!victimIsPlayer && preferenceEnabled(p, UnarmedPreferences.ARMOR) && ThreadLocalRandom.current().nextDouble() < getConfig().mobArmorDropChance) {
@@ -166,17 +166,14 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
     if (Minions.isMinion(victim)) {
       return;
     }
-    ItemRef knocked = knockHeld(p, victim);
-    if (knocked != null) {
-      playDisarm(p, victim, knocked, null);
-    }
+    knockHeld(p, victim, false);
   }
 
   /**
    * Takes the victim's held item, landing it as an item at the victim's own drop chance; null when it holds nothing a
    * disarm may take.
    */
-  private @Nullable ItemRef knockHeld(PlayerRef p, LivingRef victim) {
+  private @Nullable ItemRef knockHeld(PlayerRef p, LivingRef victim, boolean animate) {
     EquipmentSlot heldSlot = heldSlot(victim);
     if (heldSlot == null || CraftingBackpacks.isOpen(victim.equipment(heldSlot))) {
       return null;
@@ -186,7 +183,7 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
     if (dropsTaken(victim, heldSlot)) {
       ItemEntityRef dropped = victim.world().dropItemNaturally(victim.location().add(0, 0.4, 0).position(), knocked);
       dropped.setPickupDelay(getConfig().pickupDelayTicks);
-      if (!UnarmedFx.flyTo(knocked, victim.eyeLocation(), dropped.location())) {
+      if (animate && !UnarmedFx.flyTo(knocked, victim.eyeLocation(), dropped.location())) {
         spinTrail(dropped, p);
       }
     }

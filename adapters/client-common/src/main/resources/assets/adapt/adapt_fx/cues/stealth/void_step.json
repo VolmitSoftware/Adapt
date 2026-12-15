@@ -1,26 +1,14 @@
 {
-  "lifetime": 40,
+  "lifetime": 1,
   "steps": [
     {
       "at": 0,
       "shape": {
-        "type": "ring",
-        "particle": "adapt:umbra_wisp",
-        "radius": "$radius|0.6",
-        "points": 8,
-        "y": 0.1
-      }
-    },
-    {
-      "at": 4,
-      "every": 4,
-      "until": 40,
-      "shape": {
-        "type": "ring",
-        "particle": "adapt:umbra_wisp",
-        "radius": "$radius|0.6",
-        "points": 8,
-        "y": 0.1
+        "type": "point",
+        "particle": "adapt:stealth/smoke",
+        "count": 1,
+        "spread": 0.1,
+        "speed": 0.004
       }
     }
   ]

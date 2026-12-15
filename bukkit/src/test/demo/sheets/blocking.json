@@ -495,6 +495,8 @@
     "set": "sparring",
     "level": 5,
     "pre": [
+      "adaptqa demo preference {actor} adapt:blocking/tempered_guard shield-repair OFF",
+      "adaptqa demo preference {actor} adapt:blocking/tempered_guard armor-repair ON",
       "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:damage=200]",
       "item replace entity {actor} armor.feet with minecraft:iron_boots[minecraft:damage=150]",
       "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {NoAI:1b}",

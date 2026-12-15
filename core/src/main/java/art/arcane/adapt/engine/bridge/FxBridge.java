@@ -137,16 +137,23 @@ public final class FxBridge implements FxRuntime {
    */
   @Override
   public FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause) {
-    return Presentation.get(named(cue), () -> attach(owner, entity, cue, kind, cause, false), FxAttach.NONE);
+    return Presentation.get(named(cue), () -> attach(owner, entity, cue, kind, cause, Audience.ALL), FxAttach.NONE);
   }
 
   @Override
   public FxAttach attachOwn(ContentComponent owner, PlayerRef player, FxCue cue, FxKind kind) {
-    return Presentation.get(named(cue), () -> attach(owner, player, cue, kind, player, true), FxAttach.NONE);
+    return Presentation.get(named(cue), () -> attach(owner, player, cue, kind, player, Audience.SELF), FxAttach.NONE);
+  }
+
+  private enum Audience { ALL, SELF, COMPATIBLE }
+
+  @Override
+  public FxAttach attachForClients(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause) {
+    return Presentation.get(named(cue), () -> attach(owner, entity, cue, kind, cause, Audience.COMPATIBLE), FxAttach.NONE);
   }
 
   private FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause,
-                          boolean causeOnly) {
+                          Audience audience) {
     if (owner == null || entity == null || cue == null) {
       return FxAttach.NONE;
     }
@@ -158,7 +165,7 @@ public final class FxBridge implements FxRuntime {
       }
       args = event.args();
     }
-    if (FxModes.degraded(kind) || ClientUiService.tier() != ServerTier.MODDED
+    if (FxModes.degraded(kind) || (audience == Audience.COMPATIBLE ? !sendable(cue.id()) : ClientUiService.tier() != ServerTier.MODDED)
         || !(particlesAllowed(owner, kind, cause) || soundsAllowed(owner, kind, cause))) {
       return FxAttach.NONE;
     }
@@ -169,14 +176,15 @@ public final class FxBridge implements FxRuntime {
     int handle = HANDLES.incrementAndGet();
     FxFrame.CueAttach frame = new FxFrame.CueAttach(handle, cue.id(), skill(owner), entity.entityId(), args);
     List<UUID> viewers = new ArrayList<>();
-    for (PlayerRef player : causeOnly ? List.of(cause) : world.players()) {
+    for (PlayerRef player : audience == Audience.SELF ? List.of(cause) : world.players()) {
       UUID viewer = player.uuid();
       if (FidelityChannels.has(viewer, FidelityProtocol.FX_CUES)) {
         FidelityChannels.send(viewer, frame, FxPriority.GAMEPLAY);
         viewers.add(viewer);
       }
     }
-    return new Attached(handle, cue.id(), entity, List.copyOf(viewers));
+    return viewers.isEmpty() && audience == Audience.COMPATIBLE ? FxAttach.NONE
+        : new Attached(handle, cue.id(), entity, List.copyOf(viewers));
   }
 
   /** False outside FULL for aesthetic effects too: particles sent straight to the platform cannot follow the mode. */

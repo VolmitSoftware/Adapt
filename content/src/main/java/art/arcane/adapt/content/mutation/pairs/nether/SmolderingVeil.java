@@ -14,7 +14,6 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
-import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -91,11 +90,9 @@ public final class SmolderingVeil extends PairAbility<SmolderingVeil.Config> {
         (int) (millis / 50L), player).isPresent()) {
       return Outcome.lasting(player, (int) (millis / 50L));
     }
-    Looks.shell(this, center, radius, true, 24, new Rgb(120, 115, 110), FxKind.FUNCTIONAL, player);
-    fx(center.add(0D, 0.6D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
-        .burst(
-Particles.ASH, 12, radius * 0.5D)
-        .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.5F, 0.7F);
+    fx(center.add(0D, 0.42D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
+        .burst(Particles.ASH, 3, radius * 0.23D)
+        .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.22F, 0.88F);
     return Outcome.lasting(player, (int) (millis / 50L));
   }
 

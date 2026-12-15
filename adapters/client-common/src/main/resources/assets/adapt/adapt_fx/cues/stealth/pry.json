@@ -1,28 +1,12 @@
 {
-  "lifetime": 6,
+  "lifetime": 1,
   "steps": [
     {
       "at": 0,
-      "shape": {
-        "type": "arc",
-        "particle": "adapt:scuff",
-        "radius": 0.35,
-        "points": 8,
-        "span": 120
-      },
       "sound": {
         "id": "minecraft:block.tripwire.detach",
-        "volume": 0.6,
-        "pitch": 1.4
-      }
-    },
-    {
-      "at": 1,
-      "shape": {
-        "type": "point",
-        "particle": "adapt:steel_spark",
-        "count": 3,
-        "spread": 0.15
+        "volume": 0.28,
+        "pitch": 0.9
       }
     }
   ]

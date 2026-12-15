@@ -47,7 +47,6 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
   public static final long PARRY_WINDOW_MILLIS = 300L;
   private static final double FACING = 0.15D;
   private static final int PARRY_HITSTOP_TICKS = 3;
-  private static final double BASH_SHOCK_RADIUS = 3.0D;
   private static final Set<ShieldAbility<?>> ALL = ConcurrentHashMap.newKeySet();
   private static final Set<ShieldAbility<?>> WIDENERS = ConcurrentHashMap.newKeySet();
 
@@ -173,7 +172,6 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     }
     if (hooks.contains(Hook.BASH) && !e.isCancelled() && e.damager() instanceof PlayerRef striker
         && e.entity() instanceof LivingRef target && BlockingBulwarkBash.landed(striker, e) && getActiveLevel(striker) > 0) {
-      bashed(striker, target);
       onBash(striker, target, e);
     }
   }
@@ -247,13 +245,6 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
       args.entity("attacker", attacker.uuid());
     }
     GuardFx.accent(this, defender, BlockingDeclarations.CUE_PARRY, args.build(), defender);
-  }
-
-  /** The bash ripple ahead of the striker; nothing is drawn where shockwaves are not. */
-  private void bashed(PlayerRef striker, LivingRef target) {
-    GuardFx.shock(target.location(), BASH_SHOCK_RADIUS, 0.6D, striker);
-    GuardFx.accent(this, striker, BlockingDeclarations.CUE_BASH,
-        GuardFx.toward(target.location().position().subtract(striker.location().position())), striker);
   }
 
   /** A counter: the parried hit, the stacks it spent, and the damage its strike dealt. */

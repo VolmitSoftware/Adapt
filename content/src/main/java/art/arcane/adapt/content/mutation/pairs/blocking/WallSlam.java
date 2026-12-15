@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -69,10 +70,11 @@ public final class WallSlam extends ShieldAbility<WallSlam.Config> {
       }
       target.addEffect(EffectInstance.of(WEAKNESS, ticks, 1).withParticles(false));
     }, 1);
-    GuardFx.shock(target.location(), 1.5D, 0.5D, use.player());
-    GuardFx.cue(this, target.location().add(0, 1D, 0), BlockingDeclarations.CUE_STUN, GuardFx.args("ticks", ticks),
+    Vec3 push = target.location().position().subtract(use.player().location().position()).withY(0).normalize();
+    GuardFx.cue(this, target.location().add(push.multiply(.47D)).add(0, .72D, 0), BlockingDeclarations.CUE_STUN,
+        FxArgs.builder().vector("direction", push).build(),
         FxPriority.COMBAT, use.player(), (FxEmitter emitter) -> emitter
-            .burst(Particles.CRIT, 8, 0.3D)
+            .burst(Particles.CRIT, 3, 0.18D)
             .sound(Sounds.BLOCK_ANVIL_LAND, 0.6F, 0.9F));
     return Outcome.lasting(target, ticks);
   }

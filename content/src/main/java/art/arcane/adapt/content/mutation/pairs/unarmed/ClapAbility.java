@@ -65,12 +65,20 @@ public abstract class ClapAbility<C extends ClapAbility.Config> extends PairAbil
 
   /** Releases the clap's cone from the player with {@code extraForce} more push than the base clap. */
   protected final void release(PlayerRef player, double extraForce) {
+    wave.release(cone(player, extraForce, UnarmedShockwave.targetFxLimit(8)));
+  }
+
+  /** For claps with their own visuals, keep the same push without the burst or individual impact clouds. */
+  protected final void push(PlayerRef player) {
+    wave.push(cone(player, 0D, 0));
+  }
+
+  private UnarmedShockwave.Wave cone(PlayerRef player, double extraForce, int targetFxLimit) {
     Loc origin = player.location();
     int candidates = UnarmedShockwave.candidateLimit(UnarmedKit.MAX_CREATURES);
-    wave.release(new UnarmedShockwave.Wave(player, origin, origin.direction().normalize(), getConfig().range,
+    return new UnarmedShockwave.Wave(player, origin, origin.direction().normalize(), getConfig().range,
         getConfig().force + extraForce, getConfig().upwardForce, 0D, getConfig().coneDot, candidates,
-        UnarmedShockwave.affectedLimit(getConfig().maxPushed, candidates), UnarmedShockwave.targetFxLimit(8),
-        Set.of(player.uuid())));
+        UnarmedShockwave.affectedLimit(getConfig().maxPushed, candidates), targetFxLimit, Set.of(player.uuid()));
   }
 
   /** The creatures the clap would reach now, nearest first. */

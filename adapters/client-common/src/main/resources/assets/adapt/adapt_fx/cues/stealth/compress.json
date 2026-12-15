@@ -1,35 +1,12 @@
 {
-  "lifetime": 6,
+  "lifetime": 1,
   "steps": [
     {
       "at": 0,
-      "shape": {
-        "type": "burst",
-        "particle": "adapt:shade",
-        "count": 9,
-        "spread": 0.5
-      }
-    },
-    {
-      "at": 2,
-      "shape": {
-        "type": "burst",
-        "particle": "adapt:shade",
-        "count": 9,
-        "spread": 0.25
-      }
-    },
-    {
-      "at": 4,
-      "shape": {
-        "type": "point",
-        "particle": "adapt:impact_ring",
-        "count": 1
-      },
       "sound": {
         "id": "minecraft:block.metal.place",
-        "volume": 0.5,
-        "pitch": 1.4
+        "volume": 0.21,
+        "pitch": 1.21
       }
     }
   ]

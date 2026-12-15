@@ -2,10 +2,12 @@ package art.arcane.adapt.content.fx;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.RigTimeline;
+import art.arcane.adapt.api.fx.SurfaceProfile;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.Billboard;
 import art.arcane.adapt.platform.entity.display.Brightness;
@@ -100,9 +102,10 @@ public final class GearRigs {
     int count = Math.max(8, Math.min(28, (int) Math.round(Math.PI * 2D * to / 0.8D)));
     for (int index = 0; index < count; index++) {
       double angle = (Math.PI * 2D * index) / count;
+      double relief = SurfaceProfile.EARTH.height(index);
       block(motion, block, (double share) -> {
         double radius = from + ((to - from) * Ease.OUT_QUAD.apply(share));
-        double height = 0.5D * Math.sin(Math.PI * Math.min(1D, share * 1.15D));
+        double height = 0.5D * relief * Math.sin(Math.PI * Math.min(1D, share * 1.15D));
         return ringPose(angle, radius, count, height, 0.16D, UP);
       }, null);
     }
@@ -120,14 +123,15 @@ public final class GearRigs {
     int count = Math.max(6, Math.min(24, (int) Math.round(Math.PI * 2D * to / 0.7D)));
     for (int index = 0; index < count; index++) {
       double angle = (Math.PI * 2D * index) / count;
+      double relief = SurfaceProfile.FLAME.height(index);
       block(motion, block, (double share) -> {
         double radius = from + ((to - from) * Ease.OUT_QUAD.apply(share));
-        double tall = height * Math.sin(Math.PI * Math.min(1D, share * 1.1D));
+        double tall = height * relief * Math.sin(Math.PI * Math.min(1D, share * 1.1D));
         double arc = (Math.PI * 2D * radius) / count;
         Vec3 outward = new Vec3(Math.cos(angle), 0D, Math.sin(angle));
         Vec3 along = new Vec3(-Math.sin(angle), 0D, Math.cos(angle));
         return DisplayRig.pinned(outward.multiply(radius), DisplayRig.basis(along, UP, along.cross(UP)),
-            new Vec3(Math.max(0.05D, arc * 1.1D), Math.max(0.01D, tall), Math.max(0.05D, arc * 0.6D)), FOOT);
+            new Vec3(Math.max(0.05D, arc * (1 - SurfaceProfile.FLAME.gap())), Math.max(0.01D, tall), Math.max(0.05D, arc * 0.6D)), FOOT);
       }, LIT);
     }
     motion.start();
@@ -212,6 +216,38 @@ public final class GearRigs {
         double across = radius * 0.42D * profile * fade;
         return DisplayRig.pinned(out.multiply(radius - (across / 2D)), DisplayRig.basis(tangent, normal, tangent.cross(normal)),
             new Vec3((radius * width / panels) * 1.12D, 0.04D, Math.max(0.01D, across)), MIDDLE);
+      }, LIT);
+    }
+    motion.start();
+  }
+
+  /** An open, tapered stroke, in the plane of the hit or rising with a vapour trail. */
+  public static void stroke(BrushPath path, ContentComponent owner, Loc at, Vec3 normal, double from, double to,
+                            Id material, int ticks, FxKind kind, @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
+    RigTimeline motion = motion(owner, at, ticks, kind, cause, audience);
+    if (motion == null) {
+      return;
+    }
+    Vec3 up = unit(normal, UP);
+    Vec3 side = perpendicular(up);
+    Vec3 across = side.cross(up);
+    int pieces = 7;
+    for (int i = 0; i < pieces; i++) {
+      int index = i;
+      block(motion, material, share -> {
+        double radius = from + (to - from) * Ease.OUT_QUAD.apply(share);
+        double head = 0.38 + 0.62 * Ease.SMOOTH.apply(share * 1.55);
+        double tail = 0.68 * Ease.SMOOTH.apply((share - 0.42) / 0.58);
+        double step = (head - tail) / pieces;
+        Vec3 start = path.at(tail + step * index);
+        Vec3 end = path.at(tail + step * (index + 1));
+        Vec3 local = start.add(end).multiply(radius * 0.5);
+        Vec3 tip = end.subtract(start).multiply(radius);
+        Vec3 middle = side.multiply(local.x()).add(up.multiply(local.y())).add(across.multiply(local.z()));
+        Vec3 along = side.multiply(tip.x()).add(up.multiply(tip.y())).add(across.multiply(tip.z()));
+        double taper = Math.sin(Math.PI * (index + 0.5) / pieces);
+        double width = Math.max(0.001, 0.065 * taper * Math.sin(share * Math.PI));
+        return DisplayRig.pinned(middle, upTo(along), new Vec3(width, along.length() * 1.06, width), MIDDLE);
       }, LIT);
     }
     motion.start();

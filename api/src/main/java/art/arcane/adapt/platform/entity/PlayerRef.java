@@ -26,6 +26,13 @@ import java.util.function.Consumer;
  */
 @ApiStatus.AvailableSince("1.0.0")
 public interface PlayerRef extends LivingRef {
+  /**
+   * Sends the owner their current display health as entity data. A subsequent vanilla health update with
+   * that value will update the HUD without starting a second, client-side hurt animation.
+   */
+  default void syncHealthMetadata() {
+  }
+
   /** Account name; safe on any thread. */
   String name();
 
@@ -111,6 +118,14 @@ public interface PlayerRef extends LivingRef {
    * the client at once. False when the platform cannot.
    */
   boolean sendVerticalMotion(double verticalVelocity);
+
+  /**
+   * Sends an impulse for the mount this player steers directly to the controlling client.
+   * Returns false if this client does not control the mount or the platform cannot send it.
+   */
+  default boolean sendMountMotion(EntityRef mount, Vec3 velocity) {
+    return false;
+  }
 
   /**
    * Resends this client's block tags with {@code block} removed from {@code minecraft:climbable}, or the server's

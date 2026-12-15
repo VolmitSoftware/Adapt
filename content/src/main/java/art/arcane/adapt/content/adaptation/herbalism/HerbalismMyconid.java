@@ -77,12 +77,10 @@ public class HerbalismMyconid extends SimpleAdaptation<HerbalismMyconid.Config> 
     if (e.recipeKind() == CraftItemEvent.RecipeKind.SHAPELESS && Id.adapt(RECIPE_KEY).equals(e.recipeKey())) {
       addStat(p, "herbalism.myconid.mycelium-crafted", 1);
       if (statOf(p, "herbalism.myconid.mycelium-crafted") == 1) {
-        HerbalismFidelity.cue(this, p.location().add(0, 1, 0), "first_craft", FxArgs.builder().integer("kind", 2).build(),
+        HerbalismFidelity.cue(this, p.location(), "mycelium", FxArgs.EMPTY,
             FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-                .column(Particles.END_ROD, 6, 1.4D)
-                .particle(Particles.SPORE_BLOSSOM_AIR, 6, 0, 0.6D, 0, 0.45D, 0.02D)
-                .particle(Particles.CRIMSON_SPORE, 4, 0, 0.5D, 0, 0.4D, 0.02D)
-                .chord(Sounds.BLOCK_FUNGUS_PLACE, 0.6F, 0.8F, Sounds.ENTITY_PLAYER_LEVELUP, 0.4F, 1.5F));
+                .particle(Particles.CRIMSON_SPORE, 3, -0.18, 0.07, 0.12, 0.11, 0.01)
+                .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.23F, 0.76F));
       }
     }
   }

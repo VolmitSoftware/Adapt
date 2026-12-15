@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -611,7 +612,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
   void emitRicochetFx(PlayerRef cause, Loc hitCenter, RicochetTransition transition) {
     Vec3 reflected = transition.direction();
     int count = transition.count();
-    GearRigs.halo(this, hitCenter, reflected, 0.2D, 0.4D + (count * 0.15D), GearRigs.WARD, 6, FxKind.AESTHETIC, cause, GearRigs.EVERYONE);
+    GearRigs.stroke(BrushPath.CUT, this, hitCenter, reflected, 0.2D, 0.4D + (count * 0.15D), GearRigs.WARD, 6, FxKind.AESTHETIC, cause, GearRigs.EVERYONE);
     GearRigs.streak(this, hitCenter, hitCenter.position().add(reflected.multiply(1.2D)), GearRigs.WARD, 0.06D, 5, FxKind.AESTHETIC, cause,
         GearRigs.EVERYONE);
     fx(hitCenter, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
@@ -641,7 +642,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
       return;
     }
     addStat(player, "ranged.ricochet-bolt.ricochet-kills", 1);
-    AdaptApi.scheduler().runAt(deathLocation, () -> GearRigs.halo(this, deathLocation.add(0D, 0.1D, 0D), Vec3.UP, 0.3D, 1.1D,
+    AdaptApi.scheduler().runAt(deathLocation, () -> GearRigs.stroke(BrushPath.CUT, this, deathLocation.add(0D, 0.1D, 0D), Vec3.UP, 0.3D, 1.1D,
         GearRigs.glass(new Rgb(90, 220, 230)), 9, FxKind.AESTHETIC, player, GearRigs.EVERYONE));
     AdaptApi.scheduler().runAt(deathLocation, () -> fx(deathLocation, FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .burst(Particles.FIREWORK, 8, 0.3D)

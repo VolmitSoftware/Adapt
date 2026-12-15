@@ -221,7 +221,9 @@ class HudRendererTest {
         HudFakes.Draw draw = new HudFakes.Draw(640, 360, 3.0, false);
         com.sun.management.ThreadMXBean threads = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
         long thread = Thread.currentThread().getId();
-        for (int frame = 0; frame < 200; frame++) {
+        // Warm up the allocation counter and the render path before measuring steady-state frames.
+        threads.getThreadAllocatedBytes(thread);
+        for (int frame = 0; frame < 2_000; frame++) {
             renderer.render(draw, layout);
         }
         long before = threads.getThreadAllocatedBytes(thread);

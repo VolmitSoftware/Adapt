@@ -8,7 +8,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -46,7 +46,7 @@ public final class SwingingDecoy extends PairAbility<SwingingDecoy.Config> {
       return;
     }
     if (fire(hit.owner(), hit.attacker(), hit.decoy().location(), false)) {
-      StealthKit.swingBack(hit.decoy(), Hand.MAIN_HAND);
+      StealthKit.swingBack(hit, Hand.MAIN_HAND);
     }
   }
 
@@ -59,7 +59,7 @@ public final class SwingingDecoy extends PairAbility<SwingingDecoy.Config> {
     double fist = owner.attributeValue(Attributes.ATTACK_DAMAGE);
     use.target().damage(fist * byLevel(getConfig().fistShareByLevel, use.level()), owner);
     cue(use.target().location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("decoy_counter")), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
-        (FxEmitter fx) -> fx.burst(Particles.CRIT, 6, 0.3D));
+        (FxEmitter fx) -> fx.sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.4F, 1.15F));
     return Outcome.INSTANT;
   }
 

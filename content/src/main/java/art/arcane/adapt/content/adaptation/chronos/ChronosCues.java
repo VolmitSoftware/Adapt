@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
+import art.arcane.adapt.content.fx.GearRigs;
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.PackLook;
@@ -42,6 +44,11 @@ public final class ChronosCues {
   public static final Id STASIS_CAST = cue("stasis_cast");
   public static final Id STASIS_END = cue("stasis_end");
   public static final Id STASIS_BUBBLE = cue("stasis_bubble");
+  public static final Id FROZEN_CAST = cue("frozen_cast");
+  public static final Id FROZEN_END = cue("frozen_end");
+  public static final Id FROZEN_FIELD = cue("frozen_field");
+  public static final Id FROZEN_EDGE = cue("frozen_edge");
+  public static final Id FROZEN_GRIP = cue("frozen_grip");
   public static final Id FREEZE = cue("freeze");
   public static final Id ECHO = cue("echo");
   public static final Id REWIND = cue("rewind");
@@ -76,7 +83,8 @@ public final class ChronosCues {
   public static final Id SLEEP_DAWN = cue("sleep_dawn");
   public static final Id SURVIVAL_MARK = cue("survival_mark");
   public static final List<Id> ALL = List.of(ACCEL, GROWTH, BOTTLE_EMPTY, BOTTLE_FULL, SAND_POUR, SLOWED, ROOT, RECALL,
-      TIME_BOMB, TIME_BOMB_FIELD, TIME_BOMB_END, STASIS_CAST, STASIS_END, STASIS_BUBBLE, FREEZE, ECHO, REWIND, REWIND_MARK, DEBT, OVERTIME, AURA, HOURGLASS,
+      TIME_BOMB, TIME_BOMB_FIELD, TIME_BOMB_END, STASIS_CAST, STASIS_END, STASIS_BUBBLE, FREEZE,
+      FROZEN_CAST, FROZEN_END, FROZEN_FIELD, FROZEN_EDGE, FROZEN_GRIP, ECHO, REWIND, REWIND_MARK, DEBT, OVERTIME, AURA, HOURGLASS,
       SLOWFALL, DEJAVU, RESTORE, ECHO_STRIKE, LONG_UNDO, LONG_UNDO_BLOCK, OVERCLOCK, PAUSED_POTIONS, RECALL_BLINK, REWOUND_COMPANION,
       SEASON_TURN, REWIND_TRAIL, REWIND_ARRIVE, REWIND_FIZZLE, REWIND_TRACE, OVERCLOCK_GOLEM, POCKET_DRIFT, OVERTIME_STRETCH,
       ECHO_TRAIL, RECALL_SHARDS, TREE_FLOURISH, FIELD_LATTICE, STASIS_SHELL, SLEEP_DAWN, SURVIVAL_MARK);
@@ -84,7 +92,7 @@ public final class ChronosCues {
   /** The cues of the pair abilities Chronos leads, named after the ability and, for a second moment, after it. */
   public static final List<Id> PAIRS = names("arrow_stop", "back_to_the_wound", "borrowed_airtime", "borrowed_breath",
       "echoed_deaths", "escape_hour", "escape_hour_trail", "frozen_prey", "guarded_debt", "hanging_draw",
-      "held_bleed", "held_bleed_release", "held_combo", "held_fireballs", "hidden_debt", "hourglass_shelter",
+      "held_bleed", "held_bleed_release", "held_combo", "held_fireballs", "hourglass_shelter",
       "last_second_parry", "lava_hover", "mended_moment", "patina_clock", "pearl_stasis", "petrified_bark",
       "petrified_bark_sunder", "punch_interest", "recall_grip", "recall_roster", "rewound_stride", "rewound_throw",
       "second_look", "seen_this_shot", "shattered_stillness", "shield_bubble", "stalled_graves", "stopped_tide",
@@ -105,17 +113,17 @@ public final class ChronosCues {
 
   /** For viewers without cues: a ring of sand thrown out along the ground from radius {@code from} to {@code to}. */
   public static void sandRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double from, double to) {
-    SigilRig.ring(owner, at, FxKind.AESTHETIC, cause, SAND, 10, from, to, 10);
+    GearRigs.stroke(BrushPath.CUT, owner, at, Vec3.UP, from, to, SAND, 10, FxKind.AESTHETIC, cause, GearRigs.FALLBACK);
   }
 
   /** For viewers without cues: amethyst shards that burst out of a broken stillness from {@code from} to {@code to}. */
   public static void shatterRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double from, double to) {
-    SigilRig.ring(owner, at, FxKind.AESTHETIC, cause, AMETHYST, 16, from, to, 12);
+    GearRigs.stroke(BrushPath.CUT, owner, at, Vec3.UP, from, to, AMETHYST, 12, FxKind.AESTHETIC, cause, GearRigs.FALLBACK);
   }
 
   /** For viewers without cues: a rim of stilled water at {@code radius} that sets and slowly thins. */
   public static void tideRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius) {
-    SigilRig.ring(owner, at, FxKind.AESTHETIC, cause, STILL_WATER, 20, radius * 0.92D, radius, 18);
+    GearRigs.stroke(BrushPath.FOAM, owner, at, Vec3.UP, radius * 0.92D, radius, STILL_WATER, 18, FxKind.AESTHETIC, cause, GearRigs.FALLBACK);
   }
 
   /** For viewers without cues: a shell of sand glass that swells to {@code radius} round {@code at} and draws back. */
@@ -128,7 +136,7 @@ public final class ChronosCues {
    * once over {@code ticks}, with the twelve hour marks set round them.
    */
   public static void clockRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius, int ticks) {
-    SigilRig.marks(owner, at, FxKind.AESTHETIC, cause, BRASS, 12, radius * 1.1D, radius * 1.2D, ticks);
+    GearRigs.stroke(BrushPath.WISP, owner, at, Vec3.UP, radius * 1.1D, radius * 1.2D, BRASS, ticks, FxKind.AESTHETIC, cause, GearRigs.FALLBACK);
     DisplayRig rig = at == null ? null
         : DisplayRig.open(owner, at, 48D, ticks + 20, FxKind.AESTHETIC, cause, PackLook::plainViewer);
     if (rig == null) {
@@ -187,7 +195,7 @@ public final class ChronosCues {
   /** For viewers without cues: twelve brass hour marks on the ground that run from radius {@code from} to {@code to}. */
   public static void marksRig(ContentComponent owner, Loc at, FxKind kind, @Nullable PlayerRef cause, double from,
                               double to) {
-    SigilRig.marks(owner, at, kind, cause, BRASS, 12, from, to, 10);
+    GearRigs.stroke(BrushPath.WISP, owner, at, Vec3.UP, from, to, BRASS, 10, kind, cause, GearRigs.FALLBACK);
   }
 
   /** For viewers without cues: a copper rod that shoots up from {@code at} to {@code height} and thins away. */

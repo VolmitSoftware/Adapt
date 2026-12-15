@@ -5,7 +5,9 @@ import art.arcane.adapt.api.motion.Turn;
 import art.arcane.adapt.client.protocol.fidelity.MotionFrame;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.optics.crossing.GravityEase;
 import art.arcane.optics.crossing.GravityFrame;
+import art.arcane.optics.gravity.GravityRuntime;
 import art.arcane.optics.crossing.GravityLedger;
 import art.arcane.optics.crossing.GravityRotations;
 import art.arcane.optics.frame.AxisPermutation;
@@ -19,6 +21,27 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ModGravityPortTest {
+    @Test
+    void animatedTurnsAndReturnsCarryTheViewWithTheBody() {
+        assertEquals(GravityRuntime.DEFAULT, ModGravityPort.turnFlags(0));
+        assertEquals(GravityRuntime.FIT, ModGravityPort.turnFlags(8));
+        for (Turn turn : Turn.values()) {
+            Face target = ModGravityPort.target(turn, Face.S);
+            GravityFrame wall = GravityLedger.apply(GravityFrame.WORLD, GravityLedger.LOCAL,
+                ModGravityPort.rotationTo(target, Face.S));
+            GravityEase out = new GravityEase(GravityFrame.WORLD, wall, 10, 8);
+            GravityEase home = new GravityEase(wall, GravityFrame.WORLD, 18, 8);
+            assertEquals(0, out.rotation(10).angle(), 1E-6);
+            assertEquals(Math.PI / 2, out.rotation(18).angle(), 1E-6);
+            assertEquals(out.rotation(18).angle(), home.rotation(18).angle(), 1E-6);
+            for (int tick = 0; tick < 8; tick++) {
+                assertTrue(out.rotation(10 + tick).angle() < out.rotation(11 + tick).angle());
+                assertTrue(home.rotation(18 + tick).angle() > home.rotation(19 + tick).angle());
+            }
+            assertEquals(0, home.rotation(26).angle(), 1E-6);
+        }
+    }
+
     @Test
     void facingSnapsYawToTheNearestQuarter() {
         assertEquals(Face.S, ModGravityPort.facing(10.0F));

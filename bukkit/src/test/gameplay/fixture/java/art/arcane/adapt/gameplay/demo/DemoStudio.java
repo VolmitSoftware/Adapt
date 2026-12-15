@@ -21,6 +21,8 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.AbstractSkeleton;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -54,6 +56,12 @@ public final class DemoStudio implements Listener {
 
     private final Plugin plugin;
     private final Set<UUID> sparringIds = new HashSet<>();
+    // Shots can temporarily change base attributes, including speed for a slow dodge demonstration.
+    // Preserve this player's original bases so a failed or interrupted take cannot contaminate later shots.
+    private static final List<Attribute> SCENE_ATTRIBUTES = List.of(Attribute.MOVEMENT_SPEED, Attribute.KNOCKBACK_RESISTANCE,
+            Attribute.EXPLOSION_KNOCKBACK_RESISTANCE, Attribute.ATTACK_SPEED, Attribute.BLOCK_BREAK_SPEED,
+            Attribute.BLOCK_INTERACTION_RANGE, Attribute.FALL_DAMAGE_MULTIPLIER, Attribute.LUCK, Attribute.MAX_HEALTH, Attribute.SCALE);
+    private final Map<UUID, Map<Attribute, Double>> actorBases = new HashMap<>();
     private final Map<UUID, Set<PlateSearch.Candidate>> rejectedSites = new HashMap<>();
     private World world;
     private boolean plated;
@@ -142,8 +150,9 @@ public final class DemoStudio implements Listener {
         GolemancyDemoFixtures.Cleared cleared = GolemancyDemoFixtures.clearDemoState(world, plateBox());
         reset();
         resetGameRules();
+        // An unavailable set (e.g. a shaft below world minimum) must not poison the next reset.
+        next.build(world, originX, originY, originZ);
         current = next;
-        current.build(world, originX, originY, originZ);
         return "ADAPT_QA DEMO SET " + name + " " + json(current, cleared);
     }
 
@@ -157,9 +166,20 @@ public final class DemoStudio implements Listener {
         for (PotionEffect effect : player.getActivePotionEffects()) {
             player.removePotionEffect(effect.getType());
         }
+        Map<Attribute, Double> bases = actorBases.computeIfAbsent(player.getUniqueId(), ignored -> new HashMap<>());
+        for (Attribute attribute : SCENE_ATTRIBUTES) {
+            AttributeInstance instance = player.getAttribute(attribute);
+            if (instance != null) {
+                double base = bases.computeIfAbsent(attribute, ignored -> instance.getBaseValue());
+                if (instance.getBaseValue() != base) {
+                    instance.setBaseValue(base);
+                }
+            }
+        }
         player.setFoodLevel(20);
         player.setSaturation(20f);
         player.setHealth(Objects.requireNonNull(player.getAttribute(FixtureVersion.MAX_HEALTH)).getValue());
+        player.setAbsorptionAmount(0D);
         player.setFallDistance(0f);
         hideNameTag(player);
         player.teleport(absolute(opponent ? current.opponentStart() : current.actorStart()));
@@ -327,6 +347,11 @@ public final class DemoStudio implements Listener {
 
     private void resetGameRules() {
         FixtureVersion.resetPlateRules(world, RANDOM_TICK_SPEED);
+        if (world.getEnvironment() == World.Environment.NORMAL) {
+            world.setTime(6000);
+        }
+        world.setStorm(false);
+        world.setThundering(false);
     }
 
     private BoundingBox plateBox() {

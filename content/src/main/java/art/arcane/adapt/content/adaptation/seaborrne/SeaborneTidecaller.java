@@ -27,6 +27,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -41,8 +44,6 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.content.fx.ElementLooks;
-import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
@@ -58,7 +59,6 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -82,7 +82,6 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
   public static final PlayerPreference<CommonPreferences.Toggle> RAIN = CommonPreferences.toggle("rain", Text.key("adapt.seabornetidecaller.preferences.preference_rain"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> FLAT = CommonPreferences.toggle("flat", Text.key("adapt.seabornetidecaller.preferences.preference_flat"), CommonPreferences.Toggle.OFF);
 
-  private static final Rgb WAKE = new Rgb(159, 232, 255);
   private static final Id HEART_OF_THE_SEA = Id.minecraft("heart_of_the_sea");
 
   private final Cooldowns fizzleThrottle = cooldowns();
@@ -323,33 +322,11 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
 
       boolean wasSwimming = p.isSwimming();
       double dashDistance = getDashDistance(level);
-      Loc launch = p.location();
-      int fan = (int) Math.min(20L, 12L + Math.round(dashDistance));
-
-      Loc chest = launch.add(0D, 1.0D, 0D);
-      Looks.tether(this, chest, chest.add(direction.normalize().multiply(Math.min(4.0D, dashDistance * 0.4D))), 10, WAKE,
-          FxKind.AESTHETIC, p);
-      fx(chest, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-          .particle(Particles.SPLASH, Math.max(6, fan / 2), 0D, 0.2D, 0D, 0.35D, 0.05D)
-          .particle(Particles.BUBBLE, 10, 0D, 0.2D, 0D, 0.35D, 0.05D)
-          .dustBurst(6, 0.4D, 1.0F)
-          .chord(Sounds.ITEM_TRIDENT_RIPTIDE_2, 0.75F, 1.2F, Sounds.ENTITY_DOLPHIN_SPLASH, 0.5F, 0.9F);
       if (getConfig().useVelocityDash) {
+        Loc launch = p.location();
         applyVelocityDash(p, direction, level);
-        Loc target = p.location()
-            .add(direction.multiply(Math.max(0.35D, dashDistance * 0.35D)));
-        timeline(p, FxKind.AESTHETIC, p)
-            .duration(8)
-            .priority(FxPriority.TRAIL)
-            .cullRadius(32)
-            .frame((f, tick, progress) -> {
-              f.particle(Particles.BUBBLE, 3, 0D, 1.0D, 0D, 0.15D, 0.02D);
-              if ((tick & 1) == 0) {
-                f.particle(Particles.SPLASH, 2, 0D, 1.0D, 0D, 0.1D, 0.02D);
-              }
-            })
-            .start();
-        finishSuccessfulDash(p, target, wasSwimming, dashDistance, level);
+        dashWake(p, launch, direction);
+        finishSuccessfulDash(p, wasSwimming, level);
         return;
       }
 
@@ -359,12 +336,12 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
         fizzle(p);
         return;
       }
-      startTeleportDash(p, origin, target, wasSwimming, dashDistance, level);
+      startTeleportDash(p, origin, target, wasSwimming, level);
     });
   }
 
   private void startTeleportDash(PlayerRef p, Loc origin, Loc target, boolean wasSwimming,
-                                 double dashDistance, int level) {
+                                 int level) {
     UUID playerId = p.uuid();
     if (!teleportDashes.add(playerId)) {
       return;
@@ -385,11 +362,11 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
       return;
     }
     teleport.whenComplete((success, failure) ->
-        completeTeleportDash(p, playerId, origin, wasSwimming, dashDistance, level, success, failure));
+        completeTeleportDash(p, playerId, origin, wasSwimming, level, success, failure));
   }
 
   private void completeTeleportDash(PlayerRef p, UUID playerId, Loc origin, boolean wasSwimming,
-                                    double dashDistance, int level,
+                                    int level,
                                     Boolean success, Throwable failure) {
     if (failure != null) {
       AdaptApi.log().error("Seaborne Tidecaller teleport dash failed for " + playerId + ".", null);
@@ -409,7 +386,6 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
         playerId,
         origin,
         wasSwimming,
-        dashDistance,
         level
     ))) {
       teleportDashes.remove(playerId);
@@ -419,28 +395,32 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
   }
 
   private void finishTeleportDashOwned(PlayerRef p, UUID playerId, Loc origin,
-                                       boolean wasSwimming, double dashDistance, int level) {
+                                       boolean wasSwimming, int level) {
     teleportDashes.remove(playerId);
     if (!p.isOnline() || !isRuntimeRegistered() || getActiveLevel(p) <= 0) {
       return;
     }
     Loc actualTarget = p.location();
     applyDashMomentum(p, origin, actualTarget);
-    Looks.tether(this, origin.add(0D, 1.0D, 0D), actualTarget.add(0D, 1.0D, 0D), 12, WAKE, FxKind.AESTHETIC, p);
-    finishSuccessfulDash(p, actualTarget, wasSwimming, dashDistance, level);
+    dashWake(p, origin, actualTarget.position().subtract(origin.position()).normalize());
+    finishSuccessfulDash(p, wasSwimming, level);
   }
 
-  private void finishSuccessfulDash(PlayerRef p, Loc target, boolean wasSwimming,
-                                    double dashDistance, int level) {
+  private void dashWake(PlayerRef player, Loc origin, Vec3 direction) {
+    cue(origin, new FxCue(SeaborneDeclarations.Cues.TIDE_DASH, FxArgs.builder().vector("direction", direction).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter wake) -> {
+          Vec3 side = new Vec3(-direction.z(), 0, direction.x());
+          for (int i = 0; i < 7; i++) {
+            double t = i / 6D;
+            Vec3 point = direction.multiply(-1.7D * t).add(side.multiply(.35D * Math.sin(4.7D * t)));
+            wake.particle(Particles.SPLASH, 1, point.x(), .85D + point.y() - .45D * t, point.z(), .02D, .025D);
+          }
+          wake.chord(Sounds.ITEM_TRIDENT_RIPTIDE_2, .55F, 1.2F, Sounds.ENTITY_DOLPHIN_SPLASH, .35F, .9F);
+        });
+  }
+
+  private void finishSuccessfulDash(PlayerRef p, boolean wasSwimming, int level) {
     preserveSwimStateAfterDash(p, wasSwimming);
-
-    double arrivalRadius = Math.min(1.6D, 0.6D + (dashDistance * 0.08D));
-    fx(target.add(0D, 1.0D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-        .particle(Particles.SPLASH, 24, 0D, 0D, 0D, 0.35D, 0.08D)
-        .particle(Particles.BUBBLE, 14, 0D, 0D, 0D, 0.4D, 0.05D)
-        .chord(Sounds.ENTITY_DOLPHIN_SPLASH, 0.65F, 1.15F, Sounds.ENTITY_PLAYER_SPLASH, 0.5F, 1.1F);
-    ElementLooks.splash(this, target, arrivalRadius * 0.6D, 1.1D, 12, FxKind.AESTHETIC, p);
-
     settle(p, level);
   }
 

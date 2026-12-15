@@ -3,6 +3,11 @@ package art.arcane.adapt.client.fx.cues;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.platform.value.Vec3;
 
+import static art.arcane.adapt.client.fx.cues.TimeThreads.HONEY;
+import static art.arcane.adapt.client.fx.cues.TimeThreads.ICE;
+import static art.arcane.adapt.client.fx.cues.TimeThreads.INK;
+import static art.arcane.adapt.client.fx.cues.TimeThreads.draw;
+
 /** Chronos pair cues that run something backward: replayed paths, recalled mobs and gear put back the way it was. */
 final class ChronosUndoPairCues {
     private ChronosUndoPairCues() {
@@ -21,7 +26,7 @@ final class ChronosUndoPairCues {
         cues.cue("unworn_shield", 1, ChronosUndoPairCues::unwornShield);
     }
 
-    /** Back to the Wound: afterimages run back along the mob's path and a ring sets at the wound. */
+    /** A loose stitch tightens across the old wound when the mob arrives. */
     private static void backToTheWound(CueKit k) {
         Vec3 from = k.anchor();
         Vec3 wound = from.add(ChronosArt.path(k));
@@ -30,20 +35,21 @@ final class ChronosUndoPairCues {
             k.sound("minecraft:block.amethyst_block.chime", 0.5D, 0.5D);
         }
         if (k.at(4)) {
-            ChronosArt.dial(k, wound.add(0.0D, 0.05D, 0.0D), 0.45D, 0.0D);
+            draw(k, wound, 0xE79985, 0.5, 8, 0.055, -8,3,2, -3,0,4, -5,-2,3, 4,1,4, 2,-2,3, 6,0,0);
             k.sound("minecraft:block.amethyst_block.resonate", 0.6D, 0.8D);
         }
     }
 
-    /** Echoed Deaths: the replayed corpse goes off in a burst of sand with a ring over the ground. */
+    /** A lost breath sinks back into the place the corpse fell. */
     private static void echoedDeaths(CueKit k) {
-        ChronosArt.sandPop(k, k.at(0.0D, 0.4D, 0.0D), 0.2D, 1.0D);
-        ChronosArt.dial(k, k.anchor(), 1.0D, 0.05D);
+        draw(k, k.anchor(), INK, 1.15, 15, 0.101, 6,14,-1, -1,11,2, -3,6,0, 3,5,1, 1,2,0, 0,0,0);
+        ChronosArt.sandFall(k, k.at(0, 0.45, 0), 3, 0.13);
         k.sound("minecraft:entity.generic.explode", 0.45D, 1.6D);
     }
 
-    /** Mended Moment: the repair's sound; the shimmer layer shows it. */
-    private static void mendedMoment(CueKit k) {
+    /** A single loose strand tucks its cut end in. */
+    static void mendedMoment(CueKit k) {
+        draw(k, k.anchor(), HONEY, 0.39, 10, 0.033, -7,-2,0, 1,1,2, 5,4,1, 4,5,-1, 1,1,2, 3,-1,1);
         k.sound("minecraft:block.amethyst_block.chime", 0.4D, 0.9D);
         k.sound("minecraft:block.anvil.use", 0.3D, 1.6D);
     }
@@ -61,23 +67,22 @@ final class ChronosUndoPairCues {
         }
     }
 
-    /**
-     * Recall Roster: rune rings climb the golem as far as its restored health ({@code health}, 0 to 1).
-     */
+    /** Irregular rivet seams rejoin up to the restored fraction of the golem. */
     private static void recallRoster(CueKit k) {
         double health = Math.max(0.0D, Math.min(1.0D, k.number("health", 1.0D)));
-        int rings = Math.max(1, (int) Math.ceil(5.0D * health));
-        if (k.age() < rings) {
-            ChronosArt.dial(k, k.at(0.0D, -0.9D + k.age() * 0.4D, 0.0D), 0.55D, 0.0D);
-        }
         if (k.at(0)) {
+            for (int sign : new int[]{-1, 1}) {
+                draw(k, k.at(0.46 * sign, -0.85, 0), HONEY, 1, 11 + sign, 0.054,
+                        0,0,2, sign,3,3, -sign,5,4, sign,(int) (6 + health * 6),3, 0,(int) (7 + health * 11),2);
+            }
             k.sound("minecraft:entity.iron_golem.repair", 0.5D, 1.4D);
         }
     }
 
-    /** Rewound Stride: a brass blade ring pulls in on the feet as the run-up comes back. */
+    /** Two footprints gather backwards toward the toes. */
     private static void rewoundStride(CueKit k) {
-        MeshArt.ring(k, ChronosArt.BLADE_BAND, k.at(0.0D, 0.03D, 0.0D), 1.3D, -0.12D, 0.25D, 8, 0xFFFFFF);
+        draw(k, k.anchor(), HONEY, 0.86, 9, 0.062, -3,1,14, -2,1,9, -3,2,4, -2,1,0);
+        draw(k, k.anchor(), ICE, 0.65, 7, 0.048, 4,1,10, 4,2,7, 2,1,1);
         k.sound("minecraft:entity.breeze.slide", 0.5D, 1.3D);
     }
 
@@ -86,9 +91,9 @@ final class ChronosUndoPairCues {
         k.sound("minecraft:item.trident.return", 0.6D, 1.3D);
     }
 
-    /** Second Look: one rune ring marks the searched circle; the outlines show what it found. */
+    /** A searching glint skips between uneven patches of ground. */
     private static void secondLook(CueKit k) {
-        ChronosArt.dial(k, k.at(0.0D, 0.2D, 0.0D), 2.5D, 0.0D);
+        draw(k, k.anchor(), ICE, 1.15, 16, 0.054, -15,1,6, -8,5,9, -3,1,13, 6,4,14, 12,1,11, 18,3,3);
         k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.4D);
     }
 

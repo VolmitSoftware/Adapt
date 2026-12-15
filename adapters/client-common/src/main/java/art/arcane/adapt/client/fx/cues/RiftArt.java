@@ -1,27 +1,29 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.Ease;
+import art.arcane.adapt.api.fx.FxPiece;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 
-/** The shapes every Rift cue is drawn from, so the skill keeps one look: tears, cracks, shards, threads and rings. */
+/** The shapes every Rift cue is drawn from, so the skill keeps one look: tears, cracks, shards and threads. */
 final class RiftArt {
     static final String SHARD = "adapt:rift_shard";
     static final String MOTE = "adapt:void_mote";
     static final String THREAD = "adapt:thread";
     static final String RIBBON = "adapt:shade_ribbon";
     static final String IMPACT = "adapt:impact_ring";
-    private static final Id RING_BAND = Shells.texture("gate_ring");
     private static final Id TEAR_CARD = Shells.texture("rift_tear");
     private static final Id CRACK_CARD = Shells.texture("rift_crack");
     private static final Id THREAD_TUBE = Shells.texture("rift_thread");
     private static final int TEAR_LINGER = 5;
     private static final int THREAD_LINGER = 6;
     private static final double THREAD_RADIUS = 0.035D;
-    private static final int RING_TICKS = 9;
-    private static final double RING_WIDTH = 0.25D;
     static final Rgb VOID = new Rgb(120, 60, 200);
     static final Rgb AMBER = Rgb.of(0xE0A030);
     static final Rgb CHORUS = Rgb.of(0xB070C8);
@@ -57,7 +59,35 @@ final class RiftArt {
     /** As {@link #tear}, its lips tinted {@code tint}. */
     static void tear(CueKit k, Vec3 center, Vec3 facing, double height, double width, double open, int tint) {
         Vec3 across = CueKit.side(unit(CueKit.flat(facing), new Vec3(0.0D, 0.0D, 1.0D)));
+        Vec3 depth = across.cross(Vec3.UP).multiply(Math.min(width * 0.24D, height * 0.08D) * open);
+        MeshArt.lens(k, TEAR_CARD, center.subtract(depth), Vec3.UP, across, height * 0.88D, width * 0.82D,
+                open, TEAR_LINGER, 0x562C91, 0.82D);
         MeshArt.lens(k, TEAR_CARD, center, Vec3.UP, across, height, width, open, TEAR_LINGER, tint, 0.95D);
+    }
+
+    /** A split with two offset lips. Its narrow ends stay pinned as the middle pulls apart. */
+    static void blink(CueKit k, Vec3 center, Vec3 heading) {
+        Vec3 right = heading.cross(Vec3.UP).normalize();
+        Vec3 normal = right.cross(Vec3.UP);
+        Quat face = DisplayRig.basis(right, Vec3.UP, normal);
+        for (int side : new int[]{-1, 1}) {
+            k.flourish(10, age -> {
+                double open = aperture(age);
+                Vec3 offset = right.multiply(side * 0.41D * open).add(normal.multiply(side * open * 0.1D));
+                Transform lip = new Transform(offset, face, new Vec3(0.11D * open, 1.52D * open, 0.07D), Quat.IDENTITY);
+                return WorldMeshes.piece(center, FxPiece.SEAM, lip).tint(side < 0 ? 0xC88BFF : 0x9062EB).alpha(open);
+            });
+        }
+        k.flourish(10, age -> {
+            double open = aperture(age);
+            return WorldMeshes.card(TEAR_CARD, center.subtract(normal.multiply(0.16D * open)),
+                    new double[]{0.01D, 0.24D * open, 0.43D * open, 0.26D * open, 0.01D},
+                    new double[]{1.05D, 0.58D, 0, -0.61D, -1.05D}).across(right).alpha(open);
+        });
+    }
+
+    private static double aperture(int age) {
+        return Ease.OUT_QUAD.apply((age + 1) / 3D) * Ease.SMOOTH.apply((10 - age) / 4D);
     }
 
     /** A level tear lying flat, as a hole opening in the ground or overhead. */
@@ -101,25 +131,5 @@ final class RiftArt {
     /** A void slash: a level arc of {@code degrees} at {@code radius} round {@code center}, centred on {@code facing}. */
     static void slash(CueKit k, Vec3 center, Vec3 facing, double radius, double degrees, int tint) {
         MeshArt.slash(k, THREAD_TUBE, center, facing, radius, degrees, 0.24D, 7, tint);
-    }
-
-    /** A shock wave: a ring of ender eyes at {@code radius} racing outward at {@code outward} with a few shards lifting off it. */
-    static void wave(CueKit k, Vec3 center, double radius, int points, double outward) {
-        ring(k, center, radius, outward);
-        k.ring(k.brush(SHARD), center, radius, Math.max(3, points / 4), outward, 0.04D);
-    }
-
-    /**
-     * A level ring of the rift's eye band at {@code radius} that runs {@code outward} blocks a tick, inward when
-     * negative, and fades as it goes.
-     */
-    static void ring(CueKit k, Vec3 center, double radius, double outward) {
-        k.flourish(RING_TICKS, (int age) -> {
-            double reach = Math.max(0.12D, radius + outward * age);
-            double strength = Math.min(Shells.ease((age + 1.0D) / 2.0D), Shells.ease((RING_TICKS - age) / 5.0D));
-            return WorldMeshes.disc(RING_BAND, center.add(0.0D, 0.03D, 0.0D), Math.max(0.02D, reach - RING_WIDTH), reach)
-                    .segments(Math.max(16, Math.min(64, (int) Math.round(reach * 20.0D))))
-                    .repeat(Math.max(1.0D, Math.round(Math.PI * reach))).turn(age * 0.08D).alpha(strength);
-        });
     }
 }

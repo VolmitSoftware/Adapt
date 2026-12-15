@@ -30,14 +30,12 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.DisplayRig;
-import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.fx.StoppedTime;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -46,8 +44,6 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.BlockClicks;
-import art.arcane.adapt.content.fx.PackScene;
-import art.arcane.adapt.content.fx.ShellRig;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -56,7 +52,6 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
-import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
@@ -69,9 +64,8 @@ import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -87,15 +81,6 @@ import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 
 public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Config> {
-  static final int DOME_CLOSE_TICKS = 7;
-  private static final int DOME_GROW_TICKS = 10;
-  private static final int DOME_STEP_TICKS = 10;
-  private static final double DOME_DEGREES_PER_STEP = 6D;
-  private static final double DOME_PANEL_THICKNESS = 0.06D;
-  private static final Id DOME_PANEL = Id.minecraft("purple_stained_glass");
-  private static final Id DOME_CRYSTAL = Id.minecraft("amethyst_cluster");
-  private static final Brightness DOME_PANEL_LIGHT = new Brightness(11, 15);
-  private static final Brightness DOME_CRYSTAL_LIGHT = new Brightness(15, 15);
   public static final Id ID = Id.adapt("chronos/stasis_field");
   public static final PlayerPreference<CommonPreferences.Toggle> CLOCK_SOUNDS = CommonPreferences.toggle("clock-sounds", Text.key("adapt.chronos.preferences.chronosstasisfield.clock-sounds"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> OFFHAND = CommonPreferences.toggle("offhand-shard", Text.key("adapt.chronos.preferences.chronosstasisfield.offhand-shard"), CommonPreferences.Toggle.OFF);
@@ -254,8 +239,9 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     cooldowns.remove(ownerId, until);
 
     Loc center = player.location().add(0D, getCenterYOffset(), 0D);
+    var extension = ChronosTimeInABottle.extension(this, player);
     ChronosStasis.StasisBubble bubble = stasis.open(player, center, getRadius(level), now,
-        now + getDurationMillis(level));
+        now + getDurationMillis(level) + extension.seconds * 1000L);
     if (bubble == null) {
       if (stasis.isAccepting()) {
         playReject(player);
@@ -267,6 +253,13 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
         AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1), 1, takeShard)) {
       stasis.retire(bubble);
       return false;
+    }
+    if (!extension.pay(player)) {
+      stasis.retire(bubble);
+      return false;
+    }
+    if (extension.seconds > 0) {
+      addStat(player, "chronos.time-bottle.seconds-spent", extension.cost());
     }
     long cooldownMillis = getCooldownMillis();
     cooldowns.put(ownerId, now + cooldownMillis);
@@ -302,102 +295,62 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   private void emitDeploy(PlayerRef player, ChronosStasis.StasisBubble bubble, int level) {
     Loc center = stasis.center(bubble);
     if ((getConfig().playClockSounds && preferenceEnabled(player, CLOCK_SOUNDS))) {
-      ChronosSoundFX.playTimeBombDetonate(this, player, center);
+      ChronosSoundFX.playTimeFieldTick(this, player, center, 0.75F);
     }
     stasis.castFx(bubble);
     addStat(player, "chronos.stasis-field.casts", 1D);
     xp(player, center, getCastXp(level));
   }
 
-  /** The cast cue of a fresh bubble; vanilla clients see its dome grow instead of a particle burst. */
-  public static void castFx(Adaptation<?> owner, Loc center, double radius) {
-    ChronosCues.play(owner, center, ChronosCues.STASIS_CAST, FxArgs.builder().number("radius", radius).build(),
-        FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null, (FxEmitter cueFx) -> cueFx
-        .particle(Particles.END_ROD, 4, 0D, 0D, 0D, 0.25D, 0.02D)
-        .chord(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6F, 1.5F,
-            Sounds.BLOCK_GLASS_PLACE, 0.5F, 0.7F));
+  static void castFx(Adaptation<?> owner, Loc center, double radius, StoppedTime style) {
+    boolean frozen = style == StoppedTime.FROZEN;
+    ChronosCues.play(owner, center, frozen ? ChronosCues.FROZEN_CAST : ChronosCues.STASIS_CAST,
+        FxArgs.builder().number("radius", radius).build(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null,
+        fx -> fx.sound(frozen ? Sounds.BLOCK_GLASS_BREAK : Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.45F,
+            frozen ? 1.4F : 0.65F));
   }
 
-  /**
-   * The bubble as a faceted amethyst dome of glass panels and crystals for players whose client does not draw it:
-   * grows out of the centre, turns slowly while it holds; null when it cannot be shown.
-   */
-  static ShellRig dome(Adaptation<?> owner, Loc center, double radius, int lifetimeTicks) {
-    DisplayRig rig = DisplayRig.open(owner, center, radius + 48D, lifetimeTicks, FxKind.FUNCTIONAL, null,
-        PackLook::plainViewer);
-    if (rig == null) {
-      return null;
-    }
-    ShellRig dome = new ShellRig(rig, radius, 0.04D);
-    int turn = dome.group(Vec3.UP, Math.toRadians(DOME_DEGREES_PER_STEP));
-    dome.facets(DOME_PANEL, DOME_PANEL_THICKNESS, turn, DOME_PANEL_LIGHT, radius >= 2D ? DOME_CRYSTAL : null,
-        DOME_CRYSTAL_LIGHT);
-    dome.twin(crystalShell(owner, center, radius, lifetimeTicks), 20, 1.05D);
-    dome.start(DOME_GROW_TICKS, DOME_STEP_TICKS);
-    return dome;
-  }
-
-  /** The bubble for pack viewers: one crystal shell with a glint layer, turning slowly. */
-  private static @Nullable PackScene crystalShell(Adaptation<?> owner, Loc center, double radius, int lifetimeTicks) {
-    PackScene scene = PackScene.open(owner, center, radius + 48D, lifetimeTicks, FxKind.FUNCTIONAL, null, 0.35D);
-    if (scene != null) {
-      PackLook shell = PackLook.sized(PackLook.STASIS_SMALL, PackLook.STASIS, PackLook.STASIS_LARGE, radius);
-      scene.part(shell, null, Vec3.ZERO, new Vec3(radius, radius, radius), Quat.IDENTITY, Math.toRadians(6D));
-    }
-    return scene;
-  }
-
-  public static void freezeFx(Adaptation<?> owner, Loc at, PlayerRef cause) {
-    ChronosCues.play(owner, at, ChronosCues.FREEZE, FxPriority.COMBAT, FxKind.AESTHETIC, cause,
-        (FxEmitter cueFx) -> cueFx
-        .particle(Particles.END_ROD, 3, 0D, 0D, 0D, 0.1D, 0D));
-  }
-
-  /** The spinning shell of a live bubble; each point asks {@code budget} first. */
-  public static void outlineFx(Adaptation<?> owner, Loc center, double radius, int points, long now, BooleanSupplier budget,
-                               boolean domed) {
-    double spin = ((now % 4_000L) / 4_000D) * Math.PI * 2D;
-    if (!budget.getAsBoolean()) {
-      return;
-    }
-    ChronosCues.play(owner, center, ChronosCues.STASIS_SHELL, FxArgs.builder().number("radius", radius).number("spin", spin)
-            .integer("points", points).build(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null,
-        (FxEmitter shell) -> {
-          if (!domed) {
-            shellPoints(shell, radius, points, spin, budget);
+  public static void freezeFx(Adaptation<?> owner, Loc at, PlayerRef cause, StoppedTime style) {
+    boolean frozen = style == StoppedTime.FROZEN;
+    ChronosCues.play(owner, at, frozen ? ChronosCues.FROZEN_GRIP : ChronosCues.FREEZE, FxPriority.COMBAT,
+        FxKind.AESTHETIC, cause, fx -> {
+          if (frozen) {
+            for (int i = 0; i < 5; i++) {
+              fx.particle(Particles.dust(Rgb.of(0xAEF4FF), 0.8F), 1, (i % 2 == 0 ? -1 : 1) * (0.24 - i * 0.04),
+                  0.09 * i, 0, 0, 0);
+            }
+          } else {
+            fx.particle(Particles.END_ROD, 1, 0, 0, 0, 0, 0);
           }
         });
   }
 
-  private static void shellPoints(FxEmitter shell, double radius, int points, double spin, BooleanSupplier budget) {
-    double golden = Math.PI * (3D - Math.sqrt(5D));
-    for (int index = 0; index < points; index++) {
-      if (!budget.getAsBoolean()) {
-        break;
-      }
-      double vertical = points == 1 ? 0D : (((2D * index) / (points - 1D)) - 1D);
-      double ringRadius = Math.sqrt(Math.max(0D, 1D - (vertical * vertical)));
-      double angle = (golden * index) + spin;
-      shell.particle(
-          Particles.END_ROD,
-          1,
-          Math.cos(angle) * ringRadius * radius,
-          vertical * radius,
-          Math.sin(angle) * ringRadius * radius,
-          0D,
-          0D
-      );
+  static void outlineFx(Adaptation<?> owner, Loc center, double radius, int points, long now, BooleanSupplier budget,
+                        boolean displayed, StoppedTime style) {
+    if (!budget.getAsBoolean()) {
+      return;
     }
-    if (budget.getAsBoolean()) {
-      shell.particle(Particles.WAX_ON, 2, 0D, 0D, 0D, radius * 0.35D, 0D);
-    }
+    ChronosCues.play(owner, center, style == StoppedTime.FROZEN ? ChronosCues.FROZEN_EDGE : ChronosCues.STASIS_SHELL,
+        FxArgs.builder().number("radius", radius).integer("points", points).build(), FxPriority.AMBIENT,
+        FxKind.FUNCTIONAL, null, fx -> {
+          if (displayed) {
+            return;
+          }
+          int start = (int) ((now / 250L) % style.parts());
+          for (int i = 0; i < Math.min(points, style.parts()) && budget.getAsBoolean(); i++) {
+            int part = (start + i) % style.parts();
+            Vec3 at = style.pose(part, radius, style.lock(), 0).translation();
+            fx.particle(Particles.dust(Rgb.of(style.tint(part)), 0.8F), 1, at.x(), at.y(), at.z(), 0, 0);
+          }
+        });
   }
 
-  public static void expiryFx(Adaptation<?> owner, Loc center, double radius) {
-    ChronosCues.play(owner, center, ChronosCues.STASIS_END, FxArgs.builder().number("radius", radius).build(),
-        FxPriority.TRANSITION, FxKind.FUNCTIONAL, null, (FxEmitter cueFx) -> cueFx
-        .particle(Particles.END_ROD, 4, 0D, 0D, 0D, 0.25D, 0.02D)
-        .chord(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.5F, 0.9F, Sounds.BLOCK_AMETHYST_CLUSTER_BREAK, 0.4F, 1.3F));
+  static void expiryFx(Adaptation<?> owner, Loc center, double radius, StoppedTime style) {
+    boolean frozen = style == StoppedTime.FROZEN;
+    ChronosCues.play(owner, center, frozen ? ChronosCues.FROZEN_END : ChronosCues.STASIS_END,
+        FxArgs.builder().number("radius", radius).build(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, null,
+        fx -> fx.sound(frozen ? Sounds.BLOCK_AMETHYST_CLUSTER_BREAK : Sounds.BLOCK_AMETHYST_BLOCK_CHIME,
+            0.38F, frozen ? 0.75F : 1.25F));
   }
 
   private void playReject(PlayerRef player) {

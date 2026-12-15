@@ -4,14 +4,11 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.mutation.LingeringSound;
-import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthArmorLayer;
@@ -105,11 +102,8 @@ public class UmbralForm extends SkillUpgrade<UmbralForm.Config> {
 
     StealthArmorLayer.clear(this, player);
     cue(player.location().add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("umbral_trail")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx
-        .ring(Particles.SQUID_INK, Math.min(1.6D, 0.8D + (stored * 0.05D)), 12, 0)
-        .burst(Particles.SMOKE, 6, 0.3D));
+        (FxEmitter fx) -> fx.burst(Particles.SMOKE, 1, 0.08D));
     umbra.armor = 0D;
-    umbra.full = false;
     addStat(player, "stealth.umbral-form.layers-broken", 1);
   }
 
@@ -171,21 +165,13 @@ public class UmbralForm extends SkillUpgrade<UmbralForm.Config> {
     if (!umbra.veiled) {
       umbra.veiled = true;
       SneakSpeed.apply(player, getId().toString(), SLOT_SNEAK, StealthSpeed.MAX_SNEAK_SCALAR);
-      umbra.lingering = linger(player);
-      cue(player.location().add(0, 1.0D, 0), new FxCue(StealthDeclarations.cue("umbral_enter"), FxArgs.builder()
-              .vector("direction", player.movement()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-          (FxEmitter fx) -> fx
-              .burst(Particles.SMOKE, 10, 0.3D)
-              .ring(Particles.SQUID_INK, 0.6D, 8, 0.05D));
+      cue(player.location().add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("umbral_enter")),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx.particle(Particles.SMOKE, 2, 0, -0.64D, 0, 0.08D, 0.005D));
     }
 
     double maximum = getMaxArmor(level);
     umbra.armor = StealthArmorLayer.charge(this, player, umbra.armor, maximum, getArmorPerPulse(level));
-    boolean full = umbra.armor >= maximum - 1.0E-4D;
-    if (full && !umbra.full) {
-      cue(player, MutationCue.BOON);
-    }
-    umbra.full = full;
   }
 
   private boolean unseen(PlayerRef player) {
@@ -210,10 +196,6 @@ public class UmbralForm extends SkillUpgrade<UmbralForm.Config> {
     umbra.veiled = false;
     PlayerRef player = umbra.player;
     SneakSpeed.remove(player, getId().toString(), SLOT_SNEAK);
-    if (umbra.lingering != null) {
-      umbra.lingering.stop();
-      umbra.lingering = null;
-    }
     if (player.isOnline()) {
       StealthVeil.unveil(player);
     }
@@ -230,9 +212,7 @@ public class UmbralForm extends SkillUpgrade<UmbralForm.Config> {
   private static final class Umbra {
     private final PlayerRef player;
     private volatile boolean veiled;
-    private volatile boolean full;
     private volatile double armor;
-    private volatile LingeringSound lingering;
 
     private Umbra(PlayerRef player) {
       this.player = player;

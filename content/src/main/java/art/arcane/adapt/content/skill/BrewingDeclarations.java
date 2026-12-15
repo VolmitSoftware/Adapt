@@ -85,6 +85,8 @@ public final class BrewingDeclarations {
     public static final Id SPLASH_RING = cue("splash_ring");
     public static final Id ELIXIR_SWIRL = cue("elixir_swirl");
     public static final Id RIFT_SEAM = cue("rift_seam");
+    public static final Id BRAWLER_GRIP = cue("brawler_grip");
+    public static final Id PET_FLICK = cue("pet_flick");
     public static final Id KNUCKLE_SPARKS = cue("knuckle_sparks");
     public static final Id CURSE_BURN = cue("curse_burn");
     public static final Id ECHO_GHOST = cue("echo_ghost");
@@ -302,7 +304,7 @@ public final class BrewingDeclarations {
   public static List<Id> cueIds() {
     return List.of(Cues.SUPERHEAT, Cues.LINGERING_CURL, Cues.ABSORPTION_RING, Cues.BLINDNESS_INK, Cues.DARKNESS_SOULS,
         Cues.DECAY_ASH, Cues.HASTE_CHIME, Cues.HEALTH_HEARTS, Cues.NAUSEA_HELIX, Cues.SPLASH_RING, Cues.ELIXIR_SWIRL,
-        Cues.RIFT_SEAM, Cues.KNUCKLE_SPARKS, Cues.CURSE_BURN, Cues.ECHO_GHOST, Cues.SALVE_SEAM, Cues.WARD_RING,
+        Cues.BRAWLER_GRIP, Cues.PET_FLICK, Cues.RIFT_SEAM, Cues.KNUCKLE_SPARKS, Cues.CURSE_BURN, Cues.ECHO_GHOST, Cues.SALVE_SEAM, Cues.WARD_RING,
         Cues.QUENCH_STEAM, Cues.TIMER_DRAIN, Cues.PATINA_FRONT, Cues.INGREDIENT_BOUNCE, Cues.BLOOD_FILL,
         Cues.SEEP_STAIN, Cues.SHADE_SMOKE, Cues.CLEAVE_WEDGE, Cues.DECOY_SMOKE, Cues.STAND_PREVIEW, Cues.ARROW_DIP,
         Cues.GROWTH_PULSE, Cues.SOULFIRE_DISTILLERY, Cues.FIST_BADGE, Cues.SCENT_TINT, Cues.BLOOD_RIM, Cues.FUNGAL_SPORES, Cues.HASTE_WAVE, Cues.MINERAL_CRACKLE,

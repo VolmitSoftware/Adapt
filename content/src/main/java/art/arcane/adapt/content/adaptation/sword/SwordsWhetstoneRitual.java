@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.sword;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -235,7 +236,7 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
   }
 
   private void ritualTimeline(PlayerRef p, int sparks) {
-    GearRigs.orbit(this, p.location().add(0D, 0.3D, 0D), Id.minecraft("flint"), 3, 0.7D, 0.2D, 1.4D, 0.3D, 12, FxKind.AESTHETIC, p,
+    GearRigs.stroke(BrushPath.CUT, this, p.location().add(0, 1, 0), p.eyeLocation().direction(), 0.7, 0.2, GearRigs.STEEL, 12, FxKind.AESTHETIC, p,
         GearRigs.EVERYONE);
     timeline(p, FxKind.AESTHETIC, p)
         .duration(9)

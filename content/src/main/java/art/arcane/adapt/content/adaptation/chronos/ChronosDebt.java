@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.content.adaptation.PeriodicDamage;
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -193,7 +194,7 @@ public final class ChronosDebt {
       PulseWatch watch = new PulseWatch(id);
       pulse.set(watch);
       try {
-        whilePaying(() -> hooks.pay(player, damage));
+        PeriodicDamage.pulse(player, () -> whilePaying(() -> hooks.pay(player, damage)));
       } catch (Throwable error) {
         AdaptApi.log().error("Borrowed Time could not settle deferred damage for " + id + ".", null);
         AdaptApi.log().error("ChronosDebt failed", error);

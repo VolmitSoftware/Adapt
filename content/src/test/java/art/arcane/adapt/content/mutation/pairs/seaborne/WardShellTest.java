@@ -42,11 +42,16 @@ class WardShellTest {
     sea.rain();
     sea.bench.player.inventory().setOffHand(FakeItem.of("shield"));
 
-    for (int tick = 0; tick < 10; tick++) {
+    sea.bench.platform.fx().clear();
+    ability.tick(sea.bench.player);
+    var ripple = sea.bench.platform.fx().particles();
+    assertThat(ripple).isNotEmpty().allMatch(p -> sea.bench.player.equals(p.viewer()));
+    for (int tick = 1; tick < 10; tick++) {
       ability.tick(sea.bench.player);
     }
 
     assertThat(sea.bench.player.absorption()).isEqualTo(2D);
+    assertThat(sea.bench.platform.fx().particles()).isEqualTo(ripple);
   }
 
   @Test

@@ -552,8 +552,11 @@ public final class ChronosRestoration {
     double total = 0D;
     for (int slot = 0; slot < inventory.size(); slot++) {
       ItemRef item = inventory.item(slot);
-      if (ChronoTimeBottle.isBindableItem(item)) {
-        total += ChronoTimeBottle.getStoredSeconds(item);
+      if (ChronoTimeBottle.isBindableItem(item) && item.amount() == 1) {
+        double stored = ChronoTimeBottle.getStoredSeconds(item);
+        if (Double.isFinite(stored)) {
+          total += stored;
+        }
       }
     }
     return total;
@@ -561,18 +564,18 @@ public final class ChronosRestoration {
 
   /** Takes {@code seconds} from the carried bottles, across several when needed, or nothing when they hold less. */
   public static boolean spendCharge(PlayerInventoryRef inventory, double seconds) {
-    if (storedSeconds(inventory) < seconds) {
+    if (!Double.isFinite(seconds) || seconds < 0 || storedSeconds(inventory) < seconds) {
       return false;
     }
     double left = seconds;
     for (int slot = 0; slot < inventory.size() && left > 0D; slot++) {
       ItemRef item = inventory.item(slot);
-      if (!ChronoTimeBottle.isBindableItem(item)) {
+      if (!ChronoTimeBottle.isBindableItem(item) || item.amount() != 1) {
         continue;
       }
       double stored = ChronoTimeBottle.getStoredSeconds(item);
       double spent = Math.min(stored, left);
-      if (spent <= 0D) {
+      if (!Double.isFinite(spent) || spent <= 0D) {
         continue;
       }
       ChronoTimeBottle.setStoredSeconds(item, stored - spent);

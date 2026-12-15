@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillStealth;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
@@ -49,6 +51,24 @@ class BlindingSplinterTest {
 
     assertThat(zombie.effect(BLINDNESS).durationTicks()).isEqualTo(40);
     assertThat(axes.bench.player.hasEffect(Id.minecraft("invisibility"))).isTrue();
+  }
+
+  @Test
+  void theQuietThrowStillHitsNearbyMobsAndPreservesALongerHide() {
+    axes.bench.ability("axes", "stealth", AbilitySlot.THIRD, 2);
+    axes.bench.upgrade("axes", Worldsplitter.class, 1);
+    Id hidden = Id.minecraft("invisibility");
+    FakeLiving nearby = MutationKit.zombie(axes.bench.world, 2.5D, 61D, 6.5D);
+    spot();
+    var axe = axes.worldsplitterThrow();
+    axe.teleport(zombie.location(), null);
+    axes.bench.player.addEffect(EffectInstance.of(hidden, 200, 0));
+    axes.land(axe, zombie);
+    assertThat(zombie.hasEffect(BLINDNESS)).isTrue();
+    axes.bench.advance(4);
+    assertThat(axes.bench.player.effect(hidden).durationTicks()).isGreaterThan(60);
+    assertThat(nearby.damageTaken()).isPositive();
+    assertThat(nearby.velocity().x()).isPositive();
   }
 
   @Test

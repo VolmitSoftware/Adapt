@@ -16,7 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
-import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -106,8 +106,7 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
     }
     stasis.step();
     cue(player.location(), AgilityMoves.cue(CUE_STASIS, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
-      double radius = byLevel(getConfig().radiusByLevel, use.level());
-      Looks.waveRig(this, player.location().add(0D, 1D, 0D), 0.4D, radius, 12, Rgb.of(0xE8C878), FxKind.AESTHETIC, player);
+      fx.particle(Particles.dust(Rgb.of(0xF6DA96), 0.7F), 2, 0D, 1.2D, 0D, 0.12D, 0D);
       fx.sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.8F);
     });
     return Outcome.lasting(player, ticks);
@@ -135,9 +134,10 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
       for (EntityRef nearby : player.nearbyEntities(radius, radius, radius)) {
         if (nearby instanceof ProjectileRef shot && !shot.isInBlock() && !frozen.containsKey(shot.uuid())
             && frozen.size() < getConfig().maxProjectiles && shot.velocity().lengthSquared() > 1.0E-4D) {
+          cue(shot, AgilityMoves.cue(CUE_CLOCK, WallStasis.this), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+              fx -> fx.particle(Particles.dust(Rgb.of(0xF6DA96), 0.65F), 2, 0D, 0.14D, 0D, 0.04D, 0D));
           if (TimePort.current().scale(shot, 0.0D, Math.max(1, ticksLeft + 1))) {
             scaled.add(shot);
-            cue(shot, AgilityMoves.cue(CUE_CLOCK, WallStasis.this), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
             frozen.put(shot.uuid(), new Frozen(shot, shot.velocity(), shot.hasGravity(), true));
             continue;
           }

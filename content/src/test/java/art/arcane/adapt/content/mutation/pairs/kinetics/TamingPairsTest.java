@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -20,8 +21,12 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 /** Kinetics leading Taming: Pack Launch, Mounted Lunge and Pack Brace. */
 class TamingPairsTest {
@@ -72,7 +77,40 @@ class TamingPairsTest {
 
     jab(horse, FakeItem.tool("iron_spear", 250).enchant("lunge", 1));
 
-    assertThat(horse.velocity().z()).isGreaterThan(1.5D);
+    assertThat(horse.velocity().z()).isCloseTo(1.18D, within(.01D));
+    assertThat(horse.velocity().y()).isEqualTo(.1D);
+  }
+
+  @Test
+  void aClientSteeredHorseReceivesOneImpulseWithoutASecondServerPush() {
+    k.learn(AbilitySlot.SECOND, 3, MountedLunge.class);
+    FakeLiving horse = pet(.5D, .5D);
+    k.bench.player.holding(FakeItem.tool("iron_spear", 250).enchant("lunge", 3));
+    FakePlayer rider = spy(k.bench.player);
+    horse.addPassenger(rider);
+    doReturn(true).when(rider).sendMountMotion(eq(horse), any(Vec3.class));
+
+    k.bench.adapt.post(new PlayerAnimationEvent(rider, PlayerAnimationEvent.Animation.ARM_SWING));
+    k.bench.advance(2);
+
+    var impulse = org.mockito.ArgumentCaptor.forClass(Vec3.class);
+    verify(rider).sendMountMotion(eq(horse), impulse.capture());
+    assertThat(impulse.getValue().z()).isCloseTo(2.36D, within(.01D));
+    assertThat(impulse.getValue().y()).isEqualTo(.1D);
+    assertThat(horse.velocity().lengthSquared()).isZero();
+  }
+
+  @Test
+  void aCancelledJabCannotDash() {
+    k.learn(AbilitySlot.SECOND, 3, MountedLunge.class);
+    FakeLiving horse = pet(.5D, .5D);
+    k.bench.player.holding(FakeItem.tool("iron_spear", 250).enchant("lunge", 3));
+    horse.addPassenger(k.bench.player);
+    var event = new PlayerAnimationEvent(k.bench.player, PlayerAnimationEvent.Animation.ARM_SWING);
+    event.setCancelled(true);
+    k.bench.adapt.post(event);
+    k.bench.advance(1);
+    assertThat(horse.velocity().lengthSquared()).isZero();
   }
 
   @Test
@@ -110,9 +148,8 @@ class TamingPairsTest {
 
   private void jab(FakeLiving mount, FakeItem spear) {
     k.bench.player.holding(spear);
-    FakePlayer rider = spy(k.bench.player);
-    doReturn(mount).when(rider).vehicle();
-    k.bench.adapt.post(new PlayerAnimationEvent(rider, PlayerAnimationEvent.Animation.ARM_SWING));
+    mount.addPassenger(k.bench.player);
+    k.bench.adapt.post(new PlayerAnimationEvent(k.bench.player, PlayerAnimationEvent.Animation.ARM_SWING));
     k.bench.advance(1);
   }
 

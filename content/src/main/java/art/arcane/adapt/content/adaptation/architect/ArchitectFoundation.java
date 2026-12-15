@@ -30,7 +30,6 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -284,7 +283,8 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
         int power = getBlockPower(getLevelPercent(getActiveLevel(p)));
         blockPower.put(id, power);
         HudStatus.charges(id, this, power, power);
-        FxPresets.chargeRing(this, p.location(), 6);
+        fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+            .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.3F, 1.35F);
         placeFoundation(p, p.location());
       }
     });

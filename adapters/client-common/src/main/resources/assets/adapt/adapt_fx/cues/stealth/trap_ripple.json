@@ -1,31 +1,12 @@
 {
-  "lifetime": 6,
+  "lifetime": 1,
   "steps": [
     {
       "at": 0,
-      "shape": {
-        "type": "ring",
-        "particle": "adapt:shade",
-        "color": "#28DCD2",
-        "radius": 0.4,
-        "points": 8,
-        "y": 0.05
-      },
       "sound": {
         "id": "minecraft:block.sculk_sensor.clicking_stop",
-        "volume": 0.25,
-        "pitch": 1.4
-      }
-    },
-    {
-      "at": 3,
-      "shape": {
-        "type": "ring",
-        "particle": "adapt:shade",
-        "color": "#28DCD2",
-        "radius": 0.8,
-        "points": 12,
-        "y": 0.05
+        "volume": 0.15,
+        "pitch": 1.15
       }
     }
   ]

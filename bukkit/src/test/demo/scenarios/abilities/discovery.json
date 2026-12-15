@@ -84,7 +84,17 @@
     "command": "scoreboard players get {actor} dsp",
     "op": "match",
     "value": "has ([3-9]|\\d{2,}) \\[dsp\\]",
-    "text": "the pulse from up high draws yellow Lookout lines toward more than one structure"
+    "text": "the pulse from up high draws yellow Lookout lines toward more than one structure",
+    "moddedOutlines": {
+     "channel": "adapt:mutated/discovery/adapt/agility/first",
+     "linePrefix": "beam-",
+     "minLength": 95,
+     "colors": [
+      "#ffc83c"
+     ],
+     "count": 2,
+     "duringTake": true
+    }
    }
   ],
   "expect": {
@@ -106,8 +116,8 @@
   ],
   "set": "corridor",
   "pre": [
-   "execute at {actor} run setblock ~1 ~ ~-3 minecraft:chest",
-   "execute at {actor} run setblock ~1 ~ ~2 minecraft:chest",
+   "execute at {actor} run setblock ~1 ~1 ~-6 minecraft:chest",
+   "execute at {actor} run setblock ~-1 ~2 ~-8 minecraft:chest",
    "scoreboard objectives add dsp dummy",
    "scoreboard players reset {actor} dsp"
   ],
@@ -139,10 +149,16 @@
     "hold": [
      "sneak"
     ],
-    "ticks": 120,
+    "ticks": 165,
     "off": [
      "jump"
     ]
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 4,
+    "ticks": 8
    },
    {
     "verb": "wait",
@@ -162,10 +178,10 @@
    },
    {
     "verb": "wait",
-    "ticks": 60
+    "ticks": 79
    }
   ],
-  "maxTicks": 218,
+  "maxTicks": 291,
   "assert": [
    {
     "probe": "fired",
@@ -178,6 +194,11 @@
     "command": "scoreboard players get {actor} dsp",
     "op": "match",
     "value": "has [1-9]\\d* \\[dsp\\]",
+    "moddedOutlines": {
+     "channel": "adapt:mutated/discovery/adapt/agility/second",
+     "duringTake": true,
+     "count": 2
+    },
     "text": "the chests in the corridor are outlined while the actor hangs on the wall"
    }
   ],
@@ -3153,7 +3174,16 @@
     "command": "scoreboard players get {actor} dsp",
     "op": "match",
     "value": "has ([2-9]|[1-9]\\d+) \\[dsp\\]",
-    "text": "a second line, toward the badlands, joins the pulse's structure line"
+    "text": "Native Ground draws a direction line to the badlands",
+    "moddedOutlines": {
+     "channel": "adapt:mutated/discovery/adapt/herbalism/third",
+     "lineKey": "home-beam",
+     "minLength": 95,
+     "colors": [
+      "#78e65a"
+     ],
+     "duringTake": true
+    }
    },
    {
     "probe": "command",
@@ -3926,6 +3956,15 @@
     "command": "scoreboard players get {actor} dsp",
     "op": "match",
     "value": "has ([2-9]|\\d{2,}) \\[dsp\\]",
+    "moddedOutlines": {
+     "channel": "adapt:mutated/discovery/adapt/nether/first",
+     "duringTake": true,
+     "count": 2,
+     "colors": [
+      "#ffcd46",
+      "#aa5a3c"
+     ]
+    },
     "text": "the debris and the chest are outlined; without the ability only the chest is"
    }
   ],
@@ -4079,6 +4118,12 @@
     "command": "scoreboard players get {actor} dsp",
     "op": "match",
     "value": "has [1-9]\\d* \\[dsp\\]",
+    "moddedOutlines": {
+     "channel": "adapt:mutated/discovery/adapt/nether/third",
+     "duringTake": true,
+     "lineKey": "crossing",
+     "minLength": 6
+    },
     "text": "the crossing line is drawn over the lava"
    }
   ],
@@ -4936,6 +4981,12 @@
     "name": "trigger"
    },
    {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 13,
+    "ticks": 10
+   },
+   {
     "verb": "wait",
     "ticks": 15
    },
@@ -4945,10 +4996,10 @@
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 67
    }
   ],
-  "maxTicks": 183,
+  "maxTicks": 225,
   "assert": [
    {
     "probe": "fired",
@@ -4961,6 +5012,15 @@
     "command": "scoreboard players get {actor} dsp",
     "op": "match",
     "value": "has [1-9]\\d* \\[dsp\\]",
+    "moddedOutlines": {
+     "channel": "adapt:mutated/discovery/adapt/rift/second",
+     "duringTake": true,
+     "count": 2,
+     "colors": [
+      "#ffcd46",
+      "#78dcff"
+     ]
+    },
     "text": "the chests and the spawner near the landing are outlined"
    }
   ],

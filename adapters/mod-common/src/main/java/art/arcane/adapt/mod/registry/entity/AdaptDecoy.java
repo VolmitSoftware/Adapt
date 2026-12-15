@@ -9,15 +9,20 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.UUID;
 
 /**
  * A stand-in drawn with its owner's model and skin. The server's decoy runtime drives it and it is never saved; the
- * owner id and whether it copies the owner's equipment are synced to clients.
+ * owner's skin and a snapshot of the original equipment remain visible while the owner is concealed.
  */
 public class AdaptDecoy extends AdaptEntity {
     private static final EntityDataAccessor<String> OWNER = SynchedEntityData.defineId(AdaptDecoy.class,
@@ -28,10 +33,12 @@ public class AdaptDecoy extends AdaptEntity {
         EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> DRESS = SynchedEntityData.defineId(AdaptDecoy.class,
         EntityDataSerializers.STRING);
+    private static final Map<EquipmentSlot, EntityDataAccessor<ItemStack>> GEAR = gear();
     private static final double GRAVITY = 0.08D;
     private static final double JUMP = 0.42D;
 
     private int useTicks;
+    private Vec3 stride;
     private Vec3 walkTarget;
     private double walkSpeed;
 
@@ -51,6 +58,28 @@ public class AdaptDecoy extends AdaptEntity {
         builder.define(LOOK, 0);
         builder.define(TINT, -1);
         builder.define(DRESS, "");
+        for (EntityDataAccessor<ItemStack> slot : GEAR.values()) {
+            builder.define(slot, ItemStack.EMPTY);
+        }
+    }
+
+    private static Map<EquipmentSlot, EntityDataAccessor<ItemStack>> gear() {
+        Map<EquipmentSlot, EntityDataAccessor<ItemStack>> gear = new EnumMap<>(EquipmentSlot.class);
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
+                EquipmentSlot.FEET, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
+            gear.put(slot, SynchedEntityData.defineId(AdaptDecoy.class, EntityDataSerializers.ITEM_STACK));
+        }
+        return gear;
+    }
+
+    /** Take this before the owner's equipment is hidden from nearby clients. */
+    public final void copyEquipment(LivingEntity owner) {
+        GEAR.forEach((slot, key) -> getEntityData().set(key, owner.getItemBySlot(slot).copy()));
+    }
+
+    public final ItemStack equipment(EquipmentSlot slot) {
+        EntityDataAccessor<ItemStack> key = GEAR.get(slot);
+        return key == null ? ItemStack.EMPTY : getEntityData().get(key);
     }
 
     public final void owner(UUID owner, boolean mimicEquipment) {
@@ -96,7 +125,7 @@ public class AdaptDecoy extends AdaptEntity {
 
     /** Uses the item in hand 1 (main) or 2 (off) for {@code ticks}, then lets go. */
     public final void useItem(int hand, int ticks) {
-        useTicks = Math.max(1, ticks);
+        useTicks = hand == 0 ? 0 : Math.max(1, ticks);
         getEntityData().set(LOOK, DecoyLook.withUse(getEntityData().get(LOOK), hand));
     }
 
@@ -108,6 +137,12 @@ public class AdaptDecoy extends AdaptEntity {
     public final void walkTo(Vec3 target, double speed) {
         this.walkTarget = target;
         this.walkSpeed = speed;
+    }
+
+    public final void steer(Vec3 stride, float yaw, float pitch) {
+        this.stride = stride;
+        setYRot(yaw);
+        setXRot(pitch);
     }
 
     public final boolean walking() {
@@ -138,7 +173,11 @@ public class AdaptDecoy extends AdaptEntity {
         Vec3 motion = getDeltaMovement();
         double vx = 0.0D;
         double vz = 0.0D;
-        if (walkTarget != null) {
+        if (stride != null) {
+            vx = stride.x;
+            vz = stride.z;
+            stride = null;
+        } else if (walkTarget != null) {
             double dx = walkTarget.x - getX();
             double dz = walkTarget.z - getZ();
             double distance = Math.sqrt((dx * dx) + (dz * dz));

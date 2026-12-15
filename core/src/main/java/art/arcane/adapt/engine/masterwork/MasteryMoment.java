@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The moment a Mastery is bought: its members' icons ring the player and rise, over a short phrase of note-block
+ * The moment a Mastery is bought: a streak of skill colour rises past the player, over a short phrase of note-block
  * chimes in the Mastery's key with its voice under it (see {@link Mastery.Voice}). The last Mastery of a skill and its
  * capstone also get the skill's masterwork figure and a bell.
  */
@@ -34,7 +34,9 @@ public final class MasteryMoment {
     if (player == null || !player.isOnline()) {
       return;
     }
-    ring(skill, Masteries.members(skill, mastery), player);
+    if (!complete) {
+      celebrateGroup(skill, mastery.id(), Masteries.members(skill, mastery), player);
+    }
     play(skill, mastery.voice(), player, complete);
   }
 
@@ -74,7 +76,7 @@ public final class MasteryMoment {
     }
   }
 
-  private static void ring(Skill<?> skill, List<Adaptation<?>> members, PlayerRef player) {
+  private static void celebrateGroup(Skill<?> skill, Id mastery, List<Adaptation<?>> members, PlayerRef player) {
     MasterworkCeremony ceremony = AdaptApi.services().find(MasterworkCeremony.class).orElse(null);
     if (ceremony == null) {
       return;
@@ -84,9 +86,9 @@ public final class MasteryMoment {
       icons.add(member.getIcon().item());
     }
     try {
-      ceremony.group(skill, icons, player);
+      ceremony.group(skill, mastery, icons, player);
     } catch (RuntimeException failure) {
-      AdaptLog.error("The Mastery ring of " + skill.getId() + " failed", failure);
+      AdaptLog.error("The Mastery celebration of " + skill.getId() + " failed", failure);
     }
   }
 }

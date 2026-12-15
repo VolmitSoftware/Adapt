@@ -3,7 +3,6 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -66,8 +65,8 @@ public final class ThornedShadow extends PairAbility<ThornedShadow.Config> {
     attacker.damage(thorns(player) * getConfig().damagePerThorns * byLevel(getConfig().thornsMultiplierByLevel, use.level()), THORNS, player);
     attacker.addEffect(EffectInstance.of(BLINDNESS, getConfig().blindTicks, 0));
     EnchantingCues.play(this, attacker.location().add(0, 1D, 0), EnchantingDeclarations.CUE_THORN_BURST,
-        FxArgs.builder().id("p", AdaptParticles.SHADE.type()).id("fog", AdaptParticles.SMOKE_VOLUME.type()).integer("fogCount", 6)
-            .integer("count", 10).build(), FxPriority.COMBAT, player, (FxEmitter fx) -> fx.particle(Particles.SQUID_INK, 8, 0, 0.3D, 0, 0.3D, 0.02D));
+        FxArgs.builder().flag("concealed", true).build(), FxPriority.COMBAT, player,
+        (FxEmitter fx) -> fx.burst(Particles.SMOKE, 1, 0.08D));
     return Outcome.INSTANT;
   }
 

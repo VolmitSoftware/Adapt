@@ -23,7 +23,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
-import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
@@ -56,26 +56,35 @@ public final class RunningBridge extends PairAbility<RunningBridge.Config> {
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
     UUID id = player.uuid();
-    Bridge bridge = bridges.get(id);
-    if (bridge != null) {
-      lay(player, bridge);
-      return;
-    }
     boolean ground = player.isOnGround();
     Boolean before = wasOnGround.put(id, ground);
-    if (before == null || !before || ground || player.velocity().y() > getConfig().maxLeaveVelocity
-        || getActiveLevel(player) <= 0 || !AgilityMoves.atTopSpeed(player) || !below(player).isAir()) {
+    Bridge bridge = bridges.get(id);
+    if (bridge != null) {
+      lay(player, bridge, e.to());
       return;
     }
-    fire(player, null, player.location(), false);
+    // The server can still report ground contact as the runner crosses the lip. Waiting
+    // for the first falling packet puts the pane one block too low and one step behind.
+    boolean edge = ground && e.changedBlock() && e.from().blockY() == e.to().blockY();
+    if ((!edge && (ground || !Boolean.TRUE.equals(before))) || !e.from().sameWorld(e.to())
+        || e.to().y() - e.from().y() > getConfig().maxLeaveVelocity
+        || player.velocity().y() > getConfig().maxLeaveVelocity
+        || getActiveLevel(player) <= 0 || !AgilityMoves.atTopSpeed(player)) {
+      return;
+    }
+    Loc step = e.to().withY(e.from().blockY());
+    if (player.world().blockAt(step.add(0, -1, 0)).isAir()) {
+      fire(player, null, step, false);
+    }
   }
 
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    Bridge bridge = new Bridge(byLevel(getConfig().panesByLevel, use.level()), AgilityMoves.now());
+    Loc step = use.at() == null ? player.location() : use.at();
+    Bridge bridge = new Bridge(byLevel(getConfig().panesByLevel, use.level()), AgilityMoves.now(), step.blockY() - 1);
     bridges.put(player.uuid(), bridge);
-    lay(player, bridge);
+    lay(player, bridge, step);
     if (bridge.laid == 0) {
       bridges.remove(player.uuid());
       return Outcome.MISSED;
@@ -83,15 +92,20 @@ public final class RunningBridge extends PairAbility<RunningBridge.Config> {
     return Outcome.INSTANT;
   }
 
-  private void lay(PlayerRef player, Bridge bridge) {
+  private void lay(PlayerRef player, Bridge bridge, Loc step) {
     if (bridge.laid >= bridge.panes || AgilityMoves.now() - bridge.startedAt > getConfig().maxBridgeTicks
-        || (player.isOnGround() && !GLASS.equals(below(player).type())
-        && !ArchitectDeclarations.FOUNDATION.is(below(player)))) {
+        || !step.sameWorld(player.location()) || Math.abs(step.y() - (bridge.floor + 1)) > 0.5D) {
       bridges.remove(player.uuid());
       return;
     }
-    BlockRef under = below(player);
-    if (!under.isAir() || getActiveBlockPlaceLevel(player, under.location()) <= 0) {
+    BlockRef under = player.world().blockAt(step.withY(bridge.floor));
+    if (!under.isAir()) {
+      if (!GLASS.equals(under.type()) && !ArchitectDeclarations.FOUNDATION.is(under)) {
+        bridges.remove(player.uuid());
+      }
+      return;
+    }
+    if (getActiveBlockPlaceLevel(player, under.location()) <= 0) {
       return;
     }
     if (Declarations.registered() && slab(player, under)) {
@@ -113,7 +127,8 @@ public final class RunningBridge extends PairAbility<RunningBridge.Config> {
     }
     pane.setType(AIR, false);
     cue(pane.center(), AgilityMoves.cue(CUE_FADE, this), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .burst(Particles.CLOUD, 4, 0.3D)
+        .particle(Particles.END_ROD, 1, -0.38, 0.35, 0.37, 0, 0.006)
+        .particle(Particles.END_ROD, 1, 0.4, 0.15, -0.24, 0, 0.006)
         .sound(Sounds.BLOCK_GLASS_BREAK, 0.5F, 1.2F));
   }
 
@@ -143,18 +158,16 @@ public final class RunningBridge extends PairAbility<RunningBridge.Config> {
     }
   }
 
-  private static BlockRef below(PlayerRef player) {
-    return player.world().blockAt(player.location()).relative(BlockFace.DOWN);
-  }
-
   private static final class Bridge {
     private final int panes;
     private final long startedAt;
+    private final int floor;
     private int laid;
 
-    private Bridge(int panes, long startedAt) {
+    private Bridge(int panes, long startedAt, int floor) {
       this.panes = panes;
       this.startedAt = startedAt;
+      this.floor = floor;
     }
   }
 

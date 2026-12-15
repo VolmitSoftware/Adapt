@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.event.DiscoveryEvent;
+import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.player.DiscoveryKind;
 import art.arcane.adapt.api.player.DiscoverySubject;
@@ -20,6 +21,7 @@ import art.arcane.adapt.engine.adaptation.AdaptationLearningTransaction;
 import art.arcane.adapt.engine.adaptation.AdaptationLevelActions;
 import art.arcane.adapt.engine.advancement.AdaptAdvancement;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
+import art.arcane.adapt.engine.mutation.MutationEffects;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -182,6 +184,7 @@ public final class EnginePlayerProfile implements PlayerProfile {
       return new EngineMutationResult(status, Optional.empty());
     }
     ClientUiService.changed(runtime);
+    Presentation.run("skill merge", () -> MutationEffects.merge(leadSkill, partnerSkill, player()));
     return new EngineMutationResult(status, Optional.of(new SkillPair(lead, partner)));
   }
 

@@ -20,6 +20,23 @@ public final class Recorder {
     private static final Deque<JsonObject> ACTION_BAR = new ArrayDeque<>();
     private static final Deque<JsonObject> TOASTS = new ArrayDeque<>();
 
+    private static final Deque<JsonObject> EFFECTS = new ArrayDeque<>();
+
+    public static synchronized void effect(String type, String name) {
+        if (System.getProperty("adapt.ui.mailbox") == null) {
+            return;
+        }
+        JsonObject previous = EFFECTS.peekLast();
+        if (previous != null && previous.get("tick").getAsLong() == UiBridge.ticks()
+                && previous.get("type").getAsString().equals(type) && previous.get("name").getAsString().equals(name)) {
+            return;
+        }
+        JsonObject entry = stamp();
+        entry.addProperty("type", type);
+        entry.addProperty("name", name);
+        add(EFFECTS, entry);
+    }
+
     private Recorder() {
     }
 
@@ -87,12 +104,16 @@ public final class Recorder {
         JsonObject events = new JsonObject();
         events.add("actionbar", array(ACTION_BAR));
         events.add("toasts", array(TOASTS));
+        if (!EFFECTS.isEmpty()) {
+            events.add("effects", array(EFFECTS));
+        }
         return events;
     }
 
     static synchronized void clear() {
         ACTION_BAR.clear();
         TOASTS.clear();
+        EFFECTS.clear();
     }
 
     private static JsonObject stamp() {

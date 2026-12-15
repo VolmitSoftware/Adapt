@@ -1846,7 +1846,7 @@
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 50
+    "pitch": 18
    }
   ],
   "beats": [
@@ -2212,7 +2212,18 @@
     ],
     "op": "match",
     "value": "(?:^|,)[⌂⚓♜◇] [^,\\r\\n]+ (?:N|NE|E|SE|S|SW|W|NW) ([0-9]+)(?=,|$)",
-    "text": "the chat lists a structure in reach with its heading and distance"
+    "text": "Still Compass reports the heading in chat or draws local structure bearings",
+    "moddedOutlines": {
+     "channel": "unarmed/still_compass",
+     "linePrefix": "",
+     "throughWalls": false,
+     "colors": [
+      "#e8c45c"
+     ],
+     "minLength": 2.4,
+     "count": 2,
+     "duringTake": true
+    }
    }
   ],
   "expect": {
@@ -3638,16 +3649,20 @@
   "prelude": [
    {
     "verb": "command",
-    "text": "effect give {actor} minecraft:hunger 30 255 true"
+    "text": "execute at {actor} run gamerule natural_health_regeneration false"
    },
    {
     "verb": "command",
     "text": "damage {actor} 17 minecraft:generic"
    },
    {
+    "verb": "command",
+    "text": "effect clear {actor} minecraft:invisibility"
+   },
+   {
     "verb": "look",
     "yaw": 180,
-    "pitch": 50
+    "pitch": 0
    }
   ],
   "beats": [
@@ -3673,6 +3688,10 @@
    {
     "verb": "wait",
     "ticks": 50
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run gamerule natural_health_regeneration true"
    }
   ],
   "maxTicks": 320,
@@ -3927,7 +3946,8 @@
   "pre": [
    "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run attribute @s minecraft:movement_speed base set 0",
    "scoreboard objectives add adaptdemo dummy",
-   "scoreboard players reset #rrgap adaptdemo"
+   "scoreboard players reset #rrgap adaptdemo",
+   "effect give {actor} minecraft:speed 20 1 true"
   ],
   "prelude": [
    {
@@ -3970,7 +3990,7 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run tp @s ~ ~ ~-7"
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run tp @s ~ ~ ~-8.6"
    },
    {
     "verb": "wait",
@@ -3982,11 +4002,11 @@
      "forward",
      "sprint"
     ],
-    "ticks": 24
+    "ticks": 26
    },
    {
     "verb": "wait",
-    "ticks": 18
+    "ticks": 17
    },
    {
     "verb": "mark",
@@ -4038,7 +4058,7 @@
     "command": "execute if score #rrgap adaptdemo matches 60..",
     "op": "match",
     "value": "Test passed",
-    "text": "the sprint punch takes at least 0.6 more off the zombie than a standing punch did (level 3 adds up to 4 by speed, about 1.6 at a sprint); without the ability it takes no more"
+    "text": "with Speed II active for both hits, the running punch takes at least 0.6 more health than the standing punch"
    }
   ],
   "expect": {

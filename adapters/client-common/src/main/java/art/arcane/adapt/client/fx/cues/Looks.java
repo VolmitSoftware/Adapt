@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueInstance;
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.fx.CueRuntime;
 import art.arcane.adapt.client.fx.Palette;
@@ -62,11 +63,8 @@ public final class Looks {
 
     /** A band of kicked-up light lying on the ground whose leading edge sits at {@code radius}. */
     static void wave(CueKit k, int slot, Vec3 center, double radius, double width, double strength, int tint) {
-        double outer = Math.max(0.1D, radius);
-        double inner = Math.max(0.02D, outer - Math.max(0.1D, width));
-        int tiles = Math.max(3, (int) Math.round(Math.PI * 2.0D * outer / 2.0D));
-        k.mesh(slot, WorldMeshes.disc(WAVE_TEXTURE, center.add(0.0D, 0.06D, 0.0D), inner, outer)
-                .segments(Math.max(24, Math.min(96, tiles * 8))).repeat(tiles).tint(tint).alpha(strength));
+        k.mesh(slot, MeshArt.stroke(BrushPath.CUT, WAVE_TEXTURE, center, Vec3.UP, radius, width, k.progress())
+                .tint(tint).alpha(strength));
     }
 
     /**
@@ -75,13 +73,12 @@ public final class Looks {
      */
     static void swirl(CueKit k, int slot, Vec3 base, double radius, double height, double spin, double strength, int tint) {
         double r = Math.max(0.12D, radius);
-        double[] heights = {height, height * 0.5D, 0.0D};
-        k.mesh(slot, WorldMeshes.lathe(SWIRL_TEXTURE, base, new double[]{r * 0.8D, r, r * 0.9D}, heights).segments(32)
-                .repeat(3.0D).rows(0.0D, Math.max(1.0D, height / 1.5D)).scroll(spin, -spin * 0.5D).fades(0.0D, 1.0D, 0.7D)
+        Vec3 lift = base.add(0, Math.max(0, height - r) * k.progress(), 0);
+        k.mesh(slot, MeshArt.stroke(BrushPath.WISP, SWIRL_TEXTURE, lift, Vec3.UP, r, 0.17, k.progress())
                 .tint(tint).alpha(strength));
-        k.mesh(slot + 1, WorldMeshes.lathe(SWIRL_TEXTURE, base, new double[]{r * 0.55D, r * 0.7D, r * 0.6D}, heights)
-                .segments(24).repeat(2.0D).rows(0.0D, Math.max(1.0D, height / 1.5D)).scroll(-spin * 1.3D, spin * 0.4D)
-                .fades(0.0D, 0.8D, 0.4D).tint(tint).alpha(strength * 0.45D));
+        k.mesh(slot + 1, MeshArt.stroke(BrushPath.WISP, SWIRL_TEXTURE, lift.add(r * 0.25, 0, -r * 0.18),
+                new Vec3(Math.sin(spin) * 0.4, 1, -0.25), r * 0.68, 0.09, k.progress() * 0.8)
+                .tint(tint).alpha(strength * 0.5));
     }
 
     /** {@link #swirl} closing from {@code radius} to a quarter of it over the cue's life, fading in and out. */

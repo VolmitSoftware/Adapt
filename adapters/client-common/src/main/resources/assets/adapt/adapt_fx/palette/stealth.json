@@ -4,31 +4,35 @@
   "swaps": [
     {
       "vanilla": "minecraft:soul",
-      "particle": "adapt:shade"
+      "particle": "adapt:stealth/smoke"
     },
     {
       "vanilla": "minecraft:smoke",
-      "particle": "adapt:shade"
+      "particle": "adapt:stealth/smoke"
     },
     {
       "vanilla": "minecraft:squid_ink",
-      "particle": "adapt:ink"
+      "particle": "adapt:stealth/smoke"
     },
     {
       "vanilla": "minecraft:portal",
-      "particle": "adapt:umbra_wisp"
+      "particle": "adapt:stealth/smoke"
     },
     {
       "vanilla": "minecraft:reverse_portal",
-      "particle": "adapt:umbra_wisp"
+      "particle": "adapt:stealth/smoke"
     },
     {
       "vanilla": "minecraft:sculk_soul",
-      "particle": "adapt:umbra_wisp"
+      "particle": "adapt:stealth/smoke"
     },
     {
       "vanilla": "minecraft:campfire_cosy_smoke",
-      "particle": "adapt:smoke_volume"
+      "particle": "adapt:stealth/haze"
+    },
+    {
+      "vanilla": "minecraft:large_smoke",
+      "particle": "adapt:stealth/haze"
     }
   ]
 }

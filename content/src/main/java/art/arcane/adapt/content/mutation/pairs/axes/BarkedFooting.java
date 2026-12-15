@@ -6,7 +6,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -21,6 +23,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /** Axes leading Kinetics, third ability: every Bark Hide stack you carry makes you harder to knock back. */
 public final class BarkedFooting extends PairAbility<BarkedFooting.Config> {
@@ -65,8 +68,8 @@ public final class BarkedFooting extends PairAbility<BarkedFooting.Config> {
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.KNOCKBACK_RESISTANCE, resist,
         AttributeOperation.ADD_VALUE, getConfig().holdTicks);
     AxesKit.cue(this, player.location(), AxesDeclarations.CUE_BARK_KICK, FxArgs.builder().number("stacks", stacks).build(),
-        FxPriority.COMBAT, player, () -> {
-        });
+        FxPriority.COMBAT, player, () -> fx(player, FxPriority.AMBIENT, FxKind.AESTHETIC, player).only(player)
+            .ring(Particles.dust(Rgb.of(0xBA885B), 0.65F), 0.42D, 6, 0.14D));
     return Outcome.MISSED;
   }
 

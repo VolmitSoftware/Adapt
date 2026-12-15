@@ -195,7 +195,7 @@ public class DeepFortune extends SkillUpgrade<DeepFortune.Config> {
     BuildPayment.give(player, List.of(SeaborneDeepSalvager.rollTreasure(ThreadLocalRandom.current(), getSalvageLuck(level))));
     addStat(player, "seaborne.deep-fortune.salvages", 1);
     xpOnDiscovery(player, getConfig().salvageXp);
-    cue(hook, new FxCue(SeaborneDeclarations.Cues.WRECK_SALVAGE, FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.ring(Particles.GLOW, 0.6D, 12, 0.3D).particle(Particles.BUBBLE, 10, 0D, 0.3D, 0D, 0.4D, 0.05D));
+    cue(hook, new FxCue(SeaborneDeclarations.Cues.WRECK_SALVAGE, FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.particle(Particles.GLOW, 3, 0, 0.3D, 0, (0.6D) * 0.24, 0.012).particle(Particles.BUBBLE, 10, 0D, 0.3D, 0D, 0.4D, 0.05D));
     cue(player, MutationCue.WORK);
   }
 

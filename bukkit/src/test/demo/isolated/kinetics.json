@@ -1,0 +1,484 @@
+{
+  "adapt:kinetics/breachwright": {
+    "set": "arena",
+    "level": 5,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:mace",
+      "execute at {actor} run fill ~-4 ~-1 ~-5 ~4 ~-1 ~2 minecraft:stone",
+      "execute at {actor} run fill ~-4 ~ ~-5 ~4 ~8 ~2 minecraft:air",
+      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..20] ~ -200 ~",
+      "execute at {actor} run summon minecraft:cow ~0 ~ ~-1.25 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"kineticTest\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}",
+      "attribute @e[type=minecraft:cow,tag=kineticTest,limit=1] minecraft:armor base set 20",
+      "data modify storage adapt:demo breachwright_armor_before set value -1",
+      "data modify storage adapt:demo breachwright_armor_during set value -1",
+      "data modify storage adapt:demo breachwright_armor_after set value -1",
+      "attribute @e[type=minecraft:cow,tag=kineticTest,limit=1] minecraft:armor_toughness base set 8",
+      "data modify storage adapt:demo breachwright_armor_toughness_before set value -1",
+      "data modify storage adapt:demo breachwright_armor_toughness_during set value -1",
+      "data modify storage adapt:demo breachwright_armor_toughness_after set value -1"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.95,
+          -0.75
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "command",
+        "text": "execute store result storage adapt:demo breachwright_armor_before int 1 run attribute @e[type=minecraft:cow,tag=kineticTest,limit=1] minecraft:armor get 100"
+      },
+      {
+        "verb": "command",
+        "text": "execute store result storage adapt:demo breachwright_armor_toughness_before int 1 run attribute @e[type=minecraft:cow,tag=kineticTest,limit=1] minecraft:armor_toughness get 100"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp {actor} ~ ~6 ~"
+      },
+      {
+        "verb": "wait",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 67
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "command",
+        "text": "execute store result storage adapt:demo breachwright_armor_during int 1 run attribute @e[type=minecraft:cow,tag=kineticTest,limit=1] minecraft:armor get 100"
+      },
+      {
+        "verb": "command",
+        "text": "execute store result storage adapt:demo breachwright_armor_toughness_during int 1 run attribute @e[type=minecraft:cow,tag=kineticTest,limit=1] minecraft:armor_toughness get 100"
+      },
+      {
+        "verb": "wait",
+        "ticks": 155
+      },
+      {
+        "verb": "command",
+        "text": "execute store result storage adapt:demo breachwright_armor_after int 1 run attribute @e[type=minecraft:cow,tag=kineticTest,limit=1] minecraft:armor get 100"
+      },
+      {
+        "verb": "command",
+        "text": "execute store result storage adapt:demo breachwright_armor_toughness_after int 1 run attribute @e[type=minecraft:cow,tag=kineticTest,limit=1] minecraft:armor_toughness get 100"
+      },
+      {
+        "verb": "wait",
+        "ticks": 9
+      }
+    ],
+    "maxTicks": 270,
+    "camera": {
+      "x": 5.85,
+      "y": 3.15,
+      "z": -0.25,
+      "yaw": 93,
+      "pitch": 7
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if entity @e[type=minecraft:cow,tag=kineticTest,limit=1,nbt=!{Health:200.0f}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the attack landed on the stationary cow"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "data get storage adapt:demo breachwright_armor_before",
+        "value": "contents: 2000$",
+        "text": "armor reads 20 before the effect"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "data get storage adapt:demo breachwright_armor_during",
+        "value": "contents: 1400$",
+        "text": "armor reads 14 during the effect"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "data get storage adapt:demo breachwright_armor_after",
+        "value": "contents: 2000$",
+        "text": "armor reads 20 after the effect"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "data get storage adapt:demo breachwright_armor_toughness_before",
+        "value": "contents: 800$",
+        "text": "armor toughness reads 8 before the effect"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "data get storage adapt:demo breachwright_armor_toughness_during",
+        "value": "contents: 400$",
+        "text": "armor toughness reads 4 during the effect"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "data get storage adapt:demo breachwright_armor_toughness_after",
+        "value": "contents: 800$",
+        "text": "armor toughness reads 8 after the effect"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "kinetics.smash.shreds"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "Breachwright registered the shred"
+      }
+    ],
+    "expect": {
+      "visual": "A six-block drop leads into a smash. The cow loses armor and toughness temporarily."
+    }
+  },
+  "adapt:kinetics/charge_lance": {
+    "set": "arena",
+    "level": 5,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
+      "execute at {actor} run fill ~-4 ~-1 ~-5 ~4 ~-1 ~2 minecraft:stone",
+      "execute at {actor} run fill ~-4 ~ ~-5 ~4 ~8 ~2 minecraft:air",
+      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..20] ~ -200 ~",
+      "execute at {actor} run summon minecraft:cow ~0 ~ ~-6.2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"kineticTest\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}",
+      "scoreboard objectives add chargeTest dummy",
+      "scoreboard players set #first chargeTest 20000",
+      "scoreboard players set #second chargeTest 20000"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.9,
+          -5.7
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 26
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "wait",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "control"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score #hp chargeTest run data get entity @e[type=minecraft:cow,tag=kineticTest,limit=1] Health 100"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players operation #first chargeTest -= #hp chargeTest"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players operation #second chargeTest = #hp chargeTest"
+      },
+      {
+        "verb": "wait",
+        "ticks": 24
+      },
+      {
+        "verb": "command",
+        "text": "execute at @e[type=minecraft:cow,tag=kineticTest,limit=1] run tp {actor} ~ ~ ~6.2 180 7"
+      },
+      {
+        "verb": "command",
+        "text": "adapt set adaptation adapt:kinetics/charge_lance 5 force=true player={actor}"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.9,
+          -5.7
+        ]
+      },
+      {
+        "verb": "wait",
+        "ticks": 26
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "wait",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score #hp chargeTest run data get entity @e[type=minecraft:cow,tag=kineticTest,limit=1] Health 100"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players operation #second chargeTest -= #hp chargeTest"
+      },
+      {
+        "verb": "wait",
+        "ticks": 24
+      }
+    ],
+    "maxTicks": 270,
+    "camera": {
+      "x": 6.0,
+      "y": 1.9,
+      "z": -2.65,
+      "yaw": 90,
+      "pitch": 9
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if entity @e[type=minecraft:cow,tag=kineticTest,limit=1,nbt=!{Health:200.0f}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the attack landed on the stationary cow"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "kinetics.lance.charges"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the learned sprint jab triggered Charge Lance"
+      },
+      {
+        "probe": "command",
+        "command": "execute if score #first chargeTest matches 1.. if score #second chargeTest > #first chargeTest",
+        "op": "match",
+        "value": "Test passed",
+        "text": "both jabs landed and the second removed more health"
+      }
+    ],
+    "claim": false,
+    "expect": {
+      "visual": "The same run and jab twice, first without Charge Lance and then at level five. The actor resets to the start between runs."
+    }
+  },
+  "adapt:kinetics/quake_guard": {
+    "set": "arena",
+    "level": 5,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:mace",
+      "execute at {actor} run fill ~-4 ~-1 ~-5 ~4 ~-1 ~2 minecraft:stone",
+      "execute at {actor} run fill ~-4 ~ ~-5 ~4 ~8 ~2 minecraft:air",
+      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..20] ~ -200 ~",
+      "execute at {actor} run summon minecraft:cow ~0 ~ ~-1.25 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"kineticTest\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}",
+      "data modify storage adapt:demo quake_guard_knockback_resistance_before set value -1",
+      "data modify storage adapt:demo quake_guard_knockback_resistance_during set value -1",
+      "data modify storage adapt:demo quake_guard_knockback_resistance_after set value -1",
+      "data modify storage adapt:demo quake_guard_armor_toughness_before set value -1",
+      "data modify storage adapt:demo quake_guard_armor_toughness_during set value -1",
+      "data modify storage adapt:demo quake_guard_armor_toughness_after set value -1"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.95,
+          -0.75
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "command",
+        "text": "execute store result storage adapt:demo quake_guard_knockback_resistance_before int 1 run attribute {actor} minecraft:knockback_resistance get 100"
+      },
+      {
+        "verb": "command",
+        "text": "execute store result storage adapt:demo quake_guard_armor_toughness_before int 1 run attribute {actor} minecraft:armor_toughness get 100"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp {actor} ~ ~6 ~"
+      },
+      {
+        "verb": "wait",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 67
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "command",
+        "text": "execute store result storage adapt:demo quake_guard_knockback_resistance_during int 1 run attribute {actor} minecraft:knockback_resistance get 100"
+      },
+      {
+        "verb": "command",
+        "text": "execute store result storage adapt:demo quake_guard_armor_toughness_during int 1 run attribute {actor} minecraft:armor_toughness get 100"
+      },
+      {
+        "verb": "wait",
+        "ticks": 95
+      },
+      {
+        "verb": "command",
+        "text": "execute store result storage adapt:demo quake_guard_knockback_resistance_after int 1 run attribute {actor} minecraft:knockback_resistance get 100"
+      },
+      {
+        "verb": "command",
+        "text": "execute store result storage adapt:demo quake_guard_armor_toughness_after int 1 run attribute {actor} minecraft:armor_toughness get 100"
+      },
+      {
+        "verb": "wait",
+        "ticks": 9
+      }
+    ],
+    "maxTicks": 270,
+    "camera": {
+      "x": 5.85,
+      "y": 3.15,
+      "z": -0.25,
+      "yaw": 93,
+      "pitch": 7
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if entity @e[type=minecraft:cow,tag=kineticTest,limit=1,nbt=!{Health:200.0f}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the attack landed on the stationary cow"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "data get storage adapt:demo quake_guard_knockback_resistance_before",
+        "value": "contents: 0$",
+        "text": "knockback resistance reads 0 before the effect"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "data get storage adapt:demo quake_guard_knockback_resistance_during",
+        "value": "contents: 80$",
+        "text": "knockback resistance reads 0.8 during the effect"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "data get storage adapt:demo quake_guard_knockback_resistance_after",
+        "value": "contents: 0$",
+        "text": "knockback resistance reads 0 after the effect"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "data get storage adapt:demo quake_guard_armor_toughness_before",
+        "value": "contents: 0$",
+        "text": "armor toughness reads 0 before the effect"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "data get storage adapt:demo quake_guard_armor_toughness_during",
+        "value": "contents: 600$",
+        "text": "armor toughness reads 6 during the effect"
+      },
+      {
+        "probe": "command",
+        "op": "match",
+        "command": "data get storage adapt:demo quake_guard_armor_toughness_after",
+        "value": "contents: 0$",
+        "text": "armor toughness reads 0 after the effect"
+      }
+    ],
+    "expect": {
+      "visual": "A six-block drop leads into a smash. The actor braces, gaining toughness and knockback resistance temporarily."
+    }
+  }
+}

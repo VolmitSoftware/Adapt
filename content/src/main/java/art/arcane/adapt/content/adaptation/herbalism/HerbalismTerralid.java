@@ -80,11 +80,10 @@ public class HerbalismTerralid extends SimpleAdaptation<HerbalismTerralid.Config
     if (e.recipeKind() == CraftItemEvent.RecipeKind.SHAPED && Id.adapt(RECIPE_KEY).equals(e.recipeKey())) {
       addStat(p, "herbalism.terralid.grass-crafted", 1);
       if (statOf(p, "herbalism.terralid.grass-crafted") == 1) {
-        HerbalismFidelity.cue(this, p.location().add(0, 1, 0), "first_craft", FxArgs.builder().integer("kind", 3).build(),
+        HerbalismFidelity.cue(this, p.location(), "grass_blades", FxArgs.EMPTY,
             FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-                .column(Particles.END_ROD, 6, 1.4D)
-                .particle(Particles.VILLAGER_HAPPY, 6, 0, 0.6D, 0, 0.4D, 0.04D)
-                .chord(Sounds.BLOCK_GRASS_BREAK, 0.6F, 1.0F, Sounds.ENTITY_PLAYER_LEVELUP, 0.4F, 1.5F));
+                .particle(Particles.COMPOSTER, 2, 0.22, 0.12, -0.03, 0.07, 0)
+                .sound(Sounds.BLOCK_GRASS_PLACE, 0.22F, 1.3F));
       }
     }
   }

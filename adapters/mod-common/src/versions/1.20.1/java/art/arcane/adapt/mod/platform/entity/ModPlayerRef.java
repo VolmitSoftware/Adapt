@@ -111,6 +111,11 @@ public final class ModPlayerRef extends ModLivingRef implements PlayerRef {
     }
 
     @Override
+    public void syncHealthMetadata() {
+        ModHealth.sync(handle());
+    }
+
+    @Override
     public boolean isValid() {
         ServerPlayer player = handle();
         return isOnline() && !player.isRemoved() && player.isAlive();

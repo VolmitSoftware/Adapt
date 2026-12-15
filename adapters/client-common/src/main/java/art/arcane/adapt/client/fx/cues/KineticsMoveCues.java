@@ -1,13 +1,13 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Kinetics' kernel and adaptation cues: hops, bounces, dives, braces, lunges and shocks. */
 final class KineticsMoveCues {
     private static final Rgb HEAT = new Rgb(255, 140, 50);
-    private static final Rgb RUBBLE = new Rgb(124, 112, 100);
     private static final Rgb PALE = new Rgb(229, 201, 186);
     private static final Rgb STEEL = new Rgb(214, 222, 232);
     /** Blocks per tick below which a body counts as at rest. */
@@ -31,12 +31,12 @@ final class KineticsMoveCues {
         cues.cue("brace", 14, KineticsMoveCues::brace);
         cues.cue("spring", 8, KineticsMoveCues::spring);
         cues.cue("reach_arc", 6, KineticsMoveCues::reachArc);
-        cues.cue("charge", 1, KineticsMoveCues::charge);
+        cues.cue("charge", 7, KineticsMoveCues::charge);
         cues.cue("lunge", 1, KineticsMoveCues::lunge);
         cues.cue("conductor_surge", 1, KineticsMoveCues::conductorSurge);
         cues.cue("hoof_impact", 1, KineticsMoveCues::hoofImpact);
         cues.cue("dead_zone", 1, KineticsMoveCues::deadZone);
-        cues.cue("comet", 44, KineticsMoveCues::comet);
+        cues.cue("comet", 11, KineticsMoveCues::comet);
         cues.cue("momentum_bank", 9, KineticsMoveCues::momentumBank);
         cues.cue("impact", 1, KineticsMoveCues::impact);
         cues.cue("glint", 6, KineticsMoveCues::glint);
@@ -57,7 +57,15 @@ final class KineticsMoveCues {
     }
 
     private static void bounce(CueKit k) {
-        MotionArt.gust(k, 0, k.anchor(), 0.3D, 1.4D, 0, 8, MotionArt.WHITE);
+        // Soft rebound leaves three stretching drops at the landing point.
+        for (int i = 0; i < 3; i++) {
+            double t = k.progress();
+            double rise = t * (1 - t) * (1.3 + i * 0.49);
+            Vec3 at = k.at((i - 1) * (0.2 + 0.44 * t), 0.07 + rise, (i == 1 ? -1 : 1) * 0.31);
+            double size = (1 - t * t) * 0.12;
+            k.mesh(i, WorldMeshes.sprite(Shells.texture("star"), at, size, size * (1 + rise * 2))
+                    .turn((1 - i) * t).tint(0xACFF99));
+        }
         if (k.at(0)) {
             k.sound("adapt:kinetics.rubber_thud", 0.7D, 1.0D);
         }
@@ -216,15 +224,36 @@ final class KineticsMoveCues {
         MotionArt.gust(k, 0, k.anchor(), 0.4D, radius, 1, 9, 0xEDE4D2);
     }
 
-    private static void brace(CueKit k) {
-        MotionArt.crack(k, 0, k.anchor(), 0.6D, 0, 14, MotionArt.WHITE);
+    /** Heel stays planted as a pair of greaves folds in from the sides. */
+    static void brace(CueKit k) {
+        Vec3 forward = k.heading();
+        Vec3 side = CueKit.side(forward);
+        for (int i = 0; i < 2; i++) {
+            double close = Shells.ease((k.age() + 1 - i * 2) / 6.0);
+            if (close <= 0) continue;
+            Vec3 out = side.multiply(i == 0 ? 1 : -1);
+            Vec3 heel = out.multiply(.23).subtract(forward.multiply(.14));
+            Vec3 knee = out.multiply(.57 - .29 * close).add(0, .23 + .39 * close, 0);
+            MeshArt.taper(k, i, i == 0 ? 0xCCC5AE : 0x9DB8C9, .094, Math.min(1, (13 - k.age()) / 6.0),
+                    heel.add(0, .07, 0), heel.add(forward.multiply(.2)).add(0, .13, 0),
+                    knee.add(forward.multiply(.16)).add(0, -.1, 0), knee, knee.subtract(forward.multiply(.14)));
+        }
         if (k.at(0)) {
             k.sound("minecraft:item.shield.block", 0.7D, 0.8D);
         }
     }
 
     private static void spring(CueKit k) {
-        MotionArt.gust(k, 0, k.anchor(), 0.3D, 1.2D, 0, 8, MotionArt.WHITE);
+        // A hard landing buckles two short steel strips against the greaves, then kicks them back up.
+        Vec3 side = CueKit.side(k.heading());
+        for (int i = 0; i < 2; i++) {
+            Vec3 out = side.multiply(i == 0 ? -1 : 1);
+            double h = 0.6 - 0.48 * Math.sin(Math.PI * Math.sqrt(k.progress()));
+            Vec3[] strip = {Vec3.ZERO, out.multiply(0.15).add(0, 0.23 * h, 0), out.multiply(0.05).add(0, 0.6 * h, 0),
+                    out.multiply(0.18).add(0, h, 0)};
+            k.mesh(i, WorldMeshes.ribbon(MeshArt.BAND, k.at(0, 0.05, 0).add(out.multiply(0.23)), strip,
+                    new double[]{0.02, 0.09, 0.05, 0.001}).tint(STEEL.packed()).alpha(1 - k.progress() * k.progress()));
+        }
         if (k.at(0)) {
             k.sound("adapt:kinetics.rubber_thud", 0.6D, 1.4D);
         }
@@ -244,8 +273,18 @@ final class KineticsMoveCues {
         MotionArt.sweep(k, 1, eye, aim.cross(CueKit.side(aim)), aim, range, 24.0D, 0.18D, 1, 5, STEEL.packed());
     }
 
-    /** A point on the reach cap {@code degrees} to the side of the aim, its ends lifting a little from the middle. */
-    private static void charge(CueKit k) {
+    /** The jab peels a short slip of wind off the running player's leading arm. */
+    static void charge(CueKit k) {
+        Vec3 forward = k.heading();
+        Vec3 side = CueKit.side(forward);
+        double progress = k.age() / 6.0;
+        double reach = .62 + .6 * Math.clamp(k.number("bonus", .3), 0, 1.25);
+        Vec3 shoulder = side.multiply(.37).add(0, 1.19, 0);
+        Vec3 tip = shoulder.add(forward.multiply(reach * (.5 + progress)));
+        MeshArt.taper(k, 0, 0xDCF3F9, .065, .94 * (1 - progress),
+                shoulder.subtract(forward.multiply(.72 - progress)).add(0, -.18, 0),
+                shoulder.add(side.multiply(.13)).add(0, -.04, 0),
+                tip.subtract(forward.multiply(.25)).add(0, .09, 0), tip, tip.add(forward.multiply(.17)).add(0, .06, 0));
         if (k.at(0)) {
             k.sound("minecraft:item.trident.riptide_1", 0.5D, 1.3D);
         }
@@ -288,20 +327,28 @@ final class KineticsMoveCues {
         }
     }
 
-    /**
-     * Comet's crater: cracks and a scorched rim inside the wave's reach, which already carries Titan's extra size.
-     * Titan also splits the ground out to the full reach, throws a wall of rubble and rolls a dust front off the rim.
-     */
-    private static void comet(CueKit k) {
-        double radius = k.number("radius", 3.0D);
+    /** The tail splits on contact. Keep it beside the falling player, clear of the target's armor. */
+    static void comet(CueKit k) {
         boolean titan = k.integer("form", 0) == 1;
-        Vec3 ground = k.anchor();
-        MotionArt.crack(k, 0, ground, radius * (titan ? 1.0D : 0.8D), 0, 44, 0x6A5A50);
-        MotionArt.gust(k, 1, ground, 0.3D, titan ? radius : radius * 0.6D, 0, titan ? 8 : 6, RUBBLE.packed());
+        double reach = Math.clamp(k.number("radius", 3) * .21, .6, titan ? 1.85 : 1.24);
         if (k.at(0)) {
-            k.scatter(k.brush("rock_chip").tint(RUBBLE), ground.add(0.0D, 0.1D, 0.0D), titan ? 12 : 6, radius * 0.3D, 0.3D);
-            k.sound("minecraft:entity.generic.explode", 0.5D, titan ? 0.6D : 0.8D);
-            k.sound("adapt:kinetics.anvil_thud", 0.8D, 0.7D);
+            k.sound("minecraft:block.basalt.break", .52, titan ? .52 : .74);
+            k.sound("minecraft:block.anvil.land", .22, .53);
+        }
+        for (int i = 0; i < 2; i++) {
+            double t = (k.age() + 1 - i) / 10.0;
+            if (t <= 0 || t >= 1) continue;
+            double side = i == 0 ? -1 : 1;
+            double kick = Shells.ease(t * 1.68) * reach;
+            double fall = (1 - t) * (1 - t);
+            double lift = (i == 0 ? .32 : .52) * Math.sin(t * Math.PI);
+            MeshArt.taper(k, i, i == 0 ? 0xE9B279 : 0xEDDCC4, .095, 1 - t * t,
+                    new Vec3(.18 * side, .14 + 1.34 * fall, -.06),
+                    new Vec3(.32 * side, .06 + .51 * fall, .04),
+                    new Vec3(side * (.35 + .16 * kick), .04, .14),
+                    new Vec3(side * (.36 + .53 * kick), .07 + .23 * lift, .24),
+                    new Vec3(side * (.35 + .81 * kick), .04 + lift, .09),
+                    new Vec3(side * (.32 + kick), .03 + .74 * lift, -.14));
         }
     }
 

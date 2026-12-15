@@ -3,7 +3,6 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -14,9 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -35,7 +33,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * at once, and mobs lose you while it lasts.
  */
 public final class NightSnack extends PairAbility<NightSnack.Config> {
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private static final Set<Id> SNACKS = Set.of(Id.minecraft("golden_carrot"), Id.minecraft("glow_berries"));
   private final Map<UUID, Long> hiddenUntil = new ConcurrentHashMap<>();
 
@@ -82,11 +79,10 @@ public final class NightSnack extends PairAbility<NightSnack.Config> {
     PlayerRef player = use.player();
     long hidden = byLevel(getConfig().hiddenMillisByLevel, use.level());
     int ticks = (int) (hidden / 50L);
-    player.addEffect(EffectInstance.of(Declarations.registered() ? AdaptIds.Effects.VEIL : INVISIBILITY,
-        ticks, 0).withParticles(false));
+    StealthVeil.apply(player, ticks, 0);
     hiddenUntil.put(player.uuid(), System.currentTimeMillis() + hidden);
     cue(player.location().add(0D, 1D, 0D), new FxCue(Id.adapt("herbalism/night_snack"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 10, 0.3D));
+        (FxEmitter emitter) -> emitter.particle(Particles.SMOKE, 1, 0, -0.75D, 0, 0.06D, 0.004D));
     return Outcome.lasting(player, ticks);
   }
 

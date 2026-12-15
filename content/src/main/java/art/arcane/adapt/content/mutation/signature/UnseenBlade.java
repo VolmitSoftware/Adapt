@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 
@@ -11,16 +10,16 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
+import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.adaptation.sword.SwordPreferences;
 import art.arcane.adapt.content.adaptation.sword.upgraded.Witherblade;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -30,7 +29,6 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -39,7 +37,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
-import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
@@ -47,8 +44,6 @@ import art.arcane.adapt.content.skill.SwordsDeclarations;
  * healing for twice Witherblade's time and bleeds it hard; if it dies within 3 s you vanish for 2 s.
  */
 public final class UnseenBlade extends Signature<UnseenBlade.Config> {
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
-  private static final Rgb ASH = Rgb.of(0x2B2B2B);
 
   private final SwordBleed bleed = new SwordBleed(this, (PlayerRef source, double dealt) -> {
   });
@@ -147,21 +142,17 @@ public final class UnseenBlade extends Signature<UnseenBlade.Config> {
     SwordsBloodyBlade.applyBleed(target, (int) (getConfig().bleedMillis / 50L), 1);
     cue(target.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_UNSEEN_BLADE, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT,
         FxKind.FUNCTIONAL, player, (FxEmitter fx) -> fx
-            .dustBurst(ASH, 14, 0.35D, 1.2F)
             .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D));
     return Outcome.lasting(target, (int) Math.max(1L, noHeal / 50L));
   }
 
   private void vanish(PlayerRef player) {
     int ticks = (int) Math.max(1L, getConfig().vanishMillis / 50L);
-    player.addEffect(EffectInstance.of(Declarations.registered() ? AdaptIds.Effects.VEIL : INVISIBILITY,
-        ticks, 0).withParticles(false).withIcon(false));
+    StealthVeil.apply(player, ticks, 0);
     hiddenUntil.put(player.uuid(), System.currentTimeMillis() + getConfig().vanishMillis);
     StealthSmoke.shakeOff(player, getConfig().huntRadius);
-    cue(player.location().add(0, 1, 0), FxCue.of(SwordsDeclarations.CUE_UNSEEN_VANISH), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> {
-      SignatureRigs.ink(this, player.location().add(0, 1, 0), 0.7D, 16, player);
-      emitter.burst(Particles.SMOKE, 6, 0.4D);
-    });
+    cue(player.location().add(0, 1, 0), FxCue.of(SwordsDeclarations.CUE_UNSEEN_VANISH), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.particle(Particles.SMOKE, 2, 0, -0.76D, 0, 0.07D, 0.005D));
   }
 
   /** Witherblade, whose no-healing the strike borrows; null when it is missing or disabled. */

@@ -1,7 +1,9 @@
 package art.arcane.adapt.pack.bake;
 
+import art.arcane.adapt.api.fx.FxPiece;
 import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.pack.raster.Raster;
+import art.arcane.adapt.platform.value.Vec3;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -123,5 +125,42 @@ class FxModelsTest {
             peak = Math.max(peak, pixel >>> 24);
         }
         return peak;
+    }
+
+    @Test
+    void tearNarrowsAtBothTipsEvenWhileFading() {
+        for (String suffix : List.of("", "_f1", "_f2")) {
+            Raster tear = Raster.decode(files.get("assets/adapt/textures/item/fx/rift_tear" + suffix + ".png"));
+            for (int y : List.of(0, tear.height() - 1)) {
+                assertEquals(0, tear.get(0, y) >>> 24);
+                assertEquals(0, tear.get(tear.width() - 1, y) >>> 24);
+            }
+            assertTrue((tear.get(tear.width() / 2, tear.height() / 2) >>> 24) > 0);
+        }
+    }
+
+    @Test
+    void solidModelsMatchTheClientCutsAtEveryFade() {
+        for (FxPiece piece : FxPiece.values()) {
+            String name = piece.look().modelName();
+            JsonArray boxes = json("assets/adapt/models/item/fx/" + name + ".json").getAsJsonArray("elements");
+            assertEquals(piece.cuts().size(), boxes.size());
+            for (int i = 0; i < boxes.size(); i++) {
+                JsonObject box = boxes.get(i).getAsJsonObject();
+                assertEquals(6, box.getAsJsonObject("faces").size());
+                assertEquals(piece.cuts().get(i).from(), corner(box.getAsJsonArray("from")));
+                assertEquals(piece.cuts().get(i).to(), corner(box.getAsJsonArray("to")));
+            }
+            for (int fade = 1; fade <= PackLook.FADES; fade++) {
+                String path = piece.look().model(fade).path();
+                JsonObject child = json("assets/adapt/models/item/" + path + ".json");
+                assertEquals("adapt:item/fx/" + name, child.get("parent").getAsString());
+                assertFalse(child.has("elements"));
+            }
+        }
+    }
+
+    private static Vec3 corner(JsonArray values) {
+        return new Vec3(values.get(0).getAsDouble(), values.get(1).getAsDouble(), values.get(2).getAsDouble());
     }
 }

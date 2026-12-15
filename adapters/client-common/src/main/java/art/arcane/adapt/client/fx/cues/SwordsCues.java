@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -88,6 +89,11 @@ public final class SwordsCues {
             }
         });
         cues.cue("flow_stack", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                Vec3 edge = CueKit.side(k.heading());
+                k.point(k.brush("adapt:steel_spark", "minecraft:crit"), k.anchor().add(edge.multiply(0.38)),
+                        k.heading().multiply(0.06).add(0, 0.01 * Math.min(5, k.integer("stacks", 1)), 0));
+            }
         });
         cues.cue("broken_blade", 6, (CueKit k) -> {
             Vec3 facing = k.heading();
@@ -217,7 +223,7 @@ public final class SwordsCues {
                 k.sound("minecraft:entity.player.attack.sweep", 0.9D, 0.5D);
             }
             if (k.flag("lethal")) {
-                GearMeshes.shock(k, 1, GearMeshes.RUNES, SOUL.packed(), k.at(0.0D, -0.7D, 0.0D), 1.6D, 0.1D, stop + 2, 7);
+                GearMeshes.shock(k, 1, GearMeshes.STRAND, SOUL.packed(), k.at(0.0D, -0.7D, 0.0D), 1.6D, 0.1D, stop + 2, 7);
                 GearMeshes.swirl(k, 2, GearMeshes.SWIRL, SOUL.packed(), k.at(0.0D, -0.7D, 0.0D), Vec3.UP, 0.18D, 1.6D, k.age() * 0.4D,
                         GearMeshes.flare(Math.max(0.0D, GearMeshes.window(k, stop + 7, 6))));
             }
@@ -239,19 +245,15 @@ public final class SwordsCues {
             Vec3 facing = k.heading();
             CueKit.Brush drip = k.brush("adapt:swords/drip", "minecraft:damage_indicator").tint(ASH);
             if (k.at(0)) {
-                k.cone(drip, k.anchor(), facing.add(0.0D, 0.2D, 0.0D), 35.0D, 10, 0.1D, 0.28D);
-                k.scatter(k.brush("adapt:shade", "minecraft:smoke"), k.anchor(), 8, 0.7D, 0.02D);
+                k.cone(drip, k.anchor(), facing.add(0.0D, 0.2D, 0.0D), 35.0D, 3, 0.08D, 0.18D);
                 k.sound("minecraft:entity.player.attack.crit", 0.8D, 0.5D);
                 k.sound("minecraft:block.sculk.break", 0.5D, 0.6D);
             }
         });
         cues.cue("unseen_vanish", 8, (CueKit k) -> {
-            if (k.at(7)) {
-                k.scatter(k.brush("adapt:umbra_wisp", "minecraft:squid_ink"), k.anchor(), 8, 0.3D, 0.1D);
-                k.sound("minecraft:entity.illusioner.mirror_move", 0.6D, 1.3D);
-            }
             if (k.at(0)) {
-                k.sound("minecraft:block.sculk.spread", 0.6D, 0.8D);
+                StealthCues.smoke(k, k.at(0, -0.76D, 0), 2);
+                k.sound("minecraft:block.wool.step", 0.22D, 0.7D);
             }
         });
         cues.cue("blaze_heirloom", 1, (CueKit k) -> {
@@ -271,10 +273,10 @@ public final class SwordsCues {
             }
             double t = (double) k.age() / window;
             double radius = 1.35D * (1.0D - t) + 0.15D;
-            k.mesh(0, Shells.ring(GearMeshes.RUNES, k.at(0.0D, -0.1D, 0.0D), radius).tint(GOLD.packed())
+            k.mesh(0, MeshArt.stroke(BrushPath.CUT, GearMeshes.STRAND, k.at(0, 0.7, 0), k.heading(), radius, 0.12, t).tint(GOLD.packed())
                     .alpha(Math.min(Shells.ease((k.age() + 1.0D) / 3.0D), Shells.ease((window - k.age() + 1.0D) / 3.0D))));
             if (k.at(0)) {
-                k.ring(k.brush("adapt:swords/closing_ring", "minecraft:crit").tint(GOLD), k.anchor(), 0.01D, 1, 0.0D, 0.0D);
+                CueMotifs.wake(k, k.brush("adapt:gear_spark", "minecraft:crit").tint(GOLD), k.anchor(), 0.01D, 1, 0.0D, 0.0D);
                 k.sound("minecraft:item.shield.block", 0.6D, 0.9D);
                 k.sound("minecraft:block.amethyst_block.chime", 0.3D, 1.2D);
             }
@@ -331,7 +333,7 @@ public final class SwordsCues {
             Vec3 facing = k.heading();
             Vec3 shield = k.anchor().add(CueKit.side(facing).multiply(-0.45D)).add(facing.multiply(0.3D));
             if (k.at(6)) {
-                k.disc(k.brush("adapt:swords/closing_ring", "minecraft:wax_on").tint(IRON), shield, CueKit.side(facing), 0.05D, 1, 0.0D, 0.0D);
+                k.disc(k.brush("adapt:gear_spark", "minecraft:wax_on").tint(IRON), shield, CueKit.side(facing), 0.05D, 1, 0.0D, 0.0D);
                 k.scatter(k.brush("adapt:swords/glint", "minecraft:wax_on").tint(IRON), shield, 5, 0.25D, 0.0D);
                 k.sound("minecraft:block.anvil.use", 0.35D, 1.6D);
             }
@@ -358,7 +360,7 @@ public final class SwordsCues {
             int chips = Math.max(1, k.integer("chips", 2));
             Id stone = Id.minecraft("deepslate");
             if (k.at(0)) {
-                k.ring(k.brush("adapt:dustwave", "minecraft:poof"), k.at(0.0D, -0.95D, 0.0D), 0.1D, 1, 0.0D, 0.0D);
+                CueMotifs.wake(k, k.brush("adapt:dustwave", "minecraft:poof"), k.at(0.0D, -0.95D, 0.0D), 0.1D, 1, 0.0D, 0.0D);
                 k.sound("minecraft:block.deepslate.place", 0.6D, 0.8D);
             }
             if (k.at(8)) {
@@ -369,7 +371,7 @@ public final class SwordsCues {
         cues.cue("duelists_space", 11, (CueKit k) -> {
             Vec3 facing = k.heading();
             double radius = k.number("radius", 1.6D);
-            GearMeshes.shock(k, 0, GearMeshes.RUNES, FOCUS.packed(), k.at(0.0D, -0.4D, 0.0D), radius * 0.6D, radius, 3, 8);
+            GearMeshes.shock(k, 0, GearMeshes.STRAND, FOCUS.packed(), k.at(0.0D, -0.4D, 0.0D), radius * 0.6D, radius, 3, 8);
             if (k.at(4)) {
                 k.cone(k.brush("adapt:gust", "minecraft:cloud"), k.anchor().add(facing.multiply(radius * 0.6D)), facing, 25.0D, 8, 0.2D, 0.4D);
                 k.sound("minecraft:entity.player.attack.knockback", 0.7D, 1.0D);
@@ -426,7 +428,7 @@ public final class SwordsCues {
         cues.cue("duelists_draught", 16, (CueKit k) -> {
             GearMeshes.clock(k, 0, GearMeshes.WHITE, k.anchor(), Vec3.UP, 0.7D, -k.age() * 0.3D, GearMeshes.flare(Math.max(0.0D, GearMeshes.window(k, 4, 12))));
             if (k.at(6)) {
-                k.ring(k.brush("adapt:chrono_ring", "minecraft:enchant"), k.anchor(), 0.1D, 1, 0.0D, 0.0D);
+                CueMotifs.wake(k, k.brush("adapt:xp_glint", "minecraft:enchant"), k.anchor(), 0.1D, 1, 0.0D, 0.0D);
 
                 k.sound("minecraft:block.note_block.hat", 0.5D, 0.6D);
                 k.sound("minecraft:block.glass.place", 0.3D, 1.6D);
@@ -456,7 +458,7 @@ public final class SwordsCues {
                 k.point(k.brush("adapt:instinct", "minecraft:crit"), k.anchor().add(to.subtract(k.anchor()).multiply(t)), Vec3.ZERO);
                 k.point(k.brush("adapt:swords/glint", "minecraft:crit").tint(GOLD), k.anchor().add(to.subtract(k.anchor()).multiply(t * 0.9D)), Vec3.ZERO);
             }
-            GearMeshes.shock(k, 0, GearMeshes.RUNES, GOLD.packed(), to.add(0.0D, -0.9D, 0.0D), 0.6D, 0.15D, 8, 6);
+            GearMeshes.shock(k, 0, GearMeshes.STRAND, GOLD.packed(), to.add(0.0D, -0.9D, 0.0D), 0.6D, 0.15D, 8, 6);
             if (k.at(9)) {
                 k.sound("minecraft:entity.wolf.growl", 0.3D, 1.5D);
             }
@@ -495,7 +497,7 @@ public final class SwordsCues {
             Vec3 facing = k.heading();
             sweep(k, GOLD.packed(), k.anchor(), CueKit.turn(facing, 180.0D), 0.9D, 180.0D, 0, 7);
             if (k.at(3)) {
-                k.ring(k.brush("adapt:swords/closing_ring", "minecraft:crit").tint(GOLD), k.anchor(), 0.01D, 1, 0.0D, 0.0D);
+                CueMotifs.wake(k, k.brush("adapt:gear_spark", "minecraft:crit").tint(GOLD), k.anchor(), 0.01D, 1, 0.0D, 0.0D);
                 k.scatter(k.brush("adapt:swords/spark", "minecraft:crit").tint(GOLD), k.anchor(), 8, 0.3D, 0.12D);
                 k.sound("minecraft:block.anvil.land", 0.3D, 1.6D);
             }
@@ -561,7 +563,7 @@ public final class SwordsCues {
             GearMeshes.face(k, 0, GearMeshes.SWIRL, GearMeshes.WHITE, k.anchor(), Vec3.UP, 0.2D + 0.6D * k.progress(), 0.5D + 0.8D * k.progress(),
                     k.progress() * 3.0D, GearMeshes.flare(k.progress()));
             if (k.at(0)) {
-                k.ring(k.brush("adapt:swords/closing_ring", "minecraft:cloud").tint(STEEL), k.anchor(), 0.01D, 1, 0.0D, 0.0D);
+                CueMotifs.wake(k, k.brush("adapt:gear_spark", "minecraft:cloud").tint(STEEL), k.anchor(), 0.01D, 1, 0.0D, 0.0D);
                 k.sound("minecraft:entity.phantom.flap", 0.5D, 1.4D);
             }
         });
@@ -610,7 +612,7 @@ public final class SwordsCues {
             double radius = Math.max(1.0D, k.number("radius", 3.0D));
             int steps = 8;
             GearMeshes.shock(k, 0, GearMeshes.SHOCK, 0x8A6A44, k.at(0.0D, -0.45D, 0.0D), 0.3D, radius, 0, steps + 6);
-            GearMeshes.shock(k, 1, GearMeshes.RUNES, 0x9CE07A, k.at(0.0D, -0.42D, 0.0D), 0.2D, radius * 0.9D, 1, steps + 6);
+            GearMeshes.shock(k, 1, GearMeshes.STRAND, 0x9CE07A, k.at(0.0D, -0.42D, 0.0D), 0.2D, radius * 0.9D, 1, steps + 6);
             if (k.at(0)) {
                 k.sound("minecraft:item.bone_meal.use", 0.6D, 1.0D);
             }
@@ -666,6 +668,9 @@ public final class SwordsCues {
             }
         });
         cues.cue("storied_blade", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.sound("minecraft:block.amethyst_block.chime", 0.28, 1.72);
+            }
         });
         cues.cue("heirloom", 16, (CueKit k) -> {
             Vec3 facing = k.heading();
@@ -697,7 +702,7 @@ public final class SwordsCues {
         cues.cue("rooting_hamstring", 14, (CueKit k) -> {
             GearMeshes.clock(k, 0, 0xC8B4FF, k.at(0.0D, -0.9D, 0.0D), Vec3.UP, 0.5D, 0.0D, GearMeshes.flare(Math.max(0.0D, GearMeshes.window(k, 6, 8))));
             if (k.at(7)) {
-                k.ring(k.brush("adapt:chrono_ring", "minecraft:reverse_portal"), k.anchor(), 0.1D, 1, 0.0D, 0.0D);
+                CueMotifs.wake(k, k.brush("adapt:xp_glint", "minecraft:reverse_portal"), k.anchor(), 0.1D, 1, 0.0D, 0.0D);
 
                 k.sound("minecraft:block.chain.place", 0.6D, 0.6D);
             }

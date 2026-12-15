@@ -90,10 +90,19 @@ public final class TamingCues {
             Looks.gather(k, 0, k.at(0.0D, -1.0D, 0.0D), 0.8D, 2.0D, TOTEM.packed());
         });
         cues.cue("mend", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:happy_villager"), k.at(0, 0.5, 0), new Vec3(0, 0.035, 0));
+            }
         });
         cues.cue("calm", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:heart"), k.at(0, 0.08, 0), new Vec3(0, 0.035, 0));
+            }
         });
         cues.cue("vigor", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:heart"), k.at(0, 0.38, 0), new Vec3(0, 0.035, 0));
+            }
         });
         cues.cue("stable_bias", 1, (CueKit k) -> {
             if (k.at(0)) {
@@ -101,6 +110,9 @@ public final class TamingCues {
             }
         });
         cues.cue("pack_might", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:wax_on"), k.at(0, 0.24, 0), new Vec3(0, 0.035, 0));
+            }
         });
     }
 
@@ -196,6 +208,9 @@ public final class TamingCues {
             }
         });
         cues.cue("growth", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:happy_villager"), k.at(0, 0.26, 0), new Vec3(0, 0.035, 0));
+            }
         });
         cues.cue("reap", 1, (CueKit k) -> {
         });

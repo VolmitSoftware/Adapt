@@ -86,11 +86,10 @@ public class HerbalismCraftableMushroomBlocks extends SimpleAdaptation<Herbalism
     if (e.recipeKind() == CraftItemEvent.RecipeKind.SHAPED && (Id.adapt(RED_BLOCK_KEY).equals(e.recipeKey()) || Id.adapt(BROWN_BLOCK_KEY).equals(e.recipeKey()))) {
       addStat(p, "herbalism.mushroom-blocks.crafted", 1);
       if (statOf(p, "herbalism.mushroom-blocks.crafted") == 1) {
-        HerbalismFidelity.cue(this, p.location().add(0, 1, 0), "first_craft", FxArgs.builder().integer("kind", 1).build(),
+        HerbalismFidelity.cue(this, p.location(), "cap_pair", FxArgs.builder().flag("brown", Id.adapt(BROWN_BLOCK_KEY).equals(e.recipeKey())).build(),
             FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-                .column(Particles.END_ROD, 6, 1.4D)
-                .particle(Particles.SPORE_BLOSSOM_AIR, 6, 0, 0.6D, 0, 0.45D, 0.02D)
-                .chord(Sounds.BLOCK_FUNGUS_PLACE, 0.6F, 0.9F, Sounds.ENTITY_PLAYER_LEVELUP, 0.4F, 1.5F));
+                .particle(Particles.SPORE_BLOSSOM_AIR, 2, 0.22, 0.16, 0.05, 0.06, 0)
+                .sound(Sounds.BLOCK_FUNGUS_PLACE, 0.28F, 1.18F));
       }
     }
   }

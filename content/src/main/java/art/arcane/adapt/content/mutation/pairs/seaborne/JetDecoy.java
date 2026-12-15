@@ -3,9 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.decoy.Decoy;
 import art.arcane.adapt.api.decoy.DecoyPort;
-import art.arcane.adapt.api.decoy.DecoySpec;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
@@ -15,17 +13,15 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
-import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
-
-import java.util.Optional;
 
 /** Seaborne leading Stealth, second ability: a Hydro Jet leaves a Shadow Decoy where it started. */
 public final class JetDecoy extends PairAbility<JetDecoy.Config> {
@@ -62,15 +58,13 @@ public final class JetDecoy extends PairAbility<JetDecoy.Config> {
     int ticks = byLevel(getConfig().decoyTicksByLevel, use.level());
     if (DecoyPort.current().available()) {
       PlayerRef player = use.player();
-      Optional<Decoy> spawned = DecoyPort.current().spawn(player, player.location(), DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DECOY)
-          .lifetimeTicks(ticks)
-          .mimicEquipment()
-          .lureRadius(getConfig().radius, StealthShadowDecoy.lures(this, player))
-          .build());
-      if (spawned.isPresent()) {
-        Fx.attach(this, spawned.get().entity(), FxCue.of(SeaborneDeclarations.Cues.JET_DECOY), FxKind.AESTHETIC, player);
-        return Outcome.INSTANT;
+      EntityRef shadow = decoy.spawnDouble(this, player, player.location(), ticks, getConfig().radius,
+          StealthShadowDecoy.lures(this, player), 1);
+      if (shadow == null) {
+        return Outcome.MISSED;
       }
+      Fx.attach(this, shadow, FxCue.of(SeaborneDeclarations.Cues.JET_DECOY), FxKind.AESTHETIC, player);
+      return Outcome.INSTANT;
     }
     return decoy.spawnDecoy(this, use.player(), ticks, getConfig().radius,
         (PlayerRef ignored) -> {

@@ -74,6 +74,63 @@ class UnarmedGrappleKeyTest {
   }
 
   @Test
+  void onlyTheCarriedMobIsBlockedUntilItsThrowClearsTheHolder() {
+    AdaptPorts.uninstall(HoldPort.class);
+    FakeLiving held = zombie(2.5D);
+    FakeLiving other = zombie(2.5D, 2.5D);
+    press();
+    assertThat(retaliate(held).isCancelled()).isTrue();
+    assertThat(retaliate(other).isCancelled()).isFalse();
+    release();
+    assertThat(retaliate(held).isCancelled()).isTrue();
+    assertThat(retaliate(other).isCancelled()).isFalse();
+    platform.scheduler().advance(3);
+    assertThat(retaliate(held).isCancelled()).isFalse();
+  }
+
+  private EntityDamageByEntityEvent retaliate(FakeLiving attacker) {
+    EntityDamageByEntityEvent hit = new EntityDamageByEntityEvent(player, attacker, attacker, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("mob_attack"), 2D, false, null);
+    adapt.post(hit);
+    return hit;
+  }
+
+  @Test
+  void withoutNativeHoldsTheCreatureFollowsTheHandsUntilRelease() {
+    AdaptPorts.uninstall(HoldPort.class);
+    FakeLiving mob = zombie(2.5D);
+    press();
+
+    assertThat(mob.velocity().y()).isPositive();
+    assertThat(mob.velocity().z()).isNegative();
+    player.teleport(player.location().add(0, 0, 2).withRotation(-90F, 0F), TeleportCause.PLUGIN);
+    platform.scheduler().advance(2);
+    assertThat(mob.velocity().x()).isPositive();
+    assertThat(mob.velocity().z()).isCloseTo(0D, org.assertj.core.data.Offset.offset(1E-6D));
+
+    release();
+    assertThat(mob.velocity().x()).isGreaterThan(0.8D);
+    assertThat(profile.getData().getStat(HURLED)).isEqualTo(1D);
+    mob.setVelocity(Vec3.ZERO);
+    platform.scheduler().advance(3);
+    assertThat(mob.velocity()).isEqualTo(Vec3.ZERO);
+  }
+
+  @Test
+  void aLostGripCannotMoveOrHurlTheCreatureLater() {
+    AdaptPorts.uninstall(HoldPort.class);
+    FakeLiving mob = zombie(2.5D);
+    press();
+    player.teleport(player.location().add(20, 0, 0), TeleportCause.PLUGIN);
+    mob.setVelocity(Vec3.ZERO);
+    platform.scheduler().advance(2);
+    player.teleport(player.location().add(-20, 0, 0), TeleportCause.PLUGIN);
+    release();
+    assertThat(mob.velocity()).isEqualTo(Vec3.ZERO);
+    assertThat(profile.getData().getStat(HURLED)).isZero();
+  }
+
+  @Test
   void pressGrabsTheCreatureInReachAndHoldsItWhileDown() {
     FakeLiving zombie = zombie(2.5D);
 

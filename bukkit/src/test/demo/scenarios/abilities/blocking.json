@@ -467,12 +467,12 @@
     ]
    },
    {
-    "verb": "wait",
-    "ticks": 9
-   },
-   {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
    },
    {
     "verb": "click",
@@ -509,10 +509,27 @@
     "op": "match",
     "value": "contents: 1b",
     "text": "the slammed zombie is weakened"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "blocking.bulwark-bash.mobs-bashed"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the sprint-jump bash connected"
    }
   ],
   "expect": {
    "visual": "A Bulwark Bash that drives the zombie into a block the player placed pins it there, weakened."
+  },
+  "camera": {
+   "x": 3.5,
+   "y": 1.65,
+   "z": -0.42,
+   "yaw": 116,
+   "pitch": 10
   }
  },
  "architect-3": {
@@ -947,12 +964,12 @@
     ]
    },
    {
-    "verb": "wait",
-    "ticks": 9
-   },
-   {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
    },
    {
     "verb": "click",
@@ -989,10 +1006,27 @@
     "op": "match",
     "value": "contents: [2-9]$",
     "text": "the target and at least one zombie beside it are hurt"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "blocking.bulwark-bash.mobs-bashed"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the sprint-jump bash connected"
    }
   ],
   "expect": {
    "visual": "A Bulwark Bash with an axe also cleaves the zombies standing beside the target."
+  },
+  "camera": {
+   "x": 6.2,
+   "y": 2.8,
+   "z": -1.3,
+   "yaw": 91,
+   "pitch": 16
   }
  },
  "axes-3": {
@@ -1237,7 +1271,7 @@
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
    "data modify storage adapt:demo tonic set value 0b",
-   "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:potion_contents={custom_effects:[{id:\"minecraft:speed\",duration:30,amplifier:1}]}]"
+   "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:strong_swiftness\"}]"
   ],
   "prelude": [
    {
@@ -1259,7 +1293,7 @@
     "index": 1
    },
    {
-    "verb": "press",
+    "verb": "keys",
     "hold": [
      "use"
     ],
@@ -1267,7 +1301,23 @@
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store success storage adapt:demo firstDose byte 1 if data entity {actor} active_effects[{id:\"minecraft:speed\",amplifier:1b}]"
+   },
+   {
+    "verb": "command",
+    "text": "effect clear {actor} minecraft:speed"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute store success storage adapt:demo expiredDose byte 1 unless data entity {actor} active_effects[{id:\"minecraft:speed\"}]"
    },
    {
     "verb": "slot",
@@ -1286,7 +1336,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "mark",
@@ -1322,7 +1372,21 @@
     "command": "data get storage adapt:demo tonic",
     "op": "match",
     "value": "contents: 1b",
-    "text": "Speed II returns after the parry, long after the drunk potion ran out"
+    "text": "the parry restores Speed II after the initial dose was cleared"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo firstDose",
+    "value": "contents: 1b",
+    "text": "drinking the potion gave Speed II"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "data get storage adapt:demo expiredDose",
+    "value": "contents: 1b",
+    "text": "Speed II ended before the parry"
    }
   ],
   "expect": {
@@ -2519,7 +2583,10 @@
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run item replace entity @s armor.head with minecraft:leather_helmet",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run item replace entity @s weapon.mainhand with minecraft:iron_sword[enchantments={\"minecraft:fire_aspect\":2}]"
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run item replace entity @s weapon.mainhand with minecraft:iron_sword[enchantments={\"minecraft:fire_aspect\":2}]",
+   "scoreboard objectives add burnproof dummy",
+   "scoreboard players set #peak burnproof 0",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] {Fire:0s}"
   ],
   "prelude": [
    {
@@ -2560,6 +2627,14 @@
     "amount": 4
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} store result score #ticks burnproof run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] Fire"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #peak burnproof > #ticks burnproof"
+   },
+   {
     "verb": "wait",
     "ticks": 12
    },
@@ -2568,12 +2643,28 @@
     "amount": 4
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} store result score #ticks burnproof run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] Fire"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #peak burnproof > #ticks burnproof"
+   },
+   {
     "verb": "wait",
     "ticks": 12
    },
    {
     "verb": "hit",
     "amount": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #ticks burnproof run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] Fire"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #peak burnproof > #ticks burnproof"
    },
    {
     "verb": "wait",
@@ -2599,23 +2690,12 @@
     "amount": 4
    },
    {
-    "verb": "wait",
-    "ticks": 22
+    "verb": "command",
+    "text": "execute at {actor} store result score #ticks burnproof run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] Fire"
    },
    {
-    "verb": "press",
-    "hold": [
-     "use"
-    ],
-    "ticks": 14
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "hit",
-    "amount": 4
+    "verb": "command",
+    "text": "scoreboard players operation #peak burnproof > #ticks burnproof"
    },
    {
     "verb": "wait",
@@ -2637,23 +2717,12 @@
     "amount": 4
    },
    {
-    "verb": "wait",
-    "ticks": 22
+    "verb": "command",
+    "text": "execute at {actor} store result score #ticks burnproof run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] Fire"
    },
    {
-    "verb": "press",
-    "hold": [
-     "use"
-    ],
-    "ticks": 14
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "hit",
-    "amount": 4
+    "verb": "command",
+    "text": "scoreboard players operation #peak burnproof > #ticks burnproof"
    },
    {
     "verb": "wait",
@@ -2673,6 +2742,68 @@
    {
     "verb": "hit",
     "amount": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #ticks burnproof run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] Fire"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #peak burnproof > #ticks burnproof"
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #ticks burnproof run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] Fire"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #peak burnproof > #ticks burnproof"
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #ticks burnproof run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] Fire"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #peak burnproof > #ticks burnproof"
    },
    {
     "verb": "wait",
@@ -2693,9 +2824,9 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] Fire",
+    "command": "execute if score #peak burnproof matches 1..",
     "op": "match",
-    "value": "data: ([1-9]\\d*)s$",
+    "value": "Test passed",
     "text": "the counter leaves the sword wielder burning from its own Fire Aspect enchantment"
    }
   ],
@@ -2972,12 +3103,12 @@
     ]
    },
    {
-    "verb": "wait",
-    "ticks": 9
-   },
-   {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
    },
    {
     "verb": "click",
@@ -3010,10 +3141,27 @@
     "op": "match",
     "value": "\"minecraft:sharpness\": 2\\b",
     "text": "the zombie's Sharpness III sword reads Sharpness II"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "blocking.bulwark-bash.mobs-bashed"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the sprint-jump bash connected"
    }
   ],
   "expect": {
    "visual": "A Bulwark Bash knocks a level off the zombie's sword enchantment."
+  },
+  "camera": {
+   "x": 4.85,
+   "y": 1.9,
+   "z": -1.8,
+   "yaw": 90,
+   "pitch": 10
   }
  },
  "excavation-1": {
@@ -3107,6 +3255,7 @@
   "pre": [
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} run fill ~-2 ~-2 ~-5 ~2 ~-2 ~-1 minecraft:sandstone",
    "execute at {actor} run fill ~-2 ~-1 ~-5 ~2 ~-1 ~-1 minecraft:sand",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
@@ -3152,12 +3301,12 @@
     ]
    },
    {
-    "verb": "wait",
-    "ticks": 9
-   },
-   {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
    },
    {
     "verb": "click",
@@ -3194,10 +3343,34 @@
     "op": "match",
     "value": "contents: 1b",
     "text": "the zombie is blinded"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "blocking.bulwark-bash.mobs-bashed"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the sprint-jump bash connected"
+   },
+   {
+    "probe": "command",
+    "op": "match",
+    "command": "execute at {actor} at @e[type=minecraft:zombie,distance=..10,sort=nearest,limit=1] if block ~ ~-1 ~ minecraft:sand",
+    "value": "Test passed",
+    "text": "sand stayed under the target"
    }
   ],
   "expect": {
    "visual": "A Bulwark Bash onto a zombie standing in sand throws up a cloud that blinds it."
+  },
+  "camera": {
+   "x": 6.1,
+   "y": 1.8,
+   "z": -1.05,
+   "yaw": 95,
+   "pitch": 9
   }
  },
  "excavation-3": {
@@ -3660,12 +3833,12 @@
     ]
    },
    {
-    "verb": "wait",
-    "ticks": 9
-   },
-   {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
    },
    {
     "verb": "click",
@@ -3694,10 +3867,27 @@
     "op": "match",
     "value": "Test passed",
     "text": "the golem punch throws the bashed zombie up at 0.9, far above the bash lift"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "blocking.bulwark-bash.mobs-bashed"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the sprint-jump bash connected"
    }
   ],
   "expect": {
    "visual": "A Bulwark Bash that knocks the zombie toward the golem has the golem punch it into the air."
+  },
+  "camera": {
+   "x": 5.1,
+   "y": 2.5,
+   "z": -2.9,
+   "yaw": 90,
+   "pitch": 10
   }
  },
  "herbalism-1": {
@@ -4153,7 +4343,11 @@
     "command": "data get storage adapt:demo glow",
     "op": "match",
     "value": "contents: 1b",
-    "text": "the zombie that struck glows"
+    "text": "the block outlines the attacker for the defender",
+    "moddedOutlines": {
+     "channel": "blocking-guarded-instinct",
+     "entity": true
+    }
    }
   ],
   "expect": {
@@ -4221,12 +4415,12 @@
     ]
    },
    {
-    "verb": "wait",
-    "ticks": 9
-   },
-   {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
    },
    {
     "verb": "click",
@@ -4263,10 +4457,27 @@
     "op": "match",
     "value": "contents: ([0-9]|[1-9][0-9])$",
     "text": "the zombie's movement speed is pinned near zero instead of 0.23"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "blocking.bulwark-bash.mobs-bashed"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the sprint-jump bash connected"
    }
   ],
   "expect": {
    "visual": "A Bulwark Bash roots the zombie where it stands."
+  },
+  "camera": {
+   "x": 2.55,
+   "y": 1.54,
+   "z": 0.3,
+   "yaw": 135,
+   "pitch": 9
   }
  },
  "hunter-3": {
@@ -4960,12 +5171,12 @@
     ]
    },
    {
-    "verb": "wait",
-    "ticks": 9
-   },
-   {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
    },
    {
     "verb": "click",
@@ -5002,10 +5213,27 @@
     "op": "match",
     "value": "contents: 1b",
     "text": "the zombie withers"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "blocking.bulwark-bash.mobs-bashed"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the sprint-jump bash connected"
    }
   ],
   "expect": {
    "visual": "A Bulwark Bash in netherite armor lays Wither on the zombie."
+  },
+  "camera": {
+   "x": 2.55,
+   "y": 1.54,
+   "z": 0.3,
+   "yaw": 135,
+   "pitch": 9
   }
  },
  "pickaxe-1": {
@@ -8058,12 +8286,12 @@
     ]
    },
    {
-    "verb": "wait",
-    "ticks": 9
-   },
-   {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
    },
    {
     "verb": "click",
@@ -8147,10 +8375,27 @@
     "op": "match",
     "value": "entity data: ([0-7]\\d|8[0-7])\\.",
     "text": "the combo punches strip over 12 health, more than the same punches without a chain"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "blocking.bulwark-bash.mobs-bashed"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the sprint-jump bash connected"
    }
   ],
   "expect": {
    "visual": "A bare-handed Bulwark Bash opens a combo, and the punches after it hit harder and harder."
+  },
+  "camera": {
+   "x": 4.85,
+   "y": 1.9,
+   "z": -1.8,
+   "yaw": 90,
+   "pitch": 10
   }
  },
  "unarmed-3": {

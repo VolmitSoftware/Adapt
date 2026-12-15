@@ -68,6 +68,50 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
   public static final Id SWIFTNESS = Id.minecraft("swiftness");
   /** Every Swiftness potion the recipe takes: plain, long and strong. */
   public static final Set<Id> SWIFTNESS_POTIONS = Set.of(SWIFTNESS, Id.minecraft("long_swiftness"), Id.minecraft("strong_swiftness"));
+  public enum Extension {
+    OFF(0), ONE(1), TWO(2), THREE(3), FOUR(4);
+
+    final int seconds;
+
+    Extension(int seconds) {
+      this.seconds = seconds;
+    }
+
+    int cost() {
+      return 12 * ((1 << seconds) - 1);
+    }
+
+    Extension affordable(double stored) {
+      Extension result = OFF;
+      for (Extension tier : values()) {
+        if (tier.seconds <= seconds && tier.cost() <= stored) {
+          result = tier;
+        }
+      }
+      return result;
+    }
+
+    boolean pay(PlayerRef player) {
+      return this == OFF || ChronosRestoration.spendCharge(player.inventory(), cost());
+    }
+  }
+
+  public static final PlayerPreference<Extension> EXTENSION = PlayerPreference.of("extension", Extension.class, Extension.OFF);
+
+  /** Snapshot on the inventory owner's thread. Commit on this same thread only once a cast is accepted. */
+  static Extension extension(Adaptation<?> source, PlayerRef owner) {
+    if (owner == null || !AdaptApi.scheduler().owns(owner) || source.getSkill() == null) {
+      return Extension.OFF;
+    }
+    for (Adaptation<?> sibling : source.getSkill().getAdaptations()) {
+      if (sibling instanceof ChronosTimeInABottle bottle && bottle.hasActiveAdaptation(owner)) {
+        Extension cap = bottle.preference(owner, EXTENSION);
+        return cap == Extension.OFF ? cap : cap.affordable(ChronosRestoration.storedSeconds(owner.inventory()));
+      }
+    }
+    return Extension.OFF;
+  }
+
   public static final PlayerPreference<CommonPreferences.Toggle> CLOCK_SOUNDS = CommonPreferences.toggle("clock-sounds", Text.key("adapt.chronos.preferences.chronostimeinabottle.clock-sounds"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> TREES = CommonPreferences.toggle("trees", Text.key("adapt.chronos.preferences.chronostimeinabottle.trees"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> FURNACES = CommonPreferences.toggle("furnaces", Text.key("adapt.chronos.preferences.chronostimeinabottle.furnaces"), CommonPreferences.Toggle.ON);
@@ -135,7 +179,7 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, CLOCK_SOUNDS, TREES, FURNACES, BREWING, CAMPFIRES, GROWTH, ANIMALS);
+    return List.of(CommonPreferences.ENABLED, CLOCK_SOUNDS, EXTENSION, TREES, FURNACES, BREWING, CAMPFIRES, GROWTH, ANIMALS);
   }
 
   @Override

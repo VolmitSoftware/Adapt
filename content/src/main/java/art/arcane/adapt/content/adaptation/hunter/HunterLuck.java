@@ -285,7 +285,7 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
     cue(loc, FxCue.of(HunterFidelity.CUE_LUCK), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
         (FxEmitter emitter) -> {
           Looks.gatherRig(this, p.location(), 0.8D, 1.4D, 10, LUCK_GOLD, FxKind.AESTHETIC, p);
-          emitter.particle(Particles.VILLAGER_HAPPY, 12, 0, 0, 0, 0.4D, 0)
+          emitter.particle(Particles.GLOW, 2, 0, 0.12, 0, 0.09, 0.015)
               .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.3F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.9F);
         });
   }

@@ -125,7 +125,7 @@ public final class HideWall extends PairAbility<HideWall.Config> {
       hidden.values().removeIf((Hidden entry) -> entry.untilMillis() < now);
     }
     cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.SIGHT_CUT), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback.only(player).burst(Particles.SMOKE, 8, 0.4D));
+        (FxEmitter fallback) -> fallback.only(player).burst(Particles.SMOKE, 1, 0.08D));
     return Outcome.INSTANT;
   }
 

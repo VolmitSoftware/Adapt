@@ -69,7 +69,7 @@ public final class PlagueSmoke extends SmokeAbility<PlagueSmoke.Config> {
         }
         cue(cloud.center(), StealthFx.smokeLace(cloud.radius(), WITHER.equals(plague.type()) ? WITHER_TINT : POISON_TINT),
             FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-            (FxEmitter fx) -> fx.burst(Particles.SCULK_SOUL, 10, cloud.radius() * 0.5D));
+            (FxEmitter fx) -> fx.burst(Particles.SMOKE, 1, cloud.radius() * 0.18D));
         return;
       }
     });

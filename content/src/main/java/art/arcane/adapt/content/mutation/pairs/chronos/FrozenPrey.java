@@ -103,7 +103,7 @@ public final class FrozenPrey extends PairAbility<FrozenPrey.Config> {
     }
     cue(target.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter cueFx) -> cueFx
-        .burst(Particles.SCULK_SOUL, 6, 0.3D));
+        .burst(Particles.SNOWFLAKE, 2, 0.12D));
     return Outcome.INSTANT;
   }
 

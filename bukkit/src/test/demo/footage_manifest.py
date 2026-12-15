@@ -185,7 +185,13 @@ def build_ability_rows(pairs: Path) -> list[Row]:
     if not pairs.is_dir():
         raise InputError('missing input: ' + str(pairs))
     rows: list[Row] = []
-    for file in sorted(pairs.glob('*/' + PAIR_LANG)):
+    # The original first-slot names still live in the shared locale, alongside the skill descriptions.
+    files = sorted(pairs.glob('*/' + PAIR_LANG))
+    shared = pairs.parent / PAIR_LANG
+    if shared.is_file():
+        files.insert(0, shared)
+    seen: set[tuple[str, str, int]] = set()
+    for file in files:
         try:
             data: dict = tomllib.loads(file.read_text(encoding='utf-8'))
         except tomllib.TOMLDecodeError as error:
@@ -196,6 +202,10 @@ def build_ability_rows(pairs: Path) -> list[Row]:
                     if key not in SLOT_KEYS or not isinstance(body, dict) or 'name' not in body:
                         continue
                     slot: int = SLOT_KEYS.index(key) + 1
+                    identity = lead, partner, slot
+                    if identity in seen:
+                        raise InputError('duplicate mutation name in ' + str(file) + ': ' + ability_id(*identity))
+                    seen.add(identity)
                     name: str = str(body['name'])
                     row: Row = make_row('ability:' + lead + '-' + partner + ':' + str(slot), 'ability', [lead, partner],
                                         [ability_id(lead, partner, slot)], None, [], 'single',

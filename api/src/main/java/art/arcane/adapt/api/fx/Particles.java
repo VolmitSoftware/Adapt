@@ -48,6 +48,7 @@ public final class Particles {
   public static final ParticleSpec SCRAPE = ParticleSpec.of(Id.minecraft("scrape"));
   public static final ParticleSpec SCULK_SOUL = ParticleSpec.of(Id.minecraft("sculk_soul"));
   public static final ParticleSpec SMALL_FLAME = ParticleSpec.of(Id.minecraft("small_flame"));
+  public static final ParticleSpec LARGE_SMOKE = ParticleSpec.of(Id.minecraft("large_smoke"));
   public static final ParticleSpec SMOKE = ParticleSpec.of(Id.minecraft("smoke"));
   public static final ParticleSpec SNEEZE = ParticleSpec.of(Id.minecraft("sneeze"));
   public static final ParticleSpec SNOWFLAKE = ParticleSpec.of(Id.minecraft("snowflake"));

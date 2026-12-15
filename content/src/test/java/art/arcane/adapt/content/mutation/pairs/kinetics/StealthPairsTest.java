@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.kinetics;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -22,8 +23,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -113,8 +113,7 @@ class StealthPairsTest {
 
     k.lunge();
 
-    verify(mob).setTarget(null);
-    verify(mob).pathTo(any(Loc.class), anyDouble());
+    verify(mob).setTarget(argThat(StealthShadowDecoy::isDecoy));
   }
 
   @Test
@@ -122,7 +121,13 @@ class StealthPairsTest {
     k.learn(AbilitySlot.THIRD, 1, PocketHush.class);
     k.bench.player.setAttributeBase(Attributes.SCALE, 0.5D);
 
+    k.bench.platform.fx().clear();
     assertThat(notice(12D).isCancelled()).isTrue();
+    assertThat(notice(12D).isCancelled()).isTrue();
+    assertThat(k.bench.platform.fx().particles()).singleElement().satisfies(particle -> {
+      assertThat(particle.viewer()).isEqualTo(k.bench.player);
+      assertThat(particle.count()).isEqualTo(3);
+    });
   }
 
   @Test

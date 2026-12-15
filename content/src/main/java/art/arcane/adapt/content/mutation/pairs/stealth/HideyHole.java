@@ -108,7 +108,7 @@ public final class HideyHole extends PairAbility<HideyHole.Config> {
     AnchorPort.current().place(player.location().add(0, 1, 0), new AnchorSpec(CURTAIN, player.uuid().toString(),
         FxCue.of(StealthDeclarations.cue("curtain")), CURTAIN_TICKS, false));
     cue(player.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("curtain")), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.burst(Particles.SMOKE, 8, 0.3D));
+        (FxEmitter fx) -> fx.burst(Particles.SMOKE, 1, 0.09D));
     return Outcome.INSTANT;
   }
 

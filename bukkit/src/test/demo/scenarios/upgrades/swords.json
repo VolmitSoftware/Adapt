@@ -148,7 +148,7 @@
       },
       {
         "verb": "wait",
-        "ticks": 13
+        "ticks": 8
       },
       {
         "verb": "lookAt",
@@ -157,6 +157,10 @@
           1.1,
           -1.7
         ]
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
       },
       {
         "verb": "click",

@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.adaptation.agility.upgraded;
 
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionTuning;
@@ -167,7 +174,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     cue(p, MutationCue.WORK);
     if (played.equals(AgilityMotionIds.CUE_WALL_KICK)) {
       addStat(p, "agility.skyrunner.wall-jumps", 1);
-    } else if (played.equals(AgilityMotionIds.CUE_AIR_JUMP)) {
+    } else if (played.equals(AgilityMotionIds.CUE_SKY_BEAT)) {
       p.setFallDistance(0F);
       addStat(p, "agility.skyrunner.air-jumps", 1);
     } else if (played.equals(AgilityMotionIds.CUE_DASH)) {
@@ -312,7 +319,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     if (p.isOnGround()) {
       if (canHighJump()) {
         AgilityHighJump.apply(this, p, getHighJumpHeight(level));
-        AgilityHighJump.crouch(this, p);
+        wings(p, true, false);
       }
       return;
     }
@@ -322,12 +329,30 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     }
     if (canHighJump() && spend(p)) {
       double height = getHighJumpHeight(level);
-      p.setVelocity(p.velocity().withY(AgilityHighJump.launchVelocity(height)));
-      p.setFallDistance(0F);
-      AgilityHighJump.burst(this, p, height);
+      AgilityHighJump.airJump(p, height);
+      wings(p, false, true);
       cue(p, MutationCue.WORK);
       addStat(p, "agility.skyrunner.air-jumps", 1);
     }
+  }
+
+  private void wings(PlayerRef player, boolean fold, boolean air) {
+    Vec3 velocity = player.velocity().withY(0);
+    Vec3 facing = velocity.lengthSquared() > 0.001 ? velocity.normalize() : AgilityDash.direction(player);
+    Vec3 forward = facing == null ? new Vec3(0, 0, 1) : facing;
+    FxCue effect = new FxCue(fold ? AgilityMotionIds.CUE_SKY_FOLD : AgilityMotionIds.CUE_SKY_BEAT,
+        FxArgs.builder().vector("direction", forward).flag("air", air).build());
+    Fx.cue(this, player, effect, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, fx -> {
+      Vec3 side = forward.cross(Vec3.UP);
+      for (int sign : new int[]{-1, 1}) {
+        for (int i = 0; i < (fold ? 2 : 4); i++) {
+          double reach = fold ? 0.14 + i * 0.07 : 0.2 + i * 0.16;
+          Vec3 tip = side.multiply(sign * reach).subtract(forward.multiply(0.12 + i * 0.1));
+          fx.particle(Particles.END_ROD, 1, tip.x(), 0.1 + i * i * 0.035, tip.z(), 0, 0);
+        }
+      }
+      fx.sound(fold ? Sounds.ITEM_ARMOR_EQUIP_ELYTRA : Sounds.ENTITY_PHANTOM_FLAP, 0.23F, air ? 1.75F : 1.4F);
+    });
   }
 
   /** The ground charge of the mid-air high jump, which sneak or the Super Jump binding starts. */
@@ -335,7 +360,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     int level = getActiveLevel(p);
     if (level > 0 && p.isOnGround() && canHighJump()) {
       AgilityHighJump.apply(this, p, getHighJumpHeight(level));
-      AgilityHighJump.crouch(this, p);
+      wings(p, true, false);
     }
   }
 
@@ -343,7 +368,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
   public void on(PlayerJumpEvent e) {
     PlayerRef p = e.player();
     if (AgilitySuperJump.charging(p) && canHighJump() && getActiveLevel(p) > 0) {
-      AgilityHighJump.burst(this, p, getHighJumpHeight(getActiveLevel(p)));
+      wings(p, false, false);
     }
   }
 
@@ -492,7 +517,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     }
 
     p.setVelocity(p.velocity().withY(getWallJumpVelocity(level)));
-    latch.kick(p, wall, 4, 1.2F);
+    latch.kick(p, wall, 1.2F);
     cue(p, MutationCue.WORK);
     addStat(p, "agility.skyrunner.wall-jumps", 1);
   }

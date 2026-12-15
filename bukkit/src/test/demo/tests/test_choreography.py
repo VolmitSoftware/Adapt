@@ -48,6 +48,23 @@ def clicked_widgets(entry: choreography.Entry) -> list[str]:
 
 
 class ChoreographyTest(unittest.TestCase):
+    def test_isolated_takes_have_known_ids_and_reviewable_gameplay(self) -> None:
+        demo = Path(__file__).resolve().parents[1]
+        skills = choreography.adaptation_skills(ROOT)
+        known = set(skills)
+        for path in (demo / 'scenarios' / 'upgrades').glob('*.json'):
+            known.update(json.loads(path.read_text()))
+        for path in (demo / 'isolated').glob('*.json'):
+            with self.subTest(take=path.name):
+                entries = {key: choreography.build_entry(key, body, lambda: skills)
+                           for key, body in json.loads(path.read_text()).items()}
+                self.assertTrue(entries)
+                self.assertFalse(set(entries) - known)
+                self.assertEqual(choreography.validate(entries, set(entries)), [])
+                for entry in entries.values():
+                    self.assertTrue(entry.assertions and entry.expect_visual, entry.id)
+                    self.assertFalse(entry.plugins or entry.skip, entry.id)
+
     def test_agility_covers_every_matrix_id_exactly_once(self) -> None:
         entries = choreography.load_skill(ROOT, 'agility').entries
         problems = choreography.validate(entries, matrix_ids('agility'))
@@ -279,7 +296,7 @@ class ChoreographyTest(unittest.TestCase):
     def test_node_weaving_selects_a_channel_before_demonstrating_three_axis_shifting(self) -> None:
         entry: choreography.Entry = choreography.load_skill(ROOT, 'golemancy').entries['adapt:golem/node_weaving']
         clicks: list[str] = clicked_widgets(entry)
-        self.assertEqual(clicks[:2], ['slot-2', 'row:22'])
+        self.assertEqual(clicks[:4], ['slot-2', 'slot-12', 'slot-11', 'slot-12'])
         self.assertIn('slot-11', clicks)
         self.assertIn('slot-12', clicks)
         turns: list[dict] = [beat for beat in entry.beats if beat.get('verb') == 'look']

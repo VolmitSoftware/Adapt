@@ -5,15 +5,18 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.world.ShockPort;
-import art.arcane.adapt.api.world.ShockSpec;
-import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -65,10 +68,11 @@ public final class FirstFootfall extends PairAbility<FirstFootfall.Config> {
     }
     AdaptAttributeService.get().applyTimed(player, getId().toString(), "speed", Attributes.MOVEMENT_SPEED,
         getConfig().speedBonus, AttributeOperation.ADD_MULTIPLIED_TOTAL, burstTicks(use.level()));
-    if (!ShockPort.current().shock(player.location(), new ShockSpec(2.5D, 0D, 8, player))) {
-      TradeLooks.rose(this, player.location(), 1.1D, Math.toRadians(player.location().yaw()), 20, new Rgb(170, 230, 120),
-          FxKind.AESTHETIC, player);
-    }
+    cue(player.location(), new FxCue(DiscoveryDeclarations.CUE_FIRST_FOOTFALL,
+        FxArgs.builder().vector("direction", player.location().direction()).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, fx -> fx
+            .particle(Particles.dust(new Rgb(173, 221, 120), 0.65F), 3, 0, 0.1, 0, 0.28, 0)
+            .sound(Sounds.BLOCK_WOOL_FALL, 0.55F, 0.75F));
     return Outcome.INSTANT;
   }
 

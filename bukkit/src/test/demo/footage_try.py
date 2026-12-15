@@ -46,7 +46,7 @@ def try_shot(studio: HeldStudio, shot: footage.Shot) -> assertions.Verdict:
     studio.bridge.command('look', yaw=record_phase.NUDGE_YAW, pitch=record_phase.NUDGE_PITCH)
     wait_ticks(record_phase.NUDGE_TICKS)
     beats.run_steps(entry.prelude, context)
-    before: list[object] = assertions.capture(entry.assertions, studio.rcon, studio.bridge, studio.actor, 'before')
+    before: list[object] = assertions.capture(entry.assertions, studio.rcon, studio.bridge, studio.actor, 'before', studio.opponent)
     studio.bridge.command('clear-events')
     start_tick: int = int(studio.bridge.state()['ticks'])
     wait_ticks(record_phase.SETTLE_TICKS)
@@ -56,7 +56,7 @@ def try_shot(studio: HeldStudio, shot: footage.Shot) -> assertions.Verdict:
     finally:
         record_phase.release_keys(studio)
     wait_ticks(record_phase.SETTLE_TICKS)
-    return assertions.judge(entry.assertions, before, assertions.capture(entry.assertions, studio.rcon, studio.bridge, studio.actor, 'after'))
+    return assertions.judge(entry.assertions, before, assertions.capture(entry.assertions, studio.rcon, studio.bridge, studio.actor, 'after', studio.opponent))
 
 
 def main() -> int:

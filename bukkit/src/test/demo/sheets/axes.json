@@ -33,12 +33,13 @@
     "pre": ["item replace entity {actor} weapon.mainhand with minecraft:iron_axe", "execute at {actor} run kill @e[type=minecraft:chicken,distance=..64]", "execute at {actor} run kill @e[type=minecraft:item,distance=..64]"],
     "prelude": [{"verb": "lookAt", "offset": [0.5, 0.5, -3.5]}],
     "beats": [
+      {"verb": "press", "hold": ["sneak"], "ticks": 22},
       {"verb": "wait", "ticks": 10},
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 60}
     ],
     "assert": [
-      {"probe": "snapshot", "path": ["stats", "axe.chop.trees-felled"], "op": "delta>=", "value": 1, "text": "one right-click on the base log fells the trunk from the top"}
+      {"probe": "snapshot", "path": ["stats", "axe.chop.trees-felled"], "op": "delta>=", "value": 1, "text": "one sneak right-click on the base log fells the trunk from the top"}
     ],
     "expect": {"sound": "minecraft:item.axe.strip", "particle": "crit"}, "maxTicks": 200
   },

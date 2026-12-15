@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.fx.Ease;
-import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.motion.MotionAbility;
 import art.arcane.adapt.api.motion.MotionBody;
 import art.arcane.adapt.api.motion.MotionInput;
@@ -59,9 +58,8 @@ public final class ChronosTraceKernel implements MotionAbility {
       return MotionResult.pass(aged.enter(0, Vec3.ZERO));
     }
     MotionState next = tick >= ticks ? aged.enter(0, Vec3.ZERO) : aged;
-    MotionResult moved = MotionResult.act(next, Vec3.ZERO).displacing(target.subtract(body.position()))
+    return MotionResult.act(next, Vec3.ZERO).displacing(target.subtract(body.position()))
         .withGravity(0D).phasing(1);
-    return tick % 2 == 1 ? moved.withCue(FxCue.of(ChronosCues.REWIND_TRACE)) : moved;
   }
 
   /** The point {@code share} (0 to 1) of the run along the granted waypoints, or null when they are unusable. */

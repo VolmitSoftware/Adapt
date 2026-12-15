@@ -103,7 +103,7 @@ lore1 = "Bleed strength"
 
 [mutated.signature.stealth.blocking.first]
 name = "Shielded Decoy"
-description = "Your Shadow Decoy raises your shield. Arrows that hit it fly back at their shooters, and melee hits it takes build counter stacks that your next melee hit spends as extra damage."
+description = "Your double faces attackers and raises a shield. It can deflect arrows back at the shooter. Blocking melee hits builds counter stacks for your next strike."
 lore1 = "Arrows reflected per decoy"
 lore2 = "Hits per counter stack"
 lore3 = "Most counter stacks"
@@ -166,9 +166,9 @@ lore1 = "Projectile damage cut"
 
 [mutated.signature.stealth.architect.first]
 name = "Smoke Blind"
-description = "A Smoke Pellet cloud also raises a ring of tinted glass where it lands. Mobs outside cannot see in, and the glass drops nothing."
-lore1 = "Ring height (blocks)"
-lore2 = "Ring stands for"
+description = "A Smoke Pellet raises a screen of tinted glass around the cloud. Mobs outside cannot see in, and the glass drops nothing."
+lore1 = "Peak height (blocks)"
+lore2 = "Cover lasts"
 
 [mutated.signature.stealth.brewing.second]
 name = "Laced Smoke"

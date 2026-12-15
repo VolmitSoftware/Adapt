@@ -121,9 +121,11 @@ public final class PocketHandhold extends PairAbility<PocketHandhold.Config> {
     }
     ItemRef stack = player.inventory().item(slot);
     Id type = stack.type();
+    FxCue grip = new FxCue(CUE_HOLD, AgilityMoves.args(this).id("block", type)
+        .vector("face", new Vec3(-dx, 0, -dz)).build());
     if (Declarations.registered() && foundation(player, spot)) {
       used.merge(player.uuid(), 1, Integer::sum);
-      cue(spot.center(), new FxCue(CUE_HOLD, AgilityMoves.args(this).id("block", type).build()), FxPriority.GAMEPLAY,
+      cue(spot.center(), grip, FxPriority.GAMEPLAY,
           FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
       return Outcome.INSTANT;
     }
@@ -136,8 +138,8 @@ public final class PocketHandhold extends PairAbility<PocketHandhold.Config> {
       player.inventory().setItem(slot, stack);
     }
     used.merge(player.uuid(), 1, Integer::sum);
-    cue(spot.center(), new FxCue(CUE_HOLD, AgilityMoves.args(this).id("block", type).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .burst(Particles.CLOUD, 4, 0.3D)
+    cue(spot.center(), grip, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+        .particle(Particles.END_ROD, 1, -0.51 * dx, 0.46, -0.51 * dz, 0.04, 0.005)
         .sound(Sounds.BLOCK_STONE_PLACE, 0.7F, 1.2F));
     AdaptApi.scheduler().runAt(spot.location(), () -> expire(player, spot, type), Math.max(1L, getConfig().handholdTicks));
     return Outcome.INSTANT;

@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.PeriodicDamage;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
@@ -91,7 +92,7 @@ public final class RunningWound extends PairAbility<RunningWound.Config> {
     for (int i = 1; i <= seconds; i++) {
       AdaptApi.scheduler().runEntity(target, () -> {
         if (target.isValid() && !target.isDead()) {
-          target.damage(getConfig().damagePerSecond, MAGIC, p.isOnline() ? p : null);
+          PeriodicDamage.pulse(target, () -> target.damage(getConfig().damagePerSecond, MAGIC, p.isOnline() ? p : null));
           cue(target, KineticsKit.cue(CUE_DRIP, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
         }
       }, (long) i * SECOND);

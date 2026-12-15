@@ -304,6 +304,7 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   @Override
   public boolean sendVerticalMotion(double verticalVelocity) {
     verticalMotions.add(verticalVelocity);
+    setVelocity(movement().withY(verticalVelocity));
     return true;
   }
 

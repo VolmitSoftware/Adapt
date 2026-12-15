@@ -1,13 +1,15 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.RewindShade;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Chronos's cues for going back: rewinds, recalls, echoes and afterimages along a path. */
 final class ChronosAdaptRewindCues {
     private static final Rgb ASH = Rgb.of(0x6E6455);
-    private static final Rgb TRACE = Rgb.of(0xE2C478);
 
     private ChronosAdaptRewindCues() {
     }
@@ -17,7 +19,7 @@ final class ChronosAdaptRewindCues {
         cues.cue("rewind_arrive", 3, ChronosAdaptRewindCues::rewindArrive);
         cues.cue("rewind_fizzle", 1, ChronosAdaptRewindCues::rewindFizzle);
         cues.cue("rewind_mark", 10, ChronosAdaptRewindCues::rewindMark);
-        cues.cue("rewind_trace", 1, ChronosAdaptRewindCues::rewindTrace);
+        cues.cue("rewind_trace", RewindShade.DURATION, ChronosAdaptRewindCues::rewindTrace);
         cues.cue("recall", 2, ChronosAdaptRewindCues::recall);
         cues.cue("recall_blink", 100, ChronosAdaptRewindCues::recallBlink);
         cues.cue("rewound_companion", 4, ChronosAdaptRewindCues::rewoundCompanion);
@@ -75,19 +77,27 @@ final class ChronosAdaptRewindCues {
         k.sound("minecraft:block.note_block.hat", 0.35D, 0.6D);
     }
 
-    /**
-     * One step of the modded Rewind running back along its way: small sand-coloured motes left where the player passed.
-     * The rewinding player sees only the one at the feet, out of the camera.
-     */
+    /** Fixed historical positions, independent of the actor's current position and camera. */
     private static void rewindTrace(CueKit k) {
-        if (!k.at(0)) {
+        if (k.firstPersonActor()) {
             return;
         }
-        CueKit.Brush mote = k.dust(TRACE, 0.7F);
-        Vec3 drift = new Vec3(0.0D, 0.004D, 0.0D);
-        k.point(mote, k.anchor().add(0.0D, 0.1D, 0.0D), drift);
-        if (!k.firstPersonActor()) {
-            k.point(mote, k.anchor().add(0.0D, 0.9D, 0.0D), drift);
+        int steps = Math.min(RewindShade.LIMIT, k.integer("steps", 0));
+        for (int i = 0; i < steps; i++) {
+            int age = k.age() - i * RewindShade.GAP;
+            if (age < 0 || age >= RewindShade.LIFE) {
+                continue;
+            }
+            Vec3 feet = k.vector("feet" + i, null);
+            Vec3 pose = k.vector("pose" + i, null);
+            if (feet == null || pose == null) {
+                continue;
+            }
+            double fade = 1 - (double) age / RewindShade.LIFE;
+            int slot = i * 6;
+            for (Transform part : RewindShade.pose(pose.x(), pose.y(), pose.z())) {
+                k.mesh(slot++, WorldMeshes.box(feet, part).tint(0x100F1C).alpha(0.56 * fade * fade));
+            }
         }
     }
 
@@ -168,17 +178,19 @@ final class ChronosAdaptRewindCues {
         }
     }
 
-    /** Echo Strike: an afterimage blade sweeps through the target and the hit rings out. */
+    /** The server animates the shade and its sword. A single dark nick follows the backhand. */
     private static void echoStrike(CueKit k) {
-        Vec3 center = k.anchor();
-        if (k.during(0, 1)) {
-            ChronosArt.sweep(k, ChronosArt.BLADE_BAND, center, 1.0D, 0.22D, -100.0D + 80.0D * k.age(), 80.0D, 0.1D);
-        }
+        Vec3 side = CueKit.side(k.heading());
+        double t = (k.age() + 1.0) / 3;
+        Vec3 tip = side.multiply(.73 * t);
+        Vec3[] path = {side.multiply(-.57).add(0, -.12, 0), side.multiply(-.24),
+                k.heading().multiply(.17).add(0, .09, 0), tip.add(0, .18 * t, 0)};
+        k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), path, new double[]{.002, .043, .028, .001})
+                .tint(0x322940).alpha(.83 - .57 * t));
         if (k.at(0)) {
             k.sound("minecraft:entity.player.attack.sweep", 0.5D, 0.6D);
         }
         if (k.at(2)) {
-            ChronosArt.pulse(k, center, 0.4D, 8, 0.1D);
             k.sound("minecraft:block.amethyst_block.resonate", 0.5D, 1.4D);
         }
     }

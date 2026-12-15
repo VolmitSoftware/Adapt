@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.Earthshaker;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -46,6 +47,11 @@ class DeepWaterCoreTest {
     swing();
 
     assertThat(boost(ability)).isNotNull();
+    assertThat(sea.bench.platform.fx().particles()).anySatisfy(particle -> {
+      assertThat(particle.spec()).isEqualTo(Particles.BUBBLE);
+      assertThat(particle.viewer()).isEqualTo(sea.bench.player);
+      assertThat(particle.y()).isGreaterThan(SignatureBench.Y + 1D);
+    });
   }
 
   @Test

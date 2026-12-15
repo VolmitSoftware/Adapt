@@ -1,28 +1,12 @@
 {
-  "lifetime": 6,
+  "lifetime": 1,
   "steps": [
     {
       "at": 0,
-      "shape": {
-        "type": "ring",
-        "particle": "adapt:shade",
-        "radius": 0.6,
-        "points": 8,
-        "y": 0.05
-      },
       "sound": {
         "id": "minecraft:item.armor.equip_chain",
-        "volume": 0.4,
-        "pitch": 1.4
-      }
-    },
-    {
-      "at": 2,
-      "shape": {
-        "type": "column",
-        "particle": "adapt:afterimage",
-        "count": 4,
-        "height": 1.6
+        "volume": 0.16,
+        "pitch": 1.33
       }
     }
   ]

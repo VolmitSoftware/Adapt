@@ -2,7 +2,9 @@ package art.arcane.adapt.engine.mutation.engine;
 
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.FuelBlock;
+import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.content.BuiltinAddon;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
@@ -43,6 +45,29 @@ class MutationAbilityRegistryTest {
   @AfterAll
   static void stop() {
     adapt.close();
+  }
+
+  @Test
+  void everyUpgradeShowsItsLandedCueOnlyToTheOwner() {
+    var platform = adapt.platform();
+    var player = platform.player("Owner", 0.5D, 61D, 0.5D);
+    adapt.join(player);
+    adapt.join(platform.player("Bystander", 1.5D, 61D, 0.5D));
+    int checked = 0;
+    for (Skill<?> skill : registry.getSkills()) {
+      for (var adaptation : skill.getUpgrades()) {
+        if (adaptation instanceof SkillUpgrade<?> upgrade) {
+          adapt.core().getFxDirector().onTick();
+          platform.fx().clear();
+          upgrade.landed(player);
+          assertThat(platform.fx().particles()).as(upgrade.getId().toString())
+              .filteredOn(p -> p.spec().type().equals(Particles.DUST_COLOR_TRANSITION.type()))
+              .hasSize(3).allMatch(p -> player.equals(p.viewer()));
+          checked++;
+        }
+      }
+    }
+    assertThat(checked).isGreaterThanOrEqualTo(72);
   }
 
   @Test

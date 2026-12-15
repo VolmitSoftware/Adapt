@@ -1,8 +1,9 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.BloodThread;
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
-import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -12,17 +13,12 @@ public final class TragOulCues {
     private static final int GROWTH = 0x7FC850;
     private static final int EARTH = 0x8A6A48;
 
-    private static final Id RUNES = Shells.texture("rune_band");
     private static final Rgb BLOOD = new Rgb(150, 8, 16);
     private static final Rgb DARK_BLOOD = new Rgb(70, 0, 8);
     private static final Rgb WITHER = new Rgb(28, 24, 30);
     private static final Rgb PLAGUE = new Rgb(96, 128, 40);
     /** How far a stream into the player runs before it stops short of the camera. */
     private static final double SHORT = 0.65D;
-    private static final int GLOBE_LIFE = 24;
-    private static final Id GLOBE_FLESH = Shells.texture("blood_globe");
-    private static final Id GLOBE_DRIP = Shells.texture("blood_drip");
-
     private TragOulCues() {
     }
 
@@ -281,25 +277,7 @@ public final class TragOulCues {
     }
 
     private static void bursts(CueSet cues) {
-        cues.cue("nova", 14, (CueKit k) -> {
-            Rgb tint = k.color("tint", BLOOD);
-            double radius = k.number("radius", 4.0D);
-            Vec3 core = k.at(0.0D, 0.5D, 0.0D);
-            if (k.age() >= 2 && k.age() <= 9) {
-                double burst = Shells.ease((k.age() - 1.0D) / 3.0D);
-                ElementLooks.spikes(k, 2, k.anchor(), ElementLooks.BONE_TEXTURE, 0.35D + 0.4D * burst, 0.9D * burst, -0.6D, 0.9D,
-                        Shells.ease((10.0D - k.age()) / 4.0D), 0xF0E8D8);
-            }
-            if (k.at(2)) {
-                k.cone(k.brush("adapt:blood_drop", "minecraft:damage_indicator"), core, Vec3.UP, 75.0D, 6, 0.2D, 0.4D);
-                k.sound("minecraft:block.bone_block.break", 1.0D, 0.6D);
-                k.sound("minecraft:entity.generic.explode", 0.35D, 1.6D);
-            }
-            Looks.wave(k, 0, k.anchor(), 0.3D, radius, 2, 8, 5, tint.packed());
-            if (k.at(0)) {
-                k.sound("minecraft:entity.skeleton.hurt", 0.5D, 0.5D);
-            }
-        });
+        cues.cue("nova", 14, TragOulCues::nova);
         cues.cue("golem_nova", 12, (CueKit k) -> {
             double radius = k.number("radius", 4.0D);
             if (k.at(0)) {
@@ -313,11 +291,7 @@ public final class TragOulCues {
                 k.sound("minecraft:block.stone.break", 0.8D, 0.7D);
             }
         });
-        cues.cue("hit_flash", 5, (CueKit k) -> {
-            Rgb tint = k.color("tint", BLOOD);
-            Vec3 body = k.at(0.0D, 1.0D, 0.0D);
-            Looks.shell(k, 0, body, 0.4D + 0.1D * k.progress(), false, Shells.ease((5.0D - k.age()) / 4.0D), tint.packed());
-        });
+        cues.cue("hit_flash", 5, TragOulCues::novaHit);
         cues.cue("wither_blood", 14, (CueKit k) -> {
             double radius = k.number("radius", 5.0D);
             Vec3 floor = k.at(0.0D, 0.1D, 0.0D);
@@ -360,7 +334,7 @@ public final class TragOulCues {
                 k.sound("minecraft:entity.slime.squish_small", 0.6D, 0.6D);
             }
         });
-        cues.cue("blood_wave", GLOBE_LIFE, TragOulCues::bloodGlobe);
+        cues.cue("blood_wave", BloodThread.TICKS, TragOulCues::bloodWave);
         cues.cue("growth_wave", 14, (CueKit k) -> {
             double radius = k.number("radius", 4.0D);
             Looks.wave(k, 0, k.at(0.0D, -0.3D, 0.0D), 0.3D, radius, 0, 10, 3, GROWTH);
@@ -381,36 +355,54 @@ public final class TragOulCues {
         });
     }
 
-    /**
-     * The globe of shared pain: a shell of veined flesh swells out from the player to the ability's range, holds and
-     * thins away with blood running down it, and a small clot of the same flesh beats once on every mob that took a share.
-     */
-    private static void bloodGlobe(CueKit k) {
-        int age = k.age();
-        double range = Math.max(1.0D, k.number("range", 6.0D));
-        double grown = Shells.ease((age + 1.0D) / 6.0D);
-        double strength = Math.min(Shells.ease((age + 1.0D) / 4.0D), Shells.ease((GLOBE_LIFE - age) / 9.0D));
-        Vec3 center = k.anchor();
-        double radius = range * (0.3D + 0.7D * grown);
-        k.mesh(0, Shells.sphere(GLOBE_FLESH, center, radius, range).scroll(0.0D, -age * 0.004D).alpha(0.8D * strength));
-        k.mesh(1, Shells.sphere(GLOBE_DRIP, center, radius * 0.985D, range).scroll(0.0D, -age * 0.03D).alpha(0.9D * strength));
-        int count = Math.min(8, k.integer("count", 0));
-        for (int index = 0; index < count; index++) {
-            Vec3 mob = k.entity("t" + index);
-            if (mob == null) {
-                continue;
-            }
-            double beat = Shells.ease((age - index + 1.0D) / 4.0D) * Shells.ease((GLOBE_LIFE - age) / 7.0D);
-            double size = Math.min(0.65D, 0.35D + k.number("d" + index, 1.0D) * 0.03D);
-            k.mesh(2 + index, WorldMeshes.sphere(GLOBE_FLESH, mob.add(0.0D, 1.0D, 0.0D), size * (0.6D + 0.4D * beat), 8, 0.0D, 1.0D)
-                    .segments(12).turn(age * 0.08D).alpha(0.95D * beat));
-            if (k.at(index + 4)) {
-                k.scatter(k.dust(BLOOD, 0.9F), mob.add(0.0D, 1.0D, 0.0D), 3, 0.15D, 0.03D);
-            }
-        }
+    static void bloodWave(CueKit k) {
         if (k.at(0)) {
-            k.sound("adapt:tragoul.drain", 0.5D, 0.8D);
+            k.sound("minecraft:entity.wither.shoot", .22, 1.6);
+            k.sound("minecraft:block.respawn_anchor.charge", .25, .9);
         }
+        for (int i = 0; i < Math.min(8, k.integer("count", 0)); i++) {
+            Vec3 mob = k.entity("t" + i);
+            if (mob == null) continue;
+            Vec3 span = mob.add(0, 1, 0).subtract(k.anchor());
+            if (span.lengthSquared() < .01 || span.lengthSquared() > 80 * 80) continue;
+            BloodThread thread = new BloodThread(span, i, k.number("d" + i, 1));
+            double tick = k.age() + 1;
+            if (thread.width(tick) <= 0) continue;
+            Vec3[] knots = new Vec3[17];
+            for (int part = 0; part < knots.length; part++) {
+                knots[part] = thread.point(part / 16.0, tick);
+            }
+            MeshArt.taper(k, i, 0xAB2339, thread.width(tick), .88, knots);
+        }
+    }
+
+    // Two uneven hooked splinters peel away from the body and fall back into the ground.
+    static void nova(CueKit k) {
+        if (k.at(0)) {
+            k.sound("minecraft:block.bone_block.break", .55, .65);
+            k.sound("minecraft:block.respawn_anchor.deplete", .3, .85);
+        }
+        double spread = Math.clamp(k.number("radius", 4) * .19, .48, 1.32);
+        for (int i = 0; i < 2; i++) {
+            double t = (k.age() + 1 - i * 2) / 10.0;
+            if (t <= 0 || t >= 1) continue;
+            double lift = 4 * t * (1 - t);
+            double bend = (i == 0 ? -1 : .72) * spread * Shells.ease(t * 1.7);
+            double height = (i == 0 ? .79 : 1.17) * lift;
+            MeshArt.taper(k, i, i == 0 ? k.color("tint", BLOOD).packed() : 0xE7D3B0, .10, lift,
+                    new Vec3(.12 * bend, .06, -.08),
+                    new Vec3(.63 * bend, .10 + .18 * height, -.21),
+                    new Vec3(bend, .09 + .54 * height, .03),
+                    new Vec3(.94 * bend, .06 + .82 * height, .17),
+                    new Vec3(.61 * bend, .06 + height, .24));
+        }
+    }
+
+    static void novaHit(CueKit k) {
+        double t = k.age() / 4.0;
+        MeshArt.taper(k, 0, k.color("tint", BLOOD).packed(), .055, 1 - t,
+                new Vec3(-.41, .13 - .21 * t, .12), new Vec3(-.29, -.15 - .21 * t, .30),
+                new Vec3(.04, -.18 - .21 * t, .4), new Vec3(.26, -.09 - .21 * t, .31));
     }
 
     private static void servants(CueSet cues) {
@@ -480,10 +472,19 @@ public final class TragOulCues {
         cues.cue("sentinel_post", 1, (CueKit k) -> {
         });
         cues.cue("servant_ward", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:enchanted_hit"), k.at(0, 0.5, 0), new Vec3(0, 0.04, 0));
+            }
         });
         cues.cue("servant_blight", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:ash"), k.at(0, 0.5, 0), new Vec3(0, 0.04, 0));
+            }
         });
         cues.cue("servant_mend", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:crimson_spore"), k.at(0, 0.5, 0), new Vec3(0, 0.04, 0));
+            }
         });
         cues.cue("servant_threat", 5, (CueKit k) -> {
             if (k.at(0)) {
@@ -699,15 +700,41 @@ public final class TragOulCues {
         });
     }
 
+    /** Pull loose threads from the ground to the ribs, each arriving a little later. */
+    static void pactThreads(CueKit k, Vec3 feet, int count) {
+        for (int strand = 0; strand < count; strand++) {
+            double age = k.age() - strand * 1.5;
+            if (age < 0) {
+                continue;
+            }
+            double side = strand == 1 ? -1 : 1;
+            double reach = strand == 2 ? 0.58 : 1.0;
+            double head = Shells.ease((age + 1) / 7);
+            double tail = Shells.ease((age - 3) / 7);
+            Vec3[] points = new Vec3[11];
+            double[] widths = new double[points.length];
+            for (int i = 0; i < points.length; i++) {
+                double along = i / 10.0;
+                double t = tail + (head - tail) * along;
+                double loose = 1 - t;
+                points[i] = new Vec3(side * (0.18 + reach * loose * (0.82 + 0.27 * Math.sin(t * 8 + strand))),
+                        0.06 + t * t * (1.15 + 0.09 * strand),
+                        loose * (0.41 * Math.cos(t * 7 + strand) - 0.18 * strand));
+                widths[i] = 0.001 + 0.085 * Math.sin(along * Math.PI) * (head - tail);
+            }
+            k.mesh(strand, WorldMeshes.ribbon(MeshArt.BAND, feet, points, widths)
+                    .tint(strand == 1 ? 0x791123 : 0xC42B36).alpha(k.envelope(2, 4)));
+        }
+    }
+
     private static void curses(CueSet cues) {
         cues.cue("curse", 14, (CueKit k) -> {
-            Vec3 glyph = k.at(0.0D, 2.3D, 0.0D);
-            double strength = k.envelope(2, 5);
-            double close = Shells.ease((k.age() + 1.0D) / 5.0D);
-            k.mesh(0, Shells.hoop(Shells.texture("rune_band"), glyph, 0.55D - 0.25D * close).turn(-k.age() * 0.06D).tint(0xB02030)
-                    .alpha(strength));
-            if (k.every(4) && strength > 0.2D) {
-                k.point(k.brush("adapt:glyph", "minecraft:enchant"), glyph.add(k.gauss(0.08D), 0.0D, k.gauss(0.08D)), Vec3.ZERO);
+            double close = Shells.ease((k.age() + 1.0D) / 8.0D);
+            Vec3 tip = k.at(0.66D - 0.22D * close, 2.52D - 0.62D * close, 0.14D);
+            k.mesh(0, MeshArt.stroke(BrushPath.WISP, Shells.texture("line"), tip, new Vec3(-0.04, -1, 0.19),
+                    0.64D - 0.18D * close, 0.09D, k.progress()).tint(0xB02030).alpha(k.envelope(2, 5)));
+            if (k.at(6)) {
+                k.point(k.dust(DARK_BLOOD, 0.65F), tip, new Vec3(-0.025, -0.08, 0.013));
             }
             if (k.flag("heavy") && k.at(3)) {
                 k.cone(k.brush("adapt:plague", "minecraft:witch"), k.at(0.0D, 1.0D, 0.0D), new Vec3(0.0D, -1.0D, 0.0D), 50.0D, 6, 0.04D, 0.1D);
@@ -770,15 +797,7 @@ public final class TragOulCues {
                 }
                 return;
             }
-            double strength = Looks.strength(k, 2.0D, 5.0D);
-            k.mesh(0, WorldMeshes.disc(RUNES, k.at(0.0D, 0.05D, 0.0D), 1.0D, 1.3D).segments(48).repeat(4.0D).turn(k.age() * 0.03D)
-                    .tint(BLOOD.packed()).alpha(strength));
-            for (int star = 0; star < 5; star++) {
-                Vec3 a = CueKit.turn(new Vec3(1.15D, 0.0D, 0.0D), star * 144.0D);
-                Vec3 b = CueKit.turn(new Vec3(1.15D, 0.0D, 0.0D), (star + 1) * 144.0D);
-                Looks.tether(k, 1 + star, k.anchor().add(a).add(0.0D, 0.06D, 0.0D), k.anchor().add(b).add(0.0D, 0.06D, 0.0D), 0.04D,
-                        strength, BLOOD.packed());
-            }
+            pactThreads(k, k.anchor(), 2);
             if (k.at(1)) {
                 k.sound("minecraft:block.respawn_anchor.charge", 0.5D, 0.7D);
             }

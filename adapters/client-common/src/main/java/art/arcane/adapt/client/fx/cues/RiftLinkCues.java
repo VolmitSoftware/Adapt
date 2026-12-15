@@ -1,16 +1,13 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
-import art.arcane.adapt.client.world.WorldMeshes;
-import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Rift's coded cues for taglocks, tethers, links to golems and pets, and the void saves. */
 final class RiftLinkCues {
-    private static final double[] SPLIT_ANGLES = {15.0D, 75.0D, 135.0D, 195.0D, 255.0D, 315.0D};
+    private static final double[] SPLIT_ANGLES = {11.0D, 48.0D, 117.0D, 189.0D, 211.0D, 302.0D};
     private static final int BRIMSTONE = 0xF07A2A;
     private static final int SEA = 0x7FD8F0;
-    private static final Id WAYSTONE_RING = Shells.texture("gate_ring");
 
     private RiftLinkCues() {
     }
@@ -56,9 +53,8 @@ final class RiftLinkCues {
         }
     }
 
-    /** The compass locks on the sunken container: one ring of edges on it. */
     private static void salvagePortkey(CueKit k) {
-        RiftArt.ring(k, k.anchor(), 0.4D, -0.05D);
+        RiftFolds.SALVAGE_PORTKEY.play(k, k.anchor(), 0.4D);
         k.sound("minecraft:item.lodestone_compass.lock", 0.6D, 1.2D);
     }
 
@@ -71,10 +67,9 @@ final class RiftLinkCues {
         }
     }
 
-    /** The gate's doorway opens burning: a brimstone ring spreads at the feet and a few embers lift off it. */
     private static void shortcutThroughHell(CueKit k) {
         Vec3 feet = k.at(0.0D, 0.05D, 0.0D);
-        MeshArt.ring(k, MeshArt.BAND, feet, 0.5D, 0.06D, 0.22D, 10, BRIMSTONE);
+        RiftFolds.SHORTCUT_THROUGH_HELL.play(k, feet, .96, BRIMSTONE);
         k.scatter(k.brush("adapt:brimstone"), feet, 2, 0.4D, 0.03D);
         k.sound("minecraft:item.firecharge.use", 0.4D, 1.4D);
     }
@@ -98,7 +93,7 @@ final class RiftLinkCues {
             Vec3 spoke = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
             RiftArt.crack(k, base.add(spoke.multiply(0.25D)), spoke, length - 0.25D, 0.32D, 30);
         }
-        RiftArt.ring(k, base, 0.4D, radius * 0.08D);
+        RiftFolds.SPLITTING_ARRIVAL.play(k, base, radius);
         k.sound("minecraft:entity.player.attack.strong", 0.6D, 0.7D);
         k.sound("minecraft:block.deepslate.break", 0.7D, 0.7D);
     }
@@ -117,17 +112,17 @@ final class RiftLinkCues {
         k.sound("minecraft:entity.player.splash", 0.5D, 1.3D);
     }
 
-    /** The creature is caught: a thread ring cinches round its waist. */
     private static void taglockBind(CueKit k) {
-        RiftArt.ring(k, k.at(0.0D, 1.0D, 0.0D), 1.0D - 0.3D * k.age(), -0.04D);
+        if (k.at(0)) {
+            RiftFolds.TAGLOCK_BIND.play(k, k.at(0.0D, 1.0D, 0.0D), 1.0);
+        }
         if (k.at(0)) {
             k.sound("minecraft:block.respawn_anchor.charge", 0.55D, 1.4D);
         }
     }
 
-    /** The block is marked: a thread ring closes on it. */
     private static void taglockMark(CueKit k) {
-        RiftArt.ring(k, k.anchor(), 0.7D, -0.04D);
+        RiftFolds.TAGLOCK_MARK.play(k, k.anchor(), 0.7D);
         k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.3D);
     }
 
@@ -140,7 +135,8 @@ final class RiftLinkCues {
             k.sound("minecraft:entity.enderman.teleport", 0.75D, 1.35D);
         }
         if (k.at(1)) {
-            RiftArt.wave(k, feet, radius * 0.5D, 20, radius * 0.1D);
+            RiftFolds.TAGLOCK_SHOCK.play(k, feet, radius * 0.5D);
+            CueMotifs.wake(k, k.brush(RiftArt.SHARD), feet, radius * 0.5D, 3, radius * 0.1D, 0.04D);
         }
     }
 
@@ -234,9 +230,8 @@ final class RiftLinkCues {
         k.sound("minecraft:block.beacon.deactivate", 0.4D, 1.6D);
     }
 
-    /** The kip launches out of the void: one tear ring races out along the ground. */
     private static void voidKip(CueKit k) {
-        RiftArt.ring(k, k.at(0.0D, 0.05D, 0.0D), 0.7D, 0.08D);
+        RiftFolds.VOID_KIP.play(k, k.at(0.0D, 0.05D, 0.0D), 1.15);
         k.sound("minecraft:entity.breeze.jump", 0.45D, 1.2D);
     }
 
@@ -250,15 +245,17 @@ final class RiftLinkCues {
         k.sound("minecraft:item.armor.equip_iron", 0.5D, 1.2D);
     }
 
-    /** A floating waystone shard: a slow band of ender eyes turns level round the point so the stone can be found. */
+    /** A loose thread tips down toward the waystone. */
     private static void waystone(CueKit k) {
         if (k.at(0)) {
             k.sound("minecraft:block.amethyst_block.chime", 0.25D, 1.2D);
         }
         double strength = Math.min(1.0D, (k.age() + 1.0D) / 6.0D);
         double bob = Math.sin(k.age() * 0.12D) * 0.05D;
-        k.mesh(0, WorldMeshes.disc(WAYSTONE_RING, k.anchor().add(0.0D, bob, 0.0D), 0.3D, 0.5D).segments(24).repeat(2.0D)
-                .turn(k.age() * 0.04D).alpha(0.9D * strength));
+        MeshArt.taper(k, 0, 0xBD92FF, 0.075, 0.86 * strength,
+                new Vec3(-0.19, bob + 0.28, -0.1), new Vec3(-0.05, 0.16, 0.07),
+                new Vec3(0.04, -0.08, 0.1), new Vec3(0.13 + bob, -0.24, 0.02),
+                new Vec3(0.08 + bob, -0.41, -0.05));
         if (k.every(10)) {
             k.point(k.brush(RiftArt.MOTE, "minecraft:portal"), k.anchor().add(k.gauss(0.1D), 0.0D, k.gauss(0.1D)),
                     new Vec3(0.0D, 0.02D, 0.0D));

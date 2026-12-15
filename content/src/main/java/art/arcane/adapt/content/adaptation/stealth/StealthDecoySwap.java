@@ -26,9 +26,6 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -214,10 +211,7 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
     }
     xp(p, getConfig().xpOnSwap);
     addStat(p, "stealth.decoy-swap.swaps", 1);
-    StealthFx.swapped(this, p, playerOrigin, playerDestination, (FxEmitter fx) -> fx
-        .burst(Particles.REVERSE_PORTAL, 14, 0.35D)
-        .burst(Particles.SMOKE, 6, 0.25D)
-        .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 1.2F, Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.4F, 1.0F));
+    StealthFx.swapped(this, p, playerOrigin, playerDestination);
   }
 
   private double getSwapRange(int level) {

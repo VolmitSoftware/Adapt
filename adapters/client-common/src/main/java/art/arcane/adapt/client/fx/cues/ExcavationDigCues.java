@@ -82,7 +82,7 @@ final class ExcavationDigCues {
         Vec3 soil = k.at(0.0D, -0.18D, 0.0D);
         k.point(k.brush("adapt:shade_seep", "minecraft:smoke"), soil.add(k.gauss(0.15D), 0.0D, k.gauss(0.15D)), new Vec3(0.0D, 0.02D, 0.0D));
         if (k.every(80)) {
-            k.ring(k.brush("adapt:dirt_clod", "minecraft:ash").tint(SOIL), soil, 0.3D, 4, -0.01D, 0.05D);
+            CueMotifs.wake(k, k.brush("adapt:dirt_clod", "minecraft:ash").tint(SOIL), soil, 0.3D, 4, -0.01D, 0.05D);
         }
     }
 
@@ -93,7 +93,7 @@ final class ExcavationDigCues {
             return;
         }
         if (k.at(0)) {
-            k.sphere(k.brush("adapt:spring", "minecraft:splash"), k.anchor(), 0.45D, 10, 0.07D, false);
+            CueMotifs.scatter(k, k.brush("adapt:spring", "minecraft:splash"), k.anchor(), 0.45D, 10, 0.07D, false);
             k.sound("minecraft:block.bubble_column.bubble_pop", 0.5D, 0.8D);
         }
         if (k.every(4)) {
@@ -117,10 +117,12 @@ final class ExcavationDigCues {
         };
     }
 
-    /** An enchanted clod lands: a lapis ring snaps out of the hit and a few motes lift off it. */
+    /** A clod splits on landing and reveals a lapis seam. */
     static void enchantClod(CueKit k) {
-        TradeArt.glyphRing(k, 0, k.anchor(), 0.25D + 0.35D * TradeArt.eased(k), k.age() * 0.12D, Looks.strength(k, 2.0D, 4.0D),
-                LAPIS.packed());
+        double crack = Shells.ease((k.age() + 1) / 4.0);
+        MeshArt.taper(k, 0, LAPIS.packed(), 0.06, Looks.strength(k, 1, 4), new Vec3(-0.19, 0.15, 0.21),
+                new Vec3(0.05, 0.07, 0.16), new Vec3(0.13 * crack, 0.18, -0.03),
+                new Vec3(0.44 * crack, 0.08, -0.26 * crack));
         if (k.at(1)) {
             k.cone(k.brush("adapt:insight_mote", "minecraft:enchant").tint(LAPIS), k.anchor(), Vec3.UP, 25.0D, 3, 0.03D, 0.06D);
         }
@@ -192,7 +194,7 @@ final class ExcavationDigCues {
         }
     }
 
-    /** A soul burrow: wisps cling to the shaft's four walls and climb them, and a pale ring marks its mouth. */
+    /** A soul burrow: wisps cling to the shaft's four walls and climb them, and one escapes over the lip. */
     static void soulShaft(CueKit k) {
         double height = Math.max(1.0D, Math.min(16.0D, k.number("height", 3.0D)));
         if (k.every(5)) {
@@ -205,13 +207,16 @@ final class ExcavationDigCues {
                 k.point(wisp, k.random().nextBoolean() ? k.at(wall, y, along) : k.at(along, y, wall), new Vec3(0.0D, 0.02D, 0.0D));
             }
         }
-        TradeArt.bezel(k, 0, k.at(0.0D, height + 0.05D, 0.0D), 0.65D, k.age() * 0.01D, k.envelope(20, 0) * 0.8D, SOUL.packed());
+        double drift = Math.sin(k.age() * 0.19);
+        MeshArt.taper(k, 0, SOUL.packed(), 0.036, k.envelope(20, 0) * 0.63,
+                new Vec3(0.39, height - 0.39, 0.31), new Vec3(0.47, height + 0.13, 0.23),
+                new Vec3(0.58 + drift * 0.13, height + 0.26, 0.05), new Vec3(0.83, height + 0.1, -0.11));
     }
 
     /** A wet dig flicks water up off the block and mud out to its sides. */
     static void wetDig(CueKit k) {
         k.cone(k.brush("adapt:spring", "minecraft:splash"), k.anchor(), Vec3.UP, 40.0D, 3, 0.08D, 0.16D);
-        k.ring(k.brush("adapt:mud", "minecraft:squid_ink"), k.anchor(), 0.2D, 2, 0.05D, 0.08D);
+        CueMotifs.wake(k, k.brush("adapt:mud", "minecraft:squid_ink"), k.anchor(), 0.2D, 2, 0.05D, 0.08D);
     }
 
     /** Wet haste takes hold: water leaps in a ring round the feet and leaves a ring of glints on the ground. */

@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 import java.util.List;
 
 /**
- * Draws world meshes, line ribbons among them, as unlit translucent entity geometry of the frame being collected. Each
+ * Draws world meshes, line ribbons among them, as full-bright translucent entity geometry of the frame being collected. Each
  * batch is submitted the way the entity dispatcher submits an entity: the pose moves from the camera to the batch's
  * origin, and the vertices are placed round it.
  */
@@ -41,7 +41,8 @@ final class WorldDraw {
             poseStack.pushPose();
             poseStack.translate(batch.originX() - frame.cameraX(), batch.originY() - frame.cameraY(),
                     batch.originZ() - frame.cameraZ());
-            collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(texture),
+            // The emissive overlay pass leaves depth untouched. Sky compositing can then erase a floating surface.
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture),
                     (PoseStack.Pose pose, VertexConsumer buffer) -> fill(pose, buffer, batch));
             poseStack.popPose();
         }

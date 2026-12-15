@@ -141,8 +141,7 @@ public class TamingLastBreath extends SimpleAdaptation<TamingLastBreath.Config> 
   static void saveFx(Adaptation<?> owner, PlayerRef p, LivingRef pet) {
     GuardFx.cue(owner, pet.location().add(0, 1, 0), TamingDeclarations.CUE_TOTEM, FxArgs.EMPTY, FxPriority.COMBAT, p,
         (FxEmitter emitter) -> emitter
-            .burst(Particles.TOTEM, 24, 0.4D)
-            .column(Particles.VILLAGER_HAPPY, 6, 1.4D)
+            .particle(Particles.TOTEM, 5, 0, 0.24, 0, 0.16, 0.035)
             .chord(Sounds.ITEM_TOTEM_USE, 0.7F, 1.2F, Sounds.ENTITY_WOLF_WHINE, 0.6F, 1.4F));
   }
 

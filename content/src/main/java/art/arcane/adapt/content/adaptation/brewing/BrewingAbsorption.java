@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
@@ -96,7 +97,7 @@ public class BrewingAbsorption extends SimpleAdaptation<BrewingAbsorption.Config
     }
     cue(loc, FxCue.of(BrewingDeclarations.Cues.ABSORPTION_RING), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer, (FxEmitter fallback) -> {
       if (!Declarations.registered()) {
-        GearRigs.halo(this, loc, Vec3.UP, 0.9D, 0.4D, GearRigs.glass(gold), 10, FxKind.AESTHETIC, brewer, GearRigs.FALLBACK);
+        GearRigs.stroke(BrushPath.WISP, this, loc, Vec3.UP, 0.9D, 0.4D, GearRigs.glass(gold), 10, FxKind.AESTHETIC, brewer, GearRigs.FALLBACK);
         timeline(loc, FxKind.AESTHETIC, brewer)
           .duration(5)
           .priority(FxPriority.TRANSITION)

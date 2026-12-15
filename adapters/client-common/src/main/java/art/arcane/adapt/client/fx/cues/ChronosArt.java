@@ -7,7 +7,7 @@ import art.arcane.adapt.platform.value.Vec3;
 
 /** The shapes every Chronos cue is drawn from, so the skill keeps one look: clock faces, sand and afterimages. */
 final class ChronosArt {
-    static final String RING = "adapt:chrono_ring";
+    static final String RING = "adapt:xp_glint";
     static final String TICK = "adapt:clock_tick";
     static final String SAND = "adapt:sand_grain";
     static final String GHOST = "adapt:afterimage";
@@ -92,11 +92,6 @@ final class ChronosArt {
     /** A streak of brass that runs from {@code from} to {@code to}, read as time pulled along it. */
     static void streak(CueKit k, Vec3 from, Vec3 to) {
         MeshArt.streak(k, BLADE_BAND, from, to, 0.06D, 7, 0xFFFFFF);
-    }
-
-    /** A level ring of sand thrown from {@code center}, starting at {@code radius} and running {@code outward} a tick. */
-    static void sandRing(CueKit k, Vec3 center, double radius, double outward) {
-        MeshArt.ring(k, SAND_BAND, center, radius, outward, Math.max(0.25D, radius * 0.5D), 10, 0xFFFFFF);
     }
 
     /** A band of sand round {@code center} at {@code radius}, filled {@code share} of the way round, held while sent. */

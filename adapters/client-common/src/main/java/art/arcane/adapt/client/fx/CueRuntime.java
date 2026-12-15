@@ -60,6 +60,18 @@ public final class CueRuntime {
         return BESPOKE.containsKey(cue);
     }
 
+    /** Renderers can read a pose directly from an attachment, including its exact end tick. */
+    public static boolean attached(int entityId, Id cue) {
+        for (Running running : ACTIVE) {
+            CueInstance instance = running.instance;
+            if (instance.entityId() == entityId && instance.attached() && instance.cue().equals(cue)
+                    && !instance.ended() && !instance.releasing()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Forgets loaded definitions, so the next cue reads them again. */
     public static void reload() {
         DEFINED.clear();

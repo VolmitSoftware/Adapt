@@ -58,6 +58,9 @@ final class UnarmedHitCues {
             }
         });
         cues.cue("battering_trail", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:cloud"), k.at(0, 0.09, 0), k.heading().multiply(-0.08));
+            }
         });
         cues.cue("disarm_spin", 6, (CueKit k) -> {
             Vec3 center = k.at(0.0D, 0.2D, 0.0D);
@@ -103,13 +106,7 @@ final class UnarmedHitCues {
                 k.sound("minecraft:item.armor.equip_chain", 0.3D, 1.7D);
             }
         });
-        cues.cue("meditation_settle", 18, (CueKit k) -> {
-            MotionArt.chi(k, 0, k.anchor(), 1.3D - 0.6D * Shells.ease(MotionArt.through(k, 0, 12)), MotionArt.strength(k, 0, 18, 0.5D),
-                    UnarmedCues.CHI.packed());
-            if (k.at(0)) {
-                k.sound("minecraft:block.amethyst_block.resonate", 0.4D, 1.2D);
-            }
-        });
+        cues.cue("meditation_settle", 15, Stillness::settle);
         cues.cue("power_hit", 1, (CueKit k) -> {
             Vec3 chest = k.at(0.0D, 1.0D, 0.0D);
             Vec3 drive = k.heading();

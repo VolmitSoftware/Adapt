@@ -204,9 +204,95 @@ class CaptureTest(unittest.TestCase):
         bridge.command.return_value = {'ui': None}
         self.assertEqual(assertions.capture(({'probe': 'ui', 'widget': 'w'},), FakeRcon({}), bridge, 'Steve', 'after'), [False])
 
+    def test_a_command_probe_checks_the_named_opponent(self) -> None:
+        command = 'execute at {actor} run data get entity {opponent} Health'
+        probes = ({'probe': 'command', 'command': command},)
+        rcon = mock.MagicMock()
+        assertions.capture(probes, rcon, mock.MagicMock(), 'Steve', 'after', 'Alex')
+        rcon.command.assert_called_once_with('execute at Steve run data get entity Alex Health')
+        with self.assertRaises(ValueError):
+            assertions.capture(probes, rcon, mock.MagicMock(), 'Steve', 'after')
+
     def test_a_command_probe_substitutes_the_actor_and_returns_the_reply(self) -> None:
         rcon: FakeRcon = FakeRcon({'adapt level Steve agility': 'level 5'})
         self.assertEqual(assertions.capture(({'probe': 'command', 'command': 'adapt level {actor} agility'},), rcon, mock.MagicMock(), 'Steve', 'before'), ['level 5'])
+
+
+class OutlineTest(unittest.TestCase):
+    def test_only_the_requested_visible_block_is_counted(self):
+        mark = dict(channel='adapt:mutated/pickaxe/adapt/discovery/signature/first', kind='BOX',
+                    throughWalls=True, alpha=0.18, durationTicks=480, bounds=[7, -37, 16, 8, -36, 17])
+        state = dict(player=dict(x=10.5, y=-37.8, z=20.5), marks=dict(available=True, drawing=[
+            mark, mark, dict(mark, channel='adapt:pickaxe/quarry_sense'), dict(mark, throughWalls=False),
+            dict(mark, bounds=[8, -37, 16, 9, -36, 17])]))
+        rule = dict(channel='adapt:mutated/pickaxe/adapt/discovery/first', offset=[-3, 1, -4])
+        self.assertEqual(assertions.outline_count(state, rule), 1)
+        self.assertEqual(assertions.outline_count(state, dict(rule, minTicks=481)), 0)
+        state['marks'].update(drawing=[], seen=[mark])
+        self.assertEqual(assertions.outline_count(state, rule), 0)
+
+    def test_the_take_baseline_precedes_arming_the_recorder(self):
+        bridge = mock.MagicMock(modded=True)
+        check = dict(probe='command', moddedOutlines=dict(channel='lava', duringTake=True))
+        self.assertEqual(assertions.capture((check,), mock.Mock(), bridge, 'Alex', 'before'), [0])
+        bridge.state.assert_not_called()
+
+    def test_recorded_crossing_requires_its_own_line_spanning_both_banks(self):
+        line = dict(channel='lava', key='crossing', kind='LINE', throughWalls=True, alpha=1,
+                    bounds=[0, 3, 0, 6, 3, 0])
+        state = dict(player={}, marks=dict(available=True, armed=True, drawing=[], seen=[
+            line, line, dict(line, key='other', bounds=[0, 3, 0, 8, 3, 0]),
+            dict(line, bounds=[0, 3, 0, 5, 3, 0])]))
+        rule = dict(channel='lava', duringTake=True, lineKey='crossing', minLength=6)
+        self.assertEqual(assertions.outline_count(state, rule), 1)
+        self.assertEqual(assertions.outline_count(state, dict(rule, minLength=7)), 0)
+        state['marks']['armed'] = False
+        with self.assertRaisesRegex(RuntimeError, 'not armed'):
+            assertions.outline_count(state, rule)
+
+    def test_local_bearings_require_visible_distinct_named_lines(self):
+        line = dict(channel='bearing', key='A', kind='LINE', throughWalls=False, alpha=1,
+                    bounds=[0, 0, 0, 3, 0, 0], color='gold')
+        state = dict(player={}, marks=dict(available=True, drawing=[
+            line, line, dict(line, key='B', bounds=[0, 0, 0, 0, 0, 3]),
+            dict(line, key='', bounds=[0, 0, 0, 0, 0, -3])]))
+        rule = dict(channel='bearing', linePrefix='', minLength=2, colors=['gold'], throughWalls=False)
+        self.assertEqual(assertions.outline_count(state, rule), 2)
+        self.assertEqual(assertions.outline_count(state, dict(rule, linePrefix='A')), 1)
+        self.assertEqual(assertions.outline_count(state, dict(rule, colors=['green'])), 0)
+        self.assertEqual(assertions.outline_count(state, dict(rule, throughWalls=True)), 0)
+
+    def test_a_second_chest_does_not_substitute_for_ore(self):
+        chest = dict(channel='ember', kind='BOX', throughWalls=True, alpha=1,
+                     bounds=[1, 1, 1, 2, 2, 2], color='gold')
+        second = dict(chest, bounds=[2, 1, 1, 3, 2, 2])
+        state = dict(player={}, marks=dict(available=True, drawing=[chest, second]))
+        rule = dict(channel='ember', colors=['gold', 'rust'])
+        self.assertEqual(assertions.outline_count(state, rule), 0)
+        second['color'] = 'rust'
+        self.assertEqual(assertions.outline_count(state, rule), 2)
+
+    def test_a_plain_client_still_checks_the_display(self):
+        probe = dict(probe='command', command='execute if entity @e[tag=adapt_viewer_display]',
+                     value='Test passed', moddedOutlines=dict(channel='test', count=4))
+        rcon = mock.MagicMock()
+        rcon.command.return_value = 'Test passed'
+        result = assertions.capture((probe,), rcon, mock.Mock(modded=False), 'Steve', 'after')
+        self.assertTrue(assertions.holds(probe, None, result[0])[0])
+        self.assertFalse(assertions.holds(probe, None, 3)[0])
+        self.assertTrue(assertions.holds(probe, None, 4)[0])
+
+
+    def test_entity_outline_requires_a_live_mark_from_the_matching_skill(self):
+        mark = dict(channel='blocking-guarded-instinct', kind='ENTITY', throughWalls=True,
+                    entityId=17, durationTicks=200, alpha=1)
+        rule = dict(channel=mark['channel'], entity=True)
+        state = dict(player={}, marks=dict(available=True, drawing=[
+            mark, mark, dict(mark, entityId=18, alpha=0), dict(mark, entityId=19, channel='another'),
+            dict(mark, entityId=-1), dict(mark, entityId=20, throughWalls=False)]))
+        self.assertEqual(assertions.outline_count(state, rule), 1)
+        state['marks'].update(drawing=[], seen=[mark])
+        self.assertEqual(assertions.outline_count(state, rule), 0)
 
 
 if __name__ == '__main__':

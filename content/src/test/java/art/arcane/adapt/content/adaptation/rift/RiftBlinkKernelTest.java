@@ -34,6 +34,10 @@ class RiftBlinkKernelTest {
     assertThat(result.state().cooldownTicks()).isEqualTo(40);
     assertThat(result.cue()).isNotNull();
     assertThat(result.cue().id()).isEqualTo(RiftCues.BLINK);
+    assertThat(result.cue().args().flag("predicted")).isTrue();
+    assertThat(result.cue().args().number("dx", 0)).isEqualTo(result.displacement().x());
+    assertThat(result.cue().args().number("dy", -1)).isEqualTo(result.displacement().y());
+    assertThat(result.cue().args().number("dz", -1)).isEqualTo(result.displacement().z());
   }
 
   @Test

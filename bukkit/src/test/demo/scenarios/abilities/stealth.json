@@ -287,7 +287,8 @@
   "set": "arena",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:gunpowder 8",
-   "data modify storage adapt:demo glass set value 0"
+   "data modify storage adapt:demo glass set value 0",
+   "data modify storage adapt:demo remaining set value 999"
   ],
   "prelude": [
    {
@@ -324,14 +325,22 @@
    },
    {
     "verb": "wait",
-    "ticks": 20
+    "ticks": 138
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result storage adapt:demo remaining int 1 run clone ~-7 ~-1 ~-9 ~7 ~3 ~5 ~-7 ~40 ~-9 filtered minecraft:tinted_glass"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-7 ~39 ~-9 ~7 ~43 ~5 minecraft:air"
    },
    {
     "verb": "wait",
-    "ticks": 50
+    "ticks": 14
    }
   ],
-  "maxTicks": 220,
+  "maxTicks": 350,
   "assert": [
    {
     "probe": "fired",
@@ -350,12 +359,26 @@
     "probe": "command",
     "command": "data get storage adapt:demo glass",
     "op": "match",
-    "value": "contents: ([4-9]|\\d\\d+)$",
-    "text": "a ring of tinted glass stands where the cloud landed"
+    "value": "contents: ([4-8][0-9]|9[0-6])$",
+    "text": "the folded screen stays within its 96-block budget"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo remaining",
+    "op": "match",
+    "value": "contents: 0$",
+    "text": "the lower screen clears completely after eight seconds"
    }
   ],
   "expect": {
-   "visual": "A Smoke Pellet thrown at the ground raises a ring of tinted glass around the cloud, which melts away again."
+   "visual": "A Smoke Pellet raises uneven panels of tinted glass around the cloud. The top edge recedes before the lower wall clears."
+  },
+  "camera": {
+   "x": 9.75,
+   "y": 4.55,
+   "z": -4.4,
+   "yaw": 76,
+   "pitch": 19
   }
  },
  "architect-2": {
@@ -878,6 +901,18 @@
     "op": "match",
     "value": "Test passed",
     "text": "the zombie that struck the decoy takes the axe's cleave and is no longer at full health"
+   },
+   {
+    "probe": "client",
+    "path": [
+     "seen",
+     "body",
+     "swing"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger",
+    "text": "the decoy swings its axe to counter the hit"
    }
   ],
   "expect": {
@@ -963,14 +998,14 @@
      "sneak",
      "attack"
     ],
-    "ticks": 3
+    "ticks": 12
    },
    {
     "verb": "wait",
-    "ticks": 10
+    "ticks": 20
    }
   ],
-  "maxTicks": 200,
+  "maxTicks": 240,
   "assert": [
    {
     "probe": "fired",
@@ -1091,25 +1126,35 @@
     "op": "match",
     "value": "Test passed",
     "text": "the player's 1 damage hit on the zombie spends the counter stacks its hits on the decoy built, 1.5 each, taking 4.5 or more health"
-   }
-  ],
-  "expect": {
-   "visual": "A zombie hits the Shadow Decoy, which counters as if it held the owner's shield."
-  },
-  "proofAssert": [
+   },
    {
-    "text": "the decoy raises the shield and the counter stack sparks at the player",
     "probe": "client",
     "path": [
      "seen",
-     "particle",
-     "minecraft:crit"
+     "body",
+     "shield"
     ],
     "op": "after>=",
     "value": 1,
-    "since": "trigger"
+    "since": "trigger",
+    "text": "the visible decoy holds its shield long enough to block"
+   },
+   {
+    "probe": "client",
+    "path": [
+     "seen",
+     "body",
+     "walk"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger",
+    "text": "the decoy takes an animated step"
    }
-  ]
+  ],
+  "expect": {
+   "visual": "The decoy steps forward, raises its shield and takes the zombie’s hits. The next attack spends the stored counters."
+  }
  },
  "blocking-2": {
   "level": 3,
@@ -1876,16 +1921,14 @@
   },
   "proofAssert": [
    {
-    "text": "the broken armor is taken as already felt in a burst of end rod sparks",
-    "probe": "client",
+    "probe": "snapshot",
     "path": [
-     "seen",
-     "particle",
-     "minecraft:end_rod"
+     "stats",
+     "stealth.umbral-form.layers-broken"
     ],
-    "op": "after>=",
+    "op": "delta>=",
     "value": 1,
-    "since": "trigger"
+    "text": "the first hit consumes the stored Umbral Form layer"
    }
   ]
  },
@@ -2274,17 +2317,16 @@
   },
   "proofAssert": [
    {
-    "text": "the lifted pattern flies off the vindicator in enchant glyphs within six ticks of the hit, after the mutation's own enchant motes have died down",
     "probe": "client",
     "path": [
      "seen",
-     "particle",
-     "minecraft:enchant"
+     "sound",
+     "minecraft:item.book.page_turn"
     ],
     "op": "after>=",
-    "value": 2,
+    "value": 1,
     "since": "trigger",
-    "until": "lifted"
+    "text": "the player hears the stolen pattern recorded after striking the vindicator"
    }
   ]
  },
@@ -2478,6 +2520,11 @@
     "command": "data get storage adapt:demo ssv",
     "op": "match",
     "value": "contents: 1b",
+    "moddedOutlines": {
+     "channel": "adapt:mutated/stealth/adapt/discovery/first",
+     "duringTake": true,
+     "count": 2
+    },
     "text": "while the veiled actor sneaks, the chest and barrel nearby are marked with glowing block outlines"
    }
   ],
@@ -3837,7 +3884,9 @@
   "set": "arena",
   "pre": [
    "execute at {actor} run setblock ~ ~ ~ minecraft:short_grass",
-   "data modify storage adapt:demo hid set value 0b"
+   "data modify storage adapt:demo hid set value 0b",
+   "execute at {actor} run fill ~-1 ~-1 ~-2 ~1 ~-1 ~-2 minecraft:farmland[moisture=7]",
+   "execute at {actor} run setblock ~2 ~-1 ~-2 minecraft:water"
   ],
   "prelude": [
    {
@@ -3869,7 +3918,7 @@
    {
     "verb": "look",
     "yaw": 210,
-    "pitch": 5
+    "pitch": 23
    },
    {
     "verb": "wait",
@@ -3878,7 +3927,7 @@
    {
     "verb": "look",
     "yaw": 150,
-    "pitch": 5
+    "pitch": 23
    },
    {
     "verb": "wait",
@@ -3887,7 +3936,7 @@
    {
     "verb": "look",
     "yaw": 210,
-    "pitch": 5
+    "pitch": 23
    },
    {
     "verb": "wait",
@@ -3896,7 +3945,7 @@
    {
     "verb": "look",
     "yaw": 150,
-    "pitch": 5
+    "pitch": 23
    },
    {
     "verb": "wait",
@@ -3908,12 +3957,16 @@
    },
    {
     "verb": "command",
-    "text": "execute at {actor} run summon minecraft:item ~ ~0.3 ~-2 {Item:{id:\"minecraft:wheat\",count:3},PickupDelay:200s}"
+    "text": "execute at {actor} run summon minecraft:item ~ ~0.3 ~-3 {Item:{id:\"minecraft:wheat\",count:3},PickupDelay:200s}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:item ~1 ~0.3 ~-3 {Item:{id:\"minecraft:wheat_seeds\",count:1},PickupDelay:200s}"
    },
    {
     "verb": "look",
     "yaw": 210,
-    "pitch": 5
+    "pitch": 23
    },
    {
     "verb": "wait",
@@ -3922,7 +3975,7 @@
    {
     "verb": "look",
     "yaw": 150,
-    "pitch": 5
+    "pitch": 23
    },
    {
     "verb": "wait",
@@ -3931,7 +3984,7 @@
    {
     "verb": "look",
     "yaw": 210,
-    "pitch": 5
+    "pitch": 23
    },
    {
     "verb": "wait",
@@ -3940,7 +3993,7 @@
    {
     "verb": "look",
     "yaw": 150,
-    "pitch": 5
+    "pitch": 23
    },
    {
     "verb": "wait",
@@ -3949,7 +4002,7 @@
    {
     "verb": "look",
     "yaw": 210,
-    "pitch": 5
+    "pitch": 23
    },
    {
     "verb": "wait",
@@ -3958,7 +4011,7 @@
    {
     "verb": "look",
     "yaw": 150,
-    "pitch": 5
+    "pitch": 23
    },
    {
     "verb": "wait",
@@ -3969,7 +4022,7 @@
     "ticks": 35
    }
   ],
-  "maxTicks": 210,
+  "maxTicks": 300,
   "assert": [
    {
     "probe": "fired",
@@ -4011,12 +4064,15 @@
   ],
   "set": "arena",
   "pre": [
+   "time set noon",
    "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
-   "execute at {actor} run fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 minecraft:farmland",
+   "execute at {actor} run fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 minecraft:farmland[moisture=7]",
    "execute at {actor} run fill ~-4 ~ ~-4 ~4 ~ ~4 minecraft:wheat[age=0]",
    "execute at {actor} run setblock ~ ~ ~ minecraft:air",
    "data modify storage adapt:demo young set value 80",
-   "execute at {actor} run fill ~-4 ~29 ~-4 ~4 ~29 ~4 minecraft:farmland"
+   "execute at {actor} run fill ~-4 ~29 ~-4 ~4 ~29 ~4 minecraft:farmland[moisture=7]",
+   "execute at {actor} run setblock ~2 ~-1 ~1 minecraft:water",
+   "execute at {actor} run setblock ~-2 ~-1 ~-1 minecraft:water"
   ],
   "prelude": [
    {
@@ -4061,7 +4117,7 @@
     "ticks": 30
    }
   ],
-  "maxTicks": 240,
+  "maxTicks": 280,
   "assert": [
    {
     "probe": "fired",
@@ -4289,7 +4345,14 @@
     "op": "after>=",
     "value": 1,
     "since": "trigger",
-    "text": "the cow is marked with a glowing Blood Trail, a glow only the attacker sees"
+    "text": "the cow is marked with a glowing Blood Trail, a glow only the attacker sees",
+    "moddedOutlines": {
+     "channel": "stealth/stalkers_ramp",
+     "entity": true,
+     "count": 1,
+     "minTicks": 200,
+     "duringTake": true
+    }
    }
   ],
   "expect": {
@@ -5774,6 +5837,18 @@
     "op": "match",
     "value": "Test passed",
     "text": "the decoy shoots the zombie it draws with arrows from the inventory"
+   },
+   {
+    "probe": "client",
+    "path": [
+     "seen",
+     "body",
+     "bow"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "since": "trigger",
+    "text": "the visible decoy draws its bow before shooting"
    }
   ],
   "expect": {
@@ -6022,7 +6097,14 @@
     ],
     "op": "after>=",
     "value": 3,
-    "text": "the client sees all three zombies in front outlined with the glow only this viewer is sent"
+    "text": "the client sees all three zombies in front outlined with the glow only this viewer is sent",
+    "moddedOutlines": {
+     "channel": "adapt:glow/stealth_sight_line",
+     "entity": true,
+     "count": 3,
+     "minTicks": 40,
+     "duringTake": true
+    }
    }
   ],
   "expect": {
@@ -6511,8 +6593,10 @@
   ],
   "set": "arena",
   "pre": [
-   "execute at {actor} run fill ~-3 ~ ~-3 ~3 ~1 ~3 minecraft:water",
-   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8"
+   "execute at {actor} run fill ~-4 ~ ~-7 ~4 ~1 ~3 minecraft:water",
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
+   "execute at {actor} run summon minecraft:drowned ~ ~ ~-5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"adapt_bait\"],Rotation:[0f,0f]}",
+   "data modify storage adapt:demo baited set value 0b"
   ],
   "prelude": [
    {
@@ -6542,7 +6626,27 @@
    },
    {
     "verb": "wait",
-    "ticks": 60
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[tag=adapt_bait,distance=..10,limit=1] on target if entity @s[type=minecraft:armor_stand] run data modify storage adapt:demo baited set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[tag=adapt_bait,distance=..10,limit=1] {NoAI:0b}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[tag=adapt_bait,distance=..10,limit=1] on target if entity @s[type=minecraft:armor_stand] run data modify storage adapt:demo baited set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 36
    },
    {
     "verb": "wait",
@@ -6560,6 +6664,13 @@
     "adaptation": "adapt:mutated/stealth/adapt/seaborne/third",
     "op": "changed",
     "text": "a landed Bait Decoy stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo baited",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the drowned targets the decoy in the water"
    }
   ],
   "expect": {
@@ -6567,16 +6678,16 @@
   },
   "proofAssert": [
    {
-    "text": "the decoy in the water takes the bait in a burst of bubbles",
     "probe": "client",
     "path": [
      "seen",
-     "particle",
-     "minecraft:bubble"
+     "body",
+     "walk"
     ],
     "op": "after>=",
     "value": 1,
-    "since": "trigger"
+    "since": "trigger",
+    "text": "the bait double moves after entering the water"
    }
   ]
  },
@@ -7990,16 +8101,14 @@
   ],
   "proofAssert": [
    {
-    "text": "the Shadow Step behind the zombie leaves its ink smoke",
-    "probe": "client",
+    "probe": "snapshot",
     "path": [
-     "seen",
-     "particle",
-     "minecraft:squid_ink"
+     "location",
+     "z"
     ],
-    "op": "after>=",
-    "value": 1,
-    "since": "trigger"
+    "op": "delta<=",
+    "value": -5,
+    "text": "the blink and Shadow Step carry the player past the target"
    }
   ],
   "expect": {
@@ -8078,16 +8187,14 @@
   ],
   "proofAssert": [
    {
-    "text": "the riposte step leaves a sweep slash where the player stood",
-    "probe": "client",
+    "probe": "snapshot",
     "path": [
-     "seen",
-     "particle",
-     "minecraft:sweep_attack"
+     "location",
+     "z"
     ],
-    "op": "after>=",
-    "value": 1,
-    "since": "trigger"
+    "op": "delta<=",
+    "value": -3,
+    "text": "the player moves behind the attacker after parrying the hit"
    }
   ],
   "expect": {

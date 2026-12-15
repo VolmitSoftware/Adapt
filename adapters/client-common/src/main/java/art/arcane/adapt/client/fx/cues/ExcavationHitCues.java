@@ -98,7 +98,7 @@ final class ExcavationHitCues {
     /** Two tools lock together with a gear flash at the hand. */
     private static void omniMerge(CueKit k) {
         if (k.at(0)) {
-            k.sphere(k.brush("adapt:gear_spark", "minecraft:electric_spark"), toolHead(k, k.heading()), 0.05D, 6, 0.08D, false);
+            CueMotifs.scatter(k, k.brush("adapt:gear_spark", "minecraft:electric_spark"), toolHead(k, k.heading()), 0.05D, 6, 0.08D, false);
             k.sound("minecraft:block.anvil.use", 0.4D, 1.4D);
         }
     }

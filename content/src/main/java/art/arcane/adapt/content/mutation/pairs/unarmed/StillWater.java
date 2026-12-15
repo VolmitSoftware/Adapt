@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -56,7 +57,8 @@ public final class StillWater extends MeditationAbility<StillWater.Config> {
     if (shortened.isEmpty()) {
       return false;
     }
-    cue(player.location(), FxCue.of(UnarmedDeclarations.cue("still_water")), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+    cue(player.location(), new FxCue(UnarmedDeclarations.cue("still_water"),
+        FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> {
         });
     return true;

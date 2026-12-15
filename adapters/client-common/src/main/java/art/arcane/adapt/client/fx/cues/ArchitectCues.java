@@ -21,7 +21,24 @@ public final class ArchitectCues {
     private ArchitectCues() {
     }
 
+    private static void warp(CueKit k) {
+        double t = k.progress();
+        double rise = Shells.ease(t / 0.72);
+        double drop = Shells.ease((t - 0.72) / 0.28);
+        // One sustained note, then the low stop as the feet meet the new floor.
+        if (k.lifetime() > 1) {
+            k.loop("minecraft:block.beacon.ambient", 0.32 + 0.24 * rise - 0.44 * drop,
+                    0.51 + 0.78 * rise - 0.79 * drop);
+        }
+        if (k.at(k.lifetime() - 1)) {
+            k.sound("minecraft:block.note_block.bass", 0.72, 0.53);
+            k.sound("minecraft:block.conduit.deactivate", 0.25, 0.68);
+        }
+    }
+
     public static void register(CueSet cues) {
+        cues.timed("gravity_turn", 8, ArchitectCues::warp);
+        cues.timed("gravity_home", 8, ArchitectCues::warp);
         building(cues);
         machines(cues);
         erasing(cues);
@@ -81,6 +98,9 @@ public final class ArchitectCues {
             }
         });
         cues.cue("steady_chalk", 10, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush(CHALK, "minecraft:white_ash"), k.anchor(), k.heading().multiply(-0.025));
+            }
         });
         cues.cue("fill_wave", 20, (CueKit k) -> {
             Looks.wave(k, 0, k.anchor(), 0.3D, 2.1D, 0, 8, 6, 0x6FA8DC);
@@ -330,18 +350,13 @@ public final class ArchitectCues {
                 k.sound("minecraft:entity.player.attack.crit", 0.3D, 1.8D);
             }
         });
-        cues.cue("mortar_puff", 20, (CueKit k) -> {
-            double radius = k.number("radius", 2.0D);
-            double strength = k.envelope(2, 8);
-            Looks.wave(k, 0, k.at(0.0D, 0.05D, 0.0D), radius * 0.3D, radius, 0, 12, 8, STONE_DUST.packed());
-            TradeArt.heave(k, 2, k.anchor(), radius * (0.4D + 0.4D * TradeArt.eased(k)), 0.4D, 0.12D * strength, strength * 0.8D,
-                    Id.minecraft("sand"));
+        cues.cue("mortar_puff", 6, (CueKit k) -> {
             if (k.at(0)) {
-                k.scatter(k.brush(CHALK).tint(STONE_DUST), k.at(0.0D, 0.6D, 0.0D), 4, radius * 0.4D, 0.03D);
-                k.sound("minecraft:block.gravel.break", 0.8D, 0.7D);
+                k.scatter(k.brush(CHALK).tint(STONE_DUST), k.at(0.0D, 0.45D, 0.0D), 2, 0.18D, 0.014D);
+                k.sound("minecraft:block.gravel.break", 0.28D, 0.74D);
             }
-            if (k.at(6)) {
-                k.sound("minecraft:block.sand.fall", 0.4D, 0.6D);
+            if (k.at(3)) {
+                StealthCues.haze(k, k.at(0.09D, 0.26D, 0.04D), Math.min(0.55D, k.number("radius", 2D) * 0.2D), 0.28D, 2);
             }
         });
     }
@@ -435,14 +450,13 @@ public final class ArchitectCues {
                 k.sound("minecraft:entity.phantom.flap", 0.3D, 1.8D);
             }
         });
-        cues.cue("sound_ring", 12, (CueKit k) -> {
-            Looks.wave(k, 0, k.anchor(), 0.5D, 2.9D, 0, 8, 3, 0xBFB8AA);
+        cues.cue("sound_ring", 6, (CueKit k) -> {
             if (k.at(0)) {
-                k.cone(k.brush("adapt:rock_chip"), k.anchor(), Vec3.UP, 70.0D, 4, 0.06D, 0.12D);
-                k.sound("minecraft:block.stone.fall", 0.8D, 0.7D);
+                k.point(k.brush("adapt:rock_chip"), k.anchor(), new Vec3(0.058D, 0.105D, 0.026D));
+                k.sound("minecraft:block.stone.fall", 0.65D, 0.78D);
             }
             if (k.at(4)) {
-                k.sound("minecraft:block.stone.fall", 0.4D, 0.6D);
+                k.sound("minecraft:block.stone.hit", 0.27D, 0.94D);
             }
         });
     }

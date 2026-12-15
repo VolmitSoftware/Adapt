@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import java.util.concurrent.ThreadLocalRandom;
 /**
  * Clinging to a wall mid-air: gravity is cancelled, the player is pulled against the wall and falls slowly. The
  * latched-wall map belongs to the owning adaptation.
@@ -68,17 +67,6 @@ public final class AgilityWallLatch {
   public boolean hold(PlayerRef p, BlockRef wall) {
     UUID id = p.uuid();
     boolean firstContact = !latchedWalls.containsKey(id);
-    if (firstContact) {
-      Loc location = p.location();
-      double dx = (wall.x() + 0.5D) - location.x();
-      double dz = (wall.z() + 0.5D) - location.z();
-      double len = Math.sqrt((dx * dx) + (dz * dz));
-      Loc contact = len < 1.0E-4D
-          ? location.add(0, 0.3D, 0)
-          : location.add((dx / len) * 0.35D, 0.3D, (dz / len) * 0.35D);
-      AgilityWallJump.latchFx(owner, p, contact, wall);
-    }
-
     Vec3 velocity = p.velocity();
     Loc location = p.location();
     double shiftX = location.x() - (wall.x() + 0.5D);
@@ -89,9 +77,6 @@ public final class AgilityWallLatch {
     AdaptAttributeService.get().apply(p, owner.getId().toString(), SLOT_LATCH, Attributes.GRAVITY, GRAVITY_CANCEL, AttributeOperation.ADD_MULTIPLIED_TOTAL);
     Vec3 c = p.velocity();
     p.setVelocity(c.withY((c.y() * 0.35) - 0.0025));
-    if (ThreadLocalRandom.current().nextDouble() < 0.25) {
-      AgilityWallJump.clingFx(owner, p, wall);
-    }
     return firstContact;
   }
 
@@ -107,11 +92,15 @@ public final class AgilityWallLatch {
   }
 
   /** The push-off effect when jumping away from {@code wall}. */
-  public void kick(PlayerRef p, BlockRef wall, int cloudCount, float pitch) {
-    Loc location = p.location();
-    double awayX = location.x() - (wall.x() + 0.5D);
-    double awayZ = location.z() - (wall.z() + 0.5D);
-    AgilityWallJump.kickFx(owner, p, location, wall, awayX, awayZ, cloudCount, pitch);
+  public void kick(PlayerRef p, BlockRef wall, float pitch) {
+    Loc feet = p.location();
+    // Project the toe onto the nearest point of the actual face, including corner contacts.
+    double x = Math.max(wall.x(), Math.min(wall.x() + 1D, feet.x()));
+    double z = Math.max(wall.z(), Math.min(wall.z() + 1D, feet.z()));
+    Vec3 away = new Vec3(feet.x() - x, 0D, feet.z() - z);
+    Vec3 normal = away.lengthSquared() < 1.0E-6D ? Vec3.UP : away.normalize();
+    Loc contact = feet.add(x - feet.x() + normal.x() * 0.04D, 0.22D, z - feet.z() + normal.z() * 0.04D);
+    AgilityWallJump.kickFx(owner, p, contact, pitch);
   }
 
   static void clearLatchedFallDistance(PlayerRef p) {

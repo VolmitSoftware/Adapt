@@ -62,8 +62,7 @@ public final class VanishGuard extends PairAbility<VanishGuard.Config> {
     StealthVeil.unveil(player);
     cue(player.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("veil_break")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D)
-        .burst(Particles.CRIT, 8, 0.3D));
+        .burst(Particles.SMOKE, 1, 0.08D));
     return Outcome.INSTANT;
   }
 

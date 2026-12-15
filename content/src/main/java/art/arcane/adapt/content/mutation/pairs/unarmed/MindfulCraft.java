@@ -78,7 +78,7 @@ public final class MindfulCraft extends MeditationAbility<MindfulCraft.Config> {
         FxCue.of(UnarmedDeclarations.cue("mindful")), CHARGE_GLOW_TICKS, false));
     cue(table.center().add(0D, 0.6D, 0D), FxCue.of(UnarmedDeclarations.cue("mindful")), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx
-        .particle(Particles.ENCHANT, 12, 0.3D, 0.3D, 0.3D, 0.3D, 0D)
+        .particle(Particles.WAX_ON, 2, 0D, 0D, 0D, 0.13D, 0D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.2F));
     return true;
   }

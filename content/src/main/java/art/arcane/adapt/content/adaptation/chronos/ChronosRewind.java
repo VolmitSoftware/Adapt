@@ -21,7 +21,6 @@ package art.arcane.adapt.content.adaptation.chronos;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
-import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -43,6 +42,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.PressChain;
+import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.skill.ChronosDeclarations;
@@ -57,6 +57,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerRespawnEvent;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
@@ -81,6 +82,22 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
    * Rewind passes, and recall watchers hear every press.
    */
   public static final PressChain PRESSES = new PressChain();
+  public enum Rescue {
+    MANUAL(0), CRITICAL(0.25), HALF(0.5);
+
+    final double fraction;
+
+    Rescue(double fraction) {
+      this.fraction = fraction;
+    }
+
+    boolean crossed(double health, double maximum, double damage) {
+      double threshold = maximum * fraction;
+      return health > threshold && health - damage > 0 && health - damage <= threshold;
+    }
+  }
+
+  public static final PlayerPreference<Rescue> RESCUE = PlayerPreference.of("rescue", Rescue.class, Rescue.CRITICAL);
   private static final Id CLOCK_ITEM = Id.minecraft("clock");
   private Subscription triggerKey = Subscription.NONE;
   private final Map<UUID, RewindSnapshot> snapshots = playerState();
@@ -116,7 +133,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, CLOCK_SOUNDS, CLOCK), CLOCK);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, CLOCK_SOUNDS, CLOCK, RESCUE), CLOCK);
   }
 
   @Override
@@ -131,7 +148,11 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
 
   @Override
   public void addStats(int level, StatLines v) {
-    statLore(v, Format.duration(getConfig().snapshotWindowMillis, 1), 1);
+    if (KernelGrants.available()) {
+      statLore(v, TextFormat.YELLOW, "* ", Format.duration(historyMillis(), 1), Text.key("adapt.chronos.rewind.lore_history"));
+    } else {
+      statLore(v, Format.duration(getConfig().snapshotWindowMillis, 1), 1);
+    }
     statLore(v, TextFormat.RED, "* ", Format.duration(getCooldownMillis(level), 1), 2);
     if (getConfig().hungerCost > 0) {
       statLore(v, TextFormat.RED, "* ", getConfig().hungerCost, Text.key("adapt.chronos.rewind.lore_cost_hunger"));
@@ -167,7 +188,19 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerTeleportEvent e) {
     trails.remove(e.player().uuid());
+    RewindSnapshot mark = snapshots.get(e.player().uuid());
+    if (mark != null && !pendingRewinds.containsKey(e.player().uuid())) {
+      mark.route().clear();
+    }
     backsteps.remove(e.player().uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    RewindSnapshot mark = snapshots.get(e.player().uuid());
+    if (mark != null && e.to() != null && !pendingRewinds.containsKey(e.player().uuid())) {
+      mark.route().recordStep(e.to(), System.currentTimeMillis());
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -192,6 +225,49 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     }
   }
 
+  /** Leave lethal hits to Hourglass Guard. Wait for the hit to settle before touching health or food. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void rescue(EntityDamageEvent e) {
+    if (e.isCancelled() || !(e.entity() instanceof PlayerRef p) || e.finalDamage() <= 0 || !hasActiveAdaptation(p)) {
+      return;
+    }
+    Rescue mode = preference(p, RESCUE);
+    if (!mode.crossed(p.health(), p.maxHealth(), e.finalDamage())) {
+      return;
+    }
+    UUID id = p.uuid();
+    ChronosRewindTrail route = trails.get(id);
+    if (route == null || route.oldest() == null) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(p, () -> {
+      long now = System.currentTimeMillis();
+      int level = getActiveInteractLevel(p, p.location());
+      if (!p.isOnline() || p.isDead() || level <= 0 || trails.get(id) != route || p.health() <= 0
+          || p.health() > p.maxHealth() * mode.fraction || cooldowns.getOrDefault(id, 0L) > now
+          || pendingRewinds.containsKey(id) || tracing.containsKey(id) || preference(p, RESCUE) != mode) {
+        return;
+      }
+      RewindSnapshot mark = snapshots.get(id);
+      if (mark != null && mark.expiresAt() > now && mark.health() > p.health()) {
+        performRewind(p, mark);
+        return;
+      }
+      var start = route.oldest();
+      if (start == null || start.health() <= p.health() || !start.world().equals(worldKey(p))) {
+        return;
+      }
+      if (KernelGrants.available()) {
+        traceBack(p, level);
+      } else {
+        Loc at = new Loc(p.world(), start.x(), start.y(), start.z(), start.yaw(), start.pitch());
+        RewindSnapshot rescue = new RewindSnapshot(at, start.health(), p.foodLevel(), now + 1000, route);
+        snapshots.put(id, rescue);
+        performRewind(p, rescue);
+      }
+    }, 1L);
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityTargetEvent e) {
     if (e.target() instanceof PlayerRef p && tracing.getOrDefault(p.uuid(), 0L) > System.currentTimeMillis()) {
@@ -202,6 +278,8 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   /** The recorded way ends here, and a trace still running stops where it is. */
   private void forgetWay(PlayerRef p) {
     trails.remove(p.uuid());
+    snapshots.remove(p.uuid());
+    pendingRewinds.remove(p.uuid());
     backsteps.remove(p.uuid());
     if (tracing.remove(p.uuid()) != null) {
       trace.sync(p, null);
@@ -210,9 +288,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
 
   @Override
   protected void onRuntimeActivated() {
-    if (KernelGrants.available()) {
-      setInterval(Math.max(50L, getConfig().traceSampleMillis));
-    }
+    setInterval(Math.max(50L, getConfig().traceSampleMillis));
     triggerKey = BindingRoute.on(ChronosDeclarations.TRIGGER, (PlayerRef p) -> PRESSES.reaches(p, this),
         (PlayerRef p) -> PRESSES.offer(this, p, this::triggered));
   }
@@ -277,19 +353,14 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     }
 
     RewindSnapshot mark = new RewindSnapshot(p.location(), p.health(), p.foodLevel(),
-        now + Math.max(1000L, getConfig().snapshotWindowMillis));
+        now + Math.max(1000L, getConfig().snapshotWindowMillis), new ChronosRewindTrail());
+    mark.route().recordStep(mark.location(), now);
     snapshots.put(id, mark);
 
     if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
       ChronosSoundFX.playRewindStart(this, p);
     }
 
-    cue(p.location(), FxCue.of(ChronosCues.REWIND_MARK), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter cueFx) -> {
-          cueFx.sound(Sounds.BLOCK_AMETHYST_CLUSTER_PLACE, 0.5F, 1.6F);
-          ChronosCues.rodRig(this, p.location(), p, 1.4D);
-          ChronosCues.marksRig(this, p.location(), FxKind.AESTHETIC, p, 0.3D, 0.7D);
-        });
   }
 
   /** Backstep: a press inside the window after a rewind goes back where the rewind left from. */
@@ -302,7 +373,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     Loc from = p.location();
     p.teleport(way.departure(), TeleportCause.PLUGIN);
     departFx(this, p, from, way.departure());
-    arriveFx(this, p);
+    p.setFallDistance(0);
     return true;
   }
 
@@ -323,7 +394,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     }
 
     Loc destination = snapshot.location();
-    if (destination.world() == null) {
+    if (!p.location().sameWorld(destination) || !RiftBlinkPath.isSafeDestination(destination, p.height())) {
       reject(p);
       return;
     }
@@ -357,6 +428,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     }
 
     Loc departure = p.location();
+    snapshot.route().recordStep(departure, System.currentTimeMillis());
     CompletableFuture<Boolean> teleport;
     try {
       teleport = p.teleport(destination, TeleportCause.PLUGIN);
@@ -429,12 +501,13 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
       int hungerCost,
       int level
   ) {
-    departFx(this, p, departure, destination);
+    if (departure.sameWorld(destination)) {
+      RewindShadows.play(this, p, snapshot.route().history());
+    }
     remember(p, departure);
 
     if (p.health() < snapshot.health()) {
-      double maxHealth = p.hasAttribute(Attributes.MAX_HEALTH) ? p.attributeValue(Attributes.MAX_HEALTH) : 20D;
-      p.setHealth(Math.min(maxHealth, snapshot.health()));
+      p.setHealth(Math.min(p.maxHealth(), snapshot.health()));
     }
 
     if (p.foodLevel() < snapshot.foodLevel()) {
@@ -446,7 +519,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     }
     clearBorrowedDebt(p);
 
-    arriveFx(this, p);
+    p.setFallDistance(0);
 
     if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
       ChronosSoundFX.playRewindFinish(this, p);
@@ -472,6 +545,11 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
       return;
     }
 
+    Loc destination = new Loc(p.world(), oldest.x(), oldest.y(), oldest.z(), oldest.yaw(), oldest.pitch());
+    if (!canInteract(p, destination) || !RiftBlinkPath.isSafeDestination(destination, p.height())) {
+      reject(p);
+      return;
+    }
     int ticks = Math.max(1, getConfig().traceTicks);
     List<Vec3> path = trail.reversePath(p.location().position(), now, ChronosTraceKernel.MAX_POINTS);
     trails.remove(id);
@@ -479,30 +557,64 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     cooldowns.put(id, now + cooldownMillis);
     HudStatus.cooldown(id, this, now, cooldownMillis);
     cooldownReadyNotify.put(id, true);
-    tracing.put(id, now + (ticks + getConfig().traceProtectionTicks + 2L) * 50L);
+    long until = now + (ticks + getConfig().traceProtectionTicks + 2L) * 50L;
+    tracing.put(id, until);
     if (getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS)) {
       ChronosSoundFX.playRewindStart(this, p);
     }
 
+    RewindShadows.play(this, p, trail.history());
     trace.sync(p, ChronosTraceKernel.tuning(level, path, ticks));
     boolean predicted = MotionLedger.port().enter(p, ChronosTraceKernel.ID, ChronosTraceKernel.TRACING, Vec3.ZERO);
-    Loc destination = new Loc(p.world(), oldest.x(), oldest.y(), oldest.z(), oldest.yaw(), oldest.pitch());
     Loc departure = p.location();
-    AdaptApi.scheduler().runEntity(p, () -> arriveBack(p, oldest, departure, destination, hungerCost, level),
-        predicted ? ticks + 2L : 1L);
+    if (!AdaptApi.scheduler().runEntity(p, () -> arriveBack(p, oldest, departure, destination, hungerCost, level, until),
+        predicted ? ticks + 2L : 1L)) {
+      tracing.remove(id, until);
+    }
   }
 
   /** The trace is over: a client that did not run it is put on the end by teleport, and the old health returns. */
   private void arriveBack(PlayerRef p, ChronosRewindTrail.Sample oldest, Loc departure, Loc destination, int hungerCost,
-      int level) {
+      int level, long until) {
     UUID id = p.uuid();
-    if (!p.isOnline() || p.isDead() || !tracing.containsKey(id) || !p.location().sameWorld(destination)) {
+    if (!p.isOnline() || p.isDead() || tracing.getOrDefault(id, 0L) != until || !p.location().sameWorld(destination)) {
       return;
     }
-    tracing.put(id, System.currentTimeMillis() + getConfig().traceProtectionTicks * 50L);
-    if (p.location().position().distanceSquared(destination.position()) > 2.25D) {
-      p.teleport(destination, TeleportCause.PLUGIN);
+    Runnable landed = () -> {
+      if (p.isOnline() && !p.isDead() && p.location().sameWorld(destination)
+          && tracing.replace(id, until, System.currentTimeMillis() + getConfig().traceProtectionTicks * 50L)) {
+        finishTrace(p, oldest, departure, destination, hungerCost, level);
+      }
+    };
+    if (p.location().position().distanceSquared(destination.position()) <= 2.25D) {
+      landed.run();
+      return;
     }
+    if (!canInteract(p, destination) || !RiftBlinkPath.isSafeDestination(destination, p.height())) {
+      tracing.remove(id, until);
+      return;
+    }
+    CompletableFuture<Boolean> teleport;
+    try {
+      teleport = p.teleport(destination, TeleportCause.PLUGIN);
+    } catch (RuntimeException failure) {
+      tracing.remove(id, until);
+      AdaptApi.log().error("Chronos Rewind could not finish the trace for " + id, failure);
+      return;
+    }
+    if (teleport == null) {
+      tracing.remove(id, until);
+      return;
+    }
+    teleport.whenComplete((success, failure) -> {
+      if (failure != null || !Boolean.TRUE.equals(success) || !AdaptApi.scheduler().runEntity(p, landed)) {
+        tracing.remove(id, until);
+      }
+    });
+  }
+
+  private void finishTrace(PlayerRef p, ChronosRewindTrail.Sample oldest, Loc departure, Loc destination,
+      int hungerCost, int level) {
     remember(p, departure);
     if (p.health() < oldest.health()) {
       p.setHealth(Math.min(p.maxHealth(), oldest.health()));
@@ -511,12 +623,24 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
       p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
     }
     clearBorrowedDebt(p);
-    arriveFx(this, p);
+    p.setFallDistance(0);
     if (getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS)) {
       ChronosSoundFX.playRewindFinish(this, p);
     }
     addStat(p, "chronos.rewind.rewinds", 1);
     xp(p, destination, getConfig().xpOnRewind + (level * getConfig().xpPerLevel));
+  }
+
+  public static void showHistory(Adaptation<?> owner, PlayerRef p,
+                                 Iterable<ChronosRecallHistory.Snapshot> trail, Loc departure) {
+    ChronosRewindTrail poses = new ChronosRewindTrail();
+    if (trail != null) {
+      for (var sample : trail) {
+        poses.recordStep(ChronosRecallHistory.toLocation(sample, p.world()), sample.timestamp());
+      }
+    }
+    poses.recordStep(departure, System.currentTimeMillis());
+    RewindShadows.play(owner, p, poses.history());
   }
 
   private void remember(PlayerRef p, Loc departure) {
@@ -544,7 +668,11 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     Loc at = p.location();
     trails.computeIfAbsent(p.uuid(), (UUID unused) -> new ChronosRewindTrail()).record(new ChronosRewindTrail.Sample(
         now, worldKey(p), at.x(), at.y(), at.z(), at.yaw(), at.pitch(), p.health()),
-        Math.max(1000L, getConfig().historyMillis));
+        historyMillis());
+  }
+
+  private long historyMillis() {
+    return Math.max(1000L, Math.min(3000L, getConfig().historyMillis));
   }
 
   private static String worldKey(PlayerRef p) {
@@ -599,16 +727,14 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   @Override
   public void onTick() {
     long now = System.currentTimeMillis();
-    if (KernelGrants.available()) {
-      tracing.entrySet().removeIf((Map.Entry<UUID, Long> entry) -> entry.getValue() <= now);
-      for (PlayerRef p : AdaptApi.platform().host().onlinePlayers()) {
-        if (getLevel(p) <= 0) {
-          trails.remove(p.uuid());
-        } else if (AdaptApi.scheduler().owns(p)) {
-          sample(p, now);
-        } else {
-          AdaptApi.scheduler().runEntity(p, () -> sample(p, System.currentTimeMillis()));
-        }
+    tracing.entrySet().removeIf((Map.Entry<UUID, Long> entry) -> entry.getValue() <= now);
+    for (PlayerRef p : AdaptApi.platform().host().onlinePlayers()) {
+      if (getLevel(p) <= 0) {
+        trails.remove(p.uuid());
+      } else if (AdaptApi.scheduler().owns(p)) {
+        sample(p, now);
+      } else {
+        AdaptApi.scheduler().runEntity(p, () -> sample(p, System.currentTimeMillis()));
       }
     }
     snapshots.entrySet().removeIf(entry ->
@@ -634,7 +760,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     cooldowns.entrySet().removeIf(entry -> entry.getValue() <= now);
   }
 
-  @ConfigDescription("Sneak and swap hands to mark a moment in time, then do it again within the window to snap back with health and hunger restored. With the Adapt client mod, one press runs you back along your last seconds and restores the health you had then.")
+  @ConfigDescription("Rewind a nonlethal hit that crosses your chosen health threshold. Sneak and swap hands to mark and return manually, or use one press on motion-enabled servers.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Play Clock Sounds for the Chronos Rewind adaptation.", impact = "True enables this behavior and false disables it.")
     boolean playClockSounds = true;
@@ -642,9 +768,9 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     int hungerCost = 6;
     @ConfigDoc(value = "Window in milliseconds after marking a snapshot during which the rewind can be completed.", impact = "Higher values give more time to trigger the snap back.")
     long snapshotWindowMillis = 10000;
-    @ConfigDoc(value = "With the client mod: how far back a rewind runs, in milliseconds.", impact = "Higher values carry the player further back along their way.")
-    long historyMillis = 10000;
-    @ConfigDoc(value = "With the client mod: how often the way is sampled, in milliseconds.", impact = "Lower values follow the way more closely at a small cost.")
+    @ConfigDoc(value = "Rolling rescue history in milliseconds, capped at three seconds.", impact = "Higher values carry the player further back along their way.")
+    long historyMillis = 3000;
+    @ConfigDoc(value = "How often to sample the rescue path, in milliseconds.", impact = "Lower values follow the way more closely at a small cost.")
     long traceSampleMillis = 100;
     @ConfigDoc(value = "With the client mod: how long running back takes, in ticks.", impact = "Higher values make the run back slower.")
     int traceTicks = 24;
@@ -671,6 +797,6 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   }
 
   private record RewindSnapshot(Loc location, double health,
-                                int foodLevel, long expiresAt) {
+                                int foodLevel, long expiresAt, ChronosRewindTrail route) {
   }
 }

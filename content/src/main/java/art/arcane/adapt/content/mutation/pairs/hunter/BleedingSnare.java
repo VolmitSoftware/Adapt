@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -16,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.PeriodicDamage;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
@@ -77,7 +77,7 @@ public final class BleedingSnare extends PairAbility<BleedingSnare.Config> {
       return;
     }
     double lost = Math.min(drain, caught.health());
-    AbilityDamage.repeat(caught, lost, owner);
+    PeriodicDamage.repeat(caught, lost, owner);
     Vec3 to = owner.location().add(0D, 1D, 0D).position();
     cue(caught.location().add(0D, caught.height() * 0.5D, 0D), new FxCue(HunterPairCues.BLEEDING_SNARE, FxArgs.builder()
             .entity("owner", owner.uuid()).vector("to", to).build()),

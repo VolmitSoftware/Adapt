@@ -5,21 +5,13 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /**
- * Brewing's coded cues. Stand cues read the three bottle slots around the stand's stem. Brew completions, passive stand
- * bonuses, drink procs and held-item ambience are sound only; thrown brews, areas, targets and hits keep one short beat.
+ * Stand effects stay near the bottle necks. A thrown brew draws at the impact or follows the affected creature.
  */
 public final class BrewingCues {
     private static final Vec3[] BOTTLES = {new Vec3(0.31D, 0.0D, 0.0D), new Vec3(-0.16D, 0.0D, 0.27D), new Vec3(-0.16D, 0.0D, -0.27D)};
     private static final Vec3 DOWN = new Vec3(0.0D, -1.0D, 0.0D);
     private static final Rgb AMETHYST = Rgb.of(0xB48CF0);
-    private static final Rgb WITCH = Rgb.of(0x8A4FA0);
     private static final Rgb SALVE = Rgb.of(0x7DE08A);
-    private static final Rgb WARD = Rgb.of(0x5FB86A);
-    private static final Rgb WET = Rgb.of(0x7A5A9A);
-    private static final Rgb SHADOW = Rgb.of(0x4A4458);
-    private static final Rgb CHAIN = Rgb.of(0x5A5F66);
-    private static final Rgb WHITE = Rgb.of(0xFFFFFF);
-    private static final Rgb CURSE = Rgb.of(0xC8323C);
     private static final Rgb TONIC = Rgb.of(0xF58FA0);
     private static final Rgb GLASS = Rgb.of(0xE6F4FF);
 
@@ -41,6 +33,9 @@ public final class BrewingCues {
             }
         });
         cues.cue("superheat", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:small_flame"), k.at(0.11, 0, 0), new Vec3(-0.012, 0.02, 0));
+            }
         });
         cues.cue("superheat_finish", 1, (CueKit k) -> {
             if (k.at(0)) {
@@ -172,6 +167,9 @@ public final class BrewingCues {
             }
         });
         cues.cue("decay_ash", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:ash"), k.at(0, 0.1, 0), new Vec3(0.01, 0.016, 0));
+            }
         });
         cues.cue("haste_chime", 7, (CueKit k) -> {
             if (k.at(0)) {
@@ -192,11 +190,7 @@ public final class BrewingCues {
                 k.sound("minecraft:block.note_block.bell", 0.4D, 1.4D);
             }
         });
-        cues.cue("nausea_helix", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:entity.witch.ambient", 0.35D, 1.3D);
-            }
-        });
+        cues.cue("nausea_helix", 13, BrewDrops::nausea);
         cues.cue("elixir_swirl", 10, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:block.brewing_stand.brew", 0.6D, 1.1D);
@@ -205,14 +199,7 @@ public final class BrewingCues {
                 k.sound("minecraft:block.amethyst_block.resonate", 0.35D, 1.3D);
             }
         });
-        cues.cue("fatigue_sag", 9, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.brewing_stand.brew", 0.5D, 0.6D);
-            }
-            if (k.at(8)) {
-                k.sound("minecraft:entity.slime.squish_small", 0.4D, 0.6D);
-            }
-        });
+        cues.cue("fatigue_sag", 9, BrewDrops::fatigue);
         cues.cue("hunger_gnaw", 7, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:entity.generic.eat", 0.25D, 0.7D);
@@ -240,15 +227,7 @@ public final class BrewingCues {
     }
 
     private static void mutationCues(CueSet cues) {
-        cues.cue("splash_ring", 12, (CueKit k) -> {
-            double radius = Math.max(0.5D, k.number("radius", 2.0D));
-            Rgb color = k.color("color", WITCH);
-            if (k.at(0)) {
-                k.sound("minecraft:entity.splash_potion.break", 0.6D, 0.8D);
-            }
-            GearMeshes.shock(k, 0, GearMeshes.RIPPLE, color.packed(), k.anchor(), 0.3D, radius, 0, 12);
-            GearMeshes.crown(k, 1, GearMeshes.SPLASH, color.packed() | 0x404040, k.anchor(), 0.2D, radius * 0.6D, 0.6D, 0, 8);
-        });
+        cues.cue("splash_ring", 12, BrewDrops::shelf);
         cues.cue("mix_pour", 7, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:block.brewing_stand.brew", 0.5D, 0.9D);
@@ -282,41 +261,8 @@ public final class BrewingCues {
                 k.sound("minecraft:block.respawn_anchor.deplete", 0.25D, 1.8D);
             }
         });
-        cues.cue("curse_burn", 20, (CueKit k) -> {
-            if (k.during(0, 9) && k.every(2)) {
-                k.point(k.brush("adapt:glyph").tint(CURSE), k.at(0.0D, 0.2D + 0.06D * k.age(), 0.0D), new Vec3(0.0D, 0.02D, 0.0D));
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:block.enchantment_table.use", 0.4D, 0.7D);
-            }
-            Vec3 burn = k.at(0.0D, 0.85D, 0.0D);
-            GearMeshes.face(k, 0, GearMeshes.RUNES, CURSE.packed(), burn, Vec3.UP, 0.1D + 0.2D * Math.max(0.0D, GearMeshes.window(k, 10, 8)), 0.35D,
-                    k.age() * 0.2D, GearMeshes.flare(Math.max(0.0D, GearMeshes.window(k, 10, 8))));
-            GearMeshes.glint(k, 1, 0xFFFFFF, burn, 0.4D, 10, 5);
-            if (k.at(10)) {
-                k.sound("minecraft:block.fire.extinguish", 0.4D, 1.6D);
-            }
-        });
-        cues.cue("echo_ghost", 80, (CueKit k) -> {
-            double radius = k.number("radius", 1.0D);
-            int delay = Math.max(1, k.integer("delay", 40));
-            if (!k.flag("echo")) {
-                double fade = Math.max(0.15D, 1.0D - (double) k.age() / delay);
-                k.mesh(0, Shells.ring(GearMeshes.RIPPLE, k.at(0.0D, 0.06D, 0.0D), radius).tint(0x9A7AC8).alpha(0.7D * fade * Shells.ease((k.age() + 1.0D) / 6.0D)));
-                if (k.at(0)) {
-                    k.sound("minecraft:block.bell.resonate", 0.15D, 1.8D);
-                }
-                return;
-            }
-            int since = Math.max(0, k.age() - delay);
-            GearMeshes.shock(k, 0, GearMeshes.RUNES, 0xE8C878, k.anchor(), radius + 0.2D, 0.2D, delay, 8);
-            if (since == 0) {
-                k.sound("minecraft:block.bell.resonate", 0.3D, 1.4D);
-            }
-            if (since == 6) {
-                k.sound("minecraft:entity.splash_potion.break", 0.3D, 1.6D);
-            }
-        });
+        cues.cue("curse_burn", 13, BrewDrops::cleanse);
+        cues.cue("echo_ghost", 80, BrewDrops::echo);
         cues.cue("salve_seam", 20, (CueKit k) -> {
             if (k.during(0, 10)) {
                 double closing = k.age() / 10.0D;
@@ -332,15 +278,9 @@ public final class BrewingCues {
                 k.sound("minecraft:block.amethyst_block.resonate", 0.3D, 1.6D);
             }
         });
-        cues.cue("ward_ring", 8, (CueKit k) -> {
-            double rise = GearMeshes.window(k, 0, 8);
-            if (rise >= 0.0D) {
-                GearMeshes.fence(k, 0, GearMeshes.RUNES, WARD.packed(), k.at(0.0D, 1.6D * rise, 0.0D), 0.7D, 0.25D, 2.0D, rise * 0.3D, GearMeshes.flare(rise));
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:block.beacon.activate", 0.25D, 2.0D);
-            }
-        });
+        cues.cue("pet_flick", 8, BrewDrops::pet);
+        cues.cue("brawler_grip", 7, BrewDrops::grip);
+        cues.cue("ward_ring", 10, BrewDrops::golem);
         cues.cue("patina_front", 13, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:item.axe.scrape", 0.4D, 1.2D);
@@ -349,17 +289,7 @@ public final class BrewingCues {
                 k.sound("minecraft:item.honeycomb.wax_on", 0.4D, 1.1D);
             }
         });
-        cues.cue("seep_stain", 160, (CueKit k) -> {
-            int since = k.age() - Math.max(0, k.integer("delay", 0));
-            if (since < 0 || since > 14) {
-                return;
-            }
-            Vec3 face = k.at(0.0D, 0.52D, 0.0D);
-            if (since == 0) {
-                k.sound("minecraft:block.pointed_dripstone.drip_water", 0.25D, 1.2D);
-            }
-            GearMeshes.shock(k, 0, GearMeshes.RIPPLE, WET.packed(), face, 0.1D, 0.5D, k.age() - since, 14);
-        });
+        cues.cue("seep_stain", 160, BrewDrops::seep);
         cues.cue("cleave_wedge", 1, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:item.axe.strip", 0.4D, 1.5D);
@@ -401,18 +331,7 @@ public final class BrewingCues {
                 k.sound("minecraft:block.amethyst_block.chime", 0.4D, 1.6D);
             }
         });
-        cues.cue("shackle", 10, (CueKit k) -> {
-            double close = Shells.ease((k.age() + 1.0D) / 6.0D);
-            GearMeshes.fence(k, 0, GearMeshes.ROPE, 0x9A9A9A, k.at(0.0D, 0.1D, 0.0D), 0.7D - 0.35D * close, 0.12D, 0.5D, 0.0D, GearMeshes.life(k, 2, 3));
-            GearMeshes.fence(k, 1, GearMeshes.ROPE, CHAIN.packed() | 0x404040, k.at(0.0D, 0.3D, 0.0D), 0.7D - 0.35D * close, 0.08D, 0.5D, 0.5D,
-                    GearMeshes.life(k, 4, 3));
-            if (k.at(0)) {
-                k.sound("minecraft:block.chain.place", 0.5D, 1.0D);
-            }
-            if (k.at(6)) {
-                k.sound("minecraft:block.chain.hit", 0.4D, 0.8D);
-            }
-        });
+        cues.cue("shackle", 10, BrewDrops::hobble);
         cues.cue("diggers_drill", 5, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:block.gravel.break", 0.4D, 1.4D);
@@ -455,18 +374,10 @@ public final class BrewingCues {
                 k.sound("minecraft:block.note_block.hat", 0.3D, 1.6D);
             }
         });
-        cues.cue("decoy_smoke", 18, (CueKit k) -> {
-            double coil = Math.min(1.0D, k.age() / 12.0D);
-            GearMeshes.swirl(k, 0, GearMeshes.VEIL, SHADOW.packed(), k.anchor(), Vec3.UP, 0.8D - 0.4D * coil, 0.6D + 1.0D * coil, k.age() * 0.4D,
-                    0.85D * GearMeshes.life(k, 3, 6));
-            if (k.every(4)) {
-                k.scatter(k.brush("adapt:smoke_volume").tint(SHADOW), k.at(0.0D, 0.6D, 0.0D), 2, 0.4D, 0.02D);
-            }
+        cues.cue("decoy_smoke", 1, (CueKit k) -> {
             if (k.at(0)) {
-                k.sound("minecraft:block.fire.extinguish", 0.3D, 0.6D);
-            }
-            if (k.at(14)) {
-                k.sound("minecraft:entity.illusioner.mirror_move", 0.4D, 1.2D);
+                // The decoy itself already has a single wisp where it split.
+                k.sound("minecraft:item.bottle.empty", 0.16D, 0.78D);
             }
         });
         cues.cue("fist_badge", 1, (CueKit k) -> {
@@ -474,10 +385,8 @@ public final class BrewingCues {
                 k.sound("minecraft:entity.player.attack.strong", 0.4D, 1.4D);
             }
         });
-        cues.cue("scent_tint", 1, (CueKit k) -> {
-        });
-        cues.cue("blood_rim", 1, (CueKit k) -> {
-        });
+        cues.cue("scent_tint", 11, BrewDrops::scent);
+        cues.cue("blood_rim", 9, BrewDrops::vintage);
         cues.cue("red_wisp", 1, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:particle.soul_escape", 0.5D, 1.4D);

@@ -9,6 +9,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.SurfaceProfile;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
 import art.arcane.adapt.platform.entity.display.Brightness;
@@ -231,7 +232,7 @@ public final class ElementLooks {
     int fade = Math.min(8, life / 3);
     rig.later(1, () -> {
       for (int index = 0; index < tongues.size(); index++) {
-        double tall = height * (0.8D + 0.4D * ((index * 7) % 5) / 4D);
+        double tall = height * SurfaceProfile.FLAME.height(index);
         rig.pose(tongues.get(index), standing(spots.get(index), size, Math.max(0.2D, tall)), 4);
       }
     });
@@ -269,7 +270,7 @@ public final class ElementLooks {
     int rise = Math.max(2, life / 3);
     rig.later(1, () -> {
       for (int index = 0; index < panes.size(); index++) {
-        double tall = height * (0.75D + 0.5D * ((index * 5) % 4) / 3D);
+        double tall = height * SurfaceProfile.SURF.height(index);
         rig.pose(panes.get(index), crownPane(index, count, r * 1.1D, arc, tall), rise);
       }
     });

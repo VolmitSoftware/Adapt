@@ -15,7 +15,6 @@ import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 
 /** Unarmed leading Tragoul, second ability: Meditation's pulses also fill Crimson Tide's blood reservoir. */
 public final class StillBlood extends MeditationAbility<StillBlood.Config> {
@@ -34,8 +33,8 @@ public final class StillBlood extends MeditationAbility<StillBlood.Config> {
     if (tide == null || tide.fill(player, byLevel(getConfig().heartsByLevel, level) * 2D) <= 0D) {
       return false;
     }
-    cue(player.location().add(0D, 1D, 0D), new FxCue(UnarmedDeclarations.cue("chi_inhale"), FxArgs.builder().color("color", new Rgb(176, 24, 24)).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.particle(Particles.DAMAGE_INDICATOR, 2, 0.2D, 0.2D, 0.2D, 0.02D, 0D));
+    cue(player.location().add(0D, 1D, 0D), new FxCue(UnarmedDeclarations.cue("still_blood"), FxArgs.builder().vector("dir", player.location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.particle(Particles.DAMAGE_INDICATOR, 1, 0D, 0D, 0D, 0.02D, 0D));
     return true;
   }
 

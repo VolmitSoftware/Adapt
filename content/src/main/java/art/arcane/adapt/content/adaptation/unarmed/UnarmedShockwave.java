@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Loc;
@@ -65,8 +66,13 @@ public final class UnarmedShockwave {
 
   /** Plays the wave and pushes its targets. Call it on the thread that owns {@code wave.origin()}. */
   public void release(Wave wave) {
-    List<LivingRef> candidates = collectCandidates(wave);
     UnarmedShockwaveClap.waveFx(owner, wave.player(), wave.origin(), wave.look(), wave.range(), wave.coneDotThreshold());
+    push(wave);
+  }
+
+  /** Apply the push without playing the clap at the origin. */
+  public void push(Wave wave) {
+    List<LivingRef> candidates = collectCandidates(wave);
     if (candidates.isEmpty()) {
       return;
     }
@@ -151,7 +157,8 @@ public final class UnarmedShockwave {
   }
 
   private Loc validTargetLocation(Batch batch, LivingRef target) {
-    if (!target.isValid() || target.isDead() || owner.isProtectedFriendly(null, target)) {
+    if (!target.isValid() || target.isDead() || (target instanceof PlayerRef player && player.gameMode() == GameMode.SPECTATOR)
+        || owner.isProtectedFriendly(null, target)) {
       return null;
     }
     UUID tameOwner = target.tameOwner();

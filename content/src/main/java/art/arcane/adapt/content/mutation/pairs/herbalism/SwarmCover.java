@@ -84,7 +84,7 @@ public final class SwarmCover extends PairAbility<SwarmCover.Config> {
       LoseTarget.drop(hunter);
     }
     cue(mob.location().add(0D, mob.height(), 0D), new FxCue(Id.adapt("herbalism/swarm_veil"), FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 6, 0.4D));
+        (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 1, 0.12D));
     return Outcome.INSTANT;
   }
 

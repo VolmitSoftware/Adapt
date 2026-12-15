@@ -16,7 +16,6 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 
 /** Unarmed leading Hunter, second ability: Meditation builds absorption faster while you are below half health. */
 public final class WoundedCalm extends MeditationAbility<WoundedCalm.Config> {
@@ -39,8 +38,8 @@ public final class WoundedCalm extends MeditationAbility<WoundedCalm.Config> {
     if (UnarmedKit.absorb(player, extra, UnarmedKit.meditationCap(player)) <= 0D) {
       return false;
     }
-    cue(player.location().add(0D, 1D, 0D), new FxCue(UnarmedDeclarations.cue("chi_inhale"), FxArgs.builder().color("color", new Rgb(194, 59, 34)).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.particle(Particles.DAMAGE_INDICATOR, 2, 0D, 0D, 0D, 0.2D, 0.02D));
+    cue(player.location().add(0D, 1D, 0D), new FxCue(UnarmedDeclarations.cue("chi_inhale"), FxArgs.builder().vector("dir", player.location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.particle(Particles.WAX_ON, 1, 0D, -0.25D, 0D, 0.08D, 0D));
     return true;
   }
 

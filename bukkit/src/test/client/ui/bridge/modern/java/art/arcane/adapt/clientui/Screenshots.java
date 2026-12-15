@@ -14,7 +14,8 @@ final class Screenshots {
     }
 
     static void capture(RenderTarget target, Path path, CompletableFuture<JsonObject> result) {
-        Screenshot.takeScreenshot(target, image -> {
+        // PNG compression on the render thread causes the next several ticks to share one frame.
+        Screenshot.takeScreenshot(target, image -> CompletableFuture.runAsync(() -> {
             try (NativeImage owned = image) {
                 owned.writeToFile(path);
                 JsonObject done = UiBridge.ok();
@@ -25,6 +26,6 @@ final class Screenshots {
             } catch (IOException | RuntimeException failure) {
                 result.completeExceptionally(failure);
             }
-        });
+        }));
     }
 }

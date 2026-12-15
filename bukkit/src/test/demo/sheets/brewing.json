@@ -516,6 +516,7 @@
       {
         "verb": "waitFor",
         "sound": "minecraft:block.sculk_catalyst.break",
+        "moddedSound": "minecraft:block.sculk.charge",
         "timeout": 200
       },
       {
@@ -926,6 +927,7 @@
       {
         "verb": "waitFor",
         "sound": "minecraft:block.note_block.didgeridoo",
+        "moddedSound": "minecraft:entity.slime.squish_small",
         "timeout": 200
       },
       {
@@ -1336,6 +1338,7 @@
       {
         "verb": "waitFor",
         "sound": "minecraft:entity.player.levelup",
+        "moddedSound": "minecraft:block.note_block.bell",
         "timeout": 200
       },
       {
@@ -1551,6 +1554,7 @@
       {
         "verb": "waitFor",
         "sound": "minecraft:entity.player.burp",
+        "moddedSound": "minecraft:entity.generic.eat",
         "timeout": 200
       },
       {
@@ -1756,6 +1760,7 @@
       {
         "verb": "waitFor",
         "sound": "minecraft:entity.ender_dragon.flap",
+        "moddedSound": "minecraft:block.brewing_stand.brew",
         "timeout": 200
       },
       {
@@ -1972,6 +1977,7 @@
       {
         "verb": "waitFor",
         "sound": "minecraft:entity.enderman.teleport",
+        "moddedSound": "minecraft:entity.witch.ambient",
         "timeout": 200
       },
       {
@@ -2177,6 +2183,7 @@
       {
         "verb": "waitFor",
         "sound": "minecraft:block.anvil.land",
+        "moddedSound": "minecraft:item.armor.equip_iron",
         "timeout": 200
       },
       {
@@ -2387,6 +2394,7 @@
       {
         "verb": "waitFor",
         "sound": "minecraft:entity.generic.eat",
+        "moddedSound": "minecraft:block.brewing_stand.brew",
         "timeout": 200
       },
       {

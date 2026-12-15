@@ -28,6 +28,7 @@ public final class StealthDeclarations {
   public static final Binding SHADOW_DECOY = bind("shadow_decoy", VanillaAction.SNEAK, Gesture.RELEASE,
       Id.adapt("stealth/shadow_decoy"), Id.adapt("stealth/upgrade/phantom_decoy"),
       BindingOwners.pair("stealth", "seaborne", AbilitySlot.THIRD), BindingOwners.pair("stealth", "ranged", AbilitySlot.FIRST),
+      BindingOwners.pair("stealth", "blocking", AbilitySlot.FIRST),
       BindingOwners.pair("stealth", "golemancy", AbilitySlot.FIRST), BindingOwners.pair("stealth", "excavation", AbilitySlot.SECOND),
       BindingOwners.pair("stealth", "chronos", AbilitySlot.SECOND), BindingOwners.pair("stealth", "herbalism", AbilitySlot.SECOND));
   public static final Binding SMOKE_PELLET = bind("smoke_pellet", VanillaAction.SNEAK, Gesture.PRESS,

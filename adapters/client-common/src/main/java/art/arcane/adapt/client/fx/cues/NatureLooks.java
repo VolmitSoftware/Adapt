@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SurfaceProfile;
 import art.arcane.adapt.client.fx.CueInstance;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.fx.CueRuntime;
@@ -63,7 +64,7 @@ public final class NatureLooks {
         double r = Math.max(0.15D, radius);
         int tiles = Math.max(3, (int) Math.round(Math.PI * r));
         k.mesh(slot, WorldMeshes.band(SPROUTS_TEXTURE, center, r, 0.0D, Math.max(0.02D, height))
-                .segments(Math.max(16, Math.min(96, tiles * 4))).repeat(tiles).tint(tint).alpha(strength));
+                .segments(Math.max(16, Math.min(96, tiles * 4))).panels(SurfaceProfile.LEAVES).repeat(tiles).tint(tint).alpha(strength));
     }
 
     /** Ground cover spread out to {@code radius}: a ragged creeping front over a fainter, filled middle. */

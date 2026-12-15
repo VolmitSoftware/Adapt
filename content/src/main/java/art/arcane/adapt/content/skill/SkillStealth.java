@@ -25,9 +25,6 @@ import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
@@ -54,6 +51,7 @@ import art.arcane.adapt.content.adaptation.stealth.StealthSnatch;
 import art.arcane.adapt.content.adaptation.stealth.StealthSpeed;
 import art.arcane.adapt.content.adaptation.stealth.StealthTrapSense;
 import art.arcane.adapt.content.adaptation.stealth.StealthUmbralRecovery;
+import art.arcane.adapt.content.adaptation.stealth.VeiledEquipment;
 import art.arcane.adapt.content.adaptation.stealth.blocks.StealthFuel;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
@@ -70,7 +68,9 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.entity.EntityEquipmentChangedEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -93,9 +93,9 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
   private final Cooldowns cooldowns = cooldowns();
   private final Map<UUID, Loc> lastPassivePositions = playerState();
 
-
   private StealthCore stealth;
   private StealthShadowDecoy shadowDecoy;
+  private final VeiledEquipment equipment = new VeiledEquipment(() -> shadowDecoy);
   private StealthDecoySwap decoySwap;
   private StealthSmokePellet smokePellet;
 
@@ -122,6 +122,7 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.stealth"), Text.key("adapt.mutated.adjective.stealth"))
         .fuel(StealthFuel::new)
+        .quietActivations()
         .upgrade(UmbralForm.ID, UmbralForm::new, List.of(StealthShadowmeld.ID, StealthGhostArmor.ID, StealthSpeed.ID), Set.of())
         .upgrade(DeathMark.ID, DeathMark::new, List.of(StealthAssassinate.ID, StealthCutpurse.ID), Set.of())
         .upgrade(PhantomDecoy.ID, PhantomDecoy::new,
@@ -280,10 +281,6 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
         if (MobOrigin.paysKillReward(this, p, victim)) {
           kill.award(p, victim.location(), getConfig().sneakKillXP);
         }
-        fx(victim.location().add(0, 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-            .burst(Particles.SMOKE, 6, 0.2D)
-            .burst(Particles.CRIT, 2, 0.15D)
-            .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.5F, 0.7F, Sounds.PARTICLE_SOUL_ESCAPE, 0.4F, 1.3F);
       });
     }
   }
@@ -357,8 +354,25 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
     lastPassivePositions.remove(event.player().uuid());
   }
 
+  public VeiledEquipment veiledEquipment() {
+    return equipment;
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityEquipmentChangedEvent event) {
+    if (event.entity() instanceof PlayerRef player) {
+      equipment.changed(player);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent event) {
+    equipment.forget(event.player());
+  }
+
   @Override
   public void unregister() {
+    equipment.close();
     super.unregister();
   }
 

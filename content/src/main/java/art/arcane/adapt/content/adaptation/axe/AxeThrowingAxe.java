@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.fx.FxAttach;
@@ -48,7 +49,6 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
@@ -63,7 +63,6 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import java.util.List;
-import java.util.Map;
 import org.jetbrains.annotations.Nullable;
 
 public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
@@ -98,7 +97,7 @@ public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
               FxArgs.builder().vector("direction", direction).build()),
           FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner,
           (FxEmitter fallback) -> {
-            GearRigs.halo(AxeThrowingAxe.this, spawn.add(direction.multiply(0.6D)), direction, 0.15D, 0.7D, GearRigs.STEEL, 6, FxKind.AESTHETIC, owner,
+            GearRigs.stroke(BrushPath.CUT, AxeThrowingAxe.this, spawn.add(direction.multiply(0.6D)), direction, 0.15D, 0.7D, GearRigs.STEEL, 6, FxKind.AESTHETIC, owner,
                 GearRigs.FALLBACK);
             fallback.chord(Sounds.ITEM_TRIDENT_THROW, 0.8F, 1.2F, Sounds.ITEM_AXE_STRIP, 0.4F, 0.7F);
           });

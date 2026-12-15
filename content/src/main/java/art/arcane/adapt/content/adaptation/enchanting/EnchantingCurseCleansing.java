@@ -310,11 +310,11 @@ public class EnchantingCurseCleansing extends SimpleAdaptation<EnchantingCurseCl
         .frame((f, tick, progress) -> {
           if (tick == 0) {
             Looks.gatherRig(this, p.location(), 0.85D, 1.5D, 8, f.color(), FxKind.AESTHETIC, p);
-            f.burst(Particles.SMOKE, 8, 0.35D)
+            f.burst(Particles.SMOKE, 3, 0.14D)
                 .chord(Sounds.BLOCK_GRINDSTONE_USE, 0.8F, 0.7F, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.5F, 1.4F);
           }
           if (tick == 4) {
-            f.column(Particles.VILLAGER_HAPPY, 5, 1.4D)
+            f.particle(Particles.GLOW, 2, 0, 0.4, 0, 0.11, 0.03)
                 .chord(Sounds.BLOCK_BEACON_DEACTIVATE, 0.5F, 1.3F, Sounds.ENTITY_PLAYER_LEVELUP, 0.4F, 1.6F);
           }
         })

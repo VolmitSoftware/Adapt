@@ -5,6 +5,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.hud.Toast;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -77,6 +82,9 @@ public final class TastingNotes extends PairAbility<TastingNotes.Config> {
     boolean fresh = foods.add(food.toString());
     if (fresh) {
       use.adaptation().setStorage(player, TASTED_KEY, String.join(",", foods));
+      HerbalismFidelity.cue(this, player, "first_taste", FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC,
+          player, fx -> fx.particle(Particles.SPORE_BLOSSOM_AIR, 1, -0.3D, 1.22D, 0.18D, 0D, 0D)
+              .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.12F, 1.76F));
       if (ScreenPort.current().renders(player)) {
         Toast.of(Icon.item(food), Text.key("adapt.herbalism.tasting_notes.title"),
             Text.key("adapt.herbalism.tasting_notes.tasted").with("count", foods.size())).themed(HerbalismFidelity.SKILL).show(player);
@@ -85,7 +93,6 @@ public final class TastingNotes extends PairAbility<TastingNotes.Config> {
     int bonus = Math.min(getConfig().maxBonus, foods.size() / Math.max(1, byLevel(getConfig().foodsPerBonusByLevel, use.level())));
     if (bonus > 0) {
       HerbalismHungryHippo.feed(player, bonus);
-      HerbalismHungryHippo.mealFx(this, player, food, use.level());
     }
     return fresh || bonus > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }

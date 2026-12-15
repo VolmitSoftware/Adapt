@@ -4,10 +4,11 @@ import art.arcane.adapt.content.adaptation.agility.AgilityLadderSlide;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
-import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -96,7 +97,14 @@ public final class ScaffoldClimber extends PairAbility<ScaffoldClimber.Config> {
     if (added == 0) {
       return Outcome.MISSED;
     }
-    cue(top.center(), AgilityMoves.cue(CUE_TOP, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.sound(Sounds.BLOCK_BAMBOO_HIT, 0.7F, 1.2F));
+    int height = added;
+    FxCue climb = new FxCue(CUE_TOP, AgilityMoves.args(this).integer("blocks", height).build());
+    cue(top.center(), climb, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, fx -> {
+      fx.sound(Sounds.BLOCK_BAMBOO_HIT, 0.7F, 1.2F);
+      for (int i = 1; i <= height; i++) {
+        fx.particle(Particles.COMPOSTER, 1, i % 2 == 0 ? 0.46 : -0.46, i + 0.4, 0.46, 0, 0);
+      }
+    });
     return Outcome.INSTANT;
   }
 

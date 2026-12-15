@@ -41,7 +41,7 @@ public final class BlindingSplinter extends PairAbility<BlindingSplinter.Config>
   public BlindingSplinter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_eye"));
     requires(Worldsplitter.ID);
-    AxesKit.onImpact(Id.adapt("axes/pair/blinding_splinter"), this::impact);
+    AxesKit.onStealthImpact(this, Id.adapt("axes/pair/blinding_splinter"), this::impact);
   }
 
   @Override
@@ -101,7 +101,7 @@ public final class BlindingSplinter extends PairAbility<BlindingSplinter.Config>
     hideout.hide(player, getConfig().meldTicks);
     AxeFidelity.layer(target, AxesDeclarations.LAYER_DARK_EYES, 1, blind);
     AxesKit.cue(this, target.eyeLocation(), AxesDeclarations.CUE_SPLINTER_BURST, FxArgs.EMPTY, FxPriority.COMBAT, player,
-        () -> fx(target.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 10, 0.2D));
+        () -> fx(target.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 1, 0.06D));
     return Outcome.lasting(target, blind);
   }
 

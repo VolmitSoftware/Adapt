@@ -170,7 +170,7 @@ public final class SilentSentry extends PairAbility<SilentSentry.Config> {
     double bonus = getConfig().ambushBonusPerAssassinateLevel * assassinate * byLevel(getConfig().shareByLevel, level);
     e.setDamage(e.damage() * (1D + bonus));
     cue(victim.location().add(0, victim.height() * 0.6D, 0), FxCue.of(GolemancyDeclarations.CUE_SENTRY_AMBUSH),
-        FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx.burst(Particles.CRIT, 12, 0.3D));
+        FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx.burst(Particles.CRIT, 2, 0.07D));
   }
 
   @Override
@@ -192,7 +192,7 @@ public final class SilentSentry extends PairAbility<SilentSentry.Config> {
     long until = System.currentTimeMillis() + getConfig().commandMillis;
     AdaptApi.scheduler().runEntity(body, () -> GolemancyRuntime.brain(body).ifPresent((GolemBrain brain) -> brain.command(mob, until)));
     cue(behind.add(0, 1, 0), FxCue.of(GolemancyDeclarations.CUE_SHADOW_STEP), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
-        (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 10, 0.4D));
+        (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 1, 0.12D));
     return Outcome.INSTANT;
   }
 

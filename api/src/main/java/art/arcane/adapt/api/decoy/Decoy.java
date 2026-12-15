@@ -2,15 +2,24 @@ package art.arcane.adapt.api.decoy;
 
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /** One live decoy. */
 @ApiStatus.Experimental
 public interface Decoy {
+  /** Whether the owner's eye, relative to the decoy's feet, is inside its model or near plane. */
+  static boolean obscuresView(double dx, double dy, double dz) {
+    return dy >= -0.05D && dy <= 1.95D && dx * dx + dz * dz < 0.45D * 0.45D;
+  }
+
   EntityRef entity();
 
   PlayerRef owner();
@@ -21,6 +30,11 @@ public interface Decoy {
 
   int ageTicks();
 
+  /** Candidates in the native lure goal's latest scan. */
+  default List<MobRef> lured() {
+    return List.of();
+  }
+
   /** Adds ticks to the remaining life; a negative number shortens it. */
   void extend(int ticks);
 
@@ -29,6 +43,14 @@ public interface Decoy {
   /** Uses the item in {@code hand} for {@code ticks}, such as a bow draw, then releases it. */
   default boolean useItem(Hand hand, int ticks) {
     return false;
+  }
+
+  /** Releases the held item immediately, for example when a guard counter interrupts a block. */
+  default void stopUsingItem() {
+  }
+
+  /** Moves the body with collision and gravity, keeping the eyes on the target while sidestepping. */
+  default void steer(Vec3 stride, float yaw, float pitch) {
   }
 
   default boolean swing(Hand hand) {

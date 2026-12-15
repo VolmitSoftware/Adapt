@@ -99,7 +99,7 @@ public final class AmbushLaunch extends PairAbility<AmbushLaunch.Config> {
     ExcavationFidelity.cue(this, e.entity().location().add(0D, 1D, 0D), "ambush_launch", FxArgs.EMPTY,
         FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
             .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
-            .particle(Particles.CRIT, 8, 0, 0.3D, 0, 0.3D, 0.1D));
+            .particle(Particles.CRIT, 2, 0, 0.15D, 0, 0.09D, 0.04D));
   }
 
   /** Whether {@code target} cannot see the player: Stealth's detection rules, else it is not hunting the player. */

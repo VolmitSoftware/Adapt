@@ -6,7 +6,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,6 +16,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.brewing.upgraded.MasterDistiller;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -90,8 +90,11 @@ public final class LocalRemedy extends PairAbility<LocalRemedy.Config> {
         .withName(text("potion").withMarkup("effect", Format.capitalizeWords(effect.path().replace('_', ' '))).resolve()));
     player.inventory().removeItem(BOTTLE, 1);
     PairFinds.give(player, potion);
-    cue(player.location().add(0D, 1D, 0D), new FxCue(Id.adapt("discovery/remedy"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter emitter) -> emitter.burst(Particles.WITCH, 10, 0.4D));
+    cue(player, new FxCue(DiscoveryDeclarations.CUE_REMEDY, FxArgs.builder()
+        .vector("direction", player.location().direction()).id("effect", effect).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, fx -> fx
+            .particle(Particles.SPLASH, 2, 0, 0.95, 0, 0.08, 0)
+            .sound(Id.minecraft("item.bottle.fill"), 0.5F, 1.2F));
     return Outcome.INSTANT;
   }
 

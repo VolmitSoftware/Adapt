@@ -3,7 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.agility;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityKnockbackEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -38,6 +41,75 @@ class BlastRiderTest {
   @AfterEach
   void stop() {
     bench.close();
+  }
+
+  @Test
+  void bonusUsesTheFinalBlastImpulseWithoutMultiplyingSidewaysMovement() {
+    learn(3);
+    bench.player.setOnGround(true);
+    blast();
+    bench.adapt.post(new EntityKnockbackEvent(bench.player, EntityKnockbackEvent.Cause.EXPLOSION,
+        new Vec3(0, -.05, .7)));
+    bench.advance(4);
+    bench.player.setVelocity(new Vec3(.12, -.15, .11));
+    bench.player.setOnGround(false);
+    Loc from = bench.player.location();
+    bench.adapt.post(new PlayerMoveEvent(bench.player, from, from.add(0, .42, .4)));
+    assertThat(bench.player.velocity().x()).isCloseTo(.12, within(1E-6));
+    assertThat(bench.player.velocity().y()).isCloseTo(.84, within(1E-6));
+    assertThat(bench.player.velocity().z()).isCloseTo(.81, within(1E-6));
+  }
+
+  @Test
+  void theFirstAirborneMoveCanReportTheJumpWithoutAJumpEvent() {
+    learn(3);
+    bench.player.setOnGround(true);
+    blast();
+    bench.player.setVelocity(new Vec3(0, -.155232D, .11499D));
+    bench.player.setOnGround(false);
+    Loc from = bench.player.location();
+    bench.adapt.post(new PlayerMoveEvent(bench.player, from, from.add(0, .419999987D, .4D)));
+    assertThat(bench.player.velocity().y()).isCloseTo(.84, within(1E-6));
+    assertThat(bench.player.velocity().z()).isCloseTo(.22998, within(1E-6));
+    assertThat(AgilityParents.fall(bench, 20F).isCancelled()).isTrue();
+  }
+
+  @Test
+  void steppingOffTheLedgeAfterTheBlastIsNotAJump() {
+    learn(3);
+    bench.player.setOnGround(true);
+    blast();
+    bench.player.setVelocity(new Vec3(0, -.08D, .3D));
+    bench.player.setOnGround(false);
+    Loc from = bench.player.location();
+    bench.adapt.post(new PlayerMoveEvent(bench.player, from, from.add(0, -.08D, .3D)));
+    assertThat(AgilityParents.fall(bench, 20F).isCancelled()).isFalse();
+  }
+
+  @Test
+  void aReportedJumpCanPrecedeTheVelocityUpdateAndOnlyLaunchOnce() {
+    learn(3);
+    bench.player.setOnGround(true);
+    blast();
+    bench.player.setVelocity(new Vec3(.08D, -.155D, .115D));
+    Loc from = bench.player.location();
+    bench.adapt.post(new PlayerJumpEvent(bench.player, from, from.add(0, .42D, .4D)));
+    bench.player.setOnGround(false);
+    AgilityParents.move(bench);
+
+    assertThat(bench.player.velocity().y()).isCloseTo(.84D, within(1E-8D));
+    assertThat(bench.player.velocity().z()).isCloseTo(.23D, within(1E-8D));
+    assertThat(AgilityParents.fall(bench, 20F).isCancelled()).isTrue();
+  }
+
+  @Test
+  void aLateJumpDoesNotActivateOrCancelTheNextFall() {
+    learn(3);
+    blast();
+    bench.advance(16);
+    Loc from = bench.player.location();
+    bench.adapt.post(new PlayerJumpEvent(bench.player, from, from.add(0, .42D, 0)));
+    assertThat(AgilityParents.fall(bench, 20F).isCancelled()).isFalse();
   }
 
   @Test

@@ -26,6 +26,7 @@
   "heart": {"family": "glyph", "motion": "rise", "lifetime": 20, "size": [0.18, 0.18], "tint": "skill"},
   "item_slime": {"family": "droplet", "motion": "fall", "lifetime": 20, "size": [0.1, 0.08], "tint": "skill"},
   "item": {"family": "chip", "motion": "spark", "lifetime": 18, "size": [0.1, 0.06], "tint": "caller"},
+  "large_smoke": {"family": "smoke", "motion": "rise", "lifetime": 33, "size": [0.32, 0.5], "tint": "skill"},
   "lava": {"family": "droplet", "motion": "spark", "lifetime": 24, "size": [0.1, 0.06], "tint": "skill", "emissive": true},
   "poof": {"family": "puff", "motion": "drift", "lifetime": 12, "size": [0.25, 0.4], "tint": "skill"},
   "portal": {"family": "mote", "motion": "orbit", "lifetime": 30, "size": [0.08, 0.02], "tint": "skill", "emissive": true},

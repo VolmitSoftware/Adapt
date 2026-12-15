@@ -16,9 +16,9 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneInkVeil;
 import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -34,7 +34,6 @@ import java.util.List;
 /** Seaborne leading Stealth, first ability: Ink Veil's cloud works as a Smoke Pellet, hiding you and dropping aggro. */
 public final class InkShroud extends PairAbility<InkShroud.Config> {
   private static final Rgb INK = new Rgb(24, 22, 34);
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
 
   public InkShroud(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ink_sac"));
@@ -57,7 +56,7 @@ public final class InkShroud extends PairAbility<InkShroud.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int ticks = byLevel(getConfig().ticksByLevel, use.level());
-    player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false));
+    StealthVeil.apply(player, ticks, 0);
     if (FieldPort.current().available() && shroud(player, ticks)) {
       return Outcome.INSTANT;
     }
@@ -67,7 +66,7 @@ public final class InkShroud extends PairAbility<InkShroud.Config> {
       }
     }
     fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.SQUID_INK, 20, 0D, 0D, 0D, 1D, 0.02D);
+        .particle(Particles.SQUID_INK, 3, 0D, -0.3D, 0D, 0.26D, 0.005D);
     return Outcome.INSTANT;
   }
 

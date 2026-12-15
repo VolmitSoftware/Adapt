@@ -5,18 +5,16 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
-import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -104,13 +102,12 @@ public final class LiftedEnchant extends PairAbility<LiftedEnchant.Config> {
     mob.setEquipment(bestSlot, item);
     ItemRef book = AdaptApi.platform().host().items().create(BOOK);
     book.setStoredEnchantment(bestEnchant, lifted);
-    UnarmedFx.flyIn(book, mob.eyeLocation(), player);
     for (ItemRef left : player.inventory().addItem(book)) {
       player.world().dropItem(player.location().position(), left);
     }
     Loc gear = mob.location().add(0, 1, 0);
     cue(gear, new FxCue(StealthDeclarations.cue("enchant_lift"), StealthFx.toward(gear, player.eyeLocation()).build()),
-        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.ENCHANT, 12, 0.4D));
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.only(player).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.22F, 0.86F));
     return Outcome.INSTANT;
   }
 

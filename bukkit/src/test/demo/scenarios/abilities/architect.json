@@ -2551,7 +2551,7 @@
     "command": "scoreboard players get bw_b bulwark",
     "op": "match",
     "value": "has 0 \\[",
-    "text": "unmutating takes the Built Bulwark armor away: armor back to the base 0"
+    "text": "unmutating removes the Built Bulwark armor modifier"
    },
    {
     "probe": "command",
@@ -2565,7 +2565,7 @@
     "command": "scoreboard players get bw_d bulwark",
     "op": "match",
     "value": "has 0 \\[",
-    "text": "unlearning takes the Built Bulwark armor away: armor back to the base 0"
+    "text": "unlearning removes the Built Bulwark armor modifier"
    }
   ],
   "beats": [
@@ -2780,7 +2780,7 @@
    },
    {
     "verb": "command",
-    "text": "execute store result score bw_a bulwark run attribute {actor} minecraft:armor get 100"
+    "text": "execute store result score bw_a bulwark run attribute {actor} minecraft:armor modifier value get adaptbuff:adapt/mutated/architect/adapt/discovery/signature/first_built-bulwark 100"
    },
    {
     "verb": "command",
@@ -2792,7 +2792,7 @@
    },
    {
     "verb": "command",
-    "text": "execute store result score bw_b bulwark run attribute {actor} minecraft:armor get 100"
+    "text": "execute store success score bw_b bulwark run attribute {actor} minecraft:armor modifier value get adaptbuff:adapt/mutated/architect/adapt/discovery/signature/first_built-bulwark 100"
    },
    {
     "verb": "command",
@@ -2825,7 +2825,7 @@
    },
    {
     "verb": "command",
-    "text": "execute store result score bw_c bulwark run attribute {actor} minecraft:armor get 100"
+    "text": "execute store result score bw_c bulwark run attribute {actor} minecraft:armor modifier value get adaptbuff:adapt/mutated/architect/adapt/discovery/signature/first_built-bulwark 100"
    },
    {
     "verb": "command",
@@ -2837,7 +2837,7 @@
    },
    {
     "verb": "command",
-    "text": "execute store result score bw_d bulwark run attribute {actor} minecraft:armor get 100"
+    "text": "execute store success score bw_d bulwark run attribute {actor} minecraft:armor modifier value get adaptbuff:adapt/mutated/architect/adapt/discovery/signature/first_built-bulwark 100"
    },
    {
     "verb": "wait",
@@ -2862,7 +2862,6 @@
   "pre": [
    "scoreboard objectives add bulwark dummy",
    "scoreboard players reset * bulwark",
-   "attribute {actor} minecraft:armor modifier remove adapt:built-bulwark",
    "item replace entity {actor} weapon.offhand with minecraft:cobblestone 32",
    "execute at {actor} run fill ~-3 ~ ~-4 ~3 ~ ~2 minecraft:air replace minecraft:cobblestone",
    "execute at {actor} run kill @e[type=minecraft:zombie,distance=..16]",
@@ -4656,7 +4655,13 @@
     "command": "execute at {actor} unless block ~ ~ ~-2 minecraft:oak_leaves",
     "op": "match",
     "value": "Test passed",
-    "text": "the hand actually broke the staged leaves in both takes"
+    "text": "the hand actually broke the lower leaf block"
+   },
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/architect/adapt/herbalism/third",
+    "op": "changed",
+    "text": "Hand Pick fired"
    }
   ],
   "beats": [
@@ -4710,7 +4715,7 @@
   ],
   "claim": false,
   "expect": {
-   "visual": "Bare-handed, you break a pair of leaf blocks and they drop as whole leaves."
+   "visual": "The lower leaf block drops whole when broken with an empty hand."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -4724,6 +4729,7 @@
   "level": 3,
   "maxTicks": 190,
   "pre": [
+   "execute at {actor} run tp {actor} ~-9 ~ ~6 180 5",
    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
    "item replace entity {actor} hotbar.8 with minecraft:air",
    "execute at {actor} run setblock ~ ~1 ~-2 minecraft:oak_leaves[persistent=true]",
@@ -4740,9 +4746,9 @@
    },
    {
     "offset": [
-     0.5,
+     -8.5,
      0.7,
-     -1.5
+     4.5
     ],
     "ticks": 6,
     "verb": "lookAt"

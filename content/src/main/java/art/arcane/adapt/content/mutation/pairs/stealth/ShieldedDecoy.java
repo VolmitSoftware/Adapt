@@ -9,27 +9,29 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.api.viewer.ScreenPort;
-import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.stealth.DecoyActor;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.ProjectileSnapshot;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -45,8 +47,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * damage, as Counter Guard discharges.
  */
 public final class ShieldedDecoy extends PairAbility<ShieldedDecoy.Config> {
-  private static final int SHIELD_RAISE_TICKS = 40;
-  private static final Id SHIELD = Id.minecraft("shield");
+  private Subscription decoyKey = Subscription.NONE;
   private static final String PIP_KEY = "shielded_decoy";
   private static final Rgb PIP_COLOR = Rgb.of(0xB8C4D0);
   private static final double MIN_RETURN_SPEED = 1.6D;
@@ -63,6 +64,30 @@ public final class ShieldedDecoy extends PairAbility<ShieldedDecoy.Config> {
     statLore(v, byLevel(getConfig().reflectsByLevel, level), 1);
     statLore(v, byLevel(getConfig().hitsPerStackByLevel, level), 2);
     statLore(v, byLevel(getConfig().maxStacksByLevel, level), 3);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    decoyKey = DecoyWatch.onKey(this, this::equip);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerToggleSneakEvent e) {
+    equip(e.player());
+  }
+
+  private void equip(PlayerRef player) {
+    if (getActiveLevel(player) > 0) {
+      EntityRef decoy = StealthKit.decoy(player);
+      if (decoy != null) {
+        AdaptApi.scheduler().runEntity(decoy, () -> {
+          DecoyActor actor = StealthKit.actor(decoy);
+          if (actor != null) {
+            actor.equipShield();
+          }
+        });
+      }
+    }
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -99,6 +124,10 @@ public final class ShieldedDecoy extends PairAbility<ShieldedDecoy.Config> {
     if (!(hit.damager() instanceof MobRef)) {
       return Outcome.MISSED;
     }
+    DecoyActor actor = StealthKit.actor(hit.entity());
+    if (actor == null || !actor.block(hit.damager().location().add(0D, 1.5D, 0D))) {
+      return Outcome.MISSED;
+    }
     Guard guard = guards.computeIfAbsent(owner.uuid(), (UUID id) -> new Guard());
     int max = byLevel(getConfig().maxStacksByLevel, use.level());
     int stacks;
@@ -112,10 +141,7 @@ public final class ShieldedDecoy extends PairAbility<ShieldedDecoy.Config> {
       guard.until = System.currentTimeMillis() + getConfig().stackMillis;
       stacks = guard.stacks;
     }
-    raiseShield(hit.entity());
     pips(owner, stacks, max, (int) Math.max(1L, getConfig().stackMillis / 50L));
-    cue(owner.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("decoy_shield")), FxPriority.COMBAT, FxKind.FUNCTIONAL, owner,
-        (FxEmitter fx) -> fx.burst(Particles.CRIT, 3, 0.2D));
     return Outcome.INSTANT;
   }
 
@@ -128,46 +154,40 @@ public final class ShieldedDecoy extends PairAbility<ShieldedDecoy.Config> {
     if (used >= byLevel(getConfig().reflectsByLevel, level) || !canDamageTarget(owner, shooter)) {
       return Outcome.MISSED;
     }
+    if (!arrow.type().equals(Id.minecraft("arrow")) && !arrow.type().equals(Id.minecraft("spectral_arrow"))) {
+      return Outcome.MISSED;
+    }
+    Loc guard = decoy.location().add(0, 1.2D, 0);
+    Loc eyes = shooter.eyeLocation();
+    ProjectileSnapshot snapshot = arrow.snapshot();
+    if (snapshot == null || !eyes.sameWorld(guard)) {
+      return Outcome.MISSED;
+    }
+    Vec3 aim = eyes.position().subtract(guard.position());
+    if (aim.lengthSquared() < 1.0E-4D) {
+      return Outcome.MISSED;
+    }
+    DecoyActor actor = StealthKit.actor(decoy);
+    if (actor == null || !actor.block(eyes)) {
+      return Outcome.MISSED;
+    }
+    // Start outside the decoy's hitbox. Reusing a cancelled arrow lets vanilla's bounce overwrite its velocity.
+    double speed = Math.max(MIN_RETURN_SPEED, arrow.velocity().length());
+    Vec3 direction = aim.normalize();
+    ProjectileRef returned = snapshot.spawn(guard.add(direction.multiply(0.8D)), direction.multiply(speed), owner,
+        projectile -> projectile.setCanPickup(false));
+    if (returned == null) {
+      return Outcome.MISSED;
+    }
+    hit.setCancelled(true);
+    arrow.remove();
     if (reflected.size() > getConfig().maxRememberedDecoys) {
       reflected.clear();
     }
     reflected.put(decoy.uuid(), used + 1);
-    if (StealthKit.registeredDecoy(decoy)) {
-      hit.setCancelled(true);
-      raiseShield(decoy);
-      double speed = Math.max(MIN_RETURN_SPEED, Math.sqrt(arrow.velocity().lengthSquared()));
-      AdaptApi.scheduler().runEntity(arrow, () -> sendBack(owner, arrow, shooter, speed), 1L);
-      cue(decoy.location().add(0, 1.2D, 0), FxCue.of(StealthDeclarations.cue("decoy_shield")), FxPriority.COMBAT,
-          FxKind.AESTHETIC, owner, (FxEmitter fx) -> {
-          });
-      return Outcome.INSTANT;
-    }
-    shooter.damage(Math.max(1D, hit.damage()), owner);
-    arrow.remove();
-    Loc guard = decoy.location().add(0, 1.2D, 0);
-    cue(guard, new FxCue(StealthDeclarations.cue("decoy_reflect"), StealthFx.toward(guard, shooter.location().add(0, 1D, 0))
-            .build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
-        .line(Particles.CRIT, shooter.location().x(), shooter.location().y() + 1D, shooter.location().z(), 8));
+    cue(guard, FxCue.of(StealthDeclarations.cue("decoy_reflect")), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter fx) -> fx.sound(Sounds.ITEM_SHIELD_BLOCK, 0.65F, 1.2F));
     return Outcome.INSTANT;
-  }
-
-  /** The arrow the shield turned aside flies back at its shooter as the owner's arrow, a real hit when it lands. */
-  private static void sendBack(PlayerRef owner, ProjectileRef arrow, LivingRef shooter, double speed) {
-    if (!arrow.isValid() || !shooter.isValid() || shooter.isDead()) {
-      return;
-    }
-    Vec3 aim = shooter.eyeLocation().position().subtract(arrow.location().position());
-    if (aim.lengthSquared() < 1.0E-4D) {
-      return;
-    }
-    arrow.setShooter(owner);
-    arrow.setVelocity(aim.normalize().multiply(speed));
-  }
-
-  /** The registered decoy takes up a shield in its off hand and raises it; the Bukkit stand has no arms. */
-  private static void raiseShield(EntityRef decoy) {
-    StealthKit.hold(decoy, Hand.OFF_HAND, SHIELD);
-    StealthKit.useItem(decoy, Hand.OFF_HAND, SHIELD_RAISE_TICKS);
   }
 
   /** Counter stacks as shield pips over the owner's hotbar, gone when they lapse. */
@@ -191,15 +211,15 @@ public final class ShieldedDecoy extends PairAbility<ShieldedDecoy.Config> {
     if (stacks > 0) {
       pips(attacker, 0, Math.max(1, stacks), 1);
       hit.setDamage(hit.damage() + (stacks * getConfig().damagePerStack));
-      int burst = 4 * stacks;
       cue(hit.entity().location().add(0, 1, 0), new FxCue(StealthDeclarations.cue("guard_discharge"), FxArgs.builder()
               .integer("stacks", stacks).vector("direction", attacker.eyeLocation().direction()).build()),
-          FxPriority.COMBAT, FxKind.AESTHETIC, attacker, (FxEmitter fx) -> fx.burst(Particles.CRIT, burst, 0.3D));
+          FxPriority.COMBAT, FxKind.AESTHETIC, attacker, (FxEmitter fx) -> fx.sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.5F, 0.9F));
     }
   }
 
   @Override
   public void unregister() {
+    decoyKey.cancel();
     reflected.clear();
     guards.clear();
     super.unregister();

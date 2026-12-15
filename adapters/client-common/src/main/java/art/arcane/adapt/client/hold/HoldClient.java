@@ -1,6 +1,8 @@
 package art.arcane.adapt.client.hold;
 
 import art.arcane.adapt.client.AdaptClient;
+import art.arcane.adapt.client.fx.CueRuntime;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.client.protocol.fidelity.MotionFrame;
 import art.arcane.adapt.mod.fidelity.hold.HoldMath;
 import art.arcane.adapt.platform.value.Vec3;
@@ -24,6 +26,7 @@ public final class HoldClient {
     public record View(int holderId, int targetId, Vec3 handOffset, float struggle) {
     }
 
+    private static final Id CARRY = Id.adapt("unarmed/carry");
     private static final Map<Integer, View> BY_HOLDER = new ConcurrentHashMap<>();
     private static final Map<Integer, View> BY_TARGET = new ConcurrentHashMap<>();
     private static final long RELEASED_MILLIS = 3000L;
@@ -96,6 +99,11 @@ public final class HoldClient {
     private static boolean isLocal(int entityId) {
         LocalPlayer player = Minecraft.getInstance().player;
         return player != null && player.getId() == entityId;
+    }
+
+    /** On a plugin server the server moves the creature and the client only braces the arms. */
+    public static boolean bracesArms(int holderId) {
+        return CueRuntime.attached(holderId, CARRY);
     }
 
     /** Whether this holder shows the vanilla item-use arm pose. */

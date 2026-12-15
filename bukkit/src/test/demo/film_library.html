@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adapt · Film library</title>
+<style>
+*{box-sizing:border-box}body{background:#111d1b;color:#f6edd6;max-width:1560px;margin:auto;padding:3vw 4vw;font:16px/1.5 system-ui}
+a{color:#f4cf8c}
+header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,.line{justify-content:space-between}
+h1,h2{font:normal clamp(32px,4vw,60px)/1.1 Palatino,Georgia,serif}
+h2{margin:0 0 14px;font-size:clamp(23px,2vw,32px)}
+nav{border-block:1px solid #43574c;padding:16px 0}
+button,input,select{font:inherit;color:inherit;background:#20332d;border:1px solid #40534b;border-radius:6px;padding:9px 15px}
+button,select{cursor:pointer}
+button:hover{background:#304a41}
+button[aria-current=true]{background:#eaca8f;color:#13201e}
+input{min-width:0;flex:1}
+main{display:grid;grid-template-columns:minmax(210px,24%) 1fr;gap:2vw;margin-top:24px}
+aside{position:relative;overflow:auto;height:65vh;padding-right:8px}
+aside button{display:block;width:100%;text-align:left;border:0;background:transparent;margin-bottom:2px}
+aside button span{display:block;font-size:.85em;opacity:.8}
+video{width:100%;display:block;aspect-ratio:16/9;background:#060e0e;border-radius:6px}
+small,p,li{color:#b8cebf}
+small{letter-spacing:.13em;text-transform:uppercase}
+section{min-width:0}
+.line{margin-top:16px}
+ul{padding-left:18px}
+header{align-items:flex-end;gap:12px 32px}
+header h1{margin:5px 0 0}
+header a,summary{padding-block:6px}
+.featured,.extras{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px}
+summary{cursor:pointer;color:#f4cf8c}
+.featured:has(details[open]),details[open]{flex-basis:100%}
+.film-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+.film-nav span{color:#b8cebf;font-variant-numeric:tabular-nums}
+button:disabled{cursor:default;opacity:.5}
+#checks{overflow-wrap:anywhere}
+#checks:empty,p:empty,#film[hidden]{display:none}
+#view{max-width:100%}
+:focus-visible{outline:2px solid #eaca8f;outline-offset:2px}
+@media(max-width:900px){
+  nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  nav>*{min-width:0;width:100%}
+  nav input{grid-column:span 2;grid-row:2}
+}
+@media(max-width:740px){
+  main{display:flex;flex-direction:column-reverse;margin-top:14px}
+  aside{height:40vh}
+  button,select{padding:8px}
+  h1{font-size:34px}
+  header{gap:6px}
+  .featured,.extras{gap:0 16px;font-size:15px}
+  .featured a{padding:4px 0}
+  #summary{font-size:14px;margin:10px 0}
+  nav{padding:10px 0}
+  .line{margin-top:6px}
+  .line small{flex-basis:100%;font-size:12px}
+  .film-nav button{font-size:15px}
+  .film-nav span{font-size:14px}
+}
+@media(max-width:410px){
+  .featured{gap:0 12px}
+  .featured a,.featured summary{font-size:14px}
+  .film-nav button{padding-inline:6px}
+}
+</style>
+<header>
+  <div>
+    <small>Minecraft 26.4 &nbsp; / &nbsp; Adapt</small>
+    <h1>Film library</h1>
+  </div>
+  <div class="featured">
+    <!-- featured -->
+    <a id="directory" href="https://docs.volmitsoftware.com/adapt/mutation-abilities">All mutations</a>
+    <details>
+      <summary>More films &amp; downloads</summary>
+      <div class="extras">
+        <!-- extras -->
+        <a href="coverage.tsv" download>Coverage by ability</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p id="summary"></p>
+<nav aria-label="Filter clips">
+  <select aria-label="Collection" id="category"></select>
+  <select aria-label="Skill" id="skill"></select>
+  <input type="search" id="query" placeholder="Search by name" aria-label="Search by name">
+  <select aria-label="Client" id="view"></select>
+</nav>
+<main>
+  <aside id="list" aria-label="Clips"></aside>
+  <section aria-labelledby="title">
+    <h2 id="title" aria-live="polite"></h2>
+    <video controls muted loop playsinline id="film" aria-labelledby="title"></video>
+    <div class="film-nav" role="group" aria-label="Browse matching clips">
+      <button id="prev" aria-label="Previous clip">← Previous</button>
+      <span id="count"></span>
+      <button id="next" aria-label="Next clip">Next →</button>
+    </div>
+    <div class="line">
+      <small id="caption"></small>
+      <a id="pair" hidden>Read the guide</a>
+      <a id="download" download>Save MP4</a>
+    </div>
+    <p id="description"></p>
+    <p id="setup"></p>
+    <ul id="checks"></ul>
+  </section>
+</main>
+<script>
+const clips=__CLIPS__,get=id=>document.getElementById(id),film=get('film'),list=get('list');
+const allCollections = 'All collections';
+const allViews = 'All views';
+const skills = [...new Set(clips.map(c => c.skill).filter(Boolean))].sort();
+const abilities = new Set(clips.map(c => c.gameplay_id).filter(Boolean));
+const searchIndex = clips.map(c => searchable([c.name, c.gameplay_id, c.skill].join(' ')));
+let current;
+let preferredView = allViews;
+let matches = [];
+let position = -1;
+
+function options(id, values) {
+  get(id).replaceChildren(...values.map(x => new Option(x, x)));
+}
+
+function searchable(text) {
+  return text.toLowerCase().replace(/['’]/g, '').replace(/[_-]/g, ' ');
+}
+
+function showGuide(clip) {
+  const match = /^ability:([a-z]+)-([a-z]+):[123]$/.exec(clip?.gameplay_id || '');
+  const guide = get('pair');
+  guide.hidden = !match;
+  if (!match) {
+    guide.removeAttribute('href');
+    return;
+  }
+  const [, lead, partner] = match;
+  const heading = partner === 'pickaxe' ? 'pickaxes' : partner;
+  guide.href = get('directory').href + '/' + lead + '#' + heading;
+}
+
+function select(index) {
+  const clip = matches[index];
+  position = index;
+  get('prev').disabled = get('next').disabled = matches.length < 2;
+  get('download').hidden = film.hidden = !clip;
+  showGuide(clip);
+  get('description').textContent = clip?.description || '';
+  get('setup').textContent = clip?.setup || '';
+  get('checks').replaceChildren(...(clip?.assertions || []).map(text => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    return li;
+  }));
+  if (!clip) {
+    film.pause();
+    film.removeAttribute('src');
+    film.load();
+    get('count').textContent = '0 clips';
+    get('caption').textContent = '';
+    get('title').textContent = 'No matching clips';
+    return;
+  }
+  current = clip;
+  history.replaceState(null, '', '#' + encodeURIComponent(clip.file));
+  get('count').textContent = (index + 1).toLocaleString() + ' of ' + matches.length.toLocaleString();
+  get('title').textContent = clip.name;
+  const camera = {actor: 'First person', spectator: 'Third person'}[clip.perspective] || clip.perspective;
+  get('caption').textContent = [clip.details, clip.view, camera, (clip.frames / clip.fps).toFixed(2) + ' s']
+    .filter(Boolean).join(' · ');
+
+  const path = clip.file.split('/').map(encodeURIComponent).join('/');
+  get('download').href = path;
+  if (film.getAttribute('src') !== path) {
+    film.src = path;
+    film.muted = true;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) film.play().catch(() => {});
+  }
+  const button = list.children[index];
+  list.querySelector('[aria-current=true]')?.removeAttribute('aria-current');
+  button.setAttribute('aria-current', 'true');
+  if (button.offsetTop < list.scrollTop || button.offsetTop + button.offsetHeight > list.scrollTop + list.clientHeight) {
+    list.scrollTop = Math.max(0, button.offsetTop - list.clientHeight / 3);
+  }
+}
+
+function move(delta) {
+  if (matches.length > 1) select((position + delta + matches.length) % matches.length);
+}
+
+function update() {
+  const skill = get('skill').value.toLowerCase();
+  const query = searchable(get('query').value.trim());
+  const category = get('category').value;
+  const all = category === allCollections;
+  const scope = clips.filter((clip, i) =>
+    (all || clip.category === category) && (get('skill').selectedIndex === 0 || clip.skill === skill)
+    && searchIndex[i].includes(query));
+  const views = [...new Set(scope.map(clip => clip.view))];
+  if (views.length > 1) views.unshift(allViews);
+  options('view', views);
+  get('view').disabled = views.length < 2;
+  // A search with only one available client should not change the saved filter.
+  if (views.includes(preferredView)) get('view').value = preferredView;
+  matches = scope.filter(clip => get('view').value === allViews || clip.view === get('view').value);
+  list.replaceChildren(...matches.map((clip, i) => {
+    const button = document.createElement('button');
+    button.textContent = clip.name;
+    if (all || get('view').value === allViews) {
+      const label = document.createElement('span');
+      label.textContent = all ? clip.category + ' · ' + clip.view : clip.view;
+      button.append(label);
+    }
+    button.onclick = () => select(i);
+    return button;
+  }));
+  let i = matches.indexOf(current);
+  if (i < 0 && current) i = matches.findIndex(clip => clip.skill === current.skill && clip.name === current.name);
+  if (i < 0 && current?.gameplay_id) i = matches.findIndex(clip => clip.gameplay_id === current.gameplay_id);
+  select(Math.max(i, 0));
+}
+
+get('summary').textContent = clips.length.toLocaleString() + ' clips · ' + abilities.size.toLocaleString()
+  + ' abilities. Builds and client options vary by clip.';
+options('category', [allCollections, ...new Set(clips.map(clip => clip.category))]);
+options('skill', ['All skills', ...skills.map(skill => skill[0].toUpperCase() + skill.slice(1))]);
+get('prev').onclick = () => move(-1);
+get('next').onclick = () => move(1);
+get('query').oninput = get('skill').oninput = update;
+get('view').oninput = () => {
+  preferredView = get('view').value;
+  update();
+};
+get('category').oninput = () => {
+  preferredView = allViews;
+  update();
+};
+if (location.hash) {
+  current = clips.find(clip => '#' + encodeURIComponent(clip.file) === location.hash);
+  if (current) {
+    get('category').value = current.category;
+    preferredView = current.view;
+  }
+}
+update();
+</script>
+</html>

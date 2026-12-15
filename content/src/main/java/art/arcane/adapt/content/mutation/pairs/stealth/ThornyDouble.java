@@ -75,14 +75,14 @@ public final class ThornyDouble extends PairAbility<ThornyDouble.Config> {
           thorns * getConfig().thornsDamagePerLevel * byLevel(getConfig().thornsScaleByLevel, use.level()));
       attacker.damage(damage, owner);
       cue(attacker.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("decoy_thorns")), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
-          (FxEmitter fx) -> fx.burst(Particles.CRIT, 6, 0.3D));
+          (FxEmitter fx) -> fx.burst(Particles.CRIT, 1, 0.08D));
     }
     if (fireAspect > 0) {
       attacker.setFireTicks(Math.max(attacker.fireTicks(), fireAspect * getConfig().fireTicksPerLevel));
       Loc struck = attacker.location().add(0, 1, 0);
       cue(struck, new FxCue(StealthDeclarations.cue("decoy_scorch"), FxArgs.builder()
               .vector("direction", attacker.eyeLocation().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
-          (FxEmitter fx) -> fx.burst(Particles.FLAME, 6, 0.3D));
+          (FxEmitter fx) -> fx.burst(Particles.SMOKE, 1, 0.09D));
     }
     return Outcome.INSTANT;
   }

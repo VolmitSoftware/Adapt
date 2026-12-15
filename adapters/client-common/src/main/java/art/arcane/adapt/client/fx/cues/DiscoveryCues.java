@@ -24,7 +24,7 @@ public final class DiscoveryCues {
         cues.cue("novel_craft", 1, (CueKit k) -> sound(k, "minecraft:ui.cartography_table.take_result", 0.5D, 1.4D));
         cues.cue("bark_chips", 1, (CueKit k) -> sound(k, "minecraft:item.axe.strip", 0.6D, 0.9D));
         cues.cue("potion_pawn", 1, (CueKit k) -> sound(k, "minecraft:entity.generic.drink", 0.5D, 1.2D));
-        cues.cue("remedy", 1, (CueKit k) -> sound(k, "minecraft:item.bottle.fill", 0.6D, 1.2D));
+        DiscoveryTravel.register(cues);
         cues.cue("bark_shield", 1, (CueKit k) -> sound(k, "minecraft:block.wood.break", 0.8D, 0.8D));
         cues.cue("bottle_pour", 1, (CueKit k) -> sound(k, "minecraft:block.amethyst_block.resonate", 0.4D, 1.4D));
         cues.cue("fold_out", 1, (CueKit k) -> sound(k, "minecraft:item.book.page_turn", 0.7D, 0.8D));
@@ -83,22 +83,24 @@ public final class DiscoveryCues {
     /** A small burst of forge sparks as the gear breaks down. */
     private static void salvage(CueKit k) {
         if (k.at(0)) {
-            k.sphere(k.brush("adapt:forge_spark"), k.anchor(), 0.15D, 8, 0.15D, false);
+            CueMotifs.scatter(k, k.brush("adapt:forge_spark"), k.anchor(), 0.15D, 8, 0.15D, false);
             k.sound("minecraft:entity.item.break", 0.6D, 0.9D);
         }
     }
 
-    /** Gold glyphs close in to a seal at the hand, then the stamp settles into ink as the relic is sealed. */
-    private static void appraise(CueKit k) {
+    /** The nib dips and draws a short underline on the relic. */
+    static void appraise(CueKit k) {
         if (k.at(0)) {
             k.sound("minecraft:item.book.page_turn", 0.6D, 1.3D);
         }
-        double close = Shells.ease((k.age() + 1.0D) / 5.0D);
-        TradeArt.glyphRing(k, 0, k.at(0, 1.0D, 0), 0.7D - 0.4D * close, k.age() * 0.15D,
-                Math.min(close * 2.0D, Shells.ease((12.0D - k.age()) / 4.0D)), GOLD.packed());
-        if (k.age() >= 4) {
-            TradeArt.bezel(k, 1, k.at(0, 1.01D, 0), 0.32D, 0.0D, Math.min(Shells.ease((k.age() - 3.0D) / 2.0D),
-                    Shells.ease((12.0D - k.age()) / 4.0D)), INK.packed());
+        double press = Shells.ease((k.age() + 1) / 5.0);
+        double blot = Shells.ease((k.age() - 3) / 6.0);
+        Vec3 nib = new Vec3(0.39, 1.38 - 0.32 * press, 0.37);
+        MeshArt.taper(k, 0, GOLD.packed(), 0.046, Looks.strength(k, 1, 6), nib.add(0.1, 0.22, 0),
+                nib.add(0.02, 0.13, -0.04), nib);
+        if (blot > 0) {
+            MeshArt.taper(k, 1, INK.packed(), 0.04, Looks.strength(k, 1, 4), nib,
+                    nib.add(-0.13 * blot, 0.02, 0.05), nib.add(-0.27 * blot, 0.07, -0.02));
         }
         if (k.at(4)) {
             k.sound("minecraft:block.amethyst_block.chime", 0.6D, 1.5D);
@@ -108,7 +110,7 @@ public final class DiscoveryCues {
     /** One glint pops over the block as the extra find comes out. */
     private static void brushedFind(CueKit k) {
         if (k.at(0)) {
-            k.sphere(k.brush("adapt:xp_glint"), k.at(0, 0.6D, 0), 0.15D, 8, 0.1D, false);
+            CueMotifs.scatter(k, k.brush("adapt:xp_glint"), k.at(0, 0.6D, 0), 0.15D, 8, 0.1D, false);
             k.sound("minecraft:block.amethyst_block.chime", 0.6D, 1.3D);
         }
     }
@@ -132,11 +134,18 @@ public final class DiscoveryCues {
                 Shells.ease((10.0D - k.age()) / 5.0D), k.color("tint", INK).packed());
     }
 
-    /** One ink ring spreads over the ground to the reach of the reveal. */
-    private static void groundRipple(CueKit k) {
+    /** Three wandering trails of ink run to the reach of the reveal. */
+    static void groundRipple(CueKit k) {
         double reach = k.number("radius", 6.0D);
-        TradeArt.bezel(k, 0, k.at(0, 0.06D, 0), 0.4D + (reach - 0.4D) * TradeArt.eased(k), k.age() * 0.02D,
-                Looks.strength(k, 2.0D, 6.0D), INK.packed());
+        double reachNow = reach * TradeArt.eased(k);
+        for (int i = 0; i < 3; i++) {
+            Vec3 path = CueKit.turn(k.heading(), i == 0 ? -68 : i == 1 ? 32 : 156);
+            Vec3 side = CueKit.side(path);
+            Vec3 tip = path.multiply(reachNow).add(0, 0.065, 0);
+            MeshArt.taper(k, i, 0x536475, 0.048, Looks.strength(k, 2, 6),
+                    tip.subtract(path.multiply(1.15)), tip.subtract(path.multiply(0.73)).add(side.multiply(0.19)),
+                    tip.subtract(path.multiply(0.31)).add(side.multiply(-0.08)), tip);
+        }
         if (k.at(0)) {
             k.sound("minecraft:block.sculk.spread", 0.5D, 1.2D);
         }
@@ -150,26 +159,38 @@ public final class DiscoveryCues {
     }
 
     /** An ink splash where the player lands or arrives. */
-    private static void inkSplash(CueKit k) {
+    static void inkSplash(CueKit k) {
         if (k.at(0)) {
             k.cone(k.brush("adapt:ink"), k.at(0, 0.2D, 0), Vec3.UP, 55.0D, 6, 0.12D, 0.25D);
             k.sound("minecraft:item.ink_sac.use", 0.7D, 0.9D);
         }
-        Looks.wave(k, 0, k.anchor(), 0.2D, 1.6D, INK.packed());
+        double spread = TradeArt.eased(k);
+        MeshArt.taper(k, 0, INK.packed(), 0.105, Looks.strength(k, 1, 4), new Vec3(-0.21, 0.065, -0.25),
+                new Vec3(0.06, 0.052, 0.09), new Vec3(0.42 * spread, 0.066, 0.17),
+                new Vec3(0.75 * spread, 0.062, 0.51 * spread));
     }
 
-    /** An ink ring on the ground where the recall lands. */
-    private static void pageFlutter(CueKit k) {
-        TradeArt.bezel(k, 0, k.at(0, 0.05D, 0), 0.7D + 0.25D * TradeArt.eased(k), 0.0D, Looks.strength(k, 2.0D, 6.0D), INK.packed());
+    /** The edge of a loose page skips off the ground and comes to rest. */
+    static void pageFlutter(CueKit k) {
+        double t = TradeArt.eased(k);
+        double hop = (1 - t) * Math.abs(Math.sin(t * 6.7));
+        Vec3 fold = new Vec3(-0.39 + t * 0.93, 0.08 + hop * 0.28, -0.37);
+        MeshArt.taper(k, 0, 0xEBDDAF, 0.091, Looks.strength(k, 1, 4),
+                fold.add(-0.22, 0.18 * hop, 0.05), fold, fold.add(0.15, 0.15 - 0.14 * t, 0.19));
         if (k.at(0)) {
             k.sound("minecraft:ui.cartography_table.take_result", 0.5D, 0.9D);
         }
     }
 
-    /** A short glyph spiral lifts out of the chest as the book is raised. */
-    private static void lorekeeper(CueKit k) {
-        TradeArt.glyphHoop(k, 0, k.at(0, 0.5D + 0.9D * TradeArt.eased(k), 0), 0.45D, 0.24D, k.age() * 0.12D,
-                Looks.strength(k, 2.0D, 5.0D), LORE.packed());
+    /** A bookmark comes unstuck from the chest above the column holding the improved book. */
+    static void lorekeeper(CueKit k) {
+        double lift = Shells.ease((k.age() + 1) / 8.0);
+        double flick = Shells.ease((k.age() - 4) / 6.0);
+        double x = (Math.floorMod(k.integer("slot", 4), 9) - 4) * 0.083;
+        MeshArt.taper(k, 0, LORE.packed(), 0.052, Looks.strength(k, 2, 4),
+                new Vec3(x, 0.39 + flick * 0.67, 0.16), new Vec3(x - 0.21 * lift, 0.48 + lift * 0.48, 0.2),
+                new Vec3(x + 0.14 * lift, 0.53 + lift * 0.61, 0.12),
+                new Vec3(x + 0.13 - flick * 0.31, 0.61 + lift * 0.74, -0.07));
         if (k.at(0)) {
             k.sound("minecraft:item.book.page_turn", 0.6D, 1.0D);
         }
@@ -189,7 +210,9 @@ public final class DiscoveryCues {
         double strength = Looks.strength(k, 4.0D, 20.0D);
         Looks.tether(k, 0, k.at(0, 0.05D, 0), k.at(0, 0.05D + 1.5D * Shells.ease((k.age() + 1.0D) / 5.0D), 0), 0.03D, strength,
                 INK.packed());
-        TradeArt.bezel(k, 1, k.at(0, 0.05D, 0), 0.5D, k.age() * 0.01D, strength, INK.packed());
+        double flutter = Math.sin(k.age() * 0.22);
+        MeshArt.taper(k, 1, PIN_RED.packed(), 0.092, strength, new Vec3(0, 1.42, 0),
+                new Vec3(0.17, 1.39, 0.07), new Vec3(0.39, 1.34 + 0.06 * flutter, -0.09));
         if (k.every(4)) {
             k.point(k.brush("adapt:clock_tick").tint(PIN_RED), k.at(0, 1.7D, 0), Vec3.ZERO);
         }
@@ -212,43 +235,55 @@ public final class DiscoveryCues {
         }
     }
 
-    /** Glint rings rise round the player as the XP shell forms, then crack off; a tinted payment plays its sound alone. */
-    private static void xpShield(CueKit k) {
+    /** Two raised edges catch a hit and split apart. A tinted payment plays its sound alone. */
+    static void xpShield(CueKit k) {
         if (k.color("tint", null) != null) {
             sound(k, "minecraft:item.bottle.empty", 0.6D, 0.8D);
             return;
         }
-        double radius = k.number("radius", 1.2D);
-        if (k.age() <= 6) {
-            double rise = Shells.ease((k.age() + 1.0D) / 6.0D);
-            Looks.swirl(k, 0, k.anchor(), radius * (1.0D - 0.3D * rise), 1.8D * rise + 0.2D, k.age() * 0.08D,
-                    Math.min(Shells.ease((k.age() + 1.0D) / 2.0D), Shells.ease((7.0D - k.age()) / 2.0D)), XP_GREEN);
-        }
-        if (k.age() >= 5) {
-            Looks.shell(k, 2, k.anchor(), radius * (0.9D + 0.04D * (k.age() - 5)), true, Shells.ease((14.0D - k.age()) / 6.0D), XP_GREEN);
+        double rise = Shells.ease((k.age() + 1) / 5.0);
+        double split = Shells.ease((k.age() - 5) / 7.0);
+        Vec3 front = k.heading().multiply(k.number("radius", 1.2) * 0.63);
+        for (int i = 0; i < 2; i++) {
+            Vec3 side = CueKit.side(front).multiply(i == 0 ? 1 : -1);
+            Vec3 edge = front.add(side.multiply(0.06 + split * 0.57)).add(0, 0.41 + rise * 0.58, 0);
+            MeshArt.taper(k, i, XP_GREEN, 0.079, Looks.strength(k, 2, 6), edge.add(0, -0.47, 0),
+                    edge.add(side.multiply(0.31)).add(0, -0.15, 0), edge.add(side.multiply(0.42)).add(0, 0.33, 0),
+                    edge.add(side.multiply(0.19)).add(0, 0.57 - split * 0.39, 0));
         }
         if (k.at(0)) {
-            k.sound("adapt:discovery.xp_shield", 0.7D, 1.2D);
+            k.sound("minecraft:block.amethyst_cluster.hit", 0.7D, 1.2D);
         }
         if (k.at(5)) {
             k.sound("minecraft:block.glass.break", 0.3D, 1.6D);
         }
     }
 
-    /** Gold glints shed outward once for the clutch save. */
-    private static void xpClutch(CueKit k) {
+    /** A gold thread catches the fall and snaps taut. */
+    static void xpClutch(CueKit k) {
         if (k.at(0)) {
             k.sound("minecraft:ui.toast.challenge_complete", 0.5D, 1.0D);
         }
         if (k.age() >= 6) {
             double open = Shells.ease((k.age() - 5.0D) / 5.0D);
-            Looks.shell(k, 0, k.anchor(), 0.8D + open, true, Math.min(open * 2.0D, Shells.ease((16.0D - k.age()) / 5.0D)), GOLD.packed());
+            Vec3 catchPoint = new Vec3(-0.09, 0.36 + open * 0.67, 0.44);
+            MeshArt.taper(k, 0, GOLD.packed(), 0.043, open * Looks.strength(k, 1, 5),
+                    new Vec3(-0.69, 1.12, 0.16), catchPoint.add(-0.18, 0.13, 0), catchPoint,
+                    new Vec3(0.57 + 0.17 * open, 1.07, 0.23));
         }
     }
 
-    /** A gold glint ring over the head for the milestone. */
-    private static void unityMilestone(CueKit k) {
-        TradeArt.bezel(k, 0, k.at(0, 2.2D, 0), 0.5D, k.age() * 0.04D, Looks.strength(k, 3.0D, 6.0D), GOLD.packed());
+    /** Two pen strokes meet and lift as one. */
+    static void unityMilestone(CueKit k) {
+        double meet = Shells.ease((k.age() + 1) / 7.0);
+        double rise = Shells.ease((k.age() - 6) / 8.0);
+        Vec3 tip = new Vec3(0.09 + 0.33 * rise, 2.06 + 0.52 * rise, 0.11);
+        for (int i = 0; i < 2; i++) {
+            double sign = i == 0 ? 1 : -1;
+            MeshArt.taper(k, i, GOLD.packed(), 0.038, Looks.strength(k, 2, 6),
+                    new Vec3(sign * 0.7, 1.7 + 0.46 * rise, -0.13), new Vec3(sign * 0.52, 2.17, 0.27),
+                    tip.add(sign * 0.47 * (1 - meet), 0, 0));
+        }
         if (k.at(0)) {
             k.sound("minecraft:ui.toast.challenge_complete", 0.3D, 1.0D);
         }
@@ -264,13 +299,15 @@ public final class DiscoveryCues {
         }
     }
 
-    /** A rare first find stamps a gold ring over the block; a common one shows nothing. */
+    /** A rare first find catches light along one edge of the block. */
     private static void discoveryFind(CueKit k) {
         if (!k.flag("rare")) {
             return;
         }
-        TradeArt.bezel(k, 0, k.at(0, 0.6D, 0), 0.3D + 0.15D * TradeArt.eased(k), k.age() * 0.05D, Looks.strength(k, 2.0D, 5.0D),
-                GOLD.packed());
+        double glint = TradeArt.eased(k);
+        Vec3 edge = new Vec3(-0.39 + 0.71 * glint, 0.55, -0.33);
+        MeshArt.taper(k, 0, GOLD.packed(), 0.033, Looks.strength(k, 2, 5), edge.add(-0.18, 0, 0.09),
+                edge, edge.add(0.12, 0.08 * glint, -0.11));
         if (k.at(0)) {
             CueKit.Brush mote = k.flag("force") ? k.brush("adapt:insight_mote", "minecraft:end_rod").always()
                     : k.brush("adapt:insight_mote", "minecraft:end_rod");

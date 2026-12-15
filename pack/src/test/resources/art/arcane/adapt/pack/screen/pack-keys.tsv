@@ -11107,3 +11107,106 @@ fx:range_edge_f2
 fx:range_corner	
 fx:range_corner_f1	
 fx:range_corner_f2	
+fx:flight_agility	
+fx:flight_agility_f1	
+fx:flight_agility_f2	
+fx:flight_architect	
+fx:flight_architect_f1	
+fx:flight_architect_f2	
+fx:flight_axes	
+fx:flight_axes_f1	
+fx:flight_axes_f2	
+fx:flight_blocking	
+fx:flight_blocking_f1	
+fx:flight_blocking_f2	
+fx:flight_brewing	
+fx:flight_brewing_f1	
+fx:flight_brewing_f2	
+fx:flight_chronos	
+fx:flight_chronos_f1	
+fx:flight_chronos_f2	
+fx:flight_crafting	
+fx:flight_crafting_f1	
+fx:flight_crafting_f2	
+fx:flight_discovery	
+fx:flight_discovery_f1	
+fx:flight_discovery_f2	
+fx:flight_enchanting	
+fx:flight_enchanting_f1	
+fx:flight_enchanting_f2	
+fx:flight_excavation	
+fx:flight_excavation_f1	
+fx:flight_excavation_f2	
+fx:flight_golemancy	
+fx:flight_golemancy_f1	
+fx:flight_golemancy_f2	
+fx:flight_herbalism	
+fx:flight_herbalism_f1	
+fx:flight_herbalism_f2	
+fx:flight_hunter	
+fx:flight_hunter_f1	
+fx:flight_hunter_f2	
+fx:flight_kinetics	
+fx:flight_kinetics_f1	
+fx:flight_kinetics_f2	
+fx:flight_nether	
+fx:flight_nether_f1	
+fx:flight_nether_f2	
+fx:flight_pickaxe	
+fx:flight_pickaxe_f1	
+fx:flight_pickaxe_f2	
+fx:flight_ranged	
+fx:flight_ranged_f1	
+fx:flight_ranged_f2	
+fx:flight_rift	
+fx:flight_rift_f1	
+fx:flight_rift_f2	
+fx:flight_seaborne	
+fx:flight_seaborne_f1	
+fx:flight_seaborne_f2	
+fx:flight_stealth	
+fx:flight_stealth_f1	
+fx:flight_stealth_f2	
+fx:flight_swords	
+fx:flight_swords_f1	
+fx:flight_swords_f2	
+fx:flight_taming	
+fx:flight_taming_f1	
+fx:flight_taming_f2	
+fx:flight_tragoul	
+fx:flight_tragoul_f1	
+fx:flight_tragoul_f2	
+fx:flight_unarmed	
+fx:flight_unarmed_f1	
+fx:flight_unarmed_f2	
+fx:fragment	
+fx:fragment_f1	
+fx:fragment_f2	
+fx:plate	
+fx:plate_f1	
+fx:plate_f2	
+fx:seam	
+fx:seam_f1	
+fx:seam_f2	
+fx:shard	
+fx:shard_f1	
+fx:shard_f2	
+fx:strut	
+fx:strut_f1	
+fx:strut_f2	
+sprite:adapt:gui/preference/chronos-rewind/rescue/critical	drawn
+sprite:adapt:gui/preference/chronos-rewind/rescue/critical#dim	drawn
+sprite:adapt:gui/preference/chronos-rewind/rescue/half	drawn
+sprite:adapt:gui/preference/chronos-rewind/rescue/half#dim	drawn
+sprite:adapt:gui/preference/chronos-rewind/rescue/manual	drawn
+sprite:adapt:gui/preference/chronos-rewind/rescue/manual#dim	drawn
+sprite:adapt:gui/preference/chronos-time-bottle/extension/four	drawn
+sprite:adapt:gui/preference/chronos-time-bottle/extension/four#dim	drawn
+sprite:adapt:gui/preference/chronos-time-bottle/extension/off	drawn
+sprite:adapt:gui/preference/chronos-time-bottle/extension/off#dim	drawn
+sprite:adapt:gui/preference/chronos-time-bottle/extension/one	drawn
+sprite:adapt:gui/preference/chronos-time-bottle/extension/one#dim	drawn
+sprite:adapt:gui/preference/chronos-time-bottle/extension/three	drawn
+sprite:adapt:gui/preference/chronos-time-bottle/extension/three#dim	drawn
+sprite:adapt:gui/preference/chronos-time-bottle/extension/two	drawn
+sprite:adapt:gui/preference/chronos-time-bottle/extension/two#dim	drawn

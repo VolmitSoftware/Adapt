@@ -28,16 +28,16 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -190,18 +190,11 @@ public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Co
 
     data.addStat("discovery.field-notes.species", 1);
     xp(killer, firstKillXp(getLevelPercent(level), getConfig().firstKillXpBase, getConfig().firstKillXpFactor));
-    CueTimelines.follow(this, killer, DiscoveryDeclarations.CUE_FIELD_NOTES, FxArgs.builder().entity("viewer", killer.uuid()).id("species", species).number("bonus", getConfig().bonusPerKill).build(), FxKind.AESTHETIC, killer, 14, () -> timeline(where, FxKind.AESTHETIC, killer)
-        .duration(14)
-        .priority(FxPriority.GAMEPLAY)
-        .cullRadius(28)
-        .frame((f, tick, progress) -> {
-          if (tick == 0) {
-            Looks.gatherRig(this, where, 0.7D, 1.4D, 14, f.color(), FxKind.AESTHETIC, killer);
-            f.chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.4F, 1.2F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6F, 1.5F);
-          }
-        })
-        .onComplete(() -> fx(where, FxPriority.GAMEPLAY, FxKind.AESTHETIC, killer).particle(Particles.TOTEM, 10, 0, 0, 0, 0.2, 0.08))
-        .start());
+    FxArgs args = FxArgs.builder().entity("viewer", killer.uuid()).id("species", species)
+        .number("bonus", SpeciesNotes.bankedBonus(data, species, cap)).build();
+    cue(killer.location(), new FxCue(DiscoveryDeclarations.CUE_FIELD_NOTES, args),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, killer, (FxEmitter emitter) -> emitter
+            .chord(Sounds.ITEM_BOOK_PAGE_TURN, 0.45F, 1.2F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.2F, 1.5F));
   }
 
   /** Whether the player's banked bonus against the species has reached the cap of their Field Notes level. */

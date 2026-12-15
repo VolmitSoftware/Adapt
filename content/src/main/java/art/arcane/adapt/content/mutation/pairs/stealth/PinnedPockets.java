@@ -4,12 +4,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -43,7 +42,7 @@ public final class PinnedPockets extends PairAbility<PinnedPockets.Config> {
   private final StealthPockets pockets = new StealthPockets((PlayerRef thief, Loc from) ->
       cue(from.add(0, 1, 0), new FxCue(StealthDeclarations.cue("pin_pick"), StealthFx.toward(from.add(0, 1, 0),
               thief.eyeLocation()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, thief,
-          (FxEmitter fx) -> fx.burst(Particles.WAX_OFF, 8, 0.3D)));
+          (FxEmitter fx) -> fx.only(thief).sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.22F, 1.2F)));
 
   public PinnedPockets(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("trident"));

@@ -104,7 +104,7 @@ public final class ScarecrowDecoy extends PairAbility<ScarecrowDecoy.Config> {
     }
     grow(center, radius);
     cue(center.center(), FxCue.of(StealthDeclarations.cue("scarecrow_pulse")), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.burst(Particles.VILLAGER_HAPPY, 4, radius * 0.5D));
+        (FxEmitter fx) -> fx.burst(Particles.VILLAGER_HAPPY, 1, 0.12D));
     AdaptApi.scheduler().runAt(center.location(), () -> pulse(player, decoy, center, radius, left - 1),
         getConfig().pulseTicks);
   }

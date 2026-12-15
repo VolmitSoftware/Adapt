@@ -9,15 +9,15 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.DecoyActor;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
-import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -92,10 +92,8 @@ public final class DecoyArcher extends PairAbility<DecoyArcher.Config> {
     if (player == null || e.hitEntity() != null) {
       return;
     }
-    Loc landed = e.projectile().location();
     e.projectile().remove();
     ItemRef refund = AdaptApi.platform().host().items().create(ARROW);
-    UnarmedFx.flyIn(refund, landed, player);
     for (ItemRef left : player.inventory().addItem(refund)) {
       player.world().dropItem(player.location().position(), left);
     }
@@ -118,47 +116,47 @@ public final class DecoyArcher extends PairAbility<DecoyArcher.Config> {
   }
 
   private void volley(PlayerRef owner, EntityRef decoy, int left, int every) {
+    DecoyActor actor = StealthKit.actor(decoy);
+    if (actor == null) {
+      return;
+    }
     EntityRef standing = StealthKit.decoy(owner);
-    if (standing == null || !standing.uuid().equals(decoy.uuid()) || !owner.isOnline()) {
+    if (standing == null || !standing.uuid().equals(decoy.uuid()) || !owner.isOnline() || left <= 0) {
+      actor.hold(Hand.MAIN_HAND, null);
       return;
     }
-    if (left <= 0) {
-      StealthKit.hold(decoy, Hand.MAIN_HAND, null);
+    LivingRef mark = drawn(decoy, owner, null);
+    if (mark == null || !owner.inventory().contains(ARROW, 1)) {
+      actor.hold(Hand.MAIN_HAND, null);
+      // A newly spawned body can take a few ticks to attract its first mob.
+      AdaptApi.scheduler().runEntity(decoy, () -> volley(owner, decoy, left, every), Math.min(4, every));
       return;
     }
-    LivingRef mark = drawn(decoy, owner);
-    if (mark != null && owner.inventory().contains(ARROW, 1) && StealthKit.registeredDecoy(decoy)) {
-      draw(owner, decoy, left, every);
-      return;
-    }
-    int remaining = left;
-    if (mark != null && owner.inventory().contains(ARROW, 1) && shoot(owner, decoy, mark)) {
-      remaining--;
-    }
-    int next = remaining;
-    AdaptApi.scheduler().runEntity(decoy, () -> volley(owner, decoy, next, every), every);
-  }
-
-  /**
-   * The registered decoy takes a bow in hand and draws it; the arrow leaves on the release, aimed at whoever still
-   * targets the decoy then.
-   */
-  private void draw(PlayerRef owner, EntityRef decoy, int left, int every) {
     int drawTicks = Math.max(1, Math.min(FULL_DRAW_TICKS, every - 2));
-    StealthKit.hold(decoy, Hand.MAIN_HAND, BOW);
-    StealthKit.useItem(decoy, Hand.MAIN_HAND, drawTicks);
+    actor.hold(Hand.MAIN_HAND, BOW);
+    // Leave the hand active through the release callback, whichever tick task runs first.
+    actor.track(mark, drawTicks + 1);
+    actor.use(Hand.MAIN_HAND, drawTicks + 1);
     AdaptApi.scheduler().runEntity(decoy, () -> {
-      EntityRef standing = StealthKit.decoy(owner);
-      if (standing == null || !standing.uuid().equals(decoy.uuid()) || !owner.isOnline()) {
+      if (StealthKit.actor(decoy) != actor) {
         return;
       }
-      LivingRef mark = drawn(decoy, owner);
-      int remaining = left;
-      if (mark != null && owner.inventory().contains(ARROW, 1) && shoot(owner, decoy, mark)) {
-        remaining--;
+      boolean drawn = actor.using(Hand.MAIN_HAND, BOW);
+      if (drawn) {
+        actor.release();
       }
-      int next = remaining;
-      AdaptApi.scheduler().runEntity(decoy, () -> volley(owner, decoy, next, every), Math.max(1, every - drawTicks));
+      EntityRef active = StealthKit.decoy(owner);
+      boolean firing = drawn && owner.isOnline() && active != null && active.uuid().equals(decoy.uuid())
+          && drawn(decoy, owner, mark.uuid()) != null;
+      boolean shot = firing && shoot(owner, decoy, mark);
+      int next = shot ? left - 1 : left;
+      int pause = Math.max(1, every - drawTicks);
+      if (!shot || next == 0 || pause > 3) {
+        actor.hold(Hand.MAIN_HAND, null);
+      }
+      if (next > 0 && owner.isOnline()) {
+        AdaptApi.scheduler().runEntity(decoy, () -> volley(owner, decoy, next, every), pause);
+      }
     }, drawTicks);
   }
 
@@ -166,19 +164,19 @@ public final class DecoyArcher extends PairAbility<DecoyArcher.Config> {
    * A mob the decoy draws: one targeting it, or one a registered decoy lures, which clears the mob's target and walks
    * it over instead.
    */
-  private @Nullable LivingRef drawn(EntityRef decoy, PlayerRef owner) {
+  private @Nullable LivingRef drawn(EntityRef decoy, PlayerRef owner, @Nullable UUID expected) {
     Decoy registered = StealthKit.registered(decoy);
     double lure = registered == null ? 0D : registered.spec().lureRadius();
     Loc at = decoy.location();
     for (EntityRef entity : StealthCore.nearbyEntities(at, getConfig().range,
         (EntityRef candidate) -> candidate instanceof MobRef)) {
       MobRef mob = (MobRef) entity;
-      if (mob.isDead()) {
+      if (mob.isDead() || !mob.isValid() || expected != null && !expected.equals(mob.uuid())) {
         continue;
       }
       LivingRef target = mob.target();
       Loc where = mob.location();
-      boolean lured = withinLure(where.x() - at.x(), where.y() - at.y(), where.z() - at.z(), lure)
+      boolean lured = registered != null && withinLure(where.x() - at.x(), where.y() - at.y(), where.z() - at.z(), lure)
           && registered.spec().lures().test(mob);
       if (draws(target == null ? null : target.uuid(), decoy.uuid(), owner.uuid(), lured)) {
         return mob;
@@ -217,17 +215,13 @@ public final class DecoyArcher extends PairAbility<DecoyArcher.Config> {
     });
     if (spawned == null) {
       ItemRef refund = AdaptApi.platform().host().items().create(ARROW);
-      UnarmedFx.flyIn(refund, from, owner);
       owner.inventory().addItem(refund);
       return false;
     }
     spawned.setVelocity(direction.multiply(getConfig().arrowSpeed));
-    if (!StealthKit.registeredDecoy(decoy)) {
-      StealthKit.swingBack(decoy, Hand.MAIN_HAND);
-    }
     shots.put(spawned.uuid(), owner.uuid());
     cue(from, FxCue.of(StealthDeclarations.cue("decoy_draw")), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
-        (FxEmitter fx) -> fx.burst(Particles.CRIT, 3, 0.1D));
+        (FxEmitter fx) -> fx.sound(Sounds.ENTITY_ARROW_SHOOT, 0.5F, 1.1F));
     return true;
   }
 

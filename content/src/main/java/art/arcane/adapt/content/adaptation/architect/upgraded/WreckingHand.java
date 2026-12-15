@@ -197,9 +197,13 @@ public class WreckingHand extends SkillUpgrade<WreckingHand.Config> {
   private static @Nullable Set<Id> undoOwners(PlayerRef player) {
     ItemRef main = player.inventory().mainHand();
     if (ChalkWandItem.read(main) != null) {
-      return ArchitectBuilds.placedState(player.inventory().offHand()) == null ? Set.of(MasterBuilder.ID) : null;
+      return ArchitectBuilds.placedState(player.inventory().offHand()) == null ? Set.of(MasterBuilder.ID, ArchitectChalkLine.ID) : null;
     }
-    return ArchitectBuilds.placedState(main) == null ? null : Set.of(ArchitectPlacement.ID);
+    if (ArchitectBuilds.placedState(main) == null) {
+      return null;
+    }
+    return ChalkWandItem.read(player.inventory().offHand()) == null
+        ? Set.of(ArchitectPlacement.ID) : Set.of(ArchitectChalkLine.ID);
   }
 
   /**

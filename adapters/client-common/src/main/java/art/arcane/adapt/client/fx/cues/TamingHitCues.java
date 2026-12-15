@@ -28,8 +28,14 @@ final class TamingHitCues {
 
     private static void adaptations(CueSet cues) {
         cues.cue("battle_bond", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:crit"), k.at(0, 0.27, 0), new Vec3(0, 0.055, 0));
+            }
         });
         cues.cue("fetch_pickup", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.sound("minecraft:entity.item.pickup", 0.32, 1.35);
+            }
         });
         cues.cue("guard_brace", 8, (CueKit k) -> {
             Vec3 front = k.heading();
@@ -41,6 +47,9 @@ final class TamingHitCues {
             }
         });
         cues.cue("strider_ember", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:small_flame"), k.at(0, 0.04, 0), new Vec3(0, 0.025, 0));
+            }
         });
         cues.cue("mounted_strike", 6, (CueKit k) -> {
             Vec3 drive = k.heading();
@@ -99,6 +108,9 @@ final class TamingHitCues {
             }
         });
         cues.cue("alpha_boost", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("minecraft:wax_on"), k.at(0, 0.32, 0), new Vec3(0.016, 0.03, 0));
+            }
         });
     }
 
@@ -152,14 +164,12 @@ final class TamingHitCues {
                 k.sound("minecraft:entity.breeze.wind_burst", 0.6D, 1.2D);
             }
         });
-        cues.cue("smoke_cover", 20, (CueKit k) -> {
-            double swell = Shells.ease((k.age() + 1.0D) / 5.0D);
-            Looks.shell(k, 0, k.anchor(), 0.4D + 0.6D * swell, false, Looks.strength(k, 2.0D, 8.0D) * 0.6D, 0x8A8A86);
+        cues.cue("smoke_cover", 9, (CueKit k) -> {
             if (k.at(0)) {
-                k.sound("minecraft:block.fire.extinguish", 0.5D, 0.7D);
-            }
-            if (k.at(8)) {
-                k.scatter(k.brush("smoke_volume", "minecraft:campfire_cosy_smoke"), k.at(0.0D, 0.6D, 0.0D), 5, 0.5D, 0.02D);
+                StealthCues.haze(k, k.anchor(), 0.24D, 0.18D, 2);
+                k.sound("minecraft:block.fire.extinguish", 0.19D, 0.72D);
+            } else if (k.at(5)) {
+                StealthCues.smoke(k, k.at(0.16D, 0.19D, -0.07D), 1);
             }
         });
         cues.cue("sidestep", 2, (CueKit k) -> {
@@ -262,21 +272,14 @@ final class TamingHitCues {
                 }
             }
         });
-        cues.cue("flank_mark", 5, (CueKit k) -> {
-            Vec3 across = CueKit.side(k.heading());
-            if (k.during(0, 4)) {
-                double t = k.age() / 4.0D;
-                double reach = 0.8D - t * 0.65D;
-                k.point(k.brush("instinct").tint(TamingCues.BLOOD), k.anchor().add(across.multiply(reach)), Vec3.ZERO);
-                k.point(k.brush("instinct").tint(TamingCues.BLOOD), k.anchor().add(across.multiply(-reach)), Vec3.ZERO);
-            }
+        cues.cue("flank_mark", 1, (CueKit k) -> {
             if (k.at(0)) {
-                k.sound("minecraft:entity.wolf.growl", 0.3D, 1.3D);
+                k.sound("minecraft:entity.wolf.growl", 0.16D, 1.22D);
             }
         });
         cues.cue("frozen_quarry", 20, (CueKit k) -> {
             if (k.at(0)) {
-                k.point(k.brush("chrono_ring").tint(FROST), k.at(0.0D, 0.02D, 0.0D), Vec3.ZERO);
+                k.point(k.brush("xp_glint").tint(FROST), k.at(0.0D, 0.02D, 0.0D), Vec3.ZERO);
                 k.sound("minecraft:entity.player.hurt_freeze", 0.5D, 1.2D);
             }
             if (k.during(1, 14)) {

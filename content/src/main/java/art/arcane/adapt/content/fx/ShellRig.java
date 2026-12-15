@@ -104,6 +104,9 @@ public final class ShellRig {
     }
     rig.reveal();
     rig.later(2, () -> {
+      if (ending) {
+        return;
+      }
       size = 1D;
       poseAll(growTicks);
       rig.later(Math.max(1, growTicks), this::step);
@@ -143,7 +146,11 @@ public final class ShellRig {
     for (int index = 0; index < spins.length; index++) {
       spins[index] = (spins[index] + rates.get(index)) % (Math.PI * 2D);
     }
-    poseAll(stepTicks);
+    for (Part part : parts) {
+      if (part.group() >= 0 && rates.get(part.group()) != 0D) {
+        rig.pose(part.display(), pose(part), stepTicks);
+      }
+    }
     rig.later(stepTicks, this::step);
   }
 

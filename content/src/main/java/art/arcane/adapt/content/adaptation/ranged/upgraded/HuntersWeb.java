@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.ranged.upgraded;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
@@ -126,7 +127,7 @@ public class HuntersWeb extends SkillUpgrade<HuntersWeb.Config> {
     }
     cue(target.location().add(0, target.height() * 0.5D, 0), new FxCue(RangedFidelity.CUE_HUNTERS_WEB, FxArgs.builder().integer("ticks", durationTicks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter emitter) -> {
-          GearRigs.halo(this, target.location().add(0, target.height() * 0.5D, 0), Vec3.UP, 0.3D, 0.9D, Id.minecraft("cobweb"), 12, FxKind.AESTHETIC,
+          GearRigs.stroke(BrushPath.WISP, this, target.location().add(0, target.height() * 0.5D, 0), Vec3.UP, 0.3D, 0.9D, Id.minecraft("cobweb"), 12, FxKind.AESTHETIC,
               player, GearRigs.FALLBACK);
           emitter.burst(Particles.WHITE_ASH, 6, 0.5D);
         });

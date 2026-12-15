@@ -1,7 +1,9 @@
 package art.arcane.adapt.bukkit.port;
 
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.client.ClientFeature;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.internal.ClientFeatures;
 import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.ScreenPort;
@@ -75,6 +77,7 @@ public final class BukkitClientLink implements ClientLink, ScreenPort, PluginMes
     plugin.getServer().getPluginManager().registerEvents(link, plugin);
     AdaptPorts.install(ClientLink.class, link);
     AdaptPorts.install(FidelityChannels.Transport.class, link.fx);
+    AdaptPorts.install(ClientFeatures.class, link.fx);
     AdaptPorts.install(ScreenPort.class, link);
     AdaptPorts.install(MarkPort.class, MarkFrames.INSTANCE);
     installed = link;
@@ -92,6 +95,7 @@ public final class BukkitClientLink implements ClientLink, ScreenPort, PluginMes
     }
     AdaptPorts.uninstall(ClientLink.class);
     AdaptPorts.uninstall(FidelityChannels.Transport.class);
+    AdaptPorts.uninstall(ClientFeatures.class);
     AdaptPorts.uninstall(ScreenPort.class);
     AdaptPorts.uninstall(MarkPort.class);
     HandlerList.unregisterAll(link);
@@ -278,9 +282,15 @@ public final class BukkitClientLink implements ClientLink, ScreenPort, PluginMes
   }
 
   /** {@code adapt:fx} as a plugin message channel, serving only the Bukkit tier's capabilities. */
-  private final class FxTransport extends FidelityLinkTransport {
+  private final class FxTransport extends FidelityLinkTransport implements ClientFeatures {
     private FxTransport() {
       super(FidelityProtocol.BUKKIT_TIER, System::currentTimeMillis);
+    }
+
+    // Display rigs must exclude precisely the viewers receiving the corresponding native effects.
+    @Override
+    public boolean renders(PlayerRef viewer, ClientFeature feature) {
+      return viewer != null && feature != null && has(viewer.uuid(), FidelityProtocol.bit(feature));
     }
 
     @Override

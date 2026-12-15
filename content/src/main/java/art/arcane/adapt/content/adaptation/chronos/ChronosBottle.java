@@ -6,6 +6,7 @@ import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.ChronosBind;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -589,7 +590,7 @@ public final class ChronosBottle {
     if ((config.get().playClockSounds && owner.preferenceEnabled(p, CLOCK_SOUNDS))) {
       ChronosSoundFX.playBottleUse(owner, p, entityBurst, ticks);
     }
-    ChronosAberrantTouch.rootFx(owner, target);
+    ChronosAberrantTouch.rootFx(owner, target, ChronosBind.BOTTLE, p);
     if (newStored <= 0) {
       ChronosTimeInABottle.bottleEmptyFx(owner, entityBurst);
     }

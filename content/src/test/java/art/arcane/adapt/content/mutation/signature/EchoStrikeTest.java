@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.signature;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.MutationPrice;
+import art.arcane.adapt.api.preference.CommonPreferences;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTemporalEcho;
+import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -38,6 +41,7 @@ class EchoStrikeTest {
   private TestAdapt adapt;
   private FakePlayer player;
   private MutationKit kit;
+  private AdaptPlayer profile;
 
   @BeforeEach
   void start() {
@@ -45,8 +49,15 @@ class EchoStrikeTest {
     player = platform.player("Keeper", 0.5D, 61D, 0.5D);
     player.holding(FakeItem.tool("iron_sword", 250));
     adapt = TestAdapt.start(platform, List.of(SkillChronos.class, SkillSwords.class));
-    AdaptPlayer profile = adapt.join(player);
+    profile = adapt.join(player);
     kit = new MutationKit(adapt, profile);
+  }
+
+  private void mergeWithoutTemporalEcho() {
+    kit.mutate("chronos", "swords");
+    // Merging Chronos retains Temporal Echo. Isolate the third-hit signature from its five-tick strike.
+    var echo = kit.registry().getAdaptation(ChronosTemporalEcho.ID);
+    assertThat(PlayerPreferences.set(echo, profile, ChronosTemporalEcho.MELEE, CommonPreferences.Toggle.OFF)).isTrue();
   }
 
   @AfterEach
@@ -57,7 +68,7 @@ class EchoStrikeTest {
 
   @Test
   void theSignatureFillsTheFirstSlotAtTheAbilityPrice() {
-    kit.mutate("chronos", "swords");
+    mergeWithoutTemporalEcho();
     MutationAdaptation convergence = kit.adaptation("chronos", "swords", AbilitySlot.FIRST);
 
     assertThat(convergence.getSignature()).isInstanceOf(EchoStrike.class);
@@ -75,7 +86,7 @@ class EchoStrikeTest {
 
   @Test
   void everyThirdSwordHitEchoesASecondLaterWithTheLevelsShare() {
-    kit.mutate("chronos", "swords");
+    mergeWithoutTemporalEcho();
     kit.learn("chronos", "swords", AbilitySlot.FIRST, 3);
     FakeLiving zombie = MutationKit.zombie(platform.world(), 2.5D, 61D, 0.5D);
 
@@ -94,8 +105,22 @@ class EchoStrikeTest {
   }
 
   @Test
-  void swordsLeadingEchoesTheSameWay() {
+  void theFiveTickShadeAndThirdHitSignatureKeepTheirOwnTiming() {
     kit.mutate("chronos", "swords");
+    kit.learn("chronos", "swords", AbilitySlot.FIRST, 3);
+    FakeLiving zombie = MutationKit.zombie(platform.world(), 2.5D, 61D, 0.5D);
+    for (int hit = 0; hit < 3; hit++) {
+      kit.hit(player, zombie, 6D, false);
+    }
+    platform.scheduler().advance(6);
+    assertThat(zombie.damageTaken()).isCloseTo(2.7D, within(0.001D));
+    platform.scheduler().advance(15);
+    assertThat(zombie.damageTaken()).isCloseTo(5.7D, within(0.001D));
+  }
+
+  @Test
+  void swordsLeadingEchoesTheSameWay() {
+    mergeWithoutTemporalEcho();
     kit.learn("chronos", "swords", AbilitySlot.FIRST, 1);
     FakeLiving zombie = MutationKit.zombie(platform.world(), 2.5D, 61D, 0.5D);
 
@@ -109,7 +134,7 @@ class EchoStrikeTest {
 
   @Test
   void sweepHitsDoNotCountTowardTheEcho() {
-    kit.mutate("chronos", "swords");
+    mergeWithoutTemporalEcho();
     kit.learn("chronos", "swords", AbilitySlot.FIRST, 3);
     FakeLiving zombie = MutationKit.zombie(platform.world(), 2.5D, 61D, 0.5D);
     FakeLiving other = MutationKit.zombie(platform.world(), 3.5D, 61D, 0.5D);
@@ -131,7 +156,7 @@ class EchoStrikeTest {
     for (int hit = 0; hit < 3; hit++) {
       kit.hit(player, zombie, 6D, false);
     }
-    kit.mutate("chronos", "swords");
+    mergeWithoutTemporalEcho();
     for (int hit = 0; hit < 3; hit++) {
       kit.hit(player, zombie, 6D, false);
     }

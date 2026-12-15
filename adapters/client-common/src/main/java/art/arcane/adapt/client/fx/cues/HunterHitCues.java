@@ -40,6 +40,9 @@ final class HunterHitCues {
             }
         });
         cues.cue("drop_haul", 1, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.brush("adapt:ore_glint", "minecraft:glow"), k.anchor(), new Vec3(0, 0.04, 0));
+            }
         });
         cues.cue("precise_mark", 1, (CueKit k) -> {
             if (k.at(0)) {

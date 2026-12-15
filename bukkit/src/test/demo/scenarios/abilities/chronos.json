@@ -1019,7 +1019,7 @@
    },
    {
     "verb": "command",
-    "text": "execute if score #sb adaptdemo matches 101.. store result score #sb adaptdemo run attribute @e[type=minecraft:zombie,tag=bubble_zombie,limit=1] minecraft:movement_speed get 1000"
+    "text": "execute at {actor} if score #sb adaptdemo matches 101.. store result score #sb adaptdemo run attribute @e[type=minecraft:zombie,tag=bubble_zombie,distance=..8,sort=nearest,limit=1] minecraft:movement_speed get 1000"
    },
    {
     "verb": "wait",
@@ -1027,7 +1027,7 @@
    },
    {
     "verb": "command",
-    "text": "execute if score #sb adaptdemo matches 101.. store result score #sb adaptdemo run attribute @e[type=minecraft:zombie,tag=bubble_zombie,limit=1] minecraft:movement_speed get 1000"
+    "text": "execute at {actor} if score #sb adaptdemo matches 101.. store result score #sb adaptdemo run attribute @e[type=minecraft:zombie,tag=bubble_zombie,distance=..8,sort=nearest,limit=1] minecraft:movement_speed get 1000"
    },
    {
     "verb": "wait",
@@ -1035,7 +1035,7 @@
    },
    {
     "verb": "command",
-    "text": "execute if score #sb adaptdemo matches 101.. store result score #sb adaptdemo run attribute @e[type=minecraft:zombie,tag=bubble_zombie,limit=1] minecraft:movement_speed get 1000"
+    "text": "execute at {actor} if score #sb adaptdemo matches 101.. store result score #sb adaptdemo run attribute @e[type=minecraft:zombie,tag=bubble_zombie,distance=..8,sort=nearest,limit=1] minecraft:movement_speed get 1000"
    },
    {
     "verb": "wait",
@@ -1061,6 +1061,7 @@
   "level": 3,
   "maxTicks": 480,
   "pre": [
+   "kill @e[tag=bubble_zombie]",
    "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
    "scoreboard objectives add adaptdemo dummy",
@@ -1068,8 +1069,9 @@
    "execute at {actor} run fill ~-3 ~ ~-15 ~4 ~4 ~4 minecraft:air",
    "execute at {actor} run fill ~-3 ~-1 ~-15 ~4 ~-1 ~4 minecraft:stone",
    "execute at {actor} run fill ~-3 ~ ~-12 ~3 ~4 ~-12 minecraft:stone",
-   "execute at {actor} run summon minecraft:zombie ~2.6 ~ ~ {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"bubble_zombie\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
-   "execute at {actor} as @e[tag=bubble_zombie,distance=..12,limit=1] run attribute @s minecraft:movement_speed base set 0.25"
+   "execute at {actor} run summon minecraft:zombie ~3.4 ~ ~ {Silent:1b,PersistenceRequired:1b,Tags:[\"bubble_zombie\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "execute at {actor} as @e[tag=bubble_zombie,distance=..12,limit=1] run attribute @s minecraft:movement_speed base set 0.25",
+   "execute at {actor} run fill ~2 ~ ~-2 ~2 ~1 ~2 minecraft:glass"
   ],
   "prelude": [
    {
@@ -1349,11 +1351,25 @@
     "text": "a furnace opened lately cooks faster out of the aura and stamps its cooldown"
    },
    {
-    "command": "execute at @e[type=minecraft:marker,tag=ph,limit=1] if items block ~ ~ ~-2 container.2 minecraft:iron_ingot",
-    "op": "match",
     "probe": "command",
-    "text": "the raw iron is already smelted though the player stood well outside the aura and a plain furnace needs ten seconds",
-    "value": "Test passed"
+    "command": "scoreboard players get distant ph_demo",
+    "op": "match",
+    "value": "has 1 ",
+    "text": "the actor left the 11.5 block aura before the furnace was loaded"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get cooked ph_demo",
+    "op": "match",
+    "value": "has 1 ",
+    "text": "the furnace already held a finished iron ingot before the return"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get elapsed ph_demo",
+    "op": "match",
+    "value": "has (?:[1-9]\\d?|1\\d\\d) ",
+    "text": "smelting finished in fewer than the normal 200 server ticks"
    }
   ],
   "beats": [
@@ -1378,42 +1394,122 @@
     "verb": "wait"
    },
    {
-    "text": "execute at @e[type=minecraft:marker,tag=ph,limit=1] run item replace block ~ ~ ~-2 container.0 with minecraft:raw_iron",
-    "verb": "command"
-   },
-   {
-    "text": "execute at @e[type=minecraft:marker,tag=ph,limit=1] run item replace block ~ ~ ~-2 container.1 with minecraft:coal",
-    "verb": "command"
-   },
-   {
-    "pitch": 0,
     "verb": "look",
-    "yaw": 0
+    "yaw": 180,
+    "pitch": 0
    },
    {
+    "verb": "keys",
     "hold": [
      "forward",
      "sprint"
     ],
-    "ticks": 75,
-    "verb": "press"
+    "ticks": 53
    },
    {
-    "ticks": 75,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 8
    },
    {
-    "name": "trigger",
-    "verb": "mark"
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     2.5
+    ],
+    "ticks": 6
    },
    {
-    "ticks": 100,
-    "verb": "wait"
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=ph,limit=1] store success score distant ph_demo if entity @a[name={actor},distance=12..26]"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score start ph_demo run time query gametime"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=ph,limit=1] run item replace block ~ ~ ~2 container.0 with minecraft:raw_iron"
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=ph,limit=1] run item replace block ~ ~ ~2 container.1 with minecraft:coal"
+   },
+   {
+    "verb": "wait",
+    "ticks": 174
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=ph,limit=1] store success score cooked ph_demo if items block ~ ~ ~2 container.2 minecraft:iron_ingot"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score elapsed ph_demo run time query gametime"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation elapsed ph_demo -= start ph_demo"
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 0
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 51
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     2.5
+    ],
+    "ticks": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 21
+   },
+   {
+    "verb": "window",
+    "action": "close"
    }
   ],
   "claim": false,
   "expect": {
-   "visual": "The player opens a furnace, starts it smelting, and walks far away, and it still finishes the iron far ahead of its time."
+   "visual": "The player opens a furnace and runs out of range before it is loaded. They return to collect the early ingot."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -1426,20 +1522,23 @@
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/crafting/second"
   ],
   "level": 3,
-  "maxTicks": 300,
+  "maxTicks": 540,
   "pre": [
+   "scoreboard objectives add ph_demo dummy",
+   "scoreboard players reset * ph_demo",
+   "kill @e[type=minecraft:marker,tag=ph]",
    "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"ph\"]}",
-   "execute at {actor} run setblock ~ ~ ~-2 minecraft:furnace",
+   "execute at {actor} run setblock ~ ~ ~2 minecraft:furnace",
    "execute at {actor} run gamerule random_tick_speed 0"
   ],
   "prelude": [
    {
+    "verb": "lookAt",
     "offset": [
      0.5,
      0.5,
-     -1.5
-    ],
-    "verb": "lookAt"
+     2.5
+    ]
    }
   ],
   "set": "arena"
@@ -3317,6 +3416,20 @@
     "probe": "command",
     "text": "two spear jabs root the cow at Slowness XI, plain Aberrant Touch needs five hits",
     "value": "contents: 1b"
+   },
+   {
+    "command": "data get storage adapt:demo first_free",
+    "op": "match",
+    "probe": "command",
+    "text": "the first jab and any echo leave the cow unrooted",
+    "value": "contents: 1b"
+   },
+   {
+    "command": "data get storage adapt:demo free_again",
+    "op": "match",
+    "probe": "command",
+    "text": "the temporary hold releases after the second jab",
+    "value": "contents: 1b"
    }
   ],
   "beats": [
@@ -3330,8 +3443,16 @@
     "verb": "click"
    },
    {
-    "ticks": 25,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store success storage adapt:demo first_free byte 1 if entity @e[type=minecraft:cow,distance=..8,nbt=!{active_effects:[{id:\"minecraft:slowness\",amplifier:10b}]}]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 13
    },
    {
     "offset": [
@@ -3359,8 +3480,16 @@
     "verb": "command"
    },
    {
-    "ticks": 40,
-    "verb": "wait"
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store success storage adapt:demo free_again byte 1 if entity @e[type=minecraft:cow,distance=..8,nbt=!{active_effects:[{id:\"minecraft:slowness\",amplifier:10b}]}]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
    },
    {
     "ticks": 20,
@@ -3369,7 +3498,7 @@
   ],
   "claim": false,
   "expect": {
-   "visual": "Two jabs with a spear root a cow in place before it can reach the player."
+   "visual": "The second spear jab pins the cow. The first jab leaves it free."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -3382,7 +3511,7 @@
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/kinetics/second"
   ],
   "level": 3,
-  "maxTicks": 180,
+  "maxTicks": 210,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:wooden_spear",
    "execute at {actor} as @e[type=minecraft:cow,distance=..8] run attribute @s minecraft:movement_speed base set 0",
@@ -8267,7 +8396,22 @@
   "set": "arena"
  },
  "swords-1": {
-  "assert": [],
+  "assert": [
+   {
+    "probe": "command",
+    "command": "scoreboard players get hit echo_demo",
+    "op": "match",
+    "value": "has [1-9][0-9]+ ",
+    "text": "the same zombie loses additional health between 8 and 30 ticks after the third swing with no further input"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get after echo_demo",
+    "op": "match",
+    "value": "has 3[0-9]{4} ",
+    "text": "the target survives and has taken damage from its initial 400 health"
+   }
+  ],
   "beats": [
    {
     "ticks": 10,
@@ -8306,6 +8450,10 @@
     "verb": "mark"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} store result score hit echo_demo run data get entity @e[type=minecraft:zombie,distance=..8,sort=nearest,limit=1] Health 100"
+   },
+   {
     "ticks": 22,
     "verb": "wait"
    },
@@ -8314,8 +8462,16 @@
     "verb": "mark"
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} store result score after echo_demo run data get entity @e[type=minecraft:zombie,distance=..8,sort=nearest,limit=1] Health 100"
+   },
+   {
     "ticks": 20,
     "verb": "wait"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation hit echo_demo -= after echo_demo"
    }
   ],
   "claim": false,
@@ -8331,14 +8487,16 @@
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/swords/first 3"
   ],
   "level": 3,
-  "maxTicks": 140,
+  "maxTicks": 165,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:knockback_resistance base set 1",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 400",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:400.0f}",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run effect give @s minecraft:fire_resistance 60 0 true"
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run effect give @s minecraft:fire_resistance 60 0 true",
+   "scoreboard objectives add echo_demo dummy",
+   "scoreboard players reset * echo_demo"
   ],
   "prelude": [
    {

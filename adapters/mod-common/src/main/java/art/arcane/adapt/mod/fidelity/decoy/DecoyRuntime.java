@@ -2,6 +2,7 @@ package art.arcane.adapt.mod.fidelity.decoy;
 
 import art.arcane.adapt.api.decoy.Decoy;
 import art.arcane.adapt.api.decoy.DecoySpec;
+import art.arcane.adapt.mod.event.CombatHooks;
 import art.arcane.adapt.mod.platform.ModHosts;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.mod.registry.entity.AdaptDecoy;
@@ -14,6 +15,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -76,6 +78,12 @@ public final class DecoyRuntime {
         AdaptDecoy entity = new AdaptDecoy(AdaptEntityTypes.DECOY, level);
         entity.style(spec.style());
         entity.owner(owner.uuid(), spec.mimicEquipment());
+        if (spec.mimicEquipment()) {
+            ServerPlayer source = ModRefs.player(owner);
+            if (source != null) {
+                entity.copyEquipment(source);
+            }
+        }
         entity.setPos(at.x(), at.y(), at.z());
         entity.setYRot(spec.wallNormal() == null ? at.yaw() : DecoyMath.facingWall(spec.wallNormal()));
         entity.look(spec.pose().ordinal(), spec.tint() == null ? -1 : spec.tint().packed());
@@ -178,7 +186,15 @@ public final class DecoyRuntime {
             if (decoy.mayStrike(mob.uuid())) {
                 mob.swingHand(Hand.MAIN_HAND);
                 double damage = mob.attributeValue(ATTACK_DAMAGE);
-                decoy.hit(mob, Double.isFinite(damage) ? damage : 1.0D);
+                // The lure goal uses a non-living target. Send the swing through the same hooks as a direct hit
+                // so shield stacks, counters and cancellation also work on a modded server.
+                if (decoy.handle().level() instanceof ServerLevel level) {
+                    float amount = CombatHooks.damagingObject(decoy.handle(), level,
+                        level.damageSources().mobAttack(ModRefs.living(mob)), Double.isFinite(damage) ? (float) damage : 1.0F);
+                    if (amount >= 0.0F) {
+                        decoy.hit(mob, amount);
+                    }
+                }
                 if (!decoy.active()) {
                     return;
                 }

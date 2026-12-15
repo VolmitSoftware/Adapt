@@ -439,6 +439,8 @@ Slot clicks, shift-clicks, and drops move a visible cursor to the slot over 2–
 
 `window` with `action: recipe` and `name` selects a crafting recipe by its displayed output name. It opens the recipe book, selects all recipes, types into its search field, and clicks the matching visible recipe with the same eased pointer. Ingredients must already be in the inventory. The beat requires the named result to appear within 40 ticks and fails if the control is missing, ambiguous, or the container changes. Allow up to 50 ticks for the control interactions before the result wait.
 
+The hidden 26.4 client exposes crafting slots without recipe book controls. For Iron Pickaxe, Iron Helmet and Bow, the recorder checks the grid is empty and counts the ingredients before it clicks. It places one item at a time, returns leftovers to their source slots and checks the result name before taking it. The capture time allowance includes these clicks.
+
 The `slot` of a `window` beat is the open menu's slot number, not the inventory index. The menu of a block lists the block's own slots first, then the 27 inventory slots, then the 9 hotbar slots:
 
 | Screen | Slots |
@@ -530,3 +532,28 @@ python3 bukkit/src/test/demo/media_render.py --recipes build/demo/golemancy-medi
 - `animus-plinth-view.png` is an axis-aligned three-quarter view (north up, east right), not a 45-degree isometric one, so the pedestals sit on the screen axes with the empty ground block between each pedestal and the lodestone visible, as in `animus-plinth-top.png`; `golem-builds.png` is a front elevation so the iron golem's arm row runs left to right.
 - The vanilla builds in `golem-builds.png` come from the 26.2 server's block patterns: a snow golem is two snow blocks with a pumpkin on top, an iron golem a row of three iron blocks with one below the middle and the pumpkin above the middle, and a copper golem a copper block with a pumpkin on top.
 - Tests: `tests/test_media_render.py` builds a small fake jar, so they do not read the real client jar.
+
+
+### Alternate takes on an isolated stage
+
+These files reuse the ability IDs in the main manifest. Load one file at a time with `choreography.build_entry` and keep each variant in a separate output folder. Pass the second hidden client to `HiddenTake` as the observer for a side view. Omit the observer for first person. Run each case on a fresh fixture or clear the actor's cooldowns, preferences and mutations between cases.
+
+| Take | Camera | What to check |
+| --- | --- | --- |
+| [Skyrunner](isolated/agility.json) | Side | Release forward on the air jump. The counter increases and the runner travels at least three more blocks. |
+| [Chalk Line](isolated/architect.json) | First person | Move the straightedge to the off hand. Click the last point five times. All five positions fill and no planks remain. |
+| [Temporal Echo and the two holds](isolated/chronos.json) | Side | Watch the shade follow a hit. Compare the rooted target in Frozen Moment with the suspended arrows in Stasis Field. |
+| [Temporal Echo with a clock](isolated/chronos-return.json) | Side | Watch the husk leave the white tile, then return to the original hit position. |
+| [Time in a Bottle](isolated/chronos-bottle.json) | Side | Keep the full 320-tick prelude for Instant Recall. Check that each of the three casts spends exactly 180 stored seconds. |
+
+The client records the action and the server checks its result. The `expect.visual` text describes what to look for during review. To rebuild the local index after replacing a clip and its receipt in `clips.json`, run `python3 film_library.py <library> <manifest.jsonl>` from this directory. This verifies the listed files and refreshes `coverage.tsv`, counting each ID once across alternate takes.
+
+Open `index.html` locally. **Previous** and **Next** cycle through the filtered results. For a mutation, **Read the guide** opens that lead and partner, and **All mutations** opens the [full directory](https://docs.volmitsoftware.com/adapt/mutation-abilities). The index links to `Stealth highlights.mp4`, `Stealth comparison.mp4`, `Chronos repayments.mp4` and `Mutation videos.xlsx` when those files are in the library folder.
+
+### Kinetics and Insight without Gloss
+
+The three [isolated Kinetics takes](isolated/kinetics.json) use a second client in spectator mode. Load each entry with `choreography.build_entry` and pass the observer to `HiddenTake`. These takes use the same IDs as the Gloss demonstrations in `sheets/kinetics.json`. Keep them separate when preparing the manifest.
+
+The [isolated Insight take](isolated/discovery.json) uses the Adapt client in first person without Gloss. Load it separately from `sheets/discovery.json` with `choreography.build_entry` and use `HiddenTake` without an observer. Keep the cow in view for 215 ticks so the ten-second inspection cooldown expires before the player looks at the pig. Check that the label switches and clears when the player turns away. The server should count both inspections.
+
+Breachwright and Quake Guard sample attributes before impact, during the effect and after recovery. The actor starts six blocks over a stationary cow for both drops. Charge Lance repeats a sprint from the same starting position before and after learning level five. The scoreboard stores the health lost on each hit in hundredths. The Gloss demonstrations also check how the inspection overlay looks.

@@ -34,7 +34,6 @@ final class ChronosStateCues {
         cues.cue("survival_mark", 26, ChronosStateCues::survivalMark);
         cues.cue("overclock_golem", 1, ChronosStateCues::overclockGolem);
         cues.cue("escape_hour_trail", 1, ChronosStateCues::escapeHourTrail);
-        cues.cue("hidden_debt", 1, ChronosStateCues::hiddenDebt);
         cues.cue("rewind_trail", 10, ChronosStateCues::rewindTrail);
         cues.cue("shield_bubble", 1, ChronosStateCues::shieldBubble);
     }
@@ -156,16 +155,6 @@ final class ChronosStateCues {
         if (k.every(2)) {
             ChronosArt.sandFall(k, k.anchor().add(back.multiply(0.4D)).add(0.0D, 0.9D, 0.0D), 1, 0.2D);
         }
-    }
-
-    /** A debt melting away while hidden: sand runs off the body into a curl of shadow. Not drawn in the owner's eyes. */
-    static void hiddenDebt(CueKit k) {
-        if (k.firstPersonActor()) {
-            return;
-        }
-        ChronosArt.sandFall(k, k.anchor(), 3, 0.2D);
-        k.point(k.brush("adapt:shade_seep", "minecraft:smoke"), k.anchor().add(k.gauss(0.2D), -0.3D, k.gauss(0.2D)),
-                new Vec3(0.0D, -0.02D, 0.0D));
     }
 
     /** The way home after a rewind: a line of streaks runs out from where the player left to where they return, shedding sand. */

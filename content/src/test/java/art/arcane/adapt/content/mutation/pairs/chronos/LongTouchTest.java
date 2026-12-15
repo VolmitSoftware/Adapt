@@ -1,11 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillKinetics;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
@@ -37,6 +40,28 @@ class LongTouchTest {
   }
 
   private static final Id SLOWNESS = Id.minecraft("slowness");
+
+  @Test
+  void temporalEchoDoesNotCountAsAnotherSpearJab() {
+    bench.ability("chronos", "kinetics", AbilitySlot.SECOND, 3);
+    bench.upgrade("chronos", FrozenMoment.class, 3);
+    bench.player.holding(FakeItem.tool("wooden_spear", 50));
+    FakeLiving cow = bench.world.add(new FakeLiving(Id.minecraft("cow"), new Loc(bench.world, 3.5D, SignatureBench.Y, .5D)) {
+      @Override
+      public void damage(double amount, EntityRef source) {
+        bench.kit.hit(bench.player, this, amount, false);
+        super.damage(amount, source);
+      }
+    });
+
+    bench.kit.hit(bench.player, cow, 1, false);
+    double health = cow.health();
+    AbilityDamage.deal(cow, .45, bench.player);
+    assertThat(cow.health()).isLessThan(health);
+    assertThat(cow.hasEffect(SLOWNESS)).isFalse();
+    bench.kit.hit(bench.player, cow, 1, false);
+    assertThat(cow.effect(SLOWNESS).amplifier()).isEqualTo(10);
+  }
 
   @Test
   void threeSpearHitsRootAtTheFirstLevel() {

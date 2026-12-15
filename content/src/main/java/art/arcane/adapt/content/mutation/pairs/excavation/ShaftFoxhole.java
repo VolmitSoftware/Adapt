@@ -4,14 +4,14 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
-import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -36,7 +36,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * hunt you lose you, and after a short wait you meld into the dark. Climbing out ends it.
  */
 public final class ShaftFoxhole extends PairAbility<ShaftFoxhole.Config> {
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private final ShaftLog shafts = new ShaftLog();
   private final Set<UUID> hidden = ConcurrentHashMap.newKeySet();
 
@@ -108,9 +107,7 @@ public final class ShaftFoxhole extends PairAbility<ShaftFoxhole.Config> {
     if (!hidden.add(player.uuid())) {
       return Outcome.MISSED;
     }
-    boolean registered = Declarations.registered();
-    player.addEffect(EffectInstance.of(registered ? AdaptIds.Effects.VEIL : INVISIBILITY, getConfig().meldTicks, 0)
-        .withParticles(false));
+    StealthVeil.apply(player, getConfig().meldTicks, 0);
     for (EntityRef entity : player.world().nearbyEntities(player.location().position(),
         getConfig().loseRadius, getConfig().loseRadius, getConfig().loseRadius)) {
       if (entity instanceof MobRef mob && mob.target() != null
@@ -123,7 +120,11 @@ public final class ShaftFoxhole extends PairAbility<ShaftFoxhole.Config> {
 
   private void reveal(PlayerRef player) {
     if (hidden.remove(player.uuid())) {
-      player.removeEffect(INVISIBILITY);
+      EffectInstance veil = player.effect(StealthFx.hide());
+      if (veil != null && veil.amplifier() == 0 && veil.durationTicks() != EffectInstance.INFINITE
+          && veil.durationTicks() <= getConfig().meldTicks) {
+        player.removeEffect(StealthFx.hide());
+      }
     }
   }
 

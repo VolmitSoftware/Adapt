@@ -25,7 +25,10 @@ public abstract class HoldPoseClientEvents {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
             at = @At("TAIL"), require = 0)
     private void adapt$holdPose(Avatar entity, AvatarRenderState state, float partialTick, CallbackInfo callback) {
-        if (HoldClient.raisesArm(entity.getId())) {
+        if (HoldClient.bracesArms(entity.getId())) {
+            state.rightArmPose = HumanoidModel.ArmPose.CROSSBOW_HOLD;
+            state.leftArmPose = HumanoidModel.ArmPose.CROSSBOW_HOLD;
+        } else if (HoldClient.raisesArm(entity.getId())) {
             if (entity.getMainArm() == HumanoidArm.RIGHT) {
                 state.rightArmPose = HumanoidModel.ArmPose.THROW_TRIDENT;
             } else {

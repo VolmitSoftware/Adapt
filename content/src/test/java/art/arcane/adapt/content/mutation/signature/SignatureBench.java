@@ -113,6 +113,13 @@ public final class SignatureBench {
     platform.scheduler().advance(ticks);
   }
 
+  /** Run the effect frames directly. The normal director ticks on elapsed time, even with a manual scheduler. */
+  public void renderMutationGesture() {
+    for (int tick = 0; tick <= 6; tick++) {
+      adapt.core().getFxDirector().onTick();
+    }
+  }
+
   /** Items of {@code type} in the inventory, the off hand and on the ground. */
   public int count(Id type) {
     int count = 0;

@@ -29,7 +29,7 @@ public final class Wrestler {
     if (victim instanceof PlayerRef) {
       if (AdaptApi.content().adaptation(UnarmedGrapple.ID).orElse(null) instanceof UnarmedGrapple grapple) {
         victim.addEffect(EffectInstance.of(UnarmedPressure.WEAKNESS, (int) Math.max(1L, heldMillis / 50L),
-            grapple.wrestlerWeaknessAmplifier()));
+            grapple.wrestlerWeaknessAmplifier()).withParticles(false));
       }
     } else if (AdaptApi.content().adaptation(UnarmedDisarm.ID).orElse(null) instanceof UnarmedDisarm disarm) {
       disarm.disarmGrabbed(p, victim);

@@ -5,6 +5,12 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -15,8 +21,10 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.UUID;
 
@@ -78,6 +86,11 @@ public final class OverlookPlatform extends PairAbility<OverlookPlatform.Config>
       foundation.blockPower.put(id, refilled);
       HudStatus.charges(id, foundation, refilled, full);
     }
+    cue(player, new FxCue(DiscoveryDeclarations.CUE_OVERLOOK,
+        FxArgs.builder().vector("direction", player.location().direction()).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, fx -> fx
+            .particle(Particles.dust(new Rgb(198, 241, 248), 0.55F), 2, 0, 0.15, 0, 0.24, 0)
+            .sound(Sounds.BLOCK_STONE_PLACE, 0.25F, 1.6F));
     return Outcome.INSTANT;
   }
 

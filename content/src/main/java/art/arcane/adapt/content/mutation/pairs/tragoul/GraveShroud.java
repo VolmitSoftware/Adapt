@@ -8,7 +8,6 @@ import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -16,11 +15,11 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
+import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCorpseExplosion;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -35,7 +34,6 @@ import art.arcane.adapt.platform.value.Rgb;
  * hides you and shakes off the mobs hunting you, as a Smoke Pellet cloud does.
  */
 public final class GraveShroud extends PairAbility<GraveShroud.Config> {
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private static final Rgb GRAVE_GREY = new Rgb(96, 98, 92);
   private static final int PULSE_TICKS = 10;
 
@@ -91,14 +89,14 @@ public final class GraveShroud extends PairAbility<GraveShroud.Config> {
         .onEnter((Field field, EntityRef entity) -> {
           if (entity.uuid().equals(player.uuid())) {
             AdaptApi.scheduler().runEntity(player, () -> {
-              player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withAmbient(true).withParticles(false));
+              StealthVeil.apply(player, ticks, 0);
               StealthSmoke.shakeOff(player, getConfig().shakeRadius);
             });
           }
         })
         .onLeave((Field field, EntityRef entity) -> {
           if (entity.uuid().equals(player.uuid())) {
-            AdaptApi.scheduler().runEntity(player, () -> player.removeEffect(INVISIBILITY));
+            AdaptApi.scheduler().runEntity(player, () -> StealthVeil.endTimed(player, ticks));
           }
         });
     if (StealthFx.openSmoke(this, cloud, spec, getConfig().radius, ticks, StealthFx.smokeTint(GRAVE_GREY), player)
@@ -111,14 +109,13 @@ public final class GraveShroud extends PairAbility<GraveShroud.Config> {
 
   private void pulse(PlayerRef player, Loc cloud) {
     double radius = getConfig().radius;
-    fx(cloud.add(0, 0.6D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.CAMPFIRE_COSY_SMOKE, 8, radius * 0.5D, 0.4D, radius * 0.5D, 0.02D, 0.01D);
+    StealthFx.smokePulse(fx(cloud, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player), radius);
     if (!player.isOnline() || player.isDead() || !player.location().sameWorld(cloud)
         || player.location().distanceSquared(cloud) > radius * radius) {
       return;
     }
     AdaptApi.scheduler().runEntity(player, () -> {
-      player.addEffect(EffectInstance.of(INVISIBILITY, PULSE_TICKS + 5, 0).withAmbient(true).withParticles(false));
+      StealthVeil.apply(player, PULSE_TICKS + 5, 0);
       StealthSmoke.shakeOff(player, getConfig().shakeRadius);
     });
   }

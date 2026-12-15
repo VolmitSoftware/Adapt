@@ -3,8 +3,6 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -50,7 +48,6 @@ public final class HiddenForage extends PairAbility<HiddenForage.Config> {
     }
     player.setFoodLevel(Math.min(20, player.foodLevel() + food));
     player.setSaturation(Math.min(player.foodLevel(), player.saturation() + food));
-    StealthKit.drawIn(use, "growth", null, (FxEmitter fx) -> fx.burst(Particles.VILLAGER_HAPPY, 5, 0.4D));
     return Outcome.INSTANT;
   }
 

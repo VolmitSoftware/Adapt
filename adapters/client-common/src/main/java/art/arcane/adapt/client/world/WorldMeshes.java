@@ -1,6 +1,11 @@
 package art.arcane.adapt.client.world;
 
+import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.FxPiece;
+import art.arcane.adapt.api.fx.SurfaceProfile;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
@@ -42,6 +47,10 @@ public final class WorldMeshes {
     public static final class Mesh {
         private final Id texture;
         private final boolean sprite;
+        private SurfaceProfile profile;
+        private List<FxPiece.Cut> cuts;
+        private Vec3[] ribbon;
+        private Quat rotation;
         private Vec3 center;
         private Vec3 axis = new Vec3(0.0D, 1.0D, 0.0D);
         private double[] radii;
@@ -119,6 +128,12 @@ public final class WorldMeshes {
         /** Blocks a lathe rises along its axis over its {@link #sweep}; a sweep past a full turn winds it into a coil. */
         public Mesh climb(double blocks) {
             this.climb = blocks;
+            return this;
+        }
+
+        /** Cut a decorative surface into uneven panels without changing its outer reach. */
+        public Mesh panels(SurfaceProfile profile) {
+            this.profile = profile;
             return this;
         }
 
@@ -278,14 +293,48 @@ public final class WorldMeshes {
         return new Mesh(texture, true, center, new double[]{width * 0.5D}, new double[]{height * 0.5D}, new double[]{0.0D, 1.0D});
     }
 
+    /** A camera-facing strip along a curved path. Points are offsets from the anchor, with a width at each point. */
+    public static Mesh ribbon(Id texture, Vec3 anchor, Vec3[] points, double[] widths) {
+        if (points.length < 2 || points.length != widths.length) {
+            throw new IllegalArgumentException("A ribbon needs at least two points and a width at each point");
+        }
+        Mesh mesh = new Mesh(texture, false, anchor, widths.clone(), new double[0], new double[0]);
+        mesh.ribbon = points.clone();
+        return mesh;
+    }
+
+    /** One articulated part, in local coordinates about the cue anchor. */
+    public static Mesh piece(Vec3 anchor, FxPiece piece, Transform pose) {
+        return solidPart(anchor, Objects.requireNonNull(piece).cuts(), pose);
+    }
+
+    private static final List<FxPiece.Cut> BOX = List.of(new FxPiece.Cut(Vec3.ZERO, new Vec3(16, 16, 16)));
+
+    public static Mesh box(Vec3 anchor, Transform pose) {
+        return solidPart(anchor, BOX, pose);
+    }
+
+    private static Mesh solidPart(Vec3 anchor, List<FxPiece.Cut> cuts, Transform pose) {
+        Vec3 size = pose.scale();
+        Mesh mesh = new Mesh(CHISEL, false, anchor.add(pose.translation()), new double[]{size.x(), size.y(), size.z()},
+                new double[0], new double[0]);
+        mesh.cuts = cuts;
+        mesh.rotation = pose.leftRotation();
+        return mesh;
+    }
+
     /** Shows {@code mesh} under {@code key} for this tick. */
     public static void show(Object key, Mesh mesh) {
         Entry entry = ENTRIES.computeIfAbsent(key, (Object ignored) -> new Entry());
         long now = clock;
         synchronized (entry) {
             if (entry.shown != now) {
-                entry.previous = entry.shown == now - 1L && comparable(entry.current, mesh) ? entry.current : mesh;
+                entry.previous = entry.shown == now - 1L ? entry.current : null;
                 entry.shown = now;
+            }
+            // A cue can replace its slot twice in one tick, even with a different mesh type.
+            if (entry.previous != null && !comparable(entry.previous, mesh)) {
+                entry.previous = null;
             }
             entry.current = mesh;
         }
@@ -334,7 +383,7 @@ public final class WorldMeshes {
         ENTRIES.clear();
     }
 
-    /** This frame's quads by texture, each batch round the centre of its first mesh; the camera only turns sprites. */
+    /** This frame's quads by texture, each batch round the centre of its first mesh; sprites and ribbons face the camera. */
     public static List<Batch> frame(double cameraX, double cameraY, double cameraZ, float partialTick) {
         if (ENTRIES.isEmpty()) {
             return List.of();
@@ -356,7 +405,11 @@ public final class WorldMeshes {
                 continue;
             }
             Builder builder = builders.computeIfAbsent(mesh.texture, (Id ignored) -> new Builder(mesh.center));
-            if (mesh.sprite) {
+            if (mesh.cuts != null) {
+                solid(builder, mesh);
+            } else if (mesh.ribbon != null) {
+                ribbon(builder, mesh, new Vec3(cameraX, cameraY, cameraZ));
+            } else if (mesh.sprite) {
                 sprite(builder, mesh, cameraX, cameraY, cameraZ);
             } else {
                 lathe(builder, mesh);
@@ -372,14 +425,26 @@ public final class WorldMeshes {
     }
 
     private static boolean comparable(Mesh a, Mesh b) {
-        return a != null && a.sprite == b.sprite && a.texture.equals(b.texture) && a.radii.length == b.radii.length
-                && a.segments == b.segments;
+        return a != null && a.sprite == b.sprite && a.cuts == b.cuts && a.texture.equals(b.texture) && a.radii.length == b.radii.length
+                && (a.ribbon == null) == (b.ribbon == null) && a.segments == b.segments;
     }
 
     private static Mesh blend(Mesh a, Mesh b, double t) {
         Mesh mesh = new Mesh(b.texture, b.sprite, new Vec3(mix(a.center.x(), b.center.x(), t), mix(a.center.y(), b.center.y(), t),
                 mix(a.center.z(), b.center.z(), t)), mix(a.radii, b.radii, t), mix(a.heights, b.heights, t), mix(a.vs, b.vs, t));
         mesh.fades = mix(a.fades, b.fades, t);
+        mesh.profile = b.profile;
+        mesh.cuts = b.cuts;
+        if (b.cuts != null) {
+            mesh.rotation = interpolate(a.rotation, b.rotation, t);
+        }
+        if (b.ribbon != null) {
+            mesh.ribbon = new Vec3[b.ribbon.length];
+            for (int i = 0; i < b.ribbon.length; i++) {
+                Vec3 from = a.ribbon[i];
+                mesh.ribbon[i] = from.add(b.ribbon[i].subtract(from).multiply(t));
+            }
+        }
         mesh.axis = b.axis;
         mesh.segments = b.segments;
         mesh.repeat = mix(a.repeat, b.repeat, t);
@@ -412,6 +477,43 @@ public final class WorldMeshes {
         return mixed;
     }
 
+    private static final Id CHISEL = Id.adapt("textures/fx/chisel.png");
+    // Corner bits select the maximum x, y and z of a cut. Wind each quad outwards.
+    private static final int[][] FACES = {{2, 6, 7, 3}, {4, 0, 1, 5}, {6, 4, 5, 7}, {3, 1, 0, 2}, {2, 0, 4, 6}, {7, 5, 1, 3}};
+    private static final double[] LIGHT = {1, 0.58, 0.86, 0.86, 0.72, 0.72};
+
+    private static Quat interpolate(Quat a, Quat b, double t) {
+        double end = a.x() * b.x() + a.y() * b.y() + a.z() * b.z() + a.w() * b.w() < 0 ? -t : t;
+        double x = (1 - t) * a.x() + end * b.x();
+        double y = (1 - t) * a.y() + end * b.y();
+        double z = (1 - t) * a.z() + end * b.z();
+        double w = (1 - t) * a.w() + end * b.w();
+        double n = Math.sqrt(x * x + y * y + z * z + w * w);
+        return new Quat((float) (x / n), (float) (y / n), (float) (z / n), (float) (w / n));
+    }
+
+    private static void solid(Builder out, Mesh mesh) {
+        Vec3 x = DisplayRig.rotate(mesh.rotation, new Vec3(mesh.radii[0] / 16, 0, 0));
+        Vec3 y = DisplayRig.rotate(mesh.rotation, new Vec3(0, mesh.radii[1] / 16, 0));
+        Vec3 z = DisplayRig.rotate(mesh.rotation, new Vec3(0, 0, mesh.radii[2] / 16));
+        int rgb = mesh.rgb;
+        for (int face = 0; face < FACES.length; face++) {
+            double light = LIGHT[face];
+            int shaded = (color(mesh, 1) & 0xff000000) | ((int) ((rgb >> 16) * light) << 16)
+                    | ((int) (((rgb >> 8) & 255) * light) << 8) | (int) ((rgb & 255) * light);
+            for (FxPiece.Cut cut : mesh.cuts) {
+                for (int i = 0; i < 4; i++) {
+                    int corner = FACES[face][i];
+                    out.vertex(mesh.center.x() - out.originX, mesh.center.y() - out.originY, mesh.center.z() - out.originZ,
+                            x, y, z, ((corner & 1) == 0 ? cut.from().x() : cut.to().x()) - 8,
+                            ((corner & 2) == 0 ? cut.from().y() : cut.to().y()) - 8,
+                            ((corner & 4) == 0 ? cut.from().z() : cut.to().z()) - 8,
+                            i < 2 ? 0 : 1, i == 0 || i == 3 ? 0 : 1, shaded);
+                }
+            }
+        }
+    }
+
     private static void lathe(Builder out, Mesh mesh) {
         Vec3 up = mesh.axis;
         Vec3 side = Math.abs(up.y()) > 0.999D ? new Vec3(1.0D, 0.0D, 0.0D) : unit(new Vec3(up.z(), 0.0D, -up.x()));
@@ -427,8 +529,10 @@ public final class WorldMeshes {
             return;
         }
         for (int segment = 0; segment < segments; segment++) {
-            double share0 = (double) segment / segments;
-            double share1 = (double) (segment + 1) / segments;
+            double gap = mesh.profile == null ? 0 : mesh.profile.gap() * 0.5D;
+            double height = mesh.profile == null ? 1 : mesh.profile.height(segment);
+            double share0 = (segment + gap) / segments;
+            double share1 = (segment + 1 - gap) / segments;
             double a0 = mesh.turn + mesh.sweepFrom + span * share0;
             double a1 = mesh.turn + mesh.sweepFrom + span * share1;
             double f0 = along(mesh, share0);
@@ -451,8 +555,8 @@ public final class WorldMeshes {
                 }
                 double rt = mesh.radii[point];
                 double rb = mesh.radii[point + 1];
-                double ht = mesh.heights[point];
-                double hb = mesh.heights[point + 1];
+                double ht = mesh.heights[point] * height;
+                double hb = mesh.heights[point + 1] * height;
                 double vt = mesh.vs[point] + mesh.v;
                 double vb = mesh.vs[point + 1] + mesh.v;
                 out.vertex(ox, oy, oz, side, front, up, rt * c0, rt * s0, ht + lift0, u0, vt, top0);
@@ -473,6 +577,36 @@ public final class WorldMeshes {
             fade = Math.min(fade, (1.0D - share) / mesh.fadeOut);
         }
         return fade;
+    }
+
+    private static void ribbon(Builder out, Mesh mesh, Vec3 camera) {
+        Vec3 eye = camera.subtract(mesh.center);
+        Vec3 origin = mesh.center.add(-out.originX, -out.originY, -out.originZ);
+        Vec3[] points = mesh.ribbon;
+        Vec3 last = Vec3.ZERO;
+        for (int i = 0; i < points.length; i++) {
+            Vec3 tangent = points[Math.min(i + 1, points.length - 1)].subtract(points[Math.max(i - 1, 0)]);
+            Vec3 side = tangent.cross(eye.subtract(points[i])).normalize();
+            // Looking straight down a bend must not turn the next quad inside out.
+            if (side.lengthSquared() == 0) {
+                side = last;
+            } else if (last.dot(side) < 0) {
+                side = side.multiply(-1);
+            }
+            if (i > 0 && points[i - 1].distanceSquared(points[i]) > 1E-12) {
+                edge(out, mesh, origin, i - 1, last, -1);
+                edge(out, mesh, origin, i, side, -1);
+                edge(out, mesh, origin, i, side, 1);
+                edge(out, mesh, origin, i - 1, last, 1);
+            }
+            last = side;
+        }
+    }
+
+    private static void edge(Builder out, Mesh mesh, Vec3 origin, int index, Vec3 side, int sign) {
+        Vec3 at = origin.add(mesh.ribbon[index]);
+        out.vertex(at.x(), at.y(), at.z(), side, Vec3.ZERO, Vec3.ZERO, sign * mesh.radii[index] * 0.5, 0, 0,
+                sign < 0 ? 0 : 1, (double) index / (mesh.ribbon.length - 1), color(mesh, mesh.fades[index]));
     }
 
     private static void sprite(Builder out, Mesh mesh, double cameraX, double cameraY, double cameraZ) {

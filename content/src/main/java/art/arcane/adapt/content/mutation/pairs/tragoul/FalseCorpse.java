@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
+import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -38,7 +39,6 @@ import java.util.UUID;
  * hunting you turn on it, and your invisibility holds until you strike or its time cap runs out.
  */
 public final class FalseCorpse extends RitesSaveAbility<FalseCorpse.Config> {
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
   /** Tick each player's invisibility from this ability runs out. */
   private final Map<UUID, Long> hidden = playerState();
 
@@ -80,8 +80,7 @@ public final class FalseCorpse extends RitesSaveAbility<FalseCorpse.Config> {
           .withAmbient(true).withParticles(false));
       TragoulCues.layer(player, LayerSpec.of(TragOulDeclarations.LAYER_SPIRIT).forTicks(getConfig().invisibleCapTicks));
     } else {
-      player.addEffect(EffectInstance.of(INVISIBILITY, getConfig().invisibleCapTicks, 0).withAmbient(true)
-          .withParticles(false));
+      StealthVeil.apply(player, getConfig().invisibleCapTicks, 0);
     }
     hidden.put(player.uuid(), AdaptApi.platform().host().currentTick() + getConfig().invisibleCapTicks);
     return Outcome.lasting(player, ticks);
@@ -108,7 +107,7 @@ public final class FalseCorpse extends RitesSaveAbility<FalseCorpse.Config> {
       player.removeEffect(TragOulDeclarations.SPIRIT.id());
       TragoulCues.hideLayer(player, TragOulDeclarations.LAYER_SPIRIT);
     } else {
-      player.removeEffect(INVISIBILITY);
+      StealthVeil.endTimed(player, getConfig().invisibleCapTicks);
     }
   }
 

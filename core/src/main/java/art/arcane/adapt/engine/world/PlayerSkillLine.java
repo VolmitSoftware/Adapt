@@ -23,6 +23,7 @@ import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.fx.FxPresets;
+import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.xp.XpAward;
 import art.arcane.adapt.client.protocol.ToastKind;
@@ -234,7 +235,7 @@ public class PlayerSkillLine {
       Skill<?> levelSkill = p.getServer().getSkillRegistry().getSkill(line);
       PlayerRef player = p.getPlayer();
       if (levelSkill != null && player != null && player.isOnline() && p.takeLevelUpBurst(M.ms())) {
-        FxPresets.levelUpBurst(levelSkill, player, level);
+        FxPresets.levelUpBurst(levelSkill, player, level, levelSkill instanceof MutatedSkill merged ? merged.getPair() : null);
       }
       if (levelSkill != null) {
         notifyLevel(p, levelSkill, level, getKnowledge());

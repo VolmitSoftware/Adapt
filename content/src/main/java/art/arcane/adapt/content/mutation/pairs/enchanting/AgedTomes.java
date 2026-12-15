@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -83,8 +84,7 @@ public final class AgedTomes extends PairAbility<AgedTomes.Config> {
       if (charge.changed()) {
         inventory.setItem(slot, aged);
         EnchantingCues.play(this, player.location(), EnchantingDeclarations.CUE_AGED_TICK, FxArgs.EMPTY,
-            FxPriority.AMBIENT, player, (FxEmitter ignored) -> {
-            });
+            FxPriority.AMBIENT, player, (FxEmitter fallback) -> fallback.only(player).particle(Particles.ENCHANT, 3, 0, 1D, 0, 0.2D, 0.25D));
         if (charge.upgraded() != null) {
           EnchantingEchoes.announce(player, charge.upgraded());
         }

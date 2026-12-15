@@ -41,6 +41,7 @@ import art.arcane.adapt.api.item.MaterialValues;
 import art.arcane.adapt.engine.adaptation.ItemCooldownGroupPort;
 import art.arcane.adapt.engine.adaptation.PlayerStateRegistry;
 import art.arcane.adapt.engine.item.ItemDurability;
+import art.arcane.adapt.engine.mutation.MutationEffects;
 import art.arcane.adapt.engine.potion.AdaptPotionRegistry;
 import art.arcane.adapt.engine.value.MaterialCount;
 import art.arcane.adapt.engine.value.MaterialRecipe;
@@ -69,6 +70,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.util.common.format.C;
 import art.arcane.adapt.util.common.misc.CustomModel;
@@ -663,8 +665,13 @@ final class BridgeServices {
 
     @Override
     public boolean cue(Adaptation<?> source, SoundPalette palette, PlayerRef player, MutationCue cue) {
-      return SkillUpgrades.SOUNDS.cue(player.uuid(), source.getId().toString(), palette, cue,
+      boolean played = SkillUpgrades.SOUNDS.cue(player.uuid(), source.getId().toString(), palette, cue,
           SoundStage.following(source, player));
+      if (played) {
+        Presentation.run("upgrade glint", () -> MutationEffects.activate(source, player, source.getSkill().getColor(),
+            Rgb.of(0xFFE1A0), cue));
+      }
+      return played;
     }
 
     @Override

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -187,7 +188,7 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
     fx(chest, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
         .burst(Particles.END_ROD, 2, 0.05D)
         .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.9F, Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.6F);
-    GearRigs.halo(this, chest, Vec3.UP, 1.0D, 0.3D, GearRigs.STEEL, 6, FxKind.AESTHETIC, defender, GearRigs.EVERYONE);
+    GearRigs.stroke(BrushPath.CUT, this, chest, Vec3.UP, 1.0D, 0.3D, GearRigs.STEEL, 6, FxKind.AESTHETIC, defender, GearRigs.EVERYONE);
   }
 
   private void softenPuff(PlayerRef defender) {

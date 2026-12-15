@@ -213,18 +213,22 @@
     "ticks": 30
    },
    {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
     "verb": "press",
     "hold": [
      "use"
     ],
-    "ticks": 50,
+    "ticks": 1,
     "off": [
      "sneak"
     ]
    },
    {
     "verb": "wait",
-    "ticks": 4
+    "ticks": 7
    },
    {
     "verb": "command",
@@ -233,6 +237,10 @@
    {
     "verb": "command",
     "text": "execute at {actor} if block ~ ~ ~-1 minecraft:tinted_glass run data modify storage adapt:demo wallGlassWitness set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-2 minecraft:tinted_glass run data modify storage adapt:demo wallGlassWitness set value 1b"
    },
    {
     "verb": "press",

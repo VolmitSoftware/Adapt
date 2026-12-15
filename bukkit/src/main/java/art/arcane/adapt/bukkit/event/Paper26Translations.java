@@ -6,6 +6,7 @@ import art.arcane.adapt.platform.event.entity.EntityEquipmentChangedEvent;
 import art.arcane.adapt.platform.event.entity.EntityLungeEvent;
 import art.arcane.adapt.platform.event.entity.ItemTransportingEntityValidateTargetEvent;
 import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
+import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent.EquipmentChange;
 import org.bukkit.entity.LivingEntity;
@@ -27,8 +28,17 @@ final class Paper26Translations {
   }
 
   static List<Translation<?>> all() {
-    return List.of(SMASH_ATTEMPT, LUNGE, EQUIPMENT_CHANGED, TRANSPORT_TARGET, CRAFTED);
+    return List.of(SMASH_ATTEMPT, LUNGE, JAB, EQUIPMENT_CHANGED, TRANSPORT_TARGET, CRAFTED);
   }
+
+  private static final SpearJabs JABS = new SpearJabs();
+
+  static final Translation<io.papermc.paper.event.packet.ClientTickEndEvent> JAB = BukkitTranslations.simple(
+      io.papermc.paper.event.packet.ClientTickEndEvent.class, PlayerAnimationEvent.class, (event, poster) -> {
+        if (JABS.started(event.getPlayer(), event)) {
+          poster.post(new PlayerAnimationEvent(player(event.getPlayer()), PlayerAnimationEvent.Animation.ARM_SWING));
+        }
+      });
 
   static final Translation<io.papermc.paper.event.entity.EntityAttemptSmashAttackEvent> SMASH_ATTEMPT = BukkitTranslations.simple(
       io.papermc.paper.event.entity.EntityAttemptSmashAttackEvent.class, EntityAttemptSmashAttackEvent.class, (event, poster) -> {

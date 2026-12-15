@@ -24,12 +24,6 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPresets;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.Integrations;
@@ -42,6 +36,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRecallHistory.Snapshot;
 import art.arcane.adapt.content.adaptation.rift.RiftBlink;
+import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.item.ChronoTimeBombItem;
 import art.arcane.adapt.content.motion.MotionLedger;
@@ -75,7 +70,6 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
-import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -92,7 +86,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-import art.arcane.adapt.api.declare.Declarations;
 
 public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallConfig> {
   public static final Id ID = Id.adapt("chronos/instant_recall");
@@ -264,12 +257,8 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     if (!BindingRoute.bound()) {
       v.addLore(TextFormat.GRAY + "* " + Text.key("adapt.chronos.instant_recall.blink_priority").resolve());
     }
-    if (getConfig().consumeClock) {
-      v.addLore(TextFormat.RED + "* " + Text.key("adapt.chronos.instant_recall.lore_cost_clock").resolve());
-    }
-    if (getConfig().healthCostFraction > 0) {
-      statLore(v, TextFormat.RED, "* ", Format.pc(getConfig().healthCostFraction, 0), Text.key("adapt.chronos.instant_recall.lore_cost_health"));
-    }
+    statLore(v, TextFormat.RED, "* ", Format.duration(price(getRewindDurationMillis(level)) * 1000L, 1),
+        Text.key("adapt.chronos.instant_recall.lore_bottle"));
     if (BindingRoute.bound()) {
       return;
     }
@@ -284,13 +273,13 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     }
   }
 
-  private long getRewindDurationMillis(int level) {
+  long getRewindDurationMillis(int level) {
     return (long) (getRewindDurationSeconds(level) * 1000D);
   }
 
   private double getRewindDurationSeconds(int level) {
-    double raw = getConfig().baseRewindSeconds + (level * getConfig().rewindSecondsPerLevel);
-    return Math.max(0.25D, Math.min(getConfig().maxRewindSeconds, raw));
+    double raw = getConfig().initialHistorySeconds + (Math.max(0, level - 1) * getConfig().extraHistorySeconds);
+    return Math.max(1D, Math.min(15D, raw));
   }
 
   private long getCooldownMillis(int level) {
@@ -528,10 +517,21 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   }
 
   private Snapshot findSnapshot(PlayerRef p, long rewindMillis) {
-    return history.find(p, rewindMillis);
+    Deque<Snapshot> trail = history.trail(p.uuid());
+    if (trail == null) {
+      return null;
+    }
+    long now = System.currentTimeMillis();
+    long earliest = now - rewindMillis;
+    for (Snapshot sample : trail) {
+      if (sample.timestamp() >= earliest && sample.timestamp() <= now - 250L) {
+        return sample;
+      }
+    }
+    return null;
   }
 
-  private List<Snapshot> buildRewindPath(PlayerRef p, long rewindMillis, Snapshot anchor) {
+  private List<Snapshot> buildRewindPath(PlayerRef p, Snapshot anchor) {
     List<Snapshot> path = new ArrayList<>();
     long now = System.currentTimeMillis();
     path.add(ChronosRecallHistory.snapshotFromPlayer(p, now));
@@ -859,79 +859,21 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
         && !ChronoTimeBombItem.isBindableItem(stack);
   }
 
-  boolean consumeRecallClock(PlayerRef p) {
-    if (!getConfig().consumeClock) {
-      return true;
-    }
-
-    ItemRef main = p.inventory().mainHand();
-    if (isRecallClock(main)) {
-      return payItemCost(p, "clock", AdaptApi.platform().host().items().create(CLOCK), 1, () -> {
-        main.setAmount(main.amount() - 1);
-        p.inventory().setMainHand(main);
-        return true;
-      });
-    }
-
-    ItemRef off = p.inventory().offHand();
-    if (isRecallClock(off)) {
-      return payItemCost(p, "clock", AdaptApi.platform().host().items().create(CLOCK), 1, () -> {
-        off.setAmount(off.amount() - 1);
-        p.inventory().setOffHand(off);
-        return true;
-      });
-    }
-
-    int slot = BindingRoute.vanilla(p, ChronosDeclarations.RECALL) ? -1 : carriedClockSlot(p);
-    if (slot >= 0) {
-      return payItemCost(p, "clock", AdaptApi.platform().host().items().create(CLOCK), 1, () -> {
-        ItemRef carried = p.inventory().item(slot);
-        if (!isRecallClock(carried)) {
-          return false;
-        }
-        carried.setAmount(carried.amount() - 1);
-        p.inventory().setItem(slot, carried);
-        return true;
-      });
-    }
-    return false;
+  /** Each started second of actual history costs twelve seconds, including at Masterwork. */
+  static int price(long elapsedMillis) {
+    return (int) ((Math.min(15_000L, Math.max(0L, elapsedMillis)) + 999L) / 1000L) * 12;
   }
 
-  /** The first inventory slot holding a clock that pays for a recall, any name, or -1. */
-  private int carriedClockSlot(PlayerRef p) {
-    for (int slot = 0; slot < p.inventory().size(); slot++) {
-      if (isRecallClock(p.inventory().item(slot))) {
-        return slot;
-      }
+  boolean payRecall(PlayerRef p, long elapsedMillis) {
+    int seconds = price(elapsedMillis);
+    if (seconds == 0 || !ChronosRestoration.spendCharge(p.inventory(), seconds)) {
+      return false;
     }
-    return -1;
+    addStat(p, "chronos.time-bottle.seconds-spent", seconds);
+    return true;
   }
 
-  void applyRecallHealthCost(PlayerRef p) {
-    double fraction = Math.max(0D, Math.min(1D, getConfig().healthCostFraction));
-    if (fraction <= 0D || p.isDead()) {
-      return;
-    }
-
-    double healthAfter = Math.max(1.0D, p.health() * (1D - fraction));
-    double amount = p.health() - healthAfter;
-    if (amount <= 0D) {
-      return;
-    }
-    payHealthCost(p, "health", (int) Math.ceil(amount), () -> {
-      p.setHealth(Math.max(1D, p.health() - amount));
-      return true;
-    });
-  }
-
-  /** The recall key: a clock carried anywhere is required, and paid when the config consumes one. */
   private void pressed(PlayerRef p) {
-    if (carriedClockSlot(p) < 0 && !hasRecallClockInEitherHand(p)) {
-      if (isRecallEligible(p) && getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS)) {
-        ChronosSoundFX.playClockReject(this, p);
-      }
-      return;
-    }
     attemptRecall(p);
   }
 
@@ -969,7 +911,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     }
 
     int animationTicks = getRewindAnimationTicks();
-    List<Snapshot> path = buildRewindPath(p, rewindMillis, anchor);
+    List<Snapshot> path = buildRewindPath(p, anchor);
     List<Snapshot> animationPath = buildAnimationPath(path, animationTicks);
     if (animationPath.isEmpty()) {
       if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
@@ -978,7 +920,15 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       return false;
     }
 
-    if (!consumeRecallClock(p)) {
+    long elapsed = path.get(0).timestamp() - anchor.timestamp();
+    Loc landing = ChronosRecallHistory.toLocation(anchor, p.world());
+    if (!isSingleWorldPath(path) || !canInteract(p, landing)
+        || !RiftBlinkPath.isSafeDestination(landing, p.height())) {
+      return false;
+    }
+    if (!payRecall(p, elapsed)) {
+      HudStatus.show(p, Text.key("adapt.chronos.instant_recall.shortfall")
+          .withMarkup("cost", Format.duration(price(elapsed) * 1000L, 1)).resolve());
       if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
         ChronosSoundFX.playClockReject(this, p);
       }
@@ -990,6 +940,13 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
           getConfig().masterworkSlowAmplifier);
     }
 
+    List<ChronosRewindTrail.Sample> poses = new ArrayList<>();
+    for (int i = path.size() - 1; i >= 0; i--) {
+      Snapshot step = path.get(i);
+      poses.add(new ChronosRewindTrail.Sample(step.timestamp(), step.worldKey(), step.x(), step.y(), step.z(),
+          step.yaw(), step.pitch(), step.health()));
+    }
+    RewindShadows.play(this, p, poses);
     Snapshot finalSnapshot = animationPath.get(animationPath.size() - 1);
     RecallXPContext xpContext = buildRecallXPContext(animationPath.get(0), finalSnapshot);
     double healthBeforeRecall = p.health();
@@ -1043,7 +1000,6 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     markRecallTeleportSuppressed(id, protectionUntil + ((long) Math.max(0, getConfig().rewindTeleportXpSuppressExtraTicks) * 50L));
     p.addEffect(EffectInstance.of(INVISIBILITY, animationTicks + getConfig().rewindProtectionTicks, 0).withAmbient(true).withParticles(false).withIcon(false));
 
-    FxPresets.chargeRing(this, p.location(), 3);
     if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
       ChronosSoundFX.playRewindStart(this, p);
     }
@@ -1051,7 +1007,6 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     final boolean initialClientCamera = allowClientCamera;
     final EntityRef initialCameraAnchor = cameraAnchor;
     int[] step = {0};
-    Loc[] lastLoc = {p.location()};
     boolean[] clientCameraActive = {initialClientCamera};
     EntityRef[] cameraRef = {initialCameraAnchor};
 
@@ -1087,15 +1042,6 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       Snapshot snapshot = animationPath.get(index);
       Loc destination = ChronosRecallHistory.toLocation(snapshot, p.world());
 
-      if (getConfig().showRewindTraceParticles && lastLoc[0].world() != null && lastLoc[0].sameWorld(destination)) {
-        Loc traceFrom = lastLoc[0].add(0, 1, 0);
-        Loc traceTo = destination.add(0, 1, 0);
-        cue(traceFrom, FxCue.of(ChronosCues.RECALL), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> {
-          cueFx.particle(Particles.END_ROD, 1, traceTo.x() - traceFrom.x(), traceTo.y() - traceFrom.y(), traceTo.z() - traceFrom.z(), 0, 0);
-          ChronosCues.threadRig(this, traceFrom, traceTo, p);
-        });
-      }
-
       boolean movedClient = false;
       if (clientCameraActive[0] && cameraRef[0] != null && cameraRef[0].isValid()) {
         EntityRef target = p.spectatorTarget();
@@ -1127,7 +1073,6 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
         ChronosSoundFX.playRewindStep(this, p, progress);
       }
 
-      lastLoc[0] = destination;
       step[0]++;
 
       if (step[0] >= animationTicks) {
@@ -1275,36 +1220,11 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
 
   private void completeSuccessfulRecall(PlayerRef p, FinalRecall recall, PlayerProfile adaptPlayer) {
     ChronosRecallHistory.applySnapshotState(p, recall.snapshot());
-    applyRecallHealthCost(p);
-
-    Loc bloomAt = p.location().add(0, 1, 0);
-    cue(bloomAt, FxCue.of(ChronosCues.RECALL), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
-        .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
-        .particle(Particles.TOTEM, 26, 0, 0, 0, 0.3D, 0.02D));
-    if (Declarations.registered()) {
-      cue(p, FxCue.of(ChronosCues.RECALL_SHARDS), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> {
-      });
-    } else {
-      emitClockCrack(p);
-    }
+    history.reset(p, p.location());
     if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
       ChronosSoundFX.playRewindFinish(this, p);
     }
     finishSuccessfulRecall(p, recall, adaptPlayer);
-  }
-
-  private void emitClockCrack(PlayerRef p) {
-    ParticleSpec clockCrack = Particles.itemCrack(AdaptApi.platform().host().items().create(CLOCK));
-    timeline(p, FxKind.AESTHETIC, p)
-        .duration(3)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(32)
-        .frame((f, tick, progress) -> {
-          if (tick >= 1) {
-            f.particle(clockCrack, 9, 0, 1.0D, 0, 0.3D, 0.02D);
-          }
-        })
-        .start();
   }
 
   private void finishSuccessfulRecall(PlayerRef p, FinalRecall recall, PlayerProfile adaptPlayer) {
@@ -1487,6 +1407,12 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   @Override
   public void onTick() {
     rides.tick(this::withPlayerThread);
+    // A player can stand still for most of the window and still lose health or start moving at the end.
+    for (PlayerRef player : AdaptApi.platform().host().onlinePlayers()) {
+      if (getLevel(player) > 0 && !rewinding.containsKey(player.uuid())) {
+        withPlayerThread(player, () -> captureSnapshot(player));
+      }
+    }
     long now = System.currentTimeMillis();
     for (UUID id : cooldownReadyNotify.keySet()) {
       PlayerRef p = AdaptApi.platform().host().player(id);

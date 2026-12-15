@@ -1,7 +1,11 @@
 package art.arcane.adapt.content.adaptation.stealth;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.decoy.Decoy;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.viewer.VirtualPlayer;
 
@@ -16,9 +20,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 final class PacketPlayerDecoy {
   private final VirtualPlayer nativePlayer;
+  private final UUID ownerId;
   private final long removeTabAt;
   private final int tabListRemoveDelayTicks;
   private final Map<UUID, PlayerRef> knownViewers;
+  private final Map<EquipmentSlot, ItemRef> held = new ConcurrentHashMap<>();
+  private Hand using;
   private boolean removedFromTab;
   private long lastPositionSyncAt;
   private double lastX;
@@ -27,9 +34,13 @@ final class PacketPlayerDecoy {
   private float lastYaw;
   private float lastPitch;
   private int lookCursor;
+  private int pendingLooks;
+  private float facingYaw = Float.NaN;
+  private float facingPitch = Float.NaN;
 
-  PacketPlayerDecoy(VirtualPlayer nativePlayer, int tabListRemoveDelayTicks) {
+  PacketPlayerDecoy(VirtualPlayer nativePlayer, UUID ownerId, int tabListRemoveDelayTicks) {
     this.nativePlayer = nativePlayer;
+    this.ownerId = ownerId;
     this.removeTabAt = tabRemovalDeadline(System.currentTimeMillis(), tabListRemoveDelayTicks);
     this.tabListRemoveDelayTicks = tabListRemoveDelayTicks;
     this.knownViewers = new ConcurrentHashMap<>();
@@ -47,12 +58,15 @@ final class PacketPlayerDecoy {
     return delayTicks < 0 ? -1L : now + (delayTicks * 50L);
   }
 
-  public void refresh(Loc anchor, boolean onGround, Collection<PlayerRef> trackedViewers, int maxViewers,
-                      int maxViewerAdds, int maxLookUpdates, double eyeHeight) {
-    refreshViewerState(trackedViewers, maxViewers, maxViewerAdds);
+  public void refresh(Loc anchor, Loc ownerEye, boolean onGround, Collection<PlayerRef> trackedViewers, int maxViewers,
+                      int maxViewerAdds, int maxLookUpdates) {
+    // Use the snapshot from the owner's region. The anchor may be on a different region thread.
+    boolean inside = anchor.sameWorld(ownerEye) && Decoy.obscuresView(ownerEye.x() - anchor.x(),
+        ownerEye.y() - anchor.y(), ownerEye.z() - anchor.z());
+    refreshViewerState(trackedViewers, maxViewers, maxViewerAdds, inside);
     tick();
     syncToAnchor(anchor, onGround);
-    lookAtViewers(anchor.add(0, eyeHeight, 0), maxLookUpdates);
+    face(anchor, maxLookUpdates);
   }
 
   private void tick() {
@@ -67,34 +81,69 @@ final class PacketPlayerDecoy {
     removedFromTab = true;
   }
 
-  private void lookAtViewers(Loc origin, int maxUpdates) {
-    List<PlayerRef> viewers = spawnedViewerPlayers();
-    if (viewers.isEmpty()) {
+  // All observers see the same stance, even the owner standing behind a hunter.
+  private void face(Loc origin, int maxUpdates) {
+    if (!Float.isFinite(facingYaw) || Math.abs(origin.yaw() - facingYaw) >= 0.8F
+        || Math.abs(origin.pitch() - facingPitch) >= 0.8F) {
+      facingYaw = origin.yaw();
+      facingPitch = origin.pitch();
+      pendingLooks = knownViewers.size();
+    }
+    if (pendingLooks <= 0) {
       return;
     }
-
-    int updates = Math.min(Math.max(1, maxUpdates), viewers.size());
+    List<PlayerRef> viewers = spawnedViewerPlayers();
+    pendingLooks = Math.min(pendingLooks, viewers.size());
+    if (pendingLooks == 0) {
+      return;
+    }
+    int updates = Math.min(Math.max(1, maxUpdates), pendingLooks);
+    pendingLooks -= updates;
     int start = Math.floorMod(lookCursor, viewers.size());
     for (int offset = 0; offset < updates; offset++) {
       PlayerRef viewer = viewers.get((start + offset) % viewers.size());
-      AdaptApi.scheduler().runEntity(viewer, () -> lookAtViewer(origin, viewer));
+      AdaptApi.scheduler().runEntity(viewer, () -> nativePlayer.look(origin.yaw(), origin.pitch(), viewer));
     }
     lookCursor = (start + updates) % viewers.size();
   }
 
-  private void lookAtViewer(Loc origin, PlayerRef viewer) {
-    Loc to = viewer.eyeLocation();
-    if (!origin.sameWorld(to)) {
+  void hold(Hand hand, ItemRef item) {
+    held.put(hand.slot(), item);
+    for (PlayerRef viewer : spawnedViewerPlayers()) {
+      sendEquipment(viewer, Map.of(hand.slot(), item));
+    }
+  }
+
+  private void sendEquipment(PlayerRef viewer, Map<EquipmentSlot, ItemRef> gear) {
+    AdaptApi.scheduler().runEntity(viewer, () -> nativePlayer.equipment(gear, List.of(viewer)));
+  }
+
+  void use(Hand hand) {
+    if (using == hand) {
       return;
     }
+    Hand previous = using;
+    using = hand;
+    for (PlayerRef viewer : spawnedViewerPlayers()) {
+      sendUse(viewer, previous, hand);
+    }
+  }
 
-    double dx = to.x() - origin.x();
-    double dy = to.y() - origin.y();
-    double dz = to.z() - origin.z();
-    double horizontal = Math.sqrt(dx * dx + dz * dz);
-    float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-    float pitch = (float) Math.toDegrees(-Math.atan2(dy, horizontal));
-    nativePlayer.look(yaw, pitch, viewer);
+  private void sendUse(PlayerRef viewer, Hand previous, Hand current) {
+    AdaptApi.scheduler().runEntity(viewer, () -> {
+      if (previous != null) {
+        nativePlayer.useItem(previous, false, viewer);
+      }
+      if (current != null) {
+        nativePlayer.useItem(current, true, viewer);
+      }
+    });
+  }
+
+  void swing(Hand hand) {
+    for (PlayerRef viewer : spawnedViewerPlayers()) {
+      AdaptApi.scheduler().runEntity(viewer, () -> nativePlayer.swing(hand, viewer));
+    }
   }
 
   private void syncToAnchor(Loc anchor, boolean onGround) {
@@ -140,10 +189,13 @@ final class PacketPlayerDecoy {
     knownViewers.clear();
   }
 
-  private void refreshViewerState(Collection<PlayerRef> trackedViewers, int maxViewers, int maxViewerAdds) {
+  private void refreshViewerState(Collection<PlayerRef> trackedViewers, int maxViewers, int maxViewerAdds, boolean inside) {
     Set<UUID> trackedViewerIds = new HashSet<>();
     for (PlayerRef viewer : trackedViewers) {
       trackedViewerIds.add(viewer.uuid());
+    }
+    if (inside) {
+      trackedViewerIds.remove(ownerId);
     }
     for (Map.Entry<UUID, PlayerRef> entry : knownViewers.entrySet()) {
       PlayerRef viewer = entry.getValue();
@@ -161,7 +213,7 @@ final class PacketPlayerDecoy {
       if (knownViewers.size() >= viewerLimit || remainingAdds <= 0) {
         return;
       }
-      if (!viewer.isOnline() || knownViewers.putIfAbsent(viewer.uuid(), viewer) != null) {
+      if (!trackedViewerIds.contains(viewer.uuid()) || !viewer.isOnline() || knownViewers.putIfAbsent(viewer.uuid(), viewer) != null) {
         continue;
       }
 
@@ -176,6 +228,15 @@ final class PacketPlayerDecoy {
 
   private void spawnFor(PlayerRef viewer) {
     nativePlayer.spawn(viewer);
+    // The native spawn packet contains only the original position and equipment.
+    lastPositionSyncAt = 0L;
+    pendingLooks = knownViewers.size();
+    if (!held.isEmpty()) {
+      sendEquipment(viewer, Map.copyOf(held));
+    }
+    if (using != null) {
+      sendUse(viewer, null, using);
+    }
 
     if (removedFromTab) {
       AdaptApi.scheduler().runEntity(viewer, () -> removeLateViewerFromTab(viewer), Math.max(1, tabListRemoveDelayTicks));

@@ -5,6 +5,7 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.ProjectileSnapshot;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
@@ -13,6 +14,7 @@ import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 /** Projectile; arrows are minecraft:arrow, spectral_arrow and trident. */
@@ -34,6 +36,13 @@ public final class FakeProjectile extends FakeEntity implements ProjectileRef {
 
   public FakeProjectile(Id type, Loc location) {
     super(type, location);
+  }
+
+  /** Model Paper's projectile teleport, which clears motion on arrival. */
+  @Override
+  public CompletableFuture<Boolean> teleport(Loc destination, TeleportCause cause) {
+    setVelocity(Vec3.ZERO);
+    return super.teleport(destination, cause);
   }
 
   public boolean isArrow() {

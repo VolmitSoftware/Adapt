@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.rift;
 
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionAbility;
@@ -83,7 +84,8 @@ public final class RiftBlinkKernel implements MotionAbility {
     Vec3 kept = new Vec3(velocity.x(), 0D, velocity.z()).multiply(Math.max(0D, tuning.scalar(KEEP, 0D)));
     Vec3 carry = direction.multiply(Math.max(0D, tuning.scalar(CARRY, 0.35D))).add(kept);
     int cooldown = (int) Math.max(0D, tuning.scalar(COOLDOWN, 40D));
-    FxCue cue = new FxCue(RiftCues.BLINK, RiftCues.offset(landing.x(), landing.y(), landing.z()));
+    FxCue cue = new FxCue(RiftCues.BLINK, FxArgs.builder().number("dx", landing.x()).number("dy", landing.y())
+        .number("dz", landing.z()).flag("predicted", true).build());
     MotionResult result = MotionResult.blink(aged.withCooldown(cooldown).enter(CARRYING, carry), landing)
         .departedFrom(body.position()).withCue(cue);
     if (aimed && tuning.scalar(TARGET_FACE, 0D) > 0D) {

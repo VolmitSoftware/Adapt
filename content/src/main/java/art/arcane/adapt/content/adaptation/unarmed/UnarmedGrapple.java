@@ -34,7 +34,6 @@ import art.arcane.adapt.api.hold.HoldImpact;
 import art.arcane.adapt.api.hold.HoldPort;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -43,8 +42,6 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.fx.Looks;
-import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -55,8 +52,6 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
@@ -106,6 +101,11 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
     statLore(v, TextFormat.RED, "- ", Format.f(getConfig().exhaustionPerThrow, 1), 3);
   }
 
+  @Handle(priority = EventPriority.LOWEST)
+  public void guardCarrier(EntityDamageByEntityEvent event) {
+    grab.guardCarrier(event);
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.AttackContext attack = resolveAttackContext(e);
@@ -118,7 +118,10 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
       return;
     }
 
-    grab.strike(p, attack.target(), attack.level());
+    if (grab.strike(p, attack.target(), attack.level())) {
+      // The hand closes on the creature instead of punching it away.
+      e.setCancelled(true);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -144,71 +147,48 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
       xp(player, getConfig().xpPerHurl, "grapple");
     }
     addStat(player, "unarmed.grapple.hurled-mobs", 1);
-    if (masterworked(player) && !HoldPort.current().available()) {
-      UnarmedGrab.followLanding(target, getConfig().masterworkMaxFlightTicks, () -> land(player, target));
+    if (!HoldPort.current().available()) {
+      boolean push = masterworked(player);
+      UnarmedGrab.followLanding(target, getConfig().masterworkMaxFlightTicks, () -> land(player, target, push));
     }
   }
 
-  /** The real landing of a held and thrown creature. */
   private void impacted(HoldImpact impact) {
-    if (impact.hold().holder() instanceof PlayerRef player && impact.thrown() instanceof LivingRef target
-        && masterworked(player)) {
-      AdaptApi.scheduler().runEntity(target, () -> land(player, target));
+    if (impact.hold().holder() instanceof PlayerRef player && impact.thrown() instanceof LivingRef target) {
+      boolean push = masterworked(player);
+      AdaptApi.scheduler().runEntity(target, () -> land(player, target, push));
     }
   }
 
-  /** The masterwork landing: a small shockwave around the thrown creature that pushes enemies away. */
-  private void land(PlayerRef player, LivingRef target) {
+  private void land(PlayerRef player, LivingRef target, boolean push) {
+    Fx.cue(this, target, FxCue.of(UnarmedDeclarations.cue("hurl_land")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.particle(Particles.CLOUD, 3, 0, 0.08D, 0, 0.14D, 0.015D)
+            .sound(Sounds.ENTITY_PLAYER_SMALL_FALL, 0.65F, 0.8F));
+    if (!push) {
+      return;
+    }
     int candidateLimit = UnarmedShockwave.candidateLimit(getConfig().masterworkLandingMaxTargets);
-    landing.release(new UnarmedShockwave.Wave(player, target.location(), Vec3.ZERO, getConfig().masterworkLandingRange,
+    landing.push(new UnarmedShockwave.Wave(player, target.location(), Vec3.ZERO, getConfig().masterworkLandingRange,
         getConfig().masterworkLandingForce, getConfig().masterworkLandingUpwardForce, 0D, UnarmedShockwave.FULL_CIRCLE,
         candidateLimit, UnarmedShockwave.affectedLimit(candidateLimit, candidateLimit),
-        UnarmedShockwave.targetFxLimit(candidateLimit), Set.of(player.uuid(), target.uuid())));
+        0, Set.of(player.uuid(), target.uuid())));
   }
 
   static void grabFx(Adaptation<?> owner, PlayerRef p, LivingRef victim) {
-    Loc mob = victim.location().add(0, 1, 0);
     Fx.cue(owner, victim, FxCue.of(UnarmedDeclarations.cue("grab")), FxPriority.COMBAT, FxKind.AESTHETIC, p,
-        (FxEmitter fx) -> fx.particle(Particles.CRIT, 6, 0, 1, 0, 0.3D, 0.05D)
-            .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.0F, 0.7F, Sounds.BLOCK_NOTE_BLOCK_BASEDRUM, 0.4F, 0.8F));
-    if (!HoldPort.current().available()) {
-      Looks.tether(owner, p.eyeLocation().add(0, -0.4D, 0), mob, 10, Rgb.of(0x8B5A2B), FxKind.FUNCTIONAL, p);
-    }
+        (FxEmitter fx) -> fx.chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.7F, 0.7F, Sounds.BLOCK_NOTE_BLOCK_BASEDRUM, 0.3F, 0.8F));
   }
 
-  /** A creature too heavy or too strong to hold. */
   static void strainFx(Adaptation<?> owner, PlayerRef p, LivingRef victim) {
     Fx.cue(owner, victim, FxCue.of(UnarmedDeclarations.cue("strain")), FxPriority.COMBAT, FxKind.AESTHETIC, p,
-        (FxEmitter fx) -> fx.particle(Particles.SMOKE, 6, 0, 1, 0, 0.25D, 0.02D)
-            .sound(Sounds.ENTITY_PLAYER_HURT, 0.6F, 0.6F));
+        (FxEmitter fx) -> fx.sound(Id.minecraft("entity.player.attack.weak"), 0.5F, 0.6F));
   }
 
   static void hurlFx(Adaptation<?> owner, PlayerRef cause, LivingRef target, Vec3 velocity) {
     FxArgs args = FxArgs.builder().vector("velocity", velocity).build();
     Fx.cue(owner, target, new FxCue(UnarmedDeclarations.cue("hurl"), args), FxPriority.COMBAT, FxKind.AESTHETIC, cause,
-        (FxEmitter fx) -> {
-          Loc chest = target.location().add(0, 0.8D, 0);
-          Vec3 behind = velocity.lengthSquared() < 1.0E-6D ? Vec3.ZERO : velocity.normalize().multiply(-1.6D);
-          MotionRigs.gust(owner, target.location(), 0.3D, 1.2D, 7, Rgb.of(0xFFFFFF), FxKind.AESTHETIC, cause);
-          Looks.tetherRig(owner, chest.add(behind.x(), behind.y(), behind.z()), chest, 8, Rgb.of(0xFFFFFF), FxKind.AESTHETIC, cause);
-          fx.particle(Particles.CLOUD, 4, 0, 0.8D, 0, 0.25D, 0.05D).sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.9F, 1.2F);
-        });
-    if (HoldPort.current().available()) {
-      return;
-    }
-    FxTimeline.follow(owner, target, FxKind.AESTHETIC, cause)
-        .duration(6)
-        .priority(FxPriority.TRAIL)
-        .frame((fx, tick, progress) -> fx.particle(Particles.CRIT, 1, 0, 0.2D, 0, 0.05D, 0.0D))
-        .start();
-  }
-
-  static void throwFx(Adaptation<?> owner, PlayerRef player) {
-    FxTimeline.follow(owner, player, FxKind.AESTHETIC, player)
-        .duration(3)
-        .priority(FxPriority.COMBAT)
-        .frame((fx, tick, progress) -> fx.sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.9F, (float) (0.9D + (progress * 0.4D))))
-        .start();
+        (FxEmitter fx) -> fx.particle(Particles.CLOUD, 2, 0, 0.6D, 0, 0.12D, 0.03D)
+            .sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.8F, 1.2F));
   }
 
   int wrestlerWeaknessAmplifier() {
@@ -263,7 +243,7 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
     double masterworkLandingUpwardForce = 0.3;
     @ConfigDoc(value = "Most enemies one masterwork landing shockwave pushes.", impact = "Lower values cap the shockwave in crowds; clamped to 16.")
     int masterworkLandingMaxTargets = 8;
-    @ConfigDoc(value = "Longest a masterwork hurl is followed for its landing, in ticks.", impact = "Higher values catch landings after longer flights.")
+    @ConfigDoc(value = "Longest a hurl is followed for its landing, in ticks.", impact = "Higher values catch landings after longer flights.")
     int masterworkMaxFlightTicks = 60;
     @ConfigDoc(value = "Mastery Wrestler: Weakness amplifier on a grabbed player while held; 0 is Weakness I.", impact = "Higher values weaken held players more.")
     int masteryWrestlerWeaknessAmplifier = 0;

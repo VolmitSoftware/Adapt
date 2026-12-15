@@ -94,15 +94,27 @@
     "prelude": [{"verb": "lookAt", "offset": [0.5, 1.2, -2.0]}],
     "beats": [
       {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 30},
+      {"verb": "press", "hold": ["sneak"], "ticks": 40},
       {"verb": "wait", "ticks": 6},
       {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 14},
-      {"verb": "look", "yaw": 180, "pitch": -8},
-      {"verb": "wait", "ticks": 60}
+      {"verb": "look", "yaw": 180, "pitch": 0},
+      {"verb": "wait", "ticks": 9},
+      {"verb": "command", "text": "execute at {actor} positioned ^ ^0.38 ^0.8 run tag @e[type=minecraft:zombie,distance=..0.34,nbt={OnGround:0b}] add grapple_lifted"},
+      {"verb": "press", "hold": ["sneak", "back"], "ticks": 30},
+      {"verb": "wait", "ticks": 25},
+      {"verb": "command", "text": "execute at {actor} positioned ^ ^0.38 ^0.8 run tag @e[tag=grapple_lifted,distance=..0.36,nbt={OnGround:0b}] add grapple_carried"},
+      {"verb": "wait", "ticks": 10},
+      {"verb": "command", "text": "execute as {actor} at @s if entity @s[nbt={HurtTime:0s,Health:20.0f}] run tag @e[tag=grapple_carried,distance=3..,nbt={OnGround:0b}] add grapple_flying"},
+      {"verb": "wait", "ticks": 35}
     ],
-    "expect": {"sound": "minecraft:entity.player.attack.knockback", "particle": "cloud"}, "maxTicks": 180,
-    "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.grapple.hurled-mobs"], "op": "delta>=", "value": 1, "text": "the sneak grab hurls the zombie"}]
+    "expect": {"sound": "minecraft:entity.player.attack.knockback", "particle": "cloud"}, "maxTicks": 200,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "unarmed.grapple.hurled-mobs"], "op": "delta>=", "value": 1, "text": "the sneak grab hurls the zombie"},
+      {"probe": "command", "command": "execute at {actor} if entity @e[tag=grapple_lifted,distance=..40]", "op": "match", "value": "Test passed", "text": "the zombie lifts off the ground at the player's hands"},
+      {"probe": "command", "command": "execute at {actor} if entity @e[tag=grapple_carried,distance=..40]", "op": "match", "value": "Test passed", "text": "the zombie follows the player's hands while walking backwards"},
+      {"probe": "command", "command": "execute as {actor} if entity @s[nbt={Health:20.0f}]", "op": "match", "value": "Test passed", "text": "the held zombie cannot hit its carrier"},
+      {"probe": "command", "command": "execute at {actor} if entity @e[tag=grapple_flying,distance=5..40,nbt={OnGround:1b}]", "op": "match", "value": "Test passed", "text": "the same zombie flies clear and lands on the ground"}
+    ]
   },
   "adapt:unarmed/iron_fists": {
     "set": "unarmed-fists", "level": 5,
@@ -139,7 +151,7 @@
       {"verb": "press", "hold": ["sneak"], "ticks": 150},
       {"verb": "wait", "ticks": 190}
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.resonate", "particle": "end_rod"}, "maxTicks": 260,
+    "expect": {"sound": "minecraft:block.wool.place", "particle": "white_ash"}, "maxTicks": 260,
     "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.meditation.absorption-gained"], "op": "delta>", "value": 0, "text": "sitting still builds absorption"}]
   },
   "adapt:unarmed/power": {

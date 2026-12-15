@@ -85,9 +85,7 @@ public final class SilentPack extends PairAbility<SilentPack.Config> {
     e.setDamage(e.damage() * (1D + ((getConfig().assassinateMultiplier - 1D) * share)));
     cue(e.entity().location().add(0, 1, 0), new FxCue(StealthDeclarations.cue("assassinate"), FxArgs.builder()
         .vector("direction", use.player().eyeLocation().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
-        (FxEmitter fx) -> fx
-        .burst(Particles.CRIT, 8, 0.3D)
-        .burst(Particles.SMOKE, 4, 0.2D));
+        (FxEmitter fx) -> fx.burst(Particles.CRIT, 2, 0.08D));
     if (bitten.size() > getConfig().maxRememberedBites) {
       bitten.clear();
     }

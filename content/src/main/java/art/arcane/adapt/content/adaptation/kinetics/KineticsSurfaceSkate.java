@@ -11,6 +11,12 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -133,6 +139,12 @@ public class KineticsSurfaceSkate extends SimpleAdaptation<KineticsSurfaceSkate.
       if (braked != null) {
         p.setVelocity(masterworked(p)
             ? skidHop(motion, braked, getConfig().masterworkHopPerSpeed, getConfig().masterworkHopMax) : braked);
+        Vec3 flat = motion.withY(0);
+        if (flat.lengthSquared() > 0.01D) {
+          cue(p, new FxCue(KineticsMotionIds.CUE_SKATE_BRAKE, FxArgs.builder().vector("direction", flat).build()),
+              FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fallback) ->
+                  fallback.particle(Particles.CLOUD, 4, 0, 0.12D, 0, 0.15D, 0.02D));
+        }
       }
     });
   }

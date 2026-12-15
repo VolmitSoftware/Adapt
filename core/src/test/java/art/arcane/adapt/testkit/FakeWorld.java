@@ -1,5 +1,6 @@
 package art.arcane.adapt.testkit;
 
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.entity.ArmorStandStyle;
@@ -576,6 +577,7 @@ public final class FakeWorld implements WorldRef {
   @Override
   public EntityRef spawnArmorStand(Loc location, ArmorStandStyle style, Consumer<EntityRef> prepare) {
     FakeLiving entity = new FakeLiving(Id.minecraft("armor_stand"), location);
+    entity.trait(EntityTrait.ARMOR_STAND);
     armorStandStyles.put(entity.uuid(), style);
     if (prepare != null) {
       prepare.accept(entity);

@@ -9,6 +9,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -31,7 +32,9 @@ import java.util.Map;
 
 /** Kinetics leading Taming, second ability: a Lunge spear jab on your own horse carries the horse with you. */
 public final class MountedLunge extends PairAbility<MountedLunge.Config> {
-  private static final double GROUND_CARRY = 2.2D;
+  // A 0.1-block lift gives the horse three ticks of air drag before ground friction takes over.
+  // A stationary rider on level stone travels about 3.4 blocks per unit of launch speed.
+  private static final double GROUND_CARRY = 3.39D;
   private static final Id LUNGE = Id.minecraft("lunge");
 
   public MountedLunge(MutationSlot slot) {
@@ -63,10 +66,13 @@ public final class MountedLunge extends PairAbility<MountedLunge.Config> {
     PlayerRef p = use.player();
     LivingRef mount = use.target();
     Vec3 look = p.location().direction().withY(0D);
-    if (mount == null || !mount.isValid() || look.lengthSquared() < 1.0E-6D) {
+    if (mount == null || !mount.isValid() || !p.uuid().equals(mount.tameOwner()) || look.lengthSquared() < 1.0E-6D) {
       return Outcome.MISSED;
     }
     double speed = byLevel(getConfig().dashBlocksByLevel, use.level()) / GROUND_CARRY;
+    if (!Double.isFinite(speed) || speed <= 0D) {
+      return Outcome.MISSED;
+    }
     MotionPort port = MotionLedger.port();
     if (port.available()) {
       AccentPort.current().play(mount, AccentPort.Accent.REAR);
@@ -74,13 +80,19 @@ public final class MountedLunge extends PairAbility<MountedLunge.Config> {
       port.charge(p, KineticsMotionIds.KERNEL_MOUNT_LUNGE, 1, 0);
       return Outcome.INSTANT;
     }
-    Vec3 dash = look.normalize().multiply(speed);
-    AdaptApi.scheduler().runEntity(mount, () -> {
-      if (mount.isValid()) {
-        mount.setVelocity(new Vec3(dash.x(), Math.max(0.1D, mount.velocity().y()), dash.z()));
-      }
-    });
-    cue(mount.location(), KineticsKit.cue(KineticsMotionIds.CUE_MOUNT_SURGE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.CLOUD, 8, 0, 0.2D, 0, 0.4D, 0.03D));
+    Vec3 heading = look.normalize();
+    Vec3 dash = heading.multiply(speed).withY(Math.max(0.1D, mount.velocity().y()));
+    if (!p.sendMountMotion(mount, dash)) {
+      AdaptApi.scheduler().runEntity(mount, () -> {
+        if (mount.isValid() && p.uuid().equals(mount.tameOwner())
+            && mount.passengers().stream().anyMatch(passenger -> p.uuid().equals(passenger.uuid()))) {
+          mount.setVelocity(dash);
+        }
+      });
+    }
+    FxCue surge = new FxCue(KineticsMotionIds.CUE_MOUNT_SURGE, KineticsKit.args(this).vector("direction", heading).build());
+    cue(mount.location(), surge, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> fx.particle(Particles.CLOUD, 3, 0, 0.1D, 0, 0.24D, 0.02D));
     return Outcome.INSTANT;
   }
 

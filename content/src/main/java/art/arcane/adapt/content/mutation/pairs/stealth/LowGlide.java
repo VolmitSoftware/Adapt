@@ -4,11 +4,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -138,8 +133,6 @@ public final class LowGlide extends PairAbility<LowGlide.Config> {
     if (use.level() >= getConfig().hiddenFromLevel) {
       cover.hold(player);
     }
-    cue(player.location(), FxCue.of(StealthDeclarations.cue("low_glide")), FxPriority.TRAIL, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.burst(Particles.CLOUD, 4, 0.2D));
     return Outcome.INSTANT;
   }
 

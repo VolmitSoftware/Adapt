@@ -5,9 +5,14 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.HerbalismDeclarations;
@@ -76,7 +81,8 @@ public final class HandBakedMeals extends PairAbility<HandBakedMeals.Config> {
       tally.add(player, e.item().type(), -1);
     }
     HerbalismHungryHippo.feed(player, byLevel(getConfig().bonusByLevel, use.level()));
-    HerbalismHungryHippo.mealFx(this, player, e.item().type(), use.level());
+    HerbalismFidelity.cue(this, player, "hand_baked", FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC,
+        player, fx -> fx.particle(Particles.COMPOSTER, 1, 0.28D, 1.08D, 0.24D, 0D, 0D));
     return Outcome.INSTANT;
   }
 

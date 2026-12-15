@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
@@ -134,7 +135,7 @@ public class BrewingLingering extends SimpleAdaptation<BrewingLingering.Config> 
       cue(loc, FxCue.of(BrewingDeclarations.Cues.LINGERING_CURL), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer,
           (FxEmitter fallback) -> {
             if (!Declarations.registered()) {
-              GearRigs.halo(this, loc.add(0D, 0.3D, 0D), Vec3.UP, 0.4D, 1.0D, GearRigs.WITCH, 10, FxKind.AESTHETIC, brewer, GearRigs.FALLBACK);
+              GearRigs.stroke(BrushPath.WISP, this, loc.add(0D, 0.3D, 0D), Vec3.UP, 0.4D, 1.0D, GearRigs.WITCH, 10, FxKind.AESTHETIC, brewer, GearRigs.FALLBACK);
               timeline(loc, FxKind.AESTHETIC, brewer)
             .duration(6)
             .priority(FxPriority.TRANSITION)

@@ -1,6 +1,10 @@
 package art.arcane.adapt.client.world;
 
+import art.arcane.adapt.api.fx.FxPiece;
+import art.arcane.adapt.api.fx.SurfaceProfile;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +21,41 @@ class WorldMeshesTest {
     @AfterEach
     void clear() {
         WorldMeshes.clear();
+    }
+
+    @Test
+    void sameTickReplacementNeverBlendsARibbonWithThePreviousSprite() {
+        Vec3[] points = {Vec3.ZERO, new Vec3(1, 1, 0), new Vec3(2, 0, 0)};
+        WorldMeshes.show("swing", WorldMeshes.sprite(TEXTURE, Vec3.ZERO, 1, 1));
+        WorldMeshes.tick();
+        WorldMeshes.show("swing", WorldMeshes.sprite(TEXTURE, Vec3.UP, 1, 1));
+        WorldMeshes.show("swing", WorldMeshes.ribbon(TEXTURE, Vec3.ZERO, points, new double[]{.05, .2, .01}));
+        for (float partial : new float[]{0, .5F, 1}) {
+            var frame = WorldMeshes.frame(0, 1, 5, partial);
+            assertEquals(1, frame.size());
+            assertEquals(8 * WorldMeshes.STRIDE, frame.getFirst().vertices().length);
+        }
+        WorldMeshes.tick();
+        WorldMeshes.show("swing", WorldMeshes.ribbon(TEXTURE, Vec3.ZERO, points, new double[]{.05, .2, .01}));
+        WorldMeshes.show("swing", WorldMeshes.sprite(TEXTURE, Vec3.ZERO, 1, 1));
+        assertEquals(4, WorldMeshes.frame(0, 1, 5, .5F).getFirst().colors().length);
+    }
+
+    @Test
+    void ribbonInterpolatesEveryPointAndSharesEdgesThroughTheBend() {
+        for (int i = 0; i < 2; i++) {
+            Vec3[] path = {new Vec3(0, i, 0), new Vec3(1, 1 + i, 0), new Vec3(2, i, 0)};
+            WorldMeshes.show("trail", WorldMeshes.ribbon(TEXTURE, Vec3.ZERO, path, new double[]{0.3, 0.2, 0}));
+            WorldMeshes.tick();
+        }
+        float[] v = WorldMeshes.frame(0, 1, 6, 0.5F).get(0).vertices();
+        int stride = WorldMeshes.STRIDE;
+        assertEquals(8 * stride, v.length);
+        assertEquals(1.5, (v[stride + 1] + v[2 * stride + 1]) * 0.5, 1E-5);
+        for (int i = 0; i < stride; i++) {
+            assertEquals(v[stride + i], v[4 * stride + i]);
+            assertEquals(v[2 * stride + i], v[7 * stride + i]);
+        }
     }
 
     @Test
@@ -282,6 +321,38 @@ class WorldMeshesTest {
             assertEquals(center.x(), batch.originX() + middle[0], 1.0E-5D);
             assertEquals(center.y(), batch.originY() + middle[1], 1.0E-5D);
             assertEquals(center.z(), batch.originZ() + middle[2], 1.0E-5D);
+        }
+    }
+
+    @Test
+    void antipodalRotationsPreserveTheSolidThroughInterpolationAndExpire() {
+        Vec3 size = new Vec3(1, 2, 3);
+        for (Quat rotation : List.of(Quat.IDENTITY, new Quat(0, 0, 0, -1))) {
+            WorldMeshes.show("lip", WorldMeshes.piece(Vec3.ZERO, FxPiece.SEAM,
+                    new Transform(Vec3.ZERO, rotation, size, Quat.IDENTITY)));
+            if (rotation == Quat.IDENTITY) {
+                WorldMeshes.tick();
+            }
+        }
+        WorldMeshes.Batch half = WorldMeshes.frame(0, 0, 4, 0.5F).get(0);
+        assertEquals(FxPiece.SEAM.cuts().size() * 6 * 4, half.colors().length);
+        assertArrayEquals(WorldMeshes.frame(0, 0, 4, 1).get(0).vertices(), half.vertices(), 1E-6F);
+        WorldMeshes.tick();
+        WorldMeshes.tick();
+        assertTrue(WorldMeshes.frame(0, 0, 4, 1).isEmpty());
+    }
+
+    @Test
+    void panelsBreakUpTheRimWithoutAddingQuadsOrCameraDependentNoise() {
+        for (SurfaceProfile profile : SurfaceProfile.values()) {
+            WorldMeshes.show("edge", WorldMeshes.band(TEXTURE, Vec3.ZERO, 3, 0, 1).segments(18).panels(profile));
+            WorldMeshes.Batch band = WorldMeshes.frame(0, 0, 4, 1).get(0);
+            assertEquals(18 * 4, band.colors().length);
+            assertArrayEquals(band.vertices(), WorldMeshes.frame(5, 1, -3, 1).get(0).vertices());
+            assertTrue(profile.gap() > 0 && profile.gap() < 1);
+            for (int i = 0; i < 18; i++) {
+                assertTrue(profile.height(i) > 0 && profile.height(i) <= 1);
+            }
         }
     }
 }

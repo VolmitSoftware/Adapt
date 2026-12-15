@@ -2676,8 +2676,21 @@
     "verb": "command"
    },
    {
-    "ticks": 30,
-    "verb": "wait"
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 1,
+    "ticks": 5
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 28
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
    }
   ],
   "claim": false,

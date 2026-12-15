@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -122,7 +123,7 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
       return;
     }
     if (shifted && port.depth(player) == 0) {
-      returned(player, false);
+      returned(player, false, getConfig().easeTicks);
       return;
     }
     player.setExhaustion(player.exhaustion() + (float) getConfig().exhaustionPerShift);
@@ -249,10 +250,10 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
 
   private void returnHome(PlayerRef player, RestoreReason reason, boolean grace) {
     GravityPort.current().restore(player, reason);
-    returned(player, grace);
+    returned(player, grace, 8);
   }
 
-  private void returned(PlayerRef player, boolean grace) {
+  private void returned(PlayerRef player, boolean grace, int ticks) {
     Shift shift = shift(player);
     long now = System.currentTimeMillis();
     boolean waits = !masterworked(player);
@@ -269,8 +270,12 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
       HudStatus.cooldown(player.uuid(), this, now, getConfig().cooldownMillis);
     }
     setStorage(player, BUDGET_KEY, shift.budgetTicks);
-    cue(player, FxCue.of(GravityDeclarations.CUE_HOME), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player,
-        (FxEmitter fx) -> fx.sound(Sounds.BLOCK_BEACON_DEACTIVATE, 0.5F, 1.4F));
+    cue(player, warp(GravityDeclarations.CUE_HOME, ticks), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player,
+        (FxEmitter fx) -> fx.chord(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.4F, 0.65F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.55F));
+  }
+
+  private static FxCue warp(Id id, int ticks) {
+    return new FxCue(id, FxArgs.builder().integer("ticks", Math.max(1, Math.min(200, ticks))).build());
   }
 
   private void landed(PlayerRef player, Shift shift, FxPriority priority) {
@@ -278,8 +283,8 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
     shift.grace = true;
     shift.airborne = false;
     shift.unsupported = 0.0D;
-    cue(player, FxCue.of(GravityDeclarations.CUE_TURN), priority, FxKind.FUNCTIONAL, player,
-        (FxEmitter fx) -> fx.sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.5F, 1.6F));
+    cue(player, warp(GravityDeclarations.CUE_TURN, getConfig().easeTicks), priority, FxKind.FUNCTIONAL, player,
+        (FxEmitter fx) -> fx.chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.4F, 0.55F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F));
   }
 
   private void refuse(PlayerRef player) {

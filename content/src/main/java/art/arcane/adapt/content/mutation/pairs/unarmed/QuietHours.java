@@ -62,7 +62,8 @@ public final class QuietHours extends MeditationAbility<QuietHours.Config> {
         .integer(HudWidgets.TICKS, (int) Math.max(1L, left / 50L))
         .number(HudWidgets.VALUE, span <= 0L ? 0D : left / (double) span)
         .color(HudWidgets.COLOR, SAND).build());
-    cue(player.location(), FxCue.of(UnarmedDeclarations.cue("quiet_hours")), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+    cue(player.location(), new FxCue(UnarmedDeclarations.cue("quiet_hours"),
+        FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> {
         });
     return true;

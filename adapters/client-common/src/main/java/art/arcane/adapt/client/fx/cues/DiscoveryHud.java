@@ -4,11 +4,14 @@ import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.client.hud.HudVanilla;
 import art.arcane.adapt.client.ui.UiDraw;
+import art.arcane.adapt.client.ui.kit.LegacyText;
 import art.arcane.adapt.platform.value.Id;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -201,7 +204,11 @@ public final class DiscoveryHud {
         String name = species(shown.species());
         draw.text(name, left + 26, top + 4, argb(INK, 255), false);
         if (sketch >= 1.0D) {
-            String bonus = shown.bonus() > 0.0D ? "+" + trim(shown.bonus() * 100.0D) + "%" : "";
+            String bonus = damageBonus(shown.bonus());
+            if (!bonus.isEmpty()) {
+                String label = named("attribute.name.attack_damage", "attack_damage");
+                draw.text(LegacyText.truncate(draw, label, NOTES_WIDTH - 12), left + 6, top + 32, argb(INK, 255), false);
+            }
             draw.text(bonus, left + 26, top + 18, argb(INK_BLUE, 255), false);
             int tick = left + 26 + draw.textWidth(bonus) + 4;
             draw.text("•", tick, top + 18, argb(0x2E8B3A, 255), false);
@@ -358,8 +365,13 @@ public final class DiscoveryHud {
         return out.toString();
     }
 
-    private static String trim(double value) {
-        return value == Math.rint(value) ? String.valueOf((long) value) : String.format(Locale.ROOT, "%.1f", value);
+    /** Field Notes adds flat damage to the hit, including fractional points. */
+    static String damageBonus(double value) {
+        if (!Double.isFinite(value) || value <= 0) {
+            return "";
+        }
+        BigDecimal rounded = BigDecimal.valueOf(value).setScale(3, RoundingMode.HALF_UP);
+        return rounded.signum() == 0 ? "<0.001" : "+" + rounded.stripTrailingZeros().toPlainString();
     }
 
     private static int argb(int rgb, int alpha) {

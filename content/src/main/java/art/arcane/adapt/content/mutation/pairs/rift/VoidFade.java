@@ -1,11 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
-import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -16,8 +14,8 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
+import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -38,7 +36,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class VoidFade extends PairAbility<VoidFade.Config> {
   private static final Id CUE = Id.adapt("rift/void_fade");
 
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private final Map<UUID, Long> fadedUntil = new ConcurrentHashMap<>();
 
   public VoidFade(MutationSlot slot) {
@@ -64,13 +61,11 @@ public final class VoidFade extends PairAbility<VoidFade.Config> {
     PlayerRef player = use.player();
     int ticks = fadeTicks(use.level());
     if (!RiftFidelity.layer(player, RiftFidelity.FADE_LAYER, 0, RiftFidelity.RIFT, ticks)) {
-      player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false).withIcon(false));
+      StealthVeil.apply(player, ticks, 0);
     }
     fadedUntil.put(player.uuid(), System.currentTimeMillis() + (ticks * 50L));
-    cue(use.center(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> {
-      cueFx.burst(Particles.SMOKE, 6, 0.3D);
-      RiftCues.tearRig(this, player.location().add(0D, 1D, 0D), player.eyeLocation().direction(), player, 2D, 0.9D, 14);
-    });
+    cue(use.center(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        fx -> fx.burst(Particles.SMOKE, 1, 0.1D));
     return Outcome.INSTANT;
   }
 
@@ -88,10 +83,7 @@ public final class VoidFade extends PairAbility<VoidFade.Config> {
         RiftFidelity.hideLayer(player, RiftFidelity.FADE_LAYER);
         RiftFidelity.tear(this, player.location().add(0D, 1D, 0D), player);
       }
-      EffectInstance current = player.effect(INVISIBILITY);
-      if (current != null && current.amplifier() == 0 && current.durationTicks() <= fadeTicks(3)) {
-        player.removeEffect(INVISIBILITY);
-      }
+      StealthVeil.endTimed(player, fadeTicks(3));
     }
   }
 

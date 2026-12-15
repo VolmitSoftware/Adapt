@@ -84,7 +84,7 @@ public final class ShadowMend extends PairAbility<ShadowMend.Config> {
       return Outcome.MISSED;
     }
     cue(player.location().add(0D, 1D, 0D), FxCue.of(HunterPairCues.SHADOW_MEND), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter emitter) -> emitter.burst(Particles.HEART, 3, 0.3D));
+        (FxEmitter emitter) -> emitter.only(player).burst(Particles.HEART, 1, 0.08D));
     return Outcome.INSTANT;
   }
 

@@ -3,7 +3,6 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -119,10 +118,10 @@ public final class PearlDecoy extends PairAbility<PearlDecoy.Config> {
     }
     standing.teleport(landing.at().withRotation(from.yaw(), 0F), TeleportCause.PLUGIN);
     cue(from.add(0, 1, 0), FxCue.of(StealthDeclarations.cue("pearl_rift")), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.burst(Particles.REVERSE_PORTAL, 10, 0.3D));
+        (FxEmitter fx) -> fx.burst(Particles.SMOKE, 2, 0.12D));
     Loc arrival = landing.at().add(0, 1, 0);
     cue(arrival, new FxCue(StealthDeclarations.cue("pearl_land"), StealthFx.toward(arrival, from.add(0, 1, 0)).build()),
-        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.PORTAL, 12, 0.4D));
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.SMOKE, 1, 0.09D));
     return Outcome.INSTANT;
   }
 

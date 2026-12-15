@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
@@ -16,6 +17,40 @@ final class MeshArt {
     private static final int LENS_POINTS = 9;
 
     private MeshArt() {
+    }
+
+    /** A tapered strip in local coordinates, with its thickest point near the start. */
+    static void taper(CueKit k, int slot, int tint, double width, double amount, Vec3... knots) {
+        if (amount <= 0) {
+            return;
+        }
+        double[] widths = new double[knots.length];
+        for (int i = 0; i < knots.length; i++) {
+            double t = (double) i / (knots.length - 1);
+            widths[i] = 0.001 + width * Math.min(1, t * 8) * (1 - t * t);
+        }
+        k.mesh(slot, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), knots, widths).tint(tint).alpha(amount));
+    }
+
+    /** Draw an open stroke, feeding the leading edge through the path and thinning both tips. */
+    static WorldMeshes.Mesh stroke(BrushPath path, Id texture, Vec3 center, Vec3 normal, double radius,
+                                   double width, double phase) {
+        Vec3 up = normal.lengthSquared() < 1.0E-8 ? Vec3.UP : normal.normalize();
+        Vec3 side = CueKit.side(up);
+        Vec3 across = side.cross(up);
+        Vec3[] points = new Vec3[13];
+        double[] widths = new double[points.length];
+        double progress = Math.max(0, Math.min(1, phase));
+        double head = 0.38 + 0.62 * Shells.ease(progress * 1.55);
+        double tail = 0.68 * Shells.ease((progress - 0.42) / 0.58);
+        for (int i = 0; i < points.length; i++) {
+            double t = i / (points.length - 1.0);
+            Vec3 p = path.at(tail + (head - tail) * t);
+            points[i] = side.multiply(p.x()).add(up.multiply(p.y())).add(across.multiply(p.z()))
+                    .multiply(Math.max(0.08, radius));
+            widths[i] = Math.max(0.001, Math.min(width, radius * 0.24) * Math.sin(t * Math.PI) * (0.3 + t));
+        }
+        return WorldMeshes.ribbon(texture, center, points, widths);
     }
 
     /** How strong a flourish of {@code ticks} is at {@code age}: full on arrival, eased away over its life. */
@@ -107,18 +142,17 @@ final class MeshArt {
         k.flourish(ticks, (int age) -> {
             double reach = Math.max(0.1D, radius + outward * age);
             double strength = Math.min(Shells.ease((age + 1.0D) / 2.0D), fade(age, ticks));
-            return WorldMeshes.disc(texture, center.add(0.0D, 0.03D, 0.0D), Math.max(0.02D, reach - width), reach)
-                    .segments(Math.max(16, Math.min(64, (int) Math.round(reach * 20.0D))))
-                    .repeat(Math.max(1.0D, Math.round(Math.PI * reach))).turn(age * 0.06D).tint(tint).alpha(strength);
+            return stroke(BrushPath.CUT, texture, center, Vec3.UP, reach, width, (age + 1.0) / ticks)
+                    .tint(tint).alpha(strength);
         });
     }
 
-    /** A shell that swells from {@code from} to {@code to} round {@code center} over {@code ticks} and thins away. */
+    /** A wisp that unfurls from {@code from} to {@code to} round {@code center} over {@code ticks} and thins away. */
     static void pop(CueKit k, Id texture, Vec3 center, double from, double to, int ticks, int tint) {
         k.flourish(ticks, (int age) -> {
             double grown = Shells.ease((age + 1.0D) / ticks);
-            return WorldMeshes.sphere(texture, center, from + (to - from) * grown, 8, 0.0D, 1.0D).segments(16)
-                    .repeat(2.0D).turn(age * 0.1D).tint(tint).alpha(0.85D * fade(age, ticks));
+            return stroke(BrushPath.WISP, texture, center, Vec3.UP, from + (to - from) * grown, 0.16, grown)
+                    .tint(tint).alpha(0.8 * fade(age, ticks));
         });
     }
 

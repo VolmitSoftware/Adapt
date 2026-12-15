@@ -67,7 +67,7 @@ public final class SmokeWall extends SmokeAbility<SmokeWall.Config> {
       if (wall.center().sameWorld(to) && crosses(from.position(), to.position(), wall.center().position(), wall.radius())) {
         e.setDamage(e.damage() * (1D - wall.cut()));
         cue(to, FxCue.of(StealthDeclarations.cue("pellet_burst")), FxPriority.COMBAT, FxKind.AESTHETIC, null,
-            (FxEmitter fx) -> fx.burst(Particles.SMOKE, 4, 0.2D));
+            (FxEmitter fx) -> fx.burst(Particles.SMOKE, 1, 0.08D));
         return;
       }
     }

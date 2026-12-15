@@ -6,7 +6,6 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.world.BlockScan;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
-import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -96,7 +95,6 @@ final class TrapLift {
     Id type = block.type();
     block.setType(Id.minecraft("air"), false);
     ItemRef item = AdaptApi.platform().host().items().create(item(type));
-    UnarmedFx.flyIn(item, block.center(), player);
     for (ItemRef left : player.inventory().addItem(item)) {
       player.world().dropItem(block.center().position(), left);
     }

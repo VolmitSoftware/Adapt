@@ -488,11 +488,11 @@
     "text": "a landed Running Bench stamps its cooldown"
    },
    {
-    "command": "attribute {actor} minecraft:armor modifier value get adaptbuff:adapt/mutated/crafting/adapt/agility/signature/third_held",
+    "command": "data get storage adapt:demo bench",
     "op": "match",
     "probe": "command",
     "text": "the sprinting craft banked Running Bench's own 4 armor on top of Armor Up",
-    "value": "is 4(\\.0+)?\\b"
+    "value": "contents: 4\\b"
    }
   ],
   "beats": [
@@ -550,6 +550,10 @@
    {
     "ticks": 4,
     "verb": "wait"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo bench int 1 run attribute {actor} minecraft:armor modifier value get adaptbuff:adapt/mutated/crafting/adapt/agility/signature/third_held"
    },
    {
     "action": "click",
@@ -2636,7 +2640,7 @@
     "verb": "click"
    },
    {
-    "ticks": 14,
+    "ticks": 17,
     "verb": "wait"
    },
    {
@@ -2644,7 +2648,7 @@
     "verb": "click"
    },
    {
-    "ticks": 14,
+    "ticks": 17,
     "verb": "wait"
    },
    {
@@ -2687,7 +2691,10 @@
    "data modify storage adapt:demo slow set value 0b",
    "execute at {actor} run setblock ~ ~ ~1 minecraft:crafting_table",
    "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
-   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Tags:[\"demo_target\"]}"
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Tags:[\"demo_target\"]}",
+   "attribute @e[tag=demo_target,limit=1] minecraft:max_health base set 100",
+   "attribute @e[tag=demo_target,limit=1] minecraft:knockback_resistance base set 1",
+   "data merge entity @e[tag=demo_target,limit=1] {Health:100.0f}"
   ],
   "prelude": [
    {
@@ -5863,11 +5870,11 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "effect clear {actor} minecraft:speed",
+    "command": "execute if data entity {actor} active_effects[{id:\"minecraft:speed\"}]",
     "op": "match",
     "probe": "command",
     "text": "eating the hunted meat gave a burst of Speed",
-    "value": "Removed effect Speed"
+    "value": "Test passed"
    }
   ],
   "beats": [
@@ -5936,7 +5943,7 @@
     "op": "match",
     "probe": "command",
     "text": "after the table closes the actor, who had stopped while it was open, moves on at least a third of a block",
-    "value": "has ([3-9]\\d|\\d{3,}) \\[rwy\\]"
+    "value": "has (3[4-9]|[4-9]\\d|\\d{3,}) \\[rwy\\]"
    }
   ],
   "beats": [
@@ -5949,11 +5956,11 @@
      "forward",
      "sprint"
     ],
-    "ticks": 52,
+    "ticks": 29,
     "verb": "press"
    },
    {
-    "ticks": 52,
+    "ticks": 25,
     "verb": "wait"
    },
    {
@@ -6021,7 +6028,8 @@
    "item replace entity {actor} hotbar.0 with minecraft:crafting_table 1",
    "scoreboard objectives add rwz dummy",
    "scoreboard objectives add rwy dummy",
-   "scoreboard players reset {actor} rwy"
+   "scoreboard players reset {actor} rwy",
+   "effect give {actor} minecraft:speed 15 1 true"
   ],
   "prelude": [
    {
@@ -8134,11 +8142,11 @@
     "text": "the ability lands and stamps its cooldown"
    },
    {
-    "command": "effect clear {actor} minecraft:water_breathing",
+    "command": "execute if data entity {actor} active_effects[{id:\"minecraft:water_breathing\"}]",
     "op": "match",
     "probe": "command",
     "text": "the sea ration gave water breathing",
-    "value": "Removed effect Water Breathing"
+    "value": "Test passed"
    }
   ],
   "beats": [
@@ -8928,11 +8936,18 @@
     "text": "a landed Skull Mask stamps its cooldown when a zombie is turned away from targeting you"
    },
    {
-    "command": "execute at {actor} if entity @e[type=minecraft:zombie,tag=sm,distance=6..]",
+    "command": "data get storage adapt:demo masked",
     "op": "match",
     "probe": "command",
-    "text": "the zombie eight blocks away never noticed you and stayed out in the open, where an unmasked zombie would have closed in",
-    "value": "Test passed"
+    "text": "the zombie stays at least six blocks away from the masked player",
+    "value": "contents: 1b"
+   },
+   {
+    "command": "data get storage adapt:demo pursued",
+    "op": "match",
+    "probe": "command",
+    "text": "the zombie has no target on the masked player",
+    "value": "contents: 0b"
    }
   ],
   "beats": [
@@ -9095,6 +9110,14 @@
    {
     "ticks": 50,
     "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,tag=sm,distance=6..] run data modify storage adapt:demo masked set value 1b",
+    "verb": "command"
+   },
+   {
+    "text": "execute as @e[type=minecraft:zombie,tag=sm] on target if entity @s[name={actor}] run data modify storage adapt:demo pursued set value 1b",
+    "verb": "command"
    }
   ],
   "claim": false,
@@ -9111,10 +9134,12 @@
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/stealth/third"
   ],
   "level": 3,
-  "maxTicks": 506,
+  "maxTicks": 760,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:rotten_flesh 8",
-   "item replace entity {actor} hotbar.1 with minecraft:bone_block 1"
+   "item replace entity {actor} hotbar.1 with minecraft:bone_block 1",
+   "data modify storage adapt:demo masked set value 0b",
+   "data modify storage adapt:demo pursued set value 0b"
   ],
   "prelude": [
    {

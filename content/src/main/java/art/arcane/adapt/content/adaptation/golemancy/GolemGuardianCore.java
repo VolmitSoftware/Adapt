@@ -400,7 +400,7 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
     stances.put(golem.uuid(), now);
     double yaw = Math.toDegrees(Math.atan2(threat.location().z() - golem.location().z(), threat.location().x() - golem.location().x()));
     cue(golem, new FxCue(GolemancyDeclarations.CUE_GUARD_STANCE, FxArgs.builder().number("yaw", yaw).number("height", golem.height()).build()), FxPriority.COMBAT,
-        FxKind.AESTHETIC, null, (FxEmitter emitter) -> emitter.ring(Particles.CRIT, 0.6D, 10, 0.05D).chord(Sounds.ENTITY_IRON_GOLEM_STEP, 0.6F, 0.7F, Sounds.ITEM_SHIELD_BLOCK, 0.4F, 0.8F));
+        FxKind.AESTHETIC, null, (FxEmitter emitter) -> emitter.particle(Particles.CRIT, 3, 0, 0.05D, 0, (0.6D) * 0.24, 0.012).chord(Sounds.ENTITY_IRON_GOLEM_STEP, 0.6F, 0.7F, Sounds.ITEM_SHIELD_BLOCK, 0.4F, 0.8F));
   }
 
   private static void alert(GolemHandle handle) {

@@ -66,7 +66,7 @@ public final class FeatherboundBoots extends PairAbility<FeatherboundBoots.Confi
       shocks.shock(use.player().location(), new ShockSpec(1.5D + feather * 0.25D, 0.15D, 4, use.player()));
     }
     EnchantingCues.play(this, use.player().location(), EnchantingDeclarations.CUE_FEATHER_LAND,
-        FxArgs.builder().id("p", AdaptParticles.GUST.type()).integer("count", 4 + feather * 2).build(),
+        FxArgs.builder().flag("cushion", true).id("p", AdaptParticles.GUST.type()).integer("count", 4 + feather * 2).build(),
         FxPriority.TRANSITION, use.player(), (FxEmitter fx) -> fx
             .particle(Particles.CLOUD, 8, 0, 0.1D, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;

@@ -84,7 +84,7 @@ public final class NerveStrike extends PairAbility<NerveStrike.Config> {
     }
     cue(victim.location().add(0D, victim.height(), 0D), FxCue.of(UnarmedDeclarations.cue("nerve")), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
         (FxEmitter fx) -> fx
-        .particle(Particles.SCULK_SOUL, 4, 0.2D, 0.2D, 0.2D, 0.02D, 0D));
+        .particle(Particles.CRIT, 1, 0D, 0D, 0D, 0.08D, 0.004D));
     return Outcome.INSTANT;
   }
 

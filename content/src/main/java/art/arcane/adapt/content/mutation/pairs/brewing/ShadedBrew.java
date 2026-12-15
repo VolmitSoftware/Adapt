@@ -95,7 +95,7 @@ public final class ShadedBrew extends PairAbility<ShadedBrew.Config> {
     }
     cue(use.center(), FxCue.of(BrewingDeclarations.Cues.SHADE_SMOKE), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(),
         (FxEmitter fallback) -> fallback
-        .particle(Particles.SQUID_INK, 6, 0.3D, 0.3D, 0.3D, 0D, 0D));
+        .particle(Particles.SMOKE, 1, 0, 0.25D, 0, 0.08D, 0.003D));
     return Outcome.INSTANT;
   }
 

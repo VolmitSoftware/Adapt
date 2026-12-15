@@ -193,6 +193,40 @@ class PackSceneTest {
   }
 
   @Test
+  void endingDuringLaunchCancelsGrowthAndClosesOnce() throws Exception {
+    run("", () -> {
+      PackScene scene = PackScene.open(owner, new Loc(world, 0D, 64D, 0D), 16D, 40, FxKind.AESTHETIC, null, 0.6D);
+      scene.part(PackLook.SAND, null, Vec3.ZERO, new Vec3(4, 4, 4), Quat.IDENTITY, 0);
+      scene.start(6, 10);
+      scene.end(10, 0.15D);
+      int before = scheduled.size();
+      scene.end(10, 0.15D);
+      // Skip the lifetime guard and run the pending launch before the fade callbacks.
+      for (Runnable task : List.copyOf(scheduled).subList(1, before)) {
+        task.run();
+      }
+      assertThat(scheduled).hasSize(before);
+      assertThat(scene.closed()).isTrue();
+      verify(displays.get(0), never()).setInterpolationDuration(6);
+    });
+  }
+
+  @Test
+  void aStationaryShellChecksForViewersWithoutResendingItsPose() throws Exception {
+    run("", () -> {
+      PackScene scene = PackScene.open(owner, new Loc(world, 0D, 64D, 0D), 16D, 40, FxKind.AESTHETIC, null, 0.6D);
+      scene.part(PackLook.SAND, null, Vec3.ZERO, new Vec3(4, 4, 4), Quat.IDENTITY, 0);
+      scene.start(6, 10);
+      scheduled.get(1).run();
+      loaded.add(plain.uuid());
+      scheduled.get(2).run();
+      verify(core.getPlatform().viewers()).showEntity(plain, displays.get(0));
+      verify(displays.get(0), never()).setInterpolationDuration(10);
+      scene.close();
+    });
+  }
+
+  @Test
   void aFlourishGivesTheHolderOneModelAndThePlainPlayerTheBlocks() throws Exception {
     run("", () -> SigilRig.ring(owner, new Loc(world, 0D, 64D, 0D), FxKind.AESTHETIC, null, Id.minecraft("sand"), 10, 0.5D, 3D, 10));
 

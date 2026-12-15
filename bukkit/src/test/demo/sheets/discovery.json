@@ -155,8 +155,7 @@
       }
     ],
     "expect": {
-      "sound": "minecraft:ui.toast.challenge_complete",
-      "particle": "totem_of_undying"
+      "visual": "The journal sketches the new species and shows its banked bonus on the modded client."
     },
     "maxTicks": 200,
     "assert": [{"probe": "snapshot", "path": ["stats", "discovery.field-notes.species"], "op": "delta>=", "value": 1, "text": "killing a new species banks a field note"}]
@@ -251,6 +250,10 @@
     ],
     "beats": [
       {
+        "verb": "command",
+        "text": "execute at {actor} run setblock ~ ~ ~-6 minecraft:chest[facing=south]"
+      },
+      {
         "verb": "wait",
         "ticks": 20
       },
@@ -283,7 +286,7 @@
       }
     ],
     "expect": {
-      "visual": "Three chests and a spawner ahead of the actor light up with glowing outlines while it faces them, fade after it turns away, and light up again when it turns back."
+      "visual": "Four chests and a spawner ahead of the actor light up with glowing outlines while it faces them, fade after it turns away, and light up again when it turns back."
     },
     "maxTicks": 330,
     "assert": [{"probe": "snapshot", "path": ["stats", "discovery.keen-eye.glimmers"], "op": "delta>=", "value": 1, "text": "a chest in view gets a glimmer"}]
@@ -507,7 +510,8 @@
     "set": "discovery-frontier",
     "level": 5,
     "pre": [
-      "adapt clear stats player={actor}"
+      "adapt clear stats player={actor}",
+      "execute at {actor} run fillbiome ~-8 ~-4 ~-42 ~7 ~7 ~-12 minecraft:cherry_grove"
     ],
     "prelude": [
       {
@@ -523,26 +527,26 @@
     "beats": [
       {
         "verb": "wait",
-        "ticks": 10
+        "ticks": 12
       },
       {
         "verb": "keys",
         "hold": [
           "forward"
         ],
-        "ticks": 110
+        "ticks": 112
       },
       {
         "verb": "wait",
-        "ticks": 40
+        "ticks": 75
       }
     ],
     "expect": {
-      "sound": "minecraft:entity.player.levelup",
-      "particle": "dust"
+      "visual": "The modded client names Cherry Grove on the first crossing."
     },
     "maxTicks": 250,
-    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.trailblazer.discoveries"], "op": "delta>=", "value": 1, "text": "walking into new ground counts a first visit"}]
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.trailblazer.discoveries"], "op": "delta>=", "value": 1, "text": "walking into new ground counts a first visit"},
+               {"probe": "command", "command": "execute at {actor} if biome ~ ~ ~ minecraft:cherry_grove", "op": "match", "value": "Test passed", "text": "the player reached the new biome on foot"}]
   },
   "adapt:discovery/unity": {
     "set": "arena", "level": 7,

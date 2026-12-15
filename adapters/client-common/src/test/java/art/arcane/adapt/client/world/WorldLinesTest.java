@@ -5,9 +5,12 @@ import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.platform.value.Vec3;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WorldLinesTest {
     private static ClientMark mark(FxFrame.Mark.Kind kind, Vec3 a, Vec3 b) {
@@ -17,6 +20,38 @@ class WorldLinesTest {
     private static ClientMark mark(FxFrame.Mark.Kind kind, Vec3 a, Vec3 b, boolean throughWalls) {
         return new ClientMark(new FxFrame.Mark("c", "k", kind, a, b, FxFrame.NO_ENTITY, null, 0x00FF00, 1.0F, 1.0F,
                 false, throughWalls, 0), Long.MAX_VALUE);
+    }
+
+    @Test
+    void lavaReadingKeepsTheSameShoresAsTheCrestTravels() {
+        var crossing = new ClientMark(new FxFrame.Mark("adapt:mutated/discovery/adapt/nether/signature/third",
+                "crossing", FxFrame.Mark.Kind.LINE, new Vec3(5, 56, 2), new Vec3(11, 56, 2),
+                FxFrame.NO_ENTITY, null, 0xFF8C1E, 1, 1, false, true, 100), 5000);
+        var a = new ArrayList<double[]>();
+        var b = new ArrayList<double[]>();
+        WorldLines.crossing(a, crossing, crossing.bounds(), 0);
+        WorldLines.crossing(b, crossing, crossing.bounds(), 800);
+        assertEquals(24, WorldLines.of(List.of(crossing), List.of()).size());
+        assertEquals(5, a.getFirst()[0]);
+        assertEquals(11, a.getLast()[3]);
+        assertEquals(56, b.getLast()[4]);
+        assertNotEquals(a.get(11)[4], b.get(11)[4]);
+        assertTrue(b.stream().allMatch(segment -> Math.abs(segment[5] - 2) < .15 && segment[4] < 56.25));
+    }
+
+    @Test
+    void emberEyeOnlyLiftsAShortWispFromTreasure() {
+        var lines = new ArrayList<double[]>();
+        for (int color : new int[]{0xFFCD46, 0xAA5A3C, 0xFFBE28}) {
+            var ore = new ClientMark(new FxFrame.Mark("adapt:mutated/discovery/adapt/nether/signature/first",
+                    "target", FxFrame.Mark.Kind.BOX, Vec3.ZERO, new Vec3(1, 1, 1),
+                    FxFrame.NO_ENTITY, null, color, 1, 1, false, true, 220), 11000);
+            WorldLines.ember(lines, ore, ore.bounds(), 200);
+            assertEquals(color == 0xFFCD46 ? 0 : 2, lines.size());
+            lines.clear();
+            WorldLines.ember(lines, ore, ore.bounds(), 1100);
+            assertTrue(lines.isEmpty());
+        }
     }
 
     @Test

@@ -5,7 +5,7 @@ import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.component.SwingAnimation;
 
-/** Swings of client stand-ins, which never tick on their own. */
+/** Limb animations of client stand-ins, which never tick on their own. */
 final class StandSwing {
     private StandSwing() {
     }
@@ -14,7 +14,8 @@ final class StandSwing {
         stand.swing(hand, SwingAnimation.DEFAULT, false);
     }
 
-    static void step(RemotePlayer stand) {
+    static void step(RemotePlayer stand, float speed) {
+        stand.walkAnimation.update(speed, 0.4F, 1.0F);
         ((LivingSwingAccess) stand).adapt$swingState().tick();
     }
 }

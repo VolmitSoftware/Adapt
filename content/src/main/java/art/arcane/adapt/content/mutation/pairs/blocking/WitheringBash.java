@@ -4,7 +4,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -56,9 +55,10 @@ public final class WitheringBash extends ShieldAbility<WitheringBash.Config> {
     int ticks = byLevel(getConfig().ticksPerPieceByLevel, use.level()) * pieces;
     target.addEffect(EffectInstance.of(WITHER, ticks, 0));
     GuardFx.layer(target, LayerSpec.of(BlockingDeclarations.LAYER_WITHER).forTicks(ticks));
-    GuardFx.shock(target.location(), 2.0D, 0.5D, use.player());
-    cue(target.location().add(0, target.height() * 0.6D, 0), new FxCue(BlockingDeclarations.CUE_WITHER_BASH, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
-        .particle(Particles.SMOKE, 10, 0, 0.3D, 0.4D, 0.3D, 0.02D));
+    FxArgs args = FxArgs.builder().vector("direction", target.location().position().subtract(use.player().location().position()))
+        .number("height", target.height()).build();
+    GuardFx.cue(this, target, BlockingDeclarations.CUE_WITHER_BASH, args, FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback.particle(Particles.SMOKE, 3, 0, target.height() * 0.6D, 0, 0.15D, 0.01D));
     return Outcome.lasting(target, ticks);
   }
 

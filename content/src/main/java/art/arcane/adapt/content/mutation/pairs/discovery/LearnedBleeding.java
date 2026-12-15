@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -19,6 +22,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Discovery leading Trag'oul, second ability: against species you have a Field Notes bonus on, Soul Siphon heals you
@@ -26,8 +30,9 @@ import art.arcane.adapt.platform.value.Id;
  */
 public final class LearnedBleeding extends PairAbility<LearnedBleeding.Config> {
   private final TragoulSiphon siphon = new TragoulSiphon(this, playerState(), this::extraHealPercent,
-      (int level) -> getConfig().healCapPerSecond, (PlayerRef player, double healed) -> {
-  });
+      (int level) -> getConfig().healCapPerSecond, (PlayerRef player, double healed) ->
+          fx(player, FxPriority.AMBIENT, FxKind.AESTHETIC, player).only(player)
+              .particle(Particles.dustTransition(Rgb.of(0xBA2140), Rgb.of(0xFFD982), 0.6F), 3, 0, 1D, 0, 0.23D, 0.015D));
 
   public LearnedBleeding(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fermented_spider_eye"));

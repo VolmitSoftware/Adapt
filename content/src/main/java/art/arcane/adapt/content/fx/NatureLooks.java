@@ -9,6 +9,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.SurfaceProfile;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
@@ -88,7 +89,7 @@ public final class NatureLooks {
     int grow = Math.max(3, life * 2 / 5);
     rig.later(2, () -> {
       for (int index = 0; index < plants.size(); index++) {
-        rig.pose(plants.get(index), plantPose(index, count, radius, 0.55D + 0.15D * ((index * 7) % 3) / 2D), grow);
+        rig.pose(plants.get(index), plantPose(index, count, radius, 0.72D * SurfaceProfile.LEAVES.height(index)), grow);
       }
     });
     int fade = Math.max(3, life / 3);
@@ -309,6 +310,7 @@ public final class NatureLooks {
   /** Plant {@code index} of {@code count} standing at {@code radius}, turned so neighbours do not line up. */
   private static Transform plantPose(int index, int count, double radius, double size) {
     double angle = (Math.PI * 2D * index) / count;
+    radius *= 0.5D + 0.5D * SurfaceProfile.LEAVES.height(index);
     Vec3 at = new Vec3(Math.cos(angle) * radius, 0D, Math.sin(angle) * radius);
     return DisplayRig.pinned(at, yaw(index * GOLDEN), new Vec3(size, size, size), BASE);
   }

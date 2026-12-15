@@ -122,7 +122,7 @@ public final class EnchantBreaker extends PairAbility<EnchantBreaker.Config> {
     }
     AdaptApi.scheduler().runEntity(target, () -> restore(target, held), ticks, () -> broken.remove(target.uuid(), held));
     cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE_SHATTER, KineticsKit.args(this).integer("pieces", taken.size()).number("height", target.height()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
-        .particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.6D, 0.2D));
+        .particle(Particles.WITCH, 2, .23, .55, 0, .08, .02));
     return Outcome.lasting(target, ticks);
   }
 

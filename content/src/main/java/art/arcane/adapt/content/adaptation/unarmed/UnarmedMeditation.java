@@ -45,7 +45,6 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -61,7 +60,6 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Map;
@@ -272,8 +270,7 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
       double fill = cap <= 0 ? 1.0D : Math.min(1.0D, (absorption + gained) / cap);
       cue(current.add(0, 1.1D, 0), new FxCue(UnarmedDeclarations.cue("meditation"),
               FxArgs.builder().number("fill", fill).entity("player", player.uuid()).build()), FxPriority.AMBIENT,
-          FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.column(Particles.END_ROD, 2, 1.0D)
-              .particle(Particles.ENCHANT, 3, 0, 0, 0, 0.4D, 0.04D)
+          FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.particle(Particles.WAX_ON, 1, 0, -0.34D, 0, 0.23D, 0D)
               .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, (float) (1.4D + (fill * 0.3D))));
       xpSilent(player, getConfig().xpPerPulse, "meditation");
       addStat(player, "unarmed.meditation.absorption-gained", gained);
@@ -370,10 +367,12 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
     HudStatus.toggle(id, this, true);
 
     Loc settle = p.location().add(0, 0.1D, 0);
-    cue(settle, FxCue.of(UnarmedDeclarations.cue("meditation_settle")), FxPriority.TRANSITION,
+    cue(settle, new FxCue(UnarmedDeclarations.cue("meditation_settle"),
+        FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.TRANSITION,
         FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
-          MotionRigs.gust(this, settle, 1.2D, 0.5D, 16, Rgb.of(0x96E8D6), FxKind.AESTHETIC, p);
-          fallback.sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.4F, 1.2F);
+          fallback.particle(Particles.WHITE_ASH, 1, -0.39D, 0.68D, 0.15D, 0D, 0D)
+              .particle(Particles.WHITE_ASH, 1, 0.44D, 0.45D, -0.16D, 0D, 0D)
+              .sound(Sounds.BLOCK_WOOL_PLACE, 0.25F, 0.87F);
         });
   }
 

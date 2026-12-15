@@ -34,7 +34,32 @@ public enum PackLook {
   STAR("star"), IMPACT("impact"), GLYPH("glyph"), RIFT_TEAR("rift_tear"), RIFT_CRACK("rift_crack"), FRACTURE("fracture"),
   BEAM("beam"), BOLT("bolt"), TETHER("tether"), STREAK("streak"), STRAND("strand"), RIFT_THREAD("rift_thread"),
   FLAME("flame"), SOUL_FLAME("soul_flame"), RIPPLE("ripple"), CRACK("crack"),
-  RANGE_CURTAIN("range_curtain"), RANGE_EDGE("range_edge"), RANGE_CORNER("range_corner");
+  RANGE_CURTAIN("range_curtain"), RANGE_EDGE("range_edge"), RANGE_CORNER("range_corner"),
+  FLIGHT_AGILITY("flight_agility"),
+  FLIGHT_ARCHITECT("flight_architect"),
+  FLIGHT_AXES("flight_axes"),
+  FLIGHT_BLOCKING("flight_blocking"),
+  FLIGHT_BREWING("flight_brewing"),
+  FLIGHT_CHRONOS("flight_chronos"),
+  FLIGHT_CRAFTING("flight_crafting"),
+  FLIGHT_DISCOVERY("flight_discovery"),
+  FLIGHT_ENCHANTING("flight_enchanting"),
+  FLIGHT_EXCAVATION("flight_excavation"),
+  FLIGHT_GOLEMANCY("flight_golemancy"),
+  FLIGHT_HERBALISM("flight_herbalism"),
+  FLIGHT_HUNTER("flight_hunter"),
+  FLIGHT_KINETICS("flight_kinetics"),
+  FLIGHT_NETHER("flight_nether"),
+  FLIGHT_PICKAXE("flight_pickaxe"),
+  FLIGHT_RANGED("flight_ranged"),
+  FLIGHT_RIFT("flight_rift"),
+  FLIGHT_SEABORNE("flight_seaborne"),
+  FLIGHT_STEALTH("flight_stealth"),
+  FLIGHT_SWORDS("flight_swords"),
+  FLIGHT_TAMING("flight_taming"),
+  FLIGHT_TRAGOUL("flight_tragoul"),
+  FLIGHT_UNARMED("flight_unarmed"),
+  FRAGMENT("fragment"), PLATE("plate"), SHARD("shard"), SEAM("seam"), STRUT("strut");
 
   /** How many weaker copies every model has, for fading out in steps. */
   public static final int FADES = 2;

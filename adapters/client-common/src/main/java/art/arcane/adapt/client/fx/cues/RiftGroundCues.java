@@ -48,9 +48,8 @@ final class RiftGroundCues {
         k.sound("minecraft:block.bubble_column.upwards_inside", 0.6D, 1.0D);
     }
 
-    /** Levitation lets go: one ribbon ring cinches round the feet. */
     private static void descent(CueKit k) {
-        RiftArt.ring(k, k.at(0.0D, 0.1D, 0.0D), 0.6D, -0.05D);
+        RiftFolds.DESCENT.play(k, k.at(0.0D, 0.1D, 0.0D), 0.6D);
         k.sound("minecraft:block.amethyst_block.break", 0.5D, 1.7D);
     }
 
@@ -104,9 +103,8 @@ final class RiftGroundCues {
         }
     }
 
-    /** A sprint winds the gate up: one eye ring races out across the ground. */
     private static void gateSprint(CueKit k) {
-        RiftArt.ring(k, k.at(0.0D, 0.02D, 0.0D), 0.5D, 0.14D);
+        RiftFolds.GATE_SPRINT.play(k, k.at(0.0D, 0.02D, 0.0D), 1.1);
         k.sound("minecraft:item.trident.riptide_1", 0.3D, 1.6D);
     }
 
@@ -116,9 +114,8 @@ final class RiftGroundCues {
         k.sound("minecraft:block.glass.break", 0.5D, 1.3D);
     }
 
-    /** The landing pad spreads: a ring of tear edges at the pad's {@code radius}. */
     private static void landingPad(CueKit k) {
-        RiftArt.ring(k, k.at(0.0D, -0.05D, 0.0D), k.number("radius", 1.3D), 0.03D);
+        RiftFolds.LANDING_PAD.play(k, k.at(0.0D, -0.05D, 0.0D), k.number("radius", 1.3D));
         k.sound("minecraft:block.glass.place", 0.6D, 1.2D);
     }
 
@@ -128,7 +125,7 @@ final class RiftGroundCues {
     }
 
     /**
-     * The void magnet: on engage (with {@code radius}) one ring of motes at the pull radius drawing in; on each pull
+     * The void magnet: on engage (with {@code radius}) a loose end snaps inward; on each pull
      * only a quiet pickup, since the flying items are the read.
      */
     private static void magnet(CueKit k) {
@@ -137,7 +134,7 @@ final class RiftGroundCues {
             k.sound("minecraft:entity.item.pickup", 0.25D, 1.4D);
             return;
         }
-        RiftArt.ring(k, k.at(0.0D, 0.1D, 0.0D), radius, -radius * 0.1D);
+        RiftFolds.MAGNET.play(k, k.at(0.0D, 0.1D, 0.0D), radius);
         k.sound("minecraft:block.beacon.power_select", 0.4D, 1.5D);
     }
 
@@ -152,15 +149,13 @@ final class RiftGroundCues {
         k.sound("minecraft:entity.experience_orb.pickup", 0.3D, 0.8D);
     }
 
-    /** An ore is taglocked: a thread loop wraps it. */
     private static void oreTaglock(CueKit k) {
-        RiftArt.ring(k, k.anchor(), 0.62D, -0.01D);
+        RiftFolds.ORE_TAGLOCK.play(k, k.anchor(), 0.62D);
         k.sound("minecraft:block.respawn_anchor.charge", 0.4D, 1.5D);
     }
 
-    /** A pet steps through after you: a ground tear ring cinches at its feet. */
     private static void packStep(CueKit k) {
-        RiftArt.ring(k, k.at(0.0D, 0.05D, 0.0D), 0.7D, -0.03D);
+        RiftFolds.PACK_STEP.play(k, k.at(0.0D, 0.05D, 0.0D), 0.7D);
         k.sound("minecraft:entity.enderman.teleport", 0.35D, 1.6D);
     }
 
@@ -184,9 +179,8 @@ final class RiftGroundCues {
         }
     }
 
-    /** A pearl banks off a block: a small eye ring splashes out with a few shards. */
     private static void pearlBank(CueKit k) {
-        RiftArt.ring(k, k.anchor(), 0.25D, 0.06D);
+        RiftFolds.PEARL_BANK.play(k, k.anchor(), .46);
         RiftArt.fling(k, k.anchor(), Vec3.UP, 70.0D, 3, 0.05D, 0.1D);
         k.sound("minecraft:block.slime_block.hit", 0.5D, 1.4D);
     }
@@ -216,10 +210,9 @@ final class RiftGroundCues {
         k.sound("minecraft:block.ender_chest.open", 0.25D, 1.7D);
     }
 
-    /** A blink hits as a predator: an amber ring and an amber slash across the target. */
     private static void predatorBlink(CueKit k) {
         Vec3 at = k.anchor();
-        MeshArt.ring(k, MeshArt.BAND, at, 0.4D, 0.08D, 0.16D, 8, RiftArt.AMBER.packed());
+        RiftFolds.PREDATOR_BLINK.play(k, at, .74, RiftArt.AMBER.packed());
         RiftArt.slash(k, at.add(0.0D, 0.2D, 0.0D), k.look(), 0.7D, 120.0D, RiftArt.AMBER.packed());
         k.sound("minecraft:entity.player.attack.crit", 0.6D, 1.2D);
     }
@@ -228,7 +221,7 @@ final class RiftGroundCues {
     private static void quickGate(CueKit k) {
         Vec3 feet = k.anchor();
         RiftArt.streak(k, feet, feet.add(0.0D, 2.1D, 0.0D));
-        RiftArt.ring(k, feet.add(0.0D, 0.02D, 0.0D), 0.7D, -0.05D);
+        RiftFolds.QUICK_GATE.play(k, feet.add(0.0D, 0.02D, 0.0D), 0.7D);
         k.sound("minecraft:block.respawn_anchor.charge", 0.4D, 1.8D);
     }
 

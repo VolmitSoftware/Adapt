@@ -19,6 +19,12 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.fx.ChronosBind;
+import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -63,8 +69,8 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Vec3;
 
+import art.arcane.adapt.platform.value.Vec3;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -77,6 +83,11 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
   public static final PlayerPreference<CommonPreferences.Toggle> EGG = CommonPreferences.toggle("egg", Text.key("adapt.chronos.preferences.chronostemporalecho.egg"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> ENDER_PEARL = CommonPreferences.toggle("ender-pearl", Text.key("adapt.chronos.preferences.chronostemporalecho.ender-pearl"), CommonPreferences.Toggle.ON);
 
+  public static final PlayerPreference<CommonPreferences.Toggle> MELEE = CommonPreferences.toggle("melee",
+      Text.key("adapt.chronos.temporal_echo.melee"), CommonPreferences.Toggle.ON);
+  private static final Id CLOCK = Id.minecraft("clock");
+  private static final int SWING_TICKS = 5;
+  private static final int RETURN_TICKS = 40;
   private static final Id ARROW_TYPE = Id.minecraft("arrow");
   private static final Id SNOWBALL_TYPE = Id.minecraft("snowball");
   private static final Id EGG_TYPE = Id.minecraft("egg");
@@ -105,7 +116,7 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, ARROW, SNOWBALL, EGG, ENDER_PEARL);
+    return List.of(CommonPreferences.ENABLED, MELEE, ARROW, SNOWBALL, EGG, ENDER_PEARL);
   }
 
   @Override
@@ -113,6 +124,95 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
     statLore(v, Format.duration(getEchoDelayTicks(level) * 50D, 1), 1);
     statLore(v, Format.pc(getEchoVelocityFactor(level), 0), 2);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownMillis(level), 1), 3);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent event) {
+    if (event.isCancelled() || event.cause() != DamageCause.ENTITY_ATTACK || event.finalDamage() <= 0) {
+      return;
+    }
+    var hit = resolveMeleeContext(event, item -> true);
+    if (hit == null || !preferenceEnabled(hit.attacker(), MELEE)) {
+      return;
+    }
+    PlayerRef p = hit.attacker();
+    LivingRef target = hit.target();
+    long cooldown = getCooldownMillis(hit.level());
+    if (!cooldowns.isReady(p.uuid(), cooldown)) {
+      return;
+    }
+    Loc from = p.location();
+    var offhand = p.inventory().offHand();
+    if (p.isSneaking() && offhand != null && CLOCK.equals(offhand.type())) {
+      Loc mark = target.location();
+      if (!canReturn(p, target, mark)) {
+        return;
+      }
+      if (AdaptApi.scheduler().runEntity(target, () -> returnTarget(p, target, mark), RETURN_TICKS)) {
+        cooldowns.mark(p.uuid(), Math.max(12000L, cooldown));
+        fx(mark, FxPriority.COMBAT, FxKind.FUNCTIONAL, p).particle(Particles.REVERSE_PORTAL, 3, 0, 0.4, 0, 0.15, 0.03);
+      }
+      return;
+    }
+    double amount = event.damage() * Math.min(1D, Math.max(0D, getConfig().meleeShare));
+    if (!(amount > 0) || !Double.isFinite(amount)) {
+      return;
+    }
+    if (AdaptApi.scheduler().runEntity(target, () -> strike(p, target, from, amount), SWING_TICKS)) {
+      cooldowns.mark(p.uuid(), cooldown);
+      RewindShadows.swing(this, p, from, hit.mainHand(), SWING_TICKS);
+    }
+  }
+
+  private boolean stillHostile(PlayerRef p, LivingRef target, Loc origin) {
+    return AdaptApi.scheduler().owns(p) && target.isValid() && !target.isDead()
+        && resolveDelayedEchoLevel(p) > 0 && preferenceEnabled(p, MELEE)
+        && origin.sameWorld(target.location()) && origin.sameWorld(p.location())
+        && canDamageTarget(p, target);
+  }
+
+  private void strike(PlayerRef p, LivingRef target, Loc from, double amount) {
+    if (!stillHostile(p, target, from) || target.location().distanceSquared(from) > 25
+        || p.location().distanceSquared(from) > 25 || !p.hasLineOfSight(target)) {
+      return;
+    }
+    double before = target.health() + target.absorption();
+    AbilityDamage.deal(target, amount, p);
+    if (target.health() + target.absorption() < before) {
+      rewardEchoHit(p);
+      if (!target.isDead() && !(target instanceof PlayerRef) && masterworked(p)
+          && target.effect(ChronosTime.slowEffect()) != null) {
+        ChronosRoot.root(target, getConfig().masterworkRootTicks, getConfig().masterworkRootAmplifier);
+        ChronosAberrantTouch.rootFx(this, target, ChronosBind.ECHO, p);
+      }
+    }
+  }
+
+  private boolean canReturn(PlayerRef p, LivingRef target, Loc mark) {
+    return target.vehicle() == null && target.passengers().isEmpty() && target.width() <= 0.9
+        && canInteract(p, mark) && canInteract(p, target.location())
+        && (!(target instanceof PlayerRef other) || canInteract(other, mark))
+        && RiftBlinkPath.isSafeDestination(mark, target.height());
+  }
+
+  private void returnTarget(PlayerRef p, LivingRef target, Loc mark) {
+    if (!stillHostile(p, target, mark) || target.location().distanceSquared(mark) > 144
+        || p.location().distanceSquared(mark) > 144 || target.location().distanceSquared(mark) < 0.25
+        || !canReturn(p, target, mark)) {
+      return;
+    }
+    Loc left = target.location();
+    target.teleport(mark, TeleportCause.PLUGIN).thenAccept(ok -> {
+      if (Boolean.TRUE.equals(ok)) {
+        AdaptApi.scheduler().runEntity(target, () -> {
+          if (target.isValid() && target.location().sameWorld(mark)) {
+            target.setFallDistance(0);
+            target.setVelocity(Vec3.ZERO);
+            fx(left, FxPriority.COMBAT, FxKind.FUNCTIONAL, p).particle(Particles.REVERSE_PORTAL, 4, 0, 0.7, 0, 0.2, 0.05);
+          }
+        });
+      }
+    });
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -186,7 +286,7 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
     if (projectile.shooter() instanceof PlayerRef shooter) {
       if (!(target instanceof PlayerRef) && masterworked(shooter) && target.effect(ChronosTime.slowEffect()) != null) {
         ChronosRoot.root(target, getConfig().masterworkRootTicks, getConfig().masterworkRootAmplifier);
-        ChronosAberrantTouch.rootFx(this, target);
+        ChronosAberrantTouch.rootFx(this, target, ChronosBind.ECHO, shooter);
       }
       AdaptApi.scheduler().runEntity(shooter, () -> rewardEchoHit(shooter));
     }
@@ -343,7 +443,7 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
     ENDER_PEARL
   }
 
-  @ConfigDescription("Replays your last projectile action shortly after firing at reduced power.")
+  @ConfigDescription("A shade repeats a melee hit or projectile. Sneak-hit with an offhand clock to pull the target back after two seconds.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Masterworked: ticks an echo roots a creature already under slowed time.", impact = "Higher values hold it in place longer.")
     int masterworkRootTicks = 20;
@@ -361,6 +461,8 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
     double maxEchoVelocityFactor = 0.92;
     @ConfigDoc(value = "Controls Cooldown Millis Base for the Chronos Temporal Echo adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double cooldownMillisBase = 5000;
+    @ConfigDoc(value = "Fraction of the original melee damage repeated by a shade.", impact = "0 disables shade strikes, 1 repeats the full hit.")
+    double meleeShare = 0.45;
     @ConfigDoc(value = "Controls Cooldown Millis Factor for the Chronos Temporal Echo adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double cooldownMillisFactor = 2600;
     @ConfigDoc(value = "Controls Xp Per Echo for the Chronos Temporal Echo adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

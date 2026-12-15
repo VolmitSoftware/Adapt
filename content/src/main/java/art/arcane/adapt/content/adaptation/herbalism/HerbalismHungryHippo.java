@@ -25,7 +25,6 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -33,7 +32,6 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -41,7 +39,6 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Set;
 
@@ -136,7 +133,7 @@ public class HerbalismHungryHippo extends SimpleAdaptation<HerbalismHungryHippo.
     feed(p, bonus);
     addStat(p, "herbalism.hungry-hippo.bonus-saturation", bonus);
     xp(p, 5);
-    mealFx(this, p, food, level);
+    // Eating already supplies the animation and sound. Iron Stomach alone marks a golden meal.
     if (masterworked(p)) {
       AdaptApi.scheduler().runEntity(p, () -> {
         p.removeEffect(HUNGER);
@@ -157,23 +154,13 @@ public class HerbalismHungryHippo extends SimpleAdaptation<HerbalismHungryHippo.
 
   public static void mealFx(Adaptation<?> owner, PlayerRef p, Id food, int level) {
     boolean bigMeal = food.equals(GOLDEN_APPLE) || food.equals(ENCHANTED_GOLDEN_APPLE) || food.equals(GOLDEN_CARROT);
-    double radius = Math.min(2.5D, 0.9D + (level * 0.18D));
-    Rgb ringColor = bigMeal ? new Rgb(255, 205, 70) : new Rgb(120, 220, 90);
-    FxArgs.Builder args = FxArgs.builder().number("radius", radius).color("ring", ringColor);
-    if (bigMeal) {
-      args.id("glint", AdaptParticles.XP_GLINT.type());
+    if (!bigMeal) {
+      return;
     }
-    HerbalismFidelity.cue(owner, p.location(), "hippo_meal", args.build(), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter emitter) -> {
-          NatureLooks.creepRig(owner, p.location(), 0.3D, radius * 0.6D, 16, NatureLooks.carpet(ringColor),
-              FxKind.AESTHETIC, p);
-          emitter.particle(Particles.COMPOSTER, 3, 0, 0.4D, 0, 0.25D, 0.03D)
-              .chord(Sounds.BLOCK_POINTED_DRIPSTONE_LAND, 1F, 0.25F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.4F);
-          if (bigMeal) {
-            emitter.particle(Particles.WAX_ON, 4, 0, 0.6D, 0, 0.5D, 0.02D)
-                .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F);
-          }
-        });
+    HerbalismFidelity.cue(owner, p.location(), "hippo_meal", FxArgs.builder().flag("golden", true).build(),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
+            .particle(Particles.WAX_ON, 1, 0.27D, 1.08D, 0.22D, 0D, 0D)
+            .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.13F, 1.62F));
   }
 
   @ConfigDescription("Consuming food gives you more saturation.")

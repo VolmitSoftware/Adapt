@@ -5,11 +5,6 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -20,7 +15,6 @@ import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -114,8 +108,6 @@ public final class GroundedGhost extends PairAbility<GroundedGhost.Config> {
     if (LayerPort.current().showing(player, AdaptIds.Layers.STEALTH_GHOST_PLATES)) {
       UnarmedFx.layer(player, AdaptIds.Layers.STEALTH_GHOST_PLATES, FULL_PLATES, BRACED, 0, null);
     }
-    cue(player.location(), FxCue.of(StealthDeclarations.cue("grounded_brace")), FxPriority.TRAIL, FxKind.AESTHETIC,
-        player, (FxEmitter fx) -> fx.ring(Particles.CRIT, 0.6D, 8, 0.05D));
     return Outcome.INSTANT;
   }
 

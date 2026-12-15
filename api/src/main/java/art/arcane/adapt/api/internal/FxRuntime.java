@@ -36,6 +36,11 @@ public interface FxRuntime {
   /** A cue that follows {@code entity}; inactive when no viewer's client can play it. */
   FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause);
 
+  /** An optional pose or other enhancement that has no vanilla fallback to coordinate. */
+  default FxAttach attachForClients(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause) {
+    return FxAttach.NONE;
+  }
+
   /** As {@link #attach}, on {@code player} and sent to their client alone. */
   FxAttach attachOwn(ContentComponent owner, PlayerRef player, FxCue cue, FxKind kind);
 

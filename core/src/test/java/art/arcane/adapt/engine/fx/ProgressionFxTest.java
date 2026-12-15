@@ -48,7 +48,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * The level-up cue's fallback: a rune ring and rising band of glass block displays with no item displays, particles or
+ * The level-up cue's fallback: two shooting stars made of block displays with no item displays, particles or
  * sound, off with its switch or the player's preference; outside FULL a small dust stand-in instead of any display.
  * A viewer whose client loaded the pack gets the pack's models in place of the glass.
  */
@@ -103,10 +103,10 @@ class ProgressionFxTest {
   }
 
   @Test
-  void aLevelUpDrawsARuneRingAndBandOfGlassWithNoItemsParticlesOrSound() throws Exception {
+  void plainLevelUpUsesOnlyBlockDisplays() throws Exception {
     burst("");
 
-    verify(world, times(28)).spawnBlockDisplay(any(Loc.class), any(BlockStateRef.class), any());
+    verify(world, times(24)).spawnBlockDisplay(any(Loc.class), any(BlockStateRef.class), any());
     verify(world, never()).spawnItemDisplay(any(Loc.class), any(ItemRef.class), any());
     verifyNoParticles();
     verify(player, never()).playSound(any(Loc.class), any(Id.class), any(SoundCategory.class), anyFloat(), anyFloat());
@@ -118,7 +118,7 @@ class ProgressionFxTest {
 
     burst("");
 
-    verify(world, times(4)).spawnItemDisplay(any(Loc.class), any(ItemRef.class), any());
+    verify(world, times(24)).spawnItemDisplay(any(Loc.class), any(ItemRef.class), any());
     verify(world, never()).spawnBlockDisplay(any(Loc.class), any(BlockStateRef.class), any());
     verifyNoParticles();
   }

@@ -2,17 +2,11 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.adaptation.chronos.ChronosHourglassGuard;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.engine.data.WorldDataPort;
 import art.arcane.adapt.engine.xp.XpProvenance;
-import art.arcane.adapt.platform.entity.TeleportCause;
-import art.arcane.adapt.platform.event.entity.DamageCause;
-import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
-import art.arcane.adapt.platform.event.entity.FinalDamage;
-import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -50,17 +44,14 @@ class RewoundEarthProvenanceTest {
   @Test
   void restoredGroundCountsAsPlaced() {
     bench.ability("chronos", "excavation", AbilitySlot.SECOND, 1);
+    new RecallKitBench(bench).mark();
     bench.world.set(new BlockPos(2, SignatureBench.Y, 0), FakeBlockState.of("dirt"));
     BlockRef dug = bench.world.blockAt(2, SignatureBench.Y, 0);
     bench.breakBlock(dug);
     bench.world.set(new BlockPos(2, SignatureBench.Y, 0), FakeBlockState.of("air"));
-    bench.player.inventory().addItem(new FakeItem(Id.minecraft("dirt"), 1));
+    bench.player.inventory().setItem(3, new FakeItem(Id.minecraft("dirt"), 1));
 
-    bench.adapt.post(new EntityDamageEvent(bench.player, DamageCause.MAGIC, Id.minecraft("magic"), 0.1D,
-        FinalDamage.IDENTITY));
-    ChronosHourglassGuard.DEATH_SAVE.activate(bench.player, System.currentTimeMillis(), 60_000L);
-    bench.adapt.post(new PlayerTeleportEvent(bench.player, bench.player.location(), bench.player.location(),
-        TeleportCause.PLUGIN));
+    new RecallKitBench(bench).recall();
     bench.advance(40);
 
     assertThat(dug.type().path()).isEqualTo("dirt");

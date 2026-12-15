@@ -7,7 +7,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -98,7 +98,7 @@ public final class BurglarsPick extends PairAbility<BurglarsPick.Config> {
       return Outcome.MISSED;
     }
     cue(block.center(), FxCue.of(StealthDeclarations.cue("pry")), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(),
-        (FxEmitter fx) -> fx.burst(Particles.WAX_OFF, 6, 0.3D));
+        (FxEmitter fx) -> fx.sound(Sounds.BLOCK_TRIPWIRE_DETACH, 0.28F, 0.9F));
     TrapLift.lift(use.player(), block);
     return Outcome.INSTANT;
   }

@@ -267,8 +267,7 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     }
     airJumpSpent.put(id, true);
     flow(p, "air-jump");
-    p.setVelocity(p.velocity().withY(AgilityHighJump.launchVelocity(getConfig().masterworkAirJumpHeight)));
-    p.setFallDistance(0F);
+    AgilityHighJump.airJump(p, getConfig().masterworkAirJumpHeight);
     fx(p.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .burst(Particles.CLOUD, 6, 0.15D)
         .sound(Sounds.ENTITY_PHANTOM_FLAP, 0.5F, 1.4F);

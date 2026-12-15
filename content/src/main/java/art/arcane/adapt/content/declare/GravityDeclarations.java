@@ -41,10 +41,10 @@ public final class GravityDeclarations {
     for (Binding binding : BINDINGS) {
       declarations.binding(binding);
     }
-    declarations.cue(CUE_TURN, CueSource.data());
+    declarations.cue(CUE_TURN, CueSource.renderer());
     declarations.cue(CUE_REFUSE, CueSource.data());
     declarations.cue(CUE_WARN, CueSource.data());
-    declarations.cue(CUE_HOME, CueSource.data());
+    declarations.cue(CUE_HOME, CueSource.renderer());
     declarations.motion(AdaptIds.Kernels.ARCHITECT_GRAVITY_SHIFT, kernel());
   }
 

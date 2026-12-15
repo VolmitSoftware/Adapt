@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.content.skill.KineticsDeclarations;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.input.Subscription;
@@ -11,6 +13,12 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -147,6 +155,11 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
         getDownwardAcceleration(level), getTerminalFallSpeed());
     if (dive.refresh(p, pull)) {
       addStat(p, "kinetics.meteor.dives", 1);
+      if (!MotionGrant.live()) {
+        cue(p, new FxCue(KineticsMotionIds.CUE_METEOR, FxArgs.builder().number("cap", pull.terminalFallSpeed()).build()),
+            FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) ->
+                fallback.particle(Particles.CLOUD, 2, 0, 1.25D, 0, (0.65D) * 0.24, 0.012).column(Particles.FLAME, 5, 1.8D));
+      }
     }
     if (masterworked(p) && p.hasAttribute(Attributes.SAFE_FALL_DISTANCE)) {
       AdaptAttributeService.get().applyTimed(p, getId().toString(), SLOT_SAFE_FALL, Attributes.SAFE_FALL_DISTANCE,

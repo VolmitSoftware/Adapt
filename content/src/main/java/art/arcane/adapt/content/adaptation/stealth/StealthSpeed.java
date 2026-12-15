@@ -28,12 +28,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.motion.MotionPort;
@@ -44,7 +40,6 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.motion.MotionLedger;
-import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -70,14 +65,12 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
   public static final Id ID = Id.adapt("stealth/speed");
   public static final PlayerPreference<CommonPreferences.Toggle> STEP_UP = CommonPreferences.toggle("step-up", Text.key("adapt.stealthspeed.preferences.preference_step_up"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> STEP_DOWN = CommonPreferences.toggle("step-down", Text.key("adapt.stealthspeed.preferences.preference_step_down"), CommonPreferences.Toggle.ON);
-  public static final PlayerPreference<CommonPreferences.Toggle> PARTICLES = CommonPreferences.toggle("particles", Text.key("adapt.stealthspeed.preferences.preference_particles"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Scale> SPEED = CommonPreferences.scale("speed", Text.key("adapt.stealthspeed.preferences.preference_speed"));
 
   private static final double EPSILON = 1.0E-6;
@@ -112,7 +105,7 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, STEP_UP, STEP_DOWN, PARTICLES, SPEED);
+    return List.of(CommonPreferences.ENABLED, STEP_UP, STEP_DOWN, SPEED);
   }
 
   @Override
@@ -216,17 +209,9 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
         applyAutoStepDown(p, state, now);
       }
 
-      if (isMovingHorizontally(p, getConfig().movementVelocityThreshold)) {
-        if (!UnarmedFx.registered() && getConfig().showSoulParticles && preferenceEnabled(p, PARTICLES)
-            && ThreadLocalRandom.current().nextDouble() < getConfig().soulParticleChance) {
-          fx(p.location().add(0, getConfig().soulParticleYOffset, 0), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-              .particle(crawling ? Particles.ASH : Particles.SOUL, 1, 0, 0, 0, 0.12D, 0);
-        }
-
-        if (now - state.lastStatMillis >= statIntervalMs) {
-          addStat(p, "stealth.speed.blocks-sneak-sprinted", 1);
-          state.lastStatMillis = now;
-        }
+      if (now - state.lastStatMillis >= statIntervalMs && isMovingHorizontally(p, getConfig().movementVelocityThreshold)) {
+        addStat(p, "stealth.speed.blocks-sneak-sprinted", 1);
+        state.lastStatMillis = now;
       }
     }
 
@@ -245,14 +230,8 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
 
       long cooldown = Math.max(0, getConfig().activationSoundCooldownMs);
       if (cooldown <= 0 || now - state.lastSoundMillis >= cooldown) {
-        Vec3 back = p.location().direction().withY(0).multiply(-1);
-        cue(p.location().add(0, 0.15D, 0), new FxCue(StealthDeclarations.cue("sneak_start"), FxArgs.builder()
-                .vector("direction", back.multiply(-1)).number("volume", getConfig().activationSoundVolume)
-                .number("pitch", getConfig().activationSoundPitch).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-            (FxEmitter fx) -> fx
-                .particle(Particles.SOUL, 6, back.x() * 0.3D, 0.1D, back.z() * 0.3D, 0.15D, 0.02D)
-                .particle(Particles.CLOUD, 4, 0, 0.1D, 0, 0.2D, 0.01D)
-                .chord(Sounds.PARTICLE_SOUL_ESCAPE, getConfig().activationSoundVolume, getConfig().activationSoundPitch, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.3F, 1.4F));
+        fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p).only(p)
+            .sound(Sounds.BLOCK_WOOL_STEP, getConfig().activationSoundVolume, getConfig().activationSoundPitch);
         state.lastSoundMillis = now;
       }
     }
@@ -511,7 +490,6 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
       }
       p.setFallDistance(0);
       state.lastStepMillis = System.currentTimeMillis();
-      stepFx(p, destination);
     } finally {
       state.stepInFlight.set(false);
     }
@@ -519,12 +497,6 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
 
   static boolean successfulAutoStepTeleport(Boolean success, Throwable failure) {
     return failure == null && Boolean.TRUE.equals(success);
-  }
-
-  private void stepFx(PlayerRef p, Loc destination) {
-    fx(destination, FxPriority.TRAIL, FxKind.AESTHETIC, p)
-        .particle(Particles.CLOUD, 2, 0, 0.05D, 0, 0.08D, 0.01D)
-        .sound(Sounds.BLOCK_WOOL_STEP, 0.2F, 1.2F);
   }
 
   private boolean isSolid(Loc base, int yOffset) {
@@ -619,16 +591,10 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
     boolean requireGrounded = true;
     @ConfigDoc(value = "Allows stealth speed to run while the player is in water.", impact = "False prevents stealth from overriding seaborne-style underwater movement effects.")
     boolean allowWhileInWater = false;
-    @ConfigDoc(value = "Minimum horizontal velocity used to count the player as moving for FX/stat tracking.", impact = "Higher values reduce effects while nearly stationary.")
+    @ConfigDoc(value = "Minimum horizontal velocity for sneak movement credit.", impact = "Higher values ignore smaller steps.")
     double movementVelocityThreshold = 0.005;
-    @ConfigDoc(value = "Shows a subtle soul particle near the player's feet while stealth speed is active.", impact = "Visual feedback visible only to the boosted player.")
-    boolean showSoulParticles = true;
-    @ConfigDoc(value = "Chance per tick to spawn a soul particle while moving.", impact = "Higher values make the effect denser; lower values are subtler.")
-    double soulParticleChance = 0.3;
-    @ConfigDoc(value = "Vertical offset for the soul particle effect.", impact = "Small positive values keep particles around floor level.")
-    double soulParticleYOffset = 0.02;
     @ConfigDoc(value = "Activation sound volume heard by the boosted player.", impact = "Higher values are louder; lower values are subtler.")
-    float activationSoundVolume = 1.6f;
+    float activationSoundVolume = 0.12F;
     @ConfigDoc(value = "Activation sound pitch heard by the boosted player.", impact = "Higher values raise tone; lower values deepen it.")
     float activationSoundPitch = 0.9f;
     @ConfigDoc(value = "Minimum time between activation sounds.", impact = "Higher values reduce audio spam when repeatedly starting/stopping.")

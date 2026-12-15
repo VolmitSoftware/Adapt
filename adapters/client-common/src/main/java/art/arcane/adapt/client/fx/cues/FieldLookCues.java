@@ -27,7 +27,6 @@ final class FieldLookCues {
     private static final Id EDGE_RING = Shells.texture("edge_ring");
     private static final int STILL_AIR = 0xAAD0FF;
     private static final int AIR_SKIN = 0x8FE6F0;
-    private static final int SHADOW = 0x2A2144;
     /** A clock face lasts 24 ticks and a resting hand 12; one laid every three quarters of that holds steady. */
     private static final int TIME_FACE_BEAT = 18;
     private static final int TIME_HAND_BEAT = 9;
@@ -243,24 +242,17 @@ final class FieldLookCues {
         }
     }
 
-    /** Still Shadows' dome: a still skin of shadow over a dark ring at its foot, a wisp hanging on it now and then. */
-    private static void stillDome(CueKit k) {
-        double radius = radius(k);
-        double rise = rise(k);
-        k.mesh(0, Shells.dome(VEIL, k.anchor(), radius).tint(SHADOW).alpha(0.85D * rise));
-        k.mesh(1, Shells.ring(EDGE_RING, k.at(0.0D, 0.06D, 0.0D), radius).tint(SHADOW).alpha(rise));
-        if (k.every(14)) {
-            k.point(k.brush("adapt:umbra_wisp", "minecraft:squid_ink"), shell(k, k.anchor(), radius, true), Vec3.ZERO);
+    /** Still Shadows settles once at the casting spot. A stationary player leaves no marker. */
+    static void stillDome(CueKit k) {
+        if (k.at(0) && k.number("alpha", 1D) > 0D) {
+            StealthCues.smoke(k, k.at(0, 0.16D, 0), 2);
         }
     }
 
-    /** A smoke volume: shade puffs churn inside it. */
-    private static void smokeField(CueKit k) {
-        double radius = radius(k);
-        if (k.every(2)) {
-            Vec3 center = sphere(k) ? k.anchor() : k.at(0.0D, radius * 0.5D, 0.0D);
-            k.scatter(k.brush("adapt:shade", "minecraft:smoke").tint(k.color("tint", null)), center, across(k, 1.5D, 2, 8),
-                    radius * 0.45D, 0.01D);
+    /** A field with zero alpha already has a separate smoke screen. */
+    static void smokeField(CueKit k) {
+        if (k.number("alpha", 1D) > 0D && k.every(8)) {
+            StealthCues.haze(k, k.anchor(), radius(k), 0.9D, 2);
         }
     }
 
@@ -298,17 +290,16 @@ final class FieldLookCues {
         }
     }
 
-    /** Leaf Curtain: leaves fall from the top of the ring all round it, a curtain that hides what is inside. */
+    /** A few leaves shaken loose at the break, then an occasional stray in the field. */
     private static void leafCurtain(CueKit k) {
-        double radius = radius(k);
-        double height = height(k);
+        if (!k.at(0) && !k.every(14)) {
+            return;
+        }
         Id leaf = k.id("particle", Id.adapt("leaf_fall"));
-        GearMeshes.fence(k, 0, VEIL, 0x7FBF5A, k.anchor(), radius, height, 4.0D, k.age() * 0.003D, 0.7D * rise(k));
-        if (k.every(5)) {
-            for (int fall = 0; fall < k.count(across(k, 0.5D, 1, 3)); fall++) {
-                Vec3 spot = rim(k, radius + k.gauss(0.15D), k.random().nextDouble() * 360.0D, height * (0.6D + 0.4D * k.random().nextDouble()));
-                k.point(k.brush(leaf, Id.minecraft("cherry_leaves")), spot, Vec3.ZERO);
-            }
+        CueKit.Brush brush = k.brush(leaf, Id.minecraft("cherry_leaves"));
+        for (int i = 0; i < k.count(k.at(0) ? 3 : 1); i++) {
+            double y = height(k) * (0.58D + k.random().nextDouble() * 0.39D);
+            k.point(brush, inside(k, radius(k) * 0.72D, y), new Vec3(k.gauss(0.016D), -0.03D, k.gauss(0.012D)));
         }
     }
 

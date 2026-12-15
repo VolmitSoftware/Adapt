@@ -29,7 +29,6 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -261,7 +260,6 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
   }
 
   private void showImpactFx(PlayerRef cause, Loc center, boolean hitEntity) {
-    FxPresets.chargeRing(this, center, 8);
     cue(center, new FxCue(RangedFidelity.CUE_WEB_SPLAT, FxArgs.builder().flag("caught", hitEntity).build()),
         FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause, (FxEmitter emitter) -> emitter
             .burst(Particles.WHITE_ASH, 12, 0.4D)

@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.ChronosBind;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -80,7 +81,7 @@ public final class SlowedParry extends ShieldAbility<SlowedParry.Config> {
       if (!time.scale(attacker, 0D, getConfig().rootTicks)) {
         ChronosRoot.root(attacker, getConfig().rootTicks, getConfig().rootAmplifier);
       }
-      ChronosAberrantTouch.rootFx(this, attacker);
+      ChronosAberrantTouch.rootFx(this, attacker, ChronosBind.SLOWED_PARRY, use.player());
       stacks.remove(attacker.uuid());
     } else {
       stacks.put(attacker.uuid(), total);

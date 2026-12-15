@@ -173,7 +173,7 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:entity.generic.explode", "particle": "soul"}, "maxTicks": 200,
+    "expect": {"sound": "minecraft:block.bone_block.break", "particle": "damage_indicator"}, "maxTicks": 200,
     "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.corpse-explosion.mobs-detonated"], "op": "delta>=", "value": 1, "text": "the dying husk explodes into the nearby mobs"}]
   },
   "adapt:tragoul/curse_of_frailty": {
@@ -222,7 +222,7 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:entity.wither.shoot", "particle": "soul"}, "maxTicks": 220,
+    "expect": {"sound": "minecraft:entity.wither.shoot"}, "maxTicks": 220,
     "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.globe.mobs-shared-with"], "op": "delta>=", "value": 1, "text": "the sword hit shares its damage with nearby mobs"}]
   },
   "adapt:tragoul/healing": {

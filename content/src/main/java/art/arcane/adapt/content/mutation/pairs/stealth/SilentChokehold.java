@@ -87,7 +87,7 @@ public final class SilentChokehold extends PairAbility<SilentChokehold.Config> {
     }
     cue(use.target() == null ? player.location() : use.target().location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("veil_enter")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx
-        .burst(Particles.SMOKE, 4, 0.2D));
+        .burst(Particles.SMOKE, 1, 0.08D));
     return Outcome.INSTANT;
   }
 

@@ -101,7 +101,7 @@ public final class SprintersOffer extends PairAbility<SprintersOffer.Config> {
     if (stamp > 0) {
       e.setDamage(e.damage() * (1D - byLevel(getConfig().fallCutByLevel, stamp)));
       EnchantingCues.play(this, player.location(), EnchantingDeclarations.CUE_FEATHER_LAND,
-          FxArgs.builder().id("p", AdaptParticles.DUSTWAVE.type()).integer("count", 6).build(), FxPriority.AMBIENT, player,
+          FxArgs.builder().flag("scuff", true).id("p", AdaptParticles.DUSTWAVE.type()).integer("count", 6).build(), FxPriority.AMBIENT, player,
           (FxEmitter ignored) -> {
           });
     }

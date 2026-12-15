@@ -24,15 +24,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
-import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxAttach;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -42,7 +33,6 @@ import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.declare.AdaptIds;
-import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -162,9 +152,7 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
       if (!hasActiveAdaptation(p)) {
         clearTrackingState(id);
         clearSightGlowsOwned(p);
-        if (clearNightVisionIfApplied(p, id)) {
-          closeSightFx(p);
-        }
+        clearNightVisionIfApplied(p, id);
         return;
       }
 
@@ -175,16 +163,13 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
         enqueueTracking(id, generation);
         removeBlindnessOwned(p);
         applyNightVisionIfNeeded(p, id);
-        openSightFx(p);
         return;
       }
 
       accrueSneakingTicks(p, id, System.nanoTime());
       clearTrackingState(id);
       clearSightGlowsOwned(p);
-      if (clearNightVisionIfApplied(p, id)) {
-        closeSightFx(p);
-      }
+      clearNightVisionIfApplied(p, id);
     });
   }
 
@@ -227,30 +212,6 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
     clearNightVisionIfApplied(player, playerId);
     glow().discardViewer(playerId);
   }
-
-  private void openSightFx(PlayerRef p) {
-    FxAttach open = Fx.attach(this, p, FxCue.of(StealthDeclarations.cue("sight_open")), FxKind.AESTHETIC, p);
-    if (open.active()) {
-      AdaptApi.scheduler().runEntity(p, open::end, 9);
-      return;
-    }
-    timeline(p, FxKind.AESTHETIC, p).duration(5).priority(FxPriority.TRANSITION).cullRadius(12)
-        .frame((fx, tick, progress) -> {
-          fx.ring(Particles.END_ROD, 0.5D - (0.35D * progress), 6, 1.5D);
-          if (tick == 0) {
-            fx.chord(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.4F, 1.3F, Sounds.ENTITY_ENDER_EYE_LAUNCH, 0.25F, 1.6F);
-          }
-        }).start();
-  }
-
-  private void closeSightFx(PlayerRef p) {
-    cue(p.eyeLocation(), new FxCue(StealthDeclarations.cue("sight_close"), FxArgs.builder()
-            .vector("direction", p.eyeLocation().direction()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter fx) -> fx
-            .burst(Particles.SMOKE, 4, 0.15D)
-            .sound(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.3F, 0.7F));
-  }
-
 
   @Override
   public void onTick() {

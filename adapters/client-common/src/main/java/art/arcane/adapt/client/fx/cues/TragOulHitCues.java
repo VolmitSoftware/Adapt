@@ -1,13 +1,11 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
-import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** TragOul's smaller moments: challenge flares, pickups, hits taken, the death drain and the pair procs. */
 final class TragOulHitCues {
-    private static final Rgb BLOOD = new Rgb(150, 8, 16);
     private static final Rgb FRAILTY = new Rgb(90, 120, 40);
 
     private TragOulHitCues() {
@@ -22,22 +20,7 @@ final class TragOulHitCues {
     private static void flares(CueSet cues) {
         cues.cue("pact_all_in", 14, (CueKit k) -> {
             Vec3 feet = k.at(0.0D, -0.95D, 0.0D);
-            double strength = Looks.strength(k, 2.0D, 5.0D);
-            k.mesh(0, WorldMeshes.disc(Shells.texture("rune_band"), feet.add(0.0D, 0.05D, 0.0D), 0.85D, 1.15D).segments(48).repeat(4.0D)
-                    .turn(k.age() * 0.03D).tint(BLOOD.packed()).alpha(strength));
-            for (int star = 0; star < 5; star++) {
-                Vec3 a = CueKit.turn(new Vec3(1.0D, 0.0D, 0.0D), star * 144.0D);
-                Vec3 b = CueKit.turn(new Vec3(1.0D, 0.0D, 0.0D), (star + 1) * 144.0D);
-                Looks.tether(k, 1 + star, feet.add(a).add(0.0D, 0.06D, 0.0D), feet.add(b).add(0.0D, 0.06D, 0.0D), 0.04D, strength, BLOOD.packed());
-            }
-            if (k.during(2, 11)) {
-                Looks.gather(k, 6, feet, 0.6D, 1.9D, 0xC0202C);
-            }
-            if (k.age() >= 10) {
-                double after = (k.age() - 9.0D) / 4.0D;
-                ElementLooks.ring(k, 10, k.at(0.0D, 0.9D, 0.0D), Vec3.UP, 0.2D + 0.3D * Shells.ease(after), 0.12D, Shells.ease(1.0D - after) + 0.1D,
-                        0x8A0A14);
-            }
+            TragOulCues.pactThreads(k, feet, 3);
             if (k.at(0)) {
                 k.sound("minecraft:block.respawn_anchor.charge", 0.5D, 1.5D);
             }

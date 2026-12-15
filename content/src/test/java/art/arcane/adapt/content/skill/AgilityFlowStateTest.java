@@ -220,6 +220,7 @@ class AgilityFlowStateTest {
 
     assertThat(player.velocity().y()).isCloseTo(airJumpVelocity(), within(1.0E-9D));
     assertThat(player.fallDistance()).isZero();
+    assertThat(player.velocity().withY(0D)).isEqualTo(Vec3.ZERO);
     assertThat(agility.flowStacks(player)).isEqualTo(1);
 
     player.setVelocity(Vec3.ZERO);
@@ -227,6 +228,28 @@ class AgilityFlowStateTest {
     press();
 
     assertThat(player.velocity().y()).isZero();
+  }
+
+  @Test
+  void doubleJumpKeepsDiagonalMovementEvenWhenServerVelocityIsZero() {
+    masterwork();
+    player.setVelocity(Vec3.ZERO);
+    player.setMovement(new Vec3(-0.23D, -0.29D, 0.31D));
+
+    doubleJump();
+
+    assertThat(player.velocity()).isEqualTo(new Vec3(-0.23D, airJumpVelocity(), 0.31D));
+    assertThat(player.verticalMotions()).containsExactly(airJumpVelocity());
+  }
+
+  @Test
+  void doubleJumpKeepsAStrafeWithoutAddingForwardSpeed() {
+    masterwork();
+    player.setMovement(new Vec3(0.28D, 0.1D, 0D));
+
+    doubleJump();
+
+    assertThat(player.velocity()).isEqualTo(new Vec3(0.28D, airJumpVelocity(), 0D));
   }
 
   @Test

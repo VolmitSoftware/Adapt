@@ -3,14 +3,13 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -67,14 +66,13 @@ public final class QuietRecovery extends PairAbility<QuietRecovery.Config> {
       int stretched = Math.min(getConfig().maxInvisibilityTicks,
           invisible.durationTicks() + (int) (byLevel(getConfig().invisibilityMillisByLevel, use.level()) / 50L));
       if (stretched > invisible.durationTicks()) {
-        player.addEffect(EffectInstance.of(StealthFx.hide(), stretched, invisible.amplifier()).withParticles(false).withIcon(false));
+        StealthVeil.apply(player, stretched, invisible.amplifier());
         paid = true;
       }
     }
     if (!paid) {
       return Outcome.MISSED;
     }
-    StealthKit.drawIn(use, "quiet_recovery", null, (FxEmitter fx) -> fx.burst(Particles.SMOKE, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

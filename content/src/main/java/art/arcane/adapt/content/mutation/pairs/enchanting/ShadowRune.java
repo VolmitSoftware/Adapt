@@ -79,7 +79,7 @@ public final class ShadowRune extends PairAbility<ShadowRune.Config> {
         picks.commit(e);
         EnchantingCues.play(this, use.center(), EnchantingDeclarations.CUE_SHADOW_OFFER, FxArgs.EMPTY, FxPriority.AMBIENT, use.player(),
             (FxEmitter fx) -> fx
-                .particle(Particles.SMOKE, 8, 0, 0.4D, 0, 0.4D, 0.02D));
+                .particle(Particles.SMOKE, 1, 0, 0.4D, 0, 0.06D, 0.004D));
         return Outcome.INSTANT;
       }
     }

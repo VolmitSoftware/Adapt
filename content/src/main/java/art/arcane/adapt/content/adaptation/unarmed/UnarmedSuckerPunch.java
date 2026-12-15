@@ -149,9 +149,8 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
         Loc ko = victim.location().add(0, 1.0D, 0);
         cue(ko, new FxCue(UnarmedDeclarations.cue("knockout"), FxArgs.builder().entity("victim", victim.uuid()).build()),
             FxPriority.COMBAT, FxKind.AESTHETIC, p,
-            (FxEmitter fx) -> fx.particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
-                .burst(Particles.CRIT, 24, 0.4D)
-                .chord(Sounds.ITEM_TOTEM_USE, 0.5F, 1.9F, Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 1.6F, Sounds.BLOCK_ANVIL_LAND, 0.35F, 1.8F));
+            (FxEmitter fx) -> fx.burst(Particles.CRIT, 5, 0.13D)
+                .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.64F, 0.78F, Sounds.BLOCK_BASALT_BREAK, 0.38F, 0.65F));
         if (UnarmedFx.registered()) {
           return;
         }

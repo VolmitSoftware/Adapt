@@ -98,7 +98,7 @@ public final class TonicGolem extends PairAbility<TonicGolem.Config> {
       }
       cue(body.location().add(0D, 1.5D, 0D), FxCue.of(BrewingDeclarations.Cues.WARD_RING), FxPriority.TRANSITION, FxKind.AESTHETIC, owner,
           (FxEmitter fallback) -> fallback
-          .particle(Particles.HAPPY_VILLAGER, 10, 0.5D, 0.6D, 0.5D, 0D, 0D));
+          .particle(Particles.HAPPY_VILLAGER, 2, 0.31D, 0.12D, 0D, 0.12D, 0D));
     }
     return Outcome.INSTANT;
   }

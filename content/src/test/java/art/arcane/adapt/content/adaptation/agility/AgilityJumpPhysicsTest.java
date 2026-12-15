@@ -1,11 +1,29 @@
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Vec3;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class AgilityJumpPhysicsTest {
+  @Test
+  void airJumpKeepsReportedMovementWhenVerticalMotionIsUnavailable() {
+    PlayerRef player = mock(PlayerRef.class);
+    when(player.movement()).thenReturn(new Vec3(0.17D, -0.5D, -0.32D));
+
+    AgilityHighJump.airJump(player, 2D);
+
+    double lift = AgilityHighJump.launchVelocity(2D);
+    verify(player).sendVerticalMotion(lift);
+    verify(player).setVelocity(new Vec3(0.17D, lift, -0.32D));
+    verify(player).setFallDistance(0F);
+  }
+
   @Test
   void vanillaStrengthMatchesTheVanillaApex() {
     assertThat(AgilityJumpPhysics.heightForStrength(AgilityJumpPhysics.VANILLA_JUMP_STRENGTH))

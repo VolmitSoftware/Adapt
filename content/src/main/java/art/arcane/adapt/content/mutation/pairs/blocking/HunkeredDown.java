@@ -107,7 +107,7 @@ public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
       }
     }
     cue(p.location().add(0, 1D, 0), new FxCue(BlockingDeclarations.CUE_HUNKER, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-        .particle(Particles.SMOKE, 8, 0, 0.3D, 0.5D, 0.3D, 0.01D));
+        .particle(Particles.SMOKE, 1, 0, -0.82D, 0.3D, 0.08D, 0.003D));
     return Outcome.INSTANT;
   }
 

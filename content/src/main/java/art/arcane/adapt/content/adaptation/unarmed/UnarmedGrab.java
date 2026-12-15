@@ -6,6 +6,10 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.hold.Hold;
 import art.arcane.adapt.api.hold.HoldEnd;
 import art.arcane.adapt.api.hold.HoldImpact;
@@ -20,6 +24,8 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.RayHit;
@@ -50,6 +56,8 @@ public final class UnarmedGrab {
   private final IntFunction<Throw> throwAtLevel;
   private final Hurled onHurled;
   private final Consumer<HoldImpact> onImpact;
+  private final Map<UUID, UUID> separating = new ConcurrentHashMap<>();
+  private final Map<UUID, Grab> carried = new ConcurrentHashMap<>();
   private final Map<UUID, Hold> holds = new ConcurrentHashMap<>();
   private Subscription grabKey = Subscription.NONE;
 
@@ -85,47 +93,109 @@ public final class UnarmedGrab {
     void hurled(PlayerRef player, LivingRef target);
   }
 
-  /** A bare-hand hit: hurls a held target, or grabs {@code target} when the player is sneaking. */
-  public void strike(PlayerRef p, EntityRef target, int level) {
-    if (HoldPort.current().available()) {
-      strikeHeld(p, target, level);
+  /** A carried mob cannot knock its carrier away. Other attackers and player escape mechanics are unaffected. */
+  public void guardCarrier(EntityDamageByEntityEvent event) {
+    if (event.cause() != DamageCause.ENTITY_ATTACK || !(event.entity() instanceof PlayerRef holder)
+        || event.damager() instanceof PlayerRef) {
       return;
     }
-    if (!BindingRoute.vanilla(p, UnarmedDeclarations.GRAPPLE)) {
-      return;
-    }
-    long now = System.currentTimeMillis();
-    Grab state = grabs.remove(p.uuid());
-    if (state != null) {
-      HudStatus.clear(p.uuid(), owner, HudGlyph.DURATION);
-    }
-    if (state != null && now - state.grabbedAtMillis <= grabTimeoutMillis.getAsLong()) {
-      hurl(p, state.target, level);
-      return;
-    }
-
-    if (p.isSneaking()) {
-      grabLoose(p, target, level, now);
+    Grab state = grabs.get(holder.uuid());
+    UUID attacker = event.damager().uuid();
+    if ((state != null && state.target.uuid().equals(attacker)) || attacker.equals(separating.get(holder.uuid()))) {
+      event.setCancelled(true);
     }
   }
 
-  private void grabLoose(PlayerRef p, EntityRef target, int level, long now) {
-    if (!cooldown.isReady(p.uuid(), throwAtLevel.apply(level).cooldownMillis())) {
-      return;
+  /** True when the grab or throw consumed this bare-hand hit. */
+  public boolean strike(PlayerRef p, EntityRef target, int level) {
+    if (!BindingRoute.vanilla(p, UnarmedDeclarations.GRAPPLE)) {
+      return false;
+    }
+    if (HoldPort.current().available()) {
+      Hold current = holds.get(p.uuid());
+      if (current != null && current.active()) {
+        throwHeld(p, current, level);
+        return true;
+      }
+      return p.isSneaking() && grabHeld(p, target, level);
+    }
+    long now = System.currentTimeMillis();
+    Grab state = releaseLoose(p.uuid());
+    if (state != null && now - state.grabbedAtMillis <= grabTimeoutMillis.getAsLong()) {
+      hurl(p, state.target, level);
+      return true;
+    }
+    return p.isSneaking() && grabLoose(p, target, level, now);
+  }
+
+  private boolean grabLoose(PlayerRef p, EntityRef target, int level, long now) {
+    Throw tuning = throwAtLevel.apply(level);
+    if (!cooldown.isReady(p.uuid(), tuning.cooldownMillis()) || !(target instanceof LivingRef victim)
+        || victim.has(EntityTrait.BOSS) || !owner.preference(p, UnarmedPreferences.TARGETS).accepts(victim)
+        || !AdaptApi.scheduler().owns(victim) || victim.vehicle() != null || !victim.passengers().isEmpty()) {
+      return false;
     }
 
-    if (!(target instanceof LivingRef victim)) {
-      return;
+    Grab state = new Grab(victim, now);
+    if (carried.putIfAbsent(victim.uuid(), state) != null) {
+      return false;
     }
-
-    if (victim.has(EntityTrait.BOSS) || !owner.preference(p, UnarmedPreferences.TARGETS).accepts(victim)) {
-      return;
+    UUID id = p.uuid();
+    grabs.put(id, state);
+    long duration = grabTimeoutMillis.getAsLong();
+    state.task = AdaptApi.scheduler().repeatEntity(p, () -> {
+      if (grabs.get(id) != state || System.currentTimeMillis() - now > duration
+          || !carry(p, victim, tuning.maxRange())) {
+        dropLoose(id, state);
+      }
+    }, 1L, 1L, () -> dropLoose(id, state));
+    if (state.task.isCancelled()) {
+      dropLoose(id, state);
+      return false;
     }
-
-    grabs.put(p.uuid(), new Grab(victim, now));
-    HudStatus.duration(p.uuid(), owner, now, grabTimeoutMillis.getAsLong());
+    state.pose = Fx.attachForClients(owner, p, FxCue.of(UnarmedDeclarations.cue("carry")), FxKind.FUNCTIONAL, p);
+    HudStatus.duration(id, owner, now, duration);
     UnarmedGrapple.grabFx(owner, p, victim);
-    Wrestler.grabbed(owner, p, victim, grabTimeoutMillis.getAsLong());
+    Wrestler.grabbed(owner, p, victim, duration);
+    return true;
+  }
+
+  /** Pull towards the hands using vanilla collision. Never teleport through a wall or change AI or gravity. */
+  private boolean carry(PlayerRef holder, LivingRef target, double range) {
+    if (!holder.isOnline() || holder.isDead() || !AdaptApi.scheduler().owns(target) || !target.isValid()
+        || target.isDead() || target.vehicle() != null || !target.passengers().isEmpty()) {
+      return false;
+    }
+    Loc feet = holder.location();
+    Loc from = target.location();
+    if (!feet.sameWorld(from) || feet.distanceSquared(from) > range * range || !owner.canDamageTarget(holder, target)) {
+      return false;
+    }
+    double reach = (holder.width() + target.width()) * 0.5D + 0.18D;
+    double lift = Math.max(0.22D, holder.height() * 0.68D - target.height() * 0.36D);
+    Vec3 hand = feet.position().add(Vec3.fromRotation(feet.yaw(), 0).multiply(reach)).add(0, lift, 0);
+    Vec3 pull = hand.subtract(from.position());
+    target.setVelocity(pull.multiply(0.72D / Math.max(1D, pull.length())));
+    return true;
+  }
+
+  private Grab releaseLoose(UUID id) {
+    Grab state = grabs.get(id);
+    if (state != null) {
+      dropLoose(id, state);
+    }
+    return state;
+  }
+
+  private void dropLoose(UUID id, Grab state) {
+    if (state.task != null) {
+      state.task.cancel();
+    }
+    state.pose.end();
+    carried.remove(state.target.uuid(), state);
+    if (grabs.remove(id, state)) {
+      HudStatus.clear(id, owner, HudGlyph.DURATION);
+    }
   }
 
   /**
@@ -144,12 +214,10 @@ public final class UnarmedGrab {
       return;
     }
 
-    Grab state = grabs.remove(p.uuid());
+    Grab state = releaseLoose(p.uuid());
     if (state == null) {
       return;
     }
-    HudStatus.clear(p.uuid(), owner, HudGlyph.DURATION);
-
     long now = System.currentTimeMillis();
     if (now - state.grabbedAtMillis > grabTimeoutMillis.getAsLong()) {
       return;
@@ -168,9 +236,7 @@ public final class UnarmedGrab {
     if (hold != null && hold.active()) {
       hold.drop();
     }
-    if (grabs.remove(p.uuid()) != null) {
-      HudStatus.clear(p.uuid(), owner, HudGlyph.DURATION);
-    }
+    releaseLoose(p.uuid());
   }
 
   private void hurl(PlayerRef p, LivingRef target, int level) {
@@ -225,6 +291,14 @@ public final class UnarmedGrab {
       return;
     }
 
+    // Network input can arrive before the scheduler tick. Cover the first two physics steps
+    // so the mob cannot connect a queued melee hit while its box still overlaps the holder.
+    UUID targetId = request.target().uuid();
+    separating.put(request.playerId(), targetId);
+    Runnable clear = () -> separating.remove(request.playerId(), targetId);
+    if (!AdaptApi.scheduler().runEntity(request.target(), clear, 3L, clear)) {
+      clear.run();
+    }
     request.target().setVelocity(request.velocity());
     UnarmedGrapple.hurlFx(owner, request.player(), request.target(), request.velocity());
     if (!AdaptApi.scheduler().runEntity(request.player(), () -> completeHurl(request.player(), request.target()))) {
@@ -250,29 +324,14 @@ public final class UnarmedGrab {
     Throw tuning = throwAtLevel.apply(owner.getActiveLevel(player));
     cooldown.mark(player.uuid(), tuning.cooldownMillis());
     player.setExhaustion(player.exhaustion() + (float) tuning.exhaustion());
-    UnarmedGrapple.throwFx(owner, player);
     onHurled.hurled(player, target);
   }
 
-  private void strikeHeld(PlayerRef p, EntityRef target, int level) {
-    if (!BindingRoute.vanilla(p, UnarmedDeclarations.GRAPPLE)) {
-      return;
-    }
-    Hold current = holds.get(p.uuid());
-    if (current != null && current.active()) {
-      throwHeld(p, current, level);
-      return;
-    }
-    if (p.isSneaking()) {
-      grabHeld(p, target, level);
-    }
-  }
-
-  private void grabHeld(PlayerRef p, EntityRef target, int level) {
+  private boolean grabHeld(PlayerRef p, EntityRef target, int level) {
     if (!cooldown.isReady(p.uuid(), throwAtLevel.apply(level).cooldownMillis())
         || !(target instanceof LivingRef victim) || victim.has(EntityTrait.BOSS)
         || !owner.preference(p, UnarmedPreferences.TARGETS).accepts(victim)) {
-      return;
+      return false;
     }
     Throw tuning = throwAtLevel.apply(level);
     int maxTicks = (int) Math.max(20L, grabTimeoutMillis.getAsLong() / 50L);
@@ -291,7 +350,7 @@ public final class UnarmedGrab {
     Optional<Hold> hold = HoldPort.current().begin(p, victim, spec);
     if (hold.isEmpty()) {
       UnarmedGrapple.strainFx(owner, p, victim);
-      return;
+      return false;
     }
     long now = System.currentTimeMillis();
     holds.put(p.uuid(), hold.get());
@@ -299,6 +358,7 @@ public final class UnarmedGrab {
     HudStatus.duration(p.uuid(), owner, now, UnarmedHolds.holdTicks(hold.get().mass(), maxTicks) * 50L);
     UnarmedGrapple.grabFx(owner, p, victim);
     Wrestler.grabbed(owner, p, victim, UnarmedHolds.holdTicks(hold.get().mass(), victimTicks) * 50L);
+    return true;
   }
 
   private void releaseHeld(PlayerRef p) {
@@ -381,11 +441,10 @@ public final class UnarmedGrab {
     if (HoldPort.current().available()) {
       return;
     }
-    Grab state = grabs.remove(p.uuid());
+    Grab state = releaseLoose(p.uuid());
     if (state == null) {
       return;
     }
-    HudStatus.clear(p.uuid(), owner, HudGlyph.DURATION);
     if (System.currentTimeMillis() - state.grabbedAtMillis <= grabTimeoutMillis.getAsLong()) {
       hurl(p, state.target, level);
     }
@@ -401,11 +460,15 @@ public final class UnarmedGrab {
       }
     }
     holds.clear();
+    separating.clear();
+    grabs.forEach(this::dropLoose);
   }
 
   public static final class Grab {
     public final LivingRef target;
     public final long grabbedAtMillis;
+    private TaskHandle task;
+    private FxAttach pose = FxAttach.NONE;
 
     private Grab(LivingRef target, long grabbedAtMillis) {
       this.target = target;

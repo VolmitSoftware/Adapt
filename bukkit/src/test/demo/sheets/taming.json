@@ -174,11 +174,11 @@
     "beats": [
       {"verb": "wait", "ticks": 15},
       {"verb": "press", "hold": ["use"], "ticks": 160},
-      {"verb": "waitFor", "sound": "minecraft:block.note_block.chime", "timeout": 150},
+      {"verb": "waitFor", "sound": "minecraft:block.note_block.chime", "particle": "minecraft:heart", "timeout": 150},
       {"verb": "keys", "hold": ["sprint"], "ticks": 1},
-      {"verb": "wait", "ticks": 50}
+      {"verb": "wait", "ticks": 121}
     ],
-    "expect": {"sound": "minecraft:block.note_block.chime", "particle": "happy_villager"}, "maxTicks": 300,
+    "expect": {"sound": "minecraft:block.note_block.chime", "particle": "happy_villager"}, "maxTicks": 380,
     "assert": [{"probe": "snapshot", "path": ["stats", "taming.health-boost.ticks-active"], "op": "delta>", "value": 0, "text": "the tamed wolf's health bonus stays active"}]
   },
   "adapt:tame/health_regeneration": {
@@ -197,21 +197,25 @@
     "assert": [{"probe": "snapshot", "path": ["stats", "taming.health-regen.health-regened"], "op": "delta>", "value": 0, "text": "the injured wolf heals back health"}]
   },
   "adapt:tame/last_breath": {
-    "set": "taming-run", "level": 5,
+    "set": "taming-run", "level": 5, "opponent": true,
     "pre": [
       "execute at {actor} run summon minecraft:wolf ~ ~ ~-6 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[0.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:1.0f}",
-      "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
+      "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
+      "execute at {actor} run tp {opponent} ~ ~ ~-7 0 12"
     ],
     "prelude": [{"verb": "look", "yaw": 180, "pitch": 12}],
     "beats": [
       {"verb": "wait", "ticks": 20},
-      {"verb": "command", "text": "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data merge entity @s {Fire:79s}"},
+      {"verb": "command", "text": "execute at {actor} run damage @e[tag=adapt_demo_pet,distance=..24,limit=1] 10 minecraft:player_attack by {opponent}"},
       {"verb": "wait", "ticks": 50},
       {"verb": "look", "yaw": 180, "pitch": 55},
       {"verb": "wait", "ticks": 40}
     ],
     "expect": {"sound": "minecraft:item.totem.use", "particle": "totem_of_undying"}, "maxTicks": 250,
-    "assert": [{"probe": "snapshot", "path": ["stats", "taming.last-breath.saves"], "op": "delta>=", "value": 1, "text": "the burning wolf is saved at one health"}]
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "taming.last-breath.saves"], "op": "delta>=", "value": 1, "text": "a lethal hit from another player triggers Last Breath"},
+      {"probe": "command", "command": "execute at {actor} if entity @e[tag=adapt_demo_pet,distance=..4,nbt={Health:1.0f}]", "op": "match", "value": "Test passed", "text": "the wolf survives at one health and returns to the owner"}
+    ]
   },
   "adapt:tame/mounted_tactics": {
     "set": "taming-stable", "level": 5,

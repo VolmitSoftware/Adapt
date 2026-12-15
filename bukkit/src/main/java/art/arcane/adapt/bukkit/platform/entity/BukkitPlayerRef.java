@@ -1,5 +1,7 @@
 package art.arcane.adapt.bukkit.platform.entity;
 
+import art.arcane.adapt.bukkit.animation.ServerHealth;
+import art.arcane.adapt.bukkit.motion.ServerMountMotion;
 import art.arcane.adapt.bukkit.platform.BukkitConversions;
 import art.arcane.adapt.bukkit.platform.BukkitNatives;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
@@ -61,6 +63,11 @@ public final class BukkitPlayerRef extends BukkitLivingRef implements PlayerRef 
   public BukkitPlayerRef(Player player) {
     super(player);
     this.name = player.getName();
+  }
+
+  @Override
+  public void syncHealthMetadata() {
+    ServerHealth.sync(player());
   }
 
   public Player player() {
@@ -220,6 +227,18 @@ public final class BukkitPlayerRef extends BukkitLivingRef implements PlayerRef 
   @Override
   public boolean sendVerticalMotion(double verticalVelocity) {
     return clientAccess().map((PlayerClientAccess access) -> access.sendVerticalMotion(player(), verticalVelocity)).orElse(false);
+  }
+
+  @Override
+  public boolean sendMountMotion(EntityRef mount, Vec3 velocity) {
+    if (!velocity.isFinite()) {
+      return false;
+    }
+    try {
+      return ServerMountMotion.send(player(), mount.entityId(), velocity.x(), velocity.y(), velocity.z());
+    } catch (LinkageError unsupportedServer) {
+      return false;
+    }
   }
 
   @Override

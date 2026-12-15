@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
@@ -171,7 +172,7 @@ public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config
     double ringRadius = 0.6D + Math.min(0.4D, durationTicks / 300.0D);
     cue(center, new FxCue(RangedFidelity.CUE_PIN_TETHER, FxArgs.builder().integer("ticks", durationTicks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
         (FxEmitter emitter) -> {
-          GearRigs.halo(this, center.add(0D, 0.05D, 0D), Vec3.UP, ringRadius * 1.5D, ringRadius, Id.minecraft("iron_bars"), 10, FxKind.AESTHETIC, owner,
+          GearRigs.stroke(BrushPath.CUT, this, center.add(0D, 0.05D, 0D), Vec3.UP, ringRadius * 1.5D, ringRadius, Id.minecraft("iron_bars"), 10, FxKind.AESTHETIC, owner,
               GearRigs.FALLBACK);
           emitter.chord(Sounds.BLOCK_BELL_USE, 1.1F, 0.48F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.7F, 0.55F)
               .sound(Sounds.BLOCK_ANVIL_LAND, 0.3F, 0.6F);

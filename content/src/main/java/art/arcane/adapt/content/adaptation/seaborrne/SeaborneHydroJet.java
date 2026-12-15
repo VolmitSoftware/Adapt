@@ -25,6 +25,9 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -39,7 +42,6 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
-import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
@@ -286,11 +288,14 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
     Vec3 direction = SeaborneJet.launch(p, getBurstForce(p, level), getConfig().hungerCost);
     xp(p, getConfig().jetXp);
     addStat(p, "seaborne.hydro-jet.jets", 1);
-    ElementLooks.splash(this, p.location(), 0.6D, 1.0D, 12, FxKind.AESTHETIC, p);
-    fx(p.location().add(0D, 0.5D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-        .particle(Particles.SPLASH, 10, 0D, 0.2D, 0D, 0.35D, 0.05D)
-        .chord(
-Sounds.ENTITY_DOLPHIN_SPLASH, 0.6F, 1.3F, Sounds.ENTITY_PLAYER_SPLASH, 0.5F, 1.2F);
+    cue(p.location(), new FxCue(SeaborneDeclarations.Cues.JET, FxArgs.builder().vector("direction", direction).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter wake) -> {
+          for (int i = 1; i <= 5; i++) {
+            Vec3 point = direction.multiply(-.22D * i);
+            wake.particle(Particles.BUBBLE, 1, point.x(), .4D + point.y() - .009D * i * i, point.z(), .025D, .025D);
+          }
+          wake.chord(Sounds.ENTITY_DOLPHIN_SPLASH, .5F, 1.3F, Sounds.ENTITY_PLAYER_SPLASH, .35F, 1.2F);
+        });
   }
 
   private double getBurstForce(int level) {

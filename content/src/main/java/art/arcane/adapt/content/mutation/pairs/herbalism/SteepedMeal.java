@@ -141,8 +141,8 @@ public final class SteepedMeal extends PairAbility<SteepedMeal.Config> {
     }
     HerbalismFidelity.cue(this, player.location().add(0D, 1D, 0D), "steep_swirl", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx
-            .particle(Particles.WITCH, 8, 0, 0.4D, 0, 0.4D, 0.02D)
-            .sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.4F, 1.4F));
+            .particle(Particles.WHITE_ASH, 1, 0.28D, 0.32D, 0.29D, 0D, 0.01D)
+            .sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.14F, 1.4F));
     return Outcome.INSTANT;
   }
 

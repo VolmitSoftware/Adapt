@@ -4,9 +4,7 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import org.lwjgl.sdl.SDLKeyboard;
 import org.lwjgl.sdl.SDLMouse;
 import org.lwjgl.sdl.SDLVideo;
 
@@ -46,7 +44,7 @@ final class Platform {
     }
 
     static void moveMouse(Minecraft client, double x, double y) {
-        client.mouseHandler.onMove(client.getWindow().handle(), x, y, x - client.mouseHandler.xpos(), y - client.mouseHandler.ypos());
+        SdlInput.moveMouse(client, x, y);
     }
 
     static void button(Minecraft client, int button, boolean press, int modifiers) {
@@ -59,9 +57,7 @@ final class Platform {
     }
 
     static void key(Minecraft client, int key, boolean press, int modifiers) {
-        int keycode = SDLKeyboard.SDL_GetKeyFromScancode(key, (short) modifiers, false);
-        client.keyboardHandler.keyPress(client.getWindow().handle(), press ? InputConstants.PRESS : InputConstants.RELEASE,
-                new KeyEvent(key, keycode, modifiers));
+        SdlInput.key(client, key, press, modifiers);
     }
 
     static void type(Minecraft client, String text) {

@@ -91,7 +91,7 @@ public final class AxeThrow {
   private static final int MODDED_FLING_SPARE_TICKS = 20;
   private static final Map<UUID, UUID> MODDED_AXES = new ConcurrentHashMap<>();
   private static final Map<Id, BiConsumer<PlayerRef, ThrownHit>> MODDED_HITS = new ConcurrentHashMap<>();
-  private static final Map<Id, ThrowShaper> MODDED_SHAPERS = new ConcurrentHashMap<>();
+  private static final Map<Id, ThrowShaper> THROW_SHAPERS = new ConcurrentHashMap<>();
   private static final Map<UUID, Id> MODDED_TYPES = new ConcurrentHashMap<>();
   private static final Map<UUID, Launch> MODDED_LAUNCHES = new ConcurrentHashMap<>();
   private static final int STUCK_TICKS = 1200;
@@ -137,6 +137,11 @@ public final class AxeThrow {
 
     /** Runs at the impact point when a thrown axe struck a block or an entity. */
     default void landed(PlayerRef owner, Loc impact) {
+    }
+
+    /** The launch fixes the presentation, even when the axe arrives on another region's thread. */
+    default void landed(PlayerRef owner, Loc impact, boolean quiet) {
+      landed(owner, impact);
     }
 
     /** Effects as the axe leaves the hand at {@code spawn} heading along {@code direction}, and along its flight. */
@@ -581,6 +586,11 @@ public final class AxeThrow {
       return;
     }
 
+    // Decide once on the thrower's thread. The projectile may land in a different region.
+    ThrowShape shape = new ThrowShape(1D, 0.05D, true);
+    for (ThrowShaper shaper : THROW_SHAPERS.values()) {
+      shape = shaper.shape(p, shape);
+    }
     ItemOps items = items();
     ItemRef consumedAxe = hand.copyWithAmount(1);
     ItemRef thrown = consumedAxe.copy();
@@ -621,7 +631,7 @@ public final class AxeThrow {
     Loc spawn = eye.add(dir.multiply(0.6D));
     if (ThrownPort.current().available()) {
       throwModded(p, thrown, consumedAxe, defaultConsumed.get(), broken, recoverable, recoveryData, toss, spawn,
-          dir.multiply(speed));
+          dir.multiply(speed), shape);
       return;
     }
     ProjectileRef ball;
@@ -671,7 +681,8 @@ public final class AxeThrow {
         recoverable,
         recoveryKey,
         flightDeadline(System.nanoTime(), flightTicks),
-        null
+        null,
+        !shape.whirl()
     );
     if (!registerThrow(ball, state)) {
       ball.remove();
@@ -681,7 +692,9 @@ public final class AxeThrow {
     startGate(p, thrown.type(), cooldown);
     rules.thrown(p);
 
-    rules.launchFx(p, spawn, dir, ball, flightTicks);
+    if (!state.quiet()) {
+      rules.launchFx(p, spawn, dir, ball, flightTicks);
+    }
 
     if (!scheduleThrowExpiry(ballId, ball, state)) {
       resolveThrow(ballId, ball, null, false);
@@ -818,7 +831,7 @@ public final class AxeThrow {
       AdaptApi.scheduler().runEntity(target, () -> prepareThrowHit(target, thrower, thrown, ricochet, impact));
     }
     if (landed && thrower != null && impact != null) {
-      AdaptApi.scheduler().runAt(impact, () -> rules.landed(thrower, impact));
+      AdaptApi.scheduler().runAt(impact, () -> rules.landed(thrower, impact, thrown.quiet()));
     }
     endFling(ballId, impact, landed, thrower);
 
@@ -853,13 +866,9 @@ public final class AxeThrow {
    * same way the snowball does, through the recovery stamp under its entity's id.
    */
   private void throwModded(PlayerRef p, ItemRef thrown, ItemRef consumedAxe, boolean defaultConsumed, boolean broken,
-                           boolean recoverable, byte[] recoveryData, Toss toss, Loc spawn, Vec3 velocity) {
+                           boolean recoverable, byte[] recoveryData, Toss toss, Loc spawn, Vec3 velocity, ThrowShape shape) {
     UUID ownerId = p.uuid();
     UUID[] entityId = new UUID[1];
-    ThrowShape shape = new ThrowShape(1D, 0.05D, true);
-    for (ThrowShaper shaper : MODDED_SHAPERS.values()) {
-      shape = shaper.shape(p, shape);
-    }
     velocity = velocity.multiply(shape.speedScale());
     ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_AXE)
         .spin(spinFor(velocity.length()))
@@ -914,7 +923,7 @@ public final class AxeThrow {
     }
     int flightTicks = Math.max(1, toss.flightTicks());
     ThrownAxe state = new ThrownAxe(ownerId, thrown, toss.damage(), toss.returns(), defaultConsumed && broken,
-        recoverable, recoveryKey, flightDeadline(System.nanoTime(), flightTicks), null);
+        recoverable, recoveryKey, flightDeadline(System.nanoTime(), flightTicks), null, !shape.whirl());
     synchronized (lifecycleLock) {
       if (closing.get()) {
         flying.remove();
@@ -968,8 +977,10 @@ public final class AxeThrow {
           if (flying.active()) {
             flying.remove();
           }
-          recoverStampedAxe(thrower, thrown.recoveryKey());
-          rules.returnFx(thrower);
+          recoverStampedAxe(thrower, thrown.recoveryKey(), thrown.quiet());
+          if (!thrown.quiet()) {
+            rules.returnFx(thrower);
+          }
         }, MODDED_RETURN_TICKS / 2);
         return;
       }
@@ -1038,7 +1049,7 @@ public final class AxeThrow {
         }
         int delay = returnStrikeDelay(target.location().position(), from, line, lengthSquared, ticks);
         AdaptApi.scheduler().runEntity(target, () -> {
-          if (thrower.isOnline() && strikeOnReturn(thrower, target, damage, ignorePassive)) {
+          if (thrower.isOnline() && strikeOnReturn(thrower, target, damage, ignorePassive, thrown.quiet())) {
             synchronized (struck) {
               struck.add(target);
             }
@@ -1064,7 +1075,9 @@ public final class AxeThrow {
         rules.returned(thrower, hits);
       }
       arrive(thrower, impact, thrown);
-      rules.returnFx(thrower);
+      if (!thrown.quiet()) {
+        rules.returnFx(thrower);
+      }
     };
     if (!AdaptApi.scheduler().runEntity(thrower, arrived, ticks + 1)) {
       arrived.run();
@@ -1116,10 +1129,15 @@ public final class AxeThrow {
   }
 
   /**
-   * Shapes every modded throw before it leaves the hand; {@code key} replaces an earlier shaper under the same key.
+   * Shapes each throw before it leaves the hand; {@code key} replaces an earlier shaper under the same key.
    */
+  public static void onThrow(Id key, ThrowShaper shaper) {
+    THROW_SHAPERS.put(key, shaper);
+  }
+
+  /** Modded flight modifiers have their own projectile, whereas Paper handles velocity on the snowball. */
   public static void onModdedThrow(Id key, ThrowShaper shaper) {
-    MODDED_SHAPERS.put(key, shaper);
+    onThrow(key, (player, shape) -> ThrownPort.current().available() ? shaper.shape(player, shape) : shape);
   }
 
   /** The axe type riding the modded thrown axe {@code entity}, or null. */
@@ -1136,11 +1154,11 @@ public final class AxeThrow {
     return launch;
   }
 
-  /** How a modded throw flies: speed scale, gravity per tick, and whether it whirls. */
+  /** Modded flight speed and gravity, plus the flight and impact effects shared by both paths. */
   public record ThrowShape(double speedScale, double gravity, boolean whirl) {
   }
 
-  /** Adjusts the shape of a modded throw for its thrower. */
+  /** Adjusts the shape of a throw on the player thread. */
   @FunctionalInterface
   public interface ThrowShaper {
     ThrowShape shape(PlayerRef thrower, ThrowShape current);
@@ -1251,7 +1269,9 @@ public final class AxeThrow {
     if (!attempt.successful()) {
       return;
     }
-    rules.struck(thrower, target, thrown.axe());
+    if (!thrown.quiet()) {
+      rules.struck(thrower, target, thrown.axe());
+    }
     AdaptApi.scheduler().runEntity(thrower, () -> rewardHit(thrower, target));
     if (attempt.killed() && ricochet.count() > 0) {
       Loc deathLocation = target.location();
@@ -1294,7 +1314,7 @@ public final class AxeThrow {
       }
     } else if (thrown.returns()) {
       sweepHome(thrower, impact, thrown);
-      recoverStampedAxe(thrower, thrown.recoveryKey());
+      recoverStampedAxe(thrower, thrown.recoveryKey(), thrown.quiet());
     } else {
       dropAxe(impact, thrown, thrower);
     }
@@ -1308,7 +1328,7 @@ public final class AxeThrow {
     if (returnLandsAtImpact(thrower.isDead(), impact.world(), thrower.world())) {
       dropAxe(impact, thrown, thrower);
     } else {
-      recoverStampedAxe(thrower, thrown.recoveryKey());
+      recoverStampedAxe(thrower, thrown.recoveryKey(), thrown.quiet());
     }
   }
 
@@ -1344,7 +1364,7 @@ public final class AxeThrow {
       if (struck.size() >= hitsAllowed) {
         break;
       }
-      if (strikeOnReturn(thrower, target, damage, ignorePassive)) {
+      if (strikeOnReturn(thrower, target, damage, ignorePassive, thrown.quiet())) {
         struck.add(target);
       }
     }
@@ -1394,7 +1414,8 @@ public final class AxeThrow {
     return point.distance(from.add(line.multiply(along)));
   }
 
-  private boolean strikeOnReturn(PlayerRef thrower, LivingRef target, double damage, boolean ignorePassive) {
+  private boolean strikeOnReturn(PlayerRef thrower, LivingRef target, double damage, boolean ignorePassive,
+                                 boolean quiet) {
     Loc at = target.location();
     if ((AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(at))
         || !AdaptationDamageTargets.allows(target, ignorePassive)) {
@@ -1424,7 +1445,7 @@ public final class AxeThrow {
       }
     }
     boolean landed = attempt.successful() || target.isDead() || target.health() < before;
-    if (landed) {
+    if (landed && !quiet) {
       rules.hitFx(thrower, target);
     }
     return landed;
@@ -1624,6 +1645,10 @@ public final class AxeThrow {
   }
 
   private void recoverStampedAxe(PlayerRef player, Id key) {
+    recoverStampedAxe(player, key, false);
+  }
+
+  private void recoverStampedAxe(PlayerRef player, Id key, boolean quiet) {
     DataHolder data = player.data();
     byte[] encoded = data.get(recoveryData(key));
     if (encoded == null) {
@@ -1652,7 +1677,9 @@ public final class AxeThrow {
       AdaptApi.log().error("AxeThrow failed", error);
       return;
     }
-    rules.returnFx(player);
+    if (!quiet) {
+      rules.returnFx(player);
+    }
   }
 
   private Id recoveryKey(UUID projectileId) {
@@ -1805,8 +1832,14 @@ public final class AxeThrow {
       boolean recoverable,
       Id recoveryKey,
       long expiresAtNanos,
-      @Nullable Strike strike
+      @Nullable Strike strike,
+      boolean quiet
   ) {
+    ThrownAxe(UUID ownerId, ItemRef axe, double damage, boolean returns, boolean broken, boolean recoverable,
+              Id recoveryKey, long expiresAtNanos, @Nullable Strike strike) {
+      this(ownerId, axe, damage, returns, broken, recoverable, recoveryKey, expiresAtNanos, strike, false);
+    }
+
     ThrownAxe {
       axe = axe.copy();
     }

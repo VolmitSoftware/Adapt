@@ -25,7 +25,7 @@ final class RancherFeedback {
 
   static void play(Adaptation<?> source, GolemContext golem, Loc at, Kind kind) {
     PlayerRef owner = golem.owner();
-    GolemWorkMotion.swing(source, golem, at);
+    GolemWorkMotion.swing(golem, at);
     Id sound = switch (kind) {
       case BREED -> Sounds.ENTITY_GENERIC_EAT;
       case SHEAR -> Sounds.ENTITY_SHEEP_SHEAR;

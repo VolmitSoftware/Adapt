@@ -5,7 +5,9 @@ import art.arcane.adapt.content.adaptation.sword.upgraded.DuelistsVerdict;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.skill.SkillSwords;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakePlayer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,6 +55,17 @@ class BlindSideTest {
     learn(3);
 
     assertThat(unseenHitAt(10D)).isGreaterThan(unseenHitAt(20D));
+  }
+
+  @Test
+  void aSpectatorCannotBreakTheDuel() {
+    learn(3);
+    FakePlayer witness = bench.platform.player("Witness", 0.75D, SignatureBench.Y, 0.5D);
+    bench.adapt.join(witness);
+    witness.setGameMode(GameMode.SPECTATOR);
+    assertThat(unseenHitAt(10D)).isGreaterThan(unseenHitAt(20D));
+    witness.setGameMode(GameMode.SURVIVAL);
+    assertThat(unseenHitAt(10D)).isEqualTo(unseenHitAt(20D));
   }
 
   @Test

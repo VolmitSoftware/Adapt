@@ -3,18 +3,11 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -114,7 +107,6 @@ public final class HedgeHide extends PairAbility<HedgeHide.Config> {
         }
         drop.setItem(stack.copy());
       }
-      UnarmedFx.flyIn(stack, drop.location(), player);
       if (safeGiveItem(player, drop, stack)) {
         pulled++;
       }
@@ -122,8 +114,6 @@ public final class HedgeHide extends PairAbility<HedgeHide.Config> {
     if (pulled == 0) {
       return Outcome.MISSED;
     }
-    cue(player.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("veil_enter")), FxPriority.TRAIL, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.burst(Particles.VILLAGER_HAPPY, 3, 0.4D));
     return Outcome.INSTANT;
   }
 

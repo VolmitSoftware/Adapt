@@ -4199,7 +4199,7 @@ lore = ["No knockback while bridging", "Blocks of extra safe fall height"]
 [architect.chalk_line]
 name = "Chalk Line"
 description = "Craft a Chalk Wand that draws block guides as lines, polylines, circles, arcs, spheres and boxes, and a Measuring Tape that reads the distance and size between two blocks. Level 1 unlocks the wand's line and polyline modes and the tape, level 2 circles, arcs, spheres and cubes."
-usage = "Swap hands with the wand to change mode, sneak to go back; sneak-click the air to clear"
+usage = "Swap hands to change mode. Sneak-click air to clear. Put the wand in your offhand and right-click anywhere on the guide with blocks to build one at a time."
 lore1 = "New wand recipes appear in your vanilla recipe book"
 lore = ["New wand recipes appear in your vanilla recipe book"]
 requires_level = "Requires Chalk Line level"
@@ -4706,7 +4706,7 @@ clock-sounds = "Clock sounds"
 [chronos.time_in_a_bottle]
 name = "Time in a Bottle"
 description = "A bottle that stores time and spends it to speed up timed blocks, growing plants and young animals. Craft it from a clock, any Swiftness potion and a glass bottle."
-usage = "Hold the bottle and use it on a target to spend stored time."
+usage = "Use the bottle on a target. Enable longer Stasis Fields and Time Bombs in preferences. Each extra second costs twice as much as the last."
 recipe = "Needs a Swiftness potion"
 lore1 = "Stored seconds gained per second"
 lore2 = "Time acceleration per stored second"
@@ -4726,15 +4726,15 @@ lore_cost_hunger = "Hunger cost per hit"
 
 [chronos.instant_recall]
 name = "Instant Recall"
-description = "Rewind to a recent moment with health and hunger restored. Costs the clock and part of your remaining health, but never kills you."
-usage = "Trigger with the combo shown on the item, such as a clock click."
+description = "Rewind to a recent moment with health and hunger restored. Each second rewound costs 12 seconds from carried bottles, up to 15 seconds back for 3 minutes."
+usage = "Carry a charged Time in a Bottle. Use Recall or click a reusable clock."
 lore1 = "How far back you rewind"
 lore2 = "Cooldown"
 lore3 = "Your inventory is not rewound"
 blink_priority = "Manual Blink takes priority over double-jump Recall"
 lore = ["How far back you rewind", "Cooldown", "Your inventory is not rewound"]
-lore_cost_clock = "Consumes the clock on recall"
-lore_cost_health = "of remaining health lost on recall"
+lore_bottle = "Maximum stored time per recall"
+shortfall = "Recall needs {cost} of bottled time"
 trigger_none = "Trigger: none"
 trigger = "Trigger: {combo}"
 trigger_clock = "Clock"
@@ -4764,7 +4764,9 @@ lore = ["Temporal field radius", "Temporal field duration", "Bomb cooldown"]
 
 [chronos.temporal_echo]
 name = "Temporal Echo"
-description = "Arrows, snowballs, eggs and ender pearls replay once after a short delay at reduced strength."
+description = "A shade repeats your melee strike at reduced strength or echoes an arrow, snowball, egg or pearl."
+usage = "Sneak-hit with a clock in your offhand to return the target to that spot two seconds later."
+melee = "Echo melee hits"
 lore1 = "Echo Delay"
 lore2 = "Echo Speed"
 lore3 = "Echo Cooldown"
@@ -4785,14 +4787,33 @@ lore_cost_shard = "Consumes the amethyst shard on cast"
 
 [chronos.rewind]
 name = "Rewind"
-description = "Mark a moment, then snap back to it with health and hunger restored. Each rewind costs hunger."
+description = "Mark a moment for a rescue. If a hit drops you to your health threshold, return to the mark or rewind up to three seconds. Costs hunger."
 usage = "Sneak + swap hands to mark, repeat within the window to rewind."
-description_trace = "Run back along your path of the last few seconds with health and hunger restored. Each rewind costs hunger."
+description_trace = "Run back along your last three seconds of path when your health falls below the chosen threshold. Costs hunger."
 usage_trace = "Sneak + swap hands to run back."
 lore1 = "Time to rewind after marking"
 lore2 = "Cooldown after a rewind"
 lore = ["Time to rewind after marking", "Cooldown after a rewind"]
 lore_cost_hunger = "Hunger cost per rewind"
+lore_history = "Recent path available for rescue"
+
+[chronos.rewind.preference.rescue]
+name = "Automatic rescue"
+
+[chronos.rewind.preference.rescue.choice]
+manual = "Manual only"
+critical = "At 25% health"
+half = "At 50% health"
+
+[chronos.time_in_a_bottle.preference.extension]
+name = "Extend Stasis Field and Time Bomb"
+
+[chronos.time_in_a_bottle.preference.extension.choice]
+off = "Keep stored time"
+one = "+1 second for 12s"
+two = "Up to +2 seconds for 36s"
+three = "Up to +3 seconds for 84s"
+four = "Up to +4 seconds for 180s"
 
 [chronos.borrowed_time]
 name = "Borrowed Time"
@@ -7333,7 +7354,6 @@ preference_night_vision = "Night vision"
 
 [stealthspeed.preferences]
 preference_speed = "Maximum stealth speed"
-preference_particles = "Soul particles"
 preference_step_down = "Automatic step down"
 preference_step_up = "Automatic step up"
 

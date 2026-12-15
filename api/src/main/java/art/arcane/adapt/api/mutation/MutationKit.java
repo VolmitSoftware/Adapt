@@ -48,6 +48,7 @@ public final class MutationKit {
   private final SoundPalette sounds;
   private final Rgb tint;
   private final Set<Id> partners;
+  private final boolean quietActivations;
 
   private MutationKit(Builder builder) {
     this.noun = builder.noun;
@@ -57,6 +58,7 @@ public final class MutationKit {
     this.tint = builder.tint;
     this.upgrades = List.copyOf(builder.upgrades);
     this.partners = Set.copyOf(builder.partners);
+    this.quietActivations = builder.quietActivations;
   }
 
   /** An empty builder. */
@@ -94,6 +96,11 @@ public final class MutationKit {
     return Optional.ofNullable(tint);
   }
 
+  /** Whether pairs with this skill provide their own feedback in place of the shared gesture and sounds. */
+  public boolean quietActivations() {
+    return quietActivations;
+  }
+
   /** Whether the kit lets its skill merge with {@code skill}: always, unless {@link Builder#partners} named others. */
   public boolean accepts(Id skill) {
     return partners.isEmpty() || partners.contains(skill);
@@ -108,8 +115,15 @@ public final class MutationKit {
     private Text adjective;
     private SoundPalette sounds;
     private Rgb tint;
+    private boolean quietActivations;
 
     private Builder() {
+    }
+
+    /** Suppress the shared activation effects for both orders of a pair containing this skill. */
+    public Builder quietActivations() {
+      quietActivations = true;
+      return this;
     }
 
     /** Names the mutation words explicitly instead of by the conventional keys. */

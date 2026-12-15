@@ -19,11 +19,11 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmokePellet;
+import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
-import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -43,7 +43,6 @@ public final class CoveringSmoke extends PairAbility<CoveringSmoke.Config> {
     requires(BloodBond.ID, StealthSmokePellet.ID);
   }
 
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
@@ -70,7 +69,7 @@ public final class CoveringSmoke extends PairAbility<CoveringSmoke.Config> {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().cloudTicksByLevel, use.level());
-    player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false));
+    StealthVeil.apply(player, ticks, 0);
     double radius = getConfig().loseRadius;
     for (EntityRef entity : player.nearbyEntities(radius, radius, radius)) {
       if (entity instanceof MobRef mob && mob.target() == player) {
@@ -87,7 +86,7 @@ public final class CoveringSmoke extends PairAbility<CoveringSmoke.Config> {
     }
     cue(pet.location().add(0, 0.8D, 0), new FxCue(TamingDeclarations.CUE_SMOKE_COVER, FxArgs.EMPTY),
         FxPriority.COMBAT, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
-        .particle(Particles.CAMPFIRE_COSY_SMOKE, 30, 1D, 0.8D, 1D, 0.02D, 0.01D));
+        .particle(Particles.LARGE_SMOKE, 3, 0D, 0D, 0D, 0.24D, 0.007D));
     return Outcome.INSTANT;
   }
 

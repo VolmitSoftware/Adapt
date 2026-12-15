@@ -66,7 +66,7 @@ public final class LacedSmoke extends SmokeAbility<LacedSmoke.Config> {
         }
       }
       cue(cloud.center(), StealthFx.smokeLace(cloud.radius(), LACED_TINT), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-          (FxEmitter fx) -> fx.burst(Particles.WITCH, 6, cloud.radius() * 0.5D));
+          (FxEmitter fx) -> fx.burst(Particles.SMOKE, 1, cloud.radius() * 0.18D));
     });
     return Outcome.INSTANT;
   }

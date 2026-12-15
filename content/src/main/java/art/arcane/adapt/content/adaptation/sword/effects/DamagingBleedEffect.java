@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.sword.effects;
 
+import art.arcane.adapt.content.adaptation.PeriodicDamage;
 import org.jetbrains.annotations.Nullable;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
@@ -54,7 +55,7 @@ public final class DamagingBleedEffect {
   }
 
   void applyDamage() {
-    target.damage(damage, MAGIC, source);
+    PeriodicDamage.pulse(target, () -> target.damage(damage, MAGIC, source));
   }
 
   /** Bleed visual without damage. */

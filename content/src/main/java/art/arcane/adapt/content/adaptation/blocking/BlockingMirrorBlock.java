@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -165,7 +166,7 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
     Loc chest = defender.location().add(0, 1.0D, 0);
     GuardFx.cue(owner, chest, BlockingDeclarations.CUE_DEFLECT, GuardFx.toward(defender.eyeLocation().direction()),
         FxPriority.COMBAT, defender, (FxEmitter emitter) -> {
-          GearRigs.halo(owner, chest, defender.eyeLocation().direction(), 0.2D, 0.8D, Id.minecraft("glass"), 7, FxKind.AESTHETIC, defender,
+          GearRigs.stroke(BrushPath.CUT, owner, chest, defender.eyeLocation().direction(), 0.2D, 0.8D, Id.minecraft("glass"), 7, FxKind.AESTHETIC, defender,
               GearRigs.FALLBACK);
           emitter.burst(Particles.CRIT, 5, 0.35D)
         .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 1.35F, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.8F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5F, 1.5F);

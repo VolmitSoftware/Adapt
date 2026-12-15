@@ -74,9 +74,10 @@ class FootageManifestTest(unittest.TestCase):
         rows: list[Row] = footage_manifest.build_ability_rows(ROOT / 'content' / 'src' / 'main' / 'resources' / 'adapt' / 'lang' / 'pairs')
         scenarios: Path = ROOT / 'bukkit' / 'src' / 'test' / 'demo' / 'scenarios' / 'abilities'
         entries: set[tuple[str, str]] = {(file.stem, key) for file in scenarios.glob('*.json') for key in json.loads(file.read_text())}
-        missing: list[object] = [row['id'] for row in rows if (row['scenario']['file'], row['scenario']['entry']) not in entries]  # type: ignore[index]
-        self.assertGreater(len(rows), 0)
-        self.assertEqual([], missing)
+        mapped = {(row['scenario']['file'], row['scenario']['entry']) for row in rows}  # type: ignore[index]
+        self.assertEqual(len(mapped), len(rows))
+        self.assertEqual(entries, mapped)
+        self.assertIn(('chronos', 'swords-1'), mapped)
 
     def test_output_is_byte_identical_and_missing_input_exits_two(self) -> None:
         matrix: Path = self.root / 'matrix.json'

@@ -8,13 +8,12 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.golemancy.OwnedGolems;
-import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -84,7 +83,6 @@ public final class OverflowSnatch extends PairAbility<OverflowSnatch.Config> {
     int sent = 0;
     for (ItemEntityRef drop : StealthKit.drops(player, getConfig().snatchReach, getConfig().maxItems,
         (ItemEntityRef item) -> canSnatchItem(player, item))) {
-      UnarmedFx.flyIn(drop.item(), drop.location(), golem);
       drop.teleport(golem.location().add(0, 0.5D, 0), TeleportCause.PLUGIN);
       sent++;
     }
@@ -93,7 +91,7 @@ public final class OverflowSnatch extends PairAbility<OverflowSnatch.Config> {
     }
     cue(golem.location().add(0, 1, 0), new FxCue(StealthDeclarations.cue("golem_stow"), FxArgs.builder()
             .integer("count", sent).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.burst(Particles.PORTAL, 8, 0.4D));
+        (FxEmitter fx) -> fx.sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.25F, 0.71F));
     return Outcome.INSTANT;
   }
 

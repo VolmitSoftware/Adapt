@@ -3885,15 +3885,12 @@
    },
    {
     "verb": "wait",
-    "ticks": 7
+    "ticks": 8
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     2.5,
-     -0.7
-    ]
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 50
    },
    {
     "verb": "mark",
@@ -3942,6 +3939,13 @@
   ],
   "expect": {
    "visual": "A mace smash from above strips far more armor off an iron golem while Apex Predator is held."
+  },
+  "camera": {
+   "x": 6.15,
+   "y": 2.65,
+   "z": -1.1,
+   "yaw": 90,
+   "pitch": 6
   }
  },
  "kinetics-3": {
@@ -6375,7 +6379,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 30
+    "ticks": 4
    },
    {
     "verb": "command",
@@ -6383,7 +6387,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 83
+    "ticks": 109
    }
   ],
   "maxTicks": 240,

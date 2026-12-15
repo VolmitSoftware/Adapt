@@ -3,8 +3,6 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -82,7 +80,7 @@ public final class PackSwap extends PairAbility<PackSwap.Config> {
       player.teleport(theirs, TeleportCause.PLUGIN);
     }
     pet.teleport(mine, TeleportCause.PLUGIN);
-    StealthFx.swapped(this, player, mine, theirs, (FxEmitter fx) -> fx.burst(Particles.REVERSE_PORTAL, 10, 0.3D));
+    StealthFx.swapped(this, player, mine, theirs);
     return Outcome.INSTANT;
   }
 

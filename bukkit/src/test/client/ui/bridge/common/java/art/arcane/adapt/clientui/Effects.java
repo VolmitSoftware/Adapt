@@ -12,6 +12,8 @@ final class Effects {
     static JsonObject sample(LocalPlayer player, long tick) {
         JsonObject entry = new JsonObject();
         entry.addProperty("t", tick);
+        entry.addProperty("health", player.getHealth());
+        entry.addProperty("hurt", player.hurtTime);
         JsonArray effects = new JsonArray();
         for (MobEffectInstance instance : player.getActiveEffects()) {
             JsonObject effect = new JsonObject();

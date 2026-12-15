@@ -15,7 +15,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.declare.AdaptIds;
-import art.arcane.adapt.content.fx.ShellRig;
+import art.arcane.adapt.api.fx.StoppedTime;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -90,6 +90,7 @@ public final class ChronosStasis {
   );
 
   private final Adaptation<?> owner;
+  private final StoppedTime style;
   private final Supplier<Tuning> tuning;
 
   /** The field's behaviour, read on every pulse. Values are clamped to safe ranges. */
@@ -100,6 +101,11 @@ public final class ChronosStasis {
   }
 
   public ChronosStasis(Adaptation<?> owner, Supplier<Tuning> tuning) {
+    this(owner, StoppedTime.STASIS, tuning);
+  }
+
+  public ChronosStasis(Adaptation<?> owner, StoppedTime style, Supplier<Tuning> tuning) {
+    this.style = style;
     this.owner = owner;
     this.tuning = tuning;
   }
@@ -159,7 +165,8 @@ public final class ChronosStasis {
     bubble.real = FieldPort.current().open(bubble.center, spec).orElse(null);
     if (bubble.real != null) {
       bubble.look = AnchorPort.current().place(bubble.center, new AnchorSpec(LOOKS, bubble.id.toString(),
-          new FxCue(ChronosCues.STASIS_BUBBLE, FxArgs.builder().number("radius", bubble.radius).build()),
+          new FxCue(style == StoppedTime.FROZEN ? ChronosCues.FROZEN_FIELD : ChronosCues.STASIS_BUBBLE,
+              FxArgs.builder().number("radius", bubble.radius).build()),
           ticks * EXTEND_ROOM, false)).orElse(null);
     }
   }
@@ -213,6 +220,9 @@ public final class ChronosStasis {
     }
     int remaining = (int) Math.max(1L, (bubble.expiresAt - System.currentTimeMillis()) / 50L);
     if (TimePort.current().scale(entity, 0D, remaining) && entity instanceof ProjectileRef) {
+      if (!extended && workBudget.tryFreezeFx()) {
+        ChronosStasisField.freezeFx(owner, entity.location(), bubble.owner, style);
+      }
       AdaptApi.players().find(bubble.ownerId).ifPresent((PlayerProfile profile) -> AdaptApi.scheduler()
           .runEntity(profile.player(), () -> profile.addStat("chronos.stasis-field.projectiles-frozen", 1D)));
     }
@@ -288,17 +298,17 @@ public final class ChronosStasis {
   }
 
   /**
-   * The cast cue of a fresh bubble and, where no client draws the bubble, its crystal dome, within the cast effect
+   * The cast cue of a fresh bubble and, where no client draws the bubble, its display rig, within the cast effect
    * budget.
    */
   public void castFx(StasisBubble bubble) {
     if (workBudget.tryCastFx()) {
       double radius = bubble.radius;
       Loc center = bubble.center;
-      ChronosStasisField.castFx(owner, center, radius);
+      ChronosStasisField.castFx(owner, center, radius, style);
       if (bubble.real == null && !Declarations.registered() && bubble.dome == null) {
         int lifetime = (int) ((bubble.firstMillis * EXTEND_ROOM) / 50L) + 40;
-        bubble.dome = ChronosStasisField.dome(owner, center, radius, lifetime);
+        bubble.dome = StoppedTimeRig.open(owner, center, radius, lifetime, style);
       }
     }
   }
@@ -536,7 +546,7 @@ public final class ChronosStasis {
     AdaptApi.players().find(bubble.ownerId).ifPresent((PlayerProfile profile) -> AdaptApi.scheduler()
         .runEntity(profile.player(), () -> profile.addStat("chronos.stasis-field.projectiles-frozen", 1D)));
     if (workBudget.tryFreezeFx()) {
-      ChronosStasisField.freezeFx(owner, projectile.location(), bubble.owner);
+      ChronosStasisField.freezeFx(owner, projectile.location(), bubble.owner, style);
     }
     if (!isBubbleCurrent(bubble)) {
       restoreOrphanedProjectileOwned(state);
@@ -562,14 +572,14 @@ public final class ChronosStasis {
     }
   }
 
-  /** Shrinks the bubble's dome away, or removes it at once. */
+  /** Releases the suspended pieces, or removes it at once. */
   private void closeDome(StasisBubble bubble, boolean shrink) {
-    ShellRig dome = bubble.dome;
+    StoppedTimeRig dome = bubble.dome;
     if (dome == null) {
       return;
     }
     bubble.dome = null;
-    if (!shrink || !AdaptApi.scheduler().runAt(bubble.center, () -> dome.collapse(ChronosStasisField.DOME_CLOSE_TICKS))) {
+    if (!shrink || !AdaptApi.scheduler().runAt(bubble.center, dome::release)) {
       dome.close();
     }
   }
@@ -722,7 +732,7 @@ public final class ChronosStasis {
       return;
     }
     ChronosStasisField.outlineFx(owner, bubble.center, bubble.radius, getOutlineParticleCount(), now,
-        workBudget::tryOutlinePoint, bubble.dome != null);
+        workBudget::tryOutlinePoint, bubble.dome != null, style);
   }
 
   private void emitExpiry(StasisBubble bubble) {
@@ -730,7 +740,7 @@ public final class ChronosStasis {
       return;
     }
     Loc center = bubble.center;
-    AdaptApi.scheduler().runAt(center, () -> ChronosStasisField.expiryFx(owner, center, bubble.radius));
+    AdaptApi.scheduler().runAt(center, () -> ChronosStasisField.expiryFx(owner, center, bubble.radius, style));
   }
 
   private int getSlownessAmplifier() {
@@ -789,7 +799,7 @@ public final class ChronosStasis {
     private volatile long nextVisualAt;
     private volatile Field real;
     private volatile Anchor look;
-    private volatile ShellRig dome;
+    private volatile StoppedTimeRig dome;
     private final ChronosFieldDamage.Zone zone;
 
     private StasisBubble(UUID id, long generation, UUID ownerId, PlayerRef owner,

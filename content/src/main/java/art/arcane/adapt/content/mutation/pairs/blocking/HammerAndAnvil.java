@@ -70,7 +70,6 @@ public final class HammerAndAnvil extends ShieldAbility<HammerAndAnvil.Config> {
       AbilityDamage.deal(target, damage, p);
       target.setVelocity(target.velocity().withY(getConfig().launch));
     }, 4);
-    GuardFx.shock(body.location(), 1.2D, 0.5D, p);
     GuardFx.cue(this, body, BlockingDeclarations.CUE_PUNCH, FxArgs.builder().entity("target", target.uuid()).flag("uppercut", true)
         .build(), FxPriority.COMBAT, p, (FxEmitter emitter) -> emitter.sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 1F, 0.8F));
     return Outcome.INSTANT;

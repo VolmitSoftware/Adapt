@@ -5,6 +5,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -19,6 +22,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Set;
 
@@ -52,6 +57,10 @@ public final class DeepWaterCore extends PairAbility<DeepWaterCore.Config> {
     }
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.BLOCK_BREAK_SPEED,
         getConfig().coreBonus * byLevel(getConfig().shareByLevel, level), AttributeOperation.ADD_MULTIPLIED_BASE, getConfig().boostTicks);
+    Loc centre = e.block().center();
+    Vec3 towardMiner = player.eyeLocation().position().subtract(centre.position()).normalize();
+    fx(centre.add(towardMiner.multiply(0.9D)), FxPriority.AMBIENT, FxKind.AESTHETIC, player).only(player)
+        .burst(Particles.BUBBLE, 4, 0.1D);
   }
 
   @Override

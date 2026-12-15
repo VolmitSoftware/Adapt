@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.PeriodicDamage;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
 import art.arcane.adapt.content.adaptation.sword.SwordsHamstring;
 import art.arcane.adapt.content.adaptation.sword.SwordsPoisonedBlade;
@@ -95,7 +96,7 @@ public final class DrilledSkeletons extends PairAbility<DrilledSkeletons.Config>
       for (int pulse = 1; pulse <= pulses; pulse++) {
         AdaptApi.scheduler().runEntity(target, () -> {
           if (!target.isDead()) {
-            target.damage(getConfig().bleedDamagePerPulse, BLEED);
+            PeriodicDamage.pulse(target, () -> target.damage(getConfig().bleedDamagePerPulse, BLEED));
           }
         }, pulse * 20L);
       }

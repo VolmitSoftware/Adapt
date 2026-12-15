@@ -7,7 +7,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -39,8 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Pellet cloud where it lands, using one gunpowder.
  */
 public final class SmokeArrow extends PairAbility<SmokeArrow.Config> {
-  private final SmokeThrow smoke = new SmokeThrow(this, (PlayerRef cause, Loc center, double radius, int left) ->
-      SmokeThrow.paint(fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause), radius));
+  private final SmokeThrow smoke = new SmokeThrow(this);
   private final Map<UUID, UUID> arrows = new ConcurrentHashMap<>();
 
   public SmokeArrow(MutationSlot slot) {

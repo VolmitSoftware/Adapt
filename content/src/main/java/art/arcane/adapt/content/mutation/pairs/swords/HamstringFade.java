@@ -129,7 +129,7 @@ public final class HamstringFade extends PairAbility<HamstringFade.Config> {
     }
     if (!FidelityKit.outline("adapt:swords/hamstring_fade", use.player(), mob, Rgb.of(0x9A9A9A), 10)) {
       fx(mob.location().add(0, 1.6D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-          .particle(Particles.SMOKE, 6, 0.2D, 0.2D, 0.2D, 0.02D, 0D);
+          .only(use.player()).particle(Particles.SMOKE, 1, 0D, 0D, 0D, 0.08D, 0.004D);
     }
     return Outcome.lasting(mob, (int) Math.max(1L, (mark.until() - System.currentTimeMillis()) / 50L));
   }

@@ -38,7 +38,7 @@ public final class GolemancyDeclarations {
   public static final Id CUE_BIND = cue("bind");
   public static final Id CUE_COLOSSUS = cue("colossus");
   public static final Id CUE_GUARD_STANCE = cue("guard_stance");
-  public static final Id CUE_WORK = cue("work");
+  public static final Id CUE_HARVEST = cue("harvest");
   public static final Id CUE_MEND = cue("mend");
   public static final Id CUE_COMMAND = cue("command");
   public static final Id CUE_STASIS = cue("stasis");
@@ -179,7 +179,7 @@ public final class GolemancyDeclarations {
     }
     declarations.motion(KERNEL_SPRINGBOARD, new SpringboardKernel());
     declarations.motion(KERNEL_POCKET_RIDER, MotionAbility.mounted(new PocketRiderKernel()));
-    for (Id data : List.of(CUE_BIND, CUE_COLOSSUS, CUE_GUARD_STANCE, CUE_WORK, CUE_MEND, CUE_COMMAND, CUE_STASIS,
+    for (Id data : List.of(CUE_BIND, CUE_COLOSSUS, CUE_GUARD_STANCE, CUE_HARVEST, CUE_MEND, CUE_COMMAND, CUE_STASIS,
         CUE_FROST_SHARD, CUE_SHIELD_FLASH, CUE_BELL, CUE_VOID_RIPPLE, CUE_SINK,
         CUE_SHADOW_STEP, CUE_THREAD, CUE_SQUASH, CUE_PAGE_FOLD, CUE_BONE_LEGION, CUE_KENNEL, CUE_CHOP, CUE_FROST_SHATTER)) {
       declarations.cue(data, CueSource.renderer());

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.fx.FxAttach;
@@ -170,7 +171,7 @@ public class AxeWoodVeinminer extends SimpleAdaptation<AxeWoodVeinminer.Config> 
     if (bite.active()) {
       AdaptApi.scheduler().runEntity(player, bite::end, 5L, bite::end);
     } else {
-      GearRigs.halo(this, originLocation.add(0.5D, 0.5D, 0.5D), Vec3.UP, 0.7D, 0.1D, logData.type(), 6, FxKind.AESTHETIC, player,
+      GearRigs.stroke(BrushPath.CUT, this, originLocation.add(0.5D, 0.5D, 0.5D), Vec3.UP, 0.7D, 0.1D, logData.type(), 6, FxKind.AESTHETIC, player,
           GearRigs.EVERYONE);
       timeline(originLocation.add(0.5D, 0.5D, 0.5D), FxKind.AESTHETIC, player)
           .duration(3)

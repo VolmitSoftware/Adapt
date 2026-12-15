@@ -81,11 +81,11 @@ public class HerbalismCraftableCobweb extends SimpleAdaptation<HerbalismCraftabl
     if (e.recipeKind() == CraftItemEvent.RecipeKind.SHAPED && Id.adapt(RECIPE_KEY).equals(e.recipeKey())) {
       addStat(p, "herbalism.cobweb.cobwebs-crafted", 1);
       if (statOf(p, "herbalism.cobweb.cobwebs-crafted") == 1) {
-        HerbalismFidelity.cue(this, p.location().add(0, 1, 0), "first_craft", FxArgs.builder().integer("kind", 0).build(),
+        HerbalismFidelity.cue(this, p.location().add(0, 1, 0), "spin_silk", FxArgs.EMPTY,
             FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-                .column(Particles.END_ROD, 6, 1.4D)
-                .particle(Particles.VILLAGER_HAPPY, 6, 0, 0.6D, 0, 0.4D, 0.05D)
-                .chord(Sounds.BLOCK_WOOL_BREAK, 0.6F, 1.2F, Sounds.ENTITY_PLAYER_LEVELUP, 0.4F, 1.5F));
+                .particle(Particles.WHITE_ASH, 2, -0.22, 0.08, 0, 0.02, 0)
+                .particle(Particles.WHITE_ASH, 2, 0.22, 0.13, 0, 0.02, 0)
+                .sound(Sounds.BLOCK_WOOL_BREAK, 0.23F, 1.6F));
       }
     }
   }

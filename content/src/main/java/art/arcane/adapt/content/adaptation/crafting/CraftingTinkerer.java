@@ -144,8 +144,7 @@ public class CraftingTinkerer extends SimpleAdaptation<CraftingTinkerer.Config> 
             .vector("direction", p.location().direction()).number("pitch", lossless ? 1.6D : 1.0D).build()),
         FxPriority.TRANSITION, FxKind.AESTHETIC, p,
         (FxEmitter emitter) -> emitter
-        .particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.4D, 0.4D)
-        .burst(Particles.CRIT, 6, 0.2D)
+        .particle(Particles.CRIT, lossless ? 3 : 1, 0, 0.18D, 0, 0.08D, 0.025D)
         .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.1F, Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.5F, lossless ? 1.6F : 1.0F));
   }
 

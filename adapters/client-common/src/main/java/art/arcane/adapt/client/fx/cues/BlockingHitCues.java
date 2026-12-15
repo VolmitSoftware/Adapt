@@ -1,7 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
-import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -9,8 +8,6 @@ import art.arcane.adapt.platform.value.Vec3;
 /** Blocking's secondary cues: hit sparks, procs, crafting flourishes and the pair mutations' touches. */
 final class BlockingHitCues {
     private static final Rgb PALE = new Rgb(228, 234, 246);
-    private static final Rgb ROPE = new Rgb(156, 124, 82);
-    private static final Rgb WITHER = new Rgb(32, 28, 32);
     private static final Rgb FOG = new Rgb(120, 122, 128);
 
     private BlockingHitCues() {
@@ -41,7 +38,7 @@ final class BlockingHitCues {
         cues.cue("volley_crit", 8, BlockingHitCues::volleyCrit);
         cues.cue("rampart_sink", 12, BlockingHitCues::rampartSink);
         cues.cue("ember_catch", 1, BlockingHitCues::emberCatch);
-        cues.cue("ghost_fill", 10, BlockingHitCues::ghostFill);
+        cues.cue("ghost_fill", 1, BlockingHitCues::ghostFill);
         cues.cue("bark_shed", 3, BlockingHitCues::barkShed);
         cues.cue("held_shot", 9, BlockingHitCues::heldShot);
         cues.cue("hide_fade", 1, BlockingHitCues::hideFade);
@@ -138,7 +135,7 @@ final class BlockingHitCues {
             if (k.during(0, slots - 1)) {
                 k.point(k.brush("guard_spark").tint(new Rgb(255, 255, 255)), notch(face, facing, k.age(), slots), Vec3.ZERO);
             }
-            GearMeshes.face(k, 0, GearMeshes.RUNES, BlockingCues.WARD.packed(), face, facing, 0.25D, 0.45D, 0.0D,
+            GearMeshes.face(k, 0, GearMeshes.STRAND, BlockingCues.WARD.packed(), face, facing, 0.25D, 0.45D, 0.0D,
                     GearMeshes.flare(Math.max(0.0D, GearMeshes.window(k, slots, k.lifetime() - slots))));
             if (k.at(slots)) {
                 k.sound("minecraft:block.amethyst_block.chime", 0.4D, 1.6D);
@@ -164,7 +161,7 @@ final class BlockingHitCues {
         Vec3 along = to.subtract(k.anchor());
         GearMeshes.targe(k, 0, BlockingCues.WARD.packed(), k.anchor(), along, 0.35D, 0, 6);
         GearMeshes.streak(k, 2, GearMeshes.STRAND, BlockingCues.GUARD.packed(), k.anchor(), to, 0.05D, 1, 6);
-        GearMeshes.shock(k, 3, GearMeshes.RUNES, BlockingCues.WARD.packed(), to, 0.1D, 0.4D, 6, 4);
+        GearMeshes.shock(k, 3, GearMeshes.STRAND, BlockingCues.WARD.packed(), to, 0.1D, 0.4D, 6, 4);
         if (k.at(0)) {
             k.cone(k.brush("guard_spark").tint(BlockingCues.GUARD), k.anchor(), along.multiply(-1.0D), 45.0D, 4, 0.1D, 0.2D);
             k.sound("minecraft:item.shield.block", 0.5D, 1.2D);
@@ -377,16 +374,11 @@ final class BlockingHitCues {
         }
     }
 
-    /** Pale motes lift from the feet and settle into the ghost board in front of the shield. */
+    /** A breath of ash where the ghost shield takes shape. */
     private static void ghostFill(CueKit k) {
-        Vec3 facing = level(k);
-        Vec3 board = feet(k, 1.2D).add(facing.multiply(0.55D));
-        if (k.during(0, 5)) {
-            double t = k.age() / 5.0D;
-            for (int mote = 0; mote < 2; mote++) {
-                Vec3 start = feet(k, 0.1D).add(CueKit.turn(new Vec3(0.4D, 0.0D, 0.0D), mote * 180.0D + 90.0D));
-                k.point(k.dust(PALE, 0.6F), start.add(board.subtract(start).multiply(t)), Vec3.ZERO);
-            }
+        if (k.at(0)) {
+            Vec3 board = feet(k, 1.12D).add(level(k).multiply(0.55D));
+            k.point(k.dust(PALE, 0.45F), board, new Vec3(0D, 0.009D, 0D));
         }
     }
 
@@ -403,7 +395,7 @@ final class BlockingHitCues {
     /** A frozen shot ticks in place: a clock hand stepping round it to a tick-tock. */
     private static void heldShot(CueKit k) {
         if (k.at(0)) {
-            k.point(k.brush("chrono_ring", "minecraft:end_rod").tint(BlockingCues.CHRONO), k.anchor(), Vec3.ZERO);
+            k.point(k.brush("xp_glint", "minecraft:end_rod").tint(BlockingCues.CHRONO), k.anchor(), Vec3.ZERO);
             k.sound("minecraft:block.note_block.hat", 0.3D, 1.8D);
         }
         if (k.at(8)) {
@@ -471,15 +463,44 @@ final class BlockingHitCues {
         }
     }
 
-    /** A fountain of the struck ground's grit, a ring along the floor, then a slow fall of sand. */
-    private static void sandBurst(CueKit k) {
-        Id block = k.id("block", null);
-        double radius = k.number("radius", 2.0D);
+    /** Two fractures travel outward across the face of the block behind the target. */
+    static void wallSlam(CueKit k) {
+        if (k.at(0)) k.sound("minecraft:block.deepslate.break", .58, .74);
+        Vec3 side = CueKit.side(level(k));
+        double fade = Math.min(1, (9 - k.age()) / 5.0);
+        double spread = Math.min(1, (k.age() + 1) * .32);
+        Vec3 seam = Vec3.ZERO;
+        MeshArt.taper(k, 0, 0xF7D79A, .055, fade,
+                seam, seam.add(side.multiply(-.14)).add(0, -.13, 0),
+                seam.add(side.multiply(-.31)).add(0, -.09, 0),
+                seam.add(side.multiply(-.48 * spread)).add(0, -.56 * spread, 0));
+        MeshArt.taper(k, 1, 0xD8D4C6, .043, fade,
+                seam, seam.add(side.multiply(.22)).add(0, .12, 0),
+                seam.add(side.multiply(.17)).add(0, .21, 0),
+                seam.add(side.multiply(.56 * spread)).add(0, .28 * spread, 0));
+    }
+
+    /** Two low skips of loose ground thrown beyond the point of contact. */
+    static void sandBurst(CueKit k) {
+        Vec3 forward = level(k);
+        Vec3 ground = new Vec3(0, -.42, 0);
+        Id block = k.id("block", Id.minecraft("sand"));
         if (k.at(0)) {
-            k.cone(k.block(block), k.at(0.0D, -0.4D, 0.0D), Vec3.UP, 55.0D, 14, 0.2D, 0.4D);
-            k.sound("minecraft:block.sand.break", 1.0D, 0.8D);
+            k.cone(k.block(block), k.anchor().add(ground), forward.add(0, .65, 0).normalize(), 38, 5, .12, .24);
+            k.sound("minecraft:block.sand.break", .65, .88);
         }
-        GearMeshes.shock(k, 0, GearMeshes.SHOCK, 0xE8D8A8, k.at(0.0D, -0.4D, 0.0D), radius * 0.2D, radius * 0.8D, 1, 11);
+        double reach = Math.clamp(k.number("radius", 2) * .65, .65, 2);
+        for (int i = 0; i < 2; i++) {
+            double time = (k.age() - i * 2) / 8.0;
+            if (time < 0 || time >= 1) continue;
+            Vec3 travel = forward.multiply(reach * (1 - .38 * i)).add(CueKit.side(forward).multiply(i == 0 ? .52 : -.68));
+            Vec3[] path = new Vec3[6];
+            for (int j = 0; j < path.length; j++) {
+                double t = Math.max(0, time + .18 - .08 * (5 - j));
+                path[j] = ground.add(travel.multiply(t)).add(0, Math.max(0, t * (1 - t)) * (i == 0 ? .96 : 1.8), 0);
+            }
+            MeshArt.taper(k, i, i == 0 ? 0xD6AF71 : 0xF5E1A2, .072, .8 * (1 - time), path);
+        }
     }
 
     /** Shared draught: bubbles in the shared effects' colour wind up the ally and pop at the top. */
@@ -504,24 +525,29 @@ final class BlockingHitCues {
         }
     }
 
-    /** A snare rope coils up the legs, tightening, and knots with a click. */
-    private static void snare(CueKit k) {
-        if (k.during(0, 6)) {
-            double radius = 0.6D - k.age() * 0.06D;
-            Vec3 spoke = CueKit.turn(new Vec3(radius, 0.0D, 0.0D), k.age() * 70.0D);
-            k.point(k.dust(ROPE, 0.9F), k.at(0.0D, k.age() * 0.08D, 0.0D).add(spoke), Vec3.ZERO);
-            k.point(k.dust(ROPE, 0.9F), k.at(0.0D, k.age() * 0.08D, 0.0D).subtract(spoke), Vec3.ZERO);
-        }
-        if (k.at(0)) {
-            k.sound("minecraft:block.tripwire.click_on", 0.8D, 0.8D);
-        }
-        double knot = GearMeshes.window(k, 6, 6);
-        if (knot >= 0.0D) {
-            k.mesh(0, WorldMeshes.band(GearMeshes.ROPE, k.at(0.0D, 0.5D, 0.0D), 0.24D, 0.0D, 0.1D).segments(16).repeat(3.0D)
-                    .alpha(GearMeshes.flare(knot)));
-        }
-        if (k.at(7)) {
-            k.sound("minecraft:block.tripwire.attach", 0.6D, 0.9D);
+    /** A loose end catches the ankle. A shorter length pulls taut across it a beat later. */
+    static void snare(CueKit k) {
+        if (k.at(0)) k.sound("minecraft:block.tripwire.click_on", .62, .8);
+        if (k.at(6)) k.sound("minecraft:block.tripwire.attach", .48, 1.16);
+        Vec3 forward = level(k);
+        Vec3 side = CueKit.side(forward);
+        Vec3 ankle = new Vec3(0, .32, 0).subtract(forward.multiply(.36));
+        double pull = Math.min(1, k.age() / 6.0);
+        double slack = (1 - pull) * (1 - pull);
+        double fade = Math.min(1, (11 - k.age()) / 4.0);
+        MeshArt.taper(k, 0, 0xE7BF80, .068, fade,
+                ankle.add(side.multiply(-.83)).add(0, -.27, 0),
+                ankle.add(side.multiply(-.44)).add(0, -.16 + .48 * slack, 0),
+                ankle.add(forward.multiply(-.18 * slack)),
+                ankle.add(side.multiply(.32)).add(0, .14 + .22 * slack, 0),
+                ankle.add(side.multiply(.42 + .4 * slack)).add(forward.multiply(.48)).add(0, .1, 0));
+        if (k.age() >= 2) {
+            MeshArt.taper(k, 1, 0xAB7242, .063, fade,
+                    ankle.add(side.multiply(.67)).add(0, -.28, 0),
+                    ankle.add(side.multiply(.21)).add(0, -.09, 0),
+                    ankle.subtract(forward.multiply(.05)),
+                    ankle.add(side.multiply(-.34)).add(0, .21 + .38 * slack, 0),
+                    ankle.add(side.multiply(-.39)).add(forward.multiply(.4)).add(0, .14, 0));
         }
     }
 
@@ -570,21 +596,29 @@ final class BlockingHitCues {
         }
     }
 
-    /** Withering: black tendrils curl up round the struck mob. */
-    private static void witherBash(CueKit k) {
-        if (k.during(0, 10) && k.every(2)) {
-            for (int tendril = 0; tendril < 3; tendril++) {
-                double height = -0.6D + k.age() * 0.12D;
-                Vec3 spoke = CueKit.turn(new Vec3(0.4D - k.age() * 0.02D, 0.0D, 0.0D), k.age() * 35.0D + tendril * 120.0D);
-                k.point(k.dust(WITHER, 1.2F), k.at(0.0D, height, 0.0D).add(spoke), new Vec3(0.0D, 0.01D, 0.0D));
-            }
-        }
-        if (k.at(0)) {
-            k.sound("minecraft:entity.wither.ambient", 0.2D, 1.4D);
+    /** A crooked black shoot forks at the ribs. The tip droops and crumbles first. */
+    static void witherBash(CueKit k) {
+        if (k.at(0)) k.sound("minecraft:entity.wither.ambient", .14, 1.4);
+        Vec3 forward = level(k);
+        Vec3 side = CueKit.side(forward);
+        double height = Math.clamp(k.number("height", 1.8), .45, 2.5);
+        Vec3 stem = new Vec3(0, height * .38, 0).subtract(forward.multiply(.39));
+        double rise = Math.min(1, (k.age() + 1) / 7.0);
+        double wilt = Math.max(0, (k.age() - 7) / 8.0);
+        Vec3 fork = stem.add(0, .23 * height * rise, 0).add(side.multiply(-.16));
+        MeshArt.taper(k, 0, 0x241B2B, .102, 1 - wilt,
+                stem.add(side.multiply(.36)), stem.add(0, -.08, 0), fork,
+                fork.add(side.multiply(.17)).add(0, .13 * height * rise, 0),
+                fork.add(side.multiply(.44)).add(0, .23 * height * rise - .25 * wilt, 0),
+                fork.add(side.multiply(.57)).add(0, .14 * height * rise - .48 * wilt, 0));
+        if (k.age() >= 3) {
+            MeshArt.taper(k, 1, 0x513855, .064, 1 - wilt * 1.5,
+                    fork, fork.add(side.multiply(-.21)).add(0, .04, 0),
+                    fork.add(side.multiply(-.33)).add(0, .18 * rise, 0),
+                    fork.add(side.multiply(-.27)).add(0, .37 * rise - wilt * .46, 0));
         }
     }
 
-    /** A notch on the shield face: slot {@code index} of {@code slots} round an arc over the boss. */
     private static Vec3 notch(Vec3 face, Vec3 facing, int index, int slots) {
         Vec3 side = CueKit.side(facing);
         double angle = Math.toRadians(slots <= 1 ? 90.0D : 160.0D - 140.0D * index / (slots - 1));

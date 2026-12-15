@@ -106,13 +106,20 @@
     "prelude": [{"verb": "lookAt", "offset": [0.5, 1.5, -1.0]}, {"verb": "wait", "ticks": 20}],
     "beats": [
       {"verb": "wait", "ticks": 30},
+      {"verb": "mark", "name": "equipped"},
       {"verb": "command", "text": "item replace entity {actor} armor.head with minecraft:golden_helmet"},
       {"verb": "wait", "ticks": 60},
+      {"verb": "mark", "name": "removed"},
       {"verb": "command", "text": "item replace entity {actor} armor.head with minecraft:air"},
       {"verb": "wait", "ticks": 40},
       {"verb": "command", "text": "time set 6000"}
     ],
-    "expect": {"visual": "At night the iron, gold and copper ore faces stay dark until the actor puts on the golden helmet, then light up (gold brightest, copper dimmest) and go dark again when the helmet comes off."}, "maxTicks": 220
+    "expect": {"visual": "At night the iron, gold and copper ore faces stay dark until the actor puts on the golden helmet, then light up (gold brightest, copper dimmest) and go dark again when the helmet comes off."}, "maxTicks": 220,
+    "assert": [
+      {"probe": "client", "path": ["seen", "block", "minecraft:light"], "until": "equipped", "op": "after==", "value": 0, "text": "the bare head receives no ore lights"},
+      {"probe": "client", "path": ["seen", "block", "minecraft:light"], "since": "equipped", "until": "removed", "op": "after>=", "value": 3, "text": "the golden helmet lights at least three ore faces"},
+      {"probe": "client", "path": ["seen", "block", "minecraft:air"], "since": "removed", "op": "after>=", "value": 3, "text": "taking off the helmet restores the air at the ore wall"}
+    ]
   },
   "adapt:pickaxe/obsidian_rush": {
     "set": "pickaxe-obsidian", "level": 3,

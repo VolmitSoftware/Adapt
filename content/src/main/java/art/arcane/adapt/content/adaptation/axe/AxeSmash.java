@@ -53,9 +53,16 @@ public final class AxeSmash {
                        double maximumForce, boolean ignorePassive, UnaryOperator<ShockSpec> shape) {
     boolean rippled = AxeFidelity.shock(center, shape.apply(new ShockSpec(radius,
         Math.max(0.2D, Math.min(2D, maximumForce)), AxeFidelity.shockTicks(radius), p)));
+    applyImpact(p, center, radius, maximumDamage, minimumDamage, maximumForce, ignorePassive);
+    return rippled;
+  }
+
+  /** Applies the same area damage and knockback without drawing a ground ripple. */
+  public void applyImpact(PlayerRef p, Loc center, double radius, double maximumDamage, double minimumDamage,
+                          double maximumForce, boolean ignorePassive) {
     List<LivingRef> candidates = collectCandidates(owner, p, center, radius, ignorePassive);
     if (candidates.isEmpty()) {
-      return rippled;
+      return;
     }
 
     Batch batch = new Batch(p, center, radius, maximumDamage, minimumDamage, maximumForce, ignorePassive,
@@ -66,7 +73,6 @@ public final class AxeSmash {
       }
     }
     AdaptApi.scheduler().runEntity(p, batch::finishTimedOut, BATCH_TIMEOUT_TICKS);
-    return rippled;
   }
 
   /** Eligible living entities in the box around {@code center}, skipping protected mobs before the candidate cap. */

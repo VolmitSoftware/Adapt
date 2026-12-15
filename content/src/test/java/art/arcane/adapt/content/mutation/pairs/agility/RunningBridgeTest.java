@@ -6,7 +6,9 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -73,6 +75,23 @@ class RunningBridgeTest {
     runOffEdge();
 
     assertThat(bench.world.blockAt(0, SignatureBench.Y - 1, 0).isAir()).isTrue();
+  }
+
+  @Test
+  void aheadOfTheFirstFallAndAcrossTheGapEvenWithGroundContact() {
+    learn(3);
+    AgilityParents.topSpeed(bench);
+    bench.player.setOnGround(true);
+    Loc from = bench.player.location();
+    BlockRef bank = bench.world.blockAt(from.add(0, -1, 0));
+    bank.setType(Id.minecraft("stone"), false);
+    for (int i = 1; i <= 9; i++) {
+      Loc to = from.add(0, 0, -1);
+      bench.adapt.post(new PlayerMoveEvent(bench.player, from, to));
+      assertThat(bench.world.blockAt(to.add(0, -1, 0)).type()).as("step %d", i).isEqualTo(GLASS);
+      from = to;
+    }
+    assertThat(bank.type()).isEqualTo(Id.minecraft("stone"));
   }
 
   private void runOffEdge() {

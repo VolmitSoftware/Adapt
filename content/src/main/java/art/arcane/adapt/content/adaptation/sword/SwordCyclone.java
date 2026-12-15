@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.content.adaptation.sword.effects.DamagingBleedEffect;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -156,7 +157,8 @@ public final class SwordCyclone {
   }
 
   private Loc validTargetLocation(Batch batch, LivingRef target) {
-    if (!target.isValid() || target.isDead() || owner.isProtectedFriendly(null, target)
+    if (!target.isValid() || target.isDead() || (target instanceof PlayerRef player && player.gameMode() == GameMode.SPECTATOR)
+        || owner.isProtectedFriendly(null, target)
         || !AdaptationDamageTargets.allows(target, batch.strike.ignorePassiveTargets())) {
       return null;
     }

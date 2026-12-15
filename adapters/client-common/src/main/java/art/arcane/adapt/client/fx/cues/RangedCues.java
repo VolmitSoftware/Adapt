@@ -539,7 +539,7 @@ public final class RangedCues {
                 k.cone(k.brush("adapt:pollen", "minecraft:spore_blossom_air"), k.at(0.0D, 0.3D, 0.0D), Vec3.UP, 70.0D, 6, 0.02D, 0.08D);
                 k.sound("minecraft:block.azalea.place", 0.6D, 1.4D);
             }
-            GearMeshes.shock(k, 0, GearMeshes.RUNES, 0xF8D850, k.at(0.0D, 0.1D, 0.0D), 0.2D, radius * 0.8D, 4, 14);
+            GearMeshes.shock(k, 0, GearMeshes.STRAND, 0xF8D850, k.at(0.0D, 0.1D, 0.0D), 0.2D, radius * 0.8D, 4, 14);
             if (k.at(6)) {
                 k.sound("minecraft:entity.bee.pollinate", 0.5D, 1.2D);
             }

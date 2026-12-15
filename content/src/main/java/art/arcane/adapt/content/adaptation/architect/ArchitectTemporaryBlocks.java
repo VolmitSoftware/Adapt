@@ -246,6 +246,11 @@ public final class ArchitectTemporaryBlocks {
     }
   }
 
+  /** Whether this effect still holds the block at this position. */
+  public boolean contains(BlockRef block) {
+    return activeBlocks.contains(block);
+  }
+
   /** Spares the temporary blocks from an explosion's block list. */
   public void spare(List<BlockRef> exploded) {
     activeBlocks.spare(exploded);

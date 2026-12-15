@@ -2,7 +2,9 @@ package art.arcane.adapt.bukkit.port;
 
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.TestVersion;
+import art.arcane.adapt.api.client.ClientFeature;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.internal.ClientFeatures;
 import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.ScreenPort;
@@ -59,6 +61,38 @@ class BukkitClientLinkTest {
   void aFullSizeFrameFitsTheFragmentCapUnderTheSmallestLimit() throws Exception {
     assertThat(FrameFragments.split(new byte[FrameLimits.MAX_S2C_BYTES], FrameLimits.MAX_C2S_PAYLOAD_BYTES))
         .hasSizeLessThanOrEqualTo(FrameLimits.MAX_FRAGMENTS);
+  }
+
+  @Test
+  void displayFallbackTracksNegotiatedCuesAndTheOpenChannel() {
+    UUID id = UUID.randomUUID();
+    Plugin plugin = mock(Plugin.class);
+    Server server = mock(Server.class);
+    Player player = mock(Player.class);
+    PlayerRef viewer = mock(PlayerRef.class);
+    ClientSessions sessions = mock(ClientSessions.class);
+    when(plugin.getServer()).thenReturn(server);
+    when(server.getMessenger()).thenReturn(mock(Messenger.class));
+    when(server.getPluginManager()).thenReturn(mock(PluginManager.class));
+    when(server.getPlayer(id)).thenReturn(player);
+    when(player.isOnline()).thenReturn(true);
+    when(viewer.uuid()).thenReturn(id);
+    try (MockedStatic<ClientUiService> ui = mockStatic(ClientUiService.class)) {
+      ui.when(ClientUiService::activeSessions).thenReturn(sessions);
+      BukkitClientLink.install(plugin);
+      ClientFeatures features = AdaptPorts.get(ClientFeatures.class, ClientFeatures.NONE);
+      assertThat(features.renders(viewer, ClientFeature.FX_CUES)).isFalse();
+      when(sessions.has(id, FidelityProtocol.FX_CUES)).thenReturn(true);
+      assertThat(features.renders(viewer, ClientFeature.FX_CUES)).isFalse();
+      when(player.getListeningPluginChannels()).thenReturn(Set.of(FidelityProtocol.FX_CHANNEL));
+      assertThat(features.renders(viewer, ClientFeature.FX_CUES)).isTrue();
+      assertThat(features.renders(viewer, ClientFeature.MOTION)).isFalse();
+      when(sessions.has(id, FidelityProtocol.FX_CUES)).thenReturn(false);
+      assertThat(features.renders(viewer, ClientFeature.FX_CUES)).isFalse();
+    } finally {
+      BukkitClientLink.uninstall();
+    }
+    assertThat(AdaptPorts.isInstalled(ClientFeatures.class)).isFalse();
   }
 
   @Test

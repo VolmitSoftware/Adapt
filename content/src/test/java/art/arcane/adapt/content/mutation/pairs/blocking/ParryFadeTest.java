@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,8 +43,9 @@ class ParryFadeTest {
     shield.bench.advance(1);
 
     assertThat(shield.bench.player.location().distance(origin())).isCloseTo(1D, within(0.01D));
-    assertThat(attacker.target()).isNull();
-    assertThat(attacker.pathedTo()).isNotNull();
+    assertThat(StealthShadowDecoy.isDecoy(attacker.target())).isTrue();
+    assertThat(attacker.target().location().distance(origin())).isLessThan(0.5D);
+    assertThat(shield.bench.player.hasEffect(Id.minecraft("invisibility"))).isFalse();
     assertThat(shield.bench.adapt.post(new EntityTargetEvent(attacker, shield.bench.player, EntityTargetEvent.Reason.CLOSEST_PLAYER)).isCancelled()).isTrue();
   }
 

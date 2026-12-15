@@ -39,7 +39,7 @@ masterwork = "An echo that hits a mob already under slowed time roots it in plac
 masterwork = "Each mob you kill inside your own field keeps the field up a little longer."
 
 [chronos.rewind]
-masterwork = "Snapping back to your mark also wipes any Borrowed Time damage you still owe."
+masterwork = "A rescue or manual rewind clears your remaining Borrowed Time debt."
 
 [chronos.borrowed_time]
 masterwork = "Each hit you land on a slowed or rooted mob pays off one pulse of your debt early."

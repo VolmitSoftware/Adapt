@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.ChronosBind;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -75,7 +76,7 @@ public final class SlowingPin extends PairAbility<SlowingPin.Config> {
         + byLevel(getConfig().stacksPerHitByLevel, use.level());
     if (count >= getConfig().rootAtStacks) {
       ChronosRoot.root(target, byLevel(getConfig().rootTicksByLevel, use.level()), getConfig().rootAmplifier);
-      ChronosAberrantTouch.rootFx(this, target);
+      ChronosAberrantTouch.rootFx(this, target, ChronosBind.SLOWING_PIN, use.player());
       stacks.remove(target.uuid());
       return Outcome.INSTANT;
     }

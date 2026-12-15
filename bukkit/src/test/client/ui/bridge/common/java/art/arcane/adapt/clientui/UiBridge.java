@@ -55,7 +55,9 @@ public final class UiBridge {
             start();
         }
         ticks++;
+        Footage.tick(client);
         Gameplay.tick(client);
+        TakeEvidence.sample(client);
         MarkProbe.tick(ticks);
         if (!muted) {
             mute(client);
@@ -94,6 +96,14 @@ public final class UiBridge {
 
     private static void start() {
         token = System.getProperty("adapt.ui.token", "");
+        String mailbox = System.getProperty("adapt.ui.mailbox");
+        if (mailbox != null) {
+            Path directory = Path.of(mailbox);
+            Thread reader = new Thread(() -> processFiles(directory), "Adapt UI file commands");
+            reader.setDaemon(true);
+            reader.start();
+            return;
+        }
         int port = Integer.getInteger("adapt.ui.port", 0);
         if (token.length() < 16 || port <= 0) {
             LOGGER.warn("Adapt UI bridge disabled: adapt.ui.port or adapt.ui.token missing");
@@ -113,6 +123,35 @@ public final class UiBridge {
         }));
         server.start();
         LOGGER.info("Adapt UI bridge listening on 127.0.0.1:{}", port);
+    }
+
+    /** One writer per private client directory. A rename publishes each complete command and reply. */
+    private static void processFiles(Path directory) {
+        Path input = directory.resolve("command.json");
+        Path output = directory.resolve("result.json");
+        Path temp = directory.resolve("result.tmp");
+        try {
+            while (!Thread.currentThread().isInterrupted()) {
+                if (!Files.exists(input) || Files.exists(output)) {
+                    Thread.sleep(10);
+                    continue;
+                }
+                String data = Files.readString(input);
+                Files.delete(input);
+                JsonObject response;
+                try {
+                    response = dispatch(JsonParser.parseString(data).getAsJsonObject());
+                } catch (RuntimeException | ExecutionException | TimeoutException failure) {
+                    response = error(failure.toString());
+                }
+                Files.writeString(temp, GSON.toJson(response));
+                Files.move(temp, output, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            }
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } catch (IOException failure) {
+            LOGGER.error("Cannot read or publish UI file commands", failure);
+        }
     }
 
     private static void mute(Minecraft client) {
@@ -203,6 +242,15 @@ public final class UiBridge {
         String op = Json.string(input, "op", "state");
         switch (op) {
             case "state" -> request.result().complete(state(client));
+            case "take-start" -> {
+                TakeEvidence.start();
+                request.result().complete(ok());
+            }
+            case "take-stop" -> request.result().complete(TakeEvidence.stop(client));
+            case "chat-visibility" -> {
+                TakeEvidence.visibility(client, input.get("value").getAsString());
+                request.result().complete(ok());
+            }
             case "command" -> {
                 LocalPlayer player = requirePlayer(client);
                 String command = Json.string(input, "command", "");
@@ -290,6 +338,14 @@ public final class UiBridge {
                 press.add(() -> Modifiers.hold(client, input, false));
                 STEPS.addLast(press);
             }
+            case "keys" -> {
+                requirePlayer(client);
+                JsonObject keys = input.getAsJsonObject("keys");
+                long lease = Json.integer(input, "ticks", 0);
+                keys.keySet().forEach(Gameplay.Action::of);
+                keys.entrySet().forEach(key -> Gameplay.hold(client, key.getKey(), key.getValue().getAsBoolean(), lease));
+                request.result().complete(ok());
+            }
             case "hold" -> {
                 boolean down = !input.has("down") || input.get("down").getAsBoolean();
                 Gameplay.hold(client, Json.string(input, "action", ""), down, Json.integer(input, "ticks", 0));
@@ -356,6 +412,11 @@ public final class UiBridge {
                 });
                 STEPS.addLast(settle);
             }
+            case "record-start" -> {
+                Footage.start(input);
+                request.result().complete(ok());
+            }
+            case "record-stop" -> Footage.stop(request.result());
             case "screenshot" -> {
                 Path path = Path.of(Json.string(input, "path", ""));
                 if (!path.isAbsolute()) {

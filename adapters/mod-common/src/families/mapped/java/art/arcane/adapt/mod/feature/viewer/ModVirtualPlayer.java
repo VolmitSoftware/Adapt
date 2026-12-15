@@ -61,7 +61,7 @@ final class ModVirtualPlayer implements VirtualPlayer {
         if (name.length() > 16) {
             name = name.substring(0, 16);
         }
-        this.profileId = UUID.randomUUID();
+        this.profileId = VirtualProfiles.profileIdFor(skinSource.uuid());
         this.entityId = ViewerEntityCounterAccess.adapt$entityCounter().incrementAndGet();
         GameProfile profile = new GameProfile(profileId, name);
         profile.getProperties().putAll(sourceProfile.getProperties());

@@ -120,7 +120,7 @@ class NetherCuesTest {
         return alpha;
     }
 
-    /** Which hours of the cage stand at {@code age}, sunwise from the hand's start; a vertex on an hour's edge counts for neither. */
+    /** Which hours of the cage stand at {@code age}, in order from the first root; a vertex on an hour's edge counts for neither. */
     private static boolean[] hoursStanding(int age) {
         boolean[] standing = new boolean[NetherCues.HOUR_MARKS];
         WorldMeshes.Batch ribs = ribs(age);
@@ -182,7 +182,8 @@ class NetherCuesTest {
     void witheringHourScalesItsMotesNotItsCageWithTheParticleSetting() {
         assertTrue(particles(0, FIELD_TICKS, 0.25D) < particles(0, FIELD_TICKS, 1.0D));
         assertEquals(hour(20, 1.0D).meshes.size(), hour(20, 0.25D).meshes.size());
-        assertEquals(3, hour(20, 0.25D).meshes.size());
+        int expired = (int) (NetherCues.hourSwept(20, FIELD_TICKS) * NetherCues.HOUR_MARKS);
+        assertEquals(NetherCues.HOUR_MARKS - expired, hour(20, 0.25D).meshes.size());
     }
 
     @Test
@@ -214,7 +215,7 @@ class NetherCuesTest {
     }
 
     @Test
-    void witheringHourEmptiesSunwiseAsTheHandPasses() {
+    void witheringHourLosesRootsInOrder() {
         int half = NetherCues.HOUR_IN + (FIELD_TICKS - NetherCues.HOUR_TAIL - NetherCues.HOUR_IN) / 2;
         boolean[] standing = hoursStanding(half);
         for (int hour = 0; hour < NetherCues.HOUR_MARKS; hour++) {

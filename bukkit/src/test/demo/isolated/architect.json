@@ -1,0 +1,197 @@
+{
+  "adapt:architect/chalk_line": {
+    "set": "architect-lawn",
+    "level": 4,
+    "povCapture": true,
+    "pre": [
+      "time set noon",
+      "item replace entity {actor} hotbar.0 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"straightedge\"}},minecraft:custom_name={text:\"Chalk Straightedge\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
+      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
+      "item replace entity {actor} hotbar.1 with minecraft:oak_planks 5"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -1.5,
+          -0.02,
+          -1.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          2.5,
+          -0.02,
+          -1.5
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 24
+      },
+      {
+        "verb": "click",
+        "key": "inventory"
+      },
+      {
+        "verb": "wait",
+        "ticks": 9
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "button": 0,
+        "slot": 36
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "button": 0,
+        "slot": 45
+      },
+      {
+        "verb": "wait",
+        "ticks": 8
+      },
+      {
+        "verb": "window",
+        "action": "close"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          2.5,
+          0.03,
+          -1.5
+        ],
+        "ticks": 13
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "wait",
+        "ticks": 18
+      },
+      {
+        "verb": "command",
+        "text": "data get entity {actor} Pos"
+      },
+      {
+        "verb": "command",
+        "text": "data get entity {actor} SelectedItem"
+      }
+    ],
+    "expect": {
+      "visual": "Five clicks on the last chalk mark fill the line in order as the player stands still."
+    },
+    "maxTicks": 400,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "architect.chalk-line.guides-drafted"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the straightedge finishes a line"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} if block ~-2 ~ ~-2 minecraft:oak_planks if block ~-1 ~ ~-2 minecraft:oak_planks if block ~0 ~ ~-2 minecraft:oak_planks if block ~1 ~ ~-2 minecraft:oak_planks if block ~2 ~ ~-2 minecraft:oak_planks",
+        "op": "match",
+        "value": "Test passed",
+        "text": "all five positions fill from one aim point"
+      },
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:oak_planks 0",
+        "op": "match",
+        "value": "No items|No matching|Found 0",
+        "text": "the five planks are spent"
+      }
+    ]
+  }
+}

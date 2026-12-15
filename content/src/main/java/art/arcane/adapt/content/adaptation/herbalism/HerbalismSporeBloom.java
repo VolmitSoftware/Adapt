@@ -30,7 +30,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -505,9 +504,8 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
       bloomCooldown.mark(player.uuid(), charge.cooldownMillis());
       HerbalismFidelity.cue(this, charge.activation(), "bloom_charge", FxArgs.EMPTY, FxPriority.TRANSITION,
           FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-              .burst(Particles.SPORE_BLOSSOM_AIR, 20, 0.35D)
+              .burst(Particles.SPORE_BLOSSOM_AIR, 5, 0.25D)
               .sound(Sounds.ENTITY_ENDERMAN_AMBIENT, 0.45F, 0.55F));
-      FxPresets.chargeRing(this, charge.activation(), 6);
       paid = true;
       return true;
     } finally {

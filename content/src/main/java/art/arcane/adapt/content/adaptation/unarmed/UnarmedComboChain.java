@@ -232,8 +232,7 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
   }
 
   /**
-   * The combo meter: an arc filling {@code stacks / max} of a circle in a colour shifting toward the max colour,
-   * sparks growing with stacks, and at max a locked chi ring ({@code lock} points, zero below max).
+   * The span encodes the fraction of the combo built in degrees for older clients. A positive lock marks a full chain.
    */
   static FxArgs meterArgs(int stacks, int maxStacks) {
     double fill = maxStacks <= 0 ? 1D : Math.min(1D, stacks / (double) maxStacks);

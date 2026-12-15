@@ -8,6 +8,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -78,8 +79,7 @@ public final class TideMeditation extends PairAbility<TideMeditation.Config> {
     if (meditating && SeaborneKit.wet(player)) {
       if (settling.add(player.uuid())) {
         cue(player, FxCue.of(SeaborneDeclarations.Cues.TIDE_SPIRAL), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
-            (FxEmitter fallback) -> {
-            });
+            (FxEmitter fallback) -> fallback.only(player).helix(Particles.SPLASH, 0.55D, 1.1D, 12, 0D));
       }
       SeaborneKit.addWard(player, getConfig().wardPerSecond * seconds);
       layer.shift(player, getConfig().gainPerSecond * seconds, byLevel(getConfig().capByLevel, level));

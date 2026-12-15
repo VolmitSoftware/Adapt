@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SurfaceProfile;
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
@@ -22,7 +24,7 @@ final class GearMeshes {
     static final Id SOUL_FLAME = Shells.texture("gear_soulflame");
     static final Id SPLASH = Shells.texture("gear_splash");
     static final Id RIPPLE = Shells.texture("ripple");
-    static final Id RUNES = Shells.texture("rune_band");
+
     private static final Id FACE = Shells.texture("gear_clockface");
     private static final Id HAND = Shells.texture("time_hand");
     private static final Id STAR = Shells.texture("star");
@@ -58,7 +60,7 @@ final class GearMeshes {
         return Math.min(Shells.ease(share * 4.0D), Shells.ease((1.0D - share) * 2.2D + 0.05D));
     }
 
-    /** A flat ring that runs out over the ground from {@code from} to {@code to} through its window, thinning as it fades. */
+    /** A low cut that skims the ground from {@code from} to {@code to} through its window, thinning as it fades. */
     static void shock(CueKit k, int slot, Id texture, int tint, Vec3 center, double from, double to, int start, int length) {
         double share = window(k, start, length);
         if (share < 0.0D) {
@@ -67,8 +69,8 @@ final class GearMeshes {
         double eased = 1.0D - (1.0D - share) * (1.0D - share);
         double radius = from + (to - from) * eased;
         double width = Math.max(0.2D, Math.min(1.1D, radius * 0.45D)) * (1.0D - share * 0.4D);
-        k.mesh(slot, WorldMeshes.disc(texture, center.add(0.0D, 0.04D, 0.0D), Math.max(0.02D, radius - width), radius)
-                .segments(segments(radius)).repeat(tiles(radius, 2.0D)).tint(tint).alpha(flare(share)));
+        k.mesh(slot, MeshArt.stroke(BrushPath.CUT, texture, center, UP, radius, width, share)
+                .tint(tint).alpha(flare(share)));
     }
 
     /** An upright crown round {@code center} that widens from {@code from} to {@code to} and rises then sinks. */
@@ -82,7 +84,7 @@ final class GearMeshes {
         double radius = from + (to - from) * eased;
         double tall = height * Math.sin(Math.PI * Math.min(1.0D, share * 1.1D));
         k.mesh(slot, WorldMeshes.band(texture, center, radius, 0.0D, Math.max(0.05D, tall)).segments(segments(radius))
-                .repeat(tiles(radius, 1.0D)).tint(tint).alpha(flare(share)));
+                .panels(SurfaceProfile.FLAME).repeat(tiles(radius, 1.0D)).tint(tint).alpha(flare(share)));
     }
 
     /**
@@ -101,7 +103,7 @@ final class GearMeshes {
         double head = angle(normal, facing) - travel / 2.0D + travel * Shells.ease(share) + span / 2.0D;
         double grown = span * Math.min(1.0D, 0.35D + share * 1.3D);
         k.mesh(slot, WorldMeshes.disc(SLASH, center, radius * 0.45D, radius).axis(normal).sweep(0.0D, Math.min(Math.PI * 2.0D, grown)).turn(head - grown)
-                .segments(18).tint(tint).alpha(flare(share)));
+                .segments(18).ends(0.36D, 0.06D).tint(tint).alpha(flare(share)));
     }
 
     /** A straight strand from {@code from} to {@code to}, {@code thickness} across, its texture scrolled by {@code scroll}. */
@@ -147,6 +149,11 @@ final class GearMeshes {
     static void face(CueKit k, int slot, Id texture, int tint, Vec3 center, Vec3 normal, double inner, double outer, double turn,
                      double alpha) {
         if (alpha <= 0.0D) {
+            return;
+        }
+        if (texture.equals(STRAND)) {
+            k.mesh(slot, MeshArt.stroke(BrushPath.WISP, texture, center, normal, outer, outer - inner, k.progress())
+                    .tint(tint).alpha(alpha));
             return;
         }
         k.mesh(slot, WorldMeshes.disc(texture, center, inner, outer).axis(unit(normal, UP)).segments(segments(outer))

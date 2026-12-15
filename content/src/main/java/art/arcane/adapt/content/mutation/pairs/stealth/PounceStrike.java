@@ -9,21 +9,18 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.viewer.ScreenFx;
-import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.agility.AgilityWallLatch;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.adaptation.stealth.StealthExecution;
-import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
-import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -130,12 +127,8 @@ public final class PounceStrike extends PairAbility<PounceStrike.Config> {
     pounces.remove(player.uuid());
     StealthExecution.applyExecutionDamage(e, target.health());
     UnarmedFx.timeScale(target, DILATION, DILATION_TICKS);
-    ScreenPort.current().play(player, ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.6F, DILATION_TICKS)
-        .color(StealthFx.SHADE));
     cue(target.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("pounce")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx
-        .burst(Particles.SCULK_SOUL, 12, 0.4D)
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D));
+        (FxEmitter fx) -> fx.burst(Particles.CRIT, 2, 0.14D).sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.34F, 0.72F));
     return Outcome.INSTANT;
   }
 

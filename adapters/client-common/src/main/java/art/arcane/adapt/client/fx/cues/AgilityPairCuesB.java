@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -14,7 +15,7 @@ final class AgilityPairCuesB {
 
     static void register(CueSet cues) {
         cues.cue("pick_groove", 14, AgilityPairCuesB::pickGroove);
-        cues.cue("pocket_handhold", 4, AgilityPairCuesB::pocketHandhold);
+        cues.cue("pocket_handhold", 10, AgilityPairCuesB::pocketHandhold);
         cues.cue("quarry_land", 8, AgilityPairCuesB::quarryLand);
         cues.cue("quarry_legs", 1, AgilityPairCuesB::quarryLegs);
         cues.cue("quarry_mark", 1, AgilityPairCuesB::quarryMark);
@@ -28,7 +29,7 @@ final class AgilityPairCuesB {
         cues.cue("running_pack", 1, AgilityPairCuesB::runningPack);
         cues.cue("saddle_drop", 8, AgilityPairCuesB::saddleDrop);
         cues.cue("sand_swim", 1, AgilityPairCuesB::sandSwim);
-        cues.cue("scaffold_top", 1, AgilityPairCuesB::scaffoldTop);
+        cues.cue("scaffold_top", 14, AgilityPairCuesB::scaffoldTop);
         cues.cue("shadow_dash", 10, AgilityPairCuesB::shadowDash);
         cues.cue("shed_plating", 5, AgilityPairCuesB::shedPlating);
         cues.cue("shield_deflect", 6, AgilityPairCuesB::shieldDeflect);
@@ -47,7 +48,7 @@ final class AgilityPairCuesB {
         cues.cue("stone_stride", 1, AgilityPairCuesB::stoneStride);
         cues.cue("studied_roll", 16, AgilityPairCuesB::studiedRoll);
         cues.cue("tailored_stride", 1, AgilityPairCuesB::tailoredStride);
-        cues.cue("tuck_and_vanish", 10, AgilityPairCuesB::tuckAndVanish);
+        cues.cue("tuck_and_vanish", 1, AgilityPairCuesB::tuckAndVanish);
         cues.cue("wall_kick_off", 8, AgilityPairCuesB::wallKickOff);
         cues.cue("wall_spring_cut", 7, AgilityPairCuesB::wallSpringCut);
         cues.cue("wall_stasis", 11, AgilityPairCuesB::wallStasis);
@@ -56,19 +57,38 @@ final class AgilityPairCuesB {
         cues.cue("well_fed_stride", 1, AgilityPairCuesB::wellFedStride);
     }
 
-    private static void pickGroove(CueKit k) {
-        Vec3 toWall = new Vec3(k.number("dx", 0.0D), 0.0D, k.number("dz", 0.0D));
-        Vec3 groove = k.at(0.0D, 1.0D, 0.0D).add(toWall.multiply(0.8D));
-        double pitch = k.number("pitch", 1.0D);
-        Vec3 face = toWall.lengthSquared() < 1.0E-6D ? k.heading().multiply(-1.0D) : toWall.normalize().multiply(-1.0D);
-        MotionArt.crack(k, 0, groove.add(face.multiply(0.02D)), face, 0.5D, 0, 14, MotionArt.STONE);
+    static void pickGroove(CueKit k) {
+        double dx = k.number("dx", 0);
+        double dz = k.number("dz", 0);
+        // The dominant component points at the adjacent block. Stop on the near face.
+        Vec3 normal = Math.abs(dx) > Math.abs(dz) ? new Vec3(-Math.signum(dx), 0, 0)
+                : new Vec3(0, 0, -Math.signum(dz));
+        Vec3 contact = k.at(dx, 1, dz).add(normal.multiply(0.516));
+        Vec3 across = CueKit.side(normal);
+        double t = Math.min(1, (k.age() + 1) / 4.0);
+        Vec3[] scar = {Vec3.ZERO, across.multiply(0.024).add(0, -0.12 * t, 0),
+                across.multiply(-0.018).add(0, -0.17 * t, 0), new Vec3(0, -0.42 * t, 0)};
+        k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, contact, scar, new double[]{0.001, 0.023, 0.028, 0.002})
+                .tint(0xFFDCAB).alpha(k.envelope(1, 9)));
         if (k.at(0)) {
-            k.sound("minecraft:block.grindstone.use", 0.4D, pitch);
+            k.point(k.block(k.id("block", Id.minecraft("stone"))), contact, normal.multiply(0.07).add(0, -0.08, 0));
+            k.sound("minecraft:block.grindstone.use", 0.22, k.number("pitch", 1));
         }
     }
 
+    // Three fingers fold over the actual face the climber can reach.
     private static void pocketHandhold(CueKit k) {
-        CueKit.Brush block = CueMotifs.ground(k, "block", "scuff");
+        Vec3 face = k.vector("face", new Vec3(0, 0, 1));
+        Vec3 along = CueKit.side(face);
+        for (int i = -1; i <= 1; i++) {
+            double grip = Shells.ease((k.age() + 2 - i) / 5.0);
+            Vec3 knuckle = k.at(0, 0.53, 0).add(face.multiply(0.53)).add(along.multiply(i * 0.16));
+            Vec3[] finger = {face.multiply(-0.28), face.multiply(-0.08).add(0, 0.05, 0),
+                    face.multiply(0.02).add(0, 0.04, 0), face.multiply(0.19 * (1 - grip)).add(0, -0.14 * grip, 0),
+                    face.multiply(0.32 * (1 - grip)).add(0, -grip * (0.32 - i * i * 0.09), 0)};
+            k.mesh(i + 1, WorldMeshes.ribbon(MeshArt.BAND, knuckle, finger,
+                    new double[]{0.002, 0.05, 0.064, 0.04, 0.001}).tint(0xFFE0A8).alpha(k.envelope(2, 5)));
+        }
         if (k.at(0)) {
             k.sound("minecraft:block.stone.place", 0.5D, 1.4D);
         }
@@ -174,7 +194,21 @@ final class AgilityPairCuesB {
         }
     }
 
+    // Bamboo shoots climb the new uprights and unfurl a leaf at the last rung.
     private static void scaffoldTop(CueKit k) {
+        int added = Math.clamp(k.integer("blocks", 1), 1, 8);
+        for (int i = 0; i < 2; i++) {
+            int side = i == 0 ? 1 : -1;
+            double t = Shells.ease((k.age() + 1 - 2 * i) / 8.0);
+            double leaf = Shells.ease((k.age() - 5 - i) / 4.0);
+            Vec3 tip = k.at(0.46 * side, 0.48 + added * t, 0.46 * side);
+            Vec3[] shoot = {new Vec3(0, -0.74, 0), new Vec3(0.055 * side, -0.25, -0.04),
+                    new Vec3(0, 0, 0), new Vec3(0.15 * side * leaf, 0.13, 0.035),
+                    new Vec3(0.35 * side * leaf, 0.18 - 0.09 * leaf, -0.04)};
+            k.mesh(i, WorldMeshes.ribbon(MeshArt.BAND, tip, shoot,
+                    new double[]{0.002, 0.04, 0.027, 0.025 + 0.11 * leaf, 0.001})
+                    .tint(0xD2ED85).alpha(k.envelope(2, 5)));
+        }
         if (k.at(0)) {
             k.sound("minecraft:block.scaffolding.place", 0.7D, 1.0D);
             k.sound("minecraft:block.bamboo.place", 0.4D, 1.4D);
@@ -182,9 +216,9 @@ final class AgilityPairCuesB {
     }
 
     private static void shadowDash(CueKit k) {
-        MotionArt.afterimage(k, 0, k.anchor(), k.motion().multiply(-1.0D), 0, 10, 0x3A3448);
         if (k.at(0)) {
-            k.sound("minecraft:entity.phantom.flap", 0.4D, 0.7D);
+            StealthCues.smoke(k, k.at(0, 0.13D, 0), 2);
+            k.sound("minecraft:entity.phantom.flap", 0.18D, 0.7D);
         }
     }
 
@@ -227,8 +261,18 @@ final class AgilityPairCuesB {
         }
     }
 
-    private static void skippingStone(CueKit k) {
-        MotionArt.gust(k, 0, k.at(0.0D, 0.1D, 0.0D), Vec3.UP, 0.3D, 1.2D, 0, 9, 0xA8DCF0);
+    static void skippingStone(CueKit k) {
+        // Two flaring sheets of spray peel off behind the foot.
+        double t = (k.age() + 1.0) / k.lifetime();
+        Vec3 back = k.heading().multiply(-t);
+        for (int sign : new int[]{-1, 1}) {
+            Vec3 side = CueKit.side(k.heading()).multiply(sign * t);
+            double rise = t * (1 - t) * (sign > 0 ? 1.7 : 1.2);
+            Vec3[] wake = {Vec3.ZERO, back.multiply(0.28).add(side.multiply(0.36)).add(0, rise, 0),
+                    back.multiply(0.83).add(side.multiply(0.59)).add(0, rise * 0.83, 0), back.multiply(1.2).add(side)};
+            k.mesh(sign + 1, WorldMeshes.ribbon(MeshArt.BAND, k.at(0, 0.08, 0), wake,
+                    new double[]{0.001, 0.08, 0.035, 0.001}).tint(0xB4EDF9).alpha(k.envelope(1, 5)));
+        }
         if (k.at(0)) {
             k.point(k.brush("minecraft:splash"), k.at(0.0D, 0.2D, 0.0D), Vec3.ZERO);
             k.sound("minecraft:entity.player.splash", 0.4D, 1.6D);
@@ -304,8 +348,14 @@ final class AgilityPairCuesB {
         }
     }
 
-    private static void stasisClock(CueKit k) {
-        MotionArt.halo(k, 0, k.anchor(), 0.55D, MotionArt.strength(k, 0, k.lifetime(), 0.5D), 0xE8C878);
+    static void stasisClock(CueKit k) {
+        // A hanging strand sags onto the arrested shot and quivers to a stop.
+        double bend = Math.sin(k.age() * 1.15) * 0.14 * Math.exp(-k.age() * 0.38);
+        Vec3 side = CueKit.side(k.heading());
+        Vec3[] thread = {side.multiply(-0.18).add(0, 0.46, 0), side.multiply(bend).add(0, 0.28, 0),
+                side.multiply(-bend).add(0, 0.1, 0), Vec3.ZERO, side.multiply(0.09).add(0, -0.06, 0)};
+        k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), thread, new double[]{0.001, 0.019, 0.028, 0.044, 0.001})
+                .tint(0xFFDD93).alpha(k.envelope(1, 5)));
     }
 
     private static void stoneStride(CueKit k) {
@@ -329,11 +379,9 @@ final class AgilityPairCuesB {
     }
 
     private static void tuckAndVanish(CueKit k) {
-        Looks.shell(k, 0, k.at(0.0D, 0.5D, 0.0D), 0.5D + 0.4D * MotionArt.through(k, 0, 10), false,
-                MotionArt.strength(k, 0, 10, 0.7D), 0x4A4652);
         if (k.at(0)) {
-            k.scatter(k.brush("smoke_volume"), k.at(0.0D, 0.5D, 0.0D), 5, 0.4D, 0.02D);
-            k.sound("minecraft:entity.illusioner.mirror_move", 0.5D, 1.3D);
+            StealthCues.smoke(k, k.at(0.12D, 0.16D, 0D), 1);
+            k.sound("minecraft:block.wool.break", 0.2D, 0.8D);
         }
     }
 
@@ -353,9 +401,14 @@ final class AgilityPairCuesB {
         }
     }
 
-    private static void wallStasis(CueKit k) {
-        double radius = 0.4D + 2.2D * CueMotifs.easeOut(Math.min(1.0D, k.age() / 6.0D));
-        MotionArt.halo(k, 0, k.at(0.0D, 1.0D, 0.0D), radius, MotionArt.strength(k, 0, k.lifetime(), 0.4D), 0xE8C878);
+    static void wallStasis(CueKit k) {
+        Vec3 side = CueKit.side(k.heading());
+        double pull = Shells.ease((k.age() + 1) / 7.0);
+        Vec3[] snag = {side.multiply(-0.6).add(0, 0.72, 0), side.multiply(-0.4).add(0, pull * 0.46, 0),
+                new Vec3(0, -0.68 * (1 - pull), 0.18), side.multiply(0.52).add(0, 0.22 * pull, 0),
+                side.multiply(0.78).add(0, 0.55, 0)};
+        k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, k.at(0, 1, 0), snag, new double[]{0.001, 0.026, 0.045, 0.022, 0.001})
+                .tint(0xF5D593).alpha(k.envelope(1, 4)));
         if (k.at(0)) {
             k.sound("minecraft:block.bell.resonate", 0.4D, 1.6D);
             k.sound("minecraft:block.note_block.hat", 0.5D, 0.6D);
@@ -363,7 +416,15 @@ final class AgilityPairCuesB {
     }
 
     private static void wardedReflexes(CueKit k) {
-        Looks.shell(k, 0, k.at(0.0D, 1.0D, 0.0D), 0.8D, false, MotionArt.strength(k, 0, 12, 0.6D), 0xC8F07A);
+        // The glint splits at shoulder height, then the two flecks settle into the boots.
+        double t = (k.age() + 1.0) / k.lifetime();
+        for (int sign : new int[]{-1, 1}) {
+            Vec3 side = CueKit.side(k.heading()).multiply(sign);
+            double reach = (sign > 0 ? 0.6 : 0.45) * Math.sin(t * Math.PI);
+            Vec3 glint = k.at(0, 1.38 - 1.24 * t, 0).add(side.multiply(0.24 + reach));
+            k.mesh(sign + 1, WorldMeshes.sprite(MeshArt.BAND, glint, 0.052, 0.13)
+                    .turn(sign * (t - 0.45) * 3.1).tint(0xCEFF94).alpha(k.envelope(1, 4)));
+        }
         if (k.at(0)) {
             k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.6D);
         }

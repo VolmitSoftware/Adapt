@@ -1,6 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
-import art.arcane.adapt.content.fx.GearRigs;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -9,7 +9,6 @@ import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -76,9 +75,11 @@ public final class LeafCurtain extends PairAbility<LeafCurtain.Config> {
         .build()).isPresent()) {
       return Outcome.lasting(player, ticks);
     }
-    GearRigs.dome(this, player.location(), 1.6D, GearRigs.LEAVES, Math.min(200, (int) ticks), FxKind.AESTHETIC, player, GearRigs.EVERYONE);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .sound(Sounds.BLOCK_AZALEA_LEAVES_BREAK, 0.9F, 0.8F);
+    // Drop a few leaves from the broken branch. Nothing follows the concealed player.
+    AxesKit.cue(this, use.center().add(0.5D, 0.25D, 0.5D), AdaptIds.Cues.AXES_LEAF_CURTAIN,
+        FxArgs.EMPTY, FxPriority.TRANSITION, player,
+        () -> fx(use.center().add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+            .burst(Particles.SPORE_BLOSSOM_AIR, 3, 0.23D));
     return Outcome.lasting(player, ticks);
   }
 

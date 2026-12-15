@@ -7,6 +7,7 @@ import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,6 +48,31 @@ class ShadowDashTest {
 
     assertThat(near.target()).isNull();
     assertThat(far.target()).isNotNull();
+  }
+
+  @Test
+  void onlyHuntersThatWereShakenOffLoseTheirNextAttemptToReacquire() {
+    learn(3);
+    AgilityMob hunter = hunter(4.5D);
+    AgilityMob distant = hunter(15.5D);
+    bench.player.setInvisible(true);
+    AgilityParents.sprintJump(bench);
+    AgilityParents.leftClickAir(bench);
+
+    assertThat(reacquire(hunter)).as("hunter within the dash window").isTrue();
+    assertThat(reacquire(distant)).as("out of range").isFalse();
+    bench.player.setInvisible(false);
+    assertThat(reacquire(hunter)).as("visible player").isFalse();
+    bench.player.setInvisible(true);
+    bench.platform.scheduler().advance(10);
+    assertThat(reacquire(hunter)).as("window expired").isFalse();
+  }
+
+  private boolean reacquire(AgilityMob mob) {
+    EntityTargetEvent event = new EntityTargetEvent(mob, bench.player, EntityTargetEvent.Reason.CLOSEST_PLAYER);
+    // Silent Step also rejects invisible targets. Isolate the shorter, hunter-specific dash window.
+    bench.handler("agility", "stealth", AbilitySlot.SECOND, ShadowDash.class).on(event);
+    return event.isCancelled();
   }
 
   @Test

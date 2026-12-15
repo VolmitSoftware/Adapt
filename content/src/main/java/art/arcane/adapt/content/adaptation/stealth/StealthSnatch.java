@@ -25,22 +25,14 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
-import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxAttach;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
-import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -65,7 +57,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class StealthSnatch extends SimpleAdaptation<StealthSnatch.Config> {
@@ -158,20 +149,6 @@ public class StealthSnatch extends SimpleAdaptation<StealthSnatch.Config> {
     if (activeSessions.containsKey(playerId)) {
       return;
     }
-    double range = getRange(getLevelPercent(getActiveLevel(p)));
-    FxAttach reach = Fx.attach(this, p, new FxCue(StealthDeclarations.cue("snatch_radius"), FxArgs.builder()
-        .number("radius", range).build()), FxKind.FUNCTIONAL, p);
-    if (reach.active()) {
-      AdaptApi.scheduler().runEntity(p, reach::end, 14);
-    } else {
-      timeline(p, FxKind.FUNCTIONAL, p).duration(6).priority(FxPriority.TRANSITION).cullRadius(range + 8)
-          .frame((fx, tick, progress) -> {
-            fx.ring(Particles.ENCHANT, 0.3D + ((range - 0.3D) * progress), 10, 0.1D);
-            if (tick == 0) {
-              fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.4F, 1.5F);
-            }
-          }).start();
-    }
     snatch(p);
     SnatchSession session = new SnatchSession(p, playerId);
     if (activeSessions.putIfAbsent(playerId, session) == null) {
@@ -235,7 +212,6 @@ public class StealthSnatch extends SimpleAdaptation<StealthSnatch.Config> {
       }
     }
 
-    int fxBudget = 3;
     int snatched = 0;
     for (ItemEntityRef droppedItemEntity : items) {
       if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(droppedItemEntity)) {
@@ -257,27 +233,16 @@ public class StealthSnatch extends SimpleAdaptation<StealthSnatch.Config> {
 
       holds.put(droppedItemEntity.entityId(), System.currentTimeMillis());
       int id = droppedItemEntity.entityId();
-      Loc itemLoc = fxBudget > 0 ? droppedItemEntity.location() : null;
-      boolean flew = UnarmedFx.flyIn(is, droppedItemEntity.location(), player);
       if (safeGiveItem(player, droppedItemEntity, is)) {
         snatched++;
-        if (!flew && itemLoc != null && fxBudget-- > 0) {
-          Loc target = player.location().add(0, 1.0D, 0);
-          float pitch = (float) (1.0D + (ThreadLocalRandom.current().nextDouble() / 3D));
-          float pickupPitch = (float) (1.4D + (ThreadLocalRandom.current().nextDouble() * 0.4D));
-          fx(itemLoc, FxPriority.TRAIL, FxKind.AESTHETIC, player)
-              .line(Particles.ENCHANT, target.x(), target.y(), target.z(), 4)
-              .chord(Sounds.BLOCK_LAVA_POP, 0.6F, pitch, Sounds.ENTITY_ITEM_PICKUP, 0.5F, pickupPitch);
-        }
         addStat(player, "stealth.snatch.items-snatched", 1);
       }
       AdaptApi.scheduler().runEntity(player, () -> holds.remove(Integer.valueOf(id)), 1);
     }
 
-    if (snatched > 3) {
-      cue(player.location().add(0, 1.0D, 0), new FxCue(StealthDeclarations.cue("snatch_haul"), FxArgs.builder()
-              .integer("count", snatched).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
-          (FxEmitter fx) -> fx.burst(Particles.ENCHANT, 5, 0.3D));
+    if (snatched > 0) {
+      fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).only(player)
+          .sound(Sounds.ENTITY_ITEM_PICKUP, 0.18F, snatched > 3 ? 0.82F : 1.38F);
     }
   }
 

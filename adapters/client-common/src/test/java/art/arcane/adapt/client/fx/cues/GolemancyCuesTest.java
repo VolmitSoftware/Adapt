@@ -103,7 +103,7 @@ class GolemancyCuesTest {
     }
 
     @Test
-    void nodeRingLiesOnTheClickedFaceAndClosesInward() {
+    void nodeClaspLiesOnTheClickedFaceAndClosesInward() {
         for (Vec3 normal : List.of(new Vec3(1, 0, 0), new Vec3(0, -1, 0), new Vec3(0, 0, -1), Vec3.UP)) {
             Vec3 face = ANCHOR.subtract(normal.multiply(0.06D));
             double previous = Double.MAX_VALUE;
@@ -124,7 +124,7 @@ class GolemancyCuesTest {
     }
 
     @Test
-    void heavyCritRingsTheAnchorItself() {
+    void heavyCritCutsThroughTheAnchorPlane() {
         GolemancyCues.heavyCrit(kit(new Recorder(), 0, 6, FxArgs.EMPTY));
         List<Vec3> points = vertices();
 

@@ -5,9 +5,11 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.item.ChronoTimeBombItem;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.engine.masterwork.Masteries;
+import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -19,16 +21,20 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.entity.LingeringPotionSplashEvent;
+import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeEntity;
 import art.arcane.adapt.testkit.FakeFields;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.FakeWorld;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
@@ -97,6 +103,65 @@ class ChronosMasteriesTest {
     assertThat(Masteries.perk(chronos, Masteries.group(chronos, BorrowedHours.ID))).contains("for 10s");
     assertThat(Masteries.perk(chronos, Masteries.group(chronos, StillPoint.ID))).contains("add 2 Aberrant Touch stacks");
     assertThat(Masteries.capstoneText(chronos)).contains("10 blocks", "4s", "was 8 and 3s");
+  }
+
+  @Test
+  void theCriticalHitRescuesFromHistoryWithoutConsumingBottleTime() {
+    ChronosRewind rescue = learn(ChronosRewind.class, 1);
+    player.inventory().setItem(5, ChronoTimeBottle.withStoredSeconds(180));
+    player.setHealth(20);
+    player.setFoodLevel(20);
+    rescue.onTick();
+    player.moveTo(new Loc(world, 4.5, 61, 0.5));
+    var hit = adapt.post(new EntityDamageEvent(player, DamageCause.MAGIC, Id.minecraft("magic"), 16, FinalDamage.IDENTITY));
+    assertThat(hit.isCancelled()).isFalse();
+    player.setHealth(4);
+    platform.scheduler().advance(4);
+    assertThat(player.health()).isEqualTo(20);
+    assertThat(player.location().x()).isEqualTo(0.5);
+    assertThat(player.foodLevel()).isEqualTo(14);
+    assertThat(ChronosRestoration.storedSeconds(player.inventory())).isEqualTo(180);
+  }
+
+  @Test
+  void aFieldChargesOnlyTheAffordableExtensionOnceAndARefusedCastCostsNothing() {
+    ChronosTimeInABottle bottle = learn(ChronosTimeInABottle.class, 1);
+    player.inventory().setItem(5, ChronoTimeBottle.withStoredSeconds(90));
+    var tier = ChronosTimeInABottle.Extension.FOUR;
+    assertThat(PlayerPreferences.label(PlayerPreferences.ownerKey(bottle), ChronosTimeInABottle.EXTENSION, tier)
+        .resolve()).contains("180s");
+    assertThat(PlayerPreferences.set(bottle, profile, ChronosTimeInABottle.EXTENSION, tier)).isTrue();
+    touchAndField();
+    assertThat(ChronosRestoration.storedSeconds(player.inventory())).isEqualTo(6);
+    player.inventory().setItem(5, ChronoTimeBottle.withStoredSeconds(90));
+    player.holding(FakeItem.of("amethyst_shard"));
+    player.setSneaking(true);
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+    assertThat(ChronosRestoration.storedSeconds(player.inventory())).isEqualTo(90);
+  }
+
+  @Test
+  void theBombBuysFourExtraSecondsOnceOnImpact() {
+    realFields();
+    ChronosTimeBomb bomb = learn(ChronosTimeBomb.class, 1);
+    ChronosTimeInABottle bottle = learn(ChronosTimeInABottle.class, 1);
+    player.inventory().setItem(5, ChronoTimeBottle.withStoredSeconds(360));
+    assertThat(PlayerPreferences.set(bottle, profile, ChronosTimeInABottle.EXTENSION,
+        ChronosTimeInABottle.Extension.FOUR)).isTrue();
+    var item = ChronoTimeBombItem.withData();
+    FakeProjectile potion = new FakeProjectile(Id.minecraft("lingering_potion"), player.location());
+    potion.setShooter(player);
+    potion.setItem(item);
+    adapt.post(new ProjectileLaunchEvent(potion));
+    assertThat(ChronosRestoration.storedSeconds(player.inventory())).isEqualTo(360);
+    FakeEntity cloud = world.add(new FakeEntity(Id.minecraft("area_effect_cloud"), player.location()));
+    adapt.post(new LingeringPotionSplashEvent(potion, item, cloud));
+    adapt.post(new LingeringPotionSplashEvent(potion, item, cloud));
+    assertThat(fields.opened()).hasSize(1);
+    int base = bomb.getConfig().baseDurationTicks + (bomb.getActiveLevel(player) - 1) * bomb.getConfig().durationPerLevelTicks;
+    assertThat(fields.opened().get(0).spec().lifetimeTicks()).isEqualTo(base + 80);
+    assertThat(ChronosRestoration.storedSeconds(player.inventory())).isEqualTo(180);
   }
 
   @Test

@@ -63,7 +63,7 @@ public final class EmberPellet extends SmokeAbility<EmberPellet.Config> {
         }
       }
       cue(cloud.center(), FxCue.of(StealthDeclarations.cue("pellet_burst")), FxPriority.GAMEPLAY, FxKind.AESTHETIC, thrower,
-          (FxEmitter fx) -> fx.burst(Particles.FLAME, 8, cloud.radius() * 0.5D));
+          (FxEmitter fx) -> fx.burst(Particles.SMOKE, 1, cloud.radius() * 0.18D));
     });
     return Outcome.INSTANT;
   }

@@ -5,11 +5,18 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.content.adaptation.discovery.KeenEyeScan;
 import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -72,6 +79,11 @@ public final class BotanistsAtlas extends PassiveSurvey<BotanistsAtlas.Config> {
     FirstSight.Visit visit = firsts.check(getPlayer(player), player);
     if (visit != null && visit.kind() == FirstSight.Kind.BIOME) {
       PairFinds.give(player, PairFinds.item(nativePlant(visit.type().path()), 1));
+      cue(player, new FxCue(DiscoveryDeclarations.CUE_BOTANIST,
+          FxArgs.builder().vector("direction", player.location().direction()).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, player, fx -> fx
+              .particle(Particles.dust(PLANT, 0.5F), 2, 0, 0.85, 0, 0.15, 0)
+              .sound(Sounds.BLOCK_GRASS_PLACE, 0.34F, 1.42F));
       finds.append(visit.type()).append(';');
     }
     List<BlockRef> plants = KeenEyeFinds.blocksAround(player.location(), reach(level), getConfig().maxOutlines,

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.sword;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
@@ -210,7 +211,7 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
       FidelityKit.screen(defender, new ScreenFx(EDGE_TINT, 0.35F, 3, Math.max(0, windowTicks - 3), 3, GOLD));
       return;
     }
-    GearRigs.halo(this, defender.location().add(0D, 0.1D, 0D), Vec3.UP, 1.2D, 0.3D, GearRigs.glass(GOLD), windowTicks, FxKind.FUNCTIONAL, defender,
+    GearRigs.stroke(BrushPath.CUT, this, defender.location().add(0D, 0.1D, 0D), Vec3.UP, 1.2D, 0.3D, GearRigs.glass(GOLD), windowTicks, FxKind.FUNCTIONAL, defender,
         GearRigs.EVERYONE);
     timeline(defender, FxKind.FUNCTIONAL, defender)
         .duration(windowTicks)

@@ -84,6 +84,22 @@ class SilentHatchetTest {
   }
 
   @Test
+  void theSilentImpactStillDamagesAndPushesNearbyMobs() {
+    axes.bench.ability("axes", "stealth", AbilitySlot.FIRST, 2);
+    axes.bench.upgrade("axes", Worldsplitter.class, 1);
+    axes.bench.player.holding(FakeItem.tool("iron_axe", 250));
+    FakeLiving nearby = MutationKit.zombie(axes.bench.world, 2.5D, 61D, 5.5D);
+    var axe = axes.worldsplitterThrow();
+    axe.teleport(zombie.location(), null);
+
+    axes.land(axe, zombie);
+    axes.bench.advance(4);
+
+    assertThat(nearby.damageTaken()).isCloseTo(4.2D, within(1.0E-9D));
+    assertThat(nearby.velocity().x()).isCloseTo(0.5D, within(1.0E-9D));
+  }
+
+  @Test
   void aKillFromTheSecondLevelLetsWorldsplitterThrowAgainAtOnce() {
     axes.bench.ability("axes", "stealth", AbilitySlot.FIRST, 2);
     axes.bench.upgrade("axes", Worldsplitter.class, 1);

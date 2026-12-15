@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.ChronosBind;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -40,7 +42,8 @@ public final class RootedPrey extends PairAbility<RootedPrey.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player)
+    if (e.isCancelled() || AbilityDamage.dealing() || e.finalDamage() <= 0
+        || e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player)
         || !(e.entity() instanceof LivingRef target) || target instanceof PlayerRef
         || !HunterWounds.isWounded(target.health() - e.finalDamage(), target.maxHealth(), getConfig().woundedShare)
         || getActiveLevel(player) <= 0 || !AuraKit.touches(player)) {
@@ -64,7 +67,7 @@ public final class RootedPrey extends PairAbility<RootedPrey.Config> {
     }
     stacks.clear(use.player().uuid(), target.uuid());
     ChronosRoot.root(target, getConfig().rootTicks, getConfig().rootAmplifier);
-    ChronosAberrantTouch.rootFx(this, target);
+    ChronosAberrantTouch.rootFx(this, target, ChronosBind.ROOTED_PREY, use.player());
     return Outcome.lasting(target, getConfig().rootTicks);
   }
 

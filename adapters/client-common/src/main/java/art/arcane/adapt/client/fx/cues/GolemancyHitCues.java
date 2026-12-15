@@ -69,17 +69,15 @@ final class GolemancyHitCues {
         return k.brush("adapt:animus", "minecraft:end_rod");
     }
 
-    /** The bond takes: a star flares in the golem's chest in the body's colour and a rune ring bursts out from it. */
+    /** The bond takes: the chest opens with the golem’s first breath. */
     private static void bound(CueKit k) {
         Vec3 chest = k.at(0, k.number("height", 2.7D) * 0.55D, 0);
         int tint = body(k).packed();
         double flare = Shells.ease((k.age() + 1.0D) / 3.0D);
         double gone = Shells.ease(k.age() / (k.lifetime() - 1.0D));
-        k.mesh(0, GolemArt.mark(GolemArt.STAR, chest, 0.5D + 0.9D * flare, k.age() * 0.08D, tint, 1.0D - gone));
+        k.mesh(0, GolemArt.mark(GolemArt.STAR, chest, 0.16D + 0.29D * flare, k.age() * 0.08D, tint, 1.0D - gone));
         double burst = Shells.ease((k.age() + 1.0D) / 9.0D);
-        k.mesh(1, GolemArt.runeRing(chest, Vec3.UP, 0.6D + 1.3D * burst, 0.36D * (1.0D - 0.5D * burst), k.age() * 0.1D,
-                GolemArt.ANIMUS, 1.0D - gone));
-        k.mesh(2, GolemArt.edgeDisc(chest, Vec3.UP, 0.7D + 1.6D * burst, 0.3D, tint, 0.8D * (1.0D - gone)));
+        AnimusThreads.breathe(k, chest, tint, burst, 1 - gone);
         if (k.at(0)) {
             k.sound("minecraft:block.amethyst_block.resonate", 0.8D, 1.2D);
             k.sound("minecraft:block.beacon.power_select", 0.5D, 1.6D);
@@ -99,7 +97,7 @@ final class GolemancyHitCues {
 
     /** Reborn: gear sparks fly off the rebuilt chest. */
     private static void reborn(CueKit k) {
-        k.sphere(k.brush("adapt:gear_spark", "minecraft:crit"), k.at(0, k.number("height", 2.7D) * 0.6D, 0), 0.2D, 10, 0.2D, false);
+        CueMotifs.scatter(k, k.brush("adapt:gear_spark", "minecraft:crit"), k.at(0, k.number("height", 2.7D) * 0.6D, 0), 0.2D, 10, 0.2D, false);
         k.sound("minecraft:block.amethyst_block.resonate", 0.8D, 1.2D);
         k.sound("minecraft:block.beacon.power_select", 0.6D, 1.4D);
     }
@@ -116,27 +114,21 @@ final class GolemancyHitCues {
 
     /** A spent frame shatters into a low spray of shards. */
     private static void shatter(CueKit k) {
-        k.sphere(k.brush("adapt:rock_chip", "minecraft:crit"), k.at(0, 1.0D, 0), 0.3D, 12, 0.22D, false);
+        CueMotifs.scatter(k, k.brush("adapt:rock_chip", "minecraft:crit"), k.at(0, 1.0D, 0), 0.3D, 12, 0.22D, false);
         k.sound("minecraft:block.glass.break", 0.9D, 0.6D);
         k.sound("minecraft:entity.iron_golem.death", 0.4D, 1.2D);
     }
 
-    /**
-     * The ground ring under a statue closing round a golem: it grows out, turns in to the golem's footprint while the
-     * plates gather and fades into it as they slam. A broken gather sends it once more as an abort, and the ring widens
-     * away from where it stood. The server plays every sound of the pack, so this draws only.
-     */
+    /** A binding cord cinches the statue shut. An interrupted channel lets the ends slip loose. */
     private static void packChannel(CueKit k) {
         if (k.flag("abort")) {
             if (k.at(0)) {
                 double from = k.number("radius", 0.55D);
-                double turn = -k.integer("turn", 0) * 0.05D;
                 Vec3 at = k.at(0, 0.04D, 0);
                 k.flourish(8, (int age) -> {
                     double t = Math.min(1.0D, age / 8.0D);
                     double radius = from + 0.6D * (1.0D - (1.0D - t) * (1.0D - t));
-                    return GolemArt.runeDisc(at, Vec3.UP, Math.max(0.0D, radius - 0.25D), radius, turn - age * 0.05D,
-                            GolemArt.ANIMUS, 1.0D - t);
+                    return AnimusThreads.gather(at, radius, 1 - t, 1 - t);
                 });
             }
             return;
@@ -160,8 +152,7 @@ final class GolemancyHitCues {
             radius = 0.55D - 0.05D * Shells.ease((double) (age - fading) / (slam - fading));
         }
         double alpha = Math.min(Shells.ease((age + 1.0D) / 3.0D), 1.0D - Shells.ease((double) (age - fading) / (slam - fading)));
-        k.mesh(0, GolemArt.runeDisc(k.at(0, 0.04D, 0), Vec3.UP, Math.max(0.0D, radius - 0.25D), Math.max(0.02D, radius),
-                -age * 0.05D, GolemArt.ANIMUS, alpha));
+        k.mesh(0, AnimusThreads.gather(k.at(0, .04, 0), radius, 1 - radius, alpha));
     }
 
     /** Casting flicks a line out in an arc; a catch throws a short spout of water. */
@@ -215,13 +206,13 @@ final class GolemancyHitCues {
 
     /** A new body stirs: a small glint pops over it with a chime. */
     private static void built(CueKit k) {
-        k.sphere(k.brush("adapt:xp_glint", "minecraft:happy_villager"), k.at(0, 1.6D, 0), 0.1D, 8, 0.08D, false);
+        CueMotifs.scatter(k, k.brush("adapt:xp_glint", "minecraft:happy_villager"), k.at(0, 1.6D, 0), 0.1D, 8, 0.08D, false);
         k.sound("minecraft:block.amethyst_block.chime", 0.3D, 1.8D);
     }
 
     /** A repaired golem pays out: a few glints pop over it. */
     private static void repair(CueKit k) {
-        k.sphere(k.brush("adapt:xp_glint", "minecraft:happy_villager"), k.anchor(), 0.3D, 5, 0.06D, false);
+        CueMotifs.scatter(k, k.brush("adapt:xp_glint", "minecraft:happy_villager"), k.anchor(), 0.3D, 5, 0.06D, false);
         k.sound("minecraft:block.amethyst_block.chime", 0.3D, 1.5D);
     }
 
@@ -383,8 +374,8 @@ final class GolemancyHitCues {
 
     /** A sentry's ambush: a crack star breaks out where it struck. */
     private static void sentryAmbush(CueKit k) {
-        CueMotifs.star(k, k.brush("adapt:steel_spark", "minecraft:crit"), k.anchor(), Vec3.UP, 6, 0.5D, 3);
-        k.sound("minecraft:entity.player.attack.crit", 0.8D, 0.8D);
+        k.point(k.brush("adapt:steel_spark", "minecraft:crit"), k.anchor(), new Vec3(0.06D, 0.05D, 0.018D));
+        k.sound("minecraft:entity.player.attack.crit", 0.26D, 0.8D);
     }
 
     /** The pet is held, as sound only: the stasis shell field carries the hold. */
@@ -395,7 +386,7 @@ final class GolemancyHitCues {
     /** The hold breaks: the shell glints crack outward. */
     private static void kennelWake(CueKit k) {
         double height = k.number("height", 1.0D);
-        k.sphere(k.brush("adapt:ore_glint", "minecraft:end_rod"), k.at(0, height * 0.5D - 0.6D, 0), Math.max(0.5D, height * 0.6D), 10, 0.15D, false);
+        CueMotifs.scatter(k, k.brush("adapt:ore_glint", "minecraft:end_rod"), k.at(0, height * 0.5D - 0.6D, 0), Math.max(0.5D, height * 0.6D), 10, 0.15D, false);
         k.sound("minecraft:block.beacon.activate", 0.5D, 1.6D);
     }
 

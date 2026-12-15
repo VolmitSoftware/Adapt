@@ -11,6 +11,40 @@
     "puff",
     "wisp"
   ],
-  "particles": {},
+  "particles": {
+    "smoke": {
+      "family": "smoke",
+      "motion": "rise",
+      "lifetime": 15,
+      "size": [
+        0.18,
+        0.34
+      ],
+      "ramp": [
+        "#787d83",
+        "#90959a",
+        "#a9adb0",
+        "#bec1bf"
+      ],
+      "fallback": "minecraft:smoke"
+    },
+    "haze": {
+      "family": "smoke",
+      "motion": "rise",
+      "lifetime": 33,
+      "size": [
+        0.32,
+        0.5
+      ],
+      "ramp": [
+        "#71777d",
+        "#858c90",
+        "#9da2a4",
+        "#bfc1c0"
+      ],
+      "tint": "caller",
+      "fallback": "minecraft:large_smoke"
+    }
+  },
   "sounds": {}
 }

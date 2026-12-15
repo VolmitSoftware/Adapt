@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.ChronosBind;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -18,6 +20,7 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -41,7 +44,9 @@ public final class LongTouch extends PairAbility<LongTouch.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)
+    if (e.isCancelled() || AbilityDamage.dealing() || e.finalDamage() <= 0
+        || e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player)
+        || !(e.entity() instanceof LivingRef target)
         || target instanceof PlayerRef || !ItemKinds.isSpear(player.inventory().mainHand())
         || getActiveLevel(player) <= 0 || !AuraKit.touches(player)) {
       return;
@@ -67,7 +72,7 @@ public final class LongTouch extends PairAbility<LongTouch.Config> {
     stacks.clear(use.player().uuid(), target.uuid());
     ChronosFidelity.hideLayer(target, ChronosFidelity.STACK_LAYER);
     ChronosRoot.root(target, getConfig().rootTicks, getConfig().rootAmplifier);
-    ChronosAberrantTouch.rootFx(this, target);
+    ChronosAberrantTouch.rootFx(this, target, ChronosBind.LONG_TOUCH, use.player());
     return Outcome.lasting(target, getConfig().rootTicks);
   }
 

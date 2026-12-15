@@ -115,6 +115,9 @@ public final class PickaxeCues {
             }
         });
         cues.cue("deepslate_dust", 16, (CueKit k) -> {
+            if (k.at(0)) {
+                k.point(k.block(Id.minecraft("deepslate")), k.anchor(), k.heading().multiply(-0.04).add(0, 0.04, 0));
+            }
         });
         cues.cue("soft_crumbs", 10, (CueKit k) -> {
         });

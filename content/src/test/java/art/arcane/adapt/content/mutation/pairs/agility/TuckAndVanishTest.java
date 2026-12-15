@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.agility;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
+import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillStealth;
@@ -46,7 +47,10 @@ class TuckAndVanishTest {
 
     assertThat(bench.player.effect(INVISIBILITY).durationTicks()).isEqualTo(20);
     assertThat(hunter.target()).isNotNull();
-    assertThat(hunter.target().type()).isEqualTo(Id.minecraft("armor_stand"));
+    StealthShadowDecoy shadows = (StealthShadowDecoy) bench.registry.getAdaptation(StealthShadowDecoy.ID);
+    assertThat(StealthShadowDecoy.isDecoy(hunter.target())).isTrue();
+    assertThat(shadows.actor(hunter.target())).isNotNull();
+    assertThat(shadows.hasActiveDecoy(bench.player.uuid())).isFalse();
     bench.advance(21);
     assertThat(hunter.target().isValid()).isFalse();
   }
@@ -63,6 +67,21 @@ class TuckAndVanishTest {
     assertThat(decoy.isPersistent()).isFalse();
     assertThat(decoy.isInvulnerable()).isTrue();
     assertThat(bench.world.armorStandStyle(decoy).locked()).isTrue();
+  }
+
+  @Test
+  void aDiversionCanExpireWithoutRemovingTheOwnersSwappableDecoy() {
+    learn(1);
+    StealthShadowDecoy shadows = (StealthShadowDecoy) bench.registry.getAdaptation(StealthShadowDecoy.ID);
+    EntityRef original = shadows.spawnDecoy(shadows, bench.player, 120, 8D, ignored -> { });
+    EntityRef other = shadows.spawnDouble(shadows, bench.player, bench.player.location(), 5, 0, mob -> false, 1);
+    assertThat(shadows.actor(other)).isNotNull();
+    assertThat(shadows.activeDecoyAnchor(bench.player.uuid())).isSameAs(original);
+    bench.advance(6);
+    assertThat(shadows.actor(other)).isNull();
+    assertThat(other.isValid()).isFalse();
+    assertThat(original.isValid()).isTrue();
+    assertThat(shadows.activeDecoyAnchor(bench.player.uuid())).isSameAs(original);
   }
 
   @Test

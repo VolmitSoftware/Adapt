@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.ChronosBind;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -89,7 +90,7 @@ public final class RootedLaunch extends PairAbility<RootedLaunch.Config> {
               });
         } else {
           ChronosRoot.root(target, rootTicks, getConfig().slownessAmplifier);
-          ChronosAberrantTouch.rootFx(this, target);
+          ChronosAberrantTouch.rootFx(this, target, ChronosBind.ROOTED_LAUNCH, use.player());
         }
         cancel(handle);
       }

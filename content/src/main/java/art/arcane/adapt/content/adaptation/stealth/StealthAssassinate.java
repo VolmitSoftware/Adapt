@@ -29,7 +29,6 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -41,9 +40,6 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.viewer.ScreenFx;
-import art.arcane.adapt.api.viewer.ScreenPort;
-import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -58,7 +54,6 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Map;
@@ -80,7 +75,6 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
           new PlayerPreference.Choice<>(Targets.ANIMALS, Text.key("adapt.stealthassassinate.preferences.preference_targets_animals"), Id.minecraft("wheat"), 1))).labelled(Text.key("adapt.stealthassassinate.preferences.preference_targets"));
 
 
-  private static final Rgb ASSASSINATE_PURPLE = Rgb.of(0x2A0A3A);
   /** Key of the main-hand item's attack damage modifier on the player. */
   private static final Id BASE_ATTACK_DAMAGE = Id.minecraft("base_attack_damage");
   /** The same modifier on 1.20.1, keyed by vanilla's fixed UUID. */
@@ -197,25 +191,8 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
     addStat(attacker, "stealth.assassinate.executions", 1);
 
     Loc center = target.location().add(0, 1.0D, 0);
-    cue(center, new FxCue(StealthDeclarations.cue("assassinate"), FxArgs.builder()
-        .vector("direction", attacker.eyeLocation().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, attacker,
-        (FxEmitter fx) -> fx
-        .burst(Particles.CRIT, 16, 0.35D)
-        .particle(Particles.DAMAGE_INDICATOR, 6, 0, 0, 0, 0.25D, 0.05D)
-        .burst(Particles.SMOKE, 8, 0.3D)
-        .dustBurst(ASSASSINATE_PURPLE, 8, 0.4D, 1.2F)
-        .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 1F, 0.6F, Sounds.ITEM_TRIDENT_HIT, 0.5F, 0.7F, Sounds.BLOCK_SCULK_SHRIEKER_SHRIEK, 0.3F, 1.6F));
-    if (ScreenPort.current().play(attacker, ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.6F, 6)
-        .color(StealthFx.SHADE))) {
-      return;
-    }
-    timeline(target.location(), FxKind.AESTHETIC, attacker).duration(5).priority(FxPriority.COMBAT).cullRadius(28)
-        .frame((fx, tick, progress) -> {
-          fx.ring(Particles.SOUL, 1.4D - (1.1D * progress), 12, 0.2D);
-          if (tick == 0) {
-            fx.sound(Sounds.ITEM_TRIDENT_RETURN, 0.5F, 0.5F);
-          }
-        }).start();
+    cue(center, FxCue.of(StealthDeclarations.cue("assassinate")), FxPriority.COMBAT, FxKind.AESTHETIC, attacker,
+        (FxEmitter fx) -> fx.burst(Particles.CRIT, 2, 0.08D).sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.42F, 0.72F));
   }
 
   /** A victim that dies in the tick of its strike was killed by it: Knife Work and the masterwork cooldown reset pay out. */

@@ -4,8 +4,6 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
@@ -59,15 +57,8 @@ final class SmokeThrow {
 
   private final StealthSmoke smoke;
 
-  /** {@code pulse} draws one pulse of the cloud; {@link #paint} draws the plain one. */
-  SmokeThrow(Adaptation<?> owner, StealthSmoke.PulseFx pulse) {
-    smoke = new StealthSmoke(owner, pulse);
-  }
-
-  /** The plain Smoke Pellet pulse on {@code fx}. */
-  static void paint(FxEmitter fx, double radius) {
-    fx.particle(Particles.SMOKE, (int) Math.max(8, radius * 6), 0, 0, 0, radius * 0.55D, 0.01D)
-        .particle(Particles.CAMPFIRE_COSY_SMOKE, (int) Math.max(2, radius), 0, 0, 0, radius * 0.5D, 0.005D);
+  SmokeThrow(Adaptation<?> owner) {
+    smoke = new StealthSmoke(owner);
   }
 
   /** Throws the cloud of this press with gunpowder; {@code thrown} gets it once it bursts. */

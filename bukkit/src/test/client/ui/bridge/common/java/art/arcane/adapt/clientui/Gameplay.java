@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.BlockHitResult;
@@ -251,9 +252,9 @@ public final class Gameplay {
             held.add(action.name().toLowerCase(Locale.ROOT));
         }
         player.add("held", held);
-        player.add("jumpTrace", jumpTrace);
-        player.add("entityTrace", entityTrace);
-        player.add("effectTrace", effectTrace);
+        player.add("jumpTrace", snapshot(jumpTrace));
+        player.add("entityTrace", snapshot(entityTrace));
+        player.add("effectTrace", snapshot(effectTrace));
         player.add("layers", layers(client));
         player.addProperty("entityTraceRunning", tick <= entityTraceEnd);
         player.addProperty("jumpSequenceRunning", jumps != null);
@@ -274,6 +275,14 @@ public final class Gameplay {
         player.add("target", target);
     }
 
+    // The mailbox serializes state off the client thread. Trace rows are complete when appended,
+    // but the array can gain another row before serialization finishes.
+    private static JsonArray snapshot(JsonArray rows) {
+        JsonArray copy = new JsonArray(rows.size());
+        copy.addAll(rows);
+        return copy;
+    }
+
     private static void sampleEntities(Minecraft client) {
         LocalPlayer player = client.player;
         if (player == null || client.level == null) {
@@ -290,6 +299,8 @@ public final class Gameplay {
             entry.addProperty("t", tick);
             entry.addProperty("id", entity.getId());
             entry.addProperty("arrow", arrow);
+            entry.addProperty("type", BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
+            entry.addProperty("invisible", entity.isInvisible());
             entry.addProperty("x", entity.getX());
             entry.addProperty("y", entity.getY());
             entry.addProperty("z", entity.getZ());
@@ -302,6 +313,13 @@ public final class Gameplay {
             if (entity instanceof LivingEntity living) {
                 entry.addProperty("hurt", living.hurtTime);
                 entry.addProperty("health", living.getHealth());
+                entry.addProperty("main", BuiltInRegistries.ITEM.getKey(living.getMainHandItem().getItem()).toString());
+                entry.addProperty("off", BuiltInRegistries.ITEM.getKey(living.getOffhandItem().getItem()).toString());
+                entry.addProperty("usingItem", living.isUsingItem());
+                entry.addProperty("blocking", living.isBlocking());
+                entry.addProperty("useTicks", living.getTicksUsingItem());
+                entry.addProperty("walk", living.walkAnimation.speed());
+                entry.addProperty("swing", SwingState.active(living));
             }
             entityTrace.add(entry);
         }

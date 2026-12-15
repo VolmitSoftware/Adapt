@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -18,6 +21,9 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Set;
 
@@ -63,6 +69,12 @@ public final class SpadeHaft extends PairAbility<SpadeHaft.Config> {
     double speed = shovelSpeed(player.inventory().mainHand().type()) * byLevel(getConfig().shovelSpeedByLevel, use.level());
     int amplifier = (int) Math.max(0L, Math.min(getConfig().maxHaste, Math.round((speed - 1D) / 0.2D) - 1L));
     player.addEffect(EffectInstance.of(HASTE, getConfig().hasteTicks, amplifier).withParticles(false).withIcon(false));
+    if (use.at() != null) {
+      Loc centre = use.at().add(0.5D, 0.5D, 0.5D);
+      Vec3 towardMiner = player.eyeLocation().position().subtract(centre.position()).normalize();
+      fx(centre.add(towardMiner.multiply(0.9D)), FxPriority.AMBIENT, FxKind.AESTHETIC, player).only(player)
+          .burst(Particles.dustTransition(Rgb.of(0xA57047), Rgb.of(0xE4B379), 0.7F), 4, 0.12D);
+    }
     return Outcome.MISSED;
   }
 

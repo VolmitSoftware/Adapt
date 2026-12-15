@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -111,8 +112,8 @@ public final class RootedRunes extends PairAbility<RootedRunes.Config> {
     BlockStateRef state = block.state();
     boolean ripe = state.age() >= 0 && state.age() >= state.maxAge();
     EnchantingCues.play(this, base, EnchantingDeclarations.CUE_RUNE_STAGE, FxArgs.builder().vector("from", hand)
-        .integer("stages", stages).flag("ripe", ripe).build(), FxPriority.AMBIENT, player, (FxEmitter ignored) -> {
-        });
+        .integer("stages", stages).flag("ripe", ripe).build(), FxPriority.AMBIENT, player, (FxEmitter fallback) ->
+            fallback.only(player).column(Particles.ENCHANT, 3, ripe ? 1D : 0.6D));
   }
 
   /** Growth stages each sample adds for the hoe in hand: one per two Efficiency and Fortune levels, up to the cap. */

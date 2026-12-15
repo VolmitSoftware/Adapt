@@ -74,7 +74,7 @@ public final class ExcavationCues {
     /** A backstab lands on an unaware mob: one dark burst and the crit. */
     private static void ambushLaunch(CueKit k) {
         if (k.at(0)) {
-            k.sphere(k.brush("adapt:knuckle_spark").tint(Rgb.of(0x3A1F4A)), k.anchor(), 0.2D, 8, 0.15D, false);
+            CueMotifs.scatter(k, k.brush("adapt:knuckle_spark").tint(Rgb.of(0x3A1F4A)), k.anchor(), 0.08D, 2, 0.055D, false);
             k.sound("minecraft:entity.player.attack.crit", 0.7D, 0.6D);
         }
     }
@@ -294,7 +294,7 @@ public final class ExcavationCues {
             k.sound("minecraft:item.brush.brushing.gravel.complete", 0.6D, 1.0D);
         }
         if (k.at(5)) {
-            k.sphere(k.brush("adapt:xp_glint"), k.at(0, 0.6D, 0), 0.1D, rare ? 10 : 5, 0.1D, false);
+            CueMotifs.scatter(k, k.brush("adapt:xp_glint"), k.at(0, 0.6D, 0), 0.1D, rare ? 10 : 5, 0.1D, false);
             k.sound("adapt:excavation.treasure", rare ? 0.9D : 0.6D, 1.0D);
         }
     }
@@ -302,7 +302,7 @@ public final class ExcavationCues {
     /** The clod's potion bursts: glass shards and one ring of the potion's colour. */
     private static void potionSplash(CueKit k) {
         if (k.at(0)) {
-            k.sphere(k.dust(Rgb.of(0xD8F0F8), 0.6F), k.anchor(), 0.15D, 6, 0.2D, false);
+            CueMotifs.scatter(k, k.dust(Rgb.of(0xD8F0F8), 0.6F), k.anchor(), 0.15D, 6, 0.2D, false);
             k.sound("minecraft:block.glass.break", 0.6D, 1.2D);
         }
         Looks.wave(k, 0, k.at(0, -0.6D, 0), 0.2D, 0.9D, 2, 7, 3, k.color("tint", Rgb.of(0x8A4AB0)).packed());

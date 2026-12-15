@@ -75,6 +75,11 @@ public class SeismicThrow extends SkillUpgrade<SeismicThrow.Config> {
     statLore(v, TextFormat.YELLOW, "* ", Format.duration((double) getCooldownMillis(level), 1), 3);
   }
 
+  @Handle(priority = EventPriority.LOWEST)
+  public void guardCarrier(EntityDamageByEntityEvent event) {
+    grab.guardCarrier(event);
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     AttackContext attack = resolveAttackContext(e);

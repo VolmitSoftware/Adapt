@@ -1,8 +1,9 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.StoppedTime;
+import art.arcane.adapt.api.fx.TemporalFragments;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
-import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -11,28 +12,14 @@ import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
-/**
- * The two Chronos domes, each a textured shell. The time bomb is running sand: two shells of sand streams turn against
- * each other over a clock dial whose hands sweep the ground. The stasis bubble is stopped time: a still shell of amethyst
- * facets with a slow glint.
- */
+/** The bomb arrests flying sand. Stasis catches petals in flight. Frozen Moment splits the air. */
 final class ChronosFieldCues {
     private static final Rgb AMBER_DUST = Rgb.of(0xD9A441);
-    private static final Rgb VIOLET = Rgb.of(0xA77BFF);
-    private static final Id AMETHYST = Id.minecraft("amethyst_cluster");
-    private static final Id SAND_SHELL = Shells.texture("time_sand");
-    private static final Id DIAL = Shells.texture("time_dial");
-    private static final Id HAND = Shells.texture("time_hand");
-    private static final Id CRYSTAL_SHELL = Shells.texture("stasis_shell");
-    private static final Id CRYSTAL_GLINT = Shells.texture("stasis_glint");
     /** Ceiling of a held dome's cue; its anchor ends it first. */
     private static final int HELD = 2400;
-    private static final int SAND_FADE_IN = 20;
-    private static final int COLLAPSE = 10;
-    private static final int STASIS_FADE_IN = 16;
-    private static final int STASIS_FADE_OUT = 12;
+    private static final int SAND_FADE_IN = TemporalFragments.LOCK;
+    private static final int COLLAPSE = TemporalFragments.RELEASE;
     private static final double TAU = Math.PI * 2.0D;
-    private static final Vec3 INNER_LEAN = new Vec3(0.22D, 1.0D, 0.12D);
     /** Ticks one pulse of a held field lasts, and how long after the last pulse its dome still stands at full. */
     private static final int PULSE_TICKS = 16;
     private static final double PULSE_HOLD = 8.0D;
@@ -48,18 +35,27 @@ final class ChronosFieldCues {
         cues.cue("time_bomb", 12, ChronosFieldCues::timeBomb);
         cues.cue("time_bomb_field", HELD, ChronosFieldCues::timeBombField);
         cues.cue("time_bomb_end", COLLAPSE + 4, ChronosFieldCues::timeBombEnd);
-        cues.cue("stasis_cast", 6, ChronosFieldCues::stasisCast);
-        cues.cue("stasis_bubble", HELD, ChronosFieldCues::stasisBubble);
-        cues.cue("stasis_end", STASIS_FADE_OUT, ChronosFieldCues::stasisEnd);
         cues.cue("field_lattice", PULSE_TICKS, ChronosFieldCues::fieldPulse);
-        cues.cue("stasis_shell", PULSE_TICKS, ChronosFieldCues::stasisPulse);
+        cues.cue("stasis_cast", 6, ChronosFieldCues::stasisCast);
+        cues.cue("stasis_bubble", HELD, k -> held(k, StoppedTime.STASIS));
+        cues.cue("stasis_shell", PULSE_TICKS, k -> edge(k, StoppedTime.STASIS));
+        cues.cue("stasis_end", StoppedTime.STASIS.release(), k -> release(k, StoppedTime.STASIS));
+        cues.cue("frozen_cast", 7, ChronosFieldCues::split);
+        cues.cue("frozen_field", HELD, k -> held(k, StoppedTime.FROZEN));
+        cues.cue("frozen_edge", PULSE_TICKS, k -> edge(k, StoppedTime.FROZEN));
+        cues.cue("frozen_end", StoppedTime.FROZEN.release(), k -> release(k, StoppedTime.FROZEN));
+        cues.cue("frozen_grip", 9, ChronosFieldCues::grip);
     }
 
     /** The bomb breaks: a little sand thrown out along the ground. */
     private static void timeBomb(CueKit k) {
         double radius = Math.max(0.5D, k.number("radius", 0.8D));
         if (k.at(0)) {
-            ChronosArt.sandRing(k, k.anchor(), 0.3D, radius / 10.0D);
+            Vec3 breeze = k.heading().multiply(Math.min(.21, radius * .05));
+            for (int grain = 0; grain < 4; grain++) {
+                k.point(k.dust(AMBER_DUST, .72F), k.anchor(),
+                        breeze.multiply(.25 + .24 * grain).add(0, .06 + .035 * (grain % 3), 0));
+            }
             k.sound("minecraft:entity.splash_potion.break", 0.4D, 0.8D);
             k.sound("minecraft:block.sand.break", 0.6D, 0.7D);
         }
@@ -68,16 +64,12 @@ final class ChronosFieldCues {
         }
     }
 
-    /**
-     * The held time bomb dome: an outer shell of sand strata turns one way and sinks, a leaning inner one turns the other, over a dial on
-     * the ground whose two hands sweep at different rates. A few amber motes drift inside and a clock ticks and tocks.
-     */
     private static void timeBombField(CueKit k) {
         double radius = Math.max(1.0D, k.number("radius", 6.0D));
         int age = k.age();
         double fade = Shells.ease((age + 1.0D) / SAND_FADE_IN);
         Vec3 center = k.anchor();
-        sandShells(k, center, radius * (0.6D + 0.4D * fade), radius, age, fade);
+        sandFlight(k::mesh, center, radius, age, 0, fade);
         if (age % 3 == 0 && k.random().nextDouble() < fade) {
             Vec3 at = inside(k.random(), radius * 0.8D);
             k.point(k.dust(AMBER_DUST, 0.6F), center.add(at.x(), Math.max(-0.8D, at.y()), at.z()),
@@ -89,21 +81,12 @@ final class ChronosFieldCues {
         ChronosArt.clock(k, 10, 0.4D);
     }
 
-    private static void sandShells(CueKit k, Vec3 center, double radius, double full, int age, double strength) {
-        sandShells(k::mesh, center, radius, full, age, strength);
-    }
-
-    private static void sandShells(BiConsumer<Integer, WorldMeshes.Mesh> show, Vec3 center, double radius, double full,
-                                   double age, double strength) {
-        show.accept(0, Shells.sphere(SAND_SHELL, center, radius, full).scroll(age * 0.014D, -age * 0.0025D).alpha(0.95D * strength));
-        show.accept(1, Shells.sphere(SAND_SHELL, center, radius * 0.93D, full).axis(INNER_LEAN).scroll(-age * 0.009D, 0.37D)
-                .alpha(0.6D * strength));
-        Vec3 floor = center.add(0.0D, 0.06D, 0.0D);
-        show.accept(2, WorldMeshes.disc(DIAL, floor, radius * 0.8D, radius * 0.98D).segments(48).repeat(12.0D).alpha(strength));
-        show.accept(3, WorldMeshes.disc(HAND, floor, radius * 0.08D, radius * 0.78D).segments(128).turn(age * TAU / 60.0D)
-                .alpha(strength));
-        show.accept(4, WorldMeshes.disc(HAND, floor, radius * 0.08D, radius * 0.5D).segments(128).turn(age * TAU / 720.0D + 2.0D)
-                .alpha(strength));
+    private static void sandFlight(BiConsumer<Integer, WorldMeshes.Mesh> show, Vec3 center, double radius,
+                                   double age, double release, double strength) {
+        for (int i = 0; i < TemporalFragments.PARTS; i++) {
+            show.accept(i, WorldMeshes.piece(center, TemporalFragments.shape(i),
+                    TemporalFragments.pose(i, radius, age, release)).tint(TemporalFragments.tint(i)).alpha(strength));
+        }
     }
 
     /**
@@ -117,18 +100,7 @@ final class ChronosFieldCues {
         }
         double radius = Math.max(1.0D, k.number("radius", 6.0D));
         double fade = Shells.ease((held.age + 1.0D) / SAND_FADE_IN);
-        sandShells(held, k.anchor(), radius * (0.6D + 0.4D * fade), radius, held.age, fade * held.strength);
-    }
-
-    /** As {@link #fieldPulse}, for a stasis bubble's shell. */
-    private static void stasisPulse(CueKit k) {
-        Pulsed held = pulse(k, "stasis");
-        if (held == null) {
-            return;
-        }
-        double radius = Math.max(0.5D, k.number("radius", 3.0D));
-        double fade = Shells.ease((held.age + 1.0D) / STASIS_FADE_IN);
-        crystalShell(held, k.anchor(), radius * (0.35D + 0.65D * fade), radius, held.age, fade * held.strength);
+        sandFlight(held, k.anchor(), radius, held.age, 0, fade * held.strength);
     }
 
     /** The dome this pulse belongs to, or null once its end cue has played. */
@@ -174,7 +146,7 @@ final class ChronosFieldCues {
         }
     }
 
-    /** The dome runs out: its shells and dial draw in to the centre and fade, then the last sand bursts out. */
+    /** The hanging sand falls and the last grains strike the ground. */
     private static void timeBombEnd(CueKit k) {
         if (k.at(0)) {
             endPulse(k, "sand");
@@ -184,89 +156,113 @@ final class ChronosFieldCues {
         int age = k.age();
         if (age < COLLAPSE) {
             double left = 1.0D - Shells.ease((age + 1.0D) / COLLAPSE);
-            sandShells(k, center, radius * (0.15D + 0.85D * left), radius, HELD + age * 4, Math.min(1.0D, left * 1.6D));
+            sandFlight(k::mesh, center, radius, SAND_FADE_IN, age + 1, Math.min(1.0D, left * 1.6D));
             if (age % 3 == 0) {
                 k.sound("minecraft:block.note_block.hat", 0.3D, 1.5D + age * 0.05D);
             }
         }
         if (k.at(COLLAPSE)) {
-            ChronosArt.sandPop(k, center, 0.3D, 1.6D);
+            k.point(k.dust(AMBER_DUST, .8F), center, new Vec3(0, .035, 0));
             k.sound("minecraft:block.sand.break", 0.9D, 0.6D);
             ChronosArt.chime(k, 0.5D, 0.5D);
         }
     }
 
-    /** The shard shatters at the centre. */
+    private static double radius(CueKit k) {
+        return Math.max(0.5, k.number("radius", 3));
+    }
+
+    private static void held(CueKit k, StoppedTime style) {
+        draw(k::mesh, style, k.anchor(), radius(k), k.age() + 1, 0, 1);
+    }
+
+    private static void edge(CueKit k, StoppedTime style) {
+        Pulsed frame = pulse(k, style.name());
+        if (frame != null) {
+            draw(frame, style, k.anchor(), radius(k), frame.age + 1, 0, frame.strength);
+        }
+    }
+
+    private static void release(CueKit k, StoppedTime style) {
+        if (k.at(0)) {
+            endPulse(k, style.name());
+            if (style == StoppedTime.FROZEN) {
+                k.sound("minecraft:block.amethyst_cluster.break", 0.38, 0.75);
+            } else {
+                k.sound("minecraft:block.amethyst_block.chime", 0.38, 1.25);
+            }
+        }
+        if (style == StoppedTime.FROZEN && k.at(4)) {
+            k.sound("minecraft:block.glass.break", 0.21, 1.6);
+        }
+        draw(k::mesh, style, k.anchor(), radius(k), style.lock(), k.age() + 1, 1 - k.progress() * k.progress());
+    }
+
+    private static void draw(BiConsumer<Integer, WorldMeshes.Mesh> show, StoppedTime style, Vec3 center,
+                             double radius, double age, double release, double strength) {
+        for (int i = 0; i < style.parts(); i++) {
+            show.accept(i, WorldMeshes.piece(center, style.shape(i), style.pose(i, radius, age, release))
+                    .tint(style.tint(i)).alpha(strength));
+        }
+        if (style != StoppedTime.STASIS) {
+            return;
+        }
+        // Short curls stop dead with the leading petal. Leave the space between gusts open.
+        for (int i = 0; i < style.parts(); i += 3) {
+            Vec3[] path = new Vec3[12];
+            double[] widths = new double[path.length];
+            for (int j = 0; j < path.length; j++) {
+                double t = j / 11.0;
+                double delay = t * 6.5;
+                path[j] = style.drift(i, radius, Math.min(age, style.lock()) - Math.max(0, delay - release),
+                        Math.max(0, release - delay)).add(0, 0.14 * Math.sin(5 * t), 0);
+                widths[j] = 0.001 + 0.083 * (1 - t) * Shells.ease(age / 4);
+            }
+            show.accept(style.parts() + i / 3, WorldMeshes.ribbon(MeshArt.BAND, center, path, widths)
+                    .tint(0xE8BBFF).alpha(0.83 * strength));
+        }
+    }
+
     private static void stasisCast(CueKit k) {
         if (k.at(0)) {
-            k.scatter(k.block(AMETHYST), k.anchor(), 12, 0.2D, 0.12D);
-            k.sound("minecraft:block.amethyst_cluster.break", 0.7D, 1.2D);
-            k.sound("minecraft:block.respawn_anchor.deplete", 0.4D, 0.7D);
+            k.sound("minecraft:block.amethyst_block.resonate", 0.45, 0.65);
         }
+        double t = k.progress();
+        k.mesh(0, WorldMeshes.sprite(Shells.texture("star"), k.at(0, 0.12 + 0.27 * t, 0),
+                0.11 * (1 - t), 0.46 * (1 - t)).turn(t).tint(0xFFDEF5));
     }
 
-    /**
-     * The held stasis bubble: nothing in it turns. A shell of amethyst facets grows out from the shard and stands still,
-     * a layer of glints breathing over it; a few violet motes hang at fixed points inside and a low chime hums.
-     */
-    private static void stasisBubble(CueKit k) {
-        double radius = Math.max(0.5D, k.number("radius", 3.0D));
-        int age = k.age();
-        Vec3 center = k.anchor();
-        double fade = Shells.ease((age + 1.0D) / STASIS_FADE_IN);
-        crystalShell(k, center, radius * (0.35D + 0.65D * fade), radius, age, fade);
-        int motes = Math.max(4, Math.min(10, (int) Math.round(radius * 1.5D)));
-        Random place = new Random(Double.doubleToLongBits(center.x() * 31.0D + center.y() * 17.0D + center.z()));
-        CueKit.Brush mote = k.dust(VIOLET, 1.0F);
-        for (int index = 0; index < motes; index++) {
-            Vec3 at = inside(place, radius * 0.8D);
-            if (fade >= 1.0D && (age + index * 5) % 20 == 0) {
-                k.point(mote, center.add(at.x(), Math.max(-0.5D, at.y()), at.z()), Vec3.ZERO);
+    /** The cut races from the thrown shard to each of the five fracture roots. */
+    private static void split(CueKit k) {
+        if (k.at(0)) {
+            k.sound("minecraft:block.glass.break", 0.45, 1.4);
+        }
+        for (int i = 0; i < 5; i++) {
+            Vec3 foot = StoppedTime.FROZEN.pose(i * 5, radius(k), 0, 0).translation();
+            Vec3 bend = CueKit.side(foot).multiply(0.15);
+            double head = Shells.ease((k.age() + 1 - i % 3) / 3.0);
+            Vec3[] path = {foot.multiply(0.04), foot.multiply(0.28).add(bend).add(0, 0.12, 0),
+                    foot.multiply(0.45).subtract(bend), foot.multiply(0.79).add(bend), foot};
+            for (int j = 0; j < path.length; j++) {
+                path[j] = path[j].multiply(head).add(0, 0.05, 0);
             }
+            k.mesh(i, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), path, new double[]{0.001, 0.036, 0.09, 0.05, 0.01})
+                    .tint(0xABF2FF).alpha((1 - k.progress()) * head));
         }
-        if (k.at(0)) {
-            k.sound("minecraft:block.amethyst_block.resonate", 0.5D, 0.5D);
-            ChronosArt.chime(k, 0.35D, 1.2D);
-        }
-        if (age > 0 && age % 40 == 0) {
-            k.sound("minecraft:block.amethyst_block.chime", 0.25D, 0.5D);
-        }
-        ChronosArt.clock(k, 20, 0.22D);
     }
 
-    private static void crystalShell(CueKit k, Vec3 center, double radius, double full, int age, double strength) {
-        crystalShell(k::mesh, center, radius, full, age, strength);
-    }
-
-    private static void crystalShell(BiConsumer<Integer, WorldMeshes.Mesh> show, Vec3 center, double radius, double full,
-                                     double age, double strength) {
-        show.accept(0, Shells.sphere(CRYSTAL_SHELL, center, radius, full).alpha(0.85D * strength));
-        show.accept(1, Shells.sphere(CRYSTAL_GLINT, center, radius * 1.005D, full).scroll(age * 0.0006D, age * 0.0004D)
-                .alpha(strength * (0.65D + 0.3D * Math.sin(age * 0.06D))));
-    }
-
-    /** The bubble lets go: its shell swells a little and fades while amethyst shards fall from its edge, with a glass crack. */
-    private static void stasisEnd(CueKit k) {
-        if (k.at(0)) {
-            endPulse(k, "stasis");
+    private static void grip(CueKit k) {
+        double close = Shells.ease((k.age() + 1) / 4.0);
+        for (int i = 0; i < 3; i++) {
+            int sign = i == 0 ? -1 : 1;
+            double z = 0.22 - 0.19 * i;
+            Vec3[] path = {new Vec3(sign * 0.36, 0.02, z), new Vec3(sign * 0.23, 0.16 * close, z),
+                    new Vec3(sign * 0.28, 0.26 * close, z), new Vec3(sign * 0.1, (0.52 - 0.1 * i) * close, z)};
+            k.mesh(i, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), path, new double[]{0.02, 0.11, 0.065, 0.002})
+                    .tint(0xD7FFFF).alpha(1 - k.progress() * k.progress()));
         }
-        double radius = Math.max(0.5D, k.number("radius", 3.0D));
-        Vec3 center = k.anchor();
-        double gone = Shells.ease((k.age() + 1.0D) / STASIS_FADE_OUT);
-        crystalShell(k, center, radius * (1.0D + 0.05D * gone), radius, HELD + k.age(), 1.0D - gone);
         if (k.at(0)) {
-            CueKit.Brush shard = k.block(AMETHYST);
-            int points = Math.max(4, Math.min(8, (int) Math.round(radius * 1.5D)));
-            for (int point = 0; point < points; point++) {
-                double angle = TAU * point / points;
-                k.scatter(shard, center.add(Math.cos(angle) * radius, 0.0D, Math.sin(angle) * radius), 3, 0.15D, 0.08D);
-            }
-            k.sound("minecraft:block.amethyst_cluster.break", 0.7D, 0.9D);
-            k.sound("minecraft:block.glass.break", 0.4D, 1.3D);
-            ChronosArt.chime(k, 0.35D, 0.7D);
-        }
-        if (k.at(3)) {
-            k.sound("minecraft:block.amethyst_block.break", 0.4D, 0.7D);
+            k.sound("minecraft:block.glass.place", 0.18, 1.6);
         }
     }
 

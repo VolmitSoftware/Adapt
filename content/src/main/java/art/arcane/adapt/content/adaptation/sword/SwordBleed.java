@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.sword;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.adaptation.PeriodicDamage;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -39,7 +40,7 @@ public final class SwordBleed {
   }
 
   static void applyDamage(Pulse pulse) {
-    pulse.target().damage(pulse.damage(), MAGIC, pulse.source());
+    PeriodicDamage.pulse(pulse.target(), () -> pulse.target().damage(pulse.damage(), MAGIC, pulse.source()));
   }
 
   private boolean schedule(Pulse pulse) {

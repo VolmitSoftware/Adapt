@@ -43,7 +43,7 @@
       }
     ],
     "expect": {
-      "visual": "The sneaking actor turns invisible, then a hit breaks the armor layer with an ink ring."
+      "visual": "The player vanishes while crouched. A hit breaks the armor layer with one wisp of smoke."
     },
     "maxTicks": 240,
     "assert": [

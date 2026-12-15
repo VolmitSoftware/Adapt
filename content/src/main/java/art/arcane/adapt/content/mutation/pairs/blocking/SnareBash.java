@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
-import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -8,16 +7,15 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.BlockingBulwarkBash;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
@@ -57,12 +55,10 @@ public final class SnareBash extends ShieldAbility<SnareBash.Config> {
     AdaptAttributeService.get().applyTimed(target, getId().toString(), "root", Attributes.MOVEMENT_SPEED,
         HunterSnares.rootSpeedScalar(getConfig().rootAmplifier), AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
     AdaptApi.scheduler().runEntity(target, () -> target.setVelocity(Vec3.ZERO), 1);
-    GuardFx.layer(target, LayerSpec.of(BlockingDeclarations.LAYER_SNARE).forTicks(ticks));
-    cue(target.location().add(0, 0.2D, 0), new FxCue(BlockingDeclarations.CUE_SNARE, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> {
-      GearRigs.halo(this, target.location().add(0, 0.2D, 0), Vec3.UP, 0.9D, 0.35D, Id.minecraft("brown_wool"), 10, FxKind.AESTHETIC, use.player(),
-          GearRigs.FALLBACK);
-      fallback.sound(Sounds.BLOCK_TRIPWIRE_CLICK_ON, 0.8F, 0.8F);
-    });
+    FxArgs args = FxArgs.builder().vector("direction", target.location().position().subtract(use.player().location().position())).build();
+    GuardFx.cue(this, target, BlockingDeclarations.CUE_SNARE, args, FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback.particle(Particles.WAX_OFF, 2, 0, 0.22D, 0, 0.12D, 0.01D)
+            .sound(Sounds.BLOCK_TRIPWIRE_CLICK_ON, 0.8F, 0.8F));
     return Outcome.lasting(target, ticks);
   }
 

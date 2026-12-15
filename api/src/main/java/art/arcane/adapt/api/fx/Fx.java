@@ -70,6 +70,12 @@ public final class Fx {
     return Engine.bridge().fx().attach(owner, entity, cue, kind, cause);
   }
 
+  /** Adds an optional attachment for compatible viewers, including on mixed servers. Other clients see vanilla. */
+  public static FxAttach attachForClients(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind,
+                                          @Nullable PlayerRef cause) {
+    return Engine.bridge().fx().attachForClients(owner, entity, cue, kind, cause);
+  }
+
   /** As {@link #attach}, on {@code player} and played by their own client alone: a sight no one else should see. */
   public static FxAttach attachOwn(ContentComponent owner, PlayerRef player, FxCue cue, FxKind kind) {
     return Engine.bridge().fx().attachOwn(owner, player, cue, kind);

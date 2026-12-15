@@ -9,7 +9,6 @@ import art.arcane.adapt.platform.value.Vec3;
 final class AxesHitCues {
     private static final Rgb STEEL = new Rgb(215, 215, 205);
     private static final Rgb SUNDER = new Rgb(230, 120, 40);
-    private static final Rgb SHADOW = new Rgb(45, 45, 55);
 
     private AxesHitCues() {
     }
@@ -66,7 +65,7 @@ final class AxesHitCues {
                 k.sound("minecraft:ui.toast.challenge_complete", k.number("volume", 0.7D), 1.0D);
                 k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.6D);
             }
-            GearMeshes.shock(k, 0, GearMeshes.RUNES, 0xFFE08A, k.at(0.0D, 1.4D, 0.0D), 0.3D, 0.8D, 10, 14);
+            GearMeshes.shock(k, 0, GearMeshes.STRAND, 0xFFE08A, k.at(0.0D, 1.4D, 0.0D), 0.3D, 0.8D, 10, 14);
             GearMeshes.glint(k, 1, 0xFFF0B0, k.at(0.0D, 1.9D, 0.0D), 0.45D, 12, 12);
             if (k.at(16)) {
                 k.scatter(k.brush("adapt:leaf_fall", "minecraft:cherry_leaves"), k.at(0.0D, 1.5D, 0.0D), 6, 0.4D, 0.05D);
@@ -119,7 +118,7 @@ final class AxesHitCues {
             if (k.at(0)) {
                 k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.5D);
             }
-            GearMeshes.shock(k, 0, GearMeshes.RUNES, 0x9CE07A, k.anchor(), 0.5D, 3.0D, 0, 11);
+            GearMeshes.shock(k, 0, GearMeshes.STRAND, 0x9CE07A, k.anchor(), 0.5D, 3.0D, 0, 11);
             if (k.every(3)) {
                 k.scatter(k.brush("adapt:leaf_fall", "minecraft:cherry_leaves"), k.anchor(), 2, 1.0D + k.age() * 0.2D, 0.02D);
             }
@@ -326,13 +325,9 @@ final class AxesHitCues {
                 k.sound("minecraft:block.chain.break", 0.5D, 1.2D);
             }
         });
-        cues.cue("silent_strike", 6, (CueKit k) -> {
-            Vec3 dir = unit(k.vector("direction", k.look()), new Vec3(0.0D, 0.0D, 1.0D));
-            Vec3 across = CueKit.side(dir);
-            GearMeshes.streak(k, 0, GearMeshes.STRAND, SHADOW.packed() | 0x202020, k.anchor().add(across.multiply(-0.35D)).add(0.0D, 0.2D, 0.0D),
-                    k.anchor().add(across.multiply(0.35D)).add(0.0D, -0.2D, 0.0D), 0.06D, 0, 6);
+        cues.cue("silent_strike", 1, (CueKit k) -> {
             if (k.at(0)) {
-                k.scatter(k.brush("adapt:shade", "minecraft:smoke"), k.anchor(), 5, 0.5D, 0.02D);
+                StealthCues.smoke(k, k.anchor(), 1);
             }
         });
         cues.cue("wreck_ring", 12, (CueKit k) -> {

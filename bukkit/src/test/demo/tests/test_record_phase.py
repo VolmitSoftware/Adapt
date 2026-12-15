@@ -164,6 +164,23 @@ class RecordPhaseTest(unittest.TestCase):
     def test_an_accepted_claim_prepares_the_take(self) -> None:
         self.prepare_with_replies(None)
 
+    def test_refused_fixture_grant_stops_before_recording(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            studio = FakeStudio(Path(tmp) / 'replays')
+            command = 'adaptqa demo learn {actor} adapt:kinetics/breachwright 5'
+
+            def reply(text):
+                if text.startswith('adaptqa demo learn'):
+                    return 'ADAPT_QA ERROR Learning adapt:kinetics/breachwright refused: SKILL_LINE_UNAVAILABLE'
+                return studio.reply(text)
+
+            studio.rcon.command.side_effect = reply
+            entry = choreography.Entry(id='enchanting-1', set='arena', level=3, pre=['say ready'], beats=[],
+                                         expect_sound=None, expect_particle=None, max_ticks=100, camera=None, grants=(command,))
+            with self.assertRaisesRegex(RuntimeError, 'enchanting-1.*Magic_Psycho.*SKILL_LINE_UNAVAILABLE'):
+                record_phase.prepare_take(studio, entry, 'kinetics')
+            self.assertNotIn(mock.call('say ready'), studio.rcon.command.call_args_list)
+
     def test_a_claim_that_is_already_at_its_level_counts_as_accepted(self) -> None:
         self.prepare_with_replies('\u00a77[\u00a74Adapt\u00a77] \u00a7x\u00a70\u00a70\u00a7f\u00a7f\u00a70\u00a70No change: golem-runic-augments is already at level 5.')
 

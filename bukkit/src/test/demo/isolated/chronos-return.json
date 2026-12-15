@@ -1,0 +1,115 @@
+{
+  "adapt:chronos/temporal_echo": {
+    "set": "arena",
+    "level": 5,
+    "pre": [
+      "time set noon",
+      "execute at {actor} run tp @e[type=!minecraft:player,distance=..64] ~ -200 ~",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={\"minecraft:knockback\":2}]",
+      "execute at {actor} run summon minecraft:husk ~ ~ ~-2.45 {Tags:[\"return_target\"],Silent:1b,Rotation:[0.0f,0.0f]}",
+      "attribute @e[tag=return_target,limit=1] minecraft:movement_speed base set 0",
+      "execute at {actor} run setblock ~ ~-1 ~-2 minecraft:smooth_quartz",
+      "item replace entity {actor} weapon.offhand with minecraft:clock",
+      "scoreboard objectives add away dummy",
+      "scoreboard players reset {actor} away"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1,
+          -1.95
+        ]
+      },
+      {
+        "verb": "wait",
+        "ticks": 24
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "command",
+        "text": "data get entity @e[tag=return_target,limit=1] Health"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 14
+      },
+      {
+        "verb": "command",
+        "text": "data get entity @e[tag=return_target,limit=1] Health"
+      },
+      {
+        "verb": "command",
+        "text": "data get entity @e[tag=return_target,limit=1] Pos"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} if entity @e[tag=return_target,distance=3.25..] run scoreboard players set {actor} away 1"
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      },
+      {
+        "verb": "command",
+        "text": "data get entity @e[tag=return_target,limit=1] Pos"
+      },
+      {
+        "verb": "wait",
+        "ticks": 18
+      }
+    ],
+    "expect": {
+      "visual": "The clock in the off hand changes the echo. The husk flies off the white tile and returns to it two seconds later."
+    },
+    "maxTicks": 260,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "scoreboard players get {actor} away",
+        "op": "match",
+        "value": "has 1 \\[",
+        "text": "the hit moves the target beyond 3.25 blocks"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} positioned ~ ~ ~-2.45 if entity @e[tag=return_target,distance=..0.25]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "two seconds later the husk is back at the impact spot"
+      }
+    ],
+    "camera": {
+      "x": 6.5,
+      "y": 2.1,
+      "z": -3.1,
+      "yaw": 90,
+      "pitch": 10
+    }
+  }
+}

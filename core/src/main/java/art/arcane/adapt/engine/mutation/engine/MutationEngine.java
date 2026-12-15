@@ -18,6 +18,7 @@ import art.arcane.adapt.client.server.hud.AbilityGlyphs;
 import art.arcane.adapt.engine.adaptation.BonusBlockBreaks;
 import art.arcane.adapt.engine.item.AdaptItems;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
+import art.arcane.adapt.engine.mutation.MutationEffects;
 import art.arcane.adapt.engine.mutation.kit.Kits;
 import art.arcane.adapt.engine.mutation.pair.PairRegistry;
 import art.arcane.adapt.engine.mutation.sound.SoundStage;
@@ -194,8 +195,7 @@ public final class MutationEngine extends TickedObject {
     }
     mark(player, adaptation, adaptation.getCooldownMillis(level));
     Presentation.run(adaptation.getId() + " pair sound", () -> {
-      cue(player, adaptation, cue);
-      if (outcome.lasts()) {
+      if (cue(player, adaptation, cue) && outcome.lasts()) {
         EntityRef entity = outcome.lingerOn();
         LingeringSound sound = SkillUpgrades.SOUNDS.linger(palette(adaptation.getPair().lead()),
             SoundStage.following(adaptation, entity));
@@ -253,10 +253,22 @@ public final class MutationEngine extends TickedObject {
     return player.isDead() ? adaptation.getActiveDeathLevel(player) : adaptation.getActiveLevel(player);
   }
 
-  private static void cue(PlayerRef player, MutationAdaptation adaptation, MutationCue cue) {
+  /** Returns whether the pair uses shared effects, including the lingering sound on a lasting ability. */
+  private static boolean cue(PlayerRef player, MutationAdaptation adaptation, MutationCue cue) {
     SkillPair pair = adaptation.getPair();
-    SkillUpgrades.SOUNDS.cue(player.uuid(), adaptation.getId().toString(), palette(pair.lead()), palette(pair.partner()),
-        cue, SoundStage.following(adaptation, player));
+    var lead = registry().getAnySkill(pair.lead());
+    var partner = registry().getAnySkill(pair.partner());
+    var first = Kits.of(lead);
+    var second = Kits.of(partner);
+    if (first.quietActivations() || second.quietActivations()) {
+      return false;
+    }
+    if (SkillUpgrades.SOUNDS.cue(player.uuid(), adaptation.getId().toString(), first.sounds(), second.sounds(),
+        cue, SoundStage.following(adaptation, player))) {
+      Presentation.run("mutation crossing", () -> MutationEffects.activate(adaptation, player,
+          lead.getColor(), partner.getColor(), cue));
+    }
+    return true;
   }
 
   /** The sounds of a registered skill's kit. */

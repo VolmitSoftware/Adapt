@@ -3,9 +3,6 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -19,7 +16,6 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
 
 /**
  * Discovery leading Stealth, third ability: when Experimental Resistance saves you, you drop into a Smoke Pellet
@@ -27,7 +23,7 @@ import art.arcane.adapt.platform.value.Loc;
  */
 public final class VanishingLesson extends PairAbility<VanishingLesson.Config> {
   private final StatWatch saves = new StatWatch();
-  private final StealthSmoke smoke = new StealthSmoke(this, this::cloudFx);
+  private final StealthSmoke smoke = new StealthSmoke(this);
 
   public VanishingLesson(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gunpowder"));
@@ -75,12 +71,6 @@ public final class VanishingLesson extends PairAbility<VanishingLesson.Config> {
   public void unregister() {
     smoke.close();
     super.unregister();
-  }
-
-  private void cloudFx(PlayerRef cause, Loc center, double radius, int pulsesLeft) {
-    fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause)
-        .particle(Particles.SMOKE, (int) Math.max(8, radius * 6), 0, 0, 0, radius * 0.55D, 0.01D)
-        .particle(Particles.CAMPFIRE_COSY_SMOKE, (int) Math.max(2, radius), 0, 0, 0, radius * 0.5D, 0.005D);
   }
 
   double cloudSeconds(int level) {

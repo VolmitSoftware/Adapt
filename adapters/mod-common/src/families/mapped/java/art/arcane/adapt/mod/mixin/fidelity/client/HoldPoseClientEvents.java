@@ -17,7 +17,10 @@ public abstract class HoldPoseClientEvents<T extends LivingEntity> {
     private void adapt$holdPose(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch,
                                 CallbackInfo callback) {
         HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;
-        if (HoldClient.raisesArm(entity.getId())) {
+        if (HoldClient.bracesArms(entity.getId())) {
+            model.rightArmPose = HumanoidModel.ArmPose.CROSSBOW_HOLD;
+            model.leftArmPose = HumanoidModel.ArmPose.CROSSBOW_HOLD;
+        } else if (HoldClient.raisesArm(entity.getId())) {
             if (entity.getMainArm() == HumanoidArm.RIGHT) {
                 model.rightArmPose = HumanoidModel.ArmPose.THROW_SPEAR;
             } else {

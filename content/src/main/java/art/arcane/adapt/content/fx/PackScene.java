@@ -101,6 +101,9 @@ public final class PackScene {
     started = true;
     rig.reveal();
     rig.later(2, () -> {
+      if (ending) {
+        return;
+      }
       grown = 1D;
       poseAll(growTicks);
       rig.later(Math.max(1, growTicks), this::step);
@@ -156,6 +159,10 @@ public final class PackScene {
       });
     }
     rig.later(span + 1, rig::close);
+  }
+
+  DisplayRig rig() {
+    return rig;
   }
 
   public void later(int delayTicks, Runnable task) {

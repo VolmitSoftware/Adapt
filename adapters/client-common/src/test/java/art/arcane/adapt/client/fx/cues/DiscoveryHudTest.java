@@ -11,6 +11,15 @@ class DiscoveryHudTest {
     private static final double[] NONE = new double[0];
 
     @Test
+    void notesShowTheBankedDamageInPoints() {
+        assertEquals("+0.15", DiscoveryHud.damageBonus(.15));
+        assertEquals("+0.3", DiscoveryHud.damageBonus(.15 * 2));
+        assertEquals("+1", DiscoveryHud.damageBonus(1));
+        assertEquals("", DiscoveryHud.damageBonus(0));
+        assertEquals("", DiscoveryHud.damageBonus(Double.NaN));
+    }
+
+    @Test
     void notesSitJustAboveTheMiddleOnTallScreens() {
         assertEquals(270 / 2 - PANEL_HEIGHT - 8, DiscoveryHud.notesTop(480, 270, NONE, 0));
         assertEquals(360 / 2 - PANEL_HEIGHT - 8, DiscoveryHud.notesTop(640, 360, NONE, 0));

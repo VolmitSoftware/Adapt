@@ -33,6 +33,11 @@ public final class DiscoveryDeclarations {
   public static final ParticleDefinition TALLY_MARK = new ParticleDefinition(Id.adapt("tally_mark"), "tally_mark",
       ParticleDefinition.Motion.STREAK, 28, 0.22F, 0.22F, ParticleDefinition.Tint.NONE, true, Particles.WAX_ON);
 
+  public static final Id CUE_FIRST_FOOTFALL = cue("first_footfall");
+  public static final Id CUE_BOTANIST = cue("botanist");
+  public static final Id CUE_OVERLOOK = cue("overlook");
+  public static final Id CUE_BOOKMARK = cue("bookmark");
+  public static final Id CUE_REMEDY = cue("remedy");
   public static final Id CUE_UNITY = cue("unity");
   public static final Id CUE_WORLD_ARMOR = cue("world_armor");
   public static final Id CUE_XP_SHIELD = cue("xp_shield");
@@ -113,7 +118,8 @@ public final class DiscoveryDeclarations {
     for (Id data : List.of(CUE_UNITY, CUE_WORLD_ARMOR, CUE_XP_SHIELD, CUE_MEND_GLINT, CUE_BRUSHED_FIND, CUE_WAYPOINT,
         CUE_POLYMATH, CUE_APPRAISE, CUE_INK_SLASH, CUE_INK_SPLASH, CUE_INK_LINE, CUE_FOLD_OUT, CUE_GROUND_RIPPLE,
         CUE_MAP_PIN, CUE_PARRY, CUE_BOTTLE_POUR, CUE_LOREKEEPER, CUE_ARMOR_MOTES, CUE_PAGE_FLUTTER, CUE_MEND_DROPLETS, CUE_BARK_SHIELD, CUE_DRAWN_LINE, CUE_CLOVER_GLINT, CUE_PAW_PRINT, CUE_JAR_GLINT, CUE_INKED_HEART,
-        cue("novel_craft"), cue("bark_chips"), cue("salvage"), cue("potion_pawn"), cue("remedy"),
+        cue("novel_craft"), cue("bark_chips"), cue("salvage"), cue("potion_pawn"), CUE_REMEDY,
+        CUE_FIRST_FOOTFALL, CUE_BOTANIST, CUE_OVERLOOK, CUE_BOOKMARK,
         CUE_BRUSH_START, CUE_BRUSH_MISS, CUE_ARMOR_GLEAM, CUE_MAP_FIZZLE, CUE_SENSE_PULSE, CUE_UNITY_MILESTONE,
         CUE_TRADE_PACT, CUE_XP_CLUTCH, CUE_LUCK_TALLY, CUE_BRUSH_STROKE, CUE_RUBBLE_PAY, CUE_STUDY_STRIKE, CUE_DISCOVERY_FIND)) {
       declarations.cue(data, CueSource.renderer());

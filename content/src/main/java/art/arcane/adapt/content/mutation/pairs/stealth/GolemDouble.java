@@ -121,7 +121,7 @@ public final class GolemDouble extends PairAbility<GolemDouble.Config> {
     Loc theirs = wrap.golem().location().withRotation(mine.yaw(), mine.pitch());
     player.teleport(theirs, TeleportCause.PLUGIN);
     wrap.golem().teleport(mine, TeleportCause.PLUGIN);
-    StealthFx.swapped(this, player, mine, theirs, (FxEmitter fx) -> fx.burst(Particles.REVERSE_PORTAL, 10, 0.3D));
+    StealthFx.swapped(this, player, mine, theirs);
     return true;
   }
 
@@ -157,9 +157,7 @@ public final class GolemDouble extends PairAbility<GolemDouble.Config> {
     }
     cue(golem.location().add(0, 1.5D, 0), new FxCue(StealthDeclarations.cue("golem_wrap"), FxArgs.builder()
             .number("height", golem.eyeLocation().y() - golem.location().y()).build()), FxPriority.TRANSITION,
-        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-            .burst(Particles.SQUID_INK, 12, 0.5D)
-            .burst(Particles.SMOKE, 8, 0.5D));
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.SMOKE, 2, 0.12D));
     return Outcome.lasting(golem, (int) (millis / 50L));
   }
 

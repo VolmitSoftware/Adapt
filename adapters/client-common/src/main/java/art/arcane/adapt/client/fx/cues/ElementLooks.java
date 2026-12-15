@@ -1,6 +1,8 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SurfaceProfile;
 import art.arcane.adapt.client.fx.CueInstance;
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.fx.CueRuntime;
 import art.arcane.adapt.client.world.WorldMeshes;
@@ -138,7 +140,7 @@ public final class ElementLooks {
         double r = Math.max(0.15D, radius);
         int tiles = Math.max(2, (int) Math.round(Math.PI * 2.0D * r / 0.9D));
         int segments = Math.max(12, Math.min(96, tiles * 6));
-        k.mesh(slot, WorldMeshes.band(texture, center, r, 0.0D, height).segments(segments).repeat(tiles)
+        k.mesh(slot, WorldMeshes.band(texture, center, r, 0.0D, height).panels(SurfaceProfile.FLAME).segments(segments).repeat(tiles)
                 .scroll(k.age() * 0.012D, 0.0D).tint(WHITE).alpha(strength));
         k.mesh(slot + 1, WorldMeshes.band(texture, center, r * 0.86D, 0.0D, height * 0.7D).segments(segments).repeat(tiles + 1)
                 .scroll(0.5D - k.age() * 0.017D, 0.0D).tint(WHITE).alpha(strength * 0.85D));
@@ -154,7 +156,7 @@ public final class ElementLooks {
         int segments = Math.max(16, Math.min(96, tiles * 6));
         if (height > 0.02D) {
             k.mesh(slot, WorldMeshes.lathe(SPLASH_TEXTURE, center, new double[]{r * 1.3D, r * 1.08D, r}, new double[]{height, height * 0.45D, 0.0D})
-                    .segments(segments).repeat(tiles).fades(1.0D, 1.0D, 0.6D).tint(0xD6EEFF).alpha(strength));
+                    .segments(segments).panels(SurfaceProfile.SURF).repeat(tiles).fades(1.0D, 1.0D, 0.6D).tint(0xD6EEFF).alpha(strength));
         }
         ripple(k, slot + 1, center, r + 0.3D, 0.4D, strength * 0.9D);
     }
@@ -170,11 +172,8 @@ public final class ElementLooks {
 
     /** As {@link #ripple}, square to {@code axis} instead of lying flat, tinted {@code tint}. */
     static void ring(CueKit k, int slot, Vec3 center, Vec3 axis, double radius, double width, double strength, int tint) {
-        double outer = Math.max(0.1D, radius);
-        double inner = Math.max(0.02D, outer - Math.max(0.06D, width));
-        int tiles = Math.max(2, (int) Math.round(Math.PI * 2.0D * outer / 2.0D));
-        k.mesh(slot, WorldMeshes.disc(FOAM_TEXTURE, center, inner, outer).axis(axis).segments(Math.max(24, Math.min(96, tiles * 8)))
-                .repeat(tiles).tint(tint).alpha(strength));
+        k.mesh(slot, MeshArt.stroke(BrushPath.FOAM, FOAM_TEXTURE, center, axis, radius, width, k.progress())
+                .tint(tint).alpha(strength));
     }
 
     /** {@link #ring} running out from {@code from} to {@code to} over the cue's life and fading as it goes. */

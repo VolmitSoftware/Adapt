@@ -157,7 +157,6 @@ public class TamingFetch extends SimpleAdaptation<TamingFetch.Config> {
   static void pickupFx(Adaptation<?> owner, PlayerRef p, Loc itemLocation) {
     Fx.cue(owner, itemLocation, FxCue.of(TamingDeclarations.CUE_FETCH_PICKUP), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
         (FxEmitter fallback) -> fallback
-            .burst(Particles.VILLAGER_HAPPY, 6, 0.25D)
             .sound(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.4F));
   }
 

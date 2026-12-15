@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillExcavation;
@@ -43,6 +44,11 @@ class SpadeHaftTest {
     dig("dirt");
 
     assertThat(axes.bench.player.effect(HASTE).amplifier()).isEqualTo(9);
+    assertThat(axes.bench.platform.fx().particles()).anySatisfy(particle -> {
+      assertThat(particle.viewer()).isEqualTo(axes.bench.player);
+      assertThat(particle.spec().type()).isEqualTo(Particles.DUST_COLOR_TRANSITION.type());
+      assertThat(particle.count()).isEqualTo(4);
+    });
   }
 
   @Test

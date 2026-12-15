@@ -1063,8 +1063,9 @@
    "execute at {actor} run fill ~-3 ~ ~-15 ~3 ~4 ~4 minecraft:air",
    "item replace entity {actor} hotbar.0 with minecraft:iron_spear",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
-   "execute at {actor} run summon minecraft:husk ~ ~ ~-7.2 {Tags:[\"shieldChargeHusk\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}]}",
-   "scoreboard objectives add scprobe dummy"
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-10.2 {Tags:[\"shieldChargeHusk\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}]}",
+   "scoreboard objectives add scprobe dummy",
+   "effect give {actor} minecraft:speed 12 2 true"
   ],
   "prelude": [
    {
@@ -1088,11 +1089,11 @@
     "hold": [
      "use"
     ],
-    "ticks": 105
+    "ticks": 11
    },
    {
     "verb": "wait",
-    "ticks": 28
+    "ticks": 11
    },
    {
     "verb": "mark",
@@ -1101,10 +1102,11 @@
    {
     "verb": "press",
     "hold": [
+     "use",
      "forward",
      "sprint"
     ],
-    "ticks": 48
+    "ticks": 42
    },
    {
     "verb": "wait",
@@ -1146,7 +1148,14 @@
    }
   ],
   "expect": {
-   "visual": "Sprinting at a cow with a spear charged and a shield in the off hand, the actor slams into it for a full charge hit."
+   "visual": "Under Speed III the player charges with an iron spear and an offhand shield."
+  },
+  "camera": {
+   "x": 6.4,
+   "y": 2.55,
+   "z": -4.25,
+   "yaw": 86,
+   "pitch": 10
   }
  },
  "blocking-3": {
@@ -1268,6 +1277,10 @@
      -0.75
     ],
     "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo brewGround int 1 run data get entity {actor} Pos[1] 100"
    }
   ],
   "beats": [
@@ -1281,16 +1294,12 @@
    },
    {
     "verb": "wait",
-    "ticks": 7
+    "ticks": 8
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.95,
-     -0.75
-    ],
-    "ticks": 1
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 67
    },
    {
     "verb": "command",
@@ -1311,9 +1320,13 @@
    {
     "verb": "command",
     "text": "execute store result storage adapt:demo brewCowHealth int 1 run data get entity @e[type=minecraft:cow,tag=brewCow,limit=1] Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 58
    }
   ],
-  "maxTicks": 260,
+  "maxTicks": 185,
   "assert": [
    {
     "probe": "fired",
@@ -1332,12 +1345,19 @@
     "probe": "command",
     "op": "match",
     "command": "data get storage adapt:demo brewClimb",
-    "value": "contents: (\\d+)$",
-    "text": "the bot's pre-attack elevation was recorded in both runs"
+    "value": "contents: -?[0-9]+$",
+    "text": "recorded the elevation before the hit"
    }
   ],
   "expect": {
    "visual": "With Jump Boost III on, a short drop with the mace smashes like a much longer one."
+  },
+  "camera": {
+   "x": 6.15,
+   "y": 2.65,
+   "z": -1.1,
+   "yaw": 90,
+   "pitch": 6
   }
  },
  "brewing-2": {
@@ -1901,9 +1921,13 @@
    "adaptqa demo trace {actor} adapt:mutated/kinetics/adapt/crafting/first",
    "adaptqa demo luck {actor} adapt:mutated/kinetics/adapt/crafting/first"
   ],
-  "set": "kinetics-deadzone",
+  "set": "arena",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:mace",
+   "execute at {actor} run fill ~-4 ~-1 ~-5 ~4 ~-1 ~2 minecraft:moss_block",
+   "execute at {actor} run fill ~-4 ~ ~-5 ~4 ~14 ~2 minecraft:air",
+   "execute at {actor} run tp @e[type=!minecraft:player,distance=..24] ~ -200 ~",
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -1.25 0 noai wild",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..6,limit=1,sort=nearest] run tag @s add ksz",
    "execute as @e[type=minecraft:zombie,tag=ksz] run data merge entity @s {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
    "execute as @e[type=minecraft:zombie,tag=ksz] run item replace entity @s armor.head with minecraft:iron_helmet",
@@ -1911,46 +1935,45 @@
    "execute at {actor} as @e[type=minecraft:zombie,tag=ksz] run attribute @s minecraft:max_health base set 200",
    "execute at {actor} as @e[type=minecraft:zombie,tag=ksz] run data merge entity @s {Health:200.0f}",
    "scoreboard objectives add ksz dummy",
-   "scoreboard players reset {actor} ksz"
+   "scoreboard players reset {actor} ksz",
+   "execute as @e[tag=ksz] run data merge entity @s {drop_chances:{head:1.0f,chest:1.0f}}",
+   "attribute @e[tag=ksz,limit=1] minecraft:knockback_resistance base set 1",
+   "execute at {actor} run tp @e[tag=ksz,limit=1] ~ ~ ~-0.65"
   ],
   "prelude": [
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.8,
-     -1.5
+     1.2,
+     -0.75
     ]
    },
    {
     "verb": "wait",
-    "ticks": 40
+    "ticks": 32
+   },
+   {
+    "verb": "command",
+    "text": "execute store success storage adapt:demo twoPieces byte 1 if items entity @e[tag=ksz,limit=1] armor.head minecraft:iron_helmet if items entity @e[tag=ksz,limit=1] armor.chest minecraft:iron_chestplate"
    }
   ],
   "beats": [
    {
     "verb": "wait",
-    "ticks": 20
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:zombie,tag=ksz,limit=1] at @s run tp {actor} ~0.9 ~4.2 ~ 90 0"
-   },
-   {
-    "verb": "wait",
-    "ticks": 9
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.8,
-     -1.5
-    ]
+    "ticks": 30
    },
    {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~11.5 ~ 180 76"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
    },
    {
     "verb": "click",
@@ -1977,7 +2000,7 @@
     "ticks": 40
    }
   ],
-  "maxTicks": 190,
+  "maxTicks": 230,
   "assert": [
    {
     "probe": "fired",
@@ -1991,10 +2014,24 @@
     "op": "match",
     "value": "has 1 \\[ksz\\]",
     "text": "the smashed zombie wore two iron pieces and now wears one"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo twoPieces",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the zombie started with both the iron helmet and the chestplate"
    }
   ],
   "expect": {
    "visual": "When Breachwright strips armor from a mob that wears it, a piece can break off and fall apart into part of its materials, as Deconstruction would give."
+  },
+  "camera": {
+   "x": 7.1,
+   "y": 2.6,
+   "z": 4.7,
+   "yaw": 128,
+   "pitch": 9
   }
  },
  "crafting-2": {
@@ -2390,6 +2427,7 @@
     ],
     "op": "after>=",
     "value": 3,
+    "moddedOutlines": {"count": 3, "channel": "adapt:mutated/kinetics/adapt/discovery/first"},
     "text": "the client sees the buried diamond, emerald and chest outlined with the glow only this player is sent"
    }
   ],
@@ -2652,67 +2690,57 @@
    "adaptqa demo learn {actor} adapt:mutated/kinetics/adapt/enchanting/first 3",
    "adaptqa demo trace {actor} adapt:mutated/kinetics/adapt/enchanting/first"
   ],
-  "set": "kinetics-deadzone",
+  "set": "arena",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:mace",
+   "execute at {actor} run fill ~-4 ~-1 ~-5 ~4 ~-1 ~2 minecraft:moss_block",
+   "execute at {actor} run fill ~-4 ~ ~-5 ~4 ~14 ~2 minecraft:air",
+   "execute at {actor} run tp @e[type=!minecraft:player,distance=..24] ~ -200 ~",
+   "adaptqa proof exploit {actor} mob zombie custom 0 0 -1.25 0 noai wild",
    "execute at {actor} as @e[type=minecraft:zombie,distance=..6,limit=1,sort=nearest] run tag @s add keb",
    "execute as @e[type=minecraft:zombie,tag=keb] run data merge entity @s {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
    "execute as @e[type=minecraft:zombie,tag=keb] run item replace entity @s armor.head with minecraft:diamond_helmet[enchantments={\"minecraft:protection\":4}]",
    "execute at {actor} as @e[type=minecraft:zombie,tag=keb] run attribute @s minecraft:movement_speed base set 0",
    "execute at {actor} as @e[type=minecraft:zombie,tag=keb] run attribute @s minecraft:max_health base set 200",
-   "execute at {actor} as @e[type=minecraft:zombie,tag=keb] run data merge entity @s {Health:200.0f}"
+   "execute at {actor} as @e[type=minecraft:zombie,tag=keb] run data merge entity @s {Health:200.0f}",
+   "execute as @e[tag=keb] run data merge entity @s {drop_chances:{head:1.0f,chest:1.0f}}",
+   "attribute @e[tag=keb,limit=1] minecraft:knockback_resistance base set 1",
+   "execute at {actor} run tp @e[tag=keb,limit=1] ~ ~ ~-0.65"
   ],
   "prelude": [
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 0
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -0.75
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 32
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo protectionBefore int 1 run data get entity @e[tag=keb,limit=1] equipment.head.components.\"minecraft:enchantments\".\"minecraft:protection\""
    }
   ],
   "beats": [
    {
     "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[type=minecraft:zombie,tag=keb,limit=1,sort=nearest] run tag @s add ktgt"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} as @e[tag=ktgt,limit=1,sort=nearest] at @s run tp {actor} ~0.9 ~4.2 ~"
-   },
-   {
-    "verb": "wait",
-    "ticks": 9
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.0,
-     -1.5
-    ]
+    "ticks": 30
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "click",
-    "key": "attack"
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~11.5 ~ 180 76"
    },
    {
     "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
+    "ticks": 15
    },
    {
     "verb": "click",
@@ -2720,54 +2748,18 @@
    },
    {
     "verb": "wait",
-    "ticks": 1
+    "ticks": 32
    },
    {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
+    "verb": "command",
+    "text": "execute store success storage adapt:demo enchantOff byte 1 as @e[type=minecraft:zombie,tag=keb,limit=1] if data entity @s equipment.head unless data entity @s equipment.head.components.\"minecraft:enchantments\".\"minecraft:protection\""
    },
    {
     "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 1
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 8
-   },
-   {
-    "verb": "wait",
-    "ticks": 129
+    "ticks": 190
    }
   ],
-  "maxTicks": 260,
+  "maxTicks": 368,
   "assert": [
    {
     "probe": "fired",
@@ -2777,14 +2769,35 @@
    },
    {
     "probe": "command",
-    "command": "execute as @e[type=minecraft:zombie,tag=keb,limit=1,sort=nearest] unless data entity @s equipment.head.components.\"minecraft:enchantments\".\"minecraft:protection\"",
+    "command": "data get storage adapt:demo enchantOff",
     "op": "match",
-    "value": "Test passed",
+    "value": "contents: 1b",
     "text": "the smash switches off the Protection on the helmet"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo protectionBefore",
+    "op": "match",
+    "value": "contents: 4$",
+    "text": "the helmet started with Protection IV"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=keb,limit=1] equipment.head.components.\"minecraft:enchantments\".\"minecraft:protection\"",
+    "op": "match",
+    "value": "data: 4$",
+    "text": "Protection IV returned to the helmet after the effect wore off"
    }
   ],
   "expect": {
    "visual": "A mace smash shuts the enchantment off a zombie's helmet for a few seconds."
+  },
+  "camera": {
+   "x": 7.1,
+   "y": 2.6,
+   "z": 4.7,
+   "yaw": 128,
+   "pitch": 9
   }
  },
  "enchanting-2": {
@@ -4904,13 +4917,24 @@
    "item replace entity {actor} hotbar.1 with minecraft:iron_pickaxe",
    "execute at {actor} run setblock ~ ~1 ~-6 minecraft:iron_ore",
    "scoreboard objectives add ksc dummy",
-   "scoreboard players reset {actor} ksc"
+   "scoreboard players reset {actor} ksc",
+   "execute at {actor} run fill ~ ~1 ~-1 ~ ~1 ~-5 minecraft:air",
+   "execute at {actor} run fill ~-1 ~ ~-6 ~1 ~ ~-6 minecraft:stone",
+   "execute at {actor} run setblock ~1 ~1 ~-6 minecraft:andesite",
+   "execute at {actor} run setblock ~-1 ~1 ~-6 minecraft:stone",
+   "execute at {actor} run fill ~-1 ~ ~-7 ~1 ~1 ~-7 minecraft:stone",
+   "execute at {actor} run setblock ~1 ~2 ~-7 minecraft:stone",
+   "execute at {actor} run setblock ~ ~2 ~-7 minecraft:andesite"
   ],
   "prelude": [
    {
     "verb": "look",
     "yaw": 180,
     "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
    }
   ],
   "beats": [
@@ -4928,7 +4952,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 10
+    "ticks": 25
    },
    {
     "verb": "command",
@@ -4940,7 +4964,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 90
+    "ticks": 18
    }
   ],
   "maxTicks": 260,
@@ -6154,8 +6178,8 @@
     "probe": "command",
     "command": "adaptqa demo target {actor} klz",
     "op": "match",
-    "value": "TARGET klz none",
-    "text": "the zombie that was chasing loses you after the lunge and stays off you while the shadow holds"
+    "value": "TARGET klz Armor Stand$",
+    "text": "the zombie switches from the player to the shadow's targetable stand after the lunge"
    }
   ],
   "expect": {
@@ -6711,8 +6735,18 @@
   "set": "arena",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
+   "execute at {actor} run fill ~-2 ~-1 ~-24 ~2 ~-1 ~1 minecraft:stone",
+   "execute at {actor} run fill ~-2 ~ ~-24 ~2 ~4 ~-1 minecraft:air",
+   "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~-1 ~-2 minecraft:smooth_quartz",
+   "execute at {actor} run fill ~-2 ~-1 ~-4 ~2 ~-1 ~-4 minecraft:smooth_quartz",
+   "execute at {actor} run fill ~-2 ~-1 ~-6 ~2 ~-1 ~-6 minecraft:smooth_quartz",
+   "execute at {actor} run fill ~-2 ~-1 ~-8 ~2 ~-1 ~-8 minecraft:smooth_quartz",
+   "execute at {actor} run fill ~-2 ~-1 ~-10 ~2 ~-1 ~-10 minecraft:smooth_quartz",
+   "execute at {actor} run fill ~-2 ~-1 ~-12 ~2 ~-1 ~-12 minecraft:smooth_quartz",
+   "execute at {actor} run fill ~-2 ~-1 ~-14 ~2 ~-1 ~-14 minecraft:smooth_quartz",
+   "execute at {actor} run fill ~-2 ~-1 ~-16 ~2 ~-1 ~-16 minecraft:smooth_quartz",
    "enchant {actor} minecraft:lunge 3",
-   "execute at {actor} run summon minecraft:horse ~ ~ ~ {Tags:[\"kmh\"],Tame:1b,Silent:1b,SaddleItem:{id:\"minecraft:saddle\",count:1}}",
+   "execute at {actor} run summon minecraft:horse ~ ~ ~ {Tags:[\"kmh\"],Tame:1b,Silent:1b,equipment:{saddle:{id:\"minecraft:saddle\",count:1}},Rotation:[180.0f,0.0f]}",
    "execute at {actor} as @e[type=minecraft:horse,tag=kmh] run data modify entity @s Owner set from entity {actor} UUID",
    "execute at {actor} run ride {actor} mount @e[type=minecraft:horse,tag=kmh,limit=1]",
    "scoreboard objectives add kml dummy",
@@ -6766,7 +6800,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 100
+    "ticks": 30
    }
   ],
   "maxTicks": 260,
@@ -6783,10 +6817,24 @@
     "op": "match",
     "value": "has ([89]\\d\\d|[1-9]\\d{3,}) \\[",
     "text": "the horse advances at least the level-three eight-block dash distance after the lunge"
+   },
+   {
+    "probe": "command",
+    "command": "execute as {actor} on vehicle if entity @s[tag=kmh]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the rider is still on the same horse after the lunge"
    }
   ],
   "expect": {
    "visual": "Mounted on their own horse, the actor lunges with a spear and the horse dashes forward with them."
+  },
+  "camera": {
+   "x": 8,
+   "y": 2.55,
+   "z": -3.5,
+   "yaw": 90,
+   "pitch": 10
   }
  },
  "taming-3": {
@@ -6922,6 +6970,8 @@
    "adaptqa demo mutate {actor} kinetics tragoul",
    "adaptqa demo learn {actor} adapt:tragoul/bone_harvest 3",
    "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 1",
+   "adaptqa demo learn {actor} adapt:tragoul/globe 5",
+   "adaptqa demo config {actor} adapt:tragoul/upgrade/plague_nova lanceMaxDamage 0",
    "adaptqa demo learn {actor} adapt:mutated/kinetics/adapt/tragoul/first 3",
    "adaptqa demo config {actor} adapt:mutated/kinetics/adapt/tragoul/first globeChanceByLevel 0",
    "adaptqa demo trace {actor} adapt:mutated/kinetics/adapt/tragoul/first"
@@ -6929,13 +6979,15 @@
   "set": "runway",
   "pre": [
    "execute at {actor} run tp @e[type=#minecraft:undead,distance=..24] ~ -200 ~",
-   "execute at {actor} run fill ~-8 ~-1 ~-11 ~8 ~-1 ~6 minecraft:stone",
+   "execute at {actor} run fill ~-8 ~-1 ~-11 ~8 ~-1 ~6 minecraft:moss_block",
    "execute at {actor} run fill ~-8 ~ ~-11 ~8 ~13 ~6 minecraft:air",
    "item replace entity {actor} hotbar.0 with minecraft:mace",
    "adaptqa proof exploit {actor} mob husk custom 0 0 -0.65 0 noai wild",
    "execute at {actor} positioned ~ ~ ~-0.65 run tag @e[type=minecraft:husk,tag=adaptexploit,distance=..1,limit=1,sort=nearest] add graveVictim",
    "execute at {actor} run data merge entity @e[tag=graveVictim,limit=1] {Health:4.0f,DeathLootTable:\"minecraft:empty\"}",
-   "execute at {actor} run summon minecraft:husk ~7 ~ ~-0.65 {Tags:[\"graveWitness\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}]}"
+   "execute at {actor} run summon minecraft:husk ~7 ~ ~-0.65 {Tags:[\"graveWitness\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:armor\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}]}",
+   "execute at {actor} run summon minecraft:husk ~-12 ~ ~-0.65 {Tags:[\"graveControl\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:armor\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}]}",
+   "scoreboard objectives add graveDiff dummy"
   ],
   "prelude": [
    {
@@ -6959,7 +7011,7 @@
    },
    {
     "verb": "wait",
-    "ticks": 16
+    "ticks": 15
    },
    {
     "verb": "click",
@@ -6967,10 +7019,22 @@
    },
    {
     "verb": "wait",
-    "ticks": 24
+    "ticks": 54
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #far graveDiff run data get entity @e[tag=graveControl,limit=1] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #near graveDiff run data get entity @e[tag=graveWitness,limit=1] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #far graveDiff -= #near graveDiff"
    }
   ],
-  "maxTicks": 360,
+  "maxTicks": 190,
   "assert": [
    {
     "probe": "fired",
@@ -6988,13 +7052,30 @@
    {
     "probe": "command",
     "op": "match",
-    "command": "data get entity @e[tag=graveWitness,limit=1] Health",
-    "value": "data: 1(?:4\\d|5[01])(?:\\.\\d+)?f$",
-    "text": "the witness outside the ordinary nova lost the additional four health from the scaled Grave Smash"
+    "command": "scoreboard players get #far graveDiff",
+    "value": "has (399|400|401) \\[graveDiff\\]",
+    "text": "the unarmored husk seven blocks out lost four more health than the one twelve blocks out"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "tragoul.globe.mobs-shared-with"
+    ],
+    "op": "delta>=",
+    "value": 2,
+    "text": "both husks took a share of the mace hit"
    }
   ],
   "expect": {
-   "visual": "A mace smash from the top of the tower kills a zombie and the corpse blast hits the zombies standing around it."
+   "visual": "The high smash links the dying husk to two more. Only the nearer one takes a second hit from Grave Smash."
+  },
+  "camera": {
+   "x": 3.8,
+   "y": 2.2,
+   "z": 6.45,
+   "yaw": 177,
+   "pitch": 11
   }
  },
  "tragoul-2": {

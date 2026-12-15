@@ -38,10 +38,6 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.world.ShockPort;
-import art.arcane.adapt.api.world.ShockSpec;
-import art.arcane.adapt.content.fx.ElementLooks;
-import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -158,26 +154,11 @@ public class TragoulCorpseExplosion extends SimpleAdaptation<TragoulCorpseExplos
 
   static void novaFx(Adaptation<?> owner, Loc center, double radius, boolean servant, PlayerRef cause) {
     Rgb tint = servant ? NOVA_BONE : NOVA_CRIMSON;
-    ShockPort shocks = ShockPort.current();
-    if (shocks.available()) {
-      shocks.shock(center, new ShockSpec(radius, 0.6D, 3, cause));
-    }
     FxArgs args = FxArgs.builder().number("radius", radius).flag("servant", servant).color("tint", tint).build();
     Fx.cue(owner, center, new FxCue(TragOulDeclarations.CUE_NOVA, args), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause,
-        (FxEmitter ignored) -> {
-          if (!TragoulCues.registered()) {
-            novaParticles(owner, center, radius, tint, cause);
-          }
-        });
-  }
-
-  private static void novaParticles(Adaptation<?> owner, Loc center, double radius, Rgb tint, PlayerRef cause) {
-    Looks.waveRig(owner, center, radius * 0.3D, radius, 8, tint, FxKind.FUNCTIONAL, cause);
-    ElementLooks.spikesRig(owner, center, ElementLooks.Spike.BONE, 0.6D, 0.9D, false, 10, FxKind.FUNCTIONAL, cause);
-    Fx.now(owner, center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause)
-        .particle(Particles.DAMAGE_INDICATOR, 8, 0, 1.0, 0, 0.4, 0.04)
-        .chord(Sounds.ENTITY_GENERIC_EXPLODE, 0.55F, 1.35F, Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.5F, 0.8F);
-
+        (FxEmitter fx) -> fx.particle(Particles.DAMAGE_INDICATOR, 2, -.23, .45, .16, .09, .02)
+            .particle(Particles.DAMAGE_INDICATOR, 1, .41, .21, -.12, .06, .01)
+            .chord(Sounds.BLOCK_BONE_BLOCK_BREAK, .55F, .65F, Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, .3F, .85F));
   }
 
   static void novaHitFx(Adaptation<?> owner, LivingRef enemy, PlayerRef cause) {

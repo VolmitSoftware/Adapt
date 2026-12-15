@@ -6,6 +6,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -74,8 +77,10 @@ public final class BedrockStance extends PairAbility<BedrockStance.Config> {
         : stone.armorAt(p.location(), armorLevel) * byLevel(getConfig().raiseByLevel, level);
     if (bonus > 0D) {
       AdaptAttributeService.get().apply(p, getId().toString(), SLOT, Attributes.ARMOR, bonus, AttributeOperation.ADD_VALUE);
-      braced.add(p.uuid());
-      GuardFx.accent(this, p, BlockingDeclarations.CUE_STONE_FLECKS, GuardFx.args("bonus", bonus), p);
+      if (braced.add(p.uuid())) {
+        GuardFx.cue(this, p, BlockingDeclarations.CUE_STONE_FLECKS, GuardFx.args("bonus", bonus), FxPriority.AMBIENT, p,
+            (FxEmitter fallback) -> fallback.only(p).ring(Particles.WHITE_ASH, 0.55D, 6, 0.45D));
+      }
     } else if (braced.remove(p.uuid())) {
       AdaptAttributeService.get().remove(p, getId().toString(), SLOT, Attributes.ARMOR);
     }

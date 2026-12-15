@@ -1,6 +1,8 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.fx.CueRuntime;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -47,15 +49,14 @@ public final class UnarmedCues {
             MotionArt.impact(k, 0, hit, 0.8D + k.number("r", 0.6D), 0, 7, STAR.packed());
             if (k.at(0)) {
                 k.scatter(k.brush("knuckle_spark"), hit, 4, 0.1D, 0.15D);
-                k.point(k.brush("impact_ring"), hit, Vec3.ZERO);
+                k.point(k.brush("knuckle_spark"), hit, k.heading().multiply(0.12));
                 k.sound("minecraft:entity.player.attack.strong", 1.0D, 1.8D);
                 k.sound("minecraft:block.basalt.break", 0.5D, 0.55D);
             }
         });
         cues.cue("knockout", 10, (CueKit k) -> {
             MotionArt.impact(k, 0, k.anchor(), 1.5D, 0, 7, MotionArt.WHITE);
-            Looks.shell(k, 1, k.anchor(), 0.3D + 0.8D * MotionArt.through(k, 0, 8), false, MotionArt.strength(k, 0, 8, 0.7D) * 0.6D,
-                    STAR.packed());
+            GearMeshes.slash(k, 1, STAR.packed(), k.anchor(), Vec3.UP, k.heading(), 0.64, 85, 28, 0, 6);
             if (k.at(0)) {
                 k.scatter(k.brush("knuckle_spark"), k.anchor(), 5, 0.15D, 0.2D);
                 k.sound("adapt:unarmed.knockout", 1.0D, 1.0D);
@@ -67,14 +68,18 @@ public final class UnarmedCues {
         cues.cue("combo", 7, (CueKit k) -> {
             Rgb tint = k.color("tint", STAR);
             if (k.at(0)) {
-                k.scatter(k.brush("knuckle_spark"), k.anchor(), (int) k.number("sparks", 4), k.number("spread", 0.15D) * 0.4D,
+                k.scatter(k.brush("knuckle_spark"), k.anchor(), Math.min(4, (int) k.number("sparks", 4)), k.number("spread", 0.15D) * 0.4D,
                         k.number("spread", 0.15D) * 0.8D);
                 k.sound("minecraft:entity.experience_orb.pickup", 0.5D, k.number("pitch", 1.0D));
             }
             meter(k, tint, k.number("span", 60.0D));
             int lock = (int) k.number("lock", 0);
             if (lock > 0) {
-                MotionArt.chi(k, 1, k.anchor(), 0.9D - 0.3D * MotionArt.through(k, 0, 7), MotionArt.strength(k, 0, 7, 0.6D), CHI.packed());
+                Vec3 cut = CueKit.side(k.heading()).multiply(.14);
+                double rise = .28 * Shells.ease(k.progress());
+                MeshArt.taper(k, 1, STAR.packed(), .047, MeshArt.fade(k.age(), 7),
+                        cut.add(0, -.34 + rise, 0), cut.multiply(2).add(0, -.13 + rise, 0),
+                        cut.multiply(2.4).add(0, .15 + rise, 0));
             }
             if (lock > 0 && k.at(0)) {
                 k.sound("minecraft:block.anvil.place", 0.4D, 1.8D);
@@ -235,36 +240,22 @@ public final class UnarmedCues {
     }
 
     private static void grapples(CueSet cues) {
-        cues.cue("grab", 7, (CueKit k) -> {
-            Vec3 body = k.at(0.0D, 1.0D, 0.0D);
-            MotionArt.gust(k, 0, body, Vec3.UP, 0.9D, 0.25D, 0, 7, LEATHER.packed());
-            if (k.at(0)) {
-                k.sound("minecraft:item.armor.equip_leather", 1.0D, 0.7D);
-            }
-            if (k.at(2)) {
-                k.sound("minecraft:block.note_block.basedrum", 0.4D, 0.8D);
-            }
+        // The avatar renderer reads the attachment directly. The hold has no particle layer.
+        CueRuntime.register(Id.adapt("unarmed/carry"), cue -> cue.attached());
+        cues.cue("grab", 1, (CueKit k) -> {
+            k.sound("minecraft:item.armor.equip_leather", 0.7D, 0.7D);
+            k.sound("minecraft:block.note_block.basedrum", 0.3D, 0.8D);
         });
-        cues.cue("strain", 6, (CueKit k) -> {
-            if (k.at(0) || k.at(5)) {
-                k.cone(k.brush("rock_chip"), k.at(0.0D, 0.05D, 0.0D), Vec3.UP, 70.0D, 5, 0.08D, 0.16D);
-                k.sound("minecraft:block.gravel.step", 0.6D, 0.7D);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:entity.player.attack.weak", 0.8D, 0.5D);
-            }
+        cues.cue("strain", 1, (CueKit k) -> k.sound("minecraft:entity.player.attack.weak", 0.5D, 0.6D));
+        cues.cue("hurl", 1, (CueKit k) -> {
+            Vec3 path = k.vector("velocity", k.heading());
+            k.cone(k.brush("gust"), k.at(0.0D, 0.6D, 0.0D), path.normalize().multiply(-1.0D),
+                    24.0D, 2, 0.04D, 0.09D);
+            k.sound("minecraft:entity.player.attack.knockback", 0.8D, 1.2D);
         });
-        cues.cue("hurl", 16, (CueKit k) -> {
-            Vec3 path = offset(k);
-            Vec3 heading = path.lengthSquared() > 1.0E-4D ? path.normalize() : k.heading();
-            MotionArt.gust(k, 0, k.at(0.0D, 0.6D, 0.0D).subtract(k.motion().multiply(k.age())), heading, 0.2D, 1.0D, 0, 7,
-                    MotionArt.WHITE);
-            if (k.at(0)) {
-                k.sound("minecraft:entity.player.attack.knockback", 0.9D, 1.2D);
-            }
-            if (k.during(0, 14)) {
-                k.point(k.brush("speedline"), k.at(0.0D, 0.6D, 0.0D), heading.multiply(-0.1D));
-            }
+        cues.cue("hurl_land", 1, (CueKit k) -> {
+            k.cone(k.brush("rock_chip"), k.at(0.0D, 0.08D, 0.0D), Vec3.UP, 68.0D, 3, 0.045D, 0.095D);
+            k.sound("minecraft:entity.player.small_fall", 0.65D, 0.8D);
         });
         cues.cue("golem_toss", 8, (CueKit k) -> {
             MotionArt.gust(k, 0, k.anchor(), 0.25D, 1.1D, 0, 8, 0xE0D4BC);
@@ -400,10 +391,8 @@ public final class UnarmedCues {
             }
         });
         cues.cue("smoke_clap", 10, (CueKit k) -> {
-            double radius = k.number("radius", 1.5D);
-            MotionArt.gust(k, 0, k.anchor(), 0.3D, radius, 0, 10, 0x6A6660);
             if (k.at(0)) {
-                k.scatter(k.brush("smoke_volume"), k.at(0.0D, 0.7D, 0.0D), (int) k.number("puffs", 8), k.number("spread", 0.6D), 0.01D);
+                StealthCues.haze(k, k.at(0, 0.7D, 0), k.number("radius", 1.5D), 0.42D, 3);
             }
         });
         cues.cue("plague_tendril", 8, (CueKit k) -> {
@@ -437,53 +426,16 @@ public final class UnarmedCues {
                 k.sound("minecraft:block.amethyst_block.break", 0.4D, 0.8D);
             }
         });
-        cues.cue("second_wind", 16, (CueKit k) -> inhale(k, CHI, true));
-        cues.cue("chi_inhale", 10, (CueKit k) -> inhale(k, k.color("color", CHI), false));
-        cues.cue("guarded_still", 1, (CueKit k) -> {
-        });
-        cues.cue("quiet_hours", 5, (CueKit k) -> {
-            if (k.at(4)) {
-                k.sound("minecraft:block.note_block.hat", 0.2D, 1.4D);
-            }
-        });
-        cues.cue("still_water", 7, (CueKit k) -> {
-            if (k.at(6)) {
-                k.sound("minecraft:block.pointed_dripstone.drip_water", 0.5D, 1.2D);
-            }
-        });
-        cues.cue("mindful", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.3D);
-            }
-        });
-        cues.cue("quiet_room", 12, (CueKit k) -> {
-            MotionArt.chi(k, 0, k.at(0.0D, -0.88D, 0.0D), 1.8D - 0.5D * MotionArt.through(k, 0, 12), MotionArt.strength(k, 0, 12, 0.5D),
-                    CHI.packed());
-            if (k.at(0)) {
-                k.sound("minecraft:block.wool.place", 0.6D, 0.6D);
-            }
-            if (k.at(8)) {
-                k.sound("minecraft:block.amethyst_block.chime", 0.3D, 0.9D);
-            }
-        });
-        cues.cue("chi_thread", 8, (CueKit k) -> {
-            MotionArt.chi(k, 0, k.anchor(), 0.4D + 0.2D * MotionArt.through(k, 0, 8), MotionArt.strength(k, 0, 8, 0.6D), CHI.packed());
-            if (k.at(0)) {
-                k.sound("minecraft:block.amethyst_block.chime", 0.3D, 1.5D);
-            }
-        });
-        cues.cue("pack_second_wind", 10, (CueKit k) -> {
-            Vec3 player = k.anchor().add(offset(k));
-            Looks.tether(k, 0, player, player.add(k.anchor().subtract(player).multiply(MotionArt.through(k, 0, 4))), 0.05D,
-                    MotionArt.strength(k, 0, 8, 0.5D), TAMING.packed());
-            MotionArt.chi(k, 1, k.anchor(), 0.6D, MotionArt.strength(k, 4, 6, 0.6D), TAMING.packed());
-            if (k.at(0)) {
-                k.sound("minecraft:block.amethyst_block.chime", 0.3D, 1.3D);
-            }
-            if (k.at(4)) {
-                k.sound("minecraft:entity.wolf.whine", 0.4D, 1.4D);
-            }
-        });
+        cues.cue("second_wind", 16, UnarmedCues::secondWind);
+        cues.cue("chi_inhale", 10, UnarmedCues::woundedCalm);
+        cues.cue("still_blood", 12, UnarmedCues::stillBlood);
+        cues.cue("guarded_still", 9, Stillness::guard);
+        cues.cue("quiet_hours", 7, Stillness::hours);
+        cues.cue("still_water", 7, Stillness::water);
+        cues.cue("mindful", 13, Stillness::craft);
+        cues.cue("quiet_room", 12, Stillness::room);
+        cues.cue("chi_thread", 12, Stillness::sprout);
+        cues.cue("pack_second_wind", 10, Stillness::pack);
     }
 
     private static void pairs(CueSet cues) {
@@ -731,30 +683,67 @@ public final class UnarmedCues {
         });
     }
 
-    /** The combo meter: an arc under the counter filling {@code span} degrees, in {@code tint}. */
+    /** A longer brush mark under the hit counter as the chain builds. */
     private static void meter(CueKit k, Rgb tint, double span) {
-        Vec3 under = k.at(0.0D, -0.35D, 0.0D);
-        Vec3 start = CueKit.turn(CueKit.flat(k.look()).lengthSquared() > 1.0E-6D ? CueKit.flat(k.look()).normalize()
-                : new Vec3(0.0D, 0.0D, 1.0D), 90.0D);
-        MotionArt.sweep(k, 0, under, Vec3.UP, CueKit.turn(start, span / 2.0D), 0.6D, span, 0.12D, 0, k.lifetime(), tint.packed());
+        double reach = .13 + .42 * Math.clamp(span / 360, 0, 1);
+        Vec3 edge = CueKit.side(k.heading()).multiply(reach);
+        double y = -.36 + .11 * k.progress();
+        MeshArt.taper(k, 0, tint.packed(), .046, MeshArt.fade(k.age(), k.lifetime()),
+                edge.add(0, y + .09, 0), edge.multiply(.52).add(0, y, 0),
+                new Vec3(0, y - .02, 0), edge.multiply(-1).add(0, y + .04, 0));
     }
 
-    /** One breath: motes drawn from a ring into the chest, held, then let out. */
-    private static void inhale(CueKit k, Rgb tint, boolean exhale) {
-        Vec3 chest = k.anchor().add(0.0D, exhale ? 1.3D : 0.0D, 0.0D);
-        MotionArt.chi(k, 0, chest, 1.2D - 0.8D * Shells.ease(MotionArt.through(k, 0, 9)), MotionArt.strength(k, 0, 10, 0.4D),
-                tint.packed());
+    /** Two loose ends draw together across the ribs, the shorter one catching up on the last beat. */
+    private static void woundedCalm(CueKit k) {
+        Vec3 front = direction(k);
+        Vec3 side = CueKit.side(front);
+        Vec3 chest = k.anchor().add(front.multiply(0.43D));
+        for (int n = 0; n < 2; n++) {
+            int age = k.age() - n * 2;
+            if (age < 0 || age >= 8) {
+                continue;
+            }
+            double t = Shells.ease((age + 1) / 8.0D);
+            Vec3[] points = new Vec3[9];
+            double[] widths = new double[points.length];
+            for (int i = 0; i < points.length; i++) {
+                double u = i / 8.0D;
+                double reach = (1 - t) * (0.16D + 0.34D * u);
+                points[i] = side.multiply((n == 0 ? -1 : 1) * reach)
+                        .add(0, -0.27D + 0.24D * t + (n == 0 ? 0.16D : -0.12D) * (u - 0.5D), 0)
+                        .add(front.multiply(0.06D * Math.sin(Math.PI * u)));
+                widths[i] = 0.002D + 0.058D * Math.sin(Math.PI * u);
+            }
+            k.mesh(n, WorldMeshes.ribbon(MeshArt.BAND, chest, points, widths)
+                    .tint(n == 0 ? 0xFF9268 : 0xFFE297).alpha(0.94D * MeshArt.fade(age, 8)));
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:entity.player.breath", 0.23D, 0.93D);
+        }
+    }
+
+    /** One bead wells up by the wrist and climbs back to the heart. */
+    private static void stillBlood(CueKit k) {
+        Vec3 front = direction(k);
+        double t = Shells.ease(k.progress());
+        Vec3 drop = k.anchor().add(front.multiply(0.29D + 0.1D * (1 - t)))
+                .add(CueKit.side(front).multiply(-0.42D + 0.54D * t))
+                .add(0, -0.48D + 0.52D * t * t, 0);
+        if (k.every(2)) {
+            k.point(k.brush("chi").tint(BLOOD), drop, new Vec3(0, 0.012D, 0));
+        }
+    }
+
+    private static void secondWind(CueKit k) {
+        Vec3 chest = k.anchor().add(0.0D, 1.3D, 0.0D);
         if (k.at(0)) {
             k.sound("minecraft:entity.player.breath", 0.4D, 1.1D);
         }
         if (k.at(8)) {
-            k.scatter(k.brush("chi").tint(tint), chest, 3, 0.05D, 0.0D);
+            k.scatter(k.brush("chi").tint(CHI), chest, 3, 0.05D, 0.0D);
         }
-        if (exhale) {
-            MotionArt.impact(k, 1, chest, 1.0D, 10, 6, tint.packed());
-            MotionArt.gust(k, 2, chest, Vec3.UP, 0.3D, 1.5D, 10, 6, tint.packed());
-        }
-        if (exhale && k.at(10)) {
+        MotionArt.gust(k, 2, chest, Vec3.UP, 0.3D, 1.5D, 10, 6, CHI.packed());
+        if (k.at(10)) {
             k.sound("minecraft:entity.player.levelup", 0.4D, 1.7D);
         }
     }

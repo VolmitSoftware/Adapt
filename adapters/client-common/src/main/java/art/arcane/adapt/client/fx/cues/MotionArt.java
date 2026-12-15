@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SurfaceProfile;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
@@ -22,7 +23,6 @@ final class MotionArt {
     private static final Id IMPACT = Shells.texture("impact");
     private static final Id SWEEP = Shells.texture("sweep");
     private static final Id STREAK = Shells.texture("streak");
-    private static final Id CHI = Shells.texture("chi");
     private static final Id EDGE = Shells.texture("edge_ring");
     private static final double TAU = Math.PI * 2.0D;
 
@@ -68,7 +68,7 @@ final class MotionArt {
         double width = Math.max(0.2D, Math.min(0.9D, outer * 0.5D));
         int tiles = Math.max(2, (int) Math.round(TAU * outer / 1.6D));
         k.mesh(slot, WorldMeshes.disc(GUST, center, Math.max(0.02D, outer - width), outer).axis(normal)
-                .segments(Math.max(16, Math.min(64, tiles * 8))).repeat(tiles).turn(seed(center) + t * 0.5D).tint(tint)
+                .segments(Math.max(16, Math.min(64, tiles * 8))).repeat(tiles).panels(SurfaceProfile.GUST).turn(t * 0.12D).tint(tint)
                 .alpha(strength * 0.95D));
     }
 
@@ -151,17 +151,6 @@ final class MotionArt {
         k.mesh(slot, WorldMeshes.lathe(STREAK, from, new double[]{0.0D, w, w * 0.45D}, new double[]{reach, reach * 0.8D, 0.0D})
                 .axis(span).segments(8).rows(0.0D, Math.max(1.0D, reach / 1.5D)).scroll(k.age() * 0.1D, 0.0D)
                 .fades(1.0D, 1.0D, 0.15D).tint(tint).alpha(strength));
-    }
-
-    /** A breathing band of chi lying round {@code center}, slowly turning. */
-    static void chi(CueKit k, int slot, Vec3 center, double radius, double strength, int tint) {
-        if (strength <= 0.0D) {
-            return;
-        }
-        double outer = Math.max(0.3D, radius);
-        int tiles = Math.max(2, (int) Math.round(TAU * outer / 2.0D));
-        k.mesh(slot, WorldMeshes.disc(CHI, center.add(0.0D, 0.04D, 0.0D), Math.max(0.05D, outer - 0.35D), outer).segments(Math.max(24, tiles * 12))
-                .repeat(tiles).turn(k.age() * 0.05D).tint(tint).alpha(strength));
     }
 
     /** A thin bright ring lying round {@code center}, slowly turning. */

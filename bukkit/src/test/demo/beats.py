@@ -176,20 +176,59 @@ def window(beat: dict, bridge: BridgeClient, wait_ticks: Callable[[int], None]) 
         wait_ticks(2)
 
 
+# Hidden clients expose real container slots but no recipe-book controls.
+GRID_RECIPES = {
+    'Iron Pickaxe': {'iron_ingot': (1, 2, 3), 'stick': (5, 8)},
+    'Iron Helmet': {'iron_ingot': (1, 2, 3, 4, 6)},
+    'Bow': {'stick': (2, 4, 8), 'string': (3, 6, 9)},
+}
+
+
+def grid_clicks(name: str, slots: list[dict]) -> list[tuple[int, int]]:
+    """Plan all clicks before picking anything up. Preserve leftovers in their source slots."""
+    if name not in GRID_RECIPES or any(slot.get('count') for slot in slots if slot['index'] < 10):
+        raise RuntimeError('Expected a supported recipe and an empty crafting grid for ' + name)
+    clicks = []
+    for item, cells in GRID_RECIPES[name].items():
+        pending = list(cells)
+        for slot in slots:
+            if not pending:
+                break
+            if slot.get('item') != 'minecraft:' + item or not slot.get('count'):
+                continue
+            count = min(len(pending), slot['count'])
+            clicks.append((slot['index'], 0))
+            for _ in range(count):
+                clicks.append((pending.pop(0), 1))
+            if slot['count'] > count:
+                clicks.append((slot['index'], 0))
+        if pending:
+            raise RuntimeError('Missing ' + item + ' for ' + name)
+    return clicks
+
+
 def recipe(name: str, bridge: BridgeClient, wait_ticks: Callable[[int], None]) -> None:
     container: dict | None = bridge.state().get('container')
-    if container is None or 'recipeBookVisible' not in container:
-        raise RuntimeError('Recipe selection requires a crafting screen with a recipe book')
-    if not container['recipeBookVisible']:
-        named_control('recipeBook.toggle', bridge, wait_ticks)
-    named_control('recipeBook.all', bridge, wait_ticks)
-    if bridge.state()['container']['recipeBookFiltering']:
-        named_control('recipeBook.filter', bridge, wait_ticks)
-    named_control('recipeBook.search', bridge, wait_ticks)
-    container_id: int = int(bridge.state()['container']['id'])
-    bridge.command('recipe-search', text=name, containerId=container_id)
-    wait_ticks(4)
-    named_control(name, bridge, wait_ticks)
+    if container is None:
+        raise RuntimeError('Recipe selection requires a crafting screen')
+    container_id = int(container['id'])
+    if 'recipeBookVisible' in container:
+        if not container['recipeBookVisible']:
+            named_control('recipeBook.toggle', bridge, wait_ticks)
+        named_control('recipeBook.all', bridge, wait_ticks)
+        if bridge.state()['container']['recipeBookFiltering']:
+            named_control('recipeBook.filter', bridge, wait_ticks)
+        named_control('recipeBook.search', bridge, wait_ticks)
+        bridge.command('recipe-search', text=name, containerId=container_id)
+        wait_ticks(4)
+        named_control(name, bridge, wait_ticks)
+    elif container.get('class', '').endswith('.CraftingScreen'):
+        for slot, button in grid_clicks(name, container['slots']):
+            if (bridge.state().get('container') or {}).get('id') != container_id:
+                raise RuntimeError('Container changed while placing recipe ' + name)
+            window(dict(action='click', slot=slot, button=button), bridge, wait_ticks)
+    else:
+        raise RuntimeError('Recipe selection requires a crafting screen')
     for attempt in range(21):
         current: dict | None = bridge.state().get('container')
         if current is None or int(current['id']) != container_id:
@@ -234,6 +273,8 @@ def wait_for(beat: dict, ctx: BeatContext) -> None:
     start_tick: int = int(ctx.bridge.state()['ticks'])
     timeout: int = int(beat.get('timeout', 100))
     sound: str | None = beat.get('sound')
+    if getattr(ctx.bridge, 'modded', False):
+        sound = beat.get('moddedSound', sound)
     particle: str | None = beat.get('particle')
     waited: int = 0
     while not any(matches(event, sound, particle) for event in ctx.events_since(start_tick)):

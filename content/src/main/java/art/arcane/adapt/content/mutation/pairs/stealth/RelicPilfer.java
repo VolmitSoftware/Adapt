@@ -9,7 +9,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -89,13 +89,12 @@ public final class RelicPilfer extends PairAbility<RelicPilfer.Config> {
     }
     ItemRef relic = AdaptApi.platform().host().items().create(RELICS.get(random.nextInt(RELICS.size())));
     Loc belt = mob.location().add(0, 1, 0);
-    UnarmedFx.flyIn(relic, belt, player);
     UnarmedFx.outline(getId().toString(), player, mob, PILFERED_MARK, MARK_TICKS);
     for (ItemRef left : player.inventory().addItem(relic)) {
       player.world().dropItem(mob.location().position(), left);
     }
     cue(belt, FxCue.of(StealthDeclarations.cue("relic_pilfer")), FxPriority.TRAIL, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.burst(Particles.WAX_OFF, 8, 0.3D));
+        (FxEmitter fx) -> fx.only(player).sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.22F, 1.2F));
     return Outcome.INSTANT;
   }
 

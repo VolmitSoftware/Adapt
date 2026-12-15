@@ -43,6 +43,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.fx.TemporalFragments;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -88,6 +89,7 @@ import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
@@ -120,9 +122,6 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
   private static final Set<Id> THROWN_POTIONS = Set.of(Id.minecraft("splash_potion"), Id.minecraft("lingering_potion"));
   /** Where each real field's held sand look runs. */
   private static final Id FIELD_LOOKS = Id.adapt("chronos/time_bomb_look");
-  /** Ticks before the field closes that its sand starts drawing in for the final burst. */
-  private static final int TIME_BOMB_COLLAPSE_TICKS = 10;
-  private static final int SAND_DOME_CLOSE_TICKS = 8;
   private static final long ACTIVE_TICK_INTERVAL_MILLIS = 50L;
   private static final long IDLE_TICK_INTERVAL_MILLIS = Long.MAX_VALUE;
   private static final long MIN_FIELD_SCAN_INTERVAL_MILLIS = 200L;
@@ -513,16 +512,23 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       return;
     }
     long now = System.currentTimeMillis();
+    PlayerRef owner = host().player(ownerId);
+    var extension = ChronosTimeInABottle.extension(this, owner);
+    if (!extension.pay(owner)) {
+      return;
+    }
+    if (extension.seconds > 0) {
+      addStat(owner, "chronos.time-bottle.seconds-spent", extension.cost());
+    }
     TemporalField field = new TemporalField(
         ownerId,
         center,
         getRadius(level),
-        now + (getDurationTicks(level) * 50L),
+        now + (getDurationTicks(level) * 50L) + extension.seconds * 1000L,
         level,
         now,
         now,
         now);
-    PlayerRef owner = host().player(ownerId);
     field.clockSounds = preferenceEnabled(owner, CLOCK_SOUNDS);
     field.privateVisuals = preferenceEnabled(owner, PRIVATE_VISUALS);
     field.zone = openZone(ownerId, center, field.radius(), field.expiresAt());
@@ -564,7 +570,8 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
   private void deployRealField(UUID ownerId, int level, Loc center) {
     PlayerRef owner = host().player(ownerId);
     double radius = getRadius(level);
-    int ticks = getDurationTicks(level);
+    var extension = ChronosTimeInABottle.extension(this, owner);
+    int ticks = getDurationTicks(level) + extension.seconds * 20;
     long now = System.currentTimeMillis();
     long endsAt = now + ticks * 50L;
     ChronosFieldDamage.Zone zone = openZone(ownerId, center, radius, endsAt);
@@ -578,9 +585,14 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     if (owner != null) {
       spec.owner(owner);
     }
-    if (FieldPort.current().open(center, spec.build()).isEmpty()) {
+    var opened = FieldPort.current().open(center, spec.build());
+    if (opened.isEmpty() || !extension.pay(owner)) {
+      opened.ifPresent(Field::close);
       zone.end(now);
       return;
+    }
+    if (extension.seconds > 0) {
+      addStat(owner, "chronos.time-bottle.seconds-spent", extension.cost());
     }
     if (owner != null && getConfig().playClockSounds && preferenceEnabled(owner, CLOCK_SOUNDS)) {
       ChronosSoundFX.playTimeBombDetonate(this, owner, center);
@@ -592,10 +604,10 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
             .particle(Particles.ENCHANT, 24, 0, 0.3D, 0, radius * 0.4D, 0.12D));
     FxArgs look = FxArgs.builder().number("radius", radius).build();
     AnchorPort.current().place(center, new AnchorSpec(FIELD_LOOKS, ownerId + ":" + System.nanoTime(),
-        new FxCue(ChronosCues.TIME_BOMB_FIELD, look), ticks, false));
+        new FxCue(ChronosCues.TIME_BOMB_FIELD, look), Math.max(1, ticks - TemporalFragments.RELEASE), false));
     AdaptApi.scheduler().runAt(center, () -> ChronosCues.play(this, center, ChronosCues.TIME_BOMB_END, look,
         FxPriority.TRANSITION, FxKind.FUNCTIONAL, null, (FxEmitter none) -> {
-        }), Math.max(1, ticks - TIME_BOMB_COLLAPSE_TICKS));
+        }), Math.max(1, ticks - TemporalFragments.RELEASE));
     if (owner != null) {
       xp(owner, center, getConfig().xpOnCast + (level * getConfig().xpPerLevel));
     }
@@ -999,20 +1011,19 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     return field.privateVisuals ? emitter.only(host().player(field.owner())) : emitter;
   }
 
-  private void spawnFieldSphere(TemporalField field, long now, int particleCount) {
+  private void spawnFieldSphere(TemporalField field, int particleCount) {
     if (particleCount <= 0 || !field.center().world().isLoaded()) {
       return;
     }
 
     double radius = Math.max(0.1, field.radius());
-    double spin = ((now % 3000L) / 3000.0D) * Math.PI * 2D;
     boolean domed = field.rig != null;
     if (!field.privateVisuals) {
       ChronosCues.play(this, field.center(), ChronosCues.FIELD_LATTICE, FxArgs.builder().number("radius", radius)
-              .number("spin", spin).integer("points", particleCount).build(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null,
+              .integer("points", particleCount).build(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null,
           (FxEmitter lattice) -> {
             if (!domed) {
-              latticePoints(lattice, radius, spin, particleCount);
+              latticePoints(lattice, radius, particleCount);
             }
           });
       return;
@@ -1020,8 +1031,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     if (domed) {
       return;
     }
-    latticePoints(fieldFx(field, fx(field.center(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null)), radius, spin,
-        particleCount);
+    latticePoints(fieldFx(field, fx(field.center(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null)), radius, particleCount);
   }
 
   /** The field's sand dome for players whose client does not draw it; null when it cannot be shown. */
@@ -1034,18 +1044,14 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     return ChronosSandDome.open(this, field.center(), field.radius(), lifetime, audience);
   }
 
-  private static void latticePoints(FxEmitter lattice, double radius, double spin, int particleCount) {
-    double goldenAngle = Math.PI * (3D - Math.sqrt(5D));
-    for (int i = 0; i < particleCount; i++) {
-      double y = 1D - (2D * (i + 0.5D) / particleCount);
-      double ringRadius = Math.sqrt(Math.max(0D, 1D - (y * y)));
-      double angle = (goldenAngle * i) + spin;
-      lattice.particle(Particles.END_ROD, 1,
-          Math.cos(angle) * ringRadius * radius,
-          y * radius,
-          Math.sin(angle) * ringRadius * radius,
-          0,
-          0);
+  /** Sample the same paused flight when the viewer cannot receive displays. */
+  private static void latticePoints(FxEmitter lattice, double radius, int particleCount) {
+    int pieces = Math.min(TemporalFragments.PARTS, particleCount);
+    for (int i = 0; i < pieces; i++) {
+      int part = i * TemporalFragments.PARTS / pieces;
+      Vec3 point = TemporalFragments.pose(part, radius, TemporalFragments.LOCK, 0).translation();
+      lattice.particle(Particles.dust(Rgb.of(TemporalFragments.tint(part)), 1.2F),
+          1, point.x(), point.y(), point.z(), 0, 0);
     }
   }
 
@@ -1058,7 +1064,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     ChronosSandDome rig = field.rig;
     field.rig = null;
     if (!center.world().isLoaded() || particleBudget <= 0) {
-      if (rig != null && !AdaptApi.scheduler().runAt(center, () -> rig.collapse(SAND_DOME_CLOSE_TICKS))) {
+      if (rig != null && !AdaptApi.scheduler().runAt(center, () -> rig.collapse(TemporalFragments.RELEASE))) {
         rig.close();
       }
       return;
@@ -1070,7 +1076,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
         .sound(Sounds.BLOCK_BEACON_DEACTIVATE, 0.6F, 0.9F);
     boolean thawing = AdaptApi.scheduler().runAt(center, () -> {
       if (rig != null) {
-        rig.collapse(SAND_DOME_CLOSE_TICKS);
+        rig.collapse(TemporalFragments.RELEASE);
       }
       if (getConfig().playClockSounds && field.clockSounds) {
         ChronosSoundFX.playTimeFieldEnd(this, host().player(field.owner()), center);
@@ -1221,7 +1227,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       if (visualParticles > 0) {
         field.setNextVisualAt(now + Math.max(1L, getConfig().fieldSphereRefreshMillis));
         Loc center = field.center();
-        AdaptApi.scheduler().runAt(center, () -> spawnFieldSphere(field, now, visualParticles));
+        AdaptApi.scheduler().runAt(center, () -> spawnFieldSphere(field, visualParticles));
       }
 
       if (soundDue) {
@@ -1247,7 +1253,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
   }
 
   private double calculateFieldProgress(TemporalField field, long now) {
-    long totalDurationMillis = Math.max(50L, getDurationTicks(field.level()) * 50L);
+    long totalDurationMillis = Math.max(50L, field.durationMillis);
     long remainingMillis = Math.max(0L, field.expiresAt() - now);
     return Math.max(0D, Math.min(1D, 1D - (remainingMillis / (double) totalDurationMillis)));
   }
@@ -1551,7 +1557,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     int maxFieldFxParticlesPerTick = 512;
     @ConfigDoc(value = "Maximum field presentation particles assigned to one temporal field per tick.", impact = "Prevents one field from monopolizing visual effects.")
     int maxFieldFxParticlesPerField = 48;
-    @ConfigDoc(value = "Maximum sphere particles emitted by one field refresh.", impact = "Bounds the visible lattice while retaining full field scale.")
+    @ConfigDoc(value = "Maximum grains emitted by one field refresh.", impact = "Bounds the visible lattice while retaining full field scale.")
     int maxFieldSphereParticlesPerField = 36;
     @ConfigDoc(value = "Maximum freeze-impact particles shared by all temporal fields per scan cycle.", impact = "Bounds combat visual effect work.")
     int maxFreezeFxParticlesPerScan = 256;
@@ -1588,6 +1594,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     private final Loc center;
     private final double radius;
     private final long expiresAt;
+    private final long durationMillis;
     private final int level;
     private volatile long nextScanAt;
     private volatile long nextTickSoundAt;
@@ -1601,6 +1608,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       this.center = center;
       this.radius = radius;
       this.expiresAt = expiresAt;
+      this.durationMillis = expiresAt - nextScanAt;
       this.level = level;
       this.nextScanAt = nextScanAt;
       this.nextTickSoundAt = nextTickSoundAt;

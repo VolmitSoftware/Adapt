@@ -8,9 +8,6 @@ import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -55,7 +52,6 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
   private final Map<UUID, List<Hold>> held = new ConcurrentHashMap<>();
   private final Map<UUID, Set<UUID>> spent = new ConcurrentHashMap<>();
   private final Set<UUID> stilling = ConcurrentHashMap.newKeySet();
-  private final Set<UUID> ringed = ConcurrentHashMap.newKeySet();
 
   public StillShadows(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobweb"));
@@ -147,7 +143,7 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
     if (dome == null || !dome.active()) {
       FieldPort.current().attach(player, FieldSpec.builder(AdaptIds.EntityStyles.STASIS, radius)
           .lifetimeTicks(getConfig().slownessTicks).owner(player)
-          .args(FxArgs.builder().id("look", AdaptIds.Cues.STEALTH_STILL_DOME).build()).build())
+          .args(FxArgs.builder().id("look", AdaptIds.Cues.STEALTH_STILL_DOME).number("alpha", 0D).build()).build())
           .ifPresent((Field opened) -> domes.put(player.uuid(), opened));
     }
     int amplifier = byLevel(getConfig().slownessAmplifierByLevel, level);
@@ -191,15 +187,7 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
       }
     }
     List<Hold> hanging = held.get(player.uuid());
-    if (slowed == 0 && (hanging == null || hanging.isEmpty())) {
-      return false;
-    }
-    Field open = domes.get(player.uuid());
-    if ((open == null || !open.active()) && ringed.add(player.uuid())) {
-      fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-          .ring(Particles.END_ROD, radius * 0.5D, 8, 0.1D);
-    }
-    return true;
+    return slowed > 0 || hanging != null && !hanging.isEmpty();
   }
 
   private static boolean holding(List<Hold> hanging, EntityRef entity) {
@@ -220,7 +208,6 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
 
   private void release(PlayerRef player) {
     stilling.remove(player.uuid());
-    ringed.remove(player.uuid());
     Field dome = domes.remove(player.uuid());
     if (dome != null) {
       dome.close();
@@ -246,7 +233,6 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
     spent.clear();
     nextPulse.clear();
     stilling.clear();
-    ringed.clear();
     super.unregister();
   }
 

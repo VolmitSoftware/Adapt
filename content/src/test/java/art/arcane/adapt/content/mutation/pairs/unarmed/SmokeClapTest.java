@@ -62,6 +62,7 @@ class SmokeClapTest {
     bench.advance(2);
 
     assertThat(zombie.hasEffect(Id.minecraft("blindness"))).isTrue();
+    assertThat(zombie.velocity().z()).isPositive();
   }
 
   @Test

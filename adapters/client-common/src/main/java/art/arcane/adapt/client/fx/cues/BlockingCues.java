@@ -75,27 +75,13 @@ public final class BlockingCues {
                 k.sound("minecraft:entity.player.attack.crit", 0.8D, 1.2D);
             }
         });
-        cues.cue("bash", 12, (CueKit k) -> {
-            Vec3 forward = direction(k);
-            double radius = k.number("radius", Math.min(5.0D, 1.5D + k.number("fall", 0.0D) * 0.35D));
-            Vec3 ground = k.at(0.0D, 0.1D, 0.0D);
+        cues.cue("bash", 5, (CueKit k) -> {
             if (k.at(0)) {
-                k.cone(k.brush("guard_spark").tint(GUARD), k.at(0.0D, 1.0D, 0.0D).add(forward.multiply(0.7D)), forward, 30.0D, 8, 0.2D, 0.35D);
-                k.cone(k.brush("dustwave"), ground.add(forward.multiply(0.6D)), forward, 35.0D, 5, 0.2D, 0.4D);
-                k.sound("minecraft:item.shield.block", 1.0D, 0.7D);
-                k.sound("minecraft:entity.player.attack.knockback", 0.9D, 0.8D);
-            }
-            double share = GearMeshes.window(k, 1, 10);
-            if (share >= 0.0D) {
-                double reach = 0.4D + radius * (1.0D - (1.0D - share) * (1.0D - share));
-                GearMeshes.wall(k, 0, GearMeshes.SHOCK, 0xE0D8C8, ground.add(0.0D, -0.08D, 0.0D), forward, reach, 80.0D, 0.0D,
-                        0.45D * Math.sin(Math.PI * share), GearMeshes.flare(share), 0.0D);
-            }
-            if (k.at(3)) {
-                k.cone(k.brush("rock_chip"), ground.add(forward.multiply(radius * 0.5D)), Vec3.UP, 50.0D, 4, 0.1D, 0.2D);
-            }
-            if (k.flag("hype") && k.at(3)) {
-                k.sound("minecraft:entity.generic.explode", 0.3D, 1.6D);
+                Vec3 forward = direction(k);
+                Vec3 contact = k.at(0, .82, 0).add(forward.multiply(.73));
+                k.cone(k.brush("guard_spark").tint(GUARD), contact, forward, 26, 3, .12, .23);
+                k.sound("minecraft:item.shield.block", .8, k.flag("hype") ? .58 : .78);
+                k.sound("minecraft:entity.player.attack.knockback", .55, .8);
             }
         });
         cues.cue("bastion", 8, (CueKit k) -> {
@@ -109,7 +95,7 @@ public final class BlockingCues {
         });
         cues.cue("clang", 6, (CueKit k) -> {
             double share = GearMeshes.window(k, 0, 6);
-            GearMeshes.face(k, 0, GearMeshes.RUNES, STEEL.packed(), k.anchor(), Vec3.UP, 0.1D + 0.5D * share, 0.25D + 0.6D * share, 0.0D,
+            GearMeshes.face(k, 0, GearMeshes.STRAND, STEEL.packed(), k.anchor(), Vec3.UP, 0.1D + 0.5D * share, 0.25D + 0.6D * share, 0.0D,
                     GearMeshes.flare(share));
             if (k.at(0)) {
                 k.scatter(k.brush("guard_spark").tint(STEEL), k.anchor(), 4, 0.2D, 0.1D);
@@ -185,7 +171,7 @@ public final class BlockingCues {
             if (k.every(5) && k.count(1, strength) > 0) {
                 Vec3 spoke = CueKit.turn(new Vec3(0.3D, 0.0D, 0.0D), k.age() * 12.0D);
                 k.point(k.brush("clock_tick").tint(CHRONO), k.anchor().add(spoke), Vec3.ZERO);
-                k.point(k.brush("chrono_ring").tint(CHRONO), k.anchor().subtract(spoke), Vec3.ZERO);
+                k.point(k.brush("xp_glint").tint(CHRONO), k.anchor().subtract(spoke), Vec3.ZERO);
             }
             if (k.at(0)) {
                 k.sound("minecraft:block.bell.resonate", 0.3D, 1.9D);
@@ -216,21 +202,7 @@ public final class BlockingCues {
                 at = next;
             }
         });
-        cues.cue("stun", 40, (CueKit k) -> {
-            double strength = k.envelope(2, 8);
-            double share = GearMeshes.window(k, 0, 8);
-            GearMeshes.face(k, 0, GearMeshes.RUNES, 0xFFE680, k.anchor(), k.look(), 0.1D + 0.4D * Math.max(0.0D, share), 0.3D + 0.5D * Math.max(0.0D, share),
-                    0.0D, share < 0.0D ? 0.0D : GearMeshes.flare(share));
-            if (k.at(0)) {
-                k.sound("minecraft:block.anvil.land", 0.4D, 0.6D);
-            }
-            if (k.every(4) && k.count(1, strength) > 0) {
-                for (int star = 0; star < 3; star++) {
-                    Vec3 spoke = CueKit.turn(new Vec3(0.4D, 0.0D, 0.0D), k.age() * 12.0D + star * 120.0D);
-                    k.point(k.brush("impact_ring").tint(new Rgb(255, 230, 128)), k.at(0.0D, 1.1D, 0.0D).add(spoke), Vec3.ZERO);
-                }
-            }
-        });
+        cues.cue("stun", 10, BlockingHitCues::wallSlam);
     }
 
     private static void tethers(CueSet cues) {
@@ -287,7 +259,7 @@ public final class BlockingCues {
             Vec3 along = to.subtract(k.anchor());
             if (k.during(0, 9)) {
                 double t = k.age() / 9.0D;
-                GearMeshes.swirl(k, 0, GearMeshes.RUNES, ENCHANT.packed(), k.anchor().add(along.multiply(t * 0.8D)), along, 0.22D,
+                GearMeshes.swirl(k, 0, GearMeshes.STRAND, ENCHANT.packed(), k.anchor().add(along.multiply(t * 0.8D)), along, 0.22D,
                         Math.min(0.6D, along.length() * 0.2D), k.age() * 0.5D, Math.sin(Math.PI * t));
             }
             if (k.at(0)) {
@@ -320,7 +292,7 @@ public final class BlockingCues {
                 (CueKit kit, Vec3 shield, Vec3 facing) -> {
             if (kit.during(2, 10)) {
                 double t = (kit.age() - 2) / 8.0D;
-                GearMeshes.face(kit, 3, GearMeshes.RUNES, ENCHANT.packed(), shield.add(facing.multiply(0.6D - 0.5D * t)), facing, 0.15D, 0.45D - 0.2D * t,
+                GearMeshes.face(kit, 3, GearMeshes.STRAND, ENCHANT.packed(), shield.add(facing.multiply(0.6D - 0.5D * t)), facing, 0.15D, 0.45D - 0.2D * t,
                         kit.age() * 0.3D, Math.sin(Math.PI * t));
             }
             GearMeshes.slash(kit, 4, FORGE.packed(), shield, facing, Vec3.UP, 0.45D, 160.0D, 30.0D, 10, 4);
@@ -503,7 +475,7 @@ public final class BlockingCues {
         });
         cues.cue("shieldbearers_pack", 20, (CueKit k) -> {
             if (k.flag("heal")) {
-                GearMeshes.shock(k, 0, GearMeshes.RUNES, 0xFFD08A, k.anchor(), 0.25D, 0.75D, 0, 12);
+                GearMeshes.shock(k, 0, GearMeshes.STRAND, 0xFFD08A, k.anchor(), 0.25D, 0.75D, 0, 12);
                 if (k.at(0)) {
                     k.point(k.brush("paw"), k.at(0.0D, 0.6D, 0.0D), new Vec3(0.0D, 0.03D, 0.0D));
                     k.sound("minecraft:entity.wolf.pant", 0.5D, 1.3D);
@@ -570,7 +542,7 @@ public final class BlockingCues {
     private static void rim(CueKit k, String particle, Rgb tint, String sound, double volume, double pitch, Rim extra) {
         Vec3 facing = shieldFacing(k);
         Vec3 shield = k.anchor().add(CueKit.flat(facing).multiply(0.45D));
-        GearMeshes.face(k, 0, GearMeshes.RUNES, tint.packed(), shield, facing, 0.28D, 0.48D, k.age() * 0.15D,
+        GearMeshes.face(k, 0, GearMeshes.STRAND, tint.packed(), shield, facing, 0.28D, 0.48D, k.age() * 0.15D,
                 GearMeshes.flare(Math.max(0.0D, GearMeshes.window(k, 0, Math.min(8, k.lifetime())))));
         if (k.at(0)) {
             k.scatter(k.brush(particle).tint(tint), shield, 3, 0.35D, 0.03D);

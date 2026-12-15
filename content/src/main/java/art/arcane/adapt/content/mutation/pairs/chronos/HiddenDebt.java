@@ -4,11 +4,6 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -33,7 +28,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * its payback pulses and the debt shrinks every second.
  */
 public final class HiddenDebt extends PairAbility<HiddenDebt.Config> {
-  private static final Id CUE = Id.adapt("chronos/hidden_debt");
 
   private final Set<UUID> hiding = ConcurrentHashMap.newKeySet();
 
@@ -111,13 +105,8 @@ public final class HiddenDebt extends PairAbility<HiddenDebt.Config> {
   }
 
   private double shrink(PlayerRef player, int level) {
-    double shrunk = GuardKit.forgive(player, GuardKit.owed(player) * byLevel(getConfig().decayShareByLevel, level));
-    if (shrunk > 0D) {
-      cue(player.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.TRAIL, FxKind.AESTHETIC, player,
-          (FxEmitter cueFx) -> cueFx
-          .particle(Particles.SMOKE, 2, 0.2D, 0.3D, 0.2D, 0.01D, 0D));
-    }
-    return shrunk;
+    // The owner's reversing hourglass already shows repayment. A world pulse would reveal them.
+    return GuardKit.forgive(player, GuardKit.owed(player) * byLevel(getConfig().decayShareByLevel, level));
   }
 
   /** Melded by Shadowmeld, or sneaking unseen in Umbral Form, which fuses Shadowmeld once Stealth is mutated. */

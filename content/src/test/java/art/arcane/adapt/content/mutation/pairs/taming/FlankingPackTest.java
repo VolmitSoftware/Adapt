@@ -35,9 +35,16 @@ class FlankingPackTest {
     pets.learn(1);
     pets.upgrade("stealth", DeathMark.class, 1);
 
-    pets.bite(pets.wolf(1.5D, 0.5D), pets.enemy("zombie", 3.5D, 0.5D), 2D);
+    PetMob zombie = pets.enemy("zombie", 3.5D, 0.5D);
+    pets.bench.platform.fx().clear();
+    pets.bite(pets.wolf(1.5D, 0.5D), zombie, 2D);
 
-    assertThat(pets.player.heardSounds()).isNotEmpty();
+    assertThat(retarget(zombie).isCancelled()).isTrue();
+    assertThat(pets.player.heardSounds()).isEmpty();
+    assertThat(pets.bench.platform.fx().particles()).singleElement().satisfies(particle -> {
+      assertThat(particle.viewer()).isEqualTo(pets.player);
+      assertThat(particle.count()).isOne();
+    });
   }
 
   @Test
@@ -48,12 +55,12 @@ class FlankingPackTest {
     PetMob zombie = pets.enemy("zombie", 3.5D, 0.5D);
     pets.bite(wolf, zombie, 2D);
     pets.bench.advance(10);
-    int heard = pets.player.heardSounds().size();
+    pets.bench.platform.fx().clear();
 
     pets.bite(wolf, zombie, 2D);
     pets.bench.advance(10);
 
-    assertThat(pets.player.heardSounds()).hasSize(heard);
+    assertThat(pets.bench.platform.fx().particles()).isEmpty();
   }
 
   @Test
@@ -105,9 +112,10 @@ class FlankingPackTest {
   void withoutDeathMarkNothingOpens() {
     pets.learn(3);
 
-    pets.bite(pets.wolf(1.5D, 0.5D), pets.enemy("zombie", 3.5D, 0.5D), 2D);
+    PetMob zombie = pets.enemy("zombie", 3.5D, 0.5D);
+    pets.bite(pets.wolf(1.5D, 0.5D), zombie, 2D);
 
-    assertThat(pets.player.heardSounds()).isEmpty();
+    assertThat(retarget(zombie).isCancelled()).isFalse();
   }
 
   private EntityTargetEvent retarget(PetMob mob) {

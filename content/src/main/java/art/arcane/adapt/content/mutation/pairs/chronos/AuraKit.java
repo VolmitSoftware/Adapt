@@ -3,7 +3,6 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAccelerate;
-import art.arcane.adapt.content.adaptation.chronos.ChronosHourglassGuard;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTemporalEcho;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
@@ -24,8 +23,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 
@@ -141,30 +138,5 @@ final class AuraKit {
       return Id.minecraft("weathered_" + path.substring("exposed_".length()));
     }
     return Id.minecraft("exposed_" + ("copper_block".equals(path) ? "copper" : path));
-  }
-
-  /**
-   * Spots a Second Chance rewind, the one rewind a mutated Chronos keeps: the shared hourglass death save is ready
-   * when the gesture or the killing blow starts, and spent by the time the rewind's teleport happens.
-   */
-  static final class RewindWatch {
-    private static final long WINDOW_MILLIS = 1000L;
-    private final Map<UUID, Long> readyAt = new ConcurrentHashMap<>();
-
-    void armed(PlayerRef player) {
-      if (ChronosHourglassGuard.DEATH_SAVE.isReady(player, System.currentTimeMillis())) {
-        readyAt.put(player.uuid(), System.currentTimeMillis());
-      }
-    }
-
-    boolean rewound(PlayerRef player) {
-      Long at = readyAt.remove(player.uuid());
-      long now = System.currentTimeMillis();
-      return at != null && now - at <= WINDOW_MILLIS && !ChronosHourglassGuard.DEATH_SAVE.isReady(player, now);
-    }
-
-    void forget(UUID id) {
-      readyAt.remove(id);
-    }
   }
 }

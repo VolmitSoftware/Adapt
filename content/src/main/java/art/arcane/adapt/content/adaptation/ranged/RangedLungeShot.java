@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.content.fx.GearRigs;
@@ -152,7 +153,7 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
             p.setVelocity(p.velocity().subtract(velocity));
             addStat(p, "ranged.lunge-shot.lunges", 1);
             Loc launch = p.location().add(0, 1, 0);
-            GearRigs.halo(this, launch, velocity, 0.3D, 0.9D, GearRigs.CLOUD, 7, FxKind.AESTHETIC, p, GearRigs.EVERYONE);
+            GearRigs.stroke(BrushPath.CUT, this, launch, velocity, 0.3D, 0.9D, GearRigs.CLOUD, 7, FxKind.AESTHETIC, p, GearRigs.EVERYONE);
             GearRigs.streak(this, launch, launch.position().add(velocity.normalize().multiply(1.5D)), GearRigs.CLOUD, 0.1D, 6, FxKind.AESTHETIC, p,
                 GearRigs.EVERYONE);
             fx(launch, FxPriority.TRAIL, FxKind.AESTHETIC, p)

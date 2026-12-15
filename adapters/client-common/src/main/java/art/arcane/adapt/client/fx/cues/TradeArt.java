@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SurfaceProfile;
 import art.arcane.adapt.client.fx.CueInstance;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.fx.CueRuntime;
@@ -189,7 +190,8 @@ public final class TradeArt {
             return;
         }
         Vec3 axis = tipped ? new Vec3(Math.cos(spin), 0.6D, Math.sin(spin)) : new Vec3(Math.sin(spin), 1.0D, Math.cos(spin) * 0.4D);
-        k.mesh(slot, WorldMeshes.lathe(texture, at, new double[]{0.0D, size, 0.0D}, new double[]{size, 0.0D, -size})
+        k.mesh(slot, WorldMeshes.lathe(texture, at, new double[]{0.0D, size, size * 0.65D, 0.0D},
+                        new double[]{size * 0.85D, size * 0.4D, -size * 0.55D, -size})
                 .axis(axis).segments(4).repeat(0.5D).rows(0.0D, 0.5D).turn(spin).tint(0xC8C8C8));
     }
 
@@ -200,7 +202,7 @@ public final class TradeArt {
         int tiles = Math.max(3, (int) Math.round(Math.PI * 2.0D * outer));
         k.mesh(slot, WorldMeshes.lathe(blockTexture(block), center.add(0.0D, -0.02D, 0.0D),
                         new double[]{inner, (inner + outer) * 0.5D, outer}, new double[]{0.0D, height, 0.0D})
-                .segments(Math.max(24, Math.min(96, tiles * 3))).repeat(tiles).rows(0.0D, width).tint(0xB4B4B4)
+                .segments(Math.max(12, Math.min(48, tiles * 2))).panels(SurfaceProfile.EARTH).repeat(tiles).rows(0.0D, width).tint(0xB4B4B4)
                 .fades(0.0D, 1.0D, 0.0D).alpha(strength));
     }
 
